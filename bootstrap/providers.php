@@ -54,6 +54,7 @@ use Modules\DocumentTrust\Providers\DocumentTrustServiceProvider;
 use Modules\DownPayments\Providers\DownPaymentsServiceProvider;
 use Modules\EDocumentNetworks\Providers\EDocumentNetworksServiceProvider;
 use Modules\ElectronicSignature\Providers\ElectronicSignatureServiceProvider;
+use Modules\EquineVertical\Providers\EquineVerticalServiceProvider;
 use Modules\Esterometro\Providers\EsterometroServiceProvider;
 use Modules\Events\Providers\EventsServiceProvider;
 use Modules\ExpenseManagement\Providers\ExpenseManagementServiceProvider;
@@ -265,6 +266,7 @@ return [
     BondedWarehousesServiceProvider::class,
     OliveMillServiceProvider::class,
     SkiOutdoorSchoolServiceProvider::class,
+    EquineVerticalServiceProvider::class,
     ElectronicSignatureServiceProvider::class,
     IntercompanyServiceProvider::class,
     DataResidencyServiceProvider::class,

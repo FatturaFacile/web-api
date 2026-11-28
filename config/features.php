@@ -71,6 +71,7 @@ return [
         'bonded_warehouses' => env('FEATURE_MODULE_BONDED_WAREHOUSES'),
         'olive_mill' => env('FEATURE_MODULE_OLIVE_MILL'),
         'ski_school' => env('FEATURE_MODULE_SKI_SCHOOL'),
+        'equine' => env('FEATURE_MODULE_EQUINE'),
         'green_care' => env('FEATURE_MODULE_GREEN_CARE'),
         'subcontracting' => env('FEATURE_MODULE_SUBCONTRACTING'),
         'down_payments' => env('FEATURE_MODULE_DOWN_PAYMENTS'),

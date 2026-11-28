@@ -183,6 +183,8 @@ class DatabaseSeeder extends Seeder
             CrisisMonitoringReferenceSeeder::class,
             AdventureParksDataSeeder::class,
             SkiSchoolReferenceSeeder::class,
+            EquineVerticalDictionarySeeder::class,
+            EquineDemoAndReferenceDataSeeder::class,
         ]);
     }
 }
