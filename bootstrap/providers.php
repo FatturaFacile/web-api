@@ -55,6 +55,7 @@ use Modules\DownPayments\Providers\DownPaymentsServiceProvider;
 use Modules\EDocumentNetworks\Providers\EDocumentNetworksServiceProvider;
 use Modules\ElectronicSignature\Providers\ElectronicSignatureServiceProvider;
 use Modules\ElectronicsRepair\Providers\ElectronicsRepairServiceProvider;
+use Modules\EquineVertical\Providers\EquineVerticalServiceProvider;
 use Modules\Esterometro\Providers\EsterometroServiceProvider;
 use Modules\Events\Providers\EventsServiceProvider;
 use Modules\ExpenseManagement\Providers\ExpenseManagementServiceProvider;
@@ -269,6 +270,7 @@ return [
     SkiOutdoorSchoolServiceProvider::class,
     EyewearManufacturingServiceProvider::class,
     ElectronicsRepairServiceProvider::class,
+    EquineVerticalServiceProvider::class,
     ElectronicSignatureServiceProvider::class,
     IntercompanyServiceProvider::class,
     DataResidencyServiceProvider::class,

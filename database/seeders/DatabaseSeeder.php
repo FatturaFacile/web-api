@@ -185,6 +185,8 @@ class DatabaseSeeder extends Seeder
             SkiSchoolReferenceSeeder::class,
             EyewearReferenceSeeder::class,
             ElectronicsRepairReferenceSeeder::class,
+            EquineVerticalDictionarySeeder::class,
+            EquineDemoAndReferenceDataSeeder::class,
         ]);
     }
 }

@@ -42,6 +42,8 @@ use Database\Seeders\Translations\ElectronicSignatureFrontendTranslations;
 use Database\Seeders\Translations\ElectronicSignatureNotificationTranslations;
 use Database\Seeders\Translations\ElectronicsRepairFrontendTranslations;
 use Database\Seeders\Translations\EnglishFrontendTranslations;
+use Database\Seeders\Translations\EquineCatalogTranslations;
+use Database\Seeders\Translations\EquineUiFrontendTranslations;
 use Database\Seeders\Translations\EsterometroFrontendTranslations;
 use Database\Seeders\Translations\ExecutiveDssFrontendTranslations;
 use Database\Seeders\Translations\ExpenseManagementFrontendTranslations;
@@ -266,6 +268,8 @@ class FrontendTranslationSeeder extends Seeder
             + SkiSchoolFrontendTranslations::all($locale)
             + EyewearFrontendTranslations::all($locale)
             + ElectronicsRepairFrontendTranslations::all($locale)
+            + EquineCatalogTranslations::all($locale)
+            + EquineUiFrontendTranslations::all($locale)
             + TimeTravelFrontendTranslations::all($locale)
             + LocalizationFrontendTranslations::all($locale)
             + LocalizationStatutoryTranslations::all($locale);

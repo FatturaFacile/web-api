@@ -620,6 +620,16 @@ return [
                 'write' => ['erepair.write', 'erepair.*'],
             ],
         ],
+        // Equine veterinary clinics, riding schools and stables (Mod 377): equine dossier, DPA / antidoping medication, PPE, farrier, reproduction, cryo tank, stable and syndicate billing.
+        // Finance and operations managers write; the clinic staff roles write the clinical records; sales and HR read.
+        'equine' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'technician'],
+            'grants' => [
+                'read' => ['equine.read', 'equine.write', 'equine.*'],
+                'write' => ['equine.write', 'equine.*'],
+            ],
+        ],
         // Green care (Mod 126): sites, seasonal contracts, crews, routes, phytosanitary diary and green waste. Crews close their own stops and
         // write the diary; finance and operations manage contracts and billing.
         'green_care' => [

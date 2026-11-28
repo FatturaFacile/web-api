@@ -62651,6 +62651,528 @@ CREATE UNIQUE INDEX "ey_doc_number_uq" on "eyewear_udi_compliance_records"(
 CREATE INDEX "ey_doc_model_idx" on "eyewear_udi_compliance_records"(
   "tenant_id",
 
+CREATE TABLE "equine_stable_boxes"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "box_code" varchar not null,
+  "zone" varchar not null,
+  "status" varchar not null default 'AVAILABLE',
+  "capacity_note" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+
+CREATE TABLE "equine_patient_dossiers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "owner_customer_id" varchar,
+  "name" varchar not null,
+  "sex" varchar not null default 'GELDING',
+  "birth_date" date,
+  "breed" varchar,
+  "coat_color" varchar,
+  "jurisdiction" varchar not null default 'IT',
+  "ueln_code" varchar,
+  "microchip_code" varchar,
+  "passport_number" varchar,
+  "passport_authority" varchar,
+  "food_chain_status" varchar not null default 'DPA',
+  "food_chain_locked_at" datetime,
+  "fei_silhouette_markings" text,
+  "passport_endorsements" text,
+  "last_fei_flu_vaccination_date" date,
+  "next_fei_flu_due_date" date,
+  "last_ehv_vaccination_date" date,
+  "next_ehv_due_date" date,
+  "last_coggins_test_date" date,
+  "next_coggins_due_date" date,
+  "next_deworming_due_date" date,
+  "next_dentistry_due_date" date,
+  "next_farrier_due_date" date,
+  "stall_box_id" varchar,
+  "paddock_id" varchar,
+  "feeding_plan" text,
+  "antidoping_clearance_at" datetime,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("owner_customer_id") references "contacts"("id") on delete set null,
+  foreign key("stall_box_id") references "equine_stable_boxes"("id") on delete set null,
+  foreign key("paddock_id") references "equine_stable_boxes"("id") on delete set null,
+  primary key("id")
+);
+
+CREATE TABLE "equine_coownership_shares"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "equine_patient_dossier_id" varchar not null,
+  "owner_customer_id" varchar not null,
+  "ownership_percentage" numeric not null,
+  "is_syndicate_manager" tinyint(1) not null default '0',
+  "valid_from" date not null,
+  "valid_to" date,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("equine_patient_dossier_id") references "equine_patient_dossiers"("id") on delete cascade,
+  foreign key("owner_customer_id") references "contacts"("id") on delete restrict,
+  primary key("id")
+);
+
+CREATE TABLE "equine_stable_diary_entries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "box_id" varchar not null,
+  "dossier_id" varchar,
+  "entry_date" date not null,
+  "entry" text not null,
+  "author_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("box_id") references "equine_stable_boxes"("id") on delete cascade,
+  foreign key("dossier_id") references "equine_patient_dossiers"("id") on delete set null,
+  primary key("id")
+);
+
+CREATE TABLE "equine_clinical_visits"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "dossier_id" varchar not null,
+  "visit_type" varchar not null,
+  "visited_at" datetime not null,
+  "veterinarian_name" varchar,
+  "clinical_notes" text,
+  "lameness" text,
+  "hospitalization_status" varchar not null default 'NONE',
+  "admitted_at" datetime,
+  "discharged_at" datetime,
+  "discharge_summary" text,
+  "fee_net" numeric not null default '0',
+  "vat_rate" numeric not null default '0',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("dossier_id") references "equine_patient_dossiers"("id") on delete cascade,
+  primary key("id")
+);
+
+CREATE TABLE "equine_ppe_exams"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "visit_id" varchar not null,
+  "dossier_id" varchar not null,
+  "status" varchar not null default 'DRAFT',
+  "buyer_name" varchar,
+  "buyer_contact_id" varchar,
+  "insurance_notes" text,
+  "stage_1_rest" text,
+  "stage_2_movement" text,
+  "stage_3_flexion" text,
+  "stage_4_exercise" text,
+  "stage_5_radiography" text,
+  "suitability" varchar,
+  "final_assessment" text,
+  "signed_by" varchar,
+  "signed_at" datetime,
+  "report_hash" varchar,
+  "report_payload" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("visit_id") references "equine_clinical_visits"("id") on delete cascade,
+  foreign key("dossier_id") references "equine_patient_dossiers"("id") on delete cascade,
+  foreign key("buyer_contact_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+
+CREATE TABLE "equine_substances"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "category" varchar not null,
+  "detection_time_hours" integer not null default '0',
+  "ia_detection_time_hours" integer,
+  "withdrawal_time_hours" integer not null default '0',
+  "meat_withdrawal_days" integer not null default '0',
+  "banned_for_dpa" tinyint(1) not null default '0',
+  "essential_substance" tinyint(1) not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+
+CREATE TABLE "equine_medication_lots"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "location_type" varchar not null,
+  "location_label" varchar,
+  "product_name" varchar not null,
+  "substance_code" varchar not null,
+  "lot_code" varchar not null,
+  "expires_on" date,
+  "ml_total" numeric not null,
+  "ml_remaining" numeric not null,
+  "unit_cost_per_ml" numeric not null default '0',
+  "stock_lot_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+
+CREATE TABLE "equine_medication_administrations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "dossier_id" varchar not null,
+  "visit_id" varchar,
+  "lot_id" varchar not null,
+  "substance_code" varchar not null,
+  "route" varchar not null,
+  "dose_ml" numeric not null,
+  "lot_code" varchar not null,
+  "administered_at" datetime not null,
+  "prescription_note" text,
+  "detection_time_hours" integer not null default '0',
+  "withdrawal_time_hours" integer not null default '0',
+  "fei_antidoping_clearance_at" datetime,
+  "food_chain_status" varchar not null,
+  "meat_withdrawal_until" date,
+  "passport_endorsed" tinyint(1) not null default '0',
+  "rev_channel" varchar not null,
+  "rev_status" varchar not null default 'PENDING',
+  "rev_protocol_number" varchar,
+  "rev_payload" text,
+  "administered_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("dossier_id") references "equine_patient_dossiers"("id") on delete cascade,
+  foreign key("visit_id") references "equine_clinical_visits"("id") on delete set null,
+  foreign key("lot_id") references "equine_medication_lots"("id") on delete restrict,
+  primary key("id")
+);
+
+CREATE TABLE "equine_farrier_shoeing_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "dossier_id" varchar not null,
+  "performed_on" date not null,
+  "service_type" varchar not null,
+  "interval_weeks" integer not null default '5',
+  "next_due_date" date not null,
+  "farrier_name" varchar,
+  "notes" text,
+  "fee_net" numeric not null default '0',
+  "vat_rate" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("dossier_id") references "equine_patient_dossiers"("id") on delete cascade,
+  primary key("id")
+);
+
+CREATE TABLE "equine_mare_reproduction_cycles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mare_dossier_id" varchar not null,
+  "stallion_dossier_id" varchar,
+  "stallion_name" varchar,
+  "stallion_ueln" varchar,
+  "contract_type" varchar not null,
+  "season_year" integer not null,
+  "contract_fee_net" numeric not null default '0',
+  "vat_rate" numeric not null default '0',
+  "lfg_status" varchar not null default 'NOT_APPLICABLE',
+  "lfg_deadline_at" datetime,
+  "insemination_at" datetime,
+  "ai_type" varchar,
+  "pregnancy_checks" text,
+  "foaled_at" datetime,
+  "live_foal" tinyint(1),
+  "alive_at_48h" tinyint(1),
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("mare_dossier_id") references "equine_patient_dossiers"("id") on delete cascade,
+  foreign key("stallion_dossier_id") references "equine_patient_dossiers"("id") on delete set null,
+  primary key("id")
+);
+
+CREATE TABLE "equine_follicular_exams"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "cycle_id" varchar not null,
+  "examined_on" date not null,
+  "left_ovary_follicle_mm" numeric,
+  "right_ovary_follicle_mm" numeric,
+  "uterine_edema_grade" integer not null default '0',
+  "ovulation_induction_drug" varchar,
+  "ovulation_induction_at" datetime,
+  "inseminated" tinyint(1) not null default '0',
+  "ai_type" varchar,
+  "straw_id" varchar,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("cycle_id") references "equine_mare_reproduction_cycles"("id") on delete cascade,
+  primary key("id")
+);
+
+CREATE TABLE "equine_cryo_straws"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "tank_code" varchar not null,
+  "canister_number" varchar not null,
+  "goblet_color_code" varchar not null,
+  "stallion_name" varchar not null,
+  "stallion_ueln" varchar,
+  "batch_code" varchar not null,
+  "straws_available" integer not null default '0',
+  "straws_reserved" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+
+CREATE TABLE "equine_semen_shipments"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "straw_id" varchar not null,
+  "quantity" integer not null,
+  "recipient_name" varchar not null,
+  "carrier" varchar,
+  "tracking_code" varchar,
+  "cooled" tinyint(1) not null default '0',
+  "status" varchar not null default 'PREPARED',
+  "dispatched_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("straw_id") references "equine_cryo_straws"("id") on delete restrict,
+  primary key("id")
+);
+
+CREATE TABLE "equine_syndicate_invoice_batches"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "dossier_id" varchar not null,
+  "period_from" date not null,
+  "period_to" date not null,
+  "jurisdiction" varchar not null,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("dossier_id") references "equine_patient_dossiers"("id") on delete cascade,
+  primary key("id")
+);
+
+CREATE TABLE "equine_billable_expenses"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "dossier_id" varchar not null,
+  "source" varchar not null,
+  "description" varchar not null,
+  "expense_date" date not null,
+  "amount_net" numeric not null,
+  "vat_rate" numeric not null default '0',
+  "origin_type" varchar,
+  "origin_id" varchar,
+  "batch_id" varchar,
+  "billed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("dossier_id") references "equine_patient_dossiers"("id") on delete cascade,
+  foreign key("batch_id") references "equine_syndicate_invoice_batches"("id") on delete set null,
+  primary key("id")
+);
+
+CREATE TABLE "equine_syndicate_invoices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "batch_id" varchar not null,
+  "owner_customer_id" varchar not null,
+  "invoice_id" varchar,
+  "channel" varchar not null,
+  "health_expense_flag" tinyint(1) not null default '0',
+  "share_percentage" numeric not null,
+  "net" numeric not null,
+  "vat" numeric not null,
+  "gross" numeric not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("batch_id") references "equine_syndicate_invoice_batches"("id") on delete cascade,
+  foreign key("owner_customer_id") references "contacts"("id") on delete restrict,
+  foreign key("invoice_id") references "invoices"("id") on delete set null,
+  primary key("id")
+);
+
+CREATE UNIQUE INDEX "eqbox_code_uq" on "equine_stable_boxes"(
+  "tenant_id",
+  "box_code"
+);
+
+CREATE INDEX "eqbox_zone_idx" on "equine_stable_boxes"(
+  "tenant_id",
+  "zone",
+  "status"
+);
+
+CREATE UNIQUE INDEX "eqdos_ueln_uq" on "equine_patient_dossiers"(
+  "tenant_id",
+  "ueln_code"
+);
+
+CREATE INDEX "eqdos_chip_idx" on "equine_patient_dossiers"(
+  "tenant_id",
+  "microchip_code"
+);
+
+CREATE INDEX "eqdos_name_idx" on "equine_patient_dossiers"(
+  "tenant_id",
+  "name"
+);
+
+CREATE INDEX "eqdos_dpa_idx" on "equine_patient_dossiers"(
+  "tenant_id",
+  "food_chain_status"
+);
+
+CREATE INDEX "eqshr_dossier_idx" on "equine_coownership_shares"(
+  "tenant_id",
+  "equine_patient_dossier_id",
+  "valid_to"
+);
+
+CREATE INDEX "eqdia_box_idx" on "equine_stable_diary_entries"(
+  "tenant_id",
+  "box_id",
+  "entry_date"
+);
+
+CREATE INDEX "eqvis_dossier_idx" on "equine_clinical_visits"(
+  "tenant_id",
+  "dossier_id",
+  "visited_at"
+);
+
+CREATE INDEX "eqvis_type_idx" on "equine_clinical_visits"(
+  "tenant_id",
+  "visit_type"
+);
+
+CREATE UNIQUE INDEX "eqppe_visit_uq" on "equine_ppe_exams"("visit_id");
+
+CREATE INDEX "eqppe_dossier_idx" on "equine_ppe_exams"(
+  "tenant_id",
+  "dossier_id"
+);
+
+CREATE UNIQUE INDEX "eqsub_code_uq" on "equine_substances"(
+  "tenant_id",
+  "code"
+);
+
+CREATE INDEX "eqlot_loc_idx" on "equine_medication_lots"(
+  "tenant_id",
+  "location_type",
+  "substance_code"
+);
+
+CREATE INDEX "eqmed_dossier_idx" on "equine_medication_administrations"(
+  "tenant_id",
+  "dossier_id",
+  "administered_at"
+);
+
+CREATE INDEX "eqmed_rev_idx" on "equine_medication_administrations"(
+  "tenant_id",
+  "rev_status"
+);
+
+CREATE INDEX "eqfar_dossier_idx" on "equine_farrier_shoeing_logs"(
+  "tenant_id",
+  "dossier_id",
+  "performed_on"
+);
+
+CREATE INDEX "eqcyc_mare_idx" on "equine_mare_reproduction_cycles"(
+  "tenant_id",
+  "mare_dossier_id",
+  "season_year"
+);
+
+CREATE INDEX "eqfol_cycle_idx" on "equine_follicular_exams"(
+  "tenant_id",
+  "cycle_id",
+  "examined_on"
+);
+
+CREATE INDEX "eqstr_tank_idx" on "equine_cryo_straws"(
+  "tenant_id",
+  "tank_code",
+  "canister_number"
+);
+
+CREATE INDEX "eqstr_stallion_idx" on "equine_cryo_straws"(
+  "tenant_id",
+  "stallion_name"
+);
+
+CREATE INDEX "eqship_status_idx" on "equine_semen_shipments"(
+  "tenant_id",
+  "status"
+);
+
+CREATE INDEX "eqbat_dossier_idx" on "equine_syndicate_invoice_batches"(
+  "tenant_id",
+  "dossier_id"
+);
+
+CREATE INDEX "eqexp_unbilled_idx" on "equine_billable_expenses"(
+  "tenant_id",
+  "dossier_id",
+  "billed_at",
+  "expense_date"
+);
+
+CREATE INDEX "eqexp_origin_idx" on "equine_billable_expenses"(
+  "origin_type",
+  "origin_id"
+);
+
+CREATE INDEX "eqsinv_batch_idx" on "equine_syndicate_invoices"(
+  "tenant_id",
+  "batch_id"
+);
+
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -63161,3 +63683,4 @@ INSERT INTO migrations VALUES(507,'2028_01_17_000100_create_olive_mill_mod297_ta
 INSERT INTO migrations VALUES(508,'2028_01_18_000100_create_localization_engine_tables',48);
 INSERT INTO migrations VALUES(509,'2028_01_18_000100_create_ski_school_mod286_tables',49);
 INSERT INTO migrations VALUES(510,'2028_01_19_000100_create_eyewear_mod378_tables',50);
+INSERT INTO migrations VALUES(511,'2028_01_19_000100_create_equine_vertical_mod377_tables',51);
