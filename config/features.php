@@ -72,6 +72,7 @@ return [
         'olive_mill' => env('FEATURE_MODULE_OLIVE_MILL'),
         'ski_school' => env('FEATURE_MODULE_SKI_SCHOOL'),
         'eyewear' => env('FEATURE_MODULE_EYEWEAR'),
+        'erepair' => env('FEATURE_MODULE_EREPAIR'),
         'green_care' => env('FEATURE_MODULE_GREEN_CARE'),
         'subcontracting' => env('FEATURE_MODULE_SUBCONTRACTING'),
         'down_payments' => env('FEATURE_MODULE_DOWN_PAYMENTS'),

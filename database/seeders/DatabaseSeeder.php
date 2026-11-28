@@ -184,6 +184,7 @@ class DatabaseSeeder extends Seeder
             AdventureParksDataSeeder::class,
             SkiSchoolReferenceSeeder::class,
             EyewearReferenceSeeder::class,
+            ElectronicsRepairReferenceSeeder::class,
         ]);
     }
 }
