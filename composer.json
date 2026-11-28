@@ -126,6 +126,7 @@
             "Modules\\BondedWarehouses\\": "modules/89_BondedWarehouses/src/",
             "Modules\\OliveMillAndGrainMill\\": "modules/90_OliveMillAndGrainMill/src/",
             "Modules\\SkiOutdoorSchool\\": "modules/91_SkiOutdoorSchool/src/",
+            "Modules\\SolarOm\\": "modules/92_SolarOm/src/",
             "Modules\\SwissVat\\": "modules/75_SwissVat/src/",
             "Modules\\LeaveManagement\\": "modules/76_LeaveManagement/src/",
             "Modules\\MarketingAutomation\\": "modules/77_MarketingAutomation/src/",

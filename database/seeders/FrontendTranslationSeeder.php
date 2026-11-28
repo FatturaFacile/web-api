@@ -85,7 +85,6 @@ use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
-use Database\Seeders\Translations\SkiSchoolFrontendTranslations;
 use Database\Seeders\Translations\PassengerTransportFrontendTranslations;
 use Database\Seeders\Translations\PayablesFrontendTranslations;
 use Database\Seeders\Translations\PlmFrontendTranslations;
@@ -106,6 +105,8 @@ use Database\Seeders\Translations\SalesPipelineFrontendTranslations;
 use Database\Seeders\Translations\ScheduledErpReportFrontendTranslations;
 use Database\Seeders\Translations\SecurityCenterFrontendTranslations;
 use Database\Seeders\Translations\ShiftPlanningFrontendTranslations;
+use Database\Seeders\Translations\SkiSchoolFrontendTranslations;
+use Database\Seeders\Translations\SolarOmFrontendTranslations;
 use Database\Seeders\Translations\SrmFrontendTranslations;
 use Database\Seeders\Translations\StatutoryFinancialsFrontendTranslations;
 use Database\Seeders\Translations\SubcontractingFrontendTranslations;
@@ -262,6 +263,7 @@ class FrontendTranslationSeeder extends Seeder
             + EsterometroFrontendTranslations::all($locale)
             + ObservabilityFrontendTranslations::all($locale)
             + SkiSchoolFrontendTranslations::all($locale)
+            + SolarOmFrontendTranslations::all($locale)
             + TimeTravelFrontendTranslations::all($locale)
             + LocalizationFrontendTranslations::all($locale)
             + LocalizationStatutoryTranslations::all($locale);

@@ -598,6 +598,16 @@ return [
                 'write' => ['ski_school.write', 'ski_school.*'],
             ],
         ],
+        // Solar PV and BESS O&M (Mod 397): plants, digital twin, telemetry, thermography, washing and the regulatory calendar. Operations and field staff
+        // write; SolarOmPolicy reserves the generation of invoices and credit notes (the `bill` ability) to owners, administrators and accountants.
+        'solar_om' => [
+            'read' => [...$financeReaders, 'operations_manager', 'technician', 'member'],
+            'write' => [...$finance, 'operations_manager', 'technician', 'member'],
+            'grants' => [
+                'read' => ['solar_om.read', 'solar_om.write', 'solar_om.bill', 'solar_om.*'],
+                'write' => ['solar_om.write', 'solar_om.bill', 'solar_om.*'],
+            ],
+        ],
         // Green care (Mod 126): sites, seasonal contracts, crews, routes, phytosanitary diary and green waste. Crews close their own stops and
         // write the diary; finance and operations manage contracts and billing.
         'green_care' => [

@@ -62222,6 +62222,442 @@ CREATE INDEX "ic_period_idx" on "instructor_commissions"(
   "instructor_id",
   "work_date"
 );
+CREATE TABLE "solar_plant_twins"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "country" varchar not null,
+  "plant_type" varchar not null default 'utility_scale',
+  "municipality" varchar,
+  "province_canton" varchar,
+  "nominal_power_kwp" numeric not null default '0',
+  "nominal_power_kw" numeric not null default '0',
+  "bess_capacity_kwh" numeric not null default '0',
+  "bess_power_kw" numeric not null default '0',
+  "latitude" numeric,
+  "longitude" numeric,
+  "polygon_geojson" text,
+  "tilt_deg" numeric,
+  "azimuth_deg" numeric,
+  "tracker_type" varchar not null default 'fixed',
+  "commissioning_date" date,
+  "design_pr_percent" numeric not null default '82',
+  "guaranteed_availability_percent" numeric not null default '98.5',
+  "irradiance_threshold_wm2" integer not null default '50',
+  "energy_tariff" numeric not null default '0.1',
+  "currency" varchar not null default 'EUR',
+  "sla_penalty_multiplier" numeric not null default '1',
+  "sla_bonus_multiplier" numeric not null default '0.5',
+  "sla_bonus_threshold_percent" numeric,
+  "liquidated_damages_formula" text,
+  "washing_cost_per_kwp" numeric not null default '0.8',
+  "om_monthly_fee" numeric not null default '0',
+  "adm_officina_elettrica" tinyint(1) not null default '0',
+  "customer_contact_id" varchar,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "solar_plant_twins_tenant_id_code_unique" on "solar_plant_twins"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "solar_plant_twins_tenant_id_country_plant_type_index" on "solar_plant_twins"(
+  "tenant_id",
+  "country",
+  "plant_type"
+);
+CREATE TABLE "solar_plant_subfields_and_substations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plant_id" varchar not null,
+  "parent_id" varchar,
+  "node_type" varchar not null,
+  "code" varchar not null,
+  "name" varchar not null,
+  "sort_order" integer not null default '0',
+  "voltage_kv" numeric,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plant_id") references "solar_plant_twins"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "solar_plant_subfields_and_substations_plant_id_code_unique" on "solar_plant_subfields_and_substations"(
+  "plant_id",
+  "code"
+);
+CREATE INDEX "solar_plant_subfields_and_substations_tenant_id_plant_id_node_type_index" on "solar_plant_subfields_and_substations"(
+  "tenant_id",
+  "plant_id",
+  "node_type"
+);
+CREATE TABLE "solar_inverters_and_strings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plant_id" varchar not null,
+  "node_id" varchar,
+  "parent_id" varchar,
+  "element_kind" varchar not null,
+  "code" varchar not null,
+  "name" varchar,
+  "manufacturer" varchar,
+  "model" varchar,
+  "rated_power_kw" numeric,
+  "tracker_group" varchar,
+  "modules_count" integer not null default '0',
+  "string_kwp" numeric,
+  "expected_isc_a" numeric,
+  "expected_impp_a" numeric,
+  "last_current_a" numeric,
+  "last_reading_at" datetime,
+  "status" varchar not null default 'operational',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plant_id") references "solar_plant_twins"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "solar_inverters_and_strings_plant_id_code_unique" on "solar_inverters_and_strings"(
+  "plant_id",
+  "code"
+);
+CREATE INDEX "solar_inverters_and_strings_tenant_id_plant_id_element_kind_index" on "solar_inverters_and_strings"(
+  "tenant_id",
+  "plant_id",
+  "element_kind"
+);
+CREATE INDEX "solar_inverters_and_strings_parent_id_index" on "solar_inverters_and_strings"(
+  "parent_id"
+);
+CREATE TABLE "solar_module_serial_flashtests"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plant_id" varchar not null,
+  "string_id" varchar not null,
+  "table_code" varchar not null,
+  "row_index" integer not null default '0',
+  "col_index" integer not null default '0',
+  "module_position_number" integer not null,
+  "serial_number" varchar not null,
+  "manufacturer" varchar,
+  "model" varchar,
+  "flash_test_pmax_wp" numeric,
+  "flash_test_voc" numeric,
+  "flash_test_isc" numeric,
+  "flash_test_vmpp" numeric,
+  "flash_test_impp" numeric,
+  "temperature_coeff_pmax" numeric not null default '-0.35',
+  "installation_date" date,
+  "warranty_years" integer not null default '25',
+  "rma_status" varchar not null default 'none',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plant_id") references "solar_plant_twins"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "solar_module_serial_flashtests_tenant_id_serial_number_unique" on "solar_module_serial_flashtests"(
+  "tenant_id",
+  "serial_number"
+);
+CREATE INDEX "solar_module_serial_flashtests_tenant_id_plant_id_string_id_table_code_index" on "solar_module_serial_flashtests"(
+  "tenant_id",
+  "plant_id",
+  "string_id",
+  "table_code"
+);
+CREATE TABLE "solar_daily_iec61724_metrics"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plant_id" varchar not null,
+  "inverter_id" varchar,
+  "metric_date" date not null,
+  "h_poa_kwh_m2" numeric not null default '0',
+  "g_poa_wm2" numeric,
+  "module_temp_c" numeric,
+  "ambient_temp_c" numeric,
+  "expected_energy_kwh" numeric,
+  "temperature_corrected_expected_energy_kwh" numeric,
+  "actual_ac_energy_kwh" numeric not null default '0',
+  "self_consumed_kwh" numeric,
+  "grid_injected_kwh" numeric,
+  "bess_charged_kwh" numeric not null default '0',
+  "bess_discharged_kwh" numeric not null default '0',
+  "bess_soh_percent" numeric,
+  "performance_ratio_pr" numeric,
+  "temperature_corrected_pr" numeric,
+  "soiling_loss_index_percent" numeric,
+  "total_sunlight_hours" numeric not null default '0',
+  "available_hours" numeric,
+  "forced_outage_hours" numeric not null default '0',
+  "dso_curtailment_hours" numeric not null default '0',
+  "force_majeure_hours" numeric not null default '0',
+  "contractual_availability_percent" numeric,
+  "lost_production_kwh" numeric,
+  "lost_production_opportunity_cost" numeric,
+  "source" varchar not null default 'scada',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plant_id") references "solar_plant_twins"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "solar_daily_iec61724_metrics_tenant_id_plant_id_metric_date_index" on "solar_daily_iec61724_metrics"(
+  "tenant_id",
+  "plant_id",
+  "metric_date"
+);
+CREATE INDEX "solar_daily_iec61724_metrics_inverter_id_metric_date_index" on "solar_daily_iec61724_metrics"(
+  "inverter_id",
+  "metric_date"
+);
+CREATE TABLE "solar_drone_thermography_inspections"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plant_id" varchar not null,
+  "code" varchar not null,
+  "inspected_on" date not null,
+  "standard" varchar not null default 'CEI EN 62446-3',
+  "operator" varchar,
+  "drone_model" varchar,
+  "report_reference" varchar,
+  "defects_count" integer not null default '0',
+  "mapped_count" integer not null default '0',
+  "work_orders_count" integer not null default '0',
+  "summary" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plant_id") references "solar_plant_twins"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "solar_drone_thermography_inspections_tenant_id_code_unique" on "solar_drone_thermography_inspections"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "solar_drone_thermography_inspections_tenant_id_plant_id_inspected_on_index" on "solar_drone_thermography_inspections"(
+  "tenant_id",
+  "plant_id",
+  "inspected_on"
+);
+CREATE TABLE "solar_drone_thermography_defects"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "inspection_id" varchar not null,
+  "plant_id" varchar not null,
+  "subfield_id" varchar,
+  "inverter_id" varchar,
+  "string_id" varchar,
+  "module_id" varchar,
+  "table_code" varchar,
+  "module_position_number" integer,
+  "serial_number" varchar,
+  "defect_type" varchar not null,
+  "max_temp_c" numeric,
+  "delta_t_c" numeric,
+  "severity" varchar not null,
+  "latitude" numeric,
+  "longitude" numeric,
+  "thermal_image_url" varchar,
+  "rgb_image_url" varchar,
+  "is_mapped" tinyint(1) not null default '0',
+  "work_order_id" varchar,
+  "rma_status" varchar not null default 'none',
+  "rma_dossier" text,
+  "rma_generated_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("inspection_id") references "solar_drone_thermography_inspections"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "solar_drone_thermography_defects_tenant_id_plant_id_severity_index" on "solar_drone_thermography_defects"(
+  "tenant_id",
+  "plant_id",
+  "severity"
+);
+CREATE INDEX "solar_drone_thermography_defects_inspection_id_index" on "solar_drone_thermography_defects"(
+  "inspection_id"
+);
+CREATE INDEX "solar_drone_thermography_defects_module_id_index" on "solar_drone_thermography_defects"(
+  "module_id"
+);
+CREATE TABLE "solar_work_orders"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plant_id" varchar not null,
+  "code" varchar not null,
+  "work_order_type" varchar not null,
+  "priority" varchar not null default 'normal',
+  "status" varchar not null default 'open',
+  "title" varchar not null,
+  "description" text,
+  "defect_id" varchar,
+  "module_id" varchar,
+  "string_id" varchar,
+  "due_date" date,
+  "assigned_to" varchar,
+  "completed_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plant_id") references "solar_plant_twins"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "solar_work_orders_tenant_id_code_unique" on "solar_work_orders"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "solar_work_orders_tenant_id_plant_id_status_index" on "solar_work_orders"(
+  "tenant_id",
+  "plant_id",
+  "status"
+);
+CREATE TABLE "solar_panel_washing_and_mowing_campaigns"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plant_id" varchar not null,
+  "code" varchar not null,
+  "campaign_type" varchar not null,
+  "cleaning_method" varchar,
+  "status" varchar not null default 'proposed',
+  "proposal_reason" varchar not null default 'manual',
+  "scheduled_date" date,
+  "executed_on" date,
+  "water_conductivity_us_cm" numeric,
+  "water_quality_ok" tinyint(1),
+  "cost" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "pr_7d_pre_cleaning" numeric,
+  "pr_7d_post_cleaning" numeric,
+  "pr_gain_percent" numeric,
+  "recovered_kwh" numeric,
+  "roi_payback_days" numeric,
+  "certification" text,
+  "certified_at" datetime,
+  "work_order_id" varchar,
+  "invoice_id" varchar,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plant_id") references "solar_plant_twins"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "solar_panel_washing_and_mowing_campaigns_tenant_id_code_unique" on "solar_panel_washing_and_mowing_campaigns"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "solar_panel_washing_and_mowing_campaigns_tenant_id_plant_id_status_index" on "solar_panel_washing_and_mowing_campaigns"(
+  "tenant_id",
+  "plant_id",
+  "status"
+);
+CREATE TABLE "solar_regulatory_spi_adm_schedules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plant_id" varchar not null,
+  "compliance_type" varchar not null,
+  "due_date" date not null,
+  "last_completed_date" date,
+  "completed_on" date,
+  "certificate_number" varchar,
+  "assigned_technician" varchar,
+  "work_order_id" varchar,
+  "status" varchar not null default 'compliant',
+  "submitted_at" datetime,
+  "portal_reference" varchar,
+  "invoice_id" varchar,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plant_id") references "solar_plant_twins"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "solar_regulatory_spi_adm_schedules_plant_id_compliance_type_due_date_unique" on "solar_regulatory_spi_adm_schedules"(
+  "plant_id",
+  "compliance_type",
+  "due_date"
+);
+CREATE INDEX "solar_regulatory_spi_adm_schedules_tenant_id_status_due_date_index" on "solar_regulatory_spi_adm_schedules"(
+  "tenant_id",
+  "status",
+  "due_date"
+);
+CREATE TABLE "solar_om_invoices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plant_id" varchar not null,
+  "source_type" varchar not null,
+  "source_id" varchar,
+  "period_from" date,
+  "period_to" date,
+  "kind" varchar not null default 'invoice',
+  "amount" numeric not null,
+  "currency" varchar not null,
+  "jurisdiction" varchar not null,
+  "invoice_id" varchar not null,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plant_id") references "solar_plant_twins"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "solar_om_invoices_tenant_id_plant_id_source_type_index" on "solar_om_invoices"(
+  "tenant_id",
+  "plant_id",
+  "source_type"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -62732,3 +63168,4 @@ INSERT INTO migrations VALUES(506,'2028_01_17_000100_create_beekeeping_mod296_ta
 INSERT INTO migrations VALUES(507,'2028_01_17_000100_create_olive_mill_mod297_tables',47);
 INSERT INTO migrations VALUES(508,'2028_01_18_000100_create_localization_engine_tables',48);
 INSERT INTO migrations VALUES(509,'2028_01_18_000100_create_ski_school_mod286_tables',49);
+INSERT INTO migrations VALUES(510,'2028_01_19_000100_create_solar_om_mod397_tables',50);
