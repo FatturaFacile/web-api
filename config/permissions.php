@@ -598,6 +598,17 @@ return [
                 'write' => ['ski_school.write', 'ski_school.*'],
             ],
         ],
+        // Smartphone, PC and electronics repair shops (Mod 396): intake, bench board, parts, quotes, dealers and buyback. Counter staff and technicians
+        // write (the technician closes tickets and fits parts); finance reads and bills. The unlock credentials and the checklist override are
+        // narrower: see RepairPolicy.
+        'erepair' => [
+            'read' => [...$financeReaders, 'operations_manager', 'service_manager', 'sales', 'technician', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'sales', 'technician'],
+            'grants' => [
+                'read' => ['erepair.read', 'erepair.write', 'erepair.*'],
+                'write' => ['erepair.write', 'erepair.*'],
+            ],
+        ],
         // Green care (Mod 126): sites, seasonal contracts, crews, routes, phytosanitary diary and green waste. Crews close their own stops and
         // write the diary; finance and operations manage contracts and billing.
         'green_care' => [

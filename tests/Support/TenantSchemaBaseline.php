@@ -21,6 +21,7 @@ final class TenantSchemaBaseline
      * @var list<string>
      */
     public const GLOBAL_TABLES = [
+        'erepair_tac_models',
         'abac_rules',
         'fin_cndcec_ateco_thresholds',
         'fin_cnc_practical_test_tiers',
