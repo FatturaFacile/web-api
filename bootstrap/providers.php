@@ -54,9 +54,11 @@ use Modules\DocumentTrust\Providers\DocumentTrustServiceProvider;
 use Modules\DownPayments\Providers\DownPaymentsServiceProvider;
 use Modules\EDocumentNetworks\Providers\EDocumentNetworksServiceProvider;
 use Modules\ElectronicSignature\Providers\ElectronicSignatureServiceProvider;
+use Modules\ElectronicsRepair\Providers\ElectronicsRepairServiceProvider;
 use Modules\Esterometro\Providers\EsterometroServiceProvider;
 use Modules\Events\Providers\EventsServiceProvider;
 use Modules\ExpenseManagement\Providers\ExpenseManagementServiceProvider;
+use Modules\EyewearManufacturing\Providers\EyewearManufacturingServiceProvider;
 use Modules\Facility\Providers\FacilityServiceProvider;
 use Modules\FiduciaryPortal\Providers\FiduciaryPortalServiceProvider;
 use Modules\FiscalRetail\Providers\FiscalRetailServiceProvider;
@@ -112,7 +114,6 @@ use Modules\SalesBoundedContext\Providers\SalesBoundedContextServiceProvider;
 use Modules\SDI\Providers\SdiServiceProvider;
 use Modules\ServiceManagement\Providers\ServiceManagementServiceProvider;
 use Modules\ShiftPlanning\Providers\ShiftPlanningServiceProvider;
-use Modules\ElectronicsRepair\Providers\ElectronicsRepairServiceProvider;
 use Modules\SkiOutdoorSchool\Providers\SkiOutdoorSchoolServiceProvider;
 use Modules\StatutoryFinancials\Providers\StatutoryFinancialsServiceProvider;
 use Modules\Subcontracting\Providers\SubcontractingServiceProvider;
@@ -266,6 +267,7 @@ return [
     BondedWarehousesServiceProvider::class,
     OliveMillServiceProvider::class,
     SkiOutdoorSchoolServiceProvider::class,
+    EyewearManufacturingServiceProvider::class,
     ElectronicsRepairServiceProvider::class,
     ElectronicSignatureServiceProvider::class,
     IntercompanyServiceProvider::class,

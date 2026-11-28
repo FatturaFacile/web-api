@@ -598,6 +598,17 @@ return [
                 'write' => ['ski_school.write', 'ski_school.*'],
             ],
         ],
+        // Eyewear manufacturing (Mod 378): collection models, variant matrix, parametric BOM, production lots through the subcontracting chain,
+        // agent sample bags, the B2B trade fair order grid and the EU MDR / PPE compliance documents. Finance, warehouse, operations and sales
+        // (the showroom takes the orders) write; purchasing reads (the subcontractors).
+        'eyewear' => [
+            'read' => [...$financeReaders, 'warehouse', 'operations_manager', 'purchasing', 'sales'],
+            'write' => [...$finance, 'warehouse', 'operations_manager', 'sales'],
+            'grants' => [
+                'read' => ['eyewear.read', 'eyewear.write', 'eyewear.*'],
+                'write' => ['eyewear.write', 'eyewear.*'],
+            ],
+        ],
         // Smartphone, PC and electronics repair shops (Mod 396): intake, bench board, parts, quotes, dealers and buyback. Counter staff and technicians
         // write (the technician closes tickets and fits parts); finance reads and bills. The unlock credentials and the checklist override are
         // narrower: see RepairPolicy.
