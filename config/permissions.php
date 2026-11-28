@@ -598,6 +598,17 @@ return [
                 'write' => ['ski_school.write', 'ski_school.*'],
             ],
         ],
+        // Eyewear manufacturing (Mod 378): collection models, variant matrix, parametric BOM, production lots through the subcontracting chain,
+        // agent sample bags, the B2B trade fair order grid and the EU MDR / PPE compliance documents. Finance, warehouse, operations and sales
+        // (the showroom takes the orders) write; purchasing reads (the subcontractors).
+        'eyewear' => [
+            'read' => [...$financeReaders, 'warehouse', 'operations_manager', 'purchasing', 'sales'],
+            'write' => [...$finance, 'warehouse', 'operations_manager', 'sales'],
+            'grants' => [
+                'read' => ['eyewear.read', 'eyewear.write', 'eyewear.*'],
+                'write' => ['eyewear.write', 'eyewear.*'],
+            ],
+        ],
         // Green care (Mod 126): sites, seasonal contracts, crews, routes, phytosanitary diary and green waste. Crews close their own stops and
         // write the diary; finance and operations manage contracts and billing.
         'green_care' => [

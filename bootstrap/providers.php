@@ -57,6 +57,7 @@ use Modules\ElectronicSignature\Providers\ElectronicSignatureServiceProvider;
 use Modules\Esterometro\Providers\EsterometroServiceProvider;
 use Modules\Events\Providers\EventsServiceProvider;
 use Modules\ExpenseManagement\Providers\ExpenseManagementServiceProvider;
+use Modules\EyewearManufacturing\Providers\EyewearManufacturingServiceProvider;
 use Modules\Facility\Providers\FacilityServiceProvider;
 use Modules\FiduciaryPortal\Providers\FiduciaryPortalServiceProvider;
 use Modules\FiscalRetail\Providers\FiscalRetailServiceProvider;
@@ -265,6 +266,7 @@ return [
     BondedWarehousesServiceProvider::class,
     OliveMillServiceProvider::class,
     SkiOutdoorSchoolServiceProvider::class,
+    EyewearManufacturingServiceProvider::class,
     ElectronicSignatureServiceProvider::class,
     IntercompanyServiceProvider::class,
     DataResidencyServiceProvider::class,

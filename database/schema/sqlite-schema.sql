@@ -62222,6 +62222,434 @@ CREATE INDEX "ic_period_idx" on "instructor_commissions"(
   "instructor_id",
   "work_date"
 );
+CREATE TABLE "eyewear_collection_models"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "product_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "brand" varchar not null,
+  "collection" varchar,
+  "regulatory_class" varchar not null,
+  "material" varchar not null,
+  "basic_udi_di" varchar,
+  "eudamed_reference" varchar,
+  "iso_standard" varchar,
+  "country_of_origin" varchar not null default 'MADE_IN_ITALY',
+  "laser_template_left" varchar,
+  "laser_template_right" varchar,
+  "is_active" tinyint(1) not null default '1',
+  "notes" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ey_model_code_uq" on "eyewear_collection_models"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "ey_model_active_idx" on "eyewear_collection_models"(
+  "tenant_id",
+  "is_active"
+);
+CREATE TABLE "eyewear_caliber_sizes"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "model_id" varchar not null,
+  "lens_width" integer not null,
+  "bridge" integer not null,
+  "temple_length" integer not null,
+  "base_curve" numeric,
+  "label" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("model_id") references "eyewear_collection_models"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ey_cal_size_uq" on "eyewear_caliber_sizes"(
+  "model_id",
+  "lens_width",
+  "bridge",
+  "temple_length"
+);
+CREATE INDEX "ey_cal_model_idx" on "eyewear_caliber_sizes"(
+  "tenant_id",
+  "model_id"
+);
+CREATE TABLE "eyewear_colorways"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "model_id" varchar not null,
+  "code" varchar not null,
+  "name" varchar not null,
+  "front_color" varchar,
+  "temple_color" varchar,
+  "front_image_url" varchar,
+  "three_quarter_image_url" varchar,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("model_id") references "eyewear_collection_models"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ey_color_code_uq" on "eyewear_colorways"(
+  "model_id",
+  "code"
+);
+CREATE INDEX "ey_color_model_idx" on "eyewear_colorways"(
+  "tenant_id",
+  "model_id"
+);
+CREATE TABLE "eyewear_colorway_variants"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "model_id" varchar not null,
+  "colorway_id" varchar not null,
+  "caliber_id" varchar not null,
+  "lens_type" varchar not null,
+  "sku" varchar not null,
+  "ean13" varchar,
+  "udi_di" varchar,
+  "udi_payload" varchar,
+  "hangtag_barcode" varchar,
+  "laser_left" varchar,
+  "laser_right" varchar,
+  "front_image_url" varchar,
+  "three_quarter_image_url" varchar,
+  "stock_on_hand" integer not null default '0',
+  "outlet_stock" integer not null default '0',
+  "next_lot_eta" date,
+  "unit_price" numeric not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("model_id") references "eyewear_collection_models"("id") on delete cascade,
+  foreign key("colorway_id") references "eyewear_colorways"("id") on delete cascade,
+  foreign key("caliber_id") references "eyewear_caliber_sizes"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ey_var_sku_uq" on "eyewear_colorway_variants"(
+  "tenant_id",
+  "sku"
+);
+CREATE UNIQUE INDEX "ey_var_combo_uq" on "eyewear_colorway_variants"(
+  "model_id",
+  "colorway_id",
+  "caliber_id",
+  "lens_type"
+);
+CREATE INDEX "ey_var_hangtag_idx" on "eyewear_colorway_variants"(
+  "tenant_id",
+  "hangtag_barcode"
+);
+CREATE INDEX "ey_var_ean_idx" on "eyewear_colorway_variants"(
+  "tenant_id",
+  "ean13"
+);
+CREATE TABLE "eyewear_parametric_bom_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "model_id" varchar not null,
+  "colorway_id" varchar,
+  "caliber_id" varchar,
+  "component_type" varchar not null,
+  "component_code" varchar not null,
+  "description" varchar,
+  "product_id" varchar,
+  "thickness_mm" numeric,
+  "quantity_per_unit" numeric not null default '1',
+  "yield_factor" numeric not null default '1',
+  "unit" varchar not null default 'PCS',
+  "galvanic_finish" varchar,
+  "surface_treatment_ref" varchar,
+  "stock_on_hand" integer,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("model_id") references "eyewear_collection_models"("id") on delete cascade,
+  foreign key("colorway_id") references "eyewear_colorways"("id") on delete cascade,
+  foreign key("caliber_id") references "eyewear_caliber_sizes"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "ey_bom_model_idx" on "eyewear_parametric_bom_rules"(
+  "tenant_id",
+  "model_id"
+);
+CREATE INDEX "ey_bom_map_idx" on "eyewear_parametric_bom_rules"(
+  "model_id",
+  "colorway_id",
+  "caliber_id"
+);
+CREATE TABLE "eyewear_production_lots"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "model_id" varchar not null,
+  "colorway_id" varchar not null,
+  "caliber_id" varchar not null,
+  "lens_type" varchar,
+  "reference" varchar not null,
+  "quantity_planned" integer not null,
+  "quantity_start" integer not null,
+  "quantity_good" integer not null default '0',
+  "quantity_scrap" integer not null default '0',
+  "status" varchar not null default 'IN_PRODUCTION',
+  "current_stage" varchar,
+  "planned_start" date,
+  "eta" date,
+  "requirements" text,
+  "shortfalls" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("model_id") references "eyewear_collection_models"("id") on delete cascade,
+  foreign key("colorway_id") references "eyewear_colorways"("id") on delete cascade,
+  foreign key("caliber_id") references "eyewear_caliber_sizes"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ey_lot_ref_uq" on "eyewear_production_lots"(
+  "tenant_id",
+  "reference"
+);
+CREATE INDEX "ey_lot_status_idx" on "eyewear_production_lots"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "eyewear_lot_stages"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "lot_id" varchar not null,
+  "sequence" integer not null,
+  "stage" varchar not null,
+  "subcontractor_contact_id" varchar,
+  "status" varchar not null default 'PENDING',
+  "quantity_in" integer not null default '0',
+  "quantity_out" integer not null default '0',
+  "scrap_quantity" integer not null default '0',
+  "scrap_percent" numeric not null default '0',
+  "expected_scrap_percent" numeric not null default '0',
+  "expected_end" date,
+  "started_at" datetime,
+  "completed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("lot_id") references "eyewear_production_lots"("id") on delete cascade,
+  foreign key("subcontractor_contact_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ey_stage_seq_uq" on "eyewear_lot_stages"(
+  "lot_id",
+  "sequence"
+);
+CREATE INDEX "ey_stage_wip_idx" on "eyewear_lot_stages"(
+  "tenant_id",
+  "subcontractor_contact_id",
+  "status"
+);
+CREATE TABLE "eyewear_stage_transfers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "lot_id" varchar not null,
+  "from_stage_id" varchar not null,
+  "to_stage_id" varchar,
+  "from_contact_id" varchar,
+  "to_contact_id" varchar,
+  "quantity" integer not null,
+  "scrap_quantity" integer not null default '0',
+  "ddt_type" varchar not null default 'NONE',
+  "ddt_number" varchar,
+  "issued_at" datetime,
+  "notes" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("lot_id") references "eyewear_production_lots"("id") on delete cascade,
+  foreign key("from_stage_id") references "eyewear_lot_stages"("id") on delete cascade,
+  foreign key("to_stage_id") references "eyewear_lot_stages"("id") on delete set null,
+  foreign key("from_contact_id") references "contacts"("id") on delete set null,
+  foreign key("to_contact_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "ey_xfer_lot_idx" on "eyewear_stage_transfers"(
+  "tenant_id",
+  "lot_id"
+);
+CREATE UNIQUE INDEX "ey_xfer_ddt_uq" on "eyewear_stage_transfers"(
+  "tenant_id",
+  "ddt_number"
+);
+CREATE TABLE "eyewear_agent_sample_bags"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "agent_contact_id" varchar,
+  "reference" varchar not null,
+  "agent_name" varchar not null,
+  "campaign" varchar not null,
+  "campaign_year" integer not null,
+  "status" varchar not null default 'OPEN',
+  "assigned_at" datetime,
+  "reconciled_at" datetime,
+  "outlet_warehouse_id" varchar,
+  "missing_resolution" varchar,
+  "invoice_id" varchar,
+  "missing_amount" numeric not null default '0',
+  "commission_deduction" numeric not null default '0',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("agent_contact_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ey_bag_ref_uq" on "eyewear_agent_sample_bags"(
+  "tenant_id",
+  "reference"
+);
+CREATE INDEX "ey_bag_status_idx" on "eyewear_agent_sample_bags"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "eyewear_agent_sample_bag_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "bag_id" varchar not null,
+  "variant_id" varchar not null,
+  "tray_number" integer not null default '1',
+  "barcode" varchar not null,
+  "status" varchar not null default 'IN_CONSIGNMENT',
+  "unit_price" numeric not null default '0',
+  "resolved_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("bag_id") references "eyewear_agent_sample_bags"("id") on delete cascade,
+  foreign key("variant_id") references "eyewear_colorway_variants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ey_bagitem_barcode_uq" on "eyewear_agent_sample_bag_items"(
+  "bag_id",
+  "barcode"
+);
+CREATE INDEX "ey_bagitem_tray_idx" on "eyewear_agent_sample_bag_items"(
+  "tenant_id",
+  "bag_id",
+  "tray_number"
+);
+CREATE TABLE "eyewear_pop_display_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "display_type" varchar not null,
+  "min_quantity" integer not null default '0',
+  "min_amount" numeric,
+  "min_distinct_models" integer,
+  "free_units" integer not null default '1',
+  "product_id" varchar,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ey_pop_code_uq" on "eyewear_pop_display_rules"(
+  "tenant_id",
+  "code"
+);
+CREATE TABLE "eyewear_trade_orders"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customer_contact_id" varchar,
+  "reference" varchar not null,
+  "campaign" varchar,
+  "status" varchar not null default 'SUBMITTED',
+  "total_quantity" integer not null default '0',
+  "total_amount" numeric not null default '0',
+  "pop_assignments" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("customer_contact_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ey_order_ref_uq" on "eyewear_trade_orders"(
+  "tenant_id",
+  "reference"
+);
+CREATE INDEX "ey_order_campaign_idx" on "eyewear_trade_orders"(
+  "tenant_id",
+  "campaign"
+);
+CREATE TABLE "eyewear_trade_order_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "order_id" varchar not null,
+  "variant_id" varchar,
+  "pop_rule_id" varchar,
+  "description" varchar,
+  "quantity" integer not null,
+  "ready_quantity" integer not null default '0',
+  "production_quantity" integer not null default '0',
+  "eta" date,
+  "unit_price" numeric not null default '0',
+  "is_free" tinyint(1) not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("order_id") references "eyewear_trade_orders"("id") on delete cascade,
+  foreign key("variant_id") references "eyewear_colorway_variants"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "ey_oline_order_idx" on "eyewear_trade_order_lines"(
+  "tenant_id",
+  "order_id"
+);
+CREATE TABLE "eyewear_udi_compliance_records"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "model_id" varchar not null,
+  "framework" varchar not null,
+  "standard" varchar not null,
+  "filter_category" integer,
+  "declaration_number" varchar not null,
+  "issued_on" date not null,
+  "declaration" text not null,
+  "udi_labels" text not null,
+  "leaflet" text,
+  "generated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("model_id") references "eyewear_collection_models"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ey_doc_number_uq" on "eyewear_udi_compliance_records"(
+  "tenant_id",
+  "declaration_number"
+);
+CREATE INDEX "ey_doc_model_idx" on "eyewear_udi_compliance_records"(
+  "tenant_id",
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -62732,3 +63160,4 @@ INSERT INTO migrations VALUES(506,'2028_01_17_000100_create_beekeeping_mod296_ta
 INSERT INTO migrations VALUES(507,'2028_01_17_000100_create_olive_mill_mod297_tables',47);
 INSERT INTO migrations VALUES(508,'2028_01_18_000100_create_localization_engine_tables',48);
 INSERT INTO migrations VALUES(509,'2028_01_18_000100_create_ski_school_mod286_tables',49);
+INSERT INTO migrations VALUES(510,'2028_01_19_000100_create_eyewear_mod378_tables',50);
