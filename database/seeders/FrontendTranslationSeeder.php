@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use Database\Seeders\Translations\AcademyFrontendTranslations;
+use Database\Seeders\Translations\GeneralLedgerLocalizationFrontendTranslations;
 use Database\Seeders\Translations\AccountsPayableFrontendTranslations;
 use Database\Seeders\Translations\AccrualsDeferralsFrontendTranslations;
 use Database\Seeders\Translations\AdvancedAuthEnterpriseFrontendTranslations;
@@ -215,6 +216,7 @@ class FrontendTranslationSeeder extends Seeder
             + PayablesFrontendTranslations::all($locale)
             + SwissQrBillSlipFrontendTranslations::all($locale)
             + SwissVatFrontendTranslations::all($locale)
+            + GeneralLedgerLocalizationFrontendTranslations::all($locale)
             + LeaveManagementFrontendTranslations::all($locale)
             + MarketingAutomationFrontendTranslations::all($locale)
             + AccrualsDeferralsFrontendTranslations::all($locale)
