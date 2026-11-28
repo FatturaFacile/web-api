@@ -112,6 +112,7 @@ use Modules\SalesBoundedContext\Providers\SalesBoundedContextServiceProvider;
 use Modules\SDI\Providers\SdiServiceProvider;
 use Modules\ServiceManagement\Providers\ServiceManagementServiceProvider;
 use Modules\ShiftPlanning\Providers\ShiftPlanningServiceProvider;
+use Modules\ElectronicsRepair\Providers\ElectronicsRepairServiceProvider;
 use Modules\SkiOutdoorSchool\Providers\SkiOutdoorSchoolServiceProvider;
 use Modules\StatutoryFinancials\Providers\StatutoryFinancialsServiceProvider;
 use Modules\Subcontracting\Providers\SubcontractingServiceProvider;
@@ -265,6 +266,7 @@ return [
     BondedWarehousesServiceProvider::class,
     OliveMillServiceProvider::class,
     SkiOutdoorSchoolServiceProvider::class,
+    ElectronicsRepairServiceProvider::class,
     ElectronicSignatureServiceProvider::class,
     IntercompanyServiceProvider::class,
     DataResidencyServiceProvider::class,

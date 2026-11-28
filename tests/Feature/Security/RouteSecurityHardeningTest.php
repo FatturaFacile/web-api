@@ -116,6 +116,8 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/visitor-kiosk',
         // Public booking portal of the ski schools (Mod 286): the slug of the school selects the company and only while the portal is switched on, throttled by IP, see SkiSchoolPublicBookingTest.
         'api/v1/ski-school/public',
+        // Public tracking page and quote approval of the repair shops (Mod 396): the unguessable ticket / quote token selects the company, throttled by IP, see ElectronicsRepair QuoteAndPublicPagesTest.
+        'api/v1/erepair/public',
         // Liability waiver of the adventure parks: authenticated by the unguessable token of the booking link (the token selects the tenant), throttled by IP, see AdventureParks\PublicWaiverTest.
         'api/v1/adventure-parks/public',
         // SDI provider webhook: authenticated by the X-Webhook-Secret header (hash_equals, rejected with 401 when unset), see SdiNotificationRequest::authorize().
