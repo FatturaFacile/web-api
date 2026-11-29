@@ -7,6 +7,14 @@ namespace Modules\Wms\Providers;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Wms\Contracts\WmsStockGateway;
+use Modules\Wms\Models\PackingSession;
+use Modules\Wms\Models\PackingStation;
+use Modules\Wms\Models\PickingCart;
+use Modules\Wms\Models\PickingTask;
+use Modules\Wms\Models\PickingTaskLine;
+use Modules\Wms\Models\PickingWave;
+use Modules\Wms\Models\PickingWaveRule;
+use Modules\Wms\Models\ShipmentParcel;
 use Modules\Wms\Models\WmsCrossDockLine;
 use Modules\Wms\Models\WmsCrossDockOrder;
 use Modules\Wms\Models\WmsDockAppointment;
@@ -16,6 +24,10 @@ use Modules\Wms\Models\WmsSlottingRule;
 use Modules\Wms\Models\WmsTask;
 use Modules\Wms\Models\WmsWave;
 use Modules\Wms\Models\WmsWaveRule;
+use Modules\Wms\Picking\Contracts\PickingShipmentGateway;
+use Modules\Wms\Picking\Contracts\PickingStockGateway;
+use Modules\Wms\Picking\Services\DeliveryNotePickingShipmentGateway;
+use Modules\Wms\Picking\Services\InventoryPickingStockGateway;
 use Modules\Wms\Policies\WmsPolicy;
 use Modules\Wms\Services\InventoryWmsStockGateway;
 
@@ -30,6 +42,8 @@ final class WmsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(WmsStockGateway::class, InventoryWmsStockGateway::class);
+        $this->app->bind(PickingStockGateway::class, InventoryPickingStockGateway::class);
+        $this->app->bind(PickingShipmentGateway::class, DeliveryNotePickingShipmentGateway::class);
     }
 
     /**
@@ -39,6 +53,7 @@ final class WmsServiceProvider extends ServiceProvider
     {
         $this->app->booted(function (): void {
             $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
+            $this->loadRoutesFrom(__DIR__.'/../../routes/picking.php');
         });
 
         foreach ([
@@ -51,6 +66,14 @@ final class WmsServiceProvider extends ServiceProvider
             WmsCrossDockOrder::class,
             WmsCrossDockLine::class,
             WmsDockAppointment::class,
+            PickingWaveRule::class,
+            PickingWave::class,
+            PickingTask::class,
+            PickingTaskLine::class,
+            PickingCart::class,
+            PackingStation::class,
+            PackingSession::class,
+            ShipmentParcel::class,
         ] as $model) {
             Gate::policy($model, WmsPolicy::class);
         }
