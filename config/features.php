@@ -76,6 +76,7 @@ return [
         'equine' => env('FEATURE_MODULE_EQUINE'),
         'statistical_surveys' => env('FEATURE_MODULE_STATISTICAL_SURVEYS'),
         'notary' => env('FEATURE_MODULE_NOTARY'),
+        'nutrition' => env('FEATURE_MODULE_NUTRITION'),
         'cutting' => env('FEATURE_MODULE_CUTTING'),
         'solar_om' => env('FEATURE_MODULE_SOLAR_OM'),
         'pool_wellness' => env('FEATURE_MODULE_POOL_WELLNESS'),
