@@ -56,6 +56,7 @@ use Modules\EDocumentNetworks\Providers\EDocumentNetworksServiceProvider;
 use Modules\ElectronicSignature\Providers\ElectronicSignatureServiceProvider;
 use Modules\ElectronicsRepair\Providers\ElectronicsRepairServiceProvider;
 use Modules\EquineVertical\Providers\EquineVerticalServiceProvider;
+use Modules\StatisticalSurveys\Providers\StatisticalSurveysServiceProvider;
 use Modules\Esterometro\Providers\EsterometroServiceProvider;
 use Modules\Events\Providers\EventsServiceProvider;
 use Modules\ExpenseManagement\Providers\ExpenseManagementServiceProvider;
@@ -274,6 +275,7 @@ return [
     EyewearManufacturingServiceProvider::class,
     ElectronicsRepairServiceProvider::class,
     EquineVerticalServiceProvider::class,
+    StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     SolarOmServiceProvider::class,
     PoolWellnessServiceProvider::class,

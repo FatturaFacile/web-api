@@ -70,6 +70,7 @@ final class LodgingRequest extends FormRequest
             'stays.store' => [
                 'guest_name' => ['required', 'string', 'max:160'],
                 'guest_email' => ['nullable', 'email', 'max:190'],
+                'guest_country' => ['nullable', 'string', 'size:2', 'alpha'],
                 'room_type_id' => ['required', 'uuid', $this->ownRow('hosp_room_types')],
                 'rate_plan_id' => ['nullable', 'uuid', $this->ownRow('hosp_rate_plans')],
                 'check_in_date' => ['required', 'date_format:Y-m-d'],

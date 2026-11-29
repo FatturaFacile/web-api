@@ -651,6 +651,16 @@ return [
                 'write' => ['notary.write', 'notary.*'],
             ],
         ],
+        // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
+        // Finance and operations managers write; HR and members only read.
+        'statistical_surveys' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'member'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['statistical_surveys.read', 'statistical_surveys.write', 'statistical_surveys.*'],
+                'write' => ['statistical_surveys.write', 'statistical_surveys.*'],
+            ],
+        ],
         // Solar PV and BESS O&M (Mod 397): plants, digital twin, telemetry, thermography, washing and the regulatory calendar. Operations and field staff
         // write; SolarOmPolicy reserves the generation of invoices and credit notes (the `bill` ability) to owners, administrators and accountants.
         'solar_om' => [

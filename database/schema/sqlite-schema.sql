@@ -34617,6 +34617,7 @@ CREATE TABLE "hosp_stays"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "guest_country" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
@@ -62440,6 +62441,133 @@ CREATE UNIQUE INDEX "norep_dossier_uq" on "notary_repertory_entries" ("dossier_i
 CREATE UNIQUE INDEX "norep_number_uq" on "notary_repertory_entries" ("tenant_id", "notary_code", "series", "year", "repertory_number");
 CREATE INDEX "norep_year_idx" on "notary_repertory_entries" ("tenant_id", "year", "series");
 CREATE UNIQUE INDEX "noseq_scope_uq" on "notary_repertory_sequences" ("tenant_id", "notary_code", "year", "series");
+CREATE TABLE "stat_survey_obligations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "legal_entity_id" varchar,
+  "authority" varchar not null,
+  "survey_code" varchar not null,
+  "periodicity" varchar not null,
+  "reference_year" integer not null,
+  "reference_period" varchar not null,
+  "mandatory_deadline" date not null,
+  "is_sanctionable" tinyint(1) not null default '0',
+  "status" varchar not null default 'PENDING',
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "stat_obl_tenant_auth_year_idx" on "stat_survey_obligations"(
+  "tenant_id",
+  "authority",
+  "reference_year"
+);
+CREATE INDEX "stat_obl_tenant_status_deadline_idx" on "stat_survey_obligations"(
+  "tenant_id",
+  "status",
+  "mandatory_deadline"
+);
+CREATE INDEX "stat_obl_tenant_survey_period_idx" on "stat_survey_obligations"(
+  "tenant_id",
+  "survey_code",
+  "reference_period"
+);
+CREATE TABLE "stat_account_mapping_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "authority" varchar not null,
+  "survey_code" varchar not null,
+  "section_code" varchar not null,
+  "field_code" varchar not null,
+  "source_domain" varchar not null,
+  "source_filter_criteria" text,
+  "aggregation_method" varchar not null,
+  "rounding_rule" varchar not null,
+  "sign_multiplier" integer not null default '1',
+  "is_system_default" tinyint(1) not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "stat_map_tenant_survey_field_idx" on "stat_account_mapping_rules"(
+  "tenant_id",
+  "survey_code",
+  "field_code"
+);
+CREATE INDEX "stat_map_authority_survey_idx" on "stat_account_mapping_rules"(
+  "authority",
+  "survey_code"
+);
+CREATE TABLE "stat_survey_declaration_runs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "obligation_id" varchar not null,
+  "run_number" integer not null,
+  "compiled_at" datetime not null,
+  "compiled_by_user_id" varchar,
+  "export_format" varchar not null,
+  "plausibility_status" varchar not null,
+  "plausibility_results" text,
+  "generated_file_path" varchar,
+  "generated_file_checksum" varchar,
+  "submitted_at" datetime,
+  "protocol_receipt_number" varchar,
+  "receipt_attachment_path" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("obligation_id") references "stat_survey_obligations"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "stat_run_tenant_obl_number_idx" on "stat_survey_declaration_runs"(
+  "tenant_id",
+  "obligation_id",
+  "run_number"
+);
+CREATE TABLE "stat_survey_field_values"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "declaration_run_id" varchar not null,
+  "section_code" varchar not null,
+  "field_code" varchar not null,
+  "field_label_key" varchar not null,
+  "unit" varchar not null default 'COUNT',
+  "sort_order" integer not null default '0',
+  "computed_raw_value" numeric not null default '0',
+  "rounded_official_value" numeric not null default '0',
+  "manual_override_value" numeric,
+  "override_reason" text,
+  "overridden_by" varchar,
+  "overridden_at" datetime,
+  "is_overridden" tinyint(1) not null default '0',
+  "has_plausibility_flag" tinyint(1) not null default '0',
+  "drilldown_lineage" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("declaration_run_id") references "stat_survey_declaration_runs"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "stat_field_tenant_run_section_idx" on "stat_survey_field_values"(
+  "tenant_id",
+  "declaration_run_id",
+  "section_code"
+);
+CREATE INDEX "stat_field_run_code_idx" on "stat_survey_field_values"(
+  "declaration_run_id",
+  "field_code"
+);
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -62954,3 +63082,4 @@ INSERT INTO migrations VALUES(511,'2028_01_19_000100_create_eyewear_mod378_table
 INSERT INTO migrations VALUES(512,'2028_01_19_000100_create_solar_om_mod397_tables',1);
 INSERT INTO migrations VALUES(513,'2028_01_20_000100_create_pool_wellness_mod362_tables',1);
 INSERT INTO migrations VALUES(514,'2028_01_20_000100_create_notary_vertical_mod361_tables',1);
+INSERT INTO migrations VALUES(515,'2028_01_20_000100_create_statistical_surveys_mod360_tables',1);
