@@ -87,12 +87,16 @@ use Database\Seeders\Translations\MesOperatorBoardFrontendTranslations;
 use Database\Seeders\Translations\MobileFeatureTranslations;
 use Database\Seeders\Translations\MobileFrontendTranslations;
 use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
+use Database\Seeders\Translations\NotaryCatalogTranslations;
+use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
 use Database\Seeders\Translations\PassengerTransportFrontendTranslations;
 use Database\Seeders\Translations\PayablesFrontendTranslations;
 use Database\Seeders\Translations\PlmFrontendTranslations;
+use Database\Seeders\Translations\PoolWellnessCatalogTranslations;
+use Database\Seeders\Translations\PoolWellnessUiFrontendTranslations;
 use Database\Seeders\Translations\PreservationFrontendTranslations;
 use Database\Seeders\Translations\PrivacyGovernanceFrontendTranslations;
 use Database\Seeders\Translations\ProductCatalogFrontendTranslations;
@@ -275,6 +279,10 @@ class FrontendTranslationSeeder extends Seeder
             + ElectronicsRepairFrontendTranslations::all($locale)
             + EquineCatalogTranslations::all($locale)
             + EquineUiFrontendTranslations::all($locale)
+            + PoolWellnessCatalogTranslations::all($locale)
+            + PoolWellnessUiFrontendTranslations::all($locale)
+            + NotaryCatalogTranslations::all($locale)
+            + NotaryUiFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + SolarOmFrontendTranslations::all($locale)

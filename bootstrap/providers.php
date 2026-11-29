@@ -56,6 +56,7 @@ use Modules\EDocumentNetworks\Providers\EDocumentNetworksServiceProvider;
 use Modules\ElectronicSignature\Providers\ElectronicSignatureServiceProvider;
 use Modules\ElectronicsRepair\Providers\ElectronicsRepairServiceProvider;
 use Modules\EquineVertical\Providers\EquineVerticalServiceProvider;
+use Modules\StatisticalSurveys\Providers\StatisticalSurveysServiceProvider;
 use Modules\Esterometro\Providers\EsterometroServiceProvider;
 use Modules\Events\Providers\EventsServiceProvider;
 use Modules\ExpenseManagement\Providers\ExpenseManagementServiceProvider;
@@ -92,6 +93,7 @@ use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
 use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
+use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
 use Modules\OliveMillAndGrainMill\Providers\OliveMillServiceProvider;
@@ -101,6 +103,7 @@ use Modules\Planning\Providers\PlanningServiceProvider;
 use Modules\Platform\Identity\Providers\IdentityServiceProvider;
 use Modules\Platform\Providers\PlatformServiceProvider;
 use Modules\Plm\Providers\PlmServiceProvider;
+use Modules\PoolWellness\Providers\PoolWellnessServiceProvider;
 use Modules\PracticeManagement\Providers\PracticeManagementServiceProvider;
 use Modules\Pricing\Providers\PricingServiceProvider;
 use Modules\Procurement\Providers\ProcurementServiceProvider;
@@ -117,7 +120,6 @@ use Modules\ServiceManagement\Providers\ServiceManagementServiceProvider;
 use Modules\ShiftPlanning\Providers\ShiftPlanningServiceProvider;
 use Modules\SkiOutdoorSchool\Providers\SkiOutdoorSchoolServiceProvider;
 use Modules\SolarOm\Providers\SolarOmServiceProvider;
-use Modules\StatisticalSurveys\Providers\StatisticalSurveysServiceProvider;
 use Modules\StatutoryFinancials\Providers\StatutoryFinancialsServiceProvider;
 use Modules\Subcontracting\Providers\SubcontractingServiceProvider;
 use Modules\SubscriptionBilling\Providers\SubscriptionBillingServiceProvider;
@@ -274,7 +276,9 @@ return [
     ElectronicsRepairServiceProvider::class,
     EquineVerticalServiceProvider::class,
     StatisticalSurveysServiceProvider::class,
+    NotaryVerticalServiceProvider::class,
     SolarOmServiceProvider::class,
+    PoolWellnessServiceProvider::class,
     ElectronicSignatureServiceProvider::class,
     IntercompanyServiceProvider::class,
     DataResidencyServiceProvider::class,

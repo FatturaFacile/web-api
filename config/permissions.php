@@ -630,6 +630,27 @@ return [
                 'write' => ['equine.write', 'equine.*'],
             ],
         ],
+        // Swimming pools, wellness centers and water treatment (Mod 362): installations and technical rooms, water chemistry with the Langelier index, dosing, seasonal
+        // contracts, campaigns, visits with van stock deduction and the UNI 10637 / SIA 385/9 self-control register. Finance and operations managers write; field
+        // technicians write the visits and the water logs.
+        'pool_wellness' => [
+            'read' => [...$financeReaders, 'operations_manager', 'service_manager', 'sales', 'technician', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'technician'],
+            'grants' => [
+                'read' => ['pool_wellness.read', 'pool_wellness.write', 'pool_wellness.*'],
+                'write' => ['pool_wellness.write', 'pool_wellness.*'],
+            ],
+        ],
+        // Notary offices (Mod 361): deed dossiers, repertory, MUI, dedicated account L. 147/2013 and Art. 15 billing. Finance and operations managers
+        // write; sales and members read. The escrow release stays inside the module write grant but is blocked by a domain rule (clean transcription).
+        'notary' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'member'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['notary.read', 'notary.write', 'notary.*'],
+                'write' => ['notary.write', 'notary.*'],
+            ],
+        ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
         // Finance and operations managers write; HR and members only read.
         'statistical_surveys' => [

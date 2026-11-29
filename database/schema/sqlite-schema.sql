@@ -62066,6 +62066,381 @@ CREATE INDEX "solar_om_invoices_tenant_id_plant_id_source_type_index" on "solar_
   "source_type"
 );
 
+CREATE TABLE "pool_installations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "installation_type" varchar not null,
+  "customer_id" varchar,
+  "address_line" varchar,
+  "postal_code" varchar,
+  "municipality" varchar,
+  "province_or_canton" varchar,
+  "country" varchar not null default 'IT',
+  "zone" varchar,
+  "latitude" numeric,
+  "longitude" numeric,
+  "default_technician_id" varchar,
+  "crew_label" varchar,
+  "volume_cubic_meters" numeric not null,
+  "surface_square_meters" numeric,
+  "min_depth_m" numeric,
+  "max_depth_m" numeric,
+  "target_water_temperature_celsius" numeric,
+  "lining_type" varchar,
+  "circulation_type" varchar,
+  "spa_features" text,
+  "filter_diameter_mm" integer,
+  "filter_media" varchar,
+  "filter_media_replacement_due" date,
+  "pump_flow_rate_m3h" numeric,
+  "disinfection_system" varchar,
+  "has_heat_pump" tinyint(1) not null default '0',
+  "has_winter_cover" tinyint(1) not null default '0',
+  "has_dosing_control_unit" tinyint(1) not null default '0',
+  "dosing_controller_metadata" text,
+  "standard_profile" varchar not null default 'NONE_PRIVATE',
+  "is_active" tinyint(1) not null default '1',
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  primary key ("id")
+);
+CREATE UNIQUE INDEX "poolinst_code_uq" on "pool_installations"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "poolinst_zone_idx" on "pool_installations"(
+  "tenant_id",
+  "zone"
+);
+CREATE INDEX "poolinst_postal_idx" on "pool_installations"(
+  "tenant_id",
+  "postal_code"
+);
+CREATE INDEX "poolinst_std_idx" on "pool_installations"(
+  "tenant_id",
+  "standard_profile"
+);
+CREATE INDEX "poolinst_type_idx" on "pool_installations"(
+  "tenant_id",
+  "installation_type",
+  "is_active"
+);
+CREATE TABLE "pool_technical_room_assets"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "installation_id" varchar not null,
+  "asset_type" varchar not null,
+  "name" varchar not null,
+  "manufacturer" varchar,
+  "model" varchar,
+  "serial_number" varchar,
+  "installed_on" date,
+  "warranty_expires_on" date,
+  "maintenance_interval_months" integer,
+  "next_maintenance_due" date,
+  "replacement_interval_months" integer,
+  "replacement_due_on" date,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("installation_id") references "pool_installations"("id") on delete cascade,
+  primary key ("id")
+);
+CREATE INDEX "poolasset_inst_idx" on "pool_technical_room_assets"(
+  "tenant_id",
+  "installation_id"
+);
+CREATE INDEX "poolasset_maint_idx" on "pool_technical_room_assets"(
+  "tenant_id",
+  "next_maintenance_due"
+);
+CREATE INDEX "poolasset_serial_idx" on "pool_technical_room_assets"(
+  "tenant_id",
+  "serial_number"
+);
+CREATE TABLE "pool_seasonal_contracts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "installation_id" varchar not null,
+  "customer_id" varchar,
+  "contract_type" varchar not null,
+  "contract_tier" varchar not null default 'STANDARD',
+  "status" varchar not null default 'DRAFT',
+  "season_year" integer not null,
+  "starts_on" date not null,
+  "ends_on" date not null,
+  "price_net" numeric not null default '0',
+  "vat_rate" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "includes_opening" tinyint(1) not null default '1',
+  "includes_winterizing" tinyint(1) not null default '1',
+  "weekly_visits_count" integer not null default '0',
+  "visit_frequency" varchar not null default 'WEEKLY',
+  "shock_treatments_included" integer not null default '0',
+  "chemicals_included" tinyint(1) not null default '0',
+  "bills_extra_consumables" tinyint(1) not null default '1',
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("installation_id") references "pool_installations"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  primary key ("id")
+);
+CREATE UNIQUE INDEX "poolcon_number_uq" on "pool_seasonal_contracts"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "poolcon_inst_idx" on "pool_seasonal_contracts"(
+  "tenant_id",
+  "installation_id",
+  "status"
+);
+CREATE INDEX "poolcon_status_idx" on "pool_seasonal_contracts"(
+  "tenant_id",
+  "status",
+  "season_year"
+);
+CREATE INDEX "poolcon_tier_idx" on "pool_seasonal_contracts"(
+  "tenant_id",
+  "contract_tier"
+);
+CREATE TABLE "pool_chemical_dosing_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "chemical_code" varchar not null,
+  "product_id" varchar,
+  "product_name" varchar,
+  "concentration_percent" numeric not null default '100',
+  "target" varchar not null,
+  "calculation_mode" varchar not null default 'PER_DELTA',
+  "amount_per_m3" numeric not null default '0',
+  "per_delta" numeric not null default '1',
+  "unit" varchar not null default 'G',
+  "priority" integer not null default '100',
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("product_id") references "products"("id") on delete set null,
+  primary key ("id")
+);
+CREATE UNIQUE INDEX "pooldose_code_uq" on "pool_chemical_dosing_rules"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "pooldose_target_idx" on "pool_chemical_dosing_rules"(
+  "tenant_id",
+  "target",
+  "is_active",
+  "priority"
+);
+CREATE TABLE "pool_service_visits"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "installation_id" varchar not null,
+  "contract_id" varchar,
+  "visit_type" varchar not null,
+  "status" varchar not null default 'PLANNED',
+  "scheduled_date" date not null,
+  "completed_at" datetime,
+  "technician_id" varchar,
+  "crew_label" varchar,
+  "checklist" text,
+  "technician_notes" text,
+  "backwash_performed" tinyint(1) not null default '0',
+  "water_makeup_m3" numeric,
+  "photos" text,
+  "van_warehouse_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("installation_id") references "pool_installations"("id") on delete cascade,
+  foreign key("contract_id") references "pool_seasonal_contracts"("id") on delete set null,
+  foreign key("van_warehouse_id") references "warehouses"("id") on delete set null,
+  primary key ("id")
+);
+CREATE UNIQUE INDEX "poolvis_number_uq" on "pool_service_visits"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "poolvis_date_idx" on "pool_service_visits"(
+  "tenant_id",
+  "scheduled_date",
+  "status"
+);
+CREATE INDEX "poolvis_inst_idx" on "pool_service_visits"(
+  "tenant_id",
+  "installation_id",
+  "scheduled_date"
+);
+CREATE INDEX "poolvis_tech_idx" on "pool_service_visits"(
+  "tenant_id",
+  "technician_id",
+  "scheduled_date"
+);
+CREATE INDEX "poolvis_con_idx" on "pool_service_visits"(
+  "tenant_id",
+  "contract_id",
+  "visit_type"
+);
+CREATE TABLE "pool_water_chemistry_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "installation_id" varchar not null,
+  "visit_id" varchar,
+  "logged_at" datetime not null,
+  "source" varchar not null default 'MANUAL',
+  "device_id" varchar,
+  "ph" numeric,
+  "free_chlorine_mg_l" numeric,
+  "total_chlorine_mg_l" numeric,
+  "combined_chlorine_mg_l" numeric,
+  "cyanuric_acid_mg_l" numeric,
+  "total_alkalinity_tac_mg_l" numeric,
+  "calcium_hardness_th_mg_l" numeric,
+  "redox_potential_mv" numeric,
+  "salinity_g_l" numeric,
+  "tds_mg_l" numeric,
+  "tds_estimated" tinyint(1) not null default '0',
+  "water_temperature_celsius" numeric,
+  "ambient_temperature_celsius" numeric,
+  "lsi_value" numeric,
+  "ph_saturation" numeric,
+  "lsi_state" varchar,
+  "compliance_status" varchar,
+  "standard_profile" varchar,
+  "evaluation" text,
+  "operator_id" varchar,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("installation_id") references "pool_installations"("id") on delete cascade,
+  foreign key("visit_id") references "pool_service_visits"("id") on delete set null,
+  primary key ("id")
+);
+CREATE INDEX "poollog_inst_idx" on "pool_water_chemistry_logs"(
+  "tenant_id",
+  "installation_id",
+  "logged_at"
+);
+CREATE INDEX "poollog_status_idx" on "pool_water_chemistry_logs"(
+  "tenant_id",
+  "compliance_status",
+  "logged_at"
+);
+CREATE INDEX "poollog_visit_idx" on "pool_water_chemistry_logs"(
+  "tenant_id",
+  "visit_id"
+);
+CREATE TABLE "pool_service_visit_consumables"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "visit_id" varchar not null,
+  "product_id" varchar,
+  "chemical_code" varchar,
+  "description" varchar not null,
+  "quantity" numeric not null,
+  "unit" varchar not null,
+  "unit_price" numeric not null default '0',
+  "total_net" numeric not null default '0',
+  "from_van_stock" tinyint(1) not null default '0',
+  "billing_status" varchar not null default 'INCLUDED',
+  "invoice_channel" varchar,
+  "vat_rate" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("visit_id") references "pool_service_visits"("id") on delete cascade,
+  foreign key("product_id") references "products"("id") on delete set null,
+  primary key ("id")
+);
+CREATE INDEX "poolcons_visit_idx" on "pool_service_visit_consumables"(
+  "tenant_id",
+  "visit_id"
+);
+CREATE INDEX "poolcons_bill_idx" on "pool_service_visit_consumables"(
+  "tenant_id",
+  "billing_status"
+);
+CREATE TABLE "pool_register_entries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "installation_id" varchar not null,
+  "visit_id" varchar,
+  "entry_type" varchar not null,
+  "recorded_at" datetime not null,
+  "quantity_m3" numeric,
+  "corrective_action_code" varchar,
+  "notes" text,
+  "operator_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("installation_id") references "pool_installations"("id") on delete cascade,
+  foreign key("visit_id") references "pool_service_visits"("id") on delete set null,
+  primary key ("id")
+);
+CREATE INDEX "poolreg_inst_idx" on "pool_register_entries"(
+  "tenant_id",
+  "installation_id",
+  "recorded_at"
+);
+CREATE INDEX "poolreg_type_idx" on "pool_register_entries"(
+  "tenant_id",
+  "entry_type",
+  "recorded_at"
+);
+CREATE TABLE "notary_archive_monthly_returns" ("id" varchar not null, "tenant_id" varchar, "notary_code" varchar not null, "year" integer not null, "month" integer not null, "entries_count" integer not null default '0', "total_declared_value" numeric not null default '0', "total_repertory_fees" numeric not null default '0', "total_archive_tax" numeric not null default '0', "total_cassa" numeric not null default '0', "series_summary" text, "generated_at" datetime not null, "generated_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "notary_billing_documents" ("id" varchar not null, "tenant_id" varchar, "dossier_id" varchar not null, "kind" varchar not null, "channel" varchar not null, "invoice_id" varchar, "currency" varchar not null, "anticipated_total" numeric not null default '0', "taxable_total" numeric not null default '0', "vat_total" numeric not null default '0', "withholding_total" numeric not null default '0', "gross_total" numeric not null default '0', "payable_total" numeric not null default '0', "lines" text, "created_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("dossier_id") references "notary_deed_dossiers"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "notary_dedicated_account_l147_movements" ("id" varchar not null, "tenant_id" varchar, "dossier_id" varchar not null, "contact_id" varchar, "movement_type" varchar not null, "bucket" varchar not null, "account" varchar not null, "direction" varchar not null, "amount" numeric not null, "value_date" date not null, "bank_reference" varchar, "counterparty" varchar, "mui_submission_id" varchar, "escrow_deposit_id" varchar, "payment_group" varchar, "notes" text, "created_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("dossier_id") references "notary_deed_dossiers"("id") on delete cascade, foreign key("contact_id") references "contacts"("id") on delete set null, foreign key("mui_submission_id") references "notary_mui_submissions"("id") on delete set null, primary key ("id"));
+CREATE TABLE "notary_deed_dossiers" ("id" varchar not null, "tenant_id" varchar, "dossier_code" varchar not null, "jurisdiction" varchar not null, "canton" varchar, "category" varchar not null, "status" varchar not null default 'draft', "property_scenario" varchar, "stipulation_at" datetime, "notary_name" varchar not null, "notary_code" varchar not null, "client_contact_id" varchar, "client_is_withholding_agent" tinyint(1) not null default '0', "declared_value" numeric not null default '0', "mortgage_amount" numeric not null default '0', "previous_home_tax_paid" numeric not null default '0', "prezzo_valore" tinyint(1) not null default '0', "acquisition_price" numeric, "investments" numeric, "holding_years" integer, "aml_risk_level" varchar not null default 'low', "aml_score" integer not null default '0', "aml_status" varchar not null default 'pending', "aml_pep" tinyint(1) not null default '0', "aml_high_risk_country" tinyint(1) not null default '0', "aml_complex_structure" tinyint(1) not null default '0', "aml_identity_verified" tinyint(1) not null default '0', "aml_cash_amount" numeric not null default '0', "aml_beneficial_owners" text, "aml_reasons" text, "aml_sos_flagged" tinyint(1) not null default '0', "aml_sos_channel" varchar not null default 'none', "aml_sos_note" text, "aml_assessed_at" datetime, "notes" text, "created_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("client_contact_id") references "contacts"("id") on delete set null, primary key ("id"));
+CREATE TABLE "notary_dossier_assets" ("id" varchar not null, "tenant_id" varchar, "dossier_id" varchar not null, "asset_type" varchar not null, "description" varchar, "foglio" varchar, "particella" varchar, "subalterno" varchar, "cadastral_category" varchar, "cadastral_income" numeric, "is_appurtenance" tinyint(1) not null default '0', "egrid" varchar, "grundbuch_folio" varchar, "zefix_uid" varchar, "declared_price" numeric not null default '0', "cadastral_value" numeric not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("dossier_id") references "notary_deed_dossiers"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "notary_dossier_checklist_items" ("id" varchar not null, "tenant_id" varchar, "dossier_id" varchar not null, "item_type" varchar not null, "status" varchar not null default 'pending', "reference" varchar, "document_date" date, "instrument_kind" varchar, "serial_number" varchar, "bank_name" varchar, "amount" numeric, "notes" text, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("dossier_id") references "notary_deed_dossiers"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "notary_dossier_parties" ("id" varchar not null, "tenant_id" varchar, "dossier_id" varchar not null, "role" varchar not null, "name" varchar not null, "fiscal_code" varchar, "uid" varchar, "is_company" tinyint(1) not null default '0', "civil_status" varchar, "marital_regime" varchar not null default 'not_applicable', "is_pep" tinyint(1) not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("dossier_id") references "notary_deed_dossiers"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "notary_escrow_deposits" ("id" varchar not null, "tenant_id" varchar, "dossier_id" varchar not null, "amount" numeric not null, "beneficiary" varchar not null, "beneficiary_iban" varchar, "status" varchar not null default 'held', "clean_transcription_verified_at" datetime, "released_at" datetime, "released_by" varchar, "interest_accrued" numeric not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("dossier_id") references "notary_deed_dossiers"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "notary_fee_brackets" ("id" varchar not null, "tenant_id" varchar, "jurisdiction" varchar not null, "from_value" numeric not null, "to_value" numeric, "fixed_fee" numeric not null default '0', "percent" numeric not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "notary_mui_submissions" ("id" varchar not null, "tenant_id" varchar, "dossier_id" varchar not null, "status" varchar not null default 'pending_generation', "jurisdiction" varchar not null, "currency" varchar not null, "taxable_base" numeric not null default '0', "registration_tax" numeric not null default '0', "mortgage_tax" numeric not null default '0', "cadastral_tax" numeric not null default '0', "stamp_duty" numeric not null default '0', "mortgage_fee" numeric not null default '0', "substitute_tax" numeric not null default '0', "first_home_credit" numeric not null default '0', "land_registry_fee" numeric not null default '0', "transfer_duty" numeric not null default '0', "stamp_emolument" numeric not null default '0', "real_estate_gain_tax" numeric not null default '0', "total_taxes" numeric not null default '0', "calculation" text, "xml_payload" text, "generated_at" datetime, "transmitted_at" datetime, "registration_number" varchar, "registration_date" date, "transcription_note_number" varchar, "transcription_date" date, "conservatoria" varchar, "transcription_clean" tinyint(1) not null default '0', "cadastral_transfer_reference" varchar, "rejection_reason" text, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("dossier_id") references "notary_deed_dossiers"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "notary_repertory_entries" ("id" varchar not null, "tenant_id" varchar, "dossier_id" varchar not null, "notary_code" varchar not null, "series" varchar not null, "year" integer not null, "repertory_number" integer not null, "collection_number" integer, "entry_date" date not null, "jurisdiction" varchar not null, "legal_nature" varchar not null, "parties_summary" text not null, "declared_value" numeric not null default '0', "repertory_fee" numeric not null default '0', "archive_tax" numeric not null default '0', "cassa_contribution" numeric not null default '0', "cantonal_duties" numeric not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("dossier_id") references "notary_deed_dossiers"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "notary_repertory_sequences" ("id" varchar not null, "tenant_id" varchar, "notary_code" varchar not null, "year" integer not null, "series" varchar not null, "last_number" integer not null default '0', "created_at" datetime, "updated_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
+CREATE UNIQUE INDEX "noarc_period_uq" on "notary_archive_monthly_returns" ("tenant_id", "notary_code", "year", "month");
+CREATE INDEX "noass_dossier_idx" on "notary_dossier_assets" ("dossier_id");
+CREATE INDEX "nobil_dossier_idx" on "notary_billing_documents" ("dossier_id", "kind");
+CREATE INDEX "nochk_type_idx" on "notary_dossier_checklist_items" ("dossier_id", "item_type");
+CREATE INDEX "nodos_category_idx" on "notary_deed_dossiers" ("tenant_id", "category");
+CREATE UNIQUE INDEX "nodos_code_uq" on "notary_deed_dossiers" ("tenant_id", "dossier_code");
+CREATE INDEX "nodos_status_idx" on "notary_deed_dossiers" ("tenant_id", "status");
+CREATE INDEX "noesc_dossier_idx" on "notary_escrow_deposits" ("dossier_id");
+CREATE INDEX "noesc_status_idx" on "notary_escrow_deposits" ("tenant_id", "status");
+CREATE INDEX "nofee_range_idx" on "notary_fee_brackets" ("jurisdiction", "from_value");
+CREATE INDEX "noled_date_idx" on "notary_dedicated_account_l147_movements" ("tenant_id", "value_date");
+CREATE INDEX "noled_dossier_idx" on "notary_dedicated_account_l147_movements" ("tenant_id", "dossier_id", "bucket");
+CREATE INDEX "noled_group_idx" on "notary_dedicated_account_l147_movements" ("payment_group");
+CREATE INDEX "nomui_dossier_idx" on "notary_mui_submissions" ("dossier_id");
+CREATE INDEX "nomui_status_idx" on "notary_mui_submissions" ("tenant_id", "status");
+CREATE INDEX "nopar_role_idx" on "notary_dossier_parties" ("dossier_id", "role");
+CREATE UNIQUE INDEX "norep_dossier_uq" on "notary_repertory_entries" ("dossier_id");
+CREATE UNIQUE INDEX "norep_number_uq" on "notary_repertory_entries" ("tenant_id", "notary_code", "series", "year", "repertory_number");
+CREATE INDEX "norep_year_idx" on "notary_repertory_entries" ("tenant_id", "year", "series");
+CREATE UNIQUE INDEX "noseq_scope_uq" on "notary_repertory_sequences" ("tenant_id", "notary_code", "year", "series");
 CREATE TABLE "stat_survey_obligations"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -62193,7 +62568,6 @@ CREATE INDEX "stat_field_run_code_idx" on "stat_survey_field_values"(
   "declaration_run_id",
   "field_code"
 );
-
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -62706,4 +63080,6 @@ INSERT INTO migrations VALUES(509,'2028_01_19_000100_create_electronics_repair_m
 INSERT INTO migrations VALUES(510,'2028_01_19_000100_create_equine_vertical_mod377_tables',1);
 INSERT INTO migrations VALUES(511,'2028_01_19_000100_create_eyewear_mod378_tables',1);
 INSERT INTO migrations VALUES(512,'2028_01_19_000100_create_solar_om_mod397_tables',1);
-INSERT INTO migrations VALUES(513,'2028_01_20_000100_create_statistical_surveys_mod360_tables',1);
+INSERT INTO migrations VALUES(513,'2028_01_20_000100_create_pool_wellness_mod362_tables',1);
+INSERT INTO migrations VALUES(514,'2028_01_20_000100_create_notary_vertical_mod361_tables',1);
+INSERT INTO migrations VALUES(515,'2028_01_20_000100_create_statistical_surveys_mod360_tables',1);
