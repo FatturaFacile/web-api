@@ -62065,6 +62065,349 @@ CREATE INDEX "solar_om_invoices_tenant_id_plant_id_source_type_index" on "solar_
   "source_type"
 );
 
+CREATE TABLE "pool_installations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "installation_type" varchar not null,
+  "customer_id" varchar,
+  "address_line" varchar,
+  "postal_code" varchar,
+  "municipality" varchar,
+  "province_or_canton" varchar,
+  "country" varchar not null default 'IT',
+  "zone" varchar,
+  "latitude" numeric,
+  "longitude" numeric,
+  "default_technician_id" varchar,
+  "crew_label" varchar,
+  "volume_cubic_meters" numeric not null,
+  "surface_square_meters" numeric,
+  "min_depth_m" numeric,
+  "max_depth_m" numeric,
+  "target_water_temperature_celsius" numeric,
+  "lining_type" varchar,
+  "circulation_type" varchar,
+  "spa_features" text,
+  "filter_diameter_mm" integer,
+  "filter_media" varchar,
+  "filter_media_replacement_due" date,
+  "pump_flow_rate_m3h" numeric,
+  "disinfection_system" varchar,
+  "has_heat_pump" tinyint(1) not null default '0',
+  "has_winter_cover" tinyint(1) not null default '0',
+  "has_dosing_control_unit" tinyint(1) not null default '0',
+  "dosing_controller_metadata" text,
+  "standard_profile" varchar not null default 'NONE_PRIVATE',
+  "is_active" tinyint(1) not null default '1',
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  primary key ("id")
+);
+CREATE UNIQUE INDEX "poolinst_code_uq" on "pool_installations"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "poolinst_zone_idx" on "pool_installations"(
+  "tenant_id",
+  "zone"
+);
+CREATE INDEX "poolinst_postal_idx" on "pool_installations"(
+  "tenant_id",
+  "postal_code"
+);
+CREATE INDEX "poolinst_std_idx" on "pool_installations"(
+  "tenant_id",
+  "standard_profile"
+);
+CREATE INDEX "poolinst_type_idx" on "pool_installations"(
+  "tenant_id",
+  "installation_type",
+  "is_active"
+);
+CREATE TABLE "pool_technical_room_assets"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "installation_id" varchar not null,
+  "asset_type" varchar not null,
+  "name" varchar not null,
+  "manufacturer" varchar,
+  "model" varchar,
+  "serial_number" varchar,
+  "installed_on" date,
+  "warranty_expires_on" date,
+  "maintenance_interval_months" integer,
+  "next_maintenance_due" date,
+  "replacement_interval_months" integer,
+  "replacement_due_on" date,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("installation_id") references "pool_installations"("id") on delete cascade,
+  primary key ("id")
+);
+CREATE INDEX "poolasset_inst_idx" on "pool_technical_room_assets"(
+  "tenant_id",
+  "installation_id"
+);
+CREATE INDEX "poolasset_maint_idx" on "pool_technical_room_assets"(
+  "tenant_id",
+  "next_maintenance_due"
+);
+CREATE INDEX "poolasset_serial_idx" on "pool_technical_room_assets"(
+  "tenant_id",
+  "serial_number"
+);
+CREATE TABLE "pool_seasonal_contracts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "installation_id" varchar not null,
+  "customer_id" varchar,
+  "contract_type" varchar not null,
+  "contract_tier" varchar not null default 'STANDARD',
+  "status" varchar not null default 'DRAFT',
+  "season_year" integer not null,
+  "starts_on" date not null,
+  "ends_on" date not null,
+  "price_net" numeric not null default '0',
+  "vat_rate" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "includes_opening" tinyint(1) not null default '1',
+  "includes_winterizing" tinyint(1) not null default '1',
+  "weekly_visits_count" integer not null default '0',
+  "visit_frequency" varchar not null default 'WEEKLY',
+  "shock_treatments_included" integer not null default '0',
+  "chemicals_included" tinyint(1) not null default '0',
+  "bills_extra_consumables" tinyint(1) not null default '1',
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("installation_id") references "pool_installations"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  primary key ("id")
+);
+CREATE UNIQUE INDEX "poolcon_number_uq" on "pool_seasonal_contracts"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "poolcon_inst_idx" on "pool_seasonal_contracts"(
+  "tenant_id",
+  "installation_id",
+  "status"
+);
+CREATE INDEX "poolcon_status_idx" on "pool_seasonal_contracts"(
+  "tenant_id",
+  "status",
+  "season_year"
+);
+CREATE INDEX "poolcon_tier_idx" on "pool_seasonal_contracts"(
+  "tenant_id",
+  "contract_tier"
+);
+CREATE TABLE "pool_chemical_dosing_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "chemical_code" varchar not null,
+  "product_id" varchar,
+  "product_name" varchar,
+  "concentration_percent" numeric not null default '100',
+  "target" varchar not null,
+  "calculation_mode" varchar not null default 'PER_DELTA',
+  "amount_per_m3" numeric not null default '0',
+  "per_delta" numeric not null default '1',
+  "unit" varchar not null default 'G',
+  "priority" integer not null default '100',
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("product_id") references "products"("id") on delete set null,
+  primary key ("id")
+);
+CREATE UNIQUE INDEX "pooldose_code_uq" on "pool_chemical_dosing_rules"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "pooldose_target_idx" on "pool_chemical_dosing_rules"(
+  "tenant_id",
+  "target",
+  "is_active",
+  "priority"
+);
+CREATE TABLE "pool_service_visits"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "installation_id" varchar not null,
+  "contract_id" varchar,
+  "visit_type" varchar not null,
+  "status" varchar not null default 'PLANNED',
+  "scheduled_date" date not null,
+  "completed_at" datetime,
+  "technician_id" varchar,
+  "crew_label" varchar,
+  "checklist" text,
+  "technician_notes" text,
+  "backwash_performed" tinyint(1) not null default '0',
+  "water_makeup_m3" numeric,
+  "photos" text,
+  "van_warehouse_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("installation_id") references "pool_installations"("id") on delete cascade,
+  foreign key("contract_id") references "pool_seasonal_contracts"("id") on delete set null,
+  foreign key("van_warehouse_id") references "warehouses"("id") on delete set null,
+  primary key ("id")
+);
+CREATE UNIQUE INDEX "poolvis_number_uq" on "pool_service_visits"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "poolvis_date_idx" on "pool_service_visits"(
+  "tenant_id",
+  "scheduled_date",
+  "status"
+);
+CREATE INDEX "poolvis_inst_idx" on "pool_service_visits"(
+  "tenant_id",
+  "installation_id",
+  "scheduled_date"
+);
+CREATE INDEX "poolvis_tech_idx" on "pool_service_visits"(
+  "tenant_id",
+  "technician_id",
+  "scheduled_date"
+);
+CREATE INDEX "poolvis_con_idx" on "pool_service_visits"(
+  "tenant_id",
+  "contract_id",
+  "visit_type"
+);
+CREATE TABLE "pool_water_chemistry_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "installation_id" varchar not null,
+  "visit_id" varchar,
+  "logged_at" datetime not null,
+  "source" varchar not null default 'MANUAL',
+  "device_id" varchar,
+  "ph" numeric,
+  "free_chlorine_mg_l" numeric,
+  "total_chlorine_mg_l" numeric,
+  "combined_chlorine_mg_l" numeric,
+  "cyanuric_acid_mg_l" numeric,
+  "total_alkalinity_tac_mg_l" numeric,
+  "calcium_hardness_th_mg_l" numeric,
+  "redox_potential_mv" numeric,
+  "salinity_g_l" numeric,
+  "tds_mg_l" numeric,
+  "tds_estimated" tinyint(1) not null default '0',
+  "water_temperature_celsius" numeric,
+  "ambient_temperature_celsius" numeric,
+  "lsi_value" numeric,
+  "ph_saturation" numeric,
+  "lsi_state" varchar,
+  "compliance_status" varchar,
+  "standard_profile" varchar,
+  "evaluation" text,
+  "operator_id" varchar,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("installation_id") references "pool_installations"("id") on delete cascade,
+  foreign key("visit_id") references "pool_service_visits"("id") on delete set null,
+  primary key ("id")
+);
+CREATE INDEX "poollog_inst_idx" on "pool_water_chemistry_logs"(
+  "tenant_id",
+  "installation_id",
+  "logged_at"
+);
+CREATE INDEX "poollog_status_idx" on "pool_water_chemistry_logs"(
+  "tenant_id",
+  "compliance_status",
+  "logged_at"
+);
+CREATE INDEX "poollog_visit_idx" on "pool_water_chemistry_logs"(
+  "tenant_id",
+  "visit_id"
+);
+CREATE TABLE "pool_service_visit_consumables"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "visit_id" varchar not null,
+  "product_id" varchar,
+  "chemical_code" varchar,
+  "description" varchar not null,
+  "quantity" numeric not null,
+  "unit" varchar not null,
+  "unit_price" numeric not null default '0',
+  "total_net" numeric not null default '0',
+  "from_van_stock" tinyint(1) not null default '0',
+  "billing_status" varchar not null default 'INCLUDED',
+  "invoice_channel" varchar,
+  "vat_rate" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("visit_id") references "pool_service_visits"("id") on delete cascade,
+  foreign key("product_id") references "products"("id") on delete set null,
+  primary key ("id")
+);
+CREATE INDEX "poolcons_visit_idx" on "pool_service_visit_consumables"(
+  "tenant_id",
+  "visit_id"
+);
+CREATE INDEX "poolcons_bill_idx" on "pool_service_visit_consumables"(
+  "tenant_id",
+  "billing_status"
+);
+CREATE TABLE "pool_register_entries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "installation_id" varchar not null,
+  "visit_id" varchar,
+  "entry_type" varchar not null,
+  "recorded_at" datetime not null,
+  "quantity_m3" numeric,
+  "corrective_action_code" varchar,
+  "notes" text,
+  "operator_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("installation_id") references "pool_installations"("id") on delete cascade,
+  foreign key("visit_id") references "pool_service_visits"("id") on delete set null,
+  primary key ("id")
+);
+CREATE INDEX "poolreg_inst_idx" on "pool_register_entries"(
+  "tenant_id",
+  "installation_id",
+  "recorded_at"
+);
+CREATE INDEX "poolreg_type_idx" on "pool_register_entries"(
+  "tenant_id",
+  "entry_type",
+  "recorded_at"
+);
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -62577,3 +62920,4 @@ INSERT INTO migrations VALUES(509,'2028_01_19_000100_create_electronics_repair_m
 INSERT INTO migrations VALUES(510,'2028_01_19_000100_create_equine_vertical_mod377_tables',1);
 INSERT INTO migrations VALUES(511,'2028_01_19_000100_create_eyewear_mod378_tables',1);
 INSERT INTO migrations VALUES(512,'2028_01_19_000100_create_solar_om_mod397_tables',1);
+INSERT INTO migrations VALUES(513,'2028_01_20_000100_create_pool_wellness_mod362_tables',1);
