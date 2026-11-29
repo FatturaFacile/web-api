@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\GreenCare\Http\Requests;
 
+use App\Models\Tenant;
 use Closure;
 use Modules\GreenCare\Domain\Compliance\ComplianceStrategyResolver;
 use Modules\GreenCare\Models\GreenSpaceSite;
@@ -42,7 +43,7 @@ final class SaveWasteSlipRequest extends GreenCareRequest
             $resolver = new ComplianceStrategyResolver;
             $siteId = $this->input('site_id');
             $site = is_string($siteId) ? GreenSpaceSite::query()->find($siteId) : null;
-            $jurisdiction = $site->jurisdiction ?? $resolver->normalize((string) (\App\Models\Tenant::query()->find($this->tenantId())->country ?? 'IT'));
+            $jurisdiction = $site->jurisdiction ?? $resolver->normalize((string) (Tenant::query()->find($this->tenantId())->country ?? 'IT'));
 
             if (! $resolver->for($jurisdiction)->isValidWasteCode((string) $value)) {
                 $fail((string) __('green_care.validation.waste_code', ['jurisdiction' => $jurisdiction]));

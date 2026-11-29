@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Inventory\Services;
 
 use App\Models\DeliveryNote;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\Inventory\Enums\TraceabilityEventType;

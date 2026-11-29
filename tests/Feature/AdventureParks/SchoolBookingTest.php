@@ -12,7 +12,7 @@ require_once __DIR__.'/AdventureParksSupport.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    apSetUp($this);
+    adventureParksSetUp($this);
     $this->workshops = collect($this->getJson(AP_API.'/workshops')->assertOk()->json('data'))->pluck('id', 'code');
 });
 

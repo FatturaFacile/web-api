@@ -10,7 +10,7 @@ require_once __DIR__.'/AdventureParksSupport.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    apSetUp($this);
+    adventureParksSetUp($this);
     $this->slot = apSlot($this, '10:00', '12:00');
 });
 

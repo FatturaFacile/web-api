@@ -39,6 +39,7 @@ use Modules\AdventureParks\Exceptions\AdventureParksException;
  * @property Carbon|null $next_inspection_due_date
  * @property string $status
  * @property string|null $notes
+ * @property string|null $updated_by
  */
 final class PpeAsset extends BaseEnterpriseModel
 {
@@ -166,7 +167,7 @@ final class PpeAsset extends BaseEnterpriseModel
         }
 
         $this->status = PpeStatus::InUse->value;
-        $this->first_use_date ??= $date->copy()->startOfDay();
+        $this->first_use_date ??= Carbon::instance($date)->startOfDay();
     }
 
     /**
@@ -191,7 +192,7 @@ final class PpeAsset extends BaseEnterpriseModel
      */
     public function applyInspection(InspectionType $type, InspectionOutcome $outcome, CarbonInterface $on, ?CarbonInterface $nextDue = null): void
     {
-        $this->last_inspection_date = $on->copy()->startOfDay();
+        $this->last_inspection_date = Carbon::instance($on)->startOfDay();
 
         if ($outcome === InspectionOutcome::Fail) {
             if ($this->statusEnum() !== PpeStatus::Decommissioned) {
@@ -205,7 +206,7 @@ final class PpeAsset extends BaseEnterpriseModel
             return;
         }
 
-        $this->next_inspection_due_date = ($nextDue ?? $on->copy()->addMonths((int) config('adventure_parks.annual_inspection_months', 12)))->copy()->startOfDay();
+        $this->next_inspection_due_date = Carbon::instance($nextDue ?? $on->copy()->addMonths((int) config('adventure_parks.annual_inspection_months', 12)))->startOfDay();
 
         if (in_array($this->statusEnum(), [PpeStatus::MaintenanceRequired, PpeStatus::ExpiredBlocked], true)) {
             $this->status = $this->isLifespanExpiredOn($on) ? PpeStatus::ExpiredBlocked->value : PpeStatus::Available->value;

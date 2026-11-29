@@ -8,7 +8,7 @@ use Modules\DairyCheeseManufacturing\Models\PricingGrid;
 
 require_once __DIR__.'/DairyCheeseSupport.php';
 
-beforeEach(fn () => dcSetUp($this));
+beforeEach(fn () => dairyCheeseSetUp($this));
 
 /**
  * 3,090 kg delivered in May (1,000 l and 2,000 l at 1.03), one analysis with 4.2 % fat and 150,000 SCC, and a vat of 1,000 l
