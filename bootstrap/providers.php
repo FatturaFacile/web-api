@@ -92,6 +92,7 @@ use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
 use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
+use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
 use Modules\OliveMillAndGrainMill\Providers\OliveMillServiceProvider;
@@ -272,6 +273,7 @@ return [
     EyewearManufacturingServiceProvider::class,
     ElectronicsRepairServiceProvider::class,
     EquineVerticalServiceProvider::class,
+    NotaryVerticalServiceProvider::class,
     SolarOmServiceProvider::class,
     ElectronicSignatureServiceProvider::class,
     IntercompanyServiceProvider::class,

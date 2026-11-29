@@ -187,6 +187,8 @@ class DatabaseSeeder extends Seeder
             ElectronicsRepairReferenceSeeder::class,
             EquineVerticalDictionarySeeder::class,
             EquineDemoAndReferenceDataSeeder::class,
+            NotaryVerticalDictionarySeeder::class,
+            NotaryDemoAndReferenceDataSeeder::class,
         ]);
     }
 }
