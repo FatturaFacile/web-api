@@ -129,6 +129,7 @@
             "Modules\\EyewearManufacturing\\": "modules/92_EyewearManufacturing/src/",
             "Modules\\ElectronicsRepair\\": "modules/92_ElectronicsRepair/src/",
             "Modules\\EquineVertical\\": "modules/92_EquineVertical/src/",
+            "Modules\\CuttingOptimizer\\": "modules/93_CuttingOptimizer/src/",
             "Modules\\SolarOm\\": "modules/92_SolarOm/src/",
             "Modules\\StatisticalSurveys\\": "modules/93_StatisticalSurveys/src/",
             "Modules\\PoolWellness\\": "modules/93_PoolWellness/src/",

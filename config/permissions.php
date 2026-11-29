@@ -620,6 +620,16 @@ return [
                 'write' => ['erepair.write', 'erepair.*'],
             ],
         ],
+        // 1D / 2D cutting stock and nesting optimizer (Mod 359): jobs, demand, stock profiles, WMS reusable remnants, solving and shop-floor execution.
+        // Finance and operations managers plan; production roles (technician, member) execute the cuts.
+        'cutting' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'technician', 'member'],
+            'grants' => [
+                'read' => ['cutting.read', 'cutting.write', 'cutting.*'],
+                'write' => ['cutting.write', 'cutting.*'],
+            ],
+        ],
         // Equine veterinary clinics, riding schools and stables (Mod 377): equine dossier, DPA / antidoping medication, PPE, farrier, reproduction, cryo tank, stable and syndicate billing.
         // Finance and operations managers write; the clinic staff roles write the clinical records; sales and HR read.
         'equine' => [

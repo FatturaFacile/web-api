@@ -186,6 +186,7 @@ class DatabaseSeeder extends Seeder
             EyewearReferenceSeeder::class,
             ElectronicsRepairReferenceSeeder::class,
             EquineVerticalDictionarySeeder::class,
+            CuttingOptimizerDictionarySeeder::class,
             EquineDemoAndReferenceDataSeeder::class,
             PoolWellnessDictionarySeeder::class,
             PoolWellnessDemoAndReferenceDataSeeder::class,
