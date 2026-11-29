@@ -157,7 +157,7 @@ final readonly class LocationTopologyService
      * Lays out a zone: aisles A01.., racks R01.., shelves S01.. and bins B01.. in one transaction. Existing barcodes are
      * refused up front, so the batch either creates everything or nothing.
      *
-     * @param  array{zone_code: string, zone_name?: ?string, zone_type?: ?string, aisles: int, racks: int, shelves: int, bins: int, max_weight_kg?: mixed, max_volume_cbm?: mixed, max_quantity?: mixed, length_cm?: mixed, width_cm?: mixed, height_cm?: mixed, spacing?: mixed}  $spec
+     * @param  array{zone_code: string, zone_name?: ?string, zone_type?: ?string, aisles: int, racks: int, shelves: int, bins: int, max_weight_kg?: mixed, max_volume_cbm?: mixed, max_quantity?: mixed, length_cm?: mixed, width_cm?: mixed, height_cm?: mixed, spacing?: mixed, storage_type?: ?string, min_temp_c?: mixed, max_temp_c?: mixed, is_hazmat_allowed?: bool, abc_velocity_class?: ?string, max_handling_units?: ?int}  $spec
      * @return list<WarehouseBin>
      *
      * @throws StockRuleViolation when the layout is too large or collides with an existing barcode
@@ -213,6 +213,14 @@ final readonly class LocationTopologyService
                     'coord_x' => $slot['x'],
                     'coord_y' => $slot['y'],
                     'coord_z' => $slot['z'],
+                    'level_number' => (int) substr($shelf, 1),
+                    'bay_number' => (int) substr($bin, 1),
+                    'storage_type' => $spec['storage_type'] ?? null,
+                    'min_temp_c' => $spec['min_temp_c'] ?? null,
+                    'max_temp_c' => $spec['max_temp_c'] ?? null,
+                    'is_hazmat_allowed' => (bool) ($spec['is_hazmat_allowed'] ?? false),
+                    'abc_velocity_class' => $spec['abc_velocity_class'] ?? null,
+                    'max_handling_units' => $spec['max_handling_units'] ?? null,
                 ]);
             }
 

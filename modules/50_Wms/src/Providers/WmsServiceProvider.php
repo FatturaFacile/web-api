@@ -7,6 +7,10 @@ namespace Modules\Wms\Providers;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Wms\Contracts\WmsStockGateway;
+use Modules\Wms\Enterprise\Models\WmsCarrierManifest;
+use Modules\Wms\Enterprise\Models\WmsCarrierService;
+use Modules\Wms\Enterprise\Models\WmsLoadUnit;
+use Modules\Wms\Enterprise\Models\WmsShipment;
 use Modules\Wms\Models\PackingSession;
 use Modules\Wms\Models\PackingStation;
 use Modules\Wms\Models\PickingCart;
@@ -54,6 +58,7 @@ final class WmsServiceProvider extends ServiceProvider
         $this->app->booted(function (): void {
             $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
             $this->loadRoutesFrom(__DIR__.'/../../routes/picking.php');
+            $this->loadRoutesFrom(__DIR__.'/../../routes/enterprise.php');
         });
 
         foreach ([
@@ -74,6 +79,10 @@ final class WmsServiceProvider extends ServiceProvider
             PackingStation::class,
             PackingSession::class,
             ShipmentParcel::class,
+            WmsLoadUnit::class,
+            WmsCarrierService::class,
+            WmsShipment::class,
+            WmsCarrierManifest::class,
         ] as $model) {
             Gate::policy($model, WmsPolicy::class);
         }
