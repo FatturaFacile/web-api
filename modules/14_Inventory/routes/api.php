@@ -31,6 +31,7 @@ use Modules\Inventory\Http\Controllers\StockPackingController;
 use Modules\Inventory\Http\Controllers\StockPickListController;
 use Modules\Inventory\Http\Controllers\StockQuantController;
 use Modules\Inventory\Http\Controllers\StockReservationController;
+use Modules\Inventory\Http\Controllers\StockSerialController;
 use Modules\Inventory\Http\Controllers\StockValuationController;
 use Modules\Inventory\Http\Controllers\TransferOrderController;
 use Modules\Inventory\Http\Controllers\WarehouseController;
@@ -161,9 +162,30 @@ Route::prefix('api/v1/inventory')
         Route::patch('lots/{id}', [StockLotController::class, 'update'])->name('inventory.lots.update');
         Route::post('lots/{id}/components', [StockLotController::class, 'addComponent'])->name('inventory.lots.components.store');
         Route::get('lots/{id}/traceability', [StockLotController::class, 'traceability'])->name('inventory.lots.traceability');
+        Route::get('lots/{id}/graph', [StockLotController::class, 'graph'])->name('inventory.lots.graph');
+        Route::post('lots/{id}/coa', [StockLotController::class, 'uploadCoa'])->name('inventory.lots.coa.upload');
+        Route::get('lots/{id}/coa', [StockLotController::class, 'downloadCoa'])->name('inventory.lots.coa.download');
         Route::post('lots/{id}/quarantine', [StockLotController::class, 'quarantine'])->name('inventory.lots.quarantine');
+        Route::post('lots/{id}/block', [StockLotController::class, 'block'])->name('inventory.lots.block');
         Route::post('lots/{id}/release', [StockLotController::class, 'release'])->name('inventory.lots.release');
+        Route::get('lots/{id}/recall/export', [StockLotController::class, 'exportRecall'])->name('inventory.lots.recall.export');
         Route::get('availability', [StockLotController::class, 'availability'])->name('inventory.availability');
+
+        // 9d. Serial Numbers: Registry, Warranty, Compliance Block & Genealogy (Mod 053)
+        Route::get('serials', [StockSerialController::class, 'index'])->name('inventory.serials.index');
+        Route::post('serials', [StockSerialController::class, 'store'])->name('inventory.serials.store');
+        Route::get('serials/warranty-lookup', [StockSerialController::class, 'warrantyLookup'])->name('inventory.serials.warranty-lookup');
+        Route::get('serials/{id}', [StockSerialController::class, 'show'])->name('inventory.serials.show');
+        Route::patch('serials/{id}', [StockSerialController::class, 'update'])->name('inventory.serials.update');
+        Route::post('serials/{id}/block', [StockSerialController::class, 'block'])->name('inventory.serials.block');
+        Route::post('serials/{id}/quarantine', [StockSerialController::class, 'quarantine'])->name('inventory.serials.quarantine');
+        Route::post('serials/{id}/release', [StockSerialController::class, 'release'])->name('inventory.serials.release');
+        Route::get('serials/{id}/graph', [StockSerialController::class, 'graph'])->name('inventory.serials.graph');
+        Route::get('serials/{id}/recall', [StockSerialController::class, 'recallReport'])->name('inventory.serials.recall-report');
+        Route::patch('serials/{id}/warranty', [StockSerialController::class, 'updateWarranty'])->name('inventory.serials.warranty.update');
+
+        // 9e. DDT Genealogy Entrypoint
+        Route::get('traceability/ddt/{deliveryNoteId}/graph', [StockLotController::class, 'ddtGraph'])->name('inventory.traceability.ddt.graph');
 
         // 10. Valuation (FIFO / AVCO / Standard Costing) and KPIs
         Route::get('valuation/summary', [StockValuationController::class, 'summary'])->name('inventory.valuation.summary');

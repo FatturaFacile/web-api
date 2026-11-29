@@ -18,16 +18,22 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Modules\Invoicing\Models\DeclarationOfIntent;
+use Modules\Platform\Localization\Infrastructure\Eloquent\FreezesDocumentLocale;
 
 /**
  * @property Carbon $date
  * @property array<string, mixed>|null $sdi_vehicle
  * @property array<string, mixed>|null $sdi_extra
  * @property Carbon|null $due_date
+ * @property string|null $ebill_status
+ * @property string|null $ebill_transmission_id
+ * @property Carbon|null $ebill_last_event_at
+ * @property string|null $locale
  */
 class Invoice extends Model implements AuditableEntityInterface
 {
     use BelongsToTenant, HasFactory, HasFiscalAmounts, HasUuids, ProtectsIssuedInvoice, SoftDeletes;
+    use FreezesDocumentLocale;
     use HasImmutableAuditTrail;
 
     protected bool $auditTrackReads = true;
@@ -140,6 +146,7 @@ class Invoice extends Model implements AuditableEntityInterface
             'total_tax' => 'decimal:2',
             'total_gross' => 'decimal:2',
             'rounding_amount' => 'decimal:2',
+            'ebill_last_event_at' => 'datetime',
             'split_payment' => 'boolean',
             'sdi_excluded' => 'boolean',
             'reverse_charge' => 'boolean',

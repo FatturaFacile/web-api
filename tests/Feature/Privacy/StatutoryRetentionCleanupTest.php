@@ -65,6 +65,7 @@ const SCHEDULE_CLEANUPS = [
     'sdi:expire-pa-deadlines' => 'status change only',
     'document-trust:verify-preservation' => 'verification only, disposal is manual',
     'Enterprise\EventBus\Jobs\MaintainOutboxLifecycleJob' => 'outbox archive copies (open question)',
+    'observability:prune' => 'diagnostics only (slow queries, endpoint samples, connector probes): technical data, no business or statutory record',
 ];
 
 const SCHEDULE_NON_CLEANUPS = [
@@ -72,7 +73,7 @@ const SCHEDULE_NON_CLEANUPS = [
     'webhooks:dispatch-overdue', 'treasury:open-banking-sync', 'invoices:send-reminders', 'ecommerce:sync-orders', 'sdi:poll', 'Enterprise\EventBus\Jobs\RelayOutboxEventsJob',
     'Modules\Treasury\Currency\Infrastructure\Jobs\SyncDailyRatesJob', 'Modules\Treasury\Currency\Infrastructure\Jobs\SyncEstvMonthlyRatesJob', 'Modules\Treasury\Currency\Infrastructure\Jobs\ReverseRevaluationsJob',
     'workflow:webhooks', 'workflow:timeouts', 'workflow:reminders', 'crm:activity-reminders', 'esm:sla-breaches', 'esm:support-mailboxes', 'esm:contract-renewals',
-    'forecasting:train-payment-models', 'forecasting:refresh-liquidity', 'liquidity:evaluate-alerts', 'forecasting:generate-sku-demand', 'ai-cognitive:nightly-scoring',
+    'forecasting:train-payment-models', 'forecasting:refresh-liquidity', 'liquidity:evaluate-alerts', 'crisis-monitoring:compute', 'olive-mill:send-reminders', 'nutrition:send-followup-reminders', 'forecasting:generate-sku-demand', 'ai-cognitive:nightly-scoring',
     'inventory:reorder-rules', 'inventory:valuation', 'procurement:expiring-contracts', 'procurement:supplier-otif', 'procurement:overdue-order-reminders', 'procurement:invoice-matching', 'hr:expiring-certifications', 'hse:check-expirations', 'tender:scan-alerts',
     'eam:expiring-coverage', 'hr:leave-accruals', 'subscriptions:metered-usage', 'manufacturing:mrp', 'manufacturing:forecast',
     'associations:fee-reminders', 'associations:renewal-reminders', 'associations:certificate-alerts', 'associations:volunteer-alerts',
@@ -82,7 +83,8 @@ const SCHEDULE_NON_CLEANUPS = [
     'contracts:expire-signature-requests', 'signatures:lifecycle', 'facility:release-no-shows', 'facility:generate-inspections', 'hospitality:release-expired-blocks',
     'practice:expire-fee-proposals', 'communication:due-campaigns', 'subscriptions:indexation',
     'exports:run-scheduled', 'business-intelligence:run-snapshots', 'marketplace:check-health', 'supplier-portal:alert-expiring-documents',
-    'crm:process-automation', 'esm:loaners:scan-overdue', 'billing:process-recurring', 'audit:archive-worm', 'mfg:mes-shift-instances', 'projects:evm-snapshots',
+    'crm:process-automation', 'ebill:poll-pending-statuses', 'esm:loaners:scan-overdue', 'billing:process-recurring', 'audit:archive-worm', 'mfg:mes-shift-instances', 'projects:evm-snapshots',
+    'observability:probe-connectors', 'erepair:unclaimed-reminders',
 ];
 
 beforeEach(function (): void {

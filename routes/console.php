@@ -26,6 +26,7 @@ use Modules\Contracts\Jobs\ExpireSignatureRequestsJob;
 use Modules\Contracts\Jobs\ProcessContractDeadlinesJob;
 use Modules\CRM\Jobs\SendCrmActivityRemindersJob;
 use Modules\Customs\Jobs\RetrieveAssessmentDecisionsJob;
+use Modules\Distribution\Jobs\RunDistributionPlanningJob;
 use Modules\Documents\Jobs\AnchorPreservationChainJob;
 use Modules\Documents\Jobs\ApplyDocumentRetentionJob;
 use Modules\DocumentTrust\Jobs\VerifyPreservationPackagesJob;
@@ -93,6 +94,9 @@ if (config('backup.schedule.check_hourly', true)) {
     Schedule::command('tenants:backup-check')->hourly()->withoutOverlapping()->onOneServer();
 }
 Schedule::command('subscriptions:process')->dailyAt('02:00')->withoutOverlapping()->onOneServer();
+// Observability (Mod 202): synthetic probes of the CH/IT institutional services, and the retention of the diagnostics tables.
+Schedule::command('observability:probe-connectors')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command('observability:prune')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
 // Movements of the open banking consents (PSD2 / SIX bLink) imported as bank statements (idempotent).
 Schedule::command('treasury:open-banking-sync')->dailyAt('06:15')->withoutOverlapping()->onOneServer();
 
@@ -108,6 +112,12 @@ Schedule::command('general-ledger:run-scheduled')->dailyAt('02:30')->withoutOver
 Schedule::command('forecasting:train-payment-models')->dailyAt('03:00')->withoutOverlapping()->onOneServer();
 Schedule::command('forecasting:refresh-liquidity')->dailyAt('03:20')->withoutOverlapping()->onOneServer();
 Schedule::command('liquidity:evaluate-alerts')->dailyAt('06:30')->withoutOverlapping()->onOneServer();
+// Corporate crisis monitoring (Mod 357): the daily rolling DSCR / CCII / Art. 725 CO snapshot, after the liquidity alerts.
+Schedule::command('crisis-monitoring:compute')->dailyAt('06:45')->withoutOverlapping()->onOneServer();
+// Olive oil mills (Mod 297): the hopper SMS reminder of the slots that start within the lead time.
+Schedule::command('olive-mill:send-reminders')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+// Nutrition practice (Mod 270): the WhatsApp / e-mail reminder of the follow-up visits that approach (a visit date is reminded once).
+Schedule::command('nutrition:send-followup-reminders')->dailyAt('08:30')->withoutOverlapping()->onOneServer();
 Schedule::command('forecasting:generate-sku-demand')->dailyAt('03:40')->withoutOverlapping()->onOneServer();
 // Analytics: daily KPI snapshots (the day that just ended) first, then the scheduled report exports.
 Schedule::command('analytics:refresh-kpi-snapshots')->dailyAt('01:10')->withoutOverlapping()->onOneServer();
@@ -150,6 +160,7 @@ Schedule::command('demo:reset')->everyThirtyMinutes()->withoutOverlapping()->onO
 Schedule::job(new RelayOutboxEventsJob)->everyMinute()->withoutOverlapping()->onOneServer();
 Schedule::job(new MaintainOutboxLifecycleJob)->dailyAt('03:15')->withoutOverlapping()->onOneServer();
 Schedule::command('crm:process-automation')->hourly()->withoutOverlapping()->onOneServer();
+Schedule::command('erepair:unclaimed-reminders')->dailyAt('09:30')->withoutOverlapping()->onOneServer();
 Schedule::command('budgeting:reconcile-commitments')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
 
 $forEachTenant = static fn (string $name, Closure $job): CallbackEvent => Schedule::call(
@@ -272,6 +283,9 @@ $completenessTenantJob('franchise-network:maintenance', static fn (Tenant $tenan
 $completenessTenantJob('franchise-network:royalties', static fn (Tenant $tenant): object => new CalculateRoyaltiesJob($tenant->id))->monthlyOn(2, '04:00');
 $completenessTenantJob('franchise-network:benchmark', static fn (Tenant $tenant): object => new SnapshotBenchmarksJob($tenant->id))->monthlyOn(3, '04:30');
 
+// Distribution planning (Issue #271): nightly weekly DRP over eight weeks with the replenishment and balancing proposals.
+$completenessTenantJob('distribution:drp-run', static fn (Tenant $tenant): object => new RunDistributionPlanningJob($tenant->id))->dailyAt('02:30');
+
 // Passenger transport (Mod 176): follows the flights of the airport transfers and moves the pickup to the real arrival.
 Schedule::command('passenger-transport:track-flights')->everyTenMinutes()->withoutOverlapping()->onOneServer();
 
@@ -281,6 +295,13 @@ Schedule::command('returns:scan-overdue-replacements')->dailyAt('07:45')->withou
 // Customer satisfaction (Mod 245): sends the due survey invitations and schedules the semi-annual relationship survey of the active clients.
 Schedule::command('surveys:process-dispatches')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('surveys:enqueue-semi-annual')->dailyAt('06:30')->withoutOverlapping()->onOneServer();
+
+// Swiss eBill (Mod 025): polling fallback of the SIX Paynet / PostFinance webhooks for companies behind a firewall; also re-queues lost deliveries.
+Schedule::command('ebill:poll-pending-statuses')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
+// Foreign VAT refund (Mod 227): 60/30/15 day alerts before the peremptory deadlines of 30 June (ESTV) and 30 September (EU / Italy), expiring mandates and certificates.
+Schedule::command('foreign-vat:deadline-alerts')->dailyAt('07:00')->withoutOverlapping()->onOneServer();
+// Italian Esterometro & Reverse Charge (Mod 027): daily check for TD16-TD28 15th-of-following-month deadlines.
+Schedule::command('esterometro:check-deadlines')->dailyAt('07:30')->withoutOverlapping()->onOneServer();
 // Corporate conventions (Mod 358): expires the conventions and beneficiary passes past their end date.
 Schedule::command('corporate-conventions:expire')->dailyAt('01:15')->withoutOverlapping()->onOneServer();
 

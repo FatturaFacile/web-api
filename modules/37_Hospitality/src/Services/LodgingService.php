@@ -124,6 +124,7 @@ final class LodgingService
                 'number' => $this->nextNumber((string) $type->tenant_id),
                 'guest_name' => $data['guest_name'],
                 'guest_email' => $data['guest_email'] ?? null,
+                'guest_country' => isset($data['guest_country']) ? strtoupper((string) $data['guest_country']) : null,
                 'room_type_id' => $type->id,
                 'rate_plan_id' => $quote['rate_plan_id'],
                 'check_in_date' => $from,

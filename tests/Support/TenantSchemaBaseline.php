@@ -21,7 +21,11 @@ final class TenantSchemaBaseline
      * @var list<string>
      */
     public const GLOBAL_TABLES = [
+        'erepair_tac_models',
         'abac_rules',
+        'fin_cndcec_ateco_thresholds',
+        'fin_cnc_practical_test_tiers',
+        'fin_public_creditor_thresholds',
         'sfs_account_mappings',
         'sfs_line_definitions',
         'sfs_ratio_definitions',
@@ -99,6 +103,7 @@ final class TenantSchemaBaseline
         'region_translations',
         'regions',
         'rp_local_holidays',
+        'self_invoice_classification_rules',
         'shipping_carriers',
         'swiss_vat_tax_codes',
         'task_status_translations',

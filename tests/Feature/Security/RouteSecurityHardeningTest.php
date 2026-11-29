@@ -86,6 +86,8 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/report-downloads',
         'api/v1/system/bootstrap-support',
         'api/v1/translations',
+        // i18n dictionary (Mod 002): public like the translations above, the tenant counts only for a signed-in member, see Localization\DictionaryEndpointTest.
+        'api/v1/i18n/dictionary',
         // MES Core integration (issue #184): a service caller authenticated by an HMAC signature bound to the tenants of its key (VerifyMesSignature), see Manufacturing\MesSignatureTest.
         'api/v1/manufacturing/mes-sync',
         'api/v1/manufacturing/mes-feedback',
@@ -112,6 +114,12 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/childcare-family',
         // Reception tablets: authenticated by the per-kiosk hashed secret, which selects the tenant, see Visitors\VisitorManagementTest.
         'api/v1/visitor-kiosk',
+        // Public booking portal of the ski schools (Mod 286): the slug of the school selects the company and only while the portal is switched on, throttled by IP, see SkiSchoolPublicBookingTest.
+        'api/v1/ski-school/public',
+        // Public tracking page and quote approval of the repair shops (Mod 396): the unguessable ticket / quote token selects the company, throttled by IP, see ElectronicsRepair QuoteAndPublicPagesTest.
+        'api/v1/erepair/public',
+        // Liability waiver of the adventure parks: authenticated by the unguessable token of the booking link (the token selects the tenant), throttled by IP, see AdventureParks\PublicWaiverTest.
+        'api/v1/adventure-parks/public',
         // SDI provider webhook: authenticated by the X-Webhook-Secret header (hash_equals, rejected with 401 when unset), see SdiNotificationRequest::authorize().
         'api/v1/sdi/webhook',
         // Stored export download: authenticated by the signature of the URL (signed, expiring), see the `signed` middleware of the DataExport module.

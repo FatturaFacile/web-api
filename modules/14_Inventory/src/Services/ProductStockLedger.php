@@ -85,7 +85,13 @@ final readonly class ProductStockLedger
                 ->whereNull('deleted_at')
                 ->where('stock_item_id', $item->id)
                 ->whereIn('warehouse_bin_id', $binIds)
-                ->where(static fn ($lot) => $lot->whereNull('lot_id')->orWhereNotIn('lot_id', StockLot::withoutGlobalScopes()->where('is_quarantined', true)->select('id')))
+                ->where(static fn ($lot) => $lot->whereNull('lot_id')->orWhereNotIn('lot_id', StockLot::withoutGlobalScopes()
+                    ->where(static function ($restricted): void {
+                        $restricted->where('is_quarantined', true)
+                            ->orWhereIn('compliance_status', ['quarantine', 'blocked', 'expired'])
+                            ->orWhereDate('expiration_date', '<', today()->toDateString());
+                    })
+                    ->select('id')))
                 ->orderBy('id')
                 ->lockForUpdate()
                 ->get()

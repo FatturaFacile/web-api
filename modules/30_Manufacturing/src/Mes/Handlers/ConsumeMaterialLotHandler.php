@@ -6,6 +6,7 @@ namespace Modules\Manufacturing\Mes\Handlers;
 
 use Enterprise\EventBus\Services\EventDispatcher;
 use Modules\Inventory\Models\StockLot;
+use Modules\Inventory\Services\ComplianceStatusGuard;
 use Modules\Manufacturing\Enums\PhaseAction;
 use Modules\Manufacturing\Events\MesMaterialLotConsumedEvent;
 use Modules\Manufacturing\Exceptions\ManufacturingOperationException;
@@ -57,6 +58,9 @@ final class ConsumeMaterialLotHandler extends PhaseCommandHandler
             $line = $this->componentLine($phase, $command->mfgItemId);
             $item = MfgItem::query()->where('tenant_id', $command->tenantId)->findOrFail($line->mfg_item_id);
             $lot = $this->resolveLot($item, $lotCode);
+            if ($lot instanceof StockLot) {
+                app(ComplianceStatusGuard::class)->assertLotUsable($lot, null, 'production_consume');
+            }
 
             $remaining = Money::sub($line->required_quantity, $line->consumed_quantity);
             if (Money::compare($quantity, $remaining) > 0 && ! $command->overConsumptionConfirmed) {
