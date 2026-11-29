@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Modules\Inventory\Services;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Modules\Inventory\Contracts\DoubleEntryMovementServiceInterface;
 use Modules\Inventory\Contracts\StockValuationServiceInterface;
 use Modules\Inventory\DTOs\StockTransferDTO;
+use Modules\Inventory\Enums\TraceabilityEventType;
 use Modules\Inventory\Exceptions\StockRuleViolation;
 use Modules\Inventory\Models\StockItem;
 use Modules\Inventory\Models\StockLot;
 use Modules\Inventory\Models\StockMovement;
 use Modules\Inventory\Models\StockSerialNumber;
+use Modules\Inventory\Models\StockTraceabilityLink;
 use Modules\Inventory\Models\Warehouse;
 use Modules\Inventory\Models\WarehouseBin;
 
@@ -86,14 +89,50 @@ final readonly class SupplierReceiptStockService
                     throw new StockRuleViolation("Serial number [{$serial}] of item [{$item->sku}] already exists.");
                 }
 
-                StockSerialNumber::create([
+                $serialRecord = StockSerialNumber::create([
                     'tenant_id' => $item->tenant_id,
                     'company_id' => $item->company_id,
                     'stock_item_id' => $item->id,
                     'serial_number' => $serial,
                     'status' => 'in_stock',
+                    'compliance_status' => $quarantine ? 'quarantine' : 'released',
                     'current_warehouse_bin_id' => $bin->id,
                     'lot_id' => $lot?->id,
+                ]);
+
+                if (Schema::hasTable('stock_traceability_links')) {
+                    StockTraceabilityLink::create([
+                        'tenant_id' => $item->tenant_id,
+                        'company_id' => $item->company_id,
+                        'event_type' => TraceabilityEventType::Inbound->value,
+                        'child_lot_id' => $lot?->id,
+                        'child_serial_id' => $serialRecord->id,
+                        'stock_item_id' => $item->id,
+                        'quantity' => 1,
+                        'uom' => (string) ($item->uom ?? 'PCE'),
+                        'destination_bin_id' => $bin->id,
+                        'goods_receipt_id' => $receiptId,
+                        'supplier_id' => $supplierId,
+                        'stock_movement_id' => $movement->id,
+                        'occurred_at' => now(),
+                    ]);
+                }
+            }
+
+            if ($lot !== null && $serialNumbers === [] && Schema::hasTable('stock_traceability_links')) {
+                StockTraceabilityLink::create([
+                    'tenant_id' => $item->tenant_id,
+                    'company_id' => $item->company_id,
+                    'event_type' => TraceabilityEventType::Inbound->value,
+                    'child_lot_id' => $lot->id,
+                    'stock_item_id' => $item->id,
+                    'quantity' => (float) $quantity,
+                    'uom' => (string) ($item->uom ?? 'PCE'),
+                    'destination_bin_id' => $bin->id,
+                    'goods_receipt_id' => $receiptId,
+                    'supplier_id' => $supplierId,
+                    'stock_movement_id' => $movement->id,
+                    'occurred_at' => now(),
                 ]);
             }
 

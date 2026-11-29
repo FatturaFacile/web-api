@@ -170,9 +170,14 @@ final class StockAllocationPlanner
             ->whereColumn('stock_quants.quantity_on_hand', '>', 'stock_quants.quantity_reserved')
             ->where(function (Builder|\Illuminate\Database\Query\Builder $lot) use ($item): void {
                 $lot->whereNull('stock_quants.lot_id')->orWhere(function ($usable) use ($item): void {
-                    $usable->where('l.is_quarantined', false)->where(function ($expiry) use ($item): void {
-                        $expiry->whereNull('l.expiration_date')->orWhereDate('l.expiration_date', '>=', $this->earliestAcceptableExpiry($item));
-                    });
+                    $usable->where('l.is_quarantined', false)
+                        ->where(function ($status): void {
+                            $status->whereNull('l.compliance_status')
+                                ->orWhere('l.compliance_status', 'released');
+                        })
+                        ->where(function ($expiry) use ($item): void {
+                            $expiry->whereNull('l.expiration_date')->orWhereDate('l.expiration_date', '>=', $this->earliestAcceptableExpiry($item));
+                        });
                 });
             });
 
