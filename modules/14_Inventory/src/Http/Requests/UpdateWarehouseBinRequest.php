@@ -40,6 +40,12 @@ final class UpdateWarehouseBinRequest extends FormRequest
             'height_cm' => ['sometimes', 'nullable', 'numeric', 'gt:0'],
             'allow_mixed_skus' => ['sometimes', 'boolean'],
             'allow_mixed_lots' => ['sometimes', 'boolean'],
+            'storage_type' => ['sometimes', 'string', Rule::in(WarehouseBin::STORAGE_TYPES)],
+            'min_temp_c' => ['sometimes', 'nullable', 'numeric', 'between:-80,80'],
+            'max_temp_c' => ['sometimes', 'nullable', 'numeric', 'between:-80,80'],
+            'is_hazmat_allowed' => ['sometimes', 'boolean'],
+            'abc_velocity_class' => ['sometimes', 'nullable', 'string', 'in:A,B,C'],
+            'max_handling_units' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:1000'],
         ];
     }
 }

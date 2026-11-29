@@ -21,6 +21,9 @@ final class WarehouseBin extends BaseEnterpriseModel
     /** Bin types putaway may place stock into. */
     public const array PUTAWAY_BIN_TYPES = ['storage', 'picking', 'bulk'];
 
+    /** Physical storage equipment of a bin (the WMS enterprise map and putaway read it). */
+    public const array STORAGE_TYPES = ['pallet_rack', 'flow_rack', 'cantilever', 'floor_bulk', 'bin_box', 'staging_lane'];
+
     protected $table = 'warehouse_bins';
 
     protected function casts(): array
@@ -39,6 +42,10 @@ final class WarehouseBin extends BaseEnterpriseModel
             'width_cm' => 'decimal:2',
             'height_cm' => 'decimal:2',
             'pick_sequence' => 'integer',
+            'min_temp_c' => 'decimal:1',
+            'max_temp_c' => 'decimal:1',
+            'is_hazmat_allowed' => 'boolean',
+            'max_handling_units' => 'integer',
         ];
     }
 

@@ -21,7 +21,7 @@ final class WarehouseLocationService
      * The bin type defaults to the one its zone suggests (a quarantine zone holds quarantine bins, a shipping zone
      * shipping bins, ...), storage otherwise.
      *
-     * @param  array{zone_code: string, zone_name?: ?string, zone_type?: ?string, aisle_code: string, rack_code: string, shelf_code?: ?string, bin_code: string, barcode: string, pick_sequence?: ?int, max_weight_kg?: mixed, max_volume_cbm?: mixed, max_quantity?: mixed, bin_type?: ?string, coord_x?: mixed, coord_y?: mixed, coord_z?: mixed, length_cm?: mixed, width_cm?: mixed, height_cm?: mixed, allow_mixed_skus?: bool, allow_mixed_lots?: bool}  $location
+     * @param  array{zone_code: string, zone_name?: ?string, zone_type?: ?string, aisle_code: string, rack_code: string, shelf_code?: ?string, bin_code: string, barcode: string, pick_sequence?: ?int, max_weight_kg?: mixed, max_volume_cbm?: mixed, max_quantity?: mixed, bin_type?: ?string, coord_x?: mixed, coord_y?: mixed, coord_z?: mixed, length_cm?: mixed, width_cm?: mixed, height_cm?: mixed, allow_mixed_skus?: bool, allow_mixed_lots?: bool, storage_type?: ?string, min_temp_c?: mixed, max_temp_c?: mixed, is_hazmat_allowed?: bool, abc_velocity_class?: ?string, max_handling_units?: ?int, level_number?: ?int, bay_number?: ?int}  $location
      */
     public function addBin(Warehouse $warehouse, array $location): WarehouseBin
     {
@@ -62,6 +62,15 @@ final class WarehouseLocationService
                 'max_volume_cbm' => $location['max_volume_cbm'] ?? null,
                 'max_quantity' => $location['max_quantity'] ?? null,
                 'bin_type' => $location['bin_type'] ?? self::binTypeOfZone((string) $zone->zone_type),
+                'storage_type' => $location['storage_type'] ?? 'pallet_rack',
+                'min_temp_c' => $location['min_temp_c'] ?? null,
+                'max_temp_c' => $location['max_temp_c'] ?? null,
+                'is_hazmat_allowed' => $location['is_hazmat_allowed'] ?? false,
+                'abc_velocity_class' => $location['abc_velocity_class'] ?? null,
+                'max_handling_units' => $location['max_handling_units'] ?? null,
+                'aisle_code' => $aisle->code,
+                'level_number' => $location['level_number'] ?? null,
+                'bay_number' => $location['bay_number'] ?? null,
             ]);
         });
     }

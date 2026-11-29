@@ -29175,6 +29175,12 @@ CREATE TABLE "warehouse_bins"(
   "level_number" integer,
   "walk_sequence" integer,
   "is_pickable" tinyint(1) not null default '1',
+  "storage_type" varchar not null default 'pallet_rack',
+  "min_temp_c" numeric,
+  "max_temp_c" numeric,
+  "is_hazmat_allowed" tinyint(1) not null default '0',
+  "abc_velocity_class" varchar,
+  "max_handling_units" integer,
   foreign key("warehouse_rack_id") references "warehouse_racks"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -63672,6 +63678,209 @@ CREATE INDEX "stock_traceability_links_stock_movement_id_index" on "stock_tracea
 CREATE INDEX "stock_traceability_links_occurred_at_index" on "stock_traceability_links"(
   "occurred_at"
 );
+CREATE TABLE "wms_load_units"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar not null,
+  "bin_id" varchar,
+  "parent_load_unit_id" varchar,
+  "lpn" varchar not null,
+  "sscc" varchar,
+  "container_type" varchar not null default 'euro_pallet',
+  "status" varchar not null default 'created',
+  "tare_weight_kg" numeric not null default '0',
+  "max_weight_kg" numeric,
+  "length_cm" numeric,
+  "width_cm" numeric,
+  "height_cm" numeric,
+  "seal_number" varchar,
+  "is_hazmat" tinyint(1) not null default '0',
+  "notes" text,
+  "sealed_at" datetime,
+  "shipped_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  foreign key("bin_id") references "warehouse_bins"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "wms_load_units_tenant_id_lpn_unique" on "wms_load_units"(
+  "tenant_id",
+  "lpn"
+);
+CREATE UNIQUE INDEX "wms_load_units_tenant_id_sscc_unique" on "wms_load_units"(
+  "tenant_id",
+  "sscc"
+);
+CREATE INDEX "wms_load_units_tenant_id_warehouse_id_status_index" on "wms_load_units"(
+  "tenant_id",
+  "warehouse_id",
+  "status"
+);
+CREATE INDEX "wms_load_units_tenant_id_bin_id_index" on "wms_load_units"(
+  "tenant_id",
+  "bin_id"
+);
+CREATE INDEX "wms_load_units_tenant_id_parent_load_unit_id_index" on "wms_load_units"(
+  "tenant_id",
+  "parent_load_unit_id"
+);
+CREATE TABLE "wms_load_unit_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "load_unit_id" varchar not null,
+  "stock_item_id" varchar not null,
+  "lot_id" varchar,
+  "quantity" numeric not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("load_unit_id") references "wms_load_units"("id") on delete cascade,
+  foreign key("stock_item_id") references "stock_items"("id") on delete cascade,
+  foreign key("lot_id") references "stock_lots"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "wms_load_unit_items_tenant_id_load_unit_id_index" on "wms_load_unit_items"(
+  "tenant_id",
+  "load_unit_id"
+);
+CREATE INDEX "wms_load_unit_items_tenant_id_stock_item_id_index" on "wms_load_unit_items"(
+  "tenant_id",
+  "stock_item_id"
+);
+CREATE TABLE "wms_carrier_services"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "shipping_carrier_id" varchar not null,
+  "code" varchar not null,
+  "name" varchar not null,
+  "cutoff_time" time,
+  "volumetric_divisor" integer not null default '5000',
+  "max_weight_kg" numeric,
+  "transit_days" integer,
+  "tracking_url_template" varchar,
+  "currency" varchar not null default 'CHF',
+  "rate_card" text,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("shipping_carrier_id") references "shipping_carriers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "wms_carrier_services_tenant_id_code_unique" on "wms_carrier_services"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "wms_carrier_services_tenant_id_shipping_carrier_id_index" on "wms_carrier_services"(
+  "tenant_id",
+  "shipping_carrier_id"
+);
+CREATE TABLE "wms_carrier_manifests"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar not null,
+  "shipping_carrier_id" varchar not null,
+  "manifest_number" varchar not null,
+  "manifest_date" date not null,
+  "status" varchar not null default 'open',
+  "shipments_count" integer not null default '0',
+  "parcels_count" integer not null default '0',
+  "total_weight_kg" numeric not null default '0',
+  "closed_at" datetime,
+  "closed_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  foreign key("shipping_carrier_id") references "shipping_carriers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "wms_carrier_manifests_tenant_id_manifest_number_unique" on "wms_carrier_manifests"(
+  "tenant_id",
+  "manifest_number"
+);
+CREATE INDEX "wms_carrier_manifests_tenant_id_warehouse_id_shipping_carrier_id_manifest_date_index" on "wms_carrier_manifests"(
+  "tenant_id",
+  "warehouse_id",
+  "shipping_carrier_id",
+  "manifest_date"
+);
+CREATE TABLE "wms_shipments"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar not null,
+  "carrier_service_id" varchar not null,
+  "dock_door_id" varchar,
+  "manifest_id" varchar,
+  "picking_wave_id" varchar,
+  "shipment_number" varchar not null,
+  "status" varchar not null default 'draft',
+  "recipient" text,
+  "destination_country" varchar,
+  "rate_zone" varchar,
+  "tracking_number" varchar,
+  "parcels_count" integer not null default '0',
+  "pallets_count" integer not null default '0',
+  "gross_weight_kg" numeric not null default '0',
+  "volumetric_weight_kg" numeric not null default '0',
+  "chargeable_weight_kg" numeric not null default '0',
+  "estimated_cost" numeric,
+  "waybill_data" text,
+  "label_content" text,
+  "planned_at" datetime,
+  "dispatched_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  foreign key("carrier_service_id") references "wms_carrier_services"("id") on delete cascade,
+  foreign key("dock_door_id") references "wms_dock_doors"("id") on delete set null,
+  foreign key("manifest_id") references "wms_carrier_manifests"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "wms_shipments_tenant_id_shipment_number_unique" on "wms_shipments"(
+  "tenant_id",
+  "shipment_number"
+);
+CREATE INDEX "wms_shipments_tenant_id_warehouse_id_status_index" on "wms_shipments"(
+  "tenant_id",
+  "warehouse_id",
+  "status"
+);
+CREATE INDEX "wms_shipments_tenant_id_manifest_id_index" on "wms_shipments"(
+  "tenant_id",
+  "manifest_id"
+);
+CREATE TABLE "wms_shipment_load_units"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "shipment_id" varchar not null,
+  "load_unit_id" varchar not null,
+  "weight_kg" numeric not null default '0',
+  "volumetric_weight_kg" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("shipment_id") references "wms_shipments"("id") on delete cascade,
+  foreign key("load_unit_id") references "wms_load_units"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "wms_shipment_load_units_tenant_id_shipment_id_index" on "wms_shipment_load_units"(
+  "tenant_id",
+  "shipment_id"
+);
+CREATE INDEX "wms_shipment_load_units_tenant_id_load_unit_id_index" on "wms_shipment_load_units"(
+  "tenant_id",
+  "load_unit_id"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -64191,3 +64400,4 @@ INSERT INTO migrations VALUES(515,'2028_01_20_000100_create_statistical_surveys_
 INSERT INTO migrations VALUES(516,'2028_01_20_000100_create_cutting_optimizer_mod359_tables',1);
 INSERT INTO migrations VALUES(517,'2028_01_21_000100_create_wms_wave_picking_mod056_tables',2);
 INSERT INTO migrations VALUES(518,'2028_01_21_000100_enhance_lot_serial_traceability_mod053_tables',2);
+INSERT INTO migrations VALUES(519,'2028_01_25_000100_create_wms_enterprise_load_units_and_dispatch_tables',3);
