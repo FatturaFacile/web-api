@@ -630,6 +630,17 @@ return [
                 'write' => ['equine.write', 'equine.*'],
             ],
         ],
+        // Swimming pools, wellness centers and water treatment (Mod 362): installations and technical rooms, water chemistry with the Langelier index, dosing, seasonal
+        // contracts, campaigns, visits with van stock deduction and the UNI 10637 / SIA 385/9 self-control register. Finance and operations managers write; field
+        // technicians write the visits and the water logs.
+        'pool_wellness' => [
+            'read' => [...$financeReaders, 'operations_manager', 'service_manager', 'sales', 'technician', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'technician'],
+            'grants' => [
+                'read' => ['pool_wellness.read', 'pool_wellness.write', 'pool_wellness.*'],
+                'write' => ['pool_wellness.write', 'pool_wellness.*'],
+            ],
+        ],
         // Solar PV and BESS O&M (Mod 397): plants, digital twin, telemetry, thermography, washing and the regulatory calendar. Operations and field staff
         // write; SolarOmPolicy reserves the generation of invoices and credit notes (the `bill` ability) to owners, administrators and accountants.
         'solar_om' => [
