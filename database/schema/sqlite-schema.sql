@@ -29144,6 +29144,11 @@ CREATE TABLE "warehouse_bins"(
   "allow_mixed_lots" tinyint(1) not null default '1',
   "block_reason" varchar,
   "full_path_code" varchar,
+  "aisle_code" varchar,
+  "bay_number" integer,
+  "level_number" integer,
+  "walk_sequence" integer,
+  "is_pickable" tinyint(1) not null default '1',
   foreign key("warehouse_rack_id") references "warehouse_racks"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -62064,7 +62069,6 @@ CREATE INDEX "solar_om_invoices_tenant_id_plant_id_source_type_index" on "solar_
   "plant_id",
   "source_type"
 );
-
 CREATE TABLE "pool_installations"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -62107,16 +62111,14 @@ CREATE TABLE "pool_installations"(
   "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("customer_id") references "contacts"("id") on delete set null,
-  primary key ("id")
+  primary key("id")
 );
 CREATE UNIQUE INDEX "poolinst_code_uq" on "pool_installations"(
   "tenant_id",
   "code"
 );
-CREATE INDEX "poolinst_zone_idx" on "pool_installations"(
-  "tenant_id",
-  "zone"
-);
+CREATE INDEX "poolinst_zone_idx" on "pool_installations"("tenant_id",
+"zone");
 CREATE INDEX "poolinst_postal_idx" on "pool_installations"(
   "tenant_id",
   "postal_code"
@@ -62151,7 +62153,7 @@ CREATE TABLE "pool_technical_room_assets"(
   "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("installation_id") references "pool_installations"("id") on delete cascade,
-  primary key ("id")
+  primary key("id")
 );
 CREATE INDEX "poolasset_inst_idx" on "pool_technical_room_assets"(
   "tenant_id",
@@ -62194,7 +62196,7 @@ CREATE TABLE "pool_seasonal_contracts"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("installation_id") references "pool_installations"("id") on delete cascade,
   foreign key("customer_id") references "contacts"("id") on delete set null,
-  primary key ("id")
+  primary key("id")
 );
 CREATE UNIQUE INDEX "poolcon_number_uq" on "pool_seasonal_contracts"(
   "tenant_id",
@@ -62234,7 +62236,7 @@ CREATE TABLE "pool_chemical_dosing_rules"(
   "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("product_id") references "products"("id") on delete set null,
-  primary key ("id")
+  primary key("id")
 );
 CREATE UNIQUE INDEX "pooldose_code_uq" on "pool_chemical_dosing_rules"(
   "tenant_id",
@@ -62271,7 +62273,7 @@ CREATE TABLE "pool_service_visits"(
   foreign key("installation_id") references "pool_installations"("id") on delete cascade,
   foreign key("contract_id") references "pool_seasonal_contracts"("id") on delete set null,
   foreign key("van_warehouse_id") references "warehouses"("id") on delete set null,
-  primary key ("id")
+  primary key("id")
 );
 CREATE UNIQUE INDEX "poolvis_number_uq" on "pool_service_visits"(
   "tenant_id",
@@ -62332,7 +62334,7 @@ CREATE TABLE "pool_water_chemistry_logs"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("installation_id") references "pool_installations"("id") on delete cascade,
   foreign key("visit_id") references "pool_service_visits"("id") on delete set null,
-  primary key ("id")
+  primary key("id")
 );
 CREATE INDEX "poollog_inst_idx" on "pool_water_chemistry_logs"(
   "tenant_id",
@@ -62369,7 +62371,7 @@ CREATE TABLE "pool_service_visit_consumables"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("visit_id") references "pool_service_visits"("id") on delete cascade,
   foreign key("product_id") references "products"("id") on delete set null,
-  primary key ("id")
+  primary key("id")
 );
 CREATE INDEX "poolcons_visit_idx" on "pool_service_visit_consumables"(
   "tenant_id",
@@ -62396,7 +62398,7 @@ CREATE TABLE "pool_register_entries"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("installation_id") references "pool_installations"("id") on delete cascade,
   foreign key("visit_id") references "pool_service_visits"("id") on delete set null,
-  primary key ("id")
+  primary key("id")
 );
 CREATE INDEX "poolreg_inst_idx" on "pool_register_entries"(
   "tenant_id",
@@ -62408,6 +62410,398 @@ CREATE INDEX "poolreg_type_idx" on "pool_register_entries"(
   "entry_type",
   "recorded_at"
 );
+CREATE TABLE "picking_wave_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar not null,
+  "name" varchar not null,
+  "code" varchar not null,
+  "is_active" tinyint(1) not null default '1',
+  "priority" integer not null default '100',
+  "carrier_ids" text,
+  "cutoff_time" time,
+  "delivery_priority" varchar not null default 'all',
+  "shipping_zone" varchar,
+  "country_codes" text,
+  "postal_code_prefixes" text,
+  "single_line_only" tinyint(1) not null default '0',
+  "max_orders_per_wave" integer,
+  "max_lines_per_wave" integer,
+  "max_total_weight_kg" numeric,
+  "default_picking_strategy" varchar not null default 'wave',
+  "auto_release" tinyint(1) not null default '0',
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "picking_wave_rules_tenant_id_warehouse_id_is_active_index" on "picking_wave_rules"(
+  "tenant_id",
+  "warehouse_id",
+  "is_active"
+);
+CREATE INDEX "picking_wave_rules_tenant_id_code_index" on "picking_wave_rules"(
+  "tenant_id",
+  "code"
+);
+CREATE TABLE "picking_carts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar not null,
+  "code" varchar not null,
+  "barcode" varchar not null,
+  "slot_count" integer not null,
+  "status" varchar not null default 'available',
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "picking_carts_tenant_id_warehouse_id_status_index" on "picking_carts"(
+  "tenant_id",
+  "warehouse_id",
+  "status"
+);
+CREATE INDEX "picking_carts_tenant_id_barcode_index" on "picking_carts"(
+  "tenant_id",
+  "barcode"
+);
+CREATE TABLE "picking_waves"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar not null,
+  "wave_number" varchar not null,
+  "rule_id" varchar,
+  "strategy" varchar not null default 'wave',
+  "status" varchar not null default 'draft',
+  "carrier_id" varchar,
+  "cart_id" varchar,
+  "staging_bin_id" varchar,
+  "cutoff_at" datetime,
+  "planned_start_at" datetime,
+  "released_at" datetime,
+  "started_at" datetime,
+  "completed_at" datetime,
+  "total_orders" integer not null default '0',
+  "total_lines" integer not null default '0',
+  "total_units" numeric not null default '0',
+  "total_weight_kg" numeric not null default '0',
+  "estimated_walk_distance_meters" numeric not null default '0',
+  "baseline_walk_distance_meters" numeric not null default '0',
+  "distance_saved_percent" numeric not null default '0',
+  "assigned_user_id" varchar,
+  "created_by" varchar,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  foreign key("rule_id") references "picking_wave_rules"("id") on delete set null,
+  foreign key("cart_id") references "picking_carts"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "picking_waves_tenant_id_warehouse_id_status_index" on "picking_waves"(
+  "tenant_id",
+  "warehouse_id",
+  "status"
+);
+CREATE INDEX "picking_waves_tenant_id_wave_number_index" on "picking_waves"(
+  "tenant_id",
+  "wave_number"
+);
+CREATE INDEX "picking_waves_tenant_id_assigned_user_id_status_index" on "picking_waves"(
+  "tenant_id",
+  "assigned_user_id",
+  "status"
+);
+CREATE TABLE "picking_cart_slots"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "picking_cart_id" varchar not null,
+  "slot_number" integer not null,
+  "slot_code" varchar not null,
+  "barcode" varchar not null,
+  "current_wave_order_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("picking_cart_id") references "picking_carts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "picking_cart_slots_picking_cart_id_slot_number_unique" on "picking_cart_slots"(
+  "picking_cart_id",
+  "slot_number"
+);
+CREATE INDEX "picking_cart_slots_tenant_id_barcode_index" on "picking_cart_slots"(
+  "tenant_id",
+  "barcode"
+);
+CREATE TABLE "picking_wave_orders"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "picking_wave_id" varchar not null,
+  "sales_order_id" varchar not null,
+  "sequence_no" integer not null default '1',
+  "tote_barcode" varchar,
+  "cart_slot_code" varchar,
+  "picking_cart_slot_id" varchar,
+  "status" varchar not null default 'pending',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("picking_wave_id") references "picking_waves"("id") on delete cascade,
+  foreign key("sales_order_id") references "sales_orders"("id") on delete cascade,
+  foreign key("picking_cart_slot_id") references "picking_cart_slots"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "picking_wave_orders_picking_wave_id_sales_order_id_unique" on "picking_wave_orders"(
+  "picking_wave_id",
+  "sales_order_id"
+);
+CREATE INDEX "picking_wave_orders_tenant_id_sales_order_id_status_index" on "picking_wave_orders"(
+  "tenant_id",
+  "sales_order_id",
+  "status"
+);
+CREATE INDEX "picking_wave_orders_tenant_id_tote_barcode_index" on "picking_wave_orders"(
+  "tenant_id",
+  "tote_barcode"
+);
+CREATE TABLE "picking_tasks"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "picking_wave_id" varchar not null,
+  "warehouse_id" varchar not null,
+  "zone_id" varchar,
+  "handoff_sequence" integer not null default '1',
+  "assigned_user_id" varchar,
+  "status" varchar not null default 'pending',
+  "total_lines" integer not null default '0',
+  "estimated_walk_distance_meters" numeric not null default '0',
+  "started_at" datetime,
+  "completed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("picking_wave_id") references "picking_waves"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "picking_tasks_tenant_id_picking_wave_id_handoff_sequence_index" on "picking_tasks"(
+  "tenant_id",
+  "picking_wave_id",
+  "handoff_sequence"
+);
+CREATE INDEX "picking_tasks_tenant_id_assigned_user_id_status_index" on "picking_tasks"(
+  "tenant_id",
+  "assigned_user_id",
+  "status"
+);
+CREATE TABLE "picking_task_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "picking_task_id" varchar not null,
+  "picking_wave_id" varchar not null,
+  "sales_order_id" varchar,
+  "sales_order_item_id" varchar,
+  "product_id" varchar,
+  "stock_item_id" varchar,
+  "variant_id" varchar,
+  "lot_id" varchar,
+  "serial_number" varchar,
+  "source_location_id" varchar,
+  "target_cart_slot_id" varchar,
+  "route_sequence" integer not null default '0',
+  "step_distance_meters" numeric not null default '0',
+  "quantity_requested" numeric not null,
+  "quantity_picked" numeric not null default '0',
+  "quantity_short" numeric not null default '0',
+  "short_reason" varchar,
+  "status" varchar not null default 'pending',
+  "picked_by_user_id" varchar,
+  "picked_at" datetime,
+  "adjustment_reference" varchar,
+  "stock_movement_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("picking_task_id") references "picking_tasks"("id") on delete cascade,
+  foreign key("picking_wave_id") references "picking_waves"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "picking_task_lines_tenant_id_picking_task_id_route_sequence_index" on "picking_task_lines"(
+  "tenant_id",
+  "picking_task_id",
+  "route_sequence"
+);
+CREATE INDEX "picking_task_lines_tenant_id_picking_wave_id_status_index" on "picking_task_lines"(
+  "tenant_id",
+  "picking_wave_id",
+  "status"
+);
+CREATE INDEX "picking_task_lines_tenant_id_sales_order_id_index" on "picking_task_lines"(
+  "tenant_id",
+  "sales_order_id"
+);
+CREATE TABLE "picking_task_line_allocations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "picking_task_line_id" varchar not null,
+  "sales_order_id" varchar not null,
+  "sales_order_line_id" varchar not null,
+  "picking_wave_order_id" varchar,
+  "target_cart_slot_id" varchar,
+  "quantity" numeric not null,
+  "quantity_picked" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("picking_task_line_id") references "picking_task_lines"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "picking_task_line_allocations_tenant_id_picking_task_line_id_index" on "picking_task_line_allocations"(
+  "tenant_id",
+  "picking_task_line_id"
+);
+CREATE INDEX "picking_task_line_allocations_tenant_id_sales_order_id_index" on "picking_task_line_allocations"(
+  "tenant_id",
+  "sales_order_id"
+);
+CREATE TABLE "packing_stations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar not null,
+  "code" varchar not null,
+  "name" varchar not null,
+  "scale_mode" varchar not null default 'manual',
+  "scale_endpoint" varchar,
+  "last_scale_weight_kg" numeric,
+  "last_scale_at" datetime,
+  "label_printer_name" varchar,
+  "doc_printer_name" varchar,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "packing_stations_tenant_id_warehouse_id_is_active_index" on "packing_stations"(
+  "tenant_id",
+  "warehouse_id",
+  "is_active"
+);
+CREATE INDEX "packing_stations_tenant_id_code_index" on "packing_stations"(
+  "tenant_id",
+  "code"
+);
+CREATE TABLE "packing_sessions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "picking_wave_id" varchar,
+  "sales_order_id" varchar not null,
+  "packing_station_id" varchar not null,
+  "operator_user_id" varchar,
+  "status" varchar not null default 'open',
+  "delivery_note_id" varchar,
+  "delivery_note_number" varchar,
+  "packing_list_payload" text,
+  "started_at" datetime,
+  "closed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("picking_wave_id") references "picking_waves"("id") on delete set null,
+  foreign key("sales_order_id") references "sales_orders"("id") on delete cascade,
+  foreign key("packing_station_id") references "packing_stations"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "packing_sessions_tenant_id_sales_order_id_status_index" on "packing_sessions"(
+  "tenant_id",
+  "sales_order_id",
+  "status"
+);
+CREATE INDEX "packing_sessions_tenant_id_picking_wave_id_index" on "packing_sessions"(
+  "tenant_id",
+  "picking_wave_id"
+);
+CREATE TABLE "shipment_parcels"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "packing_session_id" varchar not null,
+  "sales_order_id" varchar not null,
+  "delivery_note_id" varchar,
+  "parcel_number" integer not null,
+  "sscc_code" varchar,
+  "tracking_number" varchar,
+  "packaging_type_code" varchar,
+  "length_cm" numeric,
+  "width_cm" numeric,
+  "height_cm" numeric,
+  "theoretical_weight_kg" numeric not null default '0',
+  "actual_weight_kg" numeric,
+  "weight_source" varchar not null default 'theoretical',
+  "carrier_label_format" varchar,
+  "carrier_label_payload" text,
+  "status" varchar not null default 'open',
+  "packed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("packing_session_id") references "packing_sessions"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "shipment_parcels_packing_session_id_parcel_number_unique" on "shipment_parcels"(
+  "packing_session_id",
+  "parcel_number"
+);
+CREATE INDEX "shipment_parcels_tenant_id_sales_order_id_index" on "shipment_parcels"(
+  "tenant_id",
+  "sales_order_id"
+);
+CREATE INDEX "shipment_parcels_tenant_id_sscc_code_index" on "shipment_parcels"(
+  "tenant_id",
+  "sscc_code"
+);
+CREATE TABLE "shipment_parcel_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "shipment_parcel_id" varchar not null,
+  "sales_order_line_id" varchar not null,
+  "product_id" varchar,
+  "lot_id" varchar,
+  "quantity" numeric not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("shipment_parcel_id") references "shipment_parcels"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "shipment_parcel_items_tenant_id_shipment_parcel_id_index" on "shipment_parcel_items"(
+  "tenant_id",
+  "shipment_parcel_id"
+);
+CREATE INDEX "shipment_parcel_items_tenant_id_sales_order_line_id_index" on "shipment_parcel_items"(
+  "tenant_id",
+  "sales_order_line_id"
+);
+
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -62921,3 +63315,4 @@ INSERT INTO migrations VALUES(510,'2028_01_19_000100_create_equine_vertical_mod3
 INSERT INTO migrations VALUES(511,'2028_01_19_000100_create_eyewear_mod378_tables',1);
 INSERT INTO migrations VALUES(512,'2028_01_19_000100_create_solar_om_mod397_tables',1);
 INSERT INTO migrations VALUES(513,'2028_01_20_000100_create_pool_wellness_mod362_tables',1);
+INSERT INTO migrations VALUES(514,'2028_01_21_000100_create_wms_wave_picking_mod056_tables',2);
