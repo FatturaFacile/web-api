@@ -641,6 +641,16 @@ return [
                 'write' => ['pool_wellness.write', 'pool_wellness.*'],
             ],
         ],
+        // Notary offices (Mod 361): deed dossiers, repertory, MUI, dedicated account L. 147/2013 and Art. 15 billing. Finance and operations managers
+        // write; sales and members read. The escrow release stays inside the module write grant but is blocked by a domain rule (clean transcription).
+        'notary' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'member'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['notary.read', 'notary.write', 'notary.*'],
+                'write' => ['notary.write', 'notary.*'],
+            ],
+        ],
         // Solar PV and BESS O&M (Mod 397): plants, digital twin, telemetry, thermography, washing and the regulatory calendar. Operations and field staff
         // write; SolarOmPolicy reserves the generation of invoices and credit notes (the `bill` ability) to owners, administrators and accountants.
         'solar_om' => [

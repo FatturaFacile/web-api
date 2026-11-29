@@ -87,6 +87,8 @@ use Database\Seeders\Translations\MesOperatorBoardFrontendTranslations;
 use Database\Seeders\Translations\MobileFeatureTranslations;
 use Database\Seeders\Translations\MobileFrontendTranslations;
 use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
+use Database\Seeders\Translations\NotaryCatalogTranslations;
+use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
@@ -277,6 +279,8 @@ class FrontendTranslationSeeder extends Seeder
             + EquineUiFrontendTranslations::all($locale)
             + PoolWellnessCatalogTranslations::all($locale)
             + PoolWellnessUiFrontendTranslations::all($locale)
+            + NotaryCatalogTranslations::all($locale)
+            + NotaryUiFrontendTranslations::all($locale)
             + SolarOmFrontendTranslations::all($locale)
             + TimeTravelFrontendTranslations::all($locale)
             + LocalizationFrontendTranslations::all($locale)
