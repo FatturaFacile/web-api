@@ -63672,6 +63672,333 @@ CREATE INDEX "stock_traceability_links_stock_movement_id_index" on "stock_tracea
 CREATE INDEX "stock_traceability_links_occurred_at_index" on "stock_traceability_links"(
   "occurred_at"
 );
+CREATE TABLE "nutrition_records"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customer_id" varchar,
+  "patient_user_id" varchar,
+  "record_code" varchar not null,
+  "patient_name" varchar not null,
+  "biological_sex" varchar not null,
+  "birth_date" date not null,
+  "height_cm" numeric not null,
+  "activity_level_pal" numeric not null default '1.4',
+  "clinical_notes" text,
+  "allergies_intolerances" text,
+  "pathological_conditions" text,
+  "physiological_state" varchar not null default 'standard',
+  "target_weight_kg" numeric,
+  "target_kcal" integer,
+  "macro_split_target" text,
+  "practitioner_category" varchar not null,
+  "professional_register_number" varchar,
+  "informed_consent_at" datetime,
+  "privacy_policy_version" varchar,
+  "sistema_ts_opt_out" tinyint(1) not null default '0',
+  "status" varchar not null default 'active',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "nutrec_code_uq" on "nutrition_records"(
+  "tenant_id",
+  "record_code"
+);
+CREATE INDEX "nutrec_status_idx" on "nutrition_records"("tenant_id", "status");
+CREATE INDEX "nutrec_customer_idx" on "nutrition_records"(
+  "tenant_id",
+  "customer_id"
+);
+CREATE INDEX "nutrec_user_idx" on "nutrition_records"("patient_user_id");
+CREATE TABLE "nutrition_care_packages"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "nutrition_record_id" varchar not null,
+  "name" varchar not null,
+  "follow_up_visits_included" integer not null default '0',
+  "total_visits_count" integer not null default '1',
+  "used_visits_count" integer not null default '0',
+  "remaining_visits_count" integer not null default '1',
+  "total_price" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "validity_expires_at" date,
+  "follow_up_interval_days" integer not null default '30',
+  "next_recommended_visit_date" date,
+  "reminder_channel" varchar not null default 'email',
+  "reminder_days_before" integer not null default '2',
+  "last_reminder_sent_at" datetime,
+  "last_reminder_visit_date" date,
+  "status" varchar not null default 'active',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("nutrition_record_id") references "nutrition_records"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "nutpkg_due_idx" on "nutrition_care_packages"(
+  "tenant_id",
+  "status",
+  "next_recommended_visit_date"
+);
+CREATE INDEX "nutpkg_record_idx" on "nutrition_care_packages"(
+  "nutrition_record_id"
+);
+CREATE TABLE "bia_measurements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "nutrition_record_id" varchar not null,
+  "care_package_id" varchar,
+  "visit_type" varchar not null default 'initial',
+  "measured_at" datetime not null,
+  "weight_kg" numeric not null,
+  "height_cm" numeric not null,
+  "waist_cm" numeric,
+  "hip_cm" numeric,
+  "neck_cm" numeric,
+  "arm_circumference_cm" numeric,
+  "thigh_circumference_cm" numeric,
+  "skinfolds" text,
+  "resistance_rz_ohm" numeric,
+  "reactance_xc_ohm" numeric,
+  "frequency_khz" numeric not null default '50',
+  "fat_mass_kg" numeric,
+  "fat_mass_pct" numeric,
+  "fat_free_mass_kg" numeric,
+  "fat_free_mass_pct" numeric,
+  "skeletal_muscle_mass_kg" numeric,
+  "tbw_liters" numeric,
+  "tbw_pct" numeric,
+  "ecw_liters" numeric,
+  "ecw_pct" numeric,
+  "icw_liters" numeric,
+  "icw_pct" numeric,
+  "ecw_tbw_ratio" numeric,
+  "phase_angle_deg" numeric,
+  "bcm_kg" numeric,
+  "bmi" numeric,
+  "whr" numeric,
+  "whtr" numeric,
+  "body_density" numeric,
+  "skinfold_fat_pct_jp3" numeric,
+  "skinfold_fat_pct_jp7" numeric,
+  "skinfold_fat_pct_dw" numeric,
+  "bmr_mifflin_kcal" integer,
+  "bmr_harris_benedict_kcal" integer,
+  "bmr_katch_mcardle_kcal" integer,
+  "tdee_kcal" integer,
+  "phase_angle_percentile" numeric,
+  "hydration_status" varchar,
+  "derived" text,
+  "practitioner_notes" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("nutrition_record_id") references "nutrition_records"("id") on delete cascade,
+  foreign key("care_package_id") references "nutrition_care_packages"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "nutbia_record_date_idx" on "bia_measurements"(
+  "nutrition_record_id",
+  "measured_at"
+);
+CREATE INDEX "nutbia_package_idx" on "bia_measurements"("care_package_id");
+CREATE TABLE "meal_plans"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "nutrition_record_id" varchar not null,
+  "title" varchar not null,
+  "start_date" date not null,
+  "end_date" date,
+  "daily_kcal_target" integer,
+  "macros_target" text,
+  "hydration_target_ml" integer,
+  "daily_water_reminder_interval_min" integer,
+  "published_to_app_at" datetime,
+  "app_sync_version" integer not null default '0',
+  "status" varchar not null default 'draft',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("nutrition_record_id") references "nutrition_records"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "nutmp_record_status_idx" on "meal_plans"(
+  "nutrition_record_id",
+  "status"
+);
+CREATE TABLE "meal_plan_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "meal_plan_id" varchar not null,
+  "food_reference_id" varchar,
+  "day_of_week" integer not null,
+  "meal_slot" varchar not null,
+  "food_name" varchar not null,
+  "food_category" varchar not null default 'beverages_other',
+  "quantity_grams" numeric not null,
+  "kcal" numeric not null default '0',
+  "proteins_g" numeric not null default '0',
+  "carbs_g" numeric not null default '0',
+  "fats_g" numeric not null default '0',
+  "fiber_g" numeric not null default '0',
+  "preparation_notes" text,
+  "allowed_substitutions" text,
+  "sort_order" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("meal_plan_id") references "meal_plans"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "nutmpi_day_slot_idx" on "meal_plan_items"(
+  "meal_plan_id",
+  "day_of_week",
+  "meal_slot"
+);
+CREATE TABLE "meal_plan_shopping_lists"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "meal_plan_id" varchar not null,
+  "pantry_exclusions" text,
+  "items" text not null,
+  "total_weight_grams" numeric not null default '0',
+  "total_units" integer not null default '0',
+  "generated_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("meal_plan_id") references "meal_plans"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "nutmpsl_plan_idx" on "meal_plan_shopping_lists"("meal_plan_id");
+CREATE TABLE "patient_food_diaries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "nutrition_record_id" varchar not null,
+  "meal_plan_id" varchar,
+  "logged_at" datetime not null,
+  "meal_slot" varchar not null,
+  "adherence_status" varchar not null default 'followed',
+  "actual_foods" text,
+  "estimated_kcal" integer,
+  "water_intake_ml" integer not null default '0',
+  "hunger_level_1_5" integer,
+  "satiety_level_1_5" integer,
+  "mood_energy_tag" varchar,
+  "photo_storage_paths" text,
+  "patient_comment" text,
+  "practitioner_feedback" text,
+  "reviewed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("nutrition_record_id") references "nutrition_records"("id") on delete cascade,
+  foreign key("meal_plan_id") references "meal_plans"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "nutdiary_record_date_idx" on "patient_food_diaries"(
+  "nutrition_record_id",
+  "logged_at"
+);
+CREATE INDEX "nutdiary_review_idx" on "patient_food_diaries"(
+  "tenant_id",
+  "reviewed_at"
+);
+CREATE TABLE "nutrition_food_references"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "name" varchar not null,
+  "category" varchar not null,
+  "kcal_per_100g" numeric not null,
+  "proteins_per_100g" numeric not null default '0',
+  "carbs_per_100g" numeric not null default '0',
+  "fats_per_100g" numeric not null default '0',
+  "fiber_per_100g" numeric not null default '0',
+  "unit_grams" numeric,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "nutfood_category_idx" on "nutrition_food_references"(
+  "tenant_id",
+  "category"
+);
+CREATE TABLE "nutrition_billing_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "jurisdiction" varchar not null default 'IT',
+  "practitioner_category" varchar not null default 'biologist_nutritionist',
+  "cassa_rate_override" numeric,
+  "wellness_vat_rate" numeric,
+  "bollo_charged_to_patient" tinyint(1) not null default '1',
+  "sistema_ts_enabled" tinyint(1) not null default '1',
+  "professional_register_number" varchar,
+  "zsr_number" varchar,
+  "gln" varchar,
+  "canton" varchar,
+  "tax_point_value" numeric,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "nutbp_tenant_uq" on "nutrition_billing_profiles"(
+  "tenant_id"
+);
+CREATE TABLE "nutrition_billing_documents"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "nutrition_record_id" varchar not null,
+  "care_package_id" varchar,
+  "kind" varchar not null default 'invoice',
+  "jurisdiction" varchar not null,
+  "service_kind" varchar,
+  "currency" varchar not null,
+  "net_amount" numeric not null default '0',
+  "social_security_amount" numeric not null default '0',
+  "vat_amount" numeric not null default '0',
+  "stamp_duty_amount" numeric not null default '0',
+  "total_amount" numeric not null default '0',
+  "breakdown" text not null,
+  "invoice_id" varchar,
+  "health_expense_id" varchar,
+  "transmission_status" varchar not null default 'not_applicable',
+  "transmission_protocol" varchar,
+  "payment_traceable" tinyint(1) not null default '0',
+  "xml_payload" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("nutrition_record_id") references "nutrition_records"("id") on delete cascade,
+  foreign key("care_package_id") references "nutrition_care_packages"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "nutbd_record_idx" on "nutrition_billing_documents"(
+  "nutrition_record_id",
+  "kind"
+);
+CREATE INDEX "nutbd_ts_idx" on "nutrition_billing_documents"(
+  "tenant_id",
+  "transmission_status"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -64191,3 +64518,4 @@ INSERT INTO migrations VALUES(515,'2028_01_20_000100_create_statistical_surveys_
 INSERT INTO migrations VALUES(516,'2028_01_20_000100_create_cutting_optimizer_mod359_tables',1);
 INSERT INTO migrations VALUES(517,'2028_01_21_000100_create_wms_wave_picking_mod056_tables',2);
 INSERT INTO migrations VALUES(518,'2028_01_21_000100_enhance_lot_serial_traceability_mod053_tables',2);
+INSERT INTO migrations VALUES(519,'2028_01_22_000100_create_nutrition_practice_mod270_tables',3);

@@ -661,6 +661,25 @@ return [
                 'write' => ['notary.write', 'notary.*'],
             ],
         ],
+        // Nutrition practice (Mod 270): patient records, anthropometry/BIA, meal plans, care packages and healthcare billing. Practitioners (finance and
+        // operations roles) read and write every record; a patient (role member) only reaches the patient app endpoints (`nutrition_patient`), limited by the
+        // policy to the record linked to the own user.
+        'nutrition' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['nutrition.read', 'nutrition.write', 'nutrition.*'],
+                'write' => ['nutrition.write', 'nutrition.*'],
+            ],
+        ],
+        'nutrition_patient' => [
+            'read' => [...$financeReaders, 'operations_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'member'],
+            'grants' => [
+                'read' => ['nutrition_patient.read', 'nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
+                'write' => ['nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
+            ],
+        ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
         // Finance and operations managers write; HR and members only read.
         'statistical_surveys' => [

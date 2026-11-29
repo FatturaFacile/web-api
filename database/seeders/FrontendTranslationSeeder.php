@@ -91,6 +91,8 @@ use Database\Seeders\Translations\MobileFrontendTranslations;
 use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
+use Database\Seeders\Translations\NutritionCatalogTranslations;
+use Database\Seeders\Translations\NutritionUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
@@ -287,6 +289,8 @@ class FrontendTranslationSeeder extends Seeder
             + PoolWellnessUiFrontendTranslations::all($locale)
             + NotaryCatalogTranslations::all($locale)
             + NotaryUiFrontendTranslations::all($locale)
+            + NutritionCatalogTranslations::all($locale)
+            + NutritionUiFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)
