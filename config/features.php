@@ -74,6 +74,7 @@ return [
         'eyewear' => env('FEATURE_MODULE_EYEWEAR'),
         'erepair' => env('FEATURE_MODULE_EREPAIR'),
         'equine' => env('FEATURE_MODULE_EQUINE'),
+        'statistical_surveys' => env('FEATURE_MODULE_STATISTICAL_SURVEYS'),
         'solar_om' => env('FEATURE_MODULE_SOLAR_OM'),
         'green_care' => env('FEATURE_MODULE_GREEN_CARE'),
         'subcontracting' => env('FEATURE_MODULE_SUBCONTRACTING'),

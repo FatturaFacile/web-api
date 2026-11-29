@@ -130,6 +130,7 @@
             "Modules\\ElectronicsRepair\\": "modules/92_ElectronicsRepair/src/",
             "Modules\\EquineVertical\\": "modules/92_EquineVertical/src/",
             "Modules\\SolarOm\\": "modules/92_SolarOm/src/",
+            "Modules\\StatisticalSurveys\\": "modules/93_StatisticalSurveys/src/",
             "Modules\\SwissVat\\": "modules/75_SwissVat/src/",
             "Modules\\LeaveManagement\\": "modules/76_LeaveManagement/src/",
             "Modules\\MarketingAutomation\\": "modules/77_MarketingAutomation/src/",
