@@ -20,6 +20,18 @@ final class InventoryPermissionChecker
 
     public const string BOOK_EXPORT = 'inventory.book.export';
 
+    public const string LOTS_MANAGE = 'inventory.lots.manage';
+
+    public const string LOTS_TRACEABILITY = 'inventory.lots.traceability';
+
+    public const string LOTS_BLOCK = 'inventory.lots.block';
+
+    public const string LOTS_RECALL = 'inventory.lots.recall';
+
+    public const string SERIALS_MANAGE = 'inventory.serials.manage';
+
+    public const string SERIALS_BLOCK = 'inventory.serials.block';
+
     private const array ADMIN_ROLES = ['owner', 'admin', 'tenant_admin', 'super_admin'];
 
     public function __construct(
@@ -48,6 +60,35 @@ final class InventoryPermissionChecker
         }
 
         foreach ($this->decodePermissions($membership->permissions ?? null) as $granted) {
+            if ($this->matches($granted, $permission)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Checks explicit permission when the member has a custom permissions list,
+     * while allowing default members with no restricted permissions list.
+     */
+    public function allowsOrDefaultMember(User $user, string $permission): bool
+    {
+        $membership = $this->membership($user);
+        if ($membership === null) {
+            return false;
+        }
+
+        if (in_array(strtolower((string) $membership->role), self::ADMIN_ROLES, true)) {
+            return true;
+        }
+
+        $decoded = $this->decodePermissions($membership->permissions ?? null);
+        if ($decoded === []) {
+            return true;
+        }
+
+        foreach ($decoded as $granted) {
             if ($this->matches($granted, $permission)) {
                 return true;
             }

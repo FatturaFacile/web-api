@@ -8,6 +8,7 @@ use Enterprise\AuditLedger\Contracts\AuditLedgerInterface;
 use Enterprise\EventBus\Services\EventDispatcher;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Modules\Inventory\Contracts\DoubleEntryMovementServiceInterface;
@@ -15,12 +16,16 @@ use Modules\Inventory\Contracts\InventoryCostingServiceInterface;
 use Modules\Inventory\DTOs\InboundCostingDTO;
 use Modules\Inventory\DTOs\OutboundCostingDTO;
 use Modules\Inventory\DTOs\StockTransferDTO;
+use Modules\Inventory\Enums\TraceabilityEventType;
 use Modules\Inventory\Events\StockTransferredEvent;
 use Modules\Inventory\Exceptions\StockRuleViolation;
 use Modules\Inventory\Models\InventoryAuditEntry;
 use Modules\Inventory\Models\StockItem;
+use Modules\Inventory\Models\StockLot;
 use Modules\Inventory\Models\StockMovement;
 use Modules\Inventory\Models\StockQuant;
+use Modules\Inventory\Models\StockSerialNumber;
+use Modules\Inventory\Models\StockTraceabilityLink;
 use Modules\Inventory\Models\WarehouseBin;
 use Modules\Inventory\Support\Decimal;
 use Modules\Inventory\Support\Quantity;
@@ -80,6 +85,22 @@ final class DoubleEntryMovementService implements DoubleEntryMovementServiceInte
             }
 
             $this->freezeGuard->assertMovable(array_values(array_filter([$sourceBin, $destBin])), $dto->originDocumentType, $dto->originDocumentId);
+
+            // Mod 053: Compliance status guard on outbound/internal lot & serial movements
+            $complianceGuard = app(ComplianceStatusGuard::class);
+            $operation = $destBin !== null ? 'internal_transfer' : 'issue';
+            if ($sourceBin !== null && $dto->lotId !== null) {
+                $lot = StockLot::query()->find($dto->lotId);
+                if ($lot instanceof StockLot) {
+                    $complianceGuard->assertLotUsable($lot, $destBin, $operation);
+                }
+            }
+            if ($sourceBin !== null && $dto->serialNumberId !== null) {
+                $serial = StockSerialNumber::query()->find($dto->serialNumberId);
+                if ($serial instanceof StockSerialNumber) {
+                    $complianceGuard->assertSerialUsable($serial, $destBin, $operation);
+                }
+            }
 
             // Item-wide on-hand before this movement (valuation hooks need it).
             $onHandBefore = Decimal::quantity((string) StockQuant::query()->where('stock_item_id', $item->id)->sum('quantity_on_hand'));
@@ -201,6 +222,37 @@ final class DoubleEntryMovementService implements DoubleEntryMovementServiceInte
                 payloadAfter: $movement->toArray(),
                 moduleCode: 'MODULE_14_INVENTORY'
             );
+
+            if (($dto->lotId !== null || $dto->serialNumberId !== null) && Schema::hasTable('stock_traceability_links')) {
+                $traceEventType = match (true) {
+                    $sourceBin === null => TraceabilityEventType::Inbound->value,
+                    $destBin === null => TraceabilityEventType::Outbound->value,
+                    default => TraceabilityEventType::Internal->value,
+                };
+
+                StockTraceabilityLink::create([
+                    'tenant_id' => $item->tenant_id,
+                    'company_id' => $item->company_id,
+                    'event_type' => $traceEventType,
+                    'parent_lot_id' => $sourceBin !== null ? $dto->lotId : null,
+                    'child_lot_id' => $sourceBin === null ? $dto->lotId : null,
+                    'parent_serial_id' => $sourceBin !== null ? $dto->serialNumberId : null,
+                    'child_serial_id' => $sourceBin === null ? $dto->serialNumberId : null,
+                    'stock_item_id' => $item->id,
+                    'quantity' => (float) $quantity,
+                    'uom' => (string) ($item->uom ?? 'PCE'),
+                    'source_warehouse_id' => $sourceBin?->rack?->aisle?->zone?->warehouse_id,
+                    'source_bin_id' => $sourceBin?->id,
+                    'destination_warehouse_id' => $destBin?->rack?->aisle?->zone?->warehouse_id,
+                    'destination_bin_id' => $destBin?->id,
+                    'reference_type' => $dto->originDocumentType,
+                    'reference_id' => $dto->originDocumentId,
+                    'stock_movement_id' => $movement->id,
+                    'occurred_at' => $movement->executed_at,
+                    'actor_user_id' => $actorUserId,
+                    'notes' => $dto->notes,
+                ]);
+            }
 
             // 6. Dispatch Domain Event
             $event = new StockTransferredEvent(

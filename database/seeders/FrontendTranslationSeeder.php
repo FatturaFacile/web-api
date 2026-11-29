@@ -79,6 +79,7 @@ use Database\Seeders\Translations\LiquidityPlanningFrontendTranslations;
 use Database\Seeders\Translations\LiquidityPlanningTranslations;
 use Database\Seeders\Translations\LocalizationFrontendTranslations;
 use Database\Seeders\Translations\LocalizationStatutoryTranslations;
+use Database\Seeders\Translations\LotSerialTraceabilityFrontendTranslations;
 use Database\Seeders\Translations\MainFrontendTranslations;
 use Database\Seeders\Translations\ManufacturingCommandCenterFrontendTranslations;
 use Database\Seeders\Translations\ManufacturingProductionFrontendTranslations;
@@ -288,7 +289,8 @@ class FrontendTranslationSeeder extends Seeder
             + SolarOmFrontendTranslations::all($locale)
             + TimeTravelFrontendTranslations::all($locale)
             + LocalizationFrontendTranslations::all($locale)
-            + LocalizationStatutoryTranslations::all($locale);
+            + LocalizationStatutoryTranslations::all($locale)
+            + LotSerialTraceabilityFrontendTranslations::all($locale);
     }
 
     /**

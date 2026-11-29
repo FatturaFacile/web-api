@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Inventory\Contracts\DoubleEntryMovementServiceInterface;
 use Modules\Inventory\DTOs\StockTransferDTO;
 use Modules\Inventory\Exceptions\StockRuleViolation;
+use Modules\Inventory\Models\StockLot;
 use Modules\Inventory\Models\StockPickLine;
 use Modules\Inventory\Models\StockPickList;
 use Modules\Inventory\Models\StockQuant;
@@ -46,6 +47,12 @@ final class PickConfirmationService
             $destinationBinId ??= $list->wave?->staging_bin_id !== null ? (string) $list->wave->staging_bin_id : null;
 
             if (Decimal::isPositive($quantityPicked)) {
+                if ($locked->lot_id !== null) {
+                    $pickLot = StockLot::query()->find($locked->lot_id);
+                    if ($pickLot !== null) {
+                        app(ComplianceStatusGuard::class)->assertLotUsable($pickLot, null, 'pick');
+                    }
+                }
 
                 $this->movements->executeTransfer(new StockTransferDTO(
                     stockItemId: $locked->stock_item_id,

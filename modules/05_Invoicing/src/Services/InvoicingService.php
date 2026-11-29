@@ -19,11 +19,14 @@ use Enterprise\EventBus\Contracts\EventDispatcherInterface;
 use Enterprise\MultiTenant\Scopes\TenantScope;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\GeneralLedger\Events\ReceivableReadyEvent;
 use Modules\GeneralLedger\Exceptions\LedgerPostingException;
 use Modules\GeneralLedger\Services\Tax\Decimal;
+use Modules\Inventory\Models\StockSerialNumber;
+use Modules\Inventory\Models\StockTraceabilityLink;
 use Modules\Inventory\Services\ProductChargeCalculator;
 use Modules\Invoicing\Contracts\CustomerLedgerServiceInterface;
 use Modules\Invoicing\Contracts\InvoicingServiceInterface;
@@ -369,6 +372,18 @@ final class InvoicingService implements InvoicingServiceInterface
 
             $invoice = $this->invoiceLockedDeliveryNote($locked, $overrides);
             $deliveryNote->setRawAttributes($locked->getAttributes(), true);
+
+            // Mod 053: Link invoice_id onto shipped serials and outbound traceability edges
+            StockSerialNumber::query()
+                ->where('sales_ddt_id', $locked->id)
+                ->update(['invoice_id' => $invoice->id]);
+
+            if (Schema::hasTable('stock_traceability_links')) {
+                StockTraceabilityLink::query()
+                    ->where('delivery_note_id', $locked->id)
+                    ->whereNull('invoice_id')
+                    ->update(['invoice_id' => $invoice->id]);
+            }
 
             return $invoice;
         });

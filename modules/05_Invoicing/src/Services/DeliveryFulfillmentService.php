@@ -18,9 +18,16 @@ use Enterprise\EventBus\Contracts\DomainEventInterface;
 use Enterprise\EventBus\Contracts\EventDispatcherInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\GeneralLedger\Services\Tax\Decimal;
+use Modules\Inventory\Enums\TraceabilityEventType;
+use Modules\Inventory\Models\StockItem;
+use Modules\Inventory\Models\StockLot;
+use Modules\Inventory\Models\StockSerialNumber;
+use Modules\Inventory\Models\StockTraceabilityLink;
+use Modules\Inventory\Services\ComplianceStatusGuard;
 use Modules\Invoicing\Contracts\DeliveryFulfillmentServiceInterface;
 use Modules\Invoicing\Events\DeliveryNoteIssuedEvent;
 use Modules\Invoicing\Events\GoodsDispatchedEvent;
@@ -297,6 +304,43 @@ final class DeliveryFulfillmentService implements DeliveryFulfillmentServiceInte
             DeliveryNoteStatus::assertTransition($locked->status, DeliveryNoteStatus::Issued);
             $locked->load('items');
             $tenantId = (string) $locked->tenant_id;
+
+            // Mod 053: Validate compliance status for batch/lot and serial numbers before dispatch
+            $complianceGuard = app(ComplianceStatusGuard::class);
+            $dispatchedSerials = [];
+            $dispatchedLots = [];
+            foreach ($locked->items as $ddtItem) {
+                $stockItemId = $ddtItem->product_id
+                    ? StockItem::query()
+                        ->where('tenant_id', $tenantId)
+                        ->where('product_id', $ddtItem->product_id)
+                        ->value('id')
+                    : null;
+
+                if (! empty($ddtItem->batch_number)) {
+                    $lot = StockLot::query()
+                        ->where('tenant_id', $tenantId)
+                        ->where('lot_number', $ddtItem->batch_number)
+                        ->when($stockItemId !== null, fn ($q) => $q->where('stock_item_id', $stockItemId))
+                        ->first();
+                    if ($lot !== null) {
+                        $complianceGuard->assertLotUsable($lot, null, 'outbound_ddt');
+                        $dispatchedLots[(string) $ddtItem->id] = $lot;
+                    }
+                }
+
+                if (! empty($ddtItem->serial_number)) {
+                    $serial = StockSerialNumber::query()
+                        ->where('tenant_id', $tenantId)
+                        ->where('serial_number', $ddtItem->serial_number)
+                        ->when($stockItemId !== null, fn ($q) => $q->where('stock_item_id', $stockItemId))
+                        ->first();
+                    if ($serial !== null) {
+                        $complianceGuard->assertSerialUsable($serial, null, 'outbound_ddt');
+                        $dispatchedSerials[(string) $ddtItem->id] = $serial;
+                    }
+                }
+            }
             $order = $locked->sales_order_id !== null ? SalesOrder::query()->with('items')->whereKey($locked->sales_order_id)->lockForUpdate()->first() : null;
             $reservations = $this->reservations ?? app(SalesOrderStockReservations::class);
             // Reservations of the order made here (mirrored on the lines) or by the warehouse flow of the inventory
@@ -332,6 +376,44 @@ final class DeliveryFulfillmentService implements DeliveryFulfillmentServiceInte
                 'shipped_at' => now(),
                 'departure_time' => $locked->departure_time ?? $now->toDateTimeString(),
             ]);
+
+            // Mod 053: Activate serial warranty & lifecycle status + record outbound traceability links
+            $dispatchDate = $locked->date ?? $now->toDateString();
+            foreach ($locked->items as $ddtItem) {
+                $serial = $dispatchedSerials[(string) $ddtItem->id] ?? null;
+                $lot = $dispatchedLots[(string) $ddtItem->id] ?? null;
+
+                if ($serial !== null) {
+                    $serial->status = 'shipped';
+                    $serial->sales_ddt_id = $locked->id;
+                    $serial->customer_id = $locked->contact_id;
+                    $serial->contact_id = $locked->contact_id;
+                    $serial->current_warehouse_bin_id = null;
+                    $serial->current_location_id = null;
+                    $serial->current_warehouse_id = null;
+                    $serial->activateWarranty($dispatchDate, $serial->warranty_months);
+                    $serial->save();
+                }
+
+                if (($lot !== null || $serial !== null) && Schema::hasTable('stock_traceability_links')) {
+                    StockTraceabilityLink::create([
+                        'tenant_id' => $tenantId,
+                        'company_id' => $locked->company_id ?? null,
+                        'event_type' => TraceabilityEventType::Outbound->value,
+                        'parent_lot_id' => $lot?->id ?? $serial?->lot_id,
+                        'parent_serial_id' => $serial?->id,
+                        'stock_item_id' => $lot?->stock_item_id ?? $serial?->stock_item_id,
+                        'quantity' => (float) $ddtItem->quantity,
+                        'uom' => 'PCE',
+                        'source_warehouse_id' => $warehouse !== null ? (string) $warehouse->getKey() : null,
+                        'delivery_note_id' => $locked->id,
+                        'customer_id' => $locked->contact_id,
+                        'document_number' => (string) $locked->ddt_number,
+                        'occurred_at' => now(),
+                        'actor_user_id' => Str::isUuid($userId) ? $userId : null,
+                    ]);
+                }
+            }
 
             $this->dispatchDomainEvent(new GoodsDispatchedEvent(
                 deliveryNoteId: (string) $locked->id,
