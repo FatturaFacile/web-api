@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use Database\Seeders\Translations\AcademyFrontendTranslations;
-use Database\Seeders\Translations\GeneralLedgerLocalizationFrontendTranslations;
 use Database\Seeders\Translations\AccountsPayableFrontendTranslations;
 use Database\Seeders\Translations\AccrualsDeferralsFrontendTranslations;
 use Database\Seeders\Translations\AdvancedAuthEnterpriseFrontendTranslations;
@@ -32,6 +31,7 @@ use Database\Seeders\Translations\CurrencyFxFrontendTranslations;
 use Database\Seeders\Translations\Customer360FrontendTranslations;
 use Database\Seeders\Translations\CustomerReturnsReverseLogisticsFrontendTranslations;
 use Database\Seeders\Translations\CustomerSatisfactionFrontendTranslations;
+use Database\Seeders\Translations\CuttingOptimizerTranslations;
 use Database\Seeders\Translations\DairyCheeseFrontendTranslations;
 use Database\Seeders\Translations\DataMigrationFrontendTranslations;
 use Database\Seeders\Translations\DataSovereigntyFrontendTranslations;
@@ -57,6 +57,7 @@ use Database\Seeders\Translations\FranchiseNetworkFrontendTranslations;
 use Database\Seeders\Translations\FrenchFrontendTranslations;
 use Database\Seeders\Translations\GapViewsFrontendTranslations;
 use Database\Seeders\Translations\GdoTradeTermsFrontendTranslations;
+use Database\Seeders\Translations\GeneralLedgerLocalizationFrontendTranslations;
 use Database\Seeders\Translations\GeneralLedgerPrimaNotaFrontendTranslations;
 use Database\Seeders\Translations\GermanFrontendTranslations;
 use Database\Seeders\Translations\GreenCareFrontendTranslations;
@@ -271,6 +272,7 @@ class FrontendTranslationSeeder extends Seeder
             + SkiSchoolFrontendTranslations::all($locale)
             + EyewearFrontendTranslations::all($locale)
             + ElectronicsRepairFrontendTranslations::all($locale)
+            + CuttingOptimizerTranslations::all($locale)
             + EquineCatalogTranslations::all($locale)
             + EquineUiFrontendTranslations::all($locale)
             + SolarOmFrontendTranslations::all($locale)

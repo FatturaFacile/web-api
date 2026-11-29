@@ -42,6 +42,7 @@ use Modules\CrisisMonitoring\Providers\CrisisMonitoringServiceProvider;
 use Modules\CRM\Providers\CRMServiceProvider;
 use Modules\CustomerSatisfaction\Providers\CustomerSatisfactionServiceProvider;
 use Modules\Customs\Providers\CustomsServiceProvider;
+use Modules\CuttingOptimizer\Providers\CuttingOptimizerServiceProvider;
 use Modules\DairyCheeseManufacturing\Providers\DairyCheeseManufacturingServiceProvider;
 use Modules\DataExport\Providers\DataExportServiceProvider;
 use Modules\DataMigration\Providers\DataMigrationServiceProvider;
@@ -272,6 +273,7 @@ return [
     EyewearManufacturingServiceProvider::class,
     ElectronicsRepairServiceProvider::class,
     EquineVerticalServiceProvider::class,
+    CuttingOptimizerServiceProvider::class,
     SolarOmServiceProvider::class,
     ElectronicSignatureServiceProvider::class,
     IntercompanyServiceProvider::class,
