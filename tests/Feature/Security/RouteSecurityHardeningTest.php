@@ -146,6 +146,8 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/manufacturing/edge/gateway-messages',
         // Supplier portal: authenticated by the personal X-Supplier-Token header (AuthenticateSupplierPortal), which selects the tenant.
         'api/v1/supplier-self-service',
+        // Portal chatbot (Mod 307): the public widget is authenticated by the public key of the channel (it selects the company) and the access token of the session, the invoice links by the signature of the URL, the Telegram / WhatsApp webhooks by the provider secret or signature; throttled.
+        'api/v1/chatbot',
         // Telegram bot webhook: the secret in the URL is compared with hash_equals and unknown/unset secrets get 404.
         'api/v1/platform/telegram/webhook',
         // Marketing automation (Mod 155): the unguessable token of the e-mail selects the company (open pixel, click redirect, one-click unsubscribe); provider webhooks carry the provider event payload; throttled by IP.

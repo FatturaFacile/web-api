@@ -27,6 +27,7 @@ use Modules\BondedWarehouses\Providers\BondedWarehousesServiceProvider;
 use Modules\Budgeting\Providers\BudgetingServiceProvider;
 use Modules\BusinessIntelligence\Providers\BusinessIntelligenceServiceProvider;
 use Modules\CertifiedMailNlpGateway\Providers\CertifiedMailNlpGatewayServiceProvider;
+use Modules\ConversationalPortalAiBot\Providers\ConversationalPortalAiBotServiceProvider;
 use Modules\Childcare\Providers\ChildcareServiceProvider;
 use Modules\Collaboration\Providers\CollaborationServiceProvider;
 use Modules\Communication\Providers\CommunicationServiceProvider;
@@ -286,6 +287,7 @@ return [
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
     CertifiedMailNlpGatewayServiceProvider::class,
+    ConversationalPortalAiBotServiceProvider::class,
     SoftwareMspOperationsServiceProvider::class,
     PrivateSecurityVigilanceServiceProvider::class,
     OutpatientSurgeryClinicServiceProvider::class,

@@ -47,6 +47,8 @@ use Modules\Associations\Models\PrivacySubject;
 use Modules\Associations\Models\Sponsor;
 use Modules\CertifiedMailNlpGateway\Models\CertifiedMailAccount;
 use Modules\CertifiedMailNlpGateway\Models\CertifiedMessage;
+use Modules\ConversationalPortalAiBot\Models\ChatbotMessage;
+use Modules\ConversationalPortalAiBot\Models\CustomerChatSession;
 use Modules\Childcare\Models\Child;
 use Modules\Childcare\Models\ReferencePerson;
 use Modules\Communication\Models\CampaignRecipient;
@@ -448,6 +450,8 @@ final class PersonalDataRegistry
             new PersonalDataEntry('pool_installations', [Installation::class], 'Pool installations', 'location', ['address_line'], $erasable, $operationalNote),
             new PersonalDataEntry('nutrition_records', [NutritionRecord::class], 'Nutrition practice records', 'identity', ['birth_date'], $erasable, $operationalNote),
             new PersonalDataEntry('certified_mail_accounts', [CertifiedMailAccount::class], 'Certified mailboxes (PEC, IncaMail, PrivaSphere)', 'contact', ['address'], $erasable, $operationalNote),
+            new PersonalDataEntry('chatbot_sessions', [CustomerChatSession::class], 'Portal chatbot sessions (account and external chat identity)', 'contact', ['external_identity'], $erasable, $operationalNote),
+            new PersonalDataEntry('chatbot_messages', [ChatbotMessage::class], 'Portal chatbot messages', 'contact', ['content', 'sanitized_content'], $erasable, $operationalNote),
             new PersonalDataEntry('certified_messages', [CertifiedMessage::class], 'Certified messages and legal acts', 'contact', ['from_address'], $evidence, $evidenceNote),
         ];
 
