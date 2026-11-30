@@ -118,6 +118,10 @@ Schedule::command('crisis-monitoring:compute')->dailyAt('06:45')->withoutOverlap
 Schedule::command('olive-mill:send-reminders')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 // Nutrition practice (Mod 270): the WhatsApp / e-mail reminder of the follow-up visits that approach (a visit date is reminded once).
 Schedule::command('nutrition:send-followup-reminders')->dailyAt('08:30')->withoutOverlapping()->onOneServer();
+// Software house / MSP operations (Mod 281): the SLA warnings and breaches of the ticket timers every five minutes, the daily housekeeping (contracts that
+// expire, seat fees staged, asset alerts, KPI snapshot) once a night.
+Schedule::command('msp:scan-sla')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command('msp:daily')->dailyAt('01:30')->withoutOverlapping()->onOneServer();
 Schedule::command('forecasting:generate-sku-demand')->dailyAt('03:40')->withoutOverlapping()->onOneServer();
 // Analytics: daily KPI snapshots (the day that just ended) first, then the scheduled report exports.
 Schedule::command('analytics:refresh-kpi-snapshots')->dailyAt('01:10')->withoutOverlapping()->onOneServer();
