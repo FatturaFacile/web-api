@@ -64,7 +64,7 @@ final class ClaimService
 
         if ($type === PeriodType::Quarterly && $procedure->min_quarterly_amount === null) {
             $blockers[] = 'period_not_allowed';
-        } elseif ($threshold !== null && Decimal::compare($total, (string) $threshold) < 0) {
+        } elseif ($items->isNotEmpty() && $threshold !== null && Decimal::compare($total, (string) $threshold) < 0) {
             $blockers[] = 'below_threshold';
         }
 

@@ -39,6 +39,7 @@ use Modules\AdventureParks\Exceptions\AdventureParksException;
  * @property string|null $fattura_invoice_id
  * @property string|null $fattura_number
  * @property Carbon|null $invoiced_at
+ * @property string|null $updated_by
  */
 final class SchoolBooking extends BaseEnterpriseModel
 {
@@ -136,6 +137,6 @@ final class SchoolBooking extends BaseEnterpriseModel
         $this->status = SchoolBookingStatus::Invoiced->value;
         $this->fattura_invoice_id = $invoiceId;
         $this->fattura_number = $invoiceNumber;
-        $this->invoiced_at = $at;
+        $this->invoiced_at = Carbon::instance($at);
     }
 }

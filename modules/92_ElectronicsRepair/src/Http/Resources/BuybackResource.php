@@ -40,7 +40,7 @@ final class BuybackResource extends JsonResource
             'currency' => $this->currency,
             'purpose' => $this->purpose->value,
             'vat_regime' => $this->vat_regime,
-            'purchased_at' => $this->purchased_at?->toIso8601String(),
+            'purchased_at' => $this->purchased_at->toIso8601String(),
         ];
     }
 }

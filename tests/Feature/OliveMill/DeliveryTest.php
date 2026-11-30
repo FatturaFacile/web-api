@@ -71,7 +71,7 @@ test('a third-party delivery needs the farmer and an own-account one does not', 
 
 test('the farmer of another company cannot be named', function (): void {
     omSetUp($this);
-    $stranger = omFarmer($this, ['tenant_id' => $this->otherTenant->id]);
+    $stranger = treasuryInTenant($this->otherTenant, fn () => omFarmer($this, ['tenant_id' => $this->otherTenant->id]));
 
     $this->postJson(OM_API.'/olive-deliveries', omDeliveryPayload($this, ['farmer_contact_id' => $stranger->id]))
         ->assertUnprocessable()

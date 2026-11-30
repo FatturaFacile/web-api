@@ -79,7 +79,7 @@ test('the unclaimed ladder reaches every step already passed and flags the last 
 
     expect($policy->reachedSteps($ready, Carbon::parse('2028-01-14 10:00:00')))->toBe([])
         ->and($policy->reachedSteps($ready, Carbon::parse('2028-01-16 10:00:00')))->toBe([15])
-        ->and($policy->reachedSteps($ready, Carbon::parse('2028-03-05 10:00:00')))->toBe([15, 30])
+        ->and($policy->reachedSteps($ready, Carbon::parse('2028-02-25 10:00:00')))->toBe([15, 30])
         ->and($policy->reachedSteps($ready, Carbon::parse('2028-12-31 10:00:00')))->toBe([15, 30, 60, 90, 180])
         ->and($policy->isFinalStep(180))->toBeTrue()
         ->and($policy->isFinalStep(90))->toBeFalse()

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\GreenCare\Application\Services;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Modules\GreenCare\Domain\Compliance\IGreenCareComplianceStrategy;
 use Modules\GreenCare\Domain\Exceptions\GreenCareException;
@@ -25,7 +26,7 @@ final class OperatorLicenseGuard
 
         $accepted = array_map(static fn ($type): string => $type->value, $strategy->acceptedLicenseTypes());
 
-        /** @var \Illuminate\Database\Eloquent\Collection<int, OperatorPhytosanitaryLicense> $licenses */
+        /** @var Collection<int, OperatorPhytosanitaryLicense> $licenses */
         $licenses = OperatorPhytosanitaryLicense::query()
             ->where('crew_team_member_id', $operatorId)
             ->where('is_active', true)

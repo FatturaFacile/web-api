@@ -21,6 +21,7 @@ use Database\Seeders\Translations\BeekeepingFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
+use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
 use Database\Seeders\Translations\CopilotFrontendTranslations;
 use Database\Seeders\Translations\CorporateConventionsFrontendTranslations;
 use Database\Seeders\Translations\CpqConfiguratorFrontendTranslations;
@@ -90,6 +91,7 @@ use Database\Seeders\Translations\MobileFeatureTranslations;
 use Database\Seeders\Translations\MobileFrontendTranslations;
 use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
 use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
+use Database\Seeders\Translations\MspUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
@@ -104,6 +106,7 @@ use Database\Seeders\Translations\PoolWellnessCatalogTranslations;
 use Database\Seeders\Translations\PoolWellnessUiFrontendTranslations;
 use Database\Seeders\Translations\PreservationFrontendTranslations;
 use Database\Seeders\Translations\PrivacyGovernanceFrontendTranslations;
+use Database\Seeders\Translations\PrivateSecurityVigilanceTranslations;
 use Database\Seeders\Translations\ProductCatalogFrontendTranslations;
 use Database\Seeders\Translations\ProjectBillingFrontendTranslations;
 use Database\Seeders\Translations\ProjectEvmFrontendTranslations;
@@ -127,8 +130,11 @@ use Database\Seeders\Translations\StatisticalSurveysUiFrontendTranslations;
 use Database\Seeders\Translations\StatutoryFinancialsFrontendTranslations;
 use Database\Seeders\Translations\SubcontractingFrontendTranslations;
 use Database\Seeders\Translations\SupplierRebatesFrontendTranslations;
+use Database\Seeders\Translations\SurgeryClinicCatalogTranslations;
+use Database\Seeders\Translations\SurgeryClinicUiFrontendTranslations;
 use Database\Seeders\Translations\SwissQrBillSlipFrontendTranslations;
 use Database\Seeders\Translations\SwissVatFrontendTranslations;
+use Database\Seeders\Translations\TenantSecurityConfiguratorFrontendTranslations;
 use Database\Seeders\Translations\TenderManagementFrontendTranslations;
 use Database\Seeders\Translations\TimeTravelFrontendTranslations;
 use Database\Seeders\Translations\TreasuryBankingFrontendTranslations;
@@ -211,6 +217,7 @@ class FrontendTranslationSeeder extends Seeder
             + SecurityCenterFrontendTranslations::all($locale)
             + AdvancedAuthMfaFrontendTranslations::all($locale)
             + AdvancedAuthEnterpriseFrontendTranslations::all($locale)
+            + TenantSecurityConfiguratorFrontendTranslations::all($locale)
             + RfqFrontendTranslations::all($locale)
             + PurchaseRequisitionFrontendTranslations::all($locale)
             + ManufacturingCommandCenterFrontendTranslations::all($locale)
@@ -237,6 +244,7 @@ class FrontendTranslationSeeder extends Seeder
             + AcademyFrontendTranslations::all($locale)
             + AgentCommissionsFrontendTranslations::all($locale)
             + WithholdingRecipientsFrontendTranslations::all($locale)
+            + CertifiedMailFrontendTranslations::all($locale)
             + AdventureParksFrontendTranslations::all($locale)
             + DairyCheeseFrontendTranslations::all($locale)
             + BeekeepingFrontendTranslations::all($locale)
@@ -285,6 +293,7 @@ class FrontendTranslationSeeder extends Seeder
             + EyewearFrontendTranslations::all($locale)
             + ElectronicsRepairFrontendTranslations::all($locale)
             + CuttingOptimizerTranslations::all($locale)
+            + MspUiFrontendTranslations::all($locale)
             + EquineCatalogTranslations::all($locale)
             + EquineUiFrontendTranslations::all($locale)
             + PoolWellnessCatalogTranslations::all($locale)
@@ -294,6 +303,9 @@ class FrontendTranslationSeeder extends Seeder
             + NonProfitUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + PrivateSecurityVigilanceTranslations::all($locale)
+            + SurgeryClinicCatalogTranslations::all($locale)
+            + SurgeryClinicUiFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\GreenCare\Domain\Compliance;
 
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\GreenCare\Domain\Enums\LicenseType;
-use Modules\GreenCare\Models\PhytosanitaryTreatmentLog;
 
 /**
  * Italy: the professional use of plant protection products needs the patentino of the PAN (D.Lgs. 150/2012), every treatment is written in
@@ -58,7 +57,7 @@ final class ItQuadernoCampagnaCerStrategy implements IGreenCareComplianceStrateg
         return preg_match('/^(CER )?\d{2} \d{2} \d{2}\*?$/', strtoupper(trim($code))) === 1;
     }
 
-    public function condominiumWithholding(): ?array
+    public function condominiumWithholding(): array
     {
         /** @var array{percent: int|float|string, type: string, reason: string, legal_basis: string} $rule */
         $rule = (array) config('green_care.condominium_withholding');

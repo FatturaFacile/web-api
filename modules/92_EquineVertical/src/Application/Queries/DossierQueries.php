@@ -82,7 +82,7 @@ final class DossierQueries
      */
     public function complianceOf(PatientDossier $dossier): array
     {
-        $today = new DateTimeImmutable('today');
+        $today = now()->startOfDay()->toDateTimeImmutable();
         $items = [];
 
         foreach (self::DEADLINES as $key => $column) {

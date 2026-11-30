@@ -10,7 +10,7 @@ require_once __DIR__.'/AdventureParksSupport.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    apSetUp($this);
+    adventureParksSetUp($this);
     $this->slot = apSlot($this, '10:00', '12:00');
 });
 
@@ -73,7 +73,7 @@ it('returns only the items scanned and defaults the usage to the length of the s
     $this->postJson(AP_API.'/tickets/'.$ticket['id'].'/assign-ppe', ['participant_id' => $people['Figlio 1'], 'barcode' => 'AD-000002'])->assertOk()->assertJsonPath('data.status', 'EQUIPPED');
 
     $this->postJson(AP_API.'/tickets/'.$ticket['id'].'/return-ppe', ['barcodes' => ['AD-000001']])->assertOk()->assertJsonPath('data.status', 'EQUIPPED');
-    expect(apPpeBySerial($this, 'AD-000001')['cumulative_usage_hours'])->toBe(2.0)
+    expect(apPpeBySerial($this, 'AD-000001')['cumulative_usage_hours'])->toEqual(2.0)
         ->and(apPpeBySerial($this, 'AD-000002')['status'])->toBe('IN_USE');
 
     $this->postJson(AP_API.'/tickets/'.$ticket['id'].'/return-ppe', ['barcodes' => ['AD-000001']])->assertStatus(422)->assertJsonPath('code', 'ppe_not_found');

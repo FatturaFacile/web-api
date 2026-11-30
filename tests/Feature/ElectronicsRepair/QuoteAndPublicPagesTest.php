@@ -7,13 +7,14 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Modules\Communication\Models\DeliveryLog;
 use Modules\ElectronicsRepair\Models\QuoteUpdate;
+use Modules\ElectronicsRepair\Models\RepairTicket;
 
 require_once __DIR__.'/ElectronicsRepairSupport.php';
 
 uses(RefreshDatabase::class);
 
 /**
- * @return array{0: Modules\ElectronicsRepair\Models\RepairTicket, 1: QuoteUpdate}
+ * @return array{0: RepairTicket, 1: QuoteUpdate}
  */
 function erQuote(object $test, float $delta = 35): array
 {

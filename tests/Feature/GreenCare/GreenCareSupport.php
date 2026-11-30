@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\Contact;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Modules\GreenCare\Domain\Enums\BillingStatus;
 use Modules\GreenCare\Domain\Enums\ContractStatus;
 use Modules\GreenCare\Domain\Enums\LicenseType;
@@ -203,7 +204,7 @@ function gcStop(object $test, CrewTeam $crew, GreenSpaceSite $site, ?SeasonalMai
  *
  * @param  array<string, mixed>  $payload
  */
-function gcCloseStop(object $test, CrewRouteStop $stop, array $payload = []): Illuminate\Testing\TestResponse
+function gcCloseStop(object $test, CrewRouteStop $stop, array $payload = []): TestResponse
 {
     return $test->postJson(GC_API.'/route-stops/'.$stop->id.'/intervention', array_merge([
         'checkin_at' => now()->toIso8601String(),

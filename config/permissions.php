@@ -149,7 +149,7 @@ return [
         // DBMilch.ch / SIAN declarations and recalls to owners, administrators and quality managers.
         'dairy_cheese' => [
             'read' => ['owner', 'admin', 'accountant', 'accountant_readonly', 'production', 'warehouse', 'quality', 'technician', 'member'],
-            'write' => ['owner', 'admin', 'production', 'warehouse', 'quality', 'technician'],
+            'write' => ['owner', 'admin', 'accountant', 'production', 'warehouse', 'quality', 'technician'],
             'grants' => [
                 'read' => ['dairy_cheese.read', 'dairy_cheese.write', 'dairy_cheese.settle', 'dairy_cheese.regulatory', 'dairy_cheese.*'],
                 'write' => ['dairy_cheese.write', 'dairy_cheese.settle', 'dairy_cheese.regulatory', 'dairy_cheese.*'],
@@ -672,12 +672,110 @@ return [
                 'write' => ['nutrition.write', 'nutrition.*'],
             ],
         ],
+        // Certified mail gateway (Mod 306): PEC / REM and IncaMail / PrivaSphere mailboxes, the acts with their peremptory deadlines, replies and the hand-over to
+        // the digital preservation. Finance and operations roles read and write; the `certified_mail.manage` grant also receives the 24 hour escalations.
+        'certified_mail' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['certified_mail.read', 'certified_mail.write', 'certified_mail.manage', 'certified_mail.*'],
+                'write' => ['certified_mail.write', 'certified_mail.manage', 'certified_mail.*'],
+            ],
+        ],
+        // Software house, system integrator and MSP operations (Mod 281): prepaid-hours contracts and their ledger, SLA matrices and timers, cloud subscriptions
+        // with pro-rata and distributor reconciliation, the customer CMDB and the executive KPIs. Finance and operations managers write; technicians link the
+        // assets to the tickets they work.
+        'msp' => [
+            'read' => [...$financeReaders, 'operations_manager', 'service_manager', 'sales', 'technician'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'technician'],
+            'grants' => [
+                'read' => ['msp.read', 'msp.write', 'msp.*'],
+                'write' => ['msp.write', 'msp.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],
             'grants' => [
                 'read' => ['nutrition_patient.read', 'nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
                 'write' => ['nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
+            ],
+        ],
+        // Private security and vigilance (Mod 282): the module "private_security_vigilance" opens the reads (view); every area of writes has its own module so a
+        // role can be granted one area only: guards (manage_guards), licenses (manage_licenses), shifts (schedule_shifts), field operations (guard terminals),
+        // dispatch (dispatch_alarms) and billing (bill_contracts). The guards on the street are members: they scan, trigger the man-down and close interventions.
+        'private_security_vigilance' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.read', 'private_security_vigilance.view', 'private_security_vigilance.write', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.write', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_guards' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'hr'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.manage_guards', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_licenses' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'hr'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.manage_licenses', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_shifts' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.schedule_shifts', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_field' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'member'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.field', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_dispatch' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.dispatch_alarms', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_billing' => [
+            'read' => [...$financeReaders, 'operations_manager', 'service_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.bill_contracts', 'private_security_vigilance.*'],
+            ],
+        ],
+        // Outpatient surgery clinic (Mod 309): operating block booking, WHO checklist, implants, narcotics, claims and fee splits. Finance and operations roles
+        // work the whole clinic; a doctor (role member) only reaches the doctor portal (`surgery_clinic_doctor`), limited by the policy to the own staff record.
+        'surgery_clinic' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['surgery_clinic.read', 'surgery_clinic.write', 'surgery_clinic.*'],
+                'write' => ['surgery_clinic.write', 'surgery_clinic.*'],
+            ],
+        ],
+        'surgery_clinic_doctor' => [
+            'read' => [...$financeReaders, 'operations_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'member'],
+            'grants' => [
+                'read' => ['surgery_clinic_doctor.read', 'surgery_clinic_doctor.write', 'surgery_clinic_doctor.*', 'surgery_clinic.*'],
+                'write' => ['surgery_clinic_doctor.write', 'surgery_clinic_doctor.*', 'surgery_clinic.*'],
             ],
         ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
@@ -848,6 +946,11 @@ return [
     | routes of routes/api.php do not all declare a module, so leaving a role out of the write lists is not enough.
     */
     'read_only_roles' => ['accountant_readonly'],
+
+    /*
+    | Named POST routes that only simulate (they save nothing), so a read-only member may call them.
+    */
+    'read_only_safe_routes' => ['olive-mill.settlements.preview', 'crisis-monitoring.stress-test'],
 
     /*
     | What an API key may be granted, as "<module>.<read|write>". The key takes the place of the role in the module check.

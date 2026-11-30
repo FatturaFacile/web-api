@@ -86,7 +86,7 @@ final class InventoryEventCapture
         $allocated = '0';
 
         foreach (is_array($revaluation?->lines) ? $revaluation->lines : [] as $line) {
-            if (is_array($line) && isset($line['item_id'], $line['old_value'], $line['new_value'])) {
+            if (isset($line['item_id'], $line['old_value'], $line['new_value'])) {
                 $delta = Amount::sub($line['new_value'], $line['old_value']);
                 $legs[] = ['item_id' => (string) $line['item_id'], 'warehouse_id' => '', 'quantity_delta' => '0', 'value_delta' => $delta];
                 $allocated = Amount::add($allocated, $delta);

@@ -249,7 +249,8 @@ final class OptimizeWeeklyCrewRoutesHandler
 
         $existing = CrewRouteSchedule::query()
             ->with('stops')
-            ->whereBetween('schedule_date', [$weekStart->toDateString(), $weekEnd->toDateString()])
+            ->whereDate('schedule_date', '>=', $weekStart->toDateString())
+            ->whereDate('schedule_date', '<=', $weekEnd->toDateString())
             ->whereIn('status', [RouteStatus::Planned->value, RouteStatus::InProgress->value])
             ->get();
 

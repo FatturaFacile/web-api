@@ -84,6 +84,7 @@ it('downloads the request form as a PDF and the bundle as a ZIP with the manifes
 });
 
 it('puts the cases of the dossier in enforcement so they are no longer dunned', function (): void {
+    dcCase($this, $this->itemA, 1, '2025-02-01', '2025-02-10');
     dcDossier($this)->assertCreated();
 
     expect(DunningCase::query()->where('receivable_item_id', $this->itemA->id)->value('status'))->toBe('enforcement');

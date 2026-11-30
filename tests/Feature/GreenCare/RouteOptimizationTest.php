@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\GreenCare\Models\CrewRouteSchedule;
 use Modules\GreenCare\Models\CrewRouteStop;
+use Modules\GreenCare\Models\SeasonalMaintenanceContract;
 
 require_once __DIR__.'/GreenCareSupport.php';
 
@@ -17,7 +18,7 @@ beforeEach(function (): void {
 /**
  * Three sites in the north of Milan (Monza, Sesto, Cinisello) and one in the south (Lodi).
  *
- * @return array<string, Modules\GreenCare\Models\SeasonalMaintenanceContract>
+ * @return array<string, SeasonalMaintenanceContract>
  */
 function gcMilanContracts(object $test): array
 {
@@ -31,7 +32,7 @@ function gcMilanContracts(object $test): array
 }
 
 test('the week must start on a Monday and a crew must exist', function (): void {
-    $this->postJson(GC_API.'/routes/optimize', ['week_start' => '2026-05-05'])->assertStatus(422)->assertJsonPath('code', 'no_crews_available');
+    $this->postJson(GC_API.'/routes/optimize', ['week_start' => '2026-05-04'])->assertStatus(422)->assertJsonPath('code', 'no_crews_available');
 
     gcCrew($this);
 

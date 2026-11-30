@@ -77,7 +77,7 @@ final class TimeTravelController extends Controller
         $run = $handler->handle(new RunWhatIfValuationReplayCommand(
             $this->tenantId(),
             $request->coordinate(),
-            $request->method(),
+            $request->valuationMethod(),
             $request->optional('warehouse_id'),
             $request->optional('item_id'),
             $request->optional('simulation_name'),

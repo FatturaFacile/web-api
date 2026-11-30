@@ -14,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Modules\Returns\Models\ReturnReasonCode;
 
 uses(RefreshDatabase::class);
 
@@ -98,7 +99,7 @@ test('the supplier portal, sustainability and returns seeders are idempotent', f
     $first = seededCounts($tables, (string) $this->tenants[1]->id);
 
     expect(array_sum($first))->toBeGreaterThan(0)
-        ->and(DB::table('returns_reason_codes')->where('tenant_id', $this->tenants[1]->id)->count())->toBe(6);
+        ->and(DB::table('returns_reason_codes')->where('tenant_id', $this->tenants[1]->id)->count())->toBe(count(ReturnReasonCode::Defaults));
 
     foreach ([SupplierPortalReferenceSeeder::class, SustainabilityReferenceSeeder::class, ReturnsReferenceSeeder::class] as $seeder) {
         $this->seed($seeder);

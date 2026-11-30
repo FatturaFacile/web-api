@@ -39,7 +39,7 @@ it('probes every connector on demand and reports them operational', function ():
 
     expect(array_column($rows, 'key'))->toBe(OBS_CONNECTORS)
         ->and(array_unique(array_column($rows, 'status')))->toBe(['operational'])
-        ->and($rows[0]['uptime_24h'])->toBe(100.0)
+        ->and($rows[0]['uptime_24h'])->toEqual(100.0)
         ->and($rows[0]['tls_days_remaining'])->toBe(90)
         ->and($rows[0]['last_checked_at'])->not->toBeNull()
         ->and($rows[0]['last_latency_ms'])->toBeInt()
@@ -66,7 +66,8 @@ it('sends no credential and no tenant data to the institutions', function (): vo
 
 it('degrades after the first failure, falls into outage after three and recovers into degraded while the uptime is low', function (): void {
     obsPlatformAdmin();
-    Http::fake([config('observability.connectors.catalog.zefix.url') => Http::response('down', 503), '*' => Http::response('ok', 200)]);
+    // The first matching stub wins and a later Http::fake() only adds stubs, so the whole story is one sequence: three failures, then a success
+    Http::fake([config('observability.connectors.catalog.zefix.url') => Http::sequence()->push('down', 503)->push('down', 503)->push('down', 503)->push('ok', 200), '*' => Http::response('ok', 200)]);
 
     $status = fn () => $this->postJson(OBS_ADMIN_API.'/connectors/probe', ['key' => 'zefix'])->assertOk()->json('data.0');
 
@@ -77,14 +78,13 @@ it('degrades after the first failure, falls into outage after three and recovers
 
     expect($third['status'])->toBe('outage')
         ->and($third['last_error'])->toBe('HTTP 503')
-        ->and($third['uptime_24h'])->toBe(0.0);
+        ->and($third['uptime_24h'])->toEqual(0.0);
 
-    Http::fake(['*' => Http::response('ok', 200)]);
     $recovered = $status();
 
     expect($recovered['status'])->toBe('degraded')
-        ->and($recovered['uptime_24h'])->toBe(25.0)
-        ->and($recovered['uptime_7d'])->toBe(25.0)
+        ->and($recovered['uptime_24h'])->toEqual(25.0)
+        ->and($recovered['uptime_7d'])->toEqual(25.0)
         ->and($recovered['last_error'])->toBeNull();
 });
 

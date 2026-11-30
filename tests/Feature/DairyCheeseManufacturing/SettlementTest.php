@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 use App\Models\PassiveInvoice;
 use App\Models\PassiveInvoiceLine;
+use App\Services\Tenancy\TenantContext;
 use Modules\DairyCheeseManufacturing\Models\PricingGrid;
 
 require_once __DIR__.'/DairyCheeseSupport.php';
 
-beforeEach(fn () => dcSetUp($this));
+beforeEach(fn () => dairyCheeseSetUp($this));
 
 /**
  * 3,090 kg delivered in May (1,000 l and 2,000 l at 1.03), one analysis with 4.2 % fat and 150,000 SCC, and a vat of 1,000 l
@@ -115,7 +116,7 @@ it('keeps the grid read only once settlements use it and refuses to change a sha
     $this->postJson(DC_API."/settlements/{$id}/approve")->assertOk();
     $this->putJson(DC_API."/pricing-grids/{$case['grid']}", ['name' => 'x', 'jurisdiction' => 'CH', 'base_price_per_kg' => 1, 'valid_from' => '2026-01-01'])->assertUnprocessable()->assertJsonPath('code', 'grid_in_use');
 
-    $template = treasuryInTenant($this->tenant, fn () => PricingGrid::createGlobal([
+    $template = app(TenantContext::class)->runWithoutTenant(static fn () => PricingGrid::createGlobal([
         'name' => 'Template', 'jurisdiction' => 'CH', 'base_price_per_kg' => 0.5, 'valid_from' => '2026-01-01', 'is_active' => true, 'tiers' => [],
     ]));
     $this->getJson(DC_API.'/pricing-grids')->assertOk()->assertJsonFragment(['id' => $template->id, 'is_template' => true]);

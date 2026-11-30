@@ -83,9 +83,10 @@ final class PublicConventionController extends Controller
     {
         return $this->access->withConvention($slug, function ($convention) use ($request, $handler): JsonResponse {
             $data = $request->validated();
-            $enrollment = $handler->handle(new VerifyBeneficiaryByCardOrHashCommand($data['identifier'], $convention->id, $data['full_name'], $data['email'] ?? null))['enrollment'];
+            $result = $handler->handle(new VerifyBeneficiaryByCardOrHashCommand($data['identifier'], $convention->id, $data['full_name'], $data['email'] ?? null));
 
-            return $this->successResponse(new PassResource($enrollment->load(['convention', 'familyMembers'])), $this->message('enrolled'), 201);
+            // A matricola that was verified before serves the same pass again (200) instead of enrolling twice.
+            return $this->successResponse(new PassResource($result['enrollment']->load(['convention', 'familyMembers'])), $this->message('enrolled'), $result['created'] ? 201 : 200);
         });
     }
 

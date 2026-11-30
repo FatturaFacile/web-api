@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\PoolWellness\Application\Queries;
 
-use DateTimeImmutable;
 use Modules\PoolWellness\Domain\Enums\ComplianceStatus;
 use Modules\PoolWellness\Domain\Enums\ContractStatus;
 use Modules\PoolWellness\Domain\Enums\VisitStatus;
@@ -40,9 +39,10 @@ final class DashboardQueries
             ])
             ->values();
 
-        $weekStart = $this->planner->weekStart(new DateTimeImmutable('now'));
+        $weekStart = $this->planner->weekStart(now()->toDateTimeImmutable());
         $week = ServiceVisit::query()
-            ->whereBetween('scheduled_date', [$weekStart->format('Y-m-d'), $weekStart->modify('+6 days')->format('Y-m-d')])
+            ->whereDate('scheduled_date', '>=', $weekStart->format('Y-m-d'))
+            ->whereDate('scheduled_date', '<=', $weekStart->modify('+6 days')->format('Y-m-d'))
             ->where('status', '!=', VisitStatus::CANCELLED->value)
             ->get(['status']);
         $planned = $week->count();
