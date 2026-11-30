@@ -10,9 +10,12 @@ return [
         'member_unlocked' => 'L’account è stato sbloccato.',
         'scim_mapping_saved' => 'Mappatura del gruppo salvata.',
         'scim_mapping_removed' => 'Mappatura del gruppo rimossa.',
+        'posture_retrieved' => 'Punteggio di sicurezza recuperato.',
+        'mfa_report_retrieved' => 'Rapporto di conformità della verifica in due passaggi recuperato.',
         'security_audit_retrieved' => 'Registro di audit della sicurezza recuperato.',
     ],
     'errors' => [
+        'invalid_cidr' => 'Indirizzo o rete IP non valida: :value.',
         'lockout_cap_too_small' => 'La durata massima del blocco non può essere inferiore alla durata base.',
         'unknown_event_type' => 'Tipo di evento sconosciuto: :type.',
     ],

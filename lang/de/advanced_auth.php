@@ -10,9 +10,12 @@ return [
         'member_unlocked' => 'Das Konto wurde entsperrt.',
         'scim_mapping_saved' => 'Gruppenzuordnung gespeichert.',
         'scim_mapping_removed' => 'Gruppenzuordnung entfernt.',
+        'posture_retrieved' => 'Sicherheitsbewertung abgerufen.',
+        'mfa_report_retrieved' => 'Konformitätsbericht zur Bestätigung in zwei Schritten abgerufen.',
         'security_audit_retrieved' => 'Sicherheits-Auditprotokoll abgerufen.',
     ],
     'errors' => [
+        'invalid_cidr' => 'Ungültige IP-Adresse oder ungültiges Netzwerk: :value.',
         'lockout_cap_too_small' => 'Die maximale Sperrdauer darf nicht kürzer sein als die Basissperrdauer.',
         'unknown_event_type' => 'Unbekannter Ereignistyp: :type.',
     ],

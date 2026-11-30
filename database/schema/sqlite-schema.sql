@@ -27654,6 +27654,11 @@ CREATE TABLE "tenant_security_policies"(
   "lockout_backoff" tinyint(1) not null default '0',
   "lockout_max_minutes" integer not null default '1440',
   "password_check_breached" tinyint(1) not null default '0',
+  "allowed_mfa_methods" text,
+  "mfa_grace_period_hours" integer not null default '0',
+  "session_absolute_timeout_hours" integer,
+  "allowed_countries_iso" text,
+  "allowed_ip_cidrs" text,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -64708,3 +64713,4 @@ INSERT INTO migrations VALUES(517,'2028_01_21_000100_create_wms_wave_picking_mod
 INSERT INTO migrations VALUES(518,'2028_01_21_000100_enhance_lot_serial_traceability_mod053_tables',2);
 INSERT INTO migrations VALUES(519,'2028_01_25_000100_create_wms_enterprise_load_units_and_dispatch_tables',3);
 INSERT INTO migrations VALUES(520,'2028_01_22_000100_create_nutrition_practice_mod270_tables',3);
+INSERT INTO migrations VALUES(521,'2028_01_26_000100_add_conditional_access_to_tenant_security_policies',3);
