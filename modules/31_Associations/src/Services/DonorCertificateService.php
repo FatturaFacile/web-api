@@ -161,7 +161,7 @@ final class DonorCertificateService
     private function issue(int $year, Donor $donor, Collection $donations, NonProfitJurisdiction $jurisdiction, CarbonImmutable $issuedOn): DonorTaxCertificate
     {
         return DB::transaction(function () use ($year, $donor, $donations, $jurisdiction, $issuedOn): DonorTaxCertificate {
-            $locked = Donation::query()->whereIn('id', $donations->modelKeys())->whereNull('certificate_id')->lockForUpdate()->get();
+            $locked = Donation::query()->whereIn('id', $donations->pluck('id')->all())->whereNull('certificate_id')->lockForUpdate()->get();
 
             if ($locked->count() !== $donations->count()) {
                 throw AssociationException::conflict(__('association_nonprofit.certificate_donations_changed'));
@@ -181,7 +181,7 @@ final class DonorCertificateService
                 'holder' => ['name' => $donor->name, 'tax_code' => $donor->tax_code, 'address' => $donor->address],
             ]);
 
-            Donation::query()->whereIn('id', $donations->modelKeys())->update(['certificate_id' => $certificate->id, 'tax_receipt_issued_at' => now()]);
+            Donation::query()->whereIn('id', $donations->pluck('id')->all())->update(['certificate_id' => $certificate->id, 'tax_receipt_issued_at' => now()]);
 
             return $certificate;
         });

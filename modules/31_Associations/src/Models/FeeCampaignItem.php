@@ -21,6 +21,10 @@ use Modules\Associations\Enums\FeeChannel;
  * @property FeeCampaignItemStatus $status
  * @property FeeChannel $payment_channel
  * @property ?string $payment_reference
+ * @property ?string $waive_reason
+ * @property ?string $failure_reason
+ * @property-read Member $member
+ * @property-read ?FeeAssignment $assignment
  */
 final class FeeCampaignItem extends AssociationRecord
 {

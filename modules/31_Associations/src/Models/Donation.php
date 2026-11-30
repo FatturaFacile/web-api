@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Associations\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -15,6 +16,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property ?string $campaign_id
  * @property string $kind
  * @property string $amount
+ * @property CarbonImmutable $received_on
+ * @property ?string $payment_channel
+ * @property ?string $fund_project_id
+ * @property ?string $certificate_id
+ * @property bool $is_tax_deductible
+ * @property ?string $non_deductible_reason
  * @property ?Donor $donor
  * @property ?Campaign $campaign
  */

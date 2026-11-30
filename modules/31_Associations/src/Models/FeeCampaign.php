@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Associations\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Associations\Enums\FeeCampaignStatus;
 use Modules\Associations\Enums\FeeChannel;
@@ -19,6 +20,12 @@ use Modules\Associations\Enums\FeeChannel;
  * @property string $jurisdiction
  * @property bool $include_open_amount_donation_slip
  * @property ?list<string> $membership_type_ids
+ * @property CarbonImmutable $billing_date
+ * @property CarbonImmutable $due_date
+ * @property int $members_count
+ * @property int $processed_count
+ * @property string $total_billed_amount
+ * @property string $total_collected_amount
  */
 final class FeeCampaign extends AssociationRecord
 {
