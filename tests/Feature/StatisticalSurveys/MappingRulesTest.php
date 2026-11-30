@@ -68,7 +68,7 @@ test('a company rule can be changed and deleted, then the system default applies
     $this->deleteJson(SS_API.'/mapping-rules/'.$id)->assertOk();
 
     expect(MappingRule::withoutGlobalScopes()->whereNull('tenant_id')->where('field_code', 'revenues_goods')->exists())->toBeTrue()
-        ->and(MappingRule::withoutGlobalScopes()->whereKey($id)->exists())->toBeFalse();
+        ->and(MappingRule::query()->whereKey($id)->exists())->toBeFalse();
 });
 
 test('the system default rules are read-only', function (): void {
