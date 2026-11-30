@@ -739,6 +739,24 @@ return [
                 'write' => ['private_security_vigilance.bill_contracts', 'private_security_vigilance.*'],
             ],
         ],
+        // Outpatient surgery clinic (Mod 309): operating block booking, WHO checklist, implants, narcotics, claims and fee splits. Finance and operations roles
+        // work the whole clinic; a doctor (role member) only reaches the doctor portal (`surgery_clinic_doctor`), limited by the policy to the own staff record.
+        'surgery_clinic' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['surgery_clinic.read', 'surgery_clinic.write', 'surgery_clinic.*'],
+                'write' => ['surgery_clinic.write', 'surgery_clinic.*'],
+            ],
+        ],
+        'surgery_clinic_doctor' => [
+            'read' => [...$financeReaders, 'operations_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'member'],
+            'grants' => [
+                'read' => ['surgery_clinic_doctor.read', 'surgery_clinic_doctor.write', 'surgery_clinic_doctor.*', 'surgery_clinic.*'],
+                'write' => ['surgery_clinic_doctor.write', 'surgery_clinic_doctor.*', 'surgery_clinic.*'],
+            ],
+        ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
         // Finance and operations managers write; HR and members only read.
         'statistical_surveys' => [

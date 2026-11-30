@@ -121,6 +121,8 @@ Schedule::command('nutrition:send-followup-reminders')->dailyAt('08:30')->withou
 // Private security and vigilance (Mod 282): the credential expiry alerts (30 / 15 / 7 / 0 days) once a day and the overdue NFC checkpoints every few minutes.
 Schedule::command('private-security:scan-expiring-credentials')->dailyAt('05:30')->withoutOverlapping()->onOneServer();
 Schedule::command('private-security:detect-missed-checkpoints')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+// Outpatient surgery clinic (Mod 309): the collected amount of the accrued doctor fees follows the invoice payments received.
+Schedule::command('surgery-clinic:reconcile-fees')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('forecasting:generate-sku-demand')->dailyAt('03:40')->withoutOverlapping()->onOneServer();
 // Analytics: daily KPI snapshots (the day that just ended) first, then the scheduled report exports.
 Schedule::command('analytics:refresh-kpi-snapshots')->dailyAt('01:10')->withoutOverlapping()->onOneServer();
