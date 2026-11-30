@@ -118,6 +118,10 @@ Schedule::command('crisis-monitoring:compute')->dailyAt('06:45')->withoutOverlap
 Schedule::command('olive-mill:send-reminders')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 // Nutrition practice (Mod 270): the WhatsApp / e-mail reminder of the follow-up visits that approach (a visit date is reminded once).
 Schedule::command('nutrition:send-followup-reminders')->dailyAt('08:30')->withoutOverlapping()->onOneServer();
+// Certified mail gateway (Mod 306): the mailboxes are polled every five minutes (each account keeps its own polling interval) and the anti-forfeiture
+// escalation of the acts nobody took charge of runs hourly.
+Schedule::command('certified-mail:sync')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command('certified-mail:check-escalations')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('forecasting:generate-sku-demand')->dailyAt('03:40')->withoutOverlapping()->onOneServer();
 // Analytics: daily KPI snapshots (the day that just ended) first, then the scheduled report exports.
 Schedule::command('analytics:refresh-kpi-snapshots')->dailyAt('01:10')->withoutOverlapping()->onOneServer();

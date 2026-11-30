@@ -26,6 +26,7 @@ use Modules\Beekeeping\Providers\BeekeepingServiceProvider;
 use Modules\BondedWarehouses\Providers\BondedWarehousesServiceProvider;
 use Modules\Budgeting\Providers\BudgetingServiceProvider;
 use Modules\BusinessIntelligence\Providers\BusinessIntelligenceServiceProvider;
+use Modules\CertifiedMailNlpGateway\Providers\CertifiedMailNlpGatewayServiceProvider;
 use Modules\Childcare\Providers\ChildcareServiceProvider;
 use Modules\Collaboration\Providers\CollaborationServiceProvider;
 use Modules\Communication\Providers\CommunicationServiceProvider;
@@ -280,6 +281,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    CertifiedMailNlpGatewayServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SolarOmServiceProvider::class,
     PoolWellnessServiceProvider::class,

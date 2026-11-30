@@ -45,6 +45,8 @@ use Modules\Associations\Models\Donor;
 use Modules\Associations\Models\Member;
 use Modules\Associations\Models\PrivacySubject;
 use Modules\Associations\Models\Sponsor;
+use Modules\CertifiedMailNlpGateway\Models\CertifiedMailAccount;
+use Modules\CertifiedMailNlpGateway\Models\CertifiedMessage;
 use Modules\Childcare\Models\Child;
 use Modules\Childcare\Models\ReferencePerson;
 use Modules\Communication\Models\CampaignRecipient;
@@ -445,6 +447,8 @@ final class PersonalDataRegistry
             new PersonalDataEntry('notary_escrow_deposits', [EscrowDeposit::class], 'Notarial escrow deposits', 'financial', ['beneficiary_iban'], $fiscal, $commercialNote),
             new PersonalDataEntry('pool_installations', [Installation::class], 'Pool installations', 'location', ['address_line'], $erasable, $operationalNote),
             new PersonalDataEntry('nutrition_records', [NutritionRecord::class], 'Nutrition practice records', 'identity', ['birth_date'], $erasable, $operationalNote),
+            new PersonalDataEntry('certified_mail_accounts', [CertifiedMailAccount::class], 'Certified mailboxes (PEC, IncaMail, PrivaSphere)', 'contact', ['address'], $erasable, $operationalNote),
+            new PersonalDataEntry('certified_messages', [CertifiedMessage::class], 'Certified messages and legal acts', 'contact', ['from_address'], $evidence, $evidenceNote),
         ];
 
         $entries = [];
