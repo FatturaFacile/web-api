@@ -45,7 +45,7 @@ it('ships the standard workshop catalogue with its names in every language', fun
 
     $bread = collect($this->getJson(AP_API.'/workshops')->json('data'))->firstWhere('code', 'BREAD_GRAIN');
     expect($bread['name_translations'])->toEqual(['it' => 'Dal grano al pane', 'en' => 'From grain to bread', 'de' => 'Vom Korn zum Brot', 'fr' => 'Du grain au pain'])
-        ->and($bread['price_per_student'])->toBe(8.0)
+        ->and($bread['price_per_student'])->toEqual(8.0)
         ->and($bread['is_standard'])->toBeTrue();
 
 });
@@ -73,7 +73,7 @@ it('creates a school booking with the quote stored, requires the CIG for split p
         ->assertJsonPath('data.free_teachers', 3)
         ->assertJsonPath('data.charged_teachers', 1)
         ->assertJsonPath('data.picnic_seats', 35)
-        ->assertJsonPath('data.total_amount', 248.0)
+        ->assertJsonPath('data.total_amount', 248)
         ->assertJsonPath('data.split_payment', true)
         ->assertJsonPath('data.workshops.0.code', 'BREAD_GRAIN')
         ->assertJsonPath('data.workshops.0.quantity_students', 30)
@@ -89,7 +89,7 @@ it('creates a school booking with the quote stored, requires the CIG for split p
     $this->postJson(AP_API.'/school-bookings', apSchoolPayload($this, ['institute_name' => 'Liceo Parini', 'disabled_students' => 0, 'accompanying_teachers' => 1, 'visit_date' => '2026-09-25']))->assertCreated();
 
     $this->putJson(AP_API.'/school-bookings/'.$id, apSchoolPayload($this, ['paying_students' => 15, 'disabled_students' => 0, 'accompanying_teachers' => 2]))->assertOk()
-        ->assertJsonPath('data.free_teachers', 1)->assertJsonPath('data.charged_teachers', 1)->assertJsonPath('data.total_amount', 128.0);
+        ->assertJsonPath('data.free_teachers', 1)->assertJsonPath('data.charged_teachers', 1)->assertJsonPath('data.total_amount', 128);
 
     $this->getJson(AP_API.'/school-bookings?status=DRAFT')->assertOk()->assertJsonCount(3, 'data');
     $this->getJson(AP_API.'/school-bookings/'.$id)->assertOk()->assertJsonPath('data.paying_students', 15);

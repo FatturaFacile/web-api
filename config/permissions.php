@@ -149,7 +149,7 @@ return [
         // DBMilch.ch / SIAN declarations and recalls to owners, administrators and quality managers.
         'dairy_cheese' => [
             'read' => ['owner', 'admin', 'accountant', 'accountant_readonly', 'production', 'warehouse', 'quality', 'technician', 'member'],
-            'write' => ['owner', 'admin', 'production', 'warehouse', 'quality', 'technician'],
+            'write' => ['owner', 'admin', 'accountant', 'production', 'warehouse', 'quality', 'technician'],
             'grants' => [
                 'read' => ['dairy_cheese.read', 'dairy_cheese.write', 'dairy_cheese.settle', 'dairy_cheese.regulatory', 'dairy_cheese.*'],
                 'write' => ['dairy_cheese.write', 'dairy_cheese.settle', 'dairy_cheese.regulatory', 'dairy_cheese.*'],

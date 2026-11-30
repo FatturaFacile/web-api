@@ -29,6 +29,10 @@ final class MovementService
     {
         $kind = (string) $data['kind'];
 
+        if (is_string($data['vehicle_plate'] ?? null)) {
+            $data['vehicle_plate'] = mb_strtoupper(trim($data['vehicle_plate']));
+        }
+
         if ($kind === 'nomadism' && empty($data['destination_apiary_id']) && empty($data['destination_label'])) {
             throw new BeekeepingException('A nomadism movement needs a destination.', 'movement_destination_required');
         }
@@ -54,7 +58,7 @@ final class MovementService
         }
 
         return DB::transaction(function () use ($data): NomadismMovement {
-            $movement = new NomadismMovement(array_merge($data, ['document_number' => $this->nextDocumentNumber((string) $data['departure_date'])]));
+            $movement = new NomadismMovement(array_merge(['status' => 'planned'], $data, ['document_number' => $this->nextDocumentNumber((string) $data['departure_date'])]));
             $movement->save();
 
             return $movement;
