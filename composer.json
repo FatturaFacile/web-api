@@ -213,22 +213,25 @@
         ],
         "test": [
             "@php artisan config:clear --ansi @no_additional_args",
-            "@php scripts/dev/locked.php php -d memory_limit=6G artisan test --parallel --processes=2"
+            "@php scripts/dev/locked.php php -d memory_limit=-1 artisan test --parallel --processes=2"
         ],
         "test:serial": [
             "@php artisan config:clear --ansi @no_additional_args",
-            "@php scripts/dev/locked.php php artisan test"
+            "@php scripts/dev/locked.php php -d memory_limit=-1 artisan test"
         ],
-        "test:unit": "@php scripts/dev/locked.php php -d memory_limit=6G vendor/bin/pest --parallel --processes=2 --no-coverage --testsuite=Unit",
-        "test:arch": "@php scripts/dev/locked.php php -d memory_limit=6G vendor/bin/pest --no-coverage --testsuite=Architecture",
-        "test:fast": "@php scripts/dev/locked.php php -d memory_limit=6G vendor/bin/pest --parallel --processes=2 --no-coverage --testsuite=Unit,Architecture",
-        "test:changed": "@php scripts/dev/locked.php php -d memory_limit=6G vendor/bin/pest --parallel --processes=2 --no-coverage --dirty",
-        "test:module": "@php scripts/dev/locked.php php -d memory_limit=6G vendor/bin/pest --parallel --processes=2 --no-coverage",
+        "test:unit": "@php scripts/dev/locked.php php -d memory_limit=-1 vendor/bin/pest --parallel --processes=2 --no-coverage --testsuite=Unit",
+        "test:arch": "@php scripts/dev/locked.php php -d memory_limit=-1 vendor/bin/pest --no-coverage --testsuite=Architecture",
+        "test:fast": "@php scripts/dev/locked.php php -d memory_limit=-1 vendor/bin/pest --parallel --processes=2 --no-coverage --testsuite=Unit,Architecture",
+        "test:changed": "@php scripts/dev/locked.php php -d memory_limit=-1 vendor/bin/pest --parallel --processes=2 --no-coverage --dirty",
+        "test:module": "@php scripts/dev/locked.php php -d memory_limit=-1 vendor/bin/pest --parallel --processes=2 --no-coverage",
         "check:utf8": "@php scripts/check-utf8.php",
         "fix:utf8": "@php scripts/check-utf8.php --fix",
         "lint": "@php vendor/bin/pint --test",
         "lint:dirty": "@php vendor/bin/pint --dirty",
-        "analyse": "@php -d memory_limit=6G vendor/bin/phpstan analyse --memory-limit=6G",
+        "analyse": [
+            "@putenv COMPOSER_MEMORY_LIMIT=-1",
+            "@php -d memory_limit=-1 vendor/bin/phpstan analyse --memory-limit=-1"
+        ],
         "analyse:dirty": "@php scripts/dev/analyse-dirty.php",
         "quality": [
             "@check:utf8",
