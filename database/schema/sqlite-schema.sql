@@ -63678,26 +63678,6 @@ CREATE INDEX "stock_traceability_links_stock_movement_id_index" on "stock_tracea
 CREATE INDEX "stock_traceability_links_occurred_at_index" on "stock_traceability_links"(
   "occurred_at"
 );
-CREATE TABLE "wms_load_units"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "warehouse_id" varchar not null,
-  "bin_id" varchar,
-  "parent_load_unit_id" varchar,
-  "lpn" varchar not null,
-  "sscc" varchar,
-  "container_type" varchar not null default 'euro_pallet',
-  "status" varchar not null default 'created',
-  "tare_weight_kg" numeric not null default '0',
-  "max_weight_kg" numeric,
-  "length_cm" numeric,
-  "width_cm" numeric,
-  "height_cm" numeric,
-  "seal_number" varchar,
-  "is_hazmat" tinyint(1) not null default '0',
-  "notes" text,
-  "sealed_at" datetime,
-  "shipped_at" datetime,
 CREATE TABLE "nutrition_records"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -63727,69 +63707,6 @@ CREATE TABLE "nutrition_records"(
   "updated_at" datetime,
   "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
-  foreign key("bin_id") references "warehouse_bins"("id") on delete set null,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "wms_load_units_tenant_id_lpn_unique" on "wms_load_units"(
-  "tenant_id",
-  "lpn"
-);
-CREATE UNIQUE INDEX "wms_load_units_tenant_id_sscc_unique" on "wms_load_units"(
-  "tenant_id",
-  "sscc"
-);
-CREATE INDEX "wms_load_units_tenant_id_warehouse_id_status_index" on "wms_load_units"(
-  "tenant_id",
-  "warehouse_id",
-  "status"
-);
-CREATE INDEX "wms_load_units_tenant_id_bin_id_index" on "wms_load_units"(
-  "tenant_id",
-  "bin_id"
-);
-CREATE INDEX "wms_load_units_tenant_id_parent_load_unit_id_index" on "wms_load_units"(
-  "tenant_id",
-  "parent_load_unit_id"
-);
-CREATE TABLE "wms_load_unit_items"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "load_unit_id" varchar not null,
-  "stock_item_id" varchar not null,
-  "lot_id" varchar,
-  "quantity" numeric not null,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("load_unit_id") references "wms_load_units"("id") on delete cascade,
-  foreign key("stock_item_id") references "stock_items"("id") on delete cascade,
-  foreign key("lot_id") references "stock_lots"("id") on delete set null,
-  primary key("id")
-);
-CREATE INDEX "wms_load_unit_items_tenant_id_load_unit_id_index" on "wms_load_unit_items"(
-  "tenant_id",
-  "load_unit_id"
-);
-CREATE INDEX "wms_load_unit_items_tenant_id_stock_item_id_index" on "wms_load_unit_items"(
-  "tenant_id",
-  "stock_item_id"
-);
-CREATE TABLE "wms_carrier_services"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "shipping_carrier_id" varchar not null,
-  "code" varchar not null,
-  "name" varchar not null,
-  "cutoff_time" time,
-  "volumetric_divisor" integer not null default '5000',
-  "max_weight_kg" numeric,
-  "transit_days" integer,
-  "tracking_url_template" varchar,
-  "currency" varchar not null default 'CHF',
-  "rate_card" text,
-  "is_active" tinyint(1) not null default '1',
   foreign key("customer_id") references "contacts"("id") on delete set null,
   primary key("id")
 );
@@ -63827,30 +63744,6 @@ CREATE TABLE "nutrition_care_packages"(
   "updated_at" datetime,
   "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("shipping_carrier_id") references "shipping_carriers"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "wms_carrier_services_tenant_id_code_unique" on "wms_carrier_services"(
-  "tenant_id",
-  "code"
-);
-CREATE INDEX "wms_carrier_services_tenant_id_shipping_carrier_id_index" on "wms_carrier_services"(
-  "tenant_id",
-  "shipping_carrier_id"
-);
-CREATE TABLE "wms_carrier_manifests"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "warehouse_id" varchar not null,
-  "shipping_carrier_id" varchar not null,
-  "manifest_number" varchar not null,
-  "manifest_date" date not null,
-  "status" varchar not null default 'open',
-  "shipments_count" integer not null default '0',
-  "parcels_count" integer not null default '0',
-  "total_weight_kg" numeric not null default '0',
-  "closed_at" datetime,
-  "closed_by" varchar,
   foreign key("nutrition_record_id") references "nutrition_records"("id") on delete cascade,
   primary key("id")
 );
@@ -63914,44 +63807,6 @@ CREATE TABLE "bia_measurements"(
   "updated_at" datetime,
   "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
-  foreign key("shipping_carrier_id") references "shipping_carriers"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "wms_carrier_manifests_tenant_id_manifest_number_unique" on "wms_carrier_manifests"(
-  "tenant_id",
-  "manifest_number"
-);
-CREATE INDEX "wms_carrier_manifests_tenant_id_warehouse_id_shipping_carrier_id_manifest_date_index" on "wms_carrier_manifests"(
-  "tenant_id",
-  "warehouse_id",
-  "shipping_carrier_id",
-  "manifest_date"
-);
-CREATE TABLE "wms_shipments"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "warehouse_id" varchar not null,
-  "carrier_service_id" varchar not null,
-  "dock_door_id" varchar,
-  "manifest_id" varchar,
-  "picking_wave_id" varchar,
-  "shipment_number" varchar not null,
-  "status" varchar not null default 'draft',
-  "recipient" text,
-  "destination_country" varchar,
-  "rate_zone" varchar,
-  "tracking_number" varchar,
-  "parcels_count" integer not null default '0',
-  "pallets_count" integer not null default '0',
-  "gross_weight_kg" numeric not null default '0',
-  "volumetric_weight_kg" numeric not null default '0',
-  "chargeable_weight_kg" numeric not null default '0',
-  "estimated_cost" numeric,
-  "waybill_data" text,
-  "label_content" text,
-  "planned_at" datetime,
-  "dispatched_at" datetime,
   foreign key("nutrition_record_id") references "nutrition_records"("id") on delete cascade,
   foreign key("care_package_id") references "nutrition_care_packages"("id") on delete set null,
   primary key("id")
@@ -63980,32 +63835,6 @@ CREATE TABLE "meal_plans"(
   "updated_at" datetime,
   "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
-  foreign key("carrier_service_id") references "wms_carrier_services"("id") on delete cascade,
-  foreign key("dock_door_id") references "wms_dock_doors"("id") on delete set null,
-  foreign key("manifest_id") references "wms_carrier_manifests"("id") on delete set null,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "wms_shipments_tenant_id_shipment_number_unique" on "wms_shipments"(
-  "tenant_id",
-  "shipment_number"
-);
-CREATE INDEX "wms_shipments_tenant_id_warehouse_id_status_index" on "wms_shipments"(
-  "tenant_id",
-  "warehouse_id",
-  "status"
-);
-CREATE INDEX "wms_shipments_tenant_id_manifest_id_index" on "wms_shipments"(
-  "tenant_id",
-  "manifest_id"
-);
-CREATE TABLE "wms_shipment_load_units"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "shipment_id" varchar not null,
-  "load_unit_id" varchar not null,
-  "weight_kg" numeric not null default '0',
-  "volumetric_weight_kg" numeric not null default '0',
   foreign key("nutrition_record_id") references "nutrition_records"("id") on delete cascade,
   primary key("id")
 );
@@ -64035,17 +63864,6 @@ CREATE TABLE "meal_plan_items"(
   "updated_at" datetime,
   "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("shipment_id") references "wms_shipments"("id") on delete cascade,
-  foreign key("load_unit_id") references "wms_load_units"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "wms_shipment_load_units_tenant_id_shipment_id_index" on "wms_shipment_load_units"(
-  "tenant_id",
-  "shipment_id"
-);
-CREATE INDEX "wms_shipment_load_units_tenant_id_load_unit_id_index" on "wms_shipment_load_units"(
-  "tenant_id",
-  "load_unit_id"
   foreign key("meal_plan_id") references "meal_plans"("id") on delete cascade,
   primary key("id")
 );
@@ -64186,6 +64004,696 @@ CREATE INDEX "nutbd_record_idx" on "nutrition_billing_documents"(
 CREATE INDEX "nutbd_ts_idx" on "nutrition_billing_documents"(
   "tenant_id",
   "transmission_status"
+);
+CREATE TABLE "wms_load_units"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar not null,
+  "bin_id" varchar,
+  "parent_load_unit_id" varchar,
+  "lpn" varchar not null,
+  "sscc" varchar,
+  "container_type" varchar not null default 'euro_pallet',
+  "status" varchar not null default 'created',
+  "tare_weight_kg" numeric not null default '0',
+  "max_weight_kg" numeric,
+  "length_cm" numeric,
+  "width_cm" numeric,
+  "height_cm" numeric,
+  "seal_number" varchar,
+  "is_hazmat" tinyint(1) not null default '0',
+  "notes" text,
+  "sealed_at" datetime,
+  "shipped_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  foreign key("bin_id") references "warehouse_bins"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "wms_load_units_tenant_id_lpn_unique" on "wms_load_units"(
+  "tenant_id",
+  "lpn"
+);
+CREATE UNIQUE INDEX "wms_load_units_tenant_id_sscc_unique" on "wms_load_units"(
+  "tenant_id",
+  "sscc"
+);
+CREATE INDEX "wms_load_units_tenant_id_warehouse_id_status_index" on "wms_load_units"(
+  "tenant_id",
+  "warehouse_id",
+  "status"
+);
+CREATE INDEX "wms_load_units_tenant_id_bin_id_index" on "wms_load_units"(
+  "tenant_id",
+  "bin_id"
+);
+CREATE INDEX "wms_load_units_tenant_id_parent_load_unit_id_index" on "wms_load_units"(
+  "tenant_id",
+  "parent_load_unit_id"
+);
+CREATE TABLE "wms_load_unit_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "load_unit_id" varchar not null,
+  "stock_item_id" varchar not null,
+  "lot_id" varchar,
+  "quantity" numeric not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("load_unit_id") references "wms_load_units"("id") on delete cascade,
+  foreign key("stock_item_id") references "stock_items"("id") on delete cascade,
+  foreign key("lot_id") references "stock_lots"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "wms_load_unit_items_tenant_id_load_unit_id_index" on "wms_load_unit_items"(
+  "tenant_id",
+  "load_unit_id"
+);
+CREATE INDEX "wms_load_unit_items_tenant_id_stock_item_id_index" on "wms_load_unit_items"(
+  "tenant_id",
+  "stock_item_id"
+);
+CREATE TABLE "wms_carrier_services"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "shipping_carrier_id" varchar not null,
+  "code" varchar not null,
+  "name" varchar not null,
+  "cutoff_time" time,
+  "volumetric_divisor" integer not null default '5000',
+  "max_weight_kg" numeric,
+  "transit_days" integer,
+  "tracking_url_template" varchar,
+  "currency" varchar not null default 'CHF',
+  "rate_card" text,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("shipping_carrier_id") references "shipping_carriers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "wms_carrier_services_tenant_id_code_unique" on "wms_carrier_services"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "wms_carrier_services_tenant_id_shipping_carrier_id_index" on "wms_carrier_services"(
+  "tenant_id",
+  "shipping_carrier_id"
+);
+CREATE TABLE "wms_carrier_manifests"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar not null,
+  "shipping_carrier_id" varchar not null,
+  "manifest_number" varchar not null,
+  "manifest_date" date not null,
+  "status" varchar not null default 'open',
+  "shipments_count" integer not null default '0',
+  "parcels_count" integer not null default '0',
+  "total_weight_kg" numeric not null default '0',
+  "closed_at" datetime,
+  "closed_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  foreign key("shipping_carrier_id") references "shipping_carriers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "wms_carrier_manifests_tenant_id_manifest_number_unique" on "wms_carrier_manifests"(
+  "tenant_id",
+  "manifest_number"
+);
+CREATE INDEX "wms_carrier_manifests_tenant_id_warehouse_id_shipping_carrier_id_manifest_date_index" on "wms_carrier_manifests"(
+  "tenant_id",
+  "warehouse_id",
+  "shipping_carrier_id",
+  "manifest_date"
+);
+CREATE TABLE "wms_shipments"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar not null,
+  "carrier_service_id" varchar not null,
+  "dock_door_id" varchar,
+  "manifest_id" varchar,
+  "picking_wave_id" varchar,
+  "shipment_number" varchar not null,
+  "status" varchar not null default 'draft',
+  "recipient" text,
+  "destination_country" varchar,
+  "rate_zone" varchar,
+  "tracking_number" varchar,
+  "parcels_count" integer not null default '0',
+  "pallets_count" integer not null default '0',
+  "gross_weight_kg" numeric not null default '0',
+  "volumetric_weight_kg" numeric not null default '0',
+  "chargeable_weight_kg" numeric not null default '0',
+  "estimated_cost" numeric,
+  "waybill_data" text,
+  "label_content" text,
+  "planned_at" datetime,
+  "dispatched_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  foreign key("carrier_service_id") references "wms_carrier_services"("id") on delete cascade,
+  foreign key("dock_door_id") references "wms_dock_doors"("id") on delete set null,
+  foreign key("manifest_id") references "wms_carrier_manifests"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "wms_shipments_tenant_id_shipment_number_unique" on "wms_shipments"(
+  "tenant_id",
+  "shipment_number"
+);
+CREATE INDEX "wms_shipments_tenant_id_warehouse_id_status_index" on "wms_shipments"(
+  "tenant_id",
+  "warehouse_id",
+  "status"
+);
+CREATE INDEX "wms_shipments_tenant_id_manifest_id_index" on "wms_shipments"(
+  "tenant_id",
+  "manifest_id"
+);
+CREATE TABLE "wms_shipment_load_units"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "shipment_id" varchar not null,
+  "load_unit_id" varchar not null,
+  "weight_kg" numeric not null default '0',
+  "volumetric_weight_kg" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("shipment_id") references "wms_shipments"("id") on delete cascade,
+  foreign key("load_unit_id") references "wms_load_units"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "wms_shipment_load_units_tenant_id_shipment_id_index" on "wms_shipment_load_units"(
+  "tenant_id",
+  "shipment_id"
+);
+CREATE INDEX "wms_shipment_load_units_tenant_id_load_unit_id_index" on "wms_shipment_load_units"(
+  "tenant_id",
+  "load_unit_id"
+);
+CREATE TABLE "operating_rooms"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "room_type" varchar not null default 'operating_room',
+  "capabilities" text,
+  "turnover_minutes" integer not null default '15',
+  "sanitization_minutes" integer not null default '20',
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "oprm_code_uq" on "operating_rooms"("tenant_id", "code");
+CREATE INDEX "oprm_type_idx" on "operating_rooms"(
+  "tenant_id",
+  "room_type",
+  "is_active"
+);
+CREATE TABLE "clinic_staff_members"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "user_id" varchar,
+  "name" varchar not null,
+  "role" varchar not null,
+  "license_number" varchar,
+  "email" varchar,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "clstf_role_idx" on "clinic_staff_members"(
+  "tenant_id",
+  "role",
+  "is_active"
+);
+CREATE INDEX "clstf_user_idx" on "clinic_staff_members"("user_id");
+CREATE TABLE "sterile_instrument_kits"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "instrument_count" integer not null default '0',
+  "status" varchar not null default 'contaminated',
+  "last_sterilized_at" datetime,
+  "sterile_until" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "stkit_code_uq" on "sterile_instrument_kits"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "stkit_status_idx" on "sterile_instrument_kits"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "kit_sterilization_cycles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "sterile_instrument_kit_id" varchar not null,
+  "autoclave_ref" varchar not null,
+  "cycle_type" varchar not null default 'steam_134',
+  "temperature_celsius" numeric,
+  "duration_minutes" integer,
+  "started_at" datetime not null,
+  "completed_at" datetime,
+  "passed" tinyint(1),
+  "biological_indicator_lot" varchar,
+  "operator_user_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("sterile_instrument_kit_id") references "sterile_instrument_kits"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "kstc_kit_idx" on "kit_sterilization_cycles"(
+  "sterile_instrument_kit_id",
+  "started_at"
+);
+CREATE TABLE "surgical_procedures"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "procedure_code" varchar not null,
+  "customer_id" varchar,
+  "patient_name" text not null,
+  "patient_birth_date" text,
+  "patient_insurance_number" text,
+  "clinical_notes" text,
+  "anesthesia_record" text,
+  "patient_reference" varchar not null,
+  "jurisdiction" varchar not null default 'CH',
+  "tariff_system" varchar,
+  "tariff_code" varchar,
+  "procedure_name" varchar not null,
+  "care_setting" varchar not null default 'ambulatory',
+  "operating_room_id" varchar not null,
+  "recovery_room_id" varchar,
+  "lead_surgeon_id" varchar not null,
+  "assistant_surgeon_id" varchar,
+  "anesthesiologist_id" varchar not null,
+  "scrub_nurse_id" varchar not null,
+  "sterile_instrument_kit_id" varchar,
+  "prep_start_at" datetime not null,
+  "surgery_start_at" datetime not null,
+  "surgery_end_at" datetime not null,
+  "blocked_until_at" datetime not null,
+  "recovery_start_at" datetime,
+  "recovery_end_at" datetime,
+  "prep_minutes" integer not null default '15',
+  "duration_minutes" integer not null,
+  "turnover_minutes" integer not null default '0',
+  "sanitization_minutes" integer not null default '0',
+  "recovery_minutes" integer not null default '0',
+  "status" varchar not null default 'scheduled',
+  "gauze_count_initial" integer,
+  "gauze_count_final" integer,
+  "instrument_count_initial" integer,
+  "instrument_count_final" integer,
+  "counts_reconciled" tinyint(1) not null default '0',
+  "incision_at" datetime,
+  "closed_at" datetime,
+  "billable_amount" numeric not null default '0',
+  "room_rental_amount" numeric not null default '0',
+  "materials_amount" numeric not null default '0',
+  "currency" varchar not null default 'CHF',
+  "invoice_id" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  foreign key("operating_room_id") references "operating_rooms"("id") on delete restrict,
+  foreign key("recovery_room_id") references "operating_rooms"("id") on delete set null,
+  foreign key("lead_surgeon_id") references "clinic_staff_members"("id") on delete restrict,
+  foreign key("assistant_surgeon_id") references "clinic_staff_members"("id") on delete set null,
+  foreign key("anesthesiologist_id") references "clinic_staff_members"("id") on delete restrict,
+  foreign key("scrub_nurse_id") references "clinic_staff_members"("id") on delete restrict,
+  foreign key("sterile_instrument_kit_id") references "sterile_instrument_kits"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "surgp_code_uq" on "surgical_procedures"(
+  "tenant_id",
+  "procedure_code"
+);
+CREATE INDEX "surgp_status_idx" on "surgical_procedures"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "surgp_room_idx" on "surgical_procedures"(
+  "tenant_id",
+  "operating_room_id",
+  "prep_start_at",
+  "blocked_until_at"
+);
+CREATE INDEX "surgp_recovery_idx" on "surgical_procedures"(
+  "tenant_id",
+  "recovery_room_id",
+  "recovery_start_at"
+);
+CREATE INDEX "surgp_surgeon_idx" on "surgical_procedures"("lead_surgeon_id");
+CREATE INDEX "surgp_anesth_idx" on "surgical_procedures"(
+  "anesthesiologist_id"
+);
+CREATE INDEX "surgp_scrub_idx" on "surgical_procedures"("scrub_nurse_id");
+CREATE TABLE "who_checklist_template_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "phase" varchar not null,
+  "item_key" varchar not null,
+  "is_mandatory" tinyint(1) not null default '1',
+  "sort_order" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "whotpl_item_uq" on "who_checklist_template_items"(
+  "tenant_id",
+  "phase",
+  "item_key"
+);
+CREATE TABLE "who_safety_checklists"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "surgical_procedure_id" varchar not null,
+  "phase" varchar not null,
+  "items" text not null,
+  "status" varchar not null default 'open',
+  "completed_at" datetime,
+  "signed_by" varchar,
+  "signature_hash" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("surgical_procedure_id") references "surgical_procedures"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "whochk_phase_uq" on "who_safety_checklists"(
+  "surgical_procedure_id",
+  "phase"
+);
+CREATE INDEX "whochk_status_idx" on "who_safety_checklists"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "implant_stock_lots"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "gtin" varchar not null,
+  "lot_number" varchar not null,
+  "serial_number" varchar,
+  "expiry_date" date,
+  "device_name" varchar not null,
+  "manufacturer" varchar not null,
+  "supplier" varchar,
+  "is_consignment" tinyint(1) not null default '0',
+  "quantity_on_hand" integer not null default '0',
+  "unit_cost" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "impstk_lot_uq" on "implant_stock_lots"(
+  "tenant_id",
+  "gtin",
+  "lot_number",
+  "serial_number"
+);
+CREATE INDEX "impstk_gtin_idx" on "implant_stock_lots"("tenant_id", "gtin");
+CREATE TABLE "implantable_prosthesis_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "surgical_procedure_id" varchar not null,
+  "implant_stock_lot_id" varchar,
+  "udi_barcode" varchar not null,
+  "gtin" varchar not null,
+  "lot_number" varchar,
+  "serial_number" varchar,
+  "expiry_date" date,
+  "device_name" varchar not null,
+  "manufacturer" varchar not null,
+  "quantity" integer not null default '1',
+  "patient_name" text not null,
+  "implanted_at" datetime not null,
+  "is_consignment" tinyint(1) not null default '0',
+  "unit_cost" numeric not null default '0',
+  "logged_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("surgical_procedure_id") references "surgical_procedures"("id") on delete cascade,
+  foreign key("implant_stock_lot_id") references "implant_stock_lots"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "implog_udi_idx" on "implantable_prosthesis_logs"(
+  "tenant_id",
+  "gtin",
+  "lot_number"
+);
+CREATE INDEX "implog_proc_idx" on "implantable_prosthesis_logs"(
+  "surgical_procedure_id"
+);
+CREATE TABLE "surgical_drug_administrations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "surgical_procedure_id" varchar not null,
+  "drug_name" varchar not null,
+  "atc_code" varchar,
+  "lot_number" varchar,
+  "quantity" numeric not null,
+  "wasted_quantity" numeric not null default '0',
+  "unit" varchar not null default 'mg',
+  "route" varchar not null default 'iv',
+  "is_narcotic" tinyint(1) not null default '0',
+  "register_number" integer,
+  "administered_by_id" varchar not null,
+  "witness_id" varchar,
+  "administered_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("surgical_procedure_id") references "surgical_procedures"("id") on delete cascade,
+  foreign key("administered_by_id") references "clinic_staff_members"("id") on delete restrict,
+  foreign key("witness_id") references "clinic_staff_members"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "sdrug_proc_idx" on "surgical_drug_administrations"(
+  "surgical_procedure_id"
+);
+CREATE UNIQUE INDEX "sdrug_register_uq" on "surgical_drug_administrations"(
+  "tenant_id",
+  "register_number"
+);
+CREATE TABLE "clinic_tariff_codes"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "system" varchar not null,
+  "code" varchar not null,
+  "label_key" varchar not null,
+  "points" numeric not null default '0',
+  "fixed_amount" numeric,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ctar_code_uq" on "clinic_tariff_codes"(
+  "tenant_id",
+  "system",
+  "code"
+);
+CREATE TABLE "clinic_billing_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "zsr_number" varchar,
+  "gln" varchar,
+  "canton" varchar,
+  "structure_code" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "cbp_tenant_uq" on "clinic_billing_profiles"("tenant_id");
+CREATE TABLE "clinic_payer_conventions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "payer_type" varchar not null,
+  "jurisdiction" varchar not null,
+  "coverage_percent" numeric not null default '100',
+  "deductible_amount" numeric not null default '0',
+  "copay_percent" numeric not null default '0',
+  "ceiling_amount" numeric,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "cpay_code_uq" on "clinic_payer_conventions"(
+  "tenant_id",
+  "code"
+);
+CREATE TABLE "clinic_insurance_claims"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "surgical_procedure_id" varchar not null,
+  "clinic_payer_convention_id" varchar,
+  "sequence" integer not null default '1',
+  "payer_type" varchar not null,
+  "payer_name" varchar not null,
+  "gross_amount" numeric not null,
+  "covered_amount" numeric not null default '0',
+  "deductible_amount" numeric not null default '0',
+  "copay_amount" numeric not null default '0',
+  "excess_amount" numeric not null default '0',
+  "patient_amount" numeric not null default '0',
+  "coverage_rules" text,
+  "currency" varchar not null default 'CHF',
+  "status" varchar not null default 'draft',
+  "flow_type" varchar,
+  "xml_payload" text,
+  "xml_checksum" varchar,
+  "protocol" varchar,
+  "invoice_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("surgical_procedure_id") references "surgical_procedures"("id") on delete cascade,
+  foreign key("clinic_payer_convention_id") references "clinic_payer_conventions"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "cicl_proc_idx" on "clinic_insurance_claims"(
+  "tenant_id",
+  "surgical_procedure_id"
+);
+CREATE INDEX "cicl_status_idx" on "clinic_insurance_claims"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "fee_split_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "role" varchar not null,
+  "tariff_code" varchar,
+  "rule_type" varchar not null,
+  "rule_value" numeric not null,
+  "deduct_room_rental" tinyint(1) not null default '1',
+  "deduct_materials" tinyint(1) not null default '1',
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fsr_role_idx" on "fee_split_rules"(
+  "tenant_id",
+  "role",
+  "is_active"
+);
+CREATE TABLE "doctor_fee_splits"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "surgical_procedure_id" varchar not null,
+  "clinic_staff_member_id" varchar,
+  "role" varchar not null,
+  "rule_type" varchar not null,
+  "rule_value" numeric not null,
+  "gross_amount" numeric not null,
+  "room_rental_deduction" numeric not null default '0',
+  "materials_deduction" numeric not null default '0',
+  "accrued_amount" numeric not null,
+  "collected_amount" numeric not null default '0',
+  "settled_amount" numeric not null default '0',
+  "status" varchar not null default 'accrued',
+  "currency" varchar not null default 'CHF',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("surgical_procedure_id") references "surgical_procedures"("id") on delete cascade,
+  foreign key("clinic_staff_member_id") references "clinic_staff_members"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "dfs_status_idx" on "doctor_fee_splits"("tenant_id", "status");
+CREATE INDEX "dfs_proc_idx" on "doctor_fee_splits"("surgical_procedure_id");
+CREATE INDEX "dfs_staff_idx" on "doctor_fee_splits"(
+  "clinic_staff_member_id",
+  "status"
+);
+CREATE TABLE "doctor_fee_settlements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "clinic_staff_member_id" varchar not null,
+  "statement_number" varchar not null,
+  "total_amount" numeric not null,
+  "currency" varchar not null default 'CHF',
+  "status" varchar not null default 'settled',
+  "settled_on" date not null,
+  "settled_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("clinic_staff_member_id") references "clinic_staff_members"("id") on delete restrict,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "dfst_number_uq" on "doctor_fee_settlements"(
+  "tenant_id",
+  "statement_number"
+);
+CREATE INDEX "dfst_staff_idx" on "doctor_fee_settlements"(
+  "clinic_staff_member_id"
+);
+CREATE TABLE "doctor_fee_settlement_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "doctor_fee_settlement_id" varchar not null,
+  "doctor_fee_split_id" varchar not null,
+  "amount" numeric not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("doctor_fee_settlement_id") references "doctor_fee_settlements"("id") on delete cascade,
+  foreign key("doctor_fee_split_id") references "doctor_fee_splits"("id") on delete restrict,
+  primary key("id")
+);
+CREATE INDEX "dfsi_settlement_idx" on "doctor_fee_settlement_items"(
+  "doctor_fee_settlement_id"
 );
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
@@ -64706,5 +65214,6 @@ INSERT INTO migrations VALUES(515,'2028_01_20_000100_create_statistical_surveys_
 INSERT INTO migrations VALUES(516,'2028_01_20_000100_create_cutting_optimizer_mod359_tables',1);
 INSERT INTO migrations VALUES(517,'2028_01_21_000100_create_wms_wave_picking_mod056_tables',2);
 INSERT INTO migrations VALUES(518,'2028_01_21_000100_enhance_lot_serial_traceability_mod053_tables',2);
-INSERT INTO migrations VALUES(519,'2028_01_25_000100_create_wms_enterprise_load_units_and_dispatch_tables',3);
-INSERT INTO migrations VALUES(520,'2028_01_22_000100_create_nutrition_practice_mod270_tables',3);
+INSERT INTO migrations VALUES(519,'2028_01_22_000100_create_nutrition_practice_mod270_tables',3);
+INSERT INTO migrations VALUES(520,'2028_01_25_000100_create_wms_enterprise_load_units_and_dispatch_tables',3);
+INSERT INTO migrations VALUES(521,'2028_01_26_000100_create_outpatient_surgery_clinic_mod309_tables',3);
