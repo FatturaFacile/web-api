@@ -34,12 +34,12 @@ trait FreezesDocumentLocale
                 return;
             }
 
-            $statusAttribute = $document->documentStatusAttribute();
-            $status = $document->getOriginal($statusAttribute);
+            $attribute = $document->documentStatusAttribute();
+            $status = $document->getOriginal($attribute);
 
-            // A model just created in this request does not carry the column defaults: read the stored status instead
-            if ($status === null && $document->exists) {
-                $status = $document->newQueryWithoutScopes()->whereKey($document->getKey())->value($statusAttribute);
+            // A model created in this request does not hold the status the database defaulted: read the stored one.
+            if ($status === null) {
+                $status = $document->newQueryWithoutScopes()->whereKey($document->getKey())->value($attribute);
             }
 
             $status = (string) $status;

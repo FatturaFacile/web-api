@@ -33,7 +33,7 @@ test('the csv cut list has one row per piece', function (): void {
     $id = cutSolvedBarJob($this);
 
     $response = $this->get(CUT_API."/cutting-jobs/{$id}/export/csv")->assertOk();
-    $lines = array_values(array_filter(explode("\n", trim((string) $response->getContent()))));
+    $lines = array_values(array_filter(explode("\n", trim($response->getContent()))));
 
     expect($response->headers->get('Content-Type'))->toContain('text/csv')
         ->and($response->headers->get('Content-Disposition'))->toContain('.csv')

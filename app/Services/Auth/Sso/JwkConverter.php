@@ -63,11 +63,9 @@ final class JwkConverter
             throw new SsoException('jwk_weak_or_malformed');
         }
 
-        // AlgorithmIdentifier: id-ecPublicKey (1.2.840.10045.2.1) with the named curve prime256v1 (1.2.840.10045.3.1.7).
         $algorithm = $this->sequence("\x06\x07\x2A\x86\x48\xCE\x3D\x02\x01\x06\x08\x2A\x86\x48\xCE\x3D\x03\x01\x07");
-        // BIT STRING content: no unused bits, then the uncompressed point 0x04 || X || Y.
-        $point = "\x00\x04".$x.$y;
-        $subjectPublicKeyInfo = $this->sequence($algorithm."\x03".$this->length(strlen($point)).$point);
+        $point = "\x04".$x.$y;
+        $subjectPublicKeyInfo = $this->sequence($algorithm."\x03".$this->length(strlen($point) + 1)."\x00".$point);
 
         return "-----BEGIN PUBLIC KEY-----\n".chunk_split(base64_encode($subjectPublicKeyInfo), 64, "\n")."-----END PUBLIC KEY-----\n";
     }

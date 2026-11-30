@@ -57,7 +57,7 @@ test('the preview shows the lines, the totals, the deadline and what still block
     $this->postJson(FVR_API.'/claims/preview', ['target_country_code' => 'IT', 'fiscal_year' => 2026, 'period_type' => 'ANNUAL'])->assertOk()->assertJsonPath('data.blockers', ['domestic_vat']);
     $this->postJson(FVR_API.'/claims/preview', ['target_country_code' => 'JP', 'fiscal_year' => 2026, 'period_type' => 'ANNUAL'])->assertOk()->assertJsonPath('data.blockers', ['no_procedure']);
     $this->postJson(FVR_API.'/claims/preview', ['target_country_code' => 'FR', 'fiscal_year' => 2026, 'period_type' => 'ANNUAL'])->assertOk()->assertJsonPath('data.blockers', ['no_items']);
-    // The 2026 Swiss deadline (30 June 2027) is behind 2027-07-10: look at the Swiss preview before it.
+    // The frozen clock is past the 30 June 2027 Swiss deadline: go back so only the structural blockers remain.
     $this->travelTo('2027-05-10 09:00:00');
     $this->postJson(FVR_API.'/claims/preview', ['target_country_code' => 'CH', 'fiscal_year' => 2026, 'period_type' => 'QUARTERLY', 'quarter' => 1])->assertOk()
         ->assertJsonFragment(['blockers' => ['no_items', 'period_not_allowed']]);
@@ -226,9 +226,9 @@ test('the filing after the peremptory deadline is refused unless it is dated bef
 
 test('the Swiss claim needs the representative, the certificate and the original invoices before it is ready', function (): void {
     fvSetUp($this);
-    $entry = fvEntry($this, ['document_number' => 'ZH-1', 'supplier_country_code' => 'CH', 'currency_code' => 'CHF', 'net_amount' => 20000, 'foreign_vat_rate' => 3.8, 'foreign_vat_amount' => 760, 'exchange_rate_to_base' => 1.05]);
-    // 2027-07-10 is after the 30 June deadline of the 2026 Swiss claim: it cannot even be created today, so the clock goes back before creating it.
+    // fvSetUp freezes the clock after the 30 June 2027 Swiss deadline of the 2026 claim, which could not even be created: go back first.
     $this->travelTo('2027-05-10 09:00:00');
+    $entry = fvEntry($this, ['document_number' => 'ZH-1', 'supplier_country_code' => 'CH', 'currency_code' => 'CHF', 'net_amount' => 20000, 'foreign_vat_rate' => 3.8, 'foreign_vat_amount' => 760, 'exchange_rate_to_base' => 1.05]);
     $claim = fvClaim($this, ['target_country_code' => 'CH']);
 
     expect($claim->regime_type->value)->toBe('CH_ESTV_RECIPROCITY')->and($claim->currency_code)->toBe('CHF')->and($claim->statutory_deadline_date->format('Y-m-d'))->toBe('2027-06-30');

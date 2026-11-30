@@ -49,10 +49,11 @@ it('still blocks a line whose discounted price is above the order price', functi
 
 it('treats a rounding gap of one cent between price and total as no discount', function (): void {
     $order = matchingReceivedOrder($this);
-
     $invoice = Fixtures::invoice($this->tenant, $this->supplier, $this->poLines);
+
     Fixtures::in($this->tenant, function () use ($invoice): void {
-        $invoice->lines()->where('line_number', 1)->update(['line_total' => '999.99']);
+        $invoice->lines()->where('line_number', 1)->update(['line_total' => '1000.01']);
+        $invoice->update(['total_net' => '1100.01', 'total_amount' => '1100.01']);
     });
 
     $run = matchingRun($this, $invoice->refresh(), (string) $order->id);
