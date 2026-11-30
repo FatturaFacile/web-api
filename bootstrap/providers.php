@@ -99,6 +99,7 @@ use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
 use Modules\OliveMillAndGrainMill\Providers\OliveMillServiceProvider;
+use Modules\OutpatientSurgeryClinic\Providers\OutpatientSurgeryClinicServiceProvider;
 use Modules\PassengerTransport\Providers\PassengerTransportServiceProvider;
 use Modules\Payroll\Providers\PayrollServiceProvider;
 use Modules\Planning\Providers\PlanningServiceProvider;
@@ -108,6 +109,7 @@ use Modules\Plm\Providers\PlmServiceProvider;
 use Modules\PoolWellness\Providers\PoolWellnessServiceProvider;
 use Modules\PracticeManagement\Providers\PracticeManagementServiceProvider;
 use Modules\Pricing\Providers\PricingServiceProvider;
+use Modules\PrivateSecurityVigilance\Providers\PrivateSecurityVigilanceServiceProvider;
 use Modules\Procurement\Providers\ProcurementServiceProvider;
 use Modules\ProductCatalog\Providers\ProductCatalogServiceProvider;
 use Modules\Projects\Providers\ProjectsServiceProvider;
@@ -282,6 +284,8 @@ return [
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
     CertifiedMailNlpGatewayServiceProvider::class,
+    PrivateSecurityVigilanceServiceProvider::class,
+    OutpatientSurgeryClinicServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SolarOmServiceProvider::class,
     PoolWellnessServiceProvider::class,

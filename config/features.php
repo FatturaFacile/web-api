@@ -78,6 +78,8 @@ return [
         'notary' => env('FEATURE_MODULE_NOTARY'),
         'nutrition' => env('FEATURE_MODULE_NUTRITION'),
         'certified_mail' => env('FEATURE_MODULE_CERTIFIED_MAIL'),
+        'private_security_vigilance' => env('FEATURE_MODULE_PRIVATE_SECURITY_VIGILANCE'),
+        'surgery_clinic' => env('FEATURE_MODULE_SURGERY_CLINIC'),
         'cutting' => env('FEATURE_MODULE_CUTTING'),
         'solar_om' => env('FEATURE_MODULE_SOLAR_OM'),
         'pool_wellness' => env('FEATURE_MODULE_POOL_WELLNESS'),
