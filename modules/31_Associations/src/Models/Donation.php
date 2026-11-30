@@ -28,7 +28,13 @@ final class Donation extends AssociationRecord
 
     protected function casts(): array
     {
-        return ['amount' => 'decimal:2', 'received_on' => 'date', 'in_kind_description' => 'encrypted'];
+        return [
+            'amount' => 'decimal:2',
+            'received_on' => 'date',
+            'in_kind_description' => 'encrypted',
+            'is_tax_deductible' => 'boolean',
+            'tax_receipt_issued_at' => 'datetime',
+        ];
     }
 
     public function donor(): BelongsTo
@@ -39,6 +45,11 @@ final class Donation extends AssociationRecord
     public function campaign(): BelongsTo
     {
         return $this->belongsTo(Campaign::class, 'campaign_id');
+    }
+
+    public function fund(): BelongsTo
+    {
+        return $this->belongsTo(FundProject::class, 'fund_project_id');
     }
 
     public function receipts(): HasMany

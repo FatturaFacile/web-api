@@ -12,7 +12,7 @@ final class MembershipType extends AssociationRecord
 
     protected function casts(): array
     {
-        return ['requires_board_decision' => 'boolean', 'is_active' => 'boolean'];
+        return ['requires_board_decision' => 'boolean', 'is_active' => 'boolean', 'has_voting_rights' => 'boolean'];
     }
 
     public function registryType(): BelongsTo

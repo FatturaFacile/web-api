@@ -48,6 +48,8 @@ final class Member extends AssociationRecord
     {
         return [
             'status' => MemberStatus::class,
+            'voting_rights' => 'boolean',
+            'is_household_head' => 'boolean',
             'joined_on' => 'date',
             'left_on' => 'date',
             'birth_date' => 'encrypted',
