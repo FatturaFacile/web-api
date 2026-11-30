@@ -196,7 +196,8 @@ final class ForeignVatInterceptor
      */
     private function assertRateAllowed(string $tenantId, string $country, string $rate, string $document): void
     {
-        $allowed = $this->rules->procedure($tenantId, $this->rules->homeCountry($tenantId), $country)?->vat_rates ?? [];
+        $procedure = $this->rules->procedure($tenantId, $this->rules->homeCountry($tenantId), $country);
+        $allowed = $procedure === null ? [] : (array) $procedure->getAttribute('vat_rates');
 
         if ($allowed === []) {
             return;

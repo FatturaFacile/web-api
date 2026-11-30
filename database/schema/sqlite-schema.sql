@@ -65898,6 +65898,38 @@ CREATE TABLE "sla_policy_matrices"(
   "penalty_cap_percent" numeric,
   "is_default" tinyint(1) not null default '0',
   "is_active" tinyint(1) not null default '1',
+CREATE TABLE "certified_mail_accounts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "name" varchar not null,
+  "provider_type" varchar not null,
+  "preset" varchar not null default 'custom',
+  "jurisdiction" varchar not null,
+  "address" varchar not null,
+  "imap_host" varchar,
+  "imap_port" integer,
+  "imap_encryption" varchar not null default 'ssl',
+  "smtp_host" varchar,
+  "smtp_port" integer,
+  "smtp_encryption" varchar not null default 'ssl',
+  "username" varchar,
+  "password" text,
+  "api_base_url" varchar,
+  "api_key" text,
+  "organization_certificate" text,
+  "organization_certificate_subject" varchar,
+  "compliance_flags" text,
+  "polling_interval_minutes" integer not null default '15',
+  "default_assignee_user_id" varchar,
+  "default_assignee_role" varchar,
+  "auto_archive" tinyint(1) not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "uid_validity" integer,
+  "last_uid" integer not null default '0',
+  "api_watermark" varchar,
+  "connection_status" varchar not null default 'never',
+  "last_sync_at" datetime,
+  "last_error" text,
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
@@ -65974,6 +66006,78 @@ CREATE TABLE "msp_contracts"(
   "financial_links" text,
   "low_balance_notified_at" datetime,
   "notes" text,
+CREATE UNIQUE INDEX "cmacc_address_uq" on "certified_mail_accounts"(
+  "tenant_id",
+  "address"
+);
+CREATE INDEX "cmacc_active_idx" on "certified_mail_accounts"(
+  "tenant_id",
+  "is_active"
+);
+CREATE INDEX "cmacc_provider_idx" on "certified_mail_accounts"(
+  "tenant_id",
+  "provider_type"
+);
+CREATE TABLE "certified_messages"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "certified_mail_account_id" varchar not null,
+  "message_id" varchar not null,
+  "pec_message_id" varchar,
+  "thread_id" varchar,
+  "direction" varchar not null,
+  "provider_type" varchar not null,
+  "subject" text,
+  "from_address" varchar,
+  "to_addresses" text,
+  "sent_at" datetime,
+  "received_at" datetime,
+  "headers" text,
+  "body_text" text,
+  "imap_uid" integer,
+  "eml_path" varchar,
+  "eml_sha256" varchar,
+  "postacert_path" varchar,
+  "postacert_sha256" varchar,
+  "daticert_path" varchar,
+  "daticert_sha256" varchar,
+  "daticert" text,
+  "signature_path" varchar,
+  "signature_sha256" varchar,
+  "signature_status" varchar not null default 'missing_signature',
+  "signature_details" text,
+  "language" varchar,
+  "act_category" varchar not null default 'ordinary_certified_comm',
+  "confidence" numeric not null default '0',
+  "issuing_authority" varchar,
+  "tax_id" varchar,
+  "case_reference" varchar,
+  "amount" numeric,
+  "currency" varchar,
+  "summary" text,
+  "analysis" text,
+  "customer_id" varchar,
+  "supplier_id" varchar,
+  "employee_id" varchar,
+  "legal_case_id" varchar,
+  "project_id" varchar,
+  "link_method" varchar,
+  "triage_status" varchar not null default 'unassigned',
+  "assigned_user_id" varchar,
+  "assigned_role" varchar,
+  "taken_charge_at" datetime,
+  "acknowledged_by" varchar,
+  "acknowledged_at" datetime,
+  "escalation_level" integer not null default '0',
+  "escalated_at" datetime,
+  "escalated_to_user_ids" text,
+  "urgency_level" varchar,
+  "next_due_at" datetime,
+  "receipt_status" varchar,
+  "preservation_state" varchar not null default 'none',
+  "preservation_batch_id" varchar,
+  "preserved_at" datetime,
+  "preservation_hash" varchar,
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
@@ -66254,6 +66358,53 @@ CREATE TABLE "msp_billing_lines"(
   "period_end" date,
   "source_key" varchar not null,
   "invoiced_at" datetime,
+  foreign key("certified_mail_account_id") references "certified_mail_accounts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "cmmsg_account_msg_uq" on "certified_messages"(
+  "tenant_id",
+  "certified_mail_account_id",
+  "message_id"
+);
+CREATE INDEX "cmmsg_msgid_idx" on "certified_messages"(
+  "tenant_id",
+  "message_id"
+);
+CREATE INDEX "cmmsg_triage_idx" on "certified_messages"(
+  "tenant_id",
+  "triage_status"
+);
+CREATE INDEX "cmmsg_urgency_idx" on "certified_messages"(
+  "tenant_id",
+  "urgency_level"
+);
+CREATE INDEX "cmmsg_category_idx" on "certified_messages"(
+  "tenant_id",
+  "act_category"
+);
+CREATE INDEX "cmmsg_received_idx" on "certified_messages"(
+  "tenant_id",
+  "received_at"
+);
+CREATE INDEX "cmmsg_due_idx" on "certified_messages"(
+  "tenant_id",
+  "next_due_at"
+);
+CREATE INDEX "cmmsg_preserve_idx" on "certified_messages"(
+  "tenant_id",
+  "preservation_state"
+);
+CREATE TABLE "certified_message_attachments"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "certified_message_id" varchar not null,
+  "file_name" varchar not null,
+  "mime_type" varchar,
+  "size_bytes" integer not null default '0',
+  "sha256" varchar not null,
+  "storage_path" varchar not null,
+  "extracted_text" text,
+  "kind" varchar not null default 'attachment',
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
@@ -66284,6 +66435,35 @@ CREATE TABLE "msp_distributor_invoices"(
   "currency" varchar not null default 'EUR',
   "total_cost" numeric not null default '0',
   "status" varchar not null default 'imported',
+  foreign key("certified_message_id") references "certified_messages"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "cmatt_message_idx" on "certified_message_attachments"(
+  "tenant_id",
+  "certified_message_id"
+);
+CREATE INDEX "cmatt_sha_idx" on "certified_message_attachments"(
+  "tenant_id",
+  "sha256"
+);
+CREATE TABLE "certified_receipts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "certified_message_id" varchar not null,
+  "receipt_type" varchar not null,
+  "provider_type" varchar not null,
+  "issued_at" datetime,
+  "identifier" varchar,
+  "receipt_message_id" varchar,
+  "error_code" varchar,
+  "delivery_mode" varchar,
+  "issuer" varchar,
+  "proof_token" text,
+  "daticert" text,
+  "raw_path" varchar,
+  "raw_sha256" varchar,
+  "signature_status" varchar not null default 'missing_signature',
+  "signature_details" text,
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
@@ -66370,6 +66550,47 @@ CREATE TABLE "msp_reconciliation_findings"(
   "resolution" varchar,
   "resolved_at" datetime,
   "resolved_by" varchar,
+  foreign key("certified_message_id") references "certified_messages"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "cmrec_message_idx" on "certified_receipts"(
+  "tenant_id",
+  "certified_message_id"
+);
+CREATE INDEX "cmrec_type_idx" on "certified_receipts"(
+  "tenant_id",
+  "receipt_type"
+);
+CREATE UNIQUE INDEX "cmrec_unique_uq" on "certified_receipts"(
+  "certified_message_id",
+  "receipt_type",
+  "receipt_message_id"
+);
+CREATE TABLE "extracted_legal_deadlines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "certified_message_id" varchar not null,
+  "clause_excerpt" text not null,
+  "rule_code" varchar not null,
+  "offset_value" integer,
+  "offset_unit" varchar not null default 'days',
+  "start_date" date not null,
+  "calendar_jurisdiction" varchar not null,
+  "raw_due_date" date,
+  "due_at" datetime not null,
+  "calendar_adjusted" tinyint(1) not null default '0',
+  "is_immediate" tinyint(1) not null default '0',
+  "urgency_level" varchar not null,
+  "status" varchar not null default 'open',
+  "task_id" varchar,
+  "acknowledged_by" varchar,
+  "acknowledged_at" datetime,
+  "resolved_by" varchar,
+  "resolved_at" datetime,
+  "resolution_note" text,
+  "escalation_level" integer not null default '0',
+  "escalated_at" datetime,
+  "escalated_to_user_ids" text,
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
@@ -66469,6 +66690,38 @@ CREATE TABLE "msp_release_notes"(
   "status" varchar not null default 'draft',
   "published_at" datetime,
   "customer_ids" text,
+  foreign key("certified_message_id") references "certified_messages"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "cmdl_due_idx" on "extracted_legal_deadlines"(
+  "tenant_id",
+  "due_at"
+);
+CREATE INDEX "cmdl_urgency_idx" on "extracted_legal_deadlines"(
+  "tenant_id",
+  "urgency_level"
+);
+CREATE INDEX "cmdl_status_idx" on "extracted_legal_deadlines"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "cmdl_message_idx" on "extracted_legal_deadlines"(
+  "tenant_id",
+  "certified_message_id"
+);
+CREATE TABLE "certified_reply_templates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "jurisdiction" varchar not null,
+  "locale" varchar not null,
+  "name" varchar not null,
+  "subject_template" varchar not null,
+  "body_template" text not null,
+  "applicable_categories" text,
+  "variables" text,
+  "is_active" tinyint(1) not null default '1',
+  "is_system" tinyint(1) not null default '0',
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
@@ -66509,6 +66762,14 @@ CREATE TABLE "msp_kpi_snapshots"(
 CREATE UNIQUE INDEX "mspkpi_date_uq" on "msp_kpi_snapshots"(
   "tenant_id",
   "snapshot_date"
+CREATE UNIQUE INDEX "cmtpl_code_uq" on "certified_reply_templates"(
+  "tenant_id",
+  "code",
+  "locale"
+);
+CREATE INDEX "cmtpl_juris_idx" on "certified_reply_templates"(
+  "tenant_id",
+  "jurisdiction"
 );
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
@@ -67038,3 +67299,4 @@ INSERT INTO migrations VALUES(524,'2028_01_27_000100_widen_withholding_lines_uni
 INSERT INTO migrations VALUES(525,'2028_01_28_000100_create_private_security_vigilance_mod282_tables',2);
 INSERT INTO migrations VALUES(526,'2028_01_26_000100_create_outpatient_surgery_clinic_mod309_tables',3);
 INSERT INTO migrations VALUES(527,'2028_01_28_000100_create_msp_software_house_mod281_tables',4);
+INSERT INTO migrations VALUES(528,'2028_01_28_000100_create_certified_mail_nlp_gateway_mod306_tables',3);
