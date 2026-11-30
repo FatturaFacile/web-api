@@ -65885,6 +65885,631 @@ CREATE TABLE "doctor_fee_settlement_items"(
 CREATE INDEX "dfsi_settlement_idx" on "doctor_fee_settlement_items"(
   "doctor_fee_settlement_id"
 );
+CREATE TABLE "sla_policy_matrices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "description" text,
+  "uses_business_hours" tinyint(1) not null default '1',
+  "business_hours_calendar_id" varchar,
+  "warning_percent" integer not null default '80',
+  "pause_statuses" text,
+  "penalty_cap_percent" numeric,
+  "is_default" tinyint(1) not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "slamx_code_uq" on "sla_policy_matrices"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "slamx_active_idx" on "sla_policy_matrices"(
+  "tenant_id",
+  "is_active"
+);
+CREATE TABLE "sla_policy_tiers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "sla_policy_matrix_id" varchar not null,
+  "priority" varchar not null,
+  "frt_minutes" integer not null,
+  "resolution_minutes" integer not null,
+  "penalty_type" varchar not null default 'none',
+  "penalty_value" numeric not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("sla_policy_matrix_id") references "sla_policy_matrices"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "slatier_priority_uq" on "sla_policy_tiers"(
+  "sla_policy_matrix_id",
+  "priority"
+);
+CREATE TABLE "msp_contracts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customer_id" varchar,
+  "sla_policy_matrix_id" varchar,
+  "service_contract_id" varchar,
+  "contract_number" varchar not null,
+  "name" varchar not null,
+  "status" varchar not null default 'draft',
+  "starts_on" date not null,
+  "ends_on" date,
+  "purchased_hours" numeric not null default '0',
+  "rollover_hours" numeric not null default '0',
+  "consumed_hours" numeric not null default '0',
+  "min_hours_threshold" numeric not null default '0',
+  "increment_minutes" integer not null default '15',
+  "grace_minutes" integer not null default '0',
+  "multiplier_mode" varchar not null default 'highest',
+  "band_multipliers" text,
+  "priority_multipliers" text,
+  "business_hours" text,
+  "timezone" varchar not null default 'Europe/Rome',
+  "holiday_country" varchar not null default 'IT',
+  "holiday_region" varchar,
+  "rollover_policy" varchar not null default 'none',
+  "rollover_cap_hours" numeric,
+  "auto_renewal_proposal" tinyint(1) not null default '1',
+  "renewal_pack_hours" numeric not null default '0',
+  "renewal_hourly_rate" numeric not null default '0',
+  "renewal_tax_rate" numeric not null default '22',
+  "monthly_fee" numeric not null default '0',
+  "hourly_rate" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "financial_links" text,
+  "low_balance_notified_at" datetime,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  foreign key("sla_policy_matrix_id") references "sla_policy_matrices"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "mspctr_number_uq" on "msp_contracts"(
+  "tenant_id",
+  "contract_number"
+);
+CREATE INDEX "mspctr_status_idx" on "msp_contracts"("tenant_id", "status");
+CREATE INDEX "mspctr_customer_idx" on "msp_contracts"(
+  "tenant_id",
+  "customer_id"
+);
+CREATE TABLE "ticket_time_deductions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "msp_contract_id" varchar not null,
+  "ticket_id" varchar,
+  "time_entry_id" varchar,
+  "technician_id" varchar,
+  "operator_user_id" varchar,
+  "reverses_id" varchar,
+  "kind" varchar not null,
+  "worked_at" datetime not null,
+  "raw_minutes" integer not null default '0',
+  "grace_applied" tinyint(1) not null default '0',
+  "rounded_minutes" integer not null default '0',
+  "time_band" varchar,
+  "priority" varchar,
+  "multiplier" numeric not null default '1',
+  "deducted_hours" numeric not null default '0',
+  "credited_hours" numeric not null default '0',
+  "balance_after" numeric not null default '0',
+  "description" varchar,
+  "reason" text,
+  "idempotency_key" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("msp_contract_id") references "msp_contracts"("id") on delete restrict,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ttd_idem_uq" on "ticket_time_deductions"(
+  "tenant_id",
+  "idempotency_key"
+);
+CREATE INDEX "ttd_contract_idx" on "ticket_time_deductions"(
+  "msp_contract_id",
+  "worked_at"
+);
+CREATE INDEX "ttd_ticket_idx" on "ticket_time_deductions"(
+  "tenant_id",
+  "ticket_id"
+);
+CREATE INDEX "ttd_reverses_idx" on "ticket_time_deductions"("reverses_id");
+CREATE TABLE "msp_ticket_slas"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "ticket_id" varchar not null,
+  "msp_contract_id" varchar,
+  "sla_policy_matrix_id" varchar,
+  "credit_id" varchar,
+  "priority" varchar not null,
+  "uses_business_hours" tinyint(1) not null default '1',
+  "warning_percent" integer not null default '80',
+  "frt_target_minutes" integer not null,
+  "resolution_target_minutes" integer not null,
+  "frt_penalty_type" varchar not null default 'none',
+  "frt_penalty_value" numeric not null default '0',
+  "resolution_penalty_type" varchar not null default 'none',
+  "resolution_penalty_value" numeric not null default '0',
+  "started_at" datetime not null,
+  "first_response_at" datetime,
+  "resolved_at" datetime,
+  "pauses" text,
+  "phase" varchar not null default 'running',
+  "frt_outcome" varchar not null default 'pending',
+  "resolution_outcome" varchar not null default 'pending',
+  "frt_elapsed_minutes" integer not null default '0',
+  "resolution_elapsed_minutes" integer not null default '0',
+  "frt_warning_sent_at" datetime,
+  "resolution_warning_sent_at" datetime,
+  "frt_breached_at" datetime,
+  "resolution_breached_at" datetime,
+  "frt_breach_notified_at" datetime,
+  "resolution_breach_notified_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("msp_contract_id") references "msp_contracts"("id") on delete set null,
+  foreign key("sla_policy_matrix_id") references "sla_policy_matrices"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "mspsla_ticket_uq" on "msp_ticket_slas"(
+  "tenant_id",
+  "ticket_id"
+);
+CREATE INDEX "mspsla_phase_idx" on "msp_ticket_slas"("tenant_id", "phase");
+CREATE INDEX "mspsla_contract_idx" on "msp_ticket_slas"(
+  "msp_contract_id",
+  "started_at"
+);
+CREATE TABLE "msp_sla_credits"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "msp_contract_id" varchar not null,
+  "billing_line_id" varchar,
+  "period_start" date not null,
+  "period_end" date not null,
+  "breach_count" integer not null default '0',
+  "gross_amount" numeric not null default '0',
+  "cap_amount" numeric,
+  "credit_amount" numeric not null default '0',
+  "status" varchar not null default 'computed',
+  "detail" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("msp_contract_id") references "msp_contracts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "mspcred_period_uq" on "msp_sla_credits"(
+  "msp_contract_id",
+  "period_start",
+  "period_end"
+);
+CREATE TABLE "msp_renewal_proposals"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "msp_contract_id" varchar not null,
+  "quote_id" varchar,
+  "status" varchar not null default 'proposed',
+  "trigger" varchar not null default 'manual',
+  "pack_hours" numeric not null,
+  "unit_price" numeric not null,
+  "net_amount" numeric not null,
+  "currency" varchar not null default 'EUR',
+  "balance_at_trigger" numeric not null default '0',
+  "notified_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("msp_contract_id") references "msp_contracts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "mspren_contract_idx" on "msp_renewal_proposals"(
+  "msp_contract_id",
+  "status"
+);
+CREATE TABLE "msp_cloud_subscriptions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customer_id" varchar,
+  "msp_contract_id" varchar,
+  "subscription_id" varchar,
+  "vendor" varchar not null,
+  "sku" varchar not null,
+  "product_name" varchar not null,
+  "distributor_ref" varchar,
+  "unit" varchar not null default 'seat',
+  "quantity" numeric not null default '0',
+  "unit_price" numeric not null default '0',
+  "unit_cost" numeric not null default '0',
+  "billing_cycle" varchar not null default 'monthly',
+  "billing_anchor" date not null,
+  "status" varchar not null default 'active',
+  "started_on" date not null,
+  "ended_on" date,
+  "billed_through" date,
+  "currency" varchar not null default 'EUR',
+  "tax_rate" numeric not null default '22',
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  foreign key("msp_contract_id") references "msp_contracts"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "mspcloud_status_idx" on "msp_cloud_subscriptions"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "mspcloud_customer_idx" on "msp_cloud_subscriptions"(
+  "tenant_id",
+  "customer_id"
+);
+CREATE INDEX "mspcloud_sku_idx" on "msp_cloud_subscriptions"(
+  "tenant_id",
+  "vendor",
+  "sku"
+);
+CREATE TABLE "subscription_seat_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "cloud_subscription_id" varchar not null,
+  "billing_line_id" varchar,
+  "requested_by_contact_id" varchar,
+  "decided_by" varchar,
+  "event_type" varchar not null,
+  "status" varchar not null default 'applied',
+  "source" varchar not null default 'staff',
+  "delta_quantity" numeric not null,
+  "quantity_before" numeric not null,
+  "quantity_after" numeric not null,
+  "effective_date" date not null,
+  "unit_price" numeric not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "period_days" integer not null,
+  "active_days" integer not null,
+  "prorata_ratio" numeric not null,
+  "prorata_amount" numeric not null,
+  "decided_at" datetime,
+  "reason" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("cloud_subscription_id") references "msp_cloud_subscriptions"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "seatev_sub_idx" on "subscription_seat_events"(
+  "cloud_subscription_id",
+  "effective_date"
+);
+CREATE INDEX "seatev_status_idx" on "subscription_seat_events"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "msp_billing_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customer_id" varchar,
+  "cloud_subscription_id" varchar,
+  "msp_contract_id" varchar,
+  "seat_event_id" varchar,
+  "invoice_id" varchar,
+  "kind" varchar not null,
+  "status" varchar not null default 'pending',
+  "description" varchar not null,
+  "quantity" numeric not null default '1',
+  "unit_price" numeric not null default '0',
+  "tax_rate" numeric not null default '22',
+  "net_amount" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "period_start" date,
+  "period_end" date,
+  "source_key" varchar not null,
+  "invoiced_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "mspline_source_uq" on "msp_billing_lines"(
+  "tenant_id",
+  "source_key"
+);
+CREATE INDEX "mspline_pending_idx" on "msp_billing_lines"(
+  "tenant_id",
+  "status",
+  "customer_id"
+);
+CREATE TABLE "msp_distributor_invoices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "vendor" varchar not null,
+  "distributor_name" varchar,
+  "invoice_number" varchar not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "currency" varchar not null default 'EUR',
+  "total_cost" numeric not null default '0',
+  "status" varchar not null default 'imported',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "mspdinv_number_uq" on "msp_distributor_invoices"(
+  "tenant_id",
+  "vendor",
+  "invoice_number"
+);
+CREATE TABLE "msp_distributor_invoice_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "distributor_invoice_id" varchar not null,
+  "customer_id" varchar,
+  "cloud_subscription_id" varchar,
+  "customer_ref" varchar,
+  "sku" varchar not null,
+  "description" varchar,
+  "quantity" numeric not null,
+  "unit_cost" numeric not null,
+  "total_cost" numeric not null,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("distributor_invoice_id") references "msp_distributor_invoices"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "mspdline_invoice_idx" on "msp_distributor_invoice_lines"(
+  "distributor_invoice_id"
+);
+CREATE INDEX "mspdline_ref_idx" on "msp_distributor_invoice_lines"(
+  "tenant_id",
+  "customer_ref"
+);
+CREATE TABLE "msp_reconciliation_runs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "distributor_invoice_id" varchar not null,
+  "vendor" varchar not null,
+  "min_margin_percent" numeric not null default '0',
+  "ran_at" datetime not null,
+  "summary" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("distributor_invoice_id") references "msp_distributor_invoices"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "mspreconrun_idx" on "msp_reconciliation_runs"(
+  "tenant_id",
+  "ran_at"
+);
+CREATE TABLE "msp_reconciliation_findings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "msp_reconciliation_run_id" varchar not null,
+  "distributor_line_id" varchar,
+  "customer_id" varchar,
+  "cloud_subscription_id" varchar,
+  "flag" varchar not null,
+  "sku" varchar not null,
+  "distributor_quantity" numeric not null default '0',
+  "billed_quantity" numeric not null default '0',
+  "unit_cost" numeric not null default '0',
+  "unit_price" numeric not null default '0',
+  "cost_total" numeric not null default '0',
+  "revenue_total" numeric not null default '0',
+  "margin_percent" numeric not null default '0',
+  "leakage_amount" numeric not null default '0',
+  "resolution" varchar,
+  "resolved_at" datetime,
+  "resolved_by" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("msp_reconciliation_run_id") references "msp_reconciliation_runs"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "mspfind_run_idx" on "msp_reconciliation_findings"(
+  "msp_reconciliation_run_id",
+  "flag"
+);
+CREATE TABLE "customer_it_assets"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customer_id" varchar,
+  "asset_tag" varchar not null,
+  "name" varchar not null,
+  "asset_type" varchar not null,
+  "status" varchar not null default 'active',
+  "criticality" varchar not null default 'medium',
+  "manufacturer" varchar,
+  "model" varchar,
+  "serial_number" varchar,
+  "hostname" varchar,
+  "ip_address" varchar,
+  "location" varchar,
+  "purchased_on" date,
+  "warranty_expires_on" date,
+  "maintenance_expires_on" date,
+  "warranty_alert_sent_for" date,
+  "maintenance_alert_sent_for" date,
+  "custom_attributes" text,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "cita_tag_uq" on "customer_it_assets"(
+  "tenant_id",
+  "asset_tag"
+);
+CREATE INDEX "cita_customer_idx" on "customer_it_assets"(
+  "tenant_id",
+  "customer_id"
+);
+CREATE INDEX "cita_type_idx" on "customer_it_assets"(
+  "tenant_id",
+  "asset_type"
+);
+CREATE INDEX "cita_warranty_idx" on "customer_it_assets"(
+  "tenant_id",
+  "warranty_expires_on"
+);
+CREATE INDEX "cita_serial_idx" on "customer_it_assets"("serial_number");
+CREATE TABLE "customer_it_asset_links"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customer_it_asset_id" varchar not null,
+  "linkable_type" varchar not null,
+  "linkable_id" varchar not null,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("customer_it_asset_id") references "customer_it_assets"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "citalink_uq" on "customer_it_asset_links"(
+  "customer_it_asset_id",
+  "linkable_type",
+  "linkable_id"
+);
+CREATE INDEX "citalink_target_idx" on "customer_it_asset_links"(
+  "linkable_type",
+  "linkable_id"
+);
+CREATE TABLE "msp_release_notes"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "product_name" varchar not null,
+  "version" varchar not null,
+  "title" varchar not null,
+  "summary" text,
+  "body" text not null,
+  "status" varchar not null default 'draft',
+  "published_at" datetime,
+  "customer_ids" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "mspnote_status_idx" on "msp_release_notes"(
+  "tenant_id",
+  "status",
+  "published_at"
+);
+CREATE TABLE "msp_kpi_snapshots"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "snapshot_date" date not null,
+  "currency" varchar not null default 'EUR',
+  "mrr" numeric not null default '0',
+  "arr" numeric not null default '0',
+  "active_customers" integer not null default '0',
+  "logo_churn_percent" numeric not null default '0',
+  "net_revenue_churn_percent" numeric not null default '0',
+  "sla_compliance_percent" numeric not null default '100',
+  "burn_rate_hours_30d" numeric not null default '0',
+  "hours_balance_total" numeric not null default '0',
+  "details" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "mspkpi_date_uq" on "msp_kpi_snapshots"(
+  "tenant_id",
+  "snapshot_date"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -66412,3 +67037,4 @@ INSERT INTO migrations VALUES(523,'2028_01_26_000300_complete_audit_columns_on_l
 INSERT INTO migrations VALUES(524,'2028_01_27_000100_widen_withholding_lines_unique_to_reason',2);
 INSERT INTO migrations VALUES(525,'2028_01_28_000100_create_private_security_vigilance_mod282_tables',2);
 INSERT INTO migrations VALUES(526,'2028_01_26_000100_create_outpatient_surgery_clinic_mod309_tables',3);
+INSERT INTO migrations VALUES(527,'2028_01_28_000100_create_msp_software_house_mod281_tables',4);

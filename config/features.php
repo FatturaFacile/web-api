@@ -77,6 +77,7 @@ return [
         'statistical_surveys' => env('FEATURE_MODULE_STATISTICAL_SURVEYS'),
         'notary' => env('FEATURE_MODULE_NOTARY'),
         'nutrition' => env('FEATURE_MODULE_NUTRITION'),
+        'msp' => env('FEATURE_MODULE_MSP'),
         'private_security_vigilance' => env('FEATURE_MODULE_PRIVATE_SECURITY_VIGILANCE'),
         'surgery_clinic' => env('FEATURE_MODULE_SURGERY_CLINIC'),
         'cutting' => env('FEATURE_MODULE_CUTTING'),
