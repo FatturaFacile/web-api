@@ -187,8 +187,10 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
+      # The Architecture suite parses every class of app/ and modules/ and already runs without coverage in the quality job above;
+      # under PCOV it exhausts the worker memory, so the coverage shards leave it out.
       - name: Run Pest Coverage with PCOV (shard ${{ matrix.shard }}/6)
-        run: ./vendor/bin/pest --shard=${{ matrix.shard }}/6 --parallel --processes=3 --compact --coverage-clover=clover-${{ matrix.shard }}.xml
+        run: ./vendor/bin/pest --exclude-testsuite=Architecture --shard=${{ matrix.shard }}/6 --parallel --processes=3 --compact --coverage-clover=clover-${{ matrix.shard }}.xml
 
       - name: Upload shard coverage
         uses: actions/upload-artifact@v7
