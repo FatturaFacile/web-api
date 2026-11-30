@@ -18207,6 +18207,7 @@ CREATE TABLE "mobile_device_sessions"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "push_approval_enabled" tinyint(1) not null default '0',
   foreign key("user_id") references "users"("id") on delete cascade on update no action,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
@@ -66996,7 +66997,6 @@ CREATE INDEX "psv_cinv_period_idx" on "psv_contract_invoices"(
   "vigilance_contract_id",
   "period_start"
 );
-
 CREATE TABLE "user_access_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -67149,6 +67149,33 @@ CREATE INDEX "personal_data_access_audit_logs_tenant_id_actor_user_id_occurred_a
   "actor_user_id",
   "occurred_at"
 );
+CREATE TABLE "push_approval_requests"(
+  "id" varchar not null,
+  "user_id" varchar not null,
+  "tenant_id" varchar,
+  "challenge_hash" varchar not null,
+  "match_number" integer not null,
+  "status" varchar not null default 'pending',
+  "failed_attempts" integer not null default '0',
+  "expires_at" datetime not null,
+  "decided_at" datetime,
+  "consumed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("user_id") references "users"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "push_approval_requests_user_id_status_index" on "push_approval_requests"(
+  "user_id",
+  "status"
+);
+CREATE INDEX "push_approval_requests_challenge_hash_index" on "push_approval_requests"(
+  "challenge_hash"
+);
+CREATE INDEX "push_approval_requests_tenant_id_index" on "push_approval_requests"(
+  "tenant_id"
+);
+
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -67680,3 +67707,4 @@ INSERT INTO migrations VALUES(528,'2028_01_28_000100_create_certified_mail_nlp_g
 INSERT INTO migrations VALUES(529,'2028_01_28_000100_create_msp_software_house_mod281_tables',1);
 INSERT INTO migrations VALUES(530,'2028_01_28_000100_create_private_security_vigilance_mod282_tables',1);
 INSERT INTO migrations VALUES(531,'2028_01_26_000100_create_siem_access_logs_mod113_tables',1);
+INSERT INTO migrations VALUES(532,'2028_01_26_000200_create_push_approval_requests_table',2);

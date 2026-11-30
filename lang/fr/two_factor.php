@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 return [
     'messages' => [
+        'push_enabled' => 'Approbation push activée sur cet appareil.',
+        'push_disabled' => 'Approbation push désactivée.',
+        'push_pending' => 'Connexions en attente d\'approbation.',
+        'push_answered' => 'Réponse enregistrée.',
+        'push_requested' => 'Nous avons envoyé une notification à votre téléphone : choisissez le numéro affiché ici.',
+        'push_status' => 'État de la demande.',
         'challenge_required' => 'Saisissez le code de votre application d\'authentification pour terminer la connexion.',
         'setup_started' => 'Scannez le code QR avec votre application d\'authentification et confirmez avec le premier code.',
         'enabled' => 'Authentification à deux facteurs activée. Conservez les codes de récupération en lieu sûr.',
@@ -22,6 +28,12 @@ return [
         'sms_disabled' => 'Vérification par code SMS désactivée.',
     ],
     'errors' => [
+        'push_device_unknown_title' => 'Appareil introuvable',
+        'push_device_unknown_detail' => 'L\'appareil n\'est pas enregistré, a été révoqué ou ne peut pas recevoir de notifications push.',
+        'push_request_unknown_title' => 'Demande non valide',
+        'push_request_unknown_detail' => 'La demande a expiré ou a déjà reçu une réponse.',
+        'push_wrong_number_title' => 'Numéro incorrect',
+        'push_wrong_number_detail' => 'Le numéro choisi ne correspond pas à celui affiché sur l\'écran de connexion.',
         'challenge_invalid_title' => 'Connexion expirée',
         'challenge_invalid_detail' => 'La vérification a expiré ou n\'est pas valable. Reconnectez-vous avec e-mail et mot de passe.',
         'code_invalid_title' => 'Code non valable',
@@ -75,5 +87,9 @@ return [
             'validity' => 'Le code est valable :minutes minutes et ne peut être utilisé qu\'une seule fois.',
             'security' => 'Si vous n\'avez pas tenté de vous connecter ni modifié vos paramètres de sécurité, ignorez cet e-mail et changez votre mot de passe.',
         ],
+    ],
+    'push' => [
+        'title' => 'Approuver la connexion',
+        'body' => 'Quelqu\'un essaie de se connecter à votre compte. Ouvrez l\'application pour approuver ou refuser.',
     ],
 ];
