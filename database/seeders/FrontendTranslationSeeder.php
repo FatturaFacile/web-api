@@ -90,6 +90,7 @@ use Database\Seeders\Translations\MesOperatorBoardFrontendTranslations;
 use Database\Seeders\Translations\MobileFeatureTranslations;
 use Database\Seeders\Translations\MobileFrontendTranslations;
 use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
+use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\MspUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
@@ -299,6 +300,7 @@ class FrontendTranslationSeeder extends Seeder
             + PoolWellnessUiFrontendTranslations::all($locale)
             + NotaryCatalogTranslations::all($locale)
             + NotaryUiFrontendTranslations::all($locale)
+            + NonProfitUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
             + PrivateSecurityVigilanceTranslations::all($locale)

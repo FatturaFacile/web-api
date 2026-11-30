@@ -15,6 +15,8 @@ use Modules\Associations\Enums\MembershipStatus;
  * @property string $id
  * @property MembershipStatus $status
  * @property ?string $card_number
+ * @property string $member_id
+ * @property string $membership_type_id
  * @property Carbon|CarbonImmutable|null $issued_on
  * @property-read Member $member
  * @property-read AssociativeYear $year
