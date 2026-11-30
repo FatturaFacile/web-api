@@ -128,6 +128,7 @@ use Database\Seeders\Translations\SubcontractingFrontendTranslations;
 use Database\Seeders\Translations\SupplierRebatesFrontendTranslations;
 use Database\Seeders\Translations\SwissQrBillSlipFrontendTranslations;
 use Database\Seeders\Translations\SwissVatFrontendTranslations;
+use Database\Seeders\Translations\TenantSecurityConfiguratorFrontendTranslations;
 use Database\Seeders\Translations\TenderManagementFrontendTranslations;
 use Database\Seeders\Translations\TimeTravelFrontendTranslations;
 use Database\Seeders\Translations\TreasuryBankingFrontendTranslations;
@@ -210,6 +211,7 @@ class FrontendTranslationSeeder extends Seeder
             + SecurityCenterFrontendTranslations::all($locale)
             + AdvancedAuthMfaFrontendTranslations::all($locale)
             + AdvancedAuthEnterpriseFrontendTranslations::all($locale)
+            + TenantSecurityConfiguratorFrontendTranslations::all($locale)
             + RfqFrontendTranslations::all($locale)
             + PurchaseRequisitionFrontendTranslations::all($locale)
             + ManufacturingCommandCenterFrontendTranslations::all($locale)
