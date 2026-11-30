@@ -63,6 +63,16 @@ final class ActorResolver
     }
 
     /**
+     * The language the user picked in the widget (the explicit chat locale header), when it is one of the supported ones.
+     */
+    public function explicitLocale(Request $request): ?string
+    {
+        $header = (string) $request->header('X-Chat-Locale', '');
+
+        return ChatLocales::isSupported($header) ? $header : null;
+    }
+
+    /**
      * The language of the widget: the explicit chat locale header when it is one of the five supported ones, else the language of the request.
      */
     private function locale(Request $request): string

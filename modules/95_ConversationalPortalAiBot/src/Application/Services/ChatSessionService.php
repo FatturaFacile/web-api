@@ -60,6 +60,23 @@ final class ChatSessionService
     }
 
     /**
+     * Honours a language the user picked explicitly: the session switches to it (when the channel enables it) and detection from the text stops
+     * overriding it for the rest of the conversation.
+     */
+    public function pinLocale(CustomerChatSession $session, string $locale, ?ChatbotChannelConfig $config): CustomerChatSession
+    {
+        $enabled = (array) ($config?->enabled_locales ?? ChatLocales::SUPPORTED);
+
+        if (! ChatLocales::isSupported($locale) || ! in_array($locale, $enabled, true)) {
+            return $session;
+        }
+
+        $session->forceFill(['locale' => $locale, 'metadata' => [...($session->metadata ?? []), 'locale_pinned' => true]])->save();
+
+        return $session;
+    }
+
+    /**
      * The session of the actor: for an authenticated party the account must match, for a guest the access token must.
      */
     public function findForActor(string $sessionId, ActorSecurityContext $actor, ?string $accessToken = null): CustomerChatSession

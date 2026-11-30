@@ -391,7 +391,7 @@ final class ChatOrchestrator
     {
         $hasUserTurn = ChatbotMessage::query()->where('session_id', $session->id)->where('sender_type', SenderType::User->value)->exists();
 
-        if ($hasUserTurn) {
+        if ($hasUserTurn || ($session->metadata['locale_pinned'] ?? false) === true) {
             return $session;
         }
 

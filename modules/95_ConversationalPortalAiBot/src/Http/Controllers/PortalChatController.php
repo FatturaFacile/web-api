@@ -111,6 +111,14 @@ final class PortalChatController extends Controller
         }
 
         $this->limiter->hit($session, $config);
+
+        // The widget sends the language the user picked: a change in the middle of the conversation applies from this message on.
+        $explicit = $this->resolver->explicitLocale($request);
+
+        if ($explicit !== null && $explicit !== $session->locale) {
+            $session = $this->sessions->pinLocale($session, $explicit, $config);
+        }
+
         $before = (int) $session->messages()->max('sequence');
         $this->orchestrator->handle($session, $actor, (string) $request->validated('message'), $config);
         $session->refresh();

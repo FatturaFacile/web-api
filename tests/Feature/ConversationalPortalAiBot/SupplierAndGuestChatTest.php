@@ -170,3 +170,29 @@ test('the public widget of a disabled or unknown key does not exist', function (
     $this->postJson(PCB_PUBLIC.'/'.$portalKey->public_key.'/sessions', [])->assertNotFound();
     expect(AuthenticatedBotToolCall::query()->count())->toBe(0);
 });
+
+test('a language picked in the widget in the middle of the conversation applies from the next message and is not overridden by detection', function (): void {
+    $client = pcbAsSupplier($this, $this->acme);
+    $session = pcbStart($client, PCB_SUPPLIER, 'en');
+
+    $german = $client->withHeader('X-Chat-Locale', 'de-CH')->postJson(PCB_SUPPLIER.'/sessions/'.$session['id'].'/messages', ['message' => 'Where is my order PO-2027-0001?'])->assertOk();
+
+    expect($german->json('data.session.locale'))->toBe('de-CH');
+
+    $stored = CustomerChatSession::query()->findOrFail($session['id']);
+    expect($stored->locale)->toBe('de-CH')->and($stored->metadata['locale_pinned'] ?? null)->toBeTrue();
+
+    // An English sentence does not switch a language the user picked.
+    $again = $client->withHeader('X-Chat-Locale', 'de-CH')->postJson(PCB_SUPPLIER.'/sessions/'.$session['id'].'/messages', ['message' => 'Which of my invoices are still open?'])->assertOk();
+    expect($again->json('data.session.locale'))->toBe('de-CH');
+});
+
+test('a language the channel does not enable is ignored', function (): void {
+    $client = pcbAsSupplier($this, $this->acme);
+    $session = pcbStart($client, PCB_SUPPLIER, 'en');
+
+    $response = $client->withHeader('X-Chat-Locale', 'xx-XX')->postJson(PCB_SUPPLIER.'/sessions/'.$session['id'].'/messages', ['message' => 'Hello there'])->assertOk();
+
+    expect($response->json('data.session.locale'))->toBe('en')
+        ->and(CustomerChatSession::query()->findOrFail($session['id'])->metadata['locale_pinned'] ?? null)->toBeNull();
+});
