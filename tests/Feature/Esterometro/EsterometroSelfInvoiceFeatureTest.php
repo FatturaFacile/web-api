@@ -5,24 +5,29 @@ declare(strict_types=1);
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
 use Modules\Esterometro\Models\SelfInvoice;
 use Modules\ItalianVat\Models\VatRegisterEntry;
 
 uses(LazilyRefreshDatabase::class);
 
+/**
+ * An Italian company and an accountant of it, signed in with the tenant header.
+ *
+ * @return array{0: Tenant, 1: User}
+ */
 function actingItalianTenantUser(): array
 {
     $tenant = Tenant::factory()->create([
-        'country_code' => 'IT',
-        'vat_number' => 'IT12345678901',
-        'fiscal_code' => '12345678901',
-        'address' => 'Via Roma 1',
-        'postal_code' => '00100',
-        'city' => 'Roma',
-        'province' => 'RM',
+        'vat_number' => 'IT00743110157',
+        'fiscal_code' => '00743110157',
     ]);
-    $user = User::factory()->create(['tenant_id' => $tenant->id]);
-    $user->givePermissionTo(['esterometro.read', 'esterometro.write', 'esterometro.send', 'esterometro.manage']);
+    $user = User::factory()->create();
+    $user->tenants()->attach($tenant->id, ['id' => (string) Str::uuid(), 'role' => 'accountant', 'permissions' => json_encode([])]);
+
+    Sanctum::actingAs($user);
+    test()->withHeader('X-Tenant-Id', (string) $tenant->id);
 
     return [$tenant, $user];
 }
@@ -30,7 +35,7 @@ function actingItalianTenantUser(): array
 it('creates a TD17 self-invoice, reconciles dual VAT registers, and handles SDI RC and NS notifications', function (): void {
     [$tenant, $user] = actingItalianTenantUser();
 
-    $response = $this->actingAs($user)
+    $response = $this
         ->postJson('/api/v1/esterometro/self-invoices', [
             'document_type' => 'TD17',
             'integration_date' => '2026-04-12',
@@ -68,7 +73,7 @@ it('creates a TD17 self-invoice, reconciles dual VAT registers, and handles SDI 
         ->and(VatRegisterEntry::query()->where('id', $selfInvoice->sales_vat_entry_id)->value('register_type'))->toBe('sales')
         ->and(VatRegisterEntry::query()->where('id', $selfInvoice->purchase_vat_entry_id)->value('register_type'))->toBe('purchases');
 
-    $this->actingAs($user)
+    $this
         ->postJson("/api/v1/esterometro/self-invoices/{$id}/sdi-notification", [
             'notification_type' => 'NS',
             'error_code' => '00404',
@@ -78,7 +83,7 @@ it('creates a TD17 self-invoice, reconciles dual VAT registers, and handles SDI 
         ->assertJsonPath('data.sdi_status', 'REJECTED_NS')
         ->assertJsonPath('data.rejection_code', '00404');
 
-    $this->actingAs($user)
+    $this
         ->getJson('/api/v1/esterometro/dashboard')
         ->assertOk()
         ->assertJsonPath('data.counts.total', 1)
@@ -88,7 +93,7 @@ it('creates a TD17 self-invoice, reconciles dual VAT registers, and handles SDI 
 it('previews TD16, TD18, TD19, TD20, and TD28 classifications via API', function (): void {
     [, $user] = actingItalianTenantUser();
 
-    $this->actingAs($user)
+    $this
         ->postJson('/api/v1/esterometro/classify-preview', [
             'supplier_country_code' => 'IT',
             'transaction_nature' => 'DOMESTIC_RC',
@@ -97,7 +102,7 @@ it('previews TD16, TD18, TD19, TD20, and TD28 classifications via API', function
         ->assertOk()
         ->assertJsonPath('data.document_type', 'TD16');
 
-    $this->actingAs($user)
+    $this
         ->postJson('/api/v1/esterometro/classify-preview', [
             'supplier_country_code' => 'SM',
             'transaction_nature' => 'SAN_MARINO',

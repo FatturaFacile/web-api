@@ -120,7 +120,24 @@ final class GroupConfigController extends Controller
             throw new IntercompanyException('The party link already exists.', 'party_link_exists');
         }
 
-        $link = $this->scope->runAs((string) $group->tenant_id, fn (): PartyLink => PartyLink::withoutGlobalScopes()->create([...$data, 'tenant_id' => $group->tenant_id, 'group_id' => $group->id]));
+        $link = $this->scope->runAs((string) $group->tenant_id, function () use ($group, $data): PartyLink {
+            // The unique key of a party link also covers a removed one: adding it again brings the removed row back.
+            $removed = PartyLink::withoutGlobalScopes()->onlyTrashed()
+                ->where('group_id', $group->id)
+                ->where('entity_tenant_id', $data['entity_tenant_id'])
+                ->where('counterparty_tenant_id', $data['counterparty_tenant_id'])
+                ->where('role', $data['role'])
+                ->first();
+
+            if ($removed !== null) {
+                $removed->restore();
+                $removed->fill($data)->save();
+
+                return $removed->refresh();
+            }
+
+            return PartyLink::withoutGlobalScopes()->create([...$data, 'tenant_id' => $group->tenant_id, 'group_id' => $group->id]);
+        });
 
         return $this->successResponse(new PartyLinkResource($link), 'Party link created', Response::HTTP_CREATED);
     }

@@ -87,9 +87,16 @@ final class InstallmentPlanService
                 throw new DownPaymentException('installment_invalid_amount', 422, ['sequence' => $sequence]);
             }
 
-            $row = $this->isDeposit($instrument)
-                ? $this->depositRow($mode, $percentage, $amount, $contractGross)
-                : $this->advanceRow($mode, $percentage, $amount, $contractNet, $residual, $sequence);
+            try {
+                $row = $this->isDeposit($instrument)
+                    ? $this->depositRow($mode, $percentage, $amount, $contractGross)
+                    : $this->advanceRow($mode, $percentage, $amount, $contractNet, $residual, $sequence);
+            } catch (DownPaymentException $exception) {
+                // An advance that no longer fits what the earlier installments left means the plan as a whole states more than the order holds
+                throw $exception->errorCode() === 'advance_exceeds_residual'
+                    ? new DownPaymentException('plan_exceeds_contract', 422, ['contract_gross' => $contractGross, 'sequence' => $sequence])
+                    : $exception;
+            }
 
             if ($instrument === InstrumentType::SecurityDeposit) {
                 // A security deposit is refunded, never part of the price

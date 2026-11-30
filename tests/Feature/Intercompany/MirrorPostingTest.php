@@ -154,7 +154,7 @@ test('reversing a draft mirror removes the supplier document and logs it', funct
         ->assertOk()
         ->assertJsonPath('data.status', 'reversed');
 
-    expect(PassiveInvoice::withoutGlobalScopes()->whereKey($transaction['mirror_document_id'])->exists())->toBeFalse()
+    expect(PassiveInvoice::withoutGlobalScopes()->whereNull('deleted_at')->whereKey($transaction['mirror_document_id'])->exists())->toBeFalse()
         ->and(SyncEvent::withoutGlobalScopes()->where('transaction_id', $transaction['id'])->where('event', 'mirror_reversed')->exists())->toBeTrue();
 
     $this->getJson("/api/v1/intercompany/transactions/{$transaction['id']}")

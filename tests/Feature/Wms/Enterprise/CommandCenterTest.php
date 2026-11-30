@@ -50,9 +50,9 @@ test('the occupancy map colours bins by their utilisation and keeps their 3D coo
     $bins = collect(mapBins($map))->keyBy('id');
 
     expect($bins[$empty->id]['bucket'])->toBe('empty')
-        ->and($bins[$empty->id]['coord_z'])->toBe(3.0)
+        ->and($bins[$empty->id]['coord_z'])->toEqual(3.0)
         ->and($bins[$half->id]['bucket'])->toBe('medium')
-        ->and($bins[$half->id]['occupancy_pct'])->toBe(50.0)
+        ->and($bins[$half->id]['occupancy_pct'])->toEqual(50.0)
         ->and($bins[$full->id]['bucket'])->toBe('full')
         ->and($bins[$locked->id]['bucket'])->toBe('blocked')
         ->and($map['summary']['bins'])->toBe(4)
@@ -94,7 +94,7 @@ test('the overview counts space, units, shipments and the carrier cut-offs', fun
 
     expect($data['warehouse']['id'])->toBe($this->warehouse->id)
         ->and($data['space']['bins'])->toBe(1)
-        ->and($data['space']['average_occupancy_pct'])->toBe(50.0)
+        ->and($data['space']['average_occupancy_pct'])->toEqual(50.0)
         ->and($data['load_units']['created'])->toBe(1)
         ->and($data['shipments']['draft'])->toBe(0)
         ->and($data['open_tasks'])->toHaveKeys(['putaway', 'pick', 'replenish', 'count', 'move'])

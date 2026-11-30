@@ -1088,30 +1088,38 @@ final class LotTraceabilityService
                 'n.ddt_number',
                 'n.contact_id',
                 'n.date',
-                'n.invoice_id',
                 'i.quantity',
-                'c.business_name',
-                'c.name as contact_name',
+                'c.company_name',
+                'c.first_name',
+                'c.last_name',
                 'c.vat_number',
             ]);
 
-        $invoiceIds = $rows->pluck('invoice_id')->filter()->unique()->values()->all();
-        $invoices = $invoiceIds !== [] && Schema::hasTable('invoices')
-            ? DB::table('invoices')->whereIn('id', $invoiceIds)->get(['id', 'invoice_number', 'date'])->keyBy('id')
+        // The invoice of a delivery note is the one that points at it (`invoices.delivery_note_id`).
+        $invoices = $rows->isNotEmpty() && Schema::hasTable('invoices')
+            ? DB::table('invoices')
+                ->where('tenant_id', $lot->tenant_id)
+                ->whereIn('delivery_note_id', $rows->pluck('delivery_note_id')->unique()->values()->all())
+                ->whereNull('deleted_at')
+                ->orderBy('date')
+                ->get(['id', 'invoice_number', 'date', 'delivery_note_id'])
+                ->unique('delivery_note_id')
+                ->keyBy('delivery_note_id')
             : collect();
 
         return $rows->map(static function (object $row) use ($invoices): array {
-            $inv = $row->invoice_id ? $invoices->get($row->invoice_id) : null;
+            $inv = $invoices->get($row->delivery_note_id);
+            $personName = trim(((string) $row->first_name).' '.((string) $row->last_name));
 
             return [
                 'delivery_note_id' => (string) $row->delivery_note_id,
                 'ddt_number' => (string) $row->ddt_number,
                 'contact_id' => (string) $row->contact_id,
-                'customer_name' => $row->business_name ?? $row->contact_name ?? 'Customer',
+                'customer_name' => $row->company_name ?: ($personName !== '' ? $personName : 'Customer'),
                 'customer_vat' => $row->vat_number,
                 'date' => substr((string) $row->date, 0, 10),
                 'quantity' => Quantity::of((string) $row->quantity),
-                'invoice_id' => $row->invoice_id ? (string) $row->invoice_id : null,
+                'invoice_id' => $inv !== null ? (string) $inv->id : null,
                 'invoice_number' => $inv->invoice_number ?? null,
                 'invoice_date' => isset($inv->date) ? substr((string) $inv->date, 0, 10) : null,
             ];

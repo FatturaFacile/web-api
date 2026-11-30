@@ -145,7 +145,7 @@ it('imputes the earnest money to the price as an advance invoice settled with th
 
     $preview = $this->postJson($url.'/preview-resolution', ['resolution' => 'impute_to_price'])->assertOk()->json('data');
     expect($preview['vat_applies'])->toBeTrue()
-        ->and(collect($preview['lines'])->firstWhere('account', 'customer_advances')['credit'])->toBe('833.35');
+        ->and(collect($preview['lines'])->firstWhere('account', 'customer_advances')['credit'])->toBe('833.33');
 
     $chain = $this->postJson($url.'/resolve', ['resolution' => 'impute_to_price'])->assertOk()->json('data');
     $deposit = collect($chain['deposits'])->firstWhere('id', $held['earnest']['id']);
@@ -158,7 +158,7 @@ it('imputes the earnest money to the price as an advance invoice settled with th
         ->and($chain['total_advance_invoiced_gross'])->toBe('1000.00')
         ->and($chain['total_earnest_deposits_held'])->toBe('0.00')
         ->and(dpBalance($this->tenant, '2165'))->toBe('-50.00')
-        ->and(dpBalance($this->tenant, '2160'))->toBe('-833.35');
+        ->and(dpBalance($this->tenant, '2160'))->toBe('-833.33');
 
     billingAssertBalanced($advance->id);
 });

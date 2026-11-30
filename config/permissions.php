@@ -850,6 +850,11 @@ return [
     'read_only_roles' => ['accountant_readonly'],
 
     /*
+    | Named POST routes that only simulate (they save nothing), so a read-only member may call them.
+    */
+    'read_only_safe_routes' => ['olive-mill.settlements.preview', 'crisis-monitoring.stress-test'],
+
+    /*
     | What an API key may be granted, as "<module>.<read|write>". The key takes the place of the role in the module check.
     */
     'api_key_scopes' => ['reporting.read'],

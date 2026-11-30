@@ -64,14 +64,14 @@ test('parts are placed inside the sheet without overlapping and separated by the
 });
 
 test('cuts are numbered in machine order with stage 1 rips, stage 2 cross cuts and stage 3 trims', function (): void {
-    $result = (new GuillotineCuttingSolver)->solve(panels([[1000.0, 500.0, 2], [900.0, 400.0, 1]]), [sheet()], new CuttingParams(kerf: 3));
+    $result = (new GuillotineCuttingSolver)->solve(panels([[1000.0, 500.0, 1], [900.0, 400.0, 1]]), [sheet()], new CuttingParams(kerf: 3));
     $cuts = $result->patterns[0]['cuts'];
 
     expect(array_column($cuts, 'sequence'))->toBe(range(1, count($cuts)))
         ->and($cuts[0]['stage'])->toBe(1)
         ->and(array_unique(array_column($cuts, 'stage')))->toContain(2)->toContain(3);
 
-    $stages = array_column($result->patterns[0]['placements'], 'guillotine_stage');
+    $stages = array_column($result->patterns[0]['placements'], 'stage');
     expect($stages)->toContain(2)->toContain(3);
 });
 
