@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\OutpatientSurgeryClinic\Models;
 
+use App\Casts\EncryptedField;
+use App\Models\Concerns\HasEncryptedFields;
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\OutpatientSurgeryClinic\Domain\Enums\ClaimStatus;

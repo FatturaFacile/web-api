@@ -123,6 +123,7 @@ use Modules\SDI\Providers\SdiServiceProvider;
 use Modules\ServiceManagement\Providers\ServiceManagementServiceProvider;
 use Modules\ShiftPlanning\Providers\ShiftPlanningServiceProvider;
 use Modules\SkiOutdoorSchool\Providers\SkiOutdoorSchoolServiceProvider;
+use Modules\SoftwareMspOperations\Providers\SoftwareMspOperationsServiceProvider;
 use Modules\SolarOm\Providers\SolarOmServiceProvider;
 use Modules\StatisticalSurveys\Providers\StatisticalSurveysServiceProvider;
 use Modules\StatutoryFinancials\Providers\StatutoryFinancialsServiceProvider;
@@ -284,6 +285,7 @@ return [
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
     CertifiedMailNlpGatewayServiceProvider::class,
+    SoftwareMspOperationsServiceProvider::class,
     PrivateSecurityVigilanceServiceProvider::class,
     OutpatientSurgeryClinicServiceProvider::class,
     CuttingOptimizerServiceProvider::class,

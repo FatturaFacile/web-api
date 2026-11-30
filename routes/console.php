@@ -122,6 +122,10 @@ Schedule::command('nutrition:send-followup-reminders')->dailyAt('08:30')->withou
 // escalation of the acts nobody took charge of runs hourly.
 Schedule::command('certified-mail:sync')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('certified-mail:check-escalations')->hourly()->withoutOverlapping()->onOneServer();
+// Software house / MSP operations (Mod 281): the SLA warnings and breaches of the ticket timers every five minutes, the daily housekeeping (contracts that
+// expire, seat fees staged, asset alerts, KPI snapshot) once a night.
+Schedule::command('msp:scan-sla')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command('msp:daily')->dailyAt('01:30')->withoutOverlapping()->onOneServer();
 // Private security and vigilance (Mod 282): the credential expiry alerts (30 / 15 / 7 / 0 days) once a day and the overdue NFC checkpoints every few minutes.
 Schedule::command('private-security:scan-expiring-credentials')->dailyAt('05:30')->withoutOverlapping()->onOneServer();
 Schedule::command('private-security:detect-missed-checkpoints')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
