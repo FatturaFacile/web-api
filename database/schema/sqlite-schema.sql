@@ -62458,6 +62458,7 @@ CREATE TABLE "notary_repertory_sequences"(
   "last_number" integer not null default '0',
   "created_at" datetime,
   "updated_at" datetime,
+  "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
