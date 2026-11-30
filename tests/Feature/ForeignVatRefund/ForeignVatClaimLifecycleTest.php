@@ -57,6 +57,8 @@ test('the preview shows the lines, the totals, the deadline and what still block
     $this->postJson(FVR_API.'/claims/preview', ['target_country_code' => 'IT', 'fiscal_year' => 2026, 'period_type' => 'ANNUAL'])->assertOk()->assertJsonPath('data.blockers', ['domestic_vat']);
     $this->postJson(FVR_API.'/claims/preview', ['target_country_code' => 'JP', 'fiscal_year' => 2026, 'period_type' => 'ANNUAL'])->assertOk()->assertJsonPath('data.blockers', ['no_procedure']);
     $this->postJson(FVR_API.'/claims/preview', ['target_country_code' => 'FR', 'fiscal_year' => 2026, 'period_type' => 'ANNUAL'])->assertOk()->assertJsonPath('data.blockers', ['no_items']);
+    // The frozen clock is past the 30 June 2027 Swiss deadline: go back so only the structural blockers remain.
+    $this->travelTo('2027-05-10 09:00:00');
     $this->postJson(FVR_API.'/claims/preview', ['target_country_code' => 'CH', 'fiscal_year' => 2026, 'period_type' => 'QUARTERLY', 'quarter' => 1])->assertOk()
         ->assertJsonFragment(['blockers' => ['no_items', 'period_not_allowed']]);
     $this->postJson(FVR_API.'/claims/preview', ['target_country_code' => 'DE', 'fiscal_year' => 2026, 'period_type' => 'QUARTERLY'])->assertUnprocessable()->assertJsonValidationErrors('quarter');
