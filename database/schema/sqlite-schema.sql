@@ -66771,6 +66771,224 @@ CREATE INDEX "cmtpl_juris_idx" on "certified_reply_templates"(
   "tenant_id",
   "jurisdiction"
 );
+CREATE TABLE "chatbot_channel_configs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "name" varchar not null,
+  "channel" varchar not null,
+  "public_key" varchar not null,
+  "is_enabled" tinyint(1) not null default '1',
+  "enabled_locales" text not null,
+  "default_locale" varchar not null default 'en',
+  "persona" text,
+  "business_hours" text,
+  "handoff_sentiment_threshold" numeric not null default '-0.4',
+  "max_fallback_turns" integer not null default '3',
+  "human_request_triggers" text,
+  "rate_limit_per_minute" integer not null default '20',
+  "allowed_tools" text,
+  "widget_appearance" text,
+  "credentials" text,
+  "webhook_secret" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE TABLE "chatbot_sessions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "channel_config_id" varchar,
+  "channel" varchar not null,
+  "party_role" varchar not null,
+  "account_id" varchar,
+  "user_id" varchar,
+  "external_identity" varchar,
+  "access_token_hash" varchar,
+  "locale" varchar not null default 'en',
+  "status" varchar not null default 'active',
+  "sentiment_score" numeric,
+  "fallback_count" integer not null default '0',
+  "blocked_input_count" integer not null default '0',
+  "context_summary" text,
+  "metadata" text,
+  "rating" integer,
+  "rating_comment" text,
+  "started_at" datetime,
+  "last_activity_at" datetime,
+  "closed_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  foreign key("channel_config_id") references "chatbot_channel_configs"("id") on delete set null on update no action,
+  primary key("id")
+);
+CREATE TABLE "chatbot_messages"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "session_id" varchar not null,
+  "sequence" integer not null,
+  "sender_type" varchar not null,
+  "sender_user_id" varchar,
+  "content" text not null,
+  "sanitized_content" text not null,
+  "locale" varchar,
+  "cards" text,
+  "citations" text,
+  "verified_facts" text,
+  "guardrail_status" varchar not null default 'verified',
+  "guardrail_notes" text,
+  "sentiment_score" numeric,
+  "tokens_in" integer not null default '0',
+  "tokens_out" integer not null default '0',
+  "latency_ms" integer not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  foreign key("session_id") references "chatbot_sessions"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE TABLE "chatbot_tool_audit"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "session_id" varchar not null,
+  "message_id" varchar,
+  "tool_name" varchar not null,
+  "arguments" text,
+  "stripped_arguments" text,
+  "context_tenant_id" varchar,
+  "context_account_id" varchar,
+  "party_role" varchar not null,
+  "outcome" varchar not null,
+  "latency_ms" integer not null default '0',
+  "result_hash" varchar,
+  "error" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  foreign key("session_id") references "chatbot_sessions"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE TABLE "chatbot_knowledge_chunks"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "locale" varchar not null,
+  "source_type" varchar not null,
+  "source_id" varchar,
+  "source_title" varchar not null,
+  "section_ref" varchar,
+  "page_ref" varchar,
+  "content" text not null,
+  "content_normalized" text not null,
+  "content_hash" varchar not null,
+  "embedding" text,
+  "is_active" tinyint(1) not null default '1',
+  "indexed_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE TABLE "human_agent_handoffs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "session_id" varchar not null,
+  "trigger_reason" varchar not null,
+  "status" varchar not null default 'queued',
+  "priority" varchar not null default 'normal',
+  "queue" varchar not null default 'customer_care',
+  "assigned_user_id" varchar,
+  "helpdesk_ticket_id" varchar,
+  "sentiment_score" numeric,
+  "summary" text,
+  "sla_due_at" datetime,
+  "claimed_at" datetime,
+  "resolved_at" datetime,
+  "resolution_note" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  foreign key("session_id") references "chatbot_sessions"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE INDEX "chatbot_channel_configs_tenant_id_channel_index" on "chatbot_channel_configs"(
+  "tenant_id",
+  "channel"
+);
+CREATE UNIQUE INDEX "chatbot_channel_configs_public_key_unique" on "chatbot_channel_configs"(
+  "public_key"
+);
+CREATE INDEX "chatbot_sessions_tenant_id_status_index" on "chatbot_sessions"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "chatbot_sessions_tenant_id_account_id_index" on "chatbot_sessions"(
+  "tenant_id",
+  "account_id"
+);
+CREATE INDEX "chatbot_sessions_channel_external_identity_index" on "chatbot_sessions"(
+  "channel",
+  "external_identity"
+);
+CREATE UNIQUE INDEX "chatbot_messages_session_id_sequence_unique" on "chatbot_messages"(
+  "session_id",
+  "sequence"
+);
+CREATE INDEX "chatbot_messages_tenant_id_session_id_index" on "chatbot_messages"(
+  "tenant_id",
+  "session_id"
+);
+CREATE INDEX "chatbot_tool_audit_tenant_id_session_id_index" on "chatbot_tool_audit"(
+  "tenant_id",
+  "session_id"
+);
+CREATE INDEX "chatbot_tool_audit_tenant_id_outcome_index" on "chatbot_tool_audit"(
+  "tenant_id",
+  "outcome"
+);
+CREATE INDEX "chatbot_knowledge_chunks_tenant_id_locale_is_active_index" on "chatbot_knowledge_chunks"(
+  "tenant_id",
+  "locale",
+  "is_active"
+);
+CREATE INDEX "chatbot_knowledge_chunks_tenant_id_source_type_source_id_index" on "chatbot_knowledge_chunks"(
+  "tenant_id",
+  "source_type",
+  "source_id"
+);
+CREATE INDEX "human_agent_handoffs_tenant_id_status_priority_index" on "human_agent_handoffs"(
+  "tenant_id",
+  "status",
+  "priority"
+);
+CREATE INDEX "human_agent_handoffs_tenant_id_assigned_user_id_index" on "human_agent_handoffs"(
+  "tenant_id",
+  "assigned_user_id"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -67300,3 +67518,4 @@ INSERT INTO migrations VALUES(525,'2028_01_28_000100_create_private_security_vig
 INSERT INTO migrations VALUES(526,'2028_01_26_000100_create_outpatient_surgery_clinic_mod309_tables',3);
 INSERT INTO migrations VALUES(527,'2028_01_28_000100_create_msp_software_house_mod281_tables',4);
 INSERT INTO migrations VALUES(528,'2028_01_28_000100_create_certified_mail_nlp_gateway_mod306_tables',3);
+INSERT INTO migrations VALUES(529,'2028_01_29_000100_create_conversational_portal_ai_bot_mod307_tables',5);

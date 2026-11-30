@@ -682,6 +682,15 @@ return [
                 'write' => ['certified_mail.write', 'certified_mail.manage', 'certified_mail.*'],
             ],
         ],
+        // Conversational portal AI bot (Mod 307): channel configuration, the knowledge base and the live handoff desk of the customer care operators.
+        'portal_chatbot' => [
+            'read' => [...$financeReaders, 'operations_manager', 'service_manager', 'sales', 'technician'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'technician'],
+            'grants' => [
+                'read' => ['portal_chatbot.read', 'portal_chatbot.write', 'portal_chatbot.manage', 'portal_chatbot.*'],
+                'write' => ['portal_chatbot.write', 'portal_chatbot.manage', 'portal_chatbot.*'],
+            ],
+        ],
         // Software house, system integrator and MSP operations (Mod 281): prepaid-hours contracts and their ledger, SLA matrices and timers, cloud subscriptions
         // with pro-rata and distributor reconciliation, the customer CMDB and the executive KPIs. Finance and operations managers write; technicians link the
         // assets to the tickets they work.
