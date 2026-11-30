@@ -27654,6 +27654,11 @@ CREATE TABLE "tenant_security_policies"(
   "lockout_backoff" tinyint(1) not null default '0',
   "lockout_max_minutes" integer not null default '1440',
   "password_check_breached" tinyint(1) not null default '0',
+  "allowed_mfa_methods" text,
+  "mfa_grace_period_hours" integer not null default '0',
+  "session_absolute_timeout_hours" integer,
+  "allowed_countries_iso" text,
+  "allowed_ip_cidrs" text,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -67300,3 +67305,4 @@ INSERT INTO migrations VALUES(525,'2028_01_28_000100_create_private_security_vig
 INSERT INTO migrations VALUES(526,'2028_01_26_000100_create_outpatient_surgery_clinic_mod309_tables',3);
 INSERT INTO migrations VALUES(527,'2028_01_28_000100_create_msp_software_house_mod281_tables',4);
 INSERT INTO migrations VALUES(528,'2028_01_28_000100_create_certified_mail_nlp_gateway_mod306_tables',3);
+INSERT INTO migrations VALUES(529,'2028_01_26_000100_add_conditional_access_to_tenant_security_policies',5);

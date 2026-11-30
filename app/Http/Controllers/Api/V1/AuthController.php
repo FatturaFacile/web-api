@@ -373,6 +373,23 @@ class AuthController extends Controller
         }
 
         $method = (string) $result->method;
+
+        // The tenant may allow only some second factor methods (Mod 114): the recovery code is always accepted.
+        if (! $this->policies->methodAllowed($challenge['tenant_id'], $method)) {
+            $this->audit->record(RegistrationAudit::TWO_FACTOR_CHALLENGE_FAILED, (string) $user->id, [
+                'auth_method' => $authMethod,
+                'mfa_method' => $method,
+                'reason' => 'method_not_allowed',
+            ], $challenge['tenant_id']);
+
+            return $this->problemDetailsResponse(
+                title: __('enterprise_auth.errors.mfa_method_not_allowed_title'),
+                detail: __('enterprise_auth.errors.mfa_method_not_allowed_detail'),
+                status: Response::HTTP_FORBIDDEN,
+                type: AuthProblem::TwoFactorMethodNotAllowed->value,
+            );
+        }
+
         $this->twoFactor->forgetChallenge($token);
 
         // The access is opened in the mode chosen at login: the challenge carries it, the client cannot switch here.

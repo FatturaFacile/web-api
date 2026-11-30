@@ -201,6 +201,8 @@ final class AdvancedAuthEnterpriseFrontendTranslations
             'trusted_devices_revoked' => ['Tutti i dispositivi attendibili revocati', 'All trusted devices revoked', 'Alle vertrauenswürdigen Geräte widerrufen', 'Tous les appareils de confiance révoqués'],
             'session_revoked' => ['Sessione revocata', 'Session revoked', 'Sitzung widerrufen', 'Session révoquée'],
             'other_sessions_revoked' => ['Altre sessioni revocate', 'Other sessions revoked', 'Andere Sitzungen widerrufen', 'Autres sessions révoquées'],
+            'session_absolute_expired' => ['Sessione scaduta per durata massima', 'Session expired at its maximum lifetime', 'Sitzung wegen maximaler Dauer abgelaufen', 'Session expirée à sa durée maximale'],
+            'conditional_access_denied' => ['Accesso negato da IP o Paese non consentito', 'Access denied from a disallowed IP or country', 'Zugriff von nicht erlaubter IP oder nicht erlaubtem Land verweigert', 'Accès refusé depuis une IP ou un pays non autorisé'],
             'session_idle_expired' => ['Sessione scaduta per inattività', 'Session expired from inactivity', 'Sitzung wegen Inaktivität abgelaufen', 'Session expirée pour inactivité'],
             'session_limit_revoked' => ['Sessioni revocate per limite superato', 'Sessions revoked over the limit', 'Sitzungen wegen Überschreitung des Limits widerrufen', 'Sessions révoquées au-delà de la limite'],
             'login_locked' => ['Account bloccato', 'Account locked', 'Konto gesperrt', 'Compte verrouillé'],

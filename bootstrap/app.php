@@ -4,6 +4,7 @@ use App\Enums\Auth\AuthProblem;
 use App\Exceptions\SodDocumentConflictException;
 use App\Http\Middleware\AuditSensitiveAccess;
 use App\Http\Middleware\EnforceAuditLoginThrottle;
+use App\Http\Middleware\EnforceConditionalAccess;
 use App\Http\Middleware\EnforceHttps;
 use App\Http\Middleware\EnforceSessionPolicy;
 use App\Http\Middleware\EnsureAuditPermission;
@@ -88,6 +89,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // The tenant context and, after it, the two-factor requirement of that tenant.
         $middleware->group('tenant', [
             IdentifyTenant::class,
+            EnforceConditionalAccess::class,
             EnforceSessionPolicy::class,
             EnsureTwoFactorEnrolled::class,
             EnsureCompanyAccess::class,
