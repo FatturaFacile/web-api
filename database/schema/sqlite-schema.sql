@@ -66997,6 +66997,158 @@ CREATE INDEX "psv_cinv_period_idx" on "psv_contract_invoices"(
   "period_start"
 );
 
+CREATE TABLE "user_access_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "chain_key" varchar not null,
+  "chain_sequence" integer not null,
+  "user_id" varchar,
+  "email_attempted" varchar,
+  "event_type" varchar not null,
+  "anomaly" varchar,
+  "ip_address" varchar,
+  "geo_country_code" varchar,
+  "geo_city" varchar,
+  "geo_latitude" numeric,
+  "geo_longitude" numeric,
+  "user_agent" varchar,
+  "client_platform" varchar not null,
+  "device_fingerprint" varchar,
+  "is_sysadmin_action" tinyint(1) not null default '0',
+  "metadata" text,
+  "occurred_at" datetime not null,
+  "previous_hash" varchar not null,
+  "immutable_hash" varchar not null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "user_access_logs_chain_key_chain_sequence_unique" on "user_access_logs"(
+  "chain_key",
+  "chain_sequence"
+);
+CREATE INDEX "user_access_logs_tenant_id_occurred_at_index" on "user_access_logs"(
+  "tenant_id",
+  "occurred_at"
+);
+CREATE INDEX "user_access_logs_tenant_id_user_id_occurred_at_index" on "user_access_logs"(
+  "tenant_id",
+  "user_id",
+  "occurred_at"
+);
+CREATE INDEX "user_access_logs_tenant_id_event_type_occurred_at_index" on "user_access_logs"(
+  "tenant_id",
+  "event_type",
+  "occurred_at"
+);
+CREATE INDEX "user_access_logs_ip_address_occurred_at_index" on "user_access_logs"(
+  "ip_address",
+  "occurred_at"
+);
+CREATE INDEX "user_access_logs_immutable_hash_index" on "user_access_logs"(
+  "immutable_hash"
+);
+CREATE TABLE "active_user_sessions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "user_id" varchar not null,
+  "jwt_id_jti" varchar not null,
+  "refresh_token_family_id" varchar not null,
+  "client_platform" varchar not null,
+  "ip_address" varchar,
+  "geo_country_code" varchar,
+  "geo_city" varchar,
+  "user_agent" varchar,
+  "device_fingerprint" varchar,
+  "started_at" datetime not null,
+  "last_activity_at" datetime not null,
+  "expires_at" datetime,
+  "revoked_at" datetime,
+  "revoked_by_user_id" varchar,
+  "revocation_reason" varchar,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "active_user_sessions_jwt_id_jti_unique" on "active_user_sessions"(
+  "jwt_id_jti"
+);
+CREATE INDEX "active_user_sessions_refresh_token_family_id_index" on "active_user_sessions"(
+  "refresh_token_family_id"
+);
+CREATE INDEX "active_user_sessions_tenant_id_user_id_revoked_at_index" on "active_user_sessions"(
+  "tenant_id",
+  "user_id",
+  "revoked_at"
+);
+CREATE INDEX "active_user_sessions_tenant_id_revoked_at_last_activity_at_index" on "active_user_sessions"(
+  "tenant_id",
+  "revoked_at",
+  "last_activity_at"
+);
+CREATE TABLE "system_technical_error_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "trace_id" varchar,
+  "span_id" varchar,
+  "service_component" varchar not null,
+  "severity" varchar not null,
+  "exception_class" varchar,
+  "message" text not null,
+  "stack_trace_sanitized" text,
+  "request_route" varchar,
+  "http_status_code" integer,
+  "context_sanitized" text,
+  "occurred_at" datetime not null,
+  primary key("id")
+);
+CREATE INDEX "system_technical_error_logs_trace_id_index" on "system_technical_error_logs"(
+  "trace_id"
+);
+CREATE INDEX "system_technical_error_logs_tenant_id_occurred_at_index" on "system_technical_error_logs"(
+  "tenant_id",
+  "occurred_at"
+);
+CREATE INDEX "system_technical_error_logs_tenant_id_service_component_occurred_at_index" on "system_technical_error_logs"(
+  "tenant_id",
+  "service_component",
+  "occurred_at"
+);
+CREATE INDEX "system_technical_error_logs_tenant_id_severity_occurred_at_index" on "system_technical_error_logs"(
+  "tenant_id",
+  "severity",
+  "occurred_at"
+);
+CREATE TABLE "personal_data_access_audit_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "chain_key" varchar not null,
+  "chain_sequence" integer not null,
+  "actor_user_id" varchar,
+  "subject_entity_type" varchar not null,
+  "subject_entity_id" varchar,
+  "action" varchar not null,
+  "trace_id" varchar,
+  "ip_address" varchar,
+  "occurred_at" datetime not null,
+  "previous_hash" varchar not null,
+  "immutable_hash" varchar not null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "personal_data_access_audit_logs_chain_key_chain_sequence_unique" on "personal_data_access_audit_logs"(
+  "chain_key",
+  "chain_sequence"
+);
+CREATE INDEX "personal_data_access_audit_logs_tenant_id_occurred_at_index" on "personal_data_access_audit_logs"(
+  "tenant_id",
+  "occurred_at"
+);
+CREATE INDEX "personal_data_access_audit_logs_tenant_id_subject_entity_type_subject_entity_id_index" on "personal_data_access_audit_logs"(
+  "tenant_id",
+  "subject_entity_type",
+  "subject_entity_id"
+);
+CREATE INDEX "personal_data_access_audit_logs_tenant_id_actor_user_id_occurred_at_index" on "personal_data_access_audit_logs"(
+  "tenant_id",
+  "actor_user_id",
+  "occurred_at"
+);
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -67527,3 +67679,4 @@ INSERT INTO migrations VALUES(527,'2028_01_27_000100_widen_withholding_lines_uni
 INSERT INTO migrations VALUES(528,'2028_01_28_000100_create_certified_mail_nlp_gateway_mod306_tables',1);
 INSERT INTO migrations VALUES(529,'2028_01_28_000100_create_msp_software_house_mod281_tables',1);
 INSERT INTO migrations VALUES(530,'2028_01_28_000100_create_private_security_vigilance_mod282_tables',1);
+INSERT INTO migrations VALUES(531,'2028_01_26_000100_create_siem_access_logs_mod113_tables',1);

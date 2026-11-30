@@ -122,6 +122,7 @@ use Modules\SalesBoundedContext\Providers\SalesBoundedContextServiceProvider;
 use Modules\SDI\Providers\SdiServiceProvider;
 use Modules\ServiceManagement\Providers\ServiceManagementServiceProvider;
 use Modules\ShiftPlanning\Providers\ShiftPlanningServiceProvider;
+use Modules\SiemAccessLogs\Providers\SiemAccessLogsServiceProvider;
 use Modules\SkiOutdoorSchool\Providers\SkiOutdoorSchoolServiceProvider;
 use Modules\SoftwareMspOperations\Providers\SoftwareMspOperationsServiceProvider;
 use Modules\SolarOm\Providers\SolarOmServiceProvider;
@@ -288,6 +289,7 @@ return [
     SoftwareMspOperationsServiceProvider::class,
     PrivateSecurityVigilanceServiceProvider::class,
     OutpatientSurgeryClinicServiceProvider::class,
+    SiemAccessLogsServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SolarOmServiceProvider::class,
     PoolWellnessServiceProvider::class,

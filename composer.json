@@ -139,6 +139,7 @@
             "Modules\\SoftwareMspOperations\\": "modules/95_SoftwareMspOperations/src/",
             "Modules\\PrivateSecurityVigilance\\": "modules/95_PrivateSecurityVigilance/src/",
             "Modules\\OutpatientSurgeryClinic\\": "modules/95_OutpatientSurgeryClinic/src/",
+            "Modules\\SiemAccessLogs\\": "modules/96_SiemAccessLogs/src/",
             "Modules\\SwissVat\\": "modules/75_SwissVat/src/",
             "Modules\\LeaveManagement\\": "modules/76_LeaveManagement/src/",
             "Modules\\MarketingAutomation\\": "modules/77_MarketingAutomation/src/",

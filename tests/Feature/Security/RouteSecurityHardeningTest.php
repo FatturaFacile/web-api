@@ -85,6 +85,8 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         // Report download links: authenticated by the signature of the URL (signed, expiring), see Analytics\ScheduledExportsAndSnapshotsTest.
         'api/v1/report-downloads',
         'api/v1/system/bootstrap-support',
+        // Client error reports of a user who is not signed in yet (Mod 113): component-restricted, redacted, size capped and throttled, see SiemAccessLogs\TelemetryIngestionTest.
+        'api/v1/telemetry/errors/public',
         'api/v1/translations',
         // i18n dictionary (Mod 002): public like the translations above, the tenant counts only for a signed-in member, see Localization\DictionaryEndpointTest.
         'api/v1/i18n/dictionary',

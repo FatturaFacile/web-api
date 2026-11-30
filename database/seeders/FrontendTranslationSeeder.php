@@ -90,8 +90,8 @@ use Database\Seeders\Translations\MesOperatorBoardFrontendTranslations;
 use Database\Seeders\Translations\MobileFeatureTranslations;
 use Database\Seeders\Translations\MobileFrontendTranslations;
 use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
-use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\MspUiFrontendTranslations;
+use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
@@ -122,6 +122,7 @@ use Database\Seeders\Translations\SalesPipelineFrontendTranslations;
 use Database\Seeders\Translations\ScheduledErpReportFrontendTranslations;
 use Database\Seeders\Translations\SecurityCenterFrontendTranslations;
 use Database\Seeders\Translations\ShiftPlanningFrontendTranslations;
+use Database\Seeders\Translations\SiemAccessLogsFrontendTranslations;
 use Database\Seeders\Translations\SkiSchoolFrontendTranslations;
 use Database\Seeders\Translations\SolarOmFrontendTranslations;
 use Database\Seeders\Translations\SrmFrontendTranslations;
@@ -306,6 +307,7 @@ class FrontendTranslationSeeder extends Seeder
             + PrivateSecurityVigilanceTranslations::all($locale)
             + SurgeryClinicCatalogTranslations::all($locale)
             + SurgeryClinicUiFrontendTranslations::all($locale)
+            + SiemAccessLogsFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)
