@@ -118,6 +118,7 @@ use Database\Seeders\Translations\SalesPipelineFrontendTranslations;
 use Database\Seeders\Translations\ScheduledErpReportFrontendTranslations;
 use Database\Seeders\Translations\SecurityCenterFrontendTranslations;
 use Database\Seeders\Translations\ShiftPlanningFrontendTranslations;
+use Database\Seeders\Translations\SiemAccessLogsFrontendTranslations;
 use Database\Seeders\Translations\SkiSchoolFrontendTranslations;
 use Database\Seeders\Translations\SolarOmFrontendTranslations;
 use Database\Seeders\Translations\SrmFrontendTranslations;
@@ -292,6 +293,7 @@ class FrontendTranslationSeeder extends Seeder
             + NotaryUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + SiemAccessLogsFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)

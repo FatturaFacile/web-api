@@ -672,6 +672,17 @@ return [
                 'write' => ['nutrition.write', 'nutrition.*'],
             ],
         ],
+        // SIEM, active sessions and technical logs (Mod 113): tenant owners and administrators; a CISO or a DPO is granted `siem.read` (read-only: the
+        // dashboard, the access log, the technical errors, the personal data journal) or `siem.write` (also ends sessions and generates the inspection
+        // packages) in the permissions of the tenant_user pivot. Every member lists and ends the own sessions (/security/me/sessions, no module).
+        'siem' => [
+            'read' => $managers,
+            'write' => $managers,
+            'grants' => [
+                'read' => ['siem.read', 'siem.write', 'siem.*'],
+                'write' => ['siem.write', 'siem.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],

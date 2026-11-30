@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\Auth\AuthProblem;
+use App\Events\Auth\AccessTokenRefreshed;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnforceSessionPolicy;
 use App\Http\Requests\Auth\TwoFactorChallengeRequest;
@@ -711,6 +712,8 @@ class AuthController extends Controller
         MobileDeviceSession::withoutGlobalScopes()
             ->where('access_token_id', $token->getKey())
             ->update(['access_token_id' => (int) $newTokenId]);
+
+        event(new AccessTokenRefreshed($user, (string) $token->getKey(), (string) $newTokenId));
 
         return $this->successResponse(
             data: [
