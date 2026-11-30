@@ -531,7 +531,7 @@ final class InFieldVisitAndSyncService
             'tenant_id' => $tenantId,
             'contact_id' => $contact->id,
             'warehouse_id' => $van->warehouse_id,
-            'delivery_number' => $docNumber,
+            'ddt_number' => $docNumber,
             'date' => now()->toDateString(),
             'status' => 'delivered',
             'transport_reason_code' => 'vendita',

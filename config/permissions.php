@@ -149,7 +149,7 @@ return [
         // DBMilch.ch / SIAN declarations and recalls to owners, administrators and quality managers.
         'dairy_cheese' => [
             'read' => ['owner', 'admin', 'accountant', 'accountant_readonly', 'production', 'warehouse', 'quality', 'technician', 'member'],
-            'write' => ['owner', 'admin', 'production', 'warehouse', 'quality', 'technician'],
+            'write' => ['owner', 'admin', 'accountant', 'production', 'warehouse', 'quality', 'technician'],
             'grants' => [
                 'read' => ['dairy_cheese.read', 'dairy_cheese.write', 'dairy_cheese.settle', 'dairy_cheese.regulatory', 'dairy_cheese.*'],
                 'write' => ['dairy_cheese.write', 'dairy_cheese.settle', 'dairy_cheese.regulatory', 'dairy_cheese.*'],
@@ -848,6 +848,11 @@ return [
     | routes of routes/api.php do not all declare a module, so leaving a role out of the write lists is not enough.
     */
     'read_only_roles' => ['accountant_readonly'],
+
+    /*
+    | Named POST routes that only simulate (they save nothing), so a read-only member may call them.
+    */
+    'read_only_safe_routes' => ['olive-mill.settlements.preview', 'crisis-monitoring.stress-test'],
 
     /*
     | What an API key may be granted, as "<module>.<read|write>". The key takes the place of the role in the module check.

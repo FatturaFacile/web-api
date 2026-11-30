@@ -55,6 +55,8 @@ final class ScaleService
         return DB::transaction(function () use ($contract, $scale, $attributes, $tiers, $userId, $data): GdoScale {
             $model = $scale ?? new GdoScale(['tenant_id' => $contract->tenant_id, 'contract_id' => $contract->id, 'created_by' => $userId]);
             $model->fill([...$attributes, 'updated_by' => $userId])->save();
+            // Columns left to their database defaults (is_active, tier_mode...) are hydrated before the overlap check reads them.
+            $model->refresh();
             $this->assertNoOverlap($contract, $model);
 
             if (array_key_exists('tiers', $data) || $scale === null) {

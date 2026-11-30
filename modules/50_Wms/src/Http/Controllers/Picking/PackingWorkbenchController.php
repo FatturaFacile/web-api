@@ -46,7 +46,7 @@ final class PackingWorkbenchController extends Controller
         $station = PackingStation::query()->findOrFail($request->validated('station_id'));
         $result = $this->packing->scan($station, (string) $request->validated('barcode'), (string) $request->user()?->id);
 
-        return $this->session($result['session'])->additional(['resolved_via' => $result['resolved_via']])->response();
+        return $this->session($result['session'])->additional(['resolved_via' => $result['resolved_via']])->response()->setStatusCode(200);
     }
 
     #[OA\Get(path: '/api/v1/wms/packing/sessions', operationId: 'listPackingSessions', description: 'Packing sessions. Filters: status, wave_id.', summary: 'List packing sessions', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['WMS Packing'], responses: [

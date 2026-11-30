@@ -58,7 +58,7 @@ test('the catalogue lists the levels and the add-ons with their prices and VAT r
 
     $catalogue = $this->getJson(SK_PUBLIC.'/catalogue')->assertOk()->json('data');
 
-    expect($catalogue['levels'])->toHaveCount(13)->and(collect($catalogue['addons'])->firstWhere('item_type', 'SKIPASS'))->toBe(['item_type' => 'SKIPASS', 'unit_price_net' => 55.0, 'vat_rate' => 10.0])
+    expect($catalogue['levels'])->toHaveCount(13)->and(collect($catalogue['addons'])->firstWhere('item_type', 'SKIPASS'))->toEqual(['item_type' => 'SKIPASS', 'unit_price_net' => 55.0, 'vat_rate' => 10.0])
         ->and($catalogue['languages'])->toContain('IT')->toContain('DE')->toContain('FR')->toContain('EN');
 });
 

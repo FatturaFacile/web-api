@@ -53,8 +53,12 @@ final class MovementService
             }
         }
 
+        if (isset($data['vehicle_plate'])) {
+            $data['vehicle_plate'] = mb_strtoupper(trim((string) $data['vehicle_plate']));
+        }
+
         return DB::transaction(function () use ($data): NomadismMovement {
-            $movement = new NomadismMovement(array_merge($data, ['document_number' => $this->nextDocumentNumber((string) $data['departure_date'])]));
+            $movement = new NomadismMovement(array_merge(['status' => 'planned'], $data, ['document_number' => $this->nextDocumentNumber((string) $data['departure_date'])]));
             $movement->save();
 
             return $movement;

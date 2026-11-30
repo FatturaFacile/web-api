@@ -32,7 +32,7 @@ function gcMilanContracts(object $test): array
 }
 
 test('the week must start on a Monday and a crew must exist', function (): void {
-    $this->postJson(GC_API.'/routes/optimize', ['week_start' => '2026-05-05'])->assertStatus(422)->assertJsonPath('code', 'no_crews_available');
+    $this->postJson(GC_API.'/routes/optimize', ['week_start' => '2026-05-04'])->assertStatus(422)->assertJsonPath('code', 'no_crews_available');
 
     gcCrew($this);
 

@@ -34,7 +34,8 @@ class RecordSupplierPayment
                 ->firstOrFail();
             $amount = round((float) $data['amount'], 2);
 
-            if ($invoice->document_type === 'TD04') {
+            // A credit note is never paid, but its balance is consumed when it is offset against an invoice (`credit_used`).
+            if ($invoice->document_type === 'TD04' && ($data['type'] ?? 'payment') !== 'credit_used') {
                 throw ValidationException::withMessages(['invoice' => __('purchases.credit_note_not_payable')]);
             }
 

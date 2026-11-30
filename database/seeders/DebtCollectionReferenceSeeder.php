@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 use Modules\DebtCollection\Models\InterestRate;
 use Modules\DebtCollection\Models\Template;
 
@@ -46,7 +47,7 @@ final class DebtCollectionReferenceSeeder extends Seeder
     private function rates(): void
     {
         InterestRate::updateOrCreateGlobal(
-            ['jurisdiction' => 'CH', 'kind' => 'statutory_ch', 'effective_from' => '1912-01-01'],
+            ['jurisdiction' => 'CH', 'kind' => 'statutory_ch', 'effective_from' => Carbon::parse('1912-01-01')],
             ['base_rate_percent' => '5.0000', 'markup_percent' => '0.0000', 'effective_to' => null, 'notes' => 'Art. 104 CO'],
         );
 
@@ -56,7 +57,7 @@ final class DebtCollectionReferenceSeeder extends Seeder
             $next = $dates[$index + 1] ?? null;
 
             InterestRate::updateOrCreateGlobal(
-                ['jurisdiction' => 'IT', 'kind' => 'ecb_it', 'effective_from' => $from],
+                ['jurisdiction' => 'IT', 'kind' => 'ecb_it', 'effective_from' => Carbon::parse($from)],
                 [
                     'base_rate_percent' => self::EcbReferenceRates[$from],
                     'markup_percent' => '8.0000',

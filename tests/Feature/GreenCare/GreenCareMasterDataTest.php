@@ -143,7 +143,7 @@ test('the contract dates and the snow threshold are validated', function (): voi
 
     $this->postJson(GC_API.'/contracts', $base + ['season_start_date' => '2026-09-30', 'season_end_date' => '2026-04-01'])->assertStatus(422)->assertJsonValidationErrors(['season_end_date']);
     $this->postJson(GC_API.'/contracts', $base + ['season_start_date' => '2026-04-01', 'season_end_date' => '2026-09-30', 'snow_removal_standby_fee' => 300])->assertStatus(422)->assertJsonValidationErrors(['snow_trigger_threshold_cm']);
-    $this->postJson(GC_API.'/contracts', $base + ['season_start_date' => '2026-04-01', 'season_end_date' => '2026-09-30', 'billing_mode' => 'weekly'])->assertStatus(422)->assertJsonValidationErrors(['billing_mode']);
+    $this->postJson(GC_API.'/contracts', array_merge($base, ['season_start_date' => '2026-04-01', 'season_end_date' => '2026-09-30', 'billing_mode' => 'weekly']))->assertStatus(422)->assertJsonValidationErrors(['billing_mode']);
 });
 
 test('a contract is activated and suspended, other transitions are refused', function (): void {

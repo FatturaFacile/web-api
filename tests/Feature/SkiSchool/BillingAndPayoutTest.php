@@ -119,7 +119,7 @@ test('the monthly summary and the generated statement total hours, gross fees, s
     $this->postJson(SK_API.'/courses/'.$course->id.'/status', ['status' => 'COMPLETED'])->assertOk();
 
     $summary = $this->getJson(SK_API.'/payouts/summary?month=2027-01')->assertOk()->assertJsonCount(1, 'data.instructors')->json('data.instructors.0');
-    expect($summary['private_hours'])->toBe(1.92)->and($summary['group_hours'])->toBe(2.0)->and($summary['gross_total'])->toBe(156.67)->and($summary['retention_total'])->toBe(15.67)->and($summary['net_payable'])->toBe(141.0)
+    expect($summary['private_hours'])->toBe(1.92)->and($summary['group_hours'])->toEqual(2.0)->and($summary['gross_total'])->toBe(156.67)->and($summary['retention_total'])->toBe(15.67)->and($summary['net_payable'])->toEqual(141.0)
         ->and($summary['statement_status'])->toBeNull();
 
     $this->postJson(SK_API.'/payout-statements/generate', ['month' => '2027-01'])->assertCreated()

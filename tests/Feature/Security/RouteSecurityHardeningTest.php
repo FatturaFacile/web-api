@@ -146,6 +146,18 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/supplier-self-service',
         // Telegram bot webhook: the secret in the URL is compared with hash_equals and unknown/unset secrets get 404.
         'api/v1/platform/telegram/webhook',
+        // Marketing automation (Mod 155): the unguessable token of the e-mail selects the company (open pixel, click redirect, one-click unsubscribe); provider webhooks carry the provider event payload; throttled by IP.
+        'api/v1/marketing/t',
+        'api/v1/marketing/u',
+        'api/v1/marketing/webhooks',
+        // Customer satisfaction surveys (Mod 245): the unguessable survey token is the credential and selects the company; throttled by IP.
+        'api/v1/public/surveys',
+        // Pre-login helpers: the password rules shown at sign-up and the second factor challenges of a half-open sign-in (the challenge token is the credential), throttled.
+        'api/v1/auth/password-policy',
+        'api/v1/auth/two-factor/challenge',
+        // Scheduled ERP report mails: the UUID of the delivery or preference in the mail link is the credential (open pixel, click redirect, one-click unsubscribe), throttled by IP.
+        'api/v1/reports/unsubscribe',
+        'api/v1/reports/track',
         // Pre-login flows: invitation tokens, mobile PKCE (runs the regular login), liveness probe, user-scoped channel authorization (auth:sanctum, own channel only).
         'api/v1/auth/invitations',
         'api/v1/mobile/auth/pkce',

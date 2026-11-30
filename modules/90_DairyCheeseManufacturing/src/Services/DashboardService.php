@@ -31,7 +31,7 @@ final class DashboardService
         $from = $day->subDays(29);
 
         $today = MilkDelivery::query()->whereDate('collection_date', $day->toDateString())->where('status', '!=', 'rejected');
-        $tests = QualityTest::query()->whereBetween('sample_date', [$from->toDateString(), $day->toDateString()])->get();
+        $tests = QualityTest::query()->whereDate('sample_date', '>=', $from->toDateString())->whereDate('sample_date', '<=', $day->toDateString())->get();
 
         $wheels = CheeseAgingWheel::query()->with('batch')->whereIn('status', ['brine', 'aging'])->get();
         $kg = round($wheels->sum(fn (CheeseAgingWheel $w): float => $this->metrics->of($w)['current_kg']), 3);
@@ -78,7 +78,7 @@ final class DashboardService
      */
     private function trends(CarbonImmutable $from, CarbonImmutable $to, $tests): array
     {
-        $intake = MilkDelivery::query()->whereBetween('collection_date', [$from->toDateString(), $to->toDateString()])->where('status', '!=', 'rejected')->get()
+        $intake = MilkDelivery::query()->whereDate('collection_date', '>=', $from->toDateString())->whereDate('collection_date', '<=', $to->toDateString())->where('status', '!=', 'rejected')->get()
             ->groupBy(static fn (MilkDelivery $d): string => $d->collection_date->toDateString());
         $byDay = $tests->groupBy(static fn (QualityTest $t): string => $t->sample_date->toDateString());
         $rows = [];

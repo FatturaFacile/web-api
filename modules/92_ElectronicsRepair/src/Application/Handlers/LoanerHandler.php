@@ -19,6 +19,7 @@ final class LoanerHandler
     {
         $loaner = $id === null ? new LoanerDevice : LoanerDevice::query()->findOrFail($id);
         $loaner->fill(array_intersect_key($data, array_flip(['label', 'device_type', 'imei_or_serial', 'condition', 'deposit_amount', 'is_active', 'notes'])))->save();
+        $loaner->refresh();
 
         return $loaner;
     }

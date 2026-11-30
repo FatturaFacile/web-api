@@ -64,7 +64,7 @@ function pendingStep(string $invoiceId): WorkflowInstanceStep
 
 function decideStep(WorkflowInstanceStep $step, string $decision = 'approved'): TestResponse
 {
-    return test()->postJson("/api/v1/workflows/steps/{$step->id}/decide", ['decision' => $decision]);
+    return test()->postJson("/api/v1/workflows/steps/{$step->id}/decide", ['decision' => $decision, 'comment' => $decision === 'rejected' ? 'Not the agreed price' : null]);
 }
 
 beforeEach(function (): void {

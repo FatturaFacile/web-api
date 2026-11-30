@@ -273,7 +273,7 @@ test('days are stored and compared as Y-m-d on SQLite and PostgreSQL alike', fun
     ]);
     $this->postJson('/api/v1/currencies/rates', ['base' => 'EUR', 'quote' => 'USD', 'rate' => '1.05', 'valid_on' => '2026-11-20'])->assertCreated();
 
-    DB::flushQueryListeners();
+    DB::flushQueryLog();
     DB::enableQueryLog();
 
     $datetime = $this->getJson('/api/v1/currencies/rates/resolve?base=EUR&quote=GBP&date=2026-11-23')->assertOk()->json('data');
