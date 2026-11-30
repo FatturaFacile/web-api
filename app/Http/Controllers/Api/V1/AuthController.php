@@ -160,12 +160,7 @@ class AuthController extends Controller
         if ($this->lockout->isLocked($user)) {
             $this->audit->recordForUserTenants(RegistrationAudit::LOGIN_FAILED, $user, ['reason' => 'account_locked'], $validated['tenant_id'] ?? null);
 
-            return $this->problemDetailsResponse(
-                title: __('enterprise_auth.errors.account_locked_title'),
-                detail: __('enterprise_auth.errors.account_locked_detail'),
-                status: Response::HTTP_LOCKED,
-                type: AuthProblem::AccountLocked->value,
-            );
+            return $this->lockedResponse($user);
         }
 
         $this->lockout->clear($user);
@@ -339,12 +334,7 @@ class AuthController extends Controller
         if ($this->lockout->isLocked($user)) {
             $this->twoFactor->forgetChallenge($token);
 
-            return $this->problemDetailsResponse(
-                title: __('enterprise_auth.errors.account_locked_title'),
-                detail: __('enterprise_auth.errors.account_locked_detail'),
-                status: Response::HTTP_LOCKED,
-                type: AuthProblem::AccountLocked->value,
-            );
+            return $this->lockedResponse($user);
         }
 
         $result = $this->verifier->verify($user, $validated);
@@ -741,5 +731,27 @@ class AuthController extends Controller
             ],
             message: 'Token refreshed successfully'
         );
+    }
+
+    /**
+     * The 423 answered while the account is locked, with the end of the lock so clients can show a countdown (Mod 114).
+     */
+    private function lockedResponse(User $user): JsonResponse
+    {
+        $until = $user->login_locked_until;
+        $response = $this->problemDetailsResponse(
+            title: __('enterprise_auth.errors.account_locked_title'),
+            detail: __('enterprise_auth.errors.account_locked_detail'),
+            status: Response::HTTP_LOCKED,
+            type: AuthProblem::AccountLocked->value,
+        );
+        $retryAfter = $until === null ? null : max(0, (int) now()->diffInSeconds($until, false));
+        $response->setData([...(array) $response->getData(true), 'locked_until' => $until?->toIso8601String(), 'retry_after' => $retryAfter]);
+
+        if ($retryAfter !== null) {
+            $response->header('Retry-After', (string) $retryAfter);
+        }
+
+        return $response;
     }
 }
