@@ -72,7 +72,7 @@ test('a delegation limited to other document types does not cover the step', fun
     $instance = wfStart($this->tenant, 'WF_DEL2', wfMember($this->tenant), $this->requester, ['amount' => 100]);
     $step = $instance->steps()->firstOrFail();
 
-    expect(fn () => app(WorkflowEngineInterface::class)->recordDecision(new RecordDecisionDTO((string) $step->id, 'approved', (string) $this->bob->id)))->toThrow(Throwable::class);
+    expect(fn () => app(WorkflowEngineInterface::class)->recordDecision(new RecordDecisionDTO((string) $step->id, 'approved', (string) $this->bob->id)))->toThrow(\Illuminate\Auth\Access\AuthorizationException::class);
 });
 
 test('a delegation is revoked by its owner', function (): void {
