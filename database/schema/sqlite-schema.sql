@@ -64935,6 +64935,407 @@ CREATE UNIQUE INDEX "withholding_lines_payment_type_reason_unique" on "withholdi
   "withholding_type",
   "reason"
 );
+CREATE TABLE "psv_sites"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customer_id" varchar,
+  "site_code" varchar not null,
+  "name" varchar not null,
+  "address" varchar,
+  "city" varchar,
+  "postal_code" varchar,
+  "country" varchar not null default 'IT',
+  "latitude" numeric,
+  "longitude" numeric,
+  "access_instructions" text,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "psv_site_code_uq" on "psv_sites"(
+  "tenant_id",
+  "site_code"
+);
+CREATE INDEX "psv_site_customer_idx" on "psv_sites"(
+  "tenant_id",
+  "customer_id"
+);
+CREATE TABLE "psv_security_guards"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "user_id" varchar,
+  "employee_id" varchar,
+  "badge_number" varchar not null,
+  "full_name" varchar not null,
+  "qualification" varchar not null,
+  "jurisdiction_profile" varchar not null,
+  "weapon_serial" varchar,
+  "weapon_caliber" varchar,
+  "radio_terminal_id" varchar,
+  "availability_status" varchar not null default 'available',
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "psv_guard_badge_uq" on "psv_security_guards"(
+  "tenant_id",
+  "badge_number"
+);
+CREATE INDEX "psv_guard_state_idx" on "psv_security_guards"(
+  "tenant_id",
+  "is_active",
+  "availability_status"
+);
+CREATE TABLE "psv_firearm_licenses"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "security_guard_id" varchar not null,
+  "document_type" varchar not null,
+  "document_number" varchar,
+  "issuing_authority" varchar,
+  "issue_date" date,
+  "expiry_date" date not null,
+  "grace_days" integer not null default '0',
+  "verification_status" varchar not null default 'valid',
+  "attachment_path" varchar,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("security_guard_id") references "psv_security_guards"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "psv_lic_guard_idx" on "psv_firearm_licenses"(
+  "tenant_id",
+  "security_guard_id",
+  "document_type"
+);
+CREATE INDEX "psv_lic_expiry_idx" on "psv_firearm_licenses"(
+  "tenant_id",
+  "expiry_date"
+);
+CREATE TABLE "psv_vigilance_contracts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_code" varchar not null,
+  "customer_id" varchar not null,
+  "site_id" varchar,
+  "service_category" varchar not null,
+  "start_date" date not null,
+  "end_date" date,
+  "billing_cycle" varchar not null default 'monthly',
+  "recurring_fee_amount" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "vat_rate" numeric not null default '22',
+  "included_free_callouts_per_period" integer not null default '0',
+  "extra_callout_unit_price" numeric not null default '0',
+  "false_alarm_surcharge_amount" numeric not null default '0',
+  "sla_target_minutes" integer not null default '15',
+  "status" varchar not null default 'draft',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("site_id") references "psv_sites"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "psv_contract_code_uq" on "psv_vigilance_contracts"(
+  "tenant_id",
+  "contract_code"
+);
+CREATE INDEX "psv_contract_state_idx" on "psv_vigilance_contracts"(
+  "tenant_id",
+  "status",
+  "customer_id"
+);
+CREATE TABLE "psv_patrol_tours"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "site_id" varchar,
+  "tour_code" varchar not null,
+  "name" varchar not null,
+  "route_description" text,
+  "scheduled_start_time" varchar not null,
+  "expected_duration_minutes" integer not null default '60',
+  "recurrence" varchar not null default 'daily',
+  "tolerance_minutes" integer not null default '10',
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("site_id") references "psv_sites"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "psv_tour_code_uq" on "psv_patrol_tours"(
+  "tenant_id",
+  "tour_code"
+);
+CREATE TABLE "psv_patrol_tour_checkpoints"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "patrol_tour_id" varchar not null,
+  "sequence_order" integer not null,
+  "checkpoint_name" varchar not null,
+  "nfc_tag_uid" varchar not null,
+  "qr_fallback_code" varchar,
+  "latitude" numeric,
+  "longitude" numeric,
+  "geofence_radius_meters" integer not null default '30',
+  "expected_offset_minutes" integer not null default '0',
+  "mandatory_photo" tinyint(1) not null default '0',
+  "instructions" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("patrol_tour_id") references "psv_patrol_tours"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "psv_cp_order_idx" on "psv_patrol_tour_checkpoints"(
+  "tenant_id",
+  "patrol_tour_id",
+  "sequence_order"
+);
+CREATE INDEX "psv_cp_nfc_idx" on "psv_patrol_tour_checkpoints"(
+  "tenant_id",
+  "nfc_tag_uid"
+);
+CREATE TABLE "psv_guard_shift_schedules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customer_id" varchar,
+  "site_id" varchar,
+  "security_guard_id" varchar not null,
+  "vehicle_code" varchar,
+  "patrol_tour_id" varchar,
+  "service_type" varchar not null,
+  "scheduled_start_at" datetime not null,
+  "scheduled_end_at" datetime not null,
+  "actual_start_at" datetime,
+  "actual_end_at" datetime,
+  "requires_armed_guard" tinyint(1) not null default '0',
+  "shift_status" varchar not null default 'planned',
+  "man_down_alert_active" tinyint(1) not null default '0',
+  "man_down_triggered_at" datetime,
+  "man_down_acknowledged_by" varchar,
+  "man_down_acknowledged_at" datetime,
+  "handover_notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("site_id") references "psv_sites"("id") on delete set null,
+  foreign key("security_guard_id") references "psv_security_guards"("id") on delete cascade,
+  foreign key("patrol_tour_id") references "psv_patrol_tours"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "psv_shift_guard_idx" on "psv_guard_shift_schedules"(
+  "tenant_id",
+  "security_guard_id",
+  "scheduled_start_at"
+);
+CREATE INDEX "psv_shift_state_idx" on "psv_guard_shift_schedules"(
+  "tenant_id",
+  "shift_status",
+  "scheduled_start_at"
+);
+CREATE INDEX "psv_shift_site_idx" on "psv_guard_shift_schedules"(
+  "tenant_id",
+  "site_id",
+  "scheduled_start_at"
+);
+CREATE TABLE "psv_nfc_checkpoint_scans"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "patrol_tour_id" varchar not null,
+  "guard_shift_schedule_id" varchar not null,
+  "patrol_tour_checkpoint_id" varchar not null,
+  "security_guard_id" varchar not null,
+  "client_reference" varchar,
+  "scanned_nfc_uid" varchar,
+  "scanned_at" datetime,
+  "synced_at" datetime,
+  "latitude" numeric,
+  "longitude" numeric,
+  "gps_distance_meters" numeric,
+  "sequence_valid" tinyint(1) not null default '1',
+  "within_time_window" tinyint(1) not null default '0',
+  "scan_status" varchar not null,
+  "anomaly_notes" text,
+  "photo_evidence_path" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("patrol_tour_id") references "psv_patrol_tours"("id") on delete cascade,
+  foreign key("guard_shift_schedule_id") references "psv_guard_shift_schedules"("id") on delete cascade,
+  foreign key("patrol_tour_checkpoint_id") references "psv_patrol_tour_checkpoints"("id") on delete cascade,
+  foreign key("security_guard_id") references "psv_security_guards"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "psv_scan_ref_uq" on "psv_nfc_checkpoint_scans"(
+  "tenant_id",
+  "client_reference"
+);
+CREATE INDEX "psv_scan_shift_idx" on "psv_nfc_checkpoint_scans"(
+  "tenant_id",
+  "guard_shift_schedule_id",
+  "patrol_tour_checkpoint_id"
+);
+CREATE INDEX "psv_scan_state_idx" on "psv_nfc_checkpoint_scans"(
+  "tenant_id",
+  "scan_status",
+  "scanned_at"
+);
+CREATE TABLE "psv_alarm_interventions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "report_number" varchar not null,
+  "customer_id" varchar not null,
+  "site_id" varchar,
+  "vigilance_contract_id" varchar,
+  "guard_shift_schedule_id" varchar,
+  "assigned_guard_id" varchar,
+  "dispatched_by_operator_id" varchar,
+  "alarm_zone" varchar,
+  "alarm_type" varchar not null,
+  "alarm_received_at" datetime not null,
+  "guard_dispatched_at" datetime,
+  "guard_arrived_at" datetime,
+  "intervention_closed_at" datetime,
+  "dispatch_reaction_seconds" integer,
+  "travel_seconds" integer,
+  "total_response_minutes" numeric,
+  "sla_target_minutes" integer,
+  "sla_met" tinyint(1),
+  "outcome" varchar,
+  "police_notified" tinyint(1) not null default '0',
+  "police_case_number" varchar,
+  "findings_summary" text,
+  "photo_attachments" text,
+  "customer_signature_data" text,
+  "customer_signer_name" varchar,
+  "signed_at" datetime,
+  "billable_extra_callout" tinyint(1) not null default '0',
+  "billed_invoice_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("site_id") references "psv_sites"("id") on delete set null,
+  foreign key("vigilance_contract_id") references "psv_vigilance_contracts"("id") on delete set null,
+  foreign key("guard_shift_schedule_id") references "psv_guard_shift_schedules"("id") on delete set null,
+  foreign key("assigned_guard_id") references "psv_security_guards"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "psv_alarm_number_uq" on "psv_alarm_interventions"(
+  "tenant_id",
+  "report_number"
+);
+CREATE INDEX "psv_alarm_contract_idx" on "psv_alarm_interventions"(
+  "tenant_id",
+  "vigilance_contract_id",
+  "intervention_closed_at"
+);
+CREATE INDEX "psv_alarm_received_idx" on "psv_alarm_interventions"(
+  "tenant_id",
+  "alarm_received_at"
+);
+CREATE TABLE "psv_operational_alerts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "alert_type" varchar not null,
+  "severity" varchar not null,
+  "title_key" varchar not null,
+  "message" text,
+  "context" text,
+  "reference_type" varchar,
+  "reference_id" varchar,
+  "dedupe_key" varchar,
+  "acknowledged_by" varchar,
+  "acknowledged_at" datetime,
+  "resolution_notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "psv_alert_dedupe_uq" on "psv_operational_alerts"(
+  "tenant_id",
+  "dedupe_key"
+);
+CREATE INDEX "psv_alert_open_idx" on "psv_operational_alerts"(
+  "tenant_id",
+  "acknowledged_at",
+  "severity"
+);
+CREATE TABLE "psv_contract_invoices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "vigilance_contract_id" varchar not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "invoice_id" varchar not null,
+  "recurring_fee_billed" tinyint(1) not null default '1',
+  "extra_callouts_count" integer not null default '0',
+  "recurring_net" numeric not null default '0',
+  "extra_net" numeric not null default '0',
+  "total_net" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("vigilance_contract_id") references "psv_vigilance_contracts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "psv_cinv_period_idx" on "psv_contract_invoices"(
+  "tenant_id",
+  "vigilance_contract_id",
+  "period_start"
+);
 CREATE TABLE "sla_policy_matrices"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -66085,4 +66486,5 @@ INSERT INTO migrations VALUES(521,'2028_01_26_000100_add_leading_tenant_indexes_
 INSERT INTO migrations VALUES(522,'2028_01_26_000200_make_tenant_id_nullable_on_late_module_tables',2);
 INSERT INTO migrations VALUES(523,'2028_01_26_000300_complete_audit_columns_on_late_module_tables',2);
 INSERT INTO migrations VALUES(524,'2028_01_27_000100_widen_withholding_lines_unique_to_reason',2);
-INSERT INTO migrations VALUES(525,'2028_01_28_000100_create_msp_software_house_mod281_tables',3);
+INSERT INTO migrations VALUES(525,'2028_01_28_000100_create_private_security_vigilance_mod282_tables',2);
+INSERT INTO migrations VALUES(526,'2028_01_28_000100_create_msp_software_house_mod281_tables',3);

@@ -691,6 +691,65 @@ return [
                 'write' => ['nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
             ],
         ],
+        // Private security and vigilance (Mod 282): the module "private_security_vigilance" opens the reads (view); every area of writes has its own module so a
+        // role can be granted one area only: guards (manage_guards), licenses (manage_licenses), shifts (schedule_shifts), field operations (guard terminals),
+        // dispatch (dispatch_alarms) and billing (bill_contracts). The guards on the street are members: they scan, trigger the man-down and close interventions.
+        'private_security_vigilance' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.read', 'private_security_vigilance.view', 'private_security_vigilance.write', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.write', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_guards' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'hr'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.manage_guards', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_licenses' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'hr'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.manage_licenses', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_shifts' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.schedule_shifts', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_field' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'member'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.field', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_dispatch' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.dispatch_alarms', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_billing' => [
+            'read' => [...$financeReaders, 'operations_manager', 'service_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.bill_contracts', 'private_security_vigilance.*'],
+            ],
+        ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
         // Finance and operations managers write; HR and members only read.
         'statistical_surveys' => [

@@ -195,6 +195,7 @@ class DatabaseSeeder extends Seeder
             NutritionVerticalDictionarySeeder::class,
             NutritionReferenceDataSeeder::class,
             MspDefaultsSeeder::class,
+            PrivateSecurityVigilanceDemoDataSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
         ]);
     }
