@@ -22304,6 +22304,16 @@ CREATE TABLE "project_timesheets"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "timesheet_period_id" varchar,
+  "wbs_node_id" varchar,
+  "ticket_id" varchar,
+  "activity_type_code" varchar,
+  "approval_status" varchar not null default 'Pending',
+  "pm_approved_by" varchar,
+  "pm_approved_at" datetime,
+  "pm_rejection_reason" text,
+  "billing_status" varchar not null default 'Unbilled',
+  "sales_invoice_line_id" varchar,
   foreign key("user_id") references "users"("id") on delete cascade on update no action,
   foreign key("project_task_id") references "project_tasks"("id") on delete set null on update no action,
   foreign key("project_id") references "projects"("id") on delete cascade on update no action,
@@ -67733,6 +67743,159 @@ CREATE INDEX "clm_contract_signatures_tenant_id_index" on "clm_contract_signatur
 CREATE INDEX "clm_contract_signatures_envelope_id_index" on "clm_contract_signatures"(
   "envelope_id"
 );
+CREATE TABLE "project_timesheet_periods"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "employee_id" varchar not null,
+  "week_iso" varchar not null,
+  "start_date" date not null,
+  "end_date" date not null,
+  "total_logged_hours" numeric not null default '0',
+  "billable_hours" numeric not null default '0',
+  "non_billable_hours" numeric not null default '0',
+  "status" varchar not null default 'Draft',
+  "submitted_at" datetime,
+  "line_manager_id" varchar,
+  "line_manager_approved_by" varchar,
+  "line_manager_approved_at" datetime,
+  "rejected_by" varchar,
+  "rejected_at" datetime,
+  "rejection_reason" text,
+  "attendance_hours" numeric,
+  "attendance_delta_hours" numeric,
+  "attendance_status" varchar,
+  "discrepancy_note" text,
+  "workflow_instance_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uq_ts_period_employee_week" on "project_timesheet_periods"(
+  "tenant_id",
+  "employee_id",
+  "week_iso"
+);
+CREATE INDEX "idx_ts_period_status" on "project_timesheet_periods"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "project_timesheet_periods_tenant_id_index" on "project_timesheet_periods"(
+  "tenant_id"
+);
+CREATE INDEX "project_timesheet_periods_company_id_index" on "project_timesheet_periods"(
+  "company_id"
+);
+CREATE INDEX "project_timesheets_timesheet_period_id_index" on "project_timesheets"(
+  "timesheet_period_id"
+);
+CREATE INDEX "project_timesheets_wbs_node_id_index" on "project_timesheets"(
+  "wbs_node_id"
+);
+CREATE TABLE "project_active_timers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "employee_id" varchar not null,
+  "project_id" varchar not null,
+  "wbs_node_id" varchar,
+  "ticket_id" varchar,
+  "activity_type_code" varchar not null,
+  "is_billable" tinyint(1) not null default '1',
+  "description" text,
+  "started_at" datetime not null,
+  "accumulated_seconds" integer not null default '0',
+  "is_paused" tinyint(1) not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "idx_active_timer_employee" on "project_active_timers"(
+  "tenant_id",
+  "employee_id"
+);
+CREATE INDEX "project_active_timers_tenant_id_index" on "project_active_timers"(
+  "tenant_id"
+);
+CREATE INDEX "project_active_timers_company_id_index" on "project_active_timers"(
+  "company_id"
+);
+CREATE TABLE "project_expense_reports"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "employee_id" varchar not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "title" varchar not null,
+  "currency" varchar not null default 'CHF',
+  "total_amount" numeric not null default '0',
+  "billable_amount" numeric not null default '0',
+  "reimbursable_amount" numeric not null default '0',
+  "status" varchar not null default 'Draft',
+  "submitted_at" datetime,
+  "approved_by" varchar,
+  "approved_at" datetime,
+  "rejected_by" varchar,
+  "rejected_at" datetime,
+  "rejection_reason" text,
+  "paid_at" datetime,
+  "workflow_instance_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "idx_expense_report_employee" on "project_expense_reports"(
+  "tenant_id",
+  "employee_id",
+  "status"
+);
+CREATE INDEX "project_expense_reports_tenant_id_index" on "project_expense_reports"(
+  "tenant_id"
+);
+CREATE INDEX "project_expense_reports_company_id_index" on "project_expense_reports"(
+  "company_id"
+);
+CREATE TABLE "project_expense_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "expense_report_id" varchar not null,
+  "expense_date" date not null,
+  "project_id" varchar not null,
+  "wbs_node_id" varchar,
+  "category_code" varchar not null,
+  "description" varchar not null,
+  "amount" numeric not null,
+  "currency" varchar not null,
+  "exchange_rate" numeric not null default '1',
+  "vat_rate" numeric not null default '0',
+  "vat_amount" numeric not null default '0',
+  "is_billable" tinyint(1) not null default '0',
+  "is_reimbursable" tinyint(1) not null default '1',
+  "mileage_km" numeric,
+  "mileage_rate" numeric,
+  "receipt_path" varchar,
+  "receipt_original_name" varchar,
+  "billing_status" varchar not null default 'Unbilled',
+  "sales_invoice_line_id" varchar,
+  "project_cost_entry_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("expense_report_id") references "project_expense_reports"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "idx_expense_item_billing" on "project_expense_items"(
+  "tenant_id",
+  "project_id",
+  "billing_status"
+);
+CREATE INDEX "project_expense_items_tenant_id_index" on "project_expense_items"(
+  "tenant_id"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -68268,3 +68431,4 @@ INSERT INTO migrations VALUES(531,'2028_01_26_000100_create_siem_access_logs_mod
 INSERT INTO migrations VALUES(532,'2028_01_29_000100_create_conversational_portal_ai_bot_mod307_tables',1);
 INSERT INTO migrations VALUES(533,'2028_01_26_000200_create_push_approval_requests_table',2);
 INSERT INTO migrations VALUES(534,'2028_01_30_000100_create_clm_contract_lifecycle_mod098_tables',3);
+INSERT INTO migrations VALUES(535,'2028_01_30_000100_create_project_weekly_timesheets_timers_and_expense_reports_mod080_tables',3);
