@@ -47,6 +47,7 @@ use Modules\CustomerSatisfaction\Providers\CustomerSatisfactionServiceProvider;
 use Modules\Customs\Providers\CustomsServiceProvider;
 use Modules\CuttingOptimizer\Providers\CuttingOptimizerServiceProvider;
 use Modules\DairyCheeseManufacturing\Providers\DairyCheeseManufacturingServiceProvider;
+use Modules\ConsignmentStock\Providers\ConsignmentStockServiceProvider;
 use Modules\DangerousGoods\Providers\DangerousGoodsServiceProvider;
 use Modules\DataExport\Providers\DataExportServiceProvider;
 use Modules\DataMigration\Providers\DataMigrationServiceProvider;
@@ -302,6 +303,7 @@ return [
     UniversitySisServiceProvider::class,
     AttendanceTrackingServiceProvider::class,
     DangerousGoodsServiceProvider::class,
+    ConsignmentStockServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SolarOmServiceProvider::class,
     PoolWellnessServiceProvider::class,
