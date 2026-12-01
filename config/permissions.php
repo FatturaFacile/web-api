@@ -697,6 +697,16 @@ return [
                 'write' => ['notary.write', 'notary.*'],
             ],
         ],
+        // International tax rules engine (Mod 184): time-versioned VAT / MWST rates, the cross-border decision matrix, EU OSS / IOSS returns and the Swiss
+        // mail-order regime. Finance roles read and write; the reference rates and rules (tenant_id null) are read-only for every company.
+        'tax_engine' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => $finance,
+            'grants' => [
+                'read' => ['tax_engine.read', 'tax_engine.write', 'tax_engine.*'],
+                'write' => ['tax_engine.write', 'tax_engine.*'],
+            ],
+        ],
         // Nutrition practice (Mod 270): patient records, anthropometry/BIA, meal plans, care packages and healthcare billing. Practitioners (finance and
         // operations roles) read and write every record; a patient (role member) only reaches the patient app endpoints (`nutrition_patient`), limited by the
         // policy to the record linked to the own user.

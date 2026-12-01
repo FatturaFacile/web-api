@@ -102,6 +102,7 @@ use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
 use Database\Seeders\Translations\NutritionUiFrontendTranslations;
+use Database\Seeders\Translations\TaxEngineUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
@@ -337,6 +338,7 @@ class FrontendTranslationSeeder extends Seeder
             + NonProfitUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + TaxEngineUiFrontendTranslations::all($locale)
             + PrivateSecurityVigilanceTranslations::all($locale)
             + SurgeryClinicCatalogTranslations::all($locale)
             + SurgeryClinicUiFrontendTranslations::all($locale)
