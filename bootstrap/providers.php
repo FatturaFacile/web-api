@@ -159,6 +159,7 @@ use Modules\Transportation\Providers\TransportationServiceProvider;
 use Modules\TravelExpense\Providers\TravelExpenseServiceProvider;
 use Modules\Treasury\Currency\Providers\CurrencyServiceProvider;
 use Modules\Treasury\Providers\TreasuryServiceProvider;
+use Modules\UniversalBankStatementImporter\Providers\UniversalBankStatementImporterServiceProvider;
 use Modules\UniversitySis\Providers\UniversitySisServiceProvider;
 use Modules\VanSalesAndFieldForce\Providers\VanSalesAndFieldForceServiceProvider;
 use Modules\Visitors\Providers\VisitorsServiceProvider;
@@ -305,6 +306,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    UniversalBankStatementImporterServiceProvider::class,
     PublicAdministrationServiceProvider::class,
     InternationalTaxEngineServiceProvider::class,
     CertifiedMailNlpGatewayServiceProvider::class,
@@ -334,6 +336,6 @@ return [
     VanSalesAndFieldForceServiceProvider::class,
     SalesBoundedContextServiceProvider::class,
     ScrapMetalTradingServiceProvider::class,
-    \Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider::class,
-    \Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProvider::class,
+    MultiCountryTaxEngineServiceProvider::class,
+    PrivateSchoolManagementServiceProvider::class,
 ];

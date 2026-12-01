@@ -71689,6 +71689,230 @@ CREATE TABLE "sdd_mandates"(
   "suspended_at" datetime,
   "revoked_at" datetime,
   "revocation_reason" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sdd_mandates_tenant_id_mandate_reference_unique" on "sdd_mandates"(
+  "tenant_id",
+  "mandate_reference"
+);
+CREATE INDEX "sdd_mandates_tenant_id_index" on "sdd_mandates"("tenant_id");
+CREATE INDEX "sdd_mandates_customer_id_index" on "sdd_mandates"("customer_id");
+CREATE INDEX "sdd_mandates_bank_account_id_index" on "sdd_mandates"(
+  "bank_account_id"
+);
+CREATE INDEX "sdd_mandates_status_index" on "sdd_mandates"("status");
+CREATE TABLE "sdd_mandate_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mandate_id" varchar not null,
+  "event" varchar not null,
+  "payload" text,
+  "actor_id" varchar,
+  "occurred_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("mandate_id") references "sdd_mandates"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "sdd_mandate_events_tenant_id_index" on "sdd_mandate_events"(
+  "tenant_id"
+);
+CREATE INDEX "sdd_mandate_events_mandate_id_index" on "sdd_mandate_events"(
+  "mandate_id"
+);
+CREATE INDEX "sdd_mandate_events_event_index" on "sdd_mandate_events"("event");
+CREATE TABLE "sdd_collection_batches"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "bank_account_id" varchar not null,
+  "batch_reference" varchar not null,
+  "scheme" varchar not null,
+  "collection_date" date not null,
+  "creditor_identifier" varchar not null,
+  "cbi_cuc" varchar,
+  "status" varchar not null default 'draft',
+  "currency" varchar not null default 'EUR',
+  "items_count" integer not null default '0',
+  "total_amount" numeric not null default '0',
+  "message_id" varchar,
+  "xml_content" text,
+  "xml_sha256" varchar,
+  "prenotification_waived" tinyint(1) not null default '0',
+  "exported_at" datetime,
+  "submitted_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sdd_collection_batches_tenant_id_batch_reference_unique" on "sdd_collection_batches"(
+  "tenant_id",
+  "batch_reference"
+);
+CREATE INDEX "sdd_collection_batches_tenant_id_index" on "sdd_collection_batches"(
+  "tenant_id"
+);
+CREATE INDEX "sdd_collection_batches_bank_account_id_index" on "sdd_collection_batches"(
+  "bank_account_id"
+);
+CREATE INDEX "sdd_collection_batches_status_index" on "sdd_collection_batches"(
+  "status"
+);
+CREATE TABLE "sdd_prenotifications"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mandate_id" varchar not null,
+  "receivable_item_id" varchar not null,
+  "mandate_reference" varchar not null,
+  "amount" numeric not null,
+  "currency" varchar not null default 'EUR',
+  "collection_date" date not null,
+  "channel" varchar not null default 'email',
+  "recipient" varchar,
+  "status" varchar not null default 'sent',
+  "notice_days" integer not null,
+  "body" text,
+  "error" varchar,
+  "notified_at" datetime not null,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("mandate_id") references "sdd_mandates"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "sdd_prenotifications_tenant_id_index" on "sdd_prenotifications"(
+  "tenant_id"
+);
+CREATE INDEX "sdd_prenotifications_mandate_id_index" on "sdd_prenotifications"(
+  "mandate_id"
+);
+CREATE INDEX "sdd_prenotifications_receivable_item_id_index" on "sdd_prenotifications"(
+  "receivable_item_id"
+);
+CREATE INDEX "sdd_prenotifications_status_index" on "sdd_prenotifications"(
+  "status"
+);
+CREATE TABLE "sdd_collection_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "sdd_collection_batch_id" varchar not null,
+  "mandate_id" varchar not null,
+  "receivable_item_id" varchar not null,
+  "prenotification_id" varchar,
+  "amount" numeric not null,
+  "sequence_type" varchar not null,
+  "end_to_end_id" varchar not null,
+  "remittance_info" varchar,
+  "status" varchar not null default 'pending',
+  "return_reason_code" varchar,
+  "returned_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("sdd_collection_batch_id") references "sdd_collection_batches"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sdd_collection_items_tenant_id_end_to_end_id_unique" on "sdd_collection_items"(
+  "tenant_id",
+  "end_to_end_id"
+);
+CREATE INDEX "sdd_collection_items_tenant_id_index" on "sdd_collection_items"(
+  "tenant_id"
+);
+CREATE INDEX "sdd_collection_items_sdd_collection_batch_id_index" on "sdd_collection_items"(
+  "sdd_collection_batch_id"
+);
+CREATE INDEX "sdd_collection_items_mandate_id_index" on "sdd_collection_items"(
+  "mandate_id"
+);
+CREATE INDEX "sdd_collection_items_receivable_item_id_index" on "sdd_collection_items"(
+  "receivable_item_id"
+);
+CREATE INDEX "sdd_collection_items_status_index" on "sdd_collection_items"(
+  "status"
+);
+CREATE TABLE "seda_messages"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mandate_id" varchar not null,
+  "direction" varchar not null,
+  "message_type" varchar not null,
+  "status" varchar not null default 'pending',
+  "reference" varchar not null,
+  "response_code" varchar,
+  "payload" text,
+  "processed_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("mandate_id") references "sdd_mandates"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "seda_messages_tenant_id_index" on "seda_messages"("tenant_id");
+CREATE INDEX "seda_messages_mandate_id_index" on "seda_messages"("mandate_id");
+CREATE INDEX "seda_messages_status_index" on "seda_messages"("status");
+CREATE TABLE "sdd_return_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "sdd_collection_item_id" varchar not null,
+  "mandate_id" varchar not null,
+  "receivable_item_id" varchar not null,
+  "reason_code" varchar not null,
+  "reason_description" varchar,
+  "amount" numeric not null,
+  "bank_fee" numeric not null default '0',
+  "source_file" varchar,
+  "mandate_action" varchar,
+  "reversal_journal_id" varchar,
+  "processed_at" datetime not null,
+  "processed_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sdd_return_events_tenant_id_sdd_collection_item_id_unique" on "sdd_return_events"(
+  "tenant_id",
+  "sdd_collection_item_id"
+);
+CREATE INDEX "sdd_return_events_tenant_id_index" on "sdd_return_events"(
+  "tenant_id"
+);
+CREATE INDEX "sdd_return_events_sdd_collection_item_id_index" on "sdd_return_events"(
+  "sdd_collection_item_id"
+);
+CREATE INDEX "sdd_return_events_mandate_id_index" on "sdd_return_events"(
+  "mandate_id"
+);
+CREATE INDEX "sdd_return_events_receivable_item_id_index" on "sdd_return_events"(
+  "receivable_item_id"
+);
+
+
+CREATE TABLE "bank_import_profiles" ("id" varchar not null, "tenant_id" varchar, "bank_account_id" varchar, "code" varchar not null, "name" varchar not null, "description" text, "provider_type" varchar not null, "file_format" varchar not null, "is_system_preset" tinyint(1) not null default '0', "is_active" tinyint(1) not null default '1', "parser_config" text not null, "created_by" varchar, "updated_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bank_account_id") references "bank_accounts"("id") on delete set null, primary key ("id"));
+CREATE UNIQUE INDEX "bip_tenant_code_uq" on "bank_import_profiles" ("tenant_id", "code");
+CREATE INDEX "bip_tenant_active_ix" on "bank_import_profiles" ("tenant_id", "is_active");
+CREATE INDEX "bip_account_ix" on "bank_import_profiles" ("bank_account_id");
+CREATE TABLE "bank_regex_rules" ("id" varchar not null, "tenant_id" varchar, "bank_import_profile_id" varchar, "priority" integer not null default '100', "name" varchar not null, "is_active" tinyint(1) not null default '1', "stop_on_match" tinyint(1) not null default '0', "match_field" varchar not null default 'any', "pattern" text not null, "conditions" text, "action_type" varchar not null, "extraction_group" varchar, "target_gl_account_id" varchar, "tax_code_id" varchar, "booking_template" text, "learned_from_count" integer not null default '0', "is_learned" tinyint(1) not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bank_import_profile_id") references "bank_import_profiles"("id") on delete cascade, foreign key("target_gl_account_id") references "chart_of_accounts"("id") on delete set null, foreign key("tax_code_id") references "vat_codes"("id") on delete set null, primary key ("id"));
+CREATE INDEX "brr_scope_priority_ix" on "bank_regex_rules" ("tenant_id", "bank_import_profile_id", "priority");
+CREATE TABLE "bank_statement_import_batches" ("id" varchar not null, "tenant_id" varchar, "bank_account_id" varchar not null, "bank_import_profile_id" varchar, "bank_statement_id" varchar, "file_name" varchar not null, "file_hash_sha256" varchar not null, "file_format" varchar not null, "statement_number" varchar, "period_from" date, "period_to" date, "opening_balance" numeric, "closing_balance" numeric, "calculated_closing_balance" numeric, "balance_verified" tinyint(1), "balance_discrepancy" numeric, "currency" varchar not null, "total_lines" integer not null default '0', "imported_lines_count" integer not null default '0', "duplicate_lines_count" integer not null default '0', "error_lines_count" integer not null default '0', "status" varchar not null, "warnings" text, "imported_by" varchar, "imported_at" datetime, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bank_account_id") references "bank_accounts"("id") on delete cascade, foreign key("bank_import_profile_id") references "bank_import_profiles"("id") on delete set null, foreign key("bank_statement_id") references "bank_statements"("id") on delete set null, primary key ("id"));
+CREATE INDEX "bsib_account_ix" on "bank_statement_import_batches" ("tenant_id", "bank_account_id", "imported_at");
+CREATE INDEX "bsib_file_hash_ix" on "bank_statement_import_batches" ("tenant_id", "file_hash_sha256");
+CREATE INDEX "bsib_status_ix" on "bank_statement_import_batches" ("tenant_id", "status");
+CREATE TABLE "imported_statement_lines" ("id" varchar not null, "tenant_id" varchar, "batch_id" varchar not null, "bank_account_id" varchar not null, "line_number" integer not null, "booking_date" date not null, "value_date" date, "amount" numeric not null, "currency" varchar not null, "original_amount" numeric, "original_currency" varchar, "exchange_rate" numeric, "fee_amount" numeric, "description" text, "structured_remittance" text, "external_tx_ref" varchar, "counterparty_name" varchar, "counterparty_iban" varchar, "deduplication_hash" varchar not null, "matched_rule_id" varchar, "extracted_invoice_ref" varchar, "extracted_qr_scor_ref" varchar, "extracted_customer_code" varchar, "posting_mode" varchar not null default 'reconciliation_queue', "target_gl_account_id" varchar, "reconciliation_status" varchar not null default 'pending', "reconciliation_ref_id" varchar, "posting_error" text, "raw_payload" text, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("batch_id") references "bank_statement_import_batches"("id") on delete cascade, foreign key("bank_account_id") references "bank_accounts"("id") on delete cascade, foreign key("matched_rule_id") references "bank_regex_rules"("id") on delete set null, foreign key("target_gl_account_id") references "chart_of_accounts"("id") on delete set null, foreign key("reconciliation_ref_id") references "bank_statement_lines"("id") on delete set null, primary key ("id"));
+CREATE UNIQUE INDEX "isl_dedup_uq" on "imported_statement_lines" ("tenant_id", "bank_account_id", "deduplication_hash");
+CREATE INDEX "isl_batch_ix" on "imported_statement_lines" ("tenant_id", "batch_id", "line_number");
+CREATE INDEX "isl_status_ix" on "imported_statement_lines" ("tenant_id", "reconciliation_status");
+CREATE INDEX "isl_recon_ix" on "imported_statement_lines" ("reconciliation_ref_id");
+
 CREATE TABLE "tpc_tax_codes"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -71842,58 +72066,6 @@ CREATE TABLE "tpc_f24_delegations"(
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "sdd_mandates_tenant_id_mandate_reference_unique" on "sdd_mandates"(
-  "tenant_id",
-  "mandate_reference"
-);
-CREATE INDEX "sdd_mandates_tenant_id_index" on "sdd_mandates"("tenant_id");
-CREATE INDEX "sdd_mandates_customer_id_index" on "sdd_mandates"("customer_id");
-CREATE INDEX "sdd_mandates_bank_account_id_index" on "sdd_mandates"(
-  "bank_account_id"
-);
-CREATE INDEX "sdd_mandates_status_index" on "sdd_mandates"("status");
-CREATE TABLE "sdd_mandate_events"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "mandate_id" varchar not null,
-  "event" varchar not null,
-  "payload" text,
-  "actor_id" varchar,
-  "occurred_at" datetime not null,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("mandate_id") references "sdd_mandates"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "sdd_mandate_events_tenant_id_index" on "sdd_mandate_events"(
-  "tenant_id"
-);
-CREATE INDEX "sdd_mandate_events_mandate_id_index" on "sdd_mandate_events"(
-  "mandate_id"
-);
-CREATE INDEX "sdd_mandate_events_event_index" on "sdd_mandate_events"("event");
-CREATE TABLE "sdd_collection_batches"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "bank_account_id" varchar not null,
-  "batch_reference" varchar not null,
-  "scheme" varchar not null,
-  "collection_date" date not null,
-  "creditor_identifier" varchar not null,
-  "cbi_cuc" varchar,
-  "status" varchar not null default 'draft',
-  "currency" varchar not null default 'EUR',
-  "items_count" integer not null default '0',
-  "total_amount" numeric not null default '0',
-  "message_id" varchar,
-  "xml_content" text,
-  "xml_sha256" varchar,
-  "prenotification_waived" tinyint(1) not null default '0',
-  "exported_at" datetime,
-  "submitted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
@@ -71954,37 +72126,6 @@ CREATE TABLE "tpc_ravvedimento_calculations"(
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "sdd_collection_batches_tenant_id_batch_reference_unique" on "sdd_collection_batches"(
-  "tenant_id",
-  "batch_reference"
-);
-CREATE INDEX "sdd_collection_batches_tenant_id_index" on "sdd_collection_batches"(
-  "tenant_id"
-);
-CREATE INDEX "sdd_collection_batches_bank_account_id_index" on "sdd_collection_batches"(
-  "bank_account_id"
-);
-CREATE INDEX "sdd_collection_batches_status_index" on "sdd_collection_batches"(
-  "status"
-);
-CREATE TABLE "sdd_prenotifications"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "mandate_id" varchar not null,
-  "receivable_item_id" varchar not null,
-  "mandate_reference" varchar not null,
-  "amount" numeric not null,
-  "currency" varchar not null default 'EUR',
-  "collection_date" date not null,
-  "channel" varchar not null default 'email',
-  "recipient" varchar,
-  "status" varchar not null default 'sent',
-  "notice_days" integer not null,
-  "body" text,
-  "error" varchar,
-  "notified_at" datetime not null,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
@@ -72008,117 +72149,6 @@ CREATE TABLE "tpc_tax_credits"(
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
-  foreign key("mandate_id") references "sdd_mandates"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "sdd_prenotifications_tenant_id_index" on "sdd_prenotifications"(
-  "tenant_id"
-);
-CREATE INDEX "sdd_prenotifications_mandate_id_index" on "sdd_prenotifications"(
-  "mandate_id"
-);
-CREATE INDEX "sdd_prenotifications_receivable_item_id_index" on "sdd_prenotifications"(
-  "receivable_item_id"
-);
-CREATE INDEX "sdd_prenotifications_status_index" on "sdd_prenotifications"(
-  "status"
-);
-CREATE TABLE "sdd_collection_items"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "sdd_collection_batch_id" varchar not null,
-  "mandate_id" varchar not null,
-  "receivable_item_id" varchar not null,
-  "prenotification_id" varchar,
-  "amount" numeric not null,
-  "sequence_type" varchar not null,
-  "end_to_end_id" varchar not null,
-  "remittance_info" varchar,
-  "status" varchar not null default 'pending',
-  "return_reason_code" varchar,
-  "returned_at" datetime,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("sdd_collection_batch_id") references "sdd_collection_batches"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "sdd_collection_items_tenant_id_end_to_end_id_unique" on "sdd_collection_items"(
-  "tenant_id",
-  "end_to_end_id"
-);
-CREATE INDEX "sdd_collection_items_tenant_id_index" on "sdd_collection_items"(
-  "tenant_id"
-);
-CREATE INDEX "sdd_collection_items_sdd_collection_batch_id_index" on "sdd_collection_items"(
-  "sdd_collection_batch_id"
-);
-CREATE INDEX "sdd_collection_items_mandate_id_index" on "sdd_collection_items"(
-  "mandate_id"
-);
-CREATE INDEX "sdd_collection_items_receivable_item_id_index" on "sdd_collection_items"(
-  "receivable_item_id"
-);
-CREATE INDEX "sdd_collection_items_status_index" on "sdd_collection_items"(
-  "status"
-);
-CREATE TABLE "seda_messages"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "mandate_id" varchar not null,
-  "direction" varchar not null,
-  "message_type" varchar not null,
-  "status" varchar not null default 'pending',
-  "reference" varchar not null,
-  "response_code" varchar,
-  "payload" text,
-  "processed_at" datetime,
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("mandate_id") references "sdd_mandates"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "seda_messages_tenant_id_index" on "seda_messages"("tenant_id");
-CREATE INDEX "seda_messages_mandate_id_index" on "seda_messages"("mandate_id");
-CREATE INDEX "seda_messages_status_index" on "seda_messages"("status");
-CREATE TABLE "sdd_return_events"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "sdd_collection_item_id" varchar not null,
-  "mandate_id" varchar not null,
-  "receivable_item_id" varchar not null,
-  "reason_code" varchar not null,
-  "reason_description" varchar,
-  "amount" numeric not null,
-  "bank_fee" numeric not null default '0',
-  "source_file" varchar,
-  "mandate_action" varchar,
-  "reversal_journal_id" varchar,
-  "processed_at" datetime not null,
-  "processed_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "sdd_return_events_tenant_id_sdd_collection_item_id_unique" on "sdd_return_events"(
-  "tenant_id",
-  "sdd_collection_item_id"
-);
-CREATE INDEX "sdd_return_events_tenant_id_index" on "sdd_return_events"(
-  "tenant_id"
-);
-CREATE INDEX "sdd_return_events_sdd_collection_item_id_index" on "sdd_return_events"(
-  "sdd_collection_item_id"
-);
-CREATE INDEX "sdd_return_events_mandate_id_index" on "sdd_return_events"(
-  "mandate_id"
-);
-CREATE INDEX "sdd_return_events_receivable_item_id_index" on "sdd_return_events"(
-  "receivable_item_id"
-);
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
@@ -72760,4 +72790,5 @@ INSERT INTO migrations VALUES(553,'2028_02_04_000100_create_self_billing_tables'
 INSERT INTO migrations VALUES(554,'2026_12_01_000001_create_multi_country_tax_engine_tables',5);
 INSERT INTO migrations VALUES(555,'2028_02_05_000100_create_f24_quietanza_and_cbi_sdd_tables',5);
 INSERT INTO migrations VALUES(556,'2028_02_05_000100_create_tax_payment_compliance_mod165_tables',5);
-INSERT INTO migrations VALUES(557,'2028_01_26_000100_add_calendar_sector_and_billing_fields_to_project_wbs',6);
+INSERT INTO migrations VALUES(557,'2028_02_07_000100_create_universal_bank_statement_import_mod210_tables',5);
+INSERT INTO migrations VALUES(558,'2028_01_26_000100_add_calendar_sector_and_billing_fields_to_project_wbs',6);

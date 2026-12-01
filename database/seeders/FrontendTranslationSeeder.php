@@ -19,6 +19,8 @@ use Database\Seeders\Translations\ArtisanalGelatoFrontendTranslations;
 use Database\Seeders\Translations\AttendanceFrontendTranslations;
 use Database\Seeders\Translations\AuditLedgerFrontendTranslations;
 use Database\Seeders\Translations\AuditTrailFrontendTranslations;
+use Database\Seeders\Translations\BankStatementImportCatalogTranslations;
+use Database\Seeders\Translations\BankStatementImportUiFrontendTranslations;
 use Database\Seeders\Translations\BeekeepingFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
@@ -345,6 +347,8 @@ class FrontendTranslationSeeder extends Seeder
             + NonProfitUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + BankStatementImportCatalogTranslations::all($locale)
+            + BankStatementImportUiFrontendTranslations::all($locale)
             + PublicAdministrationTranslations::all($locale)
             + TaxEngineUiFrontendTranslations::all($locale)
             + PrivateSecurityVigilanceTranslations::all($locale)
