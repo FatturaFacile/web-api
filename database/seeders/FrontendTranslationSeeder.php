@@ -26,6 +26,7 @@ use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
 use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
 use Database\Seeders\Translations\ClmContractsFrontendTranslations;
 use Database\Seeders\Translations\ConsignmentStockTranslations;
+use Database\Seeders\Translations\JobCostAllocationTranslations;
 use Database\Seeders\Translations\CopilotFrontendTranslations;
 use Database\Seeders\Translations\CorporateConventionsFrontendTranslations;
 use Database\Seeders\Translations\CpqConfiguratorFrontendTranslations;
@@ -153,7 +154,6 @@ use Database\Seeders\Translations\SupplierQualificationFrontendTranslations;
 use Database\Seeders\Translations\SupplierRebatesFrontendTranslations;
 use Database\Seeders\Translations\SurgeryClinicCatalogTranslations;
 use Database\Seeders\Translations\SurgeryClinicUiFrontendTranslations;
-use Database\Seeders\Translations\ProjectPortfolioFrontendTranslations;
 use Database\Seeders\Translations\SwissQrBillSlipFrontendTranslations;
 use Database\Seeders\Translations\SwissVatFrontendTranslations;
 use Database\Seeders\Translations\TaxEngineUiFrontendTranslations;
@@ -360,6 +360,7 @@ class FrontendTranslationSeeder extends Seeder
             + PackagingComplianceUiFrontendTranslations::all($locale)
             + ConsignmentStockTranslations::all($locale)
             + MultiBranchTranslations::all($locale)
+            + JobCostAllocationTranslations::all($locale)
             + TaxPaymentTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
