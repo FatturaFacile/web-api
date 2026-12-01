@@ -873,6 +873,16 @@ return [
                 'write' => ['consignment_stock.write', 'consignment_stock.*'],
             ],
         ],
+        // Multi-branch (Mod 185): branches / local units, sectional sequences, geographic price lists and separate VAT activities (Art. 36 DPR 633/72). Every member
+        // reads (the branch selector needs the list of the branches); owners, admins and accountants write, the assignment of the users included.
+        'multi_branch' => [
+            'read' => $anyMember,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['multi_branch.read', 'multi_branch.write', 'multi_branch.*'],
+                'write' => ['multi_branch.write', 'multi_branch.*'],
+            ],
+        ],
         // Tax payment compliance (Mod 165): F24 delegations, credit offsets, ravvedimento operoso and Swiss tax installments. Finance writes; operations and members read.
         'tax_payments' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],

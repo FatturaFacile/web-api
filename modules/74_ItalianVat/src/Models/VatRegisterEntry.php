@@ -35,6 +35,8 @@ use Modules\ItalianVat\Exceptions\ItalianVatException;
  * @property string|null $non_deductible_reason
  * @property string|null $source_type
  * @property string|null $source_id
+ * @property string|null $branch_id
+ * @property string|null $separate_vat_activity_art36_id
  * @property string|null $print_id
  * @property string|null $notes
  */

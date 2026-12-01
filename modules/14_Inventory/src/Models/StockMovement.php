@@ -8,12 +8,15 @@ use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
+use Modules\MultiBranch\Concerns\BelongsToBranch;
 
 /**
  * @property Carbon|null $executed_at
  */
 final class StockMovement extends BaseEnterpriseModel
 {
+    use BelongsToBranch;
+
     protected $table = 'stock_movements';
 
     /**

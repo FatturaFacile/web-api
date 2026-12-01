@@ -84,6 +84,7 @@ use Modules\HumanResources\Providers\HumanResourcesServiceProvider;
 use Modules\IndustrialLaundry\Providers\IndustrialLaundryServiceProvider;
 use Modules\Integrations\Providers\IntegrationsServiceProvider;
 use Modules\Intercompany\Providers\IntercompanyServiceProvider;
+use Modules\InternationalTaxEngine\Providers\InternationalTaxEngineServiceProvider;
 use Modules\Intrastat\Providers\IntrastatServiceProvider;
 use Modules\Inventory\Providers\InventoryServiceProvider;
 use Modules\Invoicing\Providers\InvoicingServiceProvider;
@@ -97,9 +98,10 @@ use Modules\Logistics\Providers\LogisticsServiceProvider;
 use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
-use Modules\InternationalTaxEngine\Providers\InternationalTaxEngineServiceProvider;
 use Modules\MasterProductionSchedule\Providers\MasterProductionScheduleServiceProvider;
 use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
+use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
+use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
 use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
 use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
@@ -117,6 +119,7 @@ use Modules\Plm\Providers\PlmServiceProvider;
 use Modules\PoolWellness\Providers\PoolWellnessServiceProvider;
 use Modules\PracticeManagement\Providers\PracticeManagementServiceProvider;
 use Modules\Pricing\Providers\PricingServiceProvider;
+use Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProvider;
 use Modules\PrivateSecurityVigilance\Providers\PrivateSecurityVigilanceServiceProvider;
 use Modules\Procurement\Providers\ProcurementServiceProvider;
 use Modules\ProductCatalog\Providers\ProductCatalogServiceProvider;
@@ -310,6 +313,7 @@ return [
     DangerousGoodsServiceProvider::class,
     PackagingComplianceServiceProvider::class,
     ConsignmentStockServiceProvider::class,
+    MultiBranchServiceProvider::class,
     TaxPaymentComplianceServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
@@ -322,6 +326,6 @@ return [
     CpqConfiguratorServiceProvider::class,
     VanSalesAndFieldForceServiceProvider::class,
     SalesBoundedContextServiceProvider::class,
-    \Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider::class,
-    \Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProvider::class,
+    MultiCountryTaxEngineServiceProvider::class,
+    PrivateSchoolManagementServiceProvider::class,
 ];

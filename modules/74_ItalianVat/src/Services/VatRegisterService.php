@@ -78,6 +78,9 @@ final class VatRegisterService
                 'source_type' => $data['source_type'] ?? null,
                 'source_id' => $data['source_id'] ?? null,
                 'notes' => $data['notes'] ?? null,
+                // Mod 185: the branch and the separate VAT activity (Art. 36 DPR 633/72) the line belongs to.
+                'branch_id' => $data['branch_id'] ?? null,
+                'separate_vat_activity_art36_id' => $data['separate_vat_activity_art36_id'] ?? null,
                 'created_by' => $userId,
             ]);
         });
