@@ -88,6 +88,7 @@ return [
         'packaging_compliance' => env('FEATURE_MODULE_PACKAGING_COMPLIANCE'),
         'consignment_stock' => env('FEATURE_MODULE_CONSIGNMENT_STOCK'),
         'cutting' => env('FEATURE_MODULE_CUTTING'),
+        'supplier_catalog' => env('FEATURE_MODULE_SUPPLIER_CATALOG'),
         'solar_om' => env('FEATURE_MODULE_SOLAR_OM'),
         'pool_wellness' => env('FEATURE_MODULE_POOL_WELLNESS'),
         'green_care' => env('FEATURE_MODULE_GREEN_CARE'),

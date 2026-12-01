@@ -137,6 +137,7 @@ use Modules\StatisticalSurveys\Providers\StatisticalSurveysServiceProvider;
 use Modules\StatutoryFinancials\Providers\StatutoryFinancialsServiceProvider;
 use Modules\Subcontracting\Providers\SubcontractingServiceProvider;
 use Modules\SubscriptionBilling\Providers\SubscriptionBillingServiceProvider;
+use Modules\SupplierCatalog\Providers\SupplierCatalogServiceProvider;
 use Modules\SupplierPortal\Providers\SupplierPortalServiceProvider;
 use Modules\Sustainability\Providers\SustainabilityServiceProvider;
 use Modules\SwissEbill\Providers\SwissEbillServiceProvider;
@@ -307,6 +308,7 @@ return [
     PackagingComplianceServiceProvider::class,
     ConsignmentStockServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
+    SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,
     PoolWellnessServiceProvider::class,
     ElectronicSignatureServiceProvider::class,

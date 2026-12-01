@@ -15897,6 +15897,7 @@ CREATE TABLE "invoice_items"(
   "sdi_data" text,
   "competence_start_date" date,
   "competence_end_date" date,
+  "environmental_line" varchar,
   foreign key("cost_center_id") references "cost_centers"("id") on delete set null on update no action,
   foreign key("invoice_id") references "invoices"("id") on delete cascade on update no action,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
@@ -69984,6 +69985,491 @@ CREATE INDEX "cs_register_agreement_idx" on "consignment_stock_register_entries"
   "tenant_id",
   "agreement_id"
 );
+CREATE TABLE "supplier_catalog_imports"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "supplier_id" varchar not null,
+  "format" varchar not null,
+  "detected_format" varchar,
+  "status" varchar not null default 'pending',
+  "file_name" varchar not null,
+  "file_path" varchar not null,
+  "file_size" integer not null default '0',
+  "charset" varchar,
+  "currency" varchar not null default 'EUR',
+  "diff_threshold" numeric not null default '5',
+  "mapping" text,
+  "options" text,
+  "total_rows" integer,
+  "processed_rows" integer not null default '0',
+  "inserted_rows" integer not null default '0',
+  "updated_rows" integer not null default '0',
+  "skipped_rows" integer not null default '0',
+  "error_rows" integer not null default '0',
+  "error_log" text,
+  "error_summary" text,
+  "diff_report_id" varchar,
+  "started_at" datetime,
+  "finished_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("supplier_id") references "suppliers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "scimp_supplier_status_idx" on "supplier_catalog_imports"(
+  "tenant_id",
+  "supplier_id",
+  "status"
+);
+CREATE INDEX "scimp_created_idx" on "supplier_catalog_imports"(
+  "tenant_id",
+  "created_at"
+);
+CREATE TABLE "external_catalog_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "supplier_id" varchar not null,
+  "import_id" varchar,
+  "supplier_sku" varchar not null,
+  "manufacturer_code" varchar,
+  "mpn_key" varchar,
+  "manufacturer_name" varchar,
+  "ean_gtin" varchar,
+  "etim_class_code" varchar,
+  "etim_version" varchar,
+  "etim_features" text,
+  "merchandise_group_code" varchar,
+  "short_description" varchar,
+  "long_description" text,
+  "unit_of_measure" varchar,
+  "price_unit_multiplier" integer not null default '1',
+  "list_price" numeric not null default '0',
+  "net_price_cached" numeric not null default '0',
+  "is_net_price" tinyint(1) not null default '0',
+  "currency" varchar not null default 'EUR',
+  "vat_rate" numeric,
+  "discount_family_code" varchar,
+  "applied_discount_1" numeric not null default '0',
+  "applied_discount_2" numeric not null default '0',
+  "applied_discount_3" numeric not null default '0',
+  "moq" numeric not null default '1',
+  "order_multiple" numeric not null default '1',
+  "lead_time_days" integer,
+  "availability_status" varchar,
+  "stock_quantity_supplier" numeric,
+  "image_urls" text,
+  "datasheet_urls" text,
+  "raw_attributes" text,
+  "valid_from" date,
+  "valid_until" date,
+  "last_imported_at" datetime,
+  "promoted_product_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "extcat_sku_uq" on "external_catalog_items"(
+  "tenant_id",
+  "supplier_id",
+  "supplier_sku"
+);
+CREATE INDEX "extcat_ean_idx" on "external_catalog_items"(
+  "tenant_id",
+  "ean_gtin"
+);
+CREATE INDEX "extcat_mpn_idx" on "external_catalog_items"(
+  "tenant_id",
+  "manufacturer_code"
+);
+CREATE INDEX "extcat_mpnkey_idx" on "external_catalog_items"(
+  "tenant_id",
+  "mpn_key"
+);
+CREATE INDEX "extcat_etim_idx" on "external_catalog_items"(
+  "tenant_id",
+  "etim_class_code"
+);
+CREATE INDEX "extcat_group_idx" on "external_catalog_items"(
+  "tenant_id",
+  "merchandise_group_code"
+);
+CREATE INDEX "extcat_import_idx" on "external_catalog_items"(
+  "tenant_id",
+  "import_id"
+);
+CREATE INDEX "extcat_promoted_idx" on "external_catalog_items"(
+  "tenant_id",
+  "promoted_product_id"
+);
+CREATE TABLE "supplier_discount_matrices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "supplier_id" varchar not null,
+  "rule_type" varchar not null,
+  "code" varchar not null,
+  "description" varchar,
+  "discount_1" numeric not null default '0',
+  "discount_2" numeric not null default '0',
+  "discount_3" numeric not null default '0',
+  "net_override_price" numeric,
+  "multiplier_override" integer,
+  "valid_from" date,
+  "valid_until" date,
+  "source" varchar not null default 'manual',
+  "import_id" varchar,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("supplier_id") references "suppliers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "scdm_lookup_idx" on "supplier_discount_matrices"(
+  "tenant_id",
+  "supplier_id",
+  "rule_type",
+  "code"
+);
+CREATE TABLE "catalog_price_diff_reports"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "import_id" varchar not null,
+  "supplier_id" varchar not null,
+  "threshold_percent" numeric not null default '5',
+  "items_compared" integer not null default '0',
+  "items_changed" integer not null default '0',
+  "items_above_threshold" integer not null default '0',
+  "items_new" integer not null default '0',
+  "promoted_impacted" integer not null default '0',
+  "status" varchar not null default 'building',
+  "generated_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("import_id") references "supplier_catalog_imports"("id") on delete cascade,
+  foreign key("supplier_id") references "suppliers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "cpdr_supplier_idx" on "catalog_price_diff_reports"(
+  "tenant_id",
+  "supplier_id",
+  "created_at"
+);
+CREATE TABLE "catalog_price_diff_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "report_id" varchar not null,
+  "external_item_id" varchar not null,
+  "supplier_id" varchar not null,
+  "supplier_sku" varchar not null,
+  "manufacturer_code" varchar,
+  "ean_gtin" varchar,
+  "description" varchar,
+  "currency" varchar not null default 'EUR',
+  "old_list_price" numeric not null default '0',
+  "new_list_price" numeric not null default '0',
+  "old_net_price" numeric not null default '0',
+  "new_net_price" numeric not null default '0',
+  "delta_percent" numeric not null default '0',
+  "exceeds_threshold" tinyint(1) not null default '0',
+  "is_promoted_product" tinyint(1) not null default '0',
+  "promoted_product_id" varchar,
+  "product_cost_price" numeric,
+  "product_sale_price" numeric,
+  "impacted_quotes_count" integer not null default '0',
+  "impacted_boms_count" integer not null default '0',
+  "recalculated_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("report_id") references "catalog_price_diff_reports"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "cpdi_report_idx" on "catalog_price_diff_items"(
+  "report_id",
+  "exceeds_threshold",
+  "delta_percent"
+);
+CREATE INDEX "cpdi_product_idx" on "catalog_price_diff_items"(
+  "tenant_id",
+  "promoted_product_id"
+);
+CREATE TABLE "packaging_tariffs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "country_iso" varchar not null,
+  "scheme" varchar not null,
+  "tariff_code" varchar not null,
+  "material" varchar,
+  "basis" varchar not null,
+  "rate_per_ton" numeric,
+  "rate_per_kg" numeric,
+  "rate_per_unit" numeric,
+  "currency" varchar not null,
+  "valid_from" date not null,
+  "valid_to" date,
+  "label_key" varchar,
+  "custom_label" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "pkg_tariff_lookup_idx" on "packaging_tariffs"(
+  "tenant_id",
+  "scheme",
+  "tariff_code",
+  "valid_from"
+);
+CREATE INDEX "pkg_tariff_country_idx" on "packaging_tariffs"(
+  "country_iso",
+  "scheme"
+);
+CREATE TABLE "partner_environmental_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contact_id" varchar not null,
+  "conai_status" varchar not null default 'STANDARD_UTILIZZATORE',
+  "exemption_plafond_percentage" numeric not null default '0',
+  "exemption_protocol_reference" varchar,
+  "exemption_valid_until" date,
+  "display_mode" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("contact_id") references "contacts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pkg_partner_profile_uq" on "partner_environmental_profiles"(
+  "tenant_id",
+  "contact_id"
+);
+CREATE TABLE "returnable_container_types"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "container_type" varchar not null,
+  "name" varchar not null,
+  "product_id" varchar,
+  "deposit_unit_value" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "max_return_days" integer not null default '60',
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("product_id") references "products"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pkg_container_code_uq" on "returnable_container_types"(
+  "tenant_id",
+  "code"
+);
+CREATE TABLE "product_packaging_specs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "product_id" varchar not null,
+  "level" varchar not null,
+  "material" varchar not null default 'NONE',
+  "units_per_package" integer not null default '1',
+  "packaging_unit_weight_kg" numeric not null default '0',
+  "returnable_container_type_id" varchar,
+  "swico_sens_tariff_code_ch" varchar,
+  "inobat_battery_category_ch" varchar,
+  "vetroswiss_prs_code_ch" varchar,
+  "battery_weight_kg" numeric,
+  "units_subject_to_vrg" integer,
+  "conai_paid_upstream" tinyint(1) not null default '0',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("product_id") references "products"("id") on delete cascade,
+  foreign key("returnable_container_type_id") references "returnable_container_types"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pkg_spec_level_uq" on "product_packaging_specs"(
+  "tenant_id",
+  "product_id",
+  "level"
+);
+CREATE TABLE "returnable_packaging_ledger"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "partner_id" varchar not null,
+  "partner_role" varchar not null,
+  "document_type" varchar not null default 'manual',
+  "document_id" varchar,
+  "document_date" date not null,
+  "due_return_date" date,
+  "container_type_id" varchar not null,
+  "container_type" varchar not null,
+  "movement_type" varchar not null,
+  "delivered_qty" numeric not null default '0',
+  "returned_qty" numeric not null default '0',
+  "billed_qty" numeric not null default '0',
+  "open_unreturned_qty" numeric not null default '0',
+  "balance_at_partner" numeric not null default '0',
+  "deposit_unit_value" numeric not null default '0',
+  "deposit_total_amount" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "vat_exempt_regime" varchar,
+  "billing_status" varchar not null default 'OPEN',
+  "billed_invoice_id" varchar,
+  "deposit_invoice_id" varchar,
+  "notes" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("partner_id") references "contacts"("id") on delete cascade,
+  foreign key("container_type_id") references "returnable_container_types"("id") on delete restrict,
+  primary key("id")
+);
+CREATE INDEX "pkg_ledger_partner_idx" on "returnable_packaging_ledger"(
+  "tenant_id",
+  "partner_id",
+  "container_type_id"
+);
+CREATE INDEX "pkg_ledger_due_idx" on "returnable_packaging_ledger"(
+  "tenant_id",
+  "billing_status",
+  "due_return_date"
+);
+CREATE INDEX "pkg_ledger_document_idx" on "returnable_packaging_ledger"(
+  "tenant_id",
+  "document_type",
+  "document_id"
+);
+CREATE TABLE "environmental_contribution_entries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "document_type" varchar not null,
+  "document_id" varchar not null,
+  "invoice_item_id" varchar,
+  "document_date" date not null,
+  "contact_id" varchar,
+  "contact_country" varchar,
+  "country_iso" varchar not null,
+  "scheme" varchar not null,
+  "tariff_code" varchar not null,
+  "material" varchar,
+  "weight_kg" numeric not null default '0',
+  "units" numeric not null default '0',
+  "rate_per_kg" numeric,
+  "rate_per_unit" numeric,
+  "gross_amount" numeric not null default '0',
+  "exempt_amount" numeric not null default '0',
+  "net_amount" numeric not null default '0',
+  "exempt_weight_kg" numeric not null default '0',
+  "exemption_percentage" numeric not null default '0',
+  "conai_status" varchar,
+  "display_mode" varchar not null default 'ITEMIZED',
+  "currency" varchar not null,
+  "tariff_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("contact_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "pkg_entry_document_idx" on "environmental_contribution_entries"(
+  "tenant_id",
+  "document_type",
+  "document_id"
+);
+CREATE INDEX "pkg_entry_period_idx" on "environmental_contribution_entries"(
+  "tenant_id",
+  "scheme",
+  "document_date"
+);
+CREATE TABLE "environmental_declarations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "country_iso" varchar not null,
+  "period_type" varchar not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "consortium_or_form_code" varchar not null,
+  "total_weight_kg" numeric not null default '0',
+  "total_units" numeric not null default '0',
+  "exempt_amount" numeric not null default '0',
+  "total_amount" numeric not null default '0',
+  "currency" varchar not null,
+  "status" varchar not null default 'DRAFT',
+  "finalized_at" datetime,
+  "finalized_by" varchar,
+  "exported_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "pkg_decl_period_idx" on "environmental_declarations"(
+  "tenant_id",
+  "consortium_or_form_code",
+  "period_start"
+);
+CREATE TABLE "environmental_declaration_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "declaration_id" varchar not null,
+  "tariff_code" varchar not null,
+  "material" varchar,
+  "total_weight_kg" numeric not null default '0',
+  "total_weight_tons" numeric not null default '0',
+  "total_units" numeric not null default '0',
+  "exempt_weight_kg" numeric not null default '0',
+  "exempt_amount" numeric not null default '0',
+  "net_weight_kg" numeric not null default '0',
+  "net_units" numeric not null default '0',
+  "contribution_amount" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("declaration_id") references "environmental_declarations"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "pkg_decl_line_idx" on "environmental_declaration_lines"(
+  "declaration_id"
+);
+CREATE TABLE "environmental_document_notices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "document_type" varchar not null,
+  "document_id" varchar not null,
+  "notice_text" text not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "pkg_notice_document_idx" on "environmental_document_notices"(
+  "tenant_id",
+  "document_type",
+  "document_id"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -70528,3 +71014,5 @@ INSERT INTO migrations VALUES(540,'2028_01_30_000100_create_project_weekly_times
 INSERT INTO migrations VALUES(541,'2028_02_01_000100_create_shelf_life_fefo_mod054_tables',1);
 INSERT INTO migrations VALUES(542,'2028_01_26_000100_create_dangerous_goods_mod236_tables',2);
 INSERT INTO migrations VALUES(543,'2028_02_02_000100_create_consignment_stock_mod186_tables',2);
+INSERT INTO migrations VALUES(544,'2028_01_26_000100_create_supplier_catalog_mod205_tables',3);
+INSERT INTO migrations VALUES(545,'2028_02_02_000100_create_packaging_environmental_mod151_tables',3);
