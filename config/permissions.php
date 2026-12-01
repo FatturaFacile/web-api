@@ -861,6 +861,16 @@ return [
                 'write' => ['dangerous_goods.write', 'dangerous_goods.*'],
             ],
         ],
+        // Packaging, returnable containers and environmental contributions (Mod 151): CONAI (IT) and SWICO / SENS / INOBAT / VetroSwiss (CH) contributions, deposits
+        // and periodic declarations. Finance and operations managers write; sales and members read the panels.
+        'packaging_compliance' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'member'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['packaging_compliance.read', 'packaging_compliance.write', 'packaging_compliance.*'],
+                'write' => ['packaging_compliance.write', 'packaging_compliance.*'],
+            ],
+        ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
         // Finance and operations managers write; HR and members only read.
         'statistical_surveys' => [

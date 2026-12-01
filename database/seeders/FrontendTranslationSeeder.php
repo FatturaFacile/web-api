@@ -104,6 +104,8 @@ use Database\Seeders\Translations\NutritionUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
+use Database\Seeders\Translations\PackagingComplianceTranslations;
+use Database\Seeders\Translations\PackagingComplianceUiFrontendTranslations;
 use Database\Seeders\Translations\PagoPaEbillHubCatalogTranslations;
 use Database\Seeders\Translations\PagoPaEbillHubUiFrontendTranslations;
 use Database\Seeders\Translations\PassengerTransportFrontendTranslations;
@@ -331,6 +333,8 @@ class FrontendTranslationSeeder extends Seeder
             + UniversitySisCatalogTranslations::all($locale)
             + UniversitySisUiFrontendTranslations::all($locale)
             + AdrReachSdsTranslations::all($locale)
+            + PackagingComplianceTranslations::all($locale)
+            + PackagingComplianceUiFrontendTranslations::all($locale)
             + ConsignmentStockTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
