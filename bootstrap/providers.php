@@ -89,6 +89,7 @@ use Modules\Inventory\Providers\InventoryServiceProvider;
 use Modules\Invoicing\Providers\InvoicingServiceProvider;
 use Modules\ItalianPayroll\Providers\ItalianPayrollServiceProvider;
 use Modules\ItalianVat\Providers\ItalianVatServiceProvider;
+use Modules\JobCostAllocation\Providers\JobCostAllocationServiceProvider;
 use Modules\KpiDashboards\Providers\KpiDashboardsServiceProvider;
 use Modules\LeaseAccounting\Providers\LeaseAccountingServiceProvider;
 use Modules\LeaveManagement\Providers\LeaveManagementServiceProvider;
@@ -314,6 +315,7 @@ return [
     DangerousGoodsServiceProvider::class,
     PackagingComplianceServiceProvider::class,
     ConsignmentStockServiceProvider::class,
+    JobCostAllocationServiceProvider::class,
     TaxPaymentComplianceServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
