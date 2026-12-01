@@ -19,6 +19,8 @@ use Database\Seeders\Translations\ArtisanalGelatoFrontendTranslations;
 use Database\Seeders\Translations\AttendanceFrontendTranslations;
 use Database\Seeders\Translations\AuditLedgerFrontendTranslations;
 use Database\Seeders\Translations\AuditTrailFrontendTranslations;
+use Database\Seeders\Translations\BankStatementImportCatalogTranslations;
+use Database\Seeders\Translations\BankStatementImportUiFrontendTranslations;
 use Database\Seeders\Translations\BeekeepingFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
@@ -102,7 +104,6 @@ use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
 use Database\Seeders\Translations\NutritionUiFrontendTranslations;
-use Database\Seeders\Translations\TaxEngineUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
@@ -155,6 +156,7 @@ use Database\Seeders\Translations\SurgeryClinicCatalogTranslations;
 use Database\Seeders\Translations\SurgeryClinicUiFrontendTranslations;
 use Database\Seeders\Translations\SwissQrBillSlipFrontendTranslations;
 use Database\Seeders\Translations\SwissVatFrontendTranslations;
+use Database\Seeders\Translations\TaxEngineUiFrontendTranslations;
 use Database\Seeders\Translations\TaxPaymentTranslations;
 use Database\Seeders\Translations\TenantSecurityConfiguratorFrontendTranslations;
 use Database\Seeders\Translations\TenderManagementFrontendTranslations;
@@ -342,6 +344,8 @@ class FrontendTranslationSeeder extends Seeder
             + NonProfitUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + BankStatementImportCatalogTranslations::all($locale)
+            + BankStatementImportUiFrontendTranslations::all($locale)
             + PublicAdministrationTranslations::all($locale)
             + TaxEngineUiFrontendTranslations::all($locale)
             + PrivateSecurityVigilanceTranslations::all($locale)

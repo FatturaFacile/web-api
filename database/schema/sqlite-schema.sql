@@ -71678,155 +71678,6 @@ CREATE TABLE "sdd_mandates"(
   "suspended_at" datetime,
   "revoked_at" datetime,
   "revocation_reason" varchar,
-CREATE TABLE "tpc_tax_codes"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "code" varchar not null,
-  "section" varchar not null,
-  "tax_group" varchar not null default 'other',
-  "translation_key" varchar not null,
-  "requires_rateazione" tinyint(1) not null default '0',
-  "requires_mese" tinyint(1) not null default '0',
-  "requires_anno" tinyint(1) not null default '1',
-  "requires_codice_ente" tinyint(1) not null default '0',
-  "requires_matricola" tinyint(1) not null default '0',
-  "allowed_debit" tinyint(1) not null default '1',
-  "allowed_credit" tinyint(1) not null default '0',
-  "penalty_tax_code" varchar,
-  "interest_tax_code" varchar,
-  "is_ravvedimento_code" tinyint(1) not null default '0',
-  "is_active" tinyint(1) not null default '1',
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "tpc_tax_code_uq" on "tpc_tax_codes"("section", "code");
-CREATE INDEX "tpc_tax_code_group_idx" on "tpc_tax_codes"("tax_group");
-CREATE TABLE "tpc_legal_interest_rates"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "valid_from" date not null,
-  "valid_to" date,
-  "annual_percent" numeric not null,
-  "legal_reference" varchar not null,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "tpc_legal_rate_from_uq" on "tpc_legal_interest_rates"(
-  "valid_from"
-);
-CREATE TABLE "tpc_ravvedimento_tiers"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "regime" varchar not null,
-  "code" varchar not null,
-  "tier" varchar not null,
-  "violation_from" date,
-  "violation_to" date,
-  "min_days" integer not null,
-  "max_days" integer,
-  "percent_per_day" numeric,
-  "fixed_percent" numeric,
-  "base_sanction_percent" numeric not null,
-  "translation_key" varchar not null,
-  "legal_reference" varchar not null,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "tpc_tier_uq" on "tpc_ravvedimento_tiers"(
-  "regime",
-  "code"
-);
-CREATE TABLE "tpc_ch_authority_rules"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "authority_level" varchar not null,
-  "canton_code" varchar,
-  "vat_method" varchar,
-  "tax_year_from" integer not null,
-  "tax_year_to" integer,
-  "installment_count" integer not null,
-  "due_dates" text not null,
-  "remunerative_rate" numeric not null default '0',
-  "default_rate" numeric not null default '0',
-  "grace_days" integer not null default '0',
-  "day_basis" integer not null default '360',
-  "profit_tax_rate" numeric not null default '0',
-  "capital_tax_permille" numeric not null default '0',
-  "translation_key" varchar not null,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "tpc_ch_rule_lookup_idx" on "tpc_ch_authority_rules"(
-  "authority_level",
-  "canton_code",
-  "tax_year_from"
-);
-CREATE TABLE "tpc_taxpayer_profiles"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "country" varchar not null default 'IT',
-  "fiscal_code" varchar,
-  "vat_number" varchar,
-  "taxpayer_name" varchar,
-  "canton_code" varchar,
-  "swiss_vat_method" varchar not null default 'not_applicable',
-  "swiss_uid" varchar,
-  "overdue_tax_rolls_amount" numeric not null default '0',
-  "debtor_iban" varchar,
-  "inps_matricola" varchar,
-  "inps_office_code" varchar,
-  "inail_office_code" varchar,
-  "inail_position" varchar,
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "tpc_profile_tenant_uq" on "tpc_taxpayer_profiles"(
-  "tenant_id"
-);
-CREATE TABLE "tpc_f24_delegations"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "reference" varchar not null,
-  "model_type" varchar not null default 'ordinario',
-  "payment_due_date" date not null,
-  "taxpayer_fiscal_code" varchar not null,
-  "vat_number" varchar,
-  "taxpayer_name" varchar,
-  "sections" text,
-  "section_subtotals" text,
-  "total_debit" numeric not null default '0',
-  "total_credit_offset" numeric not null default '0',
-  "final_net_balance" numeric not null default '0',
-  "transmission_channel" varchar not null default 'cbi_home_banking',
-  "status" varchar not null default 'draft',
-  "compile_sources" text,
-  "pdf_path" varchar,
-  "telematic_file_name" varchar,
-  "telematic_file_content" text,
-  "telematic_file_hash" varchar,
-  "exported_at" datetime,
-  "quietanza_pdf_path" varchar,
-  "quietanza_protocol_number" varchar,
-  "quietanza_paid_on" date,
-  "bank_account_id" varchar,
-  "accounting_journal_entry_id" varchar,
-  "payment_journal_entry_id" varchar,
   "created_by" varchar,
   "created_at" datetime,
   "updated_at" datetime,
@@ -71883,62 +71734,6 @@ CREATE TABLE "sdd_collection_batches"(
   "prenotification_waived" tinyint(1) not null default '0',
   "exported_at" datetime,
   "submitted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "tpc_f24_reference_uq" on "tpc_f24_delegations"(
-  "tenant_id",
-  "reference"
-);
-CREATE INDEX "tpc_f24_lookup_idx" on "tpc_f24_delegations"(
-  "tenant_id",
-  "status",
-  "payment_due_date"
-);
-CREATE TABLE "tpc_f24_lines"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "f24_id" varchar not null,
-  "section" varchar not null,
-  "tax_code" varchar not null,
-  "entity_code" varchar,
-  "installment" varchar,
-  "reference_number" varchar,
-  "reference_year" varchar,
-  "debit_amount" numeric not null default '0',
-  "credit_amount" numeric not null default '0',
-  "source" varchar not null default 'manual',
-  "source_id" varchar,
-  "tax_credit_id" varchar,
-  "ravvedimento_reference_id" varchar,
-  "position" integer not null default '0',
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("f24_id") references "tpc_f24_delegations"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "tpc_f24_line_pos_idx" on "tpc_f24_lines"("f24_id", "position");
-CREATE TABLE "tpc_ravvedimento_calculations"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "f24_id" varchar,
-  "original_tax_code" varchar not null,
-  "original_tax_amount" numeric not null,
-  "original_due_date" date not null,
-  "planned_late_payment_date" date not null,
-  "delay_days_count" integer not null,
-  "regime" varchar not null,
-  "ravvedimento_tier" varchar not null,
-  "tier_rule_code" varchar not null,
-  "reduced_penalty_percentage" numeric not null,
-  "calculated_penalty_amount" numeric not null,
-  "penalty_tax_code" varchar not null,
-  "interest_breakdown_by_year" text not null,
-  "calculated_interest_amount" numeric not null,
-  "interest_tax_code" varchar,
-  "interest_added_to_tax" tinyint(1) not null default '0',
   "created_by" varchar,
   "created_at" datetime,
   "updated_at" datetime,
@@ -71974,25 +71769,6 @@ CREATE TABLE "sdd_prenotifications"(
   "body" text,
   "error" varchar,
   "notified_at" datetime not null,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "tpc_ravvedimento_calculations_f24_id_index" on "tpc_ravvedimento_calculations"(
-  "f24_id"
-);
-CREATE TABLE "tpc_tax_credits"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "tax_code" varchar not null,
-  "credit_type" varchar not null,
-  "credit_year" integer not null,
-  "description" varchar,
-  "original_amount" numeric not null,
-  "used_amount" numeric not null default '0',
-  "available_from" date,
-  "expires_on" date,
-  "source" varchar not null default 'manual',
-  "source_id" varchar,
   "created_by" varchar,
   "created_at" datetime,
   "updated_at" datetime,
@@ -72108,91 +71884,23 @@ CREATE INDEX "sdd_return_events_mandate_id_index" on "sdd_return_events"(
 CREATE INDEX "sdd_return_events_receivable_item_id_index" on "sdd_return_events"(
   "receivable_item_id"
 );
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "tpc_credit_lookup_idx" on "tpc_tax_credits"(
-  "tenant_id",
-  "tax_code",
-  "credit_year"
-);
-CREATE TABLE "tpc_swiss_schedules"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "tax_year" integer not null,
-  "canton_code" varchar not null,
-  "authority_level" varchar not null,
-  "vat_method" varchar not null default 'not_applicable',
-  "ytd_profit" numeric not null default '0',
-  "ytd_capital" numeric not null default '0',
-  "paid_advances_total" numeric not null default '0',
-  "estimated_final_tax_liability" numeric not null default '0',
-  "estimated_balance_delta" numeric not null default '0',
-  "compensatory_interest_rate" numeric not null default '0',
-  "default_interest_rate" numeric not null default '0',
-  "calculated_interest_delta" numeric not null default '0',
-  "remunerative_interest" numeric not null default '0',
-  "default_interest" numeric not null default '0',
-  "synced_on" date,
-  "last_pain001_export_id" varchar,
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "tpc_ch_schedule_uq" on "tpc_swiss_schedules"(
-  "tenant_id",
-  "tax_year",
-  "canton_code",
-  "authority_level",
-  "vat_method"
-);
-CREATE TABLE "tpc_swiss_installments"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "schedule_id" varchar not null,
-  "installment_number" integer not null,
-  "due_date" date not null,
-  "billed_amount" numeric not null default '0',
-  "paid_amount" numeric not null default '0',
-  "payment_date" date,
-  "status" varchar not null default 'planned',
-  "qr_bill_reference" varchar,
-  "qr_bill_payload" text,
-  "qr_bill_data" text,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("schedule_id") references "tpc_swiss_schedules"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "tpc_ch_installment_uq" on "tpc_swiss_installments"(
-  "schedule_id",
-  "installment_number"
-);
-CREATE TABLE "tpc_pain001_exports"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "schedule_id" varchar not null,
-  "message_id" varchar not null,
-  "schema_version" varchar not null,
-  "transactions_count" integer not null,
-  "control_sum" numeric not null,
-  "installment_ids" text not null,
-  "xml_content" text not null,
-  "xml_hash" varchar not null,
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("schedule_id") references "tpc_swiss_schedules"("id") on delete cascade,
-  primary key("id")
-);
 
+
+CREATE TABLE "bank_import_profiles" ("id" varchar not null, "tenant_id" varchar, "bank_account_id" varchar, "code" varchar not null, "name" varchar not null, "description" text, "provider_type" varchar not null, "file_format" varchar not null, "is_system_preset" tinyint(1) not null default '0', "is_active" tinyint(1) not null default '1', "parser_config" text not null, "created_by" varchar, "updated_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bank_account_id") references "bank_accounts"("id") on delete set null, primary key ("id"));
+CREATE UNIQUE INDEX "bip_tenant_code_uq" on "bank_import_profiles" ("tenant_id", "code");
+CREATE INDEX "bip_tenant_active_ix" on "bank_import_profiles" ("tenant_id", "is_active");
+CREATE INDEX "bip_account_ix" on "bank_import_profiles" ("bank_account_id");
+CREATE TABLE "bank_regex_rules" ("id" varchar not null, "tenant_id" varchar, "bank_import_profile_id" varchar, "priority" integer not null default '100', "name" varchar not null, "is_active" tinyint(1) not null default '1', "stop_on_match" tinyint(1) not null default '0', "match_field" varchar not null default 'any', "pattern" text not null, "conditions" text, "action_type" varchar not null, "extraction_group" varchar, "target_gl_account_id" varchar, "tax_code_id" varchar, "booking_template" text, "learned_from_count" integer not null default '0', "is_learned" tinyint(1) not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bank_import_profile_id") references "bank_import_profiles"("id") on delete cascade, foreign key("target_gl_account_id") references "chart_of_accounts"("id") on delete set null, foreign key("tax_code_id") references "vat_codes"("id") on delete set null, primary key ("id"));
+CREATE INDEX "brr_scope_priority_ix" on "bank_regex_rules" ("tenant_id", "bank_import_profile_id", "priority");
+CREATE TABLE "bank_statement_import_batches" ("id" varchar not null, "tenant_id" varchar, "bank_account_id" varchar not null, "bank_import_profile_id" varchar, "bank_statement_id" varchar, "file_name" varchar not null, "file_hash_sha256" varchar not null, "file_format" varchar not null, "statement_number" varchar, "period_from" date, "period_to" date, "opening_balance" numeric, "closing_balance" numeric, "calculated_closing_balance" numeric, "balance_verified" tinyint(1), "balance_discrepancy" numeric, "currency" varchar not null, "total_lines" integer not null default '0', "imported_lines_count" integer not null default '0', "duplicate_lines_count" integer not null default '0', "error_lines_count" integer not null default '0', "status" varchar not null, "warnings" text, "imported_by" varchar, "imported_at" datetime, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bank_account_id") references "bank_accounts"("id") on delete cascade, foreign key("bank_import_profile_id") references "bank_import_profiles"("id") on delete set null, foreign key("bank_statement_id") references "bank_statements"("id") on delete set null, primary key ("id"));
+CREATE INDEX "bsib_account_ix" on "bank_statement_import_batches" ("tenant_id", "bank_account_id", "imported_at");
+CREATE INDEX "bsib_file_hash_ix" on "bank_statement_import_batches" ("tenant_id", "file_hash_sha256");
+CREATE INDEX "bsib_status_ix" on "bank_statement_import_batches" ("tenant_id", "status");
+CREATE TABLE "imported_statement_lines" ("id" varchar not null, "tenant_id" varchar, "batch_id" varchar not null, "bank_account_id" varchar not null, "line_number" integer not null, "booking_date" date not null, "value_date" date, "amount" numeric not null, "currency" varchar not null, "original_amount" numeric, "original_currency" varchar, "exchange_rate" numeric, "fee_amount" numeric, "description" text, "structured_remittance" text, "external_tx_ref" varchar, "counterparty_name" varchar, "counterparty_iban" varchar, "deduplication_hash" varchar not null, "matched_rule_id" varchar, "extracted_invoice_ref" varchar, "extracted_qr_scor_ref" varchar, "extracted_customer_code" varchar, "posting_mode" varchar not null default 'reconciliation_queue', "target_gl_account_id" varchar, "reconciliation_status" varchar not null default 'pending', "reconciliation_ref_id" varchar, "posting_error" text, "raw_payload" text, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("batch_id") references "bank_statement_import_batches"("id") on delete cascade, foreign key("bank_account_id") references "bank_accounts"("id") on delete cascade, foreign key("matched_rule_id") references "bank_regex_rules"("id") on delete set null, foreign key("target_gl_account_id") references "chart_of_accounts"("id") on delete set null, foreign key("reconciliation_ref_id") references "bank_statement_lines"("id") on delete set null, primary key ("id"));
+CREATE UNIQUE INDEX "isl_dedup_uq" on "imported_statement_lines" ("tenant_id", "bank_account_id", "deduplication_hash");
+CREATE INDEX "isl_batch_ix" on "imported_statement_lines" ("tenant_id", "batch_id", "line_number");
+CREATE INDEX "isl_status_ix" on "imported_statement_lines" ("tenant_id", "reconciliation_status");
+CREATE INDEX "isl_recon_ix" on "imported_statement_lines" ("reconciliation_ref_id");
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -72748,4 +72456,880 @@ INSERT INTO migrations VALUES(552,'2028_02_03_000100_create_sp_vendor_rating_tab
 INSERT INTO migrations VALUES(553,'2028_02_04_000100_create_self_billing_tables',4);
 INSERT INTO migrations VALUES(554,'2026_12_01_000001_create_multi_country_tax_engine_tables',5);
 INSERT INTO migrations VALUES(555,'2028_02_05_000100_create_f24_quietanza_and_cbi_sdd_tables',5);
-INSERT INTO migrations VALUES(556,'2028_02_05_000100_create_tax_payment_compliance_mod165_tables',5);
+
+CREATE TABLE "tpc_tax_codes"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "section" varchar not null,
+  "tax_group" varchar not null default 'other',
+  "translation_key" varchar not null,
+  "requires_rateazione" tinyint(1) not null default '0',
+  "requires_mese" tinyint(1) not null default '0',
+  "requires_anno" tinyint(1) not null default '1',
+  "requires_codice_ente" tinyint(1) not null default '0',
+  "requires_matricola" tinyint(1) not null default '0',
+  "allowed_debit" tinyint(1) not null default '1',
+  "allowed_credit" tinyint(1) not null default '0',
+  "penalty_tax_code" varchar,
+  "interest_tax_code" varchar,
+  "is_ravvedimento_code" tinyint(1) not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_tax_code_uq" on "tpc_tax_codes"("section", "code");
+CREATE INDEX "tpc_tax_code_group_idx" on "tpc_tax_codes"("tax_group");
+CREATE TABLE "tpc_legal_interest_rates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "valid_from" date not null,
+  "valid_to" date,
+  "annual_percent" numeric not null,
+  "legal_reference" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_legal_rate_from_uq" on "tpc_legal_interest_rates"(
+  "valid_from"
+);
+CREATE TABLE "tpc_ravvedimento_tiers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "regime" varchar not null,
+  "code" varchar not null,
+  "tier" varchar not null,
+  "violation_from" date,
+  "violation_to" date,
+  "min_days" integer not null,
+  "max_days" integer,
+  "percent_per_day" numeric,
+  "fixed_percent" numeric,
+  "base_sanction_percent" numeric not null,
+  "translation_key" varchar not null,
+  "legal_reference" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_tier_uq" on "tpc_ravvedimento_tiers"(
+  "regime",
+  "code"
+);
+CREATE TABLE "tpc_ch_authority_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "authority_level" varchar not null,
+  "canton_code" varchar,
+  "vat_method" varchar,
+  "tax_year_from" integer not null,
+  "tax_year_to" integer,
+  "installment_count" integer not null,
+  "due_dates" text not null,
+  "remunerative_rate" numeric not null default '0',
+  "default_rate" numeric not null default '0',
+  "grace_days" integer not null default '0',
+  "day_basis" integer not null default '360',
+  "profit_tax_rate" numeric not null default '0',
+  "capital_tax_permille" numeric not null default '0',
+  "translation_key" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tpc_ch_rule_lookup_idx" on "tpc_ch_authority_rules"(
+  "authority_level",
+  "canton_code",
+  "tax_year_from"
+);
+CREATE TABLE "tpc_taxpayer_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "country" varchar not null default 'IT',
+  "fiscal_code" varchar,
+  "vat_number" varchar,
+  "taxpayer_name" varchar,
+  "canton_code" varchar,
+  "swiss_vat_method" varchar not null default 'not_applicable',
+  "swiss_uid" varchar,
+  "overdue_tax_rolls_amount" numeric not null default '0',
+  "debtor_iban" varchar,
+  "inps_matricola" varchar,
+  "inps_office_code" varchar,
+  "inail_office_code" varchar,
+  "inail_position" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_profile_tenant_uq" on "tpc_taxpayer_profiles"(
+  "tenant_id"
+);
+CREATE TABLE "tpc_f24_delegations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "reference" varchar not null,
+  "model_type" varchar not null default 'ordinario',
+  "payment_due_date" date not null,
+  "taxpayer_fiscal_code" varchar not null,
+  "vat_number" varchar,
+  "taxpayer_name" varchar,
+  "sections" text,
+  "section_subtotals" text,
+  "total_debit" numeric not null default '0',
+  "total_credit_offset" numeric not null default '0',
+  "final_net_balance" numeric not null default '0',
+  "transmission_channel" varchar not null default 'cbi_home_banking',
+  "status" varchar not null default 'draft',
+  "compile_sources" text,
+  "pdf_path" varchar,
+  "telematic_file_name" varchar,
+  "telematic_file_content" text,
+  "telematic_file_hash" varchar,
+  "exported_at" datetime,
+  "quietanza_pdf_path" varchar,
+  "quietanza_protocol_number" varchar,
+  "quietanza_paid_on" date,
+  "bank_account_id" varchar,
+  "accounting_journal_entry_id" varchar,
+  "payment_journal_entry_id" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_f24_reference_uq" on "tpc_f24_delegations"(
+  "tenant_id",
+  "reference"
+);
+CREATE INDEX "tpc_f24_lookup_idx" on "tpc_f24_delegations"(
+  "tenant_id",
+  "status",
+  "payment_due_date"
+);
+CREATE TABLE "tpc_f24_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "f24_id" varchar not null,
+  "section" varchar not null,
+  "tax_code" varchar not null,
+  "entity_code" varchar,
+  "installment" varchar,
+  "reference_number" varchar,
+  "reference_year" varchar,
+  "debit_amount" numeric not null default '0',
+  "credit_amount" numeric not null default '0',
+  "source" varchar not null default 'manual',
+  "source_id" varchar,
+  "tax_credit_id" varchar,
+  "ravvedimento_reference_id" varchar,
+  "position" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("f24_id") references "tpc_f24_delegations"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tpc_f24_line_pos_idx" on "tpc_f24_lines"("f24_id", "position");
+CREATE TABLE "tpc_ravvedimento_calculations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "f24_id" varchar,
+  "original_tax_code" varchar not null,
+  "original_tax_amount" numeric not null,
+  "original_due_date" date not null,
+  "planned_late_payment_date" date not null,
+  "delay_days_count" integer not null,
+  "regime" varchar not null,
+  "ravvedimento_tier" varchar not null,
+  "tier_rule_code" varchar not null,
+  "reduced_penalty_percentage" numeric not null,
+  "calculated_penalty_amount" numeric not null,
+  "penalty_tax_code" varchar not null,
+  "interest_breakdown_by_year" text not null,
+  "calculated_interest_amount" numeric not null,
+  "interest_tax_code" varchar,
+  "interest_added_to_tax" tinyint(1) not null default '0',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tpc_ravvedimento_calculations_f24_id_index" on "tpc_ravvedimento_calculations"(
+  "f24_id"
+);
+CREATE TABLE "tpc_tax_credits"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "tax_code" varchar not null,
+  "credit_type" varchar not null,
+  "credit_year" integer not null,
+  "description" varchar,
+  "original_amount" numeric not null,
+  "used_amount" numeric not null default '0',
+  "available_from" date,
+  "expires_on" date,
+  "source" varchar not null default 'manual',
+  "source_id" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tpc_credit_lookup_idx" on "tpc_tax_credits"(
+  "tenant_id",
+  "tax_code",
+  "credit_year"
+);
+CREATE TABLE "tpc_swiss_schedules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "tax_year" integer not null,
+  "canton_code" varchar not null,
+  "authority_level" varchar not null,
+  "vat_method" varchar not null default 'not_applicable',
+  "ytd_profit" numeric not null default '0',
+  "ytd_capital" numeric not null default '0',
+  "paid_advances_total" numeric not null default '0',
+  "estimated_final_tax_liability" numeric not null default '0',
+  "estimated_balance_delta" numeric not null default '0',
+  "compensatory_interest_rate" numeric not null default '0',
+  "default_interest_rate" numeric not null default '0',
+  "calculated_interest_delta" numeric not null default '0',
+  "remunerative_interest" numeric not null default '0',
+  "default_interest" numeric not null default '0',
+  "synced_on" date,
+  "last_pain001_export_id" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_ch_schedule_uq" on "tpc_swiss_schedules"(
+  "tenant_id",
+  "tax_year",
+  "canton_code",
+  "authority_level",
+  "vat_method"
+);
+CREATE TABLE "tpc_swiss_installments"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "schedule_id" varchar not null,
+  "installment_number" integer not null,
+  "due_date" date not null,
+  "billed_amount" numeric not null default '0',
+  "paid_amount" numeric not null default '0',
+  "payment_date" date,
+  "status" varchar not null default 'planned',
+  "qr_bill_reference" varchar,
+  "qr_bill_payload" text,
+  "qr_bill_data" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("schedule_id") references "tpc_swiss_schedules"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_ch_installment_uq" on "tpc_swiss_installments"(
+  "schedule_id",
+  "installment_number"
+);
+CREATE TABLE "tpc_pain001_exports"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "schedule_id" varchar not null,
+  "message_id" varchar not null,
+  "schema_version" varchar not null,
+  "transactions_count" integer not null,
+  "control_sum" numeric not null,
+  "installment_ids" text not null,
+  "xml_content" text not null,
+  "xml_hash" varchar not null,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("schedule_id") references "tpc_swiss_schedules"("id") on delete cascade,
+  primary key("id")
+);
+
+INSERT INTO migrations VALUES(556,'0001_01_01_000000_create_users_table',1);
+INSERT INTO migrations VALUES(557,'0001_01_01_000001_create_cache_table',1);
+INSERT INTO migrations VALUES(558,'0001_01_01_000002_create_jobs_table',1);
+INSERT INTO migrations VALUES(559,'0001_01_01_000003_create_core_tenancy_tables',1);
+INSERT INTO migrations VALUES(560,'0001_01_01_000004_create_crm_contacts_tables',1);
+INSERT INTO migrations VALUES(561,'0001_01_01_000005_create_sales_invoicing_tables',1);
+INSERT INTO migrations VALUES(562,'0001_01_01_000006_create_purchasing_ap_tables',1);
+INSERT INTO migrations VALUES(563,'0001_01_01_000007_create_treasury_banking_tables',1);
+INSERT INTO migrations VALUES(564,'0001_01_01_000008_create_inventory_logistics_tables',1);
+INSERT INTO migrations VALUES(565,'0001_01_01_000009_create_field_service_tickets_tables',1);
+INSERT INTO migrations VALUES(566,'0001_01_01_000010_create_automotive_tire_tables',1);
+INSERT INTO migrations VALUES(567,'0001_01_01_000011_create_fleet_rental_tables',1);
+INSERT INTO migrations VALUES(568,'0001_01_01_000012_create_construction_craftsmen_tables',1);
+INSERT INTO migrations VALUES(569,'0001_01_01_000013_create_professional_practices_tables',1);
+INSERT INTO migrations VALUES(570,'0001_01_01_000014_create_manufacturing_mrp_tables',1);
+INSERT INTO migrations VALUES(571,'0001_01_01_000015_create_retail_pos_tables',1);
+INSERT INTO migrations VALUES(572,'0001_01_01_000016_create_time_attendance_tables',1);
+INSERT INTO migrations VALUES(573,'0001_01_01_000017_create_cross_border_hr_tables',1);
+INSERT INTO migrations VALUES(574,'0001_01_01_000018_create_fiscal_accounting_tables',1);
+INSERT INTO migrations VALUES(575,'0001_01_01_000019_create_system_audit_tables',1);
+INSERT INTO migrations VALUES(576,'2026_10_20_184718_create_personal_access_tokens_table',1);
+INSERT INTO migrations VALUES(577,'2026_10_23_170000_create_sales_payments_numbering_tables',1);
+INSERT INTO migrations VALUES(578,'2026_10_23_170100_create_sales_pipeline_conversion_tables',1);
+INSERT INTO migrations VALUES(579,'2026_10_23_180000_create_catalog_pricing_payment_terms_tables',1);
+INSERT INTO migrations VALUES(580,'2026_10_23_190000_create_subscription_tables',1);
+INSERT INTO migrations VALUES(581,'2026_10_23_200000_create_alerts_loyalty_reminders_imports_tables',1);
+INSERT INTO migrations VALUES(582,'2026_10_23_210000_create_sdi_logs_and_uuid_links_tables',1);
+INSERT INTO migrations VALUES(583,'2026_10_24_100000_add_sales_extras_columns',1);
+INSERT INTO migrations VALUES(584,'2026_10_24_110000_create_work_order_lines_and_extend_work_orders',1);
+INSERT INTO migrations VALUES(585,'2026_10_24_120000_add_pos_and_stock_columns',1);
+INSERT INTO migrations VALUES(586,'2026_10_24_130000_create_goods_receipts_and_extend_passive_invoices',1);
+INSERT INTO migrations VALUES(587,'2026_10_24_140000_add_fees_and_channel_to_payment_imports',1);
+INSERT INTO migrations VALUES(588,'2026_10_24_150000_create_document_emails_and_attachments_tables',1);
+INSERT INTO migrations VALUES(589,'2026_10_25_100000_add_attachment_name_to_document_emails',1);
+INSERT INTO migrations VALUES(590,'2026_10_25_110000_widen_contacts_country_to_iso_codes',1);
+INSERT INTO migrations VALUES(591,'2026_10_26_100000_create_ecommerce_tables',1);
+INSERT INTO migrations VALUES(592,'2026_10_26_100100_add_variant_columns_to_products',1);
+INSERT INTO migrations VALUES(593,'2026_10_27_081702_create_translations_table',1);
+INSERT INTO migrations VALUES(594,'2026_10_27_100000_create_dashboard_layouts_table',1);
+INSERT INTO migrations VALUES(595,'2026_10_27_100100_add_min_stock_to_products',1);
+INSERT INTO migrations VALUES(596,'2026_10_27_100200_add_last_sync_summary_to_ecommerce_channels',1);
+INSERT INTO migrations VALUES(597,'2026_10_27_110000_create_erp_lookups_tables',1);
+INSERT INTO migrations VALUES(598,'2026_10_28_100000_create_tenant_backups_table',1);
+INSERT INTO migrations VALUES(599,'2026_10_29_100000_create_bank_statements_tables',1);
+INSERT INTO migrations VALUES(600,'2026_10_30_100000_extend_bank_reconciliation_for_outflows',1);
+INSERT INTO migrations VALUES(601,'2026_10_31_100000_add_is_maintenance_to_tenants',1);
+INSERT INTO migrations VALUES(602,'2026_10_31_110000_widen_columns_for_postgresql_compatibility',1);
+INSERT INTO migrations VALUES(603,'2026_11_01_000000_add_tenant_id_indexes_to_multi_tenant_tables',1);
+INSERT INTO migrations VALUES(604,'2026_11_02_000000_create_comprehensive_lookups_and_translations_tables',1);
+INSERT INTO migrations VALUES(605,'2026_11_03_000000_add_tenant_id_to_reference_and_translation_tables',1);
+INSERT INTO migrations VALUES(606,'2026_11_03_000000_create_service_reports_tables',1);
+INSERT INTO migrations VALUES(607,'2026_11_04_000000_create_customer_portal_tables',1);
+INSERT INTO migrations VALUES(608,'2026_11_05_000000_create_appointments_tables',1);
+INSERT INTO migrations VALUES(609,'2026_11_06_000000_restrict_fiscal_document_foreign_keys',1);
+INSERT INTO migrations VALUES(610,'2026_11_06_154124_add_sdi_channel_to_tenants_table',1);
+INSERT INTO migrations VALUES(611,'2026_11_07_000000_add_disk_to_attachments_table',1);
+INSERT INTO migrations VALUES(612,'2026_11_07_010000_add_performance_indexes_for_postgresql',1);
+INSERT INTO migrations VALUES(613,'2026_11_08_000000_create_expenses_tables',1);
+INSERT INTO migrations VALUES(614,'2026_11_10_000000_create_enterprise_audit_ledger_table',1);
+INSERT INTO migrations VALUES(615,'2026_11_10_000001_create_transactional_outbox_inbox_tables',1);
+INSERT INTO migrations VALUES(616,'2026_11_10_000002_enforce_audit_ledger_immutability',1);
+INSERT INTO migrations VALUES(617,'2026_11_10_000003_add_retry_after_to_transactional_outbox',1);
+INSERT INTO migrations VALUES(618,'2026_11_10_000004_create_enterprise_feature_flags_table',1);
+INSERT INTO migrations VALUES(619,'2026_11_14_115207_create_transaction_locks_table',1);
+INSERT INTO migrations VALUES(620,'2026_11_15_000000_create_workflow_engine_tables',1);
+INSERT INTO migrations VALUES(621,'2026_11_15_000001_create_esm_equipment_passports_and_warranty_extensions_tables',1);
+INSERT INTO migrations VALUES(622,'2026_11_15_000001_create_workflow_engine_v2_enterprise_tables',1);
+INSERT INTO migrations VALUES(623,'2026_11_15_000002_add_soft_deletes_to_workflow_engine_tables',1);
+INSERT INTO migrations VALUES(624,'2026_11_15_000002_create_esm_rma_orders_and_diagnosis_tables',1);
+INSERT INTO migrations VALUES(625,'2026_11_15_000003_create_esm_vendor_claims_and_loaners_tables',1);
+INSERT INTO migrations VALUES(626,'2026_11_17_221211_create_recurring_contracts_and_billing_engine_tables',1);
+INSERT INTO migrations VALUES(627,'2026_11_25_213000_create_sales_bounded_context_sd139_batch1_tables',1);
+INSERT INTO migrations VALUES(628,'2026_11_25_220000_create_sales_bounded_context_sd139_batch2_tables',1);
+INSERT INTO migrations VALUES(629,'2026_12_01_000000_create_procurement_enterprise_tables',1);
+INSERT INTO migrations VALUES(630,'2026_12_15_000000_create_inventory_warehouse_enterprise_tables',1);
+INSERT INTO migrations VALUES(631,'2026_12_15_000001_add_soft_deletes_to_inventory_tables',1);
+INSERT INTO migrations VALUES(632,'2027_01_15_000000_create_projects_job_costing_enterprise_tables',1);
+INSERT INTO migrations VALUES(633,'2027_01_15_000001_add_soft_deletes_to_project_tables',1);
+INSERT INTO migrations VALUES(634,'2027_01_22_000000_create_general_ledger_enterprise_tables',1);
+INSERT INTO migrations VALUES(635,'2027_01_22_000001_enhance_chart_of_accounts_and_vat_settlements_tables',1);
+INSERT INTO migrations VALUES(636,'2027_01_22_000002_enhance_vat_codes_table',1);
+INSERT INTO migrations VALUES(637,'2027_01_24_000000_create_treasury_enterprise_tables',1);
+INSERT INTO migrations VALUES(638,'2027_01_24_000001_enhance_bank_accounts_batches_and_statements_tables',1);
+INSERT INTO migrations VALUES(639,'2027_01_24_000002_add_deleted_at_to_bank_statement_lines',1);
+INSERT INTO migrations VALUES(640,'2027_01_25_000000_create_sales_invoicing_enterprise_tables',1);
+INSERT INTO migrations VALUES(641,'2027_01_25_000001_enhance_sales_and_invoicing_tables',1);
+INSERT INTO migrations VALUES(642,'2027_01_25_000002_add_soft_deletes_to_sales_invoicing_items_tables',1);
+INSERT INTO migrations VALUES(643,'2027_01_26_000000_create_transactional_outbox_archive_table',1);
+INSERT INTO migrations VALUES(644,'2027_01_28_000001_create_crm_enterprise_core_tables',1);
+INSERT INTO migrations VALUES(645,'2027_01_28_000002_create_crm_enterprise_pipeline_tables',1);
+INSERT INTO migrations VALUES(646,'2027_01_29_000001_create_eam_enterprise_core_tables',1);
+INSERT INTO migrations VALUES(647,'2027_01_29_000002_create_eam_lifecycle_depreciation_maintenance_tables',1);
+INSERT INTO migrations VALUES(648,'2027_01_29_000003_create_eam_assignments_activities_and_workflow_locks',1);
+INSERT INTO migrations VALUES(649,'2027_01_30_000001_create_hr_organization_and_employee_core_tables',1);
+INSERT INTO migrations VALUES(650,'2027_01_30_000002_create_hr_leave_time_performance_training_tables',1);
+INSERT INTO migrations VALUES(651,'2027_01_31_000001_create_esm_service_contracts_catalogs_and_sla_tables',1);
+INSERT INTO migrations VALUES(652,'2027_01_31_000002_create_esm_tickets_incidents_problems_changes_tables',1);
+INSERT INTO migrations VALUES(653,'2027_01_31_000003_create_esm_work_orders_field_service_and_csat_tables',1);
+INSERT INTO migrations VALUES(654,'2027_02_15_000001_create_sub_plans_pricing_tiers_and_metrics_tables',1);
+INSERT INTO migrations VALUES(655,'2027_02_15_000002_create_sub_subscriptions_items_versions_and_usage_tables',1);
+INSERT INTO migrations VALUES(656,'2027_02_15_000003_create_sub_revenue_recognition_dunning_and_churn_tables',1);
+INSERT INTO migrations VALUES(657,'2027_03_01_000001_create_mfg_items_boms_and_routings_tables',1);
+INSERT INTO migrations VALUES(658,'2027_03_01_000002_create_mfg_mrp_production_orders_and_shop_floor_tables',1);
+INSERT INTO migrations VALUES(659,'2027_03_01_000003_create_mfg_quality_costing_and_metrics_tables',1);
+INSERT INTO migrations VALUES(660,'2027_03_02_000000_create_enterprise_audit_ledger_archive_table',1);
+INSERT INTO migrations VALUES(661,'2027_03_03_000000_add_self_registration_to_users_table',1);
+INSERT INTO migrations VALUES(662,'2027_03_04_000000_create_password_reset_flow',1);
+INSERT INTO migrations VALUES(663,'2027_03_04_000100_create_time_tracking_tables',1);
+INSERT INTO migrations VALUES(664,'2027_03_04_000200_enforce_time_audit_immutability',1);
+INSERT INTO migrations VALUES(665,'2027_03_04_000300_add_agreement_validity_to_time_recording_profiles',1);
+INSERT INTO migrations VALUES(666,'2027_03_04_000400_encrypt_employee_personal_data',1);
+INSERT INTO migrations VALUES(667,'2027_03_05_000100_create_payroll_reference_tables',1);
+INSERT INTO migrations VALUES(668,'2027_03_05_000200_create_payroll_employee_tables',1);
+INSERT INTO migrations VALUES(669,'2027_03_05_000300_create_payroll_run_tables',1);
+INSERT INTO migrations VALUES(670,'2027_03_05_000400_enforce_payroll_immutability',1);
+INSERT INTO migrations VALUES(671,'2027_03_06_000100_extend_vat_settlements_for_tax_returns',1);
+INSERT INTO migrations VALUES(672,'2027_03_06_000200_create_vat_tax_settings_table',1);
+INSERT INTO migrations VALUES(673,'2027_03_06_000300_add_vat_detail_to_journal_tables',1);
+INSERT INTO migrations VALUES(674,'2027_03_06_000400_create_vat_register_entries_table',1);
+INSERT INTO migrations VALUES(675,'2027_03_06_000500_enforce_vat_settlement_immutability',1);
+INSERT INTO migrations VALUES(676,'2027_03_07_000100_add_ledger_links_to_documents',1);
+INSERT INTO migrations VALUES(677,'2027_03_07_000200_create_payroll_ledger_tables',1);
+INSERT INTO migrations VALUES(678,'2027_03_07_000300_enforce_fiscal_document_immutability',1);
+INSERT INTO migrations VALUES(679,'2027_03_08_000100_create_declarations_of_intent_table',1);
+INSERT INTO migrations VALUES(680,'2027_03_08_000200_add_italian_fiscal_fields_to_invoices',1);
+INSERT INTO migrations VALUES(681,'2027_03_08_000300_add_withholding_fields_to_passive_invoices',1);
+INSERT INTO migrations VALUES(682,'2027_03_08_000400_create_enasarco_and_withholding_settlement_tables',1);
+INSERT INTO migrations VALUES(683,'2027_03_10_000100_create_commercial_documents_tables',1);
+INSERT INTO migrations VALUES(684,'2027_03_10_000200_create_health_expense_tables',1);
+INSERT INTO migrations VALUES(685,'2027_03_10_000300_create_riba_tables',1);
+INSERT INTO migrations VALUES(686,'2027_03_10_000400_create_passive_invoice_lines_and_cost_rules',1);
+INSERT INTO migrations VALUES(687,'2027_03_10_000500_create_api_keys_table',1);
+INSERT INTO migrations VALUES(688,'2027_03_10_000600_create_communication_tables',1);
+INSERT INTO migrations VALUES(689,'2027_03_10_000700_create_document_templates_table',1);
+INSERT INTO migrations VALUES(690,'2027_03_10_000800_create_payment_link_tables',1);
+INSERT INTO migrations VALUES(691,'2027_03_10_000900_create_document_trust_tables',1);
+INSERT INTO migrations VALUES(692,'2027_03_10_001000_allow_cbi_riba_payment_batch_format',1);
+INSERT INTO migrations VALUES(693,'2027_03_12_000100_create_association_registry_tables',1);
+INSERT INTO migrations VALUES(694,'2027_03_12_000200_create_association_membership_tables',1);
+INSERT INTO migrations VALUES(695,'2027_03_12_000300_create_association_enrolment_tables',1);
+INSERT INTO migrations VALUES(696,'2027_03_12_000400_create_association_course_tables',1);
+INSERT INTO migrations VALUES(697,'2027_03_12_000500_create_association_fee_tables',1);
+INSERT INTO migrations VALUES(698,'2027_03_12_000600_create_association_medical_certificates_table',1);
+INSERT INTO migrations VALUES(699,'2027_03_12_000700_create_association_access_tables',1);
+INSERT INTO migrations VALUES(700,'2027_03_12_000800_enforce_association_access_log_immutability',1);
+INSERT INTO migrations VALUES(701,'2027_03_12_000900_create_association_network_tables',1);
+INSERT INTO migrations VALUES(702,'2027_03_13_000100_add_sdi_excluded_to_invoices_table',1);
+INSERT INTO migrations VALUES(703,'2027_03_14_000100_create_customs_master_data_tables',1);
+INSERT INTO migrations VALUES(704,'2027_03_14_000200_create_customs_declaration_tables',1);
+INSERT INTO migrations VALUES(705,'2027_03_14_000300_create_customs_assessment_tables',1);
+INSERT INTO migrations VALUES(706,'2027_03_14_000400_enforce_customs_assessment_immutability',1);
+INSERT INTO migrations VALUES(707,'2027_03_14_000500_create_customs_dossier_tables',1);
+INSERT INTO migrations VALUES(708,'2027_03_15_000001_create_customs_taric_codes_and_free_trade_agreements_tables',1);
+INSERT INTO migrations VALUES(709,'2027_03_16_000100_create_shift_planning_tables',1);
+INSERT INTO migrations VALUES(710,'2027_03_16_000200_create_time_clock_detail_tables',1);
+INSERT INTO migrations VALUES(711,'2027_03_16_000300_create_payroll_legal_parameters_and_withholding_declarations',1);
+INSERT INTO migrations VALUES(712,'2027_03_16_000400_create_short_time_and_construction_tables',1);
+INSERT INTO migrations VALUES(713,'2027_03_16_000500_create_payslip_delivery_and_payment_link_tables',1);
+INSERT INTO migrations VALUES(714,'2027_03_16_000600_create_recruiting_tables',1);
+INSERT INTO migrations VALUES(715,'2027_03_16_000700_create_sales_target_and_commission_statement_tables',1);
+INSERT INTO migrations VALUES(716,'2027_03_18_000100_add_lot_strategy_and_genealogy_to_inventory',1);
+INSERT INTO migrations VALUES(717,'2027_03_18_000200_add_picking_packing_and_terminal_tables',1);
+INSERT INTO migrations VALUES(718,'2027_03_18_000300_create_shipping_tables',1);
+INSERT INTO migrations VALUES(719,'2027_03_18_000400_create_product_charge_tables',1);
+INSERT INTO migrations VALUES(720,'2027_03_18_000500_create_safety_data_sheet_tables',1);
+INSERT INTO migrations VALUES(721,'2027_03_18_000600_create_weighbridge_tables',1);
+INSERT INTO migrations VALUES(722,'2027_03_18_000700_add_price_list_hierarchy',1);
+INSERT INTO migrations VALUES(723,'2027_03_18_000800_create_portal_movement_requests_table',1);
+INSERT INTO migrations VALUES(724,'2027_03_18_000900_create_warranty_and_repair_tables',1);
+INSERT INTO migrations VALUES(725,'2027_03_20_000001_add_lead_capture_routing_and_scoring',1);
+INSERT INTO migrations VALUES(726,'2027_03_20_000001_create_corporate_group_tables',1);
+INSERT INTO migrations VALUES(727,'2027_03_20_000001_create_mobile_companion_tables',1);
+INSERT INTO migrations VALUES(728,'2027_03_20_000100_create_document_management_tables',1);
+INSERT INTO migrations VALUES(729,'2027_03_20_000200_add_approval_columns_to_passive_invoices',1);
+INSERT INTO migrations VALUES(730,'2027_03_20_000300_create_contract_register_tables',1);
+INSERT INTO migrations VALUES(731,'2027_03_20_000400_create_document_extraction_tables',1);
+INSERT INTO migrations VALUES(732,'2027_03_20_000500_create_assistant_question_logs_table',1);
+INSERT INTO migrations VALUES(733,'2027_03_20_000600_create_ledger_budget_tables',1);
+INSERT INTO migrations VALUES(734,'2027_03_20_000700_create_statement_scheme_tables',1);
+INSERT INTO migrations VALUES(735,'2027_03_20_000800_create_edocument_transmissions_table',1);
+INSERT INTO migrations VALUES(736,'2027_03_20_000900_create_open_banking_tables',1);
+INSERT INTO migrations VALUES(737,'2027_03_20_001000_create_workspace_sync_tables',1);
+INSERT INTO migrations VALUES(738,'2027_03_22_000100_create_association_meeting_tables',1);
+INSERT INTO migrations VALUES(739,'2027_03_22_000200_create_association_book_and_volunteer_tables',1);
+INSERT INTO migrations VALUES(740,'2027_03_22_000300_create_association_privacy_tables',1);
+INSERT INTO migrations VALUES(741,'2027_03_22_000400_create_association_fundraising_tables',1);
+INSERT INTO migrations VALUES(742,'2027_03_22_000500_create_association_third_sector_statement_tables',1);
+INSERT INTO migrations VALUES(743,'2027_03_22_000600_create_association_lex398_tables',1);
+INSERT INTO migrations VALUES(744,'2027_03_22_000700_create_association_sport_work_tables',1);
+INSERT INTO migrations VALUES(745,'2027_03_22_000800_create_association_section_tables',1);
+INSERT INTO migrations VALUES(746,'2027_03_24_000100_create_workshop_tables',1);
+INSERT INTO migrations VALUES(747,'2027_03_24_000200_create_construction_trades_tables',1);
+INSERT INTO migrations VALUES(748,'2027_03_24_000300_create_childcare_tables',1);
+INSERT INTO migrations VALUES(749,'2027_03_24_000400_create_practice_management_tables',1);
+INSERT INTO migrations VALUES(750,'2027_03_24_000500_create_hospitality_tables',1);
+INSERT INTO migrations VALUES(751,'2027_03_24_000600_add_requester_to_esm_tickets',1);
+INSERT INTO migrations VALUES(752,'2027_03_26_000100_add_sales_commission_uniqueness',1);
+INSERT INTO migrations VALUES(753,'2027_03_26_000200_add_stamp_duty_to_passive_invoices',1);
+INSERT INTO migrations VALUES(754,'2027_03_26_000300_add_detail_assumed_to_withholding_settlement_lines',1);
+INSERT INTO migrations VALUES(755,'2027_03_26_000500_encrypt_bank_connection_credentials',1);
+INSERT INTO migrations VALUES(756,'2027_03_26_000600_make_esm_ticket_customer_optional',1);
+INSERT INTO migrations VALUES(757,'2027_03_28_000100_add_bank_account_to_payments',1);
+INSERT INTO migrations VALUES(758,'2027_03_28_000200_add_fee_payment_reversal_and_line_cost_centre',1);
+INSERT INTO migrations VALUES(759,'2027_03_28_000300_create_enasarco_principal_statements_table',1);
+INSERT INTO migrations VALUES(760,'2027_03_28_000400_add_invoice_to_repair_orders',1);
+INSERT INTO migrations VALUES(761,'2027_03_30_100100_make_esm_work_order_customer_optional',1);
+INSERT INTO migrations VALUES(762,'2027_03_30_100200_drop_legacy_customs_declarations_table',1);
+INSERT INTO migrations VALUES(763,'2027_03_30_100300_add_revoked_at_to_payroll_payslip_deliveries',1);
+INSERT INTO migrations VALUES(764,'2027_03_30_100400_create_visitor_management_tables',1);
+INSERT INTO migrations VALUES(765,'2027_04_01_000100_add_helpdesk_lifecycle_to_esm_tickets',1);
+INSERT INTO migrations VALUES(766,'2027_04_01_000200_create_esm_ticket_conversation_tables',1);
+INSERT INTO migrations VALUES(767,'2027_04_01_000300_create_esm_support_mailbox_tables',1);
+INSERT INTO migrations VALUES(768,'2027_04_01_000400_create_esm_routing_and_sla_tracking',1);
+INSERT INTO migrations VALUES(769,'2027_04_01_000500_create_esm_agent_productivity_tables',1);
+INSERT INTO migrations VALUES(770,'2027_04_01_000600_extend_esm_knowledge_base',1);
+INSERT INTO migrations VALUES(771,'2027_04_01_000700_add_survey_link_to_esm_csat_surveys',1);
+INSERT INTO migrations VALUES(772,'2027_04_01_000800_create_esm_helpdesk_notification_tables',1);
+INSERT INTO migrations VALUES(773,'2027_04_02_000100_add_two_factor_columns_to_users_table',1);
+INSERT INTO migrations VALUES(774,'2027_04_02_000200_create_intrastat_tables',1);
+INSERT INTO migrations VALUES(775,'2027_04_03_000100_add_progressive_journal_number_to_journal_entries',1);
+INSERT INTO migrations VALUES(776,'2027_04_03_000100_add_transmission_claim_and_inbound_quarantine_to_sdi_tables',1);
+INSERT INTO migrations VALUES(777,'2027_04_03_000200_add_invoice_foreign_key_indexes_to_ledger_and_credit_applications',1);
+INSERT INTO migrations VALUES(778,'2027_04_03_000200_create_notifications_table',1);
+INSERT INTO migrations VALUES(779,'2027_04_10_000100_harden_commercial_document_transmission',1);
+INSERT INTO migrations VALUES(780,'2027_04_10_000200_make_stock_quant_slot_unique_without_lot',1);
+INSERT INTO migrations VALUES(781,'2027_04_10_000300_add_product_index_to_stock_movements',1);
+INSERT INTO migrations VALUES(782,'2027_04_10_000400_add_period_uniqueness_to_eam_depreciation_runs',1);
+INSERT INTO migrations VALUES(783,'2027_04_10_100001_add_valuation_method_and_volume_to_stock_items',1);
+INSERT INTO migrations VALUES(784,'2027_04_10_100002_create_inventory_cost_layers_table',1);
+INSERT INTO migrations VALUES(785,'2027_04_10_100003_create_landed_cost_documents_tables',1);
+INSERT INTO migrations VALUES(786,'2027_04_10_100004_create_inventory_revaluations_and_book_tables',1);
+INSERT INTO migrations VALUES(787,'2027_04_11_000100_remap_legacy_sales_document_statuses',1);
+INSERT INTO migrations VALUES(788,'2027_04_12_000100_create_legacy_ledger_migration_log_table',1);
+INSERT INTO migrations VALUES(789,'2027_04_12_000200_migrate_legacy_general_ledger_entries',1);
+INSERT INTO migrations VALUES(790,'2027_04_12_000300_link_products_to_stock_items_and_add_stock_shortfalls',1);
+INSERT INTO migrations VALUES(791,'2027_04_12_000400_book_legacy_stock_movements_into_inventory_module',1);
+INSERT INTO migrations VALUES(792,'2027_04_12_000500_link_crm_accounts_to_party_master',1);
+INSERT INTO migrations VALUES(793,'2027_04_12_000600_create_crm_engagement_tables',1);
+INSERT INTO migrations VALUES(794,'2027_04_13_000500_extend_projects_enterprise_management',1);
+INSERT INTO migrations VALUES(795,'2027_04_14_001600_extend_eam_asset_management_enterprise',1);
+INSERT INTO migrations VALUES(796,'2027_04_15_190100_extend_subscription_billing_engine_tables',1);
+INSERT INTO migrations VALUES(797,'2027_04_15_190200_migrate_legacy_subscriptions_into_subscription_engine',1);
+INSERT INTO migrations VALUES(798,'2027_04_16_000100_extend_manufacturing_enterprise',1);
+INSERT INTO migrations VALUES(799,'2027_04_16_000200_migrate_legacy_production_orders_into_manufacturing',1);
+INSERT INTO migrations VALUES(800,'2027_04_17_000100_extend_treasury_enterprise_banking',1);
+INSERT INTO migrations VALUES(801,'2027_04_18_000100_extend_procurement_enterprise_tables',1);
+INSERT INTO migrations VALUES(802,'2027_04_18_000200_remap_legacy_purchase_order_statuses',1);
+INSERT INTO migrations VALUES(803,'2027_04_19_000100_extend_human_resources_and_payroll_tables',1);
+INSERT INTO migrations VALUES(804,'2027_04_19_000200_copy_legacy_time_entries_to_clock_events',1);
+INSERT INTO migrations VALUES(805,'2027_04_20_000100_extend_invoicing_enterprise_billing',1);
+INSERT INTO migrations VALUES(806,'2027_04_20_194001_add_intake_dedup_and_routing_fields_to_crm_leads_and_sources',1);
+INSERT INTO migrations VALUES(807,'2027_04_20_194002_create_crm_lead_scoring_rules_and_settings_tables',1);
+INSERT INTO migrations VALUES(808,'2027_04_20_194003_create_crm_lead_activity_events_table',1);
+INSERT INTO migrations VALUES(809,'2027_04_20_194004_create_crm_lead_routing_rules_table',1);
+INSERT INTO migrations VALUES(810,'2027_04_20_194005_create_crm_lead_duplicate_candidates_table',1);
+INSERT INTO migrations VALUES(811,'2027_04_20_194006_create_notifications_table',1);
+INSERT INTO migrations VALUES(812,'2027_04_20_286001_add_italian_tax_fields_to_invoices_and_items_issue_286',1);
+INSERT INTO migrations VALUES(813,'2027_04_20_286002_create_enasarco_annual_limits_table_issue_286',1);
+INSERT INTO migrations VALUES(814,'2027_04_20_286003_create_passive_invoice_withholdings_table_issue_286',1);
+INSERT INTO migrations VALUES(815,'2027_04_21_000100_add_wms_enterprise_tables',1);
+INSERT INTO migrations VALUES(816,'2027_04_22_000100_create_analytics_report_definitions_table',1);
+INSERT INTO migrations VALUES(817,'2027_04_22_000200_add_check_out_to_dms_documents',1);
+INSERT INTO migrations VALUES(818,'2027_04_22_000300_add_escalation_state_and_audit_sequence_to_workflow',1);
+INSERT INTO migrations VALUES(819,'2027_04_22_000400_create_contract_lifecycle_obligation_and_party_tables',1);
+INSERT INTO migrations VALUES(820,'2027_04_22_000500_create_communication_templates_and_extend_delivery_logs',1);
+INSERT INTO migrations VALUES(821,'2027_04_23_000100_create_general_ledger_controlling_tables',1);
+INSERT INTO migrations VALUES(822,'2027_04_24_000100_extend_sales_cycle_enterprise',1);
+INSERT INTO migrations VALUES(823,'2027_04_26_000100_create_hospitality_reservations_table',1);
+INSERT INTO migrations VALUES(824,'2027_04_26_000200_create_construction_site_management_tables',1);
+INSERT INTO migrations VALUES(825,'2027_04_26_000300_create_practice_retainer_tables',1);
+INSERT INTO migrations VALUES(826,'2027_04_26_000400_create_workshop_time_entries_table',1);
+INSERT INTO migrations VALUES(827,'2027_04_27_100000_make_esm_service_technician_email_optional',1);
+INSERT INTO migrations VALUES(828,'2027_04_28_000100_add_functional_amounts_to_journal_lines',1);
+INSERT INTO migrations VALUES(829,'2027_04_28_000200_backfill_functional_amounts_on_journal_lines',1);
+INSERT INTO migrations VALUES(830,'2027_04_30_000100_add_parent_foreign_key_and_tenant_indexes',1);
+INSERT INTO migrations VALUES(831,'2027_05_01_000001_create_logistics_ddt_transfers_and_consignment_tables',1);
+INSERT INTO migrations VALUES(832,'2027_05_01_000100_enhance_swiss_accounting_and_vat_compliance',1);
+INSERT INTO migrations VALUES(833,'2027_05_01_000200_enhance_swiss_payroll_elm_and_lohnausweis',1);
+INSERT INTO migrations VALUES(834,'2027_05_01_000300_enhance_time_dunning_security_and_privacy_compliance',1);
+INSERT INTO migrations VALUES(835,'2027_05_01_001670_enhance_eam_fixed_assets_ch_it_parallel_books',1);
+INSERT INTO migrations VALUES(836,'2027_05_02_000100_add_missing_soft_delete_columns',1);
+INSERT INTO migrations VALUES(837,'2027_05_02_000100_create_consolidation_tables',1);
+INSERT INTO migrations VALUES(838,'2027_05_02_000100_create_enterprise_authentication_tables',1);
+INSERT INTO migrations VALUES(839,'2027_05_02_000100_create_preservation_packages_tables',1);
+INSERT INTO migrations VALUES(840,'2027_05_02_000200_create_saml_providers_and_extend_sso_identities',1);
+INSERT INTO migrations VALUES(841,'2027_05_02_100100_extend_privacy_compliance_workflow',1);
+INSERT INTO migrations VALUES(842,'2027_05_02_100200_create_quality_management_tables',1);
+INSERT INTO migrations VALUES(843,'2027_05_03_000100_add_preservation_disposal_and_timestamp_settings',1);
+INSERT INTO migrations VALUES(844,'2027_05_03_000100_add_sso_logout_binding_and_client_auth',1);
+INSERT INTO migrations VALUES(845,'2027_05_03_000100_extend_consolidation_tables',1);
+INSERT INTO migrations VALUES(846,'2027_05_04_000100_extend_consolidation_tax_release_and_currency',1);
+INSERT INTO migrations VALUES(847,'2027_05_05_000100_extend_consolidation_provision_and_interim',1);
+INSERT INTO migrations VALUES(848,'2027_05_10_000100_create_analytics_self_service_reporting_tables',1);
+INSERT INTO migrations VALUES(849,'2027_05_10_000100_create_mfg_mes_operator_board_tables',1);
+INSERT INTO migrations VALUES(850,'2027_05_10_000100_create_webhook_tables',1);
+INSERT INTO migrations VALUES(851,'2027_05_10_000200_add_below_minimum_since_to_stock_reorder_rules',1);
+INSERT INTO migrations VALUES(852,'2027_05_11_000100_add_below_minimum_since_to_products',1);
+INSERT INTO migrations VALUES(853,'2027_05_12_000100_add_vat_carry_over_option',1);
+INSERT INTO migrations VALUES(854,'2027_05_12_000200_add_tenant_foreign_keys',1);
+INSERT INTO migrations VALUES(855,'2027_05_20_000100_apply_nullable_tenant_id_policy',1);
+INSERT INTO migrations VALUES(856,'2027_05_20_000200_add_soft_delete_column_to_price_list_items',1);
+INSERT INTO migrations VALUES(857,'2027_05_21_000100_add_legal_type_to_contacts',1);
+INSERT INTO migrations VALUES(858,'2027_05_22_000100_drop_postgres_immutability_triggers',1);
+INSERT INTO migrations VALUES(859,'2027_05_22_000200_restore_partial_indexes_on_sqlite',1);
+INSERT INTO migrations VALUES(860,'2027_05_22_000300_enforce_one_stock_quant_per_slot_on_every_engine',1);
+INSERT INTO migrations VALUES(861,'2027_05_23_000100_create_pagopa_payment_notices',1);
+INSERT INTO migrations VALUES(862,'2027_05_27_273001_create_rec_recruiting_core_tables',1);
+INSERT INTO migrations VALUES(863,'2027_05_27_273002_create_rec_offers_emails_and_settings_tables',1);
+INSERT INTO migrations VALUES(864,'2027_06_01_000001_extend_contacts_for_customer_registry',1);
+INSERT INTO migrations VALUES(865,'2027_06_10_000100_create_configurator_tables',1);
+INSERT INTO migrations VALUES(866,'2027_06_10_000100_create_supplier_portal_tables',1);
+INSERT INTO migrations VALUES(867,'2027_06_20_000100_create_lease_accounting_tables',1);
+INSERT INTO migrations VALUES(868,'2027_06_20_000100_create_travel_expense_tables',1);
+INSERT INTO migrations VALUES(869,'2027_06_20_043000_create_facility_management_tables',1);
+INSERT INTO migrations VALUES(870,'2027_06_20_100000_create_sustainability_tables',1);
+INSERT INTO migrations VALUES(871,'2027_06_22_100000_create_governance_tables',1);
+INSERT INTO migrations VALUES(872,'2027_06_23_100000_create_returns_tables',1);
+INSERT INTO migrations VALUES(873,'2027_06_24_100000_create_fleet_tables',1);
+INSERT INTO migrations VALUES(874,'2027_06_25_100000_create_hr_goals_and_offboarding_tables',1);
+INSERT INTO migrations VALUES(875,'2027_06_26_100000_create_communication_inbox_campaign_tables',1);
+INSERT INTO migrations VALUES(876,'2027_06_26_100000_create_crm_extension_tables',1);
+INSERT INTO migrations VALUES(877,'2027_06_26_100000_create_dms_approval_ocr_and_chain_tables',1);
+INSERT INTO migrations VALUES(878,'2027_06_26_100000_create_esrs_reporting_tables',1);
+INSERT INTO migrations VALUES(879,'2027_06_26_100000_create_retail_pos_extension_tables',1);
+INSERT INTO migrations VALUES(880,'2027_06_26_200000_create_contract_authoring_tables',1);
+INSERT INTO migrations VALUES(881,'2027_06_26_200000_create_practice_trust_expense_proposal_tables',1);
+INSERT INTO migrations VALUES(882,'2027_06_26_300000_create_quality_spc_calibration_complaint_tables',1);
+INSERT INTO migrations VALUES(883,'2027_06_26_400000_create_hospitality_lodging_tables',1);
+INSERT INTO migrations VALUES(884,'2027_06_26_500000_create_workshop_scheduling_tables',1);
+INSERT INTO migrations VALUES(885,'2027_07_01_100000_create_business_intelligence_tables',1);
+INSERT INTO migrations VALUES(886,'2027_07_01_100000_create_credit_management_tables',1);
+INSERT INTO migrations VALUES(887,'2027_07_01_100000_create_wms_tables',1);
+INSERT INTO migrations VALUES(888,'2027_07_01_110000_create_marketplace_tables',1);
+INSERT INTO migrations VALUES(889,'2027_07_02_100000_create_talent_learning_tables',1);
+INSERT INTO migrations VALUES(890,'2027_07_02_100000_create_transportation_tables',1);
+INSERT INTO migrations VALUES(891,'2027_07_10_100000_create_planning_tables',1);
+INSERT INTO migrations VALUES(892,'2027_07_11_100000_create_budgeting_tables',1);
+INSERT INTO migrations VALUES(893,'2027_07_20_100000_create_us_tax_localization_tables',1);
+INSERT INTO migrations VALUES(894,'2027_07_21_100000_create_gov_sod_tables',1);
+INSERT INTO migrations VALUES(895,'2027_07_21_110000_add_currency_to_supplier_payments_and_intragroup_transactions',1);
+INSERT INTO migrations VALUES(896,'2027_07_22_100000_make_tenants_country_a_portable_string',1);
+INSERT INTO migrations VALUES(897,'2027_07_22_110000_add_currency_to_standalone_money_tables',1);
+INSERT INTO migrations VALUES(898,'2027_11_15_100000_create_workshop_estimates_warranty_and_parts_tables',1);
+INSERT INTO migrations VALUES(899,'2027_11_15_110000_create_hospitality_group_blocks',1);
+INSERT INTO migrations VALUES(900,'2027_11_15_120000_add_stock_posting_to_wms_tasks',1);
+INSERT INTO migrations VALUES(901,'2027_11_15_125500_create_marketplace_import_tables',1);
+INSERT INTO migrations VALUES(902,'2027_11_15_130000_create_localization_gap_tables',1);
+INSERT INTO migrations VALUES(903,'2027_11_15_130000_extend_practice_expenses_trust_postings_and_fee_notes',1);
+INSERT INTO migrations VALUES(904,'2027_11_15_140000_create_gov_sod_document_rules_table',1);
+INSERT INTO migrations VALUES(905,'2027_11_15_150000_create_data_export_tables',1);
+INSERT INTO migrations VALUES(906,'2027_11_15_150000_create_platform_tables',1);
+INSERT INTO migrations VALUES(907,'2027_11_15_150100_add_failure_tracking_to_edocument_transmissions',1);
+INSERT INTO migrations VALUES(908,'2027_11_15_150200_create_assistant_threads_and_feedback',1);
+INSERT INTO migrations VALUES(909,'2027_11_16_000100_add_legal_compliance_to_time_tracking',1);
+INSERT INTO migrations VALUES(910,'2027_11_16_000200_add_geolocation_consent_fields_to_time_tables',1);
+INSERT INTO migrations VALUES(911,'2027_11_16_100000_create_collaboration_tables',1);
+INSERT INTO migrations VALUES(912,'2027_11_17_000001_add_subscription_indexation',1);
+INSERT INTO migrations VALUES(913,'2027_11_17_100000_create_rebates_tables',1);
+INSERT INTO migrations VALUES(914,'2027_11_17_110000_create_events_tables',1);
+INSERT INTO migrations VALUES(915,'2027_11_17_120000_create_plm_tables',1);
+INSERT INTO migrations VALUES(916,'2027_11_18_100000_add_tenant_index_to_child_tables',1);
+INSERT INTO migrations VALUES(917,'2027_11_18_110000_make_tenant_id_nullable_on_late_tables',1);
+INSERT INTO migrations VALUES(918,'2027_11_19_100000_add_audit_columns_to_all_tables',1);
+INSERT INTO migrations VALUES(919,'2027_11_20_100000_add_frequency_and_quiet_hours_to_notifications',1);
+INSERT INTO migrations VALUES(920,'2027_11_20_110000_create_omnichannel_notification_tables',1);
+INSERT INTO migrations VALUES(921,'2027_11_21_100000_add_tracking_and_shipment_flow_to_delivery_notes',1);
+INSERT INTO migrations VALUES(922,'2027_11_22_000100_complete_tenant_columns_and_indexes',1);
+INSERT INTO migrations VALUES(923,'2027_11_22_100000_create_access_management_tables',1);
+INSERT INTO migrations VALUES(924,'2027_11_22_100000_extend_rebates_for_supplier_programs',1);
+INSERT INTO migrations VALUES(925,'2027_11_22_100100_add_blanket_thresholds_to_supplier_contracts',1);
+INSERT INTO migrations VALUES(926,'2027_11_23_100000_add_swiss_qr_bill_settings_and_invoice_qr_reference',1);
+INSERT INTO migrations VALUES(927,'2027_11_23_100000_create_cpq_lite_quoting_tables',1);
+INSERT INTO migrations VALUES(928,'2027_11_23_100000_create_field_service_preventive_and_digital_report_tables',1);
+INSERT INTO migrations VALUES(929,'2027_11_23_100000_create_portal_settings_and_login_challenges',1);
+INSERT INTO migrations VALUES(930,'2027_11_23_100000_create_vat_validation_logs_table',1);
+INSERT INTO migrations VALUES(931,'2027_11_24_100000_add_cross_border_customs_compliance',1);
+INSERT INTO migrations VALUES(932,'2027_11_24_100000_add_idempotency_to_bank_statement_lines',1);
+INSERT INTO migrations VALUES(933,'2027_11_25_090000_make_customs_tables_tenant_id_nullable',1);
+INSERT INTO migrations VALUES(934,'2027_11_25_100000_create_advanced_pricing_tables',1);
+INSERT INTO migrations VALUES(935,'2027_11_25_100000_create_vat_settlement_periods_table',1);
+INSERT INTO migrations VALUES(936,'2027_11_25_150000_upgrade_plm_mod168_tables',1);
+INSERT INTO migrations VALUES(937,'2027_12_01_000100_create_esm_maintenance_hour_bank_tables',1);
+INSERT INTO migrations VALUES(938,'2027_12_01_000200_make_customs_tenant_id_nullable',1);
+INSERT INTO migrations VALUES(939,'2027_12_02_000100_complete_audit_and_tenant_columns_on_late_tables',1);
+INSERT INTO migrations VALUES(940,'2027_12_03_000100_add_incoterm_to_invoices_table',1);
+INSERT INTO migrations VALUES(941,'2027_12_03_000100_complete_tenant_fks_and_enum_checks',1);
+INSERT INTO migrations VALUES(942,'2027_12_03_000100_create_blanket_agreements_and_sales_order_extensions',1);
+INSERT INTO migrations VALUES(943,'2027_12_03_000200_add_foreign_trade_fields_to_orders_contacts_and_tenants',1);
+INSERT INTO migrations VALUES(944,'2027_12_10_000100_create_fpa_documents_and_sdi_configuration_tables',1);
+INSERT INTO migrations VALUES(945,'2027_12_10_000100_extend_analytics_reporting_for_pivot_studio',1);
+INSERT INTO migrations VALUES(946,'2027_12_10_000200_add_simplified_and_vehicle_data_to_invoices',1);
+INSERT INTO migrations VALUES(947,'2027_12_10_100000_create_controlling_tables',1);
+INSERT INTO migrations VALUES(948,'2027_12_11_000100_add_sdi_optional_blocks_to_invoices_and_items',1);
+INSERT INTO migrations VALUES(949,'2027_12_11_000100_create_immutable_audit_trail',1);
+INSERT INTO migrations VALUES(950,'2027_12_12_000100_create_privacy_governance_tables',1);
+INSERT INTO migrations VALUES(951,'2027_12_13_000100_add_blind_indexes_to_contacts',1);
+INSERT INTO migrations VALUES(952,'2027_12_13_000100_add_minimum_contribution_to_enasarco_parameters',1);
+INSERT INTO migrations VALUES(953,'2027_12_13_000100_add_payment_method_to_payment_links',1);
+INSERT INTO migrations VALUES(954,'2027_12_13_000100_add_return_delivery_note_to_esm_rma_orders',1);
+INSERT INTO migrations VALUES(955,'2027_12_13_000100_create_digital_preservation_tables',1);
+INSERT INTO migrations VALUES(956,'2027_12_13_000200_create_offline_audit_entries_table',1);
+INSERT INTO migrations VALUES(957,'2027_12_14_000100_create_ai_forecasting_tables',1);
+INSERT INTO migrations VALUES(958,'2027_12_14_000100_create_copilot_tables',1);
+INSERT INTO migrations VALUES(959,'2027_12_14_000100_create_iam_tables',1);
+INSERT INTO migrations VALUES(960,'2027_12_15_000100_create_academy_tables',1);
+INSERT INTO migrations VALUES(961,'2027_12_15_000100_create_ocr_extraction_tables',1);
+INSERT INTO migrations VALUES(962,'2027_12_16_000100_create_ai_cognitive_tables',1);
+INSERT INTO migrations VALUES(963,'2027_12_16_000100_create_analytics_dss_tables',1);
+INSERT INTO migrations VALUES(964,'2027_12_16_000100_create_kpi_dashboard_tables',1);
+INSERT INTO migrations VALUES(965,'2027_12_17_000100_create_cpq_quote_tables',1);
+INSERT INTO migrations VALUES(966,'2027_12_17_000100_create_data_residency_tables',1);
+INSERT INTO migrations VALUES(967,'2027_12_17_000100_create_hse_tables',1);
+INSERT INTO migrations VALUES(968,'2027_12_17_000100_create_italian_payroll_preprocessing_tables',1);
+INSERT INTO migrations VALUES(969,'2027_12_17_000100_create_shift_planning_tables',1);
+INSERT INTO migrations VALUES(970,'2027_12_17_000100_extend_bom_management',1);
+INSERT INTO migrations VALUES(971,'2027_12_17_000100_extend_warehouse_locations_for_directed_putaway',1);
+INSERT INTO migrations VALUES(972,'2027_12_17_000100_upgrade_procurement_rfq_module_045',1);
+INSERT INTO migrations VALUES(973,'2027_12_17_000200_add_audit_columns_to_mfg_bom_co_products',1);
+INSERT INTO migrations VALUES(974,'2027_12_18_000100_create_hse_incident_photos_table',1);
+INSERT INTO migrations VALUES(975,'2027_12_18_000100_upgrade_purchase_requisitions_module_044',1);
+INSERT INTO migrations VALUES(976,'2027_12_19_000100_add_mes_integration_to_manufacturing',1);
+INSERT INTO migrations VALUES(977,'2027_12_19_000100_add_posting_uuid_to_mfg_operation_confirmations',1);
+INSERT INTO migrations VALUES(978,'2027_12_19_000100_create_mrp_planning_tables',1);
+INSERT INTO migrations VALUES(979,'2027_12_19_000100_extend_manufacturing_production_engineering',1);
+INSERT INTO migrations VALUES(980,'2027_12_19_000200_create_mfg_mes_integration_tables',1);
+INSERT INTO migrations VALUES(981,'2027_12_19_000300_add_mes_profile_to_mfg_machine_centers',1);
+INSERT INTO migrations VALUES(982,'2027_12_20_000100_create_accounting_templates_table',1);
+INSERT INTO migrations VALUES(983,'2027_12_20_000100_create_project_evm_profitability_tables',1);
+INSERT INTO migrations VALUES(984,'2027_12_20_000100_create_purchase_order_confirmation_dropship_tables',1);
+INSERT INTO migrations VALUES(985,'2027_12_20_000100_create_treasury_settlement_tables',1);
+INSERT INTO migrations VALUES(986,'2027_12_20_000200_create_year_end_closing_stages_table',1);
+INSERT INTO migrations VALUES(987,'2027_12_20_000300_add_audit_columns_to_gl_templates_and_closing_stages',1);
+INSERT INTO migrations VALUES(988,'2027_12_21_000100_add_helpdesk_sla_escalation_chains_and_ticket_time_billing',1);
+INSERT INTO migrations VALUES(989,'2027_12_21_000100_create_analytical_accounting_tables',1);
+INSERT INTO migrations VALUES(990,'2027_12_21_000100_create_artisanal_gelato_tables',1);
+INSERT INTO migrations VALUES(991,'2027_12_21_000100_extend_inventory_counting_abc_blind_multilevel',1);
+INSERT INTO migrations VALUES(992,'2027_12_22_000100_add_soft_deletes_to_esm_ticket_escalation_logs',1);
+INSERT INTO migrations VALUES(993,'2027_12_22_000100_create_esm_work_order_photos_table',1);
+INSERT INTO migrations VALUES(994,'2027_12_22_000200_add_billing_type_to_esm_work_orders',1);
+INSERT INTO migrations VALUES(995,'2027_12_22_000200_create_project_wbs_portfolio_tables',1);
+INSERT INTO migrations VALUES(996,'2027_12_23_000100_create_accounts_receivable_credit_tables',1);
+INSERT INTO migrations VALUES(997,'2027_12_23_000100_create_project_billing_contract_tables',1);
+INSERT INTO migrations VALUES(998,'2027_12_23_000100_create_resource_planning_tables',1);
+INSERT INTO migrations VALUES(999,'2027_12_24_000100_complete_audit_and_tenant_columns_on_recent_tables',1);
+INSERT INTO migrations VALUES(1000,'2027_12_24_000100_create_italian_vat_compliance_tables',1);
+INSERT INTO migrations VALUES(1001,'2027_12_25_000100_create_accounts_payable_tables',1);
+INSERT INTO migrations VALUES(1002,'2027_12_25_000100_create_swiss_vat_compliance_tables',1);
+INSERT INTO migrations VALUES(1003,'2027_12_26_000100_create_leave_management_mod074_tables',1);
+INSERT INTO migrations VALUES(1004,'2027_12_27_000100_add_competence_dates_and_extend_accruals_mod022',1);
+INSERT INTO migrations VALUES(1005,'2027_12_28_000100_create_receivable_provision_postings_table',1);
+INSERT INTO migrations VALUES(1006,'2027_12_29_000100_link_gelato_ingredients_to_inventory',1);
+INSERT INTO migrations VALUES(1007,'2027_12_30_000200_create_mfg_machine_signal_tables',1);
+INSERT INTO migrations VALUES(1008,'2027_12_31_000100_complete_audit_and_tenant_columns_on_vat_and_eam_tables',1);
+INSERT INTO migrations VALUES(1009,'2027_12_31_000100_create_agent_commissions_mod041_tables',1);
+INSERT INTO migrations VALUES(1010,'2027_12_31_000100_create_crm_sales_pipeline_tables',1);
+INSERT INTO migrations VALUES(1011,'2027_12_31_000100_create_invoice_matching_mod048_tables',1);
+INSERT INTO migrations VALUES(1012,'2027_12_31_000200_add_leading_tenant_indexes_to_accounts_payable_children',1);
+INSERT INTO migrations VALUES(1013,'2028_01_02_000100_create_marketing_automation_mod155_tables',1);
+INSERT INTO migrations VALUES(1014,'2028_01_03_000100_add_split_payment_to_passive_invoices',1);
+INSERT INTO migrations VALUES(1015,'2028_01_04_000100_create_cpq_configurator_mod230_tables',1);
+INSERT INTO migrations VALUES(1016,'2028_01_04_000100_create_electronic_signature_tables',1);
+INSERT INTO migrations VALUES(1017,'2028_01_04_000100_create_expense_management_mod075_tables',1);
+INSERT INTO migrations VALUES(1018,'2028_01_04_000100_create_liquidity_planning_tables',1);
+INSERT INTO migrations VALUES(1019,'2028_01_04_000100_enhance_chart_of_accounts_and_mappings_mod011',1);
+INSERT INTO migrations VALUES(1020,'2028_01_05_000100_create_debt_collection_mod014_tables',1);
+INSERT INTO migrations VALUES(1021,'2028_01_06_000100_create_budgeting_spend_control_mod019_tables',1);
+INSERT INTO migrations VALUES(1022,'2028_01_06_000100_create_gdo_trade_terms_mod231_tables',1);
+INSERT INTO migrations VALUES(1023,'2028_01_06_000100_create_intercompany_tables',1);
+INSERT INTO migrations VALUES(1024,'2028_01_06_000100_create_tender_management_mod169_tables',1);
+INSERT INTO migrations VALUES(1025,'2028_01_06_000200_create_passenger_transport_mod176_tables',1);
+INSERT INTO migrations VALUES(1026,'2028_01_07_000100_create_industrial_laundry_mod177_tables',1);
+INSERT INTO migrations VALUES(1027,'2028_01_07_000100_create_statutory_financials_mod167_tables',1);
+INSERT INTO migrations VALUES(1028,'2028_01_07_000200_create_corporate_conventions_mod358_tables',1);
+INSERT INTO migrations VALUES(1029,'2028_01_07_000200_create_customer_returns_reverse_logistics_mod232_tables',1);
+INSERT INTO migrations VALUES(1030,'2028_01_07_000300_create_van_selling_field_sales_mod233_tables',1);
+INSERT INTO migrations VALUES(1031,'2028_01_08_000100_create_customer_satisfaction_mod245_tables',1);
+INSERT INTO migrations VALUES(1032,'2028_01_08_000100_create_franchise_network_mod244_tables',1);
+INSERT INTO migrations VALUES(1033,'2028_01_09_000100_create_currency_fx_mod003_tables',1);
+INSERT INTO migrations VALUES(1034,'2028_01_09_000100_create_product_catalog_mod052_tables',1);
+INSERT INTO migrations VALUES(1035,'2028_01_09_000100_create_scheduled_erp_report_tables',1);
+INSERT INTO migrations VALUES(1036,'2028_01_09_000100_create_scim_groups_and_provisioning_logs',1);
+INSERT INTO migrations VALUES(1037,'2028_01_09_000100_extend_enterprise_audit_ledger_for_forensic_trail',1);
+INSERT INTO migrations VALUES(1038,'2028_01_09_000200_add_lockout_backoff_and_breached_password_check',1);
+INSERT INTO migrations VALUES(1039,'2028_01_09_000200_create_audit_ledger_forensic_tables',1);
+INSERT INTO migrations VALUES(1040,'2028_01_09_000300_add_advanced_mfa_tables',1);
+INSERT INTO migrations VALUES(1041,'2028_01_09_000400_add_sms_two_factor_columns',1);
+INSERT INTO migrations VALUES(1042,'2028_01_10_000100_create_data_migration_mod104_tables',1);
+INSERT INTO migrations VALUES(1043,'2028_01_10_000100_extend_workflow_for_approval_engine_mod006',1);
+INSERT INTO migrations VALUES(1044,'2028_01_11_000100_create_fiduciary_portal_mod032_tables',1);
+INSERT INTO migrations VALUES(1045,'2028_01_12_000100_add_swiss_iso20022_columns_mod282',1);
+INSERT INTO migrations VALUES(1046,'2028_01_12_000100_create_distribution_drp_tables',1);
+INSERT INTO migrations VALUES(1047,'2028_01_12_000100_create_subcontracting_mod065_tables',1);
+INSERT INTO migrations VALUES(1048,'2028_01_12_000100_create_swiss_ebill_tables',1);
+INSERT INTO migrations VALUES(1049,'2028_01_13_000100_create_down_payments_mod203_tables',1);
+INSERT INTO migrations VALUES(1050,'2028_01_13_000100_create_foreign_vat_refund_mod227_tables',1);
+INSERT INTO migrations VALUES(1051,'2028_01_14_000100_create_green_care_mod126_tables',1);
+INSERT INTO migrations VALUES(1052,'2028_01_14_000100_create_observability_mod202_tables',1);
+INSERT INTO migrations VALUES(1053,'2028_01_15_000100_create_esterometro_mod027_tables',1);
+INSERT INTO migrations VALUES(1054,'2028_01_16_000100_create_bonded_warehouses_mod353_tables',1);
+INSERT INTO migrations VALUES(1055,'2028_01_16_000100_create_crisis_monitoring_mod357_tables',1);
+INSERT INTO migrations VALUES(1056,'2028_01_16_000100_create_time_travel_mod354_tables',1);
+INSERT INTO migrations VALUES(1057,'2028_01_16_000100_create_withholding_recipients_mod356_tables',1);
+INSERT INTO migrations VALUES(1058,'2028_01_17_000100_create_adventure_parks_mod299_tables',1);
+INSERT INTO migrations VALUES(1059,'2028_01_17_000100_create_beekeeping_mod296_tables',1);
+INSERT INTO migrations VALUES(1060,'2028_01_17_000100_create_dairy_cheese_mod298_tables',1);
+INSERT INTO migrations VALUES(1061,'2028_01_17_000100_create_olive_mill_mod297_tables',1);
+INSERT INTO migrations VALUES(1062,'2028_01_18_000100_create_localization_engine_tables',1);
+INSERT INTO migrations VALUES(1063,'2028_01_18_000100_create_ski_school_mod286_tables',1);
+INSERT INTO migrations VALUES(1064,'2028_01_19_000100_create_electronics_repair_mod396_tables',1);
+INSERT INTO migrations VALUES(1065,'2028_01_19_000100_create_equine_vertical_mod377_tables',1);
+INSERT INTO migrations VALUES(1066,'2028_01_19_000100_create_eyewear_mod378_tables',1);
+INSERT INTO migrations VALUES(1067,'2028_01_19_000100_create_solar_om_mod397_tables',1);
+INSERT INTO migrations VALUES(1068,'2028_01_20_000100_create_cutting_optimizer_mod359_tables',1);
+INSERT INTO migrations VALUES(1069,'2028_01_20_000100_create_notary_vertical_mod361_tables',1);
+INSERT INTO migrations VALUES(1070,'2028_01_20_000100_create_pool_wellness_mod362_tables',1);
+INSERT INTO migrations VALUES(1071,'2028_01_20_000100_create_statistical_surveys_mod360_tables',1);
+INSERT INTO migrations VALUES(1072,'2028_01_21_000100_create_wms_wave_picking_mod056_tables',1);
+INSERT INTO migrations VALUES(1073,'2028_01_21_000100_enhance_lot_serial_traceability_mod053_tables',1);
+INSERT INTO migrations VALUES(1074,'2028_01_22_000100_create_nutrition_practice_mod270_tables',1);
+INSERT INTO migrations VALUES(1075,'2028_01_25_000100_create_wms_enterprise_load_units_and_dispatch_tables',1);
+INSERT INTO migrations VALUES(1076,'2028_01_26_000100_add_conditional_access_to_tenant_security_policies',1);
+INSERT INTO migrations VALUES(1077,'2028_01_26_000100_add_leading_tenant_indexes_to_late_module_tables',1);
+INSERT INTO migrations VALUES(1078,'2028_01_26_000100_create_association_nonprofit_mod107_tables',1);
+INSERT INTO migrations VALUES(1079,'2028_01_26_000100_create_attendance_tracking_mod072_tables',1);
+INSERT INTO migrations VALUES(1080,'2028_01_26_000100_create_outpatient_surgery_clinic_mod309_tables',1);
+INSERT INTO migrations VALUES(1081,'2028_01_26_000100_create_pagopa_ebill_hub_tables',1);
+INSERT INTO migrations VALUES(1082,'2028_01_26_000100_create_siem_access_logs_mod113_tables',1);
+INSERT INTO migrations VALUES(1083,'2028_01_26_000100_create_university_sis_mod400_tables',1);
+INSERT INTO migrations VALUES(1084,'2028_01_26_000100_create_wms_scanning_mod055_tables',1);
+INSERT INTO migrations VALUES(1085,'2028_01_26_000200_create_push_approval_requests_table',1);
+INSERT INTO migrations VALUES(1086,'2028_01_26_000200_make_tenant_id_nullable_on_late_module_tables',1);
+INSERT INTO migrations VALUES(1087,'2028_01_26_000300_complete_audit_columns_on_late_module_tables',1);
+INSERT INTO migrations VALUES(1088,'2028_01_27_000100_widen_withholding_lines_unique_to_reason',1);
+INSERT INTO migrations VALUES(1089,'2028_01_28_000100_create_certified_mail_nlp_gateway_mod306_tables',1);
+INSERT INTO migrations VALUES(1090,'2028_01_28_000100_create_msp_software_house_mod281_tables',1);
+INSERT INTO migrations VALUES(1091,'2028_01_28_000100_create_private_security_vigilance_mod282_tables',1);
+INSERT INTO migrations VALUES(1092,'2028_01_29_000100_create_conversational_portal_ai_bot_mod307_tables',1);
+INSERT INTO migrations VALUES(1093,'2028_01_30_000100_create_clm_contract_lifecycle_mod098_tables',1);
+INSERT INTO migrations VALUES(1094,'2028_01_30_000100_create_mps_tables',1);
+INSERT INTO migrations VALUES(1095,'2028_01_30_000100_create_project_weekly_timesheets_timers_and_expense_reports_mod080_tables',1);
+INSERT INTO migrations VALUES(1096,'2028_02_01_000100_create_shelf_life_fefo_mod054_tables',1);
+INSERT INTO migrations VALUES(1097,'2028_01_26_000100_create_dangerous_goods_mod236_tables',2);
+INSERT INTO migrations VALUES(1098,'2028_02_02_000100_create_consignment_stock_mod186_tables',2);
+INSERT INTO migrations VALUES(1099,'2028_01_26_000100_create_supplier_catalog_mod205_tables',3);
+INSERT INTO migrations VALUES(1100,'2028_02_02_000100_create_packaging_environmental_mod151_tables',3);
+INSERT INTO migrations VALUES(1101,'2027_07_01_000001_create_hcm_employee_dossier_tables',4);
+INSERT INTO migrations VALUES(1102,'2028_02_01_000101_extend_sp_document_requirements_for_qualification',4);
+INSERT INTO migrations VALUES(1103,'2028_02_01_000102_create_sp_compliance_overrides_table',4);
+INSERT INTO migrations VALUES(1104,'2028_02_01_000103_create_supplier_portal_users_and_sessions_tables',4);
+INSERT INTO migrations VALUES(1105,'2028_02_02_000100_create_sp_order_change_proposal_tables',4);
+INSERT INTO migrations VALUES(1106,'2028_02_02_000200_create_sp_asn_tables',4);
+INSERT INTO migrations VALUES(1107,'2028_02_03_000100_create_sp_vendor_rating_tables',4);
+INSERT INTO migrations VALUES(1108,'2028_02_04_000100_create_self_billing_tables',4);
+INSERT INTO migrations VALUES(1109,'2028_02_05_000100_create_tax_payment_compliance_mod165_tables',5);
+INSERT INTO migrations VALUES(1110,'2028_02_07_000100_create_universal_bank_statement_import_mod210_tables',5);
