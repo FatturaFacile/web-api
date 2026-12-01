@@ -21,6 +21,9 @@ final class SupplierOrderCollaborationFrontendTranslations
     public static function definitions(): array
     {
         return [
+            // Back office additions (issue #453, frontend back office screens).
+            'SUPPLIER_ORDERS.ASN.RECEIPT_LINKED_OK' => ['Entrata merci collegata all’avviso.', 'Goods receipt linked to the notice.', 'Wareneingang mit dem Avis verknüpft.', 'Réception liée à l’avis.'],
+            'SUPPLIER_ORDERS.ASN.RECEIVING_STARTED_OK' => ['Ricevimento avviato.', 'Receiving started.', 'Wareneingang gestartet.', 'Réception démarrée.'],
             'SUPPLIER_ORDERS.NAV.ORDERS' => ['Ordini di acquisto', 'Purchase orders', 'Bestellungen', 'Commandes d’achat'],
             'SUPPLIER_ORDERS.NAV.PROPOSALS' => ['Proposte di modifica', 'Change proposals', 'Änderungsvorschläge', 'Propositions de modification'],
             'SUPPLIER_ORDERS.NAV.ASNS' => ['Avvisi di spedizione', 'Shipping notices', 'Lieferavise', 'Avis d’expédition'],

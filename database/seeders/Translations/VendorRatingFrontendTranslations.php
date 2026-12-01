@@ -20,6 +20,8 @@ final class VendorRatingFrontendTranslations
     public static function definitions(): array
     {
         return [
+            // Back office additions (issue #453, frontend back office screens).
+            'VENDOR_RATING.FILTER.SORT_BY' => ['Ordina per', 'Sort by', 'Sortieren nach', 'Trier par'],
             'VENDOR_RATING.PAGE.TITLE' => ['Valutazione fornitori', 'Vendor rating', 'Lieferantenbewertung', 'Évaluation des fournisseurs'],
             'VENDOR_RATING.PAGE.SUBTITLE' => ['Valutazione automatica ISO 9001 su consegne, qualità, prezzo e conformità', 'Automated ISO 9001 rating of delivery, quality, price and compliance', 'Automatische ISO-9001-Bewertung von Lieferung, Qualität, Preis und Compliance', 'Évaluation automatique ISO 9001 de la livraison, de la qualité, du prix et de la conformité'],
             'VENDOR_RATING.DASHBOARD.TITLE' => ['Cruscotto valutazione fornitori', 'Vendor rating dashboard', 'Dashboard Lieferantenbewertung', 'Tableau de bord de l’évaluation des fournisseurs'],

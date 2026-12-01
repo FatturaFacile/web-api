@@ -19,6 +19,18 @@ final class SelfBillingFrontendTranslations
     public static function definitions(): array
     {
         return [
+            // Back office additions (issue #453, frontend back office screens).
+            'SELF_BILLING.FIELD.ACCEPTANCE_SOURCE' => ['Tipo di accettazione', 'Type of acceptance', 'Art der Zustimmung', 'Type d’acceptation'],
+            'SELF_BILLING.FIELD.SDI_SENT_AT' => ['Inviato a SDI il', 'Sent to SDI on', 'An SDI gesendet am', 'Envoyé au SDI le'],
+            'SELF_BILLING.LANGUAGE.IT' => ['Italiano', 'Italian', 'Italienisch', 'Italien'],
+            'SELF_BILLING.LANGUAGE.DE' => ['Tedesco', 'German', 'Deutsch', 'Allemand'],
+            'SELF_BILLING.LANGUAGE.FR' => ['Francese', 'French', 'Französisch', 'Français'],
+            'SELF_BILLING.LANGUAGE.EN' => ['Inglese', 'English', 'Englisch', 'Anglais'],
+            'SELF_BILLING.LANGUAGE_DEFAULT' => ['Lingua del fornitore', 'Language of the supplier', 'Sprache des Lieferanten', 'Langue du fournisseur'],
+            'SELF_BILLING.MESSAGE.ACTION_DONE' => ['Operazione eseguita.', 'Done.', 'Vorgang ausgeführt.', 'Opération effectuée.'],
+            'SELF_BILLING.MESSAGE.AGREEMENT_SAVED' => ['Accordo salvato.', 'Agreement saved.', 'Vereinbarung gespeichert.', 'Accord enregistré.'],
+            'SELF_BILLING.MESSAGE.AGREEMENT_DELETED' => ['Accordo eliminato.', 'Agreement deleted.', 'Vereinbarung gelöscht.', 'Accord supprimé.'],
+            'SELF_BILLING.MESSAGE.DELETE_CONFIRM' => ['Eliminare l’accordo in bozza?', 'Delete the draft agreement?', 'Entwurf der Vereinbarung löschen?', 'Supprimer l’accord en brouillon ?'],
             'SELF_BILLING.TITLE' => ['Fatturazione per conto del fornitore', 'Self-billing on behalf of the supplier', 'Gutschriftsverfahren im Namen des Lieferanten', 'Facturation pour le compte du fournisseur'],
             'SELF_BILLING.NAV.AGREEMENTS' => ['Accordi di autofatturazione', 'Self-billing agreements', 'Gutschriftsvereinbarungen', 'Conventions de facturation pour compte'],
             'SELF_BILLING.NAV.RUNS' => ['Run di fatturazione', 'Billing runs', 'Abrechnungsläufe', 'Traitements de facturation'],

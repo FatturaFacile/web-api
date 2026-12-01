@@ -152,6 +152,24 @@ final class SupplierQualificationFrontendTranslations
     private static function screens(): array
     {
         return [
+            // Back office additions (issue #453, frontend back office screens).
+            'SUPPLIER_QUALIFICATION.DOSSIER.OPEN' => ['Apri dossier', 'Open dossier', 'Dossier öffnen', 'Ouvrir le dossier'],
+            'SUPPLIER_QUALIFICATION.DOSSIER.NO_SUPPLIERS' => ['Nessun fornitore corrisponde ai filtri.', 'No supplier matches the filters.', 'Kein Lieferant entspricht den Filtern.', 'Aucun fournisseur ne correspond aux filtres.'],
+            'SUPPLIER_QUALIFICATION.DOSSIER.REVIEW' => ['Verifica', 'Review', 'Prüfen', 'Vérifier'],
+            'SUPPLIER_QUALIFICATION.DOSSIER.TAB_DOCUMENTS' => ['Documenti', 'Documents', 'Dokumente', 'Documents'],
+            'SUPPLIER_QUALIFICATION.DOSSIER.DECIDED_OK' => ['Decisione sul documento registrata.', 'Decision on the document recorded.', 'Entscheidung zum Dokument erfasst.', 'Décision sur le document enregistrée.'],
+            'SUPPLIER_QUALIFICATION.DOSSIER.NO_PREVIEW' => ['Anteprima non disponibile per questo tipo di file: scarica il documento.', 'No preview for this file type: download the document.', 'Für diesen Dateityp ist keine Vorschau verfügbar: Dokument herunterladen.', 'Aucun aperçu pour ce type de fichier : téléchargez le document.'],
+            'SUPPLIER_QUALIFICATION.DOSSIER.PREVIEW_FAILED' => ['Impossibile caricare il file.', 'The file could not be loaded.', 'Die Datei konnte nicht geladen werden.', 'Le fichier n’a pas pu être chargé.'],
+            'SUPPLIER_QUALIFICATION.DOSSIER.REASON_REQUIRED' => ['Indica il motivo del rifiuto: il fornitore lo vedrà.', 'Give the reason for the rejection: the supplier will see it.', 'Geben Sie den Ablehnungsgrund an: Der Lieferant sieht ihn.', 'Indiquez le motif du refus : le fournisseur le verra.'],
+            'SUPPLIER_QUALIFICATION.DOSSIER.HISTORY_EMPTY' => ['Nessuna versione precedente.', 'No earlier version.', 'Keine frühere Version.', 'Aucune version précédente.'],
+            'SUPPLIER_QUALIFICATION.OVERRIDE.EMPTY' => ['Nessuna deroga di emergenza.', 'No emergency override.', 'Keine Notfall-Ausnahme.', 'Aucune dérogation d’urgence.'],
+            'SUPPLIER_QUALIFICATION.OVERRIDE.USES' => ['Utilizzi', 'Uses', 'Verwendungen', 'Utilisations'],
+            'SUPPLIER_QUALIFICATION.OVERRIDE.GRANTED_OK' => ['Deroga concessa.', 'Override granted.', 'Ausnahme erteilt.', 'Dérogation accordée.'],
+            'SUPPLIER_QUALIFICATION.OVERRIDE.REVOKED_OK' => ['Deroga revocata.', 'Override revoked.', 'Ausnahme widerrufen.', 'Dérogation révoquée.'],
+            'SUPPLIER_QUALIFICATION.PORTAL.USERS.EMPTY' => ['Nessun utente del portale.', 'No portal user.', 'Keine Portalbenutzer.', 'Aucun utilisateur du portail.'],
+            'SUPPLIER_QUALIFICATION.PORTAL.USERS.INVITED_OK' => ['Invito inviato.', 'Invitation sent.', 'Einladung gesendet.', 'Invitation envoyée.'],
+            'SUPPLIER_QUALIFICATION.PORTAL.USERS.SENT_OK' => ['Invito inviato di nuovo.', 'Invitation sent again.', 'Einladung erneut gesendet.', 'Invitation renvoyée.'],
+            'SUPPLIER_QUALIFICATION.PORTAL.USERS.UPDATED_OK' => ['Utente aggiornato.', 'User updated.', 'Benutzer aktualisiert.', 'Utilisateur mis à jour.'],
             'SUPPLIER_QUALIFICATION.STATUS.APPROVED' => ['Approvato', 'Approved', 'Genehmigt', 'Approuvé'],
             'SUPPLIER_QUALIFICATION.STATUS.PENDING_REVIEW' => ['In verifica', 'Pending review', 'In Prüfung', 'En cours de vérification'],
             'SUPPLIER_QUALIFICATION.STATUS.REJECTED' => ['Rifiutato', 'Rejected', 'Abgelehnt', 'Refusé'],

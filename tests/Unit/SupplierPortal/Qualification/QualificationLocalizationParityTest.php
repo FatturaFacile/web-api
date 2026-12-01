@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Database\Seeders\Translations\SelfBillingFrontendTranslations;
+use Database\Seeders\Translations\SupplierAreaFrontendTranslations;
 use Database\Seeders\Translations\SupplierOrderCollaborationFrontendTranslations;
 use Database\Seeders\Translations\SupplierQualificationFrontendTranslations;
 use Database\Seeders\Translations\VendorRatingFrontendTranslations;
@@ -135,6 +136,37 @@ test('every error code of the backend dictionary can be shown by the frontend', 
     }
 
     expect($frontend)->toHaveKey('SUPPLIER_QUALIFICATION.ERROR.supplier_compliance_blocked');
+});
+
+test('the supplier area dictionary is filled in the four locales, with the same placeholders and no key prefixing another', function (): void {
+    $definitions = SupplierAreaFrontendTranslations::definitions();
+
+    expect($definitions)->not->toBeEmpty();
+
+    foreach ($definitions as $key => $tuple) {
+        expect($key)->toStartWith('SUPPLIER_AREA.')->and($tuple)->toHaveCount(4);
+
+        foreach ($tuple as $index => $text) {
+            expect(trim($text))->not->toBe('', "{$key}[{$index}] is empty")
+                ->and(sqPlaceholders($text, '/\{\{[a-z_]+\}\}/'))->toBe(sqPlaceholders($tuple[1], '/\{\{[a-z_]+\}\}/'), "{$key}[{$index}] placeholders");
+        }
+
+        foreach (array_keys($definitions) as $other) {
+            expect(str_starts_with($other, $key.'.'))->toBeFalse("{$key} is a prefix of {$other}");
+        }
+    }
+
+    $keys = array_keys(SupplierAreaFrontendTranslations::all('en'));
+
+    foreach (['it', 'de', 'fr'] as $locale) {
+        expect(array_keys(SupplierAreaFrontendTranslations::all($locale)))->toBe($keys);
+    }
+
+    expect(fn () => SupplierAreaFrontendTranslations::all('es'))->toThrow(InvalidArgumentException::class);
+
+    foreach ([SupplierQualificationFrontendTranslations::class, SupplierOrderCollaborationFrontendTranslations::class, VendorRatingFrontendTranslations::class, SelfBillingFrontendTranslations::class] as $class) {
+        expect(array_intersect(array_keys($definitions), array_keys($class::definitions())))->toBe([]);
+    }
 });
 
 test('the frontend dictionary does not overlap with the other supplier portal parts', function (): void {
