@@ -154,6 +154,7 @@
             "Modules\\DangerousGoods\\": "modules/98_DangerousGoods/src/",
             "Modules\\PackagingCompliance\\": "modules/99_PackagingCompliance/src/",
             "Modules\\ConsignmentStock\\": "modules/99_ConsignmentStock/src/",
+            "Modules\\MultiBranch\\": "modules/99_MultiBranch/src/",
             "Modules\\TaxPaymentCompliance\\": "modules/100_TaxPaymentCompliance/src/",
             "Modules\\SwissVat\\": "modules/75_SwissVat/src/",
             "Modules\\LeaveManagement\\": "modules/76_LeaveManagement/src/",
