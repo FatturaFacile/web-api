@@ -5038,6 +5038,7 @@ final class EnglishFrontendTranslations
             'RES.A.payment_link' => 'Payment link',
             'RES.A.performance' => 'Performance',
             'RES.A.poll_channel' => 'Poll now',
+            'RES.A.test_channel' => 'Test connection',
             'RES.A.poll_now' => 'Poll now',
             'RES.A.post' => 'Post',
             'RES.A.post_to_ledger' => 'Post to ledger',
