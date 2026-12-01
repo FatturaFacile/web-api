@@ -11,6 +11,7 @@ use App\Services\Sales\DocumentNumberingService;
 use App\Services\Sales\DocumentTotalsCalculator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\Procurement\Contracts\SupplierComplianceGateInterface;
 use Modules\Procurement\Models\PurchaseOrder as ProcurementOrder;
 use Modules\Procurement\Services\ProcurementApprovalService;
 
@@ -95,6 +96,7 @@ class SavePurchaseOrder
         }
 
         PurchaseOrderStatus::assertTransition($status, PurchaseOrderStatus::Sent);
+        app(SupplierComplianceGateInterface::class)->assertCanReceivePurchaseOrder((string) $order->tenant_id, (string) $order->supplier_id);
         $order->update(['status' => PurchaseOrderStatus::Sent->value]);
         $this->events->record($order, 'confirmed');
 

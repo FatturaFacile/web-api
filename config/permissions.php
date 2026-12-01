@@ -212,7 +212,7 @@ return [
         // AI Inbox and OCR extraction (Mod 092). ocr_inbox: the finance team reviews and confirms extracted documents;
         // ocr_capture: every member may send a receipt photo from the app; ocr_settings: owners and admins choose the OCR engine.
         'ocr_inbox' => [
-            'read' => [...$financeReaders, 'purchasing', 'procurement_manager'],
+            'read' => [...$financeReaders, 'purchasing', 'procurement_manager', 'quality'],
             'write' => $finance,
             'grants' => ['read' => ['ocr_inbox.view', 'ocr_inbox.*'], 'write' => ['ocr_inbox.review', 'ocr_inbox.*']],
         ],
@@ -410,10 +410,12 @@ return [
         ],
         // Supplier onboarding, qualification and bank detail changes: purchasing and finance staff only. Approving a
         // bank detail change is reserved by the policy to owners, administrators, accountants and members granted
-        // supplier_portal.bank_approve; the requester never approves their own request.
+        // supplier_portal.bank_approve; the requester never approves their own request. Quality managers review the
+        // compliance dossier of the suppliers. Emergency overrides of the compliance block (supplier_portal.compliance_override)
+        // are reserved by the policy to owners, administrators and procurement managers.
         'supplier_portal' => [
-            'read' => [...$financeReaders, 'purchasing', 'procurement_manager'],
-            'write' => [...$finance, 'purchasing', 'procurement_manager'],
+            'read' => [...$financeReaders, 'purchasing', 'procurement_manager', 'quality'],
+            'write' => [...$finance, 'purchasing', 'procurement_manager', 'quality'],
         ],
         // Lease accounting (IFRS 16, OIC, Swiss GAAP FER): right-of-use assets and lease liabilities are ledger data,
         // so the module is for finance only; the read-only accountant reads it and never writes.

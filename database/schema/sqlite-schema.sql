@@ -14141,6 +14141,26 @@ CREATE TABLE "hr_employees"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "legal_entity_id" varchar,
+  "tax_residency_country" varchar,
+  "domicile_address" varchar,
+  "domicile_postal_code" varchar,
+  "domicile_city" varchar,
+  "domicile_municipality_code" varchar,
+  "is_within_20km_border_zone" tinyint(1) not null default '0',
+  "marital_status" varchar,
+  "dependent_children_count" integer not null default '0',
+  "swiss_ahv_number" text,
+  "swiss_ahv_hash" varchar,
+  "italian_codice_fiscale" text,
+  "italian_cf_hash" varchar,
+  "iban" text,
+  "iban_hash" varchar,
+  "bic_swift" varchar,
+  "bank_name" varchar,
+  "medical_fitness_notes" text,
+  "disciplinary_notes" text,
+  "emergency_contact_encrypted" text,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   foreign key("department_id") references "hr_departments"("id") on delete set null on update no action,
   foreign key("team_id") references "hr_teams"("id") on delete set null on update no action,
@@ -14202,6 +14222,22 @@ CREATE TABLE "hr_employment_contracts"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "instalments_count" integer not null default '13',
+  "monthly_gross_salary" text,
+  "work_location" varchar,
+  "termination_date" date,
+  "termination_reason" varchar,
+  "ch_withholding_tax_applicable" tinyint(1) not null default '0',
+  "ch_quellensteuer_tariff_code" varchar,
+  "ch_bvg_lpp_plan" varchar,
+  "ch_uvg_laa_category" varchar,
+  "ch_ktg_ijm_rate" numeric,
+  "it_ccnl_name" varchar,
+  "it_ccnl_level" varchar,
+  "it_tfr_destination" varchar,
+  "it_inps_matricola" varchar,
+  "it_inail_pat_code" varchar,
+  "it_irpef_municipal_surcharge_rate" numeric,
   foreign key("employee_id") references "hr_employees"("id") on delete cascade on update no action,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
@@ -30826,6 +30862,13 @@ CREATE TABLE "sp_document_requirements"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "criticality" varchar not null default 'WARNING',
+  "supplier_category_id" varchar,
+  "legal_reference" varchar,
+  "issuing_authority" varchar,
+  "alert_thresholds" text,
+  "name_key" varchar,
+  "description_key" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
@@ -30864,6 +30907,10 @@ CREATE TABLE "sp_document_submissions"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "expired_at" datetime,
+  "reviewer_notes" text,
+  "file_sha256" varchar,
+  "superseded_by_id" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("requirement_id") references "sp_document_requirements"("id") on delete cascade,
   primary key("id")
@@ -70470,6 +70517,930 @@ CREATE INDEX "pkg_notice_document_idx" on "environmental_document_notices"(
   "document_type",
   "document_id"
 );
+CREATE INDEX "hr_employees_legal_entity_id_index" on "hr_employees"(
+  "legal_entity_id"
+);
+CREATE INDEX "hr_employees_tax_residency_country_index" on "hr_employees"(
+  "tax_residency_country"
+);
+CREATE INDEX "hr_employees_domicile_municipality_code_index" on "hr_employees"(
+  "domicile_municipality_code"
+);
+CREATE INDEX "hr_employees_is_within_20km_border_zone_index" on "hr_employees"(
+  "is_within_20km_border_zone"
+);
+CREATE INDEX "hr_employees_swiss_ahv_hash_index" on "hr_employees"(
+  "swiss_ahv_hash"
+);
+CREATE INDEX "hr_employees_italian_cf_hash_index" on "hr_employees"(
+  "italian_cf_hash"
+);
+CREATE INDEX "hr_employees_iban_hash_index" on "hr_employees"("iban_hash");
+CREATE TABLE "border_municipalities"(
+  "id" varchar not null,
+  "istat_code" varchar not null,
+  "municipality_name" varchar not null,
+  "province_code" varchar not null,
+  "canton_code" varchar not null,
+  "is_within_20km" tinyint(1) not null default '1',
+  "agreement_list_version" varchar not null default '2024',
+  "created_at" datetime,
+  "updated_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "border_municipalities_istat_code_unique" on "border_municipalities"(
+  "istat_code"
+);
+CREATE INDEX "border_municipalities_municipality_name_index" on "border_municipalities"(
+  "municipality_name"
+);
+CREATE INDEX "border_municipalities_province_code_index" on "border_municipalities"(
+  "province_code"
+);
+CREATE INDEX "border_municipalities_canton_code_index" on "border_municipalities"(
+  "canton_code"
+);
+CREATE INDEX "border_municipalities_is_within_20km_index" on "border_municipalities"(
+  "is_within_20km"
+);
+CREATE TABLE "employee_dossier_history"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "employee_id" varchar not null,
+  "contract_id" varchar,
+  "change_type" varchar not null,
+  "effective_date" date not null,
+  "recorded_at" datetime not null,
+  "recorded_by_user_id" varchar,
+  "previous_snapshot_encrypted" text,
+  "new_snapshot_encrypted" text,
+  "reason" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "employee_dossier_history_tenant_id_index" on "employee_dossier_history"(
+  "tenant_id"
+);
+CREATE INDEX "employee_dossier_history_employee_id_index" on "employee_dossier_history"(
+  "employee_id"
+);
+CREATE INDEX "employee_dossier_history_contract_id_index" on "employee_dossier_history"(
+  "contract_id"
+);
+CREATE INDEX "employee_dossier_history_change_type_index" on "employee_dossier_history"(
+  "change_type"
+);
+CREATE INDEX "employee_dossier_history_effective_date_index" on "employee_dossier_history"(
+  "effective_date"
+);
+CREATE INDEX "employee_dossier_history_recorded_at_index" on "employee_dossier_history"(
+  "recorded_at"
+);
+CREATE INDEX "employee_dossier_history_recorded_by_user_id_index" on "employee_dossier_history"(
+  "recorded_by_user_id"
+);
+CREATE TABLE "swiss_work_permit_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "employee_id" varchar not null,
+  "permit_type" varchar not null,
+  "permit_number" text,
+  "issuing_canton" varchar,
+  "issue_date" date,
+  "permit_expiry_date" date,
+  "renewal_submitted_at" date,
+  "cross_border_regime" varchar not null default 'NotApplicable',
+  "first_cross_border_employment_date" date,
+  "weekly_return_confirmed" tinyint(1) not null default '0',
+  "weekly_return_last_verified_at" date,
+  "remote_work_days_cap_percent" numeric not null default '25',
+  "annual_working_days_baseline" integer not null default '220',
+  "remote_work_days_used_ytd" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "swiss_work_permit_profiles_tenant_id_index" on "swiss_work_permit_profiles"(
+  "tenant_id"
+);
+CREATE UNIQUE INDEX "swiss_work_permit_profiles_employee_id_unique" on "swiss_work_permit_profiles"(
+  "employee_id"
+);
+CREATE INDEX "swiss_work_permit_profiles_permit_type_index" on "swiss_work_permit_profiles"(
+  "permit_type"
+);
+CREATE INDEX "swiss_work_permit_profiles_issuing_canton_index" on "swiss_work_permit_profiles"(
+  "issuing_canton"
+);
+CREATE INDEX "swiss_work_permit_profiles_permit_expiry_date_index" on "swiss_work_permit_profiles"(
+  "permit_expiry_date"
+);
+CREATE INDEX "swiss_work_permit_profiles_cross_border_regime_index" on "swiss_work_permit_profiles"(
+  "cross_border_regime"
+);
+CREATE TABLE "employee_remote_work_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "employee_id" varchar not null,
+  "work_date" date not null,
+  "day_fraction" numeric not null default '1',
+  "source" varchar not null default 'manual',
+  "notes" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "employee_remote_work_logs_tenant_id_index" on "employee_remote_work_logs"(
+  "tenant_id"
+);
+CREATE INDEX "employee_remote_work_logs_employee_id_index" on "employee_remote_work_logs"(
+  "employee_id"
+);
+CREATE INDEX "employee_remote_work_logs_work_date_index" on "employee_remote_work_logs"(
+  "work_date"
+);
+CREATE TABLE "payslip_split_batches"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "legal_entity_id" varchar,
+  "uploaded_by_user_id" varchar,
+  "original_filename" varchar not null,
+  "storage_disk" varchar not null default 'local',
+  "document_type" varchar not null,
+  "period_year" integer not null,
+  "period_month" integer,
+  "total_pages" integer not null default '0',
+  "matched_pages" integer not null default '0',
+  "unmatched_pages" integer not null default '0',
+  "status" varchar not null default 'processing',
+  "unmatched_pages_report" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "payslip_split_batches_tenant_id_index" on "payslip_split_batches"(
+  "tenant_id"
+);
+CREATE INDEX "payslip_split_batches_legal_entity_id_index" on "payslip_split_batches"(
+  "legal_entity_id"
+);
+CREATE INDEX "payslip_split_batches_uploaded_by_user_id_index" on "payslip_split_batches"(
+  "uploaded_by_user_id"
+);
+CREATE INDEX "payslip_split_batches_document_type_index" on "payslip_split_batches"(
+  "document_type"
+);
+CREATE INDEX "payslip_split_batches_period_year_index" on "payslip_split_batches"(
+  "period_year"
+);
+CREATE INDEX "payslip_split_batches_period_month_index" on "payslip_split_batches"(
+  "period_month"
+);
+CREATE INDEX "payslip_split_batches_status_index" on "payslip_split_batches"(
+  "status"
+);
+CREATE TABLE "employee_document_deliveries"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "employee_id" varchar not null,
+  "batch_id" varchar,
+  "document_type" varchar not null,
+  "period_year" integer not null,
+  "period_month" integer,
+  "file_path" varchar not null,
+  "file_hash_sha256" varchar not null,
+  "file_size_bytes" integer not null default '0',
+  "matched_identifier_type" varchar not null default 'manual',
+  "published_at" datetime,
+  "viewed_at" datetime,
+  "viewed_ip" varchar,
+  "viewed_user_agent" varchar,
+  "downloaded_at" datetime,
+  "downloaded_ip" varchar,
+  "downloaded_user_agent" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "employee_document_deliveries_tenant_id_index" on "employee_document_deliveries"(
+  "tenant_id"
+);
+CREATE INDEX "employee_document_deliveries_employee_id_index" on "employee_document_deliveries"(
+  "employee_id"
+);
+CREATE INDEX "employee_document_deliveries_batch_id_index" on "employee_document_deliveries"(
+  "batch_id"
+);
+CREATE INDEX "employee_document_deliveries_document_type_index" on "employee_document_deliveries"(
+  "document_type"
+);
+CREATE INDEX "employee_document_deliveries_period_year_index" on "employee_document_deliveries"(
+  "period_year"
+);
+CREATE INDEX "employee_document_deliveries_period_month_index" on "employee_document_deliveries"(
+  "period_month"
+);
+CREATE INDEX "employee_document_deliveries_published_at_index" on "employee_document_deliveries"(
+  "published_at"
+);
+CREATE TABLE "employee_document_access_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "delivery_id" varchar not null,
+  "employee_id" varchar not null,
+  "actor_user_id" varchar,
+  "action" varchar not null,
+  "ip_address" varchar,
+  "user_agent" varchar,
+  "occurred_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "employee_document_access_logs_tenant_id_index" on "employee_document_access_logs"(
+  "tenant_id"
+);
+CREATE INDEX "employee_document_access_logs_delivery_id_index" on "employee_document_access_logs"(
+  "delivery_id"
+);
+CREATE INDEX "employee_document_access_logs_employee_id_index" on "employee_document_access_logs"(
+  "employee_id"
+);
+CREATE INDEX "employee_document_access_logs_actor_user_id_index" on "employee_document_access_logs"(
+  "actor_user_id"
+);
+CREATE INDEX "employee_document_access_logs_action_index" on "employee_document_access_logs"(
+  "action"
+);
+CREATE INDEX "employee_document_access_logs_occurred_at_index" on "employee_document_access_logs"(
+  "occurred_at"
+);
+CREATE TABLE "employee_profile_change_requests"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "employee_id" varchar not null,
+  "requested_by_user_id" varchar,
+  "field_group" varchar not null,
+  "proposed_payload_encrypted" text not null,
+  "status" varchar not null default 'pending',
+  "reviewed_by_user_id" varchar,
+  "reviewed_at" datetime,
+  "rejection_reason" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "employee_profile_change_requests_tenant_id_index" on "employee_profile_change_requests"(
+  "tenant_id"
+);
+CREATE INDEX "employee_profile_change_requests_employee_id_index" on "employee_profile_change_requests"(
+  "employee_id"
+);
+CREATE INDEX "employee_profile_change_requests_requested_by_user_id_index" on "employee_profile_change_requests"(
+  "requested_by_user_id"
+);
+CREATE INDEX "employee_profile_change_requests_field_group_index" on "employee_profile_change_requests"(
+  "field_group"
+);
+CREATE INDEX "employee_profile_change_requests_status_index" on "employee_profile_change_requests"(
+  "status"
+);
+CREATE INDEX "employee_profile_change_requests_reviewed_by_user_id_index" on "employee_profile_change_requests"(
+  "reviewed_by_user_id"
+);
+CREATE INDEX "sp_doc_req_criticality_idx" on "sp_document_requirements"(
+  "tenant_id",
+  "criticality"
+);
+CREATE INDEX "sp_doc_req_category_idx" on "sp_document_requirements"(
+  "tenant_id",
+  "supplier_category_id"
+);
+CREATE TABLE "sp_compliance_overrides"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "supplier_id" varchar not null,
+  "scope" varchar not null,
+  "reason" text not null,
+  "granted_by" varchar not null,
+  "granted_at" datetime not null,
+  "expires_at" datetime not null,
+  "revoked_at" datetime,
+  "revoked_by" varchar,
+  "revoke_reason" text,
+  "use_count" integer not null default '0',
+  "last_used_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "sp_compl_ovr_supplier_idx" on "sp_compliance_overrides"(
+  "tenant_id",
+  "supplier_id"
+);
+CREATE INDEX "sp_compl_ovr_expiry_idx" on "sp_compliance_overrides"(
+  "tenant_id",
+  "expires_at"
+);
+CREATE TABLE "supplier_portal_users"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "supplier_id" varchar not null,
+  "name" varchar not null,
+  "email" varchar not null,
+  "org_role" varchar not null default 'ADMIN',
+  "status" varchar not null default 'INVITED',
+  "locale" varchar,
+  "two_factor_enabled" tinyint(1) not null default '0',
+  "two_factor_method" varchar,
+  "two_factor_secret" text,
+  "two_factor_pending_secret" text,
+  "two_factor_last_step" integer,
+  "invited_by_user_id" varchar,
+  "invited_by_portal_user_id" varchar,
+  "invited_at" datetime,
+  "suspended_at" datetime,
+  "last_login_at" datetime,
+  "last_login_ip" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sp_users_supplier_email_unique" on "supplier_portal_users"(
+  "tenant_id",
+  "supplier_id",
+  "email"
+);
+CREATE INDEX "sp_users_email_idx" on "supplier_portal_users"(
+  "tenant_id",
+  "email"
+);
+CREATE INDEX "sp_users_supplier_status_idx" on "supplier_portal_users"(
+  "tenant_id",
+  "supplier_id",
+  "status"
+);
+CREATE TABLE "supplier_portal_login_challenges"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "portal_user_id" varchar not null,
+  "purpose" varchar not null,
+  "email" varchar not null,
+  "code_hash" varchar,
+  "link_token_hash" varchar,
+  "attempts" integer not null default '0',
+  "max_attempts" integer not null default '5',
+  "expires_at" datetime not null,
+  "consumed_at" datetime,
+  "ip_address" varchar,
+  "user_agent" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("portal_user_id") references "supplier_portal_users"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "sp_challenges_email_idx" on "supplier_portal_login_challenges"(
+  "email",
+  "purpose",
+  "expires_at"
+);
+CREATE INDEX "sp_challenges_link_idx" on "supplier_portal_login_challenges"(
+  "link_token_hash"
+);
+CREATE INDEX "sp_challenges_user_idx" on "supplier_portal_login_challenges"(
+  "tenant_id",
+  "portal_user_id"
+);
+CREATE TABLE "supplier_portal_sessions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "portal_user_id" varchar not null,
+  "token_hash" varchar not null,
+  "two_factor_verified" tinyint(1) not null default '0',
+  "expires_at" datetime not null,
+  "last_used_at" datetime,
+  "revoked_at" datetime,
+  "ip_address" varchar,
+  "user_agent" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("portal_user_id") references "supplier_portal_users"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "sp_sessions_user_idx" on "supplier_portal_sessions"(
+  "tenant_id",
+  "portal_user_id"
+);
+CREATE UNIQUE INDEX "supplier_portal_sessions_token_hash_unique" on "supplier_portal_sessions"(
+  "token_hash"
+);
+CREATE TABLE "sp_order_change_proposals"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "supplier_id" varchar not null,
+  "purchase_order_id" varchar not null,
+  "status" varchar not null default 'PENDING',
+  "open_slot" varchar,
+  "header_note" text,
+  "requested_by_user_id" varchar,
+  "submitted_at" datetime,
+  "original_total_net" numeric not null default '0',
+  "proposed_total_net" numeric not null default '0',
+  "decided_by" varchar,
+  "decided_at" datetime,
+  "decision_reason" text,
+  "withdrawn_at" datetime,
+  "confirmation_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sp_order_change_proposals_open_unique" on "sp_order_change_proposals"(
+  "tenant_id",
+  "purchase_order_id",
+  "open_slot"
+);
+CREATE INDEX "sp_order_change_proposals_tenant_id_status_index" on "sp_order_change_proposals"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "sp_order_change_proposals_tenant_id_supplier_id_status_index" on "sp_order_change_proposals"(
+  "tenant_id",
+  "supplier_id",
+  "status"
+);
+CREATE INDEX "sp_order_change_proposals_tenant_id_purchase_order_id_index" on "sp_order_change_proposals"(
+  "tenant_id",
+  "purchase_order_id"
+);
+CREATE TABLE "sp_order_change_proposal_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "proposal_id" varchar not null,
+  "purchase_order_line_id" varchar not null,
+  "line_number" integer not null,
+  "description" varchar,
+  "uom" varchar,
+  "original_quantity" numeric not null,
+  "original_unit_price" numeric not null,
+  "original_delivery_date" date,
+  "proposed_quantity" numeric,
+  "proposed_unit_price" numeric,
+  "proposed_delivery_date" date,
+  "quantity_variance_percent" numeric,
+  "price_variance_percent" numeric,
+  "delivery_variance_days" integer,
+  "note" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("proposal_id") references "sp_order_change_proposals"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "sp_order_change_proposal_lines_tenant_id_proposal_id_index" on "sp_order_change_proposal_lines"(
+  "tenant_id",
+  "proposal_id"
+);
+CREATE INDEX "sp_order_change_proposal_lines_tenant_id_purchase_order_line_id_index" on "sp_order_change_proposal_lines"(
+  "tenant_id",
+  "purchase_order_line_id"
+);
+CREATE TABLE "sp_order_attachment_shares"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "attachment_id" varchar not null,
+  "purchase_order_id" varchar not null,
+  "purchase_order_line_id" varchar,
+  "kind" varchar not null default 'drawing',
+  "title" varchar,
+  "shared_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "sp_order_attachment_shares_tenant_id_purchase_order_id_index" on "sp_order_attachment_shares"(
+  "tenant_id",
+  "purchase_order_id"
+);
+CREATE INDEX "sp_order_attachment_shares_tenant_id_attachment_id_index" on "sp_order_attachment_shares"(
+  "tenant_id",
+  "attachment_id"
+);
+CREATE TABLE "sp_asns"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "supplier_id" varchar not null,
+  "purchase_order_id" varchar not null,
+  "asn_number" varchar not null,
+  "supplier_ddt_number" varchar not null,
+  "supplier_ddt_date" date,
+  "ship_date" date not null,
+  "expected_arrival_date" date,
+  "carrier_name" varchar,
+  "tracking_number" varchar,
+  "packages_count" integer,
+  "gross_weight_kg" numeric,
+  "status" varchar not null default 'DRAFT',
+  "notes" text,
+  "created_by_user_id" varchar,
+  "submitted_at" datetime,
+  "receiving_started_at" datetime,
+  "received_at" datetime,
+  "cancelled_at" datetime,
+  "cancel_reason" text,
+  "last_purchase_receipt_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sp_asns_tenant_id_asn_number_unique" on "sp_asns"(
+  "tenant_id",
+  "asn_number"
+);
+CREATE INDEX "sp_asns_tenant_id_status_index" on "sp_asns"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "sp_asns_tenant_id_supplier_id_status_index" on "sp_asns"(
+  "tenant_id",
+  "supplier_id",
+  "status"
+);
+CREATE INDEX "sp_asns_tenant_id_purchase_order_id_index" on "sp_asns"(
+  "tenant_id",
+  "purchase_order_id"
+);
+CREATE INDEX "sp_asns_tenant_id_supplier_ddt_number_index" on "sp_asns"(
+  "tenant_id",
+  "supplier_ddt_number"
+);
+CREATE TABLE "sp_asn_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "asn_id" varchar not null,
+  "line_number" integer not null,
+  "purchase_order_line_id" varchar not null,
+  "stock_item_id" varchar,
+  "item_sku" varchar,
+  "description" varchar,
+  "uom" varchar,
+  "quantity_shipped" numeric not null,
+  "quantity_received" numeric not null default '0',
+  "supplier_lot_number" varchar,
+  "production_date" date,
+  "lot_expiry_date" date,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("asn_id") references "sp_asns"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "sp_asn_lines_tenant_id_asn_id_index" on "sp_asn_lines"(
+  "tenant_id",
+  "asn_id"
+);
+CREATE INDEX "sp_asn_lines_tenant_id_purchase_order_line_id_index" on "sp_asn_lines"(
+  "tenant_id",
+  "purchase_order_line_id"
+);
+CREATE TABLE "sp_asn_logistic_units"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "asn_id" varchar not null,
+  "sscc" varchar not null,
+  "unit_type" varchar not null default 'pallet',
+  "gross_weight_kg" numeric,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("asn_id") references "sp_asns"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sp_asn_logistic_units_tenant_id_sscc_unique" on "sp_asn_logistic_units"(
+  "tenant_id",
+  "sscc"
+);
+CREATE INDEX "sp_asn_logistic_units_tenant_id_asn_id_index" on "sp_asn_logistic_units"(
+  "tenant_id",
+  "asn_id"
+);
+CREATE TABLE "sp_asn_logistic_unit_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "logistic_unit_id" varchar not null,
+  "asn_line_id" varchar not null,
+  "quantity" numeric not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("logistic_unit_id") references "sp_asn_logistic_units"("id") on delete cascade,
+  foreign key("asn_line_id") references "sp_asn_lines"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "sp_asn_logistic_unit_lines_tenant_id_logistic_unit_id_index" on "sp_asn_logistic_unit_lines"(
+  "tenant_id",
+  "logistic_unit_id"
+);
+CREATE INDEX "sp_asn_logistic_unit_lines_tenant_id_asn_line_id_index" on "sp_asn_logistic_unit_lines"(
+  "tenant_id",
+  "asn_line_id"
+);
+CREATE TABLE "sp_vendor_rating_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "weight_delivery" numeric not null default '40',
+  "weight_quality" numeric not null default '30',
+  "weight_price" numeric not null default '15',
+  "weight_compliance" numeric not null default '15',
+  "threshold_a" numeric not null default '85',
+  "threshold_b" numeric not null default '70',
+  "threshold_c" numeric not null default '50',
+  "window_months" integer not null default '12',
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sp_vr_profiles_tenant_unique" on "sp_vendor_rating_profiles"(
+  "tenant_id"
+);
+CREATE TABLE "sp_vendor_rating_snapshots"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "supplier_id" varchar not null,
+  "period_from" date not null,
+  "period_to" date not null,
+  "trigger" varchar not null,
+  "idempotency_key" varchar,
+  "kpis" text not null,
+  "weights" text not null,
+  "total_score" numeric,
+  "tier" varchar,
+  "previous_score" numeric,
+  "previous_tier" varchar,
+  "score_delta" numeric,
+  "blocking_reasons" text,
+  "is_latest" tinyint(1) not null default '0',
+  "computed_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sp_vr_snapshots_idempotent" on "sp_vendor_rating_snapshots"(
+  "tenant_id",
+  "supplier_id",
+  "idempotency_key"
+);
+CREATE INDEX "sp_vr_snapshots_latest" on "sp_vendor_rating_snapshots"(
+  "tenant_id",
+  "supplier_id",
+  "is_latest"
+);
+CREATE INDEX "sp_vr_snapshots_tier" on "sp_vendor_rating_snapshots"(
+  "tenant_id",
+  "is_latest",
+  "tier"
+);
+CREATE INDEX "sp_vr_snapshots_history" on "sp_vendor_rating_snapshots"(
+  "tenant_id",
+  "supplier_id",
+  "computed_at"
+);
+CREATE TABLE "sp_self_billing_agreements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "supplier_id" varchar not null,
+  "agreement_number" varchar not null,
+  "status" varchar not null default 'DRAFT',
+  "fiscal_regime" varchar not null,
+  "document_type" varchar,
+  "source_type" varchar not null,
+  "frequency" varchar not null default 'MANUAL',
+  "effective_from" date not null,
+  "effective_to" date,
+  "series_prefix" varchar not null,
+  "series_next_number" integer not null default '1',
+  "series_year" integer,
+  "series_yearly_reset" tinyint(1) not null default '1',
+  "series_padding" integer not null default '4',
+  "currency" varchar not null default 'EUR',
+  "document_language" varchar,
+  "supplier_fiscal_regime" varchar,
+  "default_vat_rate" numeric,
+  "default_vat_nature" varchar,
+  "vat_legal_reference" varchar,
+  "payment_terms_days" integer not null default '30',
+  "payment_terms_code" varchar,
+  "acceptance_signed_on" date,
+  "acceptance_reference" varchar,
+  "acceptance_document_path" varchar,
+  "acceptance_source" varchar,
+  "accepted_at" datetime,
+  "accepted_ip" varchar,
+  "accepted_user_agent" varchar,
+  "accepted_portal_access_id" varchar,
+  "accepted_by_label" varchar,
+  "created_by" varchar,
+  "submitted_by" varchar,
+  "submitted_at" datetime,
+  "decided_by" varchar,
+  "decided_at" datetime,
+  "status_reason" text,
+  "last_period_to" date,
+  "next_run_on" date,
+  "last_run_at" datetime,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sp_self_billing_agreements_tenant_id_agreement_number_unique" on "sp_self_billing_agreements"(
+  "tenant_id",
+  "agreement_number"
+);
+CREATE UNIQUE INDEX "sp_self_billing_agreements_tenant_id_series_prefix_unique" on "sp_self_billing_agreements"(
+  "tenant_id",
+  "series_prefix"
+);
+CREATE INDEX "sp_self_billing_agreements_tenant_id_supplier_id_status_index" on "sp_self_billing_agreements"(
+  "tenant_id",
+  "supplier_id",
+  "status"
+);
+CREATE INDEX "sp_self_billing_agreements_tenant_id_status_next_run_on_index" on "sp_self_billing_agreements"(
+  "tenant_id",
+  "status",
+  "next_run_on"
+);
+CREATE TABLE "sp_self_billing_runs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "agreement_id" varchar not null,
+  "supplier_id" varchar not null,
+  "status" varchar not null default 'DRAFT',
+  "trigger" varchar not null default 'MANUAL',
+  "fiscal_regime" varchar not null,
+  "document_type" varchar,
+  "source_type" varchar not null,
+  "period_from" date not null,
+  "period_to" date not null,
+  "currency" varchar not null,
+  "document_language" varchar,
+  "document_number" varchar,
+  "document_date" date,
+  "sequence_year" integer,
+  "sequence_number" integer,
+  "line_count" integer not null default '0',
+  "total_net" numeric not null default '0',
+  "total_tax" numeric not null default '0',
+  "total_gross" numeric not null default '0',
+  "vat_breakdown" text,
+  "structured_document" text,
+  "payment_reference" varchar,
+  "payment_due_date" date,
+  "storage_disk" varchar,
+  "xml_path" varchar,
+  "pdf_path" varchar,
+  "json_path" varchar,
+  "xml_sha256" varchar,
+  "pdf_sha256" varchar,
+  "generation_count" integer not null default '0',
+  "sdi_file_name" varchar,
+  "sdi_progressive" varchar,
+  "sdi_identifier" varchar,
+  "sdi_status" varchar,
+  "sdi_sent_at" datetime,
+  "sdi_outcome_at" datetime,
+  "sdi_error" text,
+  "created_by" varchar,
+  "generated_at" datetime,
+  "generated_by" varchar,
+  "issued_at" datetime,
+  "issued_by" varchar,
+  "cancelled_at" datetime,
+  "cancelled_by" varchar,
+  "cancel_reason" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("agreement_id") references "sp_self_billing_agreements"("id") on delete restrict,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sp_self_billing_runs_tenant_id_agreement_id_document_number_unique" on "sp_self_billing_runs"(
+  "tenant_id",
+  "agreement_id",
+  "document_number"
+);
+CREATE INDEX "sp_self_billing_runs_tenant_id_supplier_id_status_index" on "sp_self_billing_runs"(
+  "tenant_id",
+  "supplier_id",
+  "status"
+);
+CREATE INDEX "sp_self_billing_runs_tenant_id_status_created_at_index" on "sp_self_billing_runs"(
+  "tenant_id",
+  "status",
+  "created_at"
+);
+CREATE TABLE "sp_self_billing_run_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "run_id" varchar not null,
+  "line_number" integer not null,
+  "source_kind" varchar not null,
+  "source_id" varchar not null,
+  "source_header_id" varchar,
+  "source_reference" varchar,
+  "description" varchar not null,
+  "quantity" numeric not null default '1',
+  "uom" varchar,
+  "unit_price" numeric not null default '0',
+  "net_amount" numeric not null default '0',
+  "vat_rate" numeric not null default '0',
+  "vat_nature" varchar,
+  "performance_date" date,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("run_id") references "sp_self_billing_runs"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "sp_self_billing_run_lines_tenant_id_run_id_index" on "sp_self_billing_run_lines"(
+  "tenant_id",
+  "run_id"
+);
+CREATE TABLE "sp_self_billing_source_links"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "run_id" varchar not null,
+  "source_kind" varchar not null,
+  "source_id" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("run_id") references "sp_self_billing_runs"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sp_sb_source_once" on "sp_self_billing_source_links"(
+  "tenant_id",
+  "source_kind",
+  "source_id"
+);
+CREATE INDEX "sp_self_billing_source_links_tenant_id_run_id_index" on "sp_self_billing_source_links"(
+  "tenant_id",
+  "run_id"
+);
+CREATE TABLE "sp_self_billing_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "subject_type" varchar not null,
+  "subject_id" varchar not null,
+  "event" varchar not null,
+  "from_status" varchar,
+  "to_status" varchar,
+  "actor_id" varchar,
+  "actor_type" varchar not null default 'USER',
+  "ip" varchar,
+  "payload" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "sp_self_billing_events_tenant_id_subject_type_subject_id_index" on "sp_self_billing_events"(
+  "tenant_id",
+  "subject_type",
+  "subject_id"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -71016,3 +71987,11 @@ INSERT INTO migrations VALUES(542,'2028_01_26_000100_create_dangerous_goods_mod2
 INSERT INTO migrations VALUES(543,'2028_02_02_000100_create_consignment_stock_mod186_tables',2);
 INSERT INTO migrations VALUES(544,'2028_01_26_000100_create_supplier_catalog_mod205_tables',3);
 INSERT INTO migrations VALUES(545,'2028_02_02_000100_create_packaging_environmental_mod151_tables',3);
+INSERT INTO migrations VALUES(546,'2027_07_01_000001_create_hcm_employee_dossier_tables',4);
+INSERT INTO migrations VALUES(547,'2028_02_01_000101_extend_sp_document_requirements_for_qualification',4);
+INSERT INTO migrations VALUES(548,'2028_02_01_000102_create_sp_compliance_overrides_table',4);
+INSERT INTO migrations VALUES(549,'2028_02_01_000103_create_supplier_portal_users_and_sessions_tables',4);
+INSERT INTO migrations VALUES(550,'2028_02_02_000100_create_sp_order_change_proposal_tables',4);
+INSERT INTO migrations VALUES(551,'2028_02_02_000200_create_sp_asn_tables',4);
+INSERT INTO migrations VALUES(552,'2028_02_03_000100_create_sp_vendor_rating_tables',4);
+INSERT INTO migrations VALUES(553,'2028_02_04_000100_create_self_billing_tables',4);
