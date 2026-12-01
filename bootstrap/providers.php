@@ -53,6 +53,7 @@ use Modules\Distribution\Providers\DistributionServiceProvider;
 use Modules\Documents\Providers\DocumentsServiceProvider;
 use Modules\DocumentTrust\Providers\DocumentTrustServiceProvider;
 use Modules\DownPayments\Providers\DownPaymentsServiceProvider;
+use Modules\DynamicMultiCurrencyPricing\Providers\DynamicMultiCurrencyPricingServiceProvider;
 use Modules\EDocumentNetworks\Providers\EDocumentNetworksServiceProvider;
 use Modules\ElectronicSignature\Providers\ElectronicSignatureServiceProvider;
 use Modules\ElectronicsRepair\Providers\ElectronicsRepairServiceProvider;
@@ -280,6 +281,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    DynamicMultiCurrencyPricingServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SolarOmServiceProvider::class,
     PoolWellnessServiceProvider::class,
