@@ -116,6 +116,9 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/childcare-family',
         // Reception tablets: authenticated by the per-kiosk hashed secret, which selects the tenant, see Visitors\VisitorManagementTest.
         'api/v1/visitor-kiosk',
+        // Attendance kiosks and hardware badge terminals (Mod 072): authenticated by the hashed per-site terminal token (X-Terminal-Token), which selects the tenant, throttled by IP, see AttendanceTracking\TerminalTest.
+        'api/v1/attendance/terminals',
+        'api/v1/attendance/kiosk',
         // Public booking portal of the ski schools (Mod 286): the slug of the school selects the company and only while the portal is switched on, throttled by IP, see SkiSchoolPublicBookingTest.
         'api/v1/ski-school/public',
         // Public tracking page and quote approval of the repair shops (Mod 396): the unguessable ticket / quote token selects the company, throttled by IP, see ElectronicsRepair QuoteAndPublicPagesTest.

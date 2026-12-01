@@ -22,6 +22,7 @@ use Modules\ArtisanalGelato\Providers\ArtisanalGelatoServiceProvider;
 use Modules\AssetManagement\Providers\AssetManagementServiceProvider;
 use Modules\Assistant\Providers\AssistantServiceProvider;
 use Modules\Associations\Providers\AssociationsServiceProvider;
+use Modules\AttendanceTracking\Providers\AttendanceTrackingServiceProvider;
 use Modules\Beekeeping\Providers\BeekeepingServiceProvider;
 use Modules\BondedWarehouses\Providers\BondedWarehousesServiceProvider;
 use Modules\Budgeting\Providers\BudgetingServiceProvider;
@@ -298,6 +299,7 @@ return [
     SiemAccessLogsServiceProvider::class,
     PagoPaEbillHubServiceProvider::class,
     UniversitySisServiceProvider::class,
+    AttendanceTrackingServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SolarOmServiceProvider::class,
     PoolWellnessServiceProvider::class,

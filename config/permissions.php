@@ -277,6 +277,15 @@ return [
         // publish the showcase; any member reads recipes, the showcase and the allergen book.
         'artisanal_gelato' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'production', 'technician', 'member']],
         'shift_planning_self' => ['read' => $anyMember, 'write' => $anyMember],
+        // Attendance and time tracking (Mod 072). attendance: the personnel office (owners, administrators, HR) reads the time of every employee, decides the
+        // correction requests, closes the month for payroll, manages the geofence sites, the kiosk tokens and the profiles, and exports the SECO / LUL audit;
+        // attendance_self: every employee clocks, reads the own timesheet and time bank and files correction requests.
+        'attendance' => [
+            'read' => ['owner', 'admin', 'hr'],
+            'write' => ['owner', 'admin', 'hr'],
+            'grants' => ['read' => ['attendance.*', 'attendance.write'], 'write' => ['attendance.*', 'attendance.write']],
+        ],
+        'attendance_self' => ['read' => $anyMember, 'write' => $anyMember],
         // Resource planning and capacity saturation (Mod 079): project managers, HR and production book resources, convert tentative
         // bookings, rebalance overloads and manage the skill matrix; every member reads capacity, the skill matrix and utilization.
         'resource_planning' => [
