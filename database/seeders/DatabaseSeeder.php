@@ -194,6 +194,8 @@ class DatabaseSeeder extends Seeder
             NotaryDemoAndReferenceDataSeeder::class,
             NutritionVerticalDictionarySeeder::class,
             NutritionReferenceDataSeeder::class,
+            AdrReachSdsTranslationsSeeder::class,
+            AdrUnCatalogSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
         ]);
     }

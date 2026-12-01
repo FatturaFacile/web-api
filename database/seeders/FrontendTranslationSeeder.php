@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use Database\Seeders\Translations\AcademyFrontendTranslations;
 use Database\Seeders\Translations\AccountsPayableFrontendTranslations;
 use Database\Seeders\Translations\AccrualsDeferralsFrontendTranslations;
+use Database\Seeders\Translations\AdrReachSdsTranslations;
 use Database\Seeders\Translations\AdvancedAuthEnterpriseFrontendTranslations;
 use Database\Seeders\Translations\AdvancedAuthMfaFrontendTranslations;
 use Database\Seeders\Translations\AdventureParksFrontendTranslations;
@@ -292,6 +293,7 @@ class FrontendTranslationSeeder extends Seeder
             + NotaryUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + AdrReachSdsTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)

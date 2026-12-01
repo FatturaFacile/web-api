@@ -29,6 +29,7 @@ use Modules\Inventory\Models\StockSerialNumber;
 use Modules\Inventory\Models\StockTraceabilityLink;
 use Modules\Inventory\Services\ComplianceStatusGuard;
 use Modules\Invoicing\Contracts\DeliveryFulfillmentServiceInterface;
+use Modules\Invoicing\Events\DeliveryNoteDispatching;
 use Modules\Invoicing\Events\DeliveryNoteIssuedEvent;
 use Modules\Invoicing\Events\GoodsDispatchedEvent;
 use Modules\Invoicing\Models\SalesDeliveryNote;
@@ -300,6 +301,9 @@ final class DeliveryFulfillmentService implements DeliveryFulfillmentServiceInte
             }
 
             $this->assertCreditAllowsIssue($locked);
+
+            // Listeners may veto the dispatch (dangerous goods: forbidden mixed loading).
+            event(new DeliveryNoteDispatching($locked));
 
             DeliveryNoteStatus::assertTransition($locked->status, DeliveryNoteStatus::Issued);
             $locked->load('items');
