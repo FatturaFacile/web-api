@@ -153,6 +153,7 @@ use Database\Seeders\Translations\SupplierQualificationFrontendTranslations;
 use Database\Seeders\Translations\SupplierRebatesFrontendTranslations;
 use Database\Seeders\Translations\SurgeryClinicCatalogTranslations;
 use Database\Seeders\Translations\SurgeryClinicUiFrontendTranslations;
+use Database\Seeders\Translations\ProjectPortfolioFrontendTranslations;
 use Database\Seeders\Translations\SwissQrBillSlipFrontendTranslations;
 use Database\Seeders\Translations\SwissVatFrontendTranslations;
 use Database\Seeders\Translations\TaxPaymentTranslations;
@@ -269,6 +270,7 @@ class FrontendTranslationSeeder extends Seeder
             + AccountsPayableFrontendTranslations::all($locale)
             + InvoiceMatchingFrontendTranslations::all($locale)
             + PayablesFrontendTranslations::all($locale)
+            + ProjectPortfolioFrontendTranslations::all($locale)
             + SwissQrBillSlipFrontendTranslations::all($locale)
             + SwissVatFrontendTranslations::all($locale)
             + GeneralLedgerLocalizationFrontendTranslations::all($locale)

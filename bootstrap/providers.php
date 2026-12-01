@@ -65,6 +65,7 @@ use Modules\EquineVertical\Providers\EquineVerticalServiceProvider;
 use Modules\Esterometro\Providers\EsterometroServiceProvider;
 use Modules\Events\Providers\EventsServiceProvider;
 use Modules\ExpenseManagement\Providers\ExpenseManagementServiceProvider;
+use Modules\ProjectPortfolio\Providers\ProjectPortfolioServiceProvider;
 use Modules\EyewearManufacturing\Providers\EyewearManufacturingServiceProvider;
 use Modules\Facility\Providers\FacilityServiceProvider;
 use Modules\FiduciaryPortal\Providers\FiduciaryPortalServiceProvider;
@@ -270,6 +271,7 @@ return [
     BeekeepingServiceProvider::class,
     DebtCollectionServiceProvider::class,
     ExpenseManagementServiceProvider::class,
+    ProjectPortfolioServiceProvider::class,
     TenderManagementServiceProvider::class,
     GdoTradeTermsServiceProvider::class,
     IndustrialLaundryServiceProvider::class,
