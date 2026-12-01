@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Tenant;
 use Database\Seeders\TaxEngineReferenceDataSeeder;
+use Illuminate\Testing\TestResponse;
 
 require_once __DIR__.'/../Treasury/TreasurySupport.php';
 
@@ -61,7 +62,7 @@ function teTransaction(string $number, array $overrides = []): array
 /**
  * @param  array<string, mixed>  $overrides
  */
-function teRecord(object $test, string $number, array $overrides = []): \Illuminate\Testing\TestResponse
+function teRecord(object $test, string $number, array $overrides = []): TestResponse
 {
     return $test->postJson(TE_API.'/transactions', teTransaction($number, $overrides))->assertCreated();
 }

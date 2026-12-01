@@ -13,7 +13,7 @@ class ScrapMetalTradingLocalizationSeeder extends Seeder
 {
     public function run(): void
     {
-        if (!Schema::hasTable('translations')) {
+        if (! Schema::hasTable('translations')) {
             return;
         }
 

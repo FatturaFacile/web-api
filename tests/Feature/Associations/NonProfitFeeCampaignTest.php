@@ -32,7 +32,7 @@ beforeEach(function (): void {
 
 afterEach(fn () => associationsTearDown());
 
-function enrol(MembershipType $type, ?Family $family = null, string $joined = '2020-01-01'): Member
+function feeEnrol(MembershipType $type, ?Family $family = null, string $joined = '2020-01-01'): Member
 {
     $member = Member::factory()->create(['family_id' => $family?->id, 'joined_on' => $joined]);
     Membership::factory()->create(['member_id' => $member->id, 'membership_type_id' => $type->id]);
@@ -58,9 +58,9 @@ function makeSwiss(object $test): void
 
 test('the preview applies the household discount from the second member and waives honorary members', function (): void {
     $family = Family::factory()->create();
-    enrol($this->active, $family, '2019-01-01');
-    enrol($this->active, $family, '2021-01-01');
-    enrol($this->honorary);
+    feeEnrol($this->active, $family, '2019-01-01');
+    feeEnrol($this->active, $family, '2021-01-01');
+    feeEnrol($this->honorary);
 
     $response = $this->postJson('/api/v1/associations/nonprofit/fee-campaigns/preview', ['fiscal_year' => 2026, 'due_date' => '2026-03-31'])->assertOk();
     $rows = collect($response->json('data'));
@@ -75,9 +75,9 @@ test('the preview applies the household discount from the second member and waiv
 
 test('running a small campaign charges every member once and tracks the totals', function (): void {
     $family = Family::factory()->create();
-    enrol($this->active, $family, '2019-01-01');
-    enrol($this->active, $family, '2021-01-01');
-    enrol($this->honorary);
+    feeEnrol($this->active, $family, '2019-01-01');
+    feeEnrol($this->active, $family, '2021-01-01');
+    feeEnrol($this->honorary);
 
     $campaign = $this->postJson('/api/v1/associations/nonprofit/fee-campaigns', campaignPayload(['payment_channel' => 'manual']))->assertCreated()->json('data');
     $this->postJson("/api/v1/associations/nonprofit/fee-campaigns/{$campaign['id']}/start")->assertOk()->assertJsonPath('data.status', 'completed');
@@ -97,8 +97,8 @@ test('running a small campaign charges every member once and tracks the totals',
 test('a large register is charged on the queue and the campaign stays in processing', function (): void {
     Queue::fake();
     AssociationSetting::current()->update(['fee_campaign_queue_threshold' => 1]);
-    enrol($this->active);
-    enrol($this->active);
+    feeEnrol($this->active);
+    feeEnrol($this->active);
 
     $campaign = $this->postJson('/api/v1/associations/nonprofit/fee-campaigns', campaignPayload(['payment_channel' => 'manual']))->json('data');
     $this->postJson("/api/v1/associations/nonprofit/fee-campaigns/{$campaign['id']}/start")->assertAccepted()->assertJsonPath('data.status', 'processing');
@@ -120,7 +120,7 @@ test('a campaign without members is refused and a channel of another country too
 });
 
 test('the Italian notices are letters with the instructions of the channel', function (): void {
-    enrol($this->active);
+    feeEnrol($this->active);
     $this->app->instance(PdfGenerator::class, new class implements PdfGenerator
     {
         public function render(string $view, array $data = []): string
@@ -140,8 +140,8 @@ test('the Italian notices are letters with the instructions of the channel', fun
 
 test('the Swiss notices are QR-bills, with a second slip without amount when the campaign asks for it', function (): void {
     makeSwiss($this);
-    enrol($this->active);
-    enrol($this->active);
+    feeEnrol($this->active);
+    feeEnrol($this->active);
 
     $campaign = $this->postJson('/api/v1/associations/nonprofit/fee-campaigns', campaignPayload(['include_open_amount_donation_slip' => true]))->assertCreated()->json('data');
 
@@ -169,7 +169,7 @@ test('the open-amount slip is a valid QR-bill with no amount', function (): void
 });
 
 test('another company never sees the campaigns of this one', function (): void {
-    enrol($this->active);
+    feeEnrol($this->active);
     $campaign = $this->postJson('/api/v1/associations/nonprofit/fee-campaigns', campaignPayload(['payment_channel' => 'manual']))->json('data');
 
     actAs($this, 'secretary', [], $this->otherTenant);

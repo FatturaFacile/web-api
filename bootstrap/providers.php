@@ -84,6 +84,7 @@ use Modules\HumanResources\Providers\HumanResourcesServiceProvider;
 use Modules\IndustrialLaundry\Providers\IndustrialLaundryServiceProvider;
 use Modules\Integrations\Providers\IntegrationsServiceProvider;
 use Modules\Intercompany\Providers\IntercompanyServiceProvider;
+use Modules\InternationalTaxEngine\Providers\InternationalTaxEngineServiceProvider;
 use Modules\Intrastat\Providers\IntrastatServiceProvider;
 use Modules\Inventory\Providers\InventoryServiceProvider;
 use Modules\Invoicing\Providers\InvoicingServiceProvider;
@@ -97,7 +98,6 @@ use Modules\Logistics\Providers\LogisticsServiceProvider;
 use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
-use Modules\InternationalTaxEngine\Providers\InternationalTaxEngineServiceProvider;
 use Modules\MasterProductionSchedule\Providers\MasterProductionScheduleServiceProvider;
 use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
@@ -118,6 +118,7 @@ use Modules\Plm\Providers\PlmServiceProvider;
 use Modules\PoolWellness\Providers\PoolWellnessServiceProvider;
 use Modules\PracticeManagement\Providers\PracticeManagementServiceProvider;
 use Modules\Pricing\Providers\PricingServiceProvider;
+use Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProvider;
 use Modules\PrivateSecurityVigilance\Providers\PrivateSecurityVigilanceServiceProvider;
 use Modules\Procurement\Providers\ProcurementServiceProvider;
 use Modules\ProductCatalog\Providers\ProductCatalogServiceProvider;
@@ -327,6 +328,6 @@ return [
     VanSalesAndFieldForceServiceProvider::class,
     SalesBoundedContextServiceProvider::class,
     ScrapMetalTradingServiceProvider::class,
-    \Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider::class,
-    \Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProvider::class,
+    MultiCountryTaxEngineServiceProvider::class,
+    PrivateSchoolManagementServiceProvider::class,
 ];

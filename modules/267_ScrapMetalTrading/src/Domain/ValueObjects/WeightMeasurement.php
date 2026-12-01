@@ -9,6 +9,7 @@ use InvalidArgumentException;
 final readonly class WeightMeasurement
 {
     public float $netKg;
+
     public float $payableNetKg;
 
     public function __construct(

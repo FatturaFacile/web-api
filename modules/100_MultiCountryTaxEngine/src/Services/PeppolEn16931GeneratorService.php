@@ -11,8 +11,8 @@ final class PeppolEn16931GeneratorService
     /**
      * Generates a Peppol BIS Billing 3.0 (UBL 2.1 / EN 16931) compliant XML invoice.
      *
-     * @param array<string, mixed> $invoiceData
-     * @param array<string, mixed> $taxResolution
+     * @param  array<string, mixed>  $invoiceData
+     * @param  array<string, mixed>  $taxResolution
      * @return array{xml: string, sha256_hash: string, profile_id: string}
      */
     public function generate(array $invoiceData, array $taxResolution): array
@@ -37,7 +37,7 @@ final class PeppolEn16931GeneratorService
         $currency = (string) ($invoiceData['currency_code'] ?? 'EUR');
         $root->appendChild($dom->createElement('cbc:DocumentCurrencyCode', $currency));
 
-        if (!empty($taxResolution['supply_date'])) {
+        if (! empty($taxResolution['supply_date'])) {
             $invoicePeriod = $dom->createElement('cac:InvoicePeriod');
             $invoicePeriod->appendChild($dom->createElement('cbc:StartDate', (string) $taxResolution['supply_date']));
             $invoicePeriod->appendChild($dom->createElement('cbc:EndDate', (string) $taxResolution['supply_date']));
@@ -63,10 +63,10 @@ final class PeppolEn16931GeneratorService
         $taxCategory->appendChild($dom->createElement('cbc:ID', (string) $taxResolution['uncl5305_category_code']));
         $taxCategory->appendChild($dom->createElement('cbc:Percent', number_format((float) $taxResolution['rate_percentage'], 2, '.', '')));
 
-        if (!empty($taxResolution['vatex_code'])) {
+        if (! empty($taxResolution['vatex_code'])) {
             $taxCategory->appendChild($dom->createElement('cbc:TaxExemptionReasonCode', (string) $taxResolution['vatex_code']));
         }
-        if (!empty($taxResolution['legal_reference'])) {
+        if (! empty($taxResolution['legal_reference'])) {
             $taxCategory->appendChild($dom->createElement('cbc:TaxExemptionReason', (string) $taxResolution['legal_reference']));
         }
 

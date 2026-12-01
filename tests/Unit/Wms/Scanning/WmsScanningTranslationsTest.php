@@ -7,8 +7,8 @@ use Database\Seeders\Translations\WmsScanningUiFrontendTranslations;
 use Modules\Wms\Enterprise\Enums\ContainerType;
 use Modules\Wms\Picking\Enums\ShortReason;
 use Modules\Wms\Scanning\Enums\FeedbackSignal;
-use Modules\Wms\Scanning\Enums\ScanWorkflow;
 use Modules\Wms\Scanning\Enums\ScannerDriver;
+use Modules\Wms\Scanning\Enums\ScanWorkflow;
 use Modules\Wms\Scanning\Enums\SyncStatus;
 use Modules\Wms\Scanning\Models\WmsScannerDevice;
 

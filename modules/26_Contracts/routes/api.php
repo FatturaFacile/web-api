@@ -42,13 +42,13 @@ Route::prefix('api/v1/contract-register')
     });
 
 use Modules\Contracts\Http\Controllers\ClauseController;
-use Modules\Contracts\Http\Controllers\ContractTemplateController;
-use Modules\Contracts\Http\Controllers\DocumentVersionController;
-use Modules\Contracts\Http\Controllers\NegotiationRoundController;
 use Modules\Contracts\Http\Controllers\Clm\ClmClauseTemplateController;
 use Modules\Contracts\Http\Controllers\Clm\ClmContractController;
 use Modules\Contracts\Http\Controllers\Clm\ClmLinkedRecordController;
 use Modules\Contracts\Http\Controllers\Clm\ClmObligationController;
+use Modules\Contracts\Http\Controllers\ContractTemplateController;
+use Modules\Contracts\Http\Controllers\DocumentVersionController;
+use Modules\Contracts\Http\Controllers\NegotiationRoundController;
 use Modules\Contracts\Http\Controllers\PublicSigningController;
 use Modules\Contracts\Http\Controllers\SignatureRequestController;
 

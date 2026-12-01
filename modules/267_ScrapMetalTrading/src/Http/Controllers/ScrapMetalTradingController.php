@@ -123,7 +123,7 @@ class ScrapMetalTradingController extends Controller
 
         $ticket = WeighbridgeTicket::query()->create([
             'tenant_id' => $tenantId,
-            'ticket_number' => 'WB-' . Carbon::now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
+            'ticket_number' => 'WB-'.Carbon::now()->format('Ymd').'-'.strtoupper(Str::random(5)),
             'direction' => $validated['direction'],
             'status' => $status,
             'license_plate' => $plate->normalized,
@@ -182,7 +182,7 @@ class ScrapMetalTradingController extends Controller
             'second_weigh_at' => Carbon::now(),
         ]);
 
-        if (!empty($validated['save_to_registry'])) {
+        if (! empty($validated['save_to_registry'])) {
             VehicleTareRegistry::query()->updateOrCreate(
                 [
                     'tenant_id' => $tenantId,
@@ -244,7 +244,7 @@ class ScrapMetalTradingController extends Controller
                         quoteDate: $quote->quote_date->toDateString(),
                     );
                 }
-            } elseif ($itemData['pricing_source'] === 'FIXING_CONTRACT' && !empty($itemData['fixing_contract_id'])) {
+            } elseif ($itemData['pricing_source'] === 'FIXING_CONTRACT' && ! empty($itemData['fixing_contract_id'])) {
                 $fixingContract = LmeFixingContract::query()
                     ->where('tenant_id', $tenantId)
                     ->findOrFail($itemData['fixing_contract_id']);
@@ -356,7 +356,7 @@ class ScrapMetalTradingController extends Controller
                     'captured_at' => Carbon::now(),
                 ]);
             }
-        } elseif (!empty($validated['file_path'])) {
+        } elseif (! empty($validated['file_path'])) {
             $created[] = WeighbridgeTicketPhoto::query()->create([
                 'tenant_id' => $tenantId,
                 'weighbridge_ticket_id' => $ticket->id,
@@ -380,8 +380,8 @@ class ScrapMetalTradingController extends Controller
 
         $html = sprintf(
             '<html><body><h1>Verbale Fotografico di Accettazione - %s</h1>'
-            . '<p>Targa: %s | Lordo: %.3f kg | Tara: %.3f kg | Netto Pagabile: %.3f kg</p>'
-            . '<p>Totale: %.2f %s | Foto allegate: %d</p></body></html>',
+            .'<p>Targa: %s | Lordo: %.3f kg | Tara: %.3f kg | Netto Pagabile: %.3f kg</p>'
+            .'<p>Totale: %.2f %s | Foto allegate: %d</p></body></html>',
             e($ticket->ticket_number),
             e($ticket->license_plate),
             $ticket->gross_kg,
@@ -609,7 +609,7 @@ class ScrapMetalTradingController extends Controller
 
         $receipt = ScrapPurchaseReceipt::query()->create([
             'tenant_id' => $tenantId,
-            'receipt_number' => 'PR-' . Carbon::now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
+            'receipt_number' => 'PR-'.Carbon::now()->format('Ymd').'-'.strtoupper(Str::random(5)),
             'weighbridge_ticket_id' => $validated['weighbridge_ticket_id'],
             'seller_full_name' => $validated['seller_full_name'],
             'seller_tax_code' => $validated['seller_tax_code'] ?? null,

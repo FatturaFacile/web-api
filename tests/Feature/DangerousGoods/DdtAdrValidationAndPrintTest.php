@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Modules\DangerousGoods\Domain\Services\Adr1000PointsCalculator;
 use Modules\DangerousGoods\Models\DeliveryNoteAdrSummary;
 
 require_once __DIR__.'/DangerousGoodsSupport.php';
@@ -418,7 +419,7 @@ test('drivers and vehicles are managed through the API', function (): void {
 
 test('the calculation reads the multipliers from the configuration', function (): void {
     config(['dangerous_goods.points.multipliers' => [1 => 50, 2 => 6, 3 => 1, 4 => 0], 'dangerous_goods.points.threshold' => 2000]);
-    app()->forgetInstance(Modules\DangerousGoods\Domain\Services\Adr1000PointsCalculator::class);
+    app()->forgetInstance(Adr1000PointsCalculator::class);
 
     $paint = dgProduct($this, '1263-II');
 

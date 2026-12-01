@@ -23,7 +23,7 @@ it('calculates net and payable weight with sterro and yield deductions', functio
 
 it('calculates LME spot price per kg in EUR and CHF', function (): void {
     $quote = new LmePriceQuote('CU', 9150.0, 1.085, 0.942, '2026-12-01');
-    $calculator = new ScrapPricingCalculator();
+    $calculator = new ScrapPricingCalculator;
 
     $result = $calculator->calculateItem(
         grossItemKg: 1000.0,
@@ -40,7 +40,7 @@ it('calculates LME spot price per kg in EUR and CHF', function (): void {
 });
 
 it('blocks cash payments exceeding statutory AML threshold', function (): void {
-    $guard = new AmlCashLimitGuard();
+    $guard = new AmlCashLimitGuard;
 
     expect(fn () => $guard->assertCompliant('CASH', 6000.0, 'EUR'))
         ->toThrow(DomainException::class);
@@ -60,7 +60,7 @@ it('maps a weighbridge ticket to Reverse Charge Art 74 N6.1 invoice payload', fu
     ]);
     $ticket->setRelation('items', collect());
 
-    $mapper = new ReverseChargeInvoiceMapper();
+    $mapper = new ReverseChargeInvoiceMapper;
     $payload = $mapper->mapToInvoicePayload($ticket);
 
     expect($payload['vat_nature'])->toBe('N6.1');
