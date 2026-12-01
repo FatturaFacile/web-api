@@ -7,6 +7,7 @@ namespace Modules\ElectronicSignature\Services;
 use Illuminate\Contracts\Container\Container;
 use Modules\ElectronicSignature\Contracts\SignableDocumentSource;
 use Modules\ElectronicSignature\Enums\SignableType;
+use Modules\ElectronicSignature\Sources\ContractAgreementSignableSource;
 use Modules\ElectronicSignature\Sources\DocumentSignableSource;
 use Modules\ElectronicSignature\Sources\EmploymentContractSignableSource;
 use Modules\ElectronicSignature\Sources\PurchaseOrderSignableSource;
@@ -26,6 +27,7 @@ final class SignableDocumentRegistry
             SignableType::Quote => QuoteSignableSource::class,
             SignableType::PurchaseOrder => PurchaseOrderSignableSource::class,
             SignableType::EmploymentContract => EmploymentContractSignableSource::class,
+            SignableType::ContractAgreement => ContractAgreementSignableSource::class,
             SignableType::Document => DocumentSignableSource::class,
             SignableType::Upload => UploadSignableSource::class,
         });
