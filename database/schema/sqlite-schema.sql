@@ -67896,6 +67896,206 @@ CREATE INDEX "idx_expense_item_billing" on "project_expense_items"(
 CREATE INDEX "project_expense_items_tenant_id_index" on "project_expense_items"(
   "tenant_id"
 );
+CREATE TABLE "mps_planning_horizons"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "is_active" tinyint(1) not null default '1',
+  "horizon_start" date not null,
+  "horizon_end" date not null,
+  "anchor_date" date not null,
+  "bucket_granularity" varchar not null,
+  "frozen_time_fence_days" integer not null default '0',
+  "slushy_time_fence_days" integer not null default '0',
+  "liquid_time_fence_days" integer not null default '0',
+  "net_demand_consumption_rule" varchar not null,
+  "consumption_backward_buckets" integer not null default '1',
+  "consumption_forward_buckets" integer not null default '1',
+  "working_calendar_id" varchar,
+  "last_import_at" datetime,
+  "last_recalculated_at" datetime,
+  "released_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "mps_planning_horizons_tenant_id_code_unique" on "mps_planning_horizons"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "mps_planning_horizons_tenant_id_is_active_index" on "mps_planning_horizons"(
+  "tenant_id",
+  "is_active"
+);
+CREATE TABLE "mps_item_schedules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mps_planning_horizon_id" varchar not null,
+  "mfg_item_id" varchar not null,
+  "product_id" varchar,
+  "warehouse_id" varchar,
+  "lot_sizing_policy" varchar not null,
+  "fixed_order_qty" numeric not null default '0',
+  "eoq_qty" numeric not null default '0',
+  "period_order_buckets" integer not null default '1',
+  "minimum_order_qty" numeric not null default '0',
+  "order_multiple_qty" numeric not null default '0',
+  "lead_time_days" integer not null default '0',
+  "safety_stock_qty" numeric not null default '0',
+  "initial_on_hand_qty" numeric not null default '0',
+  "net_demand_consumption_rule" varchar,
+  "sales_quota_share_pct" numeric not null default '0',
+  "status" varchar not null default 'Draft',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("mps_planning_horizon_id") references "mps_planning_horizons"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "mps_sched_tenant_horizon_item_index" on "mps_item_schedules"(
+  "tenant_id",
+  "mps_planning_horizon_id",
+  "mfg_item_id"
+);
+CREATE TABLE "mps_time_buckets"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mps_item_schedule_id" varchar not null,
+  "mps_planning_horizon_id" varchar not null,
+  "bucket_index" integer not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "working_days_count" integer not null default '0',
+  "time_fence_zone" varchar not null default 'Liquid',
+  "is_frozen" tinyint(1) not null default '0',
+  "is_manually_locked" tinyint(1) not null default '0',
+  "forecast_demand_qty" numeric not null default '0',
+  "forecast_is_manual" tinyint(1) not null default '0',
+  "firm_sales_order_qty" numeric not null default '0',
+  "consumed_forecast_qty" numeric not null default '0',
+  "net_demand_qty" numeric not null default '0',
+  "suggested_mps_receipt_qty" numeric not null default '0',
+  "confirmed_mps_receipt_qty" numeric,
+  "confirmed_is_manual" tinyint(1) not null default '0',
+  "projected_available_balance_pab" numeric not null default '0',
+  "available_to_promise_atp" numeric,
+  "override_reason" text,
+  "released_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("mps_item_schedule_id") references "mps_item_schedules"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "mps_bucket_schedule_period_unique" on "mps_time_buckets"(
+  "mps_item_schedule_id",
+  "period_start"
+);
+CREATE INDEX "mps_bucket_tenant_horizon_period_index" on "mps_time_buckets"(
+  "tenant_id",
+  "mps_planning_horizon_id",
+  "period_start"
+);
+CREATE TABLE "mps_override_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mps_time_bucket_id" varchar not null,
+  "mps_item_schedule_id" varchar not null,
+  "field" varchar not null,
+  "old_value" numeric,
+  "new_value" numeric,
+  "time_fence_zone" varchar not null,
+  "management_override" tinyint(1) not null default '0',
+  "reason" text,
+  "user_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "mps_override_tenant_schedule_index" on "mps_override_logs"(
+  "tenant_id",
+  "mps_item_schedule_id"
+);
+CREATE INDEX "mps_override_logs_mps_time_bucket_id_index" on "mps_override_logs"(
+  "mps_time_bucket_id"
+);
+CREATE TABLE "mps_rccp_loads"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mps_planning_horizon_id" varchar not null,
+  "work_center_id" varchar not null,
+  "work_center_name" varchar not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "available_hours" numeric not null default '0',
+  "required_hours" numeric not null default '0',
+  "load_pct" numeric not null default '0',
+  "is_overloaded" tinyint(1) not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("mps_planning_horizon_id") references "mps_planning_horizons"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "mps_rccp_tenant_horizon_period_index" on "mps_rccp_loads"(
+  "tenant_id",
+  "mps_planning_horizon_id",
+  "period_start"
+);
+CREATE TABLE "mps_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mfg_item_id" varchar not null,
+  "due_date" date not null,
+  "quantity" numeric not null,
+  "mps_planning_horizon_id" varchar not null,
+  "mps_item_schedule_id" varchar not null,
+  "mps_time_bucket_id" varchar not null,
+  "released_at" datetime not null,
+  "released_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "mps_lines_tenant_due_index" on "mps_lines"(
+  "tenant_id",
+  "due_date"
+);
+CREATE INDEX "mps_lines_tenant_item_index" on "mps_lines"(
+  "tenant_id",
+  "mfg_item_id"
+);
+CREATE UNIQUE INDEX "mps_lines_mps_time_bucket_id_unique" on "mps_lines"(
+  "mps_time_bucket_id"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -68432,3 +68632,4 @@ INSERT INTO migrations VALUES(532,'2028_01_29_000100_create_conversational_porta
 INSERT INTO migrations VALUES(533,'2028_01_26_000200_create_push_approval_requests_table',2);
 INSERT INTO migrations VALUES(534,'2028_01_30_000100_create_clm_contract_lifecycle_mod098_tables',3);
 INSERT INTO migrations VALUES(535,'2028_01_30_000100_create_project_weekly_timesheets_timers_and_expense_reports_mod080_tables',3);
+INSERT INTO migrations VALUES(536,'2028_01_30_000100_create_mps_tables',4);
