@@ -863,6 +863,15 @@ return [
                 'write' => ['consignment_stock.write', 'consignment_stock.*'],
             ],
         ],
+        // Tax payment compliance (Mod 165): F24 delegations, credit offsets, ravvedimento operoso and Swiss tax installments. Finance writes; operations and members read.
+        'tax_payments' => [
+            'read' => [...$financeReaders, 'operations_manager', 'member'],
+            'write' => [...$finance],
+            'grants' => [
+                'read' => ['tax_payments.read', 'tax_payments.write', 'tax_payments.*'],
+                'write' => ['tax_payments.write', 'tax_payments.*'],
+            ],
+        ],
         // Dangerous goods (Mod 236): ADR / SDR / RID classification, the 1,000 point rule, mixed loading, UFI / OPChim data and the tracked SDS dispatch.
         // Finance and operations managers write; sales and members read the compliance panels.
         'dangerous_goods' => [

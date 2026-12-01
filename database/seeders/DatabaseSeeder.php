@@ -209,6 +209,8 @@ class DatabaseSeeder extends Seeder
             PackagingTariffSeeder::class,
             ConsignmentStockTranslationsSeeder::class,
             ConsignmentStockReferenceSeeder::class,
+            TaxPaymentTranslationsSeeder::class,
+            TaxPaymentComplianceReferenceSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
             ClmClauseTemplateSeeder::class,
             PagoPaEbillHubDemoSeeder::class,

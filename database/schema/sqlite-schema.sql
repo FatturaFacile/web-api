@@ -71441,6 +71441,326 @@ CREATE INDEX "sp_self_billing_events_tenant_id_subject_type_subject_id_index" on
   "subject_type",
   "subject_id"
 );
+CREATE TABLE "tpc_tax_codes"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "section" varchar not null,
+  "tax_group" varchar not null default 'other',
+  "translation_key" varchar not null,
+  "requires_rateazione" tinyint(1) not null default '0',
+  "requires_mese" tinyint(1) not null default '0',
+  "requires_anno" tinyint(1) not null default '1',
+  "requires_codice_ente" tinyint(1) not null default '0',
+  "requires_matricola" tinyint(1) not null default '0',
+  "allowed_debit" tinyint(1) not null default '1',
+  "allowed_credit" tinyint(1) not null default '0',
+  "penalty_tax_code" varchar,
+  "interest_tax_code" varchar,
+  "is_ravvedimento_code" tinyint(1) not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_tax_code_uq" on "tpc_tax_codes"("section", "code");
+CREATE INDEX "tpc_tax_code_group_idx" on "tpc_tax_codes"("tax_group");
+CREATE TABLE "tpc_legal_interest_rates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "valid_from" date not null,
+  "valid_to" date,
+  "annual_percent" numeric not null,
+  "legal_reference" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_legal_rate_from_uq" on "tpc_legal_interest_rates"(
+  "valid_from"
+);
+CREATE TABLE "tpc_ravvedimento_tiers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "regime" varchar not null,
+  "code" varchar not null,
+  "tier" varchar not null,
+  "violation_from" date,
+  "violation_to" date,
+  "min_days" integer not null,
+  "max_days" integer,
+  "percent_per_day" numeric,
+  "fixed_percent" numeric,
+  "base_sanction_percent" numeric not null,
+  "translation_key" varchar not null,
+  "legal_reference" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_tier_uq" on "tpc_ravvedimento_tiers"(
+  "regime",
+  "code"
+);
+CREATE TABLE "tpc_ch_authority_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "authority_level" varchar not null,
+  "canton_code" varchar,
+  "vat_method" varchar,
+  "tax_year_from" integer not null,
+  "tax_year_to" integer,
+  "installment_count" integer not null,
+  "due_dates" text not null,
+  "remunerative_rate" numeric not null default '0',
+  "default_rate" numeric not null default '0',
+  "grace_days" integer not null default '0',
+  "day_basis" integer not null default '360',
+  "profit_tax_rate" numeric not null default '0',
+  "capital_tax_permille" numeric not null default '0',
+  "translation_key" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tpc_ch_rule_lookup_idx" on "tpc_ch_authority_rules"(
+  "authority_level",
+  "canton_code",
+  "tax_year_from"
+);
+CREATE TABLE "tpc_taxpayer_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "country" varchar not null default 'IT',
+  "fiscal_code" varchar,
+  "vat_number" varchar,
+  "taxpayer_name" varchar,
+  "canton_code" varchar,
+  "swiss_vat_method" varchar not null default 'not_applicable',
+  "swiss_uid" varchar,
+  "overdue_tax_rolls_amount" numeric not null default '0',
+  "debtor_iban" varchar,
+  "inps_matricola" varchar,
+  "inps_office_code" varchar,
+  "inail_office_code" varchar,
+  "inail_position" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_profile_tenant_uq" on "tpc_taxpayer_profiles"(
+  "tenant_id"
+);
+CREATE TABLE "tpc_f24_delegations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "reference" varchar not null,
+  "model_type" varchar not null default 'ordinario',
+  "payment_due_date" date not null,
+  "taxpayer_fiscal_code" varchar not null,
+  "vat_number" varchar,
+  "taxpayer_name" varchar,
+  "sections" text,
+  "section_subtotals" text,
+  "total_debit" numeric not null default '0',
+  "total_credit_offset" numeric not null default '0',
+  "final_net_balance" numeric not null default '0',
+  "transmission_channel" varchar not null default 'cbi_home_banking',
+  "status" varchar not null default 'draft',
+  "compile_sources" text,
+  "pdf_path" varchar,
+  "telematic_file_name" varchar,
+  "telematic_file_content" text,
+  "telematic_file_hash" varchar,
+  "exported_at" datetime,
+  "quietanza_pdf_path" varchar,
+  "quietanza_protocol_number" varchar,
+  "quietanza_paid_on" date,
+  "bank_account_id" varchar,
+  "accounting_journal_entry_id" varchar,
+  "payment_journal_entry_id" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_f24_reference_uq" on "tpc_f24_delegations"(
+  "tenant_id",
+  "reference"
+);
+CREATE INDEX "tpc_f24_lookup_idx" on "tpc_f24_delegations"(
+  "tenant_id",
+  "status",
+  "payment_due_date"
+);
+CREATE TABLE "tpc_f24_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "f24_id" varchar not null,
+  "section" varchar not null,
+  "tax_code" varchar not null,
+  "entity_code" varchar,
+  "installment" varchar,
+  "reference_number" varchar,
+  "reference_year" varchar,
+  "debit_amount" numeric not null default '0',
+  "credit_amount" numeric not null default '0',
+  "source" varchar not null default 'manual',
+  "source_id" varchar,
+  "tax_credit_id" varchar,
+  "ravvedimento_reference_id" varchar,
+  "position" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("f24_id") references "tpc_f24_delegations"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tpc_f24_line_pos_idx" on "tpc_f24_lines"("f24_id", "position");
+CREATE TABLE "tpc_ravvedimento_calculations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "f24_id" varchar,
+  "original_tax_code" varchar not null,
+  "original_tax_amount" numeric not null,
+  "original_due_date" date not null,
+  "planned_late_payment_date" date not null,
+  "delay_days_count" integer not null,
+  "regime" varchar not null,
+  "ravvedimento_tier" varchar not null,
+  "tier_rule_code" varchar not null,
+  "reduced_penalty_percentage" numeric not null,
+  "calculated_penalty_amount" numeric not null,
+  "penalty_tax_code" varchar not null,
+  "interest_breakdown_by_year" text not null,
+  "calculated_interest_amount" numeric not null,
+  "interest_tax_code" varchar,
+  "interest_added_to_tax" tinyint(1) not null default '0',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tpc_ravvedimento_calculations_f24_id_index" on "tpc_ravvedimento_calculations"(
+  "f24_id"
+);
+CREATE TABLE "tpc_tax_credits"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "tax_code" varchar not null,
+  "credit_type" varchar not null,
+  "credit_year" integer not null,
+  "description" varchar,
+  "original_amount" numeric not null,
+  "used_amount" numeric not null default '0',
+  "available_from" date,
+  "expires_on" date,
+  "source" varchar not null default 'manual',
+  "source_id" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tpc_credit_lookup_idx" on "tpc_tax_credits"(
+  "tenant_id",
+  "tax_code",
+  "credit_year"
+);
+CREATE TABLE "tpc_swiss_schedules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "tax_year" integer not null,
+  "canton_code" varchar not null,
+  "authority_level" varchar not null,
+  "vat_method" varchar not null default 'not_applicable',
+  "ytd_profit" numeric not null default '0',
+  "ytd_capital" numeric not null default '0',
+  "paid_advances_total" numeric not null default '0',
+  "estimated_final_tax_liability" numeric not null default '0',
+  "estimated_balance_delta" numeric not null default '0',
+  "compensatory_interest_rate" numeric not null default '0',
+  "default_interest_rate" numeric not null default '0',
+  "calculated_interest_delta" numeric not null default '0',
+  "remunerative_interest" numeric not null default '0',
+  "default_interest" numeric not null default '0',
+  "synced_on" date,
+  "last_pain001_export_id" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_ch_schedule_uq" on "tpc_swiss_schedules"(
+  "tenant_id",
+  "tax_year",
+  "canton_code",
+  "authority_level",
+  "vat_method"
+);
+CREATE TABLE "tpc_swiss_installments"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "schedule_id" varchar not null,
+  "installment_number" integer not null,
+  "due_date" date not null,
+  "billed_amount" numeric not null default '0',
+  "paid_amount" numeric not null default '0',
+  "payment_date" date,
+  "status" varchar not null default 'planned',
+  "qr_bill_reference" varchar,
+  "qr_bill_payload" text,
+  "qr_bill_data" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("schedule_id") references "tpc_swiss_schedules"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tpc_ch_installment_uq" on "tpc_swiss_installments"(
+  "schedule_id",
+  "installment_number"
+);
+CREATE TABLE "tpc_pain001_exports"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "schedule_id" varchar not null,
+  "message_id" varchar not null,
+  "schema_version" varchar not null,
+  "transactions_count" integer not null,
+  "control_sum" numeric not null,
+  "installment_ids" text not null,
+  "xml_content" text not null,
+  "xml_hash" varchar not null,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("schedule_id") references "tpc_swiss_schedules"("id") on delete cascade,
+  primary key("id")
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -71995,3 +72315,4 @@ INSERT INTO migrations VALUES(550,'2028_02_02_000100_create_sp_order_change_prop
 INSERT INTO migrations VALUES(551,'2028_02_02_000200_create_sp_asn_tables',4);
 INSERT INTO migrations VALUES(552,'2028_02_03_000100_create_sp_vendor_rating_tables',4);
 INSERT INTO migrations VALUES(553,'2028_02_04_000100_create_self_billing_tables',4);
+INSERT INTO migrations VALUES(554,'2028_02_05_000100_create_tax_payment_compliance_mod165_tables',5);
