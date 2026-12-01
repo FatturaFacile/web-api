@@ -47,6 +47,7 @@ use Modules\CustomerSatisfaction\Providers\CustomerSatisfactionServiceProvider;
 use Modules\Customs\Providers\CustomsServiceProvider;
 use Modules\CuttingOptimizer\Providers\CuttingOptimizerServiceProvider;
 use Modules\DairyCheeseManufacturing\Providers\DairyCheeseManufacturingServiceProvider;
+use Modules\DangerousGoods\Providers\DangerousGoodsServiceProvider;
 use Modules\DataExport\Providers\DataExportServiceProvider;
 use Modules\DataMigration\Providers\DataMigrationServiceProvider;
 use Modules\DataResidency\Providers\DataResidencyServiceProvider;
@@ -300,6 +301,7 @@ return [
     PagoPaEbillHubServiceProvider::class,
     UniversitySisServiceProvider::class,
     AttendanceTrackingServiceProvider::class,
+    DangerousGoodsServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SolarOmServiceProvider::class,
     PoolWellnessServiceProvider::class,

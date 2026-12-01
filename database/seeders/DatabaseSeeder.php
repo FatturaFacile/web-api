@@ -202,6 +202,8 @@ class DatabaseSeeder extends Seeder
             SurgeryClinicReferenceDataSeeder::class,
             SurgeryClinicDemoDataSeeder::class,
             UniversitySisReferenceSeeder::class,
+            AdrReachSdsTranslationsSeeder::class,
+            AdrUnCatalogSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
             ClmClauseTemplateSeeder::class,
             PagoPaEbillHubDemoSeeder::class,

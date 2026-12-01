@@ -841,6 +841,16 @@ return [
                 'write' => ['university_sis_student.write', 'university_sis_student.*', 'university_sis.teacher', 'university_sis.*'],
             ],
         ],
+        // Dangerous goods (Mod 236): ADR / SDR / RID classification, the 1,000 point rule, mixed loading, UFI / OPChim data and the tracked SDS dispatch.
+        // Finance and operations managers write; sales and members read the compliance panels.
+        'dangerous_goods' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'member'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['dangerous_goods.read', 'dangerous_goods.write', 'dangerous_goods.*'],
+                'write' => ['dangerous_goods.write', 'dangerous_goods.*'],
+            ],
+        ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
         // Finance and operations managers write; HR and members only read.
         'statistical_surveys' => [
