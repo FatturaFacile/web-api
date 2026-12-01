@@ -56100,74 +56100,6 @@ CREATE UNIQUE INDEX "ebill_settings_tenant_id_unique" on "ebill_settings"(
 CREATE UNIQUE INDEX "ebill_settings_webhook_slug_unique" on "ebill_settings"(
   "webhook_slug"
 );
-CREATE TABLE "ebill_transmissions"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "invoice_id" varchar not null,
-  "contact_id" varchar,
-  "supersedes_id" varchar,
-  "status" varchar not null default 'draft',
-  "channel_type" varchar,
-  "idempotency_key" varchar not null,
-  "attempt_count" integer not null default '0',
-  "biller_id" varchar not null,
-  "recipient_id" varchar not null,
-  "six_transaction_id" varchar,
-  "submission_timestamp" datetime,
-  "delivered_at" datetime,
-  "approved_at" datetime,
-  "scheduled_payment_date" date,
-  "rejected_at" datetime,
-  "rejection_code" varchar,
-  "rejection_reason" text,
-  "error_code" varchar,
-  "error_details" text,
-  "next_retry_at" datetime,
-  "paid_at" datetime,
-  "camt054_entry_id" varchar,
-  "settlement_value_date" date,
-  "settled_amount" numeric not null default '0',
-  "amount_discrepancy" numeric,
-  "cancelled_at" datetime,
-  "invoice_amount" numeric not null,
-  "currency" varchar not null,
-  "ebinterface_version" varchar,
-  "xml_payload" text,
-  "xml_sha256" varchar,
-  "pdf_sha256" varchar,
-  "pdf_size_bytes" integer,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("invoice_id") references "invoices"("id") on delete cascade,
-  foreign key("contact_id") references "contacts"("id") on delete set null,
-  primary key("id")
-);
-CREATE INDEX "ebill_transmissions_tenant_id_status_index" on "ebill_transmissions"(
-  "tenant_id",
-  "status"
-);
-CREATE INDEX "ebill_transmissions_tenant_id_invoice_id_index" on "ebill_transmissions"(
-  "tenant_id",
-  "invoice_id"
-);
-CREATE INDEX "ebill_transmissions_status_next_retry_at_index" on "ebill_transmissions"(
-  "status",
-  "next_retry_at"
-);
-CREATE INDEX "ebill_transmissions_tenant_id_index" on "ebill_transmissions"(
-  "tenant_id"
-);
-CREATE UNIQUE INDEX "ebill_transmissions_idempotency_key_unique" on "ebill_transmissions"(
-  "idempotency_key"
-);
-CREATE INDEX "ebill_transmissions_six_transaction_id_index" on "ebill_transmissions"(
-  "six_transaction_id"
-);
 CREATE TABLE "ebill_transmission_events"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -64632,6 +64564,662 @@ CREATE TABLE "doctor_fee_settlement_items"(
 CREATE INDEX "dfsi_settlement_idx" on "doctor_fee_settlement_items"(
   "doctor_fee_settlement_id"
 );
+CREATE TABLE "pagopa_intermediary_configs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "creditor_fiscal_code" varchar not null,
+  "creditor_name" varchar not null,
+  "station_id" varchar not null,
+  "intermediary_id" varchar not null,
+  "application_code" varchar not null default '02',
+  "aux_digit" varchar not null default '3',
+  "segregation_code" varchar,
+  "cbill_code" varchar,
+  "transport" varchar not null default 'rest',
+  "provider" varchar not null default 'sandbox',
+  "gpd_base_url" varchar,
+  "aca_base_url" varchar,
+  "fdr_base_url" varchar,
+  "api_key" text,
+  "mtls_certificate_pem" text,
+  "mtls_private_key_pem" text,
+  "app_io_service_id" varchar,
+  "app_io_api_key" text,
+  "default_iban" varchar,
+  "secondary_iban" varchar,
+  "split_rules" text,
+  "webhook_slug" varchar not null,
+  "webhook_secret" text,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("company_id") references "companies"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pagopacfg_slug_uq" on "pagopa_intermediary_configs"(
+  "webhook_slug"
+);
+CREATE UNIQUE INDEX "pagopacfg_creditor_uq" on "pagopa_intermediary_configs"(
+  "tenant_id",
+  "creditor_fiscal_code",
+  "station_id"
+);
+CREATE INDEX "pagopacfg_company_idx" on "pagopa_intermediary_configs"(
+  "tenant_id",
+  "company_id"
+);
+CREATE TABLE "pagopa_iuv_sequences"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "config_id" varchar not null,
+  "last_sequence" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("config_id") references "pagopa_intermediary_configs"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pagopaseq_config_uq" on "pagopa_iuv_sequences"(
+  "config_id"
+);
+CREATE TABLE "pagopa_debt_positions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "config_id" varchar not null,
+  "company_id" varchar,
+  "customer_id" varchar,
+  "invoice_id" varchar,
+  "iuv" varchar not null,
+  "notice_number" varchar not null,
+  "cbill_code" varchar,
+  "causale" varchar,
+  "debtor_fiscal_code" varchar,
+  "debtor_full_name" varchar not null,
+  "amount_cents" integer not null,
+  "paid_amount_cents" integer not null default '0',
+  "currency" varchar not null default 'EUR',
+  "due_date" date not null,
+  "validity_date" date,
+  "is_installment_plan" tinyint(1) not null default '0',
+  "multi_beneficiary_splits" text,
+  "gpd_sync_status" varchar not null default 'draft',
+  "payment_status" varchar not null default 'unpaid',
+  "aca_external_id" varchar,
+  "gpd_published_at" datetime,
+  "app_io_message_id" varchar,
+  "app_io_notified_at" datetime,
+  "notice_pdf_path" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("config_id") references "pagopa_intermediary_configs"("id") on delete cascade,
+  foreign key("company_id") references "companies"("id") on delete set null,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  foreign key("invoice_id") references "invoices"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pagopadp_iuv_uq" on "pagopa_debt_positions"(
+  "config_id",
+  "iuv"
+);
+CREATE UNIQUE INDEX "pagopadp_notice_uq" on "pagopa_debt_positions"(
+  "config_id",
+  "notice_number"
+);
+CREATE INDEX "pagopadp_payment_idx" on "pagopa_debt_positions"(
+  "tenant_id",
+  "payment_status"
+);
+CREATE INDEX "pagopadp_sync_idx" on "pagopa_debt_positions"(
+  "tenant_id",
+  "gpd_sync_status"
+);
+CREATE INDEX "pagopadp_invoice_idx" on "pagopa_debt_positions"(
+  "tenant_id",
+  "invoice_id"
+);
+CREATE INDEX "pagopadp_due_idx" on "pagopa_debt_positions"(
+  "tenant_id",
+  "due_date"
+);
+CREATE TABLE "pagopa_installments"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "debt_position_id" varchar not null,
+  "installment_number" integer not null,
+  "iuv" varchar not null,
+  "notice_number" varchar not null,
+  "amount_cents" integer not null,
+  "paid_amount_cents" integer not null default '0',
+  "due_date" date not null,
+  "status" varchar not null default 'unpaid',
+  "transfer_breakdown" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("debt_position_id") references "pagopa_debt_positions"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pagopainst_number_uq" on "pagopa_installments"(
+  "debt_position_id",
+  "installment_number"
+);
+CREATE INDEX "pagopainst_iuv_idx" on "pagopa_installments"("tenant_id", "iuv");
+CREATE TABLE "pagopa_rt_receipts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "config_id" varchar not null,
+  "debt_position_id" varchar,
+  "installment_id" varchar,
+  "iuv" varchar not null,
+  "notice_number" varchar,
+  "ccp" varchar not null,
+  "psp_id" varchar,
+  "psp_name" varchar,
+  "payment_channel" varchar,
+  "paid_amount_cents" integer not null,
+  "fee_cents" integer not null default '0',
+  "payment_timestamp" datetime not null,
+  "raw_payload" text,
+  "payment_id" varchar,
+  "ledger_entry_id" varchar,
+  "reconciliation_status" varchar not null default 'pending',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("config_id") references "pagopa_intermediary_configs"("id") on delete cascade,
+  foreign key("debt_position_id") references "pagopa_debt_positions"("id") on delete set null,
+  foreign key("installment_id") references "pagopa_installments"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pagoparc_payment_uq" on "pagopa_rt_receipts"(
+  "config_id",
+  "iuv",
+  "ccp"
+);
+CREATE INDEX "pagoparc_status_idx" on "pagopa_rt_receipts"(
+  "tenant_id",
+  "reconciliation_status"
+);
+CREATE INDEX "pagoparc_position_idx" on "pagopa_rt_receipts"(
+  "tenant_id",
+  "debt_position_id"
+);
+CREATE TABLE "pagopa_fdr_flows"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "config_id" varchar not null,
+  "flow_id" varchar not null,
+  "flow_date" date not null,
+  "psp_id" varchar,
+  "psp_name" varchar,
+  "iur" varchar not null,
+  "regulation_date" date,
+  "total_payments_count" integer not null default '0',
+  "total_amount_cents" integer not null default '0',
+  "raw_payload" text,
+  "matched_bank_transaction_id" varchar,
+  "reconciliation_status" varchar not null default 'imported',
+  "discrepancy_cents" integer not null default '0',
+  "discrepancy_notes" text,
+  "reconciled_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("config_id") references "pagopa_intermediary_configs"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pagopafdr_flow_uq" on "pagopa_fdr_flows"(
+  "config_id",
+  "flow_id"
+);
+CREATE INDEX "pagopafdr_iur_idx" on "pagopa_fdr_flows"("tenant_id", "iur");
+CREATE INDEX "pagopafdr_status_idx" on "pagopa_fdr_flows"(
+  "tenant_id",
+  "reconciliation_status"
+);
+CREATE TABLE "pagopa_fdr_flow_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "fdr_flow_id" varchar not null,
+  "debt_position_id" varchar,
+  "installment_id" varchar,
+  "iuv" varchar not null,
+  "iur" varchar not null,
+  "paid_amount_cents" integer not null,
+  "outcome_code" varchar not null default '0',
+  "settlement_date" date,
+  "match_status" varchar not null default 'unmatched',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("fdr_flow_id") references "pagopa_fdr_flows"("id") on delete cascade,
+  foreign key("debt_position_id") references "pagopa_debt_positions"("id") on delete set null,
+  foreign key("installment_id") references "pagopa_installments"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "pagopafdritem_iuv_idx" on "pagopa_fdr_flow_items"(
+  "fdr_flow_id",
+  "iuv"
+);
+CREATE INDEX "pagopafdritem_tenant_iuv_idx" on "pagopa_fdr_flow_items"(
+  "tenant_id",
+  "iuv"
+);
+CREATE TABLE "ebill_biller_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "biller_id" varchar not null,
+  "biller_name" varchar not null,
+  "uid_che" varchar,
+  "vat_number_che" varchar,
+  "network_partner" varchar not null default 'six_paynet',
+  "provider" varchar not null default 'sandbox_simulator',
+  "api_base_url" varchar,
+  "client_id" varchar,
+  "client_secret" text,
+  "signing_certificate_pem" text,
+  "private_key_pem" text,
+  "certificate_expires_at" datetime,
+  "default_iban" varchar,
+  "default_qr_iban" varchar,
+  "standing_approval_enabled" tinyint(1) not null default '0',
+  "fallback_channel" varchar not null default 'email_qr_bill',
+  "fallback_delay_hours" integer not null default '0',
+  "attach_courtesy_pdf" tinyint(1) not null default '1',
+  "webhook_slug" varchar not null,
+  "webhook_secret" text,
+  "active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("company_id") references "companies"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ebillbiller_slug_uq" on "ebill_biller_profiles"(
+  "webhook_slug"
+);
+CREATE UNIQUE INDEX "ebillbiller_biller_uq" on "ebill_biller_profiles"(
+  "tenant_id",
+  "biller_id"
+);
+CREATE INDEX "ebillbiller_company_idx" on "ebill_biller_profiles"(
+  "tenant_id",
+  "company_id"
+);
+CREATE TABLE "ebill_recipient_subscriptions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customer_id" varchar not null,
+  "biller_profile_id" varchar not null,
+  "ebill_account_id" varchar,
+  "lookup_email" varchar,
+  "lookup_uid" varchar,
+  "subscription_status" varchar not null default 'not_subscribed',
+  "standing_approval_active" tinyint(1) not null default '0',
+  "last_verified_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete cascade,
+  foreign key("biller_profile_id") references "ebill_biller_profiles"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ebillsub_pair_uq" on "ebill_recipient_subscriptions"(
+  "biller_profile_id",
+  "customer_id"
+);
+CREATE INDEX "ebillsub_status_idx" on "ebill_recipient_subscriptions"(
+  "tenant_id",
+  "subscription_status"
+);
+CREATE TABLE "ebill_postal_dispatches"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "invoice_id" varchar,
+  "customer_id" varchar,
+  "biller_profile_id" varchar,
+  "transmission_id" varchar,
+  "status" varchar not null default 'queued',
+  "pdf_path" varchar,
+  "recipient_address" text,
+  "queued_at" datetime,
+  "sent_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("invoice_id") references "invoices"("id") on delete set null,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  foreign key("biller_profile_id") references "ebill_biller_profiles"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "ebillpostal_status_idx" on "ebill_postal_dispatches"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "ebill_transmissions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "invoice_id" varchar not null,
+  "contact_id" varchar,
+  "supersedes_id" varchar,
+  "status" varchar not null default('draft'),
+  "channel_type" varchar,
+  "idempotency_key" varchar not null,
+  "attempt_count" integer not null default('0'),
+  "biller_id" varchar not null,
+  "recipient_id" varchar not null,
+  "six_transaction_id" varchar,
+  "submission_timestamp" datetime,
+  "delivered_at" datetime,
+  "approved_at" datetime,
+  "scheduled_payment_date" date,
+  "rejected_at" datetime,
+  "rejection_code" varchar,
+  "rejection_reason" text,
+  "error_code" varchar,
+  "error_details" text,
+  "next_retry_at" datetime,
+  "paid_at" datetime,
+  "camt054_entry_id" varchar,
+  "settlement_value_date" date,
+  "settled_amount" numeric not null default('0'),
+  "amount_discrepancy" numeric,
+  "cancelled_at" datetime,
+  "invoice_amount" numeric not null,
+  "currency" varchar not null,
+  "ebinterface_version" varchar,
+  "xml_payload" text,
+  "xml_sha256" varchar,
+  "pdf_sha256" varchar,
+  "pdf_size_bytes" integer,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "biller_profile_id" varchar,
+  "fallback_method" varchar,
+  "fallback_executed_at" datetime,
+  "fallback_reference" varchar,
+  "viewed_at" datetime,
+  foreign key("contact_id") references "contacts"("id") on delete set null on update no action,
+  foreign key("invoice_id") references "invoices"("id") on delete cascade on update no action,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  foreign key("biller_profile_id") references "ebill_biller_profiles"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ebill_transmissions_idempotency_key_unique" on "ebill_transmissions"(
+  "idempotency_key"
+);
+CREATE INDEX "ebill_transmissions_six_transaction_id_index" on "ebill_transmissions"(
+  "six_transaction_id"
+);
+CREATE INDEX "ebill_transmissions_status_next_retry_at_index" on "ebill_transmissions"(
+  "status",
+  "next_retry_at"
+);
+CREATE INDEX "ebill_transmissions_tenant_id_index" on "ebill_transmissions"(
+  "tenant_id"
+);
+CREATE INDEX "ebill_transmissions_tenant_id_invoice_id_index" on "ebill_transmissions"(
+  "tenant_id",
+  "invoice_id"
+);
+CREATE INDEX "ebill_transmissions_tenant_id_status_index" on "ebill_transmissions"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "user_access_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "chain_key" varchar not null,
+  "chain_sequence" integer not null,
+  "user_id" varchar,
+  "email_attempted" varchar,
+  "event_type" varchar not null,
+  "anomaly" varchar,
+  "ip_address" varchar,
+  "geo_country_code" varchar,
+  "geo_city" varchar,
+  "geo_latitude" numeric,
+  "geo_longitude" numeric,
+  "user_agent" varchar,
+  "client_platform" varchar not null,
+  "device_fingerprint" varchar,
+  "is_sysadmin_action" tinyint(1) not null default '0',
+  "metadata" text,
+  "occurred_at" datetime not null,
+  "previous_hash" varchar not null,
+  "immutable_hash" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "user_access_logs_chain_key_chain_sequence_unique" on "user_access_logs"(
+  "chain_key",
+  "chain_sequence"
+);
+CREATE INDEX "user_access_logs_tenant_id_occurred_at_index" on "user_access_logs"(
+  "tenant_id",
+  "occurred_at"
+);
+CREATE INDEX "user_access_logs_tenant_id_user_id_occurred_at_index" on "user_access_logs"(
+  "tenant_id",
+  "user_id",
+  "occurred_at"
+);
+CREATE INDEX "user_access_logs_tenant_id_event_type_occurred_at_index" on "user_access_logs"(
+  "tenant_id",
+  "event_type",
+  "occurred_at"
+);
+CREATE INDEX "user_access_logs_ip_address_occurred_at_index" on "user_access_logs"(
+  "ip_address",
+  "occurred_at"
+);
+CREATE INDEX "user_access_logs_immutable_hash_index" on "user_access_logs"(
+  "immutable_hash"
+);
+CREATE TABLE "active_user_sessions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "user_id" varchar not null,
+  "jwt_id_jti" varchar not null,
+  "refresh_token_family_id" varchar not null,
+  "client_platform" varchar not null,
+  "ip_address" varchar,
+  "geo_country_code" varchar,
+  "geo_city" varchar,
+  "user_agent" varchar,
+  "device_fingerprint" varchar,
+  "started_at" datetime not null,
+  "last_activity_at" datetime not null,
+  "expires_at" datetime,
+  "revoked_at" datetime,
+  "revoked_by_user_id" varchar,
+  "revocation_reason" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  primary key("id")
+);
+CREATE INDEX "active_user_sessions_refresh_token_family_id_index" on "active_user_sessions"(
+  "refresh_token_family_id"
+);
+CREATE INDEX "active_user_sessions_tenant_id_user_id_revoked_at_index" on "active_user_sessions"(
+  "tenant_id",
+  "user_id",
+  "revoked_at"
+);
+CREATE INDEX "active_user_sessions_tenant_id_revoked_at_last_activity_at_index" on "active_user_sessions"(
+  "tenant_id",
+  "revoked_at",
+  "last_activity_at"
+);
+CREATE UNIQUE INDEX "active_user_sessions_jwt_id_jti_unique" on "active_user_sessions"(
+  "jwt_id_jti"
+);
+CREATE TABLE "system_technical_error_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "trace_id" varchar,
+  "span_id" varchar,
+  "service_component" varchar not null,
+  "severity" varchar not null,
+  "exception_class" varchar,
+  "message" text not null,
+  "stack_trace_sanitized" text,
+  "request_route" varchar,
+  "http_status_code" integer,
+  "context_sanitized" text,
+  "occurred_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  primary key("id")
+);
+CREATE INDEX "system_technical_error_logs_trace_id_index" on "system_technical_error_logs"(
+  "trace_id"
+);
+CREATE INDEX "system_technical_error_logs_tenant_id_occurred_at_index" on "system_technical_error_logs"(
+  "tenant_id",
+  "occurred_at"
+);
+CREATE INDEX "system_technical_error_logs_tenant_id_service_component_occurred_at_index" on "system_technical_error_logs"(
+  "tenant_id",
+  "service_component",
+  "occurred_at"
+);
+CREATE INDEX "system_technical_error_logs_tenant_id_severity_occurred_at_index" on "system_technical_error_logs"(
+  "tenant_id",
+  "severity",
+  "occurred_at"
+);
+CREATE TABLE "personal_data_access_audit_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "chain_key" varchar not null,
+  "chain_sequence" integer not null,
+  "actor_user_id" varchar,
+  "subject_entity_type" varchar not null,
+  "subject_entity_id" varchar,
+  "action" varchar not null,
+  "trace_id" varchar,
+  "ip_address" varchar,
+  "occurred_at" datetime not null,
+  "previous_hash" varchar not null,
+  "immutable_hash" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "personal_data_access_audit_logs_chain_key_chain_sequence_unique" on "personal_data_access_audit_logs"(
+  "chain_key",
+  "chain_sequence"
+);
+CREATE INDEX "personal_data_access_audit_logs_tenant_id_occurred_at_index" on "personal_data_access_audit_logs"(
+  "tenant_id",
+  "occurred_at"
+);
+CREATE INDEX "personal_data_access_audit_logs_tenant_id_subject_entity_type_subject_entity_id_index" on "personal_data_access_audit_logs"(
+  "tenant_id",
+  "subject_entity_type",
+  "subject_entity_id"
+);
+CREATE INDEX "personal_data_access_audit_logs_tenant_id_actor_user_id_occurred_at_index" on "personal_data_access_audit_logs"(
+  "tenant_id",
+  "actor_user_id",
+  "occurred_at"
+);
+CREATE TABLE "push_approval_requests"(
+  "id" varchar not null,
+  "user_id" varchar not null,
+  "tenant_id" varchar,
+  "challenge_hash" varchar not null,
+  "match_number" integer not null,
+  "status" varchar not null default 'pending',
+  "failed_attempts" integer not null default '0',
+  "expires_at" datetime not null,
+  "decided_at" datetime,
+  "consumed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("user_id") references "users"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "push_approval_requests_user_id_status_index" on "push_approval_requests"(
+  "user_id",
+  "status"
+);
+CREATE INDEX "push_approval_requests_challenge_hash_index" on "push_approval_requests"(
+  "challenge_hash"
+);
+CREATE INDEX "push_approval_requests_tenant_id_index" on "push_approval_requests"(
+  "tenant_id"
+);
 CREATE TABLE "aeo_compliance_audits"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -67032,8 +67620,15 @@ CREATE TABLE "chatbot_channel_configs"(
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
+);
+CREATE INDEX "chatbot_channel_configs_tenant_id_channel_index" on "chatbot_channel_configs"(
+  "tenant_id",
+  "channel"
+);
+CREATE UNIQUE INDEX "chatbot_channel_configs_public_key_unique" on "chatbot_channel_configs"(
+  "public_key"
 );
 CREATE TABLE "chatbot_sessions"(
   "id" varchar not null,
@@ -67063,9 +67658,21 @@ CREATE TABLE "chatbot_sessions"(
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
-  foreign key("channel_config_id") references "chatbot_channel_configs"("id") on delete set null on update no action,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("channel_config_id") references "chatbot_channel_configs"("id") on delete set null,
   primary key("id")
+);
+CREATE INDEX "chatbot_sessions_tenant_id_status_index" on "chatbot_sessions"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "chatbot_sessions_tenant_id_account_id_index" on "chatbot_sessions"(
+  "tenant_id",
+  "account_id"
+);
+CREATE INDEX "chatbot_sessions_channel_external_identity_index" on "chatbot_sessions"(
+  "channel",
+  "external_identity"
 );
 CREATE TABLE "chatbot_messages"(
   "id" varchar not null,
@@ -67092,9 +67699,17 @@ CREATE TABLE "chatbot_messages"(
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
-  foreign key("session_id") references "chatbot_sessions"("id") on delete cascade on update no action,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("session_id") references "chatbot_sessions"("id") on delete cascade,
   primary key("id")
+);
+CREATE UNIQUE INDEX "chatbot_messages_session_id_sequence_unique" on "chatbot_messages"(
+  "session_id",
+  "sequence"
+);
+CREATE INDEX "chatbot_messages_tenant_id_session_id_index" on "chatbot_messages"(
+  "tenant_id",
+  "session_id"
 );
 CREATE TABLE "chatbot_tool_audit"(
   "id" varchar not null,
@@ -67117,9 +67732,17 @@ CREATE TABLE "chatbot_tool_audit"(
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
-  foreign key("session_id") references "chatbot_sessions"("id") on delete cascade on update no action,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("session_id") references "chatbot_sessions"("id") on delete cascade,
   primary key("id")
+);
+CREATE INDEX "chatbot_tool_audit_tenant_id_session_id_index" on "chatbot_tool_audit"(
+  "tenant_id",
+  "session_id"
+);
+CREATE INDEX "chatbot_tool_audit_tenant_id_outcome_index" on "chatbot_tool_audit"(
+  "tenant_id",
+  "outcome"
 );
 CREATE TABLE "chatbot_knowledge_chunks"(
   "id" varchar not null,
@@ -67142,8 +67765,18 @@ CREATE TABLE "chatbot_knowledge_chunks"(
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
+);
+CREATE INDEX "chatbot_knowledge_chunks_tenant_id_locale_is_active_index" on "chatbot_knowledge_chunks"(
+  "tenant_id",
+  "locale",
+  "is_active"
+);
+CREATE INDEX "chatbot_knowledge_chunks_tenant_id_source_type_source_id_index" on "chatbot_knowledge_chunks"(
+  "tenant_id",
+  "source_type",
+  "source_id"
 );
 CREATE TABLE "human_agent_handoffs"(
   "id" varchar not null,
@@ -67167,54 +67800,9 @@ CREATE TABLE "human_agent_handoffs"(
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
-  foreign key("session_id") references "chatbot_sessions"("id") on delete cascade on update no action,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("session_id") references "chatbot_sessions"("id") on delete cascade,
   primary key("id")
-);
-CREATE INDEX "chatbot_channel_configs_tenant_id_channel_index" on "chatbot_channel_configs"(
-  "tenant_id",
-  "channel"
-);
-CREATE UNIQUE INDEX "chatbot_channel_configs_public_key_unique" on "chatbot_channel_configs"(
-  "public_key"
-);
-CREATE INDEX "chatbot_sessions_tenant_id_status_index" on "chatbot_sessions"(
-  "tenant_id",
-  "status"
-);
-CREATE INDEX "chatbot_sessions_tenant_id_account_id_index" on "chatbot_sessions"(
-  "tenant_id",
-  "account_id"
-);
-CREATE INDEX "chatbot_sessions_channel_external_identity_index" on "chatbot_sessions"(
-  "channel",
-  "external_identity"
-);
-CREATE UNIQUE INDEX "chatbot_messages_session_id_sequence_unique" on "chatbot_messages"(
-  "session_id",
-  "sequence"
-);
-CREATE INDEX "chatbot_messages_tenant_id_session_id_index" on "chatbot_messages"(
-  "tenant_id",
-  "session_id"
-);
-CREATE INDEX "chatbot_tool_audit_tenant_id_session_id_index" on "chatbot_tool_audit"(
-  "tenant_id",
-  "session_id"
-);
-CREATE INDEX "chatbot_tool_audit_tenant_id_outcome_index" on "chatbot_tool_audit"(
-  "tenant_id",
-  "outcome"
-);
-CREATE INDEX "chatbot_knowledge_chunks_tenant_id_locale_is_active_index" on "chatbot_knowledge_chunks"(
-  "tenant_id",
-  "locale",
-  "is_active"
-);
-CREATE INDEX "chatbot_knowledge_chunks_tenant_id_source_type_source_id_index" on "chatbot_knowledge_chunks"(
-  "tenant_id",
-  "source_type",
-  "source_id"
 );
 CREATE INDEX "human_agent_handoffs_tenant_id_status_priority_index" on "human_agent_handoffs"(
   "tenant_id",
@@ -67224,184 +67812,6 @@ CREATE INDEX "human_agent_handoffs_tenant_id_status_priority_index" on "human_ag
 CREATE INDEX "human_agent_handoffs_tenant_id_assigned_user_id_index" on "human_agent_handoffs"(
   "tenant_id",
   "assigned_user_id"
-);
-CREATE TABLE "user_access_logs"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "chain_key" varchar not null,
-  "chain_sequence" integer not null,
-  "user_id" varchar,
-  "email_attempted" varchar,
-  "event_type" varchar not null,
-  "anomaly" varchar,
-  "ip_address" varchar,
-  "geo_country_code" varchar,
-  "geo_city" varchar,
-  "geo_latitude" numeric,
-  "geo_longitude" numeric,
-  "user_agent" varchar,
-  "client_platform" varchar not null,
-  "device_fingerprint" varchar,
-  "is_sysadmin_action" tinyint(1) not null default '0',
-  "metadata" text,
-  "occurred_at" datetime not null,
-  "previous_hash" varchar not null,
-  "immutable_hash" varchar not null,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "user_access_logs_chain_key_chain_sequence_unique" on "user_access_logs"(
-  "chain_key",
-  "chain_sequence"
-);
-CREATE INDEX "user_access_logs_tenant_id_occurred_at_index" on "user_access_logs"(
-  "tenant_id",
-  "occurred_at"
-);
-CREATE INDEX "user_access_logs_tenant_id_user_id_occurred_at_index" on "user_access_logs"(
-  "tenant_id",
-  "user_id",
-  "occurred_at"
-);
-CREATE INDEX "user_access_logs_tenant_id_event_type_occurred_at_index" on "user_access_logs"(
-  "tenant_id",
-  "event_type",
-  "occurred_at"
-);
-CREATE INDEX "user_access_logs_ip_address_occurred_at_index" on "user_access_logs"(
-  "ip_address",
-  "occurred_at"
-);
-CREATE INDEX "user_access_logs_immutable_hash_index" on "user_access_logs"(
-  "immutable_hash"
-);
-CREATE TABLE "active_user_sessions"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "user_id" varchar not null,
-  "jwt_id_jti" varchar not null,
-  "refresh_token_family_id" varchar not null,
-  "client_platform" varchar not null,
-  "ip_address" varchar,
-  "geo_country_code" varchar,
-  "geo_city" varchar,
-  "user_agent" varchar,
-  "device_fingerprint" varchar,
-  "started_at" datetime not null,
-  "last_activity_at" datetime not null,
-  "expires_at" datetime,
-  "revoked_at" datetime,
-  "revoked_by_user_id" varchar,
-  "revocation_reason" varchar,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "active_user_sessions_jwt_id_jti_unique" on "active_user_sessions"(
-  "jwt_id_jti"
-);
-CREATE INDEX "active_user_sessions_refresh_token_family_id_index" on "active_user_sessions"(
-  "refresh_token_family_id"
-);
-CREATE INDEX "active_user_sessions_tenant_id_user_id_revoked_at_index" on "active_user_sessions"(
-  "tenant_id",
-  "user_id",
-  "revoked_at"
-);
-CREATE INDEX "active_user_sessions_tenant_id_revoked_at_last_activity_at_index" on "active_user_sessions"(
-  "tenant_id",
-  "revoked_at",
-  "last_activity_at"
-);
-CREATE TABLE "system_technical_error_logs"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "trace_id" varchar,
-  "span_id" varchar,
-  "service_component" varchar not null,
-  "severity" varchar not null,
-  "exception_class" varchar,
-  "message" text not null,
-  "stack_trace_sanitized" text,
-  "request_route" varchar,
-  "http_status_code" integer,
-  "context_sanitized" text,
-  "occurred_at" datetime not null,
-  primary key("id")
-);
-CREATE INDEX "system_technical_error_logs_trace_id_index" on "system_technical_error_logs"(
-  "trace_id"
-);
-CREATE INDEX "system_technical_error_logs_tenant_id_occurred_at_index" on "system_technical_error_logs"(
-  "tenant_id",
-  "occurred_at"
-);
-CREATE INDEX "system_technical_error_logs_tenant_id_service_component_occurred_at_index" on "system_technical_error_logs"(
-  "tenant_id",
-  "service_component",
-  "occurred_at"
-);
-CREATE INDEX "system_technical_error_logs_tenant_id_severity_occurred_at_index" on "system_technical_error_logs"(
-  "tenant_id",
-  "severity",
-  "occurred_at"
-);
-CREATE TABLE "personal_data_access_audit_logs"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "chain_key" varchar not null,
-  "chain_sequence" integer not null,
-  "actor_user_id" varchar,
-  "subject_entity_type" varchar not null,
-  "subject_entity_id" varchar,
-  "action" varchar not null,
-  "trace_id" varchar,
-  "ip_address" varchar,
-  "occurred_at" datetime not null,
-  "previous_hash" varchar not null,
-  "immutable_hash" varchar not null,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "personal_data_access_audit_logs_chain_key_chain_sequence_unique" on "personal_data_access_audit_logs"(
-  "chain_key",
-  "chain_sequence"
-);
-CREATE INDEX "personal_data_access_audit_logs_tenant_id_occurred_at_index" on "personal_data_access_audit_logs"(
-  "tenant_id",
-  "occurred_at"
-);
-CREATE INDEX "personal_data_access_audit_logs_tenant_id_subject_entity_type_subject_entity_id_index" on "personal_data_access_audit_logs"(
-  "tenant_id",
-  "subject_entity_type",
-  "subject_entity_id"
-);
-CREATE INDEX "personal_data_access_audit_logs_tenant_id_actor_user_id_occurred_at_index" on "personal_data_access_audit_logs"(
-  "tenant_id",
-  "actor_user_id",
-  "occurred_at"
-);
-CREATE TABLE "push_approval_requests"(
-  "id" varchar not null,
-  "user_id" varchar not null,
-  "tenant_id" varchar,
-  "challenge_hash" varchar not null,
-  "match_number" integer not null,
-  "status" varchar not null default 'pending',
-  "failed_attempts" integer not null default '0',
-  "expires_at" datetime not null,
-  "decided_at" datetime,
-  "consumed_at" datetime,
-  "created_at" datetime,
-  "updated_at" datetime,
-  foreign key("user_id") references "users"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "push_approval_requests_user_id_status_index" on "push_approval_requests"(
-  "user_id",
-  "status"
-);
-CREATE INDEX "push_approval_requests_challenge_hash_index" on "push_approval_requests"(
-  "challenge_hash"
-);
-CREATE INDEX "push_approval_requests_tenant_id_index" on "push_approval_requests"(
-  "tenant_id"
 );
 CREATE TABLE "clm_contract_agreements"(
   "id" varchar not null,
@@ -67743,159 +68153,6 @@ CREATE INDEX "clm_contract_signatures_tenant_id_index" on "clm_contract_signatur
 CREATE INDEX "clm_contract_signatures_envelope_id_index" on "clm_contract_signatures"(
   "envelope_id"
 );
-CREATE TABLE "project_timesheet_periods"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "company_id" varchar,
-  "employee_id" varchar not null,
-  "week_iso" varchar not null,
-  "start_date" date not null,
-  "end_date" date not null,
-  "total_logged_hours" numeric not null default '0',
-  "billable_hours" numeric not null default '0',
-  "non_billable_hours" numeric not null default '0',
-  "status" varchar not null default 'Draft',
-  "submitted_at" datetime,
-  "line_manager_id" varchar,
-  "line_manager_approved_by" varchar,
-  "line_manager_approved_at" datetime,
-  "rejected_by" varchar,
-  "rejected_at" datetime,
-  "rejection_reason" text,
-  "attendance_hours" numeric,
-  "attendance_delta_hours" numeric,
-  "attendance_status" varchar,
-  "discrepancy_note" text,
-  "workflow_instance_id" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "uq_ts_period_employee_week" on "project_timesheet_periods"(
-  "tenant_id",
-  "employee_id",
-  "week_iso"
-);
-CREATE INDEX "idx_ts_period_status" on "project_timesheet_periods"(
-  "tenant_id",
-  "status"
-);
-CREATE INDEX "project_timesheet_periods_tenant_id_index" on "project_timesheet_periods"(
-  "tenant_id"
-);
-CREATE INDEX "project_timesheet_periods_company_id_index" on "project_timesheet_periods"(
-  "company_id"
-);
-CREATE INDEX "project_timesheets_timesheet_period_id_index" on "project_timesheets"(
-  "timesheet_period_id"
-);
-CREATE INDEX "project_timesheets_wbs_node_id_index" on "project_timesheets"(
-  "wbs_node_id"
-);
-CREATE TABLE "project_active_timers"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "company_id" varchar,
-  "employee_id" varchar not null,
-  "project_id" varchar not null,
-  "wbs_node_id" varchar,
-  "ticket_id" varchar,
-  "activity_type_code" varchar not null,
-  "is_billable" tinyint(1) not null default '1',
-  "description" text,
-  "started_at" datetime not null,
-  "accumulated_seconds" integer not null default '0',
-  "is_paused" tinyint(1) not null default '0',
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  primary key("id")
-);
-CREATE INDEX "idx_active_timer_employee" on "project_active_timers"(
-  "tenant_id",
-  "employee_id"
-);
-CREATE INDEX "project_active_timers_tenant_id_index" on "project_active_timers"(
-  "tenant_id"
-);
-CREATE INDEX "project_active_timers_company_id_index" on "project_active_timers"(
-  "company_id"
-);
-CREATE TABLE "project_expense_reports"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "company_id" varchar,
-  "employee_id" varchar not null,
-  "period_start" date not null,
-  "period_end" date not null,
-  "title" varchar not null,
-  "currency" varchar not null default 'CHF',
-  "total_amount" numeric not null default '0',
-  "billable_amount" numeric not null default '0',
-  "reimbursable_amount" numeric not null default '0',
-  "status" varchar not null default 'Draft',
-  "submitted_at" datetime,
-  "approved_by" varchar,
-  "approved_at" datetime,
-  "rejected_by" varchar,
-  "rejected_at" datetime,
-  "rejection_reason" text,
-  "paid_at" datetime,
-  "workflow_instance_id" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  primary key("id")
-);
-CREATE INDEX "idx_expense_report_employee" on "project_expense_reports"(
-  "tenant_id",
-  "employee_id",
-  "status"
-);
-CREATE INDEX "project_expense_reports_tenant_id_index" on "project_expense_reports"(
-  "tenant_id"
-);
-CREATE INDEX "project_expense_reports_company_id_index" on "project_expense_reports"(
-  "company_id"
-);
-CREATE TABLE "project_expense_items"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "expense_report_id" varchar not null,
-  "expense_date" date not null,
-  "project_id" varchar not null,
-  "wbs_node_id" varchar,
-  "category_code" varchar not null,
-  "description" varchar not null,
-  "amount" numeric not null,
-  "currency" varchar not null,
-  "exchange_rate" numeric not null default '1',
-  "vat_rate" numeric not null default '0',
-  "vat_amount" numeric not null default '0',
-  "is_billable" tinyint(1) not null default '0',
-  "is_reimbursable" tinyint(1) not null default '1',
-  "mileage_km" numeric,
-  "mileage_rate" numeric,
-  "receipt_path" varchar,
-  "receipt_original_name" varchar,
-  "billing_status" varchar not null default 'Unbilled',
-  "sales_invoice_line_id" varchar,
-  "project_cost_entry_id" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("expense_report_id") references "project_expense_reports"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "idx_expense_item_billing" on "project_expense_items"(
-  "tenant_id",
-  "project_id",
-  "billing_status"
-);
-CREATE INDEX "project_expense_items_tenant_id_index" on "project_expense_items"(
-  "tenant_id"
-);
 CREATE TABLE "mps_planning_horizons"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -68095,6 +68352,159 @@ CREATE INDEX "mps_lines_tenant_item_index" on "mps_lines"(
 );
 CREATE UNIQUE INDEX "mps_lines_mps_time_bucket_id_unique" on "mps_lines"(
   "mps_time_bucket_id"
+);
+CREATE TABLE "project_timesheet_periods"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "employee_id" varchar not null,
+  "week_iso" varchar not null,
+  "start_date" date not null,
+  "end_date" date not null,
+  "total_logged_hours" numeric not null default '0',
+  "billable_hours" numeric not null default '0',
+  "non_billable_hours" numeric not null default '0',
+  "status" varchar not null default 'Draft',
+  "submitted_at" datetime,
+  "line_manager_id" varchar,
+  "line_manager_approved_by" varchar,
+  "line_manager_approved_at" datetime,
+  "rejected_by" varchar,
+  "rejected_at" datetime,
+  "rejection_reason" text,
+  "attendance_hours" numeric,
+  "attendance_delta_hours" numeric,
+  "attendance_status" varchar,
+  "discrepancy_note" text,
+  "workflow_instance_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uq_ts_period_employee_week" on "project_timesheet_periods"(
+  "tenant_id",
+  "employee_id",
+  "week_iso"
+);
+CREATE INDEX "idx_ts_period_status" on "project_timesheet_periods"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "project_timesheet_periods_tenant_id_index" on "project_timesheet_periods"(
+  "tenant_id"
+);
+CREATE INDEX "project_timesheet_periods_company_id_index" on "project_timesheet_periods"(
+  "company_id"
+);
+CREATE INDEX "project_timesheets_timesheet_period_id_index" on "project_timesheets"(
+  "timesheet_period_id"
+);
+CREATE INDEX "project_timesheets_wbs_node_id_index" on "project_timesheets"(
+  "wbs_node_id"
+);
+CREATE TABLE "project_active_timers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "employee_id" varchar not null,
+  "project_id" varchar not null,
+  "wbs_node_id" varchar,
+  "ticket_id" varchar,
+  "activity_type_code" varchar not null,
+  "is_billable" tinyint(1) not null default '1',
+  "description" text,
+  "started_at" datetime not null,
+  "accumulated_seconds" integer not null default '0',
+  "is_paused" tinyint(1) not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "idx_active_timer_employee" on "project_active_timers"(
+  "tenant_id",
+  "employee_id"
+);
+CREATE INDEX "project_active_timers_tenant_id_index" on "project_active_timers"(
+  "tenant_id"
+);
+CREATE INDEX "project_active_timers_company_id_index" on "project_active_timers"(
+  "company_id"
+);
+CREATE TABLE "project_expense_reports"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "employee_id" varchar not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "title" varchar not null,
+  "currency" varchar not null default 'CHF',
+  "total_amount" numeric not null default '0',
+  "billable_amount" numeric not null default '0',
+  "reimbursable_amount" numeric not null default '0',
+  "status" varchar not null default 'Draft',
+  "submitted_at" datetime,
+  "approved_by" varchar,
+  "approved_at" datetime,
+  "rejected_by" varchar,
+  "rejected_at" datetime,
+  "rejection_reason" text,
+  "paid_at" datetime,
+  "workflow_instance_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "idx_expense_report_employee" on "project_expense_reports"(
+  "tenant_id",
+  "employee_id",
+  "status"
+);
+CREATE INDEX "project_expense_reports_tenant_id_index" on "project_expense_reports"(
+  "tenant_id"
+);
+CREATE INDEX "project_expense_reports_company_id_index" on "project_expense_reports"(
+  "company_id"
+);
+CREATE TABLE "project_expense_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "expense_report_id" varchar not null,
+  "expense_date" date not null,
+  "project_id" varchar not null,
+  "wbs_node_id" varchar,
+  "category_code" varchar not null,
+  "description" varchar not null,
+  "amount" numeric not null,
+  "currency" varchar not null,
+  "exchange_rate" numeric not null default '1',
+  "vat_rate" numeric not null default '0',
+  "vat_amount" numeric not null default '0',
+  "is_billable" tinyint(1) not null default '0',
+  "is_reimbursable" tinyint(1) not null default '1',
+  "mileage_km" numeric,
+  "mileage_rate" numeric,
+  "receipt_path" varchar,
+  "receipt_original_name" varchar,
+  "billing_status" varchar not null default 'Unbilled',
+  "sales_invoice_line_id" varchar,
+  "project_cost_entry_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("expense_report_id") references "project_expense_reports"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "idx_expense_item_billing" on "project_expense_items"(
+  "tenant_id",
+  "project_id",
+  "billing_status"
+);
+CREATE INDEX "project_expense_items_tenant_id_index" on "project_expense_items"(
+  "tenant_id"
 );
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
@@ -68621,15 +69031,16 @@ INSERT INTO migrations VALUES(521,'2028_01_26_000100_add_conditional_access_to_t
 INSERT INTO migrations VALUES(522,'2028_01_26_000100_add_leading_tenant_indexes_to_late_module_tables',1);
 INSERT INTO migrations VALUES(523,'2028_01_26_000100_create_association_nonprofit_mod107_tables',1);
 INSERT INTO migrations VALUES(524,'2028_01_26_000100_create_outpatient_surgery_clinic_mod309_tables',1);
-INSERT INTO migrations VALUES(525,'2028_01_26_000200_make_tenant_id_nullable_on_late_module_tables',1);
-INSERT INTO migrations VALUES(526,'2028_01_26_000300_complete_audit_columns_on_late_module_tables',1);
-INSERT INTO migrations VALUES(527,'2028_01_27_000100_widen_withholding_lines_unique_to_reason',1);
-INSERT INTO migrations VALUES(528,'2028_01_28_000100_create_certified_mail_nlp_gateway_mod306_tables',1);
-INSERT INTO migrations VALUES(529,'2028_01_28_000100_create_msp_software_house_mod281_tables',1);
-INSERT INTO migrations VALUES(530,'2028_01_28_000100_create_private_security_vigilance_mod282_tables',1);
-INSERT INTO migrations VALUES(531,'2028_01_26_000100_create_siem_access_logs_mod113_tables',1);
-INSERT INTO migrations VALUES(532,'2028_01_29_000100_create_conversational_portal_ai_bot_mod307_tables',1);
-INSERT INTO migrations VALUES(533,'2028_01_26_000200_create_push_approval_requests_table',2);
-INSERT INTO migrations VALUES(534,'2028_01_30_000100_create_clm_contract_lifecycle_mod098_tables',3);
-INSERT INTO migrations VALUES(535,'2028_01_30_000100_create_project_weekly_timesheets_timers_and_expense_reports_mod080_tables',3);
-INSERT INTO migrations VALUES(536,'2028_01_30_000100_create_mps_tables',4);
+INSERT INTO migrations VALUES(525,'2028_01_26_000100_create_pagopa_ebill_hub_tables',1);
+INSERT INTO migrations VALUES(526,'2028_01_26_000100_create_siem_access_logs_mod113_tables',1);
+INSERT INTO migrations VALUES(527,'2028_01_26_000200_create_push_approval_requests_table',1);
+INSERT INTO migrations VALUES(528,'2028_01_26_000200_make_tenant_id_nullable_on_late_module_tables',1);
+INSERT INTO migrations VALUES(529,'2028_01_26_000300_complete_audit_columns_on_late_module_tables',1);
+INSERT INTO migrations VALUES(530,'2028_01_27_000100_widen_withholding_lines_unique_to_reason',1);
+INSERT INTO migrations VALUES(531,'2028_01_28_000100_create_certified_mail_nlp_gateway_mod306_tables',1);
+INSERT INTO migrations VALUES(532,'2028_01_28_000100_create_msp_software_house_mod281_tables',1);
+INSERT INTO migrations VALUES(533,'2028_01_28_000100_create_private_security_vigilance_mod282_tables',1);
+INSERT INTO migrations VALUES(534,'2028_01_29_000100_create_conversational_portal_ai_bot_mod307_tables',1);
+INSERT INTO migrations VALUES(535,'2028_01_30_000100_create_clm_contract_lifecycle_mod098_tables',1);
+INSERT INTO migrations VALUES(536,'2028_01_30_000100_create_mps_tables',1);
+INSERT INTO migrations VALUES(537,'2028_01_30_000100_create_project_weekly_timesheets_timers_and_expense_reports_mod080_tables',1);

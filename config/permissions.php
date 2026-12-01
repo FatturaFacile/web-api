@@ -559,6 +559,17 @@ return [
                 'write' => ['swiss_ebill.write', 'swiss_ebill.*'],
             ],
         ],
+        // PagoPA & eBill hub (Mod 351): pagoPA debt positions with IUV payment notices, RT receipts, FDR reporting flows and the three-way bank reconciliation
+        // (Italy), and the multi-biller Swiss eBill hub with recipient discovery and QR-bill fallback (Switzerland). Finance and operations managers write;
+        // sales roles read the collection state of their invoices.
+        'pagopa_ebill' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'sales_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['pagopa_ebill.read', 'pagopa_ebill.write', 'pagopa_ebill.*'],
+                'write' => ['pagopa_ebill.write', 'pagopa_ebill.*'],
+            ],
+        ],
         // Subcontracting (Mod 065): conto lavoro passivo/attivo, stock at subcontractors and the Art. 53 DPR 633/72 register. Production,
         // procurement and operations plan, dispatch and receive; finance reads and exports the register. SubcontractingPolicy
         // adds the fine-grained subcontracting.* permissions (view, create, dispatch, receive, ledger.export).

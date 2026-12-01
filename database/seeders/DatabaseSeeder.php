@@ -203,6 +203,7 @@ class DatabaseSeeder extends Seeder
             SurgeryClinicDemoDataSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
             ClmClauseTemplateSeeder::class,
+            PagoPaEbillHubDemoSeeder::class,
         ]);
     }
 }
