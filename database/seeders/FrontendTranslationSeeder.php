@@ -136,6 +136,7 @@ use Database\Seeders\Translations\VanSellingFieldSalesFrontendTranslations;
 use Database\Seeders\Translations\WavePickingUiFrontendTranslations;
 use Database\Seeders\Translations\WithholdingRecipientsFrontendTranslations;
 use Database\Seeders\Translations\WmsEnterpriseUiFrontendTranslations;
+use Database\Seeders\Translations\WmsScanningUiFrontendTranslations;
 use Database\Seeders\Translations\WorkflowApprovalFrontendTranslations;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
@@ -296,6 +297,7 @@ class FrontendTranslationSeeder extends Seeder
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)
             + WmsEnterpriseUiFrontendTranslations::all($locale)
+            + WmsScanningUiFrontendTranslations::all($locale)
             + SolarOmFrontendTranslations::all($locale)
             + TimeTravelFrontendTranslations::all($locale)
             + LocalizationFrontendTranslations::all($locale)
