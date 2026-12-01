@@ -6524,4 +6524,12 @@ return [
     'raw_base_value' => 'base della chiave',
     'project_manager_id' => 'responsabile di commessa',
     'run_status' => 'stato del giro',
+    'sector_type' => 'settore del progetto',
+    'working_days_mask' => 'giorni lavorativi',
+    'non_working_dates' => 'giorni non lavorativi',
+    'auto_schedule' => 'pianificazione automatica',
+    'cost_center_code' => 'codice centro di costo',
+    'deliverable_notes' => 'note sul deliverable',
+    'is_billable_milestone' => 'milestone fatturabile',
+    'billing_percent' => 'percentuale di fatturazione',
 ];

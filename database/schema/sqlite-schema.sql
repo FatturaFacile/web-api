@@ -22440,6 +22440,11 @@ CREATE TABLE "projects"(
   "planned_cost" numeric not null default '0',
   "actual_cost" numeric not null default '0',
   "planned_revenue" numeric not null default '0',
+  "sector_type" varchar not null default 'general',
+  "working_days_mask" varchar not null default '1111100',
+  "non_working_dates" text,
+  "auto_schedule" tinyint(1) not null default '1',
+  "target_margin_percent" numeric,
   foreign key("parent_project_id") references "projects"("id") on delete cascade on update no action,
   foreign key("portfolio_id") references "project_portfolios"("id") on delete set null on update no action,
   foreign key("contact_id") references "contacts"("id") on delete restrict on update no action,
@@ -46663,6 +46668,12 @@ CREATE TABLE "project_wbs_nodes"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "assigned_user_id" varchar,
+  "cost_center_code" varchar,
+  "deliverable_notes" text,
+  "is_billable_milestone" tinyint(1) not null default '0',
+  "billing_amount" numeric not null default '0',
+  "billing_percent" numeric not null default '0',
   foreign key("parent_node_id") references "project_wbs_nodes"("id") on delete cascade on update no action,
   foreign key("project_id") references "projects"("id") on delete cascade on update no action,
   primary key("id")
@@ -72749,3 +72760,4 @@ INSERT INTO migrations VALUES(553,'2028_02_04_000100_create_self_billing_tables'
 INSERT INTO migrations VALUES(554,'2026_12_01_000001_create_multi_country_tax_engine_tables',5);
 INSERT INTO migrations VALUES(555,'2028_02_05_000100_create_f24_quietanza_and_cbi_sdd_tables',5);
 INSERT INTO migrations VALUES(556,'2028_02_05_000100_create_tax_payment_compliance_mod165_tables',5);
+INSERT INTO migrations VALUES(557,'2028_01_26_000100_add_calendar_sector_and_billing_fields_to_project_wbs',6);

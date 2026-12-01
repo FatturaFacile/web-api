@@ -18,6 +18,7 @@ use Modules\Projects\Wbs\Enums\DependencyType;
 use Modules\Projects\Wbs\Enums\WbsNodeType;
 use Modules\Projects\Wbs\Exceptions\CyclicDependencyException;
 use Modules\Projects\Wbs\WbsRollupCalculator;
+use Modules\Projects\Wbs\WorkingCalendar;
 
 /**
  * Schedule and roll-up of the WBS of a project in one pass: critical path method on the leaf nodes (forward and backward
@@ -56,21 +57,22 @@ final readonly class ProjectWbsScheduleService
 
             $parents = $nodes->pluck('parent_node_id')->filter()->unique()->flip();
             $leaves = $nodes->filter(static fn (ProjectWbsNode $node): bool => ! $parents->has($node->id));
-            $projectStart = CarbonImmutable::parse($project->planned_start_date)->startOfDay();
-            $base = $leaves->reduce(
+            $calendar = WorkingCalendar::fromProject($project->working_days_mask, $project->non_working_dates);
+            $projectStart = $calendar->snapForward(CarbonImmutable::parse($project->planned_start_date));
+            $base = $calendar->snapForward($leaves->reduce(
                 static fn (CarbonImmutable $carry, ProjectWbsNode $node): CarbonImmutable => $node->start_date !== null && CarbonImmutable::parse($node->start_date)->startOfDay()->lt($carry)
                     ? CarbonImmutable::parse($node->start_date)->startOfDay()
                     : $carry,
                 $projectStart,
-            );
+            ));
 
             $cpmNodes = [];
 
             foreach ($leaves as $leaf) {
                 $cpmNodes[] = [
                     'id' => $leaf->id,
-                    'duration' => $this->duration($leaf),
-                    'earliest_start' => $this->offset($base, $leaf->start_date ?? $projectStart),
+                    'duration' => $this->duration($leaf, $calendar),
+                    'earliest_start' => max(0, $calendar->offset($base, $leaf->start_date ?? $projectStart)),
                 ];
             }
 
@@ -91,15 +93,15 @@ final readonly class ProjectWbsScheduleService
                 throw ValidationException::withMessages(['dependencies' => __('projects_errors.wbs.dependency_cycle')]);
             }
 
-            $shifted = $this->storeLeafSchedule($leaves->values()->all(), $result['nodes'], $base, $applySchedule);
+            $shifted = $this->storeLeafSchedule($leaves->values()->all(), $result['nodes'], $base, $applySchedule, $calendar);
             $this->storeSummarySchedule($nodes->values()->all(), $parents->keys()->all());
             $this->storeRollUp($project, $nodes->values()->all());
 
-            $finish = $this->finishDate($base, $leaves->values()->all(), $result['nodes']);
+            $finish = $this->finishDate($base, $leaves->values()->all(), $result['nodes'], $calendar);
 
             $summary = [
                 'project_finish' => $finish?->toDateString(),
-                'duration_days' => max(0, $this->offset($projectStart, $finish ?? $projectStart) + 1),
+                'duration_days' => max(0, $calendar->span($projectStart, $finish ?? $projectStart)),
                 'critical_path' => $result['critical_path'],
                 'shifted_nodes' => $shifted,
                 'node_count' => $nodes->count(),
@@ -119,9 +121,9 @@ final readonly class ProjectWbsScheduleService
     }
 
     /**
-     * Calendar-day duration of a leaf: a milestone has none, a node without dates lasts one day.
+     * Working-day duration of a leaf: a milestone has none, a node without dates lasts one day.
      */
-    private function duration(ProjectWbsNode $node): int
+    private function duration(ProjectWbsNode $node, WorkingCalendar $calendar): int
     {
         if ($node->node_type === WbsNodeType::Milestone->value) {
             return 0;
@@ -131,12 +133,7 @@ final readonly class ProjectWbsScheduleService
             return 1;
         }
 
-        return max(1, $this->offset(CarbonImmutable::parse($node->start_date), CarbonImmutable::parse($node->end_date)) + 1);
-    }
-
-    private function offset(CarbonImmutable $from, \DateTimeInterface $to): int
-    {
-        return (int) round($from->startOfDay()->diffInDays(CarbonImmutable::instance($to)->startOfDay(), false));
+        return max(1, $calendar->span($node->start_date, $node->end_date));
     }
 
     /**
@@ -145,17 +142,17 @@ final readonly class ProjectWbsScheduleService
      * @param  list<ProjectWbsNode>  $leaves
      * @param  array<string, array{es: int, ef: int, ls: int, lf: int, total_float: int, free_float: int, critical: bool}>  $schedule
      */
-    private function storeLeafSchedule(array $leaves, array $schedule, CarbonImmutable $base, bool $apply): int
+    private function storeLeafSchedule(array $leaves, array $schedule, CarbonImmutable $base, bool $apply, WorkingCalendar $calendar): int
     {
         $shifted = 0;
 
         foreach ($leaves as $leaf) {
             $row = $schedule[$leaf->id];
             $isPoint = $row['ef'] === $row['es'];
-            $earlyStart = $base->addDays($row['es']);
-            $earlyFinish = $base->addDays($isPoint ? $row['es'] : $row['ef'] - 1);
-            $lateStart = $base->addDays($row['ls']);
-            $lateFinish = $base->addDays($isPoint ? $row['ls'] : $row['lf'] - 1);
+            $earlyStart = $calendar->addDays($base, $row['es']);
+            $earlyFinish = $calendar->addDays($base, $isPoint ? $row['es'] : $row['ef'] - 1);
+            $lateStart = $calendar->addDays($base, $row['ls']);
+            $lateFinish = $calendar->addDays($base, $isPoint ? $row['ls'] : $row['lf'] - 1);
 
             $attributes = [
                 'early_start' => $earlyStart->toDateString(),
@@ -311,13 +308,13 @@ final readonly class ProjectWbsScheduleService
      * @param  list<ProjectWbsNode>  $leaves
      * @param  array<string, array{es: int, ef: int, ls: int, lf: int, total_float: int, free_float: int, critical: bool}>  $schedule
      */
-    private function finishDate(CarbonImmutable $base, array $leaves, array $schedule): ?CarbonImmutable
+    private function finishDate(CarbonImmutable $base, array $leaves, array $schedule, WorkingCalendar $calendar): ?CarbonImmutable
     {
         $latest = null;
 
         foreach ($leaves as $leaf) {
             $row = $schedule[$leaf->id];
-            $date = $base->addDays($row['ef'] === $row['es'] ? $row['es'] : $row['ef'] - 1);
+            $date = $calendar->addDays($base, $row['ef'] === $row['es'] ? $row['es'] : $row['ef'] - 1);
 
             if ($latest === null || $date->gt($latest)) {
                 $latest = $date;
