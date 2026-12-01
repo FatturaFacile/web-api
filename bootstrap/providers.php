@@ -319,5 +319,5 @@ return [
     VanSalesAndFieldForceServiceProvider::class,
     SalesBoundedContextServiceProvider::class,
     \Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider::class,
-    \Modules\ScrapMetalTrading\Providers\ScrapMetalTradingServiceProvider::class,
+    \Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProvider::class,
 ];

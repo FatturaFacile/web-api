@@ -67,7 +67,7 @@
             "Modules\\Treasury\\": "modules/24_Treasury/src/",
             "Modules\\Invoicing\\": "modules/05_Invoicing/src/",
             "Modules\\MultiCountryTaxEngine\\": "modules/100_MultiCountryTaxEngine/src/",
-            "Modules\\ScrapMetalTrading\\": "modules/267_ScrapMetalTrading/src/",
+            "Modules\\PrivateSchoolManagement\\": "modules/101_PrivateSchoolManagement/src/",
             "Modules\\CRM\\": "modules/02_CRM/src/",
             "Modules\\AssetManagement\\": "modules/16_AssetManagement/src/",
             "Modules\\HumanResources\\": "modules/18_HumanResources/src/",
