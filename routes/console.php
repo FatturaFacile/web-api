@@ -22,6 +22,7 @@ use Modules\Associations\Jobs\SendFeeRemindersJob;
 use Modules\Associations\Jobs\SendRenewalRemindersJob;
 use Modules\Associations\Jobs\SendVolunteerAlertsJob;
 use Modules\Communication\Jobs\ProcessDueCampaignsJob;
+use Modules\Contracts\Jobs\CheckContractDeadlinesAndObligationsJob;
 use Modules\Contracts\Jobs\ExpireSignatureRequestsJob;
 use Modules\Contracts\Jobs\ProcessContractDeadlinesJob;
 use Modules\CRM\Jobs\SendCrmActivityRemindersJob;
@@ -219,6 +220,8 @@ $forEachTenant('dms:retention', static fn (Tenant $tenant): object => new ApplyD
 // Anchoring is idempotent: it appends only the links that are missing.
 $forEachTenant('dms:anchor-preservation-chain', static fn (Tenant $tenant): object => new AnchorPreservationChainJob($tenant->id))->dailyAt('03:30');
 $forEachTenant('document-trust:verify-preservation', static fn (Tenant $tenant): object => new VerifyPreservationPackagesJob($tenant->id))->weeklyOn(0, '02:30');
+// Mod 098 CLM: 90/60/30-day cancellation notice escalations, evergreen auto-renewals, and overdue obligations.
+$forEachTenant('clm:check-deadlines', static fn (Tenant $tenant): object => new CheckContractDeadlinesAndObligationsJob($tenant->id))->dailyAt('04:45');
 // Before procurement:expiring-contracts at 05:10, so a supplier contract that renews by itself is not marked expired.
 $forEachTenant('contracts:deadlines', static fn (Tenant $tenant): object => new ProcessContractDeadlinesJob($tenant->id))->dailyAt('04:50');
 $forEachTenant('contracts:expire-signature-requests', static fn (Tenant $tenant): object => new ExpireSignatureRequestsJob($tenant->id))->dailyAt('04:55');

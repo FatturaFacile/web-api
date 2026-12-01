@@ -94,6 +94,9 @@ class PermissionSeeder extends GlobalDataSeeder
             ['code' => 'fiduciary_portal.lock_period', 'label_it' => 'Chiusura Periodo e Blocco Fiduciario (Mod 032)', 'label_en' => 'Manage Fiduciary Period Locks (Mod 032)'],
             ['code' => 'fiduciary_portal.notes', 'label_it' => 'Gestione Registro delle Note su Scritture (Mod 032)', 'label_en' => 'Manage Anchored Entry Notes & Clarifications (Mod 032)'],
             ['code' => 'fiduciary_portal.dossier', 'label_it' => 'Download Fascicolo Digitale di Bilancio (Mod 032)', 'label_en' => 'Download Digital Balance Sheet Dossier (Mod 032)'],
+            ['code' => 'clm.contracts.view', 'label_it' => 'Consultazione Contratti e Radar Scadenze (Mod 098)', 'label_en' => 'View CLM Contracts and Cancellation Radar (Mod 098)'],
+            ['code' => 'clm.contracts.manage', 'label_it' => 'Gestione Contratti, Clausole e Obbligazioni (Mod 098)', 'label_en' => 'Manage CLM Contracts, Clauses and Obligations (Mod 098)'],
+            ['code' => 'clm.contracts.sign', 'label_it' => 'Firma Elettronica e Doppia Firma Art. 1341 (Mod 098)', 'label_en' => 'Execute CLM E-Signature and Art. 1341 Double Signature (Mod 098)'],
         ];
 
         foreach ($permissions as $idx => $perm) {

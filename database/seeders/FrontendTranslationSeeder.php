@@ -22,6 +22,7 @@ use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
 use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
+use Database\Seeders\Translations\ClmContractsFrontendTranslations;
 use Database\Seeders\Translations\CopilotFrontendTranslations;
 use Database\Seeders\Translations\CorporateConventionsFrontendTranslations;
 use Database\Seeders\Translations\CpqConfiguratorFrontendTranslations;
@@ -113,6 +114,7 @@ use Database\Seeders\Translations\ProductCatalogFrontendTranslations;
 use Database\Seeders\Translations\ProjectBillingFrontendTranslations;
 use Database\Seeders\Translations\ProjectEvmFrontendTranslations;
 use Database\Seeders\Translations\ProjectPortfolioFrontendTranslations;
+use Database\Seeders\Translations\ProjectTimesheetsFrontendTranslations;
 use Database\Seeders\Translations\ProposalPortalFrontendTranslations;
 use Database\Seeders\Translations\PurchaseRequisitionFrontendTranslations;
 use Database\Seeders\Translations\ReceivablesFrontendTranslations;
@@ -226,6 +228,7 @@ class FrontendTranslationSeeder extends Seeder
             + PurchaseRequisitionFrontendTranslations::all($locale)
             + ManufacturingCommandCenterFrontendTranslations::all($locale)
             + ProjectEvmFrontendTranslations::all($locale)
+            + ProjectTimesheetsFrontendTranslations::all($locale)
             + ProjectPortfolioFrontendTranslations::all($locale)
             + FieldServiceManagementFrontendTranslations::all($locale)
             + HelpdeskSlaFrontendTranslations::all($locale)
@@ -320,7 +323,8 @@ class FrontendTranslationSeeder extends Seeder
             + TimeTravelFrontendTranslations::all($locale)
             + LocalizationFrontendTranslations::all($locale)
             + LocalizationStatutoryTranslations::all($locale)
-            + LotSerialTraceabilityFrontendTranslations::all($locale);
+            + LotSerialTraceabilityFrontendTranslations::all($locale)
+            + ClmContractsFrontendTranslations::all($locale);
     }
 
     /**

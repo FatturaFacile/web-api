@@ -22304,6 +22304,16 @@ CREATE TABLE "project_timesheets"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "timesheet_period_id" varchar,
+  "wbs_node_id" varchar,
+  "ticket_id" varchar,
+  "activity_type_code" varchar,
+  "approval_status" varchar not null default 'Pending',
+  "pm_approved_by" varchar,
+  "pm_approved_at" datetime,
+  "pm_rejection_reason" text,
+  "billing_status" varchar not null default 'Unbilled',
+  "sales_invoice_line_id" varchar,
   foreign key("user_id") references "users"("id") on delete cascade on update no action,
   foreign key("project_task_id") references "project_tasks"("id") on delete set null on update no action,
   foreign key("project_id") references "projects"("id") on delete cascade on update no action,
@@ -67393,6 +67403,499 @@ CREATE INDEX "push_approval_requests_challenge_hash_index" on "push_approval_req
 CREATE INDEX "push_approval_requests_tenant_id_index" on "push_approval_requests"(
   "tenant_id"
 );
+CREATE TABLE "clm_contract_agreements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "legal_entity_id" varchar,
+  "contract_number" varchar not null,
+  "title" varchar not null,
+  "description" text,
+  "counterparty_type" varchar not null,
+  "counterparty_id" varchar,
+  "counterparty_name" varchar,
+  "category" varchar not null,
+  "effective_date" date not null,
+  "initial_end_date" date,
+  "renewal_type" varchar not null default 'FixedTerm',
+  "renewal_term_months" integer,
+  "termination_notice_days" integer not null default '90',
+  "last_valid_cancellation_date" date,
+  "total_contract_value" numeric not null default '0',
+  "consumed_contract_value" numeric not null default '0',
+  "currency" varchar not null default 'CHF',
+  "indexation_rule" varchar not null default 'None',
+  "indexation_percentage" numeric,
+  "last_indexed_at" datetime,
+  "next_indexation_date" date,
+  "status" varchar not null default 'Draft',
+  "requires_double_signature_art_1341" tinyint(1) not null default '0',
+  "governing_law" varchar not null default 'CH_OR',
+  "owner_user_id" varchar,
+  "dms_document_id" varchar,
+  "signature_envelope_id" varchar,
+  "primary_signed_at" datetime,
+  "double_signature_art_1341_signed_at" datetime,
+  "notice_sent_date" date,
+  "notice_method" varchar,
+  "notice_protocol_reference" varchar,
+  "notice_attachment_id" varchar,
+  "notice_is_late" tinyint(1) not null default '0',
+  "current_version_number" integer not null default '1',
+  "metadata" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "idx_clm_contract_number" on "clm_contract_agreements"(
+  "tenant_id",
+  "contract_number"
+);
+CREATE INDEX "idx_clm_contract_status" on "clm_contract_agreements"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "idx_clm_cancellation_date" on "clm_contract_agreements"(
+  "tenant_id",
+  "last_valid_cancellation_date"
+);
+CREATE INDEX "idx_clm_contract_category" on "clm_contract_agreements"(
+  "tenant_id",
+  "category"
+);
+CREATE INDEX "idx_clm_contract_legal_entity" on "clm_contract_agreements"(
+  "tenant_id",
+  "legal_entity_id"
+);
+CREATE INDEX "idx_clm_counterparty" on "clm_contract_agreements"(
+  "tenant_id",
+  "counterparty_type",
+  "counterparty_id"
+);
+CREATE INDEX "clm_contract_agreements_tenant_id_index" on "clm_contract_agreements"(
+  "tenant_id"
+);
+CREATE INDEX "clm_contract_agreements_legal_entity_id_index" on "clm_contract_agreements"(
+  "legal_entity_id"
+);
+CREATE INDEX "clm_contract_agreements_counterparty_id_index" on "clm_contract_agreements"(
+  "counterparty_id"
+);
+CREATE INDEX "clm_contract_agreements_last_valid_cancellation_date_index" on "clm_contract_agreements"(
+  "last_valid_cancellation_date"
+);
+CREATE INDEX "clm_contract_agreements_next_indexation_date_index" on "clm_contract_agreements"(
+  "next_indexation_date"
+);
+CREATE INDEX "clm_contract_agreements_status_index" on "clm_contract_agreements"(
+  "status"
+);
+CREATE INDEX "clm_contract_agreements_owner_user_id_index" on "clm_contract_agreements"(
+  "owner_user_id"
+);
+CREATE INDEX "clm_contract_agreements_dms_document_id_index" on "clm_contract_agreements"(
+  "dms_document_id"
+);
+CREATE INDEX "clm_contract_agreements_signature_envelope_id_index" on "clm_contract_agreements"(
+  "signature_envelope_id"
+);
+CREATE TABLE "clm_clause_templates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "category" varchar not null,
+  "title" varchar not null,
+  "title_translations" text,
+  "body" text not null,
+  "body_translations" text,
+  "is_onerous_art_1341" tinyint(1) not null default '0',
+  "governing_law" varchar not null default 'CH_OR',
+  "version" integer not null default '1',
+  "is_active" tinyint(1) not null default '1',
+  "sort_order" integer not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "idx_clm_clause_tpl_code" on "clm_clause_templates"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "idx_clm_clause_tpl_category" on "clm_clause_templates"(
+  "tenant_id",
+  "category"
+);
+CREATE INDEX "clm_clause_templates_tenant_id_index" on "clm_clause_templates"(
+  "tenant_id"
+);
+CREATE INDEX "clm_clause_templates_is_onerous_art_1341_index" on "clm_clause_templates"(
+  "is_onerous_art_1341"
+);
+CREATE TABLE "clm_contract_agreement_clauses"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_id" varchar not null,
+  "clause_template_id" varchar,
+  "clause_code" varchar not null,
+  "category" varchar not null,
+  "title" varchar not null,
+  "body" text not null,
+  "is_onerous_art_1341" tinyint(1) not null default '0',
+  "is_custom_override" tinyint(1) not null default '0',
+  "clause_version" integer not null default '1',
+  "sort_order" integer not null default '0',
+  "art_1341_acknowledged_at" datetime,
+  "art_1341_acknowledged_by" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("contract_id") references "clm_contract_agreements"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "idx_clm_agreement_clauses_order" on "clm_contract_agreement_clauses"(
+  "contract_id",
+  "sort_order"
+);
+CREATE INDEX "clm_contract_agreement_clauses_tenant_id_index" on "clm_contract_agreement_clauses"(
+  "tenant_id"
+);
+CREATE INDEX "clm_contract_agreement_clauses_clause_template_id_index" on "clm_contract_agreement_clauses"(
+  "clause_template_id"
+);
+CREATE TABLE "clm_contract_obligations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_id" varchar not null,
+  "title" varchar not null,
+  "description" text,
+  "obligation_type" varchar not null,
+  "owner_user_id" varchar,
+  "due_date" date not null,
+  "recurrence_rule" varchar,
+  "status" varchar not null default 'Pending',
+  "completed_at" datetime,
+  "completed_by_user_id" varchar,
+  "evidence_document_id" varchar,
+  "overdue_notified_at" datetime,
+  "completion_notes" text,
+  "parent_obligation_id" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("contract_id") references "clm_contract_agreements"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "idx_clm_obligations_status_due" on "clm_contract_obligations"(
+  "tenant_id",
+  "status",
+  "due_date"
+);
+CREATE INDEX "idx_clm_obligations_owner" on "clm_contract_obligations"(
+  "tenant_id",
+  "owner_user_id"
+);
+CREATE INDEX "clm_contract_obligations_tenant_id_index" on "clm_contract_obligations"(
+  "tenant_id"
+);
+CREATE INDEX "clm_contract_obligations_owner_user_id_index" on "clm_contract_obligations"(
+  "owner_user_id"
+);
+CREATE INDEX "clm_contract_obligations_due_date_index" on "clm_contract_obligations"(
+  "due_date"
+);
+CREATE INDEX "clm_contract_obligations_status_index" on "clm_contract_obligations"(
+  "status"
+);
+CREATE TABLE "clm_contract_versions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_id" varchar not null,
+  "version_number" integer not null,
+  "change_summary" varchar not null,
+  "diff_payload" text,
+  "snapshot_payload" text,
+  "document_file_id" varchar,
+  "content_hash" varchar not null,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("contract_id") references "clm_contract_agreements"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uq_clm_contract_version" on "clm_contract_versions"(
+  "contract_id",
+  "version_number"
+);
+CREATE INDEX "clm_contract_versions_tenant_id_index" on "clm_contract_versions"(
+  "tenant_id"
+);
+CREATE TABLE "clm_contract_linked_records"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_id" varchar not null,
+  "module_code" varchar not null,
+  "linked_entity_type" varchar not null,
+  "linked_entity_id" varchar not null,
+  "external_reference" varchar,
+  "committed_amount" numeric not null default '0',
+  "consumed_amount" numeric not null default '0',
+  "currency" varchar not null default 'CHF',
+  "sync_indexation" tinyint(1) not null default '1',
+  "last_synced_at" datetime,
+  "metadata" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("contract_id") references "clm_contract_agreements"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uq_clm_linked_record" on "clm_contract_linked_records"(
+  "tenant_id",
+  "contract_id",
+  "module_code",
+  "linked_entity_id"
+);
+CREATE INDEX "clm_contract_linked_records_tenant_id_index" on "clm_contract_linked_records"(
+  "tenant_id"
+);
+CREATE INDEX "clm_contract_linked_records_linked_entity_id_index" on "clm_contract_linked_records"(
+  "linked_entity_id"
+);
+CREATE TABLE "clm_contract_escalations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_id" varchar not null,
+  "threshold_days" integer not null,
+  "target_cancellation_date" date not null,
+  "notified_at" datetime not null,
+  "notified_user_ids" text,
+  "channel" varchar not null default 'mod_008_platform',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("contract_id") references "clm_contract_agreements"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uq_clm_escalation_once" on "clm_contract_escalations"(
+  "tenant_id",
+  "contract_id",
+  "threshold_days",
+  "target_cancellation_date"
+);
+CREATE INDEX "clm_contract_escalations_tenant_id_index" on "clm_contract_escalations"(
+  "tenant_id"
+);
+CREATE TABLE "clm_contract_signatures"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_id" varchar not null,
+  "contract_version_id" varchar,
+  "envelope_id" varchar,
+  "governing_law" varchar not null,
+  "jurisdiction" varchar not null,
+  "requires_double_signature_art_1341" tinyint(1) not null default '0',
+  "onerous_clause_ids" text,
+  "onerous_clause_summary" text,
+  "status" varchar not null default 'PendingSignature',
+  "signer_name" varchar not null,
+  "signer_email" varchar not null,
+  "primary_signature_signed_at" datetime,
+  "primary_signature_hash" varchar,
+  "double_signature_signed_at" datetime,
+  "double_signature_hash" varchar,
+  "double_signature_acknowledgment_text" text,
+  "sent_at" datetime,
+  "completed_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("contract_id") references "clm_contract_agreements"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "clm_contract_signatures_tenant_id_index" on "clm_contract_signatures"(
+  "tenant_id"
+);
+CREATE INDEX "clm_contract_signatures_envelope_id_index" on "clm_contract_signatures"(
+  "envelope_id"
+);
+CREATE TABLE "project_timesheet_periods"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "employee_id" varchar not null,
+  "week_iso" varchar not null,
+  "start_date" date not null,
+  "end_date" date not null,
+  "total_logged_hours" numeric not null default '0',
+  "billable_hours" numeric not null default '0',
+  "non_billable_hours" numeric not null default '0',
+  "status" varchar not null default 'Draft',
+  "submitted_at" datetime,
+  "line_manager_id" varchar,
+  "line_manager_approved_by" varchar,
+  "line_manager_approved_at" datetime,
+  "rejected_by" varchar,
+  "rejected_at" datetime,
+  "rejection_reason" text,
+  "attendance_hours" numeric,
+  "attendance_delta_hours" numeric,
+  "attendance_status" varchar,
+  "discrepancy_note" text,
+  "workflow_instance_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uq_ts_period_employee_week" on "project_timesheet_periods"(
+  "tenant_id",
+  "employee_id",
+  "week_iso"
+);
+CREATE INDEX "idx_ts_period_status" on "project_timesheet_periods"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "project_timesheet_periods_tenant_id_index" on "project_timesheet_periods"(
+  "tenant_id"
+);
+CREATE INDEX "project_timesheet_periods_company_id_index" on "project_timesheet_periods"(
+  "company_id"
+);
+CREATE INDEX "project_timesheets_timesheet_period_id_index" on "project_timesheets"(
+  "timesheet_period_id"
+);
+CREATE INDEX "project_timesheets_wbs_node_id_index" on "project_timesheets"(
+  "wbs_node_id"
+);
+CREATE TABLE "project_active_timers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "employee_id" varchar not null,
+  "project_id" varchar not null,
+  "wbs_node_id" varchar,
+  "ticket_id" varchar,
+  "activity_type_code" varchar not null,
+  "is_billable" tinyint(1) not null default '1',
+  "description" text,
+  "started_at" datetime not null,
+  "accumulated_seconds" integer not null default '0',
+  "is_paused" tinyint(1) not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "idx_active_timer_employee" on "project_active_timers"(
+  "tenant_id",
+  "employee_id"
+);
+CREATE INDEX "project_active_timers_tenant_id_index" on "project_active_timers"(
+  "tenant_id"
+);
+CREATE INDEX "project_active_timers_company_id_index" on "project_active_timers"(
+  "company_id"
+);
+CREATE TABLE "project_expense_reports"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "employee_id" varchar not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "title" varchar not null,
+  "currency" varchar not null default 'CHF',
+  "total_amount" numeric not null default '0',
+  "billable_amount" numeric not null default '0',
+  "reimbursable_amount" numeric not null default '0',
+  "status" varchar not null default 'Draft',
+  "submitted_at" datetime,
+  "approved_by" varchar,
+  "approved_at" datetime,
+  "rejected_by" varchar,
+  "rejected_at" datetime,
+  "rejection_reason" text,
+  "paid_at" datetime,
+  "workflow_instance_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "idx_expense_report_employee" on "project_expense_reports"(
+  "tenant_id",
+  "employee_id",
+  "status"
+);
+CREATE INDEX "project_expense_reports_tenant_id_index" on "project_expense_reports"(
+  "tenant_id"
+);
+CREATE INDEX "project_expense_reports_company_id_index" on "project_expense_reports"(
+  "company_id"
+);
+CREATE TABLE "project_expense_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "expense_report_id" varchar not null,
+  "expense_date" date not null,
+  "project_id" varchar not null,
+  "wbs_node_id" varchar,
+  "category_code" varchar not null,
+  "description" varchar not null,
+  "amount" numeric not null,
+  "currency" varchar not null,
+  "exchange_rate" numeric not null default '1',
+  "vat_rate" numeric not null default '0',
+  "vat_amount" numeric not null default '0',
+  "is_billable" tinyint(1) not null default '0',
+  "is_reimbursable" tinyint(1) not null default '1',
+  "mileage_km" numeric,
+  "mileage_rate" numeric,
+  "receipt_path" varchar,
+  "receipt_original_name" varchar,
+  "billing_status" varchar not null default 'Unbilled',
+  "sales_invoice_line_id" varchar,
+  "project_cost_entry_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("expense_report_id") references "project_expense_reports"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "idx_expense_item_billing" on "project_expense_items"(
+  "tenant_id",
+  "project_id",
+  "billing_status"
+);
+CREATE INDEX "project_expense_items_tenant_id_index" on "project_expense_items"(
+  "tenant_id"
+);
 CREATE TABLE "mps_planning_horizons"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -68127,4 +68630,6 @@ INSERT INTO migrations VALUES(530,'2028_01_28_000100_create_private_security_vig
 INSERT INTO migrations VALUES(531,'2028_01_26_000100_create_siem_access_logs_mod113_tables',1);
 INSERT INTO migrations VALUES(532,'2028_01_29_000100_create_conversational_portal_ai_bot_mod307_tables',1);
 INSERT INTO migrations VALUES(533,'2028_01_26_000200_create_push_approval_requests_table',2);
-INSERT INTO migrations VALUES(534,'2028_01_30_000100_create_mps_tables',3);
+INSERT INTO migrations VALUES(534,'2028_01_30_000100_create_clm_contract_lifecycle_mod098_tables',3);
+INSERT INTO migrations VALUES(535,'2028_01_30_000100_create_project_weekly_timesheets_timers_and_expense_reports_mod080_tables',3);
+INSERT INTO migrations VALUES(536,'2028_01_30_000100_create_mps_tables',4);
