@@ -8,6 +8,7 @@ use Database\Seeders\Translations\AcademyFrontendTranslations;
 use Database\Seeders\Translations\AccountsPayableFrontendTranslations;
 use Database\Seeders\Translations\AccrualsDeferralsFrontendTranslations;
 use Database\Seeders\Translations\AdrReachSdsTranslations;
+use Database\Seeders\Translations\ConsignmentStockTranslations;
 use Database\Seeders\Translations\AdvancedAuthEnterpriseFrontendTranslations;
 use Database\Seeders\Translations\AdvancedAuthMfaFrontendTranslations;
 use Database\Seeders\Translations\AdventureParksFrontendTranslations;
@@ -334,6 +335,7 @@ class FrontendTranslationSeeder extends Seeder
             + AdrReachSdsTranslations::all($locale)
             + PackagingComplianceTranslations::all($locale)
             + PackagingComplianceUiFrontendTranslations::all($locale)
+            + ConsignmentStockTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)

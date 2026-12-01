@@ -86,6 +86,7 @@ return [
         'university_sis' => env('FEATURE_MODULE_UNIVERSITY_SIS'),
         'dangerous_goods' => env('FEATURE_MODULE_DANGEROUS_GOODS'),
         'packaging_compliance' => env('FEATURE_MODULE_PACKAGING_COMPLIANCE'),
+        'consignment_stock' => env('FEATURE_MODULE_CONSIGNMENT_STOCK'),
         'cutting' => env('FEATURE_MODULE_CUTTING'),
         'solar_om' => env('FEATURE_MODULE_SOLAR_OM'),
         'pool_wellness' => env('FEATURE_MODULE_POOL_WELLNESS'),

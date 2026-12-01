@@ -69583,6 +69583,407 @@ CREATE INDEX "allocation_override_logs_stock_item_id_index" on "allocation_overr
 CREATE INDEX "allocation_override_logs_selected_lot_id_index" on "allocation_override_logs"(
   "selected_lot_id"
 );
+CREATE TABLE "adr_un_catalog"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "catalog_key" varchar not null,
+  "un_number" varchar not null,
+  "proper_shipping_name_it" varchar not null,
+  "proper_shipping_name_de" varchar not null,
+  "proper_shipping_name_fr" varchar not null,
+  "proper_shipping_name_en" varchar not null,
+  "hazard_class" varchar not null,
+  "classification_code" varchar,
+  "packing_group" varchar,
+  "labels" text not null,
+  "tunnel_restriction_code" varchar,
+  "transport_category" integer not null default '2',
+  "quantity_basis" varchar not null default 'kg',
+  "lq_max_quantity" numeric,
+  "lq_unit" varchar,
+  "eq_code" varchar,
+  "special_provisions" text,
+  "environmental_hazard" tinyint(1) not null default '0',
+  "requires_technical_name" tinyint(1) not null default '0',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "adr_un_key_uq" on "adr_un_catalog"(
+  "tenant_id",
+  "catalog_key"
+);
+CREATE INDEX "adr_un_number_idx" on "adr_un_catalog"("un_number");
+CREATE INDEX "adr_un_class_idx" on "adr_un_catalog"(
+  "tenant_id",
+  "hazard_class"
+);
+CREATE TABLE "adr_mixed_loading_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "class_a" varchar not null,
+  "class_b" varchar not null,
+  "rule" varchar not null,
+  "reason_code" varchar not null,
+  "source" varchar not null default 'adr_7_5_2',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "adr_mix_pair_idx" on "adr_mixed_loading_rules"(
+  "tenant_id",
+  "class_a",
+  "class_b"
+);
+CREATE TABLE "product_dangerous_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "product_id" varchar not null,
+  "is_dangerous_good" tinyint(1) not null default '0',
+  "adr_un_catalog_id" varchar,
+  "custom_technical_name_it" varchar,
+  "custom_technical_name_de" varchar,
+  "custom_technical_name_fr" varchar,
+  "custom_technical_name_en" varchar,
+  "net_explosive_mass_kg" numeric,
+  "density_kg_l" numeric,
+  "content_per_unit" numeric,
+  "content_unit" varchar,
+  "is_limited_quantity" tinyint(1) not null default '0',
+  "is_excepted_quantity" tinyint(1) not null default '0',
+  "ghs_pictograms" text,
+  "signal_word" varchar not null default 'none',
+  "hazard_statements" text,
+  "precautionary_statements" text,
+  "ufi_code" varchar,
+  "swiss_rpc_szid" varchar,
+  "cas_numbers" text,
+  "ec_numbers" text,
+  "storage_class_trgs510" varchar,
+  "suva_vkf_notes" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("product_id") references "products"("id") on delete cascade,
+  foreign key("adr_un_catalog_id") references "adr_un_catalog"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pdp_product_uq" on "product_dangerous_profiles"(
+  "tenant_id",
+  "product_id"
+);
+CREATE INDEX "pdp_dangerous_idx" on "product_dangerous_profiles"(
+  "tenant_id",
+  "is_dangerous_good"
+);
+CREATE INDEX "pdp_ufi_idx" on "product_dangerous_profiles"(
+  "tenant_id",
+  "ufi_code"
+);
+CREATE TABLE "sds_document_revisions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "product_id" varchar not null,
+  "version_number" varchar not null,
+  "revision_date" date not null,
+  "effective_date" date,
+  "language" varchar not null,
+  "disk" varchar not null,
+  "file_path" varchar not null,
+  "file_name" varchar not null,
+  "file_hash_sha256" varchar not null,
+  "reach_compliant" tinyint(1) not null default '1',
+  "opchim_compliant" tinyint(1) not null default '0',
+  "is_extended_sds" tinyint(1) not null default '0',
+  "change_summary" text,
+  "status" varchar not null default 'draft',
+  "published_by_user_id" varchar,
+  "published_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("product_id") references "products"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sds_rev_version_uq" on "sds_document_revisions"(
+  "tenant_id",
+  "product_id",
+  "language",
+  "version_number"
+);
+CREATE INDEX "sds_rev_active_idx" on "sds_document_revisions"(
+  "tenant_id",
+  "product_id",
+  "language",
+  "status"
+);
+CREATE TABLE "customer_sds_deliveries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customer_id" varchar not null,
+  "product_id" varchar not null,
+  "sds_document_revision_id" varchar not null,
+  "trigger_type" varchar not null,
+  "source_document_type" varchar,
+  "source_document_id" varchar,
+  "recipient_email" varchar,
+  "recipient_pec" varchar,
+  "dispatch_channel" varchar not null,
+  "language_sent" varchar not null,
+  "sds_sha256_snapshot" varchar not null,
+  "delivery_status" varchar not null default 'queued',
+  "provider_message_id" varchar,
+  "error_message" text,
+  "sent_at" datetime,
+  "delivered_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete cascade,
+  foreign key("product_id") references "products"("id") on delete cascade,
+  foreign key("sds_document_revision_id") references "sds_document_revisions"("id") on delete restrict,
+  primary key("id")
+);
+CREATE INDEX "csd_customer_product_idx" on "customer_sds_deliveries"(
+  "tenant_id",
+  "customer_id",
+  "product_id"
+);
+CREATE INDEX "csd_revision_customer_idx" on "customer_sds_deliveries"(
+  "tenant_id",
+  "sds_document_revision_id",
+  "customer_id"
+);
+CREATE INDEX "csd_status_idx" on "customer_sds_deliveries"(
+  "tenant_id",
+  "delivery_status"
+);
+CREATE INDEX "csd_trigger_idx" on "customer_sds_deliveries"(
+  "tenant_id",
+  "trigger_type"
+);
+CREATE TABLE "adr_driver_certificates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "employee_id" varchar,
+  "driver_name" varchar not null,
+  "cfp_adr_number" varchar not null,
+  "cfp_adr_classes" text not null,
+  "cfp_adr_expiry_date" date not null,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "adr_drv_employee_idx" on "adr_driver_certificates"(
+  "tenant_id",
+  "employee_id"
+);
+CREATE INDEX "adr_drv_expiry_idx" on "adr_driver_certificates"(
+  "tenant_id",
+  "cfp_adr_expiry_date"
+);
+CREATE TABLE "adr_vehicle_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "fleet_vehicle_id" varchar,
+  "license_plate" varchar not null,
+  "has_orange_plates" tinyint(1) not null default '0',
+  "has_adr_equipment_kit" tinyint(1) not null default '0',
+  "adr_vehicle_certificate_expiry" date,
+  "tunnel_permit_category" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "adr_veh_plate_uq" on "adr_vehicle_profiles"(
+  "tenant_id",
+  "license_plate"
+);
+CREATE TABLE "delivery_note_adr_summaries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "delivery_note_id" varchar not null,
+  "total_adr_points" numeric not null default '0',
+  "is_1000_points_exempt" tinyint(1) not null default '1',
+  "has_mixed_loading_violation" tinyint(1) not null default '0',
+  "restrictive_tunnel_code" varchar,
+  "category_breakdown_json" text,
+  "driver_adr_valid" tinyint(1),
+  "adr_validation_warnings_json" text,
+  "driver_certificate_id" varchar,
+  "vehicle_profile_id" varchar,
+  "calculated_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("delivery_note_id") references "delivery_notes"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "dnas_note_uq" on "delivery_note_adr_summaries"(
+  "tenant_id",
+  "delivery_note_id"
+);
+CREATE TABLE "consignment_stock_agreements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "agreement_number" varchar not null,
+  "partner_id" varchar not null,
+  "direction" varchar not null,
+  "agreement_type" varchar not null,
+  "fiscal_jurisdiction" varchar not null default 'IT_EU',
+  "virtual_logical_warehouse_id" varchar,
+  "statutory_max_days_limit" integer not null default '365',
+  "auto_invoice_on_expiry" tinyint(1) not null default '1',
+  "min_stock_threshold" numeric,
+  "max_stock_threshold" numeric,
+  "status" varchar not null default 'active',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "cs_agreement_number_uq" on "consignment_stock_agreements"(
+  "tenant_id",
+  "agreement_number"
+);
+CREATE INDEX "cs_agreement_lookup_idx" on "consignment_stock_agreements"(
+  "tenant_id",
+  "direction",
+  "status"
+);
+CREATE INDEX "cs_agreement_partner_idx" on "consignment_stock_agreements"(
+  "tenant_id",
+  "partner_id"
+);
+CREATE TABLE "consignment_stock_lot_positions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "agreement_id" varchar not null,
+  "source_delivery_note_ddt_id" varchar,
+  "source_ddt_number" varchar,
+  "source_ddt_date" date,
+  "delivery_date" date not null,
+  "statutory_1year_deadline_date" date not null,
+  "product_id" varchar not null,
+  "batch_or_serial_number" varchar,
+  "initial_delivered_qty" numeric not null,
+  "consumed_invoiced_qty" numeric not null default '0',
+  "returned_to_main_stock_qty" numeric not null default '0',
+  "remaining_open_qty_at_partner" numeric not null,
+  "agreed_unit_price_at_delivery" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "vat_rate_id" varchar,
+  "tax_rate" numeric not null default '0',
+  "status" varchar not null default 'open',
+  "notified_30d_at" datetime,
+  "notified_7d_at" datetime,
+  "closed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("agreement_id") references "consignment_stock_agreements"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "cs_lot_deadline_idx" on "consignment_stock_lot_positions"(
+  "tenant_id",
+  "status",
+  "statutory_1year_deadline_date"
+);
+CREATE INDEX "cs_lot_fifo_idx" on "consignment_stock_lot_positions"(
+  "agreement_id",
+  "product_id",
+  "delivery_date"
+);
+CREATE TABLE "consignment_stock_declarations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "agreement_id" varchar not null,
+  "declaration_type" varchar not null,
+  "period_date" date not null,
+  "reported_by_user_id" varchar,
+  "consumed_lines_json" text not null,
+  "generated_invoice_or_self_invoice_id" varchar,
+  "generated_document_type" varchar,
+  "total_net" numeric not null default '0',
+  "total_gross" numeric not null default '0',
+  "status" varchar not null default 'posted',
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("agreement_id") references "consignment_stock_agreements"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "cs_declaration_agreement_idx" on "consignment_stock_declarations"(
+  "tenant_id",
+  "agreement_id",
+  "period_date"
+);
+CREATE TABLE "consignment_stock_register_entries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "entry_number" integer not null,
+  "agreement_id" varchar not null,
+  "lot_position_id" varchar,
+  "entry_date" date not null,
+  "movement_type" varchar not null,
+  "direction" varchar not null,
+  "partner_id" varchar not null,
+  "partner_vat_number" varchar,
+  "partner_country" varchar,
+  "ddt_number" varchar,
+  "ddt_date" date,
+  "product_id" varchar not null,
+  "batch_or_serial_number" varchar,
+  "quantity_loaded" numeric not null default '0',
+  "quantity_unloaded" numeric not null default '0',
+  "quantity_returned" numeric not null default '0',
+  "invoice_reference" varchar,
+  "invoice_id" varchar,
+  "intrastat_section" varchar,
+  "fiscal_note" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("agreement_id") references "consignment_stock_agreements"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "cs_register_number_uq" on "consignment_stock_register_entries"(
+  "tenant_id",
+  "entry_number"
+);
+CREATE INDEX "cs_register_date_idx" on "consignment_stock_register_entries"(
+  "tenant_id",
+  "entry_date"
+);
+CREATE INDEX "cs_register_agreement_idx" on "consignment_stock_register_entries"(
+  "tenant_id",
+  "agreement_id"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -70125,3 +70526,5 @@ INSERT INTO migrations VALUES(538,'2028_01_30_000100_create_clm_contract_lifecyc
 INSERT INTO migrations VALUES(539,'2028_01_30_000100_create_mps_tables',1);
 INSERT INTO migrations VALUES(540,'2028_01_30_000100_create_project_weekly_timesheets_timers_and_expense_reports_mod080_tables',1);
 INSERT INTO migrations VALUES(541,'2028_02_01_000100_create_shelf_life_fefo_mod054_tables',1);
+INSERT INTO migrations VALUES(542,'2028_01_26_000100_create_dangerous_goods_mod236_tables',2);
+INSERT INTO migrations VALUES(543,'2028_02_02_000100_create_consignment_stock_mod186_tables',2);

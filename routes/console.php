@@ -338,3 +338,6 @@ Schedule::command('reports:dispatch-scheduled')->everyMinute()->withoutOverlappi
 // by AnchorCheckpointJob) and the nightly verification of every chain, one run per tenant with isolated failures.
 Schedule::job(new CreateDailyCheckpointsJob)->dailyAt('00:10')->withoutOverlapping()->onOneServer();
 Schedule::job(new VerifyAuditChainsJob)->dailyAt('02:45')->withoutOverlapping()->onOneServer();
+
+// Consignment stock (Mod 186, Issue #432): alerts at 30 / 7 days and the invoice of the taxable event at the 365 day deadline (Art. 6 DPR 633/72, Art. 41-bis DL 331/93).
+Schedule::command('consignment-stock:enforce-deadlines')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
