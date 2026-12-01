@@ -5038,6 +5038,7 @@ final class FrenchFrontendTranslations
             'RES.A.payment_link' => 'Lien de paiement',
             'RES.A.performance' => 'Performance',
             'RES.A.poll_channel' => 'Relever maintenant',
+            'RES.A.test_channel' => 'Tester la connexion',
             'RES.A.poll_now' => 'Relever maintenant',
             'RES.A.post' => 'Comptabiliser',
             'RES.A.post_to_ledger' => 'Comptabiliser',
