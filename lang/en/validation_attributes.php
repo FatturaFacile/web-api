@@ -6524,4 +6524,12 @@ return [
     'raw_base_value' => 'driver base',
     'project_manager_id' => 'project manager',
     'run_status' => 'run status',
+    'sector_type' => 'project sector',
+    'working_days_mask' => 'working days',
+    'non_working_dates' => 'non-working dates',
+    'auto_schedule' => 'auto-schedule',
+    'cost_center_code' => 'cost center code',
+    'deliverable_notes' => 'deliverable notes',
+    'is_billable_milestone' => 'billable milestone',
+    'billing_percent' => 'billing percentage',
 ];

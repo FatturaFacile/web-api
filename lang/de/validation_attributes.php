@@ -6524,4 +6524,12 @@ return [
     'raw_base_value' => 'Schlüsselbasis',
     'project_manager_id' => 'Projektleiter',
     'run_status' => 'Laufstatus',
+    'sector_type' => 'Projektbranche',
+    'working_days_mask' => 'Arbeitstage',
+    'non_working_dates' => 'arbeitsfreie Tage',
+    'auto_schedule' => 'automatische Terminplanung',
+    'cost_center_code' => 'Kostenstellencode',
+    'deliverable_notes' => 'Notizen zum Liefergegenstand',
+    'is_billable_milestone' => 'fakturierbarer Meilenstein',
+    'billing_percent' => 'Fakturierungsprozentsatz',
 ];

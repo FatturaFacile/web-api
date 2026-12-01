@@ -6524,4 +6524,12 @@ return [
     'raw_base_value' => 'base de la clé',
     'project_manager_id' => 'chef de projet',
     'run_status' => 'statut du traitement',
+    'sector_type' => 'secteur du projet',
+    'working_days_mask' => 'jours ouvrés',
+    'non_working_dates' => 'jours non ouvrés',
+    'auto_schedule' => 'planification automatique',
+    'cost_center_code' => 'code du centre de coûts',
+    'deliverable_notes' => 'notes sur le livrable',
+    'is_billable_milestone' => 'jalon facturable',
+    'billing_percent' => 'pourcentage de facturation',
 ];

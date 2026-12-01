@@ -54,6 +54,12 @@ class StoreWbsNodeRequest extends FormRequest
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
             'percent_complete' => ['nullable', 'numeric', 'between:0,100'],
+            'assigned_user_id' => ['nullable', 'uuid', $this->tenantMember()],
+            'cost_center_code' => ['nullable', 'string', 'max:50'],
+            'deliverable_notes' => ['nullable', 'string', 'max:5000'],
+            'is_billable_milestone' => ['nullable', 'boolean'],
+            'billing_amount' => ['nullable', 'numeric', 'gte:0', 'max:99999999999999'],
+            'billing_percent' => ['nullable', 'numeric', 'between:0,100'],
         ];
     }
 
