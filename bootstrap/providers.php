@@ -318,4 +318,5 @@ return [
     CpqConfiguratorServiceProvider::class,
     VanSalesAndFieldForceServiceProvider::class,
     SalesBoundedContextServiceProvider::class,
+    \Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider::class,
 ];
