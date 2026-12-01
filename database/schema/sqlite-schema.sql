@@ -25567,6 +25567,10 @@ CREATE TABLE "stock_items"(
   "deleted_by" varchar,
   "abc_class_locked" tinyint(1) not null default '0',
   "abc_override_reason" varchar,
+  "shelf_life_tracking_mode" varchar not null default 'none',
+  "default_min_residual_percent" numeric,
+  "alert_lead_days" integer,
+  "expiry_basis" varchar not null default 'expiry_date',
   foreign key("product_id") references "products"("id") on delete set null on update no action,
   foreign key("category_id") references "stock_item_categories"("id") on delete restrict on update no action,
   primary key("id")
@@ -25651,6 +25655,13 @@ CREATE TABLE "stock_lots"(
   "blocked_at" datetime,
   "blocked_by" varchar,
   "notes" text,
+  "best_before_date" date,
+  "removal_alert_date" date,
+  "serial_or_sscc" varchar,
+  "quarantined_at" datetime,
+  "quarantine_reason" varchar,
+  "quarantine_location_id" varchar,
+  "last_alert_stage" varchar,
   foreign key("stock_item_id") references "stock_items"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -65996,6 +66007,170 @@ CREATE INDEX "uni_supplement_tenant_career_idx" on "uni_diploma_supplements"(
   "tenant_id",
   "student_career_id"
 );
+CREATE TABLE "wms_scanner_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "vendor_driver" varchar not null,
+  "description" text,
+  "config" text,
+  "symbologies" text,
+  "feedback_rules" text,
+  "wedge" text,
+  "is_default" tinyint(1) not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "wms_scanner_profiles_tenant_id_code_unique" on "wms_scanner_profiles"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "wms_scanner_profiles_tenant_id_vendor_driver_index" on "wms_scanner_profiles"(
+  "tenant_id",
+  "vendor_driver"
+);
+CREATE TABLE "wms_scanner_devices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar,
+  "warehouse_zone_id" varchar,
+  "profile_id" varchar,
+  "assigned_user_id" varchar,
+  "device_uid" varchar not null,
+  "name" varchar not null,
+  "vendor_driver" varchar not null,
+  "model" varchar,
+  "os_version" varchar,
+  "app_version" varchar,
+  "status" varchar not null default 'active',
+  "battery_level" integer,
+  "is_charging" tinyint(1) not null default '0',
+  "connectivity" varchar,
+  "last_ip" varchar,
+  "registered_at" datetime,
+  "last_heartbeat_at" datetime,
+  "telemetry" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete set null,
+  foreign key("profile_id") references "wms_scanner_profiles"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "wms_scanner_devices_tenant_id_device_uid_unique" on "wms_scanner_devices"(
+  "tenant_id",
+  "device_uid"
+);
+CREATE INDEX "wms_scanner_devices_tenant_id_warehouse_id_status_index" on "wms_scanner_devices"(
+  "tenant_id",
+  "warehouse_id",
+  "status"
+);
+CREATE INDEX "wms_scanner_devices_tenant_id_assigned_user_id_index" on "wms_scanner_devices"(
+  "tenant_id",
+  "assigned_user_id"
+);
+CREATE TABLE "wms_scan_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "device_id" varchar,
+  "warehouse_id" varchar,
+  "user_id" varchar,
+  "workflow" varchar not null,
+  "step" varchar,
+  "operation" varchar not null,
+  "raw_scan" varchar,
+  "symbology" varchar,
+  "scan_kind" varchar,
+  "resolved_type" varchar,
+  "parsed" text,
+  "signal" varchar not null,
+  "error_code" varchar,
+  "message" text,
+  "latency_ms" integer,
+  "client_event_uuid" varchar,
+  "scanned_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("device_id") references "wms_scanner_devices"("id") on delete set null,
+  foreign key("warehouse_id") references "warehouses"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "wms_scan_events_tenant_id_scanned_at_index" on "wms_scan_events"(
+  "tenant_id",
+  "scanned_at"
+);
+CREATE INDEX "wms_scan_events_tenant_id_device_id_scanned_at_index" on "wms_scan_events"(
+  "tenant_id",
+  "device_id",
+  "scanned_at"
+);
+CREATE INDEX "wms_scan_events_tenant_id_workflow_signal_index" on "wms_scan_events"(
+  "tenant_id",
+  "workflow",
+  "signal"
+);
+CREATE TABLE "wms_scan_sync_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "device_id" varchar,
+  "device_uid" varchar not null,
+  "user_id" varchar,
+  "client_event_uuid" varchar not null,
+  "sequence_number" integer not null,
+  "workflow" varchar not null,
+  "operation" varchar not null,
+  "payload" text not null,
+  "result" text,
+  "status" varchar not null,
+  "conflict_code" varchar,
+  "conflict_message" text,
+  "scanned_at" datetime not null,
+  "processed_at" datetime,
+  "resolved_by" varchar,
+  "resolved_at" datetime,
+  "resolution" varchar,
+  "resolution_note" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("device_id") references "wms_scanner_devices"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "wms_scan_sync_logs_tenant_id_client_event_uuid_unique" on "wms_scan_sync_logs"(
+  "tenant_id",
+  "client_event_uuid"
+);
+CREATE INDEX "wms_scan_sync_logs_tenant_id_status_index" on "wms_scan_sync_logs"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "wms_scan_sync_logs_tenant_id_device_uid_sequence_number_index" on "wms_scan_sync_logs"(
+  "tenant_id",
+  "device_uid",
+  "sequence_number"
+);
 CREATE TABLE "push_approval_requests"(
   "id" varchar not null,
   "user_id" varchar not null,
@@ -69312,6 +69487,102 @@ CREATE INDEX "idx_expense_item_billing" on "project_expense_items"(
 CREATE INDEX "project_expense_items_tenant_id_index" on "project_expense_items"(
   "tenant_id"
 );
+CREATE INDEX "stock_lots_tenant_expiry_idx" on "stock_lots"(
+  "tenant_id",
+  "expiration_date"
+);
+CREATE INDEX "stock_lots_tenant_alert_idx" on "stock_lots"(
+  "tenant_id",
+  "removal_alert_date"
+);
+CREATE TABLE "customer_shelf_life_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customer_id" varchar,
+  "sales_channel" varchar,
+  "stock_item_id" varchar,
+  "stock_item_category_id" varchar,
+  "min_residual_days" integer,
+  "min_residual_percent" numeric,
+  "enforcement_mode" varchar not null default 'warn_with_override',
+  "reference_date_type" varchar not null default 'shipment_date',
+  "priority" integer not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  foreign key("stock_item_id") references "stock_items"("id") on delete cascade,
+  foreign key("stock_item_category_id") references "stock_item_categories"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "csl_rules_customer_idx" on "customer_shelf_life_rules"(
+  "tenant_id",
+  "customer_id",
+  "is_active"
+);
+CREATE INDEX "csl_rules_channel_idx" on "customer_shelf_life_rules"(
+  "tenant_id",
+  "sales_channel",
+  "is_active"
+);
+CREATE INDEX "customer_shelf_life_rules_tenant_id_index" on "customer_shelf_life_rules"(
+  "tenant_id"
+);
+CREATE TABLE "allocation_override_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "sales_order_id" varchar,
+  "sales_order_line_id" varchar,
+  "pick_list_id" varchar,
+  "pick_line_id" varchar,
+  "stock_item_id" varchar,
+  "product_id" varchar,
+  "selected_lot_id" varchar,
+  "recommended_fefo_lot_id" varchar,
+  "violation_type" varchar not null,
+  "enforcement_mode" varchar not null,
+  "override_reason_code" varchar not null,
+  "justification_notes" text not null,
+  "calculated_residual_days" integer,
+  "calculated_residual_percent" numeric,
+  "required_residual_days" integer,
+  "required_residual_percent" numeric,
+  "requested_by_user_id" varchar,
+  "authorized_by_user_id" varchar not null,
+  "authorized_at" datetime not null,
+  "ip_address" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  primary key("id")
+);
+CREATE INDEX "alloc_override_logs_tenant_time_idx" on "allocation_override_logs"(
+  "tenant_id",
+  "authorized_at"
+);
+CREATE INDEX "allocation_override_logs_tenant_id_index" on "allocation_override_logs"(
+  "tenant_id"
+);
+CREATE INDEX "allocation_override_logs_sales_order_id_index" on "allocation_override_logs"(
+  "sales_order_id"
+);
+CREATE INDEX "allocation_override_logs_pick_list_id_index" on "allocation_override_logs"(
+  "pick_list_id"
+);
+CREATE INDEX "allocation_override_logs_stock_item_id_index" on "allocation_override_logs"(
+  "stock_item_id"
+);
+CREATE INDEX "allocation_override_logs_selected_lot_id_index" on "allocation_override_logs"(
+  "selected_lot_id"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -69841,14 +70112,16 @@ INSERT INTO migrations VALUES(525,'2028_01_26_000100_create_outpatient_surgery_c
 INSERT INTO migrations VALUES(526,'2028_01_26_000100_create_pagopa_ebill_hub_tables',1);
 INSERT INTO migrations VALUES(527,'2028_01_26_000100_create_siem_access_logs_mod113_tables',1);
 INSERT INTO migrations VALUES(528,'2028_01_26_000100_create_university_sis_mod400_tables',1);
-INSERT INTO migrations VALUES(529,'2028_01_26_000200_create_push_approval_requests_table',1);
-INSERT INTO migrations VALUES(530,'2028_01_26_000200_make_tenant_id_nullable_on_late_module_tables',1);
-INSERT INTO migrations VALUES(531,'2028_01_26_000300_complete_audit_columns_on_late_module_tables',1);
-INSERT INTO migrations VALUES(532,'2028_01_27_000100_widen_withholding_lines_unique_to_reason',1);
-INSERT INTO migrations VALUES(533,'2028_01_28_000100_create_certified_mail_nlp_gateway_mod306_tables',1);
-INSERT INTO migrations VALUES(534,'2028_01_28_000100_create_msp_software_house_mod281_tables',1);
-INSERT INTO migrations VALUES(535,'2028_01_28_000100_create_private_security_vigilance_mod282_tables',1);
-INSERT INTO migrations VALUES(536,'2028_01_29_000100_create_conversational_portal_ai_bot_mod307_tables',1);
-INSERT INTO migrations VALUES(537,'2028_01_30_000100_create_clm_contract_lifecycle_mod098_tables',1);
-INSERT INTO migrations VALUES(538,'2028_01_30_000100_create_mps_tables',1);
-INSERT INTO migrations VALUES(539,'2028_01_30_000100_create_project_weekly_timesheets_timers_and_expense_reports_mod080_tables',1);
+INSERT INTO migrations VALUES(529,'2028_01_26_000100_create_wms_scanning_mod055_tables',1);
+INSERT INTO migrations VALUES(530,'2028_01_26_000200_create_push_approval_requests_table',1);
+INSERT INTO migrations VALUES(531,'2028_01_26_000200_make_tenant_id_nullable_on_late_module_tables',1);
+INSERT INTO migrations VALUES(532,'2028_01_26_000300_complete_audit_columns_on_late_module_tables',1);
+INSERT INTO migrations VALUES(533,'2028_01_27_000100_widen_withholding_lines_unique_to_reason',1);
+INSERT INTO migrations VALUES(534,'2028_01_28_000100_create_certified_mail_nlp_gateway_mod306_tables',1);
+INSERT INTO migrations VALUES(535,'2028_01_28_000100_create_msp_software_house_mod281_tables',1);
+INSERT INTO migrations VALUES(536,'2028_01_28_000100_create_private_security_vigilance_mod282_tables',1);
+INSERT INTO migrations VALUES(537,'2028_01_29_000100_create_conversational_portal_ai_bot_mod307_tables',1);
+INSERT INTO migrations VALUES(538,'2028_01_30_000100_create_clm_contract_lifecycle_mod098_tables',1);
+INSERT INTO migrations VALUES(539,'2028_01_30_000100_create_mps_tables',1);
+INSERT INTO migrations VALUES(540,'2028_01_30_000100_create_project_weekly_timesheets_timers_and_expense_reports_mod080_tables',1);
+INSERT INTO migrations VALUES(541,'2028_02_01_000100_create_shelf_life_fefo_mod054_tables',1);
