@@ -184,7 +184,7 @@ graph TD
 │   └── openapi/                # OpenAPI schema decorators and specs
 ├── services/mes/               # .NET manufacturing execution (MES) service, with its own README
 ├── deploy/                     # Compose files and configuration for dev, local and monitoring
-├── docs/                       # API documentation (docs/api/openapi.json), architecture notes, deployment checklist
+├── docs/                       # API documentation (`docs/api/`, generated and git-ignored), architecture notes, deployment checklist
 ├── scripts/                    # Developer and maintenance scripts
 ├── routes/                     # HTTP and console route definitions
 │   ├── api.php                 # Primary /api/v1 RESTful API endpoints
@@ -412,7 +412,7 @@ php artisan auth:grant-platform-admin admin@demo-group.com
 
 ## 9. Core REST Endpoints Reference
 
-The table is a small sample; the complete list of endpoints is in `docs/api/openapi.json` and in the Swagger and Scramble UIs.
+The table is a small sample; the complete list of endpoints is in the generated `docs/api/openapi.json` (`php artisan docs:export`) and in the Swagger and Scramble UIs.
 
 All requests to protected endpoints require `Authorization: Bearer <token>` and `X-Tenant-Id: <tenant-uuid>` headers.
 
@@ -464,7 +464,7 @@ All settings come from environment variables, read in `config/*.php`. `.env.exam
 - `dev` is the default and integration branch. Open pull requests against `dev`. Production is released from `main` with a tag `vX.Y.Z`. `main` only receives pull requests from `dev` (the `main-source` workflow enforces it).
 - `Enterprise ERP CI Pipeline` (`erp-ci.yml`): `composer validate`, `composer audit`, Pint, PHPStan and the test suites, on pull requests to `main` and `dev` and on pushes to `main`.
 - `Backend Quality & Merge Gates` (`ci-quality.yml`): Pint, PHPStan, architecture tests and the backend tests, plus a weekly run.
-- `Deploy dev` (`deploy-dev.yml`): runs the CI and deploys the development environment on every push to `dev`. `Regenerate API docs` (`docs-api.yml`) refreshes `docs/api/` on pushes to `dev`.
+- `Deploy dev` (`deploy-dev.yml`): runs the CI and deploys the development environment on every push to `dev`. `Publish API docs` (`docs-api.yml`) exports the OpenAPI and Postman files on pushes to `dev` and publishes them as a workflow artifact and as assets of the rolling `api-docs` release (they are not committed; `docs/api/*.json|yaml` are git-ignored).
 - `Enterprise ERP Production Release` (`erp-release.yml`): on `vX.Y.Z` tags builds the release artifacts and publishes a GitHub release. `Build, Publish and Deploy` (`deploy.yml`) builds the container image and deploys production after a successful CI run on `main`.
 - `MES (.NET) CI` (`mes-ci.yml`) builds and tests `services/mes`. `Qodana` runs static analysis. `Weekly DAST` (OWASP ZAP baseline) and `Weekly Load Test` (k6) run on a schedule.
 
@@ -472,7 +472,7 @@ All settings come from environment variables, read in `config/*.php`. `.env.exam
 
 | Repository | Relation |
 | :--- | :--- |
-| [`web-frontend`](https://github.com/FatturaFacile/web-frontend) | Main web client (Angular); its `api:*` scripts read `docs/api/openapi.json` from this repository |
+| [`web-frontend`](https://github.com/FatturaFacile/web-frontend) | Main web client (Angular); its `api:*` scripts read the OpenAPI export published as the `api-docs` release asset (or `docs/api/openapi.json` generated locally) |
 | [`web-frontend-inglorious`](https://github.com/FatturaFacile/web-frontend-inglorious) | Experimental lighter web client |
 | [`mobile`](https://github.com/FatturaFacile/mobile) | Flutter client (`/mobile` endpoints) |
 | [`desktop`](https://github.com/FatturaFacile/desktop) | Offline Windows client with optional sync |
