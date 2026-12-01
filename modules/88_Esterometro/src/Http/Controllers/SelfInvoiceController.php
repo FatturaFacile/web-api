@@ -253,6 +253,7 @@ final class SelfInvoiceController extends Controller
             $selfInvoice = SelfInvoice::query()->where('tenant_id', $tenantId)->find($id);
             if ($selfInvoice === null) {
                 $failed[] = ['id' => $id, 'error' => 'Not found'];
+
                 continue;
             }
 

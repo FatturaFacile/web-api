@@ -7,6 +7,8 @@ namespace Database\Seeders;
 use Database\Seeders\Translations\AcademyFrontendTranslations;
 use Database\Seeders\Translations\AccountsPayableFrontendTranslations;
 use Database\Seeders\Translations\AccrualsDeferralsFrontendTranslations;
+use Database\Seeders\Translations\AdrReachSdsTranslations;
+use Database\Seeders\Translations\ConsignmentStockTranslations;
 use Database\Seeders\Translations\AdvancedAuthEnterpriseFrontendTranslations;
 use Database\Seeders\Translations\AdvancedAuthMfaFrontendTranslations;
 use Database\Seeders\Translations\AdventureParksFrontendTranslations;
@@ -15,12 +17,15 @@ use Database\Seeders\Translations\AiCognitiveFrontendTranslations;
 use Database\Seeders\Translations\AiForecastingFrontendTranslations;
 use Database\Seeders\Translations\AnalyticalAccountingFrontendTranslations;
 use Database\Seeders\Translations\ArtisanalGelatoFrontendTranslations;
+use Database\Seeders\Translations\AttendanceFrontendTranslations;
 use Database\Seeders\Translations\AuditLedgerFrontendTranslations;
 use Database\Seeders\Translations\AuditTrailFrontendTranslations;
 use Database\Seeders\Translations\BeekeepingFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
+use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
+use Database\Seeders\Translations\ClmContractsFrontendTranslations;
 use Database\Seeders\Translations\CopilotFrontendTranslations;
 use Database\Seeders\Translations\CorporateConventionsFrontendTranslations;
 use Database\Seeders\Translations\CpqConfiguratorFrontendTranslations;
@@ -88,7 +93,10 @@ use Database\Seeders\Translations\MarketingAutomationFrontendTranslations;
 use Database\Seeders\Translations\MesOperatorBoardFrontendTranslations;
 use Database\Seeders\Translations\MobileFeatureTranslations;
 use Database\Seeders\Translations\MobileFrontendTranslations;
+use Database\Seeders\Translations\MpsFrontendTranslations;
 use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
+use Database\Seeders\Translations\MspUiFrontendTranslations;
+use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
@@ -96,17 +104,24 @@ use Database\Seeders\Translations\NutritionUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
+use Database\Seeders\Translations\PackagingComplianceTranslations;
+use Database\Seeders\Translations\PackagingComplianceUiFrontendTranslations;
+use Database\Seeders\Translations\PagoPaEbillHubCatalogTranslations;
+use Database\Seeders\Translations\PagoPaEbillHubUiFrontendTranslations;
 use Database\Seeders\Translations\PassengerTransportFrontendTranslations;
 use Database\Seeders\Translations\PayablesFrontendTranslations;
 use Database\Seeders\Translations\PlmFrontendTranslations;
 use Database\Seeders\Translations\PoolWellnessCatalogTranslations;
 use Database\Seeders\Translations\PoolWellnessUiFrontendTranslations;
+use Database\Seeders\Translations\PortalChatbotFrontendTranslations;
 use Database\Seeders\Translations\PreservationFrontendTranslations;
 use Database\Seeders\Translations\PrivacyGovernanceFrontendTranslations;
+use Database\Seeders\Translations\PrivateSecurityVigilanceTranslations;
 use Database\Seeders\Translations\ProductCatalogFrontendTranslations;
 use Database\Seeders\Translations\ProjectBillingFrontendTranslations;
 use Database\Seeders\Translations\ProjectEvmFrontendTranslations;
 use Database\Seeders\Translations\ProjectPortfolioFrontendTranslations;
+use Database\Seeders\Translations\ProjectTimesheetsFrontendTranslations;
 use Database\Seeders\Translations\ProposalPortalFrontendTranslations;
 use Database\Seeders\Translations\PurchaseRequisitionFrontendTranslations;
 use Database\Seeders\Translations\ReceivablesFrontendTranslations;
@@ -117,7 +132,9 @@ use Database\Seeders\Translations\SalesBoundedContextBatch1FrontendTranslations;
 use Database\Seeders\Translations\SalesPipelineFrontendTranslations;
 use Database\Seeders\Translations\ScheduledErpReportFrontendTranslations;
 use Database\Seeders\Translations\SecurityCenterFrontendTranslations;
+use Database\Seeders\Translations\ShelfLifeFefoFrontendTranslations;
 use Database\Seeders\Translations\ShiftPlanningFrontendTranslations;
+use Database\Seeders\Translations\SiemAccessLogsFrontendTranslations;
 use Database\Seeders\Translations\SkiSchoolFrontendTranslations;
 use Database\Seeders\Translations\SolarOmFrontendTranslations;
 use Database\Seeders\Translations\SrmFrontendTranslations;
@@ -127,16 +144,22 @@ use Database\Seeders\Translations\StatutoryFinancialsFrontendTranslations;
 use Database\Seeders\Translations\SubcontractingFrontendTranslations;
 use Database\Seeders\Translations\SupplierCatalogFrontendTranslations;
 use Database\Seeders\Translations\SupplierRebatesFrontendTranslations;
+use Database\Seeders\Translations\SurgeryClinicCatalogTranslations;
+use Database\Seeders\Translations\SurgeryClinicUiFrontendTranslations;
 use Database\Seeders\Translations\SwissQrBillSlipFrontendTranslations;
 use Database\Seeders\Translations\SwissVatFrontendTranslations;
+use Database\Seeders\Translations\TenantSecurityConfiguratorFrontendTranslations;
 use Database\Seeders\Translations\TenderManagementFrontendTranslations;
 use Database\Seeders\Translations\TimeTravelFrontendTranslations;
 use Database\Seeders\Translations\TreasuryBankingFrontendTranslations;
 use Database\Seeders\Translations\TreasuryIsoReconciliationFrontendTranslations;
+use Database\Seeders\Translations\UniversitySisCatalogTranslations;
+use Database\Seeders\Translations\UniversitySisUiFrontendTranslations;
 use Database\Seeders\Translations\VanSellingFieldSalesFrontendTranslations;
 use Database\Seeders\Translations\WavePickingUiFrontendTranslations;
 use Database\Seeders\Translations\WithholdingRecipientsFrontendTranslations;
 use Database\Seeders\Translations\WmsEnterpriseUiFrontendTranslations;
+use Database\Seeders\Translations\WmsScanningUiFrontendTranslations;
 use Database\Seeders\Translations\WorkflowApprovalFrontendTranslations;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
@@ -197,11 +220,13 @@ class FrontendTranslationSeeder extends Seeder
             + KpiDashboardsFrontendTranslations::all($locale)
             + ItalianPayrollFrontendTranslations::all($locale)
             + ShiftPlanningFrontendTranslations::all($locale)
+            + AttendanceFrontendTranslations::all($locale)
             + AnalyticalAccountingFrontendTranslations::all($locale)
             + ArtisanalGelatoFrontendTranslations::all($locale)
             + HseFrontendTranslations::all($locale)
             + InventoryCountingFrontendTranslations::all($locale)
             + MrpPlanningFrontendTranslations::all($locale)
+            + MpsFrontendTranslations::all($locale)
             + ProposalPortalFrontendTranslations::all($locale)
             + CpqQuotesFrontendTranslations::all($locale)
             + CpqConfiguratorFrontendTranslations::all($locale)
@@ -211,10 +236,12 @@ class FrontendTranslationSeeder extends Seeder
             + SecurityCenterFrontendTranslations::all($locale)
             + AdvancedAuthMfaFrontendTranslations::all($locale)
             + AdvancedAuthEnterpriseFrontendTranslations::all($locale)
+            + TenantSecurityConfiguratorFrontendTranslations::all($locale)
             + RfqFrontendTranslations::all($locale)
             + PurchaseRequisitionFrontendTranslations::all($locale)
             + ManufacturingCommandCenterFrontendTranslations::all($locale)
             + ProjectEvmFrontendTranslations::all($locale)
+            + ProjectTimesheetsFrontendTranslations::all($locale)
             + ProjectPortfolioFrontendTranslations::all($locale)
             + FieldServiceManagementFrontendTranslations::all($locale)
             + HelpdeskSlaFrontendTranslations::all($locale)
@@ -237,6 +264,8 @@ class FrontendTranslationSeeder extends Seeder
             + AcademyFrontendTranslations::all($locale)
             + AgentCommissionsFrontendTranslations::all($locale)
             + WithholdingRecipientsFrontendTranslations::all($locale)
+            + CertifiedMailFrontendTranslations::all($locale)
+            + PortalChatbotFrontendTranslations::all($locale)
             + AdventureParksFrontendTranslations::all($locale)
             + DairyCheeseFrontendTranslations::all($locale)
             + BeekeepingFrontendTranslations::all($locale)
@@ -250,6 +279,7 @@ class FrontendTranslationSeeder extends Seeder
             + CustomerSatisfactionFrontendTranslations::all($locale)
             + EbillFrontendTranslations::all($locale)
             + BondedWarehousesFrontendTranslations::all($locale)
+            + ShelfLifeFefoFrontendTranslations::all($locale)
             + OliveMillFrontendTranslations::all($locale)
             + ForeignVatRefundFrontendTranslations::all($locale)
             + GreenCareFrontendTranslations::all($locale)
@@ -285,24 +315,40 @@ class FrontendTranslationSeeder extends Seeder
             + EyewearFrontendTranslations::all($locale)
             + ElectronicsRepairFrontendTranslations::all($locale)
             + CuttingOptimizerTranslations::all($locale)
+            + MspUiFrontendTranslations::all($locale)
             + EquineCatalogTranslations::all($locale)
             + EquineUiFrontendTranslations::all($locale)
             + PoolWellnessCatalogTranslations::all($locale)
             + PoolWellnessUiFrontendTranslations::all($locale)
             + NotaryCatalogTranslations::all($locale)
             + NotaryUiFrontendTranslations::all($locale)
+            + NonProfitUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + PrivateSecurityVigilanceTranslations::all($locale)
+            + SurgeryClinicCatalogTranslations::all($locale)
+            + SurgeryClinicUiFrontendTranslations::all($locale)
+            + SiemAccessLogsFrontendTranslations::all($locale)
+            + PagoPaEbillHubCatalogTranslations::all($locale)
+            + PagoPaEbillHubUiFrontendTranslations::all($locale)
+            + UniversitySisCatalogTranslations::all($locale)
+            + UniversitySisUiFrontendTranslations::all($locale)
+            + AdrReachSdsTranslations::all($locale)
+            + PackagingComplianceTranslations::all($locale)
+            + PackagingComplianceUiFrontendTranslations::all($locale)
+            + ConsignmentStockTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + SupplierCatalogFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)
             + WmsEnterpriseUiFrontendTranslations::all($locale)
+            + WmsScanningUiFrontendTranslations::all($locale)
             + SolarOmFrontendTranslations::all($locale)
             + TimeTravelFrontendTranslations::all($locale)
             + LocalizationFrontendTranslations::all($locale)
             + LocalizationStatutoryTranslations::all($locale)
-            + LotSerialTraceabilityFrontendTranslations::all($locale);
+            + LotSerialTraceabilityFrontendTranslations::all($locale)
+            + ClmContractsFrontendTranslations::all($locale);
     }
 
     /**

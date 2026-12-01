@@ -10,9 +10,12 @@ return [
         'member_unlocked' => 'Le compte a été déverrouillé.',
         'scim_mapping_saved' => 'Correspondance du groupe enregistrée.',
         'scim_mapping_removed' => 'Correspondance du groupe supprimée.',
+        'posture_retrieved' => 'Score de sécurité récupéré.',
+        'mfa_report_retrieved' => 'Rapport de conformité de la vérification en deux étapes récupéré.',
         'security_audit_retrieved' => 'Journal d’audit de sécurité récupéré.',
     ],
     'errors' => [
+        'invalid_cidr' => 'Adresse ou réseau IP non valide : :value.',
         'lockout_cap_too_small' => 'La durée maximale du verrouillage ne peut pas être inférieure à la durée de base.',
         'unknown_event_type' => 'Type d’événement inconnu : :type.',
     ],

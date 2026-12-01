@@ -105,7 +105,7 @@ final readonly class ProjectTimeAndMaterialsBillingService
                 $costIds = [...$costIds, ...$line['source']['costs']];
             }
 
-            ProjectTimesheet::query()->whereIn('id', $timesheetIds)->update(['invoice_id' => $invoice->id]);
+            ProjectTimesheet::query()->whereIn('id', $timesheetIds)->update(['invoice_id' => $invoice->id, 'billing_status' => 'Billed']);
             ProjectCostEntry::query()->whereIn('id', $costIds)->update(['invoice_id' => $invoice->id, 'is_invoiced' => true]);
 
             $total = Money::add(...array_column($billed, 'amount'));

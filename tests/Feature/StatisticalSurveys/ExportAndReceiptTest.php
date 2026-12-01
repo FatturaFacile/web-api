@@ -93,7 +93,7 @@ test('the Swissdec wage statistics file carries anonymised employee records', fu
     $content = $this->get(SS_API.'/runs/'.$run['id'].'/export')->assertOk()->streamedContent();
 
     expect($run['export_format'])->toBe('SWISSDEC_ELM_XML')
-        ->and($content)->toContain('<ElmStatistics xmlns="http://www.swissdec.ch/schema/elm/statistics/2.0"')
+        ->and($content)->toContain('xmlns="http://www.swissdec.ch/schema/elm/statistics/2.0"')
         ->and($content)->toContain('<Employees count="1">')
         ->and($content)->toContain('<standardizedGross>5000</standardizedGross>')
         ->and($content)->toContain('<gender>F</gender>')

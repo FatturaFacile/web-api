@@ -166,6 +166,8 @@ final class ForeignVatInterceptor
      */
     public function registerManual(string $tenantId, array $data, bool $post = true): ForeignVatLedgerEntry
     {
+        $this->assertRateAllowed($tenantId, strtoupper((string) $data['supplier_country_code']), (string) $data['foreign_vat_rate'], (string) $data['document_number']);
+
         $entry = $this->record([
             'tenant_id' => $tenantId,
             'source_type' => SourceType::Manual,
@@ -185,6 +187,29 @@ final class ForeignVatInterceptor
         ], $post);
 
         return $entry ?? throw ForeignVatException::because('not_a_foreign_vat_item');
+    }
+
+    /**
+     * A country that lists the VAT rates it charges refuses a line with any other rate (a rate keyed in wrongly would only fail when the claim is exported).
+     *
+     * @throws ForeignVatException vat_rate_not_allowed
+     */
+    private function assertRateAllowed(string $tenantId, string $country, string $rate, string $document): void
+    {
+        $procedure = $this->rules->procedure($tenantId, $this->rules->homeCountry($tenantId), $country);
+        $allowed = $procedure === null ? [] : (array) $procedure->getAttribute('vat_rates');
+
+        if ($allowed === []) {
+            return;
+        }
+
+        foreach ($allowed as $candidate) {
+            if (Decimal::compare((string) $candidate, $rate) === 0) {
+                return;
+            }
+        }
+
+        throw ForeignVatException::because('vat_rate_not_allowed', ['rate' => $rate, 'document' => $document]);
     }
 
     /**

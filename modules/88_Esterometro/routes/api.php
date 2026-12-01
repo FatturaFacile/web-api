@@ -8,7 +8,7 @@ use Modules\Esterometro\Http\Controllers\RuleController;
 use Modules\Esterometro\Http\Controllers\SelfInvoiceController;
 use Modules\Esterometro\Http\Controllers\SettingsController;
 
-Route::middleware(['api', 'auth:sanctum', 'tenant.access'])
+Route::middleware(['api', 'auth:sanctum', 'tenant', 'locale'])
     ->prefix('api/v1/esterometro')
     ->group(function (): void {
         Route::get('dashboard', [DashboardController::class, 'index'])

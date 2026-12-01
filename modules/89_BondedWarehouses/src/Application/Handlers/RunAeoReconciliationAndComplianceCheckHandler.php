@@ -81,7 +81,6 @@ final class RunAeoReconciliationAndComplianceCheckHandler
             ->selectRaw('product_id, SUM(remaining_quantity) AS remaining')
             ->groupBy('product_id')
             ->toBase()
-            ->get()
             ->pluck('remaining', 'product_id');
 
         $physical = $this->stock->levels((string) $authorization->warehouse_id)->keyBy('product_id');

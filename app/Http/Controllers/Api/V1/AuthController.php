@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Enums\Auth\AuthProblem;
+use App\Events\Auth\AccessTokenRefreshed;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnforceSessionPolicy;
 use App\Http\Requests\Auth\TwoFactorChallengeRequest;
@@ -159,12 +160,7 @@ class AuthController extends Controller
         if ($this->lockout->isLocked($user)) {
             $this->audit->recordForUserTenants(RegistrationAudit::LOGIN_FAILED, $user, ['reason' => 'account_locked'], $validated['tenant_id'] ?? null);
 
-            return $this->problemDetailsResponse(
-                title: __('enterprise_auth.errors.account_locked_title'),
-                detail: __('enterprise_auth.errors.account_locked_detail'),
-                status: Response::HTTP_LOCKED,
-                type: AuthProblem::AccountLocked->value,
-            );
+            return $this->lockedResponse($user);
         }
 
         $this->lockout->clear($user);
@@ -338,12 +334,7 @@ class AuthController extends Controller
         if ($this->lockout->isLocked($user)) {
             $this->twoFactor->forgetChallenge($token);
 
-            return $this->problemDetailsResponse(
-                title: __('enterprise_auth.errors.account_locked_title'),
-                detail: __('enterprise_auth.errors.account_locked_detail'),
-                status: Response::HTTP_LOCKED,
-                type: AuthProblem::AccountLocked->value,
-            );
+            return $this->lockedResponse($user);
         }
 
         $result = $this->verifier->verify($user, $validated);
@@ -373,6 +364,23 @@ class AuthController extends Controller
         }
 
         $method = (string) $result->method;
+
+        // The tenant may allow only some second factor methods (Mod 114): the recovery code is always accepted.
+        if (! $this->policies->methodAllowed($challenge['tenant_id'], $method)) {
+            $this->audit->record(RegistrationAudit::TWO_FACTOR_CHALLENGE_FAILED, (string) $user->id, [
+                'auth_method' => $authMethod,
+                'mfa_method' => $method,
+                'reason' => 'method_not_allowed',
+            ], $challenge['tenant_id']);
+
+            return $this->problemDetailsResponse(
+                title: __('enterprise_auth.errors.mfa_method_not_allowed_title'),
+                detail: __('enterprise_auth.errors.mfa_method_not_allowed_detail'),
+                status: Response::HTTP_FORBIDDEN,
+                type: AuthProblem::TwoFactorMethodNotAllowed->value,
+            );
+        }
+
         $this->twoFactor->forgetChallenge($token);
 
         // The access is opened in the mode chosen at login: the challenge carries it, the client cannot switch here.
@@ -712,6 +720,8 @@ class AuthController extends Controller
             ->where('access_token_id', $token->getKey())
             ->update(['access_token_id' => (int) $newTokenId]);
 
+        event(new AccessTokenRefreshed($user, (string) $token->getKey(), (string) $newTokenId));
+
         return $this->successResponse(
             data: [
                 'auth_mode' => 'token',
@@ -721,5 +731,27 @@ class AuthController extends Controller
             ],
             message: 'Token refreshed successfully'
         );
+    }
+
+    /**
+     * The 423 answered while the account is locked, with the end of the lock so clients can show a countdown (Mod 114).
+     */
+    private function lockedResponse(User $user): JsonResponse
+    {
+        $until = $user->login_locked_until;
+        $response = $this->problemDetailsResponse(
+            title: __('enterprise_auth.errors.account_locked_title'),
+            detail: __('enterprise_auth.errors.account_locked_detail'),
+            status: Response::HTTP_LOCKED,
+            type: AuthProblem::AccountLocked->value,
+        );
+        $retryAfter = $until === null ? null : max(0, (int) now()->diffInSeconds($until, false));
+        $response->setData([...(array) $response->getData(true), 'locked_until' => $until?->toIso8601String(), 'retry_after' => $retryAfter]);
+
+        if ($retryAfter !== null) {
+            $response->header('Retry-After', (string) $retryAfter);
+        }
+
+        return $response;
     }
 }

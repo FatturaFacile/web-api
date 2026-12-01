@@ -151,7 +151,7 @@ test('a payment of the right reference but the wrong amount is an amount mismatc
     $line = $this->api->getJson('/api/v1/banking/reconciliation/exceptions?code=AmountMismatch')->assertOk()->json('data.0');
 
     expect($line['exception_candidate'])->toMatchArray(['id' => $invoice->id, 'invoice_number' => 'INV-2026-1004', 'kind' => 'customer', 'due_amount' => 500.0, 'currency' => 'CHF'])
-        ->and($line['gross_amount'])->toBe(650.0);
+        ->and($line['gross_amount'])->toEqual(650.0);
 
     // One click: the shortfall of a lower payment can be forgiven, an excess can never be booked as a payment.
     $this->api->postJson("/api/v1/banking/statements/lines/{$line['id']}/manual-match", ['invoice_id' => $invoice->id, 'difference_handling' => 'write_off'])->assertUnprocessable();

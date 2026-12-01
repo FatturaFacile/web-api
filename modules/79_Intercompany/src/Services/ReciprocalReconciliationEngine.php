@@ -173,7 +173,7 @@ final readonly class ReciprocalReconciliationEngine
             $batch = ReconciliationBatch::withoutGlobalScopes()->where('tenant_id', $group->tenant_id)->where('group_id', $group->id)->whereDate('as_of_date', $asOf->toDateString())->latest('created_at')->first();
             $cells = [];
 
-            foreach (PartyLink::withoutGlobalScopes()->where('tenant_id', $group->tenant_id)->where('group_id', $group->id)->where('role', 'customer')->get() as $party) {
+            foreach (PartyLink::withoutGlobalScopes()->whereNull('deleted_at')->where('tenant_id', $group->tenant_id)->where('group_id', $group->id)->where('role', 'customer')->get() as $party) {
                 $a = (string) $party->entity_tenant_id;
                 $b = (string) $party->counterparty_tenant_id;
                 $receivable = $this->openReceivable($a, (string) $party->contact_id, $asOf, (string) $group->group_currency);
@@ -217,7 +217,7 @@ final readonly class ReciprocalReconciliationEngine
     {
         $used = [];
 
-        foreach (PartyLink::withoutGlobalScopes()->where('tenant_id', $group->tenant_id)->where('group_id', $group->id)->where('role', 'customer')->get() as $party) {
+        foreach (PartyLink::withoutGlobalScopes()->whereNull('deleted_at')->where('tenant_id', $group->tenant_id)->where('group_id', $group->id)->where('role', 'customer')->get() as $party) {
             $a = (string) $party->entity_tenant_id;
             $b = (string) $party->counterparty_tenant_id;
             $supplier = $this->supplierContact($group, $b, $a);
@@ -472,7 +472,7 @@ final readonly class ReciprocalReconciliationEngine
 
     private function supplierContact(ConsolidationGroup $group, string $entity, string $counterparty): ?string
     {
-        $link = PartyLink::withoutGlobalScopes()->where('group_id', $group->id)->where('entity_tenant_id', $entity)->where('counterparty_tenant_id', $counterparty)->where('role', 'supplier')->first();
+        $link = PartyLink::withoutGlobalScopes()->whereNull('deleted_at')->where('group_id', $group->id)->where('entity_tenant_id', $entity)->where('counterparty_tenant_id', $counterparty)->where('role', 'supplier')->first();
 
         return $link === null ? null : (string) $link->contact_id;
     }

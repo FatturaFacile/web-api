@@ -98,12 +98,26 @@ final class GenerateSanitarySelfControlRegisterAction
         $rows = $rows->sortByDesc('recorded_at')->values();
         $operators = User::query()->whereIn('id', $rows->pluck('operator_id')->filter()->unique()->all())->pluck('name', 'id');
 
-        return $rows->map(static function (array $row) use ($operators): array {
-            $row['operator_name'] = $row['operator_id'] === null ? null : ($operators[$row['operator_id']] ?? null);
-            unset($row['operator_id']);
+        $named = [];
 
-            return $row;
-        });
+        foreach ($rows as $row) {
+            $named[] = $this->withOperatorName($row, $operators);
+        }
+
+        return new Collection($named);
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @param  Collection<int|string, string>  $operators  operator name by id
+     * @return array<string, mixed>
+     */
+    private function withOperatorName(array $row, Collection $operators): array
+    {
+        $row['operator_name'] = $row['operator_id'] === null ? null : ($operators[$row['operator_id']] ?? null);
+        unset($row['operator_id']);
+
+        return $row;
     }
 
     /**

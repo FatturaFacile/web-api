@@ -45,13 +45,13 @@ it('schedules a washing with the default method and the cost of the plant', func
 
     expect($campaign['status'])->toBe('scheduled')
         ->and($campaign['cleaning_method'])->toBe('ro_water_rotating_brushes')
-        ->and($campaign['cost'])->toBe(10000.0)
+        ->and($campaign['cost'])->toEqual(10000.0)
         ->and($campaign['code'])->toStartWith('WSH-')
         ->and($campaign['currency'])->toBe('EUR');
 
     $mowing = $this->postJson(SO_API.'/plants/'.$this->plant->id.'/campaigns', ['campaign_type' => 'vegetation_mowing', 'scheduled_date' => '2026-12-06', 'cost' => 1800])->assertCreated()->json('data');
 
-    expect($mowing['code'])->toStartWith('MOW-')->and($mowing['cleaning_method'])->toBeNull()->and($mowing['cost'])->toBe(1800.0);
+    expect($mowing['code'])->toStartWith('MOW-')->and($mowing['cleaning_method'])->toBeNull()->and($mowing['cost'])->toEqual(1800.0);
 });
 
 it('logs the execution with the demineralised water conductivity check', function (): void {
@@ -73,15 +73,15 @@ it('certifies the 7 day pre against post performance ratio gain and the yield re
     $campaign = $this->postJson(SO_API.'/campaigns/'.$id.'/certify', [])->assertOk()->json('data');
 
     expect($campaign['status'])->toBe('certified')
-        ->and($campaign['pr_7d_pre_cleaning'])->toBe(78.0)
-        ->and($campaign['pr_7d_post_cleaning'])->toBe(83.0)
+        ->and($campaign['pr_7d_pre_cleaning'])->toEqual(78.0)
+        ->and($campaign['pr_7d_post_cleaning'])->toEqual(83.0)
         ->and($campaign['pr_gain_percent'])->toBe(6.41)
-        ->and($campaign['recovered_kwh'])->toBe(7500.0)
-        ->and($campaign['roi_payback_days'])->toBe(4.0)
+        ->and($campaign['recovered_kwh'])->toEqual(7500.0)
+        ->and($campaign['roi_payback_days'])->toEqual(4.0)
         ->and($campaign['certified_at'])->not->toBeNull()
         ->and($campaign['certification']['pr_gain_percent'])->toBe(6.41)
         ->and($campaign['certification']['water']['compliant'])->toBeTrue()
-        ->and($campaign['certification']['water']['limit_us_cm'])->toBe(50.0)
+        ->and($campaign['certification']['water']['limit_us_cm'])->toEqual(50.0)
         ->and($campaign['certification']['days_pre'])->toBe(7)
         ->and($campaign['certification']['days_post'])->toBe(7)
         ->and($campaign['certification']['plant']['code'])->toBe('IT-PV-001')

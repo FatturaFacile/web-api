@@ -149,7 +149,7 @@ return [
         // DBMilch.ch / SIAN declarations and recalls to owners, administrators and quality managers.
         'dairy_cheese' => [
             'read' => ['owner', 'admin', 'accountant', 'accountant_readonly', 'production', 'warehouse', 'quality', 'technician', 'member'],
-            'write' => ['owner', 'admin', 'production', 'warehouse', 'quality', 'technician'],
+            'write' => ['owner', 'admin', 'accountant', 'production', 'warehouse', 'quality', 'technician'],
             'grants' => [
                 'read' => ['dairy_cheese.read', 'dairy_cheese.write', 'dairy_cheese.settle', 'dairy_cheese.regulatory', 'dairy_cheese.*'],
                 'write' => ['dairy_cheese.write', 'dairy_cheese.settle', 'dairy_cheese.regulatory', 'dairy_cheese.*'],
@@ -277,6 +277,15 @@ return [
         // publish the showcase; any member reads recipes, the showcase and the allergen book.
         'artisanal_gelato' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'production', 'technician', 'member']],
         'shift_planning_self' => ['read' => $anyMember, 'write' => $anyMember],
+        // Attendance and time tracking (Mod 072). attendance: the personnel office (owners, administrators, HR) reads the time of every employee, decides the
+        // correction requests, closes the month for payroll, manages the geofence sites, the kiosk tokens and the profiles, and exports the SECO / LUL audit;
+        // attendance_self: every employee clocks, reads the own timesheet and time bank and files correction requests.
+        'attendance' => [
+            'read' => ['owner', 'admin', 'hr'],
+            'write' => ['owner', 'admin', 'hr'],
+            'grants' => ['read' => ['attendance.*', 'attendance.write'], 'write' => ['attendance.*', 'attendance.write']],
+        ],
+        'attendance_self' => ['read' => $anyMember, 'write' => $anyMember],
         // Resource planning and capacity saturation (Mod 079): project managers, HR and production book resources, convert tentative
         // bookings, rebalance overloads and manage the skill matrix; every member reads capacity, the skill matrix and utilization.
         'resource_planning' => [
@@ -312,6 +321,10 @@ return [
         // production orders, so only the roles that commit materials and capacity do it.
         'mrp_planning' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'production', 'technician', 'purchasing', 'procurement_manager']],
         'mrp_release' => ['read' => ['owner', 'admin', 'production', 'purchasing', 'procurement_manager'], 'write' => ['owner', 'admin', 'production', 'purchasing', 'procurement_manager']],
+        // Master Production Schedule (Mod 062). mps_planning: every member reads horizons, matrix and RCCP; production planners and admins import demand,
+        // recalculate and edit cells outside the frozen zone. mps_release: releasing the plan to MRP and the management override inside the frozen zone.
+        'mps_planning' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'production', 'technician', 'purchasing', 'procurement_manager']],
+        'mps_release' => ['read' => ['owner', 'admin', 'production', 'purchasing', 'procurement_manager'], 'write' => ['owner', 'admin', 'production', 'purchasing', 'procurement_manager']],
         'hse_medical' => ['read' => ['owner', 'admin', 'hr', 'hse', 'medico'], 'write' => ['owner', 'admin', 'hr', 'hse', 'medico']],
         'hse_clinical' => ['read' => ['medico'], 'write' => ['medico'], 'grants' => ['read' => ['hse.clinical.read'], 'write' => ['hse.clinical.write']]],
         // AI Services & Cognitive Automation Layer (Mod 093). ai_copilot (ai.copilot.use): every member asks the copilot and drafts
@@ -555,6 +568,17 @@ return [
                 'write' => ['swiss_ebill.write', 'swiss_ebill.*'],
             ],
         ],
+        // PagoPA & eBill hub (Mod 351): pagoPA debt positions with IUV payment notices, RT receipts, FDR reporting flows and the three-way bank reconciliation
+        // (Italy), and the multi-biller Swiss eBill hub with recipient discovery and QR-bill fallback (Switzerland). Finance and operations managers write;
+        // sales roles read the collection state of their invoices.
+        'pagopa_ebill' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'sales_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['pagopa_ebill.read', 'pagopa_ebill.write', 'pagopa_ebill.*'],
+                'write' => ['pagopa_ebill.write', 'pagopa_ebill.*'],
+            ],
+        ],
         // Subcontracting (Mod 065): conto lavoro passivo/attivo, stock at subcontractors and the Art. 53 DPR 633/72 register. Production,
         // procurement and operations plan, dispatch and receive; finance reads and exports the register. SubcontractingPolicy
         // adds the fine-grained subcontracting.* permissions (view, create, dispatch, receive, ledger.export).
@@ -682,12 +706,179 @@ return [
                 'write' => ['nutrition.write', 'nutrition.*'],
             ],
         ],
+        // Certified mail gateway (Mod 306): PEC / REM and IncaMail / PrivaSphere mailboxes, the acts with their peremptory deadlines, replies and the hand-over to
+        // the digital preservation. Finance and operations roles read and write; the `certified_mail.manage` grant also receives the 24 hour escalations.
+        'certified_mail' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['certified_mail.read', 'certified_mail.write', 'certified_mail.manage', 'certified_mail.*'],
+                'write' => ['certified_mail.write', 'certified_mail.manage', 'certified_mail.*'],
+            ],
+        ],
+        // Conversational portal AI bot (Mod 307): channel configuration, the knowledge base and the live handoff desk of the customer care operators.
+        'portal_chatbot' => [
+            'read' => [...$financeReaders, 'operations_manager', 'service_manager', 'sales', 'technician'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'technician'],
+            'grants' => [
+                'read' => ['portal_chatbot.read', 'portal_chatbot.write', 'portal_chatbot.manage', 'portal_chatbot.*'],
+                'write' => ['portal_chatbot.write', 'portal_chatbot.manage', 'portal_chatbot.*'],
+            ],
+        ],
+        // Software house, system integrator and MSP operations (Mod 281): prepaid-hours contracts and their ledger, SLA matrices and timers, cloud subscriptions
+        // with pro-rata and distributor reconciliation, the customer CMDB and the executive KPIs. Finance and operations managers write; technicians link the
+        // assets to the tickets they work.
+        'msp' => [
+            'read' => [...$financeReaders, 'operations_manager', 'service_manager', 'sales', 'technician'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'technician'],
+            'grants' => [
+                'read' => ['msp.read', 'msp.write', 'msp.*'],
+                'write' => ['msp.write', 'msp.*'],
+            ],
+        ],
+        // SIEM, active sessions and technical logs (Mod 113): tenant owners and administrators; a CISO or a DPO is granted `siem.read` (read-only: the
+        // dashboard, the access log, the technical errors, the personal data journal) or `siem.write` (also ends sessions and generates the inspection
+        // packages) in the permissions of the tenant_user pivot. Every member lists and ends the own sessions (/security/me/sessions, no module).
+        'siem' => [
+            'read' => $managers,
+            'write' => $managers,
+            'grants' => [
+                'read' => ['siem.read', 'siem.write', 'siem.*'],
+                'write' => ['siem.write', 'siem.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],
             'grants' => [
                 'read' => ['nutrition_patient.read', 'nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
                 'write' => ['nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
+            ],
+        ],
+        // Private security and vigilance (Mod 282): the module "private_security_vigilance" opens the reads (view); every area of writes has its own module so a
+        // role can be granted one area only: guards (manage_guards), licenses (manage_licenses), shifts (schedule_shifts), field operations (guard terminals),
+        // dispatch (dispatch_alarms) and billing (bill_contracts). The guards on the street are members: they scan, trigger the man-down and close interventions.
+        'private_security_vigilance' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.read', 'private_security_vigilance.view', 'private_security_vigilance.write', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.write', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_guards' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'hr'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.manage_guards', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_licenses' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'hr'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.manage_licenses', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_shifts' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.schedule_shifts', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_field' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'member'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.field', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_dispatch' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.dispatch_alarms', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_billing' => [
+            'read' => [...$financeReaders, 'operations_manager', 'service_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.bill_contracts', 'private_security_vigilance.*'],
+            ],
+        ],
+        // Outpatient surgery clinic (Mod 309): operating block booking, WHO checklist, implants, narcotics, claims and fee splits. Finance and operations roles
+        // work the whole clinic; a doctor (role member) only reaches the doctor portal (`surgery_clinic_doctor`), limited by the policy to the own staff record.
+        'surgery_clinic' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['surgery_clinic.read', 'surgery_clinic.write', 'surgery_clinic.*'],
+                'write' => ['surgery_clinic.write', 'surgery_clinic.*'],
+            ],
+        ],
+        'surgery_clinic_doctor' => [
+            'read' => [...$financeReaders, 'operations_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'member'],
+            'grants' => [
+                'read' => ['surgery_clinic_doctor.read', 'surgery_clinic_doctor.write', 'surgery_clinic_doctor.*', 'surgery_clinic.*'],
+                'write' => ['surgery_clinic_doctor.write', 'surgery_clinic_doctor.*', 'surgery_clinic.*'],
+            ],
+        ],
+        // University and higher education student information system (Mod 400): degree programs, careers, study plans, tuition, exam sessions and graduation.
+        // The registrar office (finance and operations roles) writes everything; teachers (permission `university_sis.teacher`) grade the sessions of the own
+        // courses; students (role member) only reach the student endpoints (`university_sis_student`), limited by the access gate to the own career.
+        'university_sis' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['university_sis.read', 'university_sis.write', 'university_sis.teacher', 'university_sis.registrar', 'university_sis.*'],
+                'write' => ['university_sis.write', 'university_sis.teacher', 'university_sis.registrar', 'university_sis.*'],
+            ],
+        ],
+        'university_sis_student' => [
+            'read' => [...$financeReaders, 'operations_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'member'],
+            'grants' => [
+                'read' => ['university_sis_student.read', 'university_sis_student.write', 'university_sis_student.*', 'university_sis.teacher', 'university_sis.*'],
+                'write' => ['university_sis_student.write', 'university_sis_student.*', 'university_sis.teacher', 'university_sis.*'],
+            ],
+        ],
+        // Consignment stock (Mod 186): conto deposito / call-off stock, goods on approval and loan for use with the 365 day statutory deadline and the register of
+        // Art. 50 co. 5-bis DL 331/1993. Finance, operations and sales write; members read.
+        'consignment_stock' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'member'],
+            'write' => [...$finance, 'operations_manager', 'sales'],
+            'grants' => [
+                'read' => ['consignment_stock.read', 'consignment_stock.write', 'consignment_stock.*'],
+                'write' => ['consignment_stock.write', 'consignment_stock.*'],
+            ],
+        ],
+        // Dangerous goods (Mod 236): ADR / SDR / RID classification, the 1,000 point rule, mixed loading, UFI / OPChim data and the tracked SDS dispatch.
+        // Finance and operations managers write; sales and members read the compliance panels.
+        'dangerous_goods' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'member'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['dangerous_goods.read', 'dangerous_goods.write', 'dangerous_goods.*'],
+                'write' => ['dangerous_goods.write', 'dangerous_goods.*'],
+            ],
+        ],
+        // Packaging, returnable containers and environmental contributions (Mod 151): CONAI (IT) and SWICO / SENS / INOBAT / VetroSwiss (CH) contributions, deposits
+        // and periodic declarations. Finance and operations managers write; sales and members read the panels.
+        'packaging_compliance' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'member'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['packaging_compliance.read', 'packaging_compliance.write', 'packaging_compliance.*'],
+                'write' => ['packaging_compliance.write', 'packaging_compliance.*'],
             ],
         ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
@@ -858,6 +1049,11 @@ return [
     | routes of routes/api.php do not all declare a module, so leaving a role out of the write lists is not enough.
     */
     'read_only_roles' => ['accountant_readonly'],
+
+    /*
+    | Named POST routes that only simulate (they save nothing), so a read-only member may call them.
+    */
+    'read_only_safe_routes' => ['olive-mill.settlements.preview', 'crisis-monitoring.stress-test'],
 
     /*
     | What an API key may be granted, as "<module>.<read|write>". The key takes the place of the role in the module check.

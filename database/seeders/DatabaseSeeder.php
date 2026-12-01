@@ -194,7 +194,23 @@ class DatabaseSeeder extends Seeder
             NotaryDemoAndReferenceDataSeeder::class,
             NutritionVerticalDictionarySeeder::class,
             NutritionReferenceDataSeeder::class,
+            CertifiedMailReferenceSeeder::class,
+            PortalChatbotReferenceSeeder::class,
+            MspDefaultsSeeder::class,
+            PrivateSecurityVigilanceDemoDataSeeder::class,
+            SurgeryClinicVerticalDictionarySeeder::class,
+            SurgeryClinicReferenceDataSeeder::class,
+            SurgeryClinicDemoDataSeeder::class,
+            UniversitySisReferenceSeeder::class,
+            AdrReachSdsTranslationsSeeder::class,
+            AdrUnCatalogSeeder::class,
+            PackagingComplianceTranslationsSeeder::class,
+            PackagingTariffSeeder::class,
+            ConsignmentStockTranslationsSeeder::class,
+            ConsignmentStockReferenceSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
+            ClmClauseTemplateSeeder::class,
+            PagoPaEbillHubDemoSeeder::class,
         ]);
     }
 }

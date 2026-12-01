@@ -55,7 +55,7 @@ final class TicketPpeAssignment extends BaseEnterpriseModel
 
     public function close(CarbonInterface $at, float $usageHours): void
     {
-        $this->returned_at = $at;
+        $this->returned_at = Carbon::instance($at);
         $this->usage_hours = number_format($usageHours, 2, '.', '');
     }
 }

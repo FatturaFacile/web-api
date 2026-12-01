@@ -154,7 +154,10 @@ test('a foreign currency document is compared in the functional currency', funct
 
 test('matrices of another tenant and inactive matrices are ignored', function (): void {
     $other = Tenant::create(['id' => (string) Str::uuid7(), 'name' => 'Other AG', 'legal_name' => 'Other AG', 'status' => 'active']);
+    // An explicit tenant context wins over the tenant_id of the attributes, so the foreign matrix is created from the context of its tenant
+    app(TenantContext::class)->setTenant($other);
     approvalMatrix($other, 'FOREIGN', [[1, 'role', 'spy', null, null, true]]);
+    app(TenantContext::class)->setTenant($this->tenant);
     ($this->standard)(['is_active' => false]);
 
     expect($this->evaluator->simulate((string) $this->tenant->id, 'purchase_order', ['amount' => '10'])['tiers'])->toBe([]);

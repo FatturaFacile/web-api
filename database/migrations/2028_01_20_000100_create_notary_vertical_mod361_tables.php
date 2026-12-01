@@ -171,6 +171,7 @@ return new class extends Migration
                 $table->string('series', 20);
                 $table->unsignedInteger('last_number')->default(0);
                 $table->timestamps();
+                $table->softDeletes();
 
                 $table->unique(['tenant_id', 'notary_code', 'year', 'series'], 'noseq_scope_uq');
             });

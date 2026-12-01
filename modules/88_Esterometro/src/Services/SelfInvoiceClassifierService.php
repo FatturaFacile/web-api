@@ -50,7 +50,7 @@ final class SelfInvoiceClassifierService
     ): array {
         $invoice->loadMissing(['supplier', 'lines']);
 
-        $countryCode = strtoupper(trim((string) ($invoice->supplier?->country_code ?? 'IT')));
+        $countryCode = strtoupper(trim((string) ($invoice->supplier->country ?? 'IT')));
         $vatNatures = $invoice->lines
             ->pluck('vat_nature')
             ->filter(static fn (mixed $v): bool => is_string($v) && trim($v) !== '')
@@ -76,7 +76,7 @@ final class SelfInvoiceClassifierService
             transactionNature: $nature,
             sourceVatNature: $sourceVatNature,
             hasCustomsImportBill: (bool) ($invoice->getAttribute('has_customs_import_bill') ?? false),
-            supplierChargedItalianVat: (float) ($invoice->vat_amount ?? 0) > 0 && $countryCode === 'SM',
+            supplierChargedItalianVat: (float) $invoice->total_tax > 0 && $countryCode === 'SM',
             regularizationTrigger: $regularizationTrigger,
             overrideType: $overrideType,
         );
@@ -190,9 +190,9 @@ final class SelfInvoiceClassifierService
             'default_vat_rate' => $rule !== null ? (float) $rule->default_vat_rate : 22.00,
             'default_vat_nature' => $rule?->default_vat_nature,
             'default_deductibility_percent' => $rule !== null ? (float) $rule->default_deductibility_percent : 100.00,
-            'soggetto_emittente' => $rule?->soggetto_emittente ?? ($finalType?->soggettoEmittente() ?? 'CC'),
+            'soggetto_emittente' => $rule->soggetto_emittente ?? ($finalType?->soggettoEmittente() ?? 'CC'),
             'matched_rule_code' => $rule?->code,
-            'legal_reference' => $rule?->legal_reference ?? $finalType?->legalReference(),
+            'legal_reference' => $rule->legal_reference ?? $finalType?->legalReference(),
             'compliance_warnings' => $warnings,
         ];
     }

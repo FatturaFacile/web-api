@@ -8,6 +8,7 @@ use App\Models\Attachment;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Database\Eloquent\Model;
 use Modules\AssetManagement\Models\Asset;
+use Modules\Contracts\Models\ContractAgreement;
 use Modules\Documents\Models\DmsDocumentLink;
 use Modules\GeneralLedger\Models\JournalEntry;
 use Modules\Procurement\Models\PurchaseRequisition;
@@ -35,6 +36,7 @@ final readonly class DocumentLinkRegistry
         'asset' => Asset::class,
         'service_contract' => ServiceContract::class,
         'supplier_contract' => SupplierContract::class,
+        'clm_contract_agreement' => ContractAgreement::class,
         'supplier' => Supplier::class,
         'purchase_requisition' => PurchaseRequisition::class,
     ];

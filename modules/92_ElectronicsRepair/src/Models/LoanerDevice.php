@@ -27,6 +27,18 @@ final class LoanerDevice extends BaseEnterpriseModel
 {
     protected $table = 'erepair_loaner_devices';
 
+    /**
+     * Mirrors the column defaults so a freshly created loaner serializes without a reload.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'device_type' => 'SMARTPHONE',
+        'condition' => 'GOOD',
+        'deposit_amount' => 0,
+        'is_active' => true,
+    ];
+
     protected function casts(): array
     {
         return [

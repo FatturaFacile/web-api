@@ -138,7 +138,7 @@ test('repeated wrong passwords lock the account; a wrong password still looks th
     $this->postJson('/api/v1/auth/login', ['email' => $this->member->email, 'password' => $this->password.'x', 'token_mode' => true])
         ->assertUnauthorized()->assertJsonPath('title', 'Invalid Credentials');
     $this->postJson('/api/v1/auth/login', ['email' => $this->member->email, 'password' => $this->password, 'token_mode' => true])
-        ->assertStatus(423)->assertJsonPath('type', 'urn:fatturafacile:problem:account-locked');
+        ->assertStatus(423)->assertJsonPath('type', 'urn:fatturafacile:problem:account-locked')->assertJsonStructure(['locked_until', 'retry_after'])->assertHeader('Retry-After');
 
     expect(AuditLedgerEntry::query()->where('action', 'LOGIN_LOCKED')->count())->toBe(1);
 

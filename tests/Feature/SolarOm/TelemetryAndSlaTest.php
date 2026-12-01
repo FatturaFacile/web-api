@@ -52,7 +52,7 @@ it('counts the contractual availability without the DSO curtailment hours', func
 
     $curtailed = treasuryInTenant($this->tenant, fn (): DailyMetric => DailyMetric::query()->whereDate('metric_date', now()->subDay()->toDateString())->firstOrFail());
 
-    expect((float) $curtailed->contractual_availability_percent)->toBe(100.0)->and((float) $curtailed->available_hours)->toBe(6.0);
+    expect((float) $curtailed->contractual_availability_percent)->toEqual(100.0)->and((float) $curtailed->available_hours)->toEqual(6.0);
 });
 
 it('prices the lost production against the temperature corrected budget and the opportunity cost', function (): void {
@@ -67,9 +67,9 @@ it('proposes a washing campaign once the soiling loss exceeds the washing cost, 
     $first = $this->postJson(SO_API.'/plants/'.$this->plant->id.'/telemetry', ['days' => soSoilingDays()])->assertOk()->json('data.soiling');
 
     expect($first['break_even'])->toBeTrue()
-        ->and($first['baseline_pr'])->toBe(84.0)
-        ->and($first['cumulative_loss_cost'])->toBe(140.0)
-        ->and($first['washing_cost'])->toBe(100.0)
+        ->and($first['baseline_pr'])->toEqual(84.0)
+        ->and($first['cumulative_loss_cost'])->toEqual(140.0)
+        ->and($first['washing_cost'])->toEqual(100.0)
         ->and($first['proposed_campaign_id'])->not->toBeNull();
 
     $campaign = treasuryInTenant($this->tenant, fn (): Campaign => Campaign::query()->findOrFail($first['proposed_campaign_id']));
@@ -77,7 +77,7 @@ it('proposes a washing campaign once the soiling loss exceeds the washing cost, 
     expect($campaign->campaign_type)->toBe('panel_washing')
         ->and($campaign->status)->toBe('proposed')
         ->and($campaign->proposal_reason)->toBe('soiling_break_even')
-        ->and($campaign->cost)->toBe(100.0);
+        ->and($campaign->cost)->toEqual(100.0);
 
     $this->postJson(SO_API.'/plants/'.$this->plant->id.'/compute', [])->assertOk()->assertJsonPath('data.soiling.proposed_campaign_id', null);
     expect(treasuryInTenant($this->tenant, fn (): int => Campaign::query()->count()))->toBe(1);
@@ -110,9 +110,9 @@ it('simulates the SLA of a period as a bonus above the guarantee and as liquidat
     $bonus = $this->getJson(SO_API.'/plants/'.$this->plant->id.'/sla'.$query)->assertOk()->json('data');
 
     expect($bonus['kind'])->toBe('bonus')
-        ->and($bonus['contractual_hours'])->toBe(78.0)
-        ->and($bonus['available_hours'])->toBe(77.0)
-        ->and($bonus['dso_curtailment_hours'])->toBe(2.0)
+        ->and($bonus['contractual_hours'])->toEqual(78.0)
+        ->and($bonus['available_hours'])->toEqual(77.0)
+        ->and($bonus['dso_curtailment_hours'])->toEqual(2.0)
         ->and($bonus['amount'])->toBeGreaterThan(0.0);
 
     $this->putJson(SO_API.'/plants/'.$this->plant->id, ['guaranteed_availability_percent' => 99.5])->assertOk();

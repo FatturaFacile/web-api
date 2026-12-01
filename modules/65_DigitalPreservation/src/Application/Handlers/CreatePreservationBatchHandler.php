@@ -42,7 +42,7 @@ final readonly class CreatePreservationBatchHandler
     {
         $tenantId = (string) $this->tenantContext->getTenantId();
         $configuration = $this->configurations->current();
-        $candidates = $this->collector->collect($command->category, $command->periodFrom, $command->periodTo);
+        $candidates = $this->collector->collect($command->category, $command->periodFrom, $command->periodTo, $command->preservableIds);
 
         if ($candidates->isEmpty()) {
             throw new PreservationException('There are no unpreserved documents in this category and period.');

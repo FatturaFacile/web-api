@@ -7,6 +7,7 @@ namespace Modules\TimeTravel\Models;
 use Enterprise\Foundation\Concerns\HasUuidV7;
 use Enterprise\MultiTenant\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 /**
  * Result of a what-if valuation replay: the official and the simulated valuation of the inventory at a bi-temporal coordinate.
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property array<string, mixed> $delta_summary
  * @property list<array<string, mixed>>|null $items
  * @property string|null $created_by
+ * @property Carbon|null $created_at
  */
 final class WhatIfSimulationRun extends Model
 {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Pdf;
 
+use App\Contracts\DeliveryNoteAnnexProvider;
 use App\Contracts\PdfGenerator;
 use App\Exceptions\QrBillGenerationException;
 use App\Models\Contact;
@@ -304,6 +305,7 @@ class DocumentPdfService
             ],
             'sender_override' => $this->senderOverride($note),
             'jurisdiction' => $note->tenant?->country === 'CH' ? 'CH' : 'IT',
+            'adr' => app()->bound(DeliveryNoteAnnexProvider::class) ? app(DeliveryNoteAnnexProvider::class)->annexFor((string) $note->id, $options['locale'] ?? null) : null,
         ]), 'delivery_note', $note->ddt_number];
     }
 
