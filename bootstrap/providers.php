@@ -32,6 +32,7 @@ use Modules\Childcare\Providers\ChildcareServiceProvider;
 use Modules\Collaboration\Providers\CollaborationServiceProvider;
 use Modules\Communication\Providers\CommunicationServiceProvider;
 use Modules\Configurator\Providers\ConfiguratorServiceProvider;
+use Modules\ConsignmentStock\Providers\ConsignmentStockServiceProvider;
 use Modules\ConstructionTrades\Providers\ConstructionTradesServiceProvider;
 use Modules\Contracts\Providers\ContractsServiceProvider;
 use Modules\Controlling\Providers\ControllingServiceProvider;
@@ -47,7 +48,6 @@ use Modules\CustomerSatisfaction\Providers\CustomerSatisfactionServiceProvider;
 use Modules\Customs\Providers\CustomsServiceProvider;
 use Modules\CuttingOptimizer\Providers\CuttingOptimizerServiceProvider;
 use Modules\DairyCheeseManufacturing\Providers\DairyCheeseManufacturingServiceProvider;
-use Modules\ConsignmentStock\Providers\ConsignmentStockServiceProvider;
 use Modules\DangerousGoods\Providers\DangerousGoodsServiceProvider;
 use Modules\DataExport\Providers\DataExportServiceProvider;
 use Modules\DataMigration\Providers\DataMigrationServiceProvider;
@@ -145,6 +145,7 @@ use Modules\SwissEbill\Providers\SwissEbillServiceProvider;
 use Modules\SwissFiscal\Providers\SwissFiscalServiceProvider;
 use Modules\SwissVat\Providers\SwissVatServiceProvider;
 use Modules\TalentLearning\Providers\TalentLearningServiceProvider;
+use Modules\TaxPaymentCompliance\Providers\TaxPaymentComplianceServiceProvider;
 use Modules\TenderManagement\Providers\TenderManagementServiceProvider;
 use Modules\TimeTravel\Providers\TimeTravelServiceProvider;
 use Modules\Transportation\Providers\TransportationServiceProvider;
@@ -309,6 +310,7 @@ return [
     DangerousGoodsServiceProvider::class,
     PackagingComplianceServiceProvider::class,
     ConsignmentStockServiceProvider::class,
+    TaxPaymentComplianceServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,
