@@ -158,6 +158,7 @@ use Database\Seeders\Translations\TenantSecurityConfiguratorFrontendTranslations
 use Database\Seeders\Translations\TenderManagementFrontendTranslations;
 use Database\Seeders\Translations\TimeTravelFrontendTranslations;
 use Database\Seeders\Translations\TreasuryBankingFrontendTranslations;
+use Database\Seeders\Translations\TreasuryF24CbiSddFrontendTranslations;
 use Database\Seeders\Translations\TreasuryIsoReconciliationFrontendTranslations;
 use Database\Seeders\Translations\UniversitySisCatalogTranslations;
 use Database\Seeders\Translations\UniversitySisUiFrontendTranslations;
@@ -306,6 +307,7 @@ class FrontendTranslationSeeder extends Seeder
             + ElectronicSignatureNotificationTranslations::all($locale)
             + SrmFrontendTranslations::all($locale)
             + TreasuryBankingFrontendTranslations::all($locale)
+            + TreasuryF24CbiSddFrontendTranslations::all($locale)
             + TreasuryIsoReconciliationFrontendTranslations::all($locale)
             + LiquidityPlanningFrontendTranslations::all($locale)
             + LiquidityPlanningTranslations::all($locale)
