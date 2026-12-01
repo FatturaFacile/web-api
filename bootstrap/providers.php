@@ -319,4 +319,5 @@ return [
     VanSalesAndFieldForceServiceProvider::class,
     SalesBoundedContextServiceProvider::class,
     \Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider::class,
+    \Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProvider::class,
 ];
