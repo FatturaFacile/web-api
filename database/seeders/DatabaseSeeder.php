@@ -218,6 +218,7 @@ class DatabaseSeeder extends Seeder
             JobCostAllocationDemoSeeder::class,
             TaxPaymentTranslationsSeeder::class,
             TaxPaymentComplianceReferenceSeeder::class,
+            DefaultRoundingProfilesSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
             ClmClauseTemplateSeeder::class,
             PagoPaEbillHubDemoSeeder::class,

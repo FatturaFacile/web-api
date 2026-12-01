@@ -58,6 +58,7 @@ use Modules\Distribution\Providers\DistributionServiceProvider;
 use Modules\Documents\Providers\DocumentsServiceProvider;
 use Modules\DocumentTrust\Providers\DocumentTrustServiceProvider;
 use Modules\DownPayments\Providers\DownPaymentsServiceProvider;
+use Modules\DynamicMultiCurrencyPricing\Providers\DynamicMultiCurrencyPricingServiceProvider;
 use Modules\EDocumentNetworks\Providers\EDocumentNetworksServiceProvider;
 use Modules\ElectronicSignature\Providers\ElectronicSignatureServiceProvider;
 use Modules\ElectronicsRepair\Providers\ElectronicsRepairServiceProvider;
@@ -324,6 +325,7 @@ return [
     MultiBranchServiceProvider::class,
     JobCostAllocationServiceProvider::class,
     TaxPaymentComplianceServiceProvider::class,
+    DynamicMultiCurrencyPricingServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

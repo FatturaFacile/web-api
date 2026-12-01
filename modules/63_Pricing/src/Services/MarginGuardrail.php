@@ -8,6 +8,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\Product;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Modules\Pricing\Contracts\ForeignCurrencyMarginGate;
 use Modules\Pricing\Models\MarginOverrideApproval;
 use Modules\Pricing\Models\MarginPolicy;
 
@@ -162,6 +163,28 @@ final class MarginGuardrail
      * @throws BusinessRuleException
      */
     public function assertDocumentAllowed(string $documentType, object $document): void
+    {
+        $this->assertPolicyAllowed($documentType, $document);
+        $this->assertForeignCurrencyAllowed($documentType, $document);
+    }
+
+    /**
+     * The margin of the lines against their purchase cost converted at today's spot rate (multi-currency pricing); a no-op when that module is not
+     * installed.
+     *
+     * @throws \Throwable
+     */
+    public function assertForeignCurrencyAllowed(string $documentType, object $document): void
+    {
+        if (app()->bound(ForeignCurrencyMarginGate::class)) {
+            app(ForeignCurrencyMarginGate::class)->assertDocumentAllowed($documentType, $document);
+        }
+    }
+
+    /**
+     * @throws BusinessRuleException
+     */
+    private function assertPolicyAllowed(string $documentType, object $document): void
     {
         $summary = $this->summarize($this->evaluateDocument($document));
 

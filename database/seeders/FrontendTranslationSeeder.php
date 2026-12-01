@@ -102,6 +102,8 @@ use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
 use Database\Seeders\Translations\MspUiFrontendTranslations;
 use Database\Seeders\Translations\MultiBranchTranslations;
 use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
+use Database\Seeders\Translations\MultiCurrencyPricingCatalogTranslations;
+use Database\Seeders\Translations\MultiCurrencyPricingUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
@@ -345,6 +347,8 @@ class FrontendTranslationSeeder extends Seeder
             + NotaryCatalogTranslations::all($locale)
             + NotaryUiFrontendTranslations::all($locale)
             + NonProfitUiFrontendTranslations::all($locale)
+            + MultiCurrencyPricingCatalogTranslations::all($locale)
+            + MultiCurrencyPricingUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
             + BankStatementImportCatalogTranslations::all($locale)
