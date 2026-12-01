@@ -89,6 +89,7 @@ use Database\Seeders\Translations\MarketingAutomationFrontendTranslations;
 use Database\Seeders\Translations\MesOperatorBoardFrontendTranslations;
 use Database\Seeders\Translations\MobileFeatureTranslations;
 use Database\Seeders\Translations\MobileFrontendTranslations;
+use Database\Seeders\Translations\MpsFrontendTranslations;
 use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
 use Database\Seeders\Translations\MspUiFrontendTranslations;
 use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
@@ -210,6 +211,7 @@ class FrontendTranslationSeeder extends Seeder
             + HseFrontendTranslations::all($locale)
             + InventoryCountingFrontendTranslations::all($locale)
             + MrpPlanningFrontendTranslations::all($locale)
+            + MpsFrontendTranslations::all($locale)
             + ProposalPortalFrontendTranslations::all($locale)
             + CpqQuotesFrontendTranslations::all($locale)
             + CpqConfiguratorFrontendTranslations::all($locale)
