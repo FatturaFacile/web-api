@@ -45,6 +45,10 @@ use Modules\Contracts\Http\Controllers\ClauseController;
 use Modules\Contracts\Http\Controllers\ContractTemplateController;
 use Modules\Contracts\Http\Controllers\DocumentVersionController;
 use Modules\Contracts\Http\Controllers\NegotiationRoundController;
+use Modules\Contracts\Http\Controllers\Clm\ClmClauseTemplateController;
+use Modules\Contracts\Http\Controllers\Clm\ClmContractController;
+use Modules\Contracts\Http\Controllers\Clm\ClmLinkedRecordController;
+use Modules\Contracts\Http\Controllers\Clm\ClmObligationController;
 use Modules\Contracts\Http\Controllers\PublicSigningController;
 use Modules\Contracts\Http\Controllers\SignatureRequestController;
 
@@ -106,4 +110,40 @@ Route::prefix('api/v1/public/contract-signing')
         Route::get('{token}', [PublicSigningController::class, 'show'])->name('show');
         Route::post('{token}/sign', [PublicSigningController::class, 'sign'])->name('sign');
         Route::post('{token}/decline', [PublicSigningController::class, 'decline'])->name('decline');
+    });
+
+/*
+| Mod 098 — Contract Lifecycle Management (CLM): centralized agreement repository, clause library with Art. 1341 c.c.
+| double-signature support, 90/60/30-day cancellation radar, obligation compliance, and cross-module financial links.
+*/
+Route::prefix('api/v1/clm')
+    ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:contracts'])
+    ->name('api.v1.clm.')
+    ->whereUuid(['id', 'obligationId', 'linkId'])
+    ->group(function (): void {
+        Route::get('contracts', [ClmContractController::class, 'index'])->name('contracts.index');
+        Route::post('contracts', [ClmContractController::class, 'store'])->name('contracts.store');
+        Route::get('contracts/cancellation-radar', [ClmContractController::class, 'cancellationRadar'])->name('contracts.cancellation-radar');
+        Route::get('contracts/{id}', [ClmContractController::class, 'show'])->name('contracts.show');
+        Route::put('contracts/{id}', [ClmContractController::class, 'update'])->name('contracts.update');
+        Route::post('contracts/{id}/versions', [ClmContractController::class, 'storeVersion'])->name('contracts.versions.store');
+        Route::post('contracts/{id}/send-signature', [ClmContractController::class, 'sendForSignature'])->name('contracts.send-signature');
+        Route::post('contracts/{id}/signatures/primary', [ClmContractController::class, 'signPrimary'])->name('contracts.signatures.primary');
+        Route::post('contracts/{id}/signatures/double-art-1341', [ClmContractController::class, 'signDoubleArt1341'])->name('contracts.signatures.double-art-1341');
+        Route::post('contracts/{id}/termination-notice', [ClmContractController::class, 'recordTerminationNotice'])->name('contracts.termination-notice');
+        Route::post('contracts/{id}/renew-index', [ClmContractController::class, 'renewAndIndex'])->name('contracts.renew-index');
+
+        Route::get('obligations/compliance', [ClmObligationController::class, 'compliance'])->name('obligations.compliance');
+        Route::post('contracts/{id}/obligations', [ClmObligationController::class, 'store'])->name('obligations.store');
+        Route::put('obligations/{obligationId}', [ClmObligationController::class, 'update'])->name('obligations.update');
+        Route::post('obligations/{obligationId}/complete', [ClmObligationController::class, 'complete'])->name('obligations.complete');
+        Route::post('obligations/{obligationId}/waive', [ClmObligationController::class, 'waive'])->name('obligations.waive');
+
+        Route::post('contracts/{id}/links', [ClmLinkedRecordController::class, 'store'])->name('links.store');
+        Route::delete('contracts/{id}/links/{linkId}', [ClmLinkedRecordController::class, 'destroy'])->name('links.destroy');
+
+        Route::get('clause-templates', [ClmClauseTemplateController::class, 'index'])->name('clause-templates.index');
+        Route::post('clause-templates', [ClmClauseTemplateController::class, 'store'])->name('clause-templates.store');
+        Route::put('clause-templates/{id}', [ClmClauseTemplateController::class, 'update'])->name('clause-templates.update');
+        Route::delete('clause-templates/{id}', [ClmClauseTemplateController::class, 'destroy'])->name('clause-templates.destroy');
     });
