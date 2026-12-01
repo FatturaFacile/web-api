@@ -83,6 +83,7 @@ return [
         'private_security_vigilance' => env('FEATURE_MODULE_PRIVATE_SECURITY_VIGILANCE'),
         'surgery_clinic' => env('FEATURE_MODULE_SURGERY_CLINIC'),
         'pagopa_ebill' => env('FEATURE_MODULE_PAGOPA_EBILL'),
+        'university_sis' => env('FEATURE_MODULE_UNIVERSITY_SIS'),
         'cutting' => env('FEATURE_MODULE_CUTTING'),
         'solar_om' => env('FEATURE_MODULE_SOLAR_OM'),
         'pool_wellness' => env('FEATURE_MODULE_POOL_WELLNESS'),

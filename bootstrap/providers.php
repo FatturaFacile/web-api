@@ -145,6 +145,7 @@ use Modules\Transportation\Providers\TransportationServiceProvider;
 use Modules\TravelExpense\Providers\TravelExpenseServiceProvider;
 use Modules\Treasury\Currency\Providers\CurrencyServiceProvider;
 use Modules\Treasury\Providers\TreasuryServiceProvider;
+use Modules\UniversitySis\Providers\UniversitySisServiceProvider;
 use Modules\VanSalesAndFieldForce\Providers\VanSalesAndFieldForceServiceProvider;
 use Modules\Visitors\Providers\VisitorsServiceProvider;
 use Modules\WithholdingRecipients\Providers\WithholdingRecipientsServiceProvider;
@@ -296,6 +297,7 @@ return [
     OutpatientSurgeryClinicServiceProvider::class,
     SiemAccessLogsServiceProvider::class,
     PagoPaEbillHubServiceProvider::class,
+    UniversitySisServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SolarOmServiceProvider::class,
     PoolWellnessServiceProvider::class,

@@ -813,6 +813,25 @@ return [
                 'write' => ['surgery_clinic_doctor.write', 'surgery_clinic_doctor.*', 'surgery_clinic.*'],
             ],
         ],
+        // University and higher education student information system (Mod 400): degree programs, careers, study plans, tuition, exam sessions and graduation.
+        // The registrar office (finance and operations roles) writes everything; teachers (permission `university_sis.teacher`) grade the sessions of the own
+        // courses; students (role member) only reach the student endpoints (`university_sis_student`), limited by the access gate to the own career.
+        'university_sis' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['university_sis.read', 'university_sis.write', 'university_sis.teacher', 'university_sis.registrar', 'university_sis.*'],
+                'write' => ['university_sis.write', 'university_sis.teacher', 'university_sis.registrar', 'university_sis.*'],
+            ],
+        ],
+        'university_sis_student' => [
+            'read' => [...$financeReaders, 'operations_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'member'],
+            'grants' => [
+                'read' => ['university_sis_student.read', 'university_sis_student.write', 'university_sis_student.*', 'university_sis.teacher', 'university_sis.*'],
+                'write' => ['university_sis_student.write', 'university_sis_student.*', 'university_sis.teacher', 'university_sis.*'],
+            ],
+        ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
         // Finance and operations managers write; HR and members only read.
         'statistical_surveys' => [

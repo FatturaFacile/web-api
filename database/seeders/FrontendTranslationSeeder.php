@@ -146,6 +146,8 @@ use Database\Seeders\Translations\TenderManagementFrontendTranslations;
 use Database\Seeders\Translations\TimeTravelFrontendTranslations;
 use Database\Seeders\Translations\TreasuryBankingFrontendTranslations;
 use Database\Seeders\Translations\TreasuryIsoReconciliationFrontendTranslations;
+use Database\Seeders\Translations\UniversitySisCatalogTranslations;
+use Database\Seeders\Translations\UniversitySisUiFrontendTranslations;
 use Database\Seeders\Translations\VanSellingFieldSalesFrontendTranslations;
 use Database\Seeders\Translations\WavePickingUiFrontendTranslations;
 use Database\Seeders\Translations\WithholdingRecipientsFrontendTranslations;
@@ -319,6 +321,8 @@ class FrontendTranslationSeeder extends Seeder
             + SiemAccessLogsFrontendTranslations::all($locale)
             + PagoPaEbillHubCatalogTranslations::all($locale)
             + PagoPaEbillHubUiFrontendTranslations::all($locale)
+            + UniversitySisCatalogTranslations::all($locale)
+            + UniversitySisUiFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)

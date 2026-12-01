@@ -143,6 +143,7 @@
             "Modules\\OutpatientSurgeryClinic\\": "modules/95_OutpatientSurgeryClinic/src/",
             "Modules\\SiemAccessLogs\\": "modules/96_SiemAccessLogs/src/",
             "Modules\\PagoPaEbillHub\\": "modules/97_PagoPaEbillHub/src/",
+            "Modules\\UniversitySis\\": "modules/97_UniversitySis/src/",
             "Modules\\SwissVat\\": "modules/75_SwissVat/src/",
             "Modules\\LeaveManagement\\": "modules/76_LeaveManagement/src/",
             "Modules\\MarketingAutomation\\": "modules/77_MarketingAutomation/src/",

@@ -132,6 +132,8 @@ Schedule::command('private-security:scan-expiring-credentials')->dailyAt('05:30'
 Schedule::command('private-security:detect-missed-checkpoints')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 // Outpatient surgery clinic (Mod 309): the collected amount of the accrued doctor fees follows the invoice payments received.
 Schedule::command('surgery-clinic:reconcile-fees')->hourly()->withoutOverlapping()->onOneServer();
+// University SIS (Mod 400): the fee installments past their due date become overdue and block the exam bookings (administrative hold).
+Schedule::command('university:sweep-overdue-installments')->dailyAt('00:20')->withoutOverlapping()->onOneServer();
 Schedule::command('forecasting:generate-sku-demand')->dailyAt('03:40')->withoutOverlapping()->onOneServer();
 // Analytics: daily KPI snapshots (the day that just ended) first, then the scheduled report exports.
 Schedule::command('analytics:refresh-kpi-snapshots')->dailyAt('01:10')->withoutOverlapping()->onOneServer();
