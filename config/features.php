@@ -90,6 +90,7 @@ return [
         'electronic_signature' => env('FEATURE_MODULE_ELECTRONIC_SIGNATURE'),
         'intercompany' => env('FEATURE_MODULE_INTERCOMPANY'),
         'shift_planning' => env('FEATURE_MODULE_SHIFT_PLANNING'),
+        'attendance' => env('FEATURE_MODULE_ATTENDANCE'),
         'resource_planning' => env('FEATURE_MODULE_RESOURCE_PLANNING'),
         'italian_vat' => env('FEATURE_MODULE_ITALIAN_VAT'),
         'accounts_payable' => env('FEATURE_MODULE_ACCOUNTS_PAYABLE'),
