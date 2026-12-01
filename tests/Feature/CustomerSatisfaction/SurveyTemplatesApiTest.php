@@ -13,7 +13,7 @@ require_once __DIR__.'/CustomerSatisfactionSupport.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    csSetUp($this);
+    csatSetUp($this);
 });
 
 /**
@@ -89,7 +89,7 @@ it('updates a template, switches it off and keeps its own code valid', function 
 
 it('deletes a template and keeps what it sent', function (): void {
     $template = csTemplate(['code' => 'TO-DELETE']);
-    $dispatch = csDispatch($template, $this->customer);
+    $dispatch = csatDispatch($template, $this->customer);
 
     $this->deleteJson('/api/v1/customer-satisfaction/templates/'.$template->id)->assertOk();
 
