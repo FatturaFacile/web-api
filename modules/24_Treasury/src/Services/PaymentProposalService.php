@@ -14,6 +14,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\GeneralLedger\Services\Tax\Decimal;
+use Modules\Procurement\Contracts\SupplierComplianceGateInterface;
 use Modules\Treasury\Contracts\PaymentFactoryServiceInterface;
 use Modules\Treasury\Events\PaymentExecutedEvent;
 use Modules\Treasury\Events\PaymentProposalApprovedEvent;
@@ -127,6 +128,12 @@ final readonly class PaymentProposalService
 
             $lines = $proposal->lines()->get();
             $invoices = PassiveInvoice::query()->with('supplier')->whereIn('id', $lines->pluck('passive_invoice_id'))->lockForUpdate()->get()->keyBy('id');
+            $gate = app(SupplierComplianceGateInterface::class);
+
+            foreach ($invoices->pluck('supplier_id')->filter()->unique() as $supplierId) {
+                $gate->assertCanBePaid((string) $proposal->tenant_id, (string) $supplierId);
+            }
+
             $batchLines = $lines->map(fn (PaymentProposalLine $line): array => $this->batchLine($line, $invoices->get($line->passive_invoice_id)))->all();
 
             $batch = $this->paymentFactory->createBatch([

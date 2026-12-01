@@ -139,7 +139,11 @@ use Database\Seeders\Translations\StatisticalSurveysCatalogTranslations;
 use Database\Seeders\Translations\StatisticalSurveysUiFrontendTranslations;
 use Database\Seeders\Translations\StatutoryFinancialsFrontendTranslations;
 use Database\Seeders\Translations\SubcontractingFrontendTranslations;
+use Database\Seeders\Translations\SelfBillingFrontendTranslations;
+use Database\Seeders\Translations\SupplierOrderCollaborationFrontendTranslations;
+use Database\Seeders\Translations\SupplierQualificationFrontendTranslations;
 use Database\Seeders\Translations\SupplierRebatesFrontendTranslations;
+use Database\Seeders\Translations\VendorRatingFrontendTranslations;
 use Database\Seeders\Translations\SurgeryClinicCatalogTranslations;
 use Database\Seeders\Translations\SurgeryClinicUiFrontendTranslations;
 use Database\Seeders\Translations\SwissQrBillSlipFrontendTranslations;
@@ -245,6 +249,10 @@ class FrontendTranslationSeeder extends Seeder
             + ProjectBillingFrontendTranslations::all($locale)
             + ReceivablesFrontendTranslations::all($locale)
             + SupplierRebatesFrontendTranslations::all($locale)
+            + SupplierQualificationFrontendTranslations::all($locale)
+            + SupplierOrderCollaborationFrontendTranslations::all($locale)
+            + VendorRatingFrontendTranslations::all($locale)
+            + SelfBillingFrontendTranslations::all($locale)
             + ItalianVatFrontendTranslations::all($locale)
             + ItalianVatWorkbenchFrontendTranslations::all($locale)
             + AccountsPayableFrontendTranslations::all($locale)
