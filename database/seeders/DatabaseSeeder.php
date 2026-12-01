@@ -197,6 +197,7 @@ class DatabaseSeeder extends Seeder
             NutritionVerticalDictionarySeeder::class,
             NutritionReferenceDataSeeder::class,
             PublicAdministrationDictionarySeeder::class,
+            TaxEngineReferenceDataSeeder::class,
             CertifiedMailReferenceSeeder::class,
             PortalChatbotReferenceSeeder::class,
             MspDefaultsSeeder::class,

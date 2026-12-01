@@ -102,6 +102,7 @@ use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
 use Database\Seeders\Translations\NutritionUiFrontendTranslations;
+use Database\Seeders\Translations\TaxEngineUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
@@ -158,6 +159,7 @@ use Database\Seeders\Translations\TenantSecurityConfiguratorFrontendTranslations
 use Database\Seeders\Translations\TenderManagementFrontendTranslations;
 use Database\Seeders\Translations\TimeTravelFrontendTranslations;
 use Database\Seeders\Translations\TreasuryBankingFrontendTranslations;
+use Database\Seeders\Translations\TreasuryF24CbiSddFrontendTranslations;
 use Database\Seeders\Translations\TreasuryIsoReconciliationFrontendTranslations;
 use Database\Seeders\Translations\UniversitySisCatalogTranslations;
 use Database\Seeders\Translations\UniversitySisUiFrontendTranslations;
@@ -306,6 +308,7 @@ class FrontendTranslationSeeder extends Seeder
             + ElectronicSignatureNotificationTranslations::all($locale)
             + SrmFrontendTranslations::all($locale)
             + TreasuryBankingFrontendTranslations::all($locale)
+            + TreasuryF24CbiSddFrontendTranslations::all($locale)
             + TreasuryIsoReconciliationFrontendTranslations::all($locale)
             + LiquidityPlanningFrontendTranslations::all($locale)
             + LiquidityPlanningTranslations::all($locale)
@@ -339,6 +342,7 @@ class FrontendTranslationSeeder extends Seeder
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
             + PublicAdministrationTranslations::all($locale)
+            + TaxEngineUiFrontendTranslations::all($locale)
             + PrivateSecurityVigilanceTranslations::all($locale)
             + SurgeryClinicCatalogTranslations::all($locale)
             + SurgeryClinicUiFrontendTranslations::all($locale)

@@ -44960,6 +44960,25 @@ CREATE TABLE "f24_delegations"(
   "deleted_at" datetime,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "has_compliance_visto" tinyint(1) not null default '0',
+  "export_format" varchar,
+  "entratel_file_name" varchar,
+  "entratel_content" text,
+  "entratel_hash" varchar,
+  "exported_at" datetime,
+  "submitted_at" datetime,
+  "submission_reference" varchar,
+  "settled_at" datetime,
+  "rejected_at" datetime,
+  "rejection_reason" varchar,
+  "quietanza_date" date,
+  "quietanza_protocol" varchar,
+  "quietanza_bank_reference" varchar,
+  "quietanza_file_name" varchar,
+  "quietanza_file_path" varchar,
+  "settlement_journal_id" varchar,
+  "compensation_journal_id" varchar,
+  "settled_by" varchar,
   primary key("id")
 );
 CREATE INDEX "f24_delegations_tenant_id_index" on "f24_delegations"(
@@ -44989,6 +45008,12 @@ CREATE TABLE "f24_delegation_lines"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "line_kind" varchar not null default 'tax',
+  "source_type" varchar,
+  "source_id" varchar,
+  "reference_period_to" varchar,
+  "imu_flags" text,
+  "description" varchar,
   foreign key("f24_delegation_id") references "f24_delegations"("id") on delete cascade,
   primary key("id")
 );
@@ -71441,6 +71466,424 @@ CREATE INDEX "sp_self_billing_events_tenant_id_subject_type_subject_id_index" on
   "subject_type",
   "subject_id"
 );
+CREATE TABLE "tax_jurisdictions"(
+  "id" varchar not null,
+  "country_code" varchar not null,
+  "region_code" varchar,
+  "name_key" varchar not null,
+  "currency_code" varchar not null default 'EUR',
+  "is_eu_member" tinyint(1) not null default '0',
+  "is_eea_member" tinyint(1) not null default '0',
+  "oss_supported" tinyint(1) not null default '0',
+  "ioss_supported" tinyint(1) not null default '0',
+  "distance_selling_threshold_eur" numeric,
+  "mail_order_threshold_local" numeric,
+  "peppol_scheme_id" varchar,
+  "is_active" tinyint(1) not null default '1',
+  "metadata" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tax_jurisdictions_country_code_unique" on "tax_jurisdictions"(
+  "country_code"
+);
+CREATE TABLE "tax_rate_versions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "jurisdiction_id" varchar not null,
+  "rate_type" varchar not null,
+  "rate_percentage" numeric not null,
+  "uncl5305_category_code" varchar not null,
+  "natura_iva_code" varchar,
+  "vatex_code" varchar,
+  "valid_from" date not null,
+  "valid_to" date,
+  "description_key" varchar not null,
+  "legal_reference" varchar,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("jurisdiction_id") references "tax_jurisdictions"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tax_rate_versions_tenant_id_index" on "tax_rate_versions"(
+  "tenant_id"
+);
+CREATE INDEX "tax_rate_versions_jurisdiction_id_index" on "tax_rate_versions"(
+  "jurisdiction_id"
+);
+CREATE INDEX "tax_rate_versions_valid_from_index" on "tax_rate_versions"(
+  "valid_from"
+);
+CREATE INDEX "tax_rate_versions_valid_to_index" on "tax_rate_versions"(
+  "valid_to"
+);
+CREATE TABLE "tax_rule_matrices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "rule_code" varchar not null,
+  "seller_country" varchar not null,
+  "buyer_country" varchar,
+  "buyer_country_group" varchar,
+  "buyer_type" varchar not null default 'ANY',
+  "vat_validation_status" varchar not null default 'ANY',
+  "product_category" varchar not null default 'ANY',
+  "regime" varchar not null,
+  "rate_type" varchar not null default 'standard',
+  "uncl5305_category_code" varchar not null,
+  "natura_iva_code" varchar,
+  "vatex_code" varchar,
+  "exemption_reason_key" varchar,
+  "legal_notice_key" varchar,
+  "threshold_amount" numeric,
+  "threshold_currency" varchar,
+  "priority" integer not null default '100',
+  "valid_from" date not null,
+  "valid_to" date,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "tax_rule_matrices_tenant_id_index" on "tax_rule_matrices"(
+  "tenant_id"
+);
+CREATE INDEX "tax_rule_matrices_rule_code_index" on "tax_rule_matrices"(
+  "rule_code"
+);
+CREATE INDEX "tax_rule_matrices_seller_country_index" on "tax_rule_matrices"(
+  "seller_country"
+);
+CREATE INDEX "tax_rule_matrices_buyer_country_index" on "tax_rule_matrices"(
+  "buyer_country"
+);
+CREATE INDEX "tax_rule_matrices_valid_from_index" on "tax_rule_matrices"(
+  "valid_from"
+);
+CREATE INDEX "tax_rule_matrices_valid_to_index" on "tax_rule_matrices"(
+  "valid_to"
+);
+CREATE TABLE "vies_uid_validation_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "country_code" varchar not null,
+  "vat_number" varchar not null,
+  "registry_type" varchar not null,
+  "is_valid" tinyint(1) not null default '0',
+  "trader_name" varchar,
+  "trader_address" varchar,
+  "consultation_number" varchar,
+  "source" varchar not null,
+  "raw_response" text,
+  "validated_at" datetime not null,
+  "expires_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "vies_uid_validation_logs_tenant_id_index" on "vies_uid_validation_logs"(
+  "tenant_id"
+);
+CREATE INDEX "vies_uid_validation_logs_vat_number_index" on "vies_uid_validation_logs"(
+  "vat_number"
+);
+CREATE TABLE "vida_drr_submissions"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "invoice_id" varchar,
+  "invoice_number" varchar not null,
+  "supply_date" date not null,
+  "seller_country" varchar not null,
+  "buyer_country" varchar not null,
+  "buyer_vat_number" varchar,
+  "regime" varchar not null,
+  "taxable_amount" numeric not null,
+  "tax_amount" numeric not null,
+  "currency_code" varchar not null default 'EUR',
+  "uncl5305_category_code" varchar not null,
+  "status" varchar not null default 'PENDING',
+  "drr_payload" text not null,
+  "en16931_xml_hash" varchar,
+  "submitted_at" datetime,
+  "acknowledged_at" datetime,
+  "error_message" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "vida_drr_submissions_tenant_id_index" on "vida_drr_submissions"(
+  "tenant_id"
+);
+CREATE INDEX "vida_drr_submissions_invoice_id_index" on "vida_drr_submissions"(
+  "invoice_id"
+);
+CREATE INDEX "vida_drr_submissions_supply_date_index" on "vida_drr_submissions"(
+  "supply_date"
+);
+CREATE INDEX "vida_drr_submissions_status_index" on "vida_drr_submissions"(
+  "status"
+);
+CREATE TABLE "f24_tax_credits"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "tax_code" varchar not null,
+  "reference_year" varchar not null,
+  "available_amount" numeric not null default '0',
+  "used_amount" numeric not null default '0',
+  "origin" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "f24_tax_credits_tenant_id_tax_code_reference_year_unique" on "f24_tax_credits"(
+  "tenant_id",
+  "tax_code",
+  "reference_year"
+);
+CREATE INDEX "f24_tax_credits_tenant_id_index" on "f24_tax_credits"(
+  "tenant_id"
+);
+CREATE TABLE "sdd_mandates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customer_id" varchar not null,
+  "bank_account_id" varchar,
+  "mandate_reference" varchar not null,
+  "scheme" varchar not null default 'CORE',
+  "sequence_mode" varchar not null default 'RECURRENT',
+  "is_final" tinyint(1) not null default '0',
+  "status" varchar not null default 'active',
+  "signature_date" date not null,
+  "valid_until" date,
+  "debtor_name" varchar not null,
+  "debtor_iban" varchar not null,
+  "debtor_bic" varchar,
+  "creditor_identifier" varchar,
+  "notice_days" integer not null default '14',
+  "collections_count" integer not null default '0',
+  "first_submitted_at" datetime,
+  "last_collection_date" date,
+  "previous_mandate_reference" varchar,
+  "previous_debtor_iban" varchar,
+  "amendment_count" integer not null default '0',
+  "seda_status" varchar not null default 'not_sent',
+  "document_name" varchar,
+  "document_path" varchar,
+  "suspended_at" datetime,
+  "revoked_at" datetime,
+  "revocation_reason" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sdd_mandates_tenant_id_mandate_reference_unique" on "sdd_mandates"(
+  "tenant_id",
+  "mandate_reference"
+);
+CREATE INDEX "sdd_mandates_tenant_id_index" on "sdd_mandates"("tenant_id");
+CREATE INDEX "sdd_mandates_customer_id_index" on "sdd_mandates"("customer_id");
+CREATE INDEX "sdd_mandates_bank_account_id_index" on "sdd_mandates"(
+  "bank_account_id"
+);
+CREATE INDEX "sdd_mandates_status_index" on "sdd_mandates"("status");
+CREATE TABLE "sdd_mandate_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mandate_id" varchar not null,
+  "event" varchar not null,
+  "payload" text,
+  "actor_id" varchar,
+  "occurred_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("mandate_id") references "sdd_mandates"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "sdd_mandate_events_tenant_id_index" on "sdd_mandate_events"(
+  "tenant_id"
+);
+CREATE INDEX "sdd_mandate_events_mandate_id_index" on "sdd_mandate_events"(
+  "mandate_id"
+);
+CREATE INDEX "sdd_mandate_events_event_index" on "sdd_mandate_events"("event");
+CREATE TABLE "sdd_collection_batches"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "bank_account_id" varchar not null,
+  "batch_reference" varchar not null,
+  "scheme" varchar not null,
+  "collection_date" date not null,
+  "creditor_identifier" varchar not null,
+  "cbi_cuc" varchar,
+  "status" varchar not null default 'draft',
+  "currency" varchar not null default 'EUR',
+  "items_count" integer not null default '0',
+  "total_amount" numeric not null default '0',
+  "message_id" varchar,
+  "xml_content" text,
+  "xml_sha256" varchar,
+  "prenotification_waived" tinyint(1) not null default '0',
+  "exported_at" datetime,
+  "submitted_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sdd_collection_batches_tenant_id_batch_reference_unique" on "sdd_collection_batches"(
+  "tenant_id",
+  "batch_reference"
+);
+CREATE INDEX "sdd_collection_batches_tenant_id_index" on "sdd_collection_batches"(
+  "tenant_id"
+);
+CREATE INDEX "sdd_collection_batches_bank_account_id_index" on "sdd_collection_batches"(
+  "bank_account_id"
+);
+CREATE INDEX "sdd_collection_batches_status_index" on "sdd_collection_batches"(
+  "status"
+);
+CREATE TABLE "sdd_prenotifications"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mandate_id" varchar not null,
+  "receivable_item_id" varchar not null,
+  "mandate_reference" varchar not null,
+  "amount" numeric not null,
+  "currency" varchar not null default 'EUR',
+  "collection_date" date not null,
+  "channel" varchar not null default 'email',
+  "recipient" varchar,
+  "status" varchar not null default 'sent',
+  "notice_days" integer not null,
+  "body" text,
+  "error" varchar,
+  "notified_at" datetime not null,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("mandate_id") references "sdd_mandates"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "sdd_prenotifications_tenant_id_index" on "sdd_prenotifications"(
+  "tenant_id"
+);
+CREATE INDEX "sdd_prenotifications_mandate_id_index" on "sdd_prenotifications"(
+  "mandate_id"
+);
+CREATE INDEX "sdd_prenotifications_receivable_item_id_index" on "sdd_prenotifications"(
+  "receivable_item_id"
+);
+CREATE INDEX "sdd_prenotifications_status_index" on "sdd_prenotifications"(
+  "status"
+);
+CREATE TABLE "sdd_collection_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "sdd_collection_batch_id" varchar not null,
+  "mandate_id" varchar not null,
+  "receivable_item_id" varchar not null,
+  "prenotification_id" varchar,
+  "amount" numeric not null,
+  "sequence_type" varchar not null,
+  "end_to_end_id" varchar not null,
+  "remittance_info" varchar,
+  "status" varchar not null default 'pending',
+  "return_reason_code" varchar,
+  "returned_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("sdd_collection_batch_id") references "sdd_collection_batches"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sdd_collection_items_tenant_id_end_to_end_id_unique" on "sdd_collection_items"(
+  "tenant_id",
+  "end_to_end_id"
+);
+CREATE INDEX "sdd_collection_items_tenant_id_index" on "sdd_collection_items"(
+  "tenant_id"
+);
+CREATE INDEX "sdd_collection_items_sdd_collection_batch_id_index" on "sdd_collection_items"(
+  "sdd_collection_batch_id"
+);
+CREATE INDEX "sdd_collection_items_mandate_id_index" on "sdd_collection_items"(
+  "mandate_id"
+);
+CREATE INDEX "sdd_collection_items_receivable_item_id_index" on "sdd_collection_items"(
+  "receivable_item_id"
+);
+CREATE INDEX "sdd_collection_items_status_index" on "sdd_collection_items"(
+  "status"
+);
+CREATE TABLE "seda_messages"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mandate_id" varchar not null,
+  "direction" varchar not null,
+  "message_type" varchar not null,
+  "status" varchar not null default 'pending',
+  "reference" varchar not null,
+  "response_code" varchar,
+  "payload" text,
+  "processed_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("mandate_id") references "sdd_mandates"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "seda_messages_tenant_id_index" on "seda_messages"("tenant_id");
+CREATE INDEX "seda_messages_mandate_id_index" on "seda_messages"("mandate_id");
+CREATE INDEX "seda_messages_status_index" on "seda_messages"("status");
+CREATE TABLE "sdd_return_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "sdd_collection_item_id" varchar not null,
+  "mandate_id" varchar not null,
+  "receivable_item_id" varchar not null,
+  "reason_code" varchar not null,
+  "reason_description" varchar,
+  "amount" numeric not null,
+  "bank_fee" numeric not null default '0',
+  "source_file" varchar,
+  "mandate_action" varchar,
+  "reversal_journal_id" varchar,
+  "processed_at" datetime not null,
+  "processed_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sdd_return_events_tenant_id_sdd_collection_item_id_unique" on "sdd_return_events"(
+  "tenant_id",
+  "sdd_collection_item_id"
+);
+CREATE INDEX "sdd_return_events_tenant_id_index" on "sdd_return_events"(
+  "tenant_id"
+);
+CREATE INDEX "sdd_return_events_sdd_collection_item_id_index" on "sdd_return_events"(
+  "sdd_collection_item_id"
+);
+CREATE INDEX "sdd_return_events_mandate_id_index" on "sdd_return_events"(
+  "mandate_id"
+);
+CREATE INDEX "sdd_return_events_receivable_item_id_index" on "sdd_return_events"(
+  "receivable_item_id"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -71995,3 +72438,5 @@ INSERT INTO migrations VALUES(550,'2028_02_02_000100_create_sp_order_change_prop
 INSERT INTO migrations VALUES(551,'2028_02_02_000200_create_sp_asn_tables',4);
 INSERT INTO migrations VALUES(552,'2028_02_03_000100_create_sp_vendor_rating_tables',4);
 INSERT INTO migrations VALUES(553,'2028_02_04_000100_create_self_billing_tables',4);
+INSERT INTO migrations VALUES(554,'2026_12_01_000001_create_multi_country_tax_engine_tables',5);
+INSERT INTO migrations VALUES(555,'2028_02_05_000100_create_f24_quietanza_and_cbi_sdd_tables',5);

@@ -97,6 +97,7 @@ use Modules\Logistics\Providers\LogisticsServiceProvider;
 use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
+use Modules\InternationalTaxEngine\Providers\InternationalTaxEngineServiceProvider;
 use Modules\MasterProductionSchedule\Providers\MasterProductionScheduleServiceProvider;
 use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
@@ -299,6 +300,7 @@ return [
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
     PublicAdministrationServiceProvider::class,
+    InternationalTaxEngineServiceProvider::class,
     CertifiedMailNlpGatewayServiceProvider::class,
     ConversationalPortalAiBotServiceProvider::class,
     SoftwareMspOperationsServiceProvider::class,
@@ -322,6 +324,7 @@ return [
     CpqConfiguratorServiceProvider::class,
     VanSalesAndFieldForceServiceProvider::class,
     SalesBoundedContextServiceProvider::class,
-    MultiCountryTaxEngineServiceProvider::class,
     ScrapMetalTradingServiceProvider::class,
+    \Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider::class,
+    \Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProvider::class,
 ];
