@@ -37,6 +37,7 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 use Modules\DataResidency\Presentation\Http\Middleware\EnforceDataResidencyMiddleware;
+use Modules\MultiBranch\Http\Middleware\ResolveActiveBranch;
 use Modules\Observability\Http\Middleware\ObservabilityMiddleware;
 use Modules\Platform\Http\Middleware\EnforceIdempotency;
 use Modules\Platform\Http\Middleware\HandleConditionalRequests;
@@ -97,6 +98,8 @@ return Application::configure(basePath: dirname(__DIR__))
             AppendMaskedFieldsMeta::class,
             EnforceIdempotency::class,
             HandleConditionalRequests::class,
+            // Mod 185: the active branch of the request (header X-Active-Branch-Id), read after the tenant and the user are known.
+            ResolveActiveBranch::class,
         ]);
 
         $middleware->alias([

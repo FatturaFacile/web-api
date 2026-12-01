@@ -26,6 +26,7 @@ use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
 use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
 use Database\Seeders\Translations\ClmContractsFrontendTranslations;
 use Database\Seeders\Translations\ConsignmentStockTranslations;
+use Database\Seeders\Translations\JobCostAllocationTranslations;
 use Database\Seeders\Translations\CopilotFrontendTranslations;
 use Database\Seeders\Translations\CorporateConventionsFrontendTranslations;
 use Database\Seeders\Translations\CpqConfiguratorFrontendTranslations;
@@ -97,6 +98,7 @@ use Database\Seeders\Translations\MobileFrontendTranslations;
 use Database\Seeders\Translations\MpsFrontendTranslations;
 use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
 use Database\Seeders\Translations\MspUiFrontendTranslations;
+use Database\Seeders\Translations\MultiBranchTranslations;
 use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
@@ -269,6 +271,7 @@ class FrontendTranslationSeeder extends Seeder
             + AccountsPayableFrontendTranslations::all($locale)
             + InvoiceMatchingFrontendTranslations::all($locale)
             + PayablesFrontendTranslations::all($locale)
+            + ProjectPortfolioFrontendTranslations::all($locale)
             + SwissQrBillSlipFrontendTranslations::all($locale)
             + SwissVatFrontendTranslations::all($locale)
             + GeneralLedgerLocalizationFrontendTranslations::all($locale)
@@ -356,6 +359,8 @@ class FrontendTranslationSeeder extends Seeder
             + PackagingComplianceTranslations::all($locale)
             + PackagingComplianceUiFrontendTranslations::all($locale)
             + ConsignmentStockTranslations::all($locale)
+            + MultiBranchTranslations::all($locale)
+            + JobCostAllocationTranslations::all($locale)
             + TaxPaymentTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)

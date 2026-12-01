@@ -873,6 +873,26 @@ return [
                 'write' => ['consignment_stock.write', 'consignment_stock.*'],
             ],
         ],
+        // Multi-branch (Mod 185): branches / local units, sectional sequences, geographic price lists and separate VAT activities (Art. 36 DPR 633/72). Every member
+        // reads (the branch selector needs the list of the branches); owners, admins and accountants write, the assignment of the users included.
+        'multi_branch' => [
+            'read' => $anyMember,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['multi_branch.read', 'multi_branch.write', 'multi_branch.*'],
+                'write' => ['multi_branch.write', 'multi_branch.*'],
+            ],
+        ],
+        // Job cost allocation and three level full costing (Mod 204): overhead pools, allocation keys, indirect hours reconciliation and consolidation of the
+        // monthly runs. Finance (controllers, CFO) writes; project managers and members read.
+        'job_cost_allocation' => [
+            'read' => [...$financeReaders, 'project_manager', 'operations_manager', 'member'],
+            'write' => [...$finance],
+            'grants' => [
+                'read' => ['job_cost_allocation.read', 'job_cost_allocation.write', 'job_cost_allocation.*'],
+                'write' => ['job_cost_allocation.write', 'job_cost_allocation.*'],
+            ],
+        ],
         // Tax payment compliance (Mod 165): F24 delegations, credit offsets, ravvedimento operoso and Swiss tax installments. Finance writes; operations and members read.
         'tax_payments' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],

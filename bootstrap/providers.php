@@ -65,6 +65,7 @@ use Modules\EquineVertical\Providers\EquineVerticalServiceProvider;
 use Modules\Esterometro\Providers\EsterometroServiceProvider;
 use Modules\Events\Providers\EventsServiceProvider;
 use Modules\ExpenseManagement\Providers\ExpenseManagementServiceProvider;
+use Modules\ProjectPortfolio\Providers\ProjectPortfolioServiceProvider;
 use Modules\EyewearManufacturing\Providers\EyewearManufacturingServiceProvider;
 use Modules\Facility\Providers\FacilityServiceProvider;
 use Modules\FiduciaryPortal\Providers\FiduciaryPortalServiceProvider;
@@ -90,6 +91,7 @@ use Modules\Inventory\Providers\InventoryServiceProvider;
 use Modules\Invoicing\Providers\InvoicingServiceProvider;
 use Modules\ItalianPayroll\Providers\ItalianPayrollServiceProvider;
 use Modules\ItalianVat\Providers\ItalianVatServiceProvider;
+use Modules\JobCostAllocation\Providers\JobCostAllocationServiceProvider;
 use Modules\KpiDashboards\Providers\KpiDashboardsServiceProvider;
 use Modules\LeaseAccounting\Providers\LeaseAccountingServiceProvider;
 use Modules\LeaveManagement\Providers\LeaveManagementServiceProvider;
@@ -100,6 +102,7 @@ use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
 use Modules\MasterProductionSchedule\Providers\MasterProductionScheduleServiceProvider;
 use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
+use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
 use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
 use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
@@ -271,6 +274,7 @@ return [
     BeekeepingServiceProvider::class,
     DebtCollectionServiceProvider::class,
     ExpenseManagementServiceProvider::class,
+    ProjectPortfolioServiceProvider::class,
     TenderManagementServiceProvider::class,
     GdoTradeTermsServiceProvider::class,
     IndustrialLaundryServiceProvider::class,
@@ -315,6 +319,8 @@ return [
     DangerousGoodsServiceProvider::class,
     PackagingComplianceServiceProvider::class,
     ConsignmentStockServiceProvider::class,
+    MultiBranchServiceProvider::class,
+    JobCostAllocationServiceProvider::class,
     TaxPaymentComplianceServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
