@@ -78,6 +78,7 @@ return [
         'notary' => env('FEATURE_MODULE_NOTARY'),
         'nutrition' => env('FEATURE_MODULE_NUTRITION'),
         'cutting' => env('FEATURE_MODULE_CUTTING'),
+        'supplier_catalog' => env('FEATURE_MODULE_SUPPLIER_CATALOG'),
         'solar_om' => env('FEATURE_MODULE_SOLAR_OM'),
         'pool_wellness' => env('FEATURE_MODULE_POOL_WELLNESS'),
         'green_care' => env('FEATURE_MODULE_GREEN_CARE'),

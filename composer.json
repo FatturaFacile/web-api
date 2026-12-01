@@ -130,6 +130,7 @@
             "Modules\\ElectronicsRepair\\": "modules/92_ElectronicsRepair/src/",
             "Modules\\EquineVertical\\": "modules/92_EquineVertical/src/",
             "Modules\\CuttingOptimizer\\": "modules/93_CuttingOptimizer/src/",
+            "Modules\\SupplierCatalog\\": "modules/98_SupplierCatalog/src/",
             "Modules\\SolarOm\\": "modules/92_SolarOm/src/",
             "Modules\\StatisticalSurveys\\": "modules/93_StatisticalSurveys/src/",
             "Modules\\PoolWellness\\": "modules/93_PoolWellness/src/",

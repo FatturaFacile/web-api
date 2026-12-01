@@ -622,6 +622,16 @@ return [
         ],
         // 1D / 2D cutting stock and nesting optimizer (Mod 359): jobs, demand, stock profiles, WMS reusable remnants, solving and shop-floor execution.
         // Finance and operations managers plan; production roles (technician, member) execute the cuts.
+        // Universal supplier catalogue (Mod 205): price list import, virtual ETIM catalogue, multi-supplier comparison, price diff alerts and margin protection.
+        // Buyers and finance write; any member reads the catalogue (estimators search it while quoting).
+        'supplier_catalog' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin', 'accountant', 'purchasing', 'procurement_manager', 'department_manager', 'division_director', 'cfo', 'ceo', 'sales_manager', 'member'],
+            'grants' => [
+                'read' => ['supplier_catalog.read', 'supplier_catalog.write', 'supplier_catalog.*'],
+                'write' => ['supplier_catalog.write', 'supplier_catalog.*'],
+            ],
+        ],
         'cutting' => [
             'read' => [...$financeReaders, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
             'write' => [...$finance, 'operations_manager', 'service_manager', 'technician', 'member'],
