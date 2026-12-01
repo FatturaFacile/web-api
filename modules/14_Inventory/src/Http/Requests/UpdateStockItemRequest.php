@@ -6,7 +6,9 @@ namespace Modules\Inventory\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\Inventory\Enums\ExpiryBasis;
 use Modules\Inventory\Enums\PickingStrategy;
+use Modules\Inventory\Enums\ShelfLifeTrackingMode;
 use Modules\Inventory\Http\Requests\Concerns\ValidatesTenantRecords;
 
 final class UpdateStockItemRequest extends FormRequest
@@ -38,6 +40,10 @@ final class UpdateStockItemRequest extends FormRequest
             'picking_strategy' => ['nullable', Rule::enum(PickingStrategy::class)],
             'shelf_life_days' => ['nullable', 'integer', 'min:1'],
             'min_remaining_shelf_life_days' => ['nullable', 'integer', 'min:0'],
+            'shelf_life_tracking_mode' => ['nullable', Rule::enum(ShelfLifeTrackingMode::class)],
+            'default_min_residual_percent' => ['nullable', 'numeric', 'between:0,100'],
+            'alert_lead_days' => ['nullable', 'integer', 'min:0'],
+            'expiry_basis' => ['nullable', Rule::enum(ExpiryBasis::class)],
             'net_weight_kg' => ['nullable', 'numeric', 'min:0'],
             'volume_m3' => ['nullable', 'numeric', 'min:0'],
             'units_per_carton' => ['nullable', 'integer', 'min:1'],
