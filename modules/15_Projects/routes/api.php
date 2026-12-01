@@ -11,6 +11,7 @@ use Modules\Projects\Http\Controllers\ProjectController;
 use Modules\Projects\Http\Controllers\ProjectCostEntryController;
 use Modules\Projects\Http\Controllers\ProjectEvmController;
 use Modules\Projects\Http\Controllers\ProjectExpenseController;
+use Modules\Projects\Http\Controllers\ProjectExpenseReportController;
 use Modules\Projects\Http\Controllers\ProjectForecastController;
 use Modules\Projects\Http\Controllers\ProjectMilestoneController;
 use Modules\Projects\Http\Controllers\ProjectPortfolioController;
@@ -18,10 +19,12 @@ use Modules\Projects\Http\Controllers\ProjectResourceController;
 use Modules\Projects\Http\Controllers\ProjectRevenueRecognitionController;
 use Modules\Projects\Http\Controllers\ProjectTaskController;
 use Modules\Projects\Http\Controllers\ProjectTemplateController;
+use Modules\Projects\Http\Controllers\ProjectTimerController;
 use Modules\Projects\Http\Controllers\ProjectTimesheetController;
 use Modules\Projects\Http\Controllers\ProjectWbsBaselineController;
 use Modules\Projects\Http\Controllers\ProjectWbsController;
 use Modules\Projects\Http\Controllers\ProjectWbsDependencyController;
+use Modules\Projects\Http\Controllers\ProjectWeeklyTimesheetController;
 
 /*
  * Projects (commesse). module.access:projects lets every member read and the write roles of config/permissions.php
@@ -30,6 +33,46 @@ use Modules\Projects\Http\Controllers\ProjectWbsDependencyController;
 Route::prefix('api/v1/projects')
     ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:projects'])
     ->group(function (): void {
+        // Weekly timesheets, live timer and expense reports (Mod 080). Literal segments: they never collide with the
+        // uuid-constrained project routes below.
+        Route::prefix('timesheets')->group(function (): void {
+            Route::get('/options', [ProjectWeeklyTimesheetController::class, 'options'])->name('projects.timesheets.options');
+            Route::get('/matrix', [ProjectWeeklyTimesheetController::class, 'showMatrix'])->name('projects.timesheets.matrix.show');
+            Route::put('/matrix', [ProjectWeeklyTimesheetController::class, 'saveMatrix'])->name('projects.timesheets.matrix.save');
+            Route::post('/matrix/copy-previous', [ProjectWeeklyTimesheetController::class, 'copyPrevious'])->name('projects.timesheets.matrix.copy-previous');
+            Route::post('/periods/submit', [ProjectWeeklyTimesheetController::class, 'submit'])->name('projects.timesheets.periods.submit');
+            Route::post('/periods/approve', [ProjectWeeklyTimesheetController::class, 'approvePeriods'])->name('projects.timesheets.periods.approve-bulk');
+            Route::post('/periods/{periodId}/approve', [ProjectWeeklyTimesheetController::class, 'approvePeriod'])->whereUuid('periodId')->name('projects.timesheets.periods.approve');
+            Route::post('/periods/{periodId}/reject', [ProjectWeeklyTimesheetController::class, 'rejectPeriod'])->whereUuid('periodId')->name('projects.timesheets.periods.reject');
+            Route::post('/periods/{periodId}/lock', [ProjectWeeklyTimesheetController::class, 'lockPeriod'])->whereUuid('periodId')->name('projects.timesheets.periods.lock');
+            Route::post('/entries/pm-approve', [ProjectWeeklyTimesheetController::class, 'approveEntries'])->name('projects.timesheets.entries.pm-approve-bulk');
+            Route::post('/entries/{entryId}/pm-approve', [ProjectWeeklyTimesheetController::class, 'approveEntry'])->whereUuid('entryId')->name('projects.timesheets.entries.pm-approve');
+            Route::post('/entries/{entryId}/pm-reject', [ProjectWeeklyTimesheetController::class, 'rejectEntry'])->whereUuid('entryId')->name('projects.timesheets.entries.pm-reject');
+            Route::get('/reconciliation', [ProjectWeeklyTimesheetController::class, 'reconciliation'])->name('projects.timesheets.reconciliation');
+            Route::get('/unbilled', [ProjectWeeklyTimesheetController::class, 'unbilled'])->name('projects.timesheets.unbilled');
+            Route::get('/approvals/inbox', [ProjectWeeklyTimesheetController::class, 'approvalInbox'])->name('projects.timesheets.approvals.inbox');
+            Route::get('/timer', [ProjectTimerController::class, 'show'])->name('projects.timesheets.timer.show');
+            Route::post('/timer/start', [ProjectTimerController::class, 'start'])->name('projects.timesheets.timer.start');
+            Route::post('/timer/pause', [ProjectTimerController::class, 'pause'])->name('projects.timesheets.timer.pause');
+            Route::post('/timer/resume', [ProjectTimerController::class, 'resume'])->name('projects.timesheets.timer.resume');
+            Route::post('/timer/stop', [ProjectTimerController::class, 'stop'])->name('projects.timesheets.timer.stop');
+            Route::delete('/timer', [ProjectTimerController::class, 'discard'])->name('projects.timesheets.timer.discard');
+        });
+
+        Route::prefix('expenses/reports')->group(function (): void {
+            Route::get('/', [ProjectExpenseReportController::class, 'index'])->name('projects.expense-reports.index');
+            Route::post('/', [ProjectExpenseReportController::class, 'store'])->name('projects.expense-reports.store');
+            Route::get('/{reportId}', [ProjectExpenseReportController::class, 'show'])->whereUuid('reportId')->name('projects.expense-reports.show');
+            Route::put('/{reportId}', [ProjectExpenseReportController::class, 'update'])->whereUuid('reportId')->name('projects.expense-reports.update');
+            Route::delete('/{reportId}', [ProjectExpenseReportController::class, 'destroy'])->whereUuid('reportId')->name('projects.expense-reports.destroy');
+            Route::post('/{reportId}/items/{itemId}/receipt', [ProjectExpenseReportController::class, 'uploadReceipt'])->whereUuid(['reportId', 'itemId'])->name('projects.expense-reports.receipt.upload');
+            Route::get('/{reportId}/items/{itemId}/receipt', [ProjectExpenseReportController::class, 'downloadReceipt'])->whereUuid(['reportId', 'itemId'])->name('projects.expense-reports.receipt.download');
+            Route::post('/{reportId}/submit', [ProjectExpenseReportController::class, 'submit'])->whereUuid('reportId')->name('projects.expense-reports.submit');
+            Route::post('/{reportId}/approve', [ProjectExpenseReportController::class, 'approve'])->whereUuid('reportId')->name('projects.expense-reports.approve');
+            Route::post('/{reportId}/reject', [ProjectExpenseReportController::class, 'reject'])->whereUuid('reportId')->name('projects.expense-reports.reject');
+            Route::post('/{reportId}/mark-paid', [ProjectExpenseReportController::class, 'markPaid'])->whereUuid('reportId')->name('projects.expense-reports.mark-paid');
+        });
+
         // Company-wide resources: capacity, people and rate cards.
         Route::get('/resource-capacity', [ProjectResourceController::class, 'capacity'])->name('projects.resource-capacity');
         Route::get('/resources', [ProjectResourceController::class, 'index'])->name('projects.resources.index');

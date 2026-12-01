@@ -80,8 +80,14 @@ use Modules\HumanResources\Services\NullOnboardingStarter;
 use Modules\HumanResources\Services\OrganizationManagementService;
 use Modules\HumanResources\Services\PerformanceManagementService;
 use Modules\HumanResources\Services\PrivateDiskCandidateDocumentStorage;
+use Modules\HumanResources\Services\ProjectIntegration\HrAttendanceHoursProvider;
+use Modules\HumanResources\Services\ProjectIntegration\HrEmployeeCostRateProvider;
+use Modules\HumanResources\Services\ProjectIntegration\HrLineManagerResolver;
 use Modules\HumanResources\Services\RecruitmentService;
 use Modules\HumanResources\Services\TrainingAndCertificationService;
+use Modules\Projects\Contracts\AttendanceHoursProviderInterface;
+use Modules\Projects\Contracts\EmployeeCostRateProviderInterface;
+use Modules\Projects\Contracts\LineManagerResolverInterface;
 use Modules\Projects\Events\ProjectClosureReadyEvent;
 use Modules\ShiftPlanning\Domain\Events\RosterPublishedEvent;
 use Modules\ShiftPlanning\Domain\Events\ShiftAssignmentFinalizedEvent;
@@ -95,6 +101,11 @@ final class HumanResourcesServiceProvider extends ServiceProvider
         $this->app->singleton(EmployeeLifecycleServiceInterface::class, EmployeeLifecycleService::class);
         $this->app->singleton(OrganizationManagementServiceInterface::class, OrganizationManagementService::class);
         $this->app->singleton(LeaveAndTimeServiceInterface::class, LeaveAndTimeService::class);
+
+        // Project timesheets (Mod 080) read the HR cost profile, the clocked attendance and the organisation chart.
+        $this->app->singleton(EmployeeCostRateProviderInterface::class, HrEmployeeCostRateProvider::class);
+        $this->app->singleton(AttendanceHoursProviderInterface::class, HrAttendanceHoursProvider::class);
+        $this->app->singleton(LineManagerResolverInterface::class, HrLineManagerResolver::class);
         $this->app->singleton(PerformanceManagementServiceInterface::class, PerformanceManagementService::class);
         $this->app->singleton(TrainingAndCertificationServiceInterface::class, TrainingAndCertificationService::class);
 
