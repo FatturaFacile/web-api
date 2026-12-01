@@ -15,7 +15,7 @@ final readonly class CreateProjectCommand
     ) {}
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function handle(array $data): Project
     {

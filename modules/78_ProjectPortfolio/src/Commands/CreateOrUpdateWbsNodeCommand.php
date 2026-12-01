@@ -18,7 +18,7 @@ final readonly class CreateOrUpdateWbsNodeCommand
     ) {}
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function handle(Project $project, array $data, ?WbsNode $existingNode = null): WbsNode
     {

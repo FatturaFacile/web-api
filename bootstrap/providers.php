@@ -65,7 +65,6 @@ use Modules\EquineVertical\Providers\EquineVerticalServiceProvider;
 use Modules\Esterometro\Providers\EsterometroServiceProvider;
 use Modules\Events\Providers\EventsServiceProvider;
 use Modules\ExpenseManagement\Providers\ExpenseManagementServiceProvider;
-use Modules\ProjectPortfolio\Providers\ProjectPortfolioServiceProvider;
 use Modules\EyewearManufacturing\Providers\EyewearManufacturingServiceProvider;
 use Modules\Facility\Providers\FacilityServiceProvider;
 use Modules\FiduciaryPortal\Providers\FiduciaryPortalServiceProvider;
@@ -125,6 +124,7 @@ use Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProv
 use Modules\PrivateSecurityVigilance\Providers\PrivateSecurityVigilanceServiceProvider;
 use Modules\Procurement\Providers\ProcurementServiceProvider;
 use Modules\ProductCatalog\Providers\ProductCatalogServiceProvider;
+use Modules\ProjectPortfolio\Providers\ProjectPortfolioServiceProvider;
 use Modules\Projects\Providers\ProjectsServiceProvider;
 use Modules\PublicAdministration\Providers\PublicAdministrationServiceProvider;
 use Modules\Quality\Providers\QualityServiceProvider;

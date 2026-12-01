@@ -21,7 +21,7 @@ final readonly class CreateProjectFromTemplateCommand
     ) {}
 
     /**
-     * @param array<string, mixed> $overrides
+     * @param  array<string, mixed>  $overrides
      */
     public function handle(Project $template, array $overrides): Project
     {
