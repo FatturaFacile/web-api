@@ -124,7 +124,7 @@ final class DispatchGoodsHandler
 
         $strategy = $this->strategies->for($agreement->fiscal_jurisdiction);
         $deadline = $strategy->deadline($date->toDateTimeImmutable(), $agreement->statutory_max_days_limit);
-        $currency = (string) ($this->tenantContext->getTenant()?->default_currency ?? 'EUR');
+        $currency = (string) ($this->tenantContext->getTenant()->default_currency ?? 'EUR');
         $created = [];
 
         foreach ($lines as $line) {

@@ -45,7 +45,7 @@ final class RegisterEntryResource extends JsonResource
             'quantity_returned' => $this->quantity_returned,
             'invoice_reference' => $this->invoice_reference,
             'intrastat_section' => $this->intrastat_section?->value,
-            'fiscal_note' => $this->fiscal_note === null ? null : app(ConsignmentDictionary::class)->text($request->user()?->locale ?? app()->getLocale(), 'CONSIGNMENT.LEGAL.'.$this->fiscal_note),
+            'fiscal_note' => $this->fiscal_note === null ? null : app(ConsignmentDictionary::class)->text($request->user()->locale ?? app()->getLocale(), 'CONSIGNMENT.LEGAL.'.$this->fiscal_note),
         ];
     }
 }

@@ -57,7 +57,7 @@ final class ConsignmentStockServiceProvider extends ServiceProvider
                     'type' => 'https://httpstatuses.com/'.$violation->httpStatus(),
                     'title' => $violation->errorCode(),
                     'status' => $violation->httpStatus(),
-                    'detail' => $dictionary->text($request->user()?->locale ?? app()->getLocale(), 'CONSIGNMENT.ERR.'.$violation->errorCode(), $scalars),
+                    'detail' => $dictionary->text($request->user()->locale ?? app()->getLocale(), 'CONSIGNMENT.ERR.'.$violation->errorCode(), $scalars),
                     'code' => $violation->errorCode(),
                 ] + ($violation->context() === [] ? [] : ['context' => $violation->context()]), $violation->httpStatus(), ['Content-Type' => 'application/problem+json']);
             });

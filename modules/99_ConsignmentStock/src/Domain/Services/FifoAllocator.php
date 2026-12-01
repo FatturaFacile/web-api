@@ -35,7 +35,7 @@ final class FifoAllocator
         // The original position breaks the ties of the delivery date explicitly.
         $indexed = [];
 
-        foreach (array_values($lots) as $position => $lot) {
+        foreach ($lots as $position => $lot) {
             $indexed[] = [$position, $lot];
         }
 

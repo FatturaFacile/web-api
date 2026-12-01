@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Contracts\PdfGenerator;
 use App\Models\Tenant;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Modules\ConsignmentStock\Models\ConsignmentAndApprovalStockAgreement;
 use Modules\ConsignmentStock\Models\ConsignmentRegisterEntry;
 use Modules\ConsignmentStock\Models\ConsignmentStockLotPosition;
@@ -127,7 +129,7 @@ test('the register exports as CSV and as PDF', function (): void {
     expect($csv->headers->get('Content-Type'))->toContain('text/csv')
         ->and($csv->getContent())->toContain('entry_number;entry_date')->toContain($dispatch['ddt_number']);
 
-    $this->mock(App\Contracts\PdfGenerator::class, function ($mock): void {
+    $this->mock(PdfGenerator::class, function ($mock): void {
         $mock->shouldReceive('render')->once()->withArgs(fn (string $view, array $data): bool => $view === 'consignment-stock::register' && count($data['rows']) === 1)->andReturn('%PDF-1.7');
     });
 
@@ -149,7 +151,7 @@ test('the data of another company is invisible', function (): void {
     $context = app(TenantContext::class);
     $context->setTenant($other);
     $foreign = ConsignmentAndApprovalStockAgreement::create([
-        'partner_id' => (string) Illuminate\Support\Str::uuid7(), 'agreement_number' => 'CSA-X-1', 'direction' => 'outbound_at_customer',
+        'partner_id' => (string) Str::uuid7(), 'agreement_number' => 'CSA-X-1', 'direction' => 'outbound_at_customer',
         'agreement_type' => 'consignment_call_off_stock', 'fiscal_jurisdiction' => 'IT_EU', 'status' => 'active',
     ]);
     $context->setTenant($this->tenant);

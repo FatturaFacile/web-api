@@ -26,7 +26,7 @@ trait InteractsWithConsignmentStock
     /** API message of the module in the language of the request (translation store, CONSIGNMENT.MSG.<key>). */
     private function message(string $key): string
     {
-        return app(ConsignmentDictionary::class)->text(request()->user()?->locale ?? app()->getLocale(), 'CONSIGNMENT.MSG.'.$key);
+        return app(ConsignmentDictionary::class)->text(request()->user()->locale ?? app()->getLocale(), 'CONSIGNMENT.MSG.'.$key);
     }
 
     /**

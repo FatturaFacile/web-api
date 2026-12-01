@@ -17,7 +17,7 @@ final class LotValuation
     public function unitValue(ConsignmentStockLotPosition $lot, ?Product $product, Direction $direction): float
     {
         if ($direction->isOutbound()) {
-            $cost = (float) ($product?->cost_price ?? 0);
+            $cost = (float) ($product->cost_price ?? 0);
 
             return $cost > 0.0 ? $cost : $lot->agreed_unit_price_at_delivery;
         }

@@ -81,7 +81,7 @@ final class DashboardQuery
         }
 
         return [
-            'currency' => (string) ($this->tenantContext->getTenant()?->default_currency ?? 'EUR'),
+            'currency' => (string) ($this->tenantContext->getTenant()->default_currency ?? 'EUR'),
             'our_stock_at_third_parties_value' => round($ours, 2),
             'third_party_stock_at_our_premises_value' => round($theirs, 2),
             'balance_sheet_value' => round($ours, 2),

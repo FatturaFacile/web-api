@@ -74,7 +74,7 @@ final class ValuationQuery
         $jurisdiction = $this->strategies->jurisdictionFor($this->tenantContext->getTenant()?->country);
 
         return [
-            'currency' => (string) ($this->tenantContext->getTenant()?->default_currency ?? 'EUR'),
+            'currency' => (string) ($this->tenantContext->getTenant()->default_currency ?? 'EUR'),
             'balance_sheet' => ['our_stock_at_third_parties_value' => round($balanceSheet, 2)],
             'insurance_only' => ['third_party_stock_at_our_premises_value' => round($insurance, 2)],
             'lines' => array_values($lines),

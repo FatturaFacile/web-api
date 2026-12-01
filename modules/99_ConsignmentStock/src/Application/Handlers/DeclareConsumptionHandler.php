@@ -6,6 +6,7 @@ namespace Modules\ConsignmentStock\Application\Handlers;
 
 use App\Models\Product;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Modules\ConsignmentStock\Application\Commands\DeclareConsignmentConsumptionAndInvoiceCommand;
 use Modules\ConsignmentStock\Application\Services\ConsumptionPoster;
 use Modules\ConsignmentStock\Application\Services\LotLedger;
@@ -122,7 +123,7 @@ final class DeclareConsumptionHandler
      * are subtracted from the open lots; after the posting the lots are already lowered).
      *
      * @param  list<Allocation>  $pending
-     * @param  \Illuminate\Support\Collection<string, Product>|\Illuminate\Database\Eloquent\Collection<string, Product>  $products
+     * @param  Collection<string, Product>|\Illuminate\Database\Eloquent\Collection<string, Product>  $products
      * @return list<array<string, mixed>>
      */
     private function alerts(ConsignmentAndApprovalStockAgreement $agreement, array $pending, $products): array

@@ -6,6 +6,8 @@ use Database\Seeders\Translations\ConsignmentStockTranslations;
 use Database\Seeders\Translations\ConsignmentStockUiTranslations;
 use Modules\ConsignmentStock\Domain\Enums\Direction;
 use Modules\ConsignmentStock\Domain\Enums\RegisterMovementType;
+use Modules\ConsignmentStock\Domain\Fiscal\ChKonsignationslagerZollMwStStrategy;
+use Modules\ConsignmentStock\Domain\Fiscal\ItArt6Dpr633CallOffStockArt41BisStrategy;
 
 test('every text exists in the four locales and is not empty', function (): void {
     foreach (ConsignmentStockTranslations::definitions() as $key => $tuple) {
@@ -45,7 +47,7 @@ test('the screens dictionary is part of the module dictionary', function (): voi
 test('every legal annotation written to the register has a text', function (): void {
     $keys = array_keys(ConsignmentStockTranslations::all('it'));
 
-    foreach (['IT_EU' => new Modules\ConsignmentStock\Domain\Fiscal\ItArt6Dpr633CallOffStockArt41BisStrategy, 'CH' => new Modules\ConsignmentStock\Domain\Fiscal\ChKonsignationslagerZollMwStStrategy] as $strategy) {
+    foreach (['IT_EU' => new ItArt6Dpr633CallOffStockArt41BisStrategy, 'CH' => new ChKonsignationslagerZollMwStStrategy] as $strategy) {
         foreach (Direction::cases() as $direction) {
             foreach (RegisterMovementType::cases() as $movement) {
                 expect($keys)->toContain('CONSIGNMENT.LEGAL.'.$strategy->registerNoteKey($direction, $movement));
