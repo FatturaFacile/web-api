@@ -841,6 +841,16 @@ return [
                 'write' => ['university_sis_student.write', 'university_sis_student.*', 'university_sis.teacher', 'university_sis.*'],
             ],
         ],
+        // Consignment stock (Mod 186): conto deposito / call-off stock, goods on approval and loan for use with the 365 day statutory deadline and the register of
+        // Art. 50 co. 5-bis DL 331/1993. Finance, operations and sales write; members read.
+        'consignment_stock' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'member'],
+            'write' => [...$finance, 'operations_manager', 'sales'],
+            'grants' => [
+                'read' => ['consignment_stock.read', 'consignment_stock.write', 'consignment_stock.*'],
+                'write' => ['consignment_stock.write', 'consignment_stock.*'],
+            ],
+        ],
         // Dangerous goods (Mod 236): ADR / SDR / RID classification, the 1,000 point rule, mixed loading, UFI / OPChim data and the tracked SDS dispatch.
         // Finance and operations managers write; sales and members read the compliance panels.
         'dangerous_goods' => [
