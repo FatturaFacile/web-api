@@ -112,6 +112,39 @@ final readonly class PaymentProposalService
     }
 
     /**
+     * The open supplier invoices that can still enter a credit transfer batch (SEPA or CBI): not paid, approved for payment,
+     * and held neither by a draft proposal nor by an active batch, so the same installment is never paid twice.
+     *
+     * @param  list<string>|null  $supplierIds
+     * @return list<array{invoice_id: string, invoice_number: string, supplier_id: string, supplier_name: string, due_date: ?string, open_amount: string, currency: string, iban: ?string}>
+     */
+    public function openPayables(string $tenantId, string $currency, ?array $supplierIds = null): array
+    {
+        $rows = [];
+
+        foreach ($this->candidates($tenantId, $currency, $supplierIds) as $invoice) {
+            $open = bcsub((string) $invoice->amountDue(), bcadd((string) ($invoice->total_paid ?? '0'), '0', 2), 2);
+
+            if (bccomp($open, '0', 2) !== 1) {
+                continue;
+            }
+
+            $rows[] = [
+                'invoice_id' => (string) $invoice->id,
+                'invoice_number' => (string) $invoice->invoice_number,
+                'supplier_id' => (string) $invoice->supplier_id,
+                'supplier_name' => (string) (data_get($invoice->supplier, 'company_name') ?: trim((string) data_get($invoice->supplier, 'first_name').' '.(string) data_get($invoice->supplier, 'last_name'))),
+                'due_date' => $invoice->due_date ? CarbonImmutable::parse($invoice->due_date)->toDateString() : null,
+                'open_amount' => $open,
+                'currency' => (string) $invoice->currency,
+                'iban' => $this->iban($invoice),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
      * Approves a draft proposal and turns it into an approved payment batch.
      *
      * @throws TreasuryOperationException when the approver is the author or an invoice changed since the proposal
