@@ -43,9 +43,11 @@ use Modules\HumanResources\Jobs\ProcessMonthlyLeaveAccrualsJob;
 use Modules\HumanResources\Jobs\PurgeExpiredApplicationsJob;
 use Modules\HumanResources\Jobs\PurgeExpiredEmployeeDocumentsJob;
 use Modules\HumanResources\Jobs\ScanExpiringCertificationsJob;
+use Modules\Inventory\Jobs\CheckExpiringLotsAlertJob;
 use Modules\Inventory\Jobs\EvaluateWarehouseReorderRulesJob;
 use Modules\Inventory\Jobs\ExpireStaleReservationsJob;
 use Modules\Inventory\Jobs\ExpireStockLotsJob;
+use Modules\Inventory\Jobs\QuarantineExpiredLotsJob;
 use Modules\Inventory\Jobs\RecalculateInventoryValuationJob;
 use Modules\Manufacturing\Jobs\MaterialiseShiftInstancesJob;
 use Modules\Manufacturing\Jobs\ProcessManufacturingForecastJob;
@@ -249,6 +251,8 @@ $forEachTenant('communication:due-campaigns', static fn (Tenant $tenant): object
 |   unless SUBSCRIPTION_BILLING_SCHEDULED=false (config/subscription_billing.php): the engine issues real invoices
 |   through the invoicing services and bills each period once, however many runs there are.
 | - inventory:expire-lots quarantines the lots past their expiration date (LotExpiredEvent).
+| - inventory:quarantine-expired-lots (01:00) moves their stock to the scrap area; inventory:expiring-lot-alerts (07:30)
+|   warns the warehouse managers once per lot and alert stage (Mod 054).
 | - appointments:reminders queues the reminders of the appointments within appointments.reminder_lead_minutes.
 | Depreciation (ExecuteMonthly/Quarterly/YearlyDepreciationJob) stays manual: it posts fiscal entries and is closed by
 | the accountant. ExecuteAutomatedThreeWayMatchJob is per document (purchase order, receipt, supplier invoice), not
@@ -266,6 +270,8 @@ $completenessTenantJob('subscriptions:billing-run', static fn (Tenant $tenant): 
 $completenessTenantJob('subscriptions:revenue-recognition', static fn (Tenant $tenant): object => new RecognizeRevenueScheduleJob($tenant->id))
     ->monthlyOn(1, '02:20')->when(static fn (): bool => (bool) config('subscription_billing.scheduled_billing'));
 $completenessTenantJob('inventory:expire-lots', static fn (Tenant $tenant): object => new ExpireStockLotsJob($tenant->id))->dailyAt('00:45');
+$completenessTenantJob('inventory:quarantine-expired-lots', static fn (Tenant $tenant): object => new QuarantineExpiredLotsJob($tenant->id))->dailyAt('01:00');
+$completenessTenantJob('inventory:expiring-lot-alerts', static fn (Tenant $tenant): object => new CheckExpiringLotsAlertJob($tenant->id))->dailyAt('07:30');
 // Mod 155 Marketing Automation: hourly RFM audience refresh and the five-minute journey step runner.
 $completenessTenantJob('marketing:refresh-segments', static fn (Tenant $tenant): object => new EvaluateRfmSegmentsJob($tenant->id))->hourly();
 $completenessTenantJob('marketing:run-journeys', static fn (Tenant $tenant): object => new RunMarketingJourneysJob($tenant->id))->everyFiveMinutes();

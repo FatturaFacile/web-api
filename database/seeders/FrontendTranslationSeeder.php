@@ -128,6 +128,7 @@ use Database\Seeders\Translations\SalesBoundedContextBatch1FrontendTranslations;
 use Database\Seeders\Translations\SalesPipelineFrontendTranslations;
 use Database\Seeders\Translations\ScheduledErpReportFrontendTranslations;
 use Database\Seeders\Translations\SecurityCenterFrontendTranslations;
+use Database\Seeders\Translations\ShelfLifeFefoFrontendTranslations;
 use Database\Seeders\Translations\ShiftPlanningFrontendTranslations;
 use Database\Seeders\Translations\SiemAccessLogsFrontendTranslations;
 use Database\Seeders\Translations\SkiSchoolFrontendTranslations;
@@ -272,6 +273,7 @@ class FrontendTranslationSeeder extends Seeder
             + CustomerSatisfactionFrontendTranslations::all($locale)
             + EbillFrontendTranslations::all($locale)
             + BondedWarehousesFrontendTranslations::all($locale)
+            + ShelfLifeFefoFrontendTranslations::all($locale)
             + OliveMillFrontendTranslations::all($locale)
             + ForeignVatRefundFrontendTranslations::all($locale)
             + GreenCareFrontendTranslations::all($locale)

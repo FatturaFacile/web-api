@@ -86,6 +86,7 @@ final class WarehouseLocationService
             'packing' => 'staging',
             'shipping' => 'shipping',
             'quarantine' => 'quarantine',
+            'scrap_expired' => 'scrap_expired',
             'transit' => 'transit',
             default => 'storage',
         };

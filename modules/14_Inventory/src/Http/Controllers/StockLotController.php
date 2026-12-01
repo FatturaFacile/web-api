@@ -21,6 +21,7 @@ use Modules\Inventory\Models\StockItem;
 use Modules\Inventory\Models\StockLot;
 use Modules\Inventory\Models\StockQuant;
 use Modules\Inventory\Models\Warehouse;
+use Modules\Inventory\Services\ExpiredLotQuarantineService;
 use Modules\Inventory\Services\InventoryPermissionChecker;
 use Modules\Inventory\Services\LotRecallService;
 use Modules\Inventory\Services\LotTraceabilityService;
@@ -134,6 +135,17 @@ final class StockLotController extends Controller
 
         if (empty($attributes['expiration_date']) && $item->shelf_life_days !== null) {
             $attributes['expiration_date'] = CarbonImmutable::parse($attributes['manufacturing_date'] ?? $attributes['production_date'] ?? $attributes['received_at'])->addDays($item->shelf_life_days)->toDateString();
+        }
+
+        // Mod 054: the removal alert date defaults to the governing date minus the item's alert lead days.
+        if (empty($attributes['removal_alert_date']) && $item->alert_lead_days !== null) {
+            $governing = (string) ($item->expiry_basis === 'best_before_date'
+                ? ($attributes['best_before_date'] ?? $attributes['expiration_date'] ?? '')
+                : ($attributes['expiration_date'] ?? $attributes['best_before_date'] ?? ''));
+
+            if ($governing !== '') {
+                $attributes['removal_alert_date'] = CarbonImmutable::parse($governing)->subDays((int) $item->alert_lead_days)->toDateString();
+            }
         }
 
         $lot = StockLot::create($attributes);
@@ -430,9 +442,14 @@ final class StockLotController extends Controller
     #[OA\Post(
         path: '/api/v1/inventory/lots/{id}/quarantine',
         summary: 'Quarantine a lot',
-        description: 'Takes the lot out of reservations and picking. Units already reserved stay reserved.',
+        description: 'Takes the lot out of reservations and picking. Units already reserved stay reserved, unless `move_stock` is true: then the unpicked holds are released and the lot\'s stock moves to the quarantine area of its warehouse.',
         tags: ['Inventory Lots'],
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))],
+        requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(properties: [
+            new OA\Property(property: 'reason', type: 'string'),
+            new OA\Property(property: 'compliance_status', type: 'string', enum: ['quarantine', 'blocked']),
+            new OA\Property(property: 'move_stock', type: 'boolean', example: false),
+        ])),
         responses: [
             new OA\Response(response: 200, description: 'Lot quarantined', content: new OA\JsonContent(ref: '#/components/schemas/InventoryLot')),
             new OA\Response(response: 403, description: 'Forbidden'),
@@ -440,7 +457,7 @@ final class StockLotController extends Controller
         ]
     )]
     #[EnterpriseEndpoint(summary: 'Quarantine a lot', tags: ['Inventory'])]
-    public function quarantine(string $id, Request $request, LotRecallService $recall, InventoryPermissionChecker $permissions): JsonResponse
+    public function quarantine(string $id, Request $request, LotRecallService $recall, InventoryPermissionChecker $permissions, ExpiredLotQuarantineService $shelfLife): JsonResponse
     {
         $user = $request->user();
         if ($user !== null && ! $permissions->allowsOrDefaultMember($user, InventoryPermissionChecker::LOTS_BLOCK)) {
@@ -455,6 +472,12 @@ final class StockLotController extends Controller
             cascadeDownstream: $request->boolean('cascade_downstream', false),
             actorId: $user?->id ? (string) $user->id : null,
         );
+
+        // Mod 054: `move_stock` also moves the lot's stock to the quarantine area of its warehouse.
+        if ($request->boolean('move_stock')) {
+            $shelfLife->moveToQuarantine($updated->refresh(), (string) ($request->input('reason') ?: 'Manual quarantine'));
+        }
+
         $updated->load(['item', 'supplier', 'quants']);
 
         return response()->json(new StockLotResource($updated));

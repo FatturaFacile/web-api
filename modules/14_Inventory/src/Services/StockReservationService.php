@@ -34,7 +34,7 @@ final class StockReservationService implements StockReservationServiceInterface
             /** @var Warehouse $warehouse */
             $warehouse = Warehouse::findOrFail($dto->warehouseId);
 
-            $quants = $this->planner->lockEligibleQuants($item, $warehouse, $dto->lotId, $dto->warehouseBinId);
+            $quants = $this->planner->lockEligibleQuants($item, $warehouse, $dto->lotId, $dto->warehouseBinId, $dto->expiryFloor);
             $shares = $this->planner->split($quants, bcadd((string) $dto->quantity, '0', 4), (string) $warehouse->name);
 
             $reservation = StockReservation::create([
