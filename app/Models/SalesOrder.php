@@ -36,6 +36,10 @@ class SalesOrder extends Model
         'notes',
         'incoterm',
         'incoterm_place',
+        'pa_cig',
+        'pa_cup',
+        'pa_cig_exemption_reason',
+        'nso_order_id',
     ];
 
     protected function casts(): array

@@ -196,6 +196,7 @@ class DatabaseSeeder extends Seeder
             NotaryDemoAndReferenceDataSeeder::class,
             NutritionVerticalDictionarySeeder::class,
             NutritionReferenceDataSeeder::class,
+            PublicAdministrationDictionarySeeder::class,
             TaxEngineReferenceDataSeeder::class,
             CertifiedMailReferenceSeeder::class,
             PortalChatbotReferenceSeeder::class,
