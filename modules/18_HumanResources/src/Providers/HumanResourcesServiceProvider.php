@@ -11,6 +11,7 @@ use Illuminate\Support\ServiceProvider;
 use Modules\AssetManagement\Events\AssetAssignedEvent;
 use Modules\AssetManagement\Events\AssetDisposedEvent;
 use Modules\AssetManagement\Events\AssetTransferredEvent;
+use Modules\HumanResources\Console\Commands\CheckPermitAndRemoteWorkThresholdsCommand;
 use Modules\HumanResources\Console\Commands\PurgeExpiredTimeRecordsCommand;
 use Modules\HumanResources\Console\PurgeExpiredCandidateDataCommand;
 use Modules\HumanResources\Contracts\CandidateDocumentStorageInterface;
