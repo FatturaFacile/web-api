@@ -204,6 +204,8 @@ class DatabaseSeeder extends Seeder
             UniversitySisReferenceSeeder::class,
             AdrReachSdsTranslationsSeeder::class,
             AdrUnCatalogSeeder::class,
+            PackagingComplianceTranslationsSeeder::class,
+            PackagingTariffSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
             ClmClauseTemplateSeeder::class,
             PagoPaEbillHubDemoSeeder::class,

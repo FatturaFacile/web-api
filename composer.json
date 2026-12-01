@@ -146,6 +146,7 @@
             "Modules\\UniversitySis\\": "modules/97_UniversitySis/src/",
             "Modules\\AttendanceTracking\\": "modules/97_AttendanceTracking/src/",
             "Modules\\DangerousGoods\\": "modules/98_DangerousGoods/src/",
+            "Modules\\PackagingCompliance\\": "modules/99_PackagingCompliance/src/",
             "Modules\\SwissVat\\": "modules/75_SwissVat/src/",
             "Modules\\LeaveManagement\\": "modules/76_LeaveManagement/src/",
             "Modules\\MarketingAutomation\\": "modules/77_MarketingAutomation/src/",

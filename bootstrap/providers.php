@@ -104,6 +104,7 @@ use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
 use Modules\OliveMillAndGrainMill\Providers\OliveMillServiceProvider;
 use Modules\OutpatientSurgeryClinic\Providers\OutpatientSurgeryClinicServiceProvider;
+use Modules\PackagingCompliance\Providers\PackagingComplianceServiceProvider;
 use Modules\PagoPaEbillHub\Providers\PagoPaEbillHubServiceProvider;
 use Modules\PassengerTransport\Providers\PassengerTransportServiceProvider;
 use Modules\Payroll\Providers\PayrollServiceProvider;
@@ -302,6 +303,7 @@ return [
     UniversitySisServiceProvider::class,
     AttendanceTrackingServiceProvider::class,
     DangerousGoodsServiceProvider::class,
+    PackagingComplianceServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SolarOmServiceProvider::class,
     PoolWellnessServiceProvider::class,

@@ -788,6 +788,11 @@ class FatturaPaBuilderService
             $rate = $invoice->reverse_charge ? 0.0 : (float) $item->tax_rate;
             $natura = $this->lineNature($invoice, $rate);
 
+            // A zero rated line may state its own nature (a returnable container deposit is excluded by art. 15 DPR 633/72: N1).
+            if ($rate === 0.0 && ! $invoice->reverse_charge && is_string($item->natura) && $item->natura !== '') {
+                $natura = $item->natura;
+            }
+
             $dettaglioLinee = $dom->createElement('DettaglioLinee');
             $dettaglioLinee->appendChild($dom->createElement('NumeroLinea', (string) $lineNumber++));
             $dettaglioLinee->appendChild($dom->createElement('Descrizione', htmlspecialchars(substr($item->description, 0, 1000))));
