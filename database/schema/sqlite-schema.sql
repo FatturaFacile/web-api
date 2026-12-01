@@ -68506,6 +68506,505 @@ CREATE INDEX "idx_expense_item_billing" on "project_expense_items"(
 CREATE INDEX "project_expense_items_tenant_id_index" on "project_expense_items"(
   "tenant_id"
 );
+CREATE TABLE "uni_degree_programs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "level" varchar not null,
+  "jurisdiction" varchar not null,
+  "ministerial_class" varchar,
+  "sius_federal_code" varchar,
+  "academic_year_cohort" varchar not null,
+  "required_credits_cfu_ects" integer not null,
+  "standard_duration_years" integer not null default '3',
+  "degree_scale" varchar not null,
+  "graduation_formula" text,
+  "credit_rules" text,
+  "tuition_config" text,
+  "field_group" varchar,
+  "host_canton" varchar,
+  "creditor_fiscal_code" varchar,
+  "creditor_iban" varchar,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uni_prog_tenant_code_cohort_uq" on "uni_degree_programs"(
+  "tenant_id",
+  "code",
+  "academic_year_cohort"
+);
+CREATE INDEX "uni_prog_tenant_juris_idx" on "uni_degree_programs"(
+  "tenant_id",
+  "jurisdiction",
+  "is_active"
+);
+CREATE TABLE "uni_course_catalog_modules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "degree_program_id" varchar not null,
+  "code" varchar not null,
+  "name" varchar not null,
+  "ssd" varchar,
+  "cfu_ects" integer not null,
+  "workload_hours" integer not null,
+  "academic_year" integer not null default '1',
+  "semester" integer not null default '1',
+  "taf_or_category" varchar not null,
+  "is_mandatory" tinyint(1) not null default '1',
+  "teacher_id" varchar,
+  "teacher_name" varchar,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("degree_program_id") references "uni_degree_programs"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uni_course_tenant_prog_code_uq" on "uni_course_catalog_modules"(
+  "tenant_id",
+  "degree_program_id",
+  "code"
+);
+CREATE INDEX "uni_course_tenant_prog_year_idx" on "uni_course_catalog_modules"(
+  "tenant_id",
+  "degree_program_id",
+  "academic_year"
+);
+CREATE INDEX "uni_course_tenant_teacher_idx" on "uni_course_catalog_modules"(
+  "tenant_id",
+  "teacher_id"
+);
+CREATE TABLE "uni_exam_prerequisites"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "degree_program_id" varchar not null,
+  "course_module_id" varchar not null,
+  "prerequisite_course_module_id" varchar not null,
+  "rule_type" varchar not null default 'blocking_pass',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("degree_program_id") references "uni_degree_programs"("id") on delete cascade,
+  foreign key("course_module_id") references "uni_course_catalog_modules"("id") on delete cascade,
+  foreign key("prerequisite_course_module_id") references "uni_course_catalog_modules"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uni_prereq_tenant_pair_uq" on "uni_exam_prerequisites"(
+  "tenant_id",
+  "course_module_id",
+  "prerequisite_course_module_id"
+);
+CREATE INDEX "uni_prereq_tenant_prog_idx" on "uni_exam_prerequisites"(
+  "tenant_id",
+  "degree_program_id"
+);
+CREATE TABLE "uni_student_careers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "matricola_number" varchar,
+  "sius_federal_id_ch" varchar,
+  "contact_id" varchar,
+  "user_id" varchar,
+  "first_name" varchar not null,
+  "last_name" varchar not null,
+  "birth_date" date,
+  "fiscal_code" varchar,
+  "email" varchar,
+  "degree_program_id" varchar not null,
+  "cohort_year" integer not null,
+  "enrollment_status" varchar not null default 'pre_enrolled',
+  "admission_score" numeric,
+  "admission_rank" integer,
+  "tax_domicile_country" varchar not null default 'IT',
+  "swiss_canton_of_origin" varchar,
+  "isee_u_value" numeric,
+  "isee_u_protocol_inps" varchar,
+  "arithmetic_gpa" numeric,
+  "weighted_gpa" numeric,
+  "projected_graduation_base" numeric,
+  "earned_credits_cfu_ects" integer not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("degree_program_id") references "uni_degree_programs"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uni_career_tenant_matricola_uq" on "uni_student_careers"(
+  "tenant_id",
+  "matricola_number"
+);
+CREATE INDEX "uni_career_tenant_prog_status_idx" on "uni_student_careers"(
+  "tenant_id",
+  "degree_program_id",
+  "enrollment_status"
+);
+CREATE INDEX "uni_career_tenant_user_idx" on "uni_student_careers"(
+  "tenant_id",
+  "user_id"
+);
+CREATE INDEX "uni_career_tenant_name_idx" on "uni_student_careers"(
+  "tenant_id",
+  "last_name",
+  "first_name"
+);
+CREATE TABLE "uni_career_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "student_career_id" varchar not null,
+  "event_type" varchar not null,
+  "event_date" date not null,
+  "from_status" varchar,
+  "to_status" varchar,
+  "validated_credits" integer,
+  "counterpart_institution" varchar,
+  "payload" text,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("student_career_id") references "uni_student_careers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "uni_event_tenant_career_date_idx" on "uni_career_events"(
+  "tenant_id",
+  "student_career_id",
+  "event_date"
+);
+CREATE TABLE "uni_study_plans"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "student_career_id" varchar not null,
+  "academic_year" varchar not null,
+  "status" varchar not null default 'draft',
+  "curriculum" varchar,
+  "selected_course_ids" text not null,
+  "total_credits" integer not null default '0',
+  "validation_diagnostics" text,
+  "submitted_at" datetime,
+  "decided_at" datetime,
+  "decided_by" varchar,
+  "rejection_reason" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("student_career_id") references "uni_student_careers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "uni_plan_tenant_career_status_idx" on "uni_study_plans"(
+  "tenant_id",
+  "student_career_id",
+  "status"
+);
+CREATE TABLE "uni_tuition_isee_ciu_fees"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "student_career_id" varchar not null,
+  "assessment_id" varchar not null,
+  "academic_year" varchar not null,
+  "regime" varchar not null,
+  "component" varchar not null default 'tuition',
+  "no_tax_area_applied" tinyint(1) not null default '0',
+  "merit_cfu_by_aug10" integer,
+  "merit_reduction_amount" numeric not null default '0',
+  "dsu_scholarship_exempt" tinyint(1) not null default '0',
+  "intercantonal_ciu_contribution_amount" numeric,
+  "intercantonal_debtor_canton" varchar,
+  "installment_number" integer not null default '1',
+  "installments_total" integer not null default '1',
+  "amount" numeric not null,
+  "currency" varchar not null default 'EUR',
+  "due_date" date not null,
+  "payment_status" varchar not null default 'pending',
+  "paid_at" datetime,
+  "pagopa_iuv_reference" varchar,
+  "qr_bill_reference" varchar,
+  "reported_to_730_precompilato_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("student_career_id") references "uni_student_careers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "uni_fee_tenant_career_year_idx" on "uni_tuition_isee_ciu_fees"(
+  "tenant_id",
+  "student_career_id",
+  "academic_year"
+);
+CREATE INDEX "uni_fee_tenant_status_due_idx" on "uni_tuition_isee_ciu_fees"(
+  "tenant_id",
+  "payment_status",
+  "due_date"
+);
+CREATE INDEX "uni_fee_tenant_assessment_idx" on "uni_tuition_isee_ciu_fees"(
+  "tenant_id",
+  "assessment_id"
+);
+CREATE TABLE "uni_exam_sessions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "course_module_id" varchar not null,
+  "academic_year" varchar not null,
+  "session_name" varchar not null,
+  "exam_date" datetime not null,
+  "room" varchar,
+  "commission_president_id" varchar,
+  "commission_members_json" text,
+  "status" varchar not null default 'open_booking',
+  "decision_window_days" integer,
+  "grades_published_at" datetime,
+  "feq_signature_hash" varchar,
+  "feq_signed_at" datetime,
+  "feq_signer_certificate_meta" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("course_module_id") references "uni_course_catalog_modules"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "uni_session_tenant_course_date_idx" on "uni_exam_sessions"(
+  "tenant_id",
+  "course_module_id",
+  "exam_date"
+);
+CREATE INDEX "uni_session_tenant_status_idx" on "uni_exam_sessions"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "uni_exam_bookings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "exam_session_id" varchar not null,
+  "student_career_id" varchar not null,
+  "anvur_survey_completed" tinyint(1) not null default '0',
+  "booking_status" varchar not null default 'booked',
+  "raw_grade" numeric,
+  "grade_label" varchar,
+  "cum_laude" tinyint(1) not null default '0',
+  "is_passed" tinyint(1),
+  "student_decision" varchar not null default 'pending',
+  "decision_deadline_at" datetime,
+  "decided_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("exam_session_id") references "uni_exam_sessions"("id") on delete cascade,
+  foreign key("student_career_id") references "uni_student_careers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uni_booking_tenant_session_career_uq" on "uni_exam_bookings"(
+  "tenant_id",
+  "exam_session_id",
+  "student_career_id"
+);
+CREATE INDEX "uni_booking_tenant_career_status_idx" on "uni_exam_bookings"(
+  "tenant_id",
+  "student_career_id",
+  "booking_status"
+);
+CREATE TABLE "uni_anvur_surveys"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "student_career_id" varchar not null,
+  "course_module_id" varchar not null,
+  "academic_year" varchar not null,
+  "completed_at" datetime not null,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("student_career_id") references "uni_student_careers"("id") on delete cascade,
+  foreign key("course_module_id") references "uni_course_catalog_modules"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uni_anvur_tenant_unique_uq" on "uni_anvur_surveys"(
+  "tenant_id",
+  "student_career_id",
+  "course_module_id",
+  "academic_year"
+);
+CREATE TABLE "uni_anvur_survey_responses"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "course_module_id" varchar not null,
+  "academic_year" varchar not null,
+  "answers" text not null,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("course_module_id") references "uni_course_catalog_modules"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "uni_anvur_resp_course_year_idx" on "uni_anvur_survey_responses"(
+  "tenant_id",
+  "course_module_id",
+  "academic_year"
+);
+CREATE TABLE "uni_transcript_records"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "student_career_id" varchar not null,
+  "course_module_id" varchar not null,
+  "exam_session_id" varchar,
+  "credits_cfu_ects" integer not null,
+  "grade_numeric" numeric not null,
+  "grade_display" varchar not null,
+  "cum_laude" tinyint(1) not null default '0',
+  "recorded_date" date not null,
+  "origin" varchar not null,
+  "feq_verification_hash" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("student_career_id") references "uni_student_careers"("id") on delete cascade,
+  foreign key("course_module_id") references "uni_course_catalog_modules"("id") on delete cascade,
+  foreign key("exam_session_id") references "uni_exam_sessions"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uni_transcript_tenant_career_course_uq" on "uni_transcript_records"(
+  "tenant_id",
+  "student_career_id",
+  "course_module_id"
+);
+CREATE INDEX "uni_transcript_tenant_career_date_idx" on "uni_transcript_records"(
+  "tenant_id",
+  "student_career_id",
+  "recorded_date"
+);
+CREATE TABLE "uni_erasmus_semp_agreements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "student_career_id" varchar not null,
+  "programme" varchar not null,
+  "host_institution_name" varchar not null,
+  "host_country" varchar not null,
+  "academic_year" varchar not null,
+  "semester" integer not null default '1',
+  "status" varchar not null default 'draft',
+  "ola_learning_agreement_json" text not null,
+  "tor_transcript_json" text,
+  "ects_grade_conversion_table_json" text,
+  "rejection_reason" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("student_career_id") references "uni_student_careers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "uni_mobility_tenant_career_status_idx" on "uni_erasmus_semp_agreements"(
+  "tenant_id",
+  "student_career_id",
+  "status"
+);
+CREATE TABLE "uni_thesis_graduations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "student_career_id" varchar not null,
+  "thesis_title" varchar not null,
+  "supervisor_teacher_id" varchar,
+  "co_supervisor_name" varchar,
+  "status" varchar not null default 'requested',
+  "plagiarism_similarity_score" numeric,
+  "plagiarism_checked_at" datetime,
+  "pdfa_file_path" varchar,
+  "pdfa_sha256" varchar,
+  "supervisor_approved_at" datetime,
+  "graduation_session_date" date,
+  "starting_weighted_base_110" numeric,
+  "commission_bonus_points" numeric,
+  "commission_laude" tinyint(1) not null default '0',
+  "final_grade_display" varchar,
+  "final_grade_numeric" numeric,
+  "virtual_stamp_duty_auth" varchar,
+  "minutes_closed_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("student_career_id") references "uni_student_careers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "uni_thesis_tenant_career_idx" on "uni_thesis_graduations"(
+  "tenant_id",
+  "student_career_id"
+);
+CREATE INDEX "uni_thesis_tenant_status_date_idx" on "uni_thesis_graduations"(
+  "tenant_id",
+  "status",
+  "graduation_session_date"
+);
+CREATE TABLE "uni_diploma_supplements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "thesis_graduation_id" varchar not null,
+  "student_career_id" varchar not null,
+  "primary_language" varchar not null,
+  "secondary_language" varchar not null default 'en',
+  "structured_sections_1_to_8_json" text not null,
+  "open_badge_jsonld" text not null,
+  "verifiable_credential_hash" varchar not null,
+  "issued_at" datetime not null,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("thesis_graduation_id") references "uni_thesis_graduations"("id") on delete cascade,
+  foreign key("student_career_id") references "uni_student_careers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uni_supplement_tenant_thesis_uq" on "uni_diploma_supplements"(
+  "tenant_id",
+  "thesis_graduation_id"
+);
+CREATE INDEX "uni_supplement_tenant_career_idx" on "uni_diploma_supplements"(
+  "tenant_id",
+  "student_career_id"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -69044,3 +69543,4 @@ INSERT INTO migrations VALUES(534,'2028_01_29_000100_create_conversational_porta
 INSERT INTO migrations VALUES(535,'2028_01_30_000100_create_clm_contract_lifecycle_mod098_tables',1);
 INSERT INTO migrations VALUES(536,'2028_01_30_000100_create_mps_tables',1);
 INSERT INTO migrations VALUES(537,'2028_01_30_000100_create_project_weekly_timesheets_timers_and_expense_reports_mod080_tables',1);
+INSERT INTO migrations VALUES(538,'2028_01_26_000100_create_university_sis_mod400_tables',2);
