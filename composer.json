@@ -139,6 +139,7 @@
             "Modules\\PoolWellness\\": "modules/93_PoolWellness/src/",
             "Modules\\NotaryVertical\\": "modules/93_NotaryVertical/src/",
             "Modules\\NutritionPractice\\": "modules/94_NutritionPractice/src/",
+            "Modules\\PublicAdministration\\": "modules/100_PublicAdministration/src/",
             "Modules\\CertifiedMailNlpGateway\\": "modules/95_CertifiedMailNlpGateway/src/",
             "Modules\\ConversationalPortalAiBot\\": "modules/95_ConversationalPortalAiBot/src/",
             "Modules\\SoftwareMspOperations\\": "modules/95_SoftwareMspOperations/src/",

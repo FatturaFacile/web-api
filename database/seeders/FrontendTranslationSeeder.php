@@ -124,6 +124,7 @@ use Database\Seeders\Translations\ProjectEvmFrontendTranslations;
 use Database\Seeders\Translations\ProjectPortfolioFrontendTranslations;
 use Database\Seeders\Translations\ProjectTimesheetsFrontendTranslations;
 use Database\Seeders\Translations\ProposalPortalFrontendTranslations;
+use Database\Seeders\Translations\PublicAdministrationTranslations;
 use Database\Seeders\Translations\PurchaseRequisitionFrontendTranslations;
 use Database\Seeders\Translations\ReceivablesFrontendTranslations;
 use Database\Seeders\Translations\ReleaseAuditFrontendTranslations;
@@ -337,6 +338,7 @@ class FrontendTranslationSeeder extends Seeder
             + NonProfitUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + PublicAdministrationTranslations::all($locale)
             + PrivateSecurityVigilanceTranslations::all($locale)
             + SurgeryClinicCatalogTranslations::all($locale)
             + SurgeryClinicUiFrontendTranslations::all($locale)
