@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use Database\Seeders\Translations\SelfBillingFrontendTranslations;
+use Database\Seeders\Translations\SupplierOrderCollaborationFrontendTranslations;
 use Database\Seeders\Translations\SupplierQualificationFrontendTranslations;
+use Database\Seeders\Translations\VendorRatingFrontendTranslations;
 use Modules\SupplierPortal\Support\SupplierDocumentCatalogue;
 
 const SQ_LOCALES = ['it', 'en', 'de', 'fr'];
@@ -137,7 +140,7 @@ test('every error code of the backend dictionary can be shown by the frontend', 
 test('the frontend dictionary does not overlap with the other supplier portal parts', function (): void {
     $mine = array_keys(SupplierQualificationFrontendTranslations::definitions());
 
-    foreach ([\Database\Seeders\Translations\SupplierOrderCollaborationFrontendTranslations::class, \Database\Seeders\Translations\VendorRatingFrontendTranslations::class, \Database\Seeders\Translations\SelfBillingFrontendTranslations::class] as $class) {
+    foreach ([SupplierOrderCollaborationFrontendTranslations::class, VendorRatingFrontendTranslations::class, SelfBillingFrontendTranslations::class] as $class) {
         expect(array_intersect($mine, array_keys($class::definitions())))->toBe([]);
     }
 });

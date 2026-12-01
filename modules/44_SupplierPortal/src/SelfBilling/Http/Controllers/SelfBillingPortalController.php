@@ -86,7 +86,7 @@ final class SelfBillingPortalController extends Controller
                 ->latest('created_at')
                 ->first();
             $accessId = $access !== null ? (string) $access->id : null;
-            $label = $access?->contact?->email ?? (string) $supplier->company_name;
+            $label = data_get($access, 'contact.email') ?? (string) $supplier->company_name;
         }
 
         $accepted = $this->agreements->acceptElectronically($agreement, $request->ip(), $request->userAgent(), $accessId, $label);

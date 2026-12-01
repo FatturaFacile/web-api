@@ -95,11 +95,14 @@ final class ConstructionSalSource implements SalSourceInterface
             $description = (string) ($certification->getAttribute('description') ?? '');
             $contractDescription = $contract !== null ? (string) $contract->getAttribute('description') : '';
 
+            $rawCertifiedOn = $certification->getAttribute('certified_on');
+            $certifiedOn = $rawCertifiedOn === null ? null : CarbonImmutable::parse((string) $rawCertifiedOn);
+
             $items[] = new SourceItem(
                 kind: SourceType::Sal->kind(),
                 sourceId: (string) $certification->id,
                 headerId: (string) $certification->subcontract_id,
-                reference: 'SAL '.($certification->certified_on?->format('Y-m-d') ?? ''),
+                reference: 'SAL '.($certifiedOn?->format('Y-m-d') ?? ''),
                 description: trim($contractDescription !== '' ? $contractDescription.' - '.$description : $description),
                 quantity: '1.0000',
                 uom: null,
@@ -107,7 +110,7 @@ final class ConstructionSalSource implements SalSourceInterface
                 netAmount: $amount,
                 vatRate: $rate,
                 vatNature: Decimal::isZero($rate) ? $agreement->default_vat_nature : null,
-                performanceDate: $certification->certified_on?->toDateString() ?? CarbonImmutable::today()->toDateString(),
+                performanceDate: $certifiedOn?->toDateString() ?? CarbonImmutable::today()->toDateString(),
                 currency: (string) $agreement->currency,
             );
         }

@@ -258,7 +258,7 @@ final readonly class SelfBillingRunService
             }
 
             try {
-                $sdiIdentifier = (string) ($this->sdi->send($run->sdi_file_name, $xml)['uuid'] ?? '');
+                $sdiIdentifier = (string) ($this->sdi->send($run->sdi_file_name, $xml)['uuid']);
             } catch (SdiProviderException $exception) {
                 DB::transaction(function () use ($run, $actorId, $exception): void {
                     $run->forceFill(['sdi_status' => SelfBillingRun::SdiFailed, 'sdi_error' => mb_substr($exception->getMessage(), 0, 1000)])->save();

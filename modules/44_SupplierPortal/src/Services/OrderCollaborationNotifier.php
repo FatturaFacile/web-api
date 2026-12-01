@@ -58,7 +58,7 @@ final readonly class OrderCollaborationNotifier
     public function proposalDecided(OrderChangeProposal $proposal, PurchaseOrder $order, Supplier $supplier, bool $approved, ?string $reason): void
     {
         $contact = $this->contactOf($supplier);
-        $email = (string) ($contact?->email ?? '');
+        $email = (string) data_get($contact, 'email', '');
 
         if ($email === '') {
             return;

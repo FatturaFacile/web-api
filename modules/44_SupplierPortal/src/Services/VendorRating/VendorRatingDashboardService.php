@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\SupplierPortal\Services\VendorRating;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 use Modules\Procurement\Models\Supplier;
@@ -86,7 +87,7 @@ final class VendorRatingDashboardService
     }
 
     /**
-     * @param  \Illuminate\Database\Eloquent\Builder<Supplier>  $query
+     * @param  Builder<Supplier>  $query
      * @param  array{search?: ?string, tier?: ?string, min_score?: ?string, max_score?: ?string}  $filters
      */
     private function filter($query, array $filters): void

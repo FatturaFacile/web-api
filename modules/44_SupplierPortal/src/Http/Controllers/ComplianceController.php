@@ -107,8 +107,11 @@ final class ComplianceController extends Controller
                     'has_active_override' => $summary['overrides'] !== [],
                 ];
             })
-            ->when($request->filled('blocked'), fn ($collection) => $collection->filter(fn (array $row): bool => $row['is_blocked'] === $request->boolean('blocked')))
             ->values();
+
+        if ($request->filled('blocked')) {
+            $rows = $rows->filter(fn (array $row): bool => $row['is_blocked'] === $request->boolean('blocked'))->values();
+        }
 
         $perPage = $this->perPage();
         $page = max(1, (int) $request->query('page', 1));

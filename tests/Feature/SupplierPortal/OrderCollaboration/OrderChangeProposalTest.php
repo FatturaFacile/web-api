@@ -8,6 +8,7 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Modules\Procurement\Models\PurchaseOrder;
 use Modules\Procurement\Models\PurchaseOrderConfirmation;
 use Modules\Procurement\Models\PurchaseOrderLine;
@@ -141,7 +142,7 @@ test('a proposal is refused when it breaks the rules: no change, bad numbers, pa
     ocPropose($order, $line(['unit_price' => '2.12345']))->assertStatus(422)->assertJsonValidationErrors('lines.0.unit_price');
     ocPropose($order, $line(['delivery_date' => '2027-06-09']))->assertStatus(422)->assertJsonValidationErrors('lines.0.delivery_date');
     ocPropose($order, ['lines' => []])->assertStatus(422)->assertJsonValidationErrors('lines');
-    ocPropose($order, ['lines' => [['purchase_order_line_id' => (string) \Illuminate\Support\Str::uuid(), 'quantity' => '5']]])->assertStatus(422)->assertJsonPath('code', 'PROPOSAL_LINE_NOT_IN_ORDER');
+    ocPropose($order, ['lines' => [['purchase_order_line_id' => (string) Str::uuid(), 'quantity' => '5']]])->assertStatus(422)->assertJsonPath('code', 'PROPOSAL_LINE_NOT_IN_ORDER');
     ocPropose($order, ['lines' => [['purchase_order_line_id' => $first->id, 'quantity' => '5'], ['purchase_order_line_id' => $first->id, 'quantity' => '6']]])->assertStatus(422)->assertJsonValidationErrors('lines.1.purchase_order_line_id');
 
     expect(OrderChangeProposal::query()->withoutGlobalScopes()->count())->toBe(0);
@@ -200,7 +201,7 @@ test('the buyer queue filters by status, supplier and order and shows the propos
     ocActAs($this->buyer, $this->tenant)->getJson('/api/v1/supplier-portal/change-proposals')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.supplier_name', $this->supplier->company_name);
     ocActAs($this->buyer, $this->tenant)->getJson('/api/v1/supplier-portal/change-proposals?status=PENDING&supplier_id='.$this->supplier->id.'&purchase_order_id='.$order->id)->assertOk()->assertJsonCount(1, 'data');
     ocActAs($this->buyer, $this->tenant)->getJson('/api/v1/supplier-portal/change-proposals?status=REJECTED')->assertOk()->assertJsonCount(0, 'data');
-    ocActAs($this->buyer, $this->tenant)->getJson('/api/v1/supplier-portal/change-proposals?supplier_id='.(string) \Illuminate\Support\Str::uuid())->assertOk()->assertJsonCount(0, 'data');
+    ocActAs($this->buyer, $this->tenant)->getJson('/api/v1/supplier-portal/change-proposals?supplier_id='.(string) Str::uuid())->assertOk()->assertJsonCount(0, 'data');
 
     $shown = ocActAs($this->buyer, $this->tenant)->getJson("/api/v1/supplier-portal/change-proposals/{$id}")->assertOk()->json('data');
     expect($shown['lines'][0]['original']['quantity'])->toBe('100.0000')->and($shown['lines'][0]['proposed']['quantity'])->toBe('120.0000')->and($shown['purchase_order']['order_number'])->toBe($order->order_number);

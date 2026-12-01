@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Modules\Procurement\Models\Supplier;
 use Modules\SupplierPortal\SelfBilling\Enums\AgreementStatus;
-use Modules\SupplierPortal\SelfBilling\Enums\Frequency;
 use Modules\SupplierPortal\SelfBilling\Enums\FiscalRegime;
+use Modules\SupplierPortal\SelfBilling\Enums\Frequency;
 use Modules\SupplierPortal\SelfBilling\Enums\SourceType;
 
 /**

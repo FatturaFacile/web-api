@@ -83,7 +83,7 @@ final readonly class VendorRatingEngine
             default => $profile->tierFor($score),
         };
 
-        return new RatingResult($score, $tier, $kpis, array_values($blocking), $profile, $window['from'], $window['to']);
+        return new RatingResult($score, $tier, $kpis, $blocking, $profile, $window['from'], $window['to']);
     }
 
     /**

@@ -20,6 +20,8 @@ use Modules\SupplierPortal\Listeners\RequestVendorRatingRecalculation;
 use Modules\SupplierPortal\Models\VendorRatingSnapshot;
 use Modules\SupplierPortal\Observers\ReceiptLineInspectionObserver;
 use Modules\SupplierPortal\Observers\SupplierNonconformityObserver;
+use Modules\SupplierPortal\Services\VendorRating\VendorRatingRecalculationRequester;
+use Modules\SupplierPortal\Services\VendorRating\VendorRatingSnapshotService;
 use Tests\Support\VendorRatingFixtures;
 
 uses(RefreshDatabase::class);
@@ -162,7 +164,7 @@ it('de-duplicates the recalculation jobs per company and supplier', function ():
 it('stores the event snapshot when the job runs', function (): void {
     VendorRatingFixtures::receive($this->tenant, $this->order, [1 => 10], '2028-04-28');
 
-    (new RecalculateVendorRatingJob((string) $this->tenant->id, (string) $this->supplier->id))->handle(app(Modules\SupplierPortal\Services\VendorRating\VendorRatingSnapshotService::class));
+    (new RecalculateVendorRatingJob((string) $this->tenant->id, (string) $this->supplier->id))->handle(app(VendorRatingSnapshotService::class));
 
     $snapshot = VendorRatingSnapshot::withoutGlobalScopes()->where('supplier_id', $this->supplier->id)->firstOrFail();
 
@@ -170,7 +172,7 @@ it('stores the event snapshot when the job runs', function (): void {
 });
 
 it('does not queue anything without a supplier', function (): void {
-    app(Modules\SupplierPortal\Services\VendorRating\VendorRatingRecalculationRequester::class)->forSupplier((string) $this->tenant->id, null);
+    app(VendorRatingRecalculationRequester::class)->forSupplier((string) $this->tenant->id, null);
 
     Bus::assertNothingDispatched();
 });

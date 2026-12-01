@@ -3,14 +3,17 @@
 declare(strict_types=1);
 
 use App\Services\Tenancy\TenantContext;
+use Database\Seeders\SupplierPortalReferenceSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Modules\Procurement\Models\SupplierCategory;
 use Modules\SupplierPortal\Models\ComplianceOverride;
 use Modules\SupplierPortal\Models\DocumentRequirement;
+use Modules\SupplierPortal\Models\SupplierDocumentSubmission;
 use Modules\SupplierPortal\Support\SupplierDocumentCatalogue;
 
 require_once __DIR__.'/Support/QualificationHelpers.php';
@@ -146,7 +149,7 @@ test('a document is uploaded, hashed, previewed inline and kept in the history a
     $first = $client->post('/api/v1/supplier-portal/documents', ['supplier_id' => $supplier->id, 'requirement_id' => $requirement->id, 'issued_at' => '2028-03-01', 'file' => $file], ['Accept' => 'application/json'])->assertCreated()->json('data');
     expect($first['verification_status'])->toBe('PENDING_REVIEW')->and($first['has_file'])->toBeTrue();
 
-    $stored = app(TenantContext::class)->runWithTenant($this->tenant, fn () => Modules\SupplierPortal\Models\SupplierDocumentSubmission::query()->findOrFail($first['id']));
+    $stored = app(TenantContext::class)->runWithTenant($this->tenant, fn () => SupplierDocumentSubmission::query()->findOrFail($first['id']));
     expect($stored->file_sha256)->toBe(hash_file('sha256', $file->getRealPath()))->and($stored->file_path)->toStartWith("supplier-portal/{$this->tenant->id}/{$supplier->id}");
 
     $client->get("/api/v1/supplier-portal/documents/{$first['id']}/preview")->assertOk()
@@ -220,8 +223,8 @@ test('seeding fills the metadata of the older requirements and only aligns criti
 test('the seeder fills every company, once', function (): void {
     $other = sqTenant('Seconda');
 
-    $this->seed(Database\Seeders\SupplierPortalReferenceSeeder::class);
-    $this->seed(Database\Seeders\SupplierPortalReferenceSeeder::class);
+    $this->seed(SupplierPortalReferenceSeeder::class);
+    $this->seed(SupplierPortalReferenceSeeder::class);
 
     foreach ([$this->tenant, $other] as $tenant) {
         $codes = DocumentRequirement::query()->withoutGlobalScopes()->where('tenant_id', $tenant->id)->pluck('code')->sort()->values()->all();
@@ -233,7 +236,7 @@ test('the seeder fills every company, once', function (): void {
 });
 
 test('a requirement is defined with criticality, category, legal reference, authority and its own alert steps', function (): void {
-    $category = app(TenantContext::class)->runWithTenant($this->tenant, fn () => Modules\Procurement\Models\SupplierCategory::factory()->create(['tenant_id' => $this->tenant->id]));
+    $category = app(TenantContext::class)->runWithTenant($this->tenant, fn () => SupplierCategory::factory()->create(['tenant_id' => $this->tenant->id]));
     $client = sqAct($this->buyer, $this->tenant);
 
     $created = $client->postJson('/api/v1/supplier-portal/document-requirements', [

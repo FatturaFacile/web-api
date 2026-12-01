@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Procurement\Contracts\SupplierComplianceGateInterface;
 use Modules\Procurement\Exceptions\SupplierComplianceBlockedException;
@@ -145,7 +146,7 @@ test('a warning requirement never blocks, and requirements of another country, c
 
     sqRequirement($this->tenant, 'ISO_9001', ['criticality' => 'WARNING', 'is_mandatory' => false]);
     sqRequirement($this->tenant, 'UID_EXTRACT', ['country' => 'CH']);
-    sqRequirement($this->tenant, 'SOA', ['supplier_category_id' => (string) Illuminate\Support\Str::uuid()]);
+    sqRequirement($this->tenant, 'SOA', ['supplier_category_id' => (string) Str::uuid()]);
     sqRequirement($this->tenant, 'ANTIMAFIA', ['is_active' => false]);
 
     sqGate()->assertCanReceivePurchaseOrder($tenantId, (string) $supplier->id);
@@ -222,7 +223,7 @@ test('an expired, revoked or foreign override never covers a blocked supplier', 
     expect($blocked())->toBeTrue();
 
     // Revoked.
-    $revoked =$overrides->grant($tenantId, $supplier, ComplianceScope::Both, 'Second emergency', CarbonImmutable::now()->addDays(3), (string) $this->admin->id);
+    $revoked = $overrides->grant($tenantId, $supplier, ComplianceScope::Both, 'Second emergency', CarbonImmutable::now()->addDays(3), (string) $this->admin->id);
     expect($blocked())->toBeFalse();
     $overrides->revoke($revoked, (string) $this->admin->id, 'Document arrived');
     expect($blocked())->toBeTrue()->and($revoked->refresh()->revoked_at)->not->toBeNull()->and($revoked->revoke_reason)->toBe('Document arrived');
@@ -241,7 +242,7 @@ test('an expired, revoked or foreign override never covers a blocked supplier', 
         'supplier_id' => $supplier->id,
         'scope' => 'BOTH',
         'reason' => 'Foreign override',
-        'granted_by' => (string) Illuminate\Support\Str::uuid(),
+        'granted_by' => (string) Str::uuid(),
         'granted_at' => now(),
         'expires_at' => now()->addDays(10),
     ]));

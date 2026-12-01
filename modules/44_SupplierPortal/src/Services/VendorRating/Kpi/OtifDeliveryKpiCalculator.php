@@ -89,7 +89,7 @@ final class OtifDeliveryKpiCalculator implements KpiCalculator
     private function dueDate(PurchaseOrderLine $line): ?string
     {
         $order = $line->purchaseOrder;
-        $date = $line->confirmed_delivery_date ?? $line->promised_delivery_date ?? $line->expected_delivery_date ?? $order?->expected_delivery_date ?? $order?->getAttribute('delivery_due_date');
+        $date = $line->confirmed_delivery_date ?? $line->promised_delivery_date ?? $line->expected_delivery_date ?? $order->expected_delivery_date ?? $order->getAttribute('delivery_due_date');
 
         return match (true) {
             $date === null || $date === '' => null,
@@ -109,10 +109,11 @@ final class OtifDeliveryKpiCalculator implements KpiCalculator
 
     /**
      * @param  Collection<int, PurchaseOrderLine>  $lines
-     * @return Collection<string, list<PurchaseReceiptLine>>
+     * @return Collection<string, array<int, PurchaseReceiptLine>>
      */
     private function receiptsByLine(Collection $lines): Collection
     {
+        /** @var array<string, array<int, PurchaseReceiptLine>> $grouped */
         $grouped = [];
 
         foreach ($lines->pluck('id')->map(static fn (mixed $id): string => (string) $id)->chunk(500) as $ids) {

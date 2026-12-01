@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Tenant;
 use App\Services\Tenancy\TenantContext;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
@@ -254,7 +255,7 @@ it('generates the scheduled snapshots with the command, once per day, and seeds 
 });
 
 it('is registered in the scheduler', function (): void {
-    $commands = collect(app(Illuminate\Console\Scheduling\Schedule::class)->events())->map(fn ($event): string => (string) $event->command);
+    $commands = collect(app(Schedule::class)->events())->map(fn ($event): string => (string) $event->command);
 
     expect($commands->contains(fn (string $command): bool => str_contains($command, 'vendor-rating:snapshot')))->toBeTrue();
 });

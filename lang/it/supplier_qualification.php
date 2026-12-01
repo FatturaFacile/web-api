@@ -16,7 +16,7 @@ return [
         'portal_credentials_required' => 'Serve un token fornitore o un token di sessione bearer.',
         'portal_token_invalid' => 'Il token del fornitore non è valido o è scaduto.',
         'portal_session_invalid' => "La sessione non è valida, è scaduta oppure l'account è sospeso.",
-        'portal_user_required' => "Questa azione richiede un accesso personale al portale fornitori.",
+        'portal_user_required' => 'Questa azione richiede un accesso personale al portale fornitori.',
         'portal_user_admin_required' => "Solo i proprietari e gli amministratori dell'organizzazione possono gestirne gli utenti.",
         'only_owner_manages_owners' => 'Solo un proprietario può invitare, modificare o sospendere un proprietario.',
         'portal_user_exists' => 'Esiste già un utente con questa email per questo fornitore.',

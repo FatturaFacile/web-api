@@ -7,6 +7,7 @@ namespace Modules\SupplierPortal\SelfBilling\Services;
 use App\Exceptions\BusinessRuleException;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -224,9 +225,9 @@ final readonly class SelfBillingAgreementService
     /**
      * Active recurring agreements whose next run is due on $today, oldest due first.
      *
-     * @return \Illuminate\Database\Eloquent\Collection<int, SelfBillingAgreement>
+     * @return Collection<int, SelfBillingAgreement>
      */
-    public function dueForRun(CarbonImmutable $today): \Illuminate\Database\Eloquent\Collection
+    public function dueForRun(CarbonImmutable $today): Collection
     {
         return SelfBillingAgreement::query()
             ->where('status', AgreementStatus::Active->value)

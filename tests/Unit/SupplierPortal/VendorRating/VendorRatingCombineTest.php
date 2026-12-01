@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Carbon\CarbonImmutable;
 use Modules\SupplierPortal\Enums\VendorRatingKpi;
 use Modules\SupplierPortal\Services\VendorRating\VendorRatingEngine;
 use Modules\SupplierPortal\ValueObjects\KpiResult;
@@ -66,7 +67,7 @@ it('has no score when the only KPIs with data have a zero weight', function (): 
 });
 
 it('computes a rolling window ending on the as-of date', function (): void {
-    $window = VendorRatingEngine::window(RatingProfile::defaults(), Carbon\CarbonImmutable::parse('2028-06-15 10:00:00'));
+    $window = VendorRatingEngine::window(RatingProfile::defaults(), CarbonImmutable::parse('2028-06-15 10:00:00'));
 
     expect($window)->toBe(['from' => '2027-06-16', 'to' => '2028-06-15']);
 });

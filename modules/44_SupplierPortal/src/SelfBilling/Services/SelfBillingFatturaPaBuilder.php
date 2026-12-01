@@ -194,7 +194,7 @@ final readonly class SelfBillingFatturaPaBuilder
 
         if ($run->document_type === 'TD20' && $lines->isNotEmpty()) {
             $linked = $dom->createElement('DatiFattureCollegate');
-            $linked->appendChild($this->text($dom, 'IdDocumento', (string) ($lines->first()?->source_reference ?: $agreement->agreement_number)));
+            $linked->appendChild($this->text($dom, 'IdDocumento', (string) ($lines->first()->source_reference ?: $agreement->agreement_number)));
             $linked->appendChild($this->text($dom, 'Data', (string) ($lines->first()?->performance_date?->toDateString() ?? $run->document_date?->toDateString())));
             $general->appendChild($linked);
         }

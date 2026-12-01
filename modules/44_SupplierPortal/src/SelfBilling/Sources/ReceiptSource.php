@@ -113,7 +113,7 @@ final class ReceiptSource implements SelfBillingSourceInterface
                 reference: (string) $receipt->receipt_number,
                 description: (string) $orderLine->description,
                 quantity: $quantity,
-                uom: $orderLine->uom !== null ? (string) $orderLine->uom : null,
+                uom: $orderLine->getAttribute('uom') !== null ? (string) $orderLine->getAttribute('uom') : null,
                 unitPrice: $unitPrice,
                 netAmount: $net,
                 vatRate: $rate,

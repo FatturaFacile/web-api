@@ -9,10 +9,13 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Modules\Procurement\Contracts\SupplierComplianceGateInterface;
 use Modules\SupplierPortal\Events\SupplierComplianceChanged;
 use Modules\SupplierPortal\Models\DocumentExpiryAlert;
+use Modules\SupplierPortal\Models\SupplierPortalUser;
 use Modules\SupplierPortal\Notifications\SupplierDocumentExpiringNotification;
 use Modules\SupplierPortal\Notifications\SupplierDocumentExpiryPortalNotification;
+use Modules\SupplierPortal\Services\SupplierComplianceService;
 
 require_once __DIR__.'/Support/QualificationHelpers.php';
 
@@ -116,7 +119,7 @@ test('purchasing, quality, administrators and the supplier are notified, each in
 
     Notification::assertNotSentTo($this->accountant, SupplierDocumentExpiringNotification::class);
 
-    $portalUsers = app(TenantContext::class)->runWithTenant($this->tenant, fn () => Modules\SupplierPortal\Models\SupplierPortalUser::query()->get()->keyBy('org_role'));
+    $portalUsers = app(TenantContext::class)->runWithTenant($this->tenant, fn () => SupplierPortalUser::query()->get()->keyBy('org_role'));
     Notification::assertSentTo($portalUsers['OWNER'], SupplierDocumentExpiryPortalNotification::class, fn (SupplierDocumentExpiryPortalNotification $notification): bool => $notification->locale === 'en' && $notification->isBlocking);
     Notification::assertSentTo($portalUsers['QUALITY'], SupplierDocumentExpiryPortalNotification::class, fn (SupplierDocumentExpiryPortalNotification $notification): bool => $notification->locale === 'de');
     Notification::assertNotSentTo($portalUsers['ADMIN'], SupplierDocumentExpiryPortalNotification::class);
@@ -187,10 +190,10 @@ test('a warning document alerts and expires too, but never blocks the supplier',
 
     // The only blocking requirement of the company is switched off: the expired warning document stops nothing.
     app(TenantContext::class)->runWithTenant($this->tenant, fn () => $this->requirement->update(['is_active' => false]));
-    $summary = app(Modules\SupplierPortal\Services\SupplierComplianceService::class)->summary($this->supplier);
+    $summary = app(SupplierComplianceService::class)->summary($this->supplier);
 
     expect($summary['is_blocked'])->toBeFalse()->and($summary['warning_count'])->toBe(1);
-    app(Modules\Procurement\Contracts\SupplierComplianceGateInterface::class)->assertCanBePaid((string) $this->tenant->id, (string) $this->supplier->id);
+    app(SupplierComplianceGateInterface::class)->assertCanBePaid((string) $this->tenant->id, (string) $this->supplier->id);
 });
 
 test('the scan of a company never alerts the staff of another company, and --tenant limits it', function (): void {

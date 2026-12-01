@@ -126,8 +126,8 @@ final readonly class AsnReceivingBridge
             ],
             'purchase_order' => [
                 'id' => (string) $asn->purchase_order_id,
-                'order_number' => (string) ($asn->purchaseOrder?->order_number ?? ''),
-                'status' => (string) ($asn->purchaseOrder?->status ?? ''),
+                'order_number' => (string) data_get($asn, 'purchaseOrder.order_number', ''),
+                'status' => (string) data_get($asn, 'purchaseOrder.status', ''),
             ],
             'supplier_id' => (string) $asn->supplier_id,
             'receivable' => $this->isReceivable($asn),
