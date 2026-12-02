@@ -800,6 +800,15 @@ return [
                 'write' => ['collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
             ],
         ],
+        // Debt, leasing and bank guarantees (Mod 147): loans and mortgages, leases (OIC 12 / IFRS 16 / FER 13), guarantees and the net financial position.
+        'debt_and_leasing' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['debt_and_leasing.read', 'debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+                'write' => ['debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],

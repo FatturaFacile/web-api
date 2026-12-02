@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\LiquidityPlanning\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Modules\DebtAndLeasing\Integration\DebtAndLeasingFlowSource;
 use Modules\LiquidityPlanning\Console\EvaluateLiquidityAlertsCommand;
 use Modules\LiquidityPlanning\Services\ForecastService;
 use Modules\LiquidityPlanning\Services\IndicatorService;
@@ -33,6 +34,7 @@ final class LiquidityPlanningServiceProvider extends ServiceProvider
                 new ContractsSource,
                 new PersonnelTaxSource,
                 new CapexDebtSource,
+                new DebtAndLeasingFlowSource,
                 new ManualItemsSource,
             ],
             $app->make(ProjectionBuilder::class),
