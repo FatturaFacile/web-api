@@ -21,7 +21,7 @@ const CM_API = '/api/v1/cmms';
  * Builders of the CMMS tests (issue 202): an Italian company with an administrator, the dictionaries, a warehouse with 20 pieces of a spare part, and assets,
  * plans and work orders driven through the API.
  */
-function cmSetUp(object $test, string $role = 'admin'): void
+function cmmsSetUp(object $test, string $role = 'admin'): void
 {
     $test->seed(TranslationSeeder::class);
     (new CmmsTranslationsSeeder)->run();
