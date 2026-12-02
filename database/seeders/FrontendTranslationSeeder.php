@@ -45,6 +45,7 @@ use Database\Seeders\Translations\CuttingOptimizerTranslations;
 use Database\Seeders\Translations\DairyCheeseFrontendTranslations;
 use Database\Seeders\Translations\DataMigrationFrontendTranslations;
 use Database\Seeders\Translations\DataSovereigntyFrontendTranslations;
+use Database\Seeders\Translations\DebtAndLeasingFrontendTranslations;
 use Database\Seeders\Translations\DebtCollectionFrontendTranslations;
 use Database\Seeders\Translations\DistributionFrontendTranslations;
 use Database\Seeders\Translations\DownPaymentsFrontendTranslations;
@@ -298,6 +299,7 @@ class FrontendTranslationSeeder extends Seeder
             + AgentCommissionsFrontendTranslations::all($locale)
             + CollectionRemittancesFrontendTranslations::all($locale)
             + TransferPricingFrontendTranslations::all($locale)
+            + DebtAndLeasingFrontendTranslations::all($locale)
             + WithholdingRecipientsFrontendTranslations::all($locale)
             + CertifiedMailFrontendTranslations::all($locale)
             + PortalChatbotFrontendTranslations::all($locale)

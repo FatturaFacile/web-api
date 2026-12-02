@@ -66,6 +66,7 @@ return [
         'statutory_financials' => env('FEATURE_MODULE_STATUTORY_FINANCIALS'),
         'passenger_transport' => env('FEATURE_MODULE_PASSENGER_TRANSPORT'),
         'customer_satisfaction' => env('FEATURE_MODULE_CUSTOMER_SATISFACTION'),
+        'debt_and_leasing' => env('FEATURE_MODULE_DEBT_AND_LEASING'),
         'swiss_ebill' => env('FEATURE_MODULE_SWISS_EBILL'),
         'foreign_vat_refund' => env('FEATURE_MODULE_FOREIGN_VAT_REFUND'),
         'bonded_warehouses' => env('FEATURE_MODULE_BONDED_WAREHOUSES'),
