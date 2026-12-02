@@ -178,6 +178,45 @@ final class TimbratureFrontendTranslations
             'TIMBRATURE.AUDIT_LOG.ACTION_REJECTED' => ['Rifiuto', 'Ablehnung', 'Refus', 'Rejected', 'Rifiuto'],
             'TIMBRATURE.AUDIT_LOG.REASON' => ['Motivazione obbligatoria', 'Obligatorische Begründung', 'Motif obligatoire', 'Mandatory Reason', 'Motivazione obbligatoria'],
 
+            // Live team presence board (personnel office)
+            'TIMBRATURE.PRESENCE.TITLE' => ['Presenze in tempo reale', 'Live-Anwesenheit', 'Présence en direct', 'Live team presence', 'Presenze in tempo reale'],
+            'TIMBRATURE.PRESENCE.SUBTITLE' => ['Chi sta lavorando, è in pausa o è fuori, in base all’ultima timbratura.', 'Wer arbeitet, in der Pause oder abwesend ist, gemäss der letzten Stempelung.', 'Qui travaille, est en pause ou est absent, selon le dernier pointage.', 'Who is working, on a break or out, based on the last punch.', 'Chi sta lavorando, è in pausa o è fuori, in base all’ultima timbratura.'],
+            'TIMBRATURE.PRESENCE.STATE_WORKING' => ['Al lavoro', 'Arbeitet', 'Au travail', 'Working', 'Al lavoro'],
+            'TIMBRATURE.PRESENCE.STATE_BREAK' => ['In pausa', 'In der Pause', 'En pause', 'On break', 'In pausa'],
+            'TIMBRATURE.PRESENCE.STATE_OUT' => ['Fuori', 'Abwesend', 'Absent', 'Out', 'Fuori'],
+            'TIMBRATURE.PRESENCE.FILTER_STATE' => ['Stato', 'Status', 'Statut', 'State', 'Stato'],
+            'TIMBRATURE.PRESENCE.FILTER_DEPARTMENT' => ['Reparto', 'Abteilung', 'Département', 'Department', 'Reparto'],
+            'TIMBRATURE.PRESENCE.REFRESH' => ['Aggiorna', 'Aktualisieren', 'Actualiser', 'Refresh', 'Aggiorna'],
+            'TIMBRATURE.PRESENCE.COL_EMPLOYEE' => ['Dipendente', 'Mitarbeitende', 'Collaborateur', 'Employee', 'Dipendente'],
+            'TIMBRATURE.PRESENCE.COL_STATE' => ['Stato', 'Status', 'Statut', 'State', 'Stato'],
+            'TIMBRATURE.PRESENCE.COL_SINCE' => ['Dalle', 'Seit', 'Depuis', 'Since', 'Dalle'],
+            'TIMBRATURE.PRESENCE.COL_GEOFENCE' => ['Geofence', 'Geofence', 'Géorepérage', 'Geofence', 'Geofence'],
+            'TIMBRATURE.PRESENCE.COL_ACTIONS' => ['Azioni', 'Aktionen', 'Actions', 'Actions', 'Azioni'],
+            'TIMBRATURE.PRESENCE.GEOFENCE_INSIDE' => ['Nell’area', 'Im Bereich', 'Dans la zone', 'Inside', 'Nell’area'],
+            'TIMBRATURE.PRESENCE.GEOFENCE_OUTSIDE' => ['Fuori area', 'Ausserhalb', 'Hors zone', 'Outside', 'Fuori area'],
+            'TIMBRATURE.PRESENCE.ADD_PUNCH' => ['Aggiungi timbratura', 'Stempelung erfassen', 'Ajouter un pointage', 'Add punch', 'Aggiungi timbratura'],
+            'TIMBRATURE.PRESENCE.VIEW_AUDIT' => ['Registro audit', 'Audit-Protokoll', 'Journal d’audit', 'Audit log', 'Registro audit'],
+            'TIMBRATURE.PRESENCE.EMPTY' => ['Nessun dipendente da mostrare', 'Keine Mitarbeitenden anzuzeigen', 'Aucun collaborateur à afficher', 'No employees to show', 'Nessun dipendente da mostrare'],
+            'TIMBRATURE.PRESENCE.MSG_MANUAL_SAVED' => ['Timbratura manuale registrata nel registro audit', 'Manuelle Stempelung im Audit-Protokoll erfasst', 'Pointage manuel inscrit dans le journal d’audit', 'Manual punch recorded in the audit log', 'Timbratura manuale registrata nel registro audit'],
+
+            // Manual punch entry by the personnel office
+            'TIMBRATURE.MANUAL.TITLE' => ['Inserimento manuale di una timbratura', 'Manuelle Stempelung erfassen', 'Saisie manuelle d’un pointage', 'Manual punch entry', 'Inserimento manuale di una timbratura'],
+            'TIMBRATURE.MANUAL.SAVE' => ['Registra', 'Erfassen', 'Enregistrer', 'Record', 'Registra'],
+            'TIMBRATURE.MANUAL.EMPLOYEE' => ['Dipendente', 'Mitarbeitende', 'Collaborateur', 'Employee', 'Dipendente'],
+            'TIMBRATURE.MANUAL.WHEN' => ['Data e ora', 'Datum und Uhrzeit', 'Date et heure', 'Date and time', 'Data e ora'],
+            'TIMBRATURE.MANUAL.WHEN_HINT' => ['Nel fuso orario del tuo browser.', 'In der Zeitzone Ihres Browsers.', 'Dans le fuseau horaire de votre navigateur.', 'In the time zone of your browser.', 'Nel fuso orario del tuo browser.'],
+            'TIMBRATURE.MANUAL.REASON' => ['Motivazione', 'Begründung', 'Motif', 'Reason', 'Motivazione'],
+            'TIMBRATURE.MANUAL.REASON_HINT' => ['Obbligatoria (almeno 5 caratteri): viene scritta nel registro audit immutabile.', 'Pflicht (mindestens 5 Zeichen): wird im unveränderlichen Audit-Protokoll festgehalten.', 'Obligatoire (au moins 5 caractères) : inscrit dans le journal d’audit immuable.', 'Mandatory (at least 5 characters): written to the immutable audit log.', 'Obbligatoria (almeno 5 caratteri): viene scritta nel registro audit immutabile.'],
+
+            // Audit drawer
+            'TIMBRATURE.AUDIT_DRAWER.TITLE' => ['Registro audit', 'Audit-Protokoll', 'Journal d’audit', 'Audit trail', 'Registro audit'],
+            'TIMBRATURE.AUDIT_DRAWER.IMMUTABLE' => ['Il registro è di sola lettura: le voci non possono essere modificate né cancellate.', 'Das Protokoll ist schreibgeschützt: Einträge können weder geändert noch gelöscht werden.', 'Le journal est en lecture seule : les entrées ne peuvent être ni modifiées ni supprimées.', 'The log is read-only: entries can be neither changed nor deleted.', 'Il registro è di sola lettura: le voci non possono essere modificate né cancellate.'],
+            'TIMBRATURE.AUDIT_DRAWER.EMPTY' => ['Nessuna voce nel registro', 'Keine Einträge im Protokoll', 'Aucune entrée dans le journal', 'No entries in the log', 'Nessuna voce nel registro'],
+            'TIMBRATURE.AUDIT_DRAWER.WHEN' => ['Quando', 'Wann', 'Quand', 'When', 'Quando'],
+            'TIMBRATURE.AUDIT_DRAWER.ACTION' => ['Azione', 'Aktion', 'Action', 'Action', 'Azione'],
+            'TIMBRATURE.AUDIT_DRAWER.REASON' => ['Motivazione', 'Begründung', 'Motif', 'Reason', 'Motivazione'],
+            'TIMBRATURE.AUDIT_DRAWER.ORIGIN' => ['Origine (IP)', 'Herkunft (IP)', 'Origine (IP)', 'Origin (IP)', 'Origine (IP)'],
+
             // Settings Screen
             'TIMBRATURE.SETTINGS.TITLE' => ['Impostazioni Timbrature', 'Zeiterfassungs-Einstellungen', 'Paramètres de pointage', 'Attendance Settings', 'Impostazioni Rilevazione Presenze'],
             'TIMBRATURE.SETTINGS.DEFAULT_REGIME' => ['Regime legale predefinito (CH / IT)', 'Standard-Rechtsraum (CH / IT)', 'Régime légal par défaut (CH / IT)', 'Default Country Regime (CH / IT)', 'Regime normativo predefinito (IT / CH)'],

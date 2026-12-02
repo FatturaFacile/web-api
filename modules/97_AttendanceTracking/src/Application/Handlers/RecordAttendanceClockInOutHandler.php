@@ -16,6 +16,7 @@ use Modules\AttendanceTracking\Application\Services\TimeEntryAuditLogService;
 use Modules\AttendanceTracking\Domain\Enums\AuditLogAction;
 use Modules\AttendanceTracking\Domain\Enums\ClockEventType;
 use Modules\AttendanceTracking\Domain\Enums\GeofenceEnforcementMode;
+use Modules\AttendanceTracking\Domain\Enums\Jurisdiction;
 use Modules\AttendanceTracking\Domain\Enums\SecoRegime;
 use Modules\AttendanceTracking\Domain\Enums\TimeEntryStatus;
 use Modules\AttendanceTracking\Domain\Enums\TimesheetStatus;
@@ -82,8 +83,15 @@ final class RecordAttendanceClockInOutHandler
 
             $setting = $this->settings->get();
             $enforcementMode = $setting->geofence_enforcement_mode;
-            $match = $enforcementMode === GeofenceEnforcementMode::Disabled ? null : $this->geofenceOf($command);
-            $capturesPosition = $enforcementMode !== GeofenceEnforcementMode::Disabled && $command->workMode->capturesPosition();
+            // Italy (Art. 4 L. 300/1970, GDPR): the position of an employee is read at the punch only after the employee accepted the privacy notice.
+            // A terminal at a site reads no position of the person, so it needs no consent.
+            $positionConsented = $profile->jurisdiction !== Jurisdiction::Italy
+                || $profile->gps_consent_accepted_at !== null
+                || $command->terminalAtSite
+                || $command->isManualCorrection;
+            $trackingActive = $enforcementMode !== GeofenceEnforcementMode::Disabled;
+            $match = $trackingActive && ($positionConsented || $command->terminalAtSite) ? $this->geofenceOf($command) : null;
+            $capturesPosition = $trackingActive && $positionConsented && $command->workMode->capturesPosition();
 
             if (
                 $enforcementMode === GeofenceEnforcementMode::StrictBlock
@@ -92,6 +100,10 @@ final class RecordAttendanceClockInOutHandler
                 && $type !== ClockEventType::SimplifiedDailyEntry
                 && VirtualGeofenceSite::query()->where('is_active', true)->exists()
             ) {
+                if (! $positionConsented) {
+                    throw AttendanceException::because('gps_consent_required');
+                }
+
                 $verified = $match !== null && ($match->withinGeofence || $match->wifiMatched);
                 if (! $verified) {
                     throw AttendanceException::because('outside_geofence_blocked', [

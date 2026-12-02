@@ -6,14 +6,16 @@ namespace Modules\AttendanceTracking\Application\Services;
 
 use App\Contracts\PdfGenerator;
 use Modules\AttendanceTracking\Domain\Exceptions\AttendanceException;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Writer\XLSX\Writer;
 
 /**
- * Renders the audit report as CSV (UTF-8 with a byte order mark for spreadsheets), JSON or PDF. The column headings and the title come from the
+ * Renders the audit report as CSV (UTF-8 with a byte order mark for spreadsheets), Excel (XLSX), JSON or PDF. The column headings and the title come from the
  * attendance_tracking language file in the active language.
  */
 final class AuditReportRenderer
 {
-    public const array FORMATS = ['csv', 'json', 'pdf'];
+    public const array FORMATS = ['csv', 'xlsx', 'json', 'pdf'];
 
     public function __construct(private readonly PdfGenerator $pdf) {}
 
@@ -29,6 +31,7 @@ final class AuditReportRenderer
 
         return match ($format) {
             'csv' => ['content' => $this->csv($report), 'filename' => $base.'.csv', 'mime' => 'text/csv; charset=UTF-8'],
+            'xlsx' => ['content' => $this->xlsx($report), 'filename' => $base.'.xlsx', 'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
             'json' => ['content' => (string) json_encode($this->json($report), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'filename' => $base.'.json', 'mime' => 'application/json'],
             'pdf' => ['content' => $this->pdf->render('attendance::audit', $this->viewData($report)), 'filename' => $base.'.pdf', 'mime' => 'application/pdf'],
             default => throw AttendanceException::because('format_invalid'),
@@ -58,6 +61,7 @@ final class AuditReportRenderer
 
         return match ($format) {
             'csv' => ['content' => $this->csv($report), 'filename' => $base.'.csv', 'mime' => 'text/csv; charset=UTF-8'],
+            'xlsx' => ['content' => $this->xlsx($report), 'filename' => $base.'.xlsx', 'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
             'json' => ['content' => (string) json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'filename' => $base.'.json', 'mime' => 'application/json'],
             'pdf' => ['content' => $this->pdf->render('attendance::lul-export', $this->viewData($report) + ['month' => $report['month'], 'totals' => $report['totals']]), 'filename' => $base.'.pdf', 'mime' => 'application/pdf'],
             default => throw AttendanceException::because('format_invalid'),
@@ -86,6 +90,7 @@ final class AuditReportRenderer
 
         return match ($format) {
             'csv' => ['content' => $this->csv($report), 'filename' => $base.'.csv', 'mime' => 'text/csv; charset=UTF-8'],
+            'xlsx' => ['content' => $this->xlsx($report), 'filename' => $base.'.xlsx', 'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
             'json' => ['content' => (string) json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'filename' => $base.'.json', 'mime' => 'application/json'],
             'pdf' => ['content' => $this->pdf->render('attendance::seco-export', $this->viewData($report) + ['weeklyTotals' => $report['weekly_totals'], 'rectificationLog' => $report['rectification_log']]), 'filename' => $base.'.pdf', 'mime' => 'application/pdf'],
             default => throw AttendanceException::because('format_invalid'),
@@ -113,6 +118,44 @@ final class AuditReportRenderer
         rewind($stream);
         $content = (string) stream_get_contents($stream);
         fclose($stream);
+
+        return $content;
+    }
+
+    /**
+     * The same table as the CSV in an Excel workbook. A text cell that a spreadsheet could read as a formula is prefixed with an apostrophe.
+     *
+     * @param  array{columns: list<string>, rows: list<array<string, scalar|null>>}  $report
+     */
+    private function xlsx(array $report): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'att');
+
+        if ($path === false) {
+            throw AttendanceException::because('export_failed', [], 500);
+        }
+
+        $writer = new Writer;
+        $writer->openToFile($path);
+        $writer->addRow(Row::fromValues(array_map(fn (string $column): string => $this->label($column), $report['columns'])));
+
+        foreach ($report['rows'] as $row) {
+            $writer->addRow(Row::fromValues(array_map(static function (string $column) use ($row): float|int|string {
+                $value = $row[$column] ?? '';
+
+                if (is_int($value) || is_float($value)) {
+                    return $value;
+                }
+
+                $text = is_bool($value) ? ($value ? '1' : '0') : (string) $value;
+
+                return $text !== '' && str_contains('=+-@', $text[0]) ? "'".$text : $text;
+            }, $report['columns'])));
+        }
+
+        $writer->close();
+        $content = (string) file_get_contents($path);
+        @unlink($path);
 
         return $content;
     }
