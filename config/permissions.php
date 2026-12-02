@@ -790,6 +790,27 @@ return [
                 'write' => ['siem.write', 'siem.*'],
             ],
         ],
+        // Responsibility center accounting (Mod 226): cost / revenue / profit / investment centers, internal transfers, ROCE and ROI. Finance roles work the
+        // module; the read-only roles consult it. Single users can be granted responsibility_centers.view / .manage on the membership.
+        'responsibility_centers' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['responsibility_centers.view', 'responsibility_centers.manage', 'responsibility_centers.*'],
+                'write' => ['responsibility_centers.manage', 'responsibility_centers.*'],
+            ],
+        ],
+        // OECD transfer pricing and CH-IT intercompany management fees (Mod 226): agreements, benchmark corridors, cost plus runs, corridor monitor and the
+        // country file / benefit test dossier. Finance roles work the module; approving a run (TransferPricingPolicy::approve) needs owner / admin or
+        // tp_runs.approve, exporting the country file tp_country_file.export or write access.
+        'transfer_pricing' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['transfer_pricing.read', 'intercompany_agreements.manage', 'tp_runs.execute', 'tp_runs.approve', 'tp_benchmarks.manage', 'tp_country_file.export', 'transfer_pricing.*'],
+                'write' => ['intercompany_agreements.manage', 'tp_runs.execute', 'tp_runs.approve', 'tp_benchmarks.manage', 'transfer_pricing.*'],
+            ],
+        ],
         // Collection remittances (Mod 146): Ri.Ba. CBI, SEPA SDD / LSV+ / BDD, SBF invoice advance and factoring, direct debit mandates, bank credit lines
         // and unpaid returns. Finance roles work the whole module; the read-only roles consult it.
         'collection_remittances' => [
@@ -808,6 +829,35 @@ return [
             'grants' => [
                 'read' => ['bills_portfolio.read', 'bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
                 'write' => ['bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
+            ],
+        ],
+        // Corporate insurance and claims (Mod 225): policy register, insured assets, premium competence plan, year-end premium adjustment and claim
+        // dossiers. Finance roles work the whole module; the read-only roles consult it.
+        'corporate_insurance' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['corporate_insurance.read', 'corporate_insurance.write', 'corporate_insurance.*'],
+                'write' => ['corporate_insurance.write', 'corporate_insurance.*'],
+            ],
+        ],
+        // Debt, leasing and bank guarantees (Mod 147): loans and mortgages, leases (OIC 12 / IFRS 16 / FER 13), guarantees and the net financial position.
+        'debt_and_leasing' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['debt_and_leasing.read', 'debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+                'write' => ['debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+            ],
+        ],
+        // Strategic financial planning (Mod 228): multi-year three statement plans, scenarios, stress tests and covenant / Art. 2086 c.c. / Art. 725 CO monitoring.
+        // Finance roles work the whole module; the read-only roles consult it.
+        'strategic_financial_planning' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['strategic_financial_planning.read', 'strategic_financial_planning.write', 'strategic_financial_planning.*', 'treasury.*'],
+                'write' => ['strategic_financial_planning.write', 'strategic_financial_planning.*', 'treasury.*'],
             ],
         ],
         'nutrition_patient' => [

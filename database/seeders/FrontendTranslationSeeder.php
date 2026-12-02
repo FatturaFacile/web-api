@@ -34,6 +34,7 @@ use Database\Seeders\Translations\CollectionRemittancesFrontendTranslations;
 use Database\Seeders\Translations\ConsignmentStockTranslations;
 use Database\Seeders\Translations\CopilotFrontendTranslations;
 use Database\Seeders\Translations\CorporateConventionsFrontendTranslations;
+use Database\Seeders\Translations\CorporateInsuranceFrontendTranslations;
 use Database\Seeders\Translations\CpqConfiguratorFrontendTranslations;
 use Database\Seeders\Translations\CpqQuotesFrontendTranslations;
 use Database\Seeders\Translations\CrisisMonitoringFrontendTranslations;
@@ -46,6 +47,7 @@ use Database\Seeders\Translations\CuttingOptimizerTranslations;
 use Database\Seeders\Translations\DairyCheeseFrontendTranslations;
 use Database\Seeders\Translations\DataMigrationFrontendTranslations;
 use Database\Seeders\Translations\DataSovereigntyFrontendTranslations;
+use Database\Seeders\Translations\DebtAndLeasingFrontendTranslations;
 use Database\Seeders\Translations\DebtCollectionFrontendTranslations;
 use Database\Seeders\Translations\DistributionFrontendTranslations;
 use Database\Seeders\Translations\DownPaymentsFrontendTranslations;
@@ -66,6 +68,7 @@ use Database\Seeders\Translations\FixedAssetsFrontendTranslations;
 use Database\Seeders\Translations\ForeignVatRefundFrontendTranslations;
 use Database\Seeders\Translations\FranchiseNetworkFrontendTranslations;
 use Database\Seeders\Translations\FrenchFrontendTranslations;
+use Database\Seeders\Translations\FxHedgingTreasuryFrontendTranslations;
 use Database\Seeders\Translations\GapViewsFrontendTranslations;
 use Database\Seeders\Translations\GdoTradeTermsFrontendTranslations;
 use Database\Seeders\Translations\GeneralLedgerLocalizationFrontendTranslations;
@@ -159,6 +162,7 @@ use Database\Seeders\Translations\SrmFrontendTranslations;
 use Database\Seeders\Translations\StatisticalSurveysCatalogTranslations;
 use Database\Seeders\Translations\StatisticalSurveysUiFrontendTranslations;
 use Database\Seeders\Translations\StatutoryFinancialsFrontendTranslations;
+use Database\Seeders\Translations\StrategicFinancialPlanningFrontendTranslations;
 use Database\Seeders\Translations\SubcontractingFrontendTranslations;
 use Database\Seeders\Translations\SupplierAreaFrontendTranslations;
 use Database\Seeders\Translations\SupplierCatalogFrontendTranslations;
@@ -175,6 +179,7 @@ use Database\Seeders\Translations\TenantSecurityConfiguratorFrontendTranslations
 use Database\Seeders\Translations\TenderManagementFrontendTranslations;
 use Database\Seeders\Translations\TimbratureFrontendTranslations;
 use Database\Seeders\Translations\TimeTravelFrontendTranslations;
+use Database\Seeders\Translations\TransferPricingFrontendTranslations;
 use Database\Seeders\Translations\TreasuryBankingFrontendTranslations;
 use Database\Seeders\Translations\TreasuryF24CbiSddFrontendTranslations;
 use Database\Seeders\Translations\TreasuryIsoReconciliationFrontendTranslations;
@@ -298,6 +303,10 @@ class FrontendTranslationSeeder extends Seeder
             + AgentCommissionsFrontendTranslations::all($locale)
             + BillsPortfolioFrontendTranslations::all($locale)
             + CollectionRemittancesFrontendTranslations::all($locale)
+            + CorporateInsuranceFrontendTranslations::all($locale)
+            + TransferPricingFrontendTranslations::all($locale)
+            + DebtAndLeasingFrontendTranslations::all($locale)
+            + StrategicFinancialPlanningFrontendTranslations::all($locale)
             + WithholdingRecipientsFrontendTranslations::all($locale)
             + CertifiedMailFrontendTranslations::all($locale)
             + PortalChatbotFrontendTranslations::all($locale)
@@ -387,6 +396,7 @@ class FrontendTranslationSeeder extends Seeder
             + MultiBranchTranslations::all($locale)
             + JobCostAllocationTranslations::all($locale)
             + TaxPaymentTranslations::all($locale)
+            + FxHedgingTreasuryFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + QualityMaintenanceCatalogTranslations::all($locale)

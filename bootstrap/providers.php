@@ -43,6 +43,7 @@ use Modules\ConversationalPortalAiBot\Providers\ConversationalPortalAiBotService
 use Modules\Copilot\Providers\CopilotServiceProvider;
 use Modules\CorporateConventions\Providers\CorporateConventionsServiceProvider;
 use Modules\CorporateGroup\Providers\CorporateGroupServiceProvider;
+use Modules\CorporateInsurance\Providers\CorporateInsuranceServiceProvider;
 use Modules\CpqConfigurator\Providers\CpqConfiguratorServiceProvider;
 use Modules\CreditManagement\Providers\CreditManagementServiceProvider;
 use Modules\CrisisMonitoring\Providers\CrisisMonitoringServiceProvider;
@@ -55,6 +56,7 @@ use Modules\DangerousGoods\Providers\DangerousGoodsServiceProvider;
 use Modules\DataExport\Providers\DataExportServiceProvider;
 use Modules\DataMigration\Providers\DataMigrationServiceProvider;
 use Modules\DataResidency\Providers\DataResidencyServiceProvider;
+use Modules\DebtAndLeasing\Providers\DebtAndLeasingServiceProvider;
 use Modules\DebtCollection\Providers\DebtCollectionServiceProvider;
 use Modules\DigitalPreservation\Providers\DigitalPreservationServiceProvider;
 use Modules\Distribution\Providers\DistributionServiceProvider;
@@ -77,6 +79,7 @@ use Modules\Fleet\Providers\FleetServiceProvider;
 use Modules\Forecasting\Providers\ForecastingServiceProvider;
 use Modules\ForeignVatRefund\Providers\ForeignVatRefundServiceProvider;
 use Modules\FranchiseNetwork\Providers\FranchiseNetworkServiceProvider;
+use Modules\FxHedgingTreasury\Providers\FxHedgingTreasuryServiceProvider;
 use Modules\GdoTradeTerms\Providers\GdoTradeTermsServiceProvider;
 use Modules\GeneralLedger\Providers\GeneralLedgerServiceProvider;
 use Modules\Governance\Providers\GovernanceServiceProvider;
@@ -149,6 +152,7 @@ use Modules\SoftwareMspOperations\Providers\SoftwareMspOperationsServiceProvider
 use Modules\SolarOm\Providers\SolarOmServiceProvider;
 use Modules\StatisticalSurveys\Providers\StatisticalSurveysServiceProvider;
 use Modules\StatutoryFinancials\Providers\StatutoryFinancialsServiceProvider;
+use Modules\StrategicFinancialPlanning\Providers\StrategicFinancialPlanningServiceProvider;
 use Modules\Subcontracting\Providers\SubcontractingServiceProvider;
 use Modules\SubscriptionBilling\Providers\SubscriptionBillingServiceProvider;
 use Modules\SupplierCatalog\Providers\SupplierCatalogServiceProvider;
@@ -161,6 +165,7 @@ use Modules\TalentLearning\Providers\TalentLearningServiceProvider;
 use Modules\TaxPaymentCompliance\Providers\TaxPaymentComplianceServiceProvider;
 use Modules\TenderManagement\Providers\TenderManagementServiceProvider;
 use Modules\TimeTravel\Providers\TimeTravelServiceProvider;
+use Modules\TransferPricing\Providers\TransferPricingServiceProvider;
 use Modules\Transportation\Providers\TransportationServiceProvider;
 use Modules\TravelExpense\Providers\TravelExpenseServiceProvider;
 use Modules\Treasury\Currency\Providers\CurrencyServiceProvider;
@@ -312,6 +317,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    CorporateInsuranceServiceProvider::class,
     QualityInspectionServiceProvider::class,
     UniversalBankStatementImporterServiceProvider::class,
     CmmsServiceProvider::class,
@@ -335,6 +341,10 @@ return [
     DynamicMultiCurrencyPricingServiceProvider::class,
     CollectionRemittancesServiceProvider::class,
     BillsPortfolioServiceProvider::class,
+    TransferPricingServiceProvider::class,
+    DebtAndLeasingServiceProvider::class,
+    FxHedgingTreasuryServiceProvider::class,
+    StrategicFinancialPlanningServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,
