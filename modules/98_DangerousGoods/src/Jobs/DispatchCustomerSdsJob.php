@@ -26,10 +26,11 @@ final class DispatchCustomerSdsJob implements ShouldQueue
 
     public int $tries = 3;
 
-    /** The ledger row is written inside the transaction of the document: the mail leaves only once it is committed. */
-    public bool $afterCommit = true;
-
-    public function __construct(public readonly string $deliveryId, public readonly string $tenantId) {}
+    public function __construct(public readonly string $deliveryId, public readonly string $tenantId)
+    {
+        // The ledger row is written inside the transaction of the document: the mail leaves only once it is committed.
+        $this->afterCommit = true;
+    }
 
     public function handle(ReachOpchimSdsDispatchService $dispatcher, TenantContext $context): void
     {
