@@ -150,6 +150,7 @@ use Modules\SoftwareMspOperations\Providers\SoftwareMspOperationsServiceProvider
 use Modules\SolarOm\Providers\SolarOmServiceProvider;
 use Modules\StatisticalSurveys\Providers\StatisticalSurveysServiceProvider;
 use Modules\StatutoryFinancials\Providers\StatutoryFinancialsServiceProvider;
+use Modules\StrategicFinancialPlanning\Providers\StrategicFinancialPlanningServiceProvider;
 use Modules\Subcontracting\Providers\SubcontractingServiceProvider;
 use Modules\SubscriptionBilling\Providers\SubscriptionBillingServiceProvider;
 use Modules\SupplierCatalog\Providers\SupplierCatalogServiceProvider;
@@ -339,6 +340,7 @@ return [
     TransferPricingServiceProvider::class,
     DebtAndLeasingServiceProvider::class,
     FxHedgingTreasuryServiceProvider::class,
+    StrategicFinancialPlanningServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

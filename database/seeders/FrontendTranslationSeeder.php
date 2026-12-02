@@ -160,6 +160,7 @@ use Database\Seeders\Translations\SrmFrontendTranslations;
 use Database\Seeders\Translations\StatisticalSurveysCatalogTranslations;
 use Database\Seeders\Translations\StatisticalSurveysUiFrontendTranslations;
 use Database\Seeders\Translations\StatutoryFinancialsFrontendTranslations;
+use Database\Seeders\Translations\StrategicFinancialPlanningFrontendTranslations;
 use Database\Seeders\Translations\SubcontractingFrontendTranslations;
 use Database\Seeders\Translations\SupplierAreaFrontendTranslations;
 use Database\Seeders\Translations\SupplierCatalogFrontendTranslations;
@@ -301,6 +302,7 @@ class FrontendTranslationSeeder extends Seeder
             + CollectionRemittancesFrontendTranslations::all($locale)
             + TransferPricingFrontendTranslations::all($locale)
             + DebtAndLeasingFrontendTranslations::all($locale)
+            + StrategicFinancialPlanningFrontendTranslations::all($locale)
             + WithholdingRecipientsFrontendTranslations::all($locale)
             + CertifiedMailFrontendTranslations::all($locale)
             + PortalChatbotFrontendTranslations::all($locale)
