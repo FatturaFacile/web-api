@@ -31,6 +31,7 @@ use Modules\CertifiedMailNlpGateway\Providers\CertifiedMailNlpGatewayServiceProv
 use Modules\Childcare\Providers\ChildcareServiceProvider;
 use Modules\Cmms\Providers\CmmsServiceProvider;
 use Modules\Collaboration\Providers\CollaborationServiceProvider;
+use Modules\CollectionRemittances\Providers\CollectionRemittancesServiceProvider;
 use Modules\Communication\Providers\CommunicationServiceProvider;
 use Modules\Configurator\Providers\ConfiguratorServiceProvider;
 use Modules\ConsignmentStock\Providers\ConsignmentStockServiceProvider;
@@ -106,7 +107,6 @@ use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
 use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
 use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
-use Modules\CollectionRemittances\Providers\CollectionRemittancesServiceProvider;
 use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
@@ -148,6 +148,7 @@ use Modules\SoftwareMspOperations\Providers\SoftwareMspOperationsServiceProvider
 use Modules\SolarOm\Providers\SolarOmServiceProvider;
 use Modules\StatisticalSurveys\Providers\StatisticalSurveysServiceProvider;
 use Modules\StatutoryFinancials\Providers\StatutoryFinancialsServiceProvider;
+use Modules\StrategicFinancialPlanning\Providers\StrategicFinancialPlanningServiceProvider;
 use Modules\Subcontracting\Providers\SubcontractingServiceProvider;
 use Modules\SubscriptionBilling\Providers\SubscriptionBillingServiceProvider;
 use Modules\SupplierCatalog\Providers\SupplierCatalogServiceProvider;
@@ -333,6 +334,7 @@ return [
     TaxPaymentComplianceServiceProvider::class,
     DynamicMultiCurrencyPricingServiceProvider::class,
     CollectionRemittancesServiceProvider::class,
+    StrategicFinancialPlanningServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,
