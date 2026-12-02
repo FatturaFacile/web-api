@@ -79581,4 +79581,4 @@ INSERT INTO migrations VALUES(582,'2028_01_26_000100_create_fx_hedging_treasury_
 INSERT INTO migrations VALUES(583,'2028_02_13_000100_create_corporate_insurance_mod225_tables',2);
 INSERT INTO migrations VALUES(584,'2028_02_13_000100_create_debt_and_leasing_mod147_tables',2);
 INSERT INTO migrations VALUES(585,'2028_02_13_000100_create_strategic_financial_planning_mod228_tables',2);
-INSERT INTO migrations VALUES(586,'2028_02_13_000100_create_bills_portfolio_mod229_tables',16);
+INSERT INTO migrations VALUES(586,'2028_02_13_000100_create_bills_portfolio_mod229_tables',2);

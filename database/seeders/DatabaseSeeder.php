@@ -231,6 +231,7 @@ class DatabaseSeeder extends Seeder
             DefaultRoundingProfilesSeeder::class,
             FxHedgingReferenceDataSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
+            IndustrialCostDriverSeeder::class,
             ClmClauseTemplateSeeder::class,
             PagoPaEbillHubDemoSeeder::class,
         ]);
