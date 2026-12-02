@@ -6,7 +6,11 @@ namespace Modules\MultiCountryTaxEngine\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon $validated_at
+ */
 final class ViesUidValidationLog extends Model
 {
     use HasUuids;

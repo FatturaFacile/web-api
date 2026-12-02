@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property Carbon|null $fiscal_verified_at
+ * @property Carbon|null $ipa_verified_at
  * @property string|null $ebill_recipient_id
  * @property string $ebill_status
  * @property string|null $ebill_channel_type

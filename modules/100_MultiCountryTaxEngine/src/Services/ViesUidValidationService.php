@@ -30,7 +30,7 @@ final class ViesUidValidationService
                 'source' => 'CACHE',
                 'trader_name' => $cached->trader_name,
                 'consultation_number' => $cached->consultation_number,
-                'validated_at' => $cached->validated_at?->toIso8601String(),
+                'validated_at' => $cached->validated_at->toIso8601String(),
             ];
         }
 
