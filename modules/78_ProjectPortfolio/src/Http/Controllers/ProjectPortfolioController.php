@@ -12,7 +12,9 @@ use Modules\ProjectPortfolio\Commands\CreateProjectFromTemplateCommand;
 use Modules\ProjectPortfolio\Commands\DeleteProjectCommand;
 use Modules\ProjectPortfolio\Commands\RecalculateCriticalPathCommand;
 use Modules\ProjectPortfolio\Commands\UpdateProjectCommand;
+use Modules\ProjectPortfolio\Http\Requests\InstantiateTemplateRequest;
 use Modules\ProjectPortfolio\Http\Requests\StoreProjectRequest;
+use Modules\ProjectPortfolio\Http\Requests\UpdateProjectRequest;
 use Modules\ProjectPortfolio\Http\Resources\ProjectBaselineResource;
 use Modules\ProjectPortfolio\Http\Resources\ProjectResource;
 use Modules\ProjectPortfolio\Http\Resources\TaskDependencyResource;
@@ -50,9 +52,8 @@ final class ProjectPortfolioController extends Controller
 
     public function store(StoreProjectRequest $request, CreateProjectCommand $command): JsonResponse
     {
-        $data = $request->validated();
-        $data['tenant_id'] = $request->user()?->tenant_id;
-        $project = $command->handle($data);
+        // The tenant comes from the active tenant context (BelongsToTenant), never from the payload or the user row.
+        $project = $command->handle($request->validated());
 
         return response()->json([
             'success' => true,
@@ -77,9 +78,9 @@ final class ProjectPortfolioController extends Controller
         ]);
     }
 
-    public function update(Request $request, Project $project, UpdateProjectCommand $command): JsonResponse
+    public function update(UpdateProjectRequest $request, Project $project, UpdateProjectCommand $command): JsonResponse
     {
-        $updated = $command->handle($project, $request->all());
+        $updated = $command->handle($project, $request->validated());
 
         return response()->json([
             'success' => true,
@@ -100,11 +101,13 @@ final class ProjectPortfolioController extends Controller
     }
 
     public function instantiateTemplate(
-        Request $request,
+        InstantiateTemplateRequest $request,
         Project $template,
         CreateProjectFromTemplateCommand $command,
     ): JsonResponse {
-        $project = $command->handle($template, $request->all());
+        abort_unless($template->is_template, 404);
+
+        $project = $command->handle($template, $request->validated());
 
         return response()->json([
             'success' => true,

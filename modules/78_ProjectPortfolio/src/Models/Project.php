@@ -12,6 +12,7 @@ use Modules\ProjectPortfolio\Enums\BillingModel;
 use Modules\ProjectPortfolio\Enums\PaDocumentType;
 use Modules\ProjectPortfolio\Enums\ProjectStatus;
 use Modules\ProjectPortfolio\Enums\ProjectType;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final class Project extends BaseEnterpriseModel
 {
@@ -68,6 +69,17 @@ final class Project extends BaseEnterpriseModel
             'planned_revenue' => 'decimal:2',
             'percent_complete' => 'decimal:2',
         ];
+    }
+
+    /**
+     * A WBS node, dependency or baseline of another project is not reachable through this project, even inside the
+     * same tenant: the route would otherwise act on a record the URL does not name.
+     */
+    public function ensureOwns(WbsNode|TaskDependency|ProjectBaseline $child): void
+    {
+        if ((string) $child->project_id !== (string) $this->id) {
+            throw new NotFoundHttpException;
+        }
     }
 
     /** @return HasMany<WbsNode, $this> */

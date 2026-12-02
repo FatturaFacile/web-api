@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Modules\ProjectPortfolio\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\ProjectPortfolio\Commands\CreateOrUpdateWbsNodeCommand;
 use Modules\ProjectPortfolio\Commands\DeleteWbsNodeCommand;
 use Modules\ProjectPortfolio\Commands\MoveOrReorderWbsNodeCommand;
+use Modules\ProjectPortfolio\Http\Requests\MoveWbsNodeRequest;
 use Modules\ProjectPortfolio\Http\Requests\StoreWbsNodeRequest;
+use Modules\ProjectPortfolio\Http\Requests\UpdateWbsNodeRequest;
 use Modules\ProjectPortfolio\Http\Resources\WbsNodeResource;
 use Modules\ProjectPortfolio\Models\Project;
 use Modules\ProjectPortfolio\Models\WbsNode;
@@ -32,12 +33,14 @@ final class WbsNodeController extends Controller
     }
 
     public function update(
-        Request $request,
+        UpdateWbsNodeRequest $request,
         Project $project,
         WbsNode $node,
         CreateOrUpdateWbsNodeCommand $command,
     ): JsonResponse {
-        $updated = $command->handle($project, $request->all(), $node);
+        $project->ensureOwns($node);
+
+        $updated = $command->handle($project, $request->validated(), $node);
 
         return response()->json([
             'success' => true,
@@ -47,16 +50,18 @@ final class WbsNodeController extends Controller
     }
 
     public function move(
-        Request $request,
+        MoveWbsNodeRequest $request,
         Project $project,
         WbsNode $node,
         MoveOrReorderWbsNodeCommand $command,
     ): JsonResponse {
+        $project->ensureOwns($node);
+
         $moved = $command->handle(
             $project,
             $node,
-            $request->input('parent_node_id'),
-            (int) $request->input('sort_order', $node->sort_order),
+            $request->validated('parent_node_id'),
+            (int) $request->validated('sort_order', $node->sort_order),
         );
 
         return response()->json([
@@ -68,6 +73,8 @@ final class WbsNodeController extends Controller
 
     public function destroy(Project $project, WbsNode $node, DeleteWbsNodeCommand $command): JsonResponse
     {
+        $project->ensureOwns($node);
+
         $command->handle($project, $node);
 
         return response()->json([
