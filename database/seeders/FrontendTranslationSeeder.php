@@ -65,6 +65,7 @@ use Database\Seeders\Translations\HelpdeskSlaFrontendTranslations;
 use Database\Seeders\Translations\HrAtsFrontendTranslations;
 use Database\Seeders\Translations\HseFrontendTranslations;
 use Database\Seeders\Translations\IdentityFrontendTranslations;
+use Database\Seeders\Translations\IndustrialCostAccountingFrontendTranslations;
 use Database\Seeders\Translations\IndustrialLaundryFrontendTranslations;
 use Database\Seeders\Translations\IntercompanyFrontendTranslations;
 use Database\Seeders\Translations\InventoryCountingFrontendTranslations;
@@ -300,7 +301,8 @@ class FrontendTranslationSeeder extends Seeder
             + TimeTravelFrontendTranslations::all($locale)
             + LocalizationFrontendTranslations::all($locale)
             + LocalizationStatutoryTranslations::all($locale)
-            + LotSerialTraceabilityFrontendTranslations::all($locale);
+            + LotSerialTraceabilityFrontendTranslations::all($locale)
+            + IndustrialCostAccountingFrontendTranslations::all($locale);
     }
 
     /**

@@ -672,6 +672,16 @@ return [
                 'write' => ['nutrition.write', 'nutrition.*'],
             ],
         ],
+        // Advanced industrial cost accounting (Mod 148): controllers and finance run the BAB allocation, the ABC costing and the inventory valuation;
+        // production and operations managers read the results and maintain the drivers.
+        'industrial_costing' => [
+            'read' => [...$financeReaders, 'operations_manager', 'production'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['industrial_costing.read', 'industrial_costing.write', 'industrial_costing.*'],
+                'write' => ['industrial_costing.write', 'industrial_costing.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],

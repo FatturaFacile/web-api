@@ -76,6 +76,7 @@ use Modules\HealthExpenses\Providers\HealthExpensesServiceProvider;
 use Modules\Hospitality\Providers\HospitalityServiceProvider;
 use Modules\Hse\Providers\HseServiceProvider;
 use Modules\HumanResources\Providers\HumanResourcesServiceProvider;
+use Modules\IndustrialCostAccounting\Providers\IndustrialCostAccountingServiceProvider;
 use Modules\IndustrialLaundry\Providers\IndustrialLaundryServiceProvider;
 use Modules\Integrations\Providers\IntegrationsServiceProvider;
 use Modules\Intercompany\Providers\IntercompanyServiceProvider;
@@ -280,6 +281,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    IndustrialCostAccountingServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SolarOmServiceProvider::class,
     PoolWellnessServiceProvider::class,
