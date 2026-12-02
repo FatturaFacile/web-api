@@ -20,7 +20,7 @@ if ($files === []) {
     exit(0);
 }
 
-$command = escapeshellarg(PHP_BINARY).' vendor/bin/phpstan analyse --memory-limit=2G --no-progress '
+$command = escapeshellarg(PHP_BINARY).' -d memory_limit=-1 vendor/bin/phpstan analyse --memory-limit=-1 --no-progress '
     .implode(' ', array_map('escapeshellarg', $files));
 
 passthru($command, $exitCode);

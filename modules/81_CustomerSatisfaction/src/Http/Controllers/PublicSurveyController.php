@@ -118,6 +118,19 @@ final class PublicSurveyController extends Controller
         return $this->successResponse(new SurveyResponseResource($response), __('customer_satisfaction.messages.feedback_recorded'));
     }
 
+    #[OA\Get(
+        path: '/api/v1/public/surveys/{token}/opt-out',
+        operationId: 'customerSatisfactionPublicOptOutGet',
+        summary: 'Stop receiving satisfaction surveys (link in the mail)',
+        security: [],
+        tags: ['Customer Satisfaction Public'],
+        parameters: [
+            new OA\Parameter(name: 'token', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Opted out'),
+        ]
+    )]
     #[OA\Post(path: '/api/v1/public/surveys/{token}/opt-out', operationId: 'customerSatisfactionPublicOptOut', summary: 'Stop receiving satisfaction surveys', tags: ['Customer Satisfaction Public'], parameters: [new OA\Parameter(name: 'token', in: 'path', required: true, schema: new OA\Schema(type: 'string'))], responses: [new OA\Response(response: 200, description: 'Opted out')])]
     public function optOut(NoInputRequest $request, string $token): JsonResponse
     {

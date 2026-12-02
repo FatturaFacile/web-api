@@ -9,6 +9,7 @@ use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Modules\MultiBranch\Concerns\BelongsToBranch;
 
 /**
  * @property Carbon $date
@@ -21,6 +22,8 @@ use Illuminate\Support\Carbon;
  */
 final class SalesOrder extends BaseEnterpriseModel
 {
+    use BelongsToBranch;
+
     protected $table = 'sales_orders';
 
     protected function casts(): array

@@ -3,13 +3,14 @@
 declare(strict_types=1);
 
 use App\Models\Contact;
-use App\Models\DeliveryNote;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
 use Modules\Inventory\Contracts\DoubleEntryMovementServiceInterface;
 use Modules\Inventory\DTOs\StockTransferDTO;
 use Modules\Inventory\Exceptions\StockRuleViolation;
@@ -19,6 +20,7 @@ use Modules\Inventory\Models\WarehouseBin;
 use Modules\Inventory\Models\WarehouseRack;
 use Modules\Inventory\Models\WarehouseZone;
 use Modules\Inventory\Services\LotTraceabilityService;
+use Modules\Invoicing\Models\SalesDeliveryNote;
 
 require_once __DIR__.'/Wms/wms_fixtures.php';
 
@@ -32,12 +34,13 @@ beforeEach(function (): void {
 });
 
 test('bidirectional DAG genealogy resolves multi-level upstream and downstream lineage in under 2 seconds', function (): void {
-    $supplier = Contact::factory()->forTenant($this->tenant)->create(['name' => 'Acciaieria Milano Srl', 'contact_type' => 'supplier']);
-    $customer = Contact::factory()->forTenant($this->tenant)->create(['name' => 'Ospedale San Marco', 'contact_type' => 'customer']);
+    $supplier = Contact::factory()->state(['tenant_id' => $this->tenant->id])->create(['company_name' => 'Acciaieria Milano Srl', 'type' => 'supplier']);
+    $customer = Contact::factory()->state(['tenant_id' => $this->tenant->id])->create(['company_name' => 'Ospedale San Marco', 'type' => 'customer']);
 
     $rawItem = logisticsItem(['sku' => 'RAW-STEEL-01', 'tracking_type' => 'lot']);
     $subItem = logisticsItem(['sku' => 'SUB-VALVE-01', 'tracking_type' => 'lot']);
-    $finItem = logisticsItem(['sku' => 'FIN-PUMP-01', 'tracking_type' => 'serial']);
+    $finProduct = Product::factory()->create(['tenant_id' => $this->tenant->id, 'sku' => 'FIN-PUMP-01', 'name' => 'Pump']);
+    $finItem = logisticsItem(['sku' => 'FIN-PUMP-01', 'tracking_type' => 'serial', 'product_id' => $finProduct->id]);
 
     $rawLot = logisticsLot($rawItem, ['lot_number' => 'RAW-2026-A', 'supplier_id' => $supplier->id, 'supplier_lot_number' => 'SUP-991']);
     $subLot = logisticsLot($subItem, ['lot_number' => 'SUB-2026-B', 'lot_level' => 'semi_finished']);
@@ -58,7 +61,7 @@ test('bidirectional DAG genealogy resolves multi-level upstream and downstream l
         'customer_id' => $customer->id,
     ]);
 
-    $ddt = DeliveryNote::factory()->forTenant($this->tenant)->for($customer, 'contact')->create(['ddt_number' => 'DDT-2026-500']);
+    $ddt = SalesDeliveryNote::factory()->create(['tenant_id' => $this->tenant->id, 'contact_id' => $customer->id, 'ddt_number' => 'DDT-2026-500']);
     DB::table('delivery_note_items')->insert([
         'id' => (string) Str::uuid7(),
         'tenant_id' => $this->tenant->id,
@@ -215,27 +218,21 @@ test('CoA upload/download, warranty lookup/update, and recall dossier PDF/CSV ex
 });
 
 test('RBAC denies precautionary block and recall actions when member lacks permissions', function (): void {
-    $restrictedUser = User::factory()->create(['current_tenant_id' => $this->tenant->id]);
-    DB::table('tenant_user')->insert([
-        'tenant_id' => $this->tenant->id,
-        'user_id' => $restrictedUser->id,
-        'role' => 'viewer',
-        'permissions' => json_encode(['inventory.lots.view']),
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
+    $restrictedUser = User::factory()->create();
+    $restrictedUser->tenants()->attach($this->tenant->id, ['id' => (string) Str::uuid(), 'role' => 'viewer', 'permissions' => json_encode(['inventory.lots.view'])]);
 
     $item = logisticsItem(['tracking_type' => 'lot']);
     $lot = logisticsLot($item, ['lot_number' => 'RBAC-LOT-01']);
+    Sanctum::actingAs($restrictedUser);
 
-    $this->actingAs($restrictedUser)
+    $this
         ->postJson("/api/v1/inventory/lots/{$lot->id}/block", [
             'reason' => 'Unauthorized block attempt',
             'compliance_status' => 'blocked',
         ])
         ->assertForbidden();
 
-    $this->actingAs($restrictedUser)
+    $this
         ->getJson("/api/v1/inventory/lots/{$lot->id}/recall")
         ->assertForbidden();
 });

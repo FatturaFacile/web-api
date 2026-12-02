@@ -77,7 +77,7 @@ final class WaiverService
             'signed' => $ticket->waiver !== null,
             'waiver' => [
                 'version_id' => $version,
-                'locale' => $template?->locale ?? $locale,
+                'locale' => $template->locale ?? $locale,
                 'template' => [
                     'title' => $template->title ?? '',
                     'body_html_paragraphs' => $template->paragraphs ?? [],

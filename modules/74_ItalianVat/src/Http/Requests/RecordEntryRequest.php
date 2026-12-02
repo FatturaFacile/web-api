@@ -43,6 +43,8 @@ final class RecordEntryRequest extends FormRequest
             'apply_pro_rata' => ['nullable', 'boolean'],
             'deduction_percentage' => ['nullable', 'numeric', 'between:0,100'],
             'non_deductible_reason' => ['nullable', Rule::in(['pro_rata', 'art_19_bis_1', 'other'])],
+            'branch_id' => ['nullable', 'uuid', Rule::exists('company_branch_locations', 'id')->where(fn ($query) => $query->where('tenant_id', $tenantId))],
+            'separate_vat_activity_art36_id' => ['nullable', 'uuid', Rule::exists('separate_vat_activities_art36', 'id')->where(fn ($query) => $query->where('tenant_id', $tenantId))],
             'source_type' => ['nullable', 'string', 'max:40'],
             'source_id' => ['nullable', 'uuid'],
             'notes' => ['nullable', 'string', 'max:2000'],

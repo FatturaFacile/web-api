@@ -59,10 +59,9 @@ final class SelfInvoiceXmlValidator
         }
 
         $congruity = $this->congruityValidator->validate($xml, $tenantId);
-        if (! $congruity->isValid()) {
-            foreach ($congruity->errors() as $err) {
-                $errors[] = $err->message;
-            }
+        foreach ($congruity->errors as $issue) {
+            // Issues carry a stable code (official SDI code where one exists) and the XML path, not rendered text.
+            $errors[] = $issue['path'] !== '' ? $issue['code'].' ('.$issue['path'].')' : $issue['code'];
         }
 
         return [

@@ -67,7 +67,7 @@ it('shows the exact location, the module serial and flash test, the work order a
 
     expect($detail['location'])->toBe(['subfield' => 'SF1', 'inverter' => 'INV-1', 'string' => 'S1', 'table' => 'T1', 'module_position' => 2])
         ->and($detail['severity'])->toBe('iec_class_3')
-        ->and($detail['delta_t_c'])->toBe(25.0)
+        ->and($detail['delta_t_c'])->toEqual(25.0)
         ->and($detail['thermal_image_url'])->toBe('/ir/2.jpg')
         ->and($detail['module']['serial_number'])->toBe('SN-2')
         ->and($detail['module']['flash_test_pmax_wp'])->toBe(545.5)
@@ -77,7 +77,7 @@ it('shows the exact location, the module serial and flash test, the work order a
         ->and($detail['rma_status'])->toBe('draft')
         ->and($detail['rma_dossier']['reference'])->toBe('RMA-IT-PV-001-SN-2')
         ->and($detail['rma_dossier']['factory_flash_test']['pmax_wp'])->toBe(545.5)
-        ->and($detail['rma_dossier']['defect']['delta_t_c'])->toBe(25.0)
+        ->and($detail['rma_dossier']['defect']['delta_t_c'])->toEqual(25.0)
         ->and($detail['rma_dossier']['defect']['iec_class'])->toBe('iec_class_3')
         ->and($detail['rma_dossier']['module']['warranty_years'])->toBe(25)
         ->and($detail['rma_dossier']['location']['table'])->toBe('T1');

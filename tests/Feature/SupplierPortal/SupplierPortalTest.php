@@ -24,6 +24,7 @@ use Modules\SupplierPortal\Models\SupplierDocumentSubmission;
 use Modules\SupplierPortal\Models\SupplierOnboarding;
 use Modules\SupplierPortal\Services\SupplierPortalAccessService;
 use Modules\SupplierPortal\Services\TaxIdentifierValidator;
+use Modules\SupplierPortal\Support\SupplierDocumentCatalogue;
 
 uses(RefreshDatabase::class);
 
@@ -118,7 +119,7 @@ test('tax identifiers: Italian partita IVA and Swiss UID are checked for format 
 test('a supplier goes from invitation to approval, and the approval is gated on documents and qualification', function (): void {
     $supplier = spSupplier($this->tenant);
 
-    supplierPortalActAs($this->buyer, $this->tenant)->postJson('/api/v1/supplier-portal/document-requirements/seed-defaults')->assertOk()->assertJsonPath('created', 10);
+    supplierPortalActAs($this->buyer, $this->tenant)->postJson('/api/v1/supplier-portal/document-requirements/seed-defaults')->assertOk()->assertJsonPath('created', count(SupplierDocumentCatalogue::all()));
     $this->postJson('/api/v1/supplier-portal/document-requirements/seed-defaults')->assertOk()->assertJsonPath('created', 0);
 
     [$onboarding, $token] = spInvite($this->tenant, $this->buyer, $supplier);
@@ -129,7 +130,7 @@ test('a supplier goes from invitation to approval, and the approval is gated on 
     supplierPortalActAs($this->buyer, $this->tenant)->postJson('/api/v1/supplier-portal/onboardings', ['supplier_id' => $supplier->id, 'country' => 'IT'])->assertUnprocessable();
 
     $requirements = spRequirementIds($token);
-    expect($requirements)->toHaveCount(7)->toHaveKeys(['DURC', 'VISURA_CAMERALE', 'ANTIMAFIA', 'INSURANCE_RC', 'ISO_9001'])->not->toHaveKey('UID_EXTRACT');
+    expect($requirements)->toHaveCount(11)->toHaveKeys(['DURC', 'VISURA_CAMERALE', 'ANTIMAFIA', 'INSURANCE_RC', 'ISO_9001'])->not->toHaveKey('UID_EXTRACT');
 
     $registration = ['legal_name' => 'Fornitore Spa', 'country' => 'IT', 'vat_number' => '00743110157', 'address_line' => 'Via Roma 1', 'postal_code' => '20100', 'city' => 'Milano', 'contact_name' => 'Giulia Bianchi', 'contact_email' => 'giulia@fornitore.it'];
     spPortal($token)->postJson('/api/v1/supplier-self-service/registration', [...$registration, 'vat_number' => '00743110158'])->assertUnprocessable()->assertJsonValidationErrors('vat_number');

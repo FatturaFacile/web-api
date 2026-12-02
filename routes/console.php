@@ -22,6 +22,7 @@ use Modules\Associations\Jobs\SendFeeRemindersJob;
 use Modules\Associations\Jobs\SendRenewalRemindersJob;
 use Modules\Associations\Jobs\SendVolunteerAlertsJob;
 use Modules\Communication\Jobs\ProcessDueCampaignsJob;
+use Modules\Contracts\Jobs\CheckContractDeadlinesAndObligationsJob;
 use Modules\Contracts\Jobs\ExpireSignatureRequestsJob;
 use Modules\Contracts\Jobs\ProcessContractDeadlinesJob;
 use Modules\CRM\Jobs\SendCrmActivityRemindersJob;
@@ -30,6 +31,7 @@ use Modules\Distribution\Jobs\RunDistributionPlanningJob;
 use Modules\Documents\Jobs\AnchorPreservationChainJob;
 use Modules\Documents\Jobs\ApplyDocumentRetentionJob;
 use Modules\DocumentTrust\Jobs\VerifyPreservationPackagesJob;
+use Modules\DynamicMultiCurrencyPricing\Jobs\EvaluateFxCorridorsJob;
 use Modules\ElectronicSignature\Jobs\ProcessSignatureLifecycleJob;
 use Modules\Facility\Jobs\GenerateFacilityInspectionsJob;
 use Modules\Facility\Jobs\ReleaseNoShowBookingsJob;
@@ -42,9 +44,11 @@ use Modules\HumanResources\Jobs\ProcessMonthlyLeaveAccrualsJob;
 use Modules\HumanResources\Jobs\PurgeExpiredApplicationsJob;
 use Modules\HumanResources\Jobs\PurgeExpiredEmployeeDocumentsJob;
 use Modules\HumanResources\Jobs\ScanExpiringCertificationsJob;
+use Modules\Inventory\Jobs\CheckExpiringLotsAlertJob;
 use Modules\Inventory\Jobs\EvaluateWarehouseReorderRulesJob;
 use Modules\Inventory\Jobs\ExpireStaleReservationsJob;
 use Modules\Inventory\Jobs\ExpireStockLotsJob;
+use Modules\Inventory\Jobs\QuarantineExpiredLotsJob;
 use Modules\Inventory\Jobs\RecalculateInventoryValuationJob;
 use Modules\Manufacturing\Jobs\MaterialiseShiftInstancesJob;
 use Modules\Manufacturing\Jobs\ProcessManufacturingForecastJob;
@@ -93,6 +97,8 @@ if (config('backup.schedule.drill_enabled', true)) {
 if (config('backup.schedule.check_hourly', true)) {
     Schedule::command('tenants:backup-check')->hourly()->withoutOverlapping()->onOneServer();
 }
+Schedule::command('packaging:reconcile-unreturned-containers')->dailyAt((string) config('packaging_compliance.reconcile_at', '03:10'))->withoutOverlapping()->onOneServer();
+
 Schedule::command('subscriptions:process')->dailyAt('02:00')->withoutOverlapping()->onOneServer();
 // Observability (Mod 202): synthetic probes of the CH/IT institutional services, and the retention of the diagnostics tables.
 Schedule::command('observability:probe-connectors')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
@@ -118,6 +124,23 @@ Schedule::command('crisis-monitoring:compute')->dailyAt('06:45')->withoutOverlap
 Schedule::command('olive-mill:send-reminders')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 // Nutrition practice (Mod 270): the WhatsApp / e-mail reminder of the follow-up visits that approach (a visit date is reminded once).
 Schedule::command('nutrition:send-followup-reminders')->dailyAt('08:30')->withoutOverlapping()->onOneServer();
+// Certified mail gateway (Mod 306): the mailboxes are polled every five minutes (each account keeps its own polling interval) and the anti-forfeiture
+// escalation of the acts nobody took charge of runs hourly.
+Schedule::command('certified-mail:sync')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command('certified-mail:check-escalations')->hourly()->withoutOverlapping()->onOneServer();
+// Software house / MSP operations (Mod 281): the SLA warnings and breaches of the ticket timers every five minutes, the daily housekeeping (contracts that
+// expire, seat fees staged, asset alerts, KPI snapshot) once a night.
+Schedule::command('msp:scan-sla')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command('msp:daily')->dailyAt('01:30')->withoutOverlapping()->onOneServer();
+// Private security and vigilance (Mod 282): the credential expiry alerts (30 / 15 / 7 / 0 days) once a day and the overdue NFC checkpoints every few minutes.
+Schedule::command('private-security:scan-expiring-credentials')->dailyAt('05:30')->withoutOverlapping()->onOneServer();
+Schedule::command('private-security:detect-missed-checkpoints')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+// Outpatient surgery clinic (Mod 309): the collected amount of the accrued doctor fees follows the invoice payments received.
+Schedule::command('surgery-clinic:reconcile-fees')->hourly()->withoutOverlapping()->onOneServer();
+// University SIS (Mod 400): the fee installments past their due date become overdue and block the exam bookings (administrative hold).
+Schedule::command('university:sweep-overdue-installments')->dailyAt('00:20')->withoutOverlapping()->onOneServer();
+// Dynamic multi-currency price lists (Issue #455): the FX corridors are evaluated after the daily ECB / SNB rate ingestion above (16:30 Zurich).
+Schedule::job(new EvaluateFxCorridorsJob)->dailyAt((string) config('fx_pricing.evaluate_at', '17:00'))->timezone('Europe/Zurich')->withoutOverlapping()->onOneServer();
 Schedule::command('forecasting:generate-sku-demand')->dailyAt('03:40')->withoutOverlapping()->onOneServer();
 // Analytics: daily KPI snapshots (the day that just ended) first, then the scheduled report exports.
 Schedule::command('analytics:refresh-kpi-snapshots')->dailyAt('01:10')->withoutOverlapping()->onOneServer();
@@ -206,6 +229,8 @@ $forEachTenant('dms:retention', static fn (Tenant $tenant): object => new ApplyD
 // Anchoring is idempotent: it appends only the links that are missing.
 $forEachTenant('dms:anchor-preservation-chain', static fn (Tenant $tenant): object => new AnchorPreservationChainJob($tenant->id))->dailyAt('03:30');
 $forEachTenant('document-trust:verify-preservation', static fn (Tenant $tenant): object => new VerifyPreservationPackagesJob($tenant->id))->weeklyOn(0, '02:30');
+// Mod 098 CLM: 90/60/30-day cancellation notice escalations, evergreen auto-renewals, and overdue obligations.
+$forEachTenant('clm:check-deadlines', static fn (Tenant $tenant): object => new CheckContractDeadlinesAndObligationsJob($tenant->id))->dailyAt('04:45');
 // Before procurement:expiring-contracts at 05:10, so a supplier contract that renews by itself is not marked expired.
 $forEachTenant('contracts:deadlines', static fn (Tenant $tenant): object => new ProcessContractDeadlinesJob($tenant->id))->dailyAt('04:50');
 $forEachTenant('contracts:expire-signature-requests', static fn (Tenant $tenant): object => new ExpireSignatureRequestsJob($tenant->id))->dailyAt('04:55');
@@ -231,6 +256,8 @@ $forEachTenant('communication:due-campaigns', static fn (Tenant $tenant): object
 |   unless SUBSCRIPTION_BILLING_SCHEDULED=false (config/subscription_billing.php): the engine issues real invoices
 |   through the invoicing services and bills each period once, however many runs there are.
 | - inventory:expire-lots quarantines the lots past their expiration date (LotExpiredEvent).
+| - inventory:quarantine-expired-lots (01:00) moves their stock to the scrap area; inventory:expiring-lot-alerts (07:30)
+|   warns the warehouse managers once per lot and alert stage (Mod 054).
 | - appointments:reminders queues the reminders of the appointments within appointments.reminder_lead_minutes.
 | Depreciation (ExecuteMonthly/Quarterly/YearlyDepreciationJob) stays manual: it posts fiscal entries and is closed by
 | the accountant. ExecuteAutomatedThreeWayMatchJob is per document (purchase order, receipt, supplier invoice), not
@@ -248,6 +275,8 @@ $completenessTenantJob('subscriptions:billing-run', static fn (Tenant $tenant): 
 $completenessTenantJob('subscriptions:revenue-recognition', static fn (Tenant $tenant): object => new RecognizeRevenueScheduleJob($tenant->id))
     ->monthlyOn(1, '02:20')->when(static fn (): bool => (bool) config('subscription_billing.scheduled_billing'));
 $completenessTenantJob('inventory:expire-lots', static fn (Tenant $tenant): object => new ExpireStockLotsJob($tenant->id))->dailyAt('00:45');
+$completenessTenantJob('inventory:quarantine-expired-lots', static fn (Tenant $tenant): object => new QuarantineExpiredLotsJob($tenant->id))->dailyAt('01:00');
+$completenessTenantJob('inventory:expiring-lot-alerts', static fn (Tenant $tenant): object => new CheckExpiringLotsAlertJob($tenant->id))->dailyAt('07:30');
 // Mod 155 Marketing Automation: hourly RFM audience refresh and the five-minute journey step runner.
 $completenessTenantJob('marketing:refresh-segments', static fn (Tenant $tenant): object => new EvaluateRfmSegmentsJob($tenant->id))->hourly();
 $completenessTenantJob('marketing:run-journeys', static fn (Tenant $tenant): object => new RunMarketingJourneysJob($tenant->id))->everyFiveMinutes();
@@ -312,3 +341,6 @@ Schedule::command('reports:dispatch-scheduled')->everyMinute()->withoutOverlappi
 // by AnchorCheckpointJob) and the nightly verification of every chain, one run per tenant with isolated failures.
 Schedule::job(new CreateDailyCheckpointsJob)->dailyAt('00:10')->withoutOverlapping()->onOneServer();
 Schedule::job(new VerifyAuditChainsJob)->dailyAt('02:45')->withoutOverlapping()->onOneServer();
+
+// Consignment stock (Mod 186, Issue #432): alerts at 30 / 7 days and the invoice of the taxable event at the 365 day deadline (Art. 6 DPR 633/72, Art. 41-bis DL 331/93).
+Schedule::command('consignment-stock:enforce-deadlines')->dailyAt('03:30')->withoutOverlapping()->onOneServer();

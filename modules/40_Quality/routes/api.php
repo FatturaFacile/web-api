@@ -6,10 +6,12 @@ use Illuminate\Support\Facades\Route;
 use Modules\Quality\Http\Controllers\AuditController;
 use Modules\Quality\Http\Controllers\CapaController;
 use Modules\Quality\Http\Controllers\ComplaintController;
+use Modules\Quality\Http\Controllers\EvidenceController;
 use Modules\Quality\Http\Controllers\InstrumentController;
 use Modules\Quality\Http\Controllers\KpiController;
 use Modules\Quality\Http\Controllers\NonconformityController;
 use Modules\Quality\Http\Controllers\ProcedureController;
+use Modules\Quality\Http\Controllers\RcaController;
 use Modules\Quality\Http\Controllers\SpcController;
 
 $uuid = '[0-9a-fA-F-]{36}';
@@ -22,7 +24,7 @@ $uuid = '[0-9a-fA-F-]{36}';
 Route::prefix('api/v1/quality')
     ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:quality'])
     ->name('api.v1.quality.')
-    ->where(['id' => $uuid, 'itemId' => $uuid])
+    ->where(['id' => $uuid, 'itemId' => $uuid, 'analysisId' => $uuid, 'evidenceId' => $uuid])
     ->group(function (): void {
         Route::get('/kpis', [KpiController::class, 'show'])->name('kpis');
 
@@ -64,6 +66,24 @@ Route::prefix('api/v1/quality')
         Route::post('/nonconformities/{id}/investigate', [NonconformityController::class, 'investigate'])->name('nonconformities.investigate');
         Route::post('/nonconformities/{id}/close', [NonconformityController::class, 'close'])->name('nonconformities.close');
         Route::post('/nonconformities/{id}/cancel', [NonconformityController::class, 'cancel'])->name('nonconformities.cancel');
+        Route::post('/nonconformities/{id}/transition', [NonconformityController::class, 'transition'])->name('nonconformities.transition');
+        Route::post('/nonconformities/{id}/complete-containment', [NonconformityController::class, 'completeContainment'])->name('nonconformities.complete-containment');
+        Route::get('/nonconformities/{id}/timeline', [NonconformityController::class, 'timeline'])->name('nonconformities.timeline');
+        Route::get('/nonconformities/{id}/report', [NonconformityController::class, 'report'])->name('nonconformities.report');
+
+        Route::get('/nonconformities/{id}/analyses', [RcaController::class, 'index'])->name('analyses.index');
+        Route::post('/nonconformities/{id}/analyses', [RcaController::class, 'store'])->name('analyses.store');
+        Route::get('/analyses/{analysisId}', [RcaController::class, 'show'])->name('analyses.show');
+        Route::put('/analyses/{analysisId}', [RcaController::class, 'update'])->name('analyses.update');
+        Route::post('/analyses/{analysisId}/conclude', [RcaController::class, 'conclude'])->name('analyses.conclude');
+        Route::delete('/analyses/{analysisId}', [RcaController::class, 'destroy'])->name('analyses.destroy');
+
+        Route::get('/nonconformities/{id}/evidence', [EvidenceController::class, 'index'])->name('evidence.index');
+        Route::post('/nonconformities/{id}/evidence', [EvidenceController::class, 'store'])->name('evidence.store');
+        Route::post('/capa-actions/{id}/evidence', [EvidenceController::class, 'storeForCapa'])->name('evidence.store-capa');
+        Route::get('/evidence/{evidenceId}/file', [EvidenceController::class, 'file'])->name('evidence.file');
+        Route::put('/evidence/{evidenceId}', [EvidenceController::class, 'update'])->name('evidence.update');
+        Route::delete('/evidence/{evidenceId}', [EvidenceController::class, 'destroy'])->name('evidence.destroy');
 
         Route::get('/capa-actions', [CapaController::class, 'index'])->name('capa.index');
         Route::post('/capa-actions', [CapaController::class, 'store'])->name('capa.store');
@@ -72,6 +92,7 @@ Route::prefix('api/v1/quality')
         Route::post('/capa-actions/{id}/start', [CapaController::class, 'start'])->name('capa.start');
         Route::post('/capa-actions/{id}/complete', [CapaController::class, 'complete'])->name('capa.complete');
         Route::post('/capa-actions/{id}/verify-effectiveness', [CapaController::class, 'verifyEffectiveness'])->name('capa.verify-effectiveness');
+        Route::post('/capa-actions/{id}/schedule-verification', [CapaController::class, 'scheduleVerification'])->name('capa.schedule-verification');
         Route::post('/capa-actions/{id}/cancel', [CapaController::class, 'cancel'])->name('capa.cancel');
 
         Route::get('/audits', [AuditController::class, 'index'])->name('audits.index');

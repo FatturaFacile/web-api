@@ -40,6 +40,11 @@ final class EbillStatusPoller
         }
 
         foreach ($this->transmissions->staleQueued((int) config('swiss_ebill.poll_stale_after_minutes', 15)) as $queued) {
+            if ($queued->biller_profile_id !== null) {
+                // A transmission of a multi-biller profile (Mod 351) is delivered and polled with the credentials of its own biller.
+                continue;
+            }
+
             TransmitEbillJob::dispatch($queued->id, (string) $queued->tenant_id);
             $result['redispatched']++;
         }
@@ -47,6 +52,10 @@ final class EbillStatusPoller
         $gateway = $this->gateways->for($setting);
 
         foreach ($this->transmissions->inFlight() as $transmission) {
+            if ($transmission->biller_profile_id !== null) {
+                continue;
+            }
+
             $result['polled']++;
 
             try {

@@ -63,6 +63,7 @@ final class PreservationFrontendTranslations
             'PRESERVATION.CATEGORY_ACCOUNTING_LEDGERS' => ['Registri contabili', 'Accounting ledgers', 'Buchhaltungsjournale', 'Registres comptables'],
             'PRESERVATION.CATEGORY_TAX_DOCUMENTS' => ['Documenti fiscali', 'Tax documents', 'Steuerdokumente', 'Documents fiscaux'],
             'PRESERVATION.CATEGORY_ANALOG_DEMATERIALIZED' => ['Documenti analogici dematerializzati', 'Dematerialized analog documents', 'Digitalisierte analoge Dokumente', 'Documents analogiques dématérialisés'],
+            'PRESERVATION.CATEGORY_CERTIFIED_MAIL' => ['Posta certificata (PEC)', 'Certified mail', 'Zertifizierte E-Mail', 'Courrier certifié'],
             'PRESERVATION.PERIOD' => ['Periodo', 'Period', 'Zeitraum', 'Période'],
             'PRESERVATION.DOCUMENTS' => ['Documenti', 'Documents', 'Dokumente', 'Documents'],
             'PRESERVATION.STATUS' => ['Stato', 'Status', 'Status', 'Statut'],

@@ -254,6 +254,7 @@ final class ElectronicSignatureFrontendTranslations
             'signatures.signableType.purchase_order' => ['Ordine d’acquisto', 'Purchase order', 'Bestellung', 'Commande d’achat'],
             'signatures.signableType.employment_contract' => ['Contratto di lavoro', 'Employment contract', 'Arbeitsvertrag', 'Contrat de travail'],
             'signatures.signableType.document' => ['Documento (DMS)', 'Document (DMS)', 'Dokument (DMS)', 'Document (GED)'],
+            'signatures.signableType.contract_agreement' => ['Accordo contrattuale', 'Contract agreement', 'Vertragsvereinbarung', 'Accord contractuel'],
             'signatures.signableType.upload' => ['File caricato', 'Uploaded file', 'Hochgeladene Datei', 'Fichier téléversé'],
             'signatures.signatureMethod.click' => ['Accetto e firmo', 'Accept and sign', 'Akzeptieren und unterzeichnen', 'Accepter et signer'],
             'signatures.signatureMethod.drawn' => ['Disegna la firma', 'Draw the signature', 'Unterschrift zeichnen', 'Dessiner la signature'],

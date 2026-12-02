@@ -50,7 +50,7 @@ final class OpenItemsEventCapture
             return;
         }
 
-        $this->record($event->tenantId, AggregateType::OpenItems, $event->creditNoteId, 'CreditNoteIssued', $this->validAtOf($event->getOccurredAt()), [
+        $this->record($event->tenantId, AggregateType::OpenItems, $event->creditNoteId, 'CreditNoteIssued', $this->validAtOf($event->occurredAt), [
             'credit_note_id' => $event->creditNoteId,
             'credit_note_number' => $event->creditNoteNumber,
             'original_invoice_id' => $event->originalInvoiceId,
@@ -120,7 +120,7 @@ final class OpenItemsEventCapture
             return;
         }
 
-        $this->record($event->tenantId, AggregateType::OpenItems, $event->customerId, 'CreditLimitAdjusted', $this->validAtOf($event->getOccurredAt()), [
+        $this->record($event->tenantId, AggregateType::OpenItems, $event->customerId, 'CreditLimitAdjusted', $this->validAtOf($event->occurredAt), [
             'credit_profile_id' => $event->creditProfileId,
             'customer_id' => $event->customerId,
             'old_limit' => Amount::of($event->oldLimit),
@@ -170,12 +170,12 @@ final class OpenItemsEventCapture
             ->get();
 
         foreach ($lines as $line) {
-            $this->record($event->tenantId, AggregateType::OpenItems, (string) $line->invoice_id, 'PaymentReconciled', $this->validAtOf((string) ($event->valueDate ?? $event->getOccurredAt())), [
+            $this->record($event->tenantId, AggregateType::OpenItems, (string) $line->invoice_id, 'PaymentReconciled', $this->validAtOf((string) ($event->valueDate ?? $event->occurredAt)), [
                 'document_id' => (string) $line->invoice_id,
                 'partner_id' => $line->recipient_id !== null ? (string) $line->recipient_id : '',
                 'partner_type' => 'supplier',
                 'paid_amount' => Amount::of($line->amount),
-                'paid_at' => substr((string) ($event->valueDate ?? $event->getOccurredAt()), 0, 10),
+                'paid_at' => substr((string) ($event->valueDate ?? $event->occurredAt), 0, 10),
                 'payment_line_id' => (string) $line->id,
             ], 'treasury.payment.executed');
         }

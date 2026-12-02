@@ -196,3 +196,17 @@ function tfrOrder(string $tenantId, string $customerId, string $productId, float
         'tenant_id' => $tenantId, 'contact_id' => $customerId, 'order_number' => $number,
     ], [['product_id' => $productId, 'description' => 'Gateway', 'quantity' => $qty, 'unit_price' => 50.0, 'tax_rate' => 22.0]]);
 }
+
+/*
+|--------------------------------------------------------------------------
+| Architecture memory hygiene
+|--------------------------------------------------------------------------
+|
+| Each arch() expectation reflects thousands of classes of app/ and modules/. Collecting cycles after every test
+| releases those reflection objects before the next heavy pass, keeping the peak memory of the suite low.
+|
+*/
+
+pest()->afterEach(static function (): void {
+    gc_collect_cycles();
+})->in('Architecture');

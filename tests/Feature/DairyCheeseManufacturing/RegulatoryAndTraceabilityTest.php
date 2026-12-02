@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__.'/DairyCheeseSupport.php';
 
-beforeEach(fn () => dcSetUp($this));
+beforeEach(fn () => dairyCheeseSetUp($this));
 
 it('validates a period before it is filed: an open month, a month without movements and breeders without registry numbers', function (): void {
     $breeder = dcBreeder($this, 'CH-001', ['bdm_number' => null, 'tvd_number' => null]);

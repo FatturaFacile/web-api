@@ -20,7 +20,7 @@ use OpenApi\Attributes as OA;
 final class StockItemController extends Controller
 {
     /** The master data of stock handling, set on the item after its creation. */
-    private const array LOGISTICS_FIELDS = ['product_id', 'picking_strategy', 'shelf_life_days', 'min_remaining_shelf_life_days', 'net_weight_kg', 'volume_m3', 'units_per_carton', 'cartons_per_pallet', 'carton_tare_kg', 'pallet_tare_kg'];
+    private const array LOGISTICS_FIELDS = ['product_id', 'picking_strategy', 'shelf_life_days', 'min_remaining_shelf_life_days', 'shelf_life_tracking_mode', 'default_min_residual_percent', 'alert_lead_days', 'expiry_basis', 'net_weight_kg', 'volume_m3', 'units_per_carton', 'cartons_per_pallet', 'carton_tare_kg', 'pallet_tare_kg'];
 
     #[OA\Get(
         path: '/api/v1/inventory/items',

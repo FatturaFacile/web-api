@@ -40,7 +40,8 @@ final class RescheduleRoutesOnWeatherAlertHandler
         return DB::transaction(function () use ($command): array {
             $schedules = CrewRouteSchedule::query()
                 ->with(['crew', 'stops.site'])
-                ->whereBetween('schedule_date', [$command->from->toDateString(), $command->to->toDateString()])
+                ->whereDate('schedule_date', '>=', $command->from->toDateString())
+                ->whereDate('schedule_date', '<=', $command->to->toDateString())
                 ->where('status', RouteStatus::Planned->value)
                 ->orderBy('schedule_date')
                 ->get();

@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Modules\GeneralLedger\Models\JournalEntry;
+use Modules\MultiBranch\Concerns\BelongsToBranch;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\ProjectMilestone;
 
@@ -21,7 +22,7 @@ use Modules\Projects\Models\ProjectMilestone;
  */
 final class SalesInvoice extends BaseEnterpriseModel
 {
-    use HasFiscalAmounts, ProtectsIssuedInvoice;
+    use BelongsToBranch, HasFiscalAmounts, ProtectsIssuedInvoice;
 
     protected $table = 'invoices';
 

@@ -30,6 +30,7 @@ final class ProjectPortfolioItemResource extends JsonResource
             'status' => $project->status,
             'health_status' => $project->health_status,
             'project_type' => $project->project_type,
+            'sector_type' => $project->sector_type,
             'billing_method' => $project->billing_method,
             'contact_id' => $project->contact_id,
             'customer_name' => $project->relationLoaded('client') ? $project->client?->company_name : null,

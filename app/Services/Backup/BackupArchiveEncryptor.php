@@ -104,12 +104,18 @@ class BackupArchiveEncryptor
                     break;
                 }
 
-                $length = (int) (unpack('N', $header)[1] ?? -1);
+                $length = strlen($header) === 4 ? (int) (unpack('N', $header)[1] ?? -1) : -1;
+
+                // Bound the length before reading: a corrupted header must never drive a huge allocation.
+                if ($length < 0 || $length > self::CHUNK) {
+                    throw new RuntimeException('Backup archive is truncated or corrupted.');
+                }
+
                 $iv = (string) fread($in, 12);
                 $tag = (string) fread($in, 16);
                 $cipher = $length > 0 ? (string) fread($in, $length) : '';
 
-                if (strlen($header) !== 4 || $length < 0 || $length > self::CHUNK || strlen($iv) !== 12 || strlen($tag) !== 16 || strlen($cipher) !== $length) {
+                if (strlen($iv) !== 12 || strlen($tag) !== 16 || strlen($cipher) !== $length) {
                     throw new RuntimeException('Backup archive is truncated or corrupted.');
                 }
 

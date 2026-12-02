@@ -26,6 +26,7 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Throwable;
 use WeakMap;
+use WeakReference;
 
 /**
  * Wires the trace context through the asynchronous boundaries of the application: queued jobs (and with them queued listeners and domain events)
@@ -39,13 +40,15 @@ final class TracingHooks
 
     private static ?Span $commandSpan = null;
 
-    private static bool $payloadHookRegistered = false;
+    /** The application whose boot registered the payload hook (the hook is static state of the queue component). */
+    private static ?WeakReference $payloadHookApplication = null;
 
     public function registerQueue(): void
     {
-        // The payload hook is static state of the queue component and resolves everything lazily: one registration per process is enough.
-        if (! self::$payloadHookRegistered) {
-            self::$payloadHookRegistered = true;
+        // The hook resolves everything lazily: one registration per application is enough, and a new application (the queue component forgets
+        // its hooks between test cases) registers it again.
+        if (self::$payloadHookApplication?->get() !== app()) {
+            self::$payloadHookApplication = WeakReference::create(app());
             $this->registerPayloadHook();
         }
 

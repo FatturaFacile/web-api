@@ -34,7 +34,7 @@ test('the physical stock of the WMS that matches the customs book is a match', f
     bwSetUp($this);
     $authorization = bwAuthorization($this);
     bwLot($this, $authorization, 1);
-    app(ProductStockLedger::class)->receive($this->product, (string) $this->warehouse->id, 100.0, []);
+    app(ProductStockLedger::class)->receive($this->product, (string) $this->warehouse->id, 100.0, ['movement_type' => 'PURCHASE_RECEIPT', 'app_type' => 'in']);
 
     $this->postJson(BW_RECONCILIATION, ['authorization_id' => $authorization->id])->assertCreated()->assertJsonPath('data.critical', 0);
 
@@ -100,7 +100,7 @@ test('the dashboard scores the audits and lists the certified authorizations and
     bwSetUp($this);
     $authorization = bwAuthorization($this, ['aeo_next_audit_date' => '2027-06-01']);
 
-    $this->getJson(BW_API.'/aeo/dashboard')->assertOk()->assertJsonPath('data.score', 100.0)->assertJsonPath('data.certified_authorizations.0.audit_overdue', true);
+    $this->getJson(BW_API.'/aeo/dashboard')->assertOk()->assertJsonPath('data.score', 100)->assertJsonPath('data.certified_authorizations.0.audit_overdue', true);
 
     $this->postJson(BW_RECONCILIATION, ['authorization_id' => $authorization->id])->assertCreated();
 

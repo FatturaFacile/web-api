@@ -5038,6 +5038,7 @@ final class GermanFrontendTranslations
             'RES.A.payment_link' => 'Zahlungslink',
             'RES.A.performance' => 'Leistung',
             'RES.A.poll_channel' => 'Jetzt abrufen',
+            'RES.A.test_channel' => 'Verbindung prüfen',
             'RES.A.poll_now' => 'Jetzt abrufen',
             'RES.A.post' => 'Buchen',
             'RES.A.post_to_ledger' => 'In der Buchhaltung verbuchen',

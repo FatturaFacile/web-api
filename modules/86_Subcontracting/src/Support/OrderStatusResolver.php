@@ -18,12 +18,10 @@ final class OrderStatusResolver
         $components = $order->components()->get();
         $dispatched = '0';
         $held = '0';
-        $toDispatch = '0';
 
         foreach ($components as $component) {
             $dispatched = bcadd($dispatched, (string) $component->dispatched_qty, 4);
             $held = bcadd($held, $component->heldQuantity(), 4);
-            $toDispatch = bcadd($toDispatch, $component->toDispatchQuantity(), 4);
         }
 
         $active = $order->direction === Direction::Active;
@@ -35,7 +33,6 @@ final class OrderStatusResolver
             $finished && bccomp($held, '0', 4) === 0 => OrderStatus::Completed,
             bccomp($done, '0', 4) > 0 => OrderStatus::PartiallyReturned,
             $active && bccomp((string) $order->received_quantity, '0', 4) > 0 => OrderStatus::InProgress,
-            bccomp($toDispatch, '0', 4) === 0 => OrderStatus::InProgress,
             default => OrderStatus::MaterialsDispatched,
         };
     }

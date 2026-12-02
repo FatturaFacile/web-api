@@ -43,6 +43,7 @@ final class SecurityAuditCatalog
         'SESSION_' => 'session',
         'OTHER_SESSIONS_' => 'session',
         'SECURITY_POLICY_' => 'policy',
+        'CONDITIONAL_ACCESS_' => 'policy',
         'USER_REGISTERED' => 'registration',
         'EMAIL_VERIFICATION_' => 'registration',
         'EMAIL_VERIFIED' => 'registration',
