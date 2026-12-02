@@ -11,6 +11,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Modules\Quality\Http\Controllers\Concerns\InteractsWithQuality;
+use Modules\Quality\Http\Requests\EvidenceCaptionRequest;
 use Modules\Quality\Http\Requests\EvidenceUploadRequest;
 use Modules\Quality\Http\Resources\EvidenceResource;
 use Modules\Quality\Models\QmsCapaAction;
@@ -104,11 +105,11 @@ final class EvidenceController extends Controller
         new OA\Response(ref: '#/components/responses/QualityNotFound', response: 404),
         new OA\Response(ref: '#/components/responses/QualityUnprocessable', response: 422),
     ])]
-    public function update(Request $request, string $evidenceId): EvidenceResource
+    public function update(EvidenceCaptionRequest $request, string $evidenceId): EvidenceResource
     {
         $evidence = $this->findEvidence($evidenceId);
         $this->authorize('update', $evidence);
-        $validated = $request->validate(['caption' => ['nullable', 'string', 'max:255']]);
+        $validated = $request->validated();
 
         return new EvidenceResource($this->evidence->updateCaption($evidence, $validated['caption'] ?? null));
     }

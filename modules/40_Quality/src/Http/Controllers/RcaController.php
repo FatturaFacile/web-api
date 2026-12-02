@@ -11,6 +11,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Modules\Quality\Http\Controllers\Concerns\InteractsWithQuality;
 use Modules\Quality\Http\Requests\RcaAnalysisRequest;
+use Modules\Quality\Http\Requests\RcaConcludeRequest;
 use Modules\Quality\Http\Resources\RcaAnalysisResource;
 use Modules\Quality\Models\QmsNonconformity;
 use Modules\Quality\Models\QmsRcaAnalysis;
@@ -97,11 +98,11 @@ final class RcaController extends Controller
         new OA\Response(ref: '#/components/responses/QualityNotFound', response: 404),
         new OA\Response(ref: '#/components/responses/QualityUnprocessable', response: 422),
     ])]
-    public function conclude(Request $request, string $analysisId): RcaAnalysisResource
+    public function conclude(RcaConcludeRequest $request, string $analysisId): RcaAnalysisResource
     {
         $analysis = $this->findAnalysis($analysisId);
         $this->authorize('update', $analysis);
-        $validated = $request->validate(['root_cause' => ['nullable', 'string', 'max:4000']]);
+        $validated = $request->validated();
 
         return new RcaAnalysisResource($this->analyses->conclude($analysis, $validated['root_cause'] ?? null, $this->userId()));
     }

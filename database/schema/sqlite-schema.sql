@@ -745,7 +745,7 @@ CREATE TABLE IF NOT EXISTS "analytics_designed_reports"(
   "spec" text not null default('{}'),
   "is_shared" tinyint(1) not null default('0'),
   "shared_with" text not null default('[]'),
-"created_at" datetime,
+  "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
   "created_by" varchar,
@@ -753,10 +753,10 @@ CREATE TABLE IF NOT EXISTS "analytics_designed_reports"(
   "deleted_by" varchar,
   "visibility" varchar not null default 'private',
   "shared_role_ids" text not null default '[]',
-"pivot" text not null default '{}',
+  "pivot" text not null default '{}',
   "calculated_fields" text not null default '[]',
-"conditional_formatting" text not null default '[]',
-"chart_config" text not null default '{}',
+  "conditional_formatting" text not null default '[]',
+  "chart_config" text not null default '{}',
   primary key("id")
 );
 CREATE INDEX "analytics_designed_reports_tenant_id_index" on "analytics_designed_reports"(
@@ -826,7 +826,7 @@ CREATE TABLE IF NOT EXISTS "analytics_export_schedules"(
   "format" varchar not null default('csv'),
   "delivery" varchar not null default('email'),
   "recipients" text not null default('[]'),
-"is_active" tinyint(1) not null default('1'),
+  "is_active" tinyint(1) not null default('1'),
   "next_run_on" date,
   "last_run_at" datetime,
   "last_status" varchar,
@@ -842,8 +842,8 @@ CREATE TABLE IF NOT EXISTS "analytics_export_schedules"(
   "timezone" varchar not null default 'Europe/Zurich',
   "locale" varchar,
   "recipient_user_ids" text not null default '[]',
-"external_emails" text not null default '[]',
-"delivery_channels" text not null default '{}',
+  "external_emails" text not null default '[]',
+  "delivery_channels" text not null default '{}',
   "secret_config_encrypted" text,
   "next_run_at" datetime,
   foreign key("designed_report_id") references "analytics_designed_reports"("id") on delete cascade on update no action,
@@ -896,7 +896,7 @@ CREATE TABLE IF NOT EXISTS "analytics_report_definitions"(
   "name" varchar not null,
   "description" text,
   "kpis" text not null default('[]'),
-"period_preset" varchar not null default('month_to_date'),
+  "period_preset" varchar not null default('month_to_date'),
   "from_date" date,
   "to_date" date,
   "compare" varchar not null default('none'),
@@ -8664,7 +8664,7 @@ CREATE TABLE IF NOT EXISTS "dms_documents"(
   "status" varchar not null default('active'),
   "current_version" integer not null default('0'),
   "access_roles" text not null default('[]'),
-"metadata" text not null default('{}'),
+  "metadata" text not null default('{}'),
   "search_text" text not null default(''),
   "retention_until" date,
   "legal_hold" tinyint(1) not null default('0'),
@@ -8709,7 +8709,7 @@ CREATE TABLE IF NOT EXISTS "dms_extractions"(
   "status" varchar not null default('proposed'),
   "driver" varchar,
   "proposed_fields" text not null default('[]'),
-"confirmed_fields" text,
+  "confirmed_fields" text,
   "failure_reason" varchar,
   "requested_by" varchar,
   "decided_by" varchar,
@@ -8740,7 +8740,7 @@ CREATE TABLE IF NOT EXISTS "dms_folders"(
   "parent_id" varchar,
   "name" varchar not null,
   "access_roles" text not null default('[]'),
-"created_by" varchar,
+  "created_by" varchar,
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
@@ -13074,10 +13074,10 @@ CREATE TABLE IF NOT EXISTS "gl_consolidation_runs"(
   "group_currency" varchar not null,
   "input_fingerprint" varchar not null,
   "members_snapshot" text not null default('[]'),
-"mappings_snapshot" text not null default('[]'),
-"rates" text not null default('[]'),
-"warnings" text not null default('[]'),
-"totals" text not null default('{}'),
+  "mappings_snapshot" text not null default('[]'),
+  "rates" text not null default('[]'),
+  "warnings" text not null default('[]'),
+  "totals" text not null default('{}'),
   "created_by" varchar,
   "locked_at" datetime,
   "locked_by" varchar,
@@ -13395,8 +13395,8 @@ CREATE TABLE IF NOT EXISTS "gl_statement_scheme_rows"(
   "row_type" varchar not null,
   "sign" integer not null default('1'),
   "account_prefixes" text not null default('[]'),
-"formula" text not null default('[]'),
-"created_at" datetime,
+  "formula" text not null default('[]'),
+  "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
   "created_by" varchar,
@@ -20182,7 +20182,7 @@ CREATE TABLE IF NOT EXISTS "posting_templates"(
   "source_event_type" varchar not null,
   "description" text,
   "template_payload" text not null default('[]'),
-"is_active" tinyint(1) not null default('1'),
+  "is_active" tinyint(1) not null default('1'),
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
@@ -22315,7 +22315,7 @@ CREATE TABLE IF NOT EXISTS "project_templates"(
   "name" varchar not null,
   "description" text,
   "default_wbs_structure" text not null default('[]'),
-"is_active" tinyint(1) not null default('1'),
+  "is_active" tinyint(1) not null default('1'),
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
@@ -22988,6 +22988,11 @@ CREATE TABLE IF NOT EXISTS "qms_capa_actions"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "root_cause_analysis_id" varchar,
+  "follow_up_of_id" varchar,
+  "implementation_notes" text,
+  "verification_criteria" text,
+  "verification_delay_days" integer,
   foreign key("nonconformity_id") references "qms_nonconformities"("id") on delete cascade on update no action,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
@@ -23034,6 +23039,22 @@ CREATE TABLE IF NOT EXISTS "qms_nonconformities"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "priority" varchar not null default 'medium',
+  "department" varchar,
+  "due_date" date,
+  "product_id" varchar,
+  "stock_lot_id" varchar,
+  "lot_number" varchar,
+  "purchase_order_id" varchar,
+  "sales_order_id" varchar,
+  "production_order_id" varchar,
+  "inspection_plan_id" varchar,
+  "affected_quantity" numeric,
+  "blocked_quantity" numeric,
+  "containment_type" varchar,
+  "containment_completed_at" datetime,
+  "non_quality_cost" numeric,
+  "cost_currency" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -27823,7 +27844,7 @@ CREATE TABLE IF NOT EXISTS "three_way_match_logs"(
   "variance_amount" numeric not null default('0'),
   "variance_percentage" numeric not null default('0'),
   "discrepancy_details" text not null default('[]'),
-"evaluated_at" datetime not null default(CURRENT_TIMESTAMP),
+  "evaluated_at" datetime not null default(CURRENT_TIMESTAMP),
   "approved_by" varchar,
   "created_at" datetime,
   "updated_at" datetime,
@@ -30105,7 +30126,7 @@ CREATE TABLE IF NOT EXISTS "workflow_transitions"(
   "to_node_id" varchar not null,
   "action_trigger" varchar not null default('approve'),
   "condition_rules" text not null default('[]'),
-"priority" integer not null default('1'),
+  "priority" integer not null default('1'),
   "created_at" datetime,
   "updated_at" datetime,
   "idempotency_key" varchar,
@@ -30137,7 +30158,7 @@ CREATE TABLE IF NOT EXISTS "workflow_webhook_subscriptions"(
   "target_url" varchar not null,
   "secret_key" varchar not null,
   "subscribed_events" text not null default('["workflow.completed", "workflow.rejected"]'),
-"is_active" tinyint(1) not null default('1'),
+  "is_active" tinyint(1) not null default('1'),
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
@@ -30390,7 +30411,7 @@ CREATE TABLE IF NOT EXISTS "workspace_connections"(
   "user_id" varchar not null,
   "provider" varchar not null,
   "scopes" text not null default('[]'),
-"access_token" text,
+  "access_token" text,
   "refresh_token" text,
   "token_expires_at" datetime,
   "consent_given_at" datetime not null,
@@ -30447,7 +30468,8 @@ CREATE INDEX "workspace_synced_items_tenant_id_index" on "workspace_synced_items
 );
 CREATE UNIQUE INDEX commercial_documents_pos_sale_unique ON commercial_documents(
   pos_sale_id
-) WHERE document_type = 'sale' AND pos_sale_id IS NOT NULL;
+) WHERE document_type = 'sale' 
+    AND pos_sale_id IS NOT NULL;
 CREATE UNIQUE INDEX hr_shifts_one_type_a_day ON hr_shifts(
   tenant_id,
   employee_id,
@@ -30469,41 +30491,47 @@ CREATE UNIQUE INDEX sub_dunning_records_one_active_per_invoice ON sub_dunning_re
 CREATE UNIQUE INDEX sub_invoice_schedules_one_recurring_per_period ON sub_invoice_schedules(
   subscription_id,
   service_period_start
-) WHERE billing_kind = 'recurring' AND status IN(
-  'processing',
-  'invoiced'
-);
+) WHERE billing_kind = 'recurring' 
+    AND status IN('processing',
+'invoiced');
 CREATE UNIQUE INDEX uq_journal_entries_vat_settlement ON journal_entries(
   tenant_id,
   source_document_id
-) WHERE source_document_type = 'vat_settlement' AND journal_type <> 'reversing';
+) WHERE source_document_type = 'vat_settlement' 
+    AND journal_type <> 'reversing';
 CREATE UNIQUE INDEX uq_journal_sales_commission_statement_entry ON journal_entries(
   tenant_id,
   source_document_id
-) WHERE status = 'posted' AND journal_type <> 'reversing' AND source_document_type = 'sales_commission_statement' AND deleted_at IS NULL;
+) WHERE status = 'posted' 
+    AND journal_type <> 'reversing' 
+    AND source_document_type = 'sales_commission_statement' 
+    AND deleted_at IS NULL;
 CREATE UNIQUE INDEX uq_journal_single_document_entry ON journal_entries(
   tenant_id,
   source_document_type,
   source_document_id
-) WHERE status = 'posted' AND journal_type <> 'reversing' AND source_document_type IN(
-  'sales_invoice',
-  'credit_note',
-  'vendor_invoice',
-  'vendor_credit_note',
-  'customer_payment',
-  'supplier_payment',
-  'treasury_payment_line',
-  'treasury_collection',
-  'payroll_run'
-) AND deleted_at IS NULL;
+) WHERE status = 'posted' 
+    AND journal_type <> 'reversing' 
+    AND source_document_type IN('sales_invoice',
+'credit_note',
+'vendor_invoice',
+'vendor_credit_note',
+'customer_payment',
+'supplier_payment',
+'treasury_payment_line',
+'treasury_collection',
+'payroll_run') 
+    AND deleted_at IS NULL;
 CREATE UNIQUE INDEX uq_sales_commissions_invoice ON sales_commissions(
   tenant_id,
   invoice_id
-) WHERE invoice_id IS NOT NULL AND deleted_at IS NULL;
+) WHERE invoice_id IS NOT NULL 
+    AND deleted_at IS NULL;
 CREATE UNIQUE INDEX visitor_visits_active_badge_unique ON visitor_visits(
   tenant_id,
   badge_number
-) WHERE status = 'checked_in' AND badge_number IS NOT NULL;
+) WHERE status = 'checked_in' 
+    AND badge_number IS NOT NULL;
 CREATE UNIQUE INDEX uq_quant_slot_nulls ON stock_quants(
   warehouse_bin_id,
   stock_item_id,
@@ -74290,6 +74318,84 @@ CREATE INDEX "jca_snap_project_idx" on "job_full_cost_snapshots"(
   "tenant_id",
   "project_id"
 );
+CREATE INDEX "qms_nonconformities_tenant_id_due_date_index" on "qms_nonconformities"(
+  "tenant_id",
+  "due_date"
+);
+CREATE TABLE IF NOT EXISTS "qms_evidence"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "nonconformity_id" varchar,
+  "capa_action_id" varchar,
+  "kind" varchar not null default 'document',
+  "disk" varchar not null,
+  "path" varchar not null,
+  "original_name" varchar not null,
+  "mime_type" varchar not null,
+  "size_bytes" integer not null,
+  "caption" varchar,
+  "uploaded_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("nonconformity_id") references "qms_nonconformities"("id") on delete cascade,
+  foreign key("capa_action_id") references "qms_capa_actions"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "qms_evidence_tenant_id_nonconformity_id_index" on "qms_evidence"(
+  "tenant_id",
+  "nonconformity_id"
+);
+CREATE INDEX "qms_evidence_tenant_id_capa_action_id_index" on "qms_evidence"(
+  "tenant_id",
+  "capa_action_id"
+);
+CREATE TABLE IF NOT EXISTS "qms_nonconformity_events"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "nonconformity_id" varchar not null,
+  "event" varchar not null,
+  "from_status" varchar,
+  "to_status" varchar,
+  "actor_id" varchar,
+  "payload" text,
+  "seq" integer not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("nonconformity_id") references "qms_nonconformities"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qms_nonconformity_events_nonconformity_id_seq_unique" on "qms_nonconformity_events"(
+  "nonconformity_id",
+  "seq"
+);
+CREATE TABLE IF NOT EXISTS "qms_rca_analyses"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "nonconformity_id" varchar not null,
+  "method" varchar not null,
+  "problem_statement" varchar not null,
+  "root_cause" text,
+  "verification_notes" text,
+  "content" text not null,
+  "status" varchar not null default 'draft',
+  "created_by" varchar,
+  "concluded_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("nonconformity_id") references "qms_nonconformities"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "qms_rca_analyses_tenant_id_nonconformity_id_method_index" on "qms_rca_analyses"(
+  "tenant_id",
+  "nonconformity_id",
+  "method"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -74860,3 +74966,4 @@ INSERT INTO migrations VALUES(567,'2028_02_06_000100_add_public_administration_f
 INSERT INTO migrations VALUES(568,'2028_02_06_000100_create_multi_branch_mod185_tables',7);
 INSERT INTO migrations VALUES(569,'2028_02_06_000200_create_ipa_registry_and_nso_order_tables',7);
 INSERT INTO migrations VALUES(570,'2028_02_07_000100_create_job_cost_allocation_mod204_tables',7);
+INSERT INTO migrations VALUES(571,'2028_02_08_100000_extend_quality_ncr_capa_rca_evidence',8);
