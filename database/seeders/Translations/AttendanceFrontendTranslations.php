@@ -303,6 +303,7 @@ final class AttendanceFrontendTranslations
             'ATTENDANCE.ENUM.TIMESHEET_STATUS.validated' => ['Validato', 'Validated', 'Validiert', 'Validé'],
             'ATTENDANCE.ENUM.TIMESHEET_STATUS.closed_for_payroll' => ['Chiuso per le paghe', 'Closed for payroll', 'Für die Lohnabrechnung abgeschlossen', 'Clôturé pour la paie'],
             'ATTENDANCE.ENUM.EXPORT_FORMAT.csv' => ['CSV (foglio di calcolo)', 'CSV (spreadsheet)', 'CSV (Tabellenkalkulation)', 'CSV (tableur)'],
+            'ATTENDANCE.ENUM.EXPORT_FORMAT.xlsx' => ['Excel (cartella di lavoro XLSX)', 'Excel (XLSX workbook)', 'Excel (XLSX-Arbeitsmappe)', 'Excel (classeur XLSX)'],
             'ATTENDANCE.ENUM.EXPORT_FORMAT.json' => ['JSON (dati strutturati)', 'JSON (structured data)', 'JSON (strukturierte Daten)', 'JSON (données structurées)'],
             'ATTENDANCE.ENUM.EXPORT_FORMAT.pdf' => ['PDF (documento per l’ispezione)', 'PDF (inspection document)', 'PDF (Dokument für die Kontrolle)', 'PDF (document pour le contrôle)'],
 
