@@ -114,8 +114,8 @@ test('every identifier of the catalogue has a label in the four languages', func
         $labels = require base_path("lang/{$locale}/wms_scanning.php");
 
         foreach (array_keys(Gs1Catalog::all()) as $ai) {
-            $key = substr(Gs1Catalog::labelKey($ai), strlen('wms_scanning.ai.'));
-            expect($labels['ai'])->toHaveKey($key, "AI {$ai} has no label in {$locale}");
+            $key = substr(Gs1Catalog::labelKey((string) $ai), strlen('wms_scanning.ai.'));
+            expect(array_key_exists($key, $labels['ai']))->toBeTrue("AI {$ai} has no label in {$locale}");
         }
     }
 });

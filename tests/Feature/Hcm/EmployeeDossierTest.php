@@ -38,7 +38,7 @@ it('computes telework percentage and alert levels at 20% and 25% thresholds', fu
 
 it('masks sensitive dossier fields for department managers', function (): void {
     $policy = new EmployeeFieldMaskingPolicy;
-    $manager = Mockery::mock(User::class);
+    $manager = Mockery::mock(User::class)->makePartial();
     $manager->shouldReceive('can')->with('hcm.dossier.view_sensitive')->andReturn(false);
     $manager->shouldReceive('can')->with('hcm.dossier.manage')->andReturn(false);
     $manager->shouldReceive('can')->with('hcm.dossier.view_team')->andReturn(true);
