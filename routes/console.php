@@ -98,6 +98,7 @@ if (config('backup.schedule.check_hourly', true)) {
     Schedule::command('tenants:backup-check')->hourly()->withoutOverlapping()->onOneServer();
 }
 Schedule::command('packaging:reconcile-unreturned-containers')->dailyAt((string) config('packaging_compliance.reconcile_at', '03:10'))->withoutOverlapping()->onOneServer();
+Schedule::command('qmc:process-schedules')->dailyAt('04:10')->withoutOverlapping()->onOneServer();
 
 Schedule::command('subscriptions:process')->dailyAt('02:00')->withoutOverlapping()->onOneServer();
 // Observability (Mod 202): synthetic probes of the CH/IT institutional services, and the retention of the diagnostics tables.

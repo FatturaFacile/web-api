@@ -705,12 +705,15 @@ return [
             'grants' => [
                 'read' => ['tax_engine.read', 'tax_engine.write', 'tax_engine.*'],
                 'write' => ['tax_engine.write', 'tax_engine.*'],
+            ],
+        ],
         // Dynamic multi-currency price lists (Issue #455): rounding profiles, pegged price lists, FX corridors and the guided repricing. Finance and
         // sales roles read; owners, administrators, accountants and sales managers write. Unlocking a margin alert is further limited by the policy to
         // owners, administrators, sales managers and the members granted `approve-margin-override`.
         'fx_pricing' => [
             'read' => [...$financeReaders, 'sales', 'sales_manager', 'procurement_manager'],
             'write' => [...$finance, 'sales_manager'],
+            'grants' => [
                 'read' => ['fx_pricing.read', 'fx_pricing.write', 'fx_pricing.*'],
                 'write' => ['fx_pricing.write', 'fx_pricing.*'],
             ],
@@ -719,6 +722,7 @@ return [
         'fx_pricing_guard' => [
             'read' => [...$financeReaders, 'sales', 'sales_manager', 'procurement_manager'],
             'write' => [...$finance, 'sales', 'sales_manager'],
+            'grants' => [
                 'read' => ['fx_pricing_guard.read', 'fx_pricing_guard.write', 'fx_pricing_guard.*', 'approve-margin-override'],
                 'write' => ['fx_pricing_guard.write', 'fx_pricing_guard.*', 'approve-margin-override'],
             ],
@@ -936,6 +940,18 @@ return [
             'grants' => [
                 'read' => ['packaging_compliance.read', 'packaging_compliance.write', 'packaging_compliance.*'],
                 'write' => ['packaging_compliance.write', 'packaging_compliance.*'],
+            ],
+        ],
+        // Integrated QMS + CMMS (Mod 066, issue #199): inspection plans, inspections, NCR details, 8D reports, plant asset profiles, maintenance plans,
+        // condition monitoring and maintenance work orders. Every member reads; plant, quality and service staff write. Signing off an 8D closure and
+        // overriding an inspection disposition are reserved by the policy to owners, administrators and members granted quality_maintenance.approve.
+        'quality_maintenance' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin', 'production', 'technician', 'service_manager', 'operations_manager', 'member'],
+            'grants' => [
+                'read' => ['quality_maintenance.read', 'quality_maintenance.write', 'quality_maintenance.*'],
+                'write' => ['quality_maintenance.write', 'quality_maintenance.*'],
+                'approve' => ['quality_maintenance.approve', 'quality_maintenance.*'],
             ],
         ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.

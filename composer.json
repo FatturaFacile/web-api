@@ -155,6 +155,7 @@
             "Modules\\AttendanceTracking\\": "modules/97_AttendanceTracking/src/",
             "Modules\\DangerousGoods\\": "modules/98_DangerousGoods/src/",
             "Modules\\PackagingCompliance\\": "modules/99_PackagingCompliance/src/",
+            "Modules\\QualityMaintenance\\": "modules/104_QualityMaintenance/src/",
             "Modules\\ConsignmentStock\\": "modules/99_ConsignmentStock/src/",
             "Modules\\MultiBranch\\": "modules/99_MultiBranch/src/",
             "Modules\\JobCostAllocation\\": "modules/99_JobCostAllocation/src/",
