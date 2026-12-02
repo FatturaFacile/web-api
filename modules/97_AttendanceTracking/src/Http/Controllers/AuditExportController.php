@@ -8,10 +8,16 @@ use App\Http\Controllers\Controller;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Response;
 use Modules\AttendanceTracking\Application\Handlers\ExportInspectionAuditReportHandler;
+use Modules\AttendanceTracking\Application\Handlers\ExportLulReportHandler;
+use Modules\AttendanceTracking\Application\Handlers\ExportSecoReportHandler;
 use Modules\AttendanceTracking\Application\Queries\ExportInspectionAuditReportQuery;
+use Modules\AttendanceTracking\Application\Queries\ExportLulReportQuery;
+use Modules\AttendanceTracking\Application\Queries\ExportSecoReportQuery;
 use Modules\AttendanceTracking\Application\Services\AuditReportRenderer;
 use Modules\AttendanceTracking\Domain\Enums\Jurisdiction;
 use Modules\AttendanceTracking\Http\Requests\AuditExportRequest;
+use Modules\AttendanceTracking\Http\Requests\LulExportRequest;
+use Modules\AttendanceTracking\Http\Requests\SecoExportRequest;
 use OpenApi\Attributes as OA;
 
 /**
@@ -33,6 +39,46 @@ final class AuditExportController extends Controller
         ));
 
         $file = $renderer->render($report, (string) $request->validated('format', 'csv'));
+
+        return new Response($file['content'], 200, [
+            'Content-Type' => $file['mime'],
+            'Content-Disposition' => 'attachment; filename="'.$file['filename'].'"',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    #[OA\Get(path: '/api/v1/attendance/exports/lul', operationId: 'attendanceExportLul', summary: 'Italy LUL monthly attendance matrix export (month=YYYY-MM, format=csv|pdf|json)', security: self::SECURITY, tags: ['Attendance'], responses: [new OA\Response(response: 200, description: 'LUL export file')])]
+    public function exportLul(LulExportRequest $request, ExportLulReportHandler $handler, AuditReportRenderer $renderer): Response
+    {
+        [$year, $month] = array_map('intval', explode('-', (string) $request->validated('month')));
+
+        $report = $handler->handle(new ExportLulReportQuery(
+            year: $year,
+            month: $month,
+            employeeId: $request->filled('employee_id') ? (string) $request->validated('employee_id') : null,
+            departmentId: $request->filled('department_id') ? (string) $request->validated('department_id') : null,
+        ));
+
+        $file = $renderer->renderLul($report, (string) $request->validated('format', 'csv'));
+
+        return new Response($file['content'], 200, [
+            'Content-Type' => $file['mime'],
+            'Content-Disposition' => 'attachment; filename="'.$file['filename'].'"',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    #[OA\Get(path: '/api/v1/attendance/exports/seco', operationId: 'attendanceExportSeco', summary: 'Switzerland SECO / OLL 1 full inspection audit export (from, to, format=csv|pdf|json) including rectification log', security: self::SECURITY, tags: ['Attendance'], responses: [new OA\Response(response: 200, description: 'SECO export file')])]
+    public function exportSeco(SecoExportRequest $request, ExportSecoReportHandler $handler, AuditReportRenderer $renderer): Response
+    {
+        $report = $handler->handle(new ExportSecoReportQuery(
+            from: CarbonImmutable::parse((string) $request->validated('from'), 'UTC')->startOfDay(),
+            to: CarbonImmutable::parse((string) $request->validated('to'), 'UTC')->startOfDay(),
+            employeeId: $request->filled('employee_id') ? (string) $request->validated('employee_id') : null,
+            departmentId: $request->filled('department_id') ? (string) $request->validated('department_id') : null,
+        ));
+
+        $file = $renderer->renderSeco($report, (string) $request->validated('format', 'csv'));
 
         return new Response($file['content'], 200, [
             'Content-Type' => $file['mime'],

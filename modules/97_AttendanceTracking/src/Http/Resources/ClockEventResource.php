@@ -40,6 +40,10 @@ final class ClockEventResource extends JsonResource
             'correction_request_id' => $this->correction_request_id,
             'anomaly_reason' => $this->anomaly_reason,
             'recorded_by_user_id' => $this->recorded_by_user_id,
+            'ip_address' => $this->ip_address,
+            'device_info' => $this->device_info,
+            'notes' => $this->notes,
+            'status' => $this->status->value,
         ];
     }
 }

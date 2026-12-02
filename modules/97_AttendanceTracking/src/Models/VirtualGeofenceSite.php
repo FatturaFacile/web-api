@@ -49,6 +49,6 @@ final class VirtualGeofenceSite extends BaseEnterpriseModel
 
     public function snapshot(): GeofenceSite
     {
-        return new GeofenceSite($this->id, (float) $this->latitude, (float) $this->longitude, $this->radius_meters, array_values($this->allowed_wifi_ssids ?? []));
+        return new GeofenceSite($this->id, (float) $this->latitude, (float) $this->longitude, $this->radius_meters, $this->allowed_wifi_ssids ?? []);
     }
 }

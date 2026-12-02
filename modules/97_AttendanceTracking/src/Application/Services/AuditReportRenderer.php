@@ -36,6 +36,63 @@ final class AuditReportRenderer
     }
 
     /**
+     * @param  array{
+     *     report: string,
+     *     jurisdiction: string,
+     *     month: string,
+     *     from: string,
+     *     to: string,
+     *     generated_at: string,
+     *     columns: list<string>,
+     *     rows: list<array<string, scalar|null>>,
+     *     matrix: list<array<string, mixed>>,
+     *     totals: array<string, int>
+     * }  $report
+     * @return array{content: string, filename: string, mime: string}
+     *
+     * @throws AttendanceException
+     */
+    public function renderLul(array $report, string $format): array
+    {
+        $base = 'lul-monthly-matrix-'.$report['month'];
+
+        return match ($format) {
+            'csv' => ['content' => $this->csv($report), 'filename' => $base.'.csv', 'mime' => 'text/csv; charset=UTF-8'],
+            'json' => ['content' => (string) json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'filename' => $base.'.json', 'mime' => 'application/json'],
+            'pdf' => ['content' => $this->pdf->render('attendance::lul-export', $this->viewData($report) + ['month' => $report['month'], 'totals' => $report['totals']]), 'filename' => $base.'.pdf', 'mime' => 'application/pdf'],
+            default => throw AttendanceException::because('format_invalid'),
+        };
+    }
+
+    /**
+     * @param  array{
+     *     report: string,
+     *     jurisdiction: string,
+     *     from: string,
+     *     to: string,
+     *     generated_at: string,
+     *     columns: list<string>,
+     *     rows: list<array<string, scalar|null>>,
+     *     weekly_totals: list<array<string, scalar>>,
+     *     rectification_log: list<array<string, mixed>>
+     * }  $report
+     * @return array{content: string, filename: string, mime: string}
+     *
+     * @throws AttendanceException
+     */
+    public function renderSeco(array $report, string $format): array
+    {
+        $base = 'seco-oll1-audit-'.$report['from'].'_'.$report['to'];
+
+        return match ($format) {
+            'csv' => ['content' => $this->csv($report), 'filename' => $base.'.csv', 'mime' => 'text/csv; charset=UTF-8'],
+            'json' => ['content' => (string) json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 'filename' => $base.'.json', 'mime' => 'application/json'],
+            'pdf' => ['content' => $this->pdf->render('attendance::seco-export', $this->viewData($report) + ['weeklyTotals' => $report['weekly_totals'], 'rectificationLog' => $report['rectification_log']]), 'filename' => $base.'.pdf', 'mime' => 'application/pdf'],
+            default => throw AttendanceException::because('format_invalid'),
+        };
+    }
+
+    /**
      * @param  array{jurisdiction: string, from: string, to: string, generated_at: string, columns: list<string>, rows: list<array<string, scalar|null>>}  $report
      */
     private function csv(array $report): string

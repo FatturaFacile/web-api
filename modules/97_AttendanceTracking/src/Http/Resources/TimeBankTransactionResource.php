@@ -28,6 +28,9 @@ final class TimeBankTransactionResource extends JsonResource
             'balance_after_minutes' => $this->balance_after_minutes,
             'effective_date' => $this->effective_date->format('Y-m-d'),
             'reason_code' => $this->reason_code,
+            'reference_type' => $this->reference_type,
+            'reference_id' => $this->reference_id,
+            'notes' => $this->notes,
         ];
     }
 }

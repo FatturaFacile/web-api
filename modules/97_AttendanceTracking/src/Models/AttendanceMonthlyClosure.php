@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\AttendanceTracking\Models;
 
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\AttendanceTracking\Domain\Enums\Jurisdiction;
+use Modules\AttendanceTracking\Domain\Services\RetentionPolicyService;
 use Modules\HumanResources\Models\Employee;
 
 /**
@@ -25,6 +27,19 @@ use Modules\HumanResources\Models\Employee;
 final class AttendanceMonthlyClosure extends BaseEnterpriseModel
 {
     protected $table = 'attendance_monthly_closures';
+
+    protected static function booted(): void
+    {
+        self::deleting(static function (self $closure): void {
+            $configured = AttendanceSetting::query()->value('retention_lock_years');
+            $periodEnd = CarbonImmutable::create($closure->year, $closure->month, 1, 0, 0, 0, 'UTC')->endOfMonth();
+            (new RetentionPolicyService)->guardDeletable(
+                $periodEnd,
+                null,
+                $configured !== null ? (int) $configured : null,
+            );
+        });
+    }
 
     protected function casts(): array
     {

@@ -7,6 +7,7 @@ namespace Modules\AttendanceTracking\Application\Handlers;
 use Carbon\CarbonImmutable;
 use Modules\AttendanceTracking\Application\Queries\GetAttendanceStatusQuery;
 use Modules\AttendanceTracking\Application\Services\AttendanceDirectory;
+use Modules\AttendanceTracking\Application\Services\AttendanceSettingService;
 use Modules\AttendanceTracking\Application\Services\AttendanceSummaryService;
 use Modules\AttendanceTracking\Application\Services\TimeBankService;
 use Modules\AttendanceTracking\Domain\Enums\Jurisdiction;
@@ -28,6 +29,7 @@ final class GetAttendanceStatusHandler
         private readonly WorkdayCalculator $calculator,
         private readonly TimeBankService $bank,
         private readonly AttendanceSummaryService $summary,
+        private readonly AttendanceSettingService $settings,
     ) {}
 
     /**
@@ -58,6 +60,7 @@ final class GetAttendanceStatusHandler
         return [
             'employee' => $employee,
             'profile' => $profile,
+            'settings' => $this->settings->get(),
             'state' => match ($shift['state']) {
                 'working' => 'working',
                 'break' => 'on_break',
