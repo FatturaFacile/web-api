@@ -41,7 +41,7 @@ class ScrapMetalTradingController extends Controller
         $activeTrucks = WeighbridgeTicket::query()
             ->where('tenant_id', $tenantId)
             ->where('status', 'FIRST_WEIGH')
-            ->orderByDesc('first_weigh_at')
+            ->orderByDesc('first_weighed_at')
             ->get();
 
         $latestQuotes = LmeDailyQuote::query()
@@ -138,8 +138,8 @@ class ScrapMetalTradingController extends Controller
             'weigh_mode' => $weighMode,
             'scale_id' => $validated['scale_id'] ?? null,
             'currency' => strtoupper($validated['currency'] ?? 'EUR'),
-            'first_weigh_at' => Carbon::now(),
-            'second_weigh_at' => $tareKg > 0 ? Carbon::now() : null,
+            'first_weighed_at' => Carbon::now(),
+            'second_weighed_at' => $tareKg > 0 ? Carbon::now() : null,
             'notes' => $validated['notes'] ?? null,
         ]);
 
@@ -179,7 +179,7 @@ class ScrapMetalTradingController extends Controller
             'net_kg' => $measurement->netKg,
             'payable_net_kg' => $measurement->payableNetKg,
             'status' => 'COMPLETED',
-            'second_weigh_at' => Carbon::now(),
+            'second_weighed_at' => Carbon::now(),
         ]);
 
         if (! empty($validated['save_to_registry'])) {
@@ -312,10 +312,10 @@ class ScrapMetalTradingController extends Controller
 
         if ($validated['pass'] === 'GROSS') {
             $ticket->gross_kg = (float) $validated['weight_kg'];
-            $ticket->first_weigh_at = Carbon::now();
+            $ticket->first_weighed_at = Carbon::now();
         } else {
             $ticket->tare_kg = (float) $validated['weight_kg'];
-            $ticket->second_weigh_at = Carbon::now();
+            $ticket->second_weighed_at = Carbon::now();
             $ticket->status = 'COMPLETED';
         }
 
@@ -649,6 +649,6 @@ class ScrapMetalTradingController extends Controller
 
     private function resolveTenantId(Request $request): string
     {
-        return (string) ($request->user()?->tenant_id ?? $request->header('X-Tenant-ID', '00000000-0000-0000-0000-000000000001'));
+        return (string) ($request->user()->tenant_id ?? $request->header('X-Tenant-ID', '00000000-0000-0000-0000-000000000001'));
     }
 }
