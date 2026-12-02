@@ -165,7 +165,7 @@ final class ChatOrchestrator
         $text ??= implode("\n", array_map(static fn (ToolExecution $execution): string => (string) __($execution->result?->message['key'] ?? 'portal_chatbot.reply.not_understood', $execution->result?->message['params'] ?? []), $executions));
 
         foreach ($executions as $execution) {
-            $facts = [...$facts, ...($execution->result?->facts ?? [])];
+            $facts = [...$facts, ...($execution->result->facts ?? [])];
         }
 
         $lexicon = ['stock_cues' => array_map('strval', (array) trans('portal_chatbot.lexicon.stock_cues')), 'statuses' => $this->statusLexicon()];
@@ -179,8 +179,8 @@ final class ChatOrchestrator
         $citations = [];
 
         foreach ($executions as $execution) {
-            $cards = [...$cards, ...($execution->result?->cards ?? [])];
-            $citations = [...$citations, ...($execution->result?->citations ?? [])];
+            $cards = [...$cards, ...($execution->result->cards ?? [])];
+            $citations = [...$citations, ...($execution->result->citations ?? [])];
         }
 
         if ($verdict->isBlocked()) {
@@ -192,7 +192,7 @@ final class ChatOrchestrator
         $turnFacts = [];
 
         foreach ($executions as $execution) {
-            $turnFacts = [...$turnFacts, ...array_map(static fn (VerifiedFact $fact): array => $fact->toArray(), $execution->result?->facts ?? [])];
+            $turnFacts = [...$turnFacts, ...array_map(static fn (VerifiedFact $fact): array => $fact->toArray(), $execution->result->facts ?? [])];
         }
 
         $this->post($session, $verdict->text, [
@@ -296,7 +296,7 @@ final class ChatOrchestrator
      */
     private function request(CustomerChatSession $session, ActorSecurityContext $actor, ?ChatbotChannelConfig $config, array $history, array $tools, array $executions, bool $strict = false): ChatCompletionRequest
     {
-        $persona = (array) ($config?->persona ?? []);
+        $persona = (array) ($config->persona ?? []);
 
         return new ChatCompletionRequest(
             systemPrompt: (string) __('portal_chatbot.system_prompt', [
@@ -306,10 +306,10 @@ final class ChatOrchestrator
             ]),
             messages: $history,
             tools: $tools,
-            toolResults: array_values(array_map(
+            toolResults: array_map(
                 static fn (ToolExecution $execution): array => ['call' => $execution->call, 'result' => $execution->result ?? ToolResult::empty('portal_chatbot.reply.not_understood')],
                 $executions,
-            )),
+            ),
             actor: $actor,
             strictGrounding: $strict,
         );
@@ -372,7 +372,7 @@ final class ChatOrchestrator
             $needles = [...$needles, ...(array) $list];
         }
 
-        $needles = [...$needles, ...(array) ($config?->human_request_triggers ?? [])];
+        $needles = [...$needles, ...(array) ($config->human_request_triggers ?? [])];
         $lower = mb_strtolower($text);
 
         foreach ($needles as $needle) {
@@ -396,7 +396,7 @@ final class ChatOrchestrator
         }
 
         $detected = ChatLocales::detect($text, $session->locale);
-        $enabled = (array) ($config?->enabled_locales ?? ChatLocales::SUPPORTED);
+        $enabled = (array) ($config->enabled_locales ?? ChatLocales::SUPPORTED);
         $regional = ChatLocales::regional($detected, $session->locale);
 
         if ($regional !== $session->locale && in_array($regional, $enabled, true)) {

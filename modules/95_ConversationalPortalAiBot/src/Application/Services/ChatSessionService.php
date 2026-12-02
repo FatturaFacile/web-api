@@ -65,7 +65,7 @@ final class ChatSessionService
      */
     public function pinLocale(CustomerChatSession $session, string $locale, ?ChatbotChannelConfig $config): CustomerChatSession
     {
-        $enabled = (array) ($config?->enabled_locales ?? ChatLocales::SUPPORTED);
+        $enabled = (array) ($config->enabled_locales ?? ChatLocales::SUPPORTED);
 
         if (! ChatLocales::isSupported($locale) || ! in_array($locale, $enabled, true)) {
             return $session;
@@ -154,7 +154,7 @@ final class ChatSessionService
 
     private function greeting(PartyRole $role, string $locale, ?ChatbotChannelConfig $config): string
     {
-        $persona = (array) ($config?->persona ?? []);
+        $persona = (array) ($config->persona ?? []);
 
         return (string) __('portal_chatbot.greeting.'.$role->value, ['name' => (string) ($persona['name'] ?? __('portal_chatbot.persona.default_name', [], ChatLocales::base($locale)))], ChatLocales::base($locale));
     }

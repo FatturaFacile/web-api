@@ -69,7 +69,7 @@ final class RuleRepository
                 $rule->resolvedVatCode?->code,
                 $rule->rate_resolution,
                 $rule->regime,
-                array_values($rule->handling_flags ?? []),
+                $rule->handling_flags ?? [],
                 $names,
                 $explanations,
             );

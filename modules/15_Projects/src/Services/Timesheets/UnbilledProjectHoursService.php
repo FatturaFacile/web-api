@@ -107,7 +107,7 @@ final readonly class UnbilledProjectHoursService
      */
     private function group(array &$groups, ?Project $project, ?string $wbsNodeId, ?string $wbsName): string
     {
-        $key = ($project?->id ?? '').'|'.($wbsNodeId ?? '');
+        $key = ($project->id ?? '').'|'.($wbsNodeId ?? '');
         $groups[$key] ??= [
             'client_id' => $project?->contact_id,
             'client_name' => $this->clientName($project),

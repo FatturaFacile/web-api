@@ -43,9 +43,9 @@ final class ProductProfileService
         }
 
         $profile = ProductDangerousProfile::query()->where('product_id', $productId)->first();
-        $dangerous = (bool) ($values['is_dangerous_good'] ?? $profile?->is_dangerous_good ?? false);
+        $dangerous = (bool) ($values['is_dangerous_good'] ?? $profile->is_dangerous_good ?? false);
         $entryId = $values['adr_un_catalog_id'] ?? $profile?->adr_un_catalog_id;
-        $limited = (bool) ($values['is_limited_quantity'] ?? $profile?->is_limited_quantity ?? false);
+        $limited = (bool) ($values['is_limited_quantity'] ?? $profile->is_limited_quantity ?? false);
 
         if ($dangerous && $entryId === null) {
             throw DangerousGoodsException::because('UN_ENTRY_REQUIRED');

@@ -52,7 +52,7 @@ final class DangerousGoodsException extends RuntimeException
             'type' => 'https://httpstatuses.com/'.$this->httpStatus,
             'title' => $this->errorCode,
             'status' => $this->httpStatus,
-            'detail' => $dictionary->text($request->user()?->locale ?? app()->getLocale(), 'ADR.ERR.'.$this->errorCode, $scalars),
+            'detail' => $dictionary->text($request->user()->locale ?? app()->getLocale(), 'ADR.ERR.'.$this->errorCode, $scalars),
             'code' => $this->errorCode,
         ] + ($this->context === [] ? [] : ['context' => $this->context]), $this->httpStatus, ['Content-Type' => 'application/problem+json']);
     }

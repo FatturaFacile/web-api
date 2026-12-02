@@ -9,9 +9,38 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Modules\ProjectPortfolio\Enums\KanbanStatus;
 use Modules\ProjectPortfolio\Enums\WbsNodeType;
 
+/**
+ * @property string $project_id
+ * @property string|null $parent_node_id
+ * @property string $wbs_code
+ * @property int $sort_order
+ * @property string $title
+ * @property string|null $description
+ * @property string|null $assigned_role
+ * @property string|null $assignee_id
+ * @property WbsNodeType $node_type
+ * @property int $duration_days
+ * @property string $planned_hours
+ * @property string $actual_hours
+ * @property string $planned_cost
+ * @property string $actual_cost
+ * @property string $planned_revenue
+ * @property Carbon|null $start_date
+ * @property Carbon|null $end_date
+ * @property string $percent_complete
+ * @property KanbanStatus $kanban_status
+ * @property int $early_start
+ * @property int $early_finish
+ * @property int $late_start
+ * @property int $late_finish
+ * @property int $total_float_days
+ * @property int $free_float_days
+ * @property bool $is_critical
+ */
 final class WbsNode extends BaseEnterpriseModel
 {
     use HasFactory;

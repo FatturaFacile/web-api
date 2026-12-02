@@ -48,7 +48,7 @@ it('masks sensitive dossier fields for department managers', function (): void {
         'id' => 'emp-uuid',
         'tenant_id' => 'tenant-uuid',
         'user_id' => 'other-user-uuid',
-        'employee_code' => 'EMP-001',
+        'employee_number' => 'EMP-001',
         'first_name' => 'Mario',
         'last_name' => 'Rossi',
         'iban' => 'CH9300762011623852957',

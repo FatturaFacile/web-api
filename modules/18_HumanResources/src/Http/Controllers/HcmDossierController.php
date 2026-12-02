@@ -52,7 +52,7 @@ final class HcmDossierController extends Controller
             $query->where(function ($q) use ($term): void {
                 $q->where('first_name', 'like', $term)
                     ->orWhere('last_name', 'like', $term)
-                    ->orWhere('employee_code', 'like', $term);
+                    ->orWhere('employee_number', 'like', $term);
             });
         }
 
@@ -172,9 +172,9 @@ final class HcmDossierController extends Controller
 
         return response()->json([
             'data' => [
-                'days_used_ytd' => $profile?->remote_work_days_used_ytd ?? 0,
-                'annual_baseline' => $profile?->annual_working_days_baseline ?? 220,
-                'cap_percent' => $profile?->remote_work_days_cap_percent ?? 25.0,
+                'days_used_ytd' => $profile->remote_work_days_used_ytd ?? 0,
+                'annual_baseline' => $profile->annual_working_days_baseline ?? 220,
+                'cap_percent' => $profile->remote_work_days_cap_percent ?? 25.0,
                 'percentage_ytd' => $profile?->teleworkPercentageYtd() ?? 0.0,
                 'alert_level' => $profile?->teleworkAlertLevel() ?? 'ok',
                 'logs' => $employee->remoteWorkLogs()->limit(50)->get(),
@@ -192,7 +192,7 @@ final class HcmDossierController extends Controller
         $batch = $this->splitterService->splitAndPublish(
             $file->getRealPath(),
             $file->getClientOriginalName(),
-            (string) ($request->user()?->tenant_id ?? $request->input('tenant_id', '')),
+            (string) ($request->user()->tenant_id ?? $request->input('tenant_id', '')),
             $request->input('legal_entity_id'),
             (string) $request->input('document_type', 'Payslip_Cedolino'),
             (int) $request->input('period_year', now()->year),

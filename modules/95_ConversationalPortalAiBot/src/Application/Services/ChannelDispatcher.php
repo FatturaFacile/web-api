@@ -25,7 +25,7 @@ final class ChannelDispatcher
         }
 
         $config = ChatbotChannelConfig::query()->find($session->channel_config_id);
-        $credentials = (array) ($config?->credentials ?? []);
+        $credentials = (array) ($config->credentials ?? []);
 
         if ($config === null || $credentials === []) {
             return false;

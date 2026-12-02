@@ -52,6 +52,7 @@ final class PayslipPdfSplitterService
         $pages = $pdf->getPages();
         $totalPages = count($pages);
 
+        /** @var array<string, array{employee: Employee, matched_type: string, pages: list<int>}> $grouped */
         $grouped = [];
         $unmatched = [];
         $lastMatchedEmployeeId = null;
@@ -158,7 +159,7 @@ final class PayslipPdfSplitterService
         }
 
         if (preg_match('/EMP[-_]?[A-Z0-9]{3,16}/i', $text, $codeMatch) === 1) {
-            $emp = Employee::query()->where('tenant_id', $tenantId)->where('employee_code', strtoupper($codeMatch[0]))->first();
+            $emp = Employee::query()->where('tenant_id', $tenantId)->where('employee_number', strtoupper($codeMatch[0]))->first();
             if ($emp !== null) {
                 return [$emp, 'employee_code'];
             }

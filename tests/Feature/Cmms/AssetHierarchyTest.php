@@ -28,11 +28,11 @@ test('levels may be skipped but a child is always deeper than its parent', funct
     $machine = cmAsset($this, 'SK-MACH', 'machine', $plant);
     expect(CmmsAsset::query()->findOrFail($machine)->depth)->toBe(2);
 
-    $this->postJson(CM_API.'/assets', ['code' => 'SK-BAD', 'name' => 'Bad', 'asset_level' => 'production_line', 'parent_id' => $machine])
+    $this->postJson(CMMS_API.'/assets', ['code' => 'SK-BAD', 'name' => 'Bad', 'asset_level' => 'production_line', 'parent_id' => $machine])
         ->assertStatus(422)
         ->assertJsonPath('code', 'ASSET_LEVEL_INVALID');
 
-    $this->postJson(CM_API.'/assets', ['code' => 'SK-SAME', 'name' => 'Same', 'asset_level' => 'plant', 'parent_id' => $plant])
+    $this->postJson(CMMS_API.'/assets', ['code' => 'SK-SAME', 'name' => 'Same', 'asset_level' => 'plant', 'parent_id' => $plant])
         ->assertStatus(422)
         ->assertJsonPath('code', 'ASSET_LEVEL_INVALID');
 });
@@ -40,16 +40,16 @@ test('levels may be skipped but a child is always deeper than its parent', funct
 test('the code is unique per company', function (): void {
     cmAsset($this, 'DUP-1', 'plant');
 
-    $this->postJson(CM_API.'/assets', ['code' => 'DUP-1', 'name' => 'Again', 'asset_level' => 'plant'])
+    $this->postJson(CMMS_API.'/assets', ['code' => 'DUP-1', 'name' => 'Again', 'asset_level' => 'plant'])
         ->assertStatus(422)
         ->assertJsonValidationErrors(['code']);
 });
 
 test('the tree nests the assets and counts the open work orders', function (): void {
     $chain = cmChain($this);
-    $this->postJson(CM_API.'/work-orders/breakdown', ['asset_id' => $chain['component'], 'title' => 'Noise'])->assertCreated();
+    $this->postJson(CMMS_API.'/work-orders/breakdown', ['asset_id' => $chain['component'], 'title' => 'Noise'])->assertCreated();
 
-    $tree = $this->getJson(CM_API.'/assets/tree')->assertOk()->json('data');
+    $tree = $this->getJson(CMMS_API.'/assets/tree')->assertOk()->json('data');
 
     expect($tree)->toHaveCount(1)
         ->and($tree[0]['id'])->toBe($chain['plant'])
@@ -57,7 +57,7 @@ test('the tree nests the assets and counts the open work orders', function (): v
         ->and($tree[0]['children'][0]['children'][0]['children'][0]['children'][0]['id'])->toBe($chain['component'])
         ->and($tree[0]['children'][0]['children'][0]['children'][0]['children'][0]['open_work_orders'])->toBe(1);
 
-    $subtree = $this->getJson(CM_API.'/assets/tree?root_id='.$chain['machine'])->assertOk()->json('data');
+    $subtree = $this->getJson(CMMS_API.'/assets/tree?root_id='.$chain['machine'])->assertOk()->json('data');
     expect($subtree)->toHaveCount(1)->and($subtree[0]['id'])->toBe($chain['machine']);
 });
 
@@ -65,13 +65,13 @@ test('moving an asset moves its subtree and refuses a descendant as the new pare
     $chain = cmChain($this);
     $otherLine = cmAsset($this, 'T-LINE-2', 'production_line', $chain['plant']);
 
-    $this->postJson(CM_API."/assets/{$chain['machine']}/move", ['parent_id' => $otherLine])->assertOk();
+    $this->postJson(CMMS_API."/assets/{$chain['machine']}/move", ['parent_id' => $otherLine])->assertOk();
 
     $component = CmmsAsset::query()->findOrFail($chain['component']);
     expect($component->path)->toBe('/'.$chain['plant'].'/'.$otherLine.'/'.$chain['machine'].'/'.$chain['sub_assembly'].'/'.$chain['component'].'/')
         ->and($component->depth)->toBe(5);
 
-    $this->postJson(CM_API."/assets/{$chain['machine']}/move", ['parent_id' => $chain['component']])
+    $this->postJson(CMMS_API."/assets/{$chain['machine']}/move", ['parent_id' => $chain['component']])
         ->assertStatus(422)
         ->assertJsonPath('code', 'ASSET_MOVE_INTO_DESCENDANT');
 });
@@ -79,13 +79,13 @@ test('moving an asset moves its subtree and refuses a descendant as the new pare
 test('an asset with children or with work orders is not deleted', function (): void {
     $chain = cmChain($this);
 
-    $this->deleteJson(CM_API."/assets/{$chain['plant']}")->assertStatus(422)->assertJsonPath('code', 'ASSET_HAS_CHILDREN');
+    $this->deleteJson(CMMS_API."/assets/{$chain['plant']}")->assertStatus(422)->assertJsonPath('code', 'ASSET_HAS_CHILDREN');
 
-    $this->postJson(CM_API.'/work-orders/breakdown', ['asset_id' => $chain['component'], 'title' => 'Noise'])->assertCreated();
-    $this->deleteJson(CM_API."/assets/{$chain['component']}")->assertStatus(422)->assertJsonPath('code', 'ASSET_HAS_HISTORY');
+    $this->postJson(CMMS_API.'/work-orders/breakdown', ['asset_id' => $chain['component'], 'title' => 'Noise'])->assertCreated();
+    $this->deleteJson(CMMS_API."/assets/{$chain['component']}")->assertStatus(422)->assertJsonPath('code', 'ASSET_HAS_HISTORY');
 
     $lonely = cmAsset($this, 'LONELY', 'plant');
-    $this->deleteJson(CM_API."/assets/{$lonely}")->assertOk();
+    $this->deleteJson(CMMS_API."/assets/{$lonely}")->assertOk();
     expect(CmmsAsset::query()->whereKey($lonely)->exists())->toBeFalse();
 });
 
@@ -96,25 +96,25 @@ test('an asset carries its identity, specs and meter configuration', function ()
         'specs' => ['power_kw' => 75, 'voltage' => '400V'], 'barcode' => 'QR-PRESS-01', 'meter_type' => 'operating_hours',
     ]);
 
-    $this->getJson(CM_API."/assets/{$id}")->assertOk()
+    $this->getJson(CMMS_API."/assets/{$id}")->assertOk()
         ->assertJsonPath('data.criticality', 'critical')
         ->assertJsonPath('data.specs.power_kw', 75)
         ->assertJsonPath('data.meter_unit', 'h')
         ->assertJsonPath('data.barcode', 'QR-PRESS-01');
 
-    $this->putJson(CM_API."/assets/{$id}", ['operational_status' => 'standby', 'name' => 'Press renamed'])->assertOk()
+    $this->putJson(CMMS_API."/assets/{$id}", ['operational_status' => 'standby', 'name' => 'Press renamed'])->assertOk()
         ->assertJsonPath('data.operational_status', 'standby')
         ->assertJsonPath('data.name', 'Press renamed');
 
-    $this->getJson(CM_API.'/assets?search=press&criticality=critical')->assertOk()->assertJsonPath('meta.total', 1);
-    $this->getJson(CM_API.'/assets?asset_level=plant')->assertOk()->assertJsonPath('meta.total', 0);
+    $this->getJson(CMMS_API.'/assets?search=press&criticality=critical')->assertOk()->assertJsonPath('meta.total', 1);
+    $this->getJson(CMMS_API.'/assets?asset_level=plant')->assertOk()->assertJsonPath('meta.total', 0);
 });
 
 test('the summary shows the breadcrumb and the open work orders of the subtree', function (): void {
     $chain = cmChain($this);
-    $this->postJson(CM_API.'/work-orders/breakdown', ['asset_id' => $chain['component'], 'title' => 'Noise'])->assertCreated();
+    $this->postJson(CMMS_API.'/work-orders/breakdown', ['asset_id' => $chain['component'], 'title' => 'Noise'])->assertCreated();
 
-    $this->getJson(CM_API."/assets/{$chain['machine']}/summary")->assertOk()
+    $this->getJson(CMMS_API."/assets/{$chain['machine']}/summary")->assertOk()
         ->assertJsonPath('data.open_work_orders', 1)
         ->assertJsonPath('data.children_count', 1)
         ->assertJsonPath('data.breadcrumb.0.id', $chain['plant'])
@@ -128,6 +128,6 @@ test('assets of another company are not reachable', function (): void {
     app(TenantContext::class)->setTenant($other);
     logisticsUser($other);
 
-    $this->getJson(CM_API."/assets/{$id}")->assertNotFound();
-    $this->getJson(CM_API.'/assets')->assertOk()->assertJsonPath('meta.total', 0);
+    $this->getJson(CMMS_API."/assets/{$id}")->assertNotFound();
+    $this->getJson(CMMS_API.'/assets')->assertOk()->assertJsonPath('meta.total', 0);
 });

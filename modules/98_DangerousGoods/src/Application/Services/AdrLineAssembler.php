@@ -86,7 +86,7 @@ final class AdrLineAssembler
                 label: (string) ($row['description'] ?? $entry->proper_shipping_name_en),
                 unNumber: $entry->un_number,
                 hazardClass: $entry->hazard_class,
-                labels: array_values(array_map('strval', (array) $entry->labels)),
+                labels: array_map('strval', (array) $entry->labels),
                 packingGroup: $entry->packing_group,
                 classificationCode: $entry->classification_code,
                 transportCategory: (int) $entry->transport_category,

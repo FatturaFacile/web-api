@@ -56,6 +56,7 @@ final class RecurrenceRuleCalculator
             'MONTHLY' => $currentDueDate->addMonthsNoOverflow($interval),
             'QUARTERLY' => $currentDueDate->addMonthsNoOverflow($interval * 3),
             'YEARLY' => $currentDueDate->addYearsNoOverflow($interval),
+            default => throw new InvalidArgumentException("Unsupported RRULE frequency [{$parsed['freq']}]."),
         };
 
         if ($parsed['until'] !== null && $next->gt($parsed['until'])) {

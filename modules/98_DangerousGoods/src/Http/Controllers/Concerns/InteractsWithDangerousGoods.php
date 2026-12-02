@@ -26,7 +26,7 @@ trait InteractsWithDangerousGoods
     /** API message of the module in the language of the request (translation store, ADR.MSG.<key>). */
     private function message(string $key): string
     {
-        return app(AdrDictionary::class)->text(request()->user()?->locale ?? app()->getLocale(), 'ADR.MSG.'.$key);
+        return app(AdrDictionary::class)->text(request()->user()->locale ?? app()->getLocale(), 'ADR.MSG.'.$key);
     }
 
     /**
