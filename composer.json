@@ -168,6 +168,7 @@
             "Modules\\TaxPaymentCompliance\\": "modules/100_TaxPaymentCompliance/src/",
             "Modules\\DynamicMultiCurrencyPricing\\": "modules/100_DynamicMultiCurrencyPricing/src/",
             "Modules\\CollectionRemittances\\": "modules/105_CollectionRemittances/src/",
+            "Modules\\BillsPortfolio\\": "modules/106_BillsPortfolio/src/",
             "Modules\\TransferPricing\\": "modules/106_TransferPricing/src/",
             "Modules\\DebtAndLeasing\\": "modules/106_DebtAndLeasing/src/",
             "Modules\\FxHedgingTreasury\\": "modules/106_FxHedgingTreasury/src/",

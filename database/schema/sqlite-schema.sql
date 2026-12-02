@@ -3862,6 +3862,7 @@ CREATE TABLE "bank_accounts"(
   "preferred_pain_version" varchar,
   "reconciliation_tolerance" numeric,
   "reconciliation_max_fee" numeric,
+  "fido_castelletto_sbf_sconto" numeric not null default '0',
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -78654,6 +78655,347 @@ CREATE INDEX "solvency_assessments_scenario_id_code_index" on "solvency_assessme
   "code"
 );
 
+CREATE TABLE "portfolio_stamp_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "country" varchar not null,
+  "effect_type" varchar not null,
+  "rate_per_mille" numeric not null default '0',
+  "rounding_unit" numeric not null default '100',
+  "min_amount" numeric not null default '0',
+  "valid_from" date,
+  "valid_to" date,
+  "is_active" tinyint(1) not null default '1',
+  "legal_reference" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "pfsr_lookup_idx" on "portfolio_stamp_rules"(
+  "tenant_id",
+  "country",
+  "effect_type"
+);
+CREATE TABLE "portfolio_account_defaults"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "role" varchar not null,
+  "account_code" varchar not null,
+  "account_name" varchar not null,
+  "account_type" varchar not null,
+  "normal_balance" varchar not null,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pfad_role_uq" on "portfolio_account_defaults"(
+  "tenant_id",
+  "role"
+);
+CREATE TABLE "bill_discount_lists"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "company_bank_account_id" varchar not null,
+  "batch_number" integer not null,
+  "list_number" varchar not null,
+  "list_type" varchar not null,
+  "status" varchar not null default 'BOZZA',
+  "presentation_date" date not null,
+  "value_date" date,
+  "currency" varchar not null default 'EUR',
+  "effects_count" integer not null default '0',
+  "total_nominal_amount" numeric not null default '0',
+  "advance_percentage" numeric not null default '100',
+  "discount_rate_percentage" numeric not null default '0',
+  "value_days" integer not null default '0',
+  "average_bank_days" numeric not null default '0',
+  "commission_percentage" numeric not null default '0',
+  "commission_fixed_per_effect" numeric not null default '0',
+  "discount_interest_amount" numeric not null default '0',
+  "collection_commission_amount" numeric not null default '0',
+  "bank_exposure_amount" numeric not null default '0',
+  "net_proceeds_amount" numeric not null default '0',
+  "credited_at" date,
+  "closed_at" date,
+  "presentation_journal_entry_id" varchar,
+  "settlement_journal_entry_id" varchar,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("company_bank_account_id") references "bank_accounts"("id") on delete restrict,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "bdl_batch_uq" on "bill_discount_lists"(
+  "tenant_id",
+  "batch_number"
+);
+CREATE INDEX "bdl_type_idx" on "bill_discount_lists"(
+  "tenant_id",
+  "list_type",
+  "status"
+);
+CREATE INDEX "bdl_bank_idx" on "bill_discount_lists"(
+  "tenant_id",
+  "company_bank_account_id"
+);
+CREATE TABLE "portfolio_effects"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "protocol_number" varchar not null,
+  "effect_type" varchar not null,
+  "direction" varchar not null,
+  "status" varchar not null default 'IN_PORTAFOGLIO',
+  "effect_number" varchar not null,
+  "issue_date" date not null,
+  "due_date" date not null,
+  "amount" numeric not null,
+  "currency" varchar not null default 'EUR',
+  "payment_place" varchar,
+  "domicile_bank_name" varchar,
+  "abi" varchar,
+  "cab" varchar,
+  "iban" varchar,
+  "swiss_iid" varchar,
+  "bic" varchar,
+  "customer_id" varchar,
+  "supplier_id" varchar,
+  "drawer_name" varchar,
+  "drawee_name" varchar,
+  "payee_name" varchar,
+  "stamp_rate_per_mille" numeric not null default '0',
+  "stamp_duty_expected" numeric not null default '0',
+  "stamp_duty_declared" numeric,
+  "stamp_duty_status" varchar not null default 'NON_DOVUTO',
+  "value_days" integer not null default '0',
+  "renewed_from_effect_id" varchar,
+  "renewal_interest_amount" numeric not null default '0',
+  "current_list_id" varchar,
+  "endorsed_to_supplier_id" varchar,
+  "endorsed_at" date,
+  "bank_account_id" varchar,
+  "settled_at" date,
+  "registration_journal_entry_id" varchar,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  foreign key("supplier_id") references "contacts"("id") on delete set null,
+  foreign key("current_list_id") references "bill_discount_lists"("id") on delete set null,
+  foreign key("endorsed_to_supplier_id") references "contacts"("id") on delete set null,
+  foreign key("bank_account_id") references "bank_accounts"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pfe_protocol_uq" on "portfolio_effects"(
+  "tenant_id",
+  "protocol_number"
+);
+CREATE INDEX "pfe_status_idx" on "portfolio_effects"("tenant_id", "status");
+CREATE INDEX "pfe_due_idx" on "portfolio_effects"("tenant_id", "due_date");
+CREATE INDEX "pfe_customer_idx" on "portfolio_effects"(
+  "tenant_id",
+  "customer_id"
+);
+CREATE INDEX "pfe_number_idx" on "portfolio_effects"(
+  "tenant_id",
+  "effect_type",
+  "effect_number"
+);
+CREATE INDEX "pfe_renewed_idx" on "portfolio_effects"(
+  "renewed_from_effect_id"
+);
+CREATE TABLE "bill_discount_list_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "bill_discount_list_id" varchar not null,
+  "portfolio_effect_id" varchar not null,
+  "due_date" date not null,
+  "nominal_amount" numeric not null,
+  "exposure_amount" numeric not null default '0',
+  "bank_days" integer not null default '0',
+  "interest_amount" numeric not null default '0',
+  "commission_amount" numeric not null default '0',
+  "net_amount" numeric not null default '0',
+  "status" varchar not null default 'OPEN',
+  "released_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("bill_discount_list_id") references "bill_discount_lists"("id") on delete cascade,
+  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete restrict,
+  primary key("id")
+);
+CREATE INDEX "bdli_list_idx" on "bill_discount_list_items"(
+  "tenant_id",
+  "bill_discount_list_id"
+);
+CREATE INDEX "bdli_effect_idx" on "bill_discount_list_items"(
+  "tenant_id",
+  "portfolio_effect_id"
+);
+CREATE TABLE "portfolio_effect_allocations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "portfolio_effect_id" varchar not null,
+  "kind" varchar not null,
+  "invoice_installment_id" varchar,
+  "invoice_id" varchar,
+  "ap_open_item_id" varchar,
+  "supplier_payment_id" varchar,
+  "amount" numeric not null,
+  "reversed_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete cascade,
+  foreign key("invoice_installment_id") references "invoice_installments"("id") on delete set null,
+  foreign key("invoice_id") references "invoices"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "pfea_effect_idx" on "portfolio_effect_allocations"(
+  "tenant_id",
+  "portfolio_effect_id"
+);
+CREATE INDEX "pfea_installment_idx" on "portfolio_effect_allocations"(
+  "tenant_id",
+  "invoice_installment_id"
+);
+CREATE INDEX "pfea_ap_idx" on "portfolio_effect_allocations"(
+  "tenant_id",
+  "ap_open_item_id"
+);
+CREATE TABLE "portfolio_effect_attachments"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "portfolio_effect_id" varchar not null,
+  "side" varchar not null,
+  "storage_path" varchar not null,
+  "original_name" varchar not null,
+  "mime_type" varchar not null,
+  "size_bytes" integer not null,
+  "sha256" varchar not null,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "pfeat_effect_idx" on "portfolio_effect_attachments"(
+  "tenant_id",
+  "portfolio_effect_id",
+  "side"
+);
+CREATE TABLE "protest_dossiers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "case_number" varchar not null,
+  "portfolio_effect_id" varchar not null,
+  "customer_id" varchar,
+  "kind" varchar not null,
+  "reason_code" varchar,
+  "reason" text,
+  "event_date" date not null,
+  "notary_name" varchar,
+  "nominal_amount" numeric not null,
+  "bank_fees_amount" numeric not null default '0',
+  "protest_fees_amount" numeric not null default '0',
+  "default_interest_amount" numeric not null default '0',
+  "total_recharged_amount" numeric not null default '0',
+  "fees_vat_exempt" tinyint(1) not null default '1',
+  "credit_block_applied" tinyint(1) not null default '0',
+  "recovery_status" varchar not null default 'APERTO',
+  "journal_entry_id" varchar,
+  "reopened_installment_ids" text,
+  "penalty_debit_note_id" varchar,
+  "previous_status" varchar,
+  "closed_at" date,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete restrict,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "prd_case_uq" on "protest_dossiers"(
+  "tenant_id",
+  "case_number"
+);
+CREATE INDEX "prd_recovery_idx" on "protest_dossiers"(
+  "tenant_id",
+  "recovery_status"
+);
+CREATE INDEX "prd_effect_idx" on "protest_dossiers"(
+  "tenant_id",
+  "portfolio_effect_id"
+);
+CREATE TABLE "effect_lifecycle_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "portfolio_effect_id" varchar not null,
+  "event_type" varchar not null,
+  "from_status" varchar,
+  "to_status" varchar not null,
+  "amount" numeric,
+  "financials" text,
+  "prima_nota_id" varchar,
+  "bill_discount_list_id" varchar,
+  "protest_dossier_id" varchar,
+  "user_id" varchar,
+  "occurred_at" datetime not null,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "efle_effect_idx" on "effect_lifecycle_events"(
+  "tenant_id",
+  "portfolio_effect_id",
+  "occurred_at"
+);
+
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -79239,3 +79581,4 @@ INSERT INTO migrations VALUES(582,'2028_01_26_000100_create_fx_hedging_treasury_
 INSERT INTO migrations VALUES(583,'2028_02_13_000100_create_corporate_insurance_mod225_tables',2);
 INSERT INTO migrations VALUES(584,'2028_02_13_000100_create_debt_and_leasing_mod147_tables',2);
 INSERT INTO migrations VALUES(585,'2028_02_13_000100_create_strategic_financial_planning_mod228_tables',2);
+INSERT INTO migrations VALUES(586,'2028_02_13_000100_create_bills_portfolio_mod229_tables',2);

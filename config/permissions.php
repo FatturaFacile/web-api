@@ -821,6 +821,16 @@ return [
                 'write' => ['collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
             ],
         ],
+        // Bills of exchange and checks portfolio (Mod 229): vault, endorsement, renewal, bank presentation lists, castelletto, unpaid returns and protests.
+        // Finance roles work the whole module; the read-only roles consult it.
+        'bills_portfolio' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['bills_portfolio.read', 'bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
+                'write' => ['bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
+            ],
+        ],
         // Corporate insurance and claims (Mod 225): policy register, insured assets, premium competence plan, year-end premium adjustment and claim
         // dossiers. Finance roles work the whole module; the read-only roles consult it.
         'corporate_insurance' => [

@@ -6,6 +6,7 @@ namespace Modules\CollectionRemittances\Application\Services;
 
 use App\Enums\InvoiceStatus;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Modules\CollectionRemittances\Domain\Enums\ItemStatus;
 use Modules\CollectionRemittances\Domain\Services\AdvanceCalculator as Calc;
 use Modules\CollectionRemittances\Models\CollectionRemittanceItem;
@@ -42,6 +43,8 @@ final class InstallmentPortfolio
         $installments = InvoiceInstallment::query()
             ->whereIn('invoice_id', $invoices->select('id'))
             ->whereNotIn('id', CollectionRemittanceItem::query()->whereIn('status', [ItemStatus::PENDING->value, ItemStatus::PRESENTED->value])->select('installment_id'))
+            // An installment covered by an effect of the bills and checks portfolio (Mod 229) is settled by the effect, not by a remittance.
+            ->whereNotIn('id', DB::table('portfolio_effect_allocations')->where('kind', 'COVERS_RECEIVABLE')->whereNull('reversed_at')->whereNull('deleted_at')->whereNotNull('invoice_installment_id')->select('invoice_installment_id'))
             ->when(! empty($filters['due_from']), static fn ($query) => $query->whereDate('due_date', '>=', (string) $filters['due_from']))
             ->when(! empty($filters['due_to']), static fn ($query) => $query->whereDate('due_date', '<=', (string) $filters['due_to']))
             ->when(! empty($filters['installment_ids']), static fn ($query) => $query->whereIn('id', (array) $filters['installment_ids']))

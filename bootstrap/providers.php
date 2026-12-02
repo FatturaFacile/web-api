@@ -24,6 +24,7 @@ use Modules\Assistant\Providers\AssistantServiceProvider;
 use Modules\Associations\Providers\AssociationsServiceProvider;
 use Modules\AttendanceTracking\Providers\AttendanceTrackingServiceProvider;
 use Modules\Beekeeping\Providers\BeekeepingServiceProvider;
+use Modules\BillsPortfolio\Providers\BillsPortfolioServiceProvider;
 use Modules\BondedWarehouses\Providers\BondedWarehousesServiceProvider;
 use Modules\Budgeting\Providers\BudgetingServiceProvider;
 use Modules\BusinessIntelligence\Providers\BusinessIntelligenceServiceProvider;
@@ -42,6 +43,7 @@ use Modules\ConversationalPortalAiBot\Providers\ConversationalPortalAiBotService
 use Modules\Copilot\Providers\CopilotServiceProvider;
 use Modules\CorporateConventions\Providers\CorporateConventionsServiceProvider;
 use Modules\CorporateGroup\Providers\CorporateGroupServiceProvider;
+use Modules\CorporateInsurance\Providers\CorporateInsuranceServiceProvider;
 use Modules\CpqConfigurator\Providers\CpqConfiguratorServiceProvider;
 use Modules\CreditManagement\Providers\CreditManagementServiceProvider;
 use Modules\CrisisMonitoring\Providers\CrisisMonitoringServiceProvider;
@@ -77,6 +79,7 @@ use Modules\Fleet\Providers\FleetServiceProvider;
 use Modules\Forecasting\Providers\ForecastingServiceProvider;
 use Modules\ForeignVatRefund\Providers\ForeignVatRefundServiceProvider;
 use Modules\FranchiseNetwork\Providers\FranchiseNetworkServiceProvider;
+use Modules\FxHedgingTreasury\Providers\FxHedgingTreasuryServiceProvider;
 use Modules\GdoTradeTerms\Providers\GdoTradeTermsServiceProvider;
 use Modules\GeneralLedger\Providers\GeneralLedgerServiceProvider;
 use Modules\Governance\Providers\GovernanceServiceProvider;
@@ -109,8 +112,6 @@ use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
 use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
 use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
-use Modules\CorporateInsurance\Providers\CorporateInsuranceServiceProvider;
-use Modules\FxHedgingTreasury\Providers\FxHedgingTreasuryServiceProvider;
 use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
@@ -341,6 +342,7 @@ return [
     TaxPaymentComplianceServiceProvider::class,
     DynamicMultiCurrencyPricingServiceProvider::class,
     CollectionRemittancesServiceProvider::class,
+    BillsPortfolioServiceProvider::class,
     TransferPricingServiceProvider::class,
     DebtAndLeasingServiceProvider::class,
     FxHedgingTreasuryServiceProvider::class,
