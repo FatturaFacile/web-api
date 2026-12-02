@@ -45,7 +45,7 @@ final class TemplateController extends Controller
     #[OA\Put(path: '/api/v1/certified-mail/reply-templates/{id}', operationId: 'certifiedMailTemplatesUpdate', summary: 'Change a reply template of the company (system templates are read-only)', security: self::SECURITY, tags: ['Certified mail'], responses: [new OA\Response(response: 200, description: 'Template')])]
     public function update(SaveTemplateRequest $request, string $id, TemplateService $service): JsonResponse
     {
-        Gate::authorize('update', $service->find($id));
+        Gate::authorize('update', $service->editable($id));
 
         return $this->successResponse(new TemplateResource($service->update($id, $request->validated())), $this->message('template_saved'));
     }
@@ -53,7 +53,7 @@ final class TemplateController extends Controller
     #[OA\Delete(path: '/api/v1/certified-mail/reply-templates/{id}', operationId: 'certifiedMailTemplatesDestroy', summary: 'Remove a reply template of the company', security: self::SECURITY, tags: ['Certified mail'], responses: [new OA\Response(response: 200, description: 'Removed')])]
     public function destroy(string $id, TemplateService $service): JsonResponse
     {
-        Gate::authorize('delete', $service->find($id));
+        Gate::authorize('delete', $service->editable($id));
         $service->delete($id);
 
         return $this->successResponse(null, $this->message('template_deleted'));

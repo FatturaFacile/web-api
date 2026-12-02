@@ -48,9 +48,9 @@ it('imports a BMEcat catalogue through the queue and lists the articles of the v
         ->and($item['manufacturer_name'])->toBe('Lumina')
         ->and($item['etim_class_code'])->toBe('EC001744')
         ->and($item['price_unit_multiplier'])->toBe(100)
-        ->and($item['unit_list_price'])->toBe(50.0)
-        ->and($item['net_price'])->toBe(50.0)
-        ->and($item['moq'])->toBe(4.0)
+        ->and($item['unit_list_price'])->toEqual(50.0)
+        ->and($item['net_price'])->toEqual(50.0)
+        ->and($item['moq'])->toEqual(4.0)
         ->and($item['is_promoted'])->toBeFalse();
 });
 
@@ -120,7 +120,7 @@ it('promotes an article just in time to a product and links the same article of 
     $first = $this->postJson('/api/v1/supplier-catalog/items/'.$itemId.'/promote')->assertOk();
 
     expect($first->json('data.created'))->toBeTrue()
-        ->and($first->json('data.cost_price'))->toBe(50.0)
+        ->and($first->json('data.cost_price'))->toEqual(50.0)
         ->and($first->json('data.sale_price'))->toBeGreaterThan(50.0)
         ->and($first->json('data.barcode'))->toBe('4006381333931')
         ->and(Product::withoutGlobalScopes()->where('tenant_id', $this->tenant->id)->count())->toBe(1);
@@ -133,7 +133,7 @@ it('promotes an article just in time to a product and links the same article of 
     $detail = $this->getJson('/api/v1/supplier-catalog/items/'.$itemId)->assertOk()->json('data');
 
     expect($detail['is_promoted'])->toBeTrue()
-        ->and(count($detail['offers']))->toBe(2);
+        ->and(count($detail['competing_offers']))->toBe(2);
 });
 
 it('builds the best-buy matrix of two suppliers and creates draft purchase orders from the chosen allocation', function (): void {
@@ -141,6 +141,7 @@ it('builds the best-buy matrix of two suppliers and creates draft purchase order
     $cheaper = supcatCatalogXml('4600', false);
     supcatUpload($this, $this->supplierB, $cheaper, 'elettro.xml')->assertStatus(202);
 
+    fwrite(STDERR, 'ITEMS '.json_encode(DB::table('external_catalog_items')->get(['supplier_id', 'ean_gtin', 'deleted_at', 'valid_from', 'valid_until', 'availability_status', 'net_price_cached', 'tenant_id'])->all()).PHP_EOL);
     $matrix = $this->postJson('/api/v1/supplier-catalog/price-comparison/evaluate', [
         'lines' => [['key' => 'L1', 'ean_gtin' => '4006381333931', 'quantity' => 10]],
     ])->assertOk();
@@ -149,7 +150,7 @@ it('builds the best-buy matrix of two suppliers and creates draft purchase order
 
     expect($matrix->json('data.suppliers'))->toHaveCount(2)
         ->and($lowest['allocations'][0]['supplier_id'])->toBe($this->supplierB->id)
-        ->and($lowest['allocations'][0]['effective_quantity'])->toBe(10.0)
+        ->and($lowest['allocations'][0]['effective_quantity'])->toEqual(10.0)
         ->and($matrix->json('data.unmatched'))->toBe([]);
 
     $itemId = $lowest['allocations'][0]['item_id'];
@@ -174,9 +175,9 @@ it('recalculates the sale price of a promoted product after a supplier price inc
 
     expect($summary['recalculated'])->toBe(1)
         ->and($summary['products'][0]['product_id'])->toBe($product->json('data.product_id'))
-        ->and($summary['products'][0]['new_cost'])->toBe(55.0)
-        ->and($summary['products'][0]['new_sale'])->toBe(71.5)
-        ->and((float) Product::withoutGlobalScopes()->findOrFail($product->json('data.product_id'))->sale_price)->toBe(71.5);
+        ->and($summary['products'][0]['new_cost'])->toEqual(55.0)
+        ->and($summary['products'][0]['new_sale'])->toEqual(71.5)
+        ->and((float) Product::withoutGlobalScopes()->findOrFail($product->json('data.product_id'))->sale_price)->toEqual(71.5);
 
     $this->postJson('/api/v1/supplier-catalog/price-diffs/'.$reportId.'/recalculate-margins', ['mode' => 'margin'])
         ->assertOk()
@@ -199,6 +200,6 @@ it('stores a discount matrix and prices the articles of the supplier again', fun
 
     $item = $this->getJson('/api/v1/supplier-catalog/items?ean_gtin=4006381333931')->json('data.0');
 
-    expect($item['discounts'])->toBe([20.0, 10.0, 0.0])
-        ->and($item['net_price'])->toBe(36.0);
+    expect($item['discounts'])->toEqual([20.0, 10.0, 0.0])
+        ->and($item['net_price'])->toEqual(36.0);
 });

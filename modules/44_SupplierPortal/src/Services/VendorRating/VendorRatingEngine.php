@@ -9,6 +9,7 @@ use Modules\Procurement\Models\Supplier;
 use Modules\Procurement\Services\SupplierPerformanceService;
 use Modules\Procurement\Support\Decimal;
 use Modules\SupplierPortal\Contracts\SupplierComplianceStatusInterface;
+use Modules\SupplierPortal\Enums\VendorRatingKpi;
 use Modules\SupplierPortal\Enums\VendorRatingTier;
 use Modules\SupplierPortal\Services\VendorRating\Kpi\ComplianceKpiCalculator;
 use Modules\SupplierPortal\Services\VendorRating\Kpi\IncomingQualityKpiCalculator;
@@ -87,7 +88,8 @@ final readonly class VendorRatingEngine
     }
 
     /**
-     * Weighted average over the KPIs with data and the breakdown of every KPI.
+     * Weighted average over the KPIs with data and the breakdown of every KPI. The compliance dossier alone never rates a supplier:
+     * without a delivery, quality or price observation the supplier stays unrated.
      *
      * @param  list<KpiResult>  $results
      * @return array{0: ?Score, 1: array<string, array{value: ?string, weight: string, effective_weight: ?string, data_available: bool, sample: array<string, int|string|null>}>}
@@ -105,7 +107,8 @@ final readonly class VendorRatingEngine
             }
         }
 
-        $hasWeight = Decimal::isPositive($totalWeight);
+        $hasOperationalData = array_filter($results, static fn (KpiResult $result): bool => $result->kpi !== VendorRatingKpi::Compliance && $result->hasData()) !== [];
+        $hasWeight = $hasOperationalData && Decimal::isPositive($totalWeight);
         $kpis = [];
 
         foreach ($results as $result) {

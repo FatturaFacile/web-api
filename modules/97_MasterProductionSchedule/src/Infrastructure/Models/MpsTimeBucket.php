@@ -41,6 +41,18 @@ final class MpsTimeBucket extends BaseEnterpriseModel
 {
     protected $table = 'mps_time_buckets';
 
+    /**
+     * Mirrors the column defaults so a bucket that was just built and saved reads the same values in memory as after a reload.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_frozen' => false,
+        'is_manually_locked' => false,
+        'forecast_is_manual' => false,
+        'confirmed_is_manual' => false,
+    ];
+
     protected function casts(): array
     {
         return [

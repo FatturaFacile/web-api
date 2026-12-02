@@ -24,7 +24,7 @@ final class EnterGradesRequest extends FormRequest
         return [
             'grades' => ['required', 'array', 'min:1', 'max:500'],
             'grades.*.booking_id' => ['required', 'uuid'],
-            'grades.*.grade' => ['present', 'nullable', 'numeric', 'between:0,30'],
+            'grades.*.grade' => ['present', 'nullable', 'numeric', 'min:0', 'max:110'],
             'grades.*.cum_laude' => ['sometimes', 'boolean'],
         ];
     }

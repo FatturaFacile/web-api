@@ -62,10 +62,11 @@ it('queues a recalculation of the supplier when an invoice is matched, cleared o
     $listener = app(RequestVendorRatingRecalculation::class);
     $tenantId = (string) $this->tenant->id;
 
+    // Both events concern the same supplier: the unique job coalesces them into one recalculation.
     $listener->onInvoiceCleared(new InvoiceMatchClearedEvent((string) Str::uuid(), (string) Str::uuid(), (string) $this->order->id, 'matched', '0.00', $tenantId, $tenantId));
     $listener->onInvoiceBlocked(new InvoiceMatchBlockedEvent((string) Str::uuid(), (string) Str::uuid(), (string) $this->order->id, 'FT-1', '10.00', 'EUR', ['price'], $tenantId, $tenantId));
 
-    vrAssertRecalculationQueued((string) $this->supplier->id, $tenantId, 2);
+    vrAssertRecalculationQueued((string) $this->supplier->id, $tenantId, 1);
 });
 
 it('ignores an invoice match without a purchase order', function (): void {

@@ -53,12 +53,12 @@ test('a load of 750 points is exempt and carries the 1.1.3.6 statement and the o
 
     $response = dgSimulate($this, [[$paint, 50]])->assertOk()
         ->assertJsonPath('data.language', 'it')
-        ->assertJsonPath('data.points.total_points', 750.0)
+        ->assertJsonPath('data.points.total_points', 750)
         ->assertJsonPath('data.points.is_1000_points_exempt', true)
         ->assertJsonPath('data.points.requires_full_adr', false)
         ->assertJsonPath('data.points.restrictive_tunnel_code', 'D/E')
-        ->assertJsonPath('data.points.category_breakdown.2.net_quantity', 250.0)
-        ->assertJsonPath('data.points.category_breakdown.2.points', 750.0)
+        ->assertJsonPath('data.points.category_breakdown.2.net_quantity', 250)
+        ->assertJsonPath('data.points.category_breakdown.2.points', 750)
         ->assertJsonPath('data.lines.0.official_description', 'UN 1263 VERNICI, 3, II, (D/E)')
         ->assertJsonPath('data.statements.0', 'Trasporto secondo 1.1.3.6 ADR — Totale punti: 750/1000')
         ->assertJsonPath('data.requirements', [])
@@ -72,7 +72,7 @@ test('above 1000 points the full ADR applies with its requirements and the warni
     $paint = dgProduct($this, '1263-II');
 
     $response = dgSimulate($this, [[$paint, 100]])->assertOk()
-        ->assertJsonPath('data.points.total_points', 1500.0)
+        ->assertJsonPath('data.points.total_points', 1500)
         ->assertJsonPath('data.points.requires_full_adr', true)
         ->assertJsonPath('data.points.is_1000_points_exempt', false)
         ->assertJsonPath('data.statements', []);
@@ -86,11 +86,11 @@ test('the boundary is exact: 1000 points are exempt, 1001 are not', function ():
     $paint = dgProduct($this, '1263-II');
     $oxidiser = dgProduct($this, '1942-III', ['content_per_unit' => 25, 'content_unit' => 'kg', 'density_kg_l' => null], 'Nitrato');
 
-    dgSimulate($this, [[$paint, 333, 'L']])->assertOk()->assertJsonPath('data.points.total_points', 999.0)->assertJsonPath('data.points.requires_full_adr', false);
-    dgSimulate($this, [[$paint, 334, 'L']])->assertOk()->assertJsonPath('data.points.total_points', 1002.0)->assertJsonPath('data.points.requires_full_adr', true);
-    dgSimulate($this, [[$oxidiser, 1000, 'KG']])->assertOk()->assertJsonPath('data.points.total_points', 1000.0)->assertJsonPath('data.points.requires_full_adr', false);
-    dgSimulate($this, [[$oxidiser, 1001, 'KG']])->assertOk()->assertJsonPath('data.points.total_points', 1001.0)->assertJsonPath('data.points.requires_full_adr', true);
-    dgSimulate($this, [[$oxidiser, 40, 'PZ']])->assertOk()->assertJsonPath('data.points.total_points', 1000.0);
+    dgSimulate($this, [[$paint, 333, 'L']])->assertOk()->assertJsonPath('data.points.total_points', 999)->assertJsonPath('data.points.requires_full_adr', false);
+    dgSimulate($this, [[$paint, 334, 'L']])->assertOk()->assertJsonPath('data.points.total_points', 1002)->assertJsonPath('data.points.requires_full_adr', true);
+    dgSimulate($this, [[$oxidiser, 1000, 'KG']])->assertOk()->assertJsonPath('data.points.total_points', 1000)->assertJsonPath('data.points.requires_full_adr', false);
+    dgSimulate($this, [[$oxidiser, 1001, 'KG']])->assertOk()->assertJsonPath('data.points.total_points', 1001)->assertJsonPath('data.points.requires_full_adr', true);
+    dgSimulate($this, [[$oxidiser, 40, 'PZ']])->assertOk()->assertJsonPath('data.points.total_points', 1000);
 });
 
 test('category 0 goods trigger the full ADR with any quantity', function (): void {
@@ -99,7 +99,7 @@ test('category 0 goods trigger the full ADR with any quantity', function (): voi
     $response = dgSimulate($this, [[$infectious, 0.01, 'KG']])->assertOk()
         ->assertJsonPath('data.points.requires_full_adr', true)
         ->assertJsonPath('data.points.has_category_zero', true)
-        ->assertJsonPath('data.points.total_points', 0.0)
+        ->assertJsonPath('data.points.total_points', 0)
         ->assertJsonPath('data.points.restrictive_tunnel_code', 'C/E');
 
     expect(dgCodes($response))->toContain('CATEGORY_ZERO_PRESENT', 'FULL_ADR_REQUIRED');
@@ -109,8 +109,8 @@ test('limited quantities stay out of the points and report their gross mass, wit
     $limited = dgProduct($this, '1263-II', ['is_limited_quantity' => true]);
 
     dgSimulate($this, [[$limited, 100]])->assertOk()
-        ->assertJsonPath('data.points.total_points', 0.0)
-        ->assertJsonPath('data.points.limited_quantity_gross_kg', 600.0)
+        ->assertJsonPath('data.points.total_points', 0)
+        ->assertJsonPath('data.points.limited_quantity_gross_kg', 600)
         ->assertJsonPath('data.points.limited_quantity_limit_exceeded', false)
         ->assertJsonPath('data.statements.0', 'Quantità limitate (LQ): 600 kg lordi');
 
@@ -137,7 +137,7 @@ test('products without dangerous goods profile leave the transport out of the AD
     dgSimulate($this, [[$plain, 10]])->assertOk()
         ->assertJsonPath('data.has_dangerous_goods', false)
         ->assertJsonPath('data.lines', [])
-        ->assertJsonPath('data.points.total_points', 0.0)
+        ->assertJsonPath('data.points.total_points', 0)
         ->assertJsonPath('data.blocked', false);
 });
 
@@ -160,6 +160,7 @@ test('a delivery note that mixes prohibited classes cannot be confirmed', functi
     $paint = dgProduct($this, '1263-II');
     $oxidiser = dgProduct($this, '1942-III', ['content_per_unit' => 25, 'content_unit' => 'kg', 'density_kg_l' => null], 'Nitrato');
     $note = dgNote(dgCustomer(), [[$paint, 1], [$oxidiser, 1]]);
+    $this->actor->forceFill(['locale' => 'it'])->save();
 
     $this->postJson(DG_API.'/invoicing/delivery-notes/'.$note->id.'/dispatch')
         ->assertStatus(422)
@@ -203,12 +204,12 @@ test('the ADR snapshot of a dispatched delivery note keeps the points, the tunne
 
     $summary = DeliveryNoteAdrSummary::query()->where('delivery_note_id', $note->id)->sole();
 
-    expect((float) $summary->total_adr_points)->toBe(750.0)
+    expect((float) $summary->total_adr_points)->toEqual(750.0)
         ->and($summary->is_1000_points_exempt)->toBeTrue()
         ->and($summary->has_mixed_loading_violation)->toBeFalse()
         ->and($summary->restrictive_tunnel_code)->toBe('D/E')
         ->and($summary->driver_adr_valid)->toBeNull()
-        ->and($summary->category_breakdown_json[2]['points'])->toBe(750.0)
+        ->and($summary->category_breakdown_json[2]['points'])->toEqual(750.0)
         ->and($summary->calculated_at)->not->toBeNull()
         ->and(DB::table('delivery_note_adr_summaries')->where('delivery_note_id', $note->id)->count())->toBe(1);
 });
@@ -294,7 +295,7 @@ test('the driver and the vehicle assigned to a delivery note are used by its che
     $summary = DeliveryNoteAdrSummary::query()->where('delivery_note_id', $note->id)->sole();
 
     expect($summary->driver_certificate_id)->toBe($driver)->and($summary->vehicle_profile_id)->toBe($vehicle)->and($summary->driver_adr_valid)->toBeTrue()
-        ->and((float) $summary->total_adr_points)->toBe(1500.0)->and($summary->is_1000_points_exempt)->toBeFalse();
+        ->and((float) $summary->total_adr_points)->toEqual(1500.0)->and($summary->is_1000_points_exempt)->toBeFalse();
 
     $this->putJson(DG_API.'/ddt/'.$note->id.'/adr-assignment', ['driver_certificate_id' => (string) Str::uuid()])->assertStatus(422)->assertJsonValidationErrors('driver_certificate_id');
 });
@@ -424,7 +425,7 @@ test('the calculation reads the multipliers from the configuration', function ()
     $paint = dgProduct($this, '1263-II');
 
     dgSimulate($this, [[$paint, 100]])->assertOk()
-        ->assertJsonPath('data.points.total_points', 3000.0)
-        ->assertJsonPath('data.points.threshold', 2000.0)
+        ->assertJsonPath('data.points.total_points', 3000)
+        ->assertJsonPath('data.points.threshold', 2000)
         ->assertJsonPath('data.points.requires_full_adr', true);
 });

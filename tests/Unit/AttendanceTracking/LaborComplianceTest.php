@@ -185,7 +185,7 @@ test('the Italian overtime is what exceeds the contractual week', function (): v
 });
 
 test('the meal voucher needs the entitlement, enough worked time and a day away from home', function (): void {
-    $italian = static fn (array $overrides): bool => atItalian()->evaluate(atLaborInput(['jurisdiction' => Jurisdiction::Italy, 'regime' => null, 'mealVoucherEligible' => true] + $overrides))->mealVoucherEligible;
+    $italian = static fn (array $overrides): bool => atItalian()->evaluate(atLaborInput(array_merge(['jurisdiction' => Jurisdiction::Italy, 'regime' => null, 'mealVoucherEligible' => true], $overrides)))->mealVoucherEligible;
 
     expect($italian(['workedMinutes' => 400, 'breakMinutes' => 30]))->toBeTrue()
         ->and($italian(['workedMinutes' => 359, 'breakMinutes' => 30]))->toBeFalse()
@@ -196,9 +196,9 @@ test('the meal voucher needs the entitlement, enough worked time and a day away 
 
 test('the cross-border telework quota warns from 20 percent and reports a violation above 25 percent', function (): void {
     $monitor = new FrontierTeleworkMonitor;
-    $remote = static fn (int $telework, int $working, array $overrides = []): ?string => $monitor->check(atLaborInput([
+    $remote = static fn (int $telework, int $working, array $overrides = []): ?string => $monitor->check(atLaborInput(array_merge([
         'crossBorderCommuter' => true, 'workMode' => WorkMode::RemoteSmartWorking, 'teleworkDaysYtd' => $telework, 'workingDaysYtd' => $working,
-    ] + $overrides))?->severity->value;
+    ], $overrides)))?->severity->value;
 
     expect($remote(3, 20))->toBeNull()
         ->and($remote(4, 20))->toBe('warning')

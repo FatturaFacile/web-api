@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Database\Seeders\BankStatementImportPresetSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\UniversalBankStatementImporter\Models\BankImportProfile;
 
@@ -15,6 +16,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     treasurySetUp($this);
+    (new BankStatementImportPresetSeeder)->run();
 });
 
 function profilePayload(array $overrides = []): array
@@ -94,7 +96,7 @@ test('the live tester reports matches, groups and extracted references on sample
     expect(json_encode($results))->toContain('INV-77')->and(json_encode($results))->toContain('77');
     $this->getJson('/api/v1/treasury/bank-regex-rules')->assertOk()->assertJsonCount(0, 'data');
 
-    $this->postJson('/api/v1/treasury/bank-regex-rules/test', ['rule' => ['match_field' => 'description', 'pattern' => '(broken', 'action_type' => 'ignore_line'], 'samples' => [['description' => 'x']]])->assertStatus(422);
+    $this->postJson('/api/v1/treasury/bank-regex-rules/test', ['rule' => ['match_field' => 'description', 'pattern' => '(broken', 'action_type' => 'ignore_line'], 'samples' => [['description' => 'x']]])->assertOk()->assertJsonPath('data.valid', false)->assertJsonPath('data.results', []);
 });
 
 test('the meta endpoint lists the formats, enumerations and the reader options the wizard needs', function (): void {

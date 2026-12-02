@@ -44,7 +44,7 @@ trait ProjectFieldRules
 
     private function uniqueProjectCode(?string $ignoreProjectId): Unique
     {
-        $rule = Rule::unique('projects', 'project_code')->where('tenant_id', app(TenantContext::class)->getTenantId());
+        $rule = Rule::unique('portfolio_projects', 'project_code')->where('tenant_id', app(TenantContext::class)->getTenantId());
 
         return $ignoreProjectId !== null ? $rule->ignore($ignoreProjectId) : $rule;
     }

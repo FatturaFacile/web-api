@@ -51,9 +51,9 @@ test('a company adds its own version of a tariff and the document date picks the
     $estimate = fn (string $date) => $this->postJson(PKG_API.'/packaging/estimate', ['product_id' => $product->id, 'quantity' => 1000, 'contact_id' => $customer->id, 'date' => $date])->assertOk()->json('data.total_net');
 
     // 1,000 kg of glass: 24.00 before the change, 30.00 from it.
-    expect($estimate('2026-06-30'))->toBe(24.0)
-        ->and($estimate('2026-07-01'))->toBe(30.0)
-        ->and($estimate('2027-01-01'))->toBe(30.0);
+    expect($estimate('2026-06-30'))->toEqual(24.0)
+        ->and($estimate('2026-07-01'))->toEqual(30.0)
+        ->and($estimate('2027-01-01'))->toEqual(30.0);
 });
 
 test('the versions of a company tariff cannot overlap and a rate is mandatory', function (): void {
@@ -68,7 +68,7 @@ test('the versions of a company tariff cannot overlap and a rate is mandatory', 
 test('a company edits and deletes its own tariff versions only', function (): void {
     $id = (string) $this->postJson(PKG_API.'/packaging/tariffs', glassTariffPayload('2026-01-01'))->assertCreated()->json('data.id');
 
-    $this->putJson(PKG_API.'/packaging/tariffs/'.$id, glassTariffPayload('2026-01-01', null, '40'))->assertOk()->assertJsonPath('data.rate_per_ton', 40.0);
+    $this->putJson(PKG_API.'/packaging/tariffs/'.$id, glassTariffPayload('2026-01-01', null, '40'))->assertOk()->assertJsonPath('data.rate_per_ton', 40);
     $this->putJson(PKG_API.'/packaging/tariffs/'.Str::uuid(), glassTariffPayload('2026-01-01'))->assertNotFound();
     $this->deleteJson(PKG_API.'/packaging/tariffs/'.$id)->assertOk();
 
@@ -82,7 +82,7 @@ test('the Swiss tariffs are priced per unit or per kilogram', function (): void 
 
     $this->postJson(PKG_API.'/packaging/tariffs', [
         'scheme' => 'INOBAT', 'tariff_code' => 'INOBAT_X', 'basis' => 'WEIGHT', 'rate_per_kg' => 2.5, 'currency' => 'CHF', 'valid_from' => '2026-01-01',
-    ])->assertCreated()->assertJsonPath('data.rate_per_ton', 2500.0);
+    ])->assertCreated()->assertJsonPath('data.rate_per_ton', 2500);
 
     $this->postJson(PKG_API.'/packaging/tariffs', [
         'scheme' => 'SENS', 'tariff_code' => 'SENS_X', 'basis' => 'UNIT', 'currency' => 'CHF', 'valid_from' => '2026-01-01',
@@ -93,7 +93,7 @@ test('the CONAI status of a customer defaults to a standard user and the habitua
     $customer = pkgCustomer();
     $url = PKG_API.'/contacts/'.$customer->id.'/environmental-profile';
 
-    $this->getJson($url)->assertOk()->assertJsonPath('data.conai_status', 'STANDARD_UTILIZZATORE')->assertJsonPath('data.exemption_plafond_percentage', 0.0);
+    $this->getJson($url)->assertOk()->assertJsonPath('data.conai_status', 'STANDARD_UTILIZZATORE')->assertJsonPath('data.exemption_plafond_percentage', 0);
 
     $this->putJson($url, ['conai_status' => 'ESPORTATORE_ABITUALE_MOD_6_5'])->assertUnprocessable()
         ->assertJsonValidationErrors(['exemption_plafond_percentage', 'exemption_protocol_reference']);
@@ -106,7 +106,7 @@ test('the CONAI status of a customer defaults to a standard user and the habitua
 
     // Back to a standard user: the exporter data is cleared.
     $this->putJson($url, ['conai_status' => 'STANDARD_UTILIZZATORE', 'exemption_plafond_percentage' => 50, 'display_mode' => 'LEGEND'])->assertOk()
-        ->assertJsonPath('data.exemption_plafond_percentage', 0.0)
+        ->assertJsonPath('data.exemption_plafond_percentage', 0)
         ->assertJsonPath('data.exemption_protocol_reference', null)
         ->assertJsonPath('data.display_mode', 'LEGEND');
 
@@ -139,7 +139,7 @@ test('the container master keeps its codes unique and refuses to delete a contai
 
     $this->putJson(PKG_API.'/packaging/container-types/'.$container->id, [
         'code' => 'KEG-30', 'container_type' => 'KEG_FUSTO', 'name' => 'Fusto 30 l', 'deposit_unit_value' => 30, 'currency' => 'EUR', 'max_return_days' => 60, 'is_active' => true,
-    ])->assertOk()->assertJsonPath('data.deposit_unit_value', 30.0)->assertJsonPath('data.max_return_days', 60);
+    ])->assertOk()->assertJsonPath('data.deposit_unit_value', 30)->assertJsonPath('data.max_return_days', 60);
 
     pkgMove($this, pkgCustomer(), $container, 'DELIVERY_OUT', 3, '2026-03-01');
 

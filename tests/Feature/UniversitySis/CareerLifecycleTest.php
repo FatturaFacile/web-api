@@ -98,7 +98,7 @@ test('an incoming transfer validates credits in the booklet and only the graded 
     ])->assertOk()->assertJsonPath('data.earned_credits_cfu_ects', 24);
     $career = StudentCareer::query()->findOrFail($career['id']);
 
-    expect((float) $career->weighted_gpa)->toBe(27.0)->and((float) $career->arithmetic_gpa)->toBe(27.0);
+    expect((float) $career->weighted_gpa)->toEqual(27.0)->and((float) $career->arithmetic_gpa)->toEqual(27.0);
 
     $records = TranscriptRecord::query()->where('student_career_id', $career['id'])->get();
 
@@ -148,7 +148,7 @@ test('the personal and tax data of a career can be corrected', function (): void
     $this->putJson(UNI_API."/careers/{$career['id']}", ['first_name' => 'Giulia', 'last_name' => 'Rossi', 'degree_program_id' => $program['id'], 'cohort_year' => 2025, 'isee_u_value' => 25000, 'isee_u_protocol_inps' => 'INPS-1'])
         ->assertOk()->assertJsonPath('data.last_name', 'Rossi')->assertJsonPath('data.isee_u_protocol_inps', 'INPS-1');
 
-    expect(StudentCareer::query()->count())->toBe(1)->and((float) StudentCareer::query()->firstOrFail()->isee_u_value)->toBe(25000.0);
+    expect(StudentCareer::query()->count())->toBe(1)->and((float) StudentCareer::query()->firstOrFail()->isee_u_value)->toEqual(25000.0);
 });
 
 test('the list of careers filters by status and searches by name', function (): void {

@@ -34,7 +34,7 @@ final class RecordMovementRequest extends FormRequest
             'movement_type' => ['required', Rule::in(MovementType::manual())],
             'quantity' => ['required', 'numeric', 'max:1000000', $this->input('movement_type') === MovementType::Adjustment->value ? 'not_in:0' : 'gt:0'],
             'document_type' => ['nullable', Rule::in(['manual', 'delivery_note', 'invoice'])],
-            'document_id' => ['nullable', 'uuid', 'required_unless:document_type,manual'],
+            'document_id' => ['nullable', 'uuid', 'required_if:document_type,delivery_note,invoice'],
             'document_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ];

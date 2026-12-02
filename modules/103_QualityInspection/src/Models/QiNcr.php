@@ -82,11 +82,11 @@ final class QiNcr extends BaseEnterpriseModel
     }
 
     /**
-     * @return BelongsToMany<QiEightD, $this>
+     * @return BelongsToMany<QiEightD, $this, QiEightDNcrLink, 'pivot'>
      */
     public function investigations(): BelongsToMany
     {
-        return $this->belongsToMany(QiEightD::class, 'qi_eight_d_ncr', 'ncr_id', 'eight_d_id')->withTimestamps();
+        return $this->belongsToMany(QiEightD::class, 'qi_eight_d_ncr', 'ncr_id', 'eight_d_id')->using(QiEightDNcrLink::class)->withTimestamps();
     }
 
     public function computeTotalCopq(): string

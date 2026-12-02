@@ -33,7 +33,7 @@ afterEach(fn () => app(TenantContext::class)->clear());
  */
 function paxValidInvoice(array $attributes = [], ?array $items = null, bool $office = true): Invoice
 {
-    if ($office) {
+    if ($office && ! IpaOffice::query()->where('office_code', 'UFABCD')->exists()) {
         paxOffice();
     }
 

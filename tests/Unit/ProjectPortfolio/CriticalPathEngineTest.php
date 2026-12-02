@@ -2,7 +2,8 @@
 
 declare(strict_types=1);
 
-use Illuminate\Support\Str;
+use App\Models\Tenant;
+use App\Services\Tenancy\TenantContext;
 use Modules\ProjectPortfolio\Enums\BillingModel;
 use Modules\ProjectPortfolio\Enums\DependencyType;
 use Modules\ProjectPortfolio\Enums\ProjectStatus;
@@ -14,8 +15,21 @@ use Modules\ProjectPortfolio\Models\WbsNode;
 use Modules\ProjectPortfolio\Services\CriticalPathEngine;
 use Modules\ProjectPortfolio\Services\WbsRollupCalculator;
 
+/**
+ * The tenant scope hides every row while no company is active, so each test runs inside a real one.
+ */
+function cpmActiveTenant(): string
+{
+    $tenant = Tenant::create(['name' => 'CPM Srl', 'legal_name' => 'CPM Srl', 'country' => 'IT', 'default_currency' => 'EUR']);
+    app(TenantContext::class)->setTenant($tenant);
+
+    return $tenant->id;
+}
+
+afterEach(fn () => app(TenantContext::class)->clear());
+
 it('computes forward pass, backward pass, float, and critical path for FS/SS/FF/SF dependencies', function (): void {
-    $tenantId = (string) Str::uuid();
+    $tenantId = cpmActiveTenant();
     $project = Project::query()->create([
         'tenant_id' => $tenantId,
         'project_code' => 'PRJ-CPM-001',
@@ -87,7 +101,7 @@ it('computes forward pass, backward pass, float, and critical path for FS/SS/FF/
 });
 
 it('detects cycles in task dependencies', function (): void {
-    $tenantId = (string) Str::uuid();
+    $tenantId = cpmActiveTenant();
     $project = Project::query()->create([
         'tenant_id' => $tenantId,
         'project_code' => 'PRJ-CYC-001',
@@ -131,7 +145,7 @@ it('detects cycles in task dependencies', function (): void {
 });
 
 it('rolls up WBS hours, costs, dates, and weighted percent_complete bottom-up', function (): void {
-    $tenantId = (string) Str::uuid();
+    $tenantId = cpmActiveTenant();
     $project = Project::query()->create([
         'tenant_id' => $tenantId,
         'project_code' => 'PRJ-ROLL-001',

@@ -185,8 +185,10 @@ test('a warning document alerts and expires too, but never blocks the supplier',
 
     sqScan();
 
-    expect($document->refresh()->status)->toBe('expired')->and($this->admin->notifications()->count())->toBe(1);
-    expect($this->admin->notifications()->first()->data['is_blocking'])->toBeFalse();
+    // The expired document alerts the staff; a rating downgrade of the supplier is a separate notification.
+    $alerts = $this->admin->notifications()->get()->filter(static fn ($notification): bool => ($notification->data['type'] ?? null) !== 'vendor_rating_downgraded')->values();
+    expect($document->refresh()->status)->toBe('expired')->and($alerts)->toHaveCount(1);
+    expect($alerts->first()->data['is_blocking'])->toBeFalse();
 
     // The only blocking requirement of the company is switched off: the expired warning document stops nothing.
     app(TenantContext::class)->runWithTenant($this->tenant, fn () => $this->requirement->update(['is_active' => false]));

@@ -54,11 +54,11 @@ final class QiEightD extends BaseEnterpriseModel
     }
 
     /**
-     * @return BelongsToMany<QiNcr, $this>
+     * @return BelongsToMany<QiNcr, $this, QiEightDNcrLink, 'pivot'>
      */
     public function ncrs(): BelongsToMany
     {
-        return $this->belongsToMany(QiNcr::class, 'qi_eight_d_ncr', 'eight_d_id', 'ncr_id')->withTimestamps();
+        return $this->belongsToMany(QiNcr::class, 'qi_eight_d_ncr', 'eight_d_id', 'ncr_id')->using(QiEightDNcrLink::class)->withTimestamps();
     }
 
     /**

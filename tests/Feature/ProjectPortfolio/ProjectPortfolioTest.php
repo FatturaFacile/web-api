@@ -15,7 +15,7 @@ it('creates a project, captures baseline, and propagates PA CUP/CIG XML', functi
     $tenant = ppfTenant('Portfolio Srl');
     ppfActAs($this, ppfMember($tenant, 'project_manager'), $tenant);
 
-    $response = $this->postJson('/api/v1/projects', [
+    $response = $this->postJson('/api/v1/project-portfolio', [
         'project_code' => 'PRJ-PA-2026',
         'name' => 'PA Digitalization',
         'project_type' => ProjectType::ClientBillable->value,
@@ -33,7 +33,7 @@ it('creates a project, captures baseline, and propagates PA CUP/CIG XML', functi
 
     $projectId = (string) $response->json('data.id');
 
-    $baselineResp = $this->postJson("/api/v1/projects/{$projectId}/baselines", [
+    $baselineResp = $this->postJson("/api/v1/project-portfolio/{$projectId}/baselines", [
         'name' => 'Baseline 1',
     ]);
     $baselineResp->assertCreated()->assertJsonPath('data.baseline_number', 1);

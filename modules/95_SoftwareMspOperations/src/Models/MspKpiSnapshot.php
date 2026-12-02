@@ -28,7 +28,7 @@ final class MspKpiSnapshot extends BaseEnterpriseModel
     protected function casts(): array
     {
         return [
-            'snapshot_date' => 'date',
+            'snapshot_date' => 'date:Y-m-d',
             'mrr' => 'decimal:2',
             'arr' => 'decimal:2',
             'active_customers' => 'integer',

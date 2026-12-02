@@ -108,10 +108,15 @@ final class CatalogBatchWriter
             $row['deleted_at'] = null;
 
             if ($wasLive) {
-                $updated++;
                 $compared++;
+                $priceChanged = abs($row['net_price_cached'] - $oldNet) >= 0.00005 || abs((float) $row['list_price'] - $oldList) >= 0.00005;
 
-                if (abs($row['net_price_cached'] - $oldNet) >= 0.00005 || abs((float) $row['list_price'] - $oldList) >= 0.00005) {
+                // A line that arrives again with the very same data is a confirmation, not an update.
+                if ($priceChanged || $this->differs($stored, $row, array_keys($entry['fields']))) {
+                    $updated++;
+                }
+
+                if ($priceChanged) {
                     $changed++;
                     $delta = PriceCalculator::deltaPercent($oldNet, (float) $row['net_price_cached']);
                     $exceeds = $delta > $threshold;
@@ -233,6 +238,31 @@ final class CatalogBatchWriter
             'valid_from' => null, 'valid_until' => null, 'last_imported_at' => null, 'promoted_product_id' => null,
             'created_at' => $now, 'updated_at' => $now, 'deleted_at' => null,
         ];
+    }
+
+    /**
+     * Whether any of the scalar columns the line states differs from what is stored (numbers compare by value, texts as they are).
+     *
+     * @param  array<string, mixed>  $stored
+     * @param  array<string, mixed>  $row
+     * @param  list<string|int>  $columns
+     */
+    private function differs(array $stored, array $row, array $columns): bool
+    {
+        foreach ($columns as $column) {
+            if (! array_key_exists($column, $stored) || ! array_key_exists($column, $row) || is_array($row[$column]) || is_array($stored[$column])) {
+                continue;
+            }
+
+            $old = $stored[$column];
+            $new = $row[$column];
+
+            if (is_numeric($old) && is_numeric($new) ? abs((float) $old - (float) $new) >= 0.00005 : (string) $old !== (string) $new) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

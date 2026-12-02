@@ -10,8 +10,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (! Schema::hasTable('projects')) {
-            Schema::create('projects', function (Blueprint $table): void {
+        $this->createTables();
+    }
+
+    /**
+     * Creates the portfolio tables (kept apart from `projects`, which belongs to the Projects module).
+     */
+    public function createTables(): void
+    {
+        if (! Schema::hasTable('portfolio_projects')) {
+            Schema::create('portfolio_projects', function (Blueprint $table): void {
                 $table->uuid('id')->primary();
                 $table->uuid('tenant_id')->index();
                 $table->uuid('legal_entity_id')->nullable()->index();
@@ -42,7 +50,7 @@ return new class extends Migration
                 $table->timestamps();
                 $table->softDeletes();
 
-                $table->unique(['tenant_id', 'project_code'], 'projects_tenant_code_unique');
+                $table->unique(['tenant_id', 'project_code'], 'portfolio_projects_tenant_code_unique');
             });
         }
 
@@ -79,7 +87,7 @@ return new class extends Migration
                 $table->timestamps();
                 $table->softDeletes();
 
-                $table->foreign('project_id')->references('id')->on('projects')->cascadeOnDelete();
+                $table->foreign('project_id')->references('id')->on('portfolio_projects')->cascadeOnDelete();
             });
         }
 
@@ -94,7 +102,7 @@ return new class extends Migration
                 $table->integer('lag_days')->default(0);
                 $table->timestamps();
 
-                $table->foreign('project_id')->references('id')->on('projects')->cascadeOnDelete();
+                $table->foreign('project_id')->references('id')->on('portfolio_projects')->cascadeOnDelete();
                 $table->foreign('predecessor_node_id')->references('id')->on('wbs_nodes')->cascadeOnDelete();
                 $table->foreign('successor_node_id')->references('id')->on('wbs_nodes')->cascadeOnDelete();
                 $table->unique(
@@ -116,7 +124,7 @@ return new class extends Migration
                 $table->json('snapshot_json');
                 $table->timestamps();
 
-                $table->foreign('project_id')->references('id')->on('projects')->cascadeOnDelete();
+                $table->foreign('project_id')->references('id')->on('portfolio_projects')->cascadeOnDelete();
                 $table->unique(['tenant_id', 'project_id', 'baseline_number'], 'project_baselines_unique_num');
             });
         }
@@ -127,6 +135,6 @@ return new class extends Migration
         Schema::dropIfExists('project_baselines');
         Schema::dropIfExists('task_dependencies');
         Schema::dropIfExists('wbs_nodes');
-        Schema::dropIfExists('projects');
+        Schema::dropIfExists('portfolio_projects');
     }
 };

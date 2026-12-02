@@ -171,9 +171,9 @@ it('warns a cross-border commuter at the telework quota and raises a violation a
     expect($status->json('data.telework.applicable'))->toBeTrue()
         ->and($status->json('data.telework.telework_days'))->toBe(5)
         ->and($status->json('data.telework.working_days'))->toBe(20)
-        ->and($status->json('data.telework.percentage'))->toBe(25.0)
-        ->and($status->json('data.telework.maximum_percentage'))->toBe(25.0)
-        ->and($status->json('data.telework.warning_percentage'))->toBe(20.0);
+        ->and($status->json('data.telework.percentage'))->toEqual(25.0)
+        ->and($status->json('data.telework.maximum_percentage'))->toEqual(25.0)
+        ->and($status->json('data.telework.warning_percentage'))->toEqual(20.0);
 });
 
 it('reports a violation of the telework quota above 25 percent and ignores employees who are not cross-border commuters', function (): void {
@@ -185,7 +185,7 @@ it('reports a violation of the telework quota above 25 percent and ignores emplo
     $sheet = atSheet($employee, '2027-03-15');
 
     expect($sheet->compliance_anomalies[0]['severity'])->toBe('violation')
-        ->and($sheet->compliance_anomalies[0]['params']['percentage'])->toBe(35.0)
+        ->and($sheet->compliance_anomalies[0]['params']['percentage'])->toEqual(35.0)
         ->and($sheet->status->value)->toBe('anomaly_pending');
 
     ['tenant' => $other, 'user' => $otherUser, 'employee' => $otherEmployee] = atCompany('CH', true);

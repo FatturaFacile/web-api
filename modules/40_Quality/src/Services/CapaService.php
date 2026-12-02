@@ -135,7 +135,8 @@ final readonly class CapaService
         DB::transaction(function () use ($action, $checkDate, $delayDays, $criteria, $actorId): void {
             $action->update(array_filter([
                 'effectiveness_check_due_date' => $checkDate,
-                'verification_delay_days' => $delayDays,
+                // The delay agreed when the action was planned stays the default of its follow-ups; a one-off move changes the date only.
+                'verification_delay_days' => $action->verification_delay_days ?? $delayDays,
                 'verification_criteria' => $criteria,
             ], static fn (mixed $value): bool => $value !== null));
             $this->ledger->record('QMS_CAPA_VERIFICATION_SCHEDULED', $action, ['due' => $checkDate]);

@@ -20,7 +20,7 @@ final class VendorRatingReader
 {
     public function current(string $tenantId, string $supplierId): ?VendorRatingSnapshot
     {
-        return VendorRatingSnapshot::query()->where('tenant_id', $tenantId)->where('supplier_id', $supplierId)->where('is_latest', true)->first();
+        return VendorRatingSnapshot::withoutGlobalScopes()->where('tenant_id', $tenantId)->where('supplier_id', $supplierId)->where('is_latest', true)->first();
     }
 
     /**
@@ -33,7 +33,7 @@ final class VendorRatingReader
     {
         $map = [];
 
-        foreach (VendorRatingSnapshot::query()->where('tenant_id', $tenantId)->where('is_latest', true)->whereIn('supplier_id', $supplierIds)->get() as $snapshot) {
+        foreach (VendorRatingSnapshot::withoutGlobalScopes()->where('tenant_id', $tenantId)->where('is_latest', true)->whereIn('supplier_id', $supplierIds)->get() as $snapshot) {
             $map[(string) $snapshot->supplier_id] = ['tier' => $snapshot->tier, 'score' => $snapshot->total_score, 'computed_at' => $snapshot->computed_at->toIso8601String()];
         }
 
@@ -46,7 +46,7 @@ final class VendorRatingReader
      */
     public function history(string $tenantId, string $supplierId, array $filters = []): LengthAwarePaginator
     {
-        return VendorRatingSnapshot::query()
+        return VendorRatingSnapshot::withoutGlobalScopes()
             ->where('tenant_id', $tenantId)
             ->where('supplier_id', $supplierId)
             ->when(($filters['trigger'] ?? null) !== null, static fn ($query) => $query->where('trigger', $filters['trigger']))
@@ -64,7 +64,7 @@ final class VendorRatingReader
      */
     public function trend(string $tenantId, string $supplierId, int $points = 24): Collection
     {
-        return VendorRatingSnapshot::query()
+        return VendorRatingSnapshot::withoutGlobalScopes()
             ->where('tenant_id', $tenantId)
             ->where('supplier_id', $supplierId)
             ->orderByDesc('computed_at')

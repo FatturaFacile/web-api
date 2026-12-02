@@ -47,7 +47,7 @@ final class Project extends BaseEnterpriseModel
     use HasFactory;
     use SoftDeletes;
 
-    protected $table = 'projects';
+    protected $table = 'portfolio_projects';
 
     /** @var list<string> */
     protected $fillable = [
@@ -77,6 +77,17 @@ final class Project extends BaseEnterpriseModel
         'actual_cost',
         'planned_revenue',
         'percent_complete',
+    ];
+
+    /**
+     * Mirrors the column defaults, so a project that was just created is complete without a reload.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'project_type' => 'ClientBillable',
+        'billing_model' => 'TimeAndMaterials',
+        'status' => 'Planning',
     ];
 
     /** @return array<string, string> */

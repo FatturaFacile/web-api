@@ -118,6 +118,7 @@ final class LogImplantHandler
             'manufacturer' => $command->manufacturer,
             'is_consignment' => true,
             'quantity_on_hand' => $command->quantity,
+            'unit_cost' => 0,
         ]);
     }
 }

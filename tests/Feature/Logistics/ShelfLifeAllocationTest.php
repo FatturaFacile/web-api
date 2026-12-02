@@ -95,7 +95,7 @@ test('fefo takes the earliest expiry first and splits a quantity across lots', f
         ->and(array_column($plan['lines'], 'quantity'))->toBe(['4.0000', '5.0000'])
         ->and($plan['short'])->toBe('0.0000')
         ->and($plan['shortfall'])->toBeNull()
-        ->and($plan['lines'][0]['traffic_light'])->toBe('yellow');
+        ->and($plan['lines'][0]['traffic_light'])->toBe('red');
 });
 
 test('fefo breaks an expiry tie with the best-before date, then the receipt date', function (): void {

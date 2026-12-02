@@ -129,12 +129,14 @@ final readonly class VendorRatingSnapshotService
                 'computed_at' => now(),
             ];
 
+            // A snapshot rewritten under the same idempotency key replaces its own earlier verdict: the tier change is measured against that one.
+            $tierBefore = $existing !== null ? $existing->tier : $previous?->tier;
             $snapshot = $existing ?? new VendorRatingSnapshot;
             $snapshot->fill($attributes)->save();
 
             VendorRatingSnapshot::query()->where('tenant_id', $tenantId)->where('supplier_id', $supplierId)->where('id', '!=', $snapshot->id)->where('is_latest', true)->update(['is_latest' => false]);
 
-            return ['snapshot' => $snapshot, 'previous_tier' => $previous?->tier];
+            return ['snapshot' => $snapshot, 'previous_tier' => $tierBefore];
         });
 
         if ($stored === null) {

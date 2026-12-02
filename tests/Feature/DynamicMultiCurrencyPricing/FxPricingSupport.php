@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Tenant;
 use App\Models\Translation;
 use App\Models\User;
+use App\Services\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Database\Seeders\DefaultRoundingProfilesSeeder;
@@ -42,7 +43,9 @@ function fxpSetUp(object $test, string $role = 'accountant'): void
  */
 function fxpRate(string $from, string $to, string $rate, string $date = '2027-03-01', string $source = 'snb'): ExchangeRate
 {
-    return ExchangeRate::createGlobal(['source' => $from, 'target' => $to, 'rate' => $rate, 'effective_date' => $date, 'rate_source' => $source, 'rate_type' => 'mid']);
+    return app(TenantContext::class)->runWithoutTenant(
+        static fn (): ExchangeRate => ExchangeRate::createGlobal(['source' => $from, 'target' => $to, 'rate' => $rate, 'effective_date' => $date, 'rate_source' => $source, 'rate_type' => 'mid']),
+    );
 }
 
 function fxpProduct(object $test, string $sku, string $cost = '0', string $sale = '100'): Product
@@ -151,7 +154,9 @@ function fxpSeedClauseTexts(): void
                 continue;
             }
 
-            Translation::createGlobal(['locale' => $locale, 'group' => 'PDF', 'key' => $key, 'value' => $value]);
+            app(TenantContext::class)->runWithoutTenant(
+                static fn (): Translation => Translation::createGlobal(['locale' => $locale, 'group' => 'PDF', 'key' => $key, 'value' => $value]),
+            );
         }
     }
 }

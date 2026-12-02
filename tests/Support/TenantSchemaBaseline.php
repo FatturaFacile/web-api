@@ -146,6 +146,32 @@ final class TenantSchemaBaseline
         'standard_texts',
         'stat_account_mapping_rules',
         'unit_of_measure_translations',
+        // Reference catalogues, presets and legal rate tables of the newer modules, shared by every tenant. Added in
+        // December 2026 when the models declared AllowsGlobalRecords; the owner should confirm the list.
+        'adr_mixed_loading_rules',
+        'adr_un_catalog',
+        'bank_import_profiles',
+        'bank_regex_rules',
+        'certified_reply_templates',
+        'chatbot_knowledge_chunks',
+        'clinic_payer_conventions',
+        'clinic_tariff_codes',
+        'clm_clause_templates',
+        'ipa_offices',
+        'packaging_tariffs',
+        'tax_engine_determination_rules',
+        'tax_engine_exchange_rates',
+        'tax_engine_rule_translations',
+        'tax_engine_vat_code_translations',
+        'tax_engine_vat_codes',
+        'tax_engine_vat_rate_intervals',
+        'tax_rate_versions',
+        'tax_rule_matrices',
+        'tpc_ch_authority_rules',
+        'tpc_legal_interest_rates',
+        'tpc_ravvedimento_tiers',
+        'tpc_tax_codes',
+        'who_checklist_template_items',
     ];
 
     /**

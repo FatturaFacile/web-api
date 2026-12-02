@@ -274,27 +274,30 @@ test('expiring documents alert the purchasing staff once per step, expire the qu
     $send('INSURANCE_RC', '2028-06-01');
     app(TenantContext::class)->runWithTenant($this->tenant, static fn () => Supplier::query()->whereKey($supplier->id)->update(['qualification_status' => 'qualified']));
 
+    // Only the document alerts count: a supplier that turns BLOCKED meanwhile also notifies of the rating downgrade.
+    $alerts = static fn ($user) => $user->notifications()->get()->filter(static fn ($notification): bool => str_starts_with((string) ($notification->data['type'] ?? ''), 'supplier_document_'))->values();
+
     $this->travelTo('2027-06-12 05:50:00');
     $this->artisan('supplier-portal:alert-expiring-documents')->assertSuccessful();
 
-    $notifications = $this->admin->notifications()->get();
+    $notifications = $alerts($this->admin);
     expect($notifications)->toHaveCount(2)
         ->and($notifications->pluck('data.type')->unique()->all())->toBe(['supplier_document_expiring'])
         ->and($notifications->pluck('data.days_left')->sort()->values()->all())->toBe([2, 19])
-        ->and($this->buyer->notifications()->count())->toBe(2);
+        ->and($alerts($this->buyer)->count())->toBe(2);
 
     $this->artisan('supplier-portal:alert-expiring-documents')->assertSuccessful();
-    expect($this->admin->notifications()->count())->toBe(2);
+    expect($alerts($this->admin)->count())->toBe(2);
 
     $this->travelTo('2027-07-05 05:50:00');
     $this->artisan('supplier-portal:alert-expiring-documents')->assertSuccessful();
 
-    expect($this->admin->notifications()->get()->pluck('data.type')->all())->toContain('supplier_document_expired')
-        ->and($this->admin->notifications()->count())->toBe(4);
+    expect($alerts($this->admin)->pluck('data.type')->all())->toContain('supplier_document_expired')
+        ->and($alerts($this->admin)->count())->toBe(4);
     expect(Supplier::query()->withoutGlobalScopes()->find($supplier->id)->qualification_status)->toBe('expired');
 
     $this->artisan('supplier-portal:alert-expiring-documents')->assertSuccessful();
-    expect($this->admin->notifications()->count())->toBe(4);
+    expect($alerts($this->admin)->count())->toBe(4);
 
     $risk = supplierPortalActAs($this->buyer, $this->tenant)->getJson("/api/v1/supplier-portal/suppliers/{$supplier->id}/risk")->assertOk()->json('data.risk');
     expect(collect($risk['reasons'])->pluck('code')->all())->toContain('document_expired')->toContain('qualification_expired');

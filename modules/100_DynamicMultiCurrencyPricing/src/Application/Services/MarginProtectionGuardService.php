@@ -198,6 +198,11 @@ final class MarginProtectionGuardService
                 return false;
             }
 
+            // A line bought and sold in the same currency carries no exchange exposure: its margin is the business of the standard margin policies.
+            if ($evaluation->purchaseCurrency !== null && strtoupper((string) $evaluation->purchaseCurrency) === strtoupper($evaluation->currency)) {
+                return false;
+            }
+
             $override = $approved->get((string) $evaluation->lineId);
 
             return $override === null || Decimal::cmp((string) $evaluation->marginPercent, Decimal::sub((string) $override->calculated_margin_pct, self::APPROVAL_TOLERANCE, 4), 4) < 0;

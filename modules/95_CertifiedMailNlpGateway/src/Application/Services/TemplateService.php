@@ -116,7 +116,10 @@ final class TemplateService
         return (string) preg_replace_callback('/\{\{\s*([a-z_]+)\s*\}\}/', static fn (array $match): string => $variables[$match[1]] ?? '', $text);
     }
 
-    private function editable(string $id): CertifiedReplyTemplate
+    /**
+     * The template when the company owns it; a system (global) template is never editable and is refused with its own reason.
+     */
+    public function editable(string $id): CertifiedReplyTemplate
     {
         $template = $this->find($id);
 

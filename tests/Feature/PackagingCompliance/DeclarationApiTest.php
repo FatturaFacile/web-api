@@ -49,7 +49,7 @@ test('the Mod. 6.1 preview sums the issued invoices of the quarter by material w
         ->assertJsonPath('data.period_end', '2026-03-31')
         ->assertJsonCount(3, 'data.lines')
         ->assertJsonPath('data.lines.0.tariff_code', 'GLASS')
-        ->assertJsonPath('data.lines.0.total_weight_kg', 84.0)
+        ->assertJsonPath('data.lines.0.total_weight_kg', 84)
         ->assertJsonPath('data.lines.0.total_weight_tons', 0.084)
         ->assertJsonPath('data.lines.0.contribution_amount', 2.02)
         ->assertJsonPath('data.total_amount', 2.58)
@@ -96,8 +96,8 @@ test('the Mod. 6.5 summary reports the exemption granted to a habitual exporter 
         ->assertJsonCount(3, 'data.lines')
         ->assertJsonPath('data.lines.0.tariff_code', 'GLASS')
         // Half of the 42 kg of glass is exempt.
-        ->assertJsonPath('data.lines.0.exempt_weight_kg', 21.0)
-        ->assertJsonPath('data.lines.0.net_weight_kg', 21.0);
+        ->assertJsonPath('data.lines.0.exempt_weight_kg', 21)
+        ->assertJsonPath('data.lines.0.net_weight_kg', 21);
 });
 
 test('the exports are downloadable as CSV, XML and PDF and a finalized declaration becomes exported', function (): void {
@@ -146,12 +146,12 @@ test('the Swiss reports are listed per consortium in francs', function (): void 
     $this->postJson(PKG_API.'/packaging/declarations/preview', pkgDeclarationPayload('SWICO', 'CH'))->assertOk()
         ->assertJsonPath('data.currency', 'CHF')
         ->assertJsonPath('data.lines.0.tariff_code', 'SWICO_W3')
-        ->assertJsonPath('data.lines.0.total_units', 3.0)
+        ->assertJsonPath('data.lines.0.total_units', 3)
         ->assertJsonPath('data.total_amount', 6.9);
 
     $this->postJson(PKG_API.'/packaging/declarations/preview', pkgDeclarationPayload('INOBAT', 'CH'))->assertOk()
         ->assertJsonPath('data.lines.0.total_weight_kg', 0.9)
         ->assertJsonPath('data.total_amount', 4.05);
 
-    $this->postJson(PKG_API.'/packaging/declarations/preview', pkgDeclarationPayload('VETROSWISS', 'CH'))->assertOk()->assertJsonCount(0, 'data.lines')->assertJsonPath('data.total_amount', 0.0);
+    $this->postJson(PKG_API.'/packaging/declarations/preview', pkgDeclarationPayload('VETROSWISS', 'CH'))->assertOk()->assertJsonCount(0, 'data.lines')->assertJsonPath('data.total_amount', 0);
 });

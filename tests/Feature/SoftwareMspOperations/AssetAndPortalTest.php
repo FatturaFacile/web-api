@@ -147,7 +147,7 @@ test('the portal shows the own hours and the ledger, never those of another cust
     $this->withToken($token)->getJson('/api/v1/portal/msp/overview')->assertOk()->assertJsonCount(1, 'data.contracts')->assertJsonPath('data.contracts.0.id', (string) $mine->id)->assertJsonPath('data.contracts.0.balance_hours', 20);
     $this->withToken($token)->getJson('/api/v1/portal/msp/contracts/'.$mine->id.'/ledger')->assertOk()->assertJsonPath('data.0.kind', 'top_up');
     $this->withToken($token)->getJson('/api/v1/portal/msp/contracts/'.$theirs->id.'/ledger')->assertForbidden();
-    $this->getJson('/api/v1/portal/msp/overview')->assertUnauthorized();
+    $this->flushHeaders()->getJson('/api/v1/portal/msp/overview')->assertUnauthorized();
 });
 
 test('the portal customer previews and requests a seat change and answers a proposal of the staff', function (): void {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\DynamicMultiCurrencyPricing\Models;
 
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
+use Enterprise\MultiTenant\Concerns\AllowsGlobalRecords;
 use Modules\DynamicMultiCurrencyPricing\Domain\Enums\RoundingDirection;
 use Modules\DynamicMultiCurrencyPricing\Domain\Enums\RoundingStrategy;
 use Modules\DynamicMultiCurrencyPricing\Domain\ValueObjects\RoundingSpec;
@@ -27,6 +28,8 @@ use Modules\DynamicMultiCurrencyPricing\Domain\ValueObjects\RoundingSpec;
  */
 final class RoundingProfile extends BaseEnterpriseModel
 {
+    use AllowsGlobalRecords;
+
     protected $table = 'rounding_profiles';
 
     protected function casts(): array

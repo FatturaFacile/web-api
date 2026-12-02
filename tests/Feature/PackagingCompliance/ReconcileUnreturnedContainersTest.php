@@ -27,11 +27,11 @@ test('the overdue containers become a taxable sale at the standard rate and the 
     // On the 20th of March the first batch (due on the 9th of February) is overdue with 7 containers still out; the second is due on the 4th of April.
     $result = $this->postJson(PKG_API.'/packaging/returnables/reconcile', ['reference_date' => '2026-03-20'])->assertOk()
         ->assertJsonPath('data.partners_billed', 1)
-        ->assertJsonPath('data.containers_billed', 7.0)
+        ->assertJsonPath('data.containers_billed', 7)
         ->assertJsonCount(1, 'data.invoices')
         ->assertJsonPath('data.invoices.0.status', 'draft')
         ->assertJsonPath('data.invoices.0.containers.0.code', 'EPAL')
-        ->assertJsonPath('data.invoices.0.containers.0.quantity', 7.0)
+        ->assertJsonPath('data.invoices.0.containers.0.quantity', 7)
         // 7 pallets at 8.00 = 56.00 plus 22% VAT.
         ->assertJsonPath('data.invoices.0.total_gross', 68.32)
         ->json('data.invoices.0');
@@ -39,32 +39,34 @@ test('the overdue containers become a taxable sale at the standard rate and the 
     $invoice = SalesInvoice::query()->with('items')->findOrFail($result['invoice_id']);
 
     expect($invoice->items)->toHaveCount(1)
-        ->and((float) $invoice->items[0]->tax_rate)->toBe(22.0)
+        ->and((float) $invoice->items[0]->tax_rate)->toEqual(22.0)
         ->and($invoice->items[0]->product_id)->toBe($product->id)
-        ->and((float) $invoice->items[0]->quantity)->toBe(7.0)
-        ->and((float) $invoice->total_net)->toBe(56.0)
+        ->and((float) $invoice->items[0]->quantity)->toEqual(7.0)
+        ->and((float) $invoice->total_net)->toEqual(56.0)
         ->and($invoice->notes)->toContain('2026-03-20');
 
     $batch = ReturnablePackagingLedgerEntry::query()->findOrFail($overdue['id']);
     $later = ReturnablePackagingLedgerEntry::query()->findOrFail($notDue['id']);
     $billed = ReturnablePackagingLedgerEntry::query()->where('movement_type', 'BILLED_UNRETURNED')->firstOrFail();
 
-    expect((float) $batch->billed_qty)->toBe(7.0)
-        ->and((float) $batch->open_unreturned_qty)->toBe(0.0)
+    expect((float) $batch->billed_qty)->toEqual(7.0)
+        ->and((float) $batch->open_unreturned_qty)->toEqual(0.0)
         ->and($batch->billing_status)->toBe('OVERDUE_BILLED')
         ->and($batch->billed_invoice_id)->toBe($invoice->id)
-        ->and((float) $later->open_unreturned_qty)->toBe(4.0)
+        ->and((float) $later->open_unreturned_qty)->toEqual(4.0)
         ->and($later->billing_status)->toBe('OPEN')
-        ->and((float) $billed->billed_qty)->toBe(7.0)
+        ->and((float) $billed->billed_qty)->toEqual(7.0)
         ->and($billed->document_id)->toBe($invoice->id)
         // 14 delivered - 3 returned - 7 billed = 4 still at the customer.
-        ->and((float) $billed->balance_at_partner)->toBe(4.0);
+        ->and((float) $billed->balance_at_partner)->toEqual(4.0);
 
+    // The balances are read on the reconciliation day: the second batch is not due yet.
+    $this->travelTo('2026-03-20 09:00:00');
     $this->getJson(PKG_API.'/packaging/returnables/balances?overdue=1')->assertOk()->assertJsonCount(0, 'data');
     $this->getJson(PKG_API.'/packaging/returnables/balances')->assertOk()
-        ->assertJsonPath('data.0.open_qty', 4.0)
-        ->assertJsonPath('data.0.billed_qty', 7.0)
-        ->assertJsonPath('data.0.deposit_held', 32.0);
+        ->assertJsonPath('data.0.open_qty', 4)
+        ->assertJsonPath('data.0.billed_qty', 7)
+        ->assertJsonPath('data.0.deposit_held', 32);
 });
 
 test('reconciling twice never bills a container twice', function (): void {
@@ -89,7 +91,7 @@ test('one customer can be reconciled alone and a return after the billing does n
     $this->postJson(PKG_API.'/packaging/returnables/reconcile', ['reference_date' => '2026-03-20', 'partner_id' => $first->id])->assertOk()
         ->assertJsonCount(1, 'data.invoices')
         ->assertJsonPath('data.invoices.0.partner_id', $first->id)
-        ->assertJsonPath('data.containers_billed', 2.0);
+        ->assertJsonPath('data.containers_billed', 2);
 
     $this->postJson(PKG_API.'/packaging/returnables/reconcile', ['reference_date' => '2026-03-20'])->assertOk()
         ->assertJsonCount(1, 'data.invoices')
@@ -107,7 +109,7 @@ test('nothing is billed before the due date and the suppliers and carriers are n
 
     $this->postJson(PKG_API.'/packaging/returnables/reconcile', ['reference_date' => '2026-03-20'])->assertOk()
         ->assertJsonCount(0, 'data.invoices')
-        ->assertJsonPath('data.containers_billed', 0.0);
+        ->assertJsonPath('data.containers_billed', 0);
 
     expect(SalesInvoice::query()->count())->toBe(0);
 });

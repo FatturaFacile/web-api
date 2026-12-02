@@ -25,7 +25,7 @@ test('the packaging levels of a product are saved, read back in order and replac
         ->assertJsonPath('data.levels.1.material', 'PAPER')
         ->assertJsonPath('data.levels.1.units_per_package', 12)
         ->assertJsonPath('data.levels.2.returnable_container_type_id', $container->id)
-        ->assertJsonPath('data.levels.2.packaging_unit_weight_kg', 25.0);
+        ->assertJsonPath('data.levels.2.packaging_unit_weight_kg', 25);
 
     // Saving only the secondary level removes the other two, and a level saved again keeps one row per level.
     pkgSpec($this, $product, [['level' => 'SECONDARY', 'material' => 'PLASTIC_B1', 'units_per_package' => 6, 'packaging_unit_weight_kg' => 0.123456]]);
@@ -76,9 +76,9 @@ test('the estimate weighs the levels and prices the contribution at the tariff o
     $this->postJson(PKG_API.'/packaging/estimate', ['product_id' => $product->id, 'quantity' => 120, 'date' => '2026-03-10'])->assertOk()
         ->assertJsonPath('data.country', 'IT')
         ->assertJsonPath('data.currency', 'EUR')
-        ->assertJsonPath('data.levels.0.weight_kg', 42.0)
-        ->assertJsonPath('data.levels.1.packages', 10.0)
-        ->assertJsonPath('data.levels.2.weight_kg', 25.0)
+        ->assertJsonPath('data.levels.0.weight_kg', 42)
+        ->assertJsonPath('data.levels.1.packages', 10)
+        ->assertJsonPath('data.levels.2.weight_kg', 25)
         ->assertJsonCount(3, 'data.contributions')
         ->assertJsonPath('data.total_net', 1.29)
         ->assertJsonPath('data.warnings', []);

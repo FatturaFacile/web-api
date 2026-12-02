@@ -8,7 +8,7 @@ use Modules\ProjectPortfolio\Http\Controllers\ProjectPortfolioController;
 use Modules\ProjectPortfolio\Http\Controllers\TaskDependencyController;
 use Modules\ProjectPortfolio\Http\Controllers\WbsNodeController;
 
-Route::prefix('api/v1/projects')
+Route::prefix('api/v1/project-portfolio')
     ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:projects'])
     ->whereUuid(['project', 'template', 'node', 'dependency', 'baseline'])
     ->group(function (): void {
