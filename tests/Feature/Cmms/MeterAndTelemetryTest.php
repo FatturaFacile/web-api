@@ -11,7 +11,7 @@ require_once __DIR__.'/CmmsSupport.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    cmSetUp($this);
+    cmmsSetUp($this);
     $this->assetId = cmAsset($this, 'COMP-01', 'machine', null, ['barcode' => 'QR-COMP-01', 'meter_type' => 'operating_hours']);
 });
 

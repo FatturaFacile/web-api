@@ -9,7 +9,7 @@ require_once __DIR__.'/CmmsSupport.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    cmSetUp($this);
+    cmmsSetUp($this);
     $this->travelTo('2028-03-31 12:00:00');
     $this->chain = cmChain($this, 'R');
     $this->from = '2028-03-01';

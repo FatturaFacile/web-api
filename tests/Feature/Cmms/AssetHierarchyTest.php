@@ -10,7 +10,7 @@ require_once __DIR__.'/CmmsSupport.php';
 
 uses(RefreshDatabase::class);
 
-beforeEach(fn () => cmSetUp($this));
+beforeEach(fn () => cmmsSetUp($this));
 
 test('an asset keeps its path and depth under the five level hierarchy', function (): void {
     $chain = cmChain($this);
