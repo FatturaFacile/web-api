@@ -800,6 +800,16 @@ return [
                 'write' => ['collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
             ],
         ],
+        // Bills of exchange and checks portfolio (Mod 229): vault, endorsement, renewal, bank presentation lists, castelletto, unpaid returns and protests.
+        // Finance roles work the whole module; the read-only roles consult it.
+        'bills_portfolio' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['bills_portfolio.read', 'bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
+                'write' => ['bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],

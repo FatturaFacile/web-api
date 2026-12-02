@@ -31,6 +31,7 @@ class TestingSeeder extends Seeder
             UnitOfMeasureSeeder::class,
             TreasuryBankingReferenceSeeder::class,
             CollectionReasonCodeSeeder::class,
+            BillsPortfolioReferenceSeeder::class,
             DocumentSequenceSeeder::class,
             PayrollReferenceSeeder::class,
             FiscalDepreciationRateSeeder::class,
