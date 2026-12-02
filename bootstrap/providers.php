@@ -107,6 +107,7 @@ use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
 use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
 use Modules\CollectionRemittances\Providers\CollectionRemittancesServiceProvider;
+use Modules\CorporateInsurance\Providers\CorporateInsuranceServiceProvider;
 use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
@@ -311,6 +312,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    CorporateInsuranceServiceProvider::class,
     QualityInspectionServiceProvider::class,
     UniversalBankStatementImporterServiceProvider::class,
     CmmsServiceProvider::class,

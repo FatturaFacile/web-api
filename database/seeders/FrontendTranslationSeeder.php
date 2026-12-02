@@ -182,6 +182,7 @@ use Database\Seeders\Translations\VanSellingFieldSalesFrontendTranslations;
 use Database\Seeders\Translations\VendorRatingFrontendTranslations;
 use Database\Seeders\Translations\WavePickingUiFrontendTranslations;
 use Database\Seeders\Translations\CollectionRemittancesFrontendTranslations;
+use Database\Seeders\Translations\CorporateInsuranceFrontendTranslations;
 use Database\Seeders\Translations\WithholdingRecipientsFrontendTranslations;
 use Database\Seeders\Translations\WmsEnterpriseUiFrontendTranslations;
 use Database\Seeders\Translations\WmsScanningUiFrontendTranslations;
@@ -296,6 +297,7 @@ class FrontendTranslationSeeder extends Seeder
             + HcmDossierFrontendTranslations::all($locale)
             + AgentCommissionsFrontendTranslations::all($locale)
             + CollectionRemittancesFrontendTranslations::all($locale)
+            + CorporateInsuranceFrontendTranslations::all($locale)
             + WithholdingRecipientsFrontendTranslations::all($locale)
             + CertifiedMailFrontendTranslations::all($locale)
             + PortalChatbotFrontendTranslations::all($locale)

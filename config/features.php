@@ -78,6 +78,7 @@ return [
         'statistical_surveys' => env('FEATURE_MODULE_STATISTICAL_SURVEYS'),
         'notary' => env('FEATURE_MODULE_NOTARY'),
         'nutrition' => env('FEATURE_MODULE_NUTRITION'),
+        'corporate_insurance' => env('FEATURE_MODULE_CORPORATE_INSURANCE'),
         'tax_engine' => env('FEATURE_MODULE_TAX_ENGINE'),
         'certified_mail' => env('FEATURE_MODULE_CERTIFIED_MAIL'),
         'portal_chatbot' => env('FEATURE_MODULE_PORTAL_CHATBOT'),

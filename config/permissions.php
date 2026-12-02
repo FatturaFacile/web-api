@@ -800,6 +800,16 @@ return [
                 'write' => ['collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
             ],
         ],
+        // Corporate insurance and claims (Mod 225): policy register, insured assets, premium competence plan, year-end premium adjustment and claim
+        // dossiers. Finance roles work the whole module; the read-only roles consult it.
+        'corporate_insurance' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['corporate_insurance.read', 'corporate_insurance.write', 'corporate_insurance.*'],
+                'write' => ['corporate_insurance.write', 'corporate_insurance.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],
