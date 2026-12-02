@@ -54,6 +54,7 @@ use Modules\DangerousGoods\Providers\DangerousGoodsServiceProvider;
 use Modules\DataExport\Providers\DataExportServiceProvider;
 use Modules\DataMigration\Providers\DataMigrationServiceProvider;
 use Modules\DataResidency\Providers\DataResidencyServiceProvider;
+use Modules\DebtAndLeasing\Providers\DebtAndLeasingServiceProvider;
 use Modules\DebtCollection\Providers\DebtCollectionServiceProvider;
 use Modules\DigitalPreservation\Providers\DigitalPreservationServiceProvider;
 use Modules\Distribution\Providers\DistributionServiceProvider;
@@ -337,6 +338,7 @@ return [
     DynamicMultiCurrencyPricingServiceProvider::class,
     CollectionRemittancesServiceProvider::class,
     TransferPricingServiceProvider::class,
+    DebtAndLeasingServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

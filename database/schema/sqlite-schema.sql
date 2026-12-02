@@ -77277,6 +77277,377 @@ CREATE INDEX "tp_dossiers_year_idx" on "tp_country_file_dossiers"(
   "fiscal_year"
 );
 CREATE INDEX "tp_dossiers_run_idx" on "tp_country_file_dossiers"("run_id");
+CREATE TABLE "reference_interest_rates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "benchmark" varchar not null,
+  "category" varchar not null default '',
+  "fixing_date" date not null,
+  "rate_percent" numeric not null,
+  "source" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "rir_fixing_uq" on "reference_interest_rates"(
+  "tenant_id",
+  "benchmark",
+  "category",
+  "fixing_date"
+);
+CREATE INDEX "rir_bench_idx" on "reference_interest_rates"(
+  "tenant_id",
+  "benchmark",
+  "fixing_date"
+);
+CREATE TABLE "financial_loans_mortgages"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "bank_partner_id" varchar not null,
+  "ledger_account_id" varchar,
+  "interest_expense_account_id" varchar,
+  "fees_expense_account_id" varchar,
+  "payment_bank_account_id" varchar,
+  "code" varchar not null,
+  "description" varchar,
+  "contract_number" varchar,
+  "jurisdiction" varchar not null,
+  "loan_type" varchar not null,
+  "mortgage_rank" varchar not null default 'none',
+  "currency" varchar not null,
+  "principal_amount" numeric not null,
+  "residual_principal" numeric not null,
+  "disbursement_date" date not null,
+  "first_installment_date" date not null,
+  "maturity_date" date not null,
+  "duration_months" integer not null,
+  "installment_frequency" varchar not null,
+  "interest_type" varchar not null,
+  "base_rate_percent" numeric not null default '0',
+  "spread_bps" numeric not null default '0',
+  "floor_rate_percent" numeric,
+  "cap_rate_percent" numeric,
+  "saron_lookback_days" integer not null default '5',
+  "saron_observation_shift" tinyint(1) not null default '0',
+  "amortization_method" varchar not null,
+  "amortization_mode" varchar not null default 'direct',
+  "amortizing_amount" numeric,
+  "amortization_months" integer,
+  "borrower_retirement_date" date,
+  "day_count_convention" varchar not null,
+  "ancillary_fees_per_installment" numeric not null default '0',
+  "upfront_costs" numeric not null default '0',
+  "early_settlement_penalty_percent" numeric not null default '0',
+  "taeg_isc_percent" numeric,
+  "tegm_usury_threshold_percent" numeric,
+  "status" varchar not null default 'draft',
+  "renegotiated_from_id" varchar,
+  "settled_at" date,
+  "schedule_generated_at" datetime,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("bank_partner_id") references "contacts"("id") on delete restrict,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "flm_code_uq" on "financial_loans_mortgages"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "flm_status_idx" on "financial_loans_mortgages"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "flm_bank_idx" on "financial_loans_mortgages"(
+  "tenant_id",
+  "bank_partner_id"
+);
+CREATE INDEX "flm_maturity_idx" on "financial_loans_mortgages"(
+  "tenant_id",
+  "maturity_date"
+);
+CREATE TABLE "leasing_contracts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "lessor_company_id" varchar not null,
+  "linked_asset_id" varchar,
+  "lease_liability_account_id" varchar,
+  "interest_expense_account_id" varchar,
+  "lease_cost_account_id" varchar,
+  "prepaid_account_id" varchar,
+  "asset_acquisition_account_id" varchar,
+  "payment_bank_account_id" varchar,
+  "contract_number" varchar not null,
+  "description" varchar,
+  "currency" varchar not null,
+  "asset_value" numeric not null,
+  "initial_down_payment_maxicanone" numeric not null default '0',
+  "monthly_installments_count" integer not null,
+  "periodic_installment_amount" numeric not null,
+  "final_redemption_buyout_amount" numeric not null default '0',
+  "installment_frequency" varchar not null default 'monthly',
+  "implicit_interest_rate_tir" numeric,
+  "start_date" date not null,
+  "end_date" date not null,
+  "total_contract_days" integer not null,
+  "useful_life_months" integer,
+  "accounting_method" varchar not null,
+  "status" varchar not null default 'active',
+  "schedule_generated_at" datetime,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("lessor_company_id") references "contacts"("id") on delete restrict,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "lsc_number_uq" on "leasing_contracts"(
+  "tenant_id",
+  "contract_number"
+);
+CREATE INDEX "lsc_status_idx" on "leasing_contracts"("tenant_id", "status");
+CREATE INDEX "lsc_lessor_idx" on "leasing_contracts"(
+  "tenant_id",
+  "lessor_company_id"
+);
+CREATE TABLE "loan_leasing_amortization_installments"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "owner_type" varchar not null,
+  "owner_id" varchar not null,
+  "installment_number" integer not null,
+  "due_date" date not null,
+  "period_start_date" date not null,
+  "period_end_date" date not null,
+  "day_count_days" integer not null,
+  "applied_annual_rate_percent" numeric not null,
+  "opening_principal" numeric not null,
+  "principal_share" numeric not null,
+  "interest_share" numeric not null,
+  "ancillary_fees" numeric not null default '0',
+  "total_installment_amount" numeric not null,
+  "closing_principal" numeric not null,
+  "indirect_amortization_contribution" numeric not null default '0',
+  "maxicanone_deferral_quota" numeric not null default '0',
+  "is_recalculated" tinyint(1) not null default '0',
+  "payment_status" varchar not null default 'scheduled',
+  "journal_entry_id" varchar,
+  "posted_at" datetime,
+  "paid_at" date,
+  "cashflow_synced_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "llai_owner_nr_uq" on "loan_leasing_amortization_installments"(
+  "tenant_id",
+  "owner_type",
+  "owner_id",
+  "installment_number"
+);
+CREATE INDEX "llai_owner_idx" on "loan_leasing_amortization_installments"(
+  "tenant_id",
+  "owner_type",
+  "owner_id"
+);
+CREATE INDEX "llai_due_idx" on "loan_leasing_amortization_installments"(
+  "tenant_id",
+  "due_date",
+  "payment_status"
+);
+CREATE TABLE "leasing_maxicanone_postings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "leasing_contract_id" varchar not null,
+  "fiscal_year" integer not null,
+  "days" integer not null,
+  "competence_amount" numeric not null,
+  "deferred_end_of_year" numeric not null,
+  "movement_amount" numeric not null,
+  "journal_entry_id" varchar,
+  "posted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("leasing_contract_id") references "leasing_contracts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "lmp_year_uq" on "leasing_maxicanone_postings"(
+  "tenant_id",
+  "leasing_contract_id",
+  "fiscal_year"
+);
+CREATE INDEX "lmp_lease_idx" on "leasing_maxicanone_postings"(
+  "tenant_id",
+  "leasing_contract_id"
+);
+CREATE TABLE "guarantee_facility_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "issuer_bank_id" varchar not null,
+  "code" varchar not null,
+  "description" varchar,
+  "currency" varchar not null,
+  "ceiling_amount" numeric not null,
+  "valid_from" date,
+  "valid_until" date,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("issuer_bank_id") references "contacts"("id") on delete restrict,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "gfl_code_uq" on "guarantee_facility_lines"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "gfl_bank_idx" on "guarantee_facility_lines"(
+  "tenant_id",
+  "issuer_bank_id"
+);
+CREATE TABLE "bank_guarantees_sureties"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "issuer_bank_or_insurance_id" varchar not null,
+  "beneficiary_partner_id" varchar not null,
+  "credit_facility_line_id" varchar,
+  "commission_expense_account_id" varchar,
+  "guarantee_number" varchar not null,
+  "guarantee_purpose" varchar not null,
+  "description" varchar,
+  "currency" varchar not null,
+  "guaranteed_amount" numeric not null,
+  "commission_rate_percent" numeric not null default '0',
+  "commission_billing_frequency" varchar not null default 'quarterly',
+  "minimum_commission_amount" numeric not null default '0',
+  "issue_date" date not null,
+  "expiry_date" date not null,
+  "project_completion_expected_date" date,
+  "auto_renewal_flag" tinyint(1) not null default '0',
+  "auto_renewal_notice_days" integer not null default '0',
+  "released_returned_at" date,
+  "called_at" date,
+  "called_amount" numeric,
+  "status" varchar not null default 'active',
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("issuer_bank_or_insurance_id") references "contacts"("id") on delete restrict,
+  foreign key("beneficiary_partner_id") references "contacts"("id") on delete restrict,
+  foreign key("credit_facility_line_id") references "guarantee_facility_lines"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "bgs_number_uq" on "bank_guarantees_sureties"(
+  "tenant_id",
+  "guarantee_number"
+);
+CREATE INDEX "bgs_status_idx" on "bank_guarantees_sureties"(
+  "tenant_id",
+  "status",
+  "expiry_date"
+);
+CREATE INDEX "bgs_facility_idx" on "bank_guarantees_sureties"(
+  "tenant_id",
+  "credit_facility_line_id"
+);
+CREATE TABLE "bank_guarantee_commissions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "bank_guarantee_id" varchar not null,
+  "period_start_date" date not null,
+  "period_end_date" date not null,
+  "due_date" date not null,
+  "base_amount" numeric not null,
+  "rate_percent" numeric not null,
+  "commission_amount" numeric not null,
+  "status" varchar not null default 'scheduled',
+  "journal_entry_id" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("bank_guarantee_id") references "bank_guarantees_sureties"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "bgc_period_uq" on "bank_guarantee_commissions"(
+  "tenant_id",
+  "bank_guarantee_id",
+  "period_start_date"
+);
+CREATE INDEX "bgc_due_idx" on "bank_guarantee_commissions"(
+  "tenant_id",
+  "due_date",
+  "status"
+);
+CREATE TABLE "bank_guarantee_alerts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "bank_guarantee_id" varchar,
+  "credit_facility_line_id" varchar,
+  "alert_type" varchar not null,
+  "dedupe_key" varchar not null,
+  "severity" varchar not null,
+  "due_date" date not null,
+  "params" text,
+  "status" varchar not null default 'open',
+  "acknowledged_at" datetime,
+  "acknowledged_by" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("bank_guarantee_id") references "bank_guarantees_sureties"("id") on delete cascade,
+  foreign key("credit_facility_line_id") references "guarantee_facility_lines"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "bga_alert_uq" on "bank_guarantee_alerts"(
+  "tenant_id",
+  "dedupe_key"
+);
+CREATE INDEX "bga_status_idx" on "bank_guarantee_alerts"(
+  "tenant_id",
+  "status",
+  "due_date"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -77859,3 +78230,4 @@ INSERT INTO migrations VALUES(579,'2028_02_11_000100_index_tenant_id_on_child_an
 INSERT INTO migrations VALUES(580,'2028_02_12_000100_complete_audit_columns_on_late_module_tables',12);
 INSERT INTO migrations VALUES(581,'2028_02_13_000100_create_corporate_insurance_mod225_tables',12);
 INSERT INTO migrations VALUES(582,'2028_02_13_000100_create_responsibility_centers_transfer_pricing_mod226_tables',13);
+INSERT INTO migrations VALUES(583,'2028_02_13_000100_create_debt_and_leasing_mod147_tables',14);
