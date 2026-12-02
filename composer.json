@@ -167,6 +167,7 @@
             "Modules\\TaxPaymentCompliance\\": "modules/100_TaxPaymentCompliance/src/",
             "Modules\\DynamicMultiCurrencyPricing\\": "modules/100_DynamicMultiCurrencyPricing/src/",
             "Modules\\CollectionRemittances\\": "modules/105_CollectionRemittances/src/",
+            "Modules\\TransferPricing\\": "modules/106_TransferPricing/src/",
             "Modules\\SwissVat\\": "modules/75_SwissVat/src/",
             "Modules\\LeaveManagement\\": "modules/76_LeaveManagement/src/",
             "Modules\\MarketingAutomation\\": "modules/77_MarketingAutomation/src/",

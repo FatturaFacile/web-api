@@ -31,6 +31,7 @@ use Modules\CertifiedMailNlpGateway\Providers\CertifiedMailNlpGatewayServiceProv
 use Modules\Childcare\Providers\ChildcareServiceProvider;
 use Modules\Cmms\Providers\CmmsServiceProvider;
 use Modules\Collaboration\Providers\CollaborationServiceProvider;
+use Modules\CollectionRemittances\Providers\CollectionRemittancesServiceProvider;
 use Modules\Communication\Providers\CommunicationServiceProvider;
 use Modules\Configurator\Providers\ConfiguratorServiceProvider;
 use Modules\ConsignmentStock\Providers\ConsignmentStockServiceProvider;
@@ -106,7 +107,6 @@ use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
 use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
 use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
-use Modules\CollectionRemittances\Providers\CollectionRemittancesServiceProvider;
 use Modules\CorporateInsurance\Providers\CorporateInsuranceServiceProvider;
 use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
@@ -161,6 +161,7 @@ use Modules\TalentLearning\Providers\TalentLearningServiceProvider;
 use Modules\TaxPaymentCompliance\Providers\TaxPaymentComplianceServiceProvider;
 use Modules\TenderManagement\Providers\TenderManagementServiceProvider;
 use Modules\TimeTravel\Providers\TimeTravelServiceProvider;
+use Modules\TransferPricing\Providers\TransferPricingServiceProvider;
 use Modules\Transportation\Providers\TransportationServiceProvider;
 use Modules\TravelExpense\Providers\TravelExpenseServiceProvider;
 use Modules\Treasury\Currency\Providers\CurrencyServiceProvider;
@@ -335,6 +336,7 @@ return [
     TaxPaymentComplianceServiceProvider::class,
     DynamicMultiCurrencyPricingServiceProvider::class,
     CollectionRemittancesServiceProvider::class,
+    TransferPricingServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

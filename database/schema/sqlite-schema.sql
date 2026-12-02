@@ -76955,6 +76955,328 @@ CREATE INDEX "corporate_claim_costs_tenant_id_claim_id_cost_type_index" on "corp
   "claim_id",
   "cost_type"
 );
+CREATE TABLE "rc_responsibility_centers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "parent_id" varchar,
+  "company_id" varchar,
+  "analytical_cost_center_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "description" text,
+  "center_type" varchar not null,
+  "manager_user_id" varchar,
+  "manager_name" varchar,
+  "currency" varchar not null default 'CHF',
+  "invested_capital" numeric not null default '0',
+  "internal_transfer_pricing_rule" varchar not null default 'STANDARD_COST',
+  "internal_markup_pct" numeric not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "valid_from" date,
+  "valid_to" date,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("company_id") references "companies"("id") on delete set null,
+  foreign key("analytical_cost_center_id") references "analytical_cost_centers"("id") on delete set null,
+  foreign key("parent_id") references "rc_responsibility_centers"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "rc_centers_code_uq" on "rc_responsibility_centers"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "rc_centers_type_idx" on "rc_responsibility_centers"(
+  "tenant_id",
+  "center_type"
+);
+CREATE INDEX "rc_centers_parent_idx" on "rc_responsibility_centers"(
+  "tenant_id",
+  "parent_id"
+);
+CREATE TABLE "rc_internal_transfers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "from_center_id" varchar not null,
+  "to_center_id" varchar not null,
+  "transfer_date" date not null,
+  "description" varchar not null,
+  "quantity" numeric not null default '1',
+  "unit_cost" numeric not null default '0',
+  "pricing_rule" varchar not null,
+  "markup_pct" numeric not null default '0',
+  "standard_cost_amount" numeric not null default '0',
+  "amount" numeric not null default '0',
+  "currency" varchar not null default 'CHF',
+  "reference" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("from_center_id") references "rc_responsibility_centers"("id") on delete restrict,
+  foreign key("to_center_id") references "rc_responsibility_centers"("id") on delete restrict,
+  primary key("id")
+);
+CREATE INDEX "rc_transfers_date_idx" on "rc_internal_transfers"(
+  "tenant_id",
+  "transfer_date"
+);
+CREATE INDEX "rc_transfers_from_idx" on "rc_internal_transfers"(
+  "from_center_id"
+);
+CREATE INDEX "rc_transfers_to_idx" on "rc_internal_transfers"("to_center_id");
+CREATE TABLE "tp_intercompany_agreements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "group_id" varchar,
+  "provider_company_id" varchar,
+  "provider_tenant_id" varchar not null,
+  "recipient_company_id" varchar,
+  "recipient_tenant_id" varchar not null,
+  "recipient_contact_id" varchar,
+  "contract_code" varchar not null,
+  "title" varchar not null,
+  "service_category" varchar not null,
+  "tp_method" varchar not null default 'COST_PLUS',
+  "markup_percentage" numeric not null default '5',
+  "allocation_driver" varchar not null default 'HEADCOUNT',
+  "driver_certified_values" text,
+  "benefit_test_description" text,
+  "benefit_test_verified" tinyint(1) not null default '0',
+  "benefit_test_checklist" text,
+  "shared_cost_center_ids" text,
+  "classification_rules" text,
+  "currency" varchar not null default 'CHF',
+  "vat_rate" numeric not null default '0',
+  "jurisdiction_axis" varchar not null default 'CH_IT',
+  "effective_from" date not null,
+  "effective_to" date,
+  "status" varchar not null default 'DRAFT',
+  "contract_attachment_path" varchar,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("group_id") references "gl_consolidation_groups"("id") on delete set null,
+  foreign key("provider_company_id") references "companies"("id") on delete set null,
+  foreign key("provider_tenant_id") references "tenants"("id") on delete restrict,
+  foreign key("recipient_company_id") references "companies"("id") on delete set null,
+  foreign key("recipient_tenant_id") references "tenants"("id") on delete restrict,
+  foreign key("recipient_contact_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tp_agreements_code_uq" on "tp_intercompany_agreements"(
+  "tenant_id",
+  "contract_code"
+);
+CREATE INDEX "tp_agreements_status_idx" on "tp_intercompany_agreements"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "tp_agreements_recipient_idx" on "tp_intercompany_agreements"(
+  "tenant_id",
+  "recipient_tenant_id"
+);
+CREATE TABLE "tp_benchmark_corridors"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "service_category" varchar not null,
+  "tp_method" varchar not null,
+  "profit_level_indicator" varchar not null,
+  "fiscal_year" integer not null,
+  "jurisdiction_axis" varchar not null default 'CH_IT',
+  "study_reference" varchar not null,
+  "sample_size" integer not null default '0',
+  "min_value" numeric not null,
+  "q1_value" numeric not null,
+  "median_value" numeric not null,
+  "q3_value" numeric not null,
+  "max_value" numeric not null,
+  "notes" text,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tp_corridors_lookup_idx" on "tp_benchmark_corridors"(
+  "tenant_id",
+  "fiscal_year",
+  "service_category"
+);
+CREATE TABLE "tp_allocation_runs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "group_id" varchar,
+  "provider_company_id" varchar,
+  "provider_tenant_id" varchar not null,
+  "run_code" varchar not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "fiscal_year" integer not null,
+  "period_kind" varchar not null default 'MONTHLY',
+  "run_type" varchar not null default 'REGULAR',
+  "status" varchar not null default 'DRAFT',
+  "agreement_ids" text not null,
+  "total_raw_costs" numeric not null default '0',
+  "excluded_shareholder_costs" numeric not null default '0',
+  "passthrough_costs" numeric not null default '0',
+  "eligible_cost_base" numeric not null default '0',
+  "applied_markup_amount" numeric not null default '0',
+  "total_recharge_amount" numeric not null default '0',
+  "currency" varchar not null default 'CHF',
+  "exchange_rate" numeric not null default '1',
+  "notes" text,
+  "reversal_reason" text,
+  "approved_by" varchar,
+  "approved_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("group_id") references "gl_consolidation_groups"("id") on delete set null,
+  foreign key("provider_company_id") references "companies"("id") on delete set null,
+  foreign key("provider_tenant_id") references "tenants"("id") on delete restrict,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tp_runs_code_uq" on "tp_allocation_runs"(
+  "tenant_id",
+  "run_code"
+);
+CREATE INDEX "tp_runs_status_idx" on "tp_allocation_runs"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "tp_runs_year_idx" on "tp_allocation_runs"(
+  "tenant_id",
+  "fiscal_year"
+);
+CREATE TABLE "tp_allocation_run_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "run_id" varchar not null,
+  "agreement_id" varchar not null,
+  "recipient_tenant_id" varchar not null,
+  "recipient_company_id" varchar,
+  "cost_classification" varchar not null,
+  "original_classification" varchar,
+  "override_note" text,
+  "raw_amount" numeric not null default '0',
+  "driver_share_pct" numeric not null default '0',
+  "allocated_base_amount" numeric not null default '0',
+  "markup_pct" numeric not null default '0',
+  "markup_amount" numeric not null default '0',
+  "total_line_amount" numeric not null default '0',
+  "source_reference_type" varchar,
+  "source_reference_id" varchar,
+  "source_description" varchar,
+  "account_code" varchar,
+  "cost_center_id" varchar,
+  "posting_date" date,
+  "benefit_test_evidence" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("run_id") references "tp_allocation_runs"("id") on delete cascade,
+  foreign key("agreement_id") references "tp_intercompany_agreements"("id") on delete restrict,
+  foreign key("recipient_tenant_id") references "tenants"("id") on delete restrict,
+  foreign key("recipient_company_id") references "companies"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "tp_lines_run_idx" on "tp_allocation_run_lines"(
+  "run_id",
+  "agreement_id"
+);
+CREATE INDEX "tp_lines_source_idx" on "tp_allocation_run_lines"(
+  "tenant_id",
+  "source_reference_type",
+  "source_reference_id"
+);
+CREATE TABLE "tp_run_invoices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "run_id" varchar not null,
+  "agreement_id" varchar not null,
+  "recipient_tenant_id" varchar not null,
+  "active_invoice_id" varchar,
+  "active_invoice_number" varchar,
+  "passive_invoice_id" varchar,
+  "transaction_link_id" varchar,
+  "credit_note_id" varchar,
+  "status" varchar not null default 'PENDING',
+  "net_amount" numeric not null default '0',
+  "currency" varchar not null default 'CHF',
+  "error_message" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("run_id") references "tp_allocation_runs"("id") on delete cascade,
+  foreign key("agreement_id") references "tp_intercompany_agreements"("id") on delete restrict,
+  foreign key("recipient_tenant_id") references "tenants"("id") on delete restrict,
+  primary key("id")
+);
+CREATE INDEX "tp_run_invoices_run_idx" on "tp_run_invoices"(
+  "run_id",
+  "agreement_id"
+);
+CREATE TABLE "tp_country_file_dossiers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "run_id" varchar,
+  "fiscal_year" integer not null,
+  "scope" varchar not null default 'RUN',
+  "status" varchar not null default 'GENERATED',
+  "it_country_file" text not null,
+  "ch_estv_dossier" text not null,
+  "cost_base_reconciliation" text not null,
+  "benefit_test_evidence" text,
+  "checksum" varchar not null,
+  "generated_at" datetime not null,
+  "verified_by" varchar,
+  "verified_at" datetime,
+  "verification_note" text,
+  "locked_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("run_id") references "tp_allocation_runs"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tp_dossiers_year_idx" on "tp_country_file_dossiers"(
+  "tenant_id",
+  "fiscal_year"
+);
+CREATE INDEX "tp_dossiers_run_idx" on "tp_country_file_dossiers"("run_id");
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -77536,3 +77858,4 @@ INSERT INTO migrations VALUES(578,'2028_02_10_000100_make_purchase_receipt_ddt_a
 INSERT INTO migrations VALUES(579,'2028_02_11_000100_index_tenant_id_on_child_and_catalog_tables',12);
 INSERT INTO migrations VALUES(580,'2028_02_12_000100_complete_audit_columns_on_late_module_tables',12);
 INSERT INTO migrations VALUES(581,'2028_02_13_000100_create_corporate_insurance_mod225_tables',12);
+INSERT INTO migrations VALUES(582,'2028_02_13_000100_create_responsibility_centers_transfer_pricing_mod226_tables',13);
