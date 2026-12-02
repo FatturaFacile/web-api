@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Localizable;
 use InvalidArgumentException;
+use Modules\DynamicMultiCurrencyPricing\Application\Services\QuoteFxClauseResolver;
 use Modules\SDI\Enums\RegimeFiscale;
 
 /**
@@ -235,6 +236,8 @@ class DocumentPdfService
                 'image' => $quote->signature_data !== null ? $this->dataUri(PngSignature::decode($quote->signature_data)) : null,
             ],
             'cpq' => $this->quoteCpq($quote, $options),
+            // Contractual FX price-revision clause of a quote in a pegged foreign currency (Issue #455).
+            'fx_clause' => app(QuoteFxClauseResolver::class)->forDocument($quote),
         ]), 'quote', $quote->quote_number];
     }
 

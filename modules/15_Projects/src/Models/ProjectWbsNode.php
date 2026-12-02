@@ -39,6 +39,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $total_float_days
  * @property int|null $free_float_days
  * @property bool $is_critical
+ * @property string|null $assigned_user_id
+ * @property string|null $cost_center_code
+ * @property string|null $deliverable_notes
+ * @property bool $is_billable_milestone
+ * @property string $billing_amount
+ * @property string $billing_percent
  */
 final class ProjectWbsNode extends BaseEnterpriseModel
 {
@@ -63,6 +69,9 @@ final class ProjectWbsNode extends BaseEnterpriseModel
             'total_float_days' => 'integer',
             'free_float_days' => 'integer',
             'is_critical' => 'boolean',
+            'is_billable_milestone' => 'boolean',
+            'billing_amount' => 'decimal:2',
+            'billing_percent' => 'decimal:2',
         ];
     }
 

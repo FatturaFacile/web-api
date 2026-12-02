@@ -19,6 +19,8 @@ use Database\Seeders\Translations\ArtisanalGelatoFrontendTranslations;
 use Database\Seeders\Translations\AttendanceFrontendTranslations;
 use Database\Seeders\Translations\AuditLedgerFrontendTranslations;
 use Database\Seeders\Translations\AuditTrailFrontendTranslations;
+use Database\Seeders\Translations\BankStatementImportCatalogTranslations;
+use Database\Seeders\Translations\BankStatementImportUiFrontendTranslations;
 use Database\Seeders\Translations\BeekeepingFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
@@ -100,6 +102,8 @@ use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
 use Database\Seeders\Translations\MspUiFrontendTranslations;
 use Database\Seeders\Translations\MultiBranchTranslations;
 use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
+use Database\Seeders\Translations\MultiCurrencyPricingCatalogTranslations;
+use Database\Seeders\Translations\MultiCurrencyPricingUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
@@ -343,8 +347,12 @@ class FrontendTranslationSeeder extends Seeder
             + NotaryCatalogTranslations::all($locale)
             + NotaryUiFrontendTranslations::all($locale)
             + NonProfitUiFrontendTranslations::all($locale)
+            + MultiCurrencyPricingCatalogTranslations::all($locale)
+            + MultiCurrencyPricingUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + BankStatementImportCatalogTranslations::all($locale)
+            + BankStatementImportUiFrontendTranslations::all($locale)
             + PublicAdministrationTranslations::all($locale)
             + TaxEngineUiFrontendTranslations::all($locale)
             + PrivateSecurityVigilanceTranslations::all($locale)

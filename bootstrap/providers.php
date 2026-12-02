@@ -58,6 +58,7 @@ use Modules\Distribution\Providers\DistributionServiceProvider;
 use Modules\Documents\Providers\DocumentsServiceProvider;
 use Modules\DocumentTrust\Providers\DocumentTrustServiceProvider;
 use Modules\DownPayments\Providers\DownPaymentsServiceProvider;
+use Modules\DynamicMultiCurrencyPricing\Providers\DynamicMultiCurrencyPricingServiceProvider;
 use Modules\EDocumentNetworks\Providers\EDocumentNetworksServiceProvider;
 use Modules\ElectronicSignature\Providers\ElectronicSignatureServiceProvider;
 use Modules\ElectronicsRepair\Providers\ElectronicsRepairServiceProvider;
@@ -159,6 +160,7 @@ use Modules\Transportation\Providers\TransportationServiceProvider;
 use Modules\TravelExpense\Providers\TravelExpenseServiceProvider;
 use Modules\Treasury\Currency\Providers\CurrencyServiceProvider;
 use Modules\Treasury\Providers\TreasuryServiceProvider;
+use Modules\UniversalBankStatementImporter\Providers\UniversalBankStatementImporterServiceProvider;
 use Modules\UniversitySis\Providers\UniversitySisServiceProvider;
 use Modules\VanSalesAndFieldForce\Providers\VanSalesAndFieldForceServiceProvider;
 use Modules\Visitors\Providers\VisitorsServiceProvider;
@@ -305,6 +307,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    UniversalBankStatementImporterServiceProvider::class,
     PublicAdministrationServiceProvider::class,
     InternationalTaxEngineServiceProvider::class,
     CertifiedMailNlpGatewayServiceProvider::class,
@@ -322,6 +325,7 @@ return [
     MultiBranchServiceProvider::class,
     JobCostAllocationServiceProvider::class,
     TaxPaymentComplianceServiceProvider::class,
+    DynamicMultiCurrencyPricingServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

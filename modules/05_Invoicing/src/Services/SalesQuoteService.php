@@ -219,6 +219,8 @@ final class SalesQuoteService implements SalesQuoteServiceInterface
     public function approveQuote(SalesQuote $quote, string $userId): SalesQuote
     {
         QuoteStatus::assertTransition($quote->status, QuoteStatus::Approved);
+        // A line below its minimum margin at today's spot rate keeps the quote from being approved until a manager unlocks it (Issue #455).
+        app(MarginGuardrail::class)->assertForeignCurrencyAllowed('sales_quote', $quote->loadMissing('items'));
 
         $quote->update([
             'status' => QuoteStatus::Approved->value,

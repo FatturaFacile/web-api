@@ -31,6 +31,7 @@ use Modules\Distribution\Jobs\RunDistributionPlanningJob;
 use Modules\Documents\Jobs\AnchorPreservationChainJob;
 use Modules\Documents\Jobs\ApplyDocumentRetentionJob;
 use Modules\DocumentTrust\Jobs\VerifyPreservationPackagesJob;
+use Modules\DynamicMultiCurrencyPricing\Jobs\EvaluateFxCorridorsJob;
 use Modules\ElectronicSignature\Jobs\ProcessSignatureLifecycleJob;
 use Modules\Facility\Jobs\GenerateFacilityInspectionsJob;
 use Modules\Facility\Jobs\ReleaseNoShowBookingsJob;
@@ -138,6 +139,8 @@ Schedule::command('private-security:detect-missed-checkpoints')->everyFiveMinute
 Schedule::command('surgery-clinic:reconcile-fees')->hourly()->withoutOverlapping()->onOneServer();
 // University SIS (Mod 400): the fee installments past their due date become overdue and block the exam bookings (administrative hold).
 Schedule::command('university:sweep-overdue-installments')->dailyAt('00:20')->withoutOverlapping()->onOneServer();
+// Dynamic multi-currency price lists (Issue #455): the FX corridors are evaluated after the daily ECB / SNB rate ingestion above (16:30 Zurich).
+Schedule::job(new EvaluateFxCorridorsJob)->dailyAt((string) config('fx_pricing.evaluate_at', '17:00'))->timezone('Europe/Zurich')->withoutOverlapping()->onOneServer();
 Schedule::command('forecasting:generate-sku-demand')->dailyAt('03:40')->withoutOverlapping()->onOneServer();
 // Analytics: daily KPI snapshots (the day that just ended) first, then the scheduled report exports.
 Schedule::command('analytics:refresh-kpi-snapshots')->dailyAt('01:10')->withoutOverlapping()->onOneServer();
