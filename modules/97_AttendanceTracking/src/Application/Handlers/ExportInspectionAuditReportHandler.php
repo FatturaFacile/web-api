@@ -66,7 +66,7 @@ final class ExportInspectionAuditReportHandler
         $timezone = $query->jurisdiction->timezone();
         $rows = [];
 
-        foreach ($sheets->sortBy(static fn (DailyAttendanceTimesheet $sheet): string => ($sheet->employee?->full_name ?? '').'|'.$sheet->work_date->format('Y-m-d')) as $sheet) {
+        foreach ($sheets->sortBy(static fn (DailyAttendanceTimesheet $sheet): string => ($sheet->employee->full_name ?? '').'|'.$sheet->work_date->format('Y-m-d')) as $sheet) {
             $dayEvents = $events->get($sheet->employee_id.'|'.$sheet->work_date->format('Y-m-d'), collect());
             $overtime = $sheet->overtimeMinutes();
             $row = [

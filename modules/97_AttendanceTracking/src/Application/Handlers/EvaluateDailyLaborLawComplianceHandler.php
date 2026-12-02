@@ -9,15 +9,19 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\AttendanceTracking\Application\Commands\EvaluateDailyLaborLawComplianceCommand;
 use Modules\AttendanceTracking\Application\Services\AttendanceDirectory;
+use Modules\AttendanceTracking\Application\Services\AttendanceSettingService;
 use Modules\AttendanceTracking\Application\Services\TimeBankService;
 use Modules\AttendanceTracking\Domain\Contracts\ApprovedAbsencePort;
 use Modules\AttendanceTracking\Domain\Enums\ClockChannel;
 use Modules\AttendanceTracking\Domain\Enums\ClockEventType;
+use Modules\AttendanceTracking\Domain\Enums\GeofenceEnforcementMode;
+use Modules\AttendanceTracking\Domain\Enums\Jurisdiction;
 use Modules\AttendanceTracking\Domain\Enums\SecoRegime;
 use Modules\AttendanceTracking\Domain\Enums\TimesheetStatus;
 use Modules\AttendanceTracking\Domain\Enums\WorkMode;
 use Modules\AttendanceTracking\Domain\Services\HolidayCalendar;
 use Modules\AttendanceTracking\Domain\Services\LaborComplianceResolver;
+use Modules\AttendanceTracking\Domain\Services\WeeklyRestCalculator;
 use Modules\AttendanceTracking\Domain\Services\WorkdayCalculator;
 use Modules\AttendanceTracking\Domain\ValueObjects\LaborAnomaly;
 use Modules\AttendanceTracking\Domain\ValueObjects\LaborInput;
@@ -42,6 +46,8 @@ final class EvaluateDailyLaborLawComplianceHandler
         private readonly HolidayCalendar $holidays,
         private readonly ApprovedAbsencePort $absences,
         private readonly TimeBankService $bank,
+        private readonly AttendanceSettingService $settings,
+        private readonly WeeklyRestCalculator $weeklyRest,
     ) {}
 
     /**
@@ -118,19 +124,31 @@ final class EvaluateDailyLaborLawComplianceHandler
         /** @var Collection<int, AttendanceClockEvent> $events */
         $events = AttendanceClockEvent::query()->where('employee_id', $employeeId)->where('work_date', $day)->orderBy('occurred_at')->orderBy('id')->get();
         $workingDay = $date->dayOfWeekIso <= 5 && ! $this->holidays->isHoliday($jurisdiction, $date) && ! isset($absent[$day]);
-        $scheduled = $workingDay && $regime !== SecoRegime::WaiverArt73a ? (int) round($profile->weekly_contractual_minutes / 5) : 0;
+        $scheduled = $workingDay && $regime !== SecoRegime::WaiverArt73a ? $profile->dailyContractualMinutes() : 0;
 
         if ($events->isEmpty() && ! $existing instanceof DailyAttendanceTimesheet && $scheduled === 0) {
             return null;
         }
 
+        $setting = $this->settings->get();
         $facts = $this->calculator->calculate($events->map(static fn (AttendanceClockEvent $event) => $event->toPunch())->all(), $jurisdiction);
         $now = CarbonImmutable::now();
         $today = $now->setTimezone($jurisdiction->timezone())->format('Y-m-d');
         $missingClockOut = $facts->open && ($day < $today || ($facts->firstInAt !== null && $now->getTimestamp() - $facts->firstInAt->getTimestamp() > self::MAXIMUM_SHIFT_MINUTES * 60));
-        $mode = $this->workMode($events) ?? $existing?->work_mode ?? WorkMode::OnSiteOffice;
+        $mode = $this->workMode($events) ?? $existing->work_mode ?? WorkMode::OnSiteOffice;
 
         [$teleworkDays, $workingDays] = $this->yearCounters($employeeId, $date, $mode === WorkMode::RemoteSmartWorking, $facts->workedMinutes > 0);
+        $outsideGeofence = $setting->geofence_enforcement_mode !== GeofenceEnforcementMode::Disabled
+            && $profile->geofencing_required_onsite
+            && $mode === WorkMode::OnSiteOffice
+            && $this->hasUnverifiedPunch($events);
+
+        $ytdOvertimeBefore = $jurisdiction === Jurisdiction::Italy
+            ? $this->sumYtdItalianOvertime($employeeId, $date)
+            : 0;
+        $maxWeeklyRest = $jurisdiction === Jurisdiction::Italy && $facts->firstInAt !== null && $facts->lastOutAt !== null
+            ? $this->maxConsecutiveRestLast7Days($employeeId, $date, $facts->firstInAt, $facts->lastOutAt)
+            : null;
 
         $input = new LaborInput(
             $jurisdiction,
@@ -154,7 +172,10 @@ final class EvaluateDailyLaborLawComplianceHandler
             (float) $profile->telework_max_percentage,
             $teleworkDays,
             $workingDays,
-            $profile->geofencing_required_onsite && $mode === WorkMode::OnSiteOffice && $this->hasUnverifiedPunch($events),
+            $outsideGeofence,
+            $ytdOvertimeBefore,
+            $setting->annual_overtime_cap_minutes,
+            $maxWeeklyRest,
         );
 
         $verdict = $this->evaluators->for($jurisdiction)->evaluate($input);
@@ -228,6 +249,43 @@ final class EvaluateDailyLaborLawComplianceHandler
     private function sumWorked(string $employeeId, string $from, string $before): int
     {
         return (int) DailyAttendanceTimesheet::query()->where('employee_id', $employeeId)->where('work_date', '>=', $from)->where('work_date', '<', $before)->sum('actual_worked_minutes');
+    }
+
+    private function sumYtdItalianOvertime(string $employeeId, CarbonImmutable $date): int
+    {
+        return (int) DailyAttendanceTimesheet::query()
+            ->where('employee_id', $employeeId)
+            ->where('work_date', '>=', $date->format('Y').'-01-01')
+            ->where('work_date', '<', $date->format('Y-m-d'))
+            ->sum('italian_overtime_minutes');
+    }
+
+    private function maxConsecutiveRestLast7Days(string $employeeId, CarbonImmutable $date, CarbonImmutable $todayStart, CarbonImmutable $todayEnd): ?int
+    {
+        /** @var Collection<int, DailyAttendanceTimesheet> $prior */
+        $prior = DailyAttendanceTimesheet::query()
+            ->where('employee_id', $employeeId)
+            ->where('work_date', '>=', $date->subDays(7)->format('Y-m-d'))
+            ->where('work_date', '<', $date->format('Y-m-d'))
+            ->whereNotNull('first_clock_in_at')
+            ->whereNotNull('last_clock_out_at')
+            ->orderBy('work_date')
+            ->get(['first_clock_in_at', 'last_clock_out_at']);
+
+        $shifts = [];
+
+        foreach ($prior as $sheet) {
+            if ($sheet->first_clock_in_at !== null && $sheet->last_clock_out_at !== null) {
+                $shifts[] = [
+                    'start' => $sheet->first_clock_in_at->toImmutable()->utc(),
+                    'end' => $sheet->last_clock_out_at->toImmutable()->utc(),
+                ];
+            }
+        }
+
+        $shifts[] = ['start' => $todayStart->utc(), 'end' => $todayEnd->utc()];
+
+        return $this->weeklyRest->maxConsecutiveRestMinutes($shifts, $todayEnd->utc());
     }
 
     private function previousShiftEnd(string $employeeId, string $day): ?CarbonImmutable

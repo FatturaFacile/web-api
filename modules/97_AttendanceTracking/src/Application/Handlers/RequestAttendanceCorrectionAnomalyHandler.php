@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Modules\AttendanceTracking\Application\Handlers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Modules\AttendanceTracking\Application\Commands\RequestAttendanceCorrectionAnomalyCommand;
 use Modules\AttendanceTracking\Application\Services\AttendanceDirectory;
+use Modules\AttendanceTracking\Application\Services\TimeEntryAuditLogService;
+use Modules\AttendanceTracking\Domain\Enums\AuditLogAction;
 use Modules\AttendanceTracking\Domain\Enums\ClockEventType;
 use Modules\AttendanceTracking\Domain\Enums\CorrectionStatus;
 use Modules\AttendanceTracking\Domain\Enums\TimesheetStatus;
@@ -19,7 +22,10 @@ use Modules\AttendanceTracking\Models\DailyAttendanceTimesheet;
  */
 final class RequestAttendanceCorrectionAnomalyHandler
 {
-    public function __construct(private readonly AttendanceDirectory $directory) {}
+    public function __construct(
+        private readonly AttendanceDirectory $directory,
+        private readonly TimeEntryAuditLogService $auditLogs,
+    ) {}
 
     /**
      * @throws AttendanceException
@@ -76,17 +82,44 @@ final class RequestAttendanceCorrectionAnomalyHandler
             throw AttendanceException::because('correction_already_pending', [], 409);
         }
 
-        return AttendanceCorrectionRequest::query()->create([
-            'employee_id' => $command->employeeId,
-            'work_date' => $day,
-            'requested_event_type' => $command->eventType,
-            'requested_timestamp' => $instant,
-            'requested_duration_minutes' => $command->eventType === ClockEventType::SimplifiedDailyEntry ? $command->durationMinutes : null,
-            'requested_work_mode' => $command->workMode,
-            'reason_code' => $command->reason,
-            'notes' => $command->notes,
-            'status' => CorrectionStatus::Pending,
-            'requested_by_user_id' => $command->requestedByUserId,
-        ]);
+        return DB::transaction(function () use ($command, $day, $instant): AttendanceCorrectionRequest {
+            $correction = AttendanceCorrectionRequest::query()->create([
+                'employee_id' => $command->employeeId,
+                'work_date' => $day,
+                'requested_event_type' => $command->eventType,
+                'requested_timestamp' => $instant,
+                'requested_duration_minutes' => $command->eventType === ClockEventType::SimplifiedDailyEntry ? $command->durationMinutes : null,
+                'requested_work_mode' => $command->workMode,
+                'reason_code' => $command->reason,
+                'notes' => $command->notes,
+                'status' => CorrectionStatus::Pending,
+                'requested_by_user_id' => $command->requestedByUserId,
+            ]);
+
+            $reasonText = $command->notes !== null && trim($command->notes) !== ''
+                ? $command->reason->value.': '.trim($command->notes)
+                : $command->reason->value;
+
+            $this->auditLogs->record(
+                employeeId: $command->employeeId,
+                action: AuditLogAction::Rectified,
+                timeEntryId: (string) $correction->id,
+                oldValues: null,
+                newValues: [
+                    'correction_request_id' => (string) $correction->id,
+                    'work_date' => $day,
+                    'requested_event_type' => $command->eventType->value,
+                    'requested_timestamp' => $instant?->toIso8601String(),
+                    'requested_duration_minutes' => $correction->requested_duration_minutes,
+                    'status' => CorrectionStatus::Pending->value,
+                ],
+                reason: $reasonText,
+                performedByUserId: $command->requestedByUserId,
+                ipAddress: $command->ipAddress,
+                userAgent: $command->userAgent,
+            );
+
+            return $correction;
+        });
     }
 }

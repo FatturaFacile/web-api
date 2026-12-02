@@ -14,5 +14,7 @@ final readonly class ReviewAttendanceCorrectionCommand
         public bool $approve,
         public string $reviewerUserId,
         public ?string $rejectionReason = null,
+        public ?string $ipAddress = null,
+        public ?string $userAgent = null,
     ) {}
 }

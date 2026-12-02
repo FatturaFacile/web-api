@@ -19,6 +19,8 @@ enum AnomalyCode: string
     case ItDlgs66Break6hMissing = 'IT_DLGS66_BREAK_6H_MISSING';
     case ItDlgs66Rest11hViolation = 'IT_DLGS66_REST_11H_VIOLATION';
     case ItDlgs66Weekly48hAvgExceeded = 'IT_DLGS66_WEEKLY_48H_AVG_EXCEEDED';
+    case ItDlgs66AnnualOvertimeCapExceeded = 'IT_DLGS66_ANNUAL_OVERTIME_CAP_EXCEEDED';
+    case ItDlgs66WeeklyRest35hViolation = 'IT_DLGS66_WEEKLY_REST_35H_VIOLATION';
     case FrontaliereTelework25PctThresholdWarning = 'FRONTALIERE_TELEWORK_25PCT_THRESHOLD_WARNING';
     case MissingClockOut = 'MISSING_CLOCK_OUT';
     case OutsideGeofence = 'OUTSIDE_GEOFENCE';

@@ -25,5 +25,7 @@ final readonly class RequestAttendanceCorrectionAnomalyCommand
         public CorrectionReason $reason,
         public ?string $notes,
         public ?string $requestedByUserId,
+        public ?string $ipAddress = null,
+        public ?string $userAgent = null,
     ) {}
 }

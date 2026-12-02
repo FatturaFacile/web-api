@@ -36,6 +36,8 @@ final class ClockRequest extends FormRequest
             'wifi_ssid' => ['nullable', 'string', 'max:64'],
             'virtual_geofence_site_id' => ['nullable', 'uuid'],
             'badge_or_device_identifier' => ['nullable', 'string', 'max:120'],
+            'device_info' => ['nullable', 'string', 'max:255'],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ];
     }
 }

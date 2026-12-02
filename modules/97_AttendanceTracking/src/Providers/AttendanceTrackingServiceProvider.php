@@ -10,15 +10,19 @@ use Modules\AttendanceTracking\Domain\Contracts\ApprovedAbsencePort;
 use Modules\AttendanceTracking\Domain\Services\HolidayCalendar;
 use Modules\AttendanceTracking\Domain\Services\ItalianLaborComplianceEvaluator;
 use Modules\AttendanceTracking\Domain\Services\LaborComplianceResolver;
+use Modules\AttendanceTracking\Domain\Services\RetentionPolicyService;
 use Modules\AttendanceTracking\Domain\Services\SwissLaborComplianceEvaluator;
+use Modules\AttendanceTracking\Domain\Services\WeeklyRestCalculator;
 use Modules\AttendanceTracking\Infrastructure\Adapters\HrApprovedAbsenceAdapter;
 use Modules\AttendanceTracking\Models\AttendanceClockEvent;
 use Modules\AttendanceTracking\Models\AttendanceCorrectionRequest;
 use Modules\AttendanceTracking\Models\AttendanceMonthlyClosure;
+use Modules\AttendanceTracking\Models\AttendanceSetting;
 use Modules\AttendanceTracking\Models\DailyAttendanceTimesheet;
 use Modules\AttendanceTracking\Models\EmployeeAttendanceProfile;
 use Modules\AttendanceTracking\Models\EmployeeTimeBankLedger;
 use Modules\AttendanceTracking\Models\EmployeeTimeBankTransaction;
+use Modules\AttendanceTracking\Models\TimeEntryAuditLog;
 use Modules\AttendanceTracking\Models\VirtualGeofenceSite;
 use Modules\AttendanceTracking\Policies\AttendancePolicy;
 
@@ -35,6 +39,8 @@ final class AttendanceTrackingServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(HolidayCalendar::class);
+        $this->app->singleton(RetentionPolicyService::class);
+        $this->app->singleton(WeeklyRestCalculator::class);
         $this->app->singleton(SwissLaborComplianceEvaluator::class);
         $this->app->singleton(ItalianLaborComplianceEvaluator::class);
         $this->app->tag([SwissLaborComplianceEvaluator::class, ItalianLaborComplianceEvaluator::class], 'attendance_tracking.evaluators');
@@ -49,8 +55,9 @@ final class AttendanceTrackingServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../../resources/views', 'attendance');
 
         foreach ([
-            VirtualGeofenceSite::class, EmployeeAttendanceProfile::class, AttendanceClockEvent::class, DailyAttendanceTimesheet::class, EmployeeTimeBankLedger::class,
-            EmployeeTimeBankTransaction::class, AttendanceCorrectionRequest::class, AttendanceMonthlyClosure::class,
+            AttendanceSetting::class, TimeEntryAuditLog::class, VirtualGeofenceSite::class, EmployeeAttendanceProfile::class, AttendanceClockEvent::class,
+            DailyAttendanceTimesheet::class, EmployeeTimeBankLedger::class, EmployeeTimeBankTransaction::class, AttendanceCorrectionRequest::class,
+            AttendanceMonthlyClosure::class,
         ] as $model) {
             Gate::policy($model, AttendancePolicy::class);
         }
