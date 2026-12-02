@@ -23,9 +23,6 @@ final class GetAccountStatementAndInvoicesTool implements BotTool
 {
     private const int LIMIT = 5;
 
-    /** Payment methods offered per jurisdiction of the invoice. */
-    private const array METHODS = ['CH' => ['twint', 'card'], 'IT' => ['pagopa', 'card']];
-
     public function name(): string
     {
         return 'get_account_statement_and_invoices';
@@ -97,7 +94,7 @@ final class GetAccountStatementAndInvoicesTool implements BotTool
             $facts[] = new VerifiedFact(FactKind::Money, $balance, 'invoice_balance', 'invoice');
             $facts[] = new VerifiedFact(FactKind::Status, (string) $invoice->payment_status, 'payment_status', 'invoice');
 
-            $methods = self::METHODS[(string) $invoice->jurisdiction] ?? ['card'];
+            $methods = self::methodsFor((string) $invoice->jurisdiction);
             $entry = [
                 'invoice_id' => (string) $invoice->id,
                 'invoice_number' => (string) $invoice->invoice_number,
@@ -213,5 +210,19 @@ final class GetAccountStatementAndInvoicesTool implements BotTool
             now()->addMinutes((int) config('portal_chatbot.signed_url_minutes', 15)),
             ['invoice' => $invoiceId, 't' => $actor->tenantId, 'a' => $actor->accountId],
         );
+    }
+
+    /**
+     * Payment methods offered per jurisdiction of the invoice.
+     *
+     * @return list<string>
+     */
+    private static function methodsFor(string $jurisdiction): array
+    {
+        return match ($jurisdiction) {
+            'CH' => ['twint', 'card'],
+            'IT' => ['pagopa', 'card'],
+            default => ['card'],
+        };
     }
 }

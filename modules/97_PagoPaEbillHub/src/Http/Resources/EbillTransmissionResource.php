@@ -26,7 +26,7 @@ final class EbillTransmissionResource extends JsonResource
         return [
             'id' => $this->id,
             'biller_profile_id' => $this->biller_profile_id,
-            'biller_name' => $this->whenLoaded('billerProfile', fn () => $this->billerProfile?->biller_name),
+            'biller_name' => $this->whenLoaded('billerProfile', fn () => $this->resource->getRelation('billerProfile')?->biller_name),
             'invoice_id' => $this->invoice_id,
             'invoice_number' => $this->whenLoaded('invoice', fn () => $this->invoice?->invoice_number),
             'customer_id' => $this->contact_id,

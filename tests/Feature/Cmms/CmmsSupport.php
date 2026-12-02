@@ -15,7 +15,7 @@ use Modules\Logistics\Services\WarehouseStockService;
 
 require_once __DIR__.'/../Logistics/fixtures.php';
 
-const CM_API = '/api/v1/cmms';
+const CMMS_API = '/api/v1/cmms';
 
 /**
  * Builders of the CMMS tests (issue 202): an Italian company with an administrator, the dictionaries, a warehouse with 20 pieces of a spare part, and assets,
@@ -40,7 +40,7 @@ function cmmsSetUp(object $test, string $role = 'admin'): void
  */
 function cmAsset(object $test, string $code, string $level = 'machine', ?string $parentId = null, array $overrides = []): string
 {
-    $response = $test->postJson(CM_API.'/assets', array_merge([
+    $response = $test->postJson(CMMS_API.'/assets', array_merge([
         'code' => $code,
         'name' => 'Asset '.$code,
         'asset_level' => $level,
@@ -71,7 +71,7 @@ function cmChain(object $test, string $prefix = 'T'): array
  */
 function cmPlan(object $test, string $assetId, array $overrides = []): string
 {
-    $response = $test->postJson(CM_API.'/plans', array_merge([
+    $response = $test->postJson(CMMS_API.'/plans', array_merge([
         'code' => 'PM-'.Str::upper(Str::random(5)),
         'name' => 'Lubrication',
         'asset_id' => $assetId,
@@ -91,21 +91,21 @@ function cmPlan(object $test, string $assetId, array $overrides = []): string
  */
 function cmFailure(object $test, string $assetId, string $failedAt, string $restoredAt, array $extra = []): string
 {
-    $id = (string) $test->postJson(CM_API.'/work-orders/breakdown', array_merge([
+    $id = (string) $test->postJson(CMMS_API.'/work-orders/breakdown', array_merge([
         'asset_id' => $assetId,
         'title' => 'Breakdown',
         'failed_at' => $failedAt,
     ], $extra))->assertCreated()->json('data.id');
 
-    $test->postJson(CM_API."/work-orders/{$id}/transition", ['to' => 'in_progress'])->assertOk();
-    $test->postJson(CM_API."/work-orders/{$id}/transition", ['to' => 'completed', 'restored_at' => $restoredAt, 'root_cause' => $extra['root_cause'] ?? 'Worn bearing'])->assertOk();
+    $test->postJson(CMMS_API."/work-orders/{$id}/transition", ['to' => 'in_progress'])->assertOk();
+    $test->postJson(CMMS_API."/work-orders/{$id}/transition", ['to' => 'completed', 'restored_at' => $restoredAt, 'root_cause' => $extra['root_cause'] ?? 'Worn bearing'])->assertOk();
 
     return $id;
 }
 
 function cmSparePart(object $test, string $assetId, array $overrides = []): string
 {
-    $response = $test->postJson(CM_API."/assets/{$assetId}/spare-parts", array_merge([
+    $response = $test->postJson(CMMS_API."/assets/{$assetId}/spare-parts", array_merge([
         'product_id' => (string) $test->product->id,
         'warehouse_id' => (string) $test->warehouse->id,
         'is_critical' => true,

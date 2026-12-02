@@ -145,10 +145,10 @@ final class WbsRollupCalculator
                 }
             }
 
-            $count = count($subChildren);
+            // $subChildren is never empty here: nodes without children are skipped above.
             $percentComplete = $plannedHours > 0
                 ? round($weightedProgress / $plannedHours, 2)
-                : ($count > 0 ? round($simpleProgress / $count, 2) : 0.0);
+                : round($simpleProgress / count($subChildren), 2);
 
             $node->update([
                 'planned_hours' => round($plannedHours, 2),

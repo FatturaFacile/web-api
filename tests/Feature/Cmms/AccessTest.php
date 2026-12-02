@@ -20,22 +20,22 @@ beforeEach(function (): void {
 test('a plain member reads the module but writes nothing', function (): void {
     logisticsUser($this->tenant, 'member');
 
-    $this->getJson(CM_API.'/assets')->assertOk();
-    $this->getJson(CM_API.'/assets/tree')->assertOk();
-    $this->getJson(CM_API.'/work-orders')->assertOk();
-    $this->getJson(CM_API.'/reports/dashboard')->assertOk();
+    $this->getJson(CMMS_API.'/assets')->assertOk();
+    $this->getJson(CMMS_API.'/assets/tree')->assertOk();
+    $this->getJson(CMMS_API.'/work-orders')->assertOk();
+    $this->getJson(CMMS_API.'/reports/dashboard')->assertOk();
 
-    $this->postJson(CM_API.'/assets', ['code' => 'NO', 'name' => 'No', 'asset_level' => 'plant'])->assertForbidden();
-    $this->postJson(CM_API.'/work-orders/breakdown', ['asset_id' => $this->assetId, 'title' => 'No'])->assertForbidden();
-    $this->postJson(CM_API.'/telemetry/readings', ['asset_code' => 'ACC-1', 'reading_value' => 1])->assertForbidden();
-    $this->postJson(CM_API.'/reorder-requests/evaluate')->assertForbidden();
+    $this->postJson(CMMS_API.'/assets', ['code' => 'NO', 'name' => 'No', 'asset_level' => 'plant'])->assertForbidden();
+    $this->postJson(CMMS_API.'/work-orders/breakdown', ['asset_id' => $this->assetId, 'title' => 'No'])->assertForbidden();
+    $this->postJson(CMMS_API.'/telemetry/readings', ['asset_code' => 'ACC-1', 'reading_value' => 1])->assertForbidden();
+    $this->postJson(CMMS_API.'/reorder-requests/evaluate')->assertForbidden();
 });
 
 test('a technician reports breakdowns and works on the orders', function (): void {
     logisticsUser($this->tenant, 'technician');
 
-    $id = (string) $this->postJson(CM_API.'/work-orders/breakdown', ['asset_id' => $this->assetId, 'title' => 'Found it down'])->assertCreated()->json('data.id');
-    $this->postJson(CM_API."/work-orders/{$id}/transition", ['to' => 'in_progress'])->assertOk();
+    $id = (string) $this->postJson(CMMS_API.'/work-orders/breakdown', ['asset_id' => $this->assetId, 'title' => 'Found it down'])->assertCreated()->json('data.id');
+    $this->postJson(CMMS_API."/work-orders/{$id}/transition", ['to' => 'in_progress'])->assertOk();
 });
 
 test('the registry is not shared between companies', function (): void {
@@ -43,8 +43,8 @@ test('the registry is not shared between companies', function (): void {
     app(TenantContext::class)->setTenant($other);
     logisticsUser($other);
 
-    $this->postJson(CM_API.'/assets', ['code' => 'ACC-1', 'name' => 'Same code, other company', 'asset_level' => 'plant'])->assertCreated();
-    $this->postJson(CM_API.'/work-orders/breakdown', ['asset_id' => $this->assetId, 'title' => 'Foreign asset'])->assertStatus(422)->assertJsonValidationErrors(['asset_id']);
+    $this->postJson(CMMS_API.'/assets', ['code' => 'ACC-1', 'name' => 'Same code, other company', 'asset_level' => 'plant'])->assertCreated();
+    $this->postJson(CMMS_API.'/work-orders/breakdown', ['asset_id' => $this->assetId, 'title' => 'Foreign asset'])->assertStatus(422)->assertJsonValidationErrors(['asset_id']);
 
     expect(CmmsAsset::query()->withoutGlobalScopes()->where('code', 'ACC-1')->count())->toBe(2);
 });

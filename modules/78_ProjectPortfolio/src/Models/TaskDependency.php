@@ -9,6 +9,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\ProjectPortfolio\Enums\DependencyType;
 
+/**
+ * @property string $project_id
+ * @property string $predecessor_node_id
+ * @property string $successor_node_id
+ * @property DependencyType $dependency_type
+ * @property int $lag_days
+ */
 final class TaskDependency extends BaseEnterpriseModel
 {
     use HasFactory;

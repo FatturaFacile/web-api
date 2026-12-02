@@ -40,12 +40,14 @@ final class ThresholdTracker
         }
 
         $tenant = $this->tenantContext->getTenant();
-        $country = strtoupper((string) ($tenant?->country ?? 'IT'));
+        $country = strtoupper((string) ($tenant->country ?? 'IT'));
 
         return CompanyTaxSetting::create([
             'tenant_id' => $this->tenantContext->getTenantId(),
             'fiscal_country' => strlen($country) === 2 ? $country : 'IT',
             'vat_identification_number' => $tenant?->vat_number,
+            'oss_voluntary_opt_in' => false,
+            'ch_mail_order_opt_in' => false,
         ]);
     }
 

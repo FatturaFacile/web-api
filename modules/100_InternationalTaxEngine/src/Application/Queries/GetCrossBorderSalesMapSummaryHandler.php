@@ -30,8 +30,8 @@ final readonly class GetCrossBorderSalesMapSummaryHandler
         $countries = [];
 
         foreach ($transactions as $transaction) {
+            $countries[$transaction->ship_to_country] ??= ['revenue' => 0, 'b2c' => 0, 'b2b' => 0, 'vat' => 0, 'documents' => []];
             $row = &$countries[$transaction->ship_to_country];
-            $row ??= ['revenue' => 0, 'b2c' => 0, 'b2b' => 0, 'vat' => 0, 'documents' => []];
             $net = Money::toMinor((string) $transaction->net_amount_eur);
             $row['revenue'] += $net;
             $row[$transaction->buyer_type === BuyerType::B2cPrivateConsumer->value ? 'b2c' : 'b2b'] += $net;

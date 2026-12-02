@@ -63,7 +63,7 @@ abstract class AbstractCrossBorderStrategy implements ICrossBorderTaxEngineStrat
             vatCode: $documentCode,
             rateVatCode: $rateCode,
             proRata: $proRata,
-            sdiNaturaCode: $fixedInterval?->sdiNaturaCode ?? $first->sdiNaturaCode,
+            sdiNaturaCode: $fixedInterval->sdiNaturaCode ?? $first->sdiNaturaCode,
             estvFormCode: $first->estvFormCode ?? $fixedInterval?->estvFormCode,
             legalWordings: $documentCode->legalWordings !== [] ? $documentCode->legalWordings : $rateCode->legalWordings,
             flags: $rule->flags,

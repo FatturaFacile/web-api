@@ -7,6 +7,7 @@ namespace Modules\PagoPaEbillHub\Application\Queries;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\PagoPaEbillHub\Domain\Enums\HubTransmissionStatus;
+use Modules\PagoPaEbillHub\Models\EbillBillerProfile;
 use Modules\SwissEbill\Domain\Enums\EbillTransmissionStatus;
 use Modules\SwissEbill\Models\EbillTransmission;
 
@@ -15,15 +16,13 @@ use Modules\SwissEbill\Models\EbillTransmission;
  */
 final class EbillTransmissionQueries
 {
-    private const array WITH = ['invoice', 'contact', 'billerProfile'];
-
     /**
      * @param  array<string, mixed>  $filters  biller_profile_id, status (hub badge), invoice_id, customer_id
      * @return LengthAwarePaginator<int, EbillTransmission>
      */
     public function paginate(array $filters, int $perPage): LengthAwarePaginator
     {
-        $query = EbillTransmission::query()->with(self::WITH)->whereNotNull('biller_profile_id')->orderByDesc('created_at');
+        $query = EbillTransmission::query()->with(['invoice', 'contact'])->whereNotNull('biller_profile_id')->orderByDesc('created_at');
 
         foreach (['biller_profile_id', 'invoice_id'] as $field) {
             if (! empty($filters[$field])) {
@@ -41,17 +40,49 @@ final class EbillTransmissionQueries
             $this->byBadge($query, $status);
         }
 
-        return $query->paginate($perPage);
+        $page = $query->paginate($perPage);
+        $this->attachBillerProfiles($page->items());
+
+        return $page;
     }
 
     public function find(string $id): EbillTransmission
     {
-        return EbillTransmission::query()->with([...self::WITH, 'events'])->whereNotNull('biller_profile_id')->findOrFail($id);
+        $transmission = EbillTransmission::query()->with(['invoice', 'contact', 'events'])->whereNotNull('biller_profile_id')->findOrFail($id);
+        $this->attachBillerProfiles([$transmission]);
+
+        return $transmission;
     }
 
     public function latestForInvoice(string $invoiceId): ?EbillTransmission
     {
-        return EbillTransmission::query()->with([...self::WITH, 'events'])->whereNotNull('biller_profile_id')->where('invoice_id', $invoiceId)->latest('created_at')->first();
+        $transmission = EbillTransmission::query()->with(['invoice', 'contact', 'events'])->whereNotNull('biller_profile_id')->where('invoice_id', $invoiceId)->latest('created_at')->first();
+        if ($transmission !== null) {
+            $this->attachBillerProfiles([$transmission]);
+        }
+
+        return $transmission;
+    }
+
+    /**
+     * The hub registers the billerProfile relation at runtime on the SwissEbill model, so the profiles are read in one query
+     * and set on the transmissions instead of being eager loaded by name.
+     *
+     * @param  iterable<EbillTransmission>  $transmissions
+     */
+    private function attachBillerProfiles(iterable $transmissions): void
+    {
+        $ids = [];
+
+        foreach ($transmissions as $transmission) {
+            $ids[] = $transmission->biller_profile_id;
+        }
+
+        $profiles = EbillBillerProfile::query()->whereIn('id', array_values(array_unique(array_filter($ids))))->get()->keyBy('id');
+
+        foreach ($transmissions as $transmission) {
+            $transmission->setRelation('billerProfile', $profiles->get($transmission->biller_profile_id));
+        }
     }
 
     /**

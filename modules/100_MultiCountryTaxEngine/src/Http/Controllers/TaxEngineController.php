@@ -48,7 +48,7 @@ final class TaxEngineController extends Controller
     public function storeRateVersion(StoreTaxRateVersionRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $data['tenant_id'] = $request->user()?->tenant_id ?? null;
+        $data['tenant_id'] = $request->user()->tenant_id ?? null;
         $data['is_active'] = true;
 
         $rate = TaxRateVersion::create($data);
@@ -63,7 +63,7 @@ final class TaxEngineController extends Controller
 
     public function rulesMatrix(Request $request): JsonResponse
     {
-        $tenantId = $request->user()?->tenant_id ?? null;
+        $tenantId = $request->user()->tenant_id ?? null;
 
         $rules = TaxRuleMatrix::query()
             ->where(function ($q) use ($tenantId): void {
@@ -87,7 +87,7 @@ final class TaxEngineController extends Controller
     public function storeRuleMatrix(StoreTaxRuleMatrixRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $data['tenant_id'] = $request->user()?->tenant_id ?? null;
+        $data['tenant_id'] = $request->user()->tenant_id ?? null;
         $data['is_active'] = true;
 
         $rule = TaxRuleMatrix::create($data);
@@ -103,7 +103,7 @@ final class TaxEngineController extends Controller
     public function resolve(ResolveTaxRequest $request): JsonResponse
     {
         $input = $request->validated();
-        $input['tenant_id'] = $request->user()?->tenant_id ?? null;
+        $input['tenant_id'] = $request->user()->tenant_id ?? null;
 
         $resolution = $this->resolverService->resolve($input);
 
@@ -121,7 +121,7 @@ final class TaxEngineController extends Controller
         $result = $this->viesUidService->validate(
             $data['country_code'],
             $data['vat_number'],
-            $request->user()?->tenant_id ?? null,
+            $request->user()->tenant_id ?? null,
         );
 
         return response()->json([
@@ -135,7 +135,7 @@ final class TaxEngineController extends Controller
     public function generatePeppolXml(ResolveTaxRequest $request): JsonResponse
     {
         $input = $request->validated();
-        $input['tenant_id'] = $request->user()?->tenant_id ?? null;
+        $input['tenant_id'] = $request->user()->tenant_id ?? null;
         $resolution = $this->resolverService->resolve($input);
         $peppol = $this->peppolGenerator->generate($request->all(), $resolution);
 
@@ -150,7 +150,7 @@ final class TaxEngineController extends Controller
     public function submitVidaDrr(ResolveTaxRequest $request): JsonResponse
     {
         $input = $request->validated();
-        $input['tenant_id'] = $request->user()?->tenant_id ?? '00000000-0000-0000-0000-000000000000';
+        $input['tenant_id'] = $request->user()->tenant_id ?? '00000000-0000-0000-0000-000000000000';
         $input['invoice_number'] = (string) $request->input('invoice_number', 'INV-'.time());
 
         $resolution = $this->resolverService->resolve($input);
@@ -167,7 +167,7 @@ final class TaxEngineController extends Controller
 
     public function periodicSummary(Request $request): JsonResponse
     {
-        $tenantId = $request->user()?->tenant_id ?? null;
+        $tenantId = $request->user()->tenant_id ?? null;
 
         $query = VidaDrrSubmission::query();
         if ($tenantId !== null) {

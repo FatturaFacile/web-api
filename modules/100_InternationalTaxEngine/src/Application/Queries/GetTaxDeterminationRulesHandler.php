@@ -45,8 +45,8 @@ final readonly class GetTaxDeterminationRulesHandler
                 'handling_flags' => $rule->handling_flags ?? [],
                 'is_active' => $rule->is_active,
                 'is_global' => $rule->tenant_id === null,
-                'rule_name' => $translation?->rule_name ?? $rule->rule_key,
-                'explanation_template' => $translation?->explanation_template ?? '',
+                'rule_name' => $translation->rule_name ?? $rule->rule_key,
+                'explanation_template' => $translation->explanation_template ?? '',
             ];
         })->values()->all();
     }

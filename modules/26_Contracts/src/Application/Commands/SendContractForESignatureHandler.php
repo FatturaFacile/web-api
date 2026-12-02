@@ -47,8 +47,8 @@ final readonly class SendContractForESignatureHandler
                     'signable_type' => 'contract_agreement',
                     'signable_id' => $contract->id,
                     'title' => "{$contract->contract_number} — {$contract->title}",
-                    'required_level' => SignatureLevel::Advanced->value,
-                    'jurisdiction' => Jurisdiction::tryFrom($jurisdiction)?->value ?? Jurisdiction::Eidas->value,
+                    'required_level' => SignatureLevel::Fea->value,
+                    'jurisdiction' => Jurisdiction::tryFrom($jurisdiction)->value ?? Jurisdiction::Eidas->value,
                     'recipients' => [
                         [
                             'name' => $command->signerName,

@@ -69,7 +69,7 @@ final class ReachOpchimSdsDispatchService
     {
         $invoice = SalesInvoice::query()->find($invoiceId);
 
-        if ($invoice === null || $invoice->contact_id === null) {
+        if ($invoice === null) {
             return [];
         }
 

@@ -7,7 +7,16 @@ namespace Modules\ProjectPortfolio\Models;
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property string $project_id
+ * @property int $baseline_number
+ * @property string $name
+ * @property Carbon $captured_at
+ * @property string|null $captured_by
+ * @property array<string, mixed> $snapshot_json
+ */
 final class ProjectBaseline extends BaseEnterpriseModel
 {
     use HasFactory;

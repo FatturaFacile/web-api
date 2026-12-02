@@ -53,7 +53,7 @@ final class AdrComplianceService
             ? AdrVehicleProfile::query()->find($summary->vehicle_profile_id)
             : ($note->carrier_license_plate !== null ? AdrVehicleProfile::query()->where('license_plate', $note->carrier_license_plate)->first() : null);
 
-        $date = $note->departure_time !== null ? CarbonImmutable::instance($note->departure_time) : CarbonImmutable::parse($note->date ?? now());
+        $date = $note->departure_time !== null ? CarbonImmutable::parse($note->departure_time) : CarbonImmutable::parse($note->date ?? now());
         $evaluation = $this->evaluate($assembled['lines'], $assembled['unclassified'], $driver, $vehicle, $date, $language);
 
         if ($persist && $assembled['lines'] !== []) {
@@ -149,10 +149,10 @@ final class AdrComplianceService
             return strtolower($requested);
         }
 
-        $country = strtoupper((string) ($this->tenantContext->getTenant()?->country ?? ''));
+        $country = strtoupper((string) ($this->tenantContext->getTenant()->country ?? ''));
         $byCountry = ['IT' => 'it', 'DE' => 'de', 'AT' => 'de', 'FR' => 'fr', 'CH' => 'de'];
 
-        return $byCountry[$country] ?? $this->dictionary->language(Auth::user()?->locale ?? app()->getLocale());
+        return $byCountry[$country] ?? $this->dictionary->language(Auth::user()->locale ?? app()->getLocale());
     }
 
     /**

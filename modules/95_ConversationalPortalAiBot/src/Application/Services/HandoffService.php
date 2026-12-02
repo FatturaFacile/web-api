@@ -201,7 +201,7 @@ final class HandoffService
     private function withinBusinessHours(CustomerChatSession $session): bool
     {
         $config = $session->channel_config_id === null ? null : ChatbotChannelConfig::query()->find($session->channel_config_id);
-        $hours = (array) ($config?->business_hours ?? []);
+        $hours = (array) ($config->business_hours ?? []);
         $windows = (array) ($hours['windows'] ?? []);
 
         if ($windows === []) {

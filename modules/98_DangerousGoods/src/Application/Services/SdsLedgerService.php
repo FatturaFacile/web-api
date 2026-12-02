@@ -39,7 +39,7 @@ final class SdsLedgerService
         $stamp = now()->format('Ymd-His');
 
         if ($format === 'pdf') {
-            $language = $this->dictionary->language(Auth::user()?->locale ?? app()->getLocale());
+            $language = $this->dictionary->language(Auth::user()->locale ?? app()->getLocale());
 
             return [
                 'content' => $this->pdf->render('dangerous-goods::ledger', [

@@ -156,7 +156,7 @@ final class LegalBookService
             ];
         }
 
-        return [['card_number', 'last_name', 'first_name', 'tax_code', 'birth_date', 'joined_on', 'left_on', 'year', 'membership_type', 'status', 'valid_from', 'valid_to', 'ceased_on'], array_values($rows)];
+        return [['card_number', 'last_name', 'first_name', 'tax_code', 'birth_date', 'joined_on', 'left_on', 'year', 'membership_type', 'status', 'valid_from', 'valid_to', 'ceased_on'], $rows];
     }
 
     /**

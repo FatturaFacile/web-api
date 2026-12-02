@@ -20,48 +20,48 @@ beforeEach(function (): void {
 test('a spare part of the bill of materials shows the live stock and its health', function (): void {
     $id = cmSparePart($this, $this->assetId);
 
-    $part = $this->getJson(CM_API."/assets/{$this->assetId}/spare-parts")->assertOk()->json('data.0');
+    $part = $this->getJson(CMMS_API."/assets/{$this->assetId}/spare-parts")->assertOk()->json('data.0');
     expect($part['id'])->toBe($id)->and($part['on_hand'])->toEqual(20)->and($part['health'])->toBe('ok')->and($part['product']['sku'])->toBe('CM-BEARING')
         ->and($part['is_critical'])->toBeTrue();
 
     cmLowerStockTo($this, 9);
-    expect($this->getJson(CM_API."/assets/{$this->assetId}/spare-parts")->json('data.0.health'))->toBe('low');
+    expect($this->getJson(CMMS_API."/assets/{$this->assetId}/spare-parts")->json('data.0.health'))->toBe('low');
 
     cmLowerStockTo($this, 3);
-    expect($this->getJson(CM_API."/assets/{$this->assetId}/spare-parts")->json('data.0.health'))->toBe('critical');
+    expect($this->getJson(CMMS_API."/assets/{$this->assetId}/spare-parts")->json('data.0.health'))->toBe('critical');
 
     cmLowerStockTo($this, 0);
-    $row = $this->getJson(CM_API.'/spare-parts?health=critical')->assertOk()->assertJsonPath('meta.total', 1)->json('data.0');
+    $row = $this->getJson(CMMS_API.'/spare-parts?health=critical')->assertOk()->assertJsonPath('meta.total', 1)->json('data.0');
     expect($row['on_hand'])->toEqual(0)->and($row['asset']['code'])->toBe('SP-ASSET');
 
-    $this->getJson(CM_API.'/spare-parts?health=ok')->assertOk()->assertJsonPath('meta.total', 0);
+    $this->getJson(CMMS_API.'/spare-parts?health=ok')->assertOk()->assertJsonPath('meta.total', 0);
 });
 
 test('the same product cannot be added twice to an asset and the thresholds can be changed', function (): void {
     $id = cmSparePart($this, $this->assetId);
 
-    $this->postJson(CM_API."/assets/{$this->assetId}/spare-parts", ['product_id' => (string) $this->product->id])->assertStatus(422)->assertJsonPath('code', 'SPARE_PART_DUPLICATE');
+    $this->postJson(CMMS_API."/assets/{$this->assetId}/spare-parts", ['product_id' => (string) $this->product->id])->assertStatus(422)->assertJsonPath('code', 'SPARE_PART_DUPLICATE');
 
-    $this->putJson(CM_API."/spare-parts/{$id}", ['reorder_point' => 30, 'is_critical' => false])->assertOk()->assertJsonPath('data.is_critical', false)->assertJsonPath('data.health', 'low');
+    $this->putJson(CMMS_API."/spare-parts/{$id}", ['reorder_point' => 30, 'is_critical' => false])->assertOk()->assertJsonPath('data.is_critical', false)->assertJsonPath('data.health', 'low');
 
-    $this->deleteJson(CM_API."/spare-parts/{$id}")->assertOk();
-    $this->getJson(CM_API.'/spare-parts')->assertOk()->assertJsonPath('meta.total', 0);
+    $this->deleteJson(CMMS_API."/spare-parts/{$id}")->assertOk();
+    $this->getJson(CMMS_API.'/spare-parts')->assertOk()->assertJsonPath('meta.total', 0);
 });
 
 test('a spare part can be added through the general endpoint with the asset in the body', function (): void {
-    $this->postJson(CM_API.'/spare-parts', ['asset_id' => $this->assetId, 'product_id' => (string) $this->product->id, 'reorder_point' => 5])->assertCreated()->assertJsonPath('data.asset_id', $this->assetId);
+    $this->postJson(CMMS_API.'/spare-parts', ['asset_id' => $this->assetId, 'product_id' => (string) $this->product->id, 'reorder_point' => 5])->assertCreated()->assertJsonPath('data.asset_id', $this->assetId);
 });
 
 test('the consumption that takes the stock under the reorder point raises one request and tells the managers', function (): void {
     cmSparePart($this, $this->assetId);
-    $orderId = (string) $this->postJson(CM_API.'/work-orders/breakdown', ['asset_id' => $this->assetId, 'title' => 'Stop'])->json('data.id');
-    $this->postJson(CM_API."/work-orders/{$orderId}/parts", ['product_id' => (string) $this->product->id, 'warehouse_id' => (string) $this->warehouse->id, 'quantity' => 15])->assertCreated();
-    $partId = $this->getJson(CM_API."/work-orders/{$orderId}")->json('data.parts.0.id');
+    $orderId = (string) $this->postJson(CMMS_API.'/work-orders/breakdown', ['asset_id' => $this->assetId, 'title' => 'Stop'])->json('data.id');
+    $this->postJson(CMMS_API."/work-orders/{$orderId}/parts", ['product_id' => (string) $this->product->id, 'warehouse_id' => (string) $this->warehouse->id, 'quantity' => 15])->assertCreated();
+    $partId = $this->getJson(CMMS_API."/work-orders/{$orderId}")->json('data.parts.0.id');
 
-    $this->postJson(CM_API."/work-orders/{$orderId}/parts/{$partId}/consume", ['quantity' => 5])->assertOk();
+    $this->postJson(CMMS_API."/work-orders/{$orderId}/parts/{$partId}/consume", ['quantity' => 5])->assertOk();
     expect(CmmsReorderRequest::query()->count())->toBe(0);
 
-    $this->postJson(CM_API."/work-orders/{$orderId}/parts/{$partId}/consume", ['quantity' => 5])->assertOk();
+    $this->postJson(CMMS_API."/work-orders/{$orderId}/parts/{$partId}/consume", ['quantity' => 5])->assertOk();
 
     $request = CmmsReorderRequest::query()->firstOrFail();
     expect($request->status->value)->toBe('pending')
@@ -71,7 +71,7 @@ test('the consumption that takes the stock under the reorder point raises one re
         ->and($request->number)->toStartWith('RR-');
 
     // 5 pieces left: another consumption does not raise a second request while the first one is pending.
-    $this->postJson(CM_API."/work-orders/{$orderId}/parts/{$partId}/consume", ['quantity' => 2])->assertOk();
+    $this->postJson(CMMS_API."/work-orders/{$orderId}/parts/{$partId}/consume", ['quantity' => 2])->assertOk();
     expect(CmmsReorderRequest::query()->count())->toBe(1);
 
     $notification = $this->actor->notifications()->first();
@@ -82,10 +82,10 @@ test('approving a request creates the draft purchase requisition', function (): 
     cmSparePart($this, $this->assetId);
     cmLowerStockTo($this, 4);
 
-    $created = $this->postJson(CM_API.'/reorder-requests/evaluate')->assertOk()->assertJsonPath('data.count', 1)->json('data.created.0');
+    $created = $this->postJson(CMMS_API.'/reorder-requests/evaluate')->assertOk()->assertJsonPath('data.count', 1)->json('data.created.0');
     expect($created['trigger'])->toBe('threshold')->and($created['product']['sku'])->toBe('CM-BEARING');
 
-    $approved = $this->postJson(CM_API."/reorder-requests/{$created['id']}/approve")->assertOk()->assertJsonPath('data.status', 'converted')->json('data');
+    $approved = $this->postJson(CMMS_API."/reorder-requests/{$created['id']}/approve")->assertOk()->assertJsonPath('data.status', 'converted')->json('data');
 
     $requisition = PurchaseRequisition::query()->with('lines')->findOrFail($approved['purchase_requisition_id']);
     expect($requisition->status)->toBe('draft')
@@ -93,21 +93,21 @@ test('approving a request creates the draft purchase requisition', function (): 
         ->and($requisition->lines)->toHaveCount(1)
         ->and((float) $requisition->lines->first()->quantity_requested)->toBe(25.0);
 
-    $this->postJson(CM_API."/reorder-requests/{$created['id']}/approve")->assertStatus(422)->assertJsonPath('code', 'REORDER_NOT_PENDING');
+    $this->postJson(CMMS_API."/reorder-requests/{$created['id']}/approve")->assertStatus(422)->assertJsonPath('code', 'REORDER_NOT_PENDING');
 });
 
 test('a request can be approved without conversion or rejected', function (): void {
     $sparePartId = cmSparePart($this, $this->assetId);
 
-    $first = (string) $this->postJson(CM_API.'/reorder-requests', ['spare_part_id' => $sparePartId, 'quantity' => 10, 'notes' => 'Urgent'])->assertCreated()->assertJsonPath('data.trigger', 'manual')->json('data.id');
-    $this->postJson(CM_API.'/reorder-requests', ['spare_part_id' => $sparePartId, 'quantity' => 10])->assertStatus(422)->assertJsonPath('code', 'REORDER_ALREADY_PENDING');
+    $first = (string) $this->postJson(CMMS_API.'/reorder-requests', ['spare_part_id' => $sparePartId, 'quantity' => 10, 'notes' => 'Urgent'])->assertCreated()->assertJsonPath('data.trigger', 'manual')->json('data.id');
+    $this->postJson(CMMS_API.'/reorder-requests', ['spare_part_id' => $sparePartId, 'quantity' => 10])->assertStatus(422)->assertJsonPath('code', 'REORDER_ALREADY_PENDING');
 
-    $this->postJson(CM_API."/reorder-requests/{$first}/approve", ['convert' => false])->assertOk()->assertJsonPath('data.status', 'approved')->assertJsonPath('data.purchase_requisition_id', null);
+    $this->postJson(CMMS_API."/reorder-requests/{$first}/approve", ['convert' => false])->assertOk()->assertJsonPath('data.status', 'approved')->assertJsonPath('data.purchase_requisition_id', null);
 
-    $second = (string) $this->postJson(CM_API.'/reorder-requests', ['spare_part_id' => $sparePartId, 'quantity' => 5])->assertCreated()->json('data.id');
-    $this->postJson(CM_API."/reorder-requests/{$second}/reject", ['reason' => 'Not needed'])->assertOk()->assertJsonPath('data.status', 'rejected');
+    $second = (string) $this->postJson(CMMS_API.'/reorder-requests', ['spare_part_id' => $sparePartId, 'quantity' => 5])->assertCreated()->json('data.id');
+    $this->postJson(CMMS_API."/reorder-requests/{$second}/reject", ['reason' => 'Not needed'])->assertOk()->assertJsonPath('data.status', 'rejected');
 
-    $this->getJson(CM_API.'/reorder-requests?status=rejected')->assertOk()->assertJsonPath('meta.total', 1);
+    $this->getJson(CMMS_API.'/reorder-requests?status=rejected')->assertOk()->assertJsonPath('meta.total', 1);
 });
 
 test('the scheduled command raises the missing requests of every company', function (): void {
@@ -129,8 +129,8 @@ test('an outbound stock movement of another module also triggers the check', fun
 });
 
 test('a part without thresholds never raises a request', function (): void {
-    $this->postJson(CM_API."/assets/{$this->assetId}/spare-parts", ['product_id' => (string) $this->product->id])->assertCreated();
+    $this->postJson(CMMS_API."/assets/{$this->assetId}/spare-parts", ['product_id' => (string) $this->product->id])->assertCreated();
     cmLowerStockTo($this, 0);
 
-    $this->postJson(CM_API.'/reorder-requests/evaluate')->assertOk()->assertJsonPath('data.count', 0);
+    $this->postJson(CMMS_API.'/reorder-requests/evaluate')->assertOk()->assertJsonPath('data.count', 0);
 });
