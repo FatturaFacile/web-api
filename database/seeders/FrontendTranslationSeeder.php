@@ -132,6 +132,7 @@ use Database\Seeders\Translations\ProjectTimesheetsFrontendTranslations;
 use Database\Seeders\Translations\ProposalPortalFrontendTranslations;
 use Database\Seeders\Translations\PublicAdministrationTranslations;
 use Database\Seeders\Translations\PurchaseRequisitionFrontendTranslations;
+use Database\Seeders\Translations\QualityMaintenanceCatalogTranslations;
 use Database\Seeders\Translations\QualityMaintenanceUiFrontendTranslations;
 use Database\Seeders\Translations\ReceivablesFrontendTranslations;
 use Database\Seeders\Translations\ReleaseAuditFrontendTranslations;
