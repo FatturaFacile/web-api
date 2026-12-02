@@ -51,6 +51,7 @@ class DatabaseSeeder extends Seeder
             CorporateConventionsDemoSeeder::class,
             ProductCatalogDemoSeeder::class,
             TreasuryBankingReferenceSeeder::class,
+            CollectionReasonCodeSeeder::class,
             CpqLocalizationSeeder::class,
             CpqConfiguratorLocalizationSeeder::class,
             ErpLookupsSeeder::class,

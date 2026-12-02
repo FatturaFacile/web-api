@@ -142,6 +142,7 @@ Schedule::command('surgery-clinic:reconcile-fees')->hourly()->withoutOverlapping
 Schedule::command('university:sweep-overdue-installments')->dailyAt('00:20')->withoutOverlapping()->onOneServer();
 // Dynamic multi-currency price lists (Issue #455): the FX corridors are evaluated after the daily ECB / SNB rate ingestion above (16:30 Zurich).
 Schedule::job(new EvaluateFxCorridorsJob)->dailyAt((string) config('fx_pricing.evaluate_at', '17:00'))->timezone('Europe/Zurich')->withoutOverlapping()->onOneServer();
+Schedule::command('collections:settle-matured')->dailyAt('07:30')->withoutOverlapping()->onOneServer();
 Schedule::command('forecasting:generate-sku-demand')->dailyAt('03:40')->withoutOverlapping()->onOneServer();
 // Analytics: daily KPI snapshots (the day that just ended) first, then the scheduled report exports.
 Schedule::command('analytics:refresh-kpi-snapshots')->dailyAt('01:10')->withoutOverlapping()->onOneServer();
