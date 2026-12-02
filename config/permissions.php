@@ -672,6 +672,16 @@ return [
                 'write' => ['nutrition.write', 'nutrition.*'],
             ],
         ],
+        // Collection remittances (Mod 146): Ri.Ba. CBI, SEPA SDD / LSV+ / BDD, SBF invoice advance and factoring, direct debit mandates, bank credit lines
+        // and unpaid returns. Finance roles work the whole module; the read-only roles consult it.
+        'collection_remittances' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['collection_remittances.read', 'collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
+                'write' => ['collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],
