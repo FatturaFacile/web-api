@@ -158,7 +158,8 @@ final readonly class InspectionPlanService
             }
 
             InspectionPlanItem::query()->where('plan_id', $plan->id)->forceDelete();
-            $plan->delete();
+            // A plan that was never used leaves no trace, so that its code can be used again (the unique key covers soft deleted rows).
+            $plan->forceDelete();
         });
     }
 
