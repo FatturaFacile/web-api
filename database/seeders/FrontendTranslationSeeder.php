@@ -133,6 +133,8 @@ use Database\Seeders\Translations\ProjectTimesheetsFrontendTranslations;
 use Database\Seeders\Translations\ProposalPortalFrontendTranslations;
 use Database\Seeders\Translations\PublicAdministrationTranslations;
 use Database\Seeders\Translations\PurchaseRequisitionFrontendTranslations;
+use Database\Seeders\Translations\QualityInspectionFrontendTranslations;
+use Database\Seeders\Translations\QualityInspectionUiFrontendTranslations;
 use Database\Seeders\Translations\QualityNcrFrontendTranslations;
 use Database\Seeders\Translations\ReceivablesFrontendTranslations;
 use Database\Seeders\Translations\ReleaseAuditFrontendTranslations;
@@ -355,6 +357,8 @@ class FrontendTranslationSeeder extends Seeder
             + MultiCurrencyPricingUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + QualityInspectionFrontendTranslations::all($locale)
+            + QualityInspectionUiFrontendTranslations::all($locale)
             + BankStatementImportCatalogTranslations::all($locale)
             + BankStatementImportUiFrontendTranslations::all($locale)
             + PublicAdministrationTranslations::all($locale)

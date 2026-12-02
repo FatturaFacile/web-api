@@ -74457,6 +74457,360 @@ CREATE INDEX "attaud_action_idx" on "time_entry_audit_logs"(
   "action"
 );
 
+CREATE TABLE "qi_control_plans"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "version" integer not null default '1',
+  "product_id" varchar,
+  "product_category_id" varchar,
+  "trigger_stage" varchar not null,
+  "sampling_method" varchar not null,
+  "sampling_every_n" integer,
+  "aql" numeric,
+  "inspection_level" varchar not null default 'II',
+  "is_active" tinyint(1) not null default '1',
+  "is_mandatory" tinyint(1) not null default '1',
+  "instructions" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qi_control_plans_tenant_id_code_version_unique" on "qi_control_plans"(
+  "tenant_id",
+  "code",
+  "version"
+);
+CREATE INDEX "qi_control_plans_tenant_id_trigger_stage_is_active_index" on "qi_control_plans"(
+  "tenant_id",
+  "trigger_stage",
+  "is_active"
+);
+CREATE INDEX "qi_control_plans_tenant_id_product_id_index" on "qi_control_plans"(
+  "tenant_id",
+  "product_id"
+);
+CREATE INDEX "qi_control_plans_tenant_id_product_category_id_index" on "qi_control_plans"(
+  "tenant_id",
+  "product_category_id"
+);
+CREATE TABLE "qi_check_parameters"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "control_plan_id" varchar not null,
+  "sequence" integer not null default '1',
+  "name" varchar not null,
+  "check_type" varchar not null,
+  "nominal_value" numeric,
+  "lower_limit" numeric,
+  "upper_limit" numeric,
+  "unit" varchar,
+  "is_critical" tinyint(1) not null default '0',
+  "instrument_type" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("control_plan_id") references "qi_control_plans"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "qi_check_parameters_tenant_id_control_plan_id_sequence_index" on "qi_check_parameters"(
+  "tenant_id",
+  "control_plan_id",
+  "sequence"
+);
+CREATE TABLE "qi_inspections"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "control_plan_id" varchar not null,
+  "plan_version" integer not null,
+  "trigger_stage" varchar not null,
+  "source_type" varchar,
+  "source_id" varchar,
+  "source_reference" varchar,
+  "product_id" varchar,
+  "lot_id" varchar,
+  "lot_code" varchar,
+  "serial_number" varchar,
+  "supplier_id" varchar,
+  "customer_id" varchar,
+  "inspector_id" varchar,
+  "lot_quantity" numeric not null default '0',
+  "sample_size" integer not null default '1',
+  "accept_number" integer,
+  "reject_number" integer,
+  "inspected_at" datetime,
+  "status" varchar not null default 'pending',
+  "result" varchar not null default 'pending',
+  "concession_notes" text,
+  "conceded_by" varchar,
+  "blocks_release" tinyint(1) not null default '1',
+  "ncr_id" varchar,
+  "completed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("control_plan_id") references "qi_control_plans"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qi_inspections_tenant_id_number_unique" on "qi_inspections"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "qi_inspections_tenant_id_status_trigger_stage_index" on "qi_inspections"(
+  "tenant_id",
+  "status",
+  "trigger_stage"
+);
+CREATE INDEX "qi_inspections_tenant_id_source_type_source_id_index" on "qi_inspections"(
+  "tenant_id",
+  "source_type",
+  "source_id"
+);
+CREATE INDEX "qi_inspections_tenant_id_lot_id_index" on "qi_inspections"(
+  "tenant_id",
+  "lot_id"
+);
+CREATE INDEX "qi_inspections_tenant_id_product_id_inspected_at_index" on "qi_inspections"(
+  "tenant_id",
+  "product_id",
+  "inspected_at"
+);
+CREATE TABLE "qi_inspection_measurements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "inspection_id" varchar not null,
+  "parameter_id" varchar not null,
+  "sample_index" integer not null default '1',
+  "measured_value" numeric,
+  "passed" tinyint(1),
+  "note" varchar,
+  "attachment_path" varchar,
+  "attachment_name" varchar,
+  "attachment_mime" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("inspection_id") references "qi_inspections"("id") on delete cascade,
+  foreign key("parameter_id") references "qi_check_parameters"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "qi_inspection_measurements_tenant_id_inspection_id_parameter_id_index" on "qi_inspection_measurements"(
+  "tenant_id",
+  "inspection_id",
+  "parameter_id"
+);
+CREATE INDEX "qi_inspection_measurements_tenant_id_parameter_id_created_at_index" on "qi_inspection_measurements"(
+  "tenant_id",
+  "parameter_id",
+  "created_at"
+);
+CREATE TABLE "qi_ncrs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "title" varchar not null,
+  "description" text,
+  "source_type" varchar not null,
+  "severity" varchar not null,
+  "status" varchar not null default 'open',
+  "disposition" varchar not null default 'pending',
+  "disposition_notes" text,
+  "dispositioned_at" datetime,
+  "dispositioned_by" varchar,
+  "inspection_id" varchar,
+  "product_id" varchar,
+  "lot_id" varchar,
+  "lot_code" varchar,
+  "serial_number" varchar,
+  "supplier_id" varchar,
+  "customer_id" varchar,
+  "quantity" numeric not null default '0',
+  "unit" varchar,
+  "origin_location_id" varchar,
+  "quarantine_location_id" varchar,
+  "is_quarantined" tinyint(1) not null default '0',
+  "concession_granted" tinyint(1) not null default '0',
+  "currency" varchar not null default 'CHF',
+  "unit_cost" numeric not null default '0',
+  "scrap_cost" numeric not null default '0',
+  "rework_labor_cost" numeric not null default '0',
+  "rework_material_cost" numeric not null default '0',
+  "admin_cost" numeric not null default '0',
+  "return_cost" numeric not null default '0',
+  "total_copq" numeric not null default '0',
+  "rework_order_id" varchar,
+  "scrap_writeoff_id" varchar,
+  "supplier_return_id" varchar,
+  "linked_documents" text,
+  "opened_by" varchar,
+  "opened_at" datetime,
+  "closed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qi_ncrs_tenant_id_number_unique" on "qi_ncrs"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "qi_ncrs_tenant_id_status_severity_index" on "qi_ncrs"(
+  "tenant_id",
+  "status",
+  "severity"
+);
+CREATE INDEX "qi_ncrs_tenant_id_source_type_index" on "qi_ncrs"(
+  "tenant_id",
+  "source_type"
+);
+CREATE INDEX "qi_ncrs_tenant_id_disposition_index" on "qi_ncrs"(
+  "tenant_id",
+  "disposition"
+);
+CREATE INDEX "qi_ncrs_tenant_id_product_id_index" on "qi_ncrs"(
+  "tenant_id",
+  "product_id"
+);
+CREATE INDEX "qi_ncrs_tenant_id_supplier_id_index" on "qi_ncrs"(
+  "tenant_id",
+  "supplier_id"
+);
+CREATE INDEX "qi_ncrs_tenant_id_lot_id_index" on "qi_ncrs"(
+  "tenant_id",
+  "lot_id"
+);
+CREATE INDEX "qi_ncrs_tenant_id_opened_at_index" on "qi_ncrs"(
+  "tenant_id",
+  "opened_at"
+);
+CREATE TABLE "qi_eight_d_investigations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "title" varchar not null,
+  "status" varchar not null default 'open',
+  "current_discipline" varchar not null default 'd1',
+  "lead_owner_id" varchar,
+  "team_member_ids" text,
+  "problem_description" text,
+  "five_whys" text,
+  "ishikawa" text,
+  "root_cause_summary" text,
+  "implementation_notes" text,
+  "validation_notes" text,
+  "systemic_notes" text,
+  "effectiveness_check_date" date,
+  "verification_outcome" varchar not null default 'pending',
+  "verification_notes" text,
+  "signed_off_by" varchar,
+  "signed_off_at" datetime,
+  "closed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qi_eight_d_investigations_tenant_id_number_unique" on "qi_eight_d_investigations"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "qi_eight_d_investigations_tenant_id_status_current_discipline_index" on "qi_eight_d_investigations"(
+  "tenant_id",
+  "status",
+  "current_discipline"
+);
+CREATE INDEX "qi_eight_d_investigations_tenant_id_effectiveness_check_date_index" on "qi_eight_d_investigations"(
+  "tenant_id",
+  "effectiveness_check_date"
+);
+CREATE TABLE "qi_eight_d_ncr"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "eight_d_id" varchar not null,
+  "ncr_id" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("eight_d_id") references "qi_eight_d_investigations"("id") on delete cascade,
+  foreign key("ncr_id") references "qi_ncrs"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qi_eight_d_ncr_eight_d_id_ncr_id_unique" on "qi_eight_d_ncr"(
+  "eight_d_id",
+  "ncr_id"
+);
+CREATE INDEX "qi_eight_d_ncr_tenant_id_ncr_id_index" on "qi_eight_d_ncr"(
+  "tenant_id",
+  "ncr_id"
+);
+CREATE TABLE "qi_eight_d_actions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "eight_d_id" varchar not null,
+  "kind" varchar not null,
+  "description" varchar not null,
+  "assignee_id" varchar,
+  "due_date" date,
+  "status" varchar not null default 'open',
+  "completed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("eight_d_id") references "qi_eight_d_investigations"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "qi_eight_d_actions_tenant_id_eight_d_id_kind_index" on "qi_eight_d_actions"(
+  "tenant_id",
+  "eight_d_id",
+  "kind"
+);
+CREATE INDEX "qi_eight_d_actions_tenant_id_status_due_date_index" on "qi_eight_d_actions"(
+  "tenant_id",
+  "status",
+  "due_date"
+);
+CREATE TABLE "qi_certificates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "inspection_id" varchar not null,
+  "certificate_type" varchar not null default '3.1',
+  "locale" varchar not null,
+  "file_path" varchar not null,
+  "file_size" integer not null default '0',
+  "delivery_note_id" varchar,
+  "generated_by" varchar,
+  "generated_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("inspection_id") references "qi_inspections"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qi_certificates_tenant_id_number_unique" on "qi_certificates"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "qi_certificates_tenant_id_inspection_id_index" on "qi_certificates"(
+  "tenant_id",
+  "inspection_id"
+);
+CREATE INDEX "qi_certificates_tenant_id_delivery_note_id_index" on "qi_certificates"(
+  "tenant_id",
+  "delivery_note_id"
+);
+
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -75028,3 +75382,4 @@ INSERT INTO migrations VALUES(569,'2028_02_06_000200_create_ipa_registry_and_nso
 INSERT INTO migrations VALUES(570,'2028_02_07_000100_create_job_cost_allocation_mod204_tables',7);
 INSERT INTO migrations VALUES(571,'2028_02_08_100000_extend_quality_ncr_capa_rca_evidence',8);
 INSERT INTO migrations VALUES(572,'2028_01_27_000100_extend_attendance_tracking_issue10_timbrature',9);
+INSERT INTO migrations VALUES(573,'2028_02_08_000100_create_quality_inspection_mod066_tables',10);

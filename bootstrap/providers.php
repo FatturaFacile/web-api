@@ -130,6 +130,7 @@ use Modules\ProjectPortfolio\Providers\ProjectPortfolioServiceProvider;
 use Modules\Projects\Providers\ProjectsServiceProvider;
 use Modules\PublicAdministration\Providers\PublicAdministrationServiceProvider;
 use Modules\Quality\Providers\QualityServiceProvider;
+use Modules\QualityInspection\Providers\QualityInspectionServiceProvider;
 use Modules\Quoting\Providers\QuotingServiceProvider;
 use Modules\Rebates\Providers\RebatesServiceProvider;
 use Modules\ResourcePlanning\Providers\ResourcePlanningServiceProvider;
@@ -308,6 +309,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    QualityInspectionServiceProvider::class,
     UniversalBankStatementImporterServiceProvider::class,
     CmmsServiceProvider::class,
     PublicAdministrationServiceProvider::class,
