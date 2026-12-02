@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\AttendanceTracking\Models;
 
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,7 @@ use Modules\AttendanceTracking\Domain\Enums\OvertimeCompensationMode;
 use Modules\AttendanceTracking\Domain\Enums\SecoRegime;
 use Modules\AttendanceTracking\Domain\Enums\TimesheetStatus;
 use Modules\AttendanceTracking\Domain\Enums\WorkMode;
+use Modules\AttendanceTracking\Domain\Services\RetentionPolicyService;
 use Modules\HumanResources\Models\Employee;
 
 /**
@@ -51,6 +53,18 @@ use Modules\HumanResources\Models\Employee;
 final class DailyAttendanceTimesheet extends BaseEnterpriseModel
 {
     protected $table = 'attendance_daily_timesheets';
+
+    protected static function booted(): void
+    {
+        self::deleting(static function (self $sheet): void {
+            $configured = AttendanceSetting::query()->value('retention_lock_years');
+            (new RetentionPolicyService)->guardDeletable(
+                CarbonImmutable::parse($sheet->work_date->format('Y-m-d'), 'UTC'),
+                null,
+                $configured !== null ? (int) $configured : null,
+            );
+        });
+    }
 
     protected function casts(): array
     {
@@ -104,6 +118,6 @@ final class DailyAttendanceTimesheet extends BaseEnterpriseModel
      */
     public function anomalyCodes(): array
     {
-        return array_values(array_map(static fn (array $anomaly): string => (string) $anomaly['code'], $this->compliance_anomalies ?? []));
+        return array_map(static fn (array $anomaly): string => (string) $anomaly['code'], $this->compliance_anomalies ?? []);
     }
 }

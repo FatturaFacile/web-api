@@ -65,8 +65,8 @@ test('the secret of a terminal is stored hashed and never leaves the API in a re
     expect($resource)->not->toContain('kiosk_terminal_token')->and($site)->toContain('hidden');
 });
 
-test('the immutable punch log and the time bank postings refuse updates and deletes', function (): void {
-    foreach (['AttendanceClockEvent', 'EmployeeTimeBankTransaction'] as $model) {
+test('the immutable punch log, audit log and the time bank postings refuse updates and deletes', function (): void {
+    foreach (['AttendanceClockEvent', 'TimeEntryAuditLog', 'EmployeeTimeBankTransaction'] as $model) {
         $source = (string) file_get_contents(dirname(__DIR__, 2).'/modules/97_AttendanceTracking/src/Models/'.$model.'.php');
 
         expect($source)->toContain('updating')->and($source)->toContain('deleting');

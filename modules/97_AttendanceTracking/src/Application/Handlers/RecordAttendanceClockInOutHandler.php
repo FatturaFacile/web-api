@@ -11,8 +11,13 @@ use Modules\AttendanceTracking\Application\Commands\EvaluateDailyLaborLawComplia
 use Modules\AttendanceTracking\Application\Commands\RecordAttendanceClockInOutCommand;
 use Modules\AttendanceTracking\Application\Dto\ClockOutcome;
 use Modules\AttendanceTracking\Application\Services\AttendanceDirectory;
+use Modules\AttendanceTracking\Application\Services\AttendanceSettingService;
+use Modules\AttendanceTracking\Application\Services\TimeEntryAuditLogService;
+use Modules\AttendanceTracking\Domain\Enums\AuditLogAction;
 use Modules\AttendanceTracking\Domain\Enums\ClockEventType;
+use Modules\AttendanceTracking\Domain\Enums\GeofenceEnforcementMode;
 use Modules\AttendanceTracking\Domain\Enums\SecoRegime;
+use Modules\AttendanceTracking\Domain\Enums\TimeEntryStatus;
 use Modules\AttendanceTracking\Domain\Enums\TimesheetStatus;
 use Modules\AttendanceTracking\Domain\Enums\WorkMode;
 use Modules\AttendanceTracking\Domain\Exceptions\AttendanceException;
@@ -38,6 +43,8 @@ final class RecordAttendanceClockInOutHandler
         private readonly GeofenceVerificationService $geofences,
         private readonly EvaluateDailyLaborLawComplianceHandler $evaluation,
         private readonly TenantContext $tenants,
+        private readonly AttendanceSettingService $settings,
+        private readonly TimeEntryAuditLogService $auditLogs,
     ) {}
 
     /**
@@ -73,9 +80,29 @@ final class RecordAttendanceClockInOutHandler
             $this->guardOrder($command, $at);
             $this->guardClosedDay($command->employeeId, $workDate);
 
-            $match = $this->geofenceOf($command);
-            $capturesPosition = $command->workMode->capturesPosition();
+            $setting = $this->settings->get();
+            $enforcementMode = $setting->geofence_enforcement_mode;
+            $match = $enforcementMode === GeofenceEnforcementMode::Disabled ? null : $this->geofenceOf($command);
+            $capturesPosition = $enforcementMode !== GeofenceEnforcementMode::Disabled && $command->workMode->capturesPosition();
+
+            if (
+                $enforcementMode === GeofenceEnforcementMode::StrictBlock
+                && ! $command->isManualCorrection
+                && $command->workMode === WorkMode::OnSiteOffice
+                && $type !== ClockEventType::SimplifiedDailyEntry
+                && VirtualGeofenceSite::query()->where('is_active', true)->exists()
+            ) {
+                $verified = $match !== null && ($match->withinGeofence || $match->wifiMatched);
+                if (! $verified) {
+                    throw AttendanceException::because('outside_geofence_blocked', [
+                        'site_id' => $match?->siteId,
+                        'distance_meters' => $match?->distanceMeters,
+                    ]);
+                }
+            }
+
             $local = $at->setTimezone($timezone);
+            $status = $command->isManualCorrection ? TimeEntryStatus::Rectified : $command->status;
 
             $event = AttendanceClockEvent::query()->create([
                 'employee_id' => $command->employeeId,
@@ -92,14 +119,38 @@ final class RecordAttendanceClockInOutHandler
                 'geo_accuracy_meters' => $capturesPosition && $command->latitude !== null ? $command->accuracyMeters : null,
                 'virtual_geofence_site_id' => $match?->siteId,
                 'is_within_geofence' => $match?->withinGeofence,
-                'wifi_ssid_matched' => $match?->wifiMatched ?? false,
+                'wifi_ssid_matched' => $match->wifiMatched ?? false,
                 'badge_or_device_identifier' => $command->badgeOrDeviceIdentifier,
                 'is_manual_correction' => $command->isManualCorrection,
                 'correction_request_id' => $command->correctionRequestId,
                 'anomaly_reason' => $command->anomalyReason,
                 'raw_payload_hash' => $hash,
                 'recorded_by_user_id' => $command->recordedByUserId,
+                'ip_address' => $command->ipAddress,
+                'device_info' => $command->deviceInfo,
+                'notes' => $command->notes,
+                'status' => $status,
             ]);
+
+            $this->auditLogs->record(
+                employeeId: $command->employeeId,
+                action: $command->isManualCorrection ? AuditLogAction::Rectified : AuditLogAction::Created,
+                timeEntryId: (string) $event->id,
+                oldValues: null,
+                newValues: [
+                    'work_date' => $workDate,
+                    'occurred_at' => $at->toIso8601String(),
+                    'event_type' => $type->value,
+                    'work_mode' => $command->workMode->value,
+                    'channel' => $command->channel->value,
+                    'is_within_geofence' => $match?->withinGeofence,
+                    'status' => $status->value,
+                ],
+                reason: $command->isManualCorrection ? ($command->auditReason ?? $command->anomalyReason ?? 'manual_correction') : $command->auditReason,
+                performedByUserId: $command->recordedByUserId,
+                ipAddress: $command->ipAddress,
+                userAgent: $command->userAgent,
+            );
 
             $sheets = $this->evaluation->handle(new EvaluateDailyLaborLawComplianceCommand($command->employeeId, CarbonImmutable::parse($workDate, 'UTC')));
             $sheet = collect($sheets)->first(static fn (DailyAttendanceTimesheet $candidate): bool => $candidate->work_date->format('Y-m-d') === $workDate);
@@ -240,7 +291,7 @@ final class RecordAttendanceClockInOutHandler
         return hash('sha256', (string) json_encode([
             $tenantId,
             $command->employeeId,
-            $command->eventType?->value ?? 'auto',
+            $command->eventType->value ?? 'auto',
             $at->format('Y-m-d\TH:i:s'),
             $command->channel->value,
             $command->externalId ?? $command->badgeOrDeviceIdentifier ?? '',
