@@ -109,6 +109,7 @@ use Database\Seeders\Translations\ProjectEvmFrontendTranslations;
 use Database\Seeders\Translations\ProjectPortfolioFrontendTranslations;
 use Database\Seeders\Translations\ProposalPortalFrontendTranslations;
 use Database\Seeders\Translations\PurchaseRequisitionFrontendTranslations;
+use Database\Seeders\Translations\QualityNcrFrontendTranslations;
 use Database\Seeders\Translations\ReceivablesFrontendTranslations;
 use Database\Seeders\Translations\ReleaseAuditFrontendTranslations;
 use Database\Seeders\Translations\ResourcePlanningFrontendTranslations;
@@ -246,6 +247,7 @@ class FrontendTranslationSeeder extends Seeder
             + IndustrialLaundryFrontendTranslations::all($locale)
             + StatutoryFinancialsFrontendTranslations::all($locale)
             + PassengerTransportFrontendTranslations::all($locale)
+            + QualityNcrFrontendTranslations::all($locale)
             + CustomerSatisfactionFrontendTranslations::all($locale)
             + EbillFrontendTranslations::all($locale)
             + BondedWarehousesFrontendTranslations::all($locale)
