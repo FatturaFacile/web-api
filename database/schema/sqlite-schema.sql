@@ -1,9 +1,9 @@
-CREATE TABLE IF NOT EXISTS "migrations"(
+CREATE TABLE "migrations"(
   "id" integer primary key autoincrement not null,
   "migration" varchar not null,
   "batch" integer not null
 );
-CREATE TABLE IF NOT EXISTS "users"(
+CREATE TABLE "users"(
   "id" varchar not null,
   "name" varchar not null,
   "email" varchar not null,
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS "users"(
   primary key("id")
 );
 CREATE UNIQUE INDEX "users_email_unique" on "users"("email");
-CREATE TABLE IF NOT EXISTS "sessions"(
+CREATE TABLE "sessions"(
   "id" varchar not null,
   "user_id" varchar,
   "ip_address" varchar,
@@ -54,21 +54,21 @@ CREATE TABLE IF NOT EXISTS "sessions"(
 );
 CREATE INDEX "sessions_user_id_index" on "sessions"("user_id");
 CREATE INDEX "sessions_last_activity_index" on "sessions"("last_activity");
-CREATE TABLE IF NOT EXISTS "cache"(
+CREATE TABLE "cache"(
   "key" varchar not null,
   "value" text not null,
   "expiration" integer not null,
   primary key("key")
 );
 CREATE INDEX "cache_expiration_index" on "cache"("expiration");
-CREATE TABLE IF NOT EXISTS "cache_locks"(
+CREATE TABLE "cache_locks"(
   "key" varchar not null,
   "owner" varchar not null,
   "expiration" integer not null,
   primary key("key")
 );
 CREATE INDEX "cache_locks_expiration_index" on "cache_locks"("expiration");
-CREATE TABLE IF NOT EXISTS "jobs"(
+CREATE TABLE "jobs"(
   "id" integer primary key autoincrement not null,
   "queue" varchar not null,
   "payload" text not null,
@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS "jobs"(
   "created_at" integer not null
 );
 CREATE INDEX "jobs_queue_index" on "jobs"("queue");
-CREATE TABLE IF NOT EXISTS "job_batches"(
+CREATE TABLE "job_batches"(
   "id" varchar not null,
   "name" varchar not null,
   "total_jobs" integer not null,
@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS "job_batches"(
   "finished_at" integer,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "failed_jobs"(
+CREATE TABLE "failed_jobs"(
   "id" integer primary key autoincrement not null,
   "uuid" varchar not null,
   "connection" varchar not null,
@@ -106,7 +106,7 @@ CREATE INDEX "failed_jobs_connection_queue_failed_at_index" on "failed_jobs"(
   "failed_at"
 );
 CREATE UNIQUE INDEX "failed_jobs_uuid_unique" on "failed_jobs"("uuid");
-CREATE TABLE IF NOT EXISTS "exchange_rates"(
+CREATE TABLE "exchange_rates"(
   "id" varchar not null,
   "source" varchar not null,
   "target" varchar not null,
@@ -133,7 +133,7 @@ CREATE INDEX "exchange_rates_target_index" on "exchange_rates"("target");
 CREATE INDEX "exchange_rates_effective_date_index" on "exchange_rates"(
   "effective_date"
 );
-CREATE TABLE IF NOT EXISTS "contact_addresses"(
+CREATE TABLE "contact_addresses"(
   "id" varchar not null,
   "contact_id" varchar not null,
   "street" varchar not null,
@@ -157,7 +157,7 @@ CREATE TABLE IF NOT EXISTS "contact_addresses"(
   foreign key("contact_id") references "contacts"("id") on delete cascade,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "invoice_sdi_metadata"(
+CREATE TABLE "invoice_sdi_metadata"(
   "id" varchar not null,
   "invoice_id" varchar not null,
   "transmission_format" varchar not null default 'FPR12',
@@ -187,7 +187,7 @@ CREATE INDEX "invoice_sdi_metadata_sdi_identifier_index" on "invoice_sdi_metadat
 CREATE INDEX "invoice_sdi_metadata_sdi_status_index" on "invoice_sdi_metadata"(
   "sdi_status"
 );
-CREATE TABLE IF NOT EXISTS "purchase_order_items"(
+CREATE TABLE "purchase_order_items"(
   "id" varchar not null,
   "purchase_order_id" varchar not null,
   "product_id" varchar,
@@ -210,7 +210,7 @@ CREATE TABLE IF NOT EXISTS "purchase_order_items"(
 CREATE INDEX "purchase_order_items_product_id_index" on "purchase_order_items"(
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "expense_items"(
+CREATE TABLE "expense_items"(
   "id" varchar not null,
   "expense_report_id" varchar not null,
   "date" date not null,
@@ -232,7 +232,7 @@ CREATE TABLE IF NOT EXISTS "expense_items"(
   primary key("id")
 );
 CREATE INDEX "expense_items_category_index" on "expense_items"("category");
-CREATE TABLE IF NOT EXISTS "bom_items"(
+CREATE TABLE "bom_items"(
   "id" varchar not null,
   "bill_of_materials_id" varchar not null,
   "raw_product_id" varchar not null,
@@ -249,7 +249,7 @@ CREATE TABLE IF NOT EXISTS "bom_items"(
   foreign key("raw_product_id") references "products"("id") on delete cascade,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "production_order_stages"(
+CREATE TABLE "production_order_stages"(
   "id" varchar not null,
   "production_order_id" varchar not null,
   "stage_name" varchar not null,
@@ -270,7 +270,7 @@ CREATE TABLE IF NOT EXISTS "production_order_stages"(
 CREATE INDEX "production_order_stages_status_index" on "production_order_stages"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "pos_sale_items"(
+CREATE TABLE "pos_sale_items"(
   "id" varchar not null,
   "pos_sale_id" varchar not null,
   "product_id" varchar,
@@ -292,7 +292,7 @@ CREATE TABLE IF NOT EXISTS "pos_sale_items"(
 CREATE INDEX "pos_sale_items_product_id_index" on "pos_sale_items"(
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "rt_fiscal_receipts"(
+CREATE TABLE "rt_fiscal_receipts"(
   "id" varchar not null,
   "pos_sale_id" varchar not null,
   "z_report_number" varchar,
@@ -317,7 +317,7 @@ CREATE UNIQUE INDEX "rt_fiscal_receipts_pos_sale_id_unique" on "rt_fiscal_receip
 CREATE INDEX "rt_fiscal_receipts_fiscal_document_number_index" on "rt_fiscal_receipts"(
   "fiscal_document_number"
 );
-CREATE TABLE IF NOT EXISTS "general_ledger_lines"(
+CREATE TABLE "general_ledger_lines"(
   "id" varchar not null,
   "general_ledger_entry_id" varchar not null,
   "account_id" varchar not null,
@@ -336,7 +336,7 @@ CREATE TABLE IF NOT EXISTS "general_ledger_lines"(
   foreign key("account_id") references "chart_of_accounts"("id") on delete cascade,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "personal_access_tokens"(
+CREATE TABLE "personal_access_tokens"(
   "id" integer primary key autoincrement not null,
   "tokenable_type" varchar not null,
   "tokenable_id" varchar not null,
@@ -361,7 +361,7 @@ CREATE UNIQUE INDEX "personal_access_tokens_token_unique" on "personal_access_to
 CREATE INDEX "personal_access_tokens_expires_at_index" on "personal_access_tokens"(
   "expires_at"
 );
-CREATE TABLE IF NOT EXISTS "price_list_items"(
+CREATE TABLE "price_list_items"(
   "id" varchar not null,
   "price_list_id" varchar not null,
   "product_id" varchar not null,
@@ -383,7 +383,7 @@ CREATE TABLE IF NOT EXISTS "price_list_items"(
   foreign key("product_id") references "products"("id") on delete cascade,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "payment_term_installments"(
+CREATE TABLE "payment_term_installments"(
   "id" varchar not null,
   "payment_term_id" varchar not null,
   "sequence" integer not null,
@@ -403,7 +403,7 @@ CREATE UNIQUE INDEX "payment_term_installments_payment_term_id_sequence_unique" 
   "payment_term_id",
   "sequence"
 );
-CREATE TABLE IF NOT EXISTS "subscription_items"(
+CREATE TABLE "subscription_items"(
   "id" varchar not null,
   "subscription_id" varchar not null,
   "product_id" varchar,
@@ -426,7 +426,7 @@ CREATE TABLE IF NOT EXISTS "subscription_items"(
 CREATE INDEX "subscription_items_product_id_index" on "subscription_items"(
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "work_order_lines"(
+CREATE TABLE "work_order_lines"(
   "id" varchar not null,
   "work_order_id" varchar not null,
   "type" varchar not null default 'labor',
@@ -449,7 +449,7 @@ CREATE TABLE IF NOT EXISTS "work_order_lines"(
 CREATE INDEX "work_order_lines_product_id_index" on "work_order_lines"(
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "goods_receipt_items"(
+CREATE TABLE "goods_receipt_items"(
   "id" varchar not null,
   "goods_receipt_id" varchar not null,
   "purchase_order_item_id" varchar,
@@ -471,7 +471,7 @@ CREATE TABLE IF NOT EXISTS "goods_receipt_items"(
 CREATE INDEX "goods_receipt_items_product_id_index" on "goods_receipt_items"(
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "lookup_categories"(
+CREATE TABLE "lookup_categories"(
   "id" varchar not null,
   "code" varchar not null,
   "name" varchar not null,
@@ -489,7 +489,7 @@ CREATE TABLE IF NOT EXISTS "lookup_categories"(
 CREATE UNIQUE INDEX "lookup_categories_code_unique" on "lookup_categories"(
   "code"
 );
-CREATE TABLE IF NOT EXISTS "invoice_qr_bill_data"(
+CREATE TABLE "invoice_qr_bill_data"(
   "id" varchar not null,
   "invoice_id" varchar not null,
   "qr_iban" varchar not null,
@@ -513,11 +513,11 @@ CREATE UNIQUE INDEX "invoice_qr_bill_data_invoice_id_unique" on "invoice_qr_bill
 CREATE INDEX "invoice_qr_bill_data_scor_reference_index" on "invoice_qr_bill_data"(
   "scor_reference"
 );
-CREATE TABLE IF NOT EXISTS "transaction_locks"("name" varchar not null, primary key("name"));
+CREATE TABLE "transaction_locks"("name" varchar not null, primary key("name"));
 CREATE UNIQUE INDEX "users_email_verification_token_unique" on "users"(
   "email_verification_token"
 );
-CREATE TABLE IF NOT EXISTS "password_reset_tokens"(
+CREATE TABLE "password_reset_tokens"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -540,7 +540,7 @@ CREATE UNIQUE INDEX "password_reset_tokens_token_hash_unique" on "password_reset
 CREATE INDEX "password_reset_tokens_expires_at_index" on "password_reset_tokens"(
   "expires_at"
 );
-CREATE TABLE IF NOT EXISTS "customs_taric_codes"(
+CREATE TABLE "customs_taric_codes"(
   "id" varchar not null,
   "code" varchar not null,
   "level" varchar not null,
@@ -573,7 +573,7 @@ CREATE INDEX "customs_taric_codes_created_by_index" on "customs_taric_codes"(
 CREATE INDEX "customs_taric_codes_updated_by_index" on "customs_taric_codes"(
   "updated_by"
 );
-CREATE TABLE IF NOT EXISTS "free_trade_agreements"(
+CREATE TABLE "free_trade_agreements"(
   "id" varchar not null,
   "code" varchar not null,
   "name" text not null,
@@ -611,7 +611,7 @@ CREATE UNIQUE INDEX "uq_price_list_item_tier_period" on "price_list_items"(
   "min_quantity",
   "valid_from"
 );
-CREATE TABLE IF NOT EXISTS "notifications"(
+CREATE TABLE "notifications"(
   "id" varchar not null,
   "type" varchar not null,
   "notifiable_type" varchar not null,
@@ -629,7 +629,7 @@ CREATE INDEX "notifications_notifiable_type_notifiable_id_index" on "notificatio
 CREATE INDEX "password_reset_tokens_tenant_id_idx" ON "password_reset_tokens"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "password_histories"(
+CREATE TABLE "password_histories"(
   "id" varchar not null,
   "user_id" varchar not null,
   "password_hash" varchar not null,
@@ -647,7 +647,7 @@ CREATE INDEX "password_histories_user_id_created_at_index" on "password_historie
   "user_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "accounting_anomalies"(
+CREATE TABLE "accounting_anomalies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -676,7 +676,7 @@ CREATE INDEX "accounting_anomalies_journal_entry_id_index" on "accounting_anomal
 CREATE INDEX "accounting_anomalies_tenant_id_index" on "accounting_anomalies"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "accrual_entries"(
+CREATE TABLE "accrual_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -706,7 +706,7 @@ CREATE INDEX "accrual_entries_company_id_index" on "accrual_entries"(
 CREATE INDEX "accrual_entries_tenant_id_index" on "accrual_entries"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "alerts"(
+CREATE TABLE "alerts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "alertable_type" varchar,
@@ -735,7 +735,7 @@ CREATE INDEX "alerts_tenant_id_is_active_index" on "alerts"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "analytics_designed_reports"(
+CREATE TABLE "analytics_designed_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -770,7 +770,7 @@ CREATE INDEX "idx_analytics_designed_owner" on "analytics_designed_reports"(
   "user_id",
   "is_shared"
 );
-CREATE TABLE IF NOT EXISTS "analytics_export_runs"(
+CREATE TABLE "analytics_export_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -815,7 +815,7 @@ CREATE INDEX "idx_analytics_export_runs_recent" on "analytics_export_runs"(
   "tenant_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "analytics_export_schedules"(
+CREATE TABLE "analytics_export_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -863,7 +863,7 @@ CREATE INDEX "idx_analytics_schedules_due" on "analytics_export_schedules"(
   "is_active",
   "next_run_on"
 );
-CREATE TABLE IF NOT EXISTS "analytics_kpi_snapshots"(
+CREATE TABLE "analytics_kpi_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kpi_key" varchar not null,
@@ -889,7 +889,7 @@ CREATE UNIQUE INDEX "uq_analytics_kpi_snapshot_day" on "analytics_kpi_snapshots"
   "kpi_key",
   "snapshot_date"
 );
-CREATE TABLE IF NOT EXISTS "analytics_report_definitions"(
+CREATE TABLE "analytics_report_definitions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -920,7 +920,7 @@ CREATE INDEX "idx_analytics_definitions_owner" on "analytics_report_definitions"
   "user_id",
   "is_shared"
 );
-CREATE TABLE IF NOT EXISTS "api_keys"(
+CREATE TABLE "api_keys"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -944,7 +944,7 @@ CREATE INDEX "api_keys_tenant_id_revoked_at_index" on "api_keys"(
   "tenant_id",
   "revoked_at"
 );
-CREATE TABLE IF NOT EXISTS "appointment_attendees"(
+CREATE TABLE "appointment_attendees"(
   "id" varchar not null,
   "tenant_id" varchar,
   "appointment_id" varchar not null,
@@ -977,7 +977,7 @@ CREATE INDEX "appointment_attendees_tenant_id_user_id_index" on "appointment_att
   "tenant_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "appointments"(
+CREATE TABLE "appointments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "appointment_number" varchar not null,
@@ -1046,7 +1046,7 @@ CREATE INDEX "appointments_tenant_id_ticket_id_index" on "appointments"(
   "tenant_id",
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "approval_decisions"(
+CREATE TABLE "approval_decisions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "workflow_instance_step_id" varchar not null,
@@ -1085,7 +1085,7 @@ CREATE INDEX "approval_decisions_user_id_index" on "approval_decisions"(
 CREATE INDEX "idx_approval_decisions_step" on "approval_decisions"(
   "workflow_instance_step_id"
 );
-CREATE TABLE IF NOT EXISTS "approval_matrix_rules"(
+CREATE TABLE "approval_matrix_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "approval_matrix_id" varchar not null,
@@ -1113,7 +1113,7 @@ CREATE INDEX "approval_matrix_rules_tenant_id_index" on "approval_matrix_rules"(
 CREATE INDEX "idx_matrix_rules_parent" on "approval_matrix_rules"(
   "approval_matrix_id"
 );
-CREATE TABLE IF NOT EXISTS "approval_matrix_tiers"(
+CREATE TABLE "approval_matrix_tiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "approval_matrix_id" varchar not null,
@@ -1140,7 +1140,7 @@ CREATE INDEX "idx_matrix_tiers_sort" on "approval_matrix_tiers"(
   "approval_matrix_id",
   "tier_level"
 );
-CREATE TABLE IF NOT EXISTS "approval_matrixes"(
+CREATE TABLE "approval_matrixes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -1177,7 +1177,7 @@ CREATE UNIQUE INDEX "uq_approval_matrix_code" on "approval_matrixes"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "approval_status_translations"(
+CREATE TABLE "approval_status_translations"(
   "id" integer primary key autoincrement not null,
   "approval_status_id" varchar not null,
   "locale" varchar not null,
@@ -1202,7 +1202,7 @@ CREATE INDEX "approval_status_translations_locale_index" on "approval_status_tra
 CREATE INDEX "approval_status_translations_tenant_id_index" on "approval_status_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "approval_statuses"(
+CREATE TABLE "approval_statuses"(
   "id" varchar not null,
   "code" varchar not null,
   "color_badge" varchar not null default('#F59E0B'),
@@ -1221,7 +1221,7 @@ CREATE UNIQUE INDEX "approval_statuses_code_unique" on "approval_statuses"(
 CREATE INDEX "approval_statuses_tenant_id_index" on "approval_statuses"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "approval_tokens"(
+CREATE TABLE "approval_tokens"(
   "id" varchar not null,
   "tenant_id" varchar,
   "workflow_instance_step_id" varchar not null,
@@ -1260,7 +1260,7 @@ CREATE INDEX "idx_approval_tokens_active" on "approval_tokens"(
   "used_at",
   "expires_at"
 );
-CREATE TABLE IF NOT EXISTS "assistant_question_logs"(
+CREATE TABLE "assistant_question_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -1295,7 +1295,7 @@ CREATE INDEX "assistant_question_logs_tenant_id_index" on "assistant_question_lo
 CREATE INDEX "assistant_question_logs_user_id_index" on "assistant_question_logs"(
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_access_areas"(
+CREATE TABLE "assoc_access_areas"(
   "id" varchar not null,
   "tenant_id" varchar,
   "department_id" varchar,
@@ -1321,7 +1321,7 @@ CREATE TABLE IF NOT EXISTS "assoc_access_areas"(
 CREATE INDEX "assoc_access_areas_tenant_id_index" on "assoc_access_areas"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_access_devices"(
+CREATE TABLE "assoc_access_devices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "area_id" varchar not null,
@@ -1348,7 +1348,7 @@ CREATE INDEX "assoc_access_devices_tenant_id_area_id_index" on "assoc_access_dev
   "tenant_id",
   "area_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_access_logs"(
+CREATE TABLE "assoc_access_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "device_id" varchar not null,
@@ -1381,7 +1381,7 @@ CREATE INDEX "assoc_access_logs_tenant_id_occurred_at_index" on "assoc_access_lo
   "tenant_id",
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "assoc_area_presences"(
+CREATE TABLE "assoc_area_presences"(
   "id" varchar not null,
   "tenant_id" varchar,
   "area_id" varchar not null,
@@ -1404,7 +1404,7 @@ CREATE INDEX "assoc_area_presences_tenant_id_area_id_left_at_index" on "assoc_ar
   "area_id",
   "left_at"
 );
-CREATE TABLE IF NOT EXISTS "assoc_attendances"(
+CREATE TABLE "assoc_attendances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "course_id" varchar not null,
@@ -1435,7 +1435,7 @@ CREATE INDEX "assoc_attendances_tenant_id_attended_on_index" on "assoc_attendanc
   "tenant_id",
   "attended_on"
 );
-CREATE TABLE IF NOT EXISTS "assoc_authorizations"(
+CREATE TABLE "assoc_authorizations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "minor_member_id" varchar not null,
@@ -1469,7 +1469,7 @@ CREATE INDEX "assoc_authorizations_tenant_id_status_index" on "assoc_authorizati
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "assoc_ballot_voters"(
+CREATE TABLE "assoc_ballot_voters"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ballot_id" varchar not null,
@@ -1493,7 +1493,7 @@ CREATE INDEX "assoc_ballot_voters_tenant_id_ballot_id_index" on "assoc_ballot_vo
   "tenant_id",
   "ballot_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_ballot_votes"(
+CREATE TABLE "assoc_ballot_votes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ballot_id" varchar not null,
@@ -1505,7 +1505,7 @@ CREATE INDEX "assoc_ballot_votes_tenant_id_ballot_id_index" on "assoc_ballot_vot
   "tenant_id",
   "ballot_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_ballots"(
+CREATE TABLE "assoc_ballots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "meeting_id" varchar not null,
@@ -1533,7 +1533,7 @@ CREATE INDEX "assoc_ballots_tenant_id_meeting_id_index" on "assoc_ballots"(
   "tenant_id",
   "meeting_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_campaign_expenses"(
+CREATE TABLE "assoc_campaign_expenses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "campaign_id" varchar not null,
@@ -1557,7 +1557,7 @@ CREATE INDEX "assoc_campaign_expenses_tenant_id_campaign_id_index" on "assoc_cam
   "tenant_id",
   "campaign_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_campaigns"(
+CREATE TABLE "assoc_campaigns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -1584,7 +1584,7 @@ CREATE INDEX "assoc_campaigns_tenant_id_status_index" on "assoc_campaigns"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "assoc_consents"(
+CREATE TABLE "assoc_consents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "member_id" varchar,
@@ -1615,7 +1615,7 @@ CREATE INDEX "assoc_consents_tenant_id_member_id_index" on "assoc_consents"(
   "tenant_id",
   "member_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_course_enrolments"(
+CREATE TABLE "assoc_course_enrolments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "course_id" varchar not null,
@@ -1643,7 +1643,7 @@ CREATE INDEX "assoc_course_enrolments_tenant_id_course_id_status_index" on "asso
   "course_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "assoc_course_instructors"(
+CREATE TABLE "assoc_course_instructors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "course_id" varchar not null,
@@ -1668,7 +1668,7 @@ CREATE INDEX "assoc_course_instructors_tenant_id_member_id_index" on "assoc_cour
   "tenant_id",
   "member_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_course_schedules"(
+CREATE TABLE "assoc_course_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "course_id" varchar not null,
@@ -1693,7 +1693,7 @@ CREATE INDEX "assoc_course_schedules_tenant_id_course_id_index" on "assoc_course
   "tenant_id",
   "course_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_course_suspensions"(
+CREATE TABLE "assoc_course_suspensions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "course_id" varchar not null,
@@ -1714,7 +1714,7 @@ CREATE INDEX "assoc_course_suspensions_tenant_id_course_id_index" on "assoc_cour
   "tenant_id",
   "course_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_courses"(
+CREATE TABLE "assoc_courses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kind" varchar not null default('recurring'),
@@ -1761,7 +1761,7 @@ CREATE INDEX "assoc_courses_tenant_id_kind_status_index" on "assoc_courses"(
   "kind",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "assoc_credentials"(
+CREATE TABLE "assoc_credentials"(
   "id" varchar not null,
   "tenant_id" varchar,
   "member_id" varchar not null,
@@ -1791,7 +1791,7 @@ CREATE INDEX "assoc_credentials_tenant_id_member_id_index" on "assoc_credentials
   "tenant_id",
   "member_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_custom_fields"(
+CREATE TABLE "assoc_custom_fields"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -1813,7 +1813,7 @@ CREATE TABLE IF NOT EXISTS "assoc_custom_fields"(
 CREATE INDEX "assoc_custom_fields_tenant_id_index" on "assoc_custom_fields"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_data_assets"(
+CREATE TABLE "assoc_data_assets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -1838,7 +1838,7 @@ CREATE INDEX "assoc_data_assets_tenant_id_kind_index" on "assoc_data_assets"(
   "tenant_id",
   "kind"
 );
-CREATE TABLE IF NOT EXISTS "assoc_data_subject_requests"(
+CREATE TABLE "assoc_data_subject_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kind" varchar not null,
@@ -1869,7 +1869,7 @@ CREATE INDEX "assoc_data_subject_requests_tenant_id_status_due_on_index" on "ass
   "status",
   "due_on"
 );
-CREATE TABLE IF NOT EXISTS "assoc_deliveries"(
+CREATE TABLE "assoc_deliveries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subject_type" varchar not null,
@@ -1901,7 +1901,7 @@ CREATE INDEX "assoc_deliveries_tenant_id_subject_type_subject_id_index" on "asso
   "subject_type",
   "subject_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_departments"(
+CREATE TABLE "assoc_departments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -1918,7 +1918,7 @@ CREATE TABLE IF NOT EXISTS "assoc_departments"(
 CREATE INDEX "assoc_departments_tenant_id_index" on "assoc_departments"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_disciplines"(
+CREATE TABLE "assoc_disciplines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -1936,7 +1936,7 @@ CREATE TABLE IF NOT EXISTS "assoc_disciplines"(
 CREATE INDEX "assoc_disciplines_tenant_id_index" on "assoc_disciplines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_donation_receipts"(
+CREATE TABLE "assoc_donation_receipts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "donation_id" varchar not null,
@@ -1964,7 +1964,7 @@ CREATE UNIQUE INDEX "assoc_donation_receipts_tenant_id_number_unique" on "assoc_
   "tenant_id",
   "number"
 );
-CREATE TABLE IF NOT EXISTS "assoc_donations"(
+CREATE TABLE "assoc_donations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "donor_id" varchar,
@@ -2006,7 +2006,7 @@ CREATE INDEX "assoc_donations_tenant_id_received_on_index" on "assoc_donations"(
   "tenant_id",
   "received_on"
 );
-CREATE TABLE IF NOT EXISTS "assoc_donors"(
+CREATE TABLE "assoc_donors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kind" varchar not null default('person'),
@@ -2035,7 +2035,7 @@ CREATE INDEX "assoc_donors_tenant_id_tax_code_hash_index" on "assoc_donors"(
   "tenant_id",
   "tax_code_hash"
 );
-CREATE TABLE IF NOT EXISTS "assoc_enrolment_applications"(
+CREATE TABLE "assoc_enrolment_applications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "form_id" varchar not null,
@@ -2068,7 +2068,7 @@ CREATE INDEX "assoc_enrolment_applications_tenant_id_status_index" on "assoc_enr
 CREATE UNIQUE INDEX "assoc_enrolment_applications_tracking_hash_unique" on "assoc_enrolment_applications"(
   "tracking_hash"
 );
-CREATE TABLE IF NOT EXISTS "assoc_enrolment_form_documents"(
+CREATE TABLE "assoc_enrolment_form_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "form_id" varchar not null,
@@ -2092,7 +2092,7 @@ CREATE INDEX "assoc_enrolment_form_documents_tenant_id_form_id_index" on "assoc_
   "tenant_id",
   "form_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_enrolment_forms"(
+CREATE TABLE "assoc_enrolment_forms"(
   "id" varchar not null,
   "tenant_id" varchar,
   "public_token" varchar not null,
@@ -2123,7 +2123,7 @@ CREATE INDEX "assoc_enrolment_forms_tenant_id_is_active_index" on "assoc_enrolme
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "assoc_enrolment_uploads"(
+CREATE TABLE "assoc_enrolment_uploads"(
   "id" varchar not null,
   "tenant_id" varchar,
   "application_id" varchar not null,
@@ -2148,7 +2148,7 @@ CREATE INDEX "assoc_enrolment_uploads_tenant_id_application_id_index" on "assoc_
   "tenant_id",
   "application_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_event_registrations"(
+CREATE TABLE "assoc_event_registrations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "course_id" varchar not null,
@@ -2182,7 +2182,7 @@ CREATE INDEX "assoc_event_registrations_tenant_id_course_id_status_index" on "as
 CREATE UNIQUE INDEX "assoc_event_registrations_ticket_code_unique" on "assoc_event_registrations"(
   "ticket_code"
 );
-CREATE TABLE IF NOT EXISTS "assoc_expense_categories"(
+CREATE TABLE "assoc_expense_categories"(
   "id" varchar not null,
   "tenant_id" varchar,
   "scope" varchar not null,
@@ -2202,7 +2202,7 @@ CREATE INDEX "assoc_expense_categories_tenant_id_scope_index" on "assoc_expense_
   "tenant_id",
   "scope"
 );
-CREATE TABLE IF NOT EXISTS "assoc_families"(
+CREATE TABLE "assoc_families"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -2216,7 +2216,7 @@ CREATE TABLE IF NOT EXISTS "assoc_families"(
   primary key("id")
 );
 CREATE INDEX "assoc_families_tenant_id_index" on "assoc_families"("tenant_id");
-CREATE TABLE IF NOT EXISTS "assoc_family_discounts"(
+CREATE TABLE "assoc_family_discounts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -2236,7 +2236,7 @@ CREATE INDEX "assoc_family_discounts_tenant_id_is_active_index" on "assoc_family
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "assoc_fee_assignments"(
+CREATE TABLE "assoc_fee_assignments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "member_id" varchar not null,
@@ -2279,7 +2279,7 @@ CREATE INDEX "assoc_fee_assignments_tenant_id_member_id_status_index" on "assoc_
   "member_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "assoc_fee_instalments"(
+CREATE TABLE "assoc_fee_instalments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fee_assignment_id" varchar not null,
@@ -2306,7 +2306,7 @@ CREATE INDEX "assoc_fee_instalments_tenant_id_status_due_on_index" on "assoc_fee
   "status",
   "due_on"
 );
-CREATE TABLE IF NOT EXISTS "assoc_fee_payments"(
+CREATE TABLE "assoc_fee_payments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fee_instalment_id" varchar not null,
@@ -2342,7 +2342,7 @@ CREATE INDEX "assoc_fee_payments_tenant_id_paid_on_index" on "assoc_fee_payments
   "tenant_id",
   "paid_on"
 );
-CREATE TABLE IF NOT EXISTS "assoc_fee_plans"(
+CREATE TABLE "assoc_fee_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -2367,7 +2367,7 @@ CREATE INDEX "assoc_fee_plans_tenant_id_is_active_index" on "assoc_fee_plans"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "assoc_five_per_mille_allocations"(
+CREATE TABLE "assoc_five_per_mille_allocations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reference_year" varchar not null,
@@ -2389,7 +2389,7 @@ CREATE INDEX "assoc_five_per_mille_allocations_tenant_id_received_on_index" on "
   "tenant_id",
   "received_on"
 );
-CREATE TABLE IF NOT EXISTS "assoc_five_per_mille_expenses"(
+CREATE TABLE "assoc_five_per_mille_expenses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "allocation_id" varchar not null,
@@ -2413,7 +2413,7 @@ CREATE INDEX "assoc_five_per_mille_expenses_tenant_id_allocation_id_index" on "a
   "tenant_id",
   "allocation_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_general_interest_activities"(
+CREATE TABLE "assoc_general_interest_activities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kind" varchar not null default('general_interest'),
@@ -2435,7 +2435,7 @@ CREATE INDEX "assoc_general_interest_activities_tenant_id_kind_index" on "assoc_
   "tenant_id",
   "kind"
 );
-CREATE TABLE IF NOT EXISTS "assoc_guardianships"(
+CREATE TABLE "assoc_guardianships"(
   "id" varchar not null,
   "tenant_id" varchar,
   "minor_member_id" varchar not null,
@@ -2462,7 +2462,7 @@ CREATE INDEX "assoc_guardianships_tenant_id_guardian_contact_id_index" on "assoc
   "tenant_id",
   "guardian_contact_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_import_batches"(
+CREATE TABLE "assoc_import_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "created_by" varchar,
@@ -2483,7 +2483,7 @@ CREATE INDEX "assoc_import_batches_tenant_id_status_index" on "assoc_import_batc
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "assoc_legal_parameters"(
+CREATE TABLE "assoc_legal_parameters"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -2505,7 +2505,7 @@ CREATE INDEX "assoc_legal_parameters_tenant_id_code_year_index" on "assoc_legal_
   "code",
   "year"
 );
-CREATE TABLE IF NOT EXISTS "assoc_lex398_entries"(
+CREATE TABLE "assoc_lex398_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "entry_date" date not null,
@@ -2531,7 +2531,7 @@ CREATE INDEX "assoc_lex398_entries_tenant_id_entry_date_index" on "assoc_lex398_
   "tenant_id",
   "entry_date"
 );
-CREATE TABLE IF NOT EXISTS "assoc_medical_certificates"(
+CREATE TABLE "assoc_medical_certificates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "member_id" varchar not null,
@@ -2565,7 +2565,7 @@ CREATE INDEX "assoc_medical_certificates_tenant_id_expires_on_index" on "assoc_m
   "tenant_id",
   "expires_on"
 );
-CREATE TABLE IF NOT EXISTS "assoc_meeting_agenda_items"(
+CREATE TABLE "assoc_meeting_agenda_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "meeting_id" varchar not null,
@@ -2593,7 +2593,7 @@ CREATE INDEX "assoc_meeting_agenda_items_tenant_id_meeting_id_index" on "assoc_m
   "tenant_id",
   "meeting_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_meeting_attachments"(
+CREATE TABLE "assoc_meeting_attachments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "meeting_id" varchar not null,
@@ -2616,7 +2616,7 @@ CREATE INDEX "assoc_meeting_attachments_tenant_id_meeting_id_index" on "assoc_me
   "tenant_id",
   "meeting_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_meeting_participants"(
+CREATE TABLE "assoc_meeting_participants"(
   "id" varchar not null,
   "tenant_id" varchar,
   "meeting_id" varchar not null,
@@ -2644,7 +2644,7 @@ CREATE INDEX "assoc_meeting_participants_tenant_id_meeting_id_index" on "assoc_m
   "tenant_id",
   "meeting_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_meetings"(
+CREATE TABLE "assoc_meetings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "body" varchar not null,
@@ -2677,7 +2677,7 @@ CREATE INDEX "assoc_meetings_tenant_id_body_scheduled_at_index" on "assoc_meetin
   "body",
   "scheduled_at"
 );
-CREATE TABLE IF NOT EXISTS "assoc_member_documents"(
+CREATE TABLE "assoc_member_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "member_id" varchar not null,
@@ -2708,7 +2708,7 @@ CREATE INDEX "assoc_member_documents_tenant_id_expires_on_index" on "assoc_membe
   "tenant_id",
   "expires_on"
 );
-CREATE TABLE IF NOT EXISTS "assoc_member_social_roles"(
+CREATE TABLE "assoc_member_social_roles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "member_id" varchar not null,
@@ -2736,7 +2736,7 @@ CREATE INDEX "assoc_member_social_roles_tenant_id_social_role_id_valid_to_index"
   "social_role_id",
   "valid_to"
 );
-CREATE TABLE IF NOT EXISTS "assoc_members"(
+CREATE TABLE "assoc_members"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -2774,7 +2774,7 @@ CREATE INDEX "assoc_members_tenant_id_status_index" on "assoc_members"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "assoc_membership_types"(
+CREATE TABLE "assoc_membership_types"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -2800,7 +2800,7 @@ CREATE INDEX "assoc_membership_types_tenant_id_is_active_index" on "assoc_member
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "assoc_memberships"(
+CREATE TABLE "assoc_memberships"(
   "id" varchar not null,
   "tenant_id" varchar,
   "member_id" varchar not null,
@@ -2839,7 +2839,7 @@ CREATE INDEX "assoc_memberships_tenant_id_year_id_index" on "assoc_memberships"(
   "tenant_id",
   "year_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_minutes"(
+CREATE TABLE "assoc_minutes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "meeting_id" varchar not null,
@@ -2865,7 +2865,7 @@ CREATE INDEX "assoc_minutes_tenant_id_status_index" on "assoc_minutes"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "assoc_mission_reports"(
+CREATE TABLE "assoc_mission_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -2883,7 +2883,7 @@ CREATE INDEX "assoc_mission_reports_tenant_id_year_index" on "assoc_mission_repo
   "tenant_id",
   "year"
 );
-CREATE TABLE IF NOT EXISTS "assoc_network_links"(
+CREATE TABLE "assoc_network_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "parent_tenant_id" varchar not null,
@@ -2910,7 +2910,7 @@ CREATE INDEX "assoc_network_links_parent_tenant_id_status_index" on "assoc_netwo
 CREATE INDEX "assoc_network_links_tenant_id_index" on "assoc_network_links"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_notices"(
+CREATE TABLE "assoc_notices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kind" varchar not null,
@@ -2932,7 +2932,7 @@ CREATE UNIQUE INDEX "assoc_notices_tenant_id_kind_subject_id_days_before_unique"
   "subject_id",
   "days_before"
 );
-CREATE TABLE IF NOT EXISTS "assoc_payment_links"(
+CREATE TABLE "assoc_payment_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fee_instalment_id" varchar not null,
@@ -2961,7 +2961,7 @@ CREATE INDEX "assoc_payment_links_tenant_id_status_index" on "assoc_payment_link
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "assoc_privacy_subjects"(
+CREATE TABLE "assoc_privacy_subjects"(
   "id" varchar not null,
   "tenant_id" varchar,
   "role" varchar not null,
@@ -2987,7 +2987,7 @@ CREATE INDEX "assoc_privacy_subjects_tenant_id_role_index" on "assoc_privacy_sub
   "tenant_id",
   "role"
 );
-CREATE TABLE IF NOT EXISTS "assoc_processing_activities"(
+CREATE TABLE "assoc_processing_activities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "family_id" varchar not null,
@@ -3026,7 +3026,7 @@ CREATE INDEX "assoc_processing_activities_tenant_id_family_id_index" on "assoc_p
   "tenant_id",
   "family_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_protocol_entries"(
+CREATE TABLE "assoc_protocol_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fiscal_year" integer not null,
@@ -3064,7 +3064,7 @@ CREATE UNIQUE INDEX "assoc_protocol_entries_tenant_id_number_unique" on "assoc_p
   "tenant_id",
   "number"
 );
-CREATE TABLE IF NOT EXISTS "assoc_receipts"(
+CREATE TABLE "assoc_receipts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -3101,7 +3101,7 @@ CREATE UNIQUE INDEX "assoc_receipts_tenant_id_number_unique" on "assoc_receipts"
   "tenant_id",
   "number"
 );
-CREATE TABLE IF NOT EXISTS "assoc_registry_assignments"(
+CREATE TABLE "assoc_registry_assignments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "member_id" varchar not null,
@@ -3131,7 +3131,7 @@ CREATE INDEX "assoc_registry_assignments_tenant_id_registry_type_id_valid_to_ind
   "registry_type_id",
   "valid_to"
 );
-CREATE TABLE IF NOT EXISTS "assoc_registry_types"(
+CREATE TABLE "assoc_registry_types"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -3153,7 +3153,7 @@ CREATE INDEX "assoc_registry_types_tenant_id_kind_index" on "assoc_registry_type
   "tenant_id",
   "kind"
 );
-CREATE TABLE IF NOT EXISTS "assoc_reimbursement_attachments"(
+CREATE TABLE "assoc_reimbursement_attachments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reimbursement_id" varchar not null,
@@ -3176,7 +3176,7 @@ CREATE INDEX "assoc_reimbursement_attachments_tenant_id_reimbursement_id_index" 
   "tenant_id",
   "reimbursement_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_reimbursements"(
+CREATE TABLE "assoc_reimbursements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "member_id" varchar not null,
@@ -3222,7 +3222,7 @@ CREATE INDEX "assoc_reimbursements_tenant_id_project_id_index" on "assoc_reimbur
   "tenant_id",
   "project_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_resource_bookings"(
+CREATE TABLE "assoc_resource_bookings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "resource_id" varchar not null,
@@ -3248,7 +3248,7 @@ CREATE INDEX "assoc_resource_bookings_tenant_id_starts_at_index" on "assoc_resou
   "tenant_id",
   "starts_at"
 );
-CREATE TABLE IF NOT EXISTS "assoc_resources"(
+CREATE TABLE "assoc_resources"(
   "id" varchar not null,
   "tenant_id" varchar,
   "department_id" varchar,
@@ -3269,7 +3269,7 @@ CREATE TABLE IF NOT EXISTS "assoc_resources"(
 CREATE INDEX "assoc_resources_tenant_id_index" on "assoc_resources"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_sections"(
+CREATE TABLE "assoc_sections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -3290,7 +3290,7 @@ CREATE INDEX "assoc_sections_tenant_id_is_active_index" on "assoc_sections"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "assoc_settings"(
+CREATE TABLE "assoc_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "card_prefix" varchar not null default(''),
@@ -3333,7 +3333,7 @@ CREATE UNIQUE INDEX "assoc_settings_network_code_unique" on "assoc_settings"(
 CREATE UNIQUE INDEX "assoc_settings_tenant_id_unique" on "assoc_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_shift_assignments"(
+CREATE TABLE "assoc_shift_assignments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "shift_id" varchar not null,
@@ -3355,7 +3355,7 @@ CREATE INDEX "assoc_shift_assignments_tenant_id_shift_id_index" on "assoc_shift_
   "tenant_id",
   "shift_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_shift_availabilities"(
+CREATE TABLE "assoc_shift_availabilities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "shift_id" varchar not null,
@@ -3379,7 +3379,7 @@ CREATE UNIQUE INDEX "assoc_shift_availabilities_shift_id_volunteer_id_unique" on
 CREATE INDEX "assoc_shift_availabilities_tenant_id_index" on "assoc_shift_availabilities"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_shifts"(
+CREATE TABLE "assoc_shifts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "title" varchar not null,
@@ -3403,7 +3403,7 @@ CREATE INDEX "assoc_shifts_tenant_id_starts_at_index" on "assoc_shifts"(
   "tenant_id",
   "starts_at"
 );
-CREATE TABLE IF NOT EXISTS "assoc_social_roles"(
+CREATE TABLE "assoc_social_roles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -3423,7 +3423,7 @@ CREATE TABLE IF NOT EXISTS "assoc_social_roles"(
 CREATE INDEX "assoc_social_roles_tenant_id_index" on "assoc_social_roles"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_sponsor_contracts"(
+CREATE TABLE "assoc_sponsor_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sponsor_id" varchar not null,
@@ -3456,7 +3456,7 @@ CREATE INDEX "assoc_sponsor_contracts_tenant_id_sponsor_id_index" on "assoc_spon
   "tenant_id",
   "sponsor_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_sponsors"(
+CREATE TABLE "assoc_sponsors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -3474,7 +3474,7 @@ CREATE TABLE IF NOT EXISTS "assoc_sponsors"(
   primary key("id")
 );
 CREATE INDEX "assoc_sponsors_tenant_id_index" on "assoc_sponsors"("tenant_id");
-CREATE TABLE IF NOT EXISTS "assoc_sport_collaborators"(
+CREATE TABLE "assoc_sport_collaborators"(
   "id" varchar not null,
   "tenant_id" varchar,
   "member_id" varchar not null,
@@ -3505,7 +3505,7 @@ CREATE INDEX "assoc_sport_collaborators_tenant_id_member_id_index" on "assoc_spo
   "tenant_id",
   "member_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_sport_compensations"(
+CREATE TABLE "assoc_sport_compensations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "collaborator_id" varchar not null,
@@ -3538,7 +3538,7 @@ CREATE INDEX "assoc_sport_compensations_tenant_id_paid_on_index" on "assoc_sport
   "tenant_id",
   "paid_on"
 );
-CREATE TABLE IF NOT EXISTS "assoc_sport_contracts"(
+CREATE TABLE "assoc_sport_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "collaborator_id" varchar not null,
@@ -3566,7 +3566,7 @@ CREATE INDEX "assoc_sport_contracts_tenant_id_collaborator_id_index" on "assoc_s
   "tenant_id",
   "collaborator_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_statement_filings"(
+CREATE TABLE "assoc_statement_filings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -3591,7 +3591,7 @@ CREATE INDEX "assoc_statement_filings_tenant_id_year_index" on "assoc_statement_
   "tenant_id",
   "year"
 );
-CREATE TABLE IF NOT EXISTS "assoc_statement_mappings"(
+CREATE TABLE "assoc_statement_mappings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "scheme" varchar not null,
@@ -3613,7 +3613,7 @@ CREATE INDEX "assoc_statement_mappings_tenant_id_scheme_index" on "assoc_stateme
   "tenant_id",
   "scheme"
 );
-CREATE TABLE IF NOT EXISTS "assoc_ticket_types"(
+CREATE TABLE "assoc_ticket_types"(
   "id" varchar not null,
   "tenant_id" varchar,
   "course_id" varchar not null,
@@ -3635,7 +3635,7 @@ CREATE INDEX "assoc_ticket_types_tenant_id_course_id_index" on "assoc_ticket_typ
   "tenant_id",
   "course_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_volunteer_trainings"(
+CREATE TABLE "assoc_volunteer_trainings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "volunteer_id" varchar not null,
@@ -3656,7 +3656,7 @@ CREATE INDEX "assoc_volunteer_trainings_tenant_id_expires_on_index" on "assoc_vo
   "tenant_id",
   "expires_on"
 );
-CREATE TABLE IF NOT EXISTS "assoc_volunteers"(
+CREATE TABLE "assoc_volunteers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "member_id" varchar not null,
@@ -3687,7 +3687,7 @@ CREATE INDEX "assoc_volunteers_tenant_id_started_on_index" on "assoc_volunteers"
   "tenant_id",
   "started_on"
 );
-CREATE TABLE IF NOT EXISTS "assoc_years"(
+CREATE TABLE "assoc_years"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -3709,7 +3709,7 @@ CREATE INDEX "assoc_years_tenant_id_starts_on_index" on "assoc_years"(
   "tenant_id",
   "starts_on"
 );
-CREATE TABLE IF NOT EXISTS "attachments"(
+CREATE TABLE "attachments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "attachable_type" varchar not null,
@@ -3740,7 +3740,7 @@ CREATE INDEX "attachments_tenant_attachable_idx" on "attachments"(
 );
 CREATE INDEX "attachments_tenant_id_index" on "attachments"("tenant_id");
 CREATE INDEX "attachments_uploaded_by_index" on "attachments"("uploaded_by");
-CREATE TABLE IF NOT EXISTS "bank_account_balances"(
+CREATE TABLE "bank_account_balances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bank_account_id" varchar not null,
@@ -3771,7 +3771,7 @@ CREATE UNIQUE INDEX "uq_tenant_bank_balance_date" on "bank_account_balances"(
   "bank_account_id",
   "balance_date"
 );
-CREATE TABLE IF NOT EXISTS "bank_account_signatories"(
+CREATE TABLE "bank_account_signatories"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bank_account_id" varchar not null,
@@ -3804,7 +3804,7 @@ CREATE INDEX "bank_account_signatories_tenant_id_index" on "bank_account_signato
 CREATE INDEX "bank_account_signatories_user_id_index" on "bank_account_signatories"(
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "bank_accounts"(
+CREATE TABLE "bank_accounts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bank_name" varchar not null,
@@ -3852,7 +3852,7 @@ CREATE INDEX "bank_accounts_tenant_id_currency_index" on "bank_accounts"(
   "tenant_id",
   "currency"
 );
-CREATE TABLE IF NOT EXISTS "bank_branches"(
+CREATE TABLE "bank_branches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -3883,7 +3883,7 @@ CREATE INDEX "bank_branches_tenant_id_bank_name_index" on "bank_branches"(
   "bank_name"
 );
 CREATE INDEX "bank_branches_tenant_id_index" on "bank_branches"("tenant_id");
-CREATE TABLE IF NOT EXISTS "bank_connections"(
+CREATE TABLE "bank_connections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -3912,7 +3912,7 @@ CREATE INDEX "bank_connections_company_id_index" on "bank_connections"(
 CREATE INDEX "bank_connections_tenant_id_index" on "bank_connections"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "bank_guarantees"(
+CREATE TABLE "bank_guarantees"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -3959,7 +3959,7 @@ CREATE UNIQUE INDEX "uq_tenant_guarantee_no" on "bank_guarantees"(
   "tenant_id",
   "guarantee_number"
 );
-CREATE TABLE IF NOT EXISTS "bank_reconciliation_rules"(
+CREATE TABLE "bank_reconciliation_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -3994,7 +3994,7 @@ CREATE UNIQUE INDEX "bank_reconciliation_rules_tenant_id_name_unique" on "bank_r
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "bank_reconciliations"(
+CREATE TABLE "bank_reconciliations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -4033,7 +4033,7 @@ CREATE INDEX "bank_reconciliations_tenant_id_bank_account_id_period_end_date_ind
 CREATE INDEX "bank_reconciliations_tenant_id_index" on "bank_reconciliations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "bank_statement_lines"(
+CREATE TABLE "bank_statement_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bank_statement_id" varchar not null,
@@ -4123,7 +4123,7 @@ CREATE INDEX "bank_statement_lines_tenant_id_reconciled_index" on "bank_statemen
   "tenant_id",
   "reconciled"
 );
-CREATE TABLE IF NOT EXISTS "bank_statements"(
+CREATE TABLE "bank_statements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "source_format" varchar not null,
@@ -4179,7 +4179,7 @@ CREATE INDEX "bank_statements_tenant_id_status_index" on "bank_statements"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "bank_transactions"(
+CREATE TABLE "bank_transactions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bank_account_id" varchar not null,
@@ -4227,7 +4227,7 @@ CREATE INDEX "bank_transactions_tenant_id_booking_date_index" on "bank_transacti
 CREATE INDEX "bank_transactions_value_date_index" on "bank_transactions"(
   "value_date"
 );
-CREATE TABLE IF NOT EXISTS "billable_activities"(
+CREATE TABLE "billable_activities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_case_id" varchar not null,
@@ -4257,7 +4257,7 @@ CREATE INDEX "billable_activities_is_billed_index" on "billable_activities"(
 CREATE INDEX "billable_activities_tenant_id_index" on "billable_activities"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "billing_schedule_items"(
+CREATE TABLE "billing_schedule_items"(
   "id" varchar not null,
   "billing_schedule_id" varchar not null,
   "milestone_name" varchar not null,
@@ -4285,7 +4285,7 @@ CREATE INDEX "billing_schedule_items_status_index" on "billing_schedule_items"(
 CREATE INDEX "billing_schedule_items_tenant_id_index" on "billing_schedule_items"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "billing_schedules"(
+CREATE TABLE "billing_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -4322,7 +4322,7 @@ CREATE UNIQUE INDEX "billing_schedules_tenant_id_schedule_number_unique" on "bil
   "tenant_id",
   "schedule_number"
 );
-CREATE TABLE IF NOT EXISTS "bills_of_materials"(
+CREATE TABLE "bills_of_materials"(
   "id" varchar not null,
   "tenant_id" varchar,
   "finished_product_id" varchar not null,
@@ -4344,7 +4344,7 @@ CREATE INDEX "bills_of_materials_tenant_id_index" on "bills_of_materials"(
   "tenant_id"
 );
 CREATE INDEX "bom_items_tenant_id_index" on "bom_items"("tenant_id");
-CREATE TABLE IF NOT EXISTS "business_calendar_holidays"(
+CREATE TABLE "business_calendar_holidays"(
   "id" varchar not null,
   "tenant_id" varchar,
   "business_calendar_id" varchar not null,
@@ -4368,7 +4368,7 @@ CREATE UNIQUE INDEX "uq_biz_holiday" on "business_calendar_holidays"(
   "business_calendar_id",
   "holiday_date"
 );
-CREATE TABLE IF NOT EXISTS "business_calendars"(
+CREATE TABLE "business_calendars"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -4402,7 +4402,7 @@ CREATE INDEX "idx_biz_cal_lookup" on "business_calendars"(
   "tenant_id",
   "is_default"
 );
-CREATE TABLE IF NOT EXISTS "carbon_ledger"(
+CREATE TABLE "carbon_ledger"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -4428,7 +4428,7 @@ CREATE INDEX "carbon_ledger_journal_entry_id_index" on "carbon_ledger"(
   "journal_entry_id"
 );
 CREATE INDEX "carbon_ledger_tenant_id_index" on "carbon_ledger"("tenant_id");
-CREATE TABLE IF NOT EXISTS "cash_forecast_lines"(
+CREATE TABLE "cash_forecast_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -4470,7 +4470,7 @@ CREATE INDEX "cash_forecast_lines_tenant_id_projected_date_flow_type_index" on "
   "projected_date",
   "flow_type"
 );
-CREATE TABLE IF NOT EXISTS "cash_forecasts"(
+CREATE TABLE "cash_forecasts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -4510,7 +4510,7 @@ CREATE INDEX "cash_forecasts_tenant_id_calculation_date_index" on "cash_forecast
   "calculation_date"
 );
 CREATE INDEX "cash_forecasts_tenant_id_index" on "cash_forecasts"("tenant_id");
-CREATE TABLE IF NOT EXISTS "cash_pools"(
+CREATE TABLE "cash_pools"(
   "id" varchar not null,
   "tenant_id" varchar,
   "pool_name" varchar not null,
@@ -4533,7 +4533,7 @@ CREATE INDEX "cash_pools_header_bank_account_id_index" on "cash_pools"(
   "header_bank_account_id"
 );
 CREATE INDEX "cash_pools_tenant_id_index" on "cash_pools"("tenant_id");
-CREATE TABLE IF NOT EXISTS "cc_activities"(
+CREATE TABLE "cc_activities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -4556,7 +4556,7 @@ CREATE INDEX "cc_activities_tenant_id_weekday_index" on "cc_activities"(
   "tenant_id",
   "weekday"
 );
-CREATE TABLE IF NOT EXISTS "cc_activity_enrolments"(
+CREATE TABLE "cc_activity_enrolments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "activity_id" varchar not null,
@@ -4578,7 +4578,7 @@ CREATE INDEX "cc_activity_enrolments_tenant_id_activity_id_index" on "cc_activit
   "tenant_id",
   "activity_id"
 );
-CREATE TABLE IF NOT EXISTS "cc_attendance_corrections"(
+CREATE TABLE "cc_attendance_corrections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "attendance_id" varchar not null,
@@ -4602,7 +4602,7 @@ CREATE INDEX "cc_attendance_corrections_tenant_id_attendance_id_index" on "cc_at
   "tenant_id",
   "attendance_id"
 );
-CREATE TABLE IF NOT EXISTS "cc_attendances"(
+CREATE TABLE "cc_attendances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "child_id" varchar not null,
@@ -4636,7 +4636,7 @@ CREATE INDEX "cc_attendances_tenant_id_date_index" on "cc_attendances"(
   "tenant_id",
   "date"
 );
-CREATE TABLE IF NOT EXISTS "cc_child_documents"(
+CREATE TABLE "cc_child_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "child_id" varchar not null,
@@ -4671,7 +4671,7 @@ CREATE INDEX "cc_child_documents_tenant_id_status_index" on "cc_child_documents"
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "cc_child_fees"(
+CREATE TABLE "cc_child_fees"(
   "id" varchar not null,
   "tenant_id" varchar,
   "child_id" varchar not null,
@@ -4693,7 +4693,7 @@ CREATE INDEX "cc_child_fees_tenant_id_child_id_index" on "cc_child_fees"(
   "tenant_id",
   "child_id"
 );
-CREATE TABLE IF NOT EXISTS "cc_children"(
+CREATE TABLE "cc_children"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reference_code" varchar not null,
@@ -4729,7 +4729,7 @@ CREATE INDEX "cc_children_tenant_id_status_index" on "cc_children"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "cc_document_requirements"(
+CREATE TABLE "cc_document_requirements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -4748,7 +4748,7 @@ CREATE INDEX "cc_document_requirements_tenant_id_name_index" on "cc_document_req
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "cc_fee_plans"(
+CREATE TABLE "cc_fee_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -4770,7 +4770,7 @@ CREATE INDEX "cc_fee_plans_tenant_id_name_index" on "cc_fee_plans"(
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "cc_groups"(
+CREATE TABLE "cc_groups"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -4788,7 +4788,7 @@ CREATE INDEX "cc_groups_tenant_id_name_index" on "cc_groups"(
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "cc_messages"(
+CREATE TABLE "cc_messages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "child_id" varchar not null,
@@ -4814,7 +4814,7 @@ CREATE INDEX "cc_messages_tenant_id_child_id_created_at_index" on "cc_messages"(
   "child_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "cc_monthly_bills"(
+CREATE TABLE "cc_monthly_bills"(
   "id" varchar not null,
   "tenant_id" varchar,
   "child_id" varchar not null,
@@ -4846,7 +4846,7 @@ CREATE INDEX "cc_monthly_bills_tenant_id_period_index" on "cc_monthly_bills"(
   "tenant_id",
   "period"
 );
-CREATE TABLE IF NOT EXISTS "cc_notes"(
+CREATE TABLE "cc_notes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "child_id" varchar not null,
@@ -4871,7 +4871,7 @@ CREATE INDEX "cc_notes_tenant_id_child_id_date_index" on "cc_notes"(
   "child_id",
   "date"
 );
-CREATE TABLE IF NOT EXISTS "cc_reference_persons"(
+CREATE TABLE "cc_reference_persons"(
   "id" varchar not null,
   "tenant_id" varchar,
   "child_id" varchar not null,
@@ -4901,7 +4901,7 @@ CREATE INDEX "cc_reference_persons_tenant_id_portal_contact_id_index" on "cc_ref
   "tenant_id",
   "portal_contact_id"
 );
-CREATE TABLE IF NOT EXISTS "cc_staff_shifts"(
+CREATE TABLE "cc_staff_shifts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -4925,7 +4925,7 @@ CREATE INDEX "cc_staff_shifts_tenant_id_date_index" on "cc_staff_shifts"(
   "tenant_id",
   "date"
 );
-CREATE TABLE IF NOT EXISTS "cc_subsidy_rules"(
+CREATE TABLE "cc_subsidy_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "canton" varchar not null,
@@ -4952,7 +4952,7 @@ CREATE INDEX "cc_subsidy_rules_tenant_id_canton_valid_from_index" on "cc_subsidy
   "canton",
   "valid_from"
 );
-CREATE TABLE IF NOT EXISTS "cc_weekly_plans"(
+CREATE TABLE "cc_weekly_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "child_id" varchar not null,
@@ -4974,7 +4974,7 @@ CREATE INDEX "cc_weekly_plans_tenant_id_child_id_valid_from_index" on "cc_weekly
   "child_id",
   "valid_from"
 );
-CREATE TABLE IF NOT EXISTS "chart_of_accounts"(
+CREATE TABLE "chart_of_accounts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar,
@@ -5030,7 +5030,7 @@ CREATE UNIQUE INDEX "uq_chart_company_code" on "chart_of_accounts"(
   "company_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "commercial_document_lines"(
+CREATE TABLE "commercial_document_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "commercial_document_id" varchar not null,
@@ -5058,7 +5058,7 @@ CREATE INDEX "commercial_document_lines_tenant_id_commercial_document_id_index" 
   "tenant_id",
   "commercial_document_id"
 );
-CREATE TABLE IF NOT EXISTS "commercial_documents"(
+CREATE TABLE "commercial_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "pos_sale_id" varchar,
@@ -5097,7 +5097,7 @@ CREATE INDEX "commercial_documents_tenant_id_issue_date_index" on "commercial_do
   "tenant_id",
   "issue_date"
 );
-CREATE TABLE IF NOT EXISTS "communication_channels"(
+CREATE TABLE "communication_channels"(
   "id" varchar not null,
   "tenant_id" varchar,
   "channel" varchar not null,
@@ -5117,7 +5117,7 @@ CREATE UNIQUE INDEX "communication_channels_tenant_id_channel_unique" on "commun
   "tenant_id",
   "channel"
 );
-CREATE TABLE IF NOT EXISTS "communication_templates"(
+CREATE TABLE "communication_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -5141,7 +5141,7 @@ CREATE UNIQUE INDEX "uq_communication_template" on "communication_templates"(
   "channel",
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "companies"(
+CREATE TABLE "companies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "parent_company_id" varchar,
@@ -5169,7 +5169,7 @@ CREATE INDEX "companies_parent_company_id_index" on "companies"(
 );
 CREATE INDEX "companies_tenant_id_index" on "companies"("tenant_id");
 CREATE UNIQUE INDEX "uq_company_code" on "companies"("tenant_id", "code");
-CREATE TABLE IF NOT EXISTS "company_accounting_settings"(
+CREATE TABLE "company_accounting_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar not null,
@@ -5193,7 +5193,7 @@ CREATE UNIQUE INDEX "company_accounting_settings_company_id_unique" on "company_
 CREATE INDEX "company_accounting_settings_tenant_id_index" on "company_accounting_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "company_document_sequences"(
+CREATE TABLE "company_document_sequences"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar not null,
@@ -5221,7 +5221,7 @@ CREATE UNIQUE INDEX "uq_company_sequence" on "company_document_sequences"(
   "series_code",
   "year"
 );
-CREATE TABLE IF NOT EXISTS "company_sites"(
+CREATE TABLE "company_sites"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar not null,
@@ -5250,7 +5250,7 @@ CREATE UNIQUE INDEX "uq_company_site_code" on "company_sites"(
   "company_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "company_user"(
+CREATE TABLE "company_user"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar not null,
@@ -5272,7 +5272,7 @@ CREATE UNIQUE INDEX "uq_company_user" on "company_user"(
   "company_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "conformity_certificates"(
+CREATE TABLE "conformity_certificates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "construction_site_id" varchar not null,
@@ -5298,7 +5298,7 @@ CREATE INDEX "conformity_certificates_tenant_id_index" on "conformity_certificat
 CREATE INDEX "conformity_certificates_type_index" on "conformity_certificates"(
   "type"
 );
-CREATE TABLE IF NOT EXISTS "consignment_agreements"(
+CREATE TABLE "consignment_agreements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_number" varchar not null,
@@ -5334,7 +5334,7 @@ CREATE UNIQUE INDEX "uq_consignment_agreement_number" on "consignment_agreements
   "tenant_id",
   "agreement_number"
 );
-CREATE TABLE IF NOT EXISTS "consignment_consumption_declaration_lines"(
+CREATE TABLE "consignment_consumption_declaration_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "declaration_id" varchar not null,
@@ -5356,7 +5356,7 @@ CREATE INDEX "consignment_consumption_declaration_lines_declaration_id_index" on
 CREATE INDEX "consignment_consumption_declaration_lines_tenant_id_index" on "consignment_consumption_declaration_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "consignment_consumption_declarations"(
+CREATE TABLE "consignment_consumption_declarations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -5389,7 +5389,7 @@ CREATE INDEX "consignment_consumption_declarations_tenant_id_index" on "consignm
 CREATE INDEX "consignment_consumption_declarations_warehouse_id_index" on "consignment_consumption_declarations"(
   "warehouse_id"
 );
-CREATE TABLE IF NOT EXISTS "consolidation_eliminations"(
+CREATE TABLE "consolidation_eliminations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -5417,7 +5417,7 @@ CREATE INDEX "consolidation_eliminations_run_id_index" on "consolidation_elimina
 CREATE INDEX "consolidation_eliminations_tenant_id_index" on "consolidation_eliminations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "consolidation_lines"(
+CREATE TABLE "consolidation_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -5447,7 +5447,7 @@ CREATE INDEX "consolidation_lines_run_id_index" on "consolidation_lines"(
 CREATE INDEX "consolidation_lines_tenant_id_index" on "consolidation_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "consolidation_runs"(
+CREATE TABLE "consolidation_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -5468,7 +5468,7 @@ CREATE TABLE IF NOT EXISTS "consolidation_runs"(
 CREATE INDEX "consolidation_runs_tenant_id_index" on "consolidation_runs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "construction_sites"(
+CREATE TABLE "construction_sites"(
   "id" varchar not null,
   "tenant_id" varchar,
   "client_id" varchar not null,
@@ -5501,7 +5501,7 @@ CREATE UNIQUE INDEX "construction_sites_tenant_id_code_unique" on "construction_
 CREATE INDEX "contact_addresses_tenant_id_index" on "contact_addresses"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "contact_categories"(
+CREATE TABLE "contact_categories"(
   "id" varchar not null,
   "code" varchar not null,
   "is_active" tinyint(1) not null default('1'),
@@ -5520,7 +5520,7 @@ CREATE UNIQUE INDEX "contact_categories_code_unique" on "contact_categories"(
 CREATE INDEX "contact_categories_tenant_id_index" on "contact_categories"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "contact_category_translations"(
+CREATE TABLE "contact_category_translations"(
   "id" integer primary key autoincrement not null,
   "contact_category_id" varchar not null,
   "locale" varchar not null,
@@ -5544,7 +5544,7 @@ CREATE INDEX "contact_category_translations_locale_index" on "contact_category_t
 CREATE INDEX "contact_category_translations_tenant_id_index" on "contact_category_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "contact_type_translations"(
+CREATE TABLE "contact_type_translations"(
   "id" integer primary key autoincrement not null,
   "contact_type_id" varchar not null,
   "locale" varchar not null,
@@ -5568,7 +5568,7 @@ CREATE INDEX "contact_type_translations_locale_index" on "contact_type_translati
 CREATE INDEX "contact_type_translations_tenant_id_index" on "contact_type_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "contact_types"(
+CREATE TABLE "contact_types"(
   "id" varchar not null,
   "code" varchar not null,
   "is_active" tinyint(1) not null default('1'),
@@ -5583,7 +5583,7 @@ CREATE TABLE IF NOT EXISTS "contact_types"(
 );
 CREATE UNIQUE INDEX "contact_types_code_unique" on "contact_types"("code");
 CREATE INDEX "contact_types_tenant_id_index" on "contact_types"("tenant_id");
-CREATE TABLE IF NOT EXISTS "contacts"(
+CREATE TABLE "contacts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "type" varchar not null default('customer'),
@@ -5661,7 +5661,7 @@ CREATE INDEX "contacts_tenant_id_vat_number_idx" on "contacts"(
 CREATE INDEX "contacts_type_index" on "contacts"("type");
 CREATE INDEX "contacts_uid_number_index" on "contacts"("uid_number");
 CREATE INDEX "contacts_vat_number_index" on "contacts"("vat_number");
-CREATE TABLE IF NOT EXISTS "contract_alerts"(
+CREATE TABLE "contract_alerts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_kind" varchar not null,
@@ -5690,7 +5690,7 @@ CREATE UNIQUE INDEX "uq_contract_alert" on "contract_alerts"(
   "alert_type",
   "due_on"
 );
-CREATE TABLE IF NOT EXISTS "contract_indexation_clauses"(
+CREATE TABLE "contract_indexation_clauses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "recurring_contract_id" varchar not null,
@@ -5722,7 +5722,7 @@ CREATE INDEX "contract_indexation_clauses_tenant_id_recurring_contract_id_index"
   "tenant_id",
   "recurring_contract_id"
 );
-CREATE TABLE IF NOT EXISTS "contract_indexation_logs"(
+CREATE TABLE "contract_indexation_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "recurring_contract_id" varchar not null,
@@ -5753,7 +5753,7 @@ CREATE INDEX "contract_indexation_logs_tenant_id_recurring_contract_id_index" on
   "tenant_id",
   "recurring_contract_id"
 );
-CREATE TABLE IF NOT EXISTS "contract_obligations"(
+CREATE TABLE "contract_obligations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_kind" varchar not null,
@@ -5796,7 +5796,7 @@ CREATE INDEX "idx_contract_obligations_due" on "contract_obligations"(
   "status",
   "due_date"
 );
-CREATE TABLE IF NOT EXISTS "contract_parties"(
+CREATE TABLE "contract_parties"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_kind" varchar not null,
@@ -5823,7 +5823,7 @@ CREATE INDEX "idx_contract_parties_contract" on "contract_parties"(
   "contract_kind",
   "contract_id"
 );
-CREATE TABLE IF NOT EXISTS "contract_renewals"(
+CREATE TABLE "contract_renewals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_kind" varchar not null,
@@ -5848,7 +5848,7 @@ CREATE INDEX "idx_contract_renewals_contract" on "contract_renewals"(
   "contract_kind",
   "contract_id"
 );
-CREATE TABLE IF NOT EXISTS "contract_status_changes"(
+CREATE TABLE "contract_status_changes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_kind" varchar not null,
@@ -5874,7 +5874,7 @@ CREATE INDEX "idx_contract_status_changes_contract" on "contract_status_changes"
   "contract_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "cost_centers"(
+CREATE TABLE "cost_centers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -5899,7 +5899,7 @@ CREATE UNIQUE INDEX "uq_cost_center" on "cost_centers"(
   "company_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "countries"(
+CREATE TABLE "countries"(
   "id" varchar not null,
   "iso_code_2" varchar not null,
   "iso_code_3" varchar not null,
@@ -5924,7 +5924,7 @@ CREATE UNIQUE INDEX "countries_numeric_code_unique" on "countries"(
   "numeric_code"
 );
 CREATE INDEX "countries_tenant_id_index" on "countries"("tenant_id");
-CREATE TABLE IF NOT EXISTS "country_translations"(
+CREATE TABLE "country_translations"(
   "id" integer primary key autoincrement not null,
   "country_id" varchar not null,
   "locale" varchar not null,
@@ -5949,7 +5949,7 @@ CREATE INDEX "country_translations_locale_index" on "country_translations"(
 CREATE INDEX "country_translations_tenant_id_index" on "country_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "crm_accounts"(
+CREATE TABLE "crm_accounts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -6005,7 +6005,7 @@ CREATE INDEX "crm_accounts_tenant_id_tier_status_index" on "crm_accounts"(
   "tier",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "crm_activities"(
+CREATE TABLE "crm_activities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subject" varchar not null,
@@ -6063,7 +6063,7 @@ CREATE INDEX "crm_activities_tenant_id_status_due_date_index" on "crm_activities
   "due_date"
 );
 CREATE INDEX "crm_activities_type_index" on "crm_activities"("type");
-CREATE TABLE IF NOT EXISTS "crm_campaign_members"(
+CREATE TABLE "crm_campaign_members"(
   "id" varchar not null,
   "tenant_id" varchar,
   "campaign_id" varchar not null,
@@ -6090,7 +6090,7 @@ CREATE INDEX "crm_campaign_members_tenant_id_campaign_id_status_index" on "crm_c
   "campaign_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "crm_campaign_types"(
+CREATE TABLE "crm_campaign_types"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -6113,7 +6113,7 @@ CREATE INDEX "crm_campaign_types_tenant_id_is_active_index" on "crm_campaign_typ
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "crm_campaigns"(
+CREATE TABLE "crm_campaigns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "campaign_type_id" varchar,
@@ -6150,7 +6150,7 @@ CREATE INDEX "crm_campaigns_tenant_id_status_start_date_index" on "crm_campaigns
   "status",
   "start_date"
 );
-CREATE TABLE IF NOT EXISTS "crm_consents"(
+CREATE TABLE "crm_consents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -6186,7 +6186,7 @@ CREATE INDEX "crm_consents_tenant_id_lead_id_channel_purpose_index" on "crm_cons
   "channel",
   "purpose"
 );
-CREATE TABLE IF NOT EXISTS "crm_contact_merges"(
+CREATE TABLE "crm_contact_merges"(
   "id" varchar not null,
   "tenant_id" varchar,
   "survivor_contact_id" varchar not null,
@@ -6215,7 +6215,7 @@ CREATE INDEX "crm_contact_merges_tenant_id_created_at_index" on "crm_contact_mer
   "tenant_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "crm_contact_roles"(
+CREATE TABLE "crm_contact_roles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "account_id" varchar not null,
@@ -6242,7 +6242,7 @@ CREATE INDEX "crm_contact_roles_tenant_id_contact_id_index" on "crm_contact_role
   "tenant_id",
   "contact_id"
 );
-CREATE TABLE IF NOT EXISTS "crm_customer_health_profiles"(
+CREATE TABLE "crm_customer_health_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "account_id" varchar not null,
@@ -6282,7 +6282,7 @@ CREATE INDEX "crm_customer_health_profiles_tenant_id_health_index_churn_risk_ind
   "health_index",
   "churn_risk_indicator"
 );
-CREATE TABLE IF NOT EXISTS "crm_forecasts"(
+CREATE TABLE "crm_forecasts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -6322,7 +6322,7 @@ CREATE INDEX "crm_forecasts_user_id_index" on "crm_forecasts"("user_id");
 CREATE INDEX "crm_forecasts_workflow_instance_id_index" on "crm_forecasts"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "crm_lead_activity_events"(
+CREATE TABLE "crm_lead_activity_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lead_id" varchar not null,
@@ -6350,7 +6350,7 @@ CREATE INDEX "crm_lead_activity_events_lookup_index" on "crm_lead_activity_event
   "type",
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "crm_lead_duplicate_candidates"(
+CREATE TABLE "crm_lead_duplicate_candidates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lead_id" varchar not null,
@@ -6384,7 +6384,7 @@ CREATE INDEX "crm_lead_duplicate_candidates_status_index" on "crm_lead_duplicate
   "status",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "crm_lead_routing_rules"(
+CREATE TABLE "crm_lead_routing_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -6411,7 +6411,7 @@ CREATE INDEX "crm_lead_routing_rules_tenant_id_is_active_priority_index" on "crm
   "is_active",
   "priority"
 );
-CREATE TABLE IF NOT EXISTS "crm_lead_scoring_rules"(
+CREATE TABLE "crm_lead_scoring_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -6444,7 +6444,7 @@ CREATE INDEX "crm_lead_scoring_rules_tenant_id_is_active_sequence_index" on "crm
   "is_active",
   "sequence"
 );
-CREATE TABLE IF NOT EXISTS "crm_lead_settings"(
+CREATE TABLE "crm_lead_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warm_threshold" integer not null default('40'),
@@ -6466,7 +6466,7 @@ CREATE TABLE IF NOT EXISTS "crm_lead_settings"(
 CREATE UNIQUE INDEX "crm_lead_settings_tenant_id_unique" on "crm_lead_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "crm_lead_sources"(
+CREATE TABLE "crm_lead_sources"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -6500,7 +6500,7 @@ CREATE INDEX "crm_lead_sources_tenant_id_is_active_index" on "crm_lead_sources"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "crm_lead_webhook_endpoints"(
+CREATE TABLE "crm_lead_webhook_endpoints"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lead_source_id" varchar,
@@ -6526,7 +6526,7 @@ CREATE TABLE IF NOT EXISTS "crm_lead_webhook_endpoints"(
 CREATE UNIQUE INDEX "crm_lead_webhook_endpoints_token_unique" on "crm_lead_webhook_endpoints"(
   "token"
 );
-CREATE TABLE IF NOT EXISTS "crm_leads"(
+CREATE TABLE "crm_leads"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lead_source_id" varchar,
@@ -6624,7 +6624,7 @@ CREATE UNIQUE INDEX "crm_leads_tenant_source_external_unique" on "crm_leads"(
   "external_id"
 );
 CREATE INDEX "crm_leads_vat_number_index" on "crm_leads"("vat_number");
-CREATE TABLE IF NOT EXISTS "crm_opportunities"(
+CREATE TABLE "crm_opportunities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "account_id" varchar not null,
@@ -6704,7 +6704,7 @@ CREATE INDEX "crm_opportunities_tenant_id_stage_id_status_index" on "crm_opportu
 CREATE INDEX "crm_opportunities_workflow_instance_id_index" on "crm_opportunities"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "crm_opportunity_line_items"(
+CREATE TABLE "crm_opportunity_line_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "opportunity_id" varchar not null,
@@ -6728,7 +6728,7 @@ CREATE INDEX "crm_opportunity_line_items_tenant_id_opportunity_id_index" on "crm
   "tenant_id",
   "opportunity_id"
 );
-CREATE TABLE IF NOT EXISTS "crm_opportunity_stages"(
+CREATE TABLE "crm_opportunity_stages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -6759,7 +6759,7 @@ CREATE INDEX "crm_opportunity_stages_tenant_id_sequence_index" on "crm_opportuni
   "tenant_id",
   "sequence"
 );
-CREATE TABLE IF NOT EXISTS "crm_party_link_logs"(
+CREATE TABLE "crm_party_link_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "account_id" varchar not null,
@@ -6786,7 +6786,7 @@ CREATE INDEX "crm_party_link_logs_tenant_id_outcome_index" on "crm_party_link_lo
   "tenant_id",
   "outcome"
 );
-CREATE TABLE IF NOT EXISTS "crm_segments"(
+CREATE TABLE "crm_segments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -6808,7 +6808,7 @@ CREATE INDEX "crm_segments_tenant_id_entity_index" on "crm_segments"(
   "tenant_id",
   "entity"
 );
-CREATE TABLE IF NOT EXISTS "ct_bid_positions"(
+CREATE TABLE "ct_bid_positions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bid_id" varchar not null,
@@ -6846,7 +6846,7 @@ CREATE INDEX "ct_bid_positions_tenant_id_bid_id_index" on "ct_bid_positions"(
   "tenant_id",
   "bid_id"
 );
-CREATE TABLE IF NOT EXISTS "ct_bids"(
+CREATE TABLE "ct_bids"(
   "id" varchar not null,
   "tenant_id" varchar,
   "construction_site_id" varchar,
@@ -6882,7 +6882,7 @@ CREATE INDEX "ct_bids_tenant_id_status_index" on "ct_bids"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "ct_billings"(
+CREATE TABLE "ct_billings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bid_id" varchar not null,
@@ -6918,7 +6918,7 @@ CREATE INDEX "ct_billings_tenant_id_bid_id_index" on "ct_billings"(
   "tenant_id",
   "bid_id"
 );
-CREATE TABLE IF NOT EXISTS "ct_measurements"(
+CREATE TABLE "ct_measurements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bid_id" varchar not null,
@@ -6943,7 +6943,7 @@ CREATE INDEX "ct_measurements_tenant_id_bid_id_index" on "ct_measurements"(
   "tenant_id",
   "bid_id"
 );
-CREATE TABLE IF NOT EXISTS "ct_price_items"(
+CREATE TABLE "ct_price_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "price_list_id" varchar not null,
@@ -6973,7 +6973,7 @@ CREATE INDEX "ct_price_items_tenant_id_price_list_id_index" on "ct_price_items"(
   "tenant_id",
   "price_list_id"
 );
-CREATE TABLE IF NOT EXISTS "ct_price_lists"(
+CREATE TABLE "ct_price_lists"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -6998,7 +6998,7 @@ CREATE INDEX "ct_price_lists_tenant_id_is_active_index" on "ct_price_lists"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "ct_site_costs"(
+CREATE TABLE "ct_site_costs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bid_id" varchar not null,
@@ -7027,7 +7027,7 @@ CREATE INDEX "ct_site_costs_tenant_id_bid_id_cost_type_index" on "ct_site_costs"
   "bid_id",
   "cost_type"
 );
-CREATE TABLE IF NOT EXISTS "ct_site_diary_entries"(
+CREATE TABLE "ct_site_diary_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "construction_site_id" varchar not null,
@@ -7056,7 +7056,7 @@ CREATE INDEX "ct_site_diary_entries_tenant_id_entry_date_index" on "ct_site_diar
   "tenant_id",
   "entry_date"
 );
-CREATE TABLE IF NOT EXISTS "ct_site_documents"(
+CREATE TABLE "ct_site_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "construction_site_id" varchar not null,
@@ -7087,7 +7087,7 @@ CREATE INDEX "ct_site_documents_tenant_id_expires_on_index" on "ct_site_document
   "tenant_id",
   "expires_on"
 );
-CREATE TABLE IF NOT EXISTS "ct_subcontract_certifications"(
+CREATE TABLE "ct_subcontract_certifications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subcontract_id" varchar not null,
@@ -7110,7 +7110,7 @@ CREATE INDEX "ct_subcontract_certifications_tenant_id_subcontract_id_index" on "
   "tenant_id",
   "subcontract_id"
 );
-CREATE TABLE IF NOT EXISTS "ct_subcontractors"(
+CREATE TABLE "ct_subcontractors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -7133,7 +7133,7 @@ CREATE INDEX "ct_subcontractors_tenant_id_status_index" on "ct_subcontractors"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "ct_subcontracts"(
+CREATE TABLE "ct_subcontracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "construction_site_id" varchar not null,
@@ -7164,7 +7164,7 @@ CREATE INDEX "ct_subcontracts_tenant_id_subcontractor_id_index" on "ct_subcontra
   "tenant_id",
   "subcontractor_id"
 );
-CREATE TABLE IF NOT EXISTS "ct_work_cycle_steps"(
+CREATE TABLE "ct_work_cycle_steps"(
   "id" varchar not null,
   "tenant_id" varchar,
   "work_cycle_id" varchar not null,
@@ -7191,7 +7191,7 @@ CREATE INDEX "ct_work_cycle_steps_tenant_id_work_cycle_id_index" on "ct_work_cyc
   "tenant_id",
   "work_cycle_id"
 );
-CREATE TABLE IF NOT EXISTS "ct_work_cycles"(
+CREATE TABLE "ct_work_cycles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -7211,7 +7211,7 @@ CREATE INDEX "ct_work_cycles_tenant_id_is_active_index" on "ct_work_cycles"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "currencies"(
+CREATE TABLE "currencies"(
   "id" varchar not null,
   "code" varchar not null,
   "name" varchar not null,
@@ -7229,7 +7229,7 @@ CREATE TABLE IF NOT EXISTS "currencies"(
 );
 CREATE UNIQUE INDEX "currencies_code_unique" on "currencies"("code");
 CREATE INDEX "currencies_tenant_id_index" on "currencies"("tenant_id");
-CREATE TABLE IF NOT EXISTS "currency_translations"(
+CREATE TABLE "currency_translations"(
   "id" integer primary key autoincrement not null,
   "currency_id" varchar not null,
   "locale" varchar not null,
@@ -7254,7 +7254,7 @@ CREATE INDEX "currency_translations_locale_index" on "currency_translations"(
 CREATE INDEX "currency_translations_tenant_id_index" on "currency_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "customer_agreements"(
+CREATE TABLE "customer_agreements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -7293,7 +7293,7 @@ CREATE UNIQUE INDEX "customer_agreements_tenant_id_agreement_number_unique" on "
   "tenant_id",
   "agreement_number"
 );
-CREATE TABLE IF NOT EXISTS "customer_credit_profiles"(
+CREATE TABLE "customer_credit_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -7330,7 +7330,7 @@ CREATE UNIQUE INDEX "customer_credit_profiles_tenant_id_customer_id_unique" on "
   "tenant_id",
   "customer_id"
 );
-CREATE TABLE IF NOT EXISTS "customer_groups"(
+CREATE TABLE "customer_groups"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -7356,7 +7356,7 @@ CREATE UNIQUE INDEX "customer_groups_tenant_id_code_unique" on "customer_groups"
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "customer_ledger"(
+CREATE TABLE "customer_ledger"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -7391,7 +7391,7 @@ CREATE INDEX "customer_ledger_journal_entry_id_index" on "customer_ledger"(
 CREATE INDEX "customer_ledger_tenant_id_index" on "customer_ledger"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "customer_ledger_entries"(
+CREATE TABLE "customer_ledger_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -7444,7 +7444,7 @@ CREATE INDEX "customer_ledger_entries_tenant_id_status_due_date_index" on "custo
   "status",
   "due_date"
 );
-CREATE TABLE IF NOT EXISTS "customs_assessment_decisions"(
+CREATE TABLE "customs_assessment_decisions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "declaration_id" varchar,
@@ -7496,7 +7496,7 @@ CREATE UNIQUE INDEX "customs_assessment_identity_unique" on "customs_assessment_
   "version",
   "document_type"
 );
-CREATE TABLE IF NOT EXISTS "customs_consolidations"(
+CREATE TABLE "customs_consolidations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reference" varchar not null,
@@ -7518,7 +7518,7 @@ CREATE UNIQUE INDEX "customs_consolidations_tenant_id_reference_unique" on "cust
   "tenant_id",
   "reference"
 );
-CREATE TABLE IF NOT EXISTS "customs_countries"(
+CREATE TABLE "customs_countries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -7543,7 +7543,7 @@ CREATE UNIQUE INDEX "customs_countries_unique" on "customs_countries"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "customs_declaration_items"(
+CREATE TABLE "customs_declaration_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "declaration_id" varchar not null,
@@ -7589,7 +7589,7 @@ CREATE INDEX "customs_declaration_items_tenant_id_commodity_code_index" on "cust
   "tenant_id",
   "commodity_code"
 );
-CREATE TABLE IF NOT EXISTS "customs_document_types"(
+CREATE TABLE "customs_document_types"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -7616,7 +7616,7 @@ CREATE UNIQUE INDEX "customs_document_types_unique" on "customs_document_types"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "customs_dossier_charges"(
+CREATE TABLE "customs_dossier_charges"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -7651,7 +7651,7 @@ CREATE INDEX "customs_dossier_charges_tenant_id_dossier_id_index" on "customs_do
   "tenant_id",
   "dossier_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_dossier_deliveries"(
+CREATE TABLE "customs_dossier_deliveries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -7674,7 +7674,7 @@ CREATE INDEX "customs_dossier_deliveries_tenant_id_dossier_id_index" on "customs
   "tenant_id",
   "dossier_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_dossier_documents"(
+CREATE TABLE "customs_dossier_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -7695,7 +7695,7 @@ CREATE INDEX "customs_dossier_documents_tenant_id_dossier_id_index" on "customs_
   "tenant_id",
   "dossier_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_dossiers"(
+CREATE TABLE "customs_dossiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_number" varchar not null,
@@ -7734,7 +7734,7 @@ CREATE INDEX "customs_dossiers_tenant_id_status_index" on "customs_dossiers"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "customs_gateway_messages"(
+CREATE TABLE "customs_gateway_messages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "declaration_id" varchar,
@@ -7757,7 +7757,7 @@ CREATE INDEX "customs_gateway_messages_tenant_id_declaration_id_index" on "custo
   "tenant_id",
   "declaration_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_goods_declarations"(
+CREATE TABLE "customs_goods_declarations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "declaration_type" varchar not null,
@@ -7832,7 +7832,7 @@ CREATE INDEX "customs_goods_declarations_tenant_id_status_index" on "customs_goo
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "customs_ledger_postings"(
+CREATE TABLE "customs_ledger_postings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "assessment_decision_id" varchar not null,
@@ -7858,7 +7858,7 @@ CREATE INDEX "customs_ledger_postings_tenant_id_status_index" on "customs_ledger
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "customs_packaging_types"(
+CREATE TABLE "customs_packaging_types"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -7885,7 +7885,7 @@ CREATE UNIQUE INDEX "customs_packaging_types_unique" on "customs_packaging_types
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "customs_quote_lines"(
+CREATE TABLE "customs_quote_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "quote_id" varchar not null,
@@ -7906,7 +7906,7 @@ CREATE INDEX "customs_quote_lines_tenant_id_quote_id_index" on "customs_quote_li
   "tenant_id",
   "quote_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_quotes"(
+CREATE TABLE "customs_quotes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -7936,7 +7936,7 @@ CREATE UNIQUE INDEX "customs_quotes_tenant_id_quote_number_unique" on "customs_q
   "tenant_id",
   "quote_number"
 );
-CREATE TABLE IF NOT EXISTS "customs_retrieval_runs"(
+CREATE TABLE "customs_retrieval_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "gateway" varchar not null,
@@ -7962,7 +7962,7 @@ CREATE INDEX "customs_retrieval_runs_tenant_id_started_at_index" on "customs_ret
   "tenant_id",
   "started_at"
 );
-CREATE TABLE IF NOT EXISTS "customs_service_discounts"(
+CREATE TABLE "customs_service_discounts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -7982,7 +7982,7 @@ CREATE UNIQUE INDEX "customs_service_discounts_unique" on "customs_service_disco
   "contact_id",
   "service_type"
 );
-CREATE TABLE IF NOT EXISTS "customs_settings"(
+CREATE TABLE "customs_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "channel" varchar not null default('local'),
@@ -8012,7 +8012,7 @@ CREATE TABLE IF NOT EXISTS "customs_settings"(
 CREATE UNIQUE INDEX "customs_settings_tenant_id_unique" on "customs_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_shipment_requests"(
+CREATE TABLE "customs_shipment_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -8045,7 +8045,7 @@ CREATE INDEX "customs_shipment_requests_tenant_id_status_index" on "customs_ship
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "customs_statistical_keys"(
+CREATE TABLE "customs_statistical_keys"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -8077,7 +8077,7 @@ CREATE UNIQUE INDEX "customs_statistical_keys_unique" on "customs_statistical_ke
 CREATE INDEX "customs_taric_codes_tenant_id_index" on "customs_taric_codes"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_tariff_grid_rates"(
+CREATE TABLE "customs_tariff_grid_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "tariff_grid_id" varchar not null,
@@ -8102,7 +8102,7 @@ CREATE INDEX "customs_tariff_grid_rates_tenant_id_tariff_grid_id_index" on "cust
   "tenant_id",
   "tariff_grid_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_tariff_grids"(
+CREATE TABLE "customs_tariff_grids"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -8123,7 +8123,7 @@ CREATE INDEX "customs_tariff_grids_tenant_id_service_type_index" on "customs_tar
   "tenant_id",
   "service_type"
 );
-CREATE TABLE IF NOT EXISTS "customs_tariff_numbers"(
+CREATE TABLE "customs_tariff_numbers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -8150,7 +8150,7 @@ CREATE UNIQUE INDEX "customs_tariff_numbers_unique" on "customs_tariff_numbers"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "cycle_count_plans"(
+CREATE TABLE "cycle_count_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -8181,7 +8181,7 @@ CREATE INDEX "cycle_count_plans_next_run_on_index" on "cycle_count_plans"(
 CREATE INDEX "cycle_count_plans_tenant_id_index" on "cycle_count_plans"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "daily_corrispettivi"(
+CREATE TABLE "daily_corrispettivi"(
   "id" varchar not null,
   "tenant_id" varchar,
   "business_date" date not null,
@@ -8217,7 +8217,7 @@ CREATE UNIQUE INDEX "daily_corrispettivi_rate_unique" on "daily_corrispettivi"(
   "tax_rate",
   "vat_nature"
 );
-CREATE TABLE IF NOT EXISTS "damage_inspections"(
+CREATE TABLE "damage_inspections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rental_booking_id" varchar not null,
@@ -8243,7 +8243,7 @@ CREATE INDEX "damage_inspections_tenant_id_index" on "damage_inspections"(
   "tenant_id"
 );
 CREATE INDEX "damage_inspections_type_index" on "damage_inspections"("type");
-CREATE TABLE IF NOT EXISTS "dashboard_layouts"(
+CREATE TABLE "dashboard_layouts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -8265,7 +8265,7 @@ CREATE UNIQUE INDEX "dashboard_layouts_tenant_id_user_id_is_default_unique" on "
   "user_id",
   "is_default"
 );
-CREATE TABLE IF NOT EXISTS "declarations_of_intent"(
+CREATE TABLE "declarations_of_intent"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -8302,7 +8302,7 @@ CREATE UNIQUE INDEX "declarations_of_intent_tenant_id_direction_protocol_number_
   "direction",
   "protocol_number"
 );
-CREATE TABLE IF NOT EXISTS "delivery_logs"(
+CREATE TABLE "delivery_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "channel" varchar not null,
@@ -8332,7 +8332,7 @@ CREATE INDEX "delivery_logs_tenant_id_document_type_document_id_index" on "deliv
   "document_type",
   "document_id"
 );
-CREATE TABLE IF NOT EXISTS "delivery_note_invoice_links"(
+CREATE TABLE "delivery_note_invoice_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "delivery_note_id" varchar not null,
@@ -8363,7 +8363,7 @@ CREATE INDEX "delivery_note_invoice_links_invoice_item_id_index" on "delivery_no
 CREATE INDEX "delivery_note_invoice_links_tenant_id_index" on "delivery_note_invoice_links"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "delivery_note_items"(
+CREATE TABLE "delivery_note_items"(
   "id" varchar not null,
   "delivery_note_id" varchar not null,
   "sales_order_item_id" varchar,
@@ -8400,7 +8400,7 @@ CREATE INDEX "delivery_note_items_tenant_id_delivery_note_id_idx" on "delivery_n
   "tenant_id",
   "delivery_note_id"
 );
-CREATE TABLE IF NOT EXISTS "delivery_notes"(
+CREATE TABLE "delivery_notes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -8505,7 +8505,7 @@ CREATE UNIQUE INDEX "delivery_notes_tenant_id_ddt_number_unique" on "delivery_no
   "ddt_number"
 );
 CREATE INDEX "delivery_notes_type_index" on "delivery_notes"("type");
-CREATE TABLE IF NOT EXISTS "discount_policies"(
+CREATE TABLE "discount_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -8538,7 +8538,7 @@ CREATE UNIQUE INDEX "discount_policies_tenant_id_code_unique" on "discount_polic
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "discount_policy_rules"(
+CREATE TABLE "discount_policy_rules"(
   "id" varchar not null,
   "discount_policy_id" varchar not null,
   "product_id" varchar,
@@ -8565,7 +8565,7 @@ CREATE INDEX "discount_policy_rules_contact_id_index" on "discount_policy_rules"
 CREATE INDEX "discount_policy_rules_tenant_id_index" on "discount_policy_rules"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "dms_document_links"(
+CREATE TABLE "dms_document_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_id" varchar not null,
@@ -8596,7 +8596,7 @@ CREATE UNIQUE INDEX "uq_dms_document_link" on "dms_document_links"(
   "linkable_type",
   "linkable_id"
 );
-CREATE TABLE IF NOT EXISTS "dms_document_tag"(
+CREATE TABLE "dms_document_tag"(
   "document_id" varchar not null,
   "tag_id" varchar not null,
   "tenant_id" varchar,
@@ -8613,7 +8613,7 @@ CREATE TABLE IF NOT EXISTS "dms_document_tag"(
 CREATE INDEX "dms_document_tag_tenant_id_index" on "dms_document_tag"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "dms_document_versions"(
+CREATE TABLE "dms_document_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_id" varchar not null,
@@ -8653,7 +8653,7 @@ CREATE UNIQUE INDEX "uq_dms_version_number" on "dms_document_versions"(
   "document_id",
   "version_number"
 );
-CREATE TABLE IF NOT EXISTS "dms_documents"(
+CREATE TABLE "dms_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "folder_id" varchar,
@@ -8701,7 +8701,7 @@ CREATE INDEX "dms_documents_retention_until_index" on "dms_documents"(
 );
 CREATE INDEX "dms_documents_status_index" on "dms_documents"("status");
 CREATE INDEX "dms_documents_tenant_id_index" on "dms_documents"("tenant_id");
-CREATE TABLE IF NOT EXISTS "dms_extractions"(
+CREATE TABLE "dms_extractions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_id" varchar not null,
@@ -8734,7 +8734,7 @@ CREATE INDEX "dms_extractions_status_index" on "dms_extractions"("status");
 CREATE INDEX "dms_extractions_tenant_id_index" on "dms_extractions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "dms_folders"(
+CREATE TABLE "dms_folders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "parent_id" varchar,
@@ -8751,7 +8751,7 @@ CREATE TABLE IF NOT EXISTS "dms_folders"(
 );
 CREATE INDEX "dms_folders_parent_id_index" on "dms_folders"("parent_id");
 CREATE INDEX "dms_folders_tenant_id_index" on "dms_folders"("tenant_id");
-CREATE TABLE IF NOT EXISTS "dms_retention_policies"(
+CREATE TABLE "dms_retention_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -8770,7 +8770,7 @@ CREATE TABLE IF NOT EXISTS "dms_retention_policies"(
 CREATE INDEX "dms_retention_policies_tenant_id_index" on "dms_retention_policies"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "dms_tags"(
+CREATE TABLE "dms_tags"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -8784,7 +8784,7 @@ CREATE TABLE IF NOT EXISTS "dms_tags"(
   primary key("id")
 );
 CREATE INDEX "dms_tags_tenant_id_index" on "dms_tags"("tenant_id");
-CREATE TABLE IF NOT EXISTS "document_emails"(
+CREATE TABLE "document_emails"(
   "id" varchar not null,
   "tenant_id" varchar,
   "emailable_type" varchar not null,
@@ -8814,7 +8814,7 @@ CREATE INDEX "document_emails_tenant_id_index" on "document_emails"(
   "tenant_id"
 );
 CREATE INDEX "document_emails_user_id_index" on "document_emails"("user_id");
-CREATE TABLE IF NOT EXISTS "document_events"(
+CREATE TABLE "document_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "eventable_type" varchar not null,
@@ -8840,7 +8840,7 @@ CREATE INDEX "document_events_tenant_id_index" on "document_events"(
   "tenant_id"
 );
 CREATE INDEX "document_events_user_id_index" on "document_events"("user_id");
-CREATE TABLE IF NOT EXISTS "document_sequences"(
+CREATE TABLE "document_sequences"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_type" varchar not null,
@@ -8862,7 +8862,7 @@ CREATE UNIQUE INDEX "document_sequences_tenant_id_document_type_fiscal_year_uniq
   "document_type",
   "fiscal_year"
 );
-CREATE TABLE IF NOT EXISTS "document_signatures"(
+CREATE TABLE "document_signatures"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_type" varchar not null,
@@ -8885,7 +8885,7 @@ CREATE INDEX "document_signatures_tenant_id_document_type_document_id_index" on 
   "document_type",
   "document_id"
 );
-CREATE TABLE IF NOT EXISTS "document_signing_settings"(
+CREATE TABLE "document_signing_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "driver" varchar not null default('local'),
@@ -8905,7 +8905,7 @@ CREATE TABLE IF NOT EXISTS "document_signing_settings"(
 CREATE UNIQUE INDEX "document_signing_settings_tenant_id_unique" on "document_signing_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "document_status_translations"(
+CREATE TABLE "document_status_translations"(
   "id" integer primary key autoincrement not null,
   "document_status_id" varchar not null,
   "locale" varchar not null,
@@ -8930,7 +8930,7 @@ CREATE INDEX "document_status_translations_locale_index" on "document_status_tra
 CREATE INDEX "document_status_translations_tenant_id_index" on "document_status_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "document_statuses"(
+CREATE TABLE "document_statuses"(
   "id" varchar not null,
   "scope" varchar not null,
   "code" varchar not null,
@@ -8954,7 +8954,7 @@ CREATE INDEX "document_statuses_scope_index" on "document_statuses"("scope");
 CREATE INDEX "document_statuses_tenant_id_index" on "document_statuses"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "document_templates"(
+CREATE TABLE "document_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_type" varchar not null,
@@ -8975,7 +8975,7 @@ CREATE UNIQUE INDEX "document_templates_tenant_id_document_type_unique" on "docu
   "tenant_id",
   "document_type"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_assignments"(
+CREATE TABLE "eam_asset_assignments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar not null,
@@ -9033,7 +9033,7 @@ CREATE UNIQUE INDEX "eam_asset_assignments_tenant_id_assignment_number_unique" o
 CREATE INDEX "eam_asset_assignments_tenant_id_index" on "eam_asset_assignments"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_books"(
+CREATE TABLE "eam_asset_books"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asset_id" varchar not null,
@@ -9076,7 +9076,7 @@ CREATE UNIQUE INDEX "eam_asset_books_ledger_unique" on "eam_asset_books"(
   "asset_id",
   "ledger_type"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_categories"(
+CREATE TABLE "eam_asset_categories"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -9135,7 +9135,7 @@ CREATE UNIQUE INDEX "eam_asset_categories_tenant_id_code_unique" on "eam_asset_c
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_classes"(
+CREATE TABLE "eam_asset_classes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -9161,7 +9161,7 @@ CREATE UNIQUE INDEX "eam_asset_classes_tenant_id_code_unique" on "eam_asset_clas
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_components"(
+CREATE TABLE "eam_asset_components"(
   "id" varchar not null,
   "tenant_id" varchar,
   "parent_asset_id" varchar not null,
@@ -9190,7 +9190,7 @@ CREATE INDEX "eam_asset_components_tenant_id_parent_asset_id_idx" on "eam_asset_
   "tenant_id",
   "parent_asset_id"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_custodians"(
+CREATE TABLE "eam_asset_custodians"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asset_id" varchar not null,
@@ -9223,7 +9223,7 @@ CREATE INDEX "eam_asset_custodians_tenant_id_asset_id_idx" on "eam_asset_custodi
   "tenant_id",
   "asset_id"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_disposals"(
+CREATE TABLE "eam_asset_disposals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asset_id" varchar not null,
@@ -9288,7 +9288,7 @@ CREATE UNIQUE INDEX "eam_asset_disposals_tenant_id_disposal_number_unique" on "e
 CREATE INDEX "eam_asset_disposals_workflow_instance_id_index" on "eam_asset_disposals"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_documents"(
+CREATE TABLE "eam_asset_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asset_id" varchar not null,
@@ -9321,7 +9321,7 @@ CREATE INDEX "eam_asset_documents_tenant_id_asset_id_idx" on "eam_asset_document
   "tenant_id",
   "asset_id"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_improvements"(
+CREATE TABLE "eam_asset_improvements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asset_id" varchar not null,
@@ -9356,7 +9356,7 @@ CREATE INDEX "eam_asset_improvements_lookup" on "eam_asset_improvements"(
   "asset_id",
   "improvement_date"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_locations"(
+CREATE TABLE "eam_asset_locations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "parent_id" varchar,
@@ -9392,7 +9392,7 @@ CREATE UNIQUE INDEX "eam_asset_locations_tenant_id_code_unique" on "eam_asset_lo
 CREATE INDEX "eam_asset_locations_warehouse_id_index" on "eam_asset_locations"(
   "warehouse_id"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_meter_readings"(
+CREATE TABLE "eam_asset_meter_readings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asset_id" varchar not null,
@@ -9419,7 +9419,7 @@ CREATE INDEX "eam_meter_readings_lookup" on "eam_asset_meter_readings"(
   "meter_code",
   "read_at"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_relationships"(
+CREATE TABLE "eam_asset_relationships"(
   "id" varchar not null,
   "tenant_id" varchar,
   "source_asset_id" varchar not null,
@@ -9447,7 +9447,7 @@ CREATE UNIQUE INDEX "eam_asset_rel_unique" on "eam_asset_relationships"(
 CREATE INDEX "eam_asset_relationships_relationship_type_index" on "eam_asset_relationships"(
   "relationship_type"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_transfers"(
+CREATE TABLE "eam_asset_transfers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asset_id" varchar not null,
@@ -9503,7 +9503,7 @@ CREATE INDEX "eam_asset_transfers_transfer_number_index" on "eam_asset_transfers
 CREATE INDEX "eam_asset_transfers_workflow_instance_id_index" on "eam_asset_transfers"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "eam_asset_valuations"(
+CREATE TABLE "eam_asset_valuations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asset_id" varchar not null,
@@ -9556,7 +9556,7 @@ CREATE INDEX "eam_asset_valuations_valuation_type_index" on "eam_asset_valuation
 CREATE INDEX "eam_asset_valuations_workflow_instance_id_index" on "eam_asset_valuations"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "eam_depreciation_runs"(
+CREATE TABLE "eam_depreciation_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -9603,7 +9603,7 @@ CREATE INDEX "eam_depreciation_runs_run_number_index" on "eam_depreciation_runs"
 CREATE INDEX "eam_depreciation_runs_status_index" on "eam_depreciation_runs"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "eam_depreciation_schedules"(
+CREATE TABLE "eam_depreciation_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asset_id" varchar not null,
@@ -9651,7 +9651,7 @@ CREATE INDEX "eam_depreciation_schedules_period_code_index" on "eam_depreciation
 CREATE INDEX "eam_depreciation_schedules_status_index" on "eam_depreciation_schedules"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "eam_fiscal_depreciation_rates"(
+CREATE TABLE "eam_fiscal_depreciation_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "jurisdiction" varchar not null,
@@ -9693,7 +9693,7 @@ CREATE INDEX "eam_fiscal_rates_tenant_lookup" on "eam_fiscal_depreciation_rates"
   "jurisdiction",
   "sector_code"
 );
-CREATE TABLE IF NOT EXISTS "eam_fixed_assets"(
+CREATE TABLE "eam_fixed_assets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -9848,7 +9848,7 @@ CREATE UNIQUE INDEX "eam_fixed_assets_tenant_id_asset_number_unique" on "eam_fix
 CREATE INDEX "eam_fixed_assets_workflow_instance_id_index" on "eam_fixed_assets"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "eam_maintenance_activities"(
+CREATE TABLE "eam_maintenance_activities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar not null,
@@ -9893,7 +9893,7 @@ CREATE INDEX "eam_maintenance_activities_tenant_id_index" on "eam_maintenance_ac
 CREATE INDEX "eam_maintenance_activities_work_order_id_index" on "eam_maintenance_activities"(
   "work_order_id"
 );
-CREATE TABLE IF NOT EXISTS "eam_maintenance_plans"(
+CREATE TABLE "eam_maintenance_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asset_id" varchar,
@@ -9939,7 +9939,7 @@ CREATE UNIQUE INDEX "eam_maintenance_plans_tenant_id_plan_code_unique" on "eam_m
   "tenant_id",
   "plan_code"
 );
-CREATE TABLE IF NOT EXISTS "eam_maintenance_work_orders"(
+CREATE TABLE "eam_maintenance_work_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asset_id" varchar not null,
@@ -10003,7 +10003,7 @@ CREATE INDEX "eam_maintenance_work_orders_work_order_number_index" on "eam_maint
 CREATE INDEX "eam_maintenance_work_orders_workflow_instance_id_index" on "eam_maintenance_work_orders"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "eam_project_asset_allocations"(
+CREATE TABLE "eam_project_asset_allocations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asset_id" varchar not null,
@@ -10040,7 +10040,7 @@ CREATE INDEX "eam_project_asset_allocations_tenant_id_asset_id_idx" on "eam_proj
   "tenant_id",
   "asset_id"
 );
-CREATE TABLE IF NOT EXISTS "eam_work_order_parts"(
+CREATE TABLE "eam_work_order_parts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "work_order_id" varchar not null,
@@ -10070,7 +10070,7 @@ CREATE INDEX "eam_work_order_parts_tenant_id_work_order_id_idx" on "eam_work_ord
   "tenant_id",
   "work_order_id"
 );
-CREATE TABLE IF NOT EXISTS "ecommerce_channels"(
+CREATE TABLE "ecommerce_channels"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -10101,7 +10101,7 @@ CREATE UNIQUE INDEX "ecommerce_channels_tenant_id_name_unique" on "ecommerce_cha
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "ecommerce_mappings"(
+CREATE TABLE "ecommerce_mappings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "channel_id" varchar not null,
@@ -10135,7 +10135,7 @@ CREATE UNIQUE INDEX "ecommerce_mappings_remote_unique" on "ecommerce_mappings"(
   "entity_type",
   "remote_id"
 );
-CREATE TABLE IF NOT EXISTS "edocument_transmissions"(
+CREATE TABLE "edocument_transmissions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "network" varchar not null,
@@ -10167,7 +10167,7 @@ CREATE INDEX "edocument_transmissions_status_index" on "edocument_transmissions"
 CREATE INDEX "edocument_transmissions_tenant_id_index" on "edocument_transmissions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ei_inbound_logs"(
+CREATE TABLE "ei_inbound_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar,
@@ -10205,7 +10205,7 @@ CREATE INDEX "ei_inbound_logs_tenant_id_status_index" on "ei_inbound_logs"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "ei_outbound_logs"(
+CREATE TABLE "ei_outbound_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar,
@@ -10233,7 +10233,7 @@ CREATE INDEX "ei_outbound_logs_invoice_id_created_at_index" on "ei_outbound_logs
 CREATE INDEX "ei_outbound_logs_tenant_id_index" on "ei_outbound_logs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "employee_profiles"(
+CREATE TABLE "employee_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -10264,7 +10264,7 @@ CREATE UNIQUE INDEX "employee_profiles_tenant_id_user_id_unique" on "employee_pr
   "tenant_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "employee_shifts"(
+CREATE TABLE "employee_shifts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -10288,7 +10288,7 @@ CREATE INDEX "employee_shifts_user_id_starts_at_index" on "employee_shifts"(
   "user_id",
   "starts_at"
 );
-CREATE TABLE IF NOT EXISTS "enasarco_annual_limits"(
+CREATE TABLE "enasarco_annual_limits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -10311,7 +10311,7 @@ CREATE UNIQUE INDEX "enasarco_annual_limits_tenant_id_year_unique" on "enasarco_
 CREATE INDEX "enasarco_annual_limits_year_index" on "enasarco_annual_limits"(
   "year"
 );
-CREATE TABLE IF NOT EXISTS "enasarco_parameters"(
+CREATE TABLE "enasarco_parameters"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -10337,7 +10337,7 @@ CREATE INDEX "enasarco_parameters_year_agent_type_index" on "enasarco_parameters
   "year",
   "agent_type"
 );
-CREATE TABLE IF NOT EXISTS "enasarco_principal_statements"(
+CREATE TABLE "enasarco_principal_statements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -10371,7 +10371,7 @@ CREATE UNIQUE INDEX "enasarco_principal_statements_unique" on "enasarco_principa
   "quarter",
   "contact_id"
 );
-CREATE TABLE IF NOT EXISTS "enterprise_audit_ledger"(
+CREATE TABLE "enterprise_audit_ledger"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar not null,
@@ -10413,7 +10413,7 @@ CREATE INDEX "idx_audit_resource" on "enterprise_audit_ledger"(
   "resource_id",
   "event_timestamp"
 );
-CREATE TABLE IF NOT EXISTS "enterprise_audit_ledger_archive"(
+CREATE TABLE "enterprise_audit_ledger_archive"(
   "archive_id" varchar not null,
   "restore_id" varchar not null,
   "archived_by" varchar,
@@ -10458,7 +10458,7 @@ CREATE INDEX "idx_audit_archive_restore" on "enterprise_audit_ledger_archive"(
   "restore_id",
   "event_timestamp"
 );
-CREATE TABLE IF NOT EXISTS "enterprise_feature_flags"(
+CREATE TABLE "enterprise_feature_flags"(
   "id" varchar not null,
   "feature_key" varchar not null,
   "tenant_id" varchar,
@@ -10490,7 +10490,7 @@ CREATE INDEX "idx_feature_user" on "enterprise_feature_flags"(
   "feature_key",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_business_hours_calendars"(
+CREATE TABLE "esm_business_hours_calendars"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -10525,7 +10525,7 @@ CREATE UNIQUE INDEX "esm_business_hours_calendars_tenant_id_code_unique" on "esm
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "esm_canned_responses"(
+CREATE TABLE "esm_canned_responses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "owner_user_id" varchar,
@@ -10552,7 +10552,7 @@ CREATE INDEX "esm_canned_responses_tenant_id_owner_user_id_index" on "esm_canned
   "tenant_id",
   "owner_user_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_change_requests"(
+CREATE TABLE "esm_change_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -10604,7 +10604,7 @@ CREATE UNIQUE INDEX "esm_change_requests_tenant_id_change_number_unique" on "esm
 CREATE INDEX "esm_change_requests_workflow_instance_id_index" on "esm_change_requests"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_csat_surveys"(
+CREATE TABLE "esm_csat_surveys"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -10649,7 +10649,7 @@ CREATE INDEX "esm_csat_surveys_tenant_id_ticket_id_index" on "esm_csat_surveys"(
 CREATE UNIQUE INDEX "esm_csat_surveys_token_hash_unique" on "esm_csat_surveys"(
   "token_hash"
 );
-CREATE TABLE IF NOT EXISTS "esm_equipment_components"(
+CREATE TABLE "esm_equipment_components"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -10689,7 +10689,7 @@ CREATE INDEX "esm_equipment_components_replaced_by_component_id_index" on "esm_e
 CREATE INDEX "esm_equipment_components_rma_order_id_index" on "esm_equipment_components"(
   "rma_order_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_equipment_passports"(
+CREATE TABLE "esm_equipment_passports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -10759,7 +10759,7 @@ CREATE UNIQUE INDEX "esm_passports_tenant_serial_product_unique" on "esm_equipme
   "serial_number",
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_equipment_warranty_extensions"(
+CREATE TABLE "esm_equipment_warranty_extensions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -10784,7 +10784,7 @@ CREATE TABLE IF NOT EXISTS "esm_equipment_warranty_extensions"(
 CREATE INDEX "esm_equipment_warranty_extensions_company_id_index" on "esm_equipment_warranty_extensions"(
   "company_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_helpdesk_notification_preferences"(
+CREATE TABLE "esm_helpdesk_notification_preferences"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -10806,7 +10806,7 @@ CREATE UNIQUE INDEX "esm_helpdesk_notification_preferences_tenant_id_user_id_eve
   "user_id",
   "event"
 );
-CREATE TABLE IF NOT EXISTS "esm_helpdesk_notifications"(
+CREATE TABLE "esm_helpdesk_notifications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -10831,7 +10831,7 @@ CREATE INDEX "esm_helpdesk_notifications_tenant_id_user_id_read_at_index" on "es
   "user_id",
   "read_at"
 );
-CREATE TABLE IF NOT EXISTS "esm_helpdesk_settings"(
+CREATE TABLE "esm_helpdesk_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reopen_window_days" integer not null default('7'),
@@ -10852,7 +10852,7 @@ CREATE TABLE IF NOT EXISTS "esm_helpdesk_settings"(
 CREATE UNIQUE INDEX "esm_helpdesk_settings_tenant_id_unique" on "esm_helpdesk_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_incidents"(
+CREATE TABLE "esm_incidents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -10901,7 +10901,7 @@ CREATE UNIQUE INDEX "esm_incidents_tenant_id_incident_number_unique" on "esm_inc
 CREATE INDEX "esm_incidents_workflow_instance_id_index" on "esm_incidents"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_knowledge_article_versions"(
+CREATE TABLE "esm_knowledge_article_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "article_id" varchar not null,
@@ -10929,7 +10929,7 @@ CREATE INDEX "esm_knowledge_article_versions_tenant_id_article_id_index" on "esm
   "tenant_id",
   "article_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_knowledge_articles"(
+CREATE TABLE "esm_knowledge_articles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -10976,7 +10976,7 @@ CREATE INDEX "esm_knowledge_articles_tenant_id_is_published_visibility_index" on
   "is_published",
   "visibility"
 );
-CREATE TABLE IF NOT EXISTS "esm_knowledge_categories"(
+CREATE TABLE "esm_knowledge_categories"(
   "id" varchar not null,
   "tenant_id" varchar,
   "parent_id" varchar,
@@ -10997,7 +10997,7 @@ CREATE INDEX "esm_knowledge_categories_tenant_id_visibility_index" on "esm_knowl
   "tenant_id",
   "visibility"
 );
-CREATE TABLE IF NOT EXISTS "esm_loaners"(
+CREATE TABLE "esm_loaners"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11038,7 +11038,7 @@ CREATE INDEX "esm_loaners_register_status_idx" on "esm_loaners"(
   "status"
 );
 CREATE INDEX "esm_loaners_status_index" on "esm_loaners"("status");
-CREATE TABLE IF NOT EXISTS "esm_macros"(
+CREATE TABLE "esm_macros"(
   "id" varchar not null,
   "tenant_id" varchar,
   "owner_user_id" varchar,
@@ -11064,7 +11064,7 @@ CREATE INDEX "esm_macros_tenant_id_owner_user_id_index" on "esm_macros"(
   "tenant_id",
   "owner_user_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_parts_consumptions"(
+CREATE TABLE "esm_parts_consumptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11105,7 +11105,7 @@ CREATE INDEX "esm_parts_consumptions_tenant_id_work_order_id_idx" on "esm_parts_
 CREATE INDEX "esm_parts_consumptions_warehouse_id_index" on "esm_parts_consumptions"(
   "warehouse_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_problems"(
+CREATE TABLE "esm_problems"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11141,7 +11141,7 @@ CREATE UNIQUE INDEX "esm_problems_tenant_id_problem_number_unique" on "esm_probl
   "tenant_id",
   "problem_number"
 );
-CREATE TABLE IF NOT EXISTS "esm_rma_counters"(
+CREATE TABLE "esm_rma_counters"(
   "id" integer primary key autoincrement not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -11158,7 +11158,7 @@ CREATE UNIQUE INDEX "esm_rma_counters_tenant_year_unique" on "esm_rma_counters"(
   "tenant_id",
   "year"
 );
-CREATE TABLE IF NOT EXISTS "esm_rma_lines"(
+CREATE TABLE "esm_rma_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11188,7 +11188,7 @@ CREATE INDEX "esm_rma_lines_product_id_index" on "esm_rma_lines"("product_id");
 CREATE INDEX "esm_rma_lines_supplier_id_index" on "esm_rma_lines"(
   "supplier_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_rma_orders"(
+CREATE TABLE "esm_rma_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11269,7 +11269,7 @@ CREATE INDEX "esm_rma_orders_tracking_token_hash_index" on "esm_rma_orders"(
 CREATE INDEX "esm_rma_orders_warranty_status_index" on "esm_rma_orders"(
   "warranty_status"
 );
-CREATE TABLE IF NOT EXISTS "esm_rma_status_history"(
+CREATE TABLE "esm_rma_status_history"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11296,7 +11296,7 @@ CREATE INDEX "esm_rma_history_order_created_idx" on "esm_rma_status_history"(
 CREATE INDEX "esm_rma_status_history_company_id_index" on "esm_rma_status_history"(
   "company_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_routing_rules"(
+CREATE TABLE "esm_routing_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -11319,7 +11319,7 @@ CREATE INDEX "esm_routing_rules_tenant_id_is_active_position_index" on "esm_rout
   "is_active",
   "position"
 );
-CREATE TABLE IF NOT EXISTS "esm_saved_views"(
+CREATE TABLE "esm_saved_views"(
   "id" varchar not null,
   "tenant_id" varchar,
   "owner_user_id" varchar,
@@ -11345,7 +11345,7 @@ CREATE INDEX "esm_saved_views_tenant_id_owner_user_id_index" on "esm_saved_views
   "tenant_id",
   "owner_user_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_service_appointments"(
+CREATE TABLE "esm_service_appointments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11392,7 +11392,7 @@ CREATE UNIQUE INDEX "esm_service_appointments_tenant_id_appointment_number_uniqu
   "tenant_id",
   "appointment_number"
 );
-CREATE TABLE IF NOT EXISTS "esm_service_categories"(
+CREATE TABLE "esm_service_categories"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11421,7 +11421,7 @@ CREATE UNIQUE INDEX "esm_service_categories_tenant_id_code_unique" on "esm_servi
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "esm_service_contracts"(
+CREATE TABLE "esm_service_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11496,7 +11496,7 @@ CREATE UNIQUE INDEX "esm_service_contracts_tenant_id_contract_number_unique" on 
 CREATE INDEX "esm_service_contracts_workflow_instance_id_index" on "esm_service_contracts"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_service_teams"(
+CREATE TABLE "esm_service_teams"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11532,7 +11532,7 @@ CREATE UNIQUE INDEX "esm_service_teams_tenant_id_code_unique" on "esm_service_te
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "esm_service_technicians"(
+CREATE TABLE "esm_service_technicians"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11578,7 +11578,7 @@ CREATE UNIQUE INDEX "esm_service_technicians_tenant_id_technician_number_unique"
 CREATE INDEX "esm_service_technicians_user_id_index" on "esm_service_technicians"(
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_service_visits"(
+CREATE TABLE "esm_service_visits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11613,7 +11613,7 @@ CREATE INDEX "esm_service_visits_tenant_id_work_order_id_idx" on "esm_service_vi
   "tenant_id",
   "work_order_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_sla_policies"(
+CREATE TABLE "esm_sla_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11651,7 +11651,7 @@ CREATE UNIQUE INDEX "esm_sla_policies_tenant_id_code_unique" on "esm_sla_policie
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "esm_support_mailbox_messages"(
+CREATE TABLE "esm_support_mailbox_messages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mailbox_id" varchar not null,
@@ -11686,7 +11686,7 @@ CREATE INDEX "esm_support_mailbox_messages_tenant_id_message_id_index" on "esm_s
   "tenant_id",
   "message_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_support_mailboxes"(
+CREATE TABLE "esm_support_mailboxes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -11722,7 +11722,7 @@ CREATE INDEX "esm_support_mailboxes_tenant_id_is_active_index" on "esm_support_m
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "esm_support_plans"(
+CREATE TABLE "esm_support_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11754,7 +11754,7 @@ CREATE UNIQUE INDEX "esm_support_plans_tenant_id_code_unique" on "esm_support_pl
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "esm_ticket_activities"(
+CREATE TABLE "esm_ticket_activities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -11783,7 +11783,7 @@ CREATE INDEX "esm_ticket_activities_tenant_id_type_created_at_index" on "esm_tic
   "type",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "esm_ticket_attachments"(
+CREATE TABLE "esm_ticket_attachments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -11813,7 +11813,7 @@ CREATE INDEX "esm_ticket_attachments_tenant_id_ticket_id_index" on "esm_ticket_a
   "tenant_id",
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_ticket_knowledge_links"(
+CREATE TABLE "esm_ticket_knowledge_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -11838,7 +11838,7 @@ CREATE UNIQUE INDEX "esm_ticket_knowledge_links_ticket_id_article_id_unique" on 
   "ticket_id",
   "article_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_ticket_messages"(
+CREATE TABLE "esm_ticket_messages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -11876,7 +11876,7 @@ CREATE INDEX "esm_ticket_messages_tenant_id_ticket_id_created_at_index" on "esm_
 CREATE INDEX "esm_ticket_messages_ticket_id_idx" on "esm_ticket_messages"(
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_ticket_reads"(
+CREATE TABLE "esm_ticket_reads"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -11901,7 +11901,7 @@ CREATE UNIQUE INDEX "esm_ticket_reads_ticket_id_user_id_unique" on "esm_ticket_r
   "ticket_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_ticket_time_entries"(
+CREATE TABLE "esm_ticket_time_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -11939,7 +11939,7 @@ CREATE INDEX "esm_ticket_time_entries_tenant_id_ticket_id_idx" on "esm_ticket_ti
   "tenant_id",
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_ticket_watchers"(
+CREATE TABLE "esm_ticket_watchers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -11963,7 +11963,7 @@ CREATE UNIQUE INDEX "esm_ticket_watchers_ticket_id_user_id_unique" on "esm_ticke
   "ticket_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_tickets"(
+CREATE TABLE "esm_tickets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -12068,7 +12068,7 @@ CREATE INDEX "esm_tickets_ticket_number_index" on "esm_tickets"(
 CREATE INDEX "esm_tickets_workflow_instance_id_index" on "esm_tickets"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_vendor_warranty_claims"(
+CREATE TABLE "esm_vendor_warranty_claims"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -12107,7 +12107,7 @@ CREATE INDEX "esm_vendor_warranty_claims_original_supplier_id_index" on "esm_ven
 CREATE INDEX "esm_vendor_warranty_claims_status_index" on "esm_vendor_warranty_claims"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "esm_work_order_items"(
+CREATE TABLE "esm_work_order_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -12145,7 +12145,7 @@ CREATE INDEX "esm_work_order_items_tenant_id_work_order_id_idx" on "esm_work_ord
 CREATE INDEX "esm_work_order_items_work_order_id_idx" on "esm_work_order_items"(
   "work_order_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_work_orders"(
+CREATE TABLE "esm_work_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -12234,7 +12234,7 @@ CREATE INDEX "esm_work_orders_workflow_instance_id_index" on "esm_work_orders"(
   "workflow_instance_id"
 );
 CREATE INDEX "exchange_rates_tenant_id_index" on "exchange_rates"("tenant_id");
-CREATE TABLE IF NOT EXISTS "expense_attachments"(
+CREATE TABLE "expense_attachments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "expense_id" varchar not null,
@@ -12263,7 +12263,7 @@ CREATE INDEX "expense_attachments_tenant_id_expense_id_index" on "expense_attach
   "tenant_id",
   "expense_id"
 );
-CREATE TABLE IF NOT EXISTS "expense_categories"(
+CREATE TABLE "expense_categories"(
   "id" varchar not null,
   "code" varchar not null,
   "requires_receipt" tinyint(1) not null default('1'),
@@ -12284,7 +12284,7 @@ CREATE UNIQUE INDEX "expense_categories_code_unique" on "expense_categories"(
 CREATE INDEX "expense_categories_tenant_id_index" on "expense_categories"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "expense_category_translations"(
+CREATE TABLE "expense_category_translations"(
   "id" integer primary key autoincrement not null,
   "expense_category_id" varchar not null,
   "locale" varchar not null,
@@ -12310,7 +12310,7 @@ CREATE INDEX "expense_category_translations_tenant_id_index" on "expense_categor
   "tenant_id"
 );
 CREATE INDEX "expense_items_tenant_id_index" on "expense_items"("tenant_id");
-CREATE TABLE IF NOT EXISTS "expense_reports"(
+CREATE TABLE "expense_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -12335,7 +12335,7 @@ CREATE INDEX "expense_reports_tenant_id_user_id_status_index" on "expense_report
   "user_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "expenses"(
+CREATE TABLE "expenses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "expense_number" varchar not null,
@@ -12423,7 +12423,7 @@ CREATE INDEX "expenses_tenant_id_user_id_index" on "expenses"(
   "tenant_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "fee_notes"(
+CREATE TABLE "fee_notes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_case_id" varchar,
@@ -12454,7 +12454,7 @@ CREATE UNIQUE INDEX "fee_notes_tenant_id_note_number_unique" on "fee_notes"(
   "tenant_id",
   "note_number"
 );
-CREATE TABLE IF NOT EXISTS "financial_closing_runs"(
+CREATE TABLE "financial_closing_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -12484,7 +12484,7 @@ CREATE INDEX "financial_closing_runs_fiscal_period_id_index" on "financial_closi
 CREATE INDEX "financial_closing_runs_tenant_id_index" on "financial_closing_runs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "fiscal_periods"(
+CREATE TABLE "fiscal_periods"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -12517,7 +12517,7 @@ CREATE UNIQUE INDEX "uq_fiscal_period" on "fiscal_periods"(
   "fiscal_year_id",
   "period_number"
 );
-CREATE TABLE IF NOT EXISTS "fiscal_years"(
+CREATE TABLE "fiscal_years"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -12549,7 +12549,7 @@ CREATE UNIQUE INDEX "uq_fiscal_year" on "fiscal_years"(
   "company_id",
   "year_code"
 );
-CREATE TABLE IF NOT EXISTS "forecast_scenarios"(
+CREATE TABLE "forecast_scenarios"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -12583,7 +12583,7 @@ CREATE UNIQUE INDEX "uq_tenant_forecast_scenario_code" on "forecast_scenarios"(
 CREATE INDEX "free_trade_agreements_tenant_id_index" on "free_trade_agreements"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "fx_positions"(
+CREATE TABLE "fx_positions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -12613,7 +12613,7 @@ CREATE UNIQUE INDEX "uq_tenant_fx_position_currency_date" on "fx_positions"(
   "currency",
   "as_of_date"
 );
-CREATE TABLE IF NOT EXISTS "fx_revaluations"(
+CREATE TABLE "fx_revaluations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -12655,7 +12655,7 @@ CREATE UNIQUE INDEX "uq_fx_revaluation_account_period" on "fx_revaluations"(
   "bank_account_id",
   "period_end_date"
 );
-CREATE TABLE IF NOT EXISTS "general_ledger_entries"(
+CREATE TABLE "general_ledger_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "entry_number" varchar not null,
@@ -12690,7 +12690,7 @@ CREATE UNIQUE INDEX "general_ledger_entries_tenant_id_entry_number_unique" on "g
 CREATE INDEX "general_ledger_lines_tenant_id_index" on "general_ledger_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_accruals"(
+CREATE TABLE "gl_accruals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "accrual_type" varchar not null,
@@ -12732,7 +12732,7 @@ CREATE INDEX "gl_accruals_journal_entry_id_index" on "gl_accruals"(
   "journal_entry_id"
 );
 CREATE INDEX "gl_accruals_tenant_id_index" on "gl_accruals"("tenant_id");
-CREATE TABLE IF NOT EXISTS "gl_budget_lines"(
+CREATE TABLE "gl_budget_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "budget_id" varchar not null,
@@ -12763,7 +12763,7 @@ CREATE INDEX "gl_budget_lines_cost_center_id_index" on "gl_budget_lines"(
 CREATE INDEX "gl_budget_lines_tenant_id_index" on "gl_budget_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_budgets"(
+CREATE TABLE "gl_budgets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -12795,7 +12795,7 @@ CREATE UNIQUE INDEX "uq_gl_budget_version" on "gl_budgets"(
   "name",
   "version"
 );
-CREATE TABLE IF NOT EXISTS "gl_consolidation_account_mappings"(
+CREATE TABLE "gl_consolidation_account_mappings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar not null,
@@ -12823,7 +12823,7 @@ CREATE UNIQUE INDEX "uq_gl_consolidation_account_mapping" on "gl_consolidation_a
   "member_tenant_id",
   "account_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_consolidation_acquisitions"(
+CREATE TABLE "gl_consolidation_acquisitions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar not null,
@@ -12856,7 +12856,7 @@ CREATE UNIQUE INDEX "uq_gl_consolidation_acquisition" on "gl_consolidation_acqui
   "group_id",
   "member_tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_consolidation_adjustment_lines"(
+CREATE TABLE "gl_consolidation_adjustment_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -12886,7 +12886,7 @@ CREATE INDEX "gl_consolidation_adjustment_lines_run_id_index" on "gl_consolidati
 CREATE INDEX "gl_consolidation_adjustment_lines_tenant_id_index" on "gl_consolidation_adjustment_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_consolidation_adjustments"(
+CREATE TABLE "gl_consolidation_adjustments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -12910,7 +12910,7 @@ CREATE INDEX "gl_consolidation_adjustments_run_id_index" on "gl_consolidation_ad
 CREATE INDEX "gl_consolidation_adjustments_tenant_id_index" on "gl_consolidation_adjustments"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_consolidation_fair_value_adjustments"(
+CREATE TABLE "gl_consolidation_fair_value_adjustments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "acquisition_id" varchar not null,
@@ -12934,7 +12934,7 @@ CREATE INDEX "gl_consolidation_fair_value_adjustments_acquisition_id_index" on "
 CREATE INDEX "gl_consolidation_fair_value_adjustments_tenant_id_index" on "gl_consolidation_fair_value_adjustments"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_consolidation_goodwill_impairments"(
+CREATE TABLE "gl_consolidation_goodwill_impairments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "acquisition_id" varchar not null,
@@ -12959,7 +12959,7 @@ CREATE UNIQUE INDEX "uq_gl_consolidation_goodwill_impairment" on "gl_consolidati
   "acquisition_id",
   "fiscal_year"
 );
-CREATE TABLE IF NOT EXISTS "gl_consolidation_groups"(
+CREATE TABLE "gl_consolidation_groups"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -12991,7 +12991,7 @@ CREATE TABLE IF NOT EXISTS "gl_consolidation_groups"(
 CREATE INDEX "gl_consolidation_groups_tenant_id_index" on "gl_consolidation_groups"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_consolidation_members"(
+CREATE TABLE "gl_consolidation_members"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar not null,
@@ -13025,7 +13025,7 @@ CREATE UNIQUE INDEX "uq_gl_consolidation_member" on "gl_consolidation_members"(
   "group_id",
   "member_tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_consolidation_run_balances"(
+CREATE TABLE "gl_consolidation_run_balances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -13061,7 +13061,7 @@ CREATE INDEX "gl_consolidation_run_balances_run_id_index" on "gl_consolidation_r
 CREATE INDEX "gl_consolidation_run_balances_tenant_id_index" on "gl_consolidation_run_balances"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_consolidation_runs"(
+CREATE TABLE "gl_consolidation_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar not null,
@@ -13104,7 +13104,7 @@ CREATE UNIQUE INDEX "uq_gl_consolidation_run_version" on "gl_consolidation_runs"
   "fiscal_period_id",
   "version"
 );
-CREATE TABLE IF NOT EXISTS "gl_default_posting_accounts"(
+CREATE TABLE "gl_default_posting_accounts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "role" varchar not null,
@@ -13125,7 +13125,7 @@ CREATE UNIQUE INDEX "uq_gl_default_posting_account_role" on "gl_default_posting_
   "tenant_id",
   "role"
 );
-CREATE TABLE IF NOT EXISTS "gl_fx_revaluations"(
+CREATE TABLE "gl_fx_revaluations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "revaluation_date" date not null,
@@ -13161,7 +13161,7 @@ CREATE UNIQUE INDEX "uq_gl_fx_revaluation" on "gl_fx_revaluations"(
   "currency",
   "account_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_intercompany_account_mappings"(
+CREATE TABLE "gl_intercompany_account_mappings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "relation_id" varchar not null,
@@ -13183,7 +13183,7 @@ CREATE INDEX "gl_intercompany_account_mappings_relation_id_index" on "gl_interco
 CREATE INDEX "gl_intercompany_account_mappings_tenant_id_index" on "gl_intercompany_account_mappings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_intercompany_relations"(
+CREATE TABLE "gl_intercompany_relations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar not null,
@@ -13212,7 +13212,7 @@ CREATE UNIQUE INDEX "uq_gl_intercompany_relation" on "gl_intercompany_relations"
   "entity_a_tenant_id",
   "entity_b_tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_intragroup_dividends"(
+CREATE TABLE "gl_intragroup_dividends"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar not null,
@@ -13237,7 +13237,7 @@ CREATE INDEX "gl_intragroup_dividends_group_id_index" on "gl_intragroup_dividend
 CREATE INDEX "gl_intragroup_dividends_tenant_id_index" on "gl_intragroup_dividends"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_intragroup_transactions"(
+CREATE TABLE "gl_intragroup_transactions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar not null,
@@ -13272,7 +13272,7 @@ CREATE INDEX "gl_intragroup_transactions_group_id_index" on "gl_intragroup_trans
 CREATE INDEX "gl_intragroup_transactions_tenant_id_index" on "gl_intragroup_transactions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_journal_number_sequences"(
+CREATE TABLE "gl_journal_number_sequences"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fiscal_year_id" varchar not null,
@@ -13289,7 +13289,7 @@ CREATE UNIQUE INDEX "uq_gl_journal_number_sequence" on "gl_journal_number_sequen
   "tenant_id",
   "fiscal_year_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_ledger_settings"(
+CREATE TABLE "gl_ledger_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "manual_journal_approval_required" tinyint(1) not null default('0'),
@@ -13309,7 +13309,7 @@ CREATE TABLE IF NOT EXISTS "gl_ledger_settings"(
 CREATE UNIQUE INDEX "gl_ledger_settings_tenant_id_unique" on "gl_ledger_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_period_close_tasks"(
+CREATE TABLE "gl_period_close_tasks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fiscal_period_id" varchar not null,
@@ -13335,7 +13335,7 @@ CREATE INDEX "gl_period_close_tasks_fiscal_period_id_index" on "gl_period_close_
 CREATE INDEX "gl_period_close_tasks_tenant_id_index" on "gl_period_close_tasks"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_recurring_journal_runs"(
+CREATE TABLE "gl_recurring_journal_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "recurring_journal_id" varchar not null,
@@ -13358,7 +13358,7 @@ CREATE UNIQUE INDEX "uq_gl_recurring_run_date" on "gl_recurring_journal_runs"(
   "recurring_journal_id",
   "run_date"
 );
-CREATE TABLE IF NOT EXISTS "gl_recurring_journals"(
+CREATE TABLE "gl_recurring_journals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -13385,7 +13385,7 @@ CREATE INDEX "gl_recurring_journals_next_run_date_index" on "gl_recurring_journa
 CREATE INDEX "gl_recurring_journals_tenant_id_index" on "gl_recurring_journals"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_statement_scheme_rows"(
+CREATE TABLE "gl_statement_scheme_rows"(
   "id" varchar not null,
   "tenant_id" varchar,
   "scheme_id" varchar not null,
@@ -13415,7 +13415,7 @@ CREATE UNIQUE INDEX "uq_gl_scheme_row_code" on "gl_statement_scheme_rows"(
   "scheme_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "gl_statement_schemes"(
+CREATE TABLE "gl_statement_schemes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -13433,7 +13433,7 @@ CREATE TABLE IF NOT EXISTS "gl_statement_schemes"(
 CREATE INDEX "gl_statement_schemes_tenant_id_index" on "gl_statement_schemes"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gl_swiss_statutory_notes"(
+CREATE TABLE "gl_swiss_statutory_notes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -13470,7 +13470,7 @@ CREATE UNIQUE INDEX "uq_gl_swiss_statutory_notes_tenant_fy" on "gl_swiss_statuto
 CREATE INDEX "goods_receipt_items_tenant_id_index" on "goods_receipt_items"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "goods_receipts"(
+CREATE TABLE "goods_receipts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -13493,7 +13493,7 @@ CREATE UNIQUE INDEX "goods_receipts_tenant_id_receipt_number_unique" on "goods_r
   "tenant_id",
   "receipt_number"
 );
-CREATE TABLE IF NOT EXISTS "health_expense_settings"(
+CREATE TABLE "health_expense_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "is_enabled" tinyint(1) not null default('0'),
@@ -13514,7 +13514,7 @@ CREATE TABLE IF NOT EXISTS "health_expense_settings"(
 CREATE UNIQUE INDEX "health_expense_settings_tenant_id_unique" on "health_expense_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "health_expenses"(
+CREATE TABLE "health_expenses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_type" varchar not null,
@@ -13553,7 +13553,7 @@ CREATE INDEX "health_expenses_tenant_id_payment_date_index" on "health_expenses"
   "tenant_id",
   "payment_date"
 );
-CREATE TABLE IF NOT EXISTS "hosp_kitchen_tickets"(
+CREATE TABLE "hosp_kitchen_tickets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "order_id" varchar not null,
@@ -13577,7 +13577,7 @@ CREATE INDEX "hosp_kitchen_tickets_tenant_id_station_status_index" on "hosp_kitc
   "station",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "hosp_order_items"(
+CREATE TABLE "hosp_order_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "order_id" varchar not null,
@@ -13608,7 +13608,7 @@ CREATE INDEX "hosp_order_items_tenant_id_order_id_index" on "hosp_order_items"(
   "tenant_id",
   "order_id"
 );
-CREATE TABLE IF NOT EXISTS "hosp_order_payments"(
+CREATE TABLE "hosp_order_payments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "order_id" varchar not null,
@@ -13631,7 +13631,7 @@ CREATE INDEX "hosp_order_payments_tenant_id_order_id_index" on "hosp_order_payme
   "tenant_id",
   "order_id"
 );
-CREATE TABLE IF NOT EXISTS "hosp_orders"(
+CREATE TABLE "hosp_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "table_id" varchar not null,
@@ -13660,7 +13660,7 @@ CREATE INDEX "hosp_orders_tenant_id_table_id_status_index" on "hosp_orders"(
   "table_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "hosp_reservations"(
+CREATE TABLE "hosp_reservations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "table_id" varchar,
@@ -13701,7 +13701,7 @@ CREATE INDEX "hosp_reservations_tenant_id_table_id_starts_at_index" on "hosp_res
   "table_id",
   "starts_at"
 );
-CREATE TABLE IF NOT EXISTS "hosp_rooms"(
+CREATE TABLE "hosp_rooms"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -13721,7 +13721,7 @@ CREATE INDEX "hosp_rooms_tenant_id_sort_order_index" on "hosp_rooms"(
   "tenant_id",
   "sort_order"
 );
-CREATE TABLE IF NOT EXISTS "hosp_tables"(
+CREATE TABLE "hosp_tables"(
   "id" varchar not null,
   "tenant_id" varchar,
   "room_id" varchar not null,
@@ -13751,7 +13751,7 @@ CREATE INDEX "hosp_tables_tenant_id_room_id_index" on "hosp_tables"(
   "tenant_id",
   "room_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_application_stage_events"(
+CREATE TABLE "hr_application_stage_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "job_application_id" varchar not null,
@@ -13773,7 +13773,7 @@ CREATE INDEX "hr_application_stage_events_tenant_id_job_application_id_index" on
   "tenant_id",
   "job_application_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_attendance_records"(
+CREATE TABLE "hr_attendance_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -13817,7 +13817,7 @@ CREATE UNIQUE INDEX "hr_attendance_records_tenant_id_employee_id_work_date_uniqu
 CREATE INDEX "hr_attendance_records_work_date_index" on "hr_attendance_records"(
   "work_date"
 );
-CREATE TABLE IF NOT EXISTS "hr_business_units"(
+CREATE TABLE "hr_business_units"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -13847,7 +13847,7 @@ CREATE UNIQUE INDEX "hr_business_units_tenant_id_code_unique" on "hr_business_un
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "hr_certifications"(
+CREATE TABLE "hr_certifications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -13892,7 +13892,7 @@ CREATE INDEX "hr_certifications_tenant_id_employee_id_idx" on "hr_certifications
   "tenant_id",
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_contract_salary_components"(
+CREATE TABLE "hr_contract_salary_components"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_id" varchar not null,
@@ -13916,7 +13916,7 @@ CREATE INDEX "hr_contract_salary_components_tenant_id_contract_id_index" on "hr_
   "tenant_id",
   "contract_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_cost_centers"(
+CREATE TABLE "hr_cost_centers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -13948,7 +13948,7 @@ CREATE UNIQUE INDEX "hr_cost_centers_tenant_id_code_unique" on "hr_cost_centers"
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "hr_departments"(
+CREATE TABLE "hr_departments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -13988,7 +13988,7 @@ CREATE UNIQUE INDEX "hr_departments_tenant_id_code_unique" on "hr_departments"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "hr_employee_documents"(
+CREATE TABLE "hr_employee_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -14027,7 +14027,7 @@ CREATE INDEX "hr_employee_documents_tenant_employee_index" on "hr_employee_docum
   "tenant_id",
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_employee_lifecycle_events"(
+CREATE TABLE "hr_employee_lifecycle_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -14074,7 +14074,7 @@ CREATE INDEX "hr_employee_lifecycle_events_tenant_id_employee_id_idx" on "hr_emp
 CREATE INDEX "hr_employee_lifecycle_events_workflow_instance_id_index" on "hr_employee_lifecycle_events"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_employee_skills"(
+CREATE TABLE "hr_employee_skills"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -14099,7 +14099,7 @@ CREATE UNIQUE INDEX "hr_employee_skills_tenant_id_employee_id_skill_id_unique" o
   "employee_id",
   "skill_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_employees"(
+CREATE TABLE "hr_employees"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -14196,7 +14196,7 @@ CREATE INDEX "hr_employees_work_email_index" on "hr_employees"("work_email");
 CREATE INDEX "hr_employees_workflow_instance_id_index" on "hr_employees"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_employment_contracts"(
+CREATE TABLE "hr_employment_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -14273,7 +14273,7 @@ CREATE UNIQUE INDEX "hr_employment_contracts_tenant_id_contract_number_unique" o
 CREATE INDEX "hr_employment_contracts_workflow_instance_id_index" on "hr_employment_contracts"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_holiday_calendars"(
+CREATE TABLE "hr_holiday_calendars"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -14310,7 +14310,7 @@ CREATE UNIQUE INDEX "hr_holiday_calendars_tenant_id_code_year_unique" on "hr_hol
 CREATE INDEX "hr_holiday_calendars_year_index" on "hr_holiday_calendars"(
   "year"
 );
-CREATE TABLE IF NOT EXISTS "hr_interview_notes"(
+CREATE TABLE "hr_interview_notes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "job_application_id" varchar not null,
@@ -14332,7 +14332,7 @@ CREATE INDEX "hr_interview_notes_tenant_id_job_application_id_index" on "hr_inte
   "tenant_id",
   "job_application_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_job_applications"(
+CREATE TABLE "hr_job_applications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "job_posting_id" varchar not null,
@@ -14368,7 +14368,7 @@ CREATE INDEX "hr_job_applications_tenant_id_retention_until_index" on "hr_job_ap
   "tenant_id",
   "retention_until"
 );
-CREATE TABLE IF NOT EXISTS "hr_job_grades"(
+CREATE TABLE "hr_job_grades"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -14396,7 +14396,7 @@ CREATE UNIQUE INDEX "hr_job_grades_tenant_id_code_unique" on "hr_job_grades"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "hr_job_postings"(
+CREATE TABLE "hr_job_postings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "title" varchar not null,
@@ -14423,7 +14423,7 @@ CREATE INDEX "hr_job_postings_tenant_id_status_index" on "hr_job_postings"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "hr_leave_accrual_policies"(
+CREATE TABLE "hr_leave_accrual_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "leave_type_id" varchar not null,
@@ -14453,7 +14453,7 @@ CREATE UNIQUE INDEX "hr_leave_accrual_policies_tenant_id_code_unique" on "hr_lea
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "hr_leave_accrual_postings"(
+CREATE TABLE "hr_leave_accrual_postings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "leave_balance_id" varchar not null,
@@ -14478,7 +14478,7 @@ CREATE INDEX "hr_leave_accrual_postings_tenant_id_period_index" on "hr_leave_acc
   "tenant_id",
   "period"
 );
-CREATE TABLE IF NOT EXISTS "hr_leave_balances"(
+CREATE TABLE "hr_leave_balances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -14515,7 +14515,7 @@ CREATE UNIQUE INDEX "hr_leave_balances_tenant_id_employee_id_leave_type_id_fisca
   "leave_type_id",
   "fiscal_year"
 );
-CREATE TABLE IF NOT EXISTS "hr_leave_requests"(
+CREATE TABLE "hr_leave_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -14566,7 +14566,7 @@ CREATE UNIQUE INDEX "hr_leave_requests_tenant_id_request_number_unique" on "hr_l
 CREATE INDEX "hr_leave_requests_workflow_instance_id_index" on "hr_leave_requests"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_leave_types"(
+CREATE TABLE "hr_leave_types"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -14598,7 +14598,7 @@ CREATE UNIQUE INDEX "hr_leave_types_tenant_id_code_unique" on "hr_leave_types"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "hr_onboarding_checklists"(
+CREATE TABLE "hr_onboarding_checklists"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -14621,7 +14621,7 @@ CREATE INDEX "hr_onboarding_checklists_tenant_id_employee_id_index" on "hr_onboa
   "tenant_id",
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_onboarding_tasks"(
+CREATE TABLE "hr_onboarding_tasks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "onboarding_checklist_id" varchar not null,
@@ -14645,7 +14645,7 @@ CREATE INDEX "hr_onboarding_tasks_tenant_id_onboarding_checklist_id_index" on "h
   "tenant_id",
   "onboarding_checklist_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_onboarding_templates"(
+CREATE TABLE "hr_onboarding_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -14664,7 +14664,7 @@ CREATE UNIQUE INDEX "hr_onboarding_templates_tenant_id_name_unique" on "hr_onboa
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "hr_overtime_rules"(
+CREATE TABLE "hr_overtime_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -14691,7 +14691,7 @@ CREATE UNIQUE INDEX "hr_overtime_rules_tenant_id_code_unique" on "hr_overtime_ru
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "hr_performance_reviews"(
+CREATE TABLE "hr_performance_reviews"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -14749,7 +14749,7 @@ CREATE UNIQUE INDEX "hr_performance_reviews_tenant_id_review_number_unique" on "
 CREATE INDEX "hr_performance_reviews_workflow_instance_id_index" on "hr_performance_reviews"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_pipeline_stages"(
+CREATE TABLE "hr_pipeline_stages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -14768,7 +14768,7 @@ CREATE UNIQUE INDEX "hr_pipeline_stages_tenant_id_name_unique" on "hr_pipeline_s
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "hr_positions"(
+CREATE TABLE "hr_positions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -14807,7 +14807,7 @@ CREATE UNIQUE INDEX "hr_positions_tenant_id_code_unique" on "hr_positions"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "hr_recruiting_settings"(
+CREATE TABLE "hr_recruiting_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "retention_days" integer not null default('180'),
@@ -14823,7 +14823,7 @@ CREATE TABLE IF NOT EXISTS "hr_recruiting_settings"(
 CREATE UNIQUE INDEX "hr_recruiting_settings_tenant_id_unique" on "hr_recruiting_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_shift_exceptions"(
+CREATE TABLE "hr_shift_exceptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "exception_date" date not null,
@@ -14847,7 +14847,7 @@ CREATE INDEX "hr_shift_exceptions_tenant_id_exception_date_index" on "hr_shift_e
   "tenant_id",
   "exception_date"
 );
-CREATE TABLE IF NOT EXISTS "hr_shift_publications"(
+CREATE TABLE "hr_shift_publications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "period_from" date not null,
@@ -14873,7 +14873,7 @@ CREATE INDEX "hr_shift_publications_tenant_id_published_at_index" on "hr_shift_p
   "tenant_id",
   "published_at"
 );
-CREATE TABLE IF NOT EXISTS "hr_shift_sequence_assignments"(
+CREATE TABLE "hr_shift_sequence_assignments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -14897,7 +14897,7 @@ CREATE INDEX "hr_shift_sequence_assignments_tenant_id_employee_id_start_date_ind
   "employee_id",
   "start_date"
 );
-CREATE TABLE IF NOT EXISTS "hr_shift_sequences"(
+CREATE TABLE "hr_shift_sequences"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -14918,7 +14918,7 @@ CREATE UNIQUE INDEX "hr_shift_sequences_tenant_id_name_unique" on "hr_shift_sequ
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "hr_shift_types"(
+CREATE TABLE "hr_shift_types"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -14943,7 +14943,7 @@ CREATE UNIQUE INDEX "hr_shift_types_tenant_id_code_unique" on "hr_shift_types"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "hr_shifts"(
+CREATE TABLE "hr_shifts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -14981,7 +14981,7 @@ CREATE INDEX "hr_shifts_tenant_id_work_date_status_index" on "hr_shifts"(
   "work_date",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "hr_skills"(
+CREATE TABLE "hr_skills"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -15005,7 +15005,7 @@ CREATE UNIQUE INDEX "hr_skills_tenant_id_code_unique" on "hr_skills"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "hr_staffing_needs"(
+CREATE TABLE "hr_staffing_needs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "department_id" varchar not null,
@@ -15030,7 +15030,7 @@ CREATE INDEX "hr_staffing_needs_tenant_id_department_id_day_kind_index" on "hr_s
   "department_id",
   "day_kind"
 );
-CREATE TABLE IF NOT EXISTS "hr_teams"(
+CREATE TABLE "hr_teams"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -15059,7 +15059,7 @@ CREATE UNIQUE INDEX "hr_teams_tenant_id_code_unique" on "hr_teams"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "hr_time_period_closings"(
+CREATE TABLE "hr_time_period_closings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -15086,7 +15086,7 @@ CREATE UNIQUE INDEX "hr_time_period_closings_tenant_id_year_month_unique" on "hr
   "year",
   "month"
 );
-CREATE TABLE IF NOT EXISTS "hr_timesheets"(
+CREATE TABLE "hr_timesheets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -15136,7 +15136,7 @@ CREATE INDEX "hr_timesheets_work_date_index" on "hr_timesheets"("work_date");
 CREATE INDEX "hr_timesheets_workflow_instance_id_index" on "hr_timesheets"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_training_courses"(
+CREATE TABLE "hr_training_courses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -15171,7 +15171,7 @@ CREATE UNIQUE INDEX "hr_training_courses_tenant_id_course_code_unique" on "hr_tr
   "tenant_id",
   "course_code"
 );
-CREATE TABLE IF NOT EXISTS "hr_training_records"(
+CREATE TABLE "hr_training_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -15216,7 +15216,7 @@ CREATE UNIQUE INDEX "hr_training_records_tenant_id_enrollment_number_unique" on 
 CREATE INDEX "hr_training_records_workflow_instance_id_index" on "hr_training_records"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "intercompany_documents"(
+CREATE TABLE "intercompany_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "transaction_id" varchar not null,
@@ -15256,7 +15256,7 @@ CREATE UNIQUE INDEX "uq_ic_document_number" on "intercompany_documents"(
   "document_type",
   "document_number"
 );
-CREATE TABLE IF NOT EXISTS "intercompany_funding"(
+CREATE TABLE "intercompany_funding"(
   "id" varchar not null,
   "tenant_id" varchar,
   "cash_pool_id" varchar,
@@ -15293,7 +15293,7 @@ CREATE INDEX "intercompany_funding_tenant_id_index" on "intercompany_funding"(
 CREATE INDEX "intercompany_funding_transfer_date_index" on "intercompany_funding"(
   "transfer_date"
 );
-CREATE TABLE IF NOT EXISTS "intercompany_transactions"(
+CREATE TABLE "intercompany_transactions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "seller_company_id" varchar not null,
@@ -15329,7 +15329,7 @@ CREATE INDEX "intercompany_transactions_tenant_id_index" on "intercompany_transa
 CREATE INDEX "intercompany_transactions_transaction_date_index" on "intercompany_transactions"(
   "transaction_date"
 );
-CREATE TABLE IF NOT EXISTS "interest_schedules"(
+CREATE TABLE "interest_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "loan_agreement_id" varchar not null,
@@ -15362,7 +15362,7 @@ CREATE INDEX "interest_schedules_payment_line_id_index" on "interest_schedules"(
 CREATE INDEX "interest_schedules_tenant_id_index" on "interest_schedules"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "intrastat_declaration_lines"(
+CREATE TABLE "intrastat_declaration_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "declaration_id" varchar not null,
@@ -15418,7 +15418,7 @@ CREATE INDEX "intrastat_declaration_lines_tenant_id_declaration_id_index" on "in
   "tenant_id",
   "declaration_id"
 );
-CREATE TABLE IF NOT EXISTS "intrastat_declarations"(
+CREATE TABLE "intrastat_declarations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "flow" varchar not null,
@@ -15461,7 +15461,7 @@ CREATE UNIQUE INDEX "intrastat_declarations_tenant_id_reference_number_unique" o
   "tenant_id",
   "reference_number"
 );
-CREATE TABLE IF NOT EXISTS "intrastat_product_profiles"(
+CREATE TABLE "intrastat_product_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_id" varchar not null,
@@ -15486,7 +15486,7 @@ CREATE UNIQUE INDEX "intrastat_product_profiles_tenant_id_product_id_unique" on 
   "tenant_id",
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_adjustments"(
+CREATE TABLE "inventory_adjustments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -15519,7 +15519,7 @@ CREATE UNIQUE INDEX "uq_inv_adj_num" on "inventory_adjustments"(
   "tenant_id",
   "adjustment_number"
 );
-CREATE TABLE IF NOT EXISTS "inventory_audit_entries"(
+CREATE TABLE "inventory_audit_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -15559,7 +15559,7 @@ CREATE INDEX "inventory_audit_entries_movement_id_index" on "inventory_audit_ent
 CREATE INDEX "inventory_audit_entries_tenant_id_index" on "inventory_audit_entries"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_book_exports"(
+CREATE TABLE "inventory_book_exports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -15595,7 +15595,7 @@ CREATE INDEX "inventory_book_exports_company_id_index" on "inventory_book_export
 CREATE INDEX "inventory_book_exports_tenant_id_index" on "inventory_book_exports"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_cost_layer_consumptions"(
+CREATE TABLE "inventory_cost_layer_consumptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -15631,7 +15631,7 @@ CREATE INDEX "inventory_cost_layer_consumptions_stock_item_id_index" on "invento
 CREATE INDEX "inventory_cost_layer_consumptions_tenant_id_index" on "inventory_cost_layer_consumptions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_cost_layers"(
+CREATE TABLE "inventory_cost_layers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -15684,7 +15684,7 @@ CREATE INDEX "inventory_cost_layers_tenant_id_index" on "inventory_cost_layers"(
 CREATE INDEX "inventory_cost_layers_warehouse_id_index" on "inventory_cost_layers"(
   "warehouse_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_count_lines"(
+CREATE TABLE "inventory_count_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "inventory_count_session_id" varchar not null,
@@ -15721,7 +15721,7 @@ CREATE TABLE IF NOT EXISTS "inventory_count_lines"(
 CREATE INDEX "inventory_count_lines_tenant_id_index" on "inventory_count_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_count_sessions"(
+CREATE TABLE "inventory_count_sessions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -15775,7 +15775,7 @@ CREATE UNIQUE INDEX "uq_inv_count_session" on "inventory_count_sessions"(
   "tenant_id",
   "session_number"
 );
-CREATE TABLE IF NOT EXISTS "inventory_movement_type_translations"(
+CREATE TABLE "inventory_movement_type_translations"(
   "id" integer primary key autoincrement not null,
   "movement_type_id" varchar not null,
   "locale" varchar not null,
@@ -15800,7 +15800,7 @@ CREATE INDEX "inventory_movement_type_translations_locale_index" on "inventory_m
 CREATE INDEX "inventory_movement_type_translations_tenant_id_index" on "inventory_movement_type_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_movement_types"(
+CREATE TABLE "inventory_movement_types"(
   "id" varchar not null,
   "code" varchar not null,
   "direction" varchar not null,
@@ -15821,7 +15821,7 @@ CREATE UNIQUE INDEX "inventory_movement_types_code_unique" on "inventory_movemen
 CREATE INDEX "inventory_movement_types_tenant_id_index" on "inventory_movement_types"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_revaluations"(
+CREATE TABLE "inventory_revaluations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -15853,7 +15853,7 @@ CREATE INDEX "inventory_revaluations_company_id_index" on "inventory_revaluation
 CREATE INDEX "inventory_revaluations_tenant_id_index" on "inventory_revaluations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "invoice_credit_applications"(
+CREATE TABLE "invoice_credit_applications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "credit_note_id" varchar not null,
@@ -15880,7 +15880,7 @@ CREATE INDEX "invoice_credit_applications_tenant_id_credit_note_id_idx" on "invo
   "tenant_id",
   "credit_note_id"
 );
-CREATE TABLE IF NOT EXISTS "invoice_installments"(
+CREATE TABLE "invoice_installments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar not null,
@@ -15905,7 +15905,7 @@ CREATE INDEX "invoice_installments_tenant_id_due_date_index" on "invoice_install
   "tenant_id",
   "due_date"
 );
-CREATE TABLE IF NOT EXISTS "invoice_items"(
+CREATE TABLE "invoice_items"(
   "id" varchar not null,
   "invoice_id" varchar not null,
   "product_id" varchar,
@@ -15966,7 +15966,7 @@ CREATE INDEX "invoice_qr_bill_data_tenant_id_index" on "invoice_qr_bill_data"(
 CREATE INDEX "invoice_sdi_metadata_tenant_id_index" on "invoice_sdi_metadata"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "invoice_service_reports"(
+CREATE TABLE "invoice_service_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar not null,
@@ -15993,7 +15993,7 @@ CREATE UNIQUE INDEX "invoice_service_reports_tenant_id_service_report_id_unique"
   "tenant_id",
   "service_report_id"
 );
-CREATE TABLE IF NOT EXISTS "invoices"(
+CREATE TABLE "invoices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -16159,7 +16159,7 @@ CREATE INDEX "invoices_tenant_id_payment_status_index" on "invoices"(
   "tenant_id",
   "payment_status"
 );
-CREATE TABLE IF NOT EXISTS "journal_batches"(
+CREATE TABLE "journal_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -16190,7 +16190,7 @@ CREATE UNIQUE INDEX "uq_batch_number" on "journal_batches"(
   "company_id",
   "batch_number"
 );
-CREATE TABLE IF NOT EXISTS "journal_entries"(
+CREATE TABLE "journal_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -16278,7 +16278,7 @@ CREATE UNIQUE INDEX "uq_gl_journal_number" on "journal_entries"(
   "fiscal_year_id",
   "journal_number"
 );
-CREATE TABLE IF NOT EXISTS "journal_lines"(
+CREATE TABLE "journal_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "journal_entry_id" varchar not null,
@@ -16336,7 +16336,7 @@ CREATE INDEX "journal_lines_profit_center_id_index" on "journal_lines"(
 );
 CREATE INDEX "journal_lines_project_id_index" on "journal_lines"("project_id");
 CREATE INDEX "journal_lines_tenant_id_index" on "journal_lines"("tenant_id");
-CREATE TABLE IF NOT EXISTS "landed_cost_allocations"(
+CREATE TABLE "landed_cost_allocations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "landed_cost_document_id" varchar not null,
@@ -16373,7 +16373,7 @@ CREATE INDEX "landed_cost_allocations_stock_item_id_index" on "landed_cost_alloc
 CREATE INDEX "landed_cost_allocations_tenant_id_index" on "landed_cost_allocations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "landed_cost_document_receipts"(
+CREATE TABLE "landed_cost_document_receipts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "landed_cost_document_id" varchar not null,
@@ -16397,7 +16397,7 @@ CREATE UNIQUE INDEX "uq_landed_cost_receipt" on "landed_cost_document_receipts"(
   "landed_cost_document_id",
   "purchase_receipt_id"
 );
-CREATE TABLE IF NOT EXISTS "landed_cost_documents"(
+CREATE TABLE "landed_cost_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -16446,7 +16446,7 @@ CREATE UNIQUE INDEX "uq_landed_cost_number" on "landed_cost_documents"(
   "tenant_id",
   "number"
 );
-CREATE TABLE IF NOT EXISTS "leave_balances"(
+CREATE TABLE "leave_balances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -16471,7 +16471,7 @@ CREATE UNIQUE INDEX "leave_balances_tenant_id_user_id_year_unique" on "leave_bal
   "year"
 );
 CREATE INDEX "leave_balances_year_index" on "leave_balances"("year");
-CREATE TABLE IF NOT EXISTS "leave_requests"(
+CREATE TABLE "leave_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -16499,7 +16499,7 @@ CREATE INDEX "leave_requests_tenant_id_user_id_idx" on "leave_requests"(
   "user_id"
 );
 CREATE INDEX "leave_requests_type_index" on "leave_requests"("type");
-CREATE TABLE IF NOT EXISTS "legacy_ledger_migration_log"(
+CREATE TABLE "legacy_ledger_migration_log"(
   "id" varchar not null,
   "tenant_id" varchar,
   "general_ledger_entry_id" varchar not null,
@@ -16533,7 +16533,7 @@ CREATE INDEX "legacy_ledger_migration_log_status_index" on "legacy_ledger_migrat
 CREATE INDEX "legacy_ledger_migration_log_tenant_id_index" on "legacy_ledger_migration_log"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "legal_cases"(
+CREATE TABLE "legal_cases"(
   "id" varchar not null,
   "tenant_id" varchar,
   "client_id" varchar not null,
@@ -16562,7 +16562,7 @@ CREATE UNIQUE INDEX "legal_cases_tenant_id_case_number_unique" on "legal_cases"(
   "tenant_id",
   "case_number"
 );
-CREATE TABLE IF NOT EXISTS "letters_of_credit"(
+CREATE TABLE "letters_of_credit"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -16602,7 +16602,7 @@ CREATE UNIQUE INDEX "uq_tenant_lc_ref" on "letters_of_credit"(
   "tenant_id",
   "lc_reference"
 );
-CREATE TABLE IF NOT EXISTS "loan_agreements"(
+CREATE TABLE "loan_agreements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -16647,7 +16647,7 @@ CREATE UNIQUE INDEX "uq_tenant_loan_ref" on "loan_agreements"(
   "tenant_id",
   "loan_reference"
 );
-CREATE TABLE IF NOT EXISTS "loan_drawdowns"(
+CREATE TABLE "loan_drawdowns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "loan_agreement_id" varchar not null,
@@ -16680,7 +16680,7 @@ CREATE INDEX "loan_drawdowns_tenant_id_index" on "loan_drawdowns"("tenant_id");
 CREATE INDEX "lookup_categories_tenant_id_index" on "lookup_categories"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "lookup_item_translations"(
+CREATE TABLE "lookup_item_translations"(
   "id" integer primary key autoincrement not null,
   "tenant_id" varchar,
   "lookup_item_id" varchar not null,
@@ -16705,7 +16705,7 @@ CREATE UNIQUE INDEX "lookup_item_translations_tenant_id_lookup_item_id_locale_un
   "lookup_item_id",
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "lookup_items"(
+CREATE TABLE "lookup_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "category_id" varchar not null,
@@ -16731,7 +16731,7 @@ CREATE UNIQUE INDEX "lookup_items_tenant_id_category_id_code_unique" on "lookup_
   "code"
 );
 CREATE INDEX "lookup_items_tenant_id_index" on "lookup_items"("tenant_id");
-CREATE TABLE IF NOT EXISTS "loyalty_cards"(
+CREATE TABLE "loyalty_cards"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -16755,7 +16755,7 @@ CREATE UNIQUE INDEX "loyalty_cards_tenant_id_card_number_unique" on "loyalty_car
   "tenant_id",
   "card_number"
 );
-CREATE TABLE IF NOT EXISTS "loyalty_transactions"(
+CREATE TABLE "loyalty_transactions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "loyalty_card_id" varchar not null,
@@ -16782,7 +16782,7 @@ CREATE INDEX "loyalty_transactions_loyalty_card_id_created_at_index" on "loyalty
 CREATE INDEX "loyalty_transactions_tenant_id_index" on "loyalty_transactions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_accounting_settings"(
+CREATE TABLE "mfg_accounting_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "raw_material_account_code" varchar,
@@ -16807,7 +16807,7 @@ CREATE TABLE IF NOT EXISTS "mfg_accounting_settings"(
 CREATE UNIQUE INDEX "mfg_accounting_settings_tenant_id_unique" on "mfg_accounting_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_bom_components"(
+CREATE TABLE "mfg_bom_components"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bom_id" varchar not null,
@@ -16845,7 +16845,7 @@ CREATE INDEX "mfg_bom_components_component_item_id_index" on "mfg_bom_components
 CREATE INDEX "mfg_bom_components_tenant_id_index" on "mfg_bom_components"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_boms"(
+CREATE TABLE "mfg_boms"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bom_number" varchar not null,
@@ -16889,7 +16889,7 @@ CREATE UNIQUE INDEX "mfg_boms_tenant_id_bom_number_revision_unique" on "mfg_boms
   "revision"
 );
 CREATE INDEX "mfg_boms_tenant_id_index" on "mfg_boms"("tenant_id");
-CREATE TABLE IF NOT EXISTS "mfg_demand_forecasts"(
+CREATE TABLE "mfg_demand_forecasts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mfg_item_id" varchar not null,
@@ -16912,7 +16912,7 @@ CREATE INDEX "mfg_demand_forecasts_tenant_id_mfg_item_id_forecast_date_index" on
   "mfg_item_id",
   "forecast_date"
 );
-CREATE TABLE IF NOT EXISTS "mfg_engineering_change_orders"(
+CREATE TABLE "mfg_engineering_change_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "eco_number" varchar not null,
@@ -16959,7 +16959,7 @@ CREATE UNIQUE INDEX "mfg_engineering_change_orders_tenant_id_eco_number_unique" 
 CREATE INDEX "mfg_engineering_change_orders_tenant_id_index" on "mfg_engineering_change_orders"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_items"(
+CREATE TABLE "mfg_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "item_code" varchar not null,
@@ -17012,7 +17012,7 @@ CREATE UNIQUE INDEX "mfg_items_tenant_id_item_code_unique" on "mfg_items"(
   "tenant_id",
   "item_code"
 );
-CREATE TABLE IF NOT EXISTS "mfg_labor_time_logs"(
+CREATE TABLE "mfg_labor_time_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "execution_id" varchar not null,
@@ -17040,7 +17040,7 @@ CREATE INDEX "mfg_labor_time_logs_operator_id_index" on "mfg_labor_time_logs"(
 CREATE INDEX "mfg_labor_time_logs_tenant_id_index" on "mfg_labor_time_logs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_machine_centers"(
+CREATE TABLE "mfg_machine_centers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "machine_code" varchar not null,
@@ -17096,7 +17096,7 @@ CREATE UNIQUE INDEX "mfg_machine_centers_tenant_id_machine_code_unique" on "mfg_
 CREATE INDEX "mfg_machine_centers_work_center_id_index" on "mfg_machine_centers"(
   "work_center_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_machine_logs"(
+CREATE TABLE "mfg_machine_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "execution_id" varchar not null,
@@ -17125,7 +17125,7 @@ CREATE INDEX "mfg_machine_logs_machine_id_index" on "mfg_machine_logs"(
 CREATE INDEX "mfg_machine_logs_tenant_id_index" on "mfg_machine_logs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_material_movements"(
+CREATE TABLE "mfg_material_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "production_order_id" varchar not null,
@@ -17172,7 +17172,7 @@ CREATE INDEX "mfg_material_movements_subcontract_order_id_index" on "mfg_materia
 CREATE INDEX "mfg_material_movements_tenant_id_index" on "mfg_material_movements"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mes_command_receipts"(
+CREATE TABLE "mfg_mes_command_receipts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "idempotency_key" varchar not null,
@@ -17196,7 +17196,7 @@ CREATE UNIQUE INDEX "mfg_mes_receipts_key_unique" on "mfg_mes_command_receipts"(
   "tenant_id",
   "idempotency_key"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mes_material_consumptions"(
+CREATE TABLE "mfg_mes_material_consumptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "phase_id" varchar not null,
@@ -17235,7 +17235,7 @@ CREATE INDEX "mfg_mes_material_consumptions_production_order_line_id_index" on "
 CREATE INDEX "mfg_mes_material_consumptions_tenant_id_index" on "mfg_mes_material_consumptions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mes_phases"(
+CREATE TABLE "mfg_mes_phases"(
   "id" varchar not null,
   "tenant_id" varchar,
   "production_order_id" varchar not null,
@@ -17283,7 +17283,7 @@ CREATE INDEX "mfg_mes_phases_tenant_id_index" on "mfg_mes_phases"("tenant_id");
 CREATE INDEX "mfg_mes_phases_work_center_id_index" on "mfg_mes_phases"(
   "work_center_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mes_production_declarations"(
+CREATE TABLE "mfg_mes_production_declarations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "phase_id" varchar not null,
@@ -17308,7 +17308,7 @@ CREATE UNIQUE INDEX "mfg_mes_declarations_key_unique" on "mfg_mes_production_dec
 CREATE INDEX "mfg_mes_production_declarations_tenant_id_index" on "mfg_mes_production_declarations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mes_scrap_declarations"(
+CREATE TABLE "mfg_mes_scrap_declarations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "phase_id" varchar not null,
@@ -17331,7 +17331,7 @@ CREATE INDEX "mfg_mes_scrap_declarations_phase_id_index" on "mfg_mes_scrap_decla
 CREATE INDEX "mfg_mes_scrap_declarations_tenant_id_index" on "mfg_mes_scrap_declarations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mes_time_logs"(
+CREATE TABLE "mfg_mes_time_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "phase_id" varchar not null,
@@ -17360,7 +17360,7 @@ CREATE INDEX "mfg_mes_time_logs_operator_id_index" on "mfg_mes_time_logs"(
 CREATE INDEX "mfg_mes_time_logs_tenant_id_index" on "mfg_mes_time_logs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mrp_peggings"(
+CREATE TABLE "mfg_mrp_peggings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "planned_order_id" varchar not null,
@@ -17388,7 +17388,7 @@ CREATE INDEX "mfg_mrp_peggings_planned_order_id_index" on "mfg_mrp_peggings"(
 CREATE INDEX "mfg_mrp_peggings_tenant_id_index" on "mfg_mrp_peggings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mrp_planned_orders"(
+CREATE TABLE "mfg_mrp_planned_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "planned_order_number" varchar not null,
@@ -17449,7 +17449,7 @@ CREATE UNIQUE INDEX "mfg_mrp_planned_orders_tenant_id_planned_order_number_uniqu
   "tenant_id",
   "planned_order_number"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mrp_runs"(
+CREATE TABLE "mfg_mrp_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_number" varchar not null,
@@ -17480,7 +17480,7 @@ CREATE UNIQUE INDEX "mfg_mrp_runs_tenant_id_run_number_unique" on "mfg_mrp_runs"
   "tenant_id",
   "run_number"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mrp_shortages"(
+CREATE TABLE "mfg_mrp_shortages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mrp_run_id" varchar not null,
@@ -17510,7 +17510,7 @@ CREATE INDEX "mfg_mrp_shortages_mrp_run_id_index" on "mfg_mrp_shortages"(
 CREATE INDEX "mfg_mrp_shortages_tenant_id_index" on "mfg_mrp_shortages"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_operation_confirmations"(
+CREATE TABLE "mfg_operation_confirmations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "confirmation_number" varchar not null,
@@ -17556,7 +17556,7 @@ CREATE UNIQUE INDEX "mfg_operation_confirmations_tenant_id_confirmation_number_u
 CREATE INDEX "mfg_operation_confirmations_tenant_id_index" on "mfg_operation_confirmations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_production_costs"(
+CREATE TABLE "mfg_production_costs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "production_order_id" varchar not null,
@@ -17590,7 +17590,7 @@ CREATE INDEX "mfg_production_costs_production_order_id_index" on "mfg_production
 CREATE INDEX "mfg_production_costs_tenant_id_index" on "mfg_production_costs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_production_order_lines"(
+CREATE TABLE "mfg_production_order_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "production_order_id" varchar not null,
@@ -17631,7 +17631,7 @@ CREATE INDEX "mfg_production_order_lines_production_order_id_index" on "mfg_prod
 CREATE INDEX "mfg_production_order_lines_tenant_id_index" on "mfg_production_order_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_production_order_operations"(
+CREATE TABLE "mfg_production_order_operations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "production_order_id" varchar not null,
@@ -17687,7 +17687,7 @@ CREATE INDEX "mfg_production_order_operations_tenant_id_index" on "mfg_productio
 CREATE INDEX "mfg_production_order_operations_work_center_id_index" on "mfg_production_order_operations"(
   "work_center_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_production_orders"(
+CREATE TABLE "mfg_production_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "order_number" varchar not null,
@@ -17772,7 +17772,7 @@ CREATE UNIQUE INDEX "mfg_production_orders_tenant_id_order_number_unique" on "mf
   "tenant_id",
   "order_number"
 );
-CREATE TABLE IF NOT EXISTS "mfg_production_versions"(
+CREATE TABLE "mfg_production_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "version_code" varchar not null,
@@ -17815,7 +17815,7 @@ CREATE UNIQUE INDEX "mfg_production_versions_tenant_id_mfg_item_id_version_code_
 CREATE INDEX "mfg_production_versions_version_code_index" on "mfg_production_versions"(
   "version_code"
 );
-CREATE TABLE IF NOT EXISTS "mfg_quality_characteristics"(
+CREATE TABLE "mfg_quality_characteristics"(
   "id" varchar not null,
   "tenant_id" varchar,
   "quality_plan_id" varchar not null,
@@ -17841,7 +17841,7 @@ CREATE INDEX "mfg_quality_characteristics_quality_plan_id_index" on "mfg_quality
 CREATE INDEX "mfg_quality_characteristics_tenant_id_index" on "mfg_quality_characteristics"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_quality_inspections"(
+CREATE TABLE "mfg_quality_inspections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "inspection_number" varchar not null,
@@ -17896,7 +17896,7 @@ CREATE UNIQUE INDEX "mfg_quality_inspections_tenant_id_inspection_number_unique"
   "tenant_id",
   "inspection_number"
 );
-CREATE TABLE IF NOT EXISTS "mfg_quality_non_conformances"(
+CREATE TABLE "mfg_quality_non_conformances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "nc_number" varchar not null,
@@ -17947,7 +17947,7 @@ CREATE UNIQUE INDEX "mfg_quality_non_conformances_tenant_id_nc_number_unique" on
   "tenant_id",
   "nc_number"
 );
-CREATE TABLE IF NOT EXISTS "mfg_quality_plans"(
+CREATE TABLE "mfg_quality_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "plan_code" varchar not null,
@@ -17984,7 +17984,7 @@ CREATE UNIQUE INDEX "mfg_quality_plans_tenant_id_plan_code_unique" on "mfg_quali
   "tenant_id",
   "plan_code"
 );
-CREATE TABLE IF NOT EXISTS "mfg_routings"(
+CREATE TABLE "mfg_routings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "routing_number" varchar not null,
@@ -18016,7 +18016,7 @@ CREATE UNIQUE INDEX "mfg_routings_tenant_id_routing_number_revision_unique" on "
   "routing_number",
   "revision"
 );
-CREATE TABLE IF NOT EXISTS "mfg_shop_floor_executions"(
+CREATE TABLE "mfg_shop_floor_executions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "execution_number" varchar not null,
@@ -18070,7 +18070,7 @@ CREATE INDEX "mfg_shop_floor_executions_tenant_id_index" on "mfg_shop_floor_exec
 CREATE INDEX "mfg_shop_floor_executions_work_center_id_index" on "mfg_shop_floor_executions"(
   "work_center_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_subcontract_order_lines"(
+CREATE TABLE "mfg_subcontract_order_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subcontract_order_id" varchar not null,
@@ -18097,7 +18097,7 @@ CREATE INDEX "mfg_subcontract_order_lines_subcontract_order_id_index" on "mfg_su
 CREATE INDEX "mfg_subcontract_order_lines_tenant_id_index" on "mfg_subcontract_order_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_subcontract_orders"(
+CREATE TABLE "mfg_subcontract_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subcontract_number" varchar not null,
@@ -18143,7 +18143,7 @@ CREATE UNIQUE INDEX "mfg_subcontract_orders_tenant_id_subcontract_number_unique"
   "tenant_id",
   "subcontract_number"
 );
-CREATE TABLE IF NOT EXISTS "mfg_work_center_capacities"(
+CREATE TABLE "mfg_work_center_capacities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "work_center_id" varchar not null,
@@ -18175,7 +18175,7 @@ CREATE UNIQUE INDEX "mfg_work_center_capacities_tenant_id_work_center_id_calenda
 CREATE INDEX "mfg_work_center_capacities_work_center_id_index" on "mfg_work_center_capacities"(
   "work_center_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_work_center_shifts"(
+CREATE TABLE "mfg_work_center_shifts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "work_center_id" varchar not null,
@@ -18198,7 +18198,7 @@ CREATE UNIQUE INDEX "mfg_work_center_shifts_tenant_id_work_center_id_weekday_uni
   "work_center_id",
   "weekday"
 );
-CREATE TABLE IF NOT EXISTS "mfg_work_centers"(
+CREATE TABLE "mfg_work_centers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "work_center_code" varchar not null,
@@ -18245,7 +18245,7 @@ CREATE UNIQUE INDEX "mfg_work_centers_tenant_id_work_center_code_unique" on "mfg
 CREATE INDEX "mfg_work_centers_work_center_code_index" on "mfg_work_centers"(
   "work_center_code"
 );
-CREATE TABLE IF NOT EXISTS "mobile_device_sessions"(
+CREATE TABLE "mobile_device_sessions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -18286,7 +18286,7 @@ CREATE INDEX "mobile_device_sessions_user_id_is_revoked_index" on "mobile_device
   "user_id",
   "is_revoked"
 );
-CREATE TABLE IF NOT EXISTS "mobile_offline_cache_manifests"(
+CREATE TABLE "mobile_offline_cache_manifests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mobile_device_session_id" varchar not null,
@@ -18308,7 +18308,7 @@ CREATE UNIQUE INDEX "mobile_cache_manifest_unique" on "mobile_offline_cache_mani
   "mobile_device_session_id",
   "entity_name"
 );
-CREATE TABLE IF NOT EXISTS "notification_type_translations"(
+CREATE TABLE "notification_type_translations"(
   "id" integer primary key autoincrement not null,
   "notification_type_id" varchar not null,
   "locale" varchar not null,
@@ -18333,7 +18333,7 @@ CREATE INDEX "notification_type_translations_locale_index" on "notification_type
 CREATE INDEX "notification_type_translations_tenant_id_index" on "notification_type_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "notification_types"(
+CREATE TABLE "notification_types"(
   "id" varchar not null,
   "code" varchar not null,
   "channel" varchar not null default('in_app'),
@@ -18353,7 +18353,7 @@ CREATE UNIQUE INDEX "notification_types_code_unique" on "notification_types"(
 CREATE INDEX "notification_types_tenant_id_index" on "notification_types"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "open_banking_consents"(
+CREATE TABLE "open_banking_consents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "driver" varchar not null,
@@ -18376,7 +18376,7 @@ CREATE INDEX "open_banking_consents_status_index" on "open_banking_consents"(
 CREATE INDEX "open_banking_consents_tenant_id_index" on "open_banking_consents"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "open_banking_payments"(
+CREATE TABLE "open_banking_payments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "consent_id" varchar not null,
@@ -18411,7 +18411,7 @@ CREATE INDEX "open_banking_payments_status_index" on "open_banking_payments"(
 CREATE INDEX "open_banking_payments_tenant_id_index" on "open_banking_payments"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "passive_invoice_lines"(
+CREATE TABLE "passive_invoice_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "passive_invoice_id" varchar not null,
@@ -18443,7 +18443,7 @@ CREATE INDEX "passive_invoice_lines_tenant_id_passive_invoice_id_index" on "pass
   "tenant_id",
   "passive_invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "passive_invoice_withholdings"(
+CREATE TABLE "passive_invoice_withholdings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "passive_invoice_id" varchar not null,
@@ -18473,7 +18473,7 @@ CREATE INDEX "passive_invoice_withholdings_tenant_id_withheld_year_index" on "pa
   "tenant_id",
   "withheld_year"
 );
-CREATE TABLE IF NOT EXISTS "passive_invoices"(
+CREATE TABLE "passive_invoices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -18574,7 +18574,7 @@ CREATE INDEX "passive_invoices_tenant_id_supplier_id_idx" on "passive_invoices"(
 CREATE INDEX "password_histories_tenant_id_index" on "password_histories"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payment_approvals"(
+CREATE TABLE "payment_approvals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payment_batch_id" varchar not null,
@@ -18602,7 +18602,7 @@ CREATE INDEX "payment_approvals_payment_batch_id_index" on "payment_approvals"(
 CREATE INDEX "payment_approvals_tenant_id_index" on "payment_approvals"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payment_batches"(
+CREATE TABLE "payment_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "format" varchar not null default('sepa_pain_001_it'),
@@ -18658,7 +18658,7 @@ CREATE INDEX "payment_batches_tenant_id_index" on "payment_batches"(
 CREATE INDEX "payment_batches_workflow_instance_id_index" on "payment_batches"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "payment_executions"(
+CREATE TABLE "payment_executions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payment_batch_id" varchar not null,
@@ -18684,7 +18684,7 @@ CREATE INDEX "payment_executions_payment_batch_id_index" on "payment_executions"
 CREATE INDEX "payment_executions_tenant_id_index" on "payment_executions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payment_gateway_settings"(
+CREATE TABLE "payment_gateway_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "provider" varchar not null,
@@ -18702,7 +18702,7 @@ CREATE TABLE IF NOT EXISTS "payment_gateway_settings"(
 CREATE UNIQUE INDEX "payment_gateway_settings_tenant_id_unique" on "payment_gateway_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payment_import_lines"(
+CREATE TABLE "payment_import_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payment_import_id" varchar not null,
@@ -18739,7 +18739,7 @@ CREATE UNIQUE INDEX "payment_import_lines_tenant_id_entry_hash_unique" on "payme
   "tenant_id",
   "entry_hash"
 );
-CREATE TABLE IF NOT EXISTS "payment_imports"(
+CREATE TABLE "payment_imports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -18762,7 +18762,7 @@ CREATE INDEX "payment_imports_tenant_id_index" on "payment_imports"(
   "tenant_id"
 );
 CREATE INDEX "payment_imports_user_id_index" on "payment_imports"("user_id");
-CREATE TABLE IF NOT EXISTS "payment_lines"(
+CREATE TABLE "payment_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -18823,7 +18823,7 @@ CREATE INDEX "payment_lines_tenant_id_status_execution_date_index" on "payment_l
   "status",
   "execution_date"
 );
-CREATE TABLE IF NOT EXISTS "payment_links"(
+CREATE TABLE "payment_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar not null,
@@ -18855,7 +18855,7 @@ CREATE INDEX "payment_links_tenant_id_status_index" on "payment_links"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "payment_method_translations"(
+CREATE TABLE "payment_method_translations"(
   "id" integer primary key autoincrement not null,
   "payment_method_id" varchar not null,
   "locale" varchar not null,
@@ -18880,7 +18880,7 @@ CREATE UNIQUE INDEX "payment_method_translations_payment_method_id_locale_unique
 CREATE INDEX "payment_method_translations_tenant_id_index" on "payment_method_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payment_methods"(
+CREATE TABLE "payment_methods"(
   "id" varchar not null,
   "code" varchar not null,
   "is_electronic" tinyint(1) not null default('1'),
@@ -18899,7 +18899,7 @@ CREATE UNIQUE INDEX "payment_methods_code_unique" on "payment_methods"("code");
 CREATE INDEX "payment_methods_tenant_id_index" on "payment_methods"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payment_reminders"(
+CREATE TABLE "payment_reminders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar not null,
@@ -18937,7 +18937,7 @@ CREATE INDEX "payment_reminders_tenant_id_index" on "payment_reminders"(
 CREATE INDEX "payment_term_installments_tenant_id_index" on "payment_term_installments"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payment_term_translations"(
+CREATE TABLE "payment_term_translations"(
   "id" integer primary key autoincrement not null,
   "payment_term_id" varchar not null,
   "locale" varchar not null,
@@ -18962,7 +18962,7 @@ CREATE UNIQUE INDEX "payment_term_translations_payment_term_id_locale_unique" on
 CREATE INDEX "payment_term_translations_tenant_id_index" on "payment_term_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payment_terms"(
+CREATE TABLE "payment_terms"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -18985,7 +18985,7 @@ CREATE UNIQUE INDEX "payment_terms_tenant_id_code_unique" on "payment_terms"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "payment_webhook_events"(
+CREATE TABLE "payment_webhook_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "provider" varchar not null,
@@ -19004,7 +19004,7 @@ CREATE UNIQUE INDEX "payment_webhook_events_tenant_id_provider_event_id_unique" 
   "provider",
   "event_id"
 );
-CREATE TABLE IF NOT EXISTS "payments"(
+CREATE TABLE "payments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar not null,
@@ -19039,7 +19039,7 @@ CREATE INDEX "payments_tenant_id_paid_at_idx" on "payments"(
   "tenant_id",
   "paid_at"
 );
-CREATE TABLE IF NOT EXISTS "payroll_absences"(
+CREATE TABLE "payroll_absences"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -19067,7 +19067,7 @@ CREATE INDEX "payroll_absences_tenant_id_start_date_end_date_index" on "payroll_
   "start_date",
   "end_date"
 );
-CREATE TABLE IF NOT EXISTS "payroll_annual_parameters"(
+CREATE TABLE "payroll_annual_parameters"(
   "id" varchar not null,
   "tenant_id" varchar,
   "country" varchar not null,
@@ -19088,7 +19088,7 @@ CREATE INDEX "payroll_annual_parameters_tenant_id_country_year_index" on "payrol
   "country",
   "year"
 );
-CREATE TABLE IF NOT EXISTS "payroll_ccl_construction_parameters"(
+CREATE TABLE "payroll_ccl_construction_parameters"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_code" varchar not null,
@@ -19111,7 +19111,7 @@ CREATE UNIQUE INDEX "payroll_ccl_construction_version" on "payroll_ccl_construct
   "agreement_code",
   "valid_from"
 );
-CREATE TABLE IF NOT EXISTS "payroll_ccl_work_calendars"(
+CREATE TABLE "payroll_ccl_work_calendars"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_code" varchar not null,
@@ -19133,7 +19133,7 @@ CREATE UNIQUE INDEX "payroll_ccl_work_calendar_month" on "payroll_ccl_work_calen
   "year",
   "month"
 );
-CREATE TABLE IF NOT EXISTS "payroll_collective_agreement_levels"(
+CREATE TABLE "payroll_collective_agreement_levels"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_id" varchar not null,
@@ -19157,7 +19157,7 @@ CREATE UNIQUE INDEX "payroll_collective_agreement_levels_agreement_id_level_uniq
 CREATE INDEX "payroll_collective_agreement_levels_tenant_id_index" on "payroll_collective_agreement_levels"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payroll_collective_agreements"(
+CREATE TABLE "payroll_collective_agreements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -19180,7 +19180,7 @@ CREATE UNIQUE INDEX "payroll_collective_agreements_tenant_id_code_unique" on "pa
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "payroll_employee_children"(
+CREATE TABLE "payroll_employee_children"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -19204,7 +19204,7 @@ CREATE INDEX "payroll_employee_children_tenant_id_employee_id_index" on "payroll
   "tenant_id",
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "payroll_employee_profiles"(
+CREATE TABLE "payroll_employee_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -19274,7 +19274,7 @@ CREATE UNIQUE INDEX "payroll_employee_profiles_tenant_id_employee_id_unique" on 
   "tenant_id",
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "payroll_family_allowance_rates"(
+CREATE TABLE "payroll_family_allowance_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "canton" varchar not null,
@@ -19295,7 +19295,7 @@ CREATE INDEX "payroll_family_allowance_rates_tenant_id_canton_valid_from_index" 
   "canton",
   "valid_from"
 );
-CREATE TABLE IF NOT EXISTS "payroll_frontier_years"(
+CREATE TABLE "payroll_frontier_years"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -19316,7 +19316,7 @@ CREATE UNIQUE INDEX "payroll_frontier_years_tenant_id_employee_id_year_unique" o
   "employee_id",
   "year"
 );
-CREATE TABLE IF NOT EXISTS "payroll_inputs"(
+CREATE TABLE "payroll_inputs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -19346,7 +19346,7 @@ CREATE INDEX "payroll_inputs_tenant_id_year_month_index" on "payroll_inputs"(
   "year",
   "month"
 );
-CREATE TABLE IF NOT EXISTS "payroll_italian_settings"(
+CREATE TABLE "payroll_italian_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "inps_company_number" varchar,
@@ -19366,7 +19366,7 @@ CREATE TABLE IF NOT EXISTS "payroll_italian_settings"(
 CREATE UNIQUE INDEX "payroll_italian_settings_tenant_id_unique" on "payroll_italian_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payroll_ledger_postings"(
+CREATE TABLE "payroll_ledger_postings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payroll_run_id" varchar not null,
@@ -19394,7 +19394,7 @@ CREATE INDEX "payroll_ledger_postings_status_index" on "payroll_ledger_postings"
 CREATE INDEX "payroll_ledger_postings_tenant_id_index" on "payroll_ledger_postings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payroll_ledger_settings"(
+CREATE TABLE "payroll_ledger_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "salary_expense_account_id" varchar,
@@ -19426,7 +19426,7 @@ CREATE TABLE IF NOT EXISTS "payroll_ledger_settings"(
 CREATE UNIQUE INDEX "payroll_ledger_settings_tenant_id_unique" on "payroll_ledger_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payroll_legal_parameters"(
+CREATE TABLE "payroll_legal_parameters"(
   "id" varchar not null,
   "tenant_id" varchar,
   "topic" varchar not null,
@@ -19446,7 +19446,7 @@ CREATE INDEX "payroll_legal_parameters_topic_year_index" on "payroll_legal_param
   "topic",
   "year"
 );
-CREATE TABLE IF NOT EXISTS "payroll_payment_batches"(
+CREATE TABLE "payroll_payment_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payroll_run_id" varchar not null,
@@ -19470,7 +19470,7 @@ CREATE INDEX "payroll_payment_batches_tenant_id_payment_batch_id_idx" on "payrol
   "tenant_id",
   "payment_batch_id"
 );
-CREATE TABLE IF NOT EXISTS "payroll_payslip_deliveries"(
+CREATE TABLE "payroll_payslip_deliveries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payslip_id" varchar not null,
@@ -19497,7 +19497,7 @@ CREATE INDEX "payroll_payslip_deliveries_tenant_id_payslip_id_index" on "payroll
 CREATE UNIQUE INDEX "payroll_payslip_deliveries_token_hash_unique" on "payroll_payslip_deliveries"(
   "token_hash"
 );
-CREATE TABLE IF NOT EXISTS "payroll_payslip_lines"(
+CREATE TABLE "payroll_payslip_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payslip_id" varchar not null,
@@ -19526,7 +19526,7 @@ CREATE INDEX "payroll_payslip_lines_tenant_id_payslip_id_index" on "payroll_pays
   "tenant_id",
   "payslip_id"
 );
-CREATE TABLE IF NOT EXISTS "payroll_payslips"(
+CREATE TABLE "payroll_payslips"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payroll_run_id" varchar not null,
@@ -19574,7 +19574,7 @@ CREATE INDEX "payroll_payslips_tenant_id_year_month_index" on "payroll_payslips"
   "year",
   "month"
 );
-CREATE TABLE IF NOT EXISTS "payroll_run_events"(
+CREATE TABLE "payroll_run_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payroll_run_id" varchar not null,
@@ -19596,7 +19596,7 @@ CREATE INDEX "payroll_run_events_tenant_id_payroll_run_id_index" on "payroll_run
   "tenant_id",
   "payroll_run_id"
 );
-CREATE TABLE IF NOT EXISTS "payroll_runs"(
+CREATE TABLE "payroll_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -19628,7 +19628,7 @@ CREATE UNIQUE INDEX "payroll_runs_tenant_id_year_month_unique" on "payroll_runs"
   "year",
   "month"
 );
-CREATE TABLE IF NOT EXISTS "payroll_salary_certificates"(
+CREATE TABLE "payroll_salary_certificates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -19671,7 +19671,7 @@ CREATE UNIQUE INDEX "payroll_salary_certificates_tenant_id_year_employee_id_uniq
   "year",
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "payroll_short_time_cases"(
+CREATE TABLE "payroll_short_time_cases"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kind" varchar not null,
@@ -19698,7 +19698,7 @@ CREATE INDEX "payroll_short_time_cases_tenant_id_kind_starts_on_index" on "payro
   "kind",
   "starts_on"
 );
-CREATE TABLE IF NOT EXISTS "payroll_short_time_claims"(
+CREATE TABLE "payroll_short_time_claims"(
   "id" varchar not null,
   "tenant_id" varchar,
   "short_time_case_id" varchar not null,
@@ -19736,7 +19736,7 @@ CREATE UNIQUE INDEX "payroll_short_time_claims_short_time_case_id_year_month_uni
 CREATE INDEX "payroll_short_time_claims_tenant_id_idx" on "payroll_short_time_claims"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payroll_short_time_lines"(
+CREATE TABLE "payroll_short_time_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "short_time_claim_id" varchar not null,
@@ -19774,7 +19774,7 @@ CREATE INDEX "payroll_short_time_lines_tenant_id_employee_id_idx" on "payroll_sh
   "tenant_id",
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "payroll_swiss_settings"(
+CREATE TABLE "payroll_swiss_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ahv_employee_rate_percent" numeric not null default('5.3'),
@@ -19809,7 +19809,7 @@ CREATE TABLE IF NOT EXISTS "payroll_swiss_settings"(
 CREATE UNIQUE INDEX "payroll_swiss_settings_tenant_id_unique" on "payroll_swiss_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "payroll_wage_types"(
+CREATE TABLE "payroll_wage_types"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -19839,7 +19839,7 @@ CREATE UNIQUE INDEX "payroll_wage_types_tenant_id_code_unique" on "payroll_wage_
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "payroll_withholding_statements"(
+CREATE TABLE "payroll_withholding_statements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "canton" varchar not null,
@@ -19867,7 +19867,7 @@ CREATE UNIQUE INDEX "payroll_withholding_statements_period" on "payroll_withhold
   "period_type",
   "period"
 );
-CREATE TABLE IF NOT EXISTS "payroll_withholding_tax_tariffs"(
+CREATE TABLE "payroll_withholding_tax_tariffs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "canton" varchar not null,
@@ -19897,7 +19897,7 @@ CREATE INDEX "payroll_tariffs_lookup_idx" on "payroll_withholding_tax_tariffs"(
   "tariff_code",
   "valid_from"
 );
-CREATE TABLE IF NOT EXISTS "payslip_documents"(
+CREATE TABLE "payslip_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -19926,7 +19926,7 @@ CREATE INDEX "payslip_documents_user_id_document_type_period_year_index" on "pay
   "document_type",
   "period_year"
 );
-CREATE TABLE IF NOT EXISTS "period_locks"(
+CREATE TABLE "period_locks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fiscal_period_id" varchar not null,
@@ -19951,7 +19951,7 @@ CREATE UNIQUE INDEX "uq_subledger_lock" on "period_locks"(
   "fiscal_period_id",
   "subledger_module"
 );
-CREATE TABLE IF NOT EXISTS "pick_waves"(
+CREATE TABLE "pick_waves"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -19980,7 +19980,7 @@ CREATE UNIQUE INDEX "uq_pick_wave_number" on "pick_waves"(
   "tenant_id",
   "wave_number"
 );
-CREATE TABLE IF NOT EXISTS "portal_access_tokens"(
+CREATE TABLE "portal_access_tokens"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -20021,7 +20021,7 @@ CREATE INDEX "portal_access_tokens_tenant_id_expires_at_index" on "portal_access
 CREATE UNIQUE INDEX "portal_access_tokens_token_hash_unique" on "portal_access_tokens"(
   "token_hash"
 );
-CREATE TABLE IF NOT EXISTS "portal_activity_logs"(
+CREATE TABLE "portal_activity_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -20055,7 +20055,7 @@ CREATE INDEX "portal_activity_logs_tenant_id_created_at_index" on "portal_activi
   "tenant_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "portal_movement_requests"(
+CREATE TABLE "portal_movement_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -20094,7 +20094,7 @@ CREATE INDEX "portal_movement_requests_tenant_id_index" on "portal_movement_requ
   "tenant_id"
 );
 CREATE INDEX "pos_sale_items_tenant_id_index" on "pos_sale_items"("tenant_id");
-CREATE TABLE IF NOT EXISTS "pos_sales"(
+CREATE TABLE "pos_sales"(
   "id" varchar not null,
   "tenant_id" varchar,
   "pos_session_id" varchar not null,
@@ -20123,7 +20123,7 @@ CREATE TABLE IF NOT EXISTS "pos_sales"(
 );
 CREATE INDEX "pos_sales_receipt_number_index" on "pos_sales"("receipt_number");
 CREATE INDEX "pos_sales_tenant_id_index" on "pos_sales"("tenant_id");
-CREATE TABLE IF NOT EXISTS "pos_sessions"(
+CREATE TABLE "pos_sessions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "pos_terminal_id" varchar not null,
@@ -20149,7 +20149,7 @@ CREATE TABLE IF NOT EXISTS "pos_sessions"(
 );
 CREATE INDEX "pos_sessions_status_index" on "pos_sessions"("status");
 CREATE INDEX "pos_sessions_tenant_id_index" on "pos_sessions"("tenant_id");
-CREATE TABLE IF NOT EXISTS "pos_terminals"(
+CREATE TABLE "pos_terminals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "terminal_code" varchar not null,
@@ -20173,7 +20173,7 @@ CREATE UNIQUE INDEX "pos_terminals_tenant_id_terminal_code_unique" on "pos_termi
 CREATE INDEX "pos_terminals_terminal_code_index" on "pos_terminals"(
   "terminal_code"
 );
-CREATE TABLE IF NOT EXISTS "posting_templates"(
+CREATE TABLE "posting_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -20202,7 +20202,7 @@ CREATE UNIQUE INDEX "uq_posting_template" on "posting_templates"(
   "company_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "practice_period_closings"(
+CREATE TABLE "practice_period_closings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "client_id" varchar not null,
@@ -20235,7 +20235,7 @@ CREATE INDEX "practice_period_closings_tenant_id_period_end_status_index" on "pr
   "period_end",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "practice_retainer_applications"(
+CREATE TABLE "practice_retainer_applications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "retainer_id" varchar not null,
@@ -20263,7 +20263,7 @@ CREATE INDEX "practice_retainer_applications_tenant_id_retainer_id_index" on "pr
   "tenant_id",
   "retainer_id"
 );
-CREATE TABLE IF NOT EXISTS "practice_retainers"(
+CREATE TABLE "practice_retainers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "client_id" varchar not null,
@@ -20292,7 +20292,7 @@ CREATE INDEX "practice_retainers_tenant_id_client_id_status_index" on "practice_
   "client_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "preservation_access_logs"(
+CREATE TABLE "preservation_access_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "package_id" varchar,
@@ -20317,7 +20317,7 @@ CREATE INDEX "preservation_access_logs_tenant_id_action_created_at_index" on "pr
   "action",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "preservation_disposal_proposals"(
+CREATE TABLE "preservation_disposal_proposals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "package_id" varchar not null,
@@ -20347,7 +20347,7 @@ CREATE INDEX "preservation_disposal_proposals_tenant_id_status_index" on "preser
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "preservation_disposals"(
+CREATE TABLE "preservation_disposals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "package_id" varchar not null,
@@ -20381,7 +20381,7 @@ CREATE INDEX "preservation_disposals_tenant_id_executed_at_index" on "preservati
   "tenant_id",
   "executed_at"
 );
-CREATE TABLE IF NOT EXISTS "preservation_items"(
+CREATE TABLE "preservation_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "package_id" varchar not null,
@@ -20434,7 +20434,7 @@ CREATE UNIQUE INDEX "uq_preservation_item_source" on "preservation_items"(
   "source_type",
   "source_id"
 );
-CREATE TABLE IF NOT EXISTS "preservation_package_holds"(
+CREATE TABLE "preservation_package_holds"(
   "id" varchar not null,
   "tenant_id" varchar,
   "package_id" varchar not null,
@@ -20459,7 +20459,7 @@ CREATE INDEX "preservation_package_holds_tenant_id_package_id_index" on "preserv
   "tenant_id",
   "package_id"
 );
-CREATE TABLE IF NOT EXISTS "preservation_packages"(
+CREATE TABLE "preservation_packages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_class" varchar not null,
@@ -20494,7 +20494,7 @@ CREATE INDEX "preservation_packages_tenant_id_document_class_status_index" on "p
   "document_class",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "preservation_records"(
+CREATE TABLE "preservation_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_type" varchar not null,
@@ -20517,7 +20517,7 @@ CREATE INDEX "preservation_records_tenant_id_document_type_document_id_index" on
   "document_type",
   "document_id"
 );
-CREATE TABLE IF NOT EXISTS "preservation_settings"(
+CREATE TABLE "preservation_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "retention_years" text,
@@ -20541,7 +20541,7 @@ CREATE TABLE IF NOT EXISTS "preservation_settings"(
 CREATE UNIQUE INDEX "preservation_settings_tenant_id_unique" on "preservation_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "preservation_verifications"(
+CREATE TABLE "preservation_verifications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "package_id" varchar not null,
@@ -20570,7 +20570,7 @@ CREATE INDEX "preservation_verifications_tenant_id_package_id_verified_at_index"
   "package_id",
   "verified_at"
 );
-CREATE TABLE IF NOT EXISTS "price_index_rates"(
+CREATE TABLE "price_index_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "index_type" varchar not null,
@@ -20603,7 +20603,7 @@ CREATE INDEX "price_index_rates_tenant_id_period_index" on "price_index_rates"(
 CREATE INDEX "price_list_items_tenant_id_index" on "price_list_items"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "price_lists"(
+CREATE TABLE "price_lists"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -20639,7 +20639,7 @@ CREATE UNIQUE INDEX "price_lists_tenant_id_name_unique" on "price_lists"(
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "privacy_data_breaches"(
+CREATE TABLE "privacy_data_breaches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "title" varchar not null,
@@ -20676,7 +20676,7 @@ CREATE INDEX "privacy_data_breaches_tenant_id_status_index" on "privacy_data_bre
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "privacy_data_subject_requests"(
+CREATE TABLE "privacy_data_subject_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "request_type" varchar not null,
@@ -20719,7 +20719,7 @@ CREATE INDEX "privacy_dsr_tenant_subject_index" on "privacy_data_subject_request
   "subject_type",
   "subject_id"
 );
-CREATE TABLE IF NOT EXISTS "privacy_dsr_events"(
+CREATE TABLE "privacy_dsr_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "request_id" varchar not null,
@@ -20742,7 +20742,7 @@ CREATE INDEX "privacy_dsr_events_tenant_id_request_id_index" on "privacy_dsr_eve
   "tenant_id",
   "request_id"
 );
-CREATE TABLE IF NOT EXISTS "privacy_processing_activities"(
+CREATE TABLE "privacy_processing_activities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "title" varchar not null,
@@ -20770,7 +20770,7 @@ CREATE INDEX "privacy_processing_activities_tenant_id_status_index" on "privacy_
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "privacy_retention_policies"(
+CREATE TABLE "privacy_retention_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "entry_key" varchar not null,
@@ -20792,7 +20792,7 @@ CREATE UNIQUE INDEX "privacy_retention_policies_tenant_id_entry_key_unique" on "
   "tenant_id",
   "entry_key"
 );
-CREATE TABLE IF NOT EXISTS "privacy_retention_runs"(
+CREATE TABLE "privacy_retention_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "policy_id" varchar,
@@ -20818,7 +20818,7 @@ CREATE INDEX "privacy_retention_runs_tenant_id_entry_key_index" on "privacy_rete
   "tenant_id",
   "entry_key"
 );
-CREATE TABLE IF NOT EXISTS "privacy_sensitive_access_logs"(
+CREATE TABLE "privacy_sensitive_access_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -20845,7 +20845,7 @@ CREATE INDEX "privacy_access_logs_subject_index" on "privacy_sensitive_access_lo
 CREATE INDEX "privacy_sensitive_access_logs_user_id_index" on "privacy_sensitive_access_logs"(
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "privacy_subprocessors"(
+CREATE TABLE "privacy_subprocessors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -20868,7 +20868,7 @@ CREATE INDEX "privacy_subprocessors_tenant_id_is_active_index" on "privacy_subpr
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "procurement_landed_cost_allocations"(
+CREATE TABLE "procurement_landed_cost_allocations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "landed_cost_id" varchar not null,
@@ -20891,7 +20891,7 @@ CREATE TABLE IF NOT EXISTS "procurement_landed_cost_allocations"(
 CREATE INDEX "procurement_landed_cost_allocations_tenant_id_index" on "procurement_landed_cost_allocations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "procurement_landed_costs"(
+CREATE TABLE "procurement_landed_costs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -20931,7 +20931,7 @@ CREATE UNIQUE INDEX "uq_procurement_landed_cost_number" on "procurement_landed_c
   "tenant_id",
   "landed_cost_number"
 );
-CREATE TABLE IF NOT EXISTS "procurement_purchase_suggestions"(
+CREATE TABLE "procurement_purchase_suggestions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "source" varchar not null,
@@ -20970,7 +20970,7 @@ CREATE INDEX "procurement_purchase_suggestions_stock_item_id_index" on "procurem
 CREATE INDEX "procurement_purchase_suggestions_tenant_id_index" on "procurement_purchase_suggestions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "procurement_rfq_lines"(
+CREATE TABLE "procurement_rfq_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rfq_id" varchar not null,
@@ -21001,7 +21001,7 @@ CREATE TABLE IF NOT EXISTS "procurement_rfq_lines"(
 CREATE INDEX "procurement_rfq_lines_tenant_id_index" on "procurement_rfq_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "procurement_rfq_suppliers"(
+CREATE TABLE "procurement_rfq_suppliers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rfq_id" varchar not null,
@@ -21032,7 +21032,7 @@ CREATE UNIQUE INDEX "uq_rfq_supplier" on "procurement_rfq_suppliers"(
   "rfq_id",
   "supplier_id"
 );
-CREATE TABLE IF NOT EXISTS "procurement_rfqs"(
+CREATE TABLE "procurement_rfqs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21078,7 +21078,7 @@ CREATE UNIQUE INDEX "uq_rfq_number" on "procurement_rfqs"(
   "tenant_id",
   "rfq_number"
 );
-CREATE TABLE IF NOT EXISTS "procurement_settings"(
+CREATE TABLE "procurement_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "over_receipt_tolerance_percent" numeric not null default('0'),
@@ -21099,7 +21099,7 @@ CREATE TABLE IF NOT EXISTS "procurement_settings"(
 CREATE UNIQUE INDEX "procurement_settings_tenant_id_unique" on "procurement_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "procurement_supplier_quote_lines"(
+CREATE TABLE "procurement_supplier_quote_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_quote_id" varchar not null,
@@ -21130,7 +21130,7 @@ CREATE TABLE IF NOT EXISTS "procurement_supplier_quote_lines"(
 CREATE INDEX "procurement_supplier_quote_lines_tenant_id_index" on "procurement_supplier_quote_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "procurement_supplier_quotes"(
+CREATE TABLE "procurement_supplier_quotes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rfq_id" varchar not null,
@@ -21180,7 +21180,7 @@ CREATE UNIQUE INDEX "uq_quote_rfq_supplier" on "procurement_supplier_quotes"(
   "rfq_id",
   "supplier_id"
 );
-CREATE TABLE IF NOT EXISTS "product_brands"(
+CREATE TABLE "product_brands"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -21197,7 +21197,7 @@ CREATE UNIQUE INDEX "product_brands_tenant_id_name_unique" on "product_brands"(
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "product_categories"(
+CREATE TABLE "product_categories"(
   "id" varchar not null,
   "tenant_id" varchar,
   "parent_id" varchar,
@@ -21216,7 +21216,7 @@ CREATE UNIQUE INDEX "product_categories_tenant_id_name_unique" on "product_categ
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "product_charge_assignments"(
+CREATE TABLE "product_charge_assignments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_charge_type_id" varchar not null,
@@ -21245,7 +21245,7 @@ CREATE UNIQUE INDEX "uq_product_charge_assignment" on "product_charge_assignment
   "product_charge_type_id",
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "product_charge_rates"(
+CREATE TABLE "product_charge_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_charge_type_id" varchar not null,
@@ -21268,7 +21268,7 @@ CREATE INDEX "product_charge_rates_product_charge_type_id_index" on "product_cha
 CREATE INDEX "product_charge_rates_tenant_id_index" on "product_charge_rates"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "product_charge_types"(
+CREATE TABLE "product_charge_types"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -21295,7 +21295,7 @@ CREATE UNIQUE INDEX "uq_product_charge_type" on "product_charge_types"(
 CREATE INDEX "production_order_stages_tenant_id_index" on "production_order_stages"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "production_orders"(
+CREATE TABLE "production_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bill_of_materials_id" varchar not null,
@@ -21323,7 +21323,7 @@ CREATE UNIQUE INDEX "production_orders_tenant_id_order_number_unique" on "produc
   "tenant_id",
   "order_number"
 );
-CREATE TABLE IF NOT EXISTS "profit_centers"(
+CREATE TABLE "profit_centers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21349,7 +21349,7 @@ CREATE UNIQUE INDEX "uq_profit_center" on "profit_centers"(
   "company_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "progress_billings"(
+CREATE TABLE "progress_billings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "construction_site_id" varchar not null,
@@ -21381,7 +21381,7 @@ CREATE INDEX "progress_billings_status_index" on "progress_billings"("status");
 CREATE INDEX "progress_billings_tenant_id_index" on "progress_billings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_audit_entries"(
+CREATE TABLE "project_audit_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21410,7 +21410,7 @@ CREATE INDEX "project_audit_entries_company_id_index" on "project_audit_entries"
 CREATE INDEX "project_audit_entries_tenant_id_index" on "project_audit_entries"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_billing_events"(
+CREATE TABLE "project_billing_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21435,7 +21435,7 @@ CREATE INDEX "project_billing_events_company_id_index" on "project_billing_event
 CREATE INDEX "project_billing_events_tenant_id_index" on "project_billing_events"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_budget_approvals"(
+CREATE TABLE "project_budget_approvals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "project_budget_id" varchar not null,
@@ -21456,7 +21456,7 @@ CREATE TABLE IF NOT EXISTS "project_budget_approvals"(
 CREATE INDEX "project_budget_approvals_tenant_id_index" on "project_budget_approvals"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_budget_lines"(
+CREATE TABLE "project_budget_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "project_budget_id" varchar not null,
@@ -21484,7 +21484,7 @@ CREATE INDEX "idx_budget_lines_cat" on "project_budget_lines"(
 CREATE INDEX "project_budget_lines_tenant_id_index" on "project_budget_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_budget_versions"(
+CREATE TABLE "project_budget_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "project_budget_id" varchar not null,
@@ -21511,7 +21511,7 @@ CREATE UNIQUE INDEX "uq_budget_version" on "project_budget_versions"(
   "project_budget_id",
   "version_number"
 );
-CREATE TABLE IF NOT EXISTS "project_budgets"(
+CREATE TABLE "project_budgets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21546,7 +21546,7 @@ CREATE INDEX "project_budgets_tenant_id_index" on "project_budgets"(
   "tenant_id"
 );
 CREATE UNIQUE INDEX "uq_proj_budget" on "project_budgets"("project_id");
-CREATE TABLE IF NOT EXISTS "project_change_order_lines"(
+CREATE TABLE "project_change_order_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "project_change_order_id" varchar not null,
@@ -21568,7 +21568,7 @@ CREATE TABLE IF NOT EXISTS "project_change_order_lines"(
 CREATE INDEX "project_change_order_lines_tenant_id_index" on "project_change_order_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_change_orders"(
+CREATE TABLE "project_change_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21605,7 +21605,7 @@ CREATE UNIQUE INDEX "uq_proj_change_order" on "project_change_orders"(
   "project_id",
   "order_number"
 );
-CREATE TABLE IF NOT EXISTS "project_cost_allocations"(
+CREATE TABLE "project_cost_allocations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "project_cost_entry_id" varchar not null,
@@ -21625,7 +21625,7 @@ CREATE TABLE IF NOT EXISTS "project_cost_allocations"(
 CREATE INDEX "project_cost_allocations_tenant_id_index" on "project_cost_allocations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_cost_entries"(
+CREATE TABLE "project_cost_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21678,7 +21678,7 @@ CREATE INDEX "project_cost_entries_invoice_id_index" on "project_cost_entries"(
 CREATE INDEX "project_cost_entries_tenant_id_index" on "project_cost_entries"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_cost_snapshots"(
+CREATE TABLE "project_cost_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "project_id" varchar not null,
@@ -21705,7 +21705,7 @@ CREATE UNIQUE INDEX "uq_cost_snapshot" on "project_cost_snapshots"(
   "project_id",
   "snapshot_date"
 );
-CREATE TABLE IF NOT EXISTS "project_documents"(
+CREATE TABLE "project_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21734,7 +21734,7 @@ CREATE INDEX "project_documents_company_id_index" on "project_documents"(
 CREATE INDEX "project_documents_tenant_id_index" on "project_documents"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_evm_snapshots"(
+CREATE TABLE "project_evm_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21771,7 +21771,7 @@ CREATE UNIQUE INDEX "uq_proj_evm_snapshot" on "project_evm_snapshots"(
   "project_id",
   "snapshot_date"
 );
-CREATE TABLE IF NOT EXISTS "project_financial_summaries"(
+CREATE TABLE "project_financial_summaries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21815,7 +21815,7 @@ CREATE INDEX "project_financial_summaries_tenant_id_index" on "project_financial
 CREATE UNIQUE INDEX "uq_proj_fin_summary" on "project_financial_summaries"(
   "project_id"
 );
-CREATE TABLE IF NOT EXISTS "project_invoice_links"(
+CREATE TABLE "project_invoice_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "project_id" varchar not null,
@@ -21837,7 +21837,7 @@ CREATE INDEX "idx_proj_inv_link" on "project_invoice_links"(
 CREATE INDEX "project_invoice_links_tenant_id_index" on "project_invoice_links"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_issues"(
+CREATE TABLE "project_issues"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21864,7 +21864,7 @@ CREATE INDEX "project_issues_company_id_index" on "project_issues"(
   "company_id"
 );
 CREATE INDEX "project_issues_tenant_id_index" on "project_issues"("tenant_id");
-CREATE TABLE IF NOT EXISTS "project_milestones"(
+CREATE TABLE "project_milestones"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21900,7 +21900,7 @@ CREATE INDEX "project_milestones_company_id_index" on "project_milestones"(
 CREATE INDEX "project_milestones_tenant_id_index" on "project_milestones"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_notes"(
+CREATE TABLE "project_notes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21921,7 +21921,7 @@ CREATE TABLE IF NOT EXISTS "project_notes"(
 );
 CREATE INDEX "project_notes_company_id_index" on "project_notes"("company_id");
 CREATE INDEX "project_notes_tenant_id_index" on "project_notes"("tenant_id");
-CREATE TABLE IF NOT EXISTS "project_phases"(
+CREATE TABLE "project_phases"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21951,7 +21951,7 @@ CREATE INDEX "project_phases_company_id_index" on "project_phases"(
   "company_id"
 );
 CREATE INDEX "project_phases_tenant_id_index" on "project_phases"("tenant_id");
-CREATE TABLE IF NOT EXISTS "project_portfolios"(
+CREATE TABLE "project_portfolios"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -21979,7 +21979,7 @@ CREATE UNIQUE INDEX "uq_portfolio_code" on "project_portfolios"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "project_profitability_snapshots"(
+CREATE TABLE "project_profitability_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -22012,7 +22012,7 @@ CREATE UNIQUE INDEX "uq_proj_snapshot" on "project_profitability_snapshots"(
   "project_id",
   "snapshot_date"
 );
-CREATE TABLE IF NOT EXISTS "project_rate_cards"(
+CREATE TABLE "project_rate_cards"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -22041,7 +22041,7 @@ CREATE INDEX "idx_rate_cards_lookup" on "project_rate_cards"(
 CREATE INDEX "project_rate_cards_tenant_id_index" on "project_rate_cards"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_resources"(
+CREATE TABLE "project_resources"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -22073,7 +22073,7 @@ CREATE INDEX "project_resources_company_id_index" on "project_resources"(
 CREATE INDEX "project_resources_tenant_id_index" on "project_resources"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_revenue_recognition"(
+CREATE TABLE "project_revenue_recognition"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -22113,7 +22113,7 @@ CREATE UNIQUE INDEX "uq_rev_rec_period" on "project_revenue_recognition"(
   "project_id",
   "accounting_period_date"
 );
-CREATE TABLE IF NOT EXISTS "project_risks"(
+CREATE TABLE "project_risks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -22140,7 +22140,7 @@ CREATE TABLE IF NOT EXISTS "project_risks"(
 );
 CREATE INDEX "project_risks_company_id_index" on "project_risks"("company_id");
 CREATE INDEX "project_risks_tenant_id_index" on "project_risks"("tenant_id");
-CREATE TABLE IF NOT EXISTS "project_status_histories"(
+CREATE TABLE "project_status_histories"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -22169,7 +22169,7 @@ CREATE INDEX "project_status_histories_company_id_index" on "project_status_hist
 CREATE INDEX "project_status_histories_tenant_id_index" on "project_status_histories"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_status_translations"(
+CREATE TABLE "project_status_translations"(
   "id" integer primary key autoincrement not null,
   "project_status_id" varchar not null,
   "locale" varchar not null,
@@ -22194,7 +22194,7 @@ CREATE INDEX "project_status_translations_locale_index" on "project_status_trans
 CREATE INDEX "project_status_translations_tenant_id_index" on "project_status_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_statuses"(
+CREATE TABLE "project_statuses"(
   "id" varchar not null,
   "code" varchar not null,
   "color_badge" varchar not null default('#6366F1'),
@@ -22215,7 +22215,7 @@ CREATE UNIQUE INDEX "project_statuses_code_unique" on "project_statuses"(
 CREATE INDEX "project_statuses_tenant_id_index" on "project_statuses"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_task_assignments"(
+CREATE TABLE "project_task_assignments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "project_task_id" varchar not null,
@@ -22239,7 +22239,7 @@ CREATE INDEX "idx_task_assignments" on "project_task_assignments"(
 CREATE INDEX "project_task_assignments_tenant_id_index" on "project_task_assignments"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_task_dependencies"(
+CREATE TABLE "project_task_dependencies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "predecessor_task_id" varchar not null,
@@ -22263,7 +22263,7 @@ CREATE UNIQUE INDEX "uq_task_dependency" on "project_task_dependencies"(
   "predecessor_task_id",
   "successor_task_id"
 );
-CREATE TABLE IF NOT EXISTS "project_tasks"(
+CREATE TABLE "project_tasks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -22307,7 +22307,7 @@ CREATE INDEX "idx_project_tasks_nav" on "project_tasks"(
 );
 CREATE INDEX "project_tasks_company_id_index" on "project_tasks"("company_id");
 CREATE INDEX "project_tasks_tenant_id_index" on "project_tasks"("tenant_id");
-CREATE TABLE IF NOT EXISTS "project_templates"(
+CREATE TABLE "project_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -22334,7 +22334,7 @@ CREATE UNIQUE INDEX "uq_proj_template_code" on "project_templates"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "project_timesheets"(
+CREATE TABLE "project_timesheets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -22400,7 +22400,7 @@ CREATE INDEX "project_timesheets_invoice_id_index" on "project_timesheets"(
 CREATE INDEX "project_timesheets_tenant_id_index" on "project_timesheets"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_variation_requests"(
+CREATE TABLE "project_variation_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "project_id" varchar not null,
@@ -22421,7 +22421,7 @@ CREATE TABLE IF NOT EXISTS "project_variation_requests"(
 CREATE INDEX "project_variation_requests_tenant_id_index" on "project_variation_requests"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "projects"(
+CREATE TABLE "projects"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -22492,7 +22492,7 @@ CREATE UNIQUE INDEX "uq_project_number" on "projects"(
 CREATE INDEX "purchase_order_items_tenant_id_index" on "purchase_order_items"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_order_lines"(
+CREATE TABLE "purchase_order_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "purchase_order_id" varchar not null,
@@ -22552,7 +22552,7 @@ CREATE INDEX "purchase_order_lines_supplier_contract_line_id_index" on "purchase
 CREATE INDEX "purchase_order_lines_tenant_id_index" on "purchase_order_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_orders"(
+CREATE TABLE "purchase_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -22666,7 +22666,7 @@ CREATE INDEX "purchase_orders_tenant_id_supplier_id_idx" on "purchase_orders"(
 CREATE INDEX "purchase_orders_workflow_instance_id_index" on "purchase_orders"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_receipt_lines"(
+CREATE TABLE "purchase_receipt_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "purchase_receipt_id" varchar not null,
@@ -22699,7 +22699,7 @@ CREATE TABLE IF NOT EXISTS "purchase_receipt_lines"(
 CREATE INDEX "purchase_receipt_lines_tenant_id_index" on "purchase_receipt_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_receipts"(
+CREATE TABLE "purchase_receipts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -22742,7 +22742,7 @@ CREATE UNIQUE INDEX "uq_prc_receipt_number" on "purchase_receipts"(
   "tenant_id",
   "receipt_number"
 );
-CREATE TABLE IF NOT EXISTS "purchase_requests"(
+CREATE TABLE "purchase_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -22770,7 +22770,7 @@ CREATE UNIQUE INDEX "purchase_requests_tenant_id_request_number_unique" on "purc
   "tenant_id",
   "request_number"
 );
-CREATE TABLE IF NOT EXISTS "purchase_return_lines"(
+CREATE TABLE "purchase_return_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "purchase_return_id" varchar not null,
@@ -22796,7 +22796,7 @@ CREATE INDEX "purchase_return_lines_purchase_receipt_line_id_index" on "purchase
 CREATE INDEX "purchase_return_lines_tenant_id_index" on "purchase_return_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_returns"(
+CREATE TABLE "purchase_returns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -22840,7 +22840,7 @@ CREATE UNIQUE INDEX "uq_prt_return_number" on "purchase_returns"(
   "tenant_id",
   "return_number"
 );
-CREATE TABLE IF NOT EXISTS "putaway_rules"(
+CREATE TABLE "putaway_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -22877,7 +22877,7 @@ CREATE INDEX "idx_putaway_rules_lookup" on "putaway_rules"(
 );
 CREATE INDEX "putaway_rules_company_id_index" on "putaway_rules"("company_id");
 CREATE INDEX "putaway_rules_tenant_id_index" on "putaway_rules"("tenant_id");
-CREATE TABLE IF NOT EXISTS "qms_audit_checklist_items"(
+CREATE TABLE "qms_audit_checklist_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "audit_id" varchar not null,
@@ -22900,7 +22900,7 @@ CREATE INDEX "qms_audit_checklist_items_tenant_id_audit_id_index" on "qms_audit_
   "tenant_id",
   "audit_id"
 );
-CREATE TABLE IF NOT EXISTS "qms_audit_findings"(
+CREATE TABLE "qms_audit_findings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "audit_id" varchar not null,
@@ -22930,7 +22930,7 @@ CREATE UNIQUE INDEX "qms_audit_findings_tenant_id_number_unique" on "qms_audit_f
   "tenant_id",
   "number"
 );
-CREATE TABLE IF NOT EXISTS "qms_audits"(
+CREATE TABLE "qms_audits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -22964,7 +22964,7 @@ CREATE INDEX "qms_audits_tenant_id_status_index" on "qms_audits"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "qms_capa_actions"(
+CREATE TABLE "qms_capa_actions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "nonconformity_id" varchar,
@@ -23013,7 +23013,7 @@ CREATE INDEX "qms_capa_actions_tenant_id_status_index" on "qms_capa_actions"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "qms_nonconformities"(
+CREATE TABLE "qms_nonconformities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -23074,7 +23074,7 @@ CREATE INDEX "qms_nonconformities_tenant_id_status_index" on "qms_nonconformitie
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "qms_procedures"(
+CREATE TABLE "qms_procedures"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -23116,7 +23116,7 @@ CREATE INDEX "qms_procedures_tenant_id_status_index" on "qms_procedures"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "quote_items"(
+CREATE TABLE "quote_items"(
   "id" varchar not null,
   "quote_id" varchar not null,
   "product_id" varchar,
@@ -23152,7 +23152,7 @@ CREATE INDEX "quote_items_tenant_id_quote_id_idx" on "quote_items"(
   "tenant_id",
   "quote_id"
 );
-CREATE TABLE IF NOT EXISTS "quotes"(
+CREATE TABLE "quotes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -23212,7 +23212,7 @@ CREATE UNIQUE INDEX "quotes_tenant_id_quote_number_unique" on "quotes"(
   "quote_number"
 );
 CREATE INDEX "quotes_tenant_id_status_idx" on "quotes"("tenant_id", "status");
-CREATE TABLE IF NOT EXISTS "receivable_collections"(
+CREATE TABLE "receivable_collections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -23260,7 +23260,7 @@ CREATE INDEX "receivable_collections_tenant_id_status_due_date_index" on "receiv
   "status",
   "due_date"
 );
-CREATE TABLE IF NOT EXISTS "reconciliation_items"(
+CREATE TABLE "reconciliation_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reconciliation_run_id" varchar not null,
@@ -23286,7 +23286,7 @@ CREATE INDEX "reconciliation_items_reconciliation_run_id_index" on "reconciliati
 CREATE INDEX "reconciliation_items_tenant_id_index" on "reconciliation_items"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "reconciliation_matches"(
+CREATE TABLE "reconciliation_matches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bank_reconciliation_id" varchar not null,
@@ -23321,7 +23321,7 @@ CREATE INDEX "reconciliation_matches_matched_entity_id_index" on "reconciliation
 CREATE INDEX "reconciliation_matches_tenant_id_index" on "reconciliation_matches"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "reconciliation_runs"(
+CREATE TABLE "reconciliation_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -23356,7 +23356,7 @@ CREATE INDEX "reconciliation_runs_period_id_index" on "reconciliation_runs"(
 CREATE INDEX "reconciliation_runs_tenant_id_index" on "reconciliation_runs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "recurring_billing_run_items"(
+CREATE TABLE "recurring_billing_run_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -23391,7 +23391,7 @@ CREATE INDEX "recurring_billing_run_items_tenant_id_run_id_index" on "recurring_
   "tenant_id",
   "run_id"
 );
-CREATE TABLE IF NOT EXISTS "recurring_billing_runs"(
+CREATE TABLE "recurring_billing_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_type" varchar not null default('scheduled'),
@@ -23419,7 +23419,7 @@ CREATE INDEX "recurring_billing_runs_tenant_id_target_date_index" on "recurring_
   "tenant_id",
   "target_date"
 );
-CREATE TABLE IF NOT EXISTS "recurring_contract_lines"(
+CREATE TABLE "recurring_contract_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "recurring_contract_id" varchar not null,
@@ -23448,7 +23448,7 @@ CREATE INDEX "recurring_contract_lines_tenant_id_recurring_contract_id_index" on
   "tenant_id",
   "recurring_contract_id"
 );
-CREATE TABLE IF NOT EXISTS "recurring_contracts"(
+CREATE TABLE "recurring_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -23500,7 +23500,7 @@ CREATE INDEX "recurring_contracts_tenant_id_status_index" on "recurring_contract
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "region_translations"(
+CREATE TABLE "region_translations"(
   "id" integer primary key autoincrement not null,
   "region_id" varchar not null,
   "locale" varchar not null,
@@ -23524,7 +23524,7 @@ CREATE UNIQUE INDEX "region_translations_region_id_locale_unique" on "region_tra
 CREATE INDEX "region_translations_tenant_id_index" on "region_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "regions"(
+CREATE TABLE "regions"(
   "id" varchar not null,
   "country_id" varchar not null,
   "code" varchar not null,
@@ -23544,7 +23544,7 @@ CREATE UNIQUE INDEX "regions_country_id_code_unique" on "regions"(
   "code"
 );
 CREATE INDEX "regions_tenant_id_index" on "regions"("tenant_id");
-CREATE TABLE IF NOT EXISTS "rental_bookings"(
+CREATE TABLE "rental_bookings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rental_vehicle_id" varchar not null,
@@ -23571,7 +23571,7 @@ CREATE INDEX "rental_bookings_status_index" on "rental_bookings"("status");
 CREATE INDEX "rental_bookings_tenant_id_index" on "rental_bookings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "rental_contracts"(
+CREATE TABLE "rental_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rental_booking_id" varchar not null,
@@ -23596,7 +23596,7 @@ CREATE UNIQUE INDEX "rental_contracts_tenant_id_contract_number_unique" on "rent
   "tenant_id",
   "contract_number"
 );
-CREATE TABLE IF NOT EXISTS "rental_vehicles"(
+CREATE TABLE "rental_vehicles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vehicle_id" varchar not null,
@@ -23622,7 +23622,7 @@ CREATE INDEX "rental_vehicles_is_available_index" on "rental_vehicles"(
 CREATE INDEX "rental_vehicles_tenant_id_index" on "rental_vehicles"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "repair_order_lines"(
+CREATE TABLE "repair_order_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "repair_order_id" varchar not null,
@@ -23648,7 +23648,7 @@ CREATE INDEX "repair_order_lines_repair_order_id_index" on "repair_order_lines"(
 CREATE INDEX "repair_order_lines_tenant_id_index" on "repair_order_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "repair_orders"(
+CREATE TABLE "repair_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "repair_number" varchar not null,
@@ -23693,7 +23693,7 @@ CREATE UNIQUE INDEX "uq_repair_number" on "repair_orders"(
   "tenant_id",
   "repair_number"
 );
-CREATE TABLE IF NOT EXISTS "resource_allocations"(
+CREATE TABLE "resource_allocations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "project_id" varchar not null,
@@ -23722,7 +23722,7 @@ CREATE INDEX "idx_resource_alloc" on "resource_allocations"(
 CREATE INDEX "resource_allocations_tenant_id_index" on "resource_allocations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "resource_calendars"(
+CREATE TABLE "resource_calendars"(
   "id" varchar not null,
   "tenant_id" varchar,
   "resource_id" varchar not null,
@@ -23742,7 +23742,7 @@ CREATE TABLE IF NOT EXISTS "resource_calendars"(
 CREATE INDEX "resource_calendars_tenant_id_index" on "resource_calendars"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "resource_capacity_profiles"(
+CREATE TABLE "resource_capacity_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "resource_id" varchar not null,
@@ -23761,7 +23761,7 @@ CREATE TABLE IF NOT EXISTS "resource_capacity_profiles"(
 CREATE INDEX "resource_capacity_profiles_tenant_id_index" on "resource_capacity_profiles"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "riba_presentations"(
+CREATE TABLE "riba_presentations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payment_batch_id" varchar not null,
@@ -23785,7 +23785,7 @@ CREATE UNIQUE INDEX "riba_presentations_payment_batch_id_unique" on "riba_presen
 CREATE INDEX "riba_presentations_tenant_id_idx" on "riba_presentations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "riba_receipts"(
+CREATE TABLE "riba_receipts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "riba_presentation_id" varchar not null,
@@ -23831,7 +23831,7 @@ CREATE INDEX "riba_receipts_tenant_id_status_index" on "riba_receipts"(
 CREATE INDEX "rt_fiscal_receipts_tenant_id_index" on "rt_fiscal_receipts"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "safety_data_sheet_deliveries"(
+CREATE TABLE "safety_data_sheet_deliveries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "delivery_note_id" varchar not null,
@@ -23861,7 +23861,7 @@ CREATE UNIQUE INDEX "uq_safety_data_sheet_delivery" on "safety_data_sheet_delive
   "delivery_note_id",
   "safety_data_sheet_version_id"
 );
-CREATE TABLE IF NOT EXISTS "safety_data_sheet_versions"(
+CREATE TABLE "safety_data_sheet_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "safety_data_sheet_id" varchar not null,
@@ -23894,7 +23894,7 @@ CREATE UNIQUE INDEX "uq_safety_data_sheet_version" on "safety_data_sheet_version
   "safety_data_sheet_id",
   "version_number"
 );
-CREATE TABLE IF NOT EXISTS "safety_data_sheets"(
+CREATE TABLE "safety_data_sheets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_id" varchar not null,
@@ -23921,7 +23921,7 @@ CREATE UNIQUE INDEX "uq_safety_data_sheet" on "safety_data_sheets"(
   "product_id",
   "language"
 );
-CREATE TABLE IF NOT EXISTS "sales_commission_settings"(
+CREATE TABLE "sales_commission_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "expense_account_id" varchar,
@@ -23940,7 +23940,7 @@ CREATE TABLE IF NOT EXISTS "sales_commission_settings"(
 CREATE UNIQUE INDEX "sales_commission_settings_tenant_id_unique" on "sales_commission_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sales_commission_statements"(
+CREATE TABLE "sales_commission_statements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sales_representative_id" varchar not null,
@@ -23972,7 +23972,7 @@ CREATE UNIQUE INDEX "sales_commission_statements_period" on "sales_commission_st
   "period_start",
   "period_end"
 );
-CREATE TABLE IF NOT EXISTS "sales_commissions"(
+CREATE TABLE "sales_commissions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sales_representative_id" varchar not null,
@@ -23999,7 +23999,7 @@ CREATE TABLE IF NOT EXISTS "sales_commissions"(
   primary key("id")
 );
 CREATE INDEX "sales_commissions_status_index" on "sales_commissions"("status");
-CREATE TABLE IF NOT EXISTS "sales_opportunities"(
+CREATE TABLE "sales_opportunities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -24032,7 +24032,7 @@ CREATE UNIQUE INDEX "sales_opportunities_tenant_id_opportunity_number_unique" on
   "tenant_id",
   "opportunity_number"
 );
-CREATE TABLE IF NOT EXISTS "sales_order_holds"(
+CREATE TABLE "sales_order_holds"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sales_order_id" varchar not null,
@@ -24062,7 +24062,7 @@ CREATE INDEX "sales_order_holds_tenant_id_sales_order_id_idx" on "sales_order_ho
   "tenant_id",
   "sales_order_id"
 );
-CREATE TABLE IF NOT EXISTS "sales_order_items"(
+CREATE TABLE "sales_order_items"(
   "id" varchar not null,
   "sales_order_id" varchar not null,
   "product_id" varchar,
@@ -24115,7 +24115,7 @@ CREATE INDEX "sales_order_items_tenant_id_sales_order_id_idx" on "sales_order_it
   "tenant_id",
   "sales_order_id"
 );
-CREATE TABLE IF NOT EXISTS "sales_orders"(
+CREATE TABLE "sales_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -24213,7 +24213,7 @@ CREATE INDEX "sales_orders_tenant_id_status_idx" on "sales_orders"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "sales_representatives"(
+CREATE TABLE "sales_representatives"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -24242,7 +24242,7 @@ CREATE UNIQUE INDEX "sales_representatives_tenant_id_rep_code_unique" on "sales_
   "tenant_id",
   "rep_code"
 );
-CREATE TABLE IF NOT EXISTS "sales_return_items"(
+CREATE TABLE "sales_return_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sales_return_id" varchar not null,
@@ -24284,7 +24284,7 @@ CREATE INDEX "sales_return_items_tenant_id_sales_return_id_index" on "sales_retu
   "tenant_id",
   "sales_return_id"
 );
-CREATE TABLE IF NOT EXISTS "sales_returns"(
+CREATE TABLE "sales_returns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -24335,7 +24335,7 @@ CREATE INDEX "sales_returns_tenant_id_status_index" on "sales_returns"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "sales_targets"(
+CREATE TABLE "sales_targets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sales_representative_id" varchar,
@@ -24359,7 +24359,7 @@ CREATE INDEX "sales_targets_tenant_id_period_start_index" on "sales_targets"(
   "tenant_id",
   "period_start"
 );
-CREATE TABLE IF NOT EXISTS "sales_teams"(
+CREATE TABLE "sales_teams"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -24376,7 +24376,7 @@ CREATE UNIQUE INDEX "sales_teams_tenant_id_name_unique" on "sales_teams"(
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "saml_login_states"(
+CREATE TABLE "saml_login_states"(
   "id" varchar not null,
   "tenant_id" varchar,
   "saml_provider_id" varchar not null,
@@ -24402,7 +24402,7 @@ CREATE INDEX "saml_login_states_tenant_id_expires_at_index" on "saml_login_state
   "tenant_id",
   "expires_at"
 );
-CREATE TABLE IF NOT EXISTS "saml_providers"(
+CREATE TABLE "saml_providers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -24435,7 +24435,7 @@ CREATE TABLE IF NOT EXISTS "saml_providers"(
 CREATE UNIQUE INDEX "saml_providers_tenant_id_unique" on "saml_providers"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sbc_commission_statements"(
+CREATE TABLE "sbc_commission_statements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "statement_number" varchar not null,
@@ -24468,7 +24468,7 @@ CREATE UNIQUE INDEX "sbc_commission_statements_tenant_id_statement_number_unique
   "tenant_id",
   "statement_number"
 );
-CREATE TABLE IF NOT EXISTS "sbc_corporate_welfare_conventions"(
+CREATE TABLE "sbc_corporate_welfare_conventions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "partner_dossier_id" varchar,
@@ -24507,7 +24507,7 @@ CREATE UNIQUE INDEX "sbc_corporate_welfare_conventions_tenant_id_convention_code
 CREATE INDEX "sbc_corporate_welfare_conventions_tenant_id_index" on "sbc_corporate_welfare_conventions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sbc_cpq_configurations"(
+CREATE TABLE "sbc_cpq_configurations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar,
@@ -24547,7 +24547,7 @@ CREATE UNIQUE INDEX "sbc_cpq_configurations_tenant_id_configuration_code_unique"
 CREATE INDEX "sbc_cpq_configurations_tenant_id_index" on "sbc_cpq_configurations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sbc_cpq_quotes"(
+CREATE TABLE "sbc_cpq_quotes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "parent_quote_id" varchar,
@@ -24598,7 +24598,7 @@ CREATE UNIQUE INDEX "sbc_cpq_quotes_tenant_id_quote_number_version_number_unique
   "quote_number",
   "version_number"
 );
-CREATE TABLE IF NOT EXISTS "sbc_customer_dossiers"(
+CREATE TABLE "sbc_customer_dossiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "parent_dossier_id" varchar,
@@ -24643,7 +24643,7 @@ CREATE UNIQUE INDEX "sbc_customer_dossiers_tenant_id_customer_code_unique" on "s
 CREATE INDEX "sbc_customer_dossiers_tenant_id_index" on "sbc_customer_dossiers"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sbc_ddt_invoices"(
+CREATE TABLE "sbc_ddt_invoices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar,
@@ -24686,7 +24686,7 @@ CREATE UNIQUE INDEX "sbc_ddt_invoices_tenant_id_document_number_unique" on "sbc_
 CREATE INDEX "sbc_ddt_invoices_tenant_id_index" on "sbc_ddt_invoices"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sbc_framework_orders"(
+CREATE TABLE "sbc_framework_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "framework_order_id" varchar,
@@ -24733,7 +24733,7 @@ CREATE UNIQUE INDEX "sbc_framework_orders_tenant_id_order_number_unique" on "sbc
   "tenant_id",
   "order_number"
 );
-CREATE TABLE IF NOT EXISTS "sbc_franchising_affiliates"(
+CREATE TABLE "sbc_franchising_affiliates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar,
@@ -24770,7 +24770,7 @@ CREATE UNIQUE INDEX "sbc_franchising_affiliates_tenant_id_affiliate_code_unique"
 CREATE INDEX "sbc_franchising_affiliates_tenant_id_index" on "sbc_franchising_affiliates"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sbc_gdo_rebate_agreements"(
+CREATE TABLE "sbc_gdo_rebate_agreements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar,
@@ -24809,7 +24809,7 @@ CREATE UNIQUE INDEX "sbc_gdo_rebate_agreements_tenant_id_agreement_code_unique" 
 CREATE INDEX "sbc_gdo_rebate_agreements_tenant_id_index" on "sbc_gdo_rebate_agreements"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sbc_marketing_campaigns"(
+CREATE TABLE "sbc_marketing_campaigns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar,
@@ -24849,7 +24849,7 @@ CREATE UNIQUE INDEX "sbc_marketing_campaigns_tenant_id_campaign_code_unique" on 
 CREATE INDEX "sbc_marketing_campaigns_tenant_id_index" on "sbc_marketing_campaigns"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sbc_omnichannel_leads"(
+CREATE TABLE "sbc_omnichannel_leads"(
   "id" varchar not null,
   "tenant_id" varchar,
   "duplicate_of_id" varchar,
@@ -24897,7 +24897,7 @@ CREATE UNIQUE INDEX "sbc_omnichannel_leads_tenant_id_lead_code_unique" on "sbc_o
   "tenant_id",
   "lead_code"
 );
-CREATE TABLE IF NOT EXISTS "sbc_opportunity_forecasts"(
+CREATE TABLE "sbc_opportunity_forecasts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar,
@@ -24935,7 +24935,7 @@ CREATE UNIQUE INDEX "sbc_opportunity_forecasts_tenant_id_opportunity_code_unique
   "tenant_id",
   "opportunity_code"
 );
-CREATE TABLE IF NOT EXISTS "sbc_portal_transactions"(
+CREATE TABLE "sbc_portal_transactions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar,
@@ -24972,7 +24972,7 @@ CREATE UNIQUE INDEX "sbc_portal_transactions_tenant_id_transaction_code_unique" 
   "tenant_id",
   "transaction_code"
 );
-CREATE TABLE IF NOT EXISTS "sbc_post_delivery_surveys"(
+CREATE TABLE "sbc_post_delivery_surveys"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar,
@@ -25010,7 +25010,7 @@ CREATE UNIQUE INDEX "sbc_post_delivery_surveys_tenant_id_survey_code_unique" on 
   "tenant_id",
   "survey_code"
 );
-CREATE TABLE IF NOT EXISTS "sbc_pricing_guardrails"(
+CREATE TABLE "sbc_pricing_guardrails"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rule_code" varchar not null,
@@ -25045,7 +25045,7 @@ CREATE UNIQUE INDEX "sbc_pricing_guardrails_tenant_id_rule_code_unique" on "sbc_
   "tenant_id",
   "rule_code"
 );
-CREATE TABLE IF NOT EXISTS "sbc_public_private_tenders"(
+CREATE TABLE "sbc_public_private_tenders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar,
@@ -25088,7 +25088,7 @@ CREATE UNIQUE INDEX "sbc_public_private_tenders_tenant_id_tender_code_unique" on
   "tenant_id",
   "tender_code"
 );
-CREATE TABLE IF NOT EXISTS "sbc_recurring_subscriptions"(
+CREATE TABLE "sbc_recurring_subscriptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar,
@@ -25124,7 +25124,7 @@ CREATE UNIQUE INDEX "sbc_recurring_subscriptions_tenant_id_contract_code_unique"
 CREATE INDEX "sbc_recurring_subscriptions_tenant_id_index" on "sbc_recurring_subscriptions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sbc_reverse_logistics_returns"(
+CREATE TABLE "sbc_reverse_logistics_returns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar,
@@ -25169,7 +25169,7 @@ CREATE UNIQUE INDEX "sbc_reverse_logistics_returns_tenant_id_rma_number_unique" 
   "tenant_id",
   "rma_number"
 );
-CREATE TABLE IF NOT EXISTS "sbc_van_selling_routes"(
+CREATE TABLE "sbc_van_selling_routes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "route_code" varchar not null,
@@ -25204,7 +25204,7 @@ CREATE UNIQUE INDEX "sbc_van_selling_routes_tenant_id_route_code_unique" on "sbc
   "tenant_id",
   "route_code"
 );
-CREATE TABLE IF NOT EXISTS "scim_tokens"(
+CREATE TABLE "scim_tokens"(
   "id" varchar not null,
   "tenant_id" varchar,
   "token_hash" varchar not null,
@@ -25229,7 +25229,7 @@ CREATE INDEX "scim_tokens_tenant_id_revoked_at_index" on "scim_tokens"(
 CREATE UNIQUE INDEX "scim_tokens_token_hash_unique" on "scim_tokens"(
   "token_hash"
 );
-CREATE TABLE IF NOT EXISTS "sdi_uuid_links"(
+CREATE TABLE "sdi_uuid_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar not null,
@@ -25253,7 +25253,7 @@ CREATE UNIQUE INDEX "sdi_uuid_links_provider_sdi_uuid_unique" on "sdi_uuid_links
   "sdi_uuid"
 );
 CREATE INDEX "sdi_uuid_links_tenant_id_index" on "sdi_uuid_links"("tenant_id");
-CREATE TABLE IF NOT EXISTS "service_report_lines"(
+CREATE TABLE "service_report_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "service_report_id" varchar not null,
@@ -25298,7 +25298,7 @@ CREATE INDEX "service_report_lines_tenant_id_service_report_id_index" on "servic
   "tenant_id",
   "service_report_id"
 );
-CREATE TABLE IF NOT EXISTS "service_report_signatures"(
+CREATE TABLE "service_report_signatures"(
   "id" varchar not null,
   "tenant_id" varchar,
   "service_report_id" varchar not null,
@@ -25327,7 +25327,7 @@ CREATE INDEX "service_report_signatures_tenant_id_service_report_id_index" on "s
   "tenant_id",
   "service_report_id"
 );
-CREATE TABLE IF NOT EXISTS "service_reports"(
+CREATE TABLE "service_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "report_number" varchar not null,
@@ -25396,7 +25396,7 @@ CREATE INDEX "service_reports_tenant_id_ticket_id_index" on "service_reports"(
   "tenant_id",
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "shipment_tracking_events"(
+CREATE TABLE "shipment_tracking_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "shipment_id" varchar not null,
@@ -25425,7 +25425,7 @@ CREATE UNIQUE INDEX "uq_shipment_tracking_event" on "shipment_tracking_events"(
   "status",
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "shipments"(
+CREATE TABLE "shipments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "shipping_carrier_id" varchar not null,
@@ -25467,7 +25467,7 @@ CREATE UNIQUE INDEX "uq_shipment_number" on "shipments"(
   "tenant_id",
   "shipment_number"
 );
-CREATE TABLE IF NOT EXISTS "shipping_carriers"(
+CREATE TABLE "shipping_carriers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -25492,7 +25492,7 @@ CREATE UNIQUE INDEX "uq_shipping_carrier_code" on "shipping_carriers"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "sso_identities"(
+CREATE TABLE "sso_identities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sso_provider_id" varchar,
@@ -25534,7 +25534,7 @@ CREATE INDEX "sso_identities_tenant_id_user_id_index" on "sso_identities"(
   "tenant_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "sso_login_states"(
+CREATE TABLE "sso_login_states"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sso_provider_id" varchar not null,
@@ -25561,7 +25561,7 @@ CREATE INDEX "sso_login_states_tenant_id_expires_at_index" on "sso_login_states"
   "tenant_id",
   "expires_at"
 );
-CREATE TABLE IF NOT EXISTS "sso_providers"(
+CREATE TABLE "sso_providers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -25596,7 +25596,7 @@ CREATE TABLE IF NOT EXISTS "sso_providers"(
 CREATE UNIQUE INDEX "sso_providers_tenant_id_unique" on "sso_providers"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "stock_item_categories"(
+CREATE TABLE "stock_item_categories"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -25627,7 +25627,7 @@ CREATE UNIQUE INDEX "uq_item_category" on "stock_item_categories"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "stock_items"(
+CREATE TABLE "stock_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -25684,7 +25684,7 @@ CREATE INDEX "stock_items_product_id_index" on "stock_items"("product_id");
 CREATE INDEX "stock_items_sku_index" on "stock_items"("sku");
 CREATE INDEX "stock_items_tenant_id_index" on "stock_items"("tenant_id");
 CREATE UNIQUE INDEX "uq_stock_item_sku" on "stock_items"("tenant_id", "sku");
-CREATE TABLE IF NOT EXISTS "stock_lot_links"(
+CREATE TABLE "stock_lot_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lot_id" varchar not null,
@@ -25716,7 +25716,7 @@ CREATE UNIQUE INDEX "uq_stock_lot_link" on "stock_lot_links"(
   "component_lot_id",
   "production_order_id"
 );
-CREATE TABLE IF NOT EXISTS "stock_lots"(
+CREATE TABLE "stock_lots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -25775,7 +25775,7 @@ CREATE UNIQUE INDEX "uq_stock_lot" on "stock_lots"(
   "stock_item_id",
   "lot_number"
 );
-CREATE TABLE IF NOT EXISTS "stock_movements"(
+CREATE TABLE "stock_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_id" varchar,
@@ -25864,7 +25864,7 @@ CREATE INDEX "stock_movements_tenant_id_created_at_index" on "stock_movements"(
   "created_at"
 );
 CREATE INDEX "stock_movements_type_index" on "stock_movements"("type");
-CREATE TABLE IF NOT EXISTS "stock_package_items"(
+CREATE TABLE "stock_package_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "stock_package_id" varchar not null,
@@ -25889,7 +25889,7 @@ CREATE INDEX "stock_package_items_stock_package_id_index" on "stock_package_item
 CREATE INDEX "stock_package_items_tenant_id_index" on "stock_package_items"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "stock_packages"(
+CREATE TABLE "stock_packages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "stock_packing_list_id" varchar not null,
@@ -25920,7 +25920,7 @@ CREATE UNIQUE INDEX "uq_stock_package_number" on "stock_packages"(
   "tenant_id",
   "package_number"
 );
-CREATE TABLE IF NOT EXISTS "stock_packing_lists"(
+CREATE TABLE "stock_packing_lists"(
   "id" varchar not null,
   "tenant_id" varchar,
   "stock_pick_list_id" varchar not null,
@@ -25956,7 +25956,7 @@ CREATE UNIQUE INDEX "uq_packing_num" on "stock_packing_lists"(
   "tenant_id",
   "packing_number"
 );
-CREATE TABLE IF NOT EXISTS "stock_pick_lines"(
+CREATE TABLE "stock_pick_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "stock_pick_list_id" varchar not null,
@@ -25991,7 +25991,7 @@ CREATE INDEX "stock_pick_lines_stock_reservation_id_index" on "stock_pick_lines"
 CREATE INDEX "stock_pick_lines_tenant_id_index" on "stock_pick_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "stock_pick_lists"(
+CREATE TABLE "stock_pick_lists"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26033,7 +26033,7 @@ CREATE UNIQUE INDEX "uq_pick_list_num" on "stock_pick_lists"(
   "tenant_id",
   "pick_list_number"
 );
-CREATE TABLE IF NOT EXISTS "stock_quants"(
+CREATE TABLE "stock_quants"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26069,7 +26069,7 @@ CREATE UNIQUE INDEX "uq_quant_slot" on "stock_quants"(
   "stock_item_id",
   "lot_id"
 );
-CREATE TABLE IF NOT EXISTS "stock_reorder_rules"(
+CREATE TABLE "stock_reorder_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26103,7 +26103,7 @@ CREATE UNIQUE INDEX "uq_item_reorder_rule" on "stock_reorder_rules"(
   "warehouse_id",
   "stock_item_id"
 );
-CREATE TABLE IF NOT EXISTS "stock_reservation_allocations"(
+CREATE TABLE "stock_reservation_allocations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "stock_reservation_id" varchar not null,
@@ -26133,7 +26133,7 @@ CREATE INDEX "stock_reservation_allocations_stock_reservation_id_index" on "stoc
 CREATE INDEX "stock_reservation_allocations_tenant_id_index" on "stock_reservation_allocations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "stock_reservations"(
+CREATE TABLE "stock_reservations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26169,7 +26169,7 @@ CREATE INDEX "stock_reservations_company_id_index" on "stock_reservations"(
 CREATE INDEX "stock_reservations_tenant_id_index" on "stock_reservations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "stock_serial_numbers"(
+CREATE TABLE "stock_serial_numbers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26230,7 +26230,7 @@ CREATE UNIQUE INDEX "uq_stock_serial" on "stock_serial_numbers"(
   "stock_item_id",
   "serial_number"
 );
-CREATE TABLE IF NOT EXISTS "stock_shortfalls"(
+CREATE TABLE "stock_shortfalls"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26271,7 +26271,7 @@ CREATE INDEX "stock_shortfalls_company_id_index" on "stock_shortfalls"(
 CREATE INDEX "stock_shortfalls_product_id_index" on "stock_shortfalls"(
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "stock_terminal_scans"(
+CREATE TABLE "stock_terminal_scans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "device_id" varchar not null,
@@ -26296,7 +26296,7 @@ CREATE UNIQUE INDEX "uq_terminal_scan" on "stock_terminal_scans"(
   "device_id",
   "client_scan_id"
 );
-CREATE TABLE IF NOT EXISTS "stock_valuation_snapshots"(
+CREATE TABLE "stock_valuation_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar not null,
@@ -26329,7 +26329,7 @@ CREATE UNIQUE INDEX "uq_val_snapshot" on "stock_valuation_snapshots"(
   "stock_item_id",
   "snapshot_date"
 );
-CREATE TABLE IF NOT EXISTS "sub_billing_runs"(
+CREATE TABLE "sub_billing_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26367,7 +26367,7 @@ CREATE UNIQUE INDEX "sub_billing_runs_tenant_id_run_number_unique" on "sub_billi
   "tenant_id",
   "run_number"
 );
-CREATE TABLE IF NOT EXISTS "sub_churn_predictions"(
+CREATE TABLE "sub_churn_predictions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subscription_id" varchar not null,
@@ -26396,7 +26396,7 @@ CREATE INDEX "sub_churn_predictions_tenant_id_subscription_id_idx" on "sub_churn
   "tenant_id",
   "subscription_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_dunning_policies"(
+CREATE TABLE "sub_dunning_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26424,7 +26424,7 @@ CREATE INDEX "sub_dunning_policies_company_id_index" on "sub_dunning_policies"(
 CREATE INDEX "sub_dunning_policies_tenant_id_idx" on "sub_dunning_policies"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_dunning_records"(
+CREATE TABLE "sub_dunning_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subscription_id" varchar not null,
@@ -26466,7 +26466,7 @@ CREATE INDEX "sub_dunning_records_tenant_id_subscription_id_idx" on "sub_dunning
   "tenant_id",
   "subscription_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_invoice_schedules"(
+CREATE TABLE "sub_invoice_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26513,7 +26513,7 @@ CREATE INDEX "sub_invoice_schedules_status_index" on "sub_invoice_schedules"(
 CREATE INDEX "sub_invoice_schedules_tenant_id_idx" on "sub_invoice_schedules"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_partner_commissions"(
+CREATE TABLE "sub_partner_commissions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "partner_id" varchar not null,
@@ -26549,7 +26549,7 @@ CREATE INDEX "sub_partner_commissions_tenant_id_subscription_id_idx" on "sub_par
   "tenant_id",
   "subscription_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_performance_obligations"(
+CREATE TABLE "sub_performance_obligations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "revenue_contract_id" varchar not null,
@@ -26604,7 +26604,7 @@ CREATE INDEX "sub_performance_obligations_tenant_id_revenue_contract_id_idx" on 
   "tenant_id",
   "revenue_contract_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_plan_features"(
+CREATE TABLE "sub_plan_features"(
   "id" varchar not null,
   "tenant_id" varchar,
   "plan_id" varchar not null,
@@ -26633,7 +26633,7 @@ CREATE INDEX "sub_plan_features_tenant_id_plan_id_idx" on "sub_plan_features"(
   "tenant_id",
   "plan_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_plans"(
+CREATE TABLE "sub_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26675,7 +26675,7 @@ CREATE UNIQUE INDEX "sub_plans_tenant_id_plan_code_unique" on "sub_plans"(
   "tenant_id",
   "plan_code"
 );
-CREATE TABLE IF NOT EXISTS "sub_price_books"(
+CREATE TABLE "sub_price_books"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26705,7 +26705,7 @@ CREATE UNIQUE INDEX "sub_price_books_tenant_id_code_unique" on "sub_price_books"
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "sub_pricing_tiers"(
+CREATE TABLE "sub_pricing_tiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "plan_id" varchar not null,
@@ -26732,7 +26732,7 @@ CREATE INDEX "sub_pricing_tiers_plan_id_tier_number_index" on "sub_pricing_tiers
 CREATE INDEX "sub_pricing_tiers_tenant_id_idx" on "sub_pricing_tiers"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_products"(
+CREATE TABLE "sub_products"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26759,7 +26759,7 @@ CREATE UNIQUE INDEX "sub_products_tenant_id_product_code_unique" on "sub_product
   "tenant_id",
   "product_code"
 );
-CREATE TABLE IF NOT EXISTS "sub_revenue_contracts"(
+CREATE TABLE "sub_revenue_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26797,7 +26797,7 @@ CREATE UNIQUE INDEX "sub_revenue_contracts_tenant_id_contract_number_unique" on 
   "tenant_id",
   "contract_number"
 );
-CREATE TABLE IF NOT EXISTS "sub_revenue_recognition_entries"(
+CREATE TABLE "sub_revenue_recognition_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -26837,7 +26837,7 @@ CREATE INDEX "sub_revenue_recognition_entries_tenant_id_performance__349114d4" o
   "tenant_id",
   "performance_obligation_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_revenue_schedules"(
+CREATE TABLE "sub_revenue_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "performance_obligation_id" varchar not null,
@@ -26873,7 +26873,7 @@ CREATE INDEX "sub_revenue_schedules_tenant_id_performance_obligation_id_idx" on 
   "tenant_id",
   "performance_obligation_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_subscription_items"(
+CREATE TABLE "sub_subscription_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subscription_id" varchar not null,
@@ -26923,7 +26923,7 @@ CREATE INDEX "sub_subscription_items_tenant_id_plan_id_idx" on "sub_subscription
   "tenant_id",
   "plan_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_subscription_versions"(
+CREATE TABLE "sub_subscription_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subscription_id" varchar not null,
@@ -26957,7 +26957,7 @@ CREATE UNIQUE INDEX "sub_subscription_versions_subscription_id_version_number_un
 CREATE INDEX "sub_subscription_versions_tenant_id_idx" on "sub_subscription_versions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_subscriptions"(
+CREATE TABLE "sub_subscriptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -27043,7 +27043,7 @@ CREATE UNIQUE INDEX "sub_subscriptions_tenant_id_subscription_number_unique" on 
 CREATE INDEX "sub_subscriptions_workflow_instance_id_index" on "sub_subscriptions"(
   "workflow_instance_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_usage_aggregations"(
+CREATE TABLE "sub_usage_aggregations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subscription_item_id" varchar not null,
@@ -27081,7 +27081,7 @@ CREATE UNIQUE INDEX "uq_sub_usage_agg_item_period" on "sub_usage_aggregations"(
   "period_start",
   "period_end"
 );
-CREATE TABLE IF NOT EXISTS "sub_usage_events"(
+CREATE TABLE "sub_usage_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -27127,7 +27127,7 @@ CREATE UNIQUE INDEX "sub_usage_events_tenant_id_idempotency_key_unique" on "sub_
   "tenant_id",
   "idempotency_key"
 );
-CREATE TABLE IF NOT EXISTS "sub_usage_metrics"(
+CREATE TABLE "sub_usage_metrics"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -27159,7 +27159,7 @@ CREATE UNIQUE INDEX "sub_usage_metrics_tenant_id_metric_code_unique" on "sub_usa
 CREATE INDEX "subscription_items_tenant_id_index" on "subscription_items"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "subscription_runs"(
+CREATE TABLE "subscription_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subscription_id" varchar not null,
@@ -27186,7 +27186,7 @@ CREATE UNIQUE INDEX "subscription_runs_subscription_id_period_start_unique" on "
 CREATE INDEX "subscription_runs_tenant_id_index" on "subscription_runs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "subscriptions"(
+CREATE TABLE "subscriptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -27222,7 +27222,7 @@ CREATE UNIQUE INDEX "subscriptions_tenant_id_subscription_number_unique" on "sub
   "tenant_id",
   "subscription_number"
 );
-CREATE TABLE IF NOT EXISTS "supplier_catalogs"(
+CREATE TABLE "supplier_catalogs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -27259,7 +27259,7 @@ CREATE UNIQUE INDEX "uq_supp_cat_part" on "supplier_catalogs"(
   "supplier_id",
   "supplier_part_number"
 );
-CREATE TABLE IF NOT EXISTS "supplier_categories"(
+CREATE TABLE "supplier_categories"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -27285,7 +27285,7 @@ CREATE UNIQUE INDEX "uq_supp_cat_code" on "supplier_categories"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "supplier_contacts"(
+CREATE TABLE "supplier_contacts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -27307,7 +27307,7 @@ CREATE INDEX "supplier_contacts_email_index" on "supplier_contacts"("email");
 CREATE INDEX "supplier_contacts_tenant_id_index" on "supplier_contacts"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "supplier_contract_lines"(
+CREATE TABLE "supplier_contract_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_contract_id" varchar not null,
@@ -27333,7 +27333,7 @@ CREATE TABLE IF NOT EXISTS "supplier_contract_lines"(
 CREATE INDEX "supplier_contract_lines_tenant_id_index" on "supplier_contract_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "supplier_contracts"(
+CREATE TABLE "supplier_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -27383,7 +27383,7 @@ CREATE UNIQUE INDEX "uq_supp_contract_num" on "supplier_contracts"(
   "tenant_id",
   "contract_number"
 );
-CREATE TABLE IF NOT EXISTS "supplier_cost_rules"(
+CREATE TABLE "supplier_cost_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -27403,7 +27403,7 @@ CREATE INDEX "supplier_cost_rules_tenant_id_supplier_id_index" on "supplier_cost
   "tenant_id",
   "supplier_id"
 );
-CREATE TABLE IF NOT EXISTS "supplier_documents"(
+CREATE TABLE "supplier_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -27434,7 +27434,7 @@ CREATE INDEX "supplier_documents_expires_at_index" on "supplier_documents"(
 CREATE INDEX "supplier_documents_tenant_id_index" on "supplier_documents"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "supplier_evaluations"(
+CREATE TABLE "supplier_evaluations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -27469,7 +27469,7 @@ CREATE INDEX "supplier_evaluations_company_id_index" on "supplier_evaluations"(
 CREATE INDEX "supplier_evaluations_tenant_id_index" on "supplier_evaluations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "supplier_ledger"(
+CREATE TABLE "supplier_ledger"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -27502,7 +27502,7 @@ CREATE INDEX "supplier_ledger_supplier_id_index" on "supplier_ledger"(
 CREATE INDEX "supplier_ledger_tenant_id_index" on "supplier_ledger"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "supplier_payments"(
+CREATE TABLE "supplier_payments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "passive_invoice_id" varchar not null,
@@ -27534,7 +27534,7 @@ CREATE INDEX "supplier_payments_passive_invoice_id_paid_at_index" on "supplier_p
 CREATE INDEX "supplier_payments_tenant_id_index" on "supplier_payments"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "supplier_price_lists"(
+CREATE TABLE "supplier_price_lists"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_catalog_id" varchar not null,
@@ -27560,7 +27560,7 @@ CREATE INDEX "idx_supp_price_validity" on "supplier_price_lists"(
 CREATE INDEX "supplier_price_lists_tenant_id_index" on "supplier_price_lists"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "supplier_scorecards"(
+CREATE TABLE "supplier_scorecards"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -27595,7 +27595,7 @@ CREATE UNIQUE INDEX "uq_supp_scorecard_qtr" on "supplier_scorecards"(
   "year",
   "quarter"
 );
-CREATE TABLE IF NOT EXISTS "suppliers"(
+CREATE TABLE "suppliers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -27649,7 +27649,7 @@ CREATE UNIQUE INDEX "uq_supplier_code" on "suppliers"(
   "tenant_id",
   "supplier_code"
 );
-CREATE TABLE IF NOT EXISTS "task_status_translations"(
+CREATE TABLE "task_status_translations"(
   "id" integer primary key autoincrement not null,
   "task_status_id" varchar not null,
   "locale" varchar not null,
@@ -27674,7 +27674,7 @@ CREATE INDEX "task_status_translations_locale_index" on "task_status_translation
 CREATE INDEX "task_status_translations_tenant_id_index" on "task_status_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "task_statuses"(
+CREATE TABLE "task_statuses"(
   "id" varchar not null,
   "code" varchar not null,
   "color_badge" varchar not null default('#64748B'),
@@ -27691,7 +27691,7 @@ CREATE TABLE IF NOT EXISTS "task_statuses"(
 );
 CREATE UNIQUE INDEX "task_statuses_code_unique" on "task_statuses"("code");
 CREATE INDEX "task_statuses_tenant_id_index" on "task_statuses"("tenant_id");
-CREATE TABLE IF NOT EXISTS "tenant_access_requests"(
+CREATE TABLE "tenant_access_requests"(
   "id" varchar not null,
   "user_id" varchar not null,
   "tenant_id" varchar,
@@ -27722,7 +27722,7 @@ CREATE INDEX "tenant_access_requests_tenant_id_idx" on "tenant_access_requests"(
 CREATE UNIQUE INDEX "tenant_access_requests_user_id_unique" on "tenant_access_requests"(
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "tenant_ai_settings"(
+CREATE TABLE "tenant_ai_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "external_providers_enabled" tinyint(1) not null default('0'),
@@ -27739,7 +27739,7 @@ CREATE TABLE IF NOT EXISTS "tenant_ai_settings"(
 CREATE UNIQUE INDEX "tenant_ai_settings_tenant_id_unique" on "tenant_ai_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "tenant_backups"(
+CREATE TABLE "tenant_backups"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -27765,7 +27765,7 @@ CREATE INDEX "tenant_backups_tenant_id_status_completed_at_index" on "tenant_bac
   "status",
   "completed_at"
 );
-CREATE TABLE IF NOT EXISTS "tenant_security_policies"(
+CREATE TABLE "tenant_security_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "password_min_length" integer not null default('10'),
@@ -27800,7 +27800,7 @@ CREATE TABLE IF NOT EXISTS "tenant_security_policies"(
 CREATE UNIQUE INDEX "tenant_security_policies_tenant_id_unique" on "tenant_security_policies"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "tenant_user"(
+CREATE TABLE "tenant_user"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -27830,7 +27830,7 @@ CREATE UNIQUE INDEX "tenant_user_tenant_id_user_id_unique" on "tenant_user"(
   "tenant_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "three_way_match_logs"(
+CREATE TABLE "three_way_match_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -27877,7 +27877,7 @@ CREATE INDEX "three_way_match_logs_passive_invoice_id_index" on "three_way_match
 CREATE INDEX "three_way_match_logs_tenant_id_index" on "three_way_match_logs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ticket_messages"(
+CREATE TABLE "ticket_messages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -27905,7 +27905,7 @@ CREATE INDEX "ticket_messages_tenant_id_ticket_id_index" on "ticket_messages"(
   "tenant_id",
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "tickets"(
+CREATE TABLE "tickets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "client_id" varchar not null,
@@ -27941,7 +27941,7 @@ CREATE INDEX "tickets_tenant_id_status_index" on "tickets"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "time_audit_entries"(
+CREATE TABLE "time_audit_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -27973,7 +27973,7 @@ CREATE INDEX "time_audit_entries_tenant_id_user_id_occurred_at_index" on "time_a
   "user_id",
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "time_badges"(
+CREATE TABLE "time_badges"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -27992,7 +27992,7 @@ CREATE UNIQUE INDEX "time_badges_tenant_id_badge_code_unique" on "time_badges"(
   "tenant_id",
   "badge_code"
 );
-CREATE TABLE IF NOT EXISTS "time_clock_events"(
+CREATE TABLE "time_clock_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -28029,7 +28029,7 @@ CREATE INDEX "time_clock_events_tenant_id_user_id_occurred_at_index" on "time_cl
   "user_id",
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "time_daily_records"(
+CREATE TABLE "time_daily_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -28057,7 +28057,7 @@ CREATE INDEX "time_daily_records_tenant_id_work_date_index" on "time_daily_recor
   "tenant_id",
   "work_date"
 );
-CREATE TABLE IF NOT EXISTS "time_entries"(
+CREATE TABLE "time_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -28087,7 +28087,7 @@ CREATE INDEX "time_entries_tenant_id_user_id_clock_in_index" on "time_entries"(
   "user_id",
   "clock_in"
 );
-CREATE TABLE IF NOT EXISTS "time_meal_bookings"(
+CREATE TABLE "time_meal_bookings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -28111,7 +28111,7 @@ CREATE UNIQUE INDEX "time_meal_bookings_tenant_id_user_id_meal_date_meal_type_un
   "meal_date",
   "meal_type"
 );
-CREATE TABLE IF NOT EXISTS "time_night_compensation_balances"(
+CREATE TABLE "time_night_compensation_balances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -28143,7 +28143,7 @@ CREATE UNIQUE INDEX "time_night_comp_balances_tenant_user_year_unique" on "time_
 CREATE INDEX "time_night_compensation_balances_employee_id_index" on "time_night_compensation_balances"(
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "time_public_holidays"(
+CREATE TABLE "time_public_holidays"(
   "id" varchar not null,
   "tenant_id" varchar,
   "canton" varchar,
@@ -28163,7 +28163,7 @@ CREATE INDEX "time_public_holidays_tenant_id_holiday_date_index" on "time_public
   "tenant_id",
   "holiday_date"
 );
-CREATE TABLE IF NOT EXISTS "time_punch_imports"(
+CREATE TABLE "time_punch_imports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reader_id" varchar not null,
@@ -28186,7 +28186,7 @@ CREATE UNIQUE INDEX "time_punch_imports_tenant_id_reader_id_external_id_unique" 
   "reader_id",
   "external_id"
 );
-CREATE TABLE IF NOT EXISTS "time_recording_profiles"(
+CREATE TABLE "time_recording_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -28225,7 +28225,7 @@ CREATE UNIQUE INDEX "time_recording_profiles_tenant_id_user_id_unique" on "time_
   "tenant_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "time_schedule_group_members"(
+CREATE TABLE "time_schedule_group_members"(
   "id" varchar not null,
   "tenant_id" varchar,
   "schedule_group_id" varchar not null,
@@ -28247,7 +28247,7 @@ CREATE INDEX "time_schedule_group_members_tenant_id_user_id_valid_from_index" on
   "user_id",
   "valid_from"
 );
-CREATE TABLE IF NOT EXISTS "time_schedule_group_rules"(
+CREATE TABLE "time_schedule_group_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "schedule_group_id" varchar not null,
@@ -28278,7 +28278,7 @@ CREATE UNIQUE INDEX "time_schedule_group_rules_schedule_group_id_valid_from_uniq
 CREATE INDEX "time_schedule_group_rules_tenant_id_idx" on "time_schedule_group_rules"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "time_schedule_groups"(
+CREATE TABLE "time_schedule_groups"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -28296,7 +28296,7 @@ CREATE UNIQUE INDEX "time_schedule_groups_tenant_id_name_unique" on "time_schedu
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "tire_hotel_records"(
+CREATE TABLE "tire_hotel_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vehicle_id" varchar not null,
@@ -28333,7 +28333,7 @@ CREATE INDEX "tire_hotel_records_tenant_id_vehicle_id_status_index" on "tire_hot
   "vehicle_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "transactional_inbox"(
+CREATE TABLE "transactional_inbox"(
   "id" varchar not null,
   "tenant_id" varchar,
   "message_id" varchar not null,
@@ -28360,7 +28360,7 @@ CREATE UNIQUE INDEX "transactional_inbox_message_id_unique" on "transactional_in
 CREATE INDEX "transactional_inbox_tenant_id_index" on "transactional_inbox"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "transactional_outbox"(
+CREATE TABLE "transactional_outbox"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar not null,
@@ -28395,7 +28395,7 @@ CREATE INDEX "transactional_outbox_retry_after_index" on "transactional_outbox"(
 CREATE INDEX "transactional_outbox_tenant_id_index" on "transactional_outbox"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "transactional_outbox_archive"(
+CREATE TABLE "transactional_outbox_archive"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar not null,
@@ -28428,7 +28428,7 @@ CREATE INDEX "transactional_outbox_archive_company_id_index" on "transactional_o
 CREATE INDEX "transactional_outbox_archive_tenant_id_index" on "transactional_outbox_archive"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "transfer_discrepancies"(
+CREATE TABLE "transfer_discrepancies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "transfer_order_id" varchar not null,
@@ -28461,7 +28461,7 @@ CREATE INDEX "transfer_discrepancies_transfer_order_id_index" on "transfer_discr
 CREATE INDEX "transfer_discrepancies_transfer_order_line_id_index" on "transfer_discrepancies"(
   "transfer_order_line_id"
 );
-CREATE TABLE IF NOT EXISTS "transfer_order_line_lots"(
+CREATE TABLE "transfer_order_line_lots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "transfer_order_line_id" varchar not null,
@@ -28485,7 +28485,7 @@ CREATE INDEX "transfer_order_line_lots_tenant_id_index" on "transfer_order_line_
 CREATE INDEX "transfer_order_line_lots_transfer_order_line_id_index" on "transfer_order_line_lots"(
   "transfer_order_line_id"
 );
-CREATE TABLE IF NOT EXISTS "transfer_order_lines"(
+CREATE TABLE "transfer_order_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "transfer_order_id" varchar not null,
@@ -28514,7 +28514,7 @@ CREATE INDEX "transfer_order_lines_tenant_id_index" on "transfer_order_lines"(
 CREATE INDEX "transfer_order_lines_transfer_order_id_index" on "transfer_order_lines"(
   "transfer_order_id"
 );
-CREATE TABLE IF NOT EXISTS "transfer_orders"(
+CREATE TABLE "transfer_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -28567,7 +28567,7 @@ CREATE UNIQUE INDEX "uq_transfer_order_number" on "transfer_orders"(
   "tenant_id",
   "transfer_number"
 );
-CREATE TABLE IF NOT EXISTS "translations"(
+CREATE TABLE "translations"(
   "id" integer primary key autoincrement not null,
   "tenant_id" varchar,
   "locale" varchar not null,
@@ -28589,7 +28589,7 @@ CREATE UNIQUE INDEX "translations_tenant_id_locale_key_unique" on "translations"
   "locale",
   "key"
 );
-CREATE TABLE IF NOT EXISTS "treasury_alerts"(
+CREATE TABLE "treasury_alerts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -28628,7 +28628,7 @@ CREATE INDEX "treasury_alerts_tenant_id_severity_is_acknowledged_index" on "trea
   "severity",
   "is_acknowledged"
 );
-CREATE TABLE IF NOT EXISTS "treasury_bank_movements"(
+CREATE TABLE "treasury_bank_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -28671,7 +28671,7 @@ CREATE UNIQUE INDEX "uq_treasury_bank_movement_key" on "treasury_bank_movements"
   "tenant_id",
   "idempotency_key"
 );
-CREATE TABLE IF NOT EXISTS "treasury_cash_closings"(
+CREATE TABLE "treasury_cash_closings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "cash_register_id" varchar not null,
@@ -28703,7 +28703,7 @@ CREATE UNIQUE INDEX "uq_treasury_cash_closing_day" on "treasury_cash_closings"(
   "cash_register_id",
   "closing_date"
 );
-CREATE TABLE IF NOT EXISTS "treasury_cash_movements"(
+CREATE TABLE "treasury_cash_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "cash_register_id" varchar not null,
@@ -28740,7 +28740,7 @@ CREATE UNIQUE INDEX "uq_treasury_cash_movement_key" on "treasury_cash_movements"
   "tenant_id",
   "idempotency_key"
 );
-CREATE TABLE IF NOT EXISTS "treasury_cash_registers"(
+CREATE TABLE "treasury_cash_registers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -28770,7 +28770,7 @@ CREATE UNIQUE INDEX "uq_treasury_cash_register_code" on "treasury_cash_registers
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "treasury_payment_proposal_lines"(
+CREATE TABLE "treasury_payment_proposal_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payment_proposal_id" varchar not null,
@@ -28807,7 +28807,7 @@ CREATE UNIQUE INDEX "uq_treasury_proposal_invoice" on "treasury_payment_proposal
   "payment_proposal_id",
   "passive_invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "treasury_payment_proposals"(
+CREATE TABLE "treasury_payment_proposals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -28850,7 +28850,7 @@ CREATE UNIQUE INDEX "uq_treasury_payment_proposal_number" on "treasury_payment_p
   "tenant_id",
   "proposal_number"
 );
-CREATE TABLE IF NOT EXISTS "treasury_recurring_items"(
+CREATE TABLE "treasury_recurring_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -28877,7 +28877,7 @@ CREATE INDEX "treasury_recurring_items_company_id_index" on "treasury_recurring_
 CREATE INDEX "treasury_recurring_items_tenant_id_index" on "treasury_recurring_items"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "units_of_measure"(
+CREATE TABLE "units_of_measure"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -28895,7 +28895,7 @@ CREATE UNIQUE INDEX "units_of_measure_tenant_id_code_unique" on "units_of_measur
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "vat_code_translations"(
+CREATE TABLE "vat_code_translations"(
   "id" integer primary key autoincrement not null,
   "vat_code_id" varchar not null,
   "locale" varchar not null,
@@ -28920,7 +28920,7 @@ CREATE UNIQUE INDEX "vat_code_translations_vat_code_id_locale_unique" on "vat_co
   "vat_code_id",
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "vat_codes"(
+CREATE TABLE "vat_codes"(
   "id" varchar not null,
   "code" varchar not null,
   "country_iso" varchar not null,
@@ -28952,7 +28952,7 @@ CREATE UNIQUE INDEX "vat_codes_code_unique" on "vat_codes"("code");
 CREATE INDEX "vat_codes_company_id_index" on "vat_codes"("company_id");
 CREATE INDEX "vat_codes_country_iso_index" on "vat_codes"("country_iso");
 CREATE INDEX "vat_codes_tenant_id_index" on "vat_codes"("tenant_id");
-CREATE TABLE IF NOT EXISTS "vat_register_entries"(
+CREATE TABLE "vat_register_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vat_register_id" varchar not null,
@@ -28984,7 +28984,7 @@ CREATE INDEX "vat_register_entries_tenant_id_index" on "vat_register_entries"(
 CREATE INDEX "vat_register_entries_vat_settlement_id_index" on "vat_register_entries"(
   "vat_settlement_id"
 );
-CREATE TABLE IF NOT EXISTS "vat_registers"(
+CREATE TABLE "vat_registers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -29009,7 +29009,7 @@ CREATE UNIQUE INDEX "uq_vat_register" on "vat_registers"(
 );
 CREATE INDEX "vat_registers_company_id_index" on "vat_registers"("company_id");
 CREATE INDEX "vat_registers_tenant_id_index" on "vat_registers"("tenant_id");
-CREATE TABLE IF NOT EXISTS "vat_settlements"(
+CREATE TABLE "vat_settlements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "period_type" varchar not null default('monthly'),
@@ -29086,7 +29086,7 @@ CREATE UNIQUE INDEX "vat_settlements_tenant_id_period_type_year_period_unique" o
   "period"
 );
 CREATE INDEX "vat_settlements_year_index" on "vat_settlements"("year");
-CREATE TABLE IF NOT EXISTS "vat_tax_settings"(
+CREATE TABLE "vat_tax_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "periodicity" varchar,
@@ -29122,7 +29122,7 @@ CREATE TABLE IF NOT EXISTS "vat_tax_settings"(
 CREATE UNIQUE INDEX "vat_tax_settings_tenant_id_unique" on "vat_tax_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "vehicle_inspections"(
+CREATE TABLE "vehicle_inspections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vehicle_id" varchar not null,
@@ -29152,7 +29152,7 @@ CREATE INDEX "vehicle_inspections_tenant_id_index" on "vehicle_inspections"(
   "tenant_id"
 );
 CREATE INDEX "vehicle_inspections_type_index" on "vehicle_inspections"("type");
-CREATE TABLE IF NOT EXISTS "vehicles"(
+CREATE TABLE "vehicles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "client_id" varchar not null,
@@ -29179,7 +29179,7 @@ CREATE UNIQUE INDEX "vehicles_tenant_id_license_plate_unique" on "vehicles"(
   "license_plate"
 );
 CREATE INDEX "vehicles_vin_chassis_index" on "vehicles"("vin_chassis");
-CREATE TABLE IF NOT EXISTS "visitor_kiosks"(
+CREATE TABLE "visitor_kiosks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -29200,7 +29200,7 @@ CREATE UNIQUE INDEX "visitor_kiosks_device_key_unique" on "visitor_kiosks"(
   "device_key"
 );
 CREATE INDEX "visitor_kiosks_tenant_id_idx" on "visitor_kiosks"("tenant_id");
-CREATE TABLE IF NOT EXISTS "visitor_visits"(
+CREATE TABLE "visitor_visits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "visitor_id" varchar not null,
@@ -29235,7 +29235,7 @@ CREATE INDEX "visitor_visits_tenant_id_status_expected_at_index" on "visitor_vis
   "status",
   "expected_at"
 );
-CREATE TABLE IF NOT EXISTS "visitors"(
+CREATE TABLE "visitors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -29260,7 +29260,7 @@ CREATE INDEX "visitors_tenant_id_last_visit_at_index" on "visitors"(
   "tenant_id",
   "last_visit_at"
 );
-CREATE TABLE IF NOT EXISTS "warehouse_aisles"(
+CREATE TABLE "warehouse_aisles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_zone_id" varchar not null,
@@ -29281,7 +29281,7 @@ CREATE UNIQUE INDEX "uq_zone_aisle" on "warehouse_aisles"(
 CREATE INDEX "warehouse_aisles_tenant_id_index" on "warehouse_aisles"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "warehouse_bins"(
+CREATE TABLE "warehouse_bins"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_rack_id" varchar not null,
@@ -29330,7 +29330,7 @@ CREATE UNIQUE INDEX "uq_bin_barcode" on "warehouse_bins"(
 );
 CREATE INDEX "warehouse_bins_barcode_index" on "warehouse_bins"("barcode");
 CREATE INDEX "warehouse_bins_tenant_id_index" on "warehouse_bins"("tenant_id");
-CREATE TABLE IF NOT EXISTS "warehouse_racks"(
+CREATE TABLE "warehouse_racks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_aisle_id" varchar not null,
@@ -29351,7 +29351,7 @@ CREATE UNIQUE INDEX "uq_aisle_rack" on "warehouse_racks"(
 CREATE INDEX "warehouse_racks_tenant_id_index" on "warehouse_racks"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "warehouse_zones"(
+CREATE TABLE "warehouse_zones"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -29376,7 +29376,7 @@ CREATE UNIQUE INDEX "uq_warehouse_zone" on "warehouse_zones"(
 CREATE INDEX "warehouse_zones_tenant_id_index" on "warehouse_zones"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "warehouses"(
+CREATE TABLE "warehouses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -29424,7 +29424,7 @@ CREATE UNIQUE INDEX "warehouses_tenant_id_code_unique" on "warehouses"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "webhook_deliveries"(
+CREATE TABLE "webhook_deliveries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "webhook_endpoint_id" varchar not null,
@@ -29473,7 +29473,7 @@ CREATE INDEX "webhook_deliveries_webhook_endpoint_id_dedupe_hash_index" on "webh
   "webhook_endpoint_id",
   "dedupe_hash"
 );
-CREATE TABLE IF NOT EXISTS "webhook_delivery_attempts"(
+CREATE TABLE "webhook_delivery_attempts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "webhook_delivery_id" varchar not null,
@@ -29497,7 +29497,7 @@ CREATE INDEX "webhook_delivery_attempts_tenant_id_webhook_delivery_id_index" on 
   "tenant_id",
   "webhook_delivery_id"
 );
-CREATE TABLE IF NOT EXISTS "webhook_endpoints"(
+CREATE TABLE "webhook_endpoints"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -29528,7 +29528,7 @@ CREATE INDEX "webhook_endpoints_tenant_id_status_index" on "webhook_endpoints"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "weighbridge_readings"(
+CREATE TABLE "weighbridge_readings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "device_code" varchar not null,
@@ -29551,7 +29551,7 @@ CREATE INDEX "idx_weighbridge_reading_device" on "weighbridge_readings"(
 CREATE INDEX "weighbridge_readings_tenant_id_index" on "weighbridge_readings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "weighbridge_vehicles"(
+CREATE TABLE "weighbridge_vehicles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "license_plate" varchar not null,
@@ -29580,7 +29580,7 @@ CREATE INDEX "weighbridge_vehicles_contact_id_index" on "weighbridge_vehicles"(
 CREATE INDEX "weighbridge_vehicles_tenant_id_index" on "weighbridge_vehicles"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "withholding_settlement_lines"(
+CREATE TABLE "withholding_settlement_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "withholding_settlement_id" varchar not null,
@@ -29617,7 +29617,7 @@ CREATE INDEX "withholding_settlement_lines_tenant_id_withholding_set_81a6dd68" o
   "tenant_id",
   "withholding_settlement_id"
 );
-CREATE TABLE IF NOT EXISTS "withholding_settlements"(
+CREATE TABLE "withholding_settlements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -29648,7 +29648,7 @@ CREATE UNIQUE INDEX "withholding_settlements_tenant_id_year_month_unique" on "wi
 CREATE INDEX "work_order_lines_tenant_id_index" on "work_order_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "work_orders"(
+CREATE TABLE "work_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar,
@@ -29706,7 +29706,7 @@ CREATE UNIQUE INDEX "work_orders_tenant_id_work_order_number_unique" on "work_or
 CREATE INDEX "work_orders_work_order_number_index" on "work_orders"(
   "work_order_number"
 );
-CREATE TABLE IF NOT EXISTS "work_sites"(
+CREATE TABLE "work_sites"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -29723,7 +29723,7 @@ CREATE TABLE IF NOT EXISTS "work_sites"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "workflow_audit_entries"(
+CREATE TABLE "workflow_audit_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -29770,7 +29770,7 @@ CREATE INDEX "workflow_audit_entries_event_type_index" on "workflow_audit_entrie
 CREATE INDEX "workflow_audit_entries_tenant_id_index" on "workflow_audit_entries"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "workflow_comments"(
+CREATE TABLE "workflow_comments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "workflow_instance_id" varchar not null,
@@ -29798,7 +29798,7 @@ CREATE INDEX "workflow_comments_tenant_id_index" on "workflow_comments"(
 CREATE INDEX "workflow_comments_user_id_index" on "workflow_comments"(
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "workflow_definitions"(
+CREATE TABLE "workflow_definitions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -29836,7 +29836,7 @@ CREATE INDEX "workflow_definitions_company_id_index" on "workflow_definitions"(
 CREATE INDEX "workflow_definitions_tenant_id_index" on "workflow_definitions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "workflow_delegations"(
+CREATE TABLE "workflow_delegations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -29878,7 +29878,7 @@ CREATE INDEX "workflow_delegations_delegator_user_id_index" on "workflow_delegat
 CREATE INDEX "workflow_delegations_tenant_id_index" on "workflow_delegations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "workflow_delivery_attempts"(
+CREATE TABLE "workflow_delivery_attempts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subscription_id" varchar not null,
@@ -29906,7 +29906,7 @@ CREATE INDEX "idx_delivery_attempts_retry" on "workflow_delivery_attempts"(
 CREATE INDEX "workflow_delivery_attempts_tenant_id_index" on "workflow_delivery_attempts"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "workflow_escalation_rules"(
+CREATE TABLE "workflow_escalation_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -29926,7 +29926,7 @@ CREATE TABLE IF NOT EXISTS "workflow_escalation_rules"(
 CREATE INDEX "workflow_escalation_rules_tenant_id_index" on "workflow_escalation_rules"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "workflow_instance_steps"(
+CREATE TABLE "workflow_instance_steps"(
   "id" varchar not null,
   "tenant_id" varchar,
   "workflow_instance_id" varchar not null,
@@ -29967,7 +29967,7 @@ CREATE INDEX "workflow_instance_steps_assigned_user_id_index" on "workflow_insta
 CREATE INDEX "workflow_instance_steps_tenant_id_index" on "workflow_instance_steps"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "workflow_instances"(
+CREATE TABLE "workflow_instances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -30012,7 +30012,7 @@ CREATE INDEX "workflow_instances_company_id_index" on "workflow_instances"(
 CREATE INDEX "workflow_instances_tenant_id_index" on "workflow_instances"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "workflow_nodes"(
+CREATE TABLE "workflow_nodes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "workflow_definition_id" varchar not null,
@@ -30048,7 +30048,7 @@ CREATE UNIQUE INDEX "uq_workflow_node_key" on "workflow_nodes"(
   "node_key"
 );
 CREATE INDEX "workflow_nodes_tenant_id_index" on "workflow_nodes"("tenant_id");
-CREATE TABLE IF NOT EXISTS "workflow_outbound_events"(
+CREATE TABLE "workflow_outbound_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "event_name" varchar not null,
@@ -30070,7 +30070,7 @@ CREATE INDEX "workflow_outbound_events_event_name_index" on "workflow_outbound_e
 CREATE INDEX "workflow_outbound_events_tenant_id_index" on "workflow_outbound_events"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "workflow_state_translations"(
+CREATE TABLE "workflow_state_translations"(
   "id" integer primary key autoincrement not null,
   "workflow_state_id" varchar not null,
   "locale" varchar not null,
@@ -30095,7 +30095,7 @@ CREATE INDEX "workflow_state_translations_locale_index" on "workflow_state_trans
 CREATE INDEX "workflow_state_translations_tenant_id_index" on "workflow_state_translations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "workflow_states"(
+CREATE TABLE "workflow_states"(
   "id" varchar not null,
   "scope" varchar not null,
   "code" varchar not null,
@@ -30118,7 +30118,7 @@ CREATE INDEX "workflow_states_scope_index" on "workflow_states"("scope");
 CREATE INDEX "workflow_states_tenant_id_index" on "workflow_states"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "workflow_transitions"(
+CREATE TABLE "workflow_transitions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "workflow_definition_id" varchar not null,
@@ -30150,7 +30150,7 @@ CREATE INDEX "workflow_transitions_idempotency_key_index" on "workflow_transitio
 CREATE INDEX "workflow_transitions_tenant_id_index" on "workflow_transitions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "workflow_webhook_subscriptions"(
+CREATE TABLE "workflow_webhook_subscriptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -30177,7 +30177,7 @@ CREATE INDEX "workflow_webhook_subscriptions_company_id_index" on "workflow_webh
 CREATE INDEX "workflow_webhook_subscriptions_tenant_id_index" on "workflow_webhook_subscriptions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "working_capital_metrics"(
+CREATE TABLE "working_capital_metrics"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -30214,7 +30214,7 @@ CREATE INDEX "working_capital_metrics_metric_date_index" on "working_capital_met
 CREATE INDEX "working_capital_metrics_tenant_id_index" on "working_capital_metrics"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "workshop_folder_lines"(
+CREATE TABLE "workshop_folder_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "folder_id" varchar not null,
@@ -30244,7 +30244,7 @@ CREATE INDEX "workshop_folder_lines_tenant_id_folder_id_index" on "workshop_fold
   "tenant_id",
   "folder_id"
 );
-CREATE TABLE IF NOT EXISTS "workshop_folders"(
+CREATE TABLE "workshop_folders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "folder_number" varchar not null,
@@ -30284,7 +30284,7 @@ CREATE INDEX "workshop_folders_tenant_id_status_index" on "workshop_folders"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "workshop_recurring_services"(
+CREATE TABLE "workshop_recurring_services"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vehicle_id" varchar not null,
@@ -30307,7 +30307,7 @@ CREATE INDEX "workshop_recurring_services_tenant_id_vehicle_id_index" on "worksh
   "tenant_id",
   "vehicle_id"
 );
-CREATE TABLE IF NOT EXISTS "workshop_time_entries"(
+CREATE TABLE "workshop_time_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "folder_id" varchar not null,
@@ -30338,7 +30338,7 @@ CREATE INDEX "workshop_time_entries_tenant_id_technician_user_id_ended_at_index"
   "technician_user_id",
   "ended_at"
 );
-CREATE TABLE IF NOT EXISTS "workshop_vehicle_sales"(
+CREATE TABLE "workshop_vehicle_sales"(
   "id" varchar not null,
   "tenant_id" varchar,
   "stock_id" varchar not null,
@@ -30368,7 +30368,7 @@ CREATE INDEX "workshop_vehicle_sales_tenant_id_sale_date_index" on "workshop_veh
   "tenant_id",
   "sale_date"
 );
-CREATE TABLE IF NOT EXISTS "workshop_vehicle_stock"(
+CREATE TABLE "workshop_vehicle_stock"(
   "id" varchar not null,
   "tenant_id" varchar,
   "stock_number" varchar not null,
@@ -30405,7 +30405,7 @@ CREATE UNIQUE INDEX "workshop_vehicle_stock_tenant_id_stock_number_unique" on "w
   "tenant_id",
   "stock_number"
 );
-CREATE TABLE IF NOT EXISTS "workspace_connections"(
+CREATE TABLE "workspace_connections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -30436,7 +30436,7 @@ CREATE INDEX "workspace_connections_tenant_id_index" on "workspace_connections"(
 CREATE INDEX "workspace_connections_user_id_index" on "workspace_connections"(
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "workspace_synced_items"(
+CREATE TABLE "workspace_synced_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "connection_id" varchar not null,
@@ -30537,7 +30537,7 @@ CREATE UNIQUE INDEX uq_quant_slot_nulls ON stock_quants(
   stock_item_id,
   COALESCE(lot_id, '00000000-0000-0000-0000-000000000000')
 );
-CREATE TABLE IF NOT EXISTS "pagopa_iuv_counters"(
+CREATE TABLE "pagopa_iuv_counters"(
   "id" varchar not null,
   "tenant_id" varchar,
   "last_sequence" integer not null default '0',
@@ -30552,7 +30552,7 @@ CREATE TABLE IF NOT EXISTS "pagopa_iuv_counters"(
 CREATE UNIQUE INDEX "pagopa_iuv_counters_tenant_id_unique" on "pagopa_iuv_counters"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "pagopa_payment_notices"(
+CREATE TABLE "pagopa_payment_notices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar,
@@ -30599,7 +30599,7 @@ CREATE INDEX "contact_addresses_contact_id_type_index" on "contact_addresses"(
   "contact_id",
   "type"
 );
-CREATE TABLE IF NOT EXISTS "contact_persons"(
+CREATE TABLE "contact_persons"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -30631,7 +30631,7 @@ CREATE INDEX "contact_persons_contact_id_role_index" on "contact_persons"(
   "contact_id",
   "role"
 );
-CREATE TABLE IF NOT EXISTS "cfg_models"(
+CREATE TABLE "cfg_models"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -30666,7 +30666,7 @@ CREATE INDEX "cfg_models_tenant_id_status_index" on "cfg_models"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "cfg_option_groups"(
+CREATE TABLE "cfg_option_groups"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -30706,7 +30706,7 @@ CREATE INDEX "cfg_option_groups_tenant_id_model_id_sort_order_index" on "cfg_opt
   "model_id",
   "sort_order"
 );
-CREATE TABLE IF NOT EXISTS "cfg_options"(
+CREATE TABLE "cfg_options"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -30744,7 +30744,7 @@ CREATE INDEX "cfg_options_tenant_id_group_id_sort_order_index" on "cfg_options"(
   "group_id",
   "sort_order"
 );
-CREATE TABLE IF NOT EXISTS "cfg_rules"(
+CREATE TABLE "cfg_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -30774,7 +30774,7 @@ CREATE INDEX "cfg_rules_tenant_id_model_id_type_priority_index" on "cfg_rules"(
   "type",
   "priority"
 );
-CREATE TABLE IF NOT EXISTS "cfg_configurations"(
+CREATE TABLE "cfg_configurations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -30828,7 +30828,7 @@ CREATE INDEX "cfg_configurations_tenant_id_model_id_index" on "cfg_configuration
   "tenant_id",
   "model_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_onboardings"(
+CREATE TABLE "sp_onboardings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -30862,7 +30862,7 @@ CREATE INDEX "sp_onboardings_tenant_id_status_index" on "sp_onboardings"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "sp_document_requirements"(
+CREATE TABLE "sp_document_requirements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -30898,7 +30898,7 @@ CREATE INDEX "sp_document_requirements_tenant_id_is_active_index" on "sp_documen
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "sp_document_submissions"(
+CREATE TABLE "sp_document_submissions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -30946,7 +30946,7 @@ CREATE INDEX "sp_document_submissions_tenant_id_requirement_id_index" on "sp_doc
   "tenant_id",
   "requirement_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_document_alerts"(
+CREATE TABLE "sp_document_alerts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "submission_id" varchar not null,
@@ -30967,7 +30967,7 @@ CREATE UNIQUE INDEX "sp_document_alerts_unique" on "sp_document_alerts"(
   "submission_id",
   "threshold_days"
 );
-CREATE TABLE IF NOT EXISTS "sp_qualification_criteria"(
+CREATE TABLE "sp_qualification_criteria"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -30994,7 +30994,7 @@ CREATE INDEX "sp_qualification_criteria_tenant_id_is_active_index" on "sp_qualif
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "sp_qualification_assessments"(
+CREATE TABLE "sp_qualification_assessments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -31020,7 +31020,7 @@ CREATE INDEX "sp_qualification_assessments_tenant_id_supplier_id_status_index" o
   "supplier_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "sp_qualification_scores"(
+CREATE TABLE "sp_qualification_scores"(
   "id" varchar not null,
   "tenant_id" varchar,
   "assessment_id" varchar not null,
@@ -31046,7 +31046,7 @@ CREATE INDEX "sp_qualification_scores_tenant_id_assessment_id_index" on "sp_qual
   "tenant_id",
   "assessment_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_supplier_checks"(
+CREATE TABLE "sp_supplier_checks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -31074,7 +31074,7 @@ CREATE INDEX "sp_supplier_checks_tenant_id_result_index" on "sp_supplier_checks"
   "tenant_id",
   "result"
 );
-CREATE TABLE IF NOT EXISTS "sp_risk_profiles"(
+CREATE TABLE "sp_risk_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -31099,7 +31099,7 @@ CREATE INDEX "sp_risk_profiles_tenant_id_level_index" on "sp_risk_profiles"(
   "tenant_id",
   "level"
 );
-CREATE TABLE IF NOT EXISTS "sp_bank_change_requests"(
+CREATE TABLE "sp_bank_change_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -31135,7 +31135,7 @@ CREATE INDEX "sp_bank_change_requests_tenant_id_supplier_id_index" on "sp_bank_c
   "tenant_id",
   "supplier_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_bank_change_approvals"(
+CREATE TABLE "sp_bank_change_approvals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "request_id" varchar not null,
@@ -31161,7 +31161,7 @@ CREATE INDEX "sp_bank_change_approvals_tenant_id_request_id_index" on "sp_bank_c
   "tenant_id",
   "request_id"
 );
-CREATE TABLE IF NOT EXISTS "lease_contracts"(
+CREATE TABLE "lease_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -31227,7 +31227,7 @@ CREATE INDEX "lease_contracts_tenant_id_commencement_date_index" on "lease_contr
   "tenant_id",
   "commencement_date"
 );
-CREATE TABLE IF NOT EXISTS "lease_schedule_versions"(
+CREATE TABLE "lease_schedule_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lease_contract_id" varchar not null,
@@ -31269,7 +31269,7 @@ CREATE INDEX "lease_versions_contract_status_index" on "lease_schedule_versions"
   "lease_contract_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "lease_schedule_lines"(
+CREATE TABLE "lease_schedule_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lease_contract_id" varchar not null,
@@ -31311,7 +31311,7 @@ CREATE INDEX "lease_schedule_lines_tenant_id_schedule_version_id_index" on "leas
   "tenant_id",
   "schedule_version_id"
 );
-CREATE TABLE IF NOT EXISTS "lease_period_postings"(
+CREATE TABLE "lease_period_postings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lease_contract_id" varchar not null,
@@ -31344,7 +31344,7 @@ CREATE INDEX "lease_period_postings_tenant_id_posting_date_index" on "lease_peri
   "tenant_id",
   "posting_date"
 );
-CREATE TABLE IF NOT EXISTS "travel_trips"(
+CREATE TABLE "travel_trips"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -31402,7 +31402,7 @@ CREATE INDEX "travel_trips_tenant_id_start_date_index" on "travel_trips"(
   "tenant_id",
   "start_date"
 );
-CREATE TABLE IF NOT EXISTS "travel_legs"(
+CREATE TABLE "travel_legs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "trip_id" varchar not null,
@@ -31432,7 +31432,7 @@ CREATE INDEX "travel_legs_tenant_id_trip_id_index" on "travel_legs"(
   "tenant_id",
   "trip_id"
 );
-CREATE TABLE IF NOT EXISTS "travel_per_diem_rates"(
+CREATE TABLE "travel_per_diem_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "jurisdiction" varchar not null,
@@ -31464,7 +31464,7 @@ CREATE INDEX "travel_per_diem_rates_lookup" on "travel_per_diem_rates"(
   "year",
   "scope"
 );
-CREATE TABLE IF NOT EXISTS "travel_mileage_rates"(
+CREATE TABLE "travel_mileage_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "jurisdiction" varchar not null,
@@ -31488,7 +31488,7 @@ CREATE INDEX "travel_mileage_rates_lookup" on "travel_mileage_rates"(
   "year",
   "vehicle_type"
 );
-CREATE TABLE IF NOT EXISTS "travel_per_diem_days"(
+CREATE TABLE "travel_per_diem_days"(
   "id" varchar not null,
   "tenant_id" varchar,
   "trip_id" varchar not null,
@@ -31520,7 +31520,7 @@ CREATE INDEX "travel_per_diem_days_tenant_id_trip_id_index" on "travel_per_diem_
   "tenant_id",
   "trip_id"
 );
-CREATE TABLE IF NOT EXISTS "travel_mileage_claims"(
+CREATE TABLE "travel_mileage_claims"(
   "id" varchar not null,
   "tenant_id" varchar,
   "trip_id" varchar not null,
@@ -31548,7 +31548,7 @@ CREATE INDEX "travel_mileage_claims_tenant_id_trip_id_index" on "travel_mileage_
   "tenant_id",
   "trip_id"
 );
-CREATE TABLE IF NOT EXISTS "travel_trip_expenses"(
+CREATE TABLE "travel_trip_expenses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "trip_id" varchar not null,
@@ -31571,7 +31571,7 @@ CREATE INDEX "travel_trip_expenses_tenant_id_trip_id_index" on "travel_trip_expe
   "tenant_id",
   "trip_id"
 );
-CREATE TABLE IF NOT EXISTS "fac_buildings"(
+CREATE TABLE "fac_buildings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -31593,7 +31593,7 @@ CREATE INDEX "fac_buildings_tenant_id_code_index" on "fac_buildings"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "fac_spaces"(
+CREATE TABLE "fac_spaces"(
   "id" varchar not null,
   "tenant_id" varchar,
   "building_id" varchar not null,
@@ -31633,7 +31633,7 @@ CREATE INDEX "fac_spaces_tenant_id_parent_id_index" on "fac_spaces"(
   "tenant_id",
   "parent_id"
 );
-CREATE TABLE IF NOT EXISTS "fac_booking_rules"(
+CREATE TABLE "fac_booking_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "space_kind" varchar not null,
@@ -31655,7 +31655,7 @@ CREATE INDEX "fac_booking_rules_tenant_id_space_kind_index" on "fac_booking_rule
   "tenant_id",
   "space_kind"
 );
-CREATE TABLE IF NOT EXISTS "fac_booking_series"(
+CREATE TABLE "fac_booking_series"(
   "id" varchar not null,
   "tenant_id" varchar,
   "space_id" varchar not null,
@@ -31688,7 +31688,7 @@ CREATE INDEX "fac_booking_series_tenant_id_user_id_index" on "fac_booking_series
   "tenant_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "fac_bookings"(
+CREATE TABLE "fac_bookings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "space_id" varchar not null,
@@ -31730,7 +31730,7 @@ CREATE INDEX "fac_bookings_tenant_id_status_starts_at_index" on "fac_bookings"(
   "status",
   "starts_at"
 );
-CREATE TABLE IF NOT EXISTS "fac_service_requests"(
+CREATE TABLE "fac_service_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -31787,7 +31787,7 @@ CREATE INDEX "fac_service_requests_tenant_id_due_at_index" on "fac_service_reque
   "tenant_id",
   "due_at"
 );
-CREATE TABLE IF NOT EXISTS "fac_request_comments"(
+CREATE TABLE "fac_request_comments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "service_request_id" varchar not null,
@@ -31809,7 +31809,7 @@ CREATE INDEX "fac_request_comments_tenant_id_service_request_id_index" on "fac_r
   "tenant_id",
   "service_request_id"
 );
-CREATE TABLE IF NOT EXISTS "fac_inspection_templates"(
+CREATE TABLE "fac_inspection_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -31841,7 +31841,7 @@ CREATE INDEX "fac_inspection_templates_tenant_id_is_active_next_due_date_index" 
   "is_active",
   "next_due_date"
 );
-CREATE TABLE IF NOT EXISTS "fac_inspections"(
+CREATE TABLE "fac_inspections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "template_id" varchar,
@@ -31891,7 +31891,7 @@ CREATE INDEX "fac_inspections_tenant_id_assignee_id_status_index" on "fac_inspec
   "assignee_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "fac_meters"(
+CREATE TABLE "fac_meters"(
   "id" varchar not null,
   "tenant_id" varchar,
   "building_id" varchar not null,
@@ -31924,7 +31924,7 @@ CREATE INDEX "fac_meters_tenant_id_building_id_kind_index" on "fac_meters"(
   "building_id",
   "kind"
 );
-CREATE TABLE IF NOT EXISTS "fac_meter_readings"(
+CREATE TABLE "fac_meter_readings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "meter_id" varchar not null,
@@ -31956,7 +31956,7 @@ CREATE INDEX "fac_meter_readings_tenant_id_read_on_index" on "fac_meter_readings
   "tenant_id",
   "read_on"
 );
-CREATE TABLE IF NOT EXISTS "esg_emission_factors"(
+CREATE TABLE "esg_emission_factors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -31996,7 +31996,7 @@ CREATE INDEX "esg_emission_factors_tenant_id_is_active_index" on "esg_emission_f
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "esg_reporting_periods"(
+CREATE TABLE "esg_reporting_periods"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -32025,7 +32025,7 @@ CREATE INDEX "esg_reporting_periods_tenant_id_status_index" on "esg_reporting_pe
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "esg_activity_records"(
+CREATE TABLE "esg_activity_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "emission_factor_id" varchar not null,
@@ -32074,7 +32074,7 @@ CREATE INDEX "esg_activity_records_tenant_id_source_type_source_id_index" on "es
   "source_type",
   "source_id"
 );
-CREATE TABLE IF NOT EXISTS "esg_reduction_targets"(
+CREATE TABLE "esg_reduction_targets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -32104,7 +32104,7 @@ CREATE INDEX "esg_reduction_targets_tenant_id_target_year_index" on "esg_reducti
   "tenant_id",
   "target_year"
 );
-CREATE TABLE IF NOT EXISTS "esg_kpi_definitions"(
+CREATE TABLE "esg_kpi_definitions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -32134,7 +32134,7 @@ CREATE INDEX "esg_kpi_definitions_tenant_id_pillar_index" on "esg_kpi_definition
   "tenant_id",
   "pillar"
 );
-CREATE TABLE IF NOT EXISTS "esg_kpi_values"(
+CREATE TABLE "esg_kpi_values"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kpi_definition_id" varchar not null,
@@ -32161,7 +32161,7 @@ CREATE INDEX "esg_kpi_values_tenant_id_reporting_period_id_index" on "esg_kpi_va
   "tenant_id",
   "reporting_period_id"
 );
-CREATE TABLE IF NOT EXISTS "esg_materiality_assessments"(
+CREATE TABLE "esg_materiality_assessments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -32188,7 +32188,7 @@ CREATE INDEX "esg_materiality_assessments_tenant_id_reporting_period_id_index" o
   "tenant_id",
   "reporting_period_id"
 );
-CREATE TABLE IF NOT EXISTS "esg_materiality_topics"(
+CREATE TABLE "esg_materiality_topics"(
   "id" varchar not null,
   "tenant_id" varchar,
   "assessment_id" varchar not null,
@@ -32211,7 +32211,7 @@ CREATE INDEX "esg_materiality_topics_tenant_id_assessment_id_index" on "esg_mate
   "tenant_id",
   "assessment_id"
 );
-CREATE TABLE IF NOT EXISTS "gov_risks"(
+CREATE TABLE "gov_risks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -32255,7 +32255,7 @@ CREATE INDEX "gov_risks_tenant_id_residual_score_index" on "gov_risks"(
   "tenant_id",
   "residual_score"
 );
-CREATE TABLE IF NOT EXISTS "gov_controls"(
+CREATE TABLE "gov_controls"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -32290,7 +32290,7 @@ CREATE INDEX "gov_controls_tenant_id_next_test_due_date_index" on "gov_controls"
   "tenant_id",
   "next_test_due_date"
 );
-CREATE TABLE IF NOT EXISTS "gov_risk_controls"(
+CREATE TABLE "gov_risk_controls"(
   "id" varchar not null,
   "tenant_id" varchar,
   "risk_id" varchar not null,
@@ -32315,7 +32315,7 @@ CREATE INDEX "gov_risk_controls_tenant_id_control_id_index" on "gov_risk_control
   "tenant_id",
   "control_id"
 );
-CREATE TABLE IF NOT EXISTS "gov_control_test_runs"(
+CREATE TABLE "gov_control_test_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "control_id" varchar not null,
@@ -32346,7 +32346,7 @@ CREATE INDEX "gov_control_test_runs_tenant_id_result_index" on "gov_control_test
   "tenant_id",
   "result"
 );
-CREATE TABLE IF NOT EXISTS "gov_audit_plans"(
+CREATE TABLE "gov_audit_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -32373,7 +32373,7 @@ CREATE INDEX "gov_audit_plans_tenant_id_status_index" on "gov_audit_plans"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "gov_audits"(
+CREATE TABLE "gov_audits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "audit_plan_id" varchar,
@@ -32416,7 +32416,7 @@ CREATE INDEX "gov_audits_tenant_id_planned_start_index" on "gov_audits"(
   "tenant_id",
   "planned_start"
 );
-CREATE TABLE IF NOT EXISTS "gov_findings"(
+CREATE TABLE "gov_findings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "audit_id" varchar,
@@ -32464,7 +32464,7 @@ CREATE INDEX "gov_findings_tenant_id_audit_id_index" on "gov_findings"(
   "tenant_id",
   "audit_id"
 );
-CREATE TABLE IF NOT EXISTS "gov_actions"(
+CREATE TABLE "gov_actions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "finding_id" varchar not null,
@@ -32510,7 +32510,7 @@ CREATE INDEX "gov_actions_tenant_id_owner_id_index" on "gov_actions"(
   "tenant_id",
   "owner_id"
 );
-CREATE TABLE IF NOT EXISTS "gov_obligations"(
+CREATE TABLE "gov_obligations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "template_key" varchar,
@@ -32553,7 +32553,7 @@ CREATE INDEX "gov_obligations_tenant_id_framework_index" on "gov_obligations"(
   "tenant_id",
   "framework"
 );
-CREATE TABLE IF NOT EXISTS "returns_settings"(
+CREATE TABLE "returns_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "return_window_days" integer not null default '30',
@@ -32575,7 +32575,7 @@ CREATE TABLE IF NOT EXISTS "returns_settings"(
 CREATE UNIQUE INDEX "returns_settings_tenant_id_unique" on "returns_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "returns_reason_codes"(
+CREATE TABLE "returns_reason_codes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -32595,7 +32595,7 @@ CREATE UNIQUE INDEX "returns_reason_codes_tenant_id_code_unique" on "returns_rea
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "returns_rmas"(
+CREATE TABLE "returns_rmas"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rma_number" varchar not null,
@@ -32650,7 +32650,7 @@ CREATE INDEX "returns_rmas_invoice_id_index" on "returns_rmas"("invoice_id");
 CREATE INDEX "returns_rmas_sales_order_id_index" on "returns_rmas"(
   "sales_order_id"
 );
-CREATE TABLE IF NOT EXISTS "returns_rma_lines"(
+CREATE TABLE "returns_rma_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rma_id" varchar not null,
@@ -32697,7 +32697,7 @@ CREATE INDEX "returns_rma_lines_sales_order_item_id_index" on "returns_rma_lines
 CREATE INDEX "returns_rma_lines_product_id_index" on "returns_rma_lines"(
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "returns_warranties"(
+CREATE TABLE "returns_warranties"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_id" varchar not null,
@@ -32736,7 +32736,7 @@ CREATE INDEX "returns_warranties_tenant_id_contact_id_index" on "returns_warrant
 CREATE INDEX "returns_warranties_product_id_index" on "returns_warranties"(
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "returns_warranty_claims"(
+CREATE TABLE "returns_warranty_claims"(
   "id" varchar not null,
   "tenant_id" varchar,
   "claim_number" varchar not null,
@@ -32771,7 +32771,7 @@ CREATE INDEX "returns_warranty_claims_tenant_id_status_index" on "returns_warran
 CREATE INDEX "returns_warranty_claims_rma_id_index" on "returns_warranty_claims"(
   "rma_id"
 );
-CREATE TABLE IF NOT EXISTS "returns_supplier_returns"(
+CREATE TABLE "returns_supplier_returns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "return_number" varchar not null,
@@ -32813,7 +32813,7 @@ CREATE INDEX "returns_supplier_returns_supplier_id_index" on "returns_supplier_r
 CREATE INDEX "returns_supplier_returns_rma_id_index" on "returns_supplier_returns"(
   "rma_id"
 );
-CREATE TABLE IF NOT EXISTS "returns_supplier_return_lines"(
+CREATE TABLE "returns_supplier_return_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_return_id" varchar not null,
@@ -32846,7 +32846,7 @@ CREATE INDEX "returns_supplier_return_lines_product_id_index" on "returns_suppli
 CREATE INDEX "returns_supplier_return_lines_goods_receipt_item_id_index" on "returns_supplier_return_lines"(
   "goods_receipt_item_id"
 );
-CREATE TABLE IF NOT EXISTS "fleet_vehicles"(
+CREATE TABLE "fleet_vehicles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "license_plate" varchar not null,
@@ -32884,7 +32884,7 @@ CREATE INDEX "fleet_vehicles_tenant_id_status_index" on "fleet_vehicles"(
   "status"
 );
 CREATE INDEX "fleet_vehicles_asset_id_index" on "fleet_vehicles"("asset_id");
-CREATE TABLE IF NOT EXISTS "fleet_vehicle_assignments"(
+CREATE TABLE "fleet_vehicle_assignments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vehicle_id" varchar not null,
@@ -32913,7 +32913,7 @@ CREATE INDEX "fleet_vehicle_assignments_tenant_id_vehicle_id_starts_on_index" on
 CREATE INDEX "fleet_vehicle_assignments_employee_id_index" on "fleet_vehicle_assignments"(
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "fleet_scheduled_services"(
+CREATE TABLE "fleet_scheduled_services"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vehicle_id" varchar not null,
@@ -32945,7 +32945,7 @@ CREATE INDEX "fleet_scheduled_services_tenant_id_next_due_on_index" on "fleet_sc
   "tenant_id",
   "next_due_on"
 );
-CREATE TABLE IF NOT EXISTS "fleet_service_records"(
+CREATE TABLE "fleet_service_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vehicle_id" varchar not null,
@@ -32977,7 +32977,7 @@ CREATE INDEX "fleet_service_records_tenant_id_vehicle_id_service_date_index" on 
 CREATE INDEX "fleet_service_records_scheduled_service_id_index" on "fleet_service_records"(
   "scheduled_service_id"
 );
-CREATE TABLE IF NOT EXISTS "fleet_fuel_entries"(
+CREATE TABLE "fleet_fuel_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vehicle_id" varchar not null,
@@ -33013,7 +33013,7 @@ CREATE INDEX "fleet_fuel_entries_tenant_id_vehicle_id_entry_date_index" on "flee
 CREATE INDEX "fleet_fuel_entries_employee_id_index" on "fleet_fuel_entries"(
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "fleet_deadlines"(
+CREATE TABLE "fleet_deadlines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vehicle_id" varchar not null,
@@ -33045,7 +33045,7 @@ CREATE INDEX "fleet_deadlines_tenant_id_status_expires_on_index" on "fleet_deadl
   "status",
   "expires_on"
 );
-CREATE TABLE IF NOT EXISTS "fleet_incidents"(
+CREATE TABLE "fleet_incidents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vehicle_id" varchar not null,
@@ -33083,7 +33083,7 @@ CREATE INDEX "fleet_incidents_tenant_id_payment_status_index" on "fleet_incident
 CREATE INDEX "fleet_incidents_employee_id_index" on "fleet_incidents"(
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "comm_conversations"(
+CREATE TABLE "comm_conversations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "channel" varchar not null,
@@ -33122,7 +33122,7 @@ CREATE INDEX "comm_conversations_contact_id_index" on "comm_conversations"(
 CREATE INDEX "comm_conversations_assigned_to_index" on "comm_conversations"(
   "assigned_to"
 );
-CREATE TABLE IF NOT EXISTS "comm_conversation_messages"(
+CREATE TABLE "comm_conversation_messages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "conversation_id" varchar not null,
@@ -33148,7 +33148,7 @@ CREATE INDEX "comm_conversation_messages_conversation_id_occurred_at_index" on "
   "conversation_id",
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "comm_campaigns"(
+CREATE TABLE "comm_campaigns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -33182,7 +33182,7 @@ CREATE INDEX "comm_campaigns_tenant_id_status_scheduled_at_index" on "comm_campa
 CREATE INDEX "comm_campaigns_segment_id_index" on "comm_campaigns"(
   "segment_id"
 );
-CREATE TABLE IF NOT EXISTS "comm_campaign_recipients"(
+CREATE TABLE "comm_campaign_recipients"(
   "id" varchar not null,
   "tenant_id" varchar,
   "campaign_id" varchar not null,
@@ -33214,7 +33214,7 @@ CREATE INDEX "comm_campaign_recipients_contact_id_index" on "comm_campaign_recip
 CREATE INDEX "comm_campaign_recipients_lead_id_index" on "comm_campaign_recipients"(
   "lead_id"
 );
-CREATE TABLE IF NOT EXISTS "comm_contact_preferences"(
+CREATE TABLE "comm_contact_preferences"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -33240,7 +33240,7 @@ CREATE INDEX "comm_contact_preferences_tenant_id_contact_id_channel_index" on "c
 CREATE INDEX "comm_contact_preferences_contact_id_index" on "comm_contact_preferences"(
   "contact_id"
 );
-CREATE TABLE IF NOT EXISTS "crm_territories"(
+CREATE TABLE "crm_territories"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -33265,7 +33265,7 @@ CREATE UNIQUE INDEX "crm_territories_tenant_id_code_unique" on "crm_territories"
 CREATE INDEX "crm_territories_owner_user_id_index" on "crm_territories"(
   "owner_user_id"
 );
-CREATE TABLE IF NOT EXISTS "crm_account_territories"(
+CREATE TABLE "crm_account_territories"(
   "id" varchar not null,
   "tenant_id" varchar,
   "account_id" varchar not null,
@@ -33291,7 +33291,7 @@ CREATE INDEX "crm_account_territories_tenant_id_territory_id_index" on "crm_acco
   "tenant_id",
   "territory_id"
 );
-CREATE TABLE IF NOT EXISTS "crm_sales_quotas"(
+CREATE TABLE "crm_sales_quotas"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -33317,7 +33317,7 @@ CREATE INDEX "crm_sales_quotas_tenant_id_user_id_period_start_index" on "crm_sal
   "period_start"
 );
 CREATE INDEX "crm_sales_quotas_user_id_index" on "crm_sales_quotas"("user_id");
-CREATE TABLE IF NOT EXISTS "crm_partner_tiers"(
+CREATE TABLE "crm_partner_tiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -33339,7 +33339,7 @@ CREATE UNIQUE INDEX "crm_partner_tiers_tenant_id_code_unique" on "crm_partner_ti
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "crm_partners"(
+CREATE TABLE "crm_partners"(
   "id" varchar not null,
   "tenant_id" varchar,
   "account_id" varchar,
@@ -33366,7 +33366,7 @@ CREATE INDEX "crm_partners_tenant_id_status_index" on "crm_partners"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "crm_deal_registrations"(
+CREATE TABLE "crm_deal_registrations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "partner_id" varchar not null,
@@ -33405,7 +33405,7 @@ CREATE INDEX "crm_deal_registrations_tenant_id_customer_key_status_index" on "cr
 CREATE INDEX "crm_deal_registrations_customer_key_index" on "crm_deal_registrations"(
   "customer_key"
 );
-CREATE TABLE IF NOT EXISTS "crm_mdf_funds"(
+CREATE TABLE "crm_mdf_funds"(
   "id" varchar not null,
   "tenant_id" varchar,
   "partner_id" varchar not null,
@@ -33427,7 +33427,7 @@ CREATE INDEX "crm_mdf_funds_tenant_id_partner_id_fiscal_year_index" on "crm_mdf_
   "partner_id",
   "fiscal_year"
 );
-CREATE TABLE IF NOT EXISTS "crm_mdf_claims"(
+CREATE TABLE "crm_mdf_claims"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fund_id" varchar not null,
@@ -33454,7 +33454,7 @@ CREATE INDEX "crm_mdf_claims_tenant_id_fund_id_status_index" on "crm_mdf_claims"
   "fund_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "crm_pricing_rules"(
+CREATE TABLE "crm_pricing_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -33479,7 +33479,7 @@ CREATE INDEX "crm_pricing_rules_tenant_id_is_active_index" on "crm_pricing_rules
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "crm_discount_thresholds"(
+CREATE TABLE "crm_discount_thresholds"(
   "id" varchar not null,
   "tenant_id" varchar,
   "from_discount_percent" numeric not null,
@@ -33497,7 +33497,7 @@ CREATE INDEX "crm_discount_thresholds_tenant_id_from_discount_percent_index" on 
   "tenant_id",
   "from_discount_percent"
 );
-CREATE TABLE IF NOT EXISTS "crm_quote_configurations"(
+CREATE TABLE "crm_quote_configurations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "opportunity_id" varchar,
@@ -33534,7 +33534,7 @@ CREATE INDEX "crm_quote_configurations_tenant_id_status_index" on "crm_quote_con
 CREATE INDEX "crm_quote_configurations_product_configuration_id_index" on "crm_quote_configurations"(
   "product_configuration_id"
 );
-CREATE TABLE IF NOT EXISTS "crm_automation_sequences"(
+CREATE TABLE "crm_automation_sequences"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -33558,7 +33558,7 @@ CREATE INDEX "crm_automation_sequences_tenant_id_trigger_type_is_active_index" o
   "trigger_type",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "crm_automation_steps"(
+CREATE TABLE "crm_automation_steps"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sequence_id" varchar not null,
@@ -33581,7 +33581,7 @@ CREATE INDEX "crm_automation_steps_sequence_id_position_index" on "crm_automatio
   "sequence_id",
   "position"
 );
-CREATE TABLE IF NOT EXISTS "crm_automation_enrollments"(
+CREATE TABLE "crm_automation_enrollments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sequence_id" varchar not null,
@@ -33614,7 +33614,7 @@ CREATE INDEX "crm_automation_enrollments_contact_id_index" on "crm_automation_en
 CREATE INDEX "crm_automation_enrollments_lead_id_index" on "crm_automation_enrollments"(
   "lead_id"
 );
-CREATE TABLE IF NOT EXISTS "crm_automation_step_logs"(
+CREATE TABLE "crm_automation_step_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "enrollment_id" varchar not null,
@@ -33638,7 +33638,7 @@ CREATE INDEX "crm_automation_step_logs_tenant_id_enrollment_id_index" on "crm_au
   "tenant_id",
   "enrollment_id"
 );
-CREATE TABLE IF NOT EXISTS "dms_approval_templates"(
+CREATE TABLE "dms_approval_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -33657,7 +33657,7 @@ CREATE INDEX "dms_approval_templates_tenant_id_is_active_index" on "dms_approval
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "dms_approval_template_steps"(
+CREATE TABLE "dms_approval_template_steps"(
   "id" varchar not null,
   "tenant_id" varchar,
   "template_id" varchar not null,
@@ -33680,7 +33680,7 @@ CREATE INDEX "dms_approval_template_steps_template_id_position_index" on "dms_ap
   "template_id",
   "position"
 );
-CREATE TABLE IF NOT EXISTS "dms_approval_requests"(
+CREATE TABLE "dms_approval_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_id" varchar not null,
@@ -33712,7 +33712,7 @@ CREATE INDEX "dms_approval_requests_document_id_status_index" on "dms_approval_r
   "document_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "dms_approval_decisions"(
+CREATE TABLE "dms_approval_decisions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "request_id" varchar not null,
@@ -33736,7 +33736,7 @@ CREATE INDEX "dms_approval_decisions_request_id_step_position_index" on "dms_app
   "request_id",
   "step_position"
 );
-CREATE TABLE IF NOT EXISTS "dms_ocr_jobs"(
+CREATE TABLE "dms_ocr_jobs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_id" varchar not null,
@@ -33768,7 +33768,7 @@ CREATE INDEX "dms_ocr_jobs_tenant_id_status_index" on "dms_ocr_jobs"(
 CREATE INDEX "dms_ocr_jobs_document_version_id_index" on "dms_ocr_jobs"(
   "document_version_id"
 );
-CREATE TABLE IF NOT EXISTS "dms_preservation_chain_links"(
+CREATE TABLE "dms_preservation_chain_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sequence" integer not null,
@@ -33794,7 +33794,7 @@ CREATE UNIQUE INDEX "dms_preservation_chain_links_tenant_id_package_id_unique" o
   "tenant_id",
   "package_id"
 );
-CREATE TABLE IF NOT EXISTS "esg_esrs_datapoints"(
+CREATE TABLE "esg_esrs_datapoints"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -33825,7 +33825,7 @@ CREATE INDEX "esg_esrs_datapoints_tenant_id_standard_index" on "esg_esrs_datapoi
   "tenant_id",
   "standard"
 );
-CREATE TABLE IF NOT EXISTS "esg_esrs_datapoint_values"(
+CREATE TABLE "esg_esrs_datapoint_values"(
   "id" varchar not null,
   "tenant_id" varchar,
   "datapoint_id" varchar not null,
@@ -33856,7 +33856,7 @@ CREATE INDEX "esg_esrs_datapoint_values_tenant_id_status_index" on "esg_esrs_dat
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "esg_supplier_data_requests"(
+CREATE TABLE "esg_supplier_data_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reporting_period_id" varchar not null,
@@ -33895,7 +33895,7 @@ CREATE INDEX "esg_supplier_data_requests_tenant_id_reporting_period_id_status_in
 CREATE INDEX "esg_supplier_data_requests_supplier_id_index" on "esg_supplier_data_requests"(
   "supplier_id"
 );
-CREATE TABLE IF NOT EXISTS "retail_cash_movements"(
+CREATE TABLE "retail_cash_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "pos_session_id" varchar not null,
@@ -33917,7 +33917,7 @@ CREATE INDEX "retail_cash_movements_tenant_id_pos_session_id_index" on "retail_c
   "tenant_id",
   "pos_session_id"
 );
-CREATE TABLE IF NOT EXISTS "retail_sale_payments"(
+CREATE TABLE "retail_sale_payments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "pos_sale_id" varchar not null,
@@ -33942,7 +33942,7 @@ CREATE INDEX "retail_sale_payments_tenant_id_method_index" on "retail_sale_payme
   "tenant_id",
   "method"
 );
-CREATE TABLE IF NOT EXISTS "retail_promotions"(
+CREATE TABLE "retail_promotions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -33981,7 +33981,7 @@ CREATE UNIQUE INDEX "retail_promotions_tenant_id_code_unique" on "retail_promoti
 CREATE INDEX "retail_promotions_product_id_index" on "retail_promotions"(
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "retail_sale_promotions"(
+CREATE TABLE "retail_sale_promotions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "pos_sale_id" varchar not null,
@@ -34006,7 +34006,7 @@ CREATE INDEX "retail_sale_promotions_tenant_id_pos_sale_id_index" on "retail_sal
 CREATE INDEX "retail_sale_promotions_promotion_id_index" on "retail_sale_promotions"(
   "promotion_id"
 );
-CREATE TABLE IF NOT EXISTS "retail_returns"(
+CREATE TABLE "retail_returns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "pos_sale_id" varchar not null,
@@ -34049,7 +34049,7 @@ CREATE INDEX "retail_returns_tenant_id_pos_session_id_index" on "retail_returns"
 CREATE INDEX "retail_returns_exchange_sale_id_index" on "retail_returns"(
   "exchange_sale_id"
 );
-CREATE TABLE IF NOT EXISTS "retail_return_lines"(
+CREATE TABLE "retail_return_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "retail_return_id" varchar not null,
@@ -34078,7 +34078,7 @@ CREATE INDEX "retail_return_lines_tenant_id_retail_return_id_index" on "retail_r
 CREATE INDEX "retail_return_lines_pos_sale_item_id_index" on "retail_return_lines"(
   "pos_sale_item_id"
 );
-CREATE TABLE IF NOT EXISTS "retail_session_reports"(
+CREATE TABLE "retail_session_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "pos_session_id" varchar not null,
@@ -34106,7 +34106,7 @@ CREATE UNIQUE INDEX "retail_session_reports_tenant_id_number_unique" on "retail_
   "tenant_id",
   "number"
 );
-CREATE TABLE IF NOT EXISTS "contract_clauses"(
+CREATE TABLE "contract_clauses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -34127,7 +34127,7 @@ CREATE INDEX "contract_clauses_tenant_id_code_index" on "contract_clauses"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "contract_clause_versions"(
+CREATE TABLE "contract_clause_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "clause_id" varchar not null,
@@ -34148,7 +34148,7 @@ CREATE UNIQUE INDEX "contract_clause_versions_clause_id_version_no_unique" on "c
   "clause_id",
   "version_no"
 );
-CREATE TABLE IF NOT EXISTS "contract_clause_fallbacks"(
+CREATE TABLE "contract_clause_fallbacks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "clause_id" varchar not null,
@@ -34170,7 +34170,7 @@ CREATE INDEX "contract_clause_fallbacks_clause_id_rank_index" on "contract_claus
   "clause_id",
   "rank"
 );
-CREATE TABLE IF NOT EXISTS "contract_templates"(
+CREATE TABLE "contract_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -34190,7 +34190,7 @@ CREATE INDEX "contract_templates_tenant_id_status_index" on "contract_templates"
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "contract_template_clauses"(
+CREATE TABLE "contract_template_clauses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "template_id" varchar not null,
@@ -34212,7 +34212,7 @@ CREATE INDEX "contract_template_clauses_template_id_position_index" on "contract
   "template_id",
   "position"
 );
-CREATE TABLE IF NOT EXISTS "contract_negotiation_rounds"(
+CREATE TABLE "contract_negotiation_rounds"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_kind" varchar not null,
@@ -34236,7 +34236,7 @@ CREATE INDEX "contract_negotiation_rounds_contract_kind_contract_id_index" on "c
   "contract_kind",
   "contract_id"
 );
-CREATE TABLE IF NOT EXISTS "contract_document_versions"(
+CREATE TABLE "contract_document_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_kind" varchar not null,
@@ -34264,7 +34264,7 @@ CREATE UNIQUE INDEX "contract_document_versions_contract_kind_contract_id_versio
   "contract_id",
   "version_no"
 );
-CREATE TABLE IF NOT EXISTS "contract_comments"(
+CREATE TABLE "contract_comments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_version_id" varchar not null,
@@ -34284,7 +34284,7 @@ CREATE TABLE IF NOT EXISTS "contract_comments"(
   foreign key("document_version_id") references "contract_document_versions"("id") on delete cascade,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "contract_signature_requests"(
+CREATE TABLE "contract_signature_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_kind" varchar not null,
@@ -34312,7 +34312,7 @@ CREATE INDEX "contract_signature_requests_contract_kind_contract_id_index" on "c
   "contract_kind",
   "contract_id"
 );
-CREATE TABLE IF NOT EXISTS "contract_signers"(
+CREATE TABLE "contract_signers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "request_id" varchar not null,
@@ -34338,7 +34338,7 @@ CREATE INDEX "contract_signers_request_id_position_index" on "contract_signers"(
   "request_id",
   "position"
 );
-CREATE TABLE IF NOT EXISTS "contract_signature_events"(
+CREATE TABLE "contract_signature_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "request_id" varchar not null,
@@ -34360,7 +34360,7 @@ CREATE INDEX "contract_signature_events_request_id_created_at_index" on "contrac
   "request_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "practice_trust_transactions"(
+CREATE TABLE "practice_trust_transactions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "client_id" varchar not null,
@@ -34394,7 +34394,7 @@ CREATE INDEX "practice_trust_transactions_tenant_id_client_id_legal_case_id_inde
 CREATE UNIQUE INDEX "practice_trust_transactions_reverses_id_unique" on "practice_trust_transactions"(
   "reverses_id"
 );
-CREATE TABLE IF NOT EXISTS "practice_case_parties"(
+CREATE TABLE "practice_case_parties"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_case_id" varchar not null,
@@ -34417,7 +34417,7 @@ CREATE INDEX "practice_case_parties_tenant_id_name_index" on "practice_case_part
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "practice_conflict_checks"(
+CREATE TABLE "practice_conflict_checks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subject_name" varchar not null,
@@ -34442,7 +34442,7 @@ CREATE INDEX "practice_conflict_checks_tenant_id_result_index" on "practice_conf
   "tenant_id",
   "result"
 );
-CREATE TABLE IF NOT EXISTS "practice_fee_proposals"(
+CREATE TABLE "practice_fee_proposals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -34482,7 +34482,7 @@ CREATE INDEX "practice_fee_proposals_tenant_id_status_index" on "practice_fee_pr
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "qms_instruments"(
+CREATE TABLE "qms_instruments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -34520,7 +34520,7 @@ CREATE INDEX "qms_instruments_tenant_id_next_due_on_index" on "qms_instruments"(
   "tenant_id",
   "next_due_on"
 );
-CREATE TABLE IF NOT EXISTS "qms_calibrations"(
+CREATE TABLE "qms_calibrations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "instrument_id" varchar not null,
@@ -34550,7 +34550,7 @@ CREATE INDEX "qms_calibrations_tenant_id_instrument_id_calibrated_on_index" on "
   "instrument_id",
   "calibrated_on"
 );
-CREATE TABLE IF NOT EXISTS "qms_spc_characteristics"(
+CREATE TABLE "qms_spc_characteristics"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -34580,7 +34580,7 @@ CREATE INDEX "qms_spc_characteristics_tenant_id_status_index" on "qms_spc_charac
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "qms_spc_samples"(
+CREATE TABLE "qms_spc_samples"(
   "id" varchar not null,
   "tenant_id" varchar,
   "characteristic_id" varchar not null,
@@ -34610,7 +34610,7 @@ CREATE INDEX "qms_spc_samples_tenant_id_instrument_id_index" on "qms_spc_samples
   "tenant_id",
   "instrument_id"
 );
-CREATE TABLE IF NOT EXISTS "qms_complaints"(
+CREATE TABLE "qms_complaints"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -34654,7 +34654,7 @@ CREATE INDEX "qms_complaints_tenant_id_received_at_index" on "qms_complaints"(
   "tenant_id",
   "received_at"
 );
-CREATE TABLE IF NOT EXISTS "hosp_room_types"(
+CREATE TABLE "hosp_room_types"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -34675,7 +34675,7 @@ CREATE UNIQUE INDEX "hosp_room_types_tenant_id_code_unique" on "hosp_room_types"
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "hosp_accommodations"(
+CREATE TABLE "hosp_accommodations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "room_type_id" varchar not null,
@@ -34701,7 +34701,7 @@ CREATE INDEX "hosp_accommodations_tenant_id_room_type_id_index" on "hosp_accommo
   "tenant_id",
   "room_type_id"
 );
-CREATE TABLE IF NOT EXISTS "hosp_rate_plans"(
+CREATE TABLE "hosp_rate_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "room_type_id" varchar,
@@ -34731,7 +34731,7 @@ CREATE INDEX "hosp_rate_plans_tenant_id_room_type_id_index" on "hosp_rate_plans"
   "tenant_id",
   "room_type_id"
 );
-CREATE TABLE IF NOT EXISTS "hosp_stays"(
+CREATE TABLE "hosp_stays"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -34778,7 +34778,7 @@ CREATE INDEX "hosp_stays_tenant_id_accommodation_id_index" on "hosp_stays"(
   "tenant_id",
   "accommodation_id"
 );
-CREATE TABLE IF NOT EXISTS "hosp_folio_entries"(
+CREATE TABLE "hosp_folio_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "stay_id" varchar not null,
@@ -34805,7 +34805,7 @@ CREATE INDEX "hosp_folio_entries_tenant_id_stay_id_index" on "hosp_folio_entries
   "tenant_id",
   "stay_id"
 );
-CREATE TABLE IF NOT EXISTS "hosp_housekeeping_tasks"(
+CREATE TABLE "hosp_housekeeping_tasks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "accommodation_id" varchar not null,
@@ -34830,7 +34830,7 @@ CREATE INDEX "hosp_housekeeping_tasks_tenant_id_status_due_on_index" on "hosp_ho
   "status",
   "due_on"
 );
-CREATE TABLE IF NOT EXISTS "workshop_bays"(
+CREATE TABLE "workshop_bays"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -34849,7 +34849,7 @@ CREATE UNIQUE INDEX "workshop_bays_tenant_id_code_unique" on "workshop_bays"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "workshop_job_slots"(
+CREATE TABLE "workshop_job_slots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "folder_id" varchar not null,
@@ -34887,7 +34887,7 @@ CREATE INDEX "workshop_job_slots_tenant_id_folder_id_index" on "workshop_job_slo
   "tenant_id",
   "folder_id"
 );
-CREATE TABLE IF NOT EXISTS "bi_calculated_measures"(
+CREATE TABLE "bi_calculated_measures"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dataset" varchar not null,
@@ -34910,7 +34910,7 @@ CREATE INDEX "bi_calculated_measures_tenant_id_dataset_key_index" on "bi_calcula
   "dataset",
   "key"
 );
-CREATE TABLE IF NOT EXISTS "bi_saved_queries"(
+CREATE TABLE "bi_saved_queries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "owner_id" varchar not null,
@@ -34944,7 +34944,7 @@ CREATE INDEX "bi_saved_queries_snapshot_due" on "bi_saved_queries"(
 CREATE INDEX "bi_saved_queries_owner_id_index" on "bi_saved_queries"(
   "owner_id"
 );
-CREATE TABLE IF NOT EXISTS "bi_dashboards"(
+CREATE TABLE "bi_dashboards"(
   "id" varchar not null,
   "tenant_id" varchar,
   "owner_id" varchar not null,
@@ -34966,7 +34966,7 @@ CREATE INDEX "bi_dashboards_tenant_id_owner_id_index" on "bi_dashboards"(
   "owner_id"
 );
 CREATE INDEX "bi_dashboards_owner_id_index" on "bi_dashboards"("owner_id");
-CREATE TABLE IF NOT EXISTS "bi_dashboard_widgets"(
+CREATE TABLE "bi_dashboard_widgets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dashboard_id" varchar not null,
@@ -34998,7 +34998,7 @@ CREATE INDEX "bi_dashboard_widgets_tenant_id_dashboard_id_index" on "bi_dashboar
 CREATE INDEX "bi_dashboard_widgets_saved_query_id_index" on "bi_dashboard_widgets"(
   "saved_query_id"
 );
-CREATE TABLE IF NOT EXISTS "bi_shares"(
+CREATE TABLE "bi_shares"(
   "id" varchar not null,
   "tenant_id" varchar,
   "resource_type" varchar not null,
@@ -35020,7 +35020,7 @@ CREATE INDEX "bi_shares_resource" on "bi_shares"(
   "resource_id"
 );
 CREATE INDEX "bi_shares_user_id_index" on "bi_shares"("user_id");
-CREATE TABLE IF NOT EXISTS "bi_snapshots"(
+CREATE TABLE "bi_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "source_type" varchar not null,
@@ -35047,7 +35047,7 @@ CREATE INDEX "bi_snapshots_source" on "bi_snapshots"(
   "source_id",
   "taken_on"
 );
-CREATE TABLE IF NOT EXISTS "credit_scorecard_factors"(
+CREATE TABLE "credit_scorecard_factors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -35069,7 +35069,7 @@ CREATE INDEX "credit_scorecard_factors_tenant_id_is_active_index" on "credit_sco
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "credit_rating_bands"(
+CREATE TABLE "credit_rating_bands"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -35092,7 +35092,7 @@ CREATE INDEX "credit_rating_bands_tenant_id_min_score_index" on "credit_rating_b
   "tenant_id",
   "min_score"
 );
-CREATE TABLE IF NOT EXISTS "credit_scores"(
+CREATE TABLE "credit_scores"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -35119,7 +35119,7 @@ CREATE INDEX "credit_scores_tenant_id_customer_id_scored_on_index" on "credit_sc
   "customer_id",
   "scored_on"
 );
-CREATE TABLE IF NOT EXISTS "credit_limit_requests"(
+CREATE TABLE "credit_limit_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -35154,7 +35154,7 @@ CREATE INDEX "credit_limit_requests_tenant_id_customer_id_index" on "credit_limi
   "tenant_id",
   "customer_id"
 );
-CREATE TABLE IF NOT EXISTS "credit_insurance_policies"(
+CREATE TABLE "credit_insurance_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "insurer" varchar not null,
@@ -35179,7 +35179,7 @@ CREATE INDEX "credit_insurance_policies_tenant_id_status_index" on "credit_insur
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "credit_insurance_covers"(
+CREATE TABLE "credit_insurance_covers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "policy_id" varchar not null,
@@ -35205,7 +35205,7 @@ CREATE INDEX "credit_insurance_covers_tenant_id_customer_id_status_index" on "cr
   "customer_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "credit_dunning_strategies"(
+CREATE TABLE "credit_dunning_strategies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -35225,7 +35225,7 @@ CREATE INDEX "credit_dunning_strategies_tenant_id_is_active_index" on "credit_du
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "credit_dunning_steps"(
+CREATE TABLE "credit_dunning_steps"(
   "id" varchar not null,
   "tenant_id" varchar,
   "strategy_id" varchar not null,
@@ -35250,7 +35250,7 @@ CREATE INDEX "credit_dunning_steps_strategy_id_step_order_index" on "credit_dunn
   "strategy_id",
   "step_order"
 );
-CREATE TABLE IF NOT EXISTS "credit_collection_cases"(
+CREATE TABLE "credit_collection_cases"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -35291,7 +35291,7 @@ CREATE INDEX "credit_collection_cases_tenant_id_customer_id_index" on "credit_co
 CREATE INDEX "credit_collection_cases_collector_id_index" on "credit_collection_cases"(
   "collector_id"
 );
-CREATE TABLE IF NOT EXISTS "credit_case_invoices"(
+CREATE TABLE "credit_case_invoices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "case_id" varchar not null,
@@ -35313,7 +35313,7 @@ CREATE INDEX "credit_case_invoices_tenant_id_invoice_id_index" on "credit_case_i
   "tenant_id",
   "invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "credit_collection_actions"(
+CREATE TABLE "credit_collection_actions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "case_id" varchar not null,
@@ -35338,7 +35338,7 @@ CREATE INDEX "credit_collection_actions_tenant_id_case_id_index" on "credit_coll
   "tenant_id",
   "case_id"
 );
-CREATE TABLE IF NOT EXISTS "credit_promises_to_pay"(
+CREATE TABLE "credit_promises_to_pay"(
   "id" varchar not null,
   "tenant_id" varchar,
   "case_id" varchar not null,
@@ -35364,7 +35364,7 @@ CREATE INDEX "credit_promises_to_pay_tenant_id_status_promised_on_index" on "cre
   "status",
   "promised_on"
 );
-CREATE TABLE IF NOT EXISTS "credit_disputes"(
+CREATE TABLE "credit_disputes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -35393,7 +35393,7 @@ CREATE INDEX "credit_disputes_tenant_id_status_index" on "credit_disputes"(
   "status"
 );
 CREATE INDEX "credit_disputes_case_id_index" on "credit_disputes"("case_id");
-CREATE TABLE IF NOT EXISTS "wms_dock_doors"(
+CREATE TABLE "wms_dock_doors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -35417,7 +35417,7 @@ CREATE INDEX "wms_dock_doors_tenant_id_warehouse_id_code_index" on "wms_dock_doo
   "warehouse_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "wms_wave_rules"(
+CREATE TABLE "wms_wave_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -35445,7 +35445,7 @@ CREATE INDEX "wms_wave_rules_tenant_id_warehouse_id_is_active_index" on "wms_wav
   "warehouse_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "wms_waves"(
+CREATE TABLE "wms_waves"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -35474,7 +35474,7 @@ CREATE INDEX "wms_waves_tenant_id_warehouse_id_status_index" on "wms_waves"(
 );
 CREATE INDEX "wms_waves_number_index" on "wms_waves"("number");
 CREATE INDEX "wms_waves_status_index" on "wms_waves"("status");
-CREATE TABLE IF NOT EXISTS "wms_tasks"(
+CREATE TABLE "wms_tasks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -35527,7 +35527,7 @@ CREATE INDEX "wms_tasks_tenant_id_assigned_to_status_index" on "wms_tasks"(
 CREATE INDEX "wms_tasks_task_type_index" on "wms_tasks"("task_type");
 CREATE INDEX "wms_tasks_status_index" on "wms_tasks"("status");
 CREATE INDEX "wms_tasks_assigned_to_index" on "wms_tasks"("assigned_to");
-CREATE TABLE IF NOT EXISTS "wms_slotting_rules"(
+CREATE TABLE "wms_slotting_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -35556,7 +35556,7 @@ CREATE INDEX "wms_slotting_rules_tenant_id_warehouse_id_is_active_index" on "wms
   "warehouse_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "wms_slotting_recommendations"(
+CREATE TABLE "wms_slotting_recommendations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -35595,7 +35595,7 @@ CREATE INDEX "wms_slotting_recommendations_tenant_id_warehouse_id_status_index" 
 CREATE INDEX "wms_slotting_recommendations_status_index" on "wms_slotting_recommendations"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "wms_cross_dock_orders"(
+CREATE TABLE "wms_cross_dock_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -35633,7 +35633,7 @@ CREATE INDEX "wms_cross_dock_orders_number_index" on "wms_cross_dock_orders"(
 CREATE INDEX "wms_cross_dock_orders_status_index" on "wms_cross_dock_orders"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "wms_cross_dock_lines"(
+CREATE TABLE "wms_cross_dock_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "cross_dock_order_id" varchar not null,
@@ -35656,7 +35656,7 @@ CREATE INDEX "wms_cross_dock_lines_tenant_id_cross_dock_order_id_index" on "wms_
   "tenant_id",
   "cross_dock_order_id"
 );
-CREATE TABLE IF NOT EXISTS "wms_dock_appointments"(
+CREATE TABLE "wms_dock_appointments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dock_door_id" varchar not null,
@@ -35694,7 +35694,7 @@ CREATE INDEX "wms_dock_appointments_starts_at_index" on "wms_dock_appointments"(
 CREATE INDEX "wms_dock_appointments_status_index" on "wms_dock_appointments"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "marketplace_installations"(
+CREATE TABLE "marketplace_installations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "connector_key" varchar not null,
@@ -35731,7 +35731,7 @@ CREATE INDEX "marketplace_installations_tenant_id_status_index" on "marketplace_
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "marketplace_sync_runs"(
+CREATE TABLE "marketplace_sync_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "installation_id" varchar not null,
@@ -35763,7 +35763,7 @@ CREATE INDEX "marketplace_sync_runs_tenant_id_status_index" on "marketplace_sync
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "marketplace_health_checks"(
+CREATE TABLE "marketplace_health_checks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "installation_id" varchar not null,
@@ -35786,7 +35786,7 @@ CREATE INDEX "marketplace_health_installation" on "marketplace_health_checks"(
   "installation_id",
   "checked_at"
 );
-CREATE TABLE IF NOT EXISTS "tl_succession_positions"(
+CREATE TABLE "tl_succession_positions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "position_id" varchar,
@@ -35815,7 +35815,7 @@ CREATE INDEX "tl_succession_positions_position_id_index" on "tl_succession_posit
 CREATE INDEX "tl_succession_positions_incumbent_employee_id_index" on "tl_succession_positions"(
   "incumbent_employee_id"
 );
-CREATE TABLE IF NOT EXISTS "tl_succession_candidates"(
+CREATE TABLE "tl_succession_candidates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "succession_position_id" varchar not null,
@@ -35842,7 +35842,7 @@ CREATE INDEX "tl_succession_candidates_tenant_id_employee_id_index" on "tl_succe
 CREATE INDEX "tl_succession_candidates_employee_id_index" on "tl_succession_candidates"(
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "tl_comp_cycles"(
+CREATE TABLE "tl_comp_cycles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -35867,7 +35867,7 @@ CREATE INDEX "tl_comp_cycles_tenant_id_status_index" on "tl_comp_cycles"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "tl_comp_budget_pools"(
+CREATE TABLE "tl_comp_budget_pools"(
   "id" varchar not null,
   "tenant_id" varchar,
   "cycle_id" varchar not null,
@@ -35888,7 +35888,7 @@ CREATE TABLE IF NOT EXISTS "tl_comp_budget_pools"(
 CREATE INDEX "tl_comp_budget_pools_department_id_index" on "tl_comp_budget_pools"(
   "department_id"
 );
-CREATE TABLE IF NOT EXISTS "tl_comp_guidelines"(
+CREATE TABLE "tl_comp_guidelines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "cycle_id" varchar not null,
@@ -35905,7 +35905,7 @@ CREATE TABLE IF NOT EXISTS "tl_comp_guidelines"(
   foreign key("cycle_id") references "tl_comp_cycles"("id") on delete cascade,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "tl_comp_proposals"(
+CREATE TABLE "tl_comp_proposals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "cycle_id" varchar not null,
@@ -35942,7 +35942,7 @@ CREATE INDEX "tl_comp_proposals_tenant_id_cycle_id_status_index" on "tl_comp_pro
 CREATE INDEX "tl_comp_proposals_employee_id_index" on "tl_comp_proposals"(
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "tl_courses"(
+CREATE TABLE "tl_courses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -35967,7 +35967,7 @@ CREATE INDEX "tl_courses_tenant_id_code_index" on "tl_courses"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "tl_learning_paths"(
+CREATE TABLE "tl_learning_paths"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -35982,7 +35982,7 @@ CREATE TABLE IF NOT EXISTS "tl_learning_paths"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "tl_learning_path_courses"(
+CREATE TABLE "tl_learning_path_courses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "learning_path_id" varchar not null,
@@ -35999,7 +35999,7 @@ CREATE TABLE IF NOT EXISTS "tl_learning_path_courses"(
   foreign key("course_id") references "tl_courses"("id") on delete cascade,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "tl_enrolments"(
+CREATE TABLE "tl_enrolments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "course_id" varchar not null,
@@ -36032,7 +36032,7 @@ CREATE INDEX "tl_enrolments_employee_id_index" on "tl_enrolments"(
 CREATE INDEX "tl_enrolments_learning_path_id_index" on "tl_enrolments"(
   "learning_path_id"
 );
-CREATE TABLE IF NOT EXISTS "tl_certificates"(
+CREATE TABLE "tl_certificates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "enrolment_id" varchar not null,
@@ -36059,7 +36059,7 @@ CREATE INDEX "tl_certificates_tenant_id_certificate_number_index" on "tl_certifi
 CREATE INDEX "tl_certificates_employee_id_index" on "tl_certificates"(
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "tl_surveys"(
+CREATE TABLE "tl_surveys"(
   "id" varchar not null,
   "tenant_id" varchar,
   "title" varchar not null,
@@ -36082,7 +36082,7 @@ CREATE INDEX "tl_surveys_tenant_id_status_index" on "tl_surveys"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "tl_survey_questions"(
+CREATE TABLE "tl_survey_questions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "survey_id" varchar not null,
@@ -36100,7 +36100,7 @@ CREATE TABLE IF NOT EXISTS "tl_survey_questions"(
   foreign key("survey_id") references "tl_surveys"("id") on delete cascade,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "tl_survey_participants"(
+CREATE TABLE "tl_survey_participants"(
   "id" varchar not null,
   "tenant_id" varchar,
   "survey_id" varchar not null,
@@ -36120,7 +36120,7 @@ CREATE UNIQUE INDEX "tl_survey_participants_survey_id_employee_id_unique" on "tl
   "survey_id",
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "tl_survey_responses"(
+CREATE TABLE "tl_survey_responses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "survey_id" varchar not null,
@@ -36134,7 +36134,7 @@ CREATE TABLE IF NOT EXISTS "tl_survey_responses"(
 CREATE INDEX "tl_survey_responses_respondent_employee_id_index" on "tl_survey_responses"(
   "respondent_employee_id"
 );
-CREATE TABLE IF NOT EXISTS "tl_survey_answers"(
+CREATE TABLE "tl_survey_answers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "response_id" varchar not null,
@@ -36147,7 +36147,7 @@ CREATE TABLE IF NOT EXISTS "tl_survey_answers"(
   foreign key("question_id") references "tl_survey_questions"("id") on delete cascade,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "tms_carriers"(
+CREATE TABLE "tms_carriers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -36170,7 +36170,7 @@ CREATE INDEX "tms_carriers_tenant_id_code_index" on "tms_carriers"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "tms_tariff_tables"(
+CREATE TABLE "tms_tariff_tables"(
   "id" varchar not null,
   "tenant_id" varchar,
   "carrier_id" varchar not null,
@@ -36198,7 +36198,7 @@ CREATE INDEX "tms_tariff_tables_tenant_id_carrier_id_valid_from_index" on "tms_t
   "carrier_id",
   "valid_from"
 );
-CREATE TABLE IF NOT EXISTS "tms_tariff_bands"(
+CREATE TABLE "tms_tariff_bands"(
   "id" varchar not null,
   "tenant_id" varchar,
   "tariff_table_id" varchar not null,
@@ -36225,7 +36225,7 @@ CREATE INDEX "tms_tariff_bands_tenant_id_tariff_table_id_index" on "tms_tariff_b
   "tenant_id",
   "tariff_table_id"
 );
-CREATE TABLE IF NOT EXISTS "tms_trips"(
+CREATE TABLE "tms_trips"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -36264,7 +36264,7 @@ CREATE INDEX "tms_trips_tenant_id_status_planned_start_at_index" on "tms_trips"(
 );
 CREATE INDEX "tms_trips_number_index" on "tms_trips"("number");
 CREATE INDEX "tms_trips_status_index" on "tms_trips"("status");
-CREATE TABLE IF NOT EXISTS "tms_transport_orders"(
+CREATE TABLE "tms_transport_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -36319,7 +36319,7 @@ CREATE INDEX "tms_transport_orders_number_index" on "tms_transport_orders"(
 CREATE INDEX "tms_transport_orders_status_index" on "tms_transport_orders"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "tms_trip_stops"(
+CREATE TABLE "tms_trip_stops"(
   "id" varchar not null,
   "tenant_id" varchar,
   "trip_id" varchar not null,
@@ -36348,7 +36348,7 @@ CREATE INDEX "tms_trip_stops_tenant_id_trip_id_sequence_index" on "tms_trip_stop
   "trip_id",
   "sequence"
 );
-CREATE TABLE IF NOT EXISTS "tms_quotes"(
+CREATE TABLE "tms_quotes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reference" varchar,
@@ -36381,7 +36381,7 @@ CREATE INDEX "tms_quotes_tenant_id_status_index" on "tms_quotes"(
   "status"
 );
 CREATE INDEX "tms_quotes_status_index" on "tms_quotes"("status");
-CREATE TABLE IF NOT EXISTS "tms_tracking_events"(
+CREATE TABLE "tms_tracking_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "transport_order_id" varchar not null,
@@ -36407,7 +36407,7 @@ CREATE INDEX "tms_tracking_events_tenant_id_transport_order_id_occurred_at_index
 CREATE INDEX "tms_tracking_events_occurred_at_index" on "tms_tracking_events"(
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "tms_freight_invoices"(
+CREATE TABLE "tms_freight_invoices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "carrier_id" varchar not null,
@@ -36446,7 +36446,7 @@ CREATE INDEX "tms_freight_invoices_audit_status_index" on "tms_freight_invoices"
 CREATE INDEX "tms_freight_invoices_dispute_status_index" on "tms_freight_invoices"(
   "dispute_status"
 );
-CREATE TABLE IF NOT EXISTS "tms_freight_invoice_lines"(
+CREATE TABLE "tms_freight_invoice_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "freight_invoice_id" varchar not null,
@@ -36472,7 +36472,7 @@ CREATE INDEX "tms_freight_invoice_lines_tenant_id_freight_invoice_id_index" on "
   "tenant_id",
   "freight_invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "planning_scenarios"(
+CREATE TABLE "planning_scenarios"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -36511,7 +36511,7 @@ CREATE INDEX "planning_scenarios_tenant_id_scenario_type_index" on "planning_sce
 CREATE INDEX "planning_scenarios_base_scenario_id_index" on "planning_scenarios"(
   "base_scenario_id"
 );
-CREATE TABLE IF NOT EXISTS "planning_plan_lines"(
+CREATE TABLE "planning_plan_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "scenario_id" varchar not null,
@@ -36546,7 +36546,7 @@ CREATE INDEX "planning_plan_lines_tenant_id_period_index" on "planning_plan_line
 CREATE INDEX "planning_plan_lines_item_id_index" on "planning_plan_lines"(
   "item_id"
 );
-CREATE TABLE IF NOT EXISTS "planning_resources"(
+CREATE TABLE "planning_resources"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -36571,7 +36571,7 @@ CREATE INDEX "planning_resources_tenant_id_code_index" on "planning_resources"(
 CREATE INDEX "planning_resources_work_center_id_index" on "planning_resources"(
   "work_center_id"
 );
-CREATE TABLE IF NOT EXISTS "planning_item_resource_rates"(
+CREATE TABLE "planning_item_resource_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "resource_id" varchar not null,
@@ -36591,7 +36591,7 @@ CREATE INDEX "planning_item_resource_rates_tenant_id_item_code_index" on "planni
   "tenant_id",
   "item_code"
 );
-CREATE TABLE IF NOT EXISTS "planning_capacity_constraints"(
+CREATE TABLE "planning_capacity_constraints"(
   "id" varchar not null,
   "tenant_id" varchar,
   "scenario_id" varchar not null,
@@ -36615,7 +36615,7 @@ CREATE INDEX "planning_constraints_lookup" on "planning_capacity_constraints"(
   "resource_id",
   "period"
 );
-CREATE TABLE IF NOT EXISTS "planning_approvals"(
+CREATE TABLE "planning_approvals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "scenario_id" varchar not null,
@@ -36638,7 +36638,7 @@ CREATE INDEX "planning_approvals_scenario_id_created_at_index" on "planning_appr
   "scenario_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "planning_publications"(
+CREATE TABLE "planning_publications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "scenario_id" varchar not null,
@@ -36661,7 +36661,7 @@ CREATE INDEX "planning_publications_tenant_id_is_current_index" on "planning_pub
   "tenant_id",
   "is_current"
 );
-CREATE TABLE IF NOT EXISTS "budget_versions"(
+CREATE TABLE "budget_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -36705,7 +36705,7 @@ CREATE INDEX "budget_versions_tenant_id_status_index" on "budget_versions"(
 CREATE INDEX "budget_versions_base_version_id_index" on "budget_versions"(
   "base_version_id"
 );
-CREATE TABLE IF NOT EXISTS "budget_drivers"(
+CREATE TABLE "budget_drivers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "version_id" varchar not null,
@@ -36743,7 +36743,7 @@ CREATE INDEX "budget_drivers_cost_center_id_index" on "budget_drivers"(
 CREATE INDEX "budget_drivers_project_id_index" on "budget_drivers"(
   "project_id"
 );
-CREATE TABLE IF NOT EXISTS "budget_lines"(
+CREATE TABLE "budget_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "version_id" varchar not null,
@@ -36778,7 +36778,7 @@ CREATE INDEX "budget_lines_cost_center_id_index" on "budget_lines"(
 );
 CREATE INDEX "budget_lines_project_id_index" on "budget_lines"("project_id");
 CREATE INDEX "budget_lines_driver_id_index" on "budget_lines"("driver_id");
-CREATE TABLE IF NOT EXISTS "budget_approvals"(
+CREATE TABLE "budget_approvals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "version_id" varchar not null,
@@ -36801,7 +36801,7 @@ CREATE INDEX "budget_approvals_version_id_created_at_index" on "budget_approvals
   "version_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "us_tax_jurisdictions"(
+CREATE TABLE "us_tax_jurisdictions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -36829,7 +36829,7 @@ CREATE INDEX "us_tax_jurisdictions_tenant_id_state_index" on "us_tax_jurisdictio
   "tenant_id",
   "state"
 );
-CREATE TABLE IF NOT EXISTS "us_tax_rates"(
+CREATE TABLE "us_tax_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "jurisdiction_id" varchar not null,
@@ -36852,7 +36852,7 @@ CREATE INDEX "us_tax_rates_tenant_id_jurisdiction_id_effective_from_index" on "u
   "jurisdiction_id",
   "effective_from"
 );
-CREATE TABLE IF NOT EXISTS "us_tax_nexus"(
+CREATE TABLE "us_tax_nexus"(
   "id" varchar not null,
   "tenant_id" varchar,
   "state" varchar not null,
@@ -36875,7 +36875,7 @@ CREATE INDEX "us_tax_nexus_tenant_id_state_index" on "us_tax_nexus"(
   "tenant_id",
   "state"
 );
-CREATE TABLE IF NOT EXISTS "us_1099_recipients"(
+CREATE TABLE "us_1099_recipients"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -36904,7 +36904,7 @@ CREATE INDEX "us_1099_recipients_tenant_id_name_index" on "us_1099_recipients"(
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "us_1099_payments"(
+CREATE TABLE "us_1099_payments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "recipient_id" varchar not null,
@@ -36931,7 +36931,7 @@ CREATE INDEX "us_1099_payments_tenant_id_recipient_id_paid_on_index" on "us_1099
   "recipient_id",
   "paid_on"
 );
-CREATE TABLE IF NOT EXISTS "gov_sod_rules"(
+CREATE TABLE "gov_sod_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -36958,7 +36958,7 @@ CREATE INDEX "gov_sod_rules_tenant_id_is_active_index" on "gov_sod_rules"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "gov_sod_exceptions"(
+CREATE TABLE "gov_sod_exceptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rule_id" varchar not null,
@@ -36987,7 +36987,7 @@ CREATE INDEX "gov_sod_exceptions_tenant_id_status_expires_at_index" on "gov_sod_
   "status",
   "expires_at"
 );
-CREATE TABLE IF NOT EXISTS "gov_sod_violations"(
+CREATE TABLE "gov_sod_violations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rule_id" varchar not null,
@@ -37016,7 +37016,7 @@ CREATE INDEX "gov_sod_violations_tenant_id_user_id_rule_id_index" on "gov_sod_vi
   "user_id",
   "rule_id"
 );
-CREATE TABLE IF NOT EXISTS "tenants"(
+CREATE TABLE "tenants"(
   "id" varchar not null,
   "name" varchar not null,
   "legal_name" varchar not null,
@@ -37073,7 +37073,7 @@ CREATE INDEX "tenants_fiscal_code_index" on "tenants"("fiscal_code");
 CREATE INDEX "tenants_status_index" on "tenants"("status");
 CREATE INDEX "tenants_uid_number_index" on "tenants"("uid_number");
 CREATE INDEX "tenants_vat_number_index" on "tenants"("vat_number");
-CREATE TABLE IF NOT EXISTS "workshop_estimates"(
+CREATE TABLE "workshop_estimates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "estimate_number" varchar not null,
@@ -37114,7 +37114,7 @@ CREATE INDEX "workshop_estimates_tenant_id_status_index" on "workshop_estimates"
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "workshop_estimate_lines"(
+CREATE TABLE "workshop_estimate_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "estimate_id" varchar not null,
@@ -37142,7 +37142,7 @@ CREATE INDEX "workshop_estimate_lines_tenant_id_estimate_id_index" on "workshop_
   "tenant_id",
   "estimate_id"
 );
-CREATE TABLE IF NOT EXISTS "workshop_warranty_claims"(
+CREATE TABLE "workshop_warranty_claims"(
   "id" varchar not null,
   "tenant_id" varchar,
   "claim_number" varchar not null,
@@ -37185,7 +37185,7 @@ CREATE INDEX "workshop_warranty_claims_tenant_id_folder_id_index" on "workshop_w
   "tenant_id",
   "folder_id"
 );
-CREATE TABLE IF NOT EXISTS "workshop_part_consumptions"(
+CREATE TABLE "workshop_part_consumptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "folder_id" varchar not null,
@@ -37217,7 +37217,7 @@ CREATE INDEX "workshop_part_consumptions_tenant_id_status_index" on "workshop_pa
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "hosp_group_blocks"(
+CREATE TABLE "hosp_group_blocks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -37251,7 +37251,7 @@ CREATE INDEX "hosp_group_blocks_tenant_id_check_in_date_index" on "hosp_group_bl
   "tenant_id",
   "check_in_date"
 );
-CREATE TABLE IF NOT EXISTS "hosp_group_block_rooms"(
+CREATE TABLE "hosp_group_block_rooms"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_block_id" varchar not null,
@@ -37285,7 +37285,7 @@ CREATE INDEX "wms_tasks_stock_posting_key_index" on "wms_tasks"(
 CREATE INDEX "wms_tasks_stock_movement_id_index" on "wms_tasks"(
   "stock_movement_id"
 );
-CREATE TABLE IF NOT EXISTS "marketplace_staged_records"(
+CREATE TABLE "marketplace_staged_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "installation_id" varchar not null,
@@ -37319,7 +37319,7 @@ CREATE INDEX "marketplace_staged_entity_status" on "marketplace_staged_records"(
   "entity_type",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "marketplace_sync_failures"(
+CREATE TABLE "marketplace_sync_failures"(
   "id" varchar not null,
   "tenant_id" varchar,
   "installation_id" varchar not null,
@@ -37342,7 +37342,7 @@ CREATE INDEX "marketplace_failures_run" on "marketplace_sync_failures"(
   "tenant_id",
   "sync_run_id"
 );
-CREATE TABLE IF NOT EXISTS "us_tax_exemption_certificates"(
+CREATE TABLE "us_tax_exemption_certificates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -37372,7 +37372,7 @@ CREATE INDEX "us_1099_payments_tenant_id_supplier_payment_id_index" on "us_1099_
   "tenant_id",
   "supplier_payment_id"
 );
-CREATE TABLE IF NOT EXISTS "practice_expenses"(
+CREATE TABLE "practice_expenses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_case_id" varchar not null,
@@ -37409,7 +37409,7 @@ CREATE INDEX "practice_expenses_tenant_id_legal_case_id_index" on "practice_expe
   "tenant_id",
   "legal_case_id"
 );
-CREATE TABLE IF NOT EXISTS "practice_trust_postings"(
+CREATE TABLE "practice_trust_postings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "trust_transaction_id" varchar not null,
@@ -37439,7 +37439,7 @@ CREATE INDEX "practice_trust_postings_journal_entry_id_index" on "practice_trust
 CREATE INDEX "practice_trust_postings_bank_statement_line_id_index" on "practice_trust_postings"(
   "bank_statement_line_id"
 );
-CREATE TABLE IF NOT EXISTS "gov_sod_document_rules"(
+CREATE TABLE "gov_sod_document_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_type" varchar not null,
@@ -37458,7 +37458,7 @@ CREATE UNIQUE INDEX "gov_sod_document_rules_tenant_id_document_type_unique" on "
   "tenant_id",
   "document_type"
 );
-CREATE TABLE IF NOT EXISTS "export_schedules"(
+CREATE TABLE "export_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -37480,7 +37480,7 @@ CREATE INDEX "export_schedules_tenant_id_index" on "export_schedules"(
   "tenant_id"
 );
 CREATE INDEX "export_schedules_user_id_index" on "export_schedules"("user_id");
-CREATE TABLE IF NOT EXISTS "export_jobs"(
+CREATE TABLE "export_jobs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -37511,7 +37511,7 @@ CREATE INDEX "export_jobs_tenant_id_index" on "export_jobs"("tenant_id");
 CREATE INDEX "export_jobs_user_id_index" on "export_jobs"("user_id");
 CREATE INDEX "export_jobs_schedule_id_index" on "export_jobs"("schedule_id");
 CREATE INDEX "export_jobs_status_index" on "export_jobs"("status");
-CREATE TABLE IF NOT EXISTS "idempotency_keys"(
+CREATE TABLE "idempotency_keys"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -37541,7 +37541,7 @@ CREATE INDEX "idempotency_keys_tenant_id_index" on "idempotency_keys"(
 CREATE INDEX "idempotency_keys_expires_at_index" on "idempotency_keys"(
   "expires_at"
 );
-CREATE TABLE IF NOT EXISTS "assistant_threads"(
+CREATE TABLE "assistant_threads"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -37564,7 +37564,7 @@ CREATE INDEX "assistant_threads_user_id_index" on "assistant_threads"(
 CREATE INDEX "assistant_question_logs_thread_id_index" on "assistant_question_logs"(
   "thread_id"
 );
-CREATE TABLE IF NOT EXISTS "collab_comments"(
+CREATE TABLE "collab_comments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "commentable_type" varchar not null,
@@ -37591,7 +37591,7 @@ CREATE INDEX "collab_comments_tenant_id_user_id_index" on "collab_comments"(
   "tenant_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "collab_tags"(
+CREATE TABLE "collab_tags"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -37609,7 +37609,7 @@ CREATE INDEX "collab_tags_tenant_id_name_index" on "collab_tags"(
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "collab_taggables"(
+CREATE TABLE "collab_taggables"(
   "id" varchar not null,
   "tenant_id" varchar,
   "tag_id" varchar not null,
@@ -37638,7 +37638,7 @@ CREATE INDEX "collab_taggables_record_index" on "collab_taggables"(
 CREATE INDEX "sub_subscriptions_next_indexation_date_index" on "sub_subscriptions"(
   "next_indexation_date"
 );
-CREATE TABLE IF NOT EXISTS "rebate_agreements"(
+CREATE TABLE "rebate_agreements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -37684,7 +37684,7 @@ CREATE INDEX "rebate_agreements_tenant_id_code_index" on "rebate_agreements"(
 CREATE INDEX "rebate_agreements_tenant_id_index" on "rebate_agreements"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "rebate_tiers"(
+CREATE TABLE "rebate_tiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_id" varchar not null,
@@ -37706,7 +37706,7 @@ CREATE INDEX "rebate_tiers_agreement_id_threshold_amount_index" on "rebate_tiers
   "threshold_amount"
 );
 CREATE INDEX "rebate_tiers_tenant_id_index" on "rebate_tiers"("tenant_id");
-CREATE TABLE IF NOT EXISTS "rebate_settlements"(
+CREATE TABLE "rebate_settlements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_id" varchar not null,
@@ -37749,7 +37749,7 @@ CREATE INDEX "rebate_settlements_tenant_id_index" on "rebate_settlements"(
 CREATE INDEX "rebate_settlements_credit_note_id_index" on "rebate_settlements"(
   "credit_note_id"
 );
-CREATE TABLE IF NOT EXISTS "rebate_accruals"(
+CREATE TABLE "rebate_accruals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_id" varchar not null,
@@ -37782,7 +37782,7 @@ CREATE INDEX "rebate_accruals_tenant_id_agreement_id_status_index" on "rebate_ac
 CREATE INDEX "rebate_accruals_tenant_id_index" on "rebate_accruals"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "rebate_promotions"(
+CREATE TABLE "rebate_promotions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -37823,7 +37823,7 @@ CREATE INDEX "rebate_promotions_product_id_index" on "rebate_promotions"(
 CREATE INDEX "rebate_promotions_contact_id_index" on "rebate_promotions"(
   "contact_id"
 );
-CREATE TABLE IF NOT EXISTS "evt_events"(
+CREATE TABLE "evt_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -37859,7 +37859,7 @@ CREATE INDEX "evt_events_tenant_id_code_index" on "evt_events"(
   "code"
 );
 CREATE INDEX "evt_events_tenant_id_index" on "evt_events"("tenant_id");
-CREATE TABLE IF NOT EXISTS "evt_sessions"(
+CREATE TABLE "evt_sessions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "event_id" varchar not null,
@@ -37884,7 +37884,7 @@ CREATE INDEX "evt_sessions_event_id_starts_at_index" on "evt_sessions"(
   "starts_at"
 );
 CREATE INDEX "evt_sessions_tenant_id_index" on "evt_sessions"("tenant_id");
-CREATE TABLE IF NOT EXISTS "evt_ticket_types"(
+CREATE TABLE "evt_ticket_types"(
   "id" varchar not null,
   "tenant_id" varchar,
   "event_id" varchar not null,
@@ -37909,7 +37909,7 @@ CREATE INDEX "evt_ticket_types_event_id_is_active_index" on "evt_ticket_types"(
 CREATE INDEX "evt_ticket_types_tenant_id_index" on "evt_ticket_types"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "evt_registrations"(
+CREATE TABLE "evt_registrations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "event_id" varchar not null,
@@ -37954,7 +37954,7 @@ CREATE INDEX "evt_registrations_tenant_id_index" on "evt_registrations"(
 CREATE INDEX "evt_registrations_contact_id_index" on "evt_registrations"(
   "contact_id"
 );
-CREATE TABLE IF NOT EXISTS "plm_change_orders"(
+CREATE TABLE "plm_change_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -38000,7 +38000,7 @@ CREATE INDEX "plm_change_orders_tenant_id_code_index" on "plm_change_orders"(
 CREATE INDEX "plm_change_orders_tenant_id_index" on "plm_change_orders"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "plm_change_approvals"(
+CREATE TABLE "plm_change_approvals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "change_order_id" varchar not null,
@@ -38031,7 +38031,7 @@ CREATE INDEX "plm_change_approvals_change_order_id_sequence_index" on "plm_chang
 CREATE INDEX "plm_change_approvals_tenant_id_index" on "plm_change_approvals"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "plm_item_revisions"(
+CREATE TABLE "plm_item_revisions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mfg_item_id" varchar not null,
@@ -38080,7 +38080,7 @@ CREATE INDEX "plm_item_revisions_mfg_item_id_index" on "plm_item_revisions"(
 CREATE INDEX "plm_item_revisions_change_order_id_index" on "plm_item_revisions"(
   "change_order_id"
 );
-CREATE TABLE IF NOT EXISTS "plm_affected_items"(
+CREATE TABLE "plm_affected_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "change_order_id" varchar not null,
@@ -38111,7 +38111,7 @@ CREATE INDEX "plm_affected_items_tenant_id_index" on "plm_affected_items"(
 CREATE INDEX "plm_affected_items_mfg_item_id_index" on "plm_affected_items"(
   "mfg_item_id"
 );
-CREATE TABLE IF NOT EXISTS "plm_affected_boms"(
+CREATE TABLE "plm_affected_boms"(
   "id" varchar not null,
   "tenant_id" varchar,
   "change_order_id" varchar not null,
@@ -38211,7 +38211,7 @@ CREATE INDEX "tl_survey_questions_tenant_id_idx" on "tl_survey_questions"(
 CREATE INDEX "tl_survey_responses_tenant_id_idx" on "tl_survey_responses"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_exit_interviews"(
+CREATE TABLE "hr_exit_interviews"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -38242,7 +38242,7 @@ CREATE INDEX "hr_exit_interviews_tenant_id_reason_code_index" on "hr_exit_interv
   "tenant_id",
   "reason_code"
 );
-CREATE TABLE IF NOT EXISTS "hr_goal_check_ins"(
+CREATE TABLE "hr_goal_check_ins"(
   "id" varchar not null,
   "tenant_id" varchar,
   "goal_id" varchar not null,
@@ -38267,7 +38267,7 @@ CREATE INDEX "hr_goal_check_ins_tenant_id_goal_id_index" on "hr_goal_check_ins"(
   "tenant_id",
   "goal_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_goal_cycles"(
+CREATE TABLE "hr_goal_cycles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -38288,7 +38288,7 @@ CREATE INDEX "hr_goal_cycles_tenant_id_status_index" on "hr_goal_cycles"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "hr_goal_key_results"(
+CREATE TABLE "hr_goal_key_results"(
   "id" varchar not null,
   "tenant_id" varchar,
   "goal_id" varchar not null,
@@ -38313,7 +38313,7 @@ CREATE INDEX "hr_goal_key_results_tenant_id_goal_id_index" on "hr_goal_key_resul
   "tenant_id",
   "goal_id"
 );
-CREATE TABLE IF NOT EXISTS "hr_goals"(
+CREATE TABLE "hr_goals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "goal_cycle_id" varchar not null,
@@ -38348,7 +38348,7 @@ CREATE INDEX "hr_goals_tenant_id_goal_cycle_id_index" on "hr_goals"(
   "tenant_id",
   "goal_cycle_id"
 );
-CREATE TABLE IF NOT EXISTS "journal_line_letterings"(
+CREATE TABLE "journal_line_letterings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "journal_line_id" varchar not null,
@@ -38372,7 +38372,7 @@ CREATE INDEX "journal_line_letterings_tenant_id_lettering_code_index" on "journa
   "tenant_id",
   "lettering_code"
 );
-CREATE TABLE IF NOT EXISTS "notification_settings"(
+CREATE TABLE "notification_settings"(
   "id" varchar not null,
   "user_id" varchar not null,
   "quiet_hours_enabled" tinyint(1) not null default '0',
@@ -38395,7 +38395,7 @@ CREATE TABLE IF NOT EXISTS "notification_settings"(
 CREATE UNIQUE INDEX "notification_settings_user_id_unique" on "notification_settings"(
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "notification_deliveries"(
+CREATE TABLE "notification_deliveries"(
   "id" varchar not null,
   "user_id" varchar not null,
   "notification_id" varchar,
@@ -38425,7 +38425,7 @@ CREATE INDEX "notification_deliveries_notification_id_index" on "notification_de
 CREATE INDEX "notification_deliveries_status_index" on "notification_deliveries"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "notification_devices"(
+CREATE TABLE "notification_devices"(
   "id" varchar not null,
   "user_id" varchar not null,
   "platform" varchar not null,
@@ -38447,7 +38447,7 @@ CREATE INDEX "notification_devices_user_id_index" on "notification_devices"(
 CREATE UNIQUE INDEX "notification_devices_token_unique" on "notification_devices"(
   "token"
 );
-CREATE TABLE IF NOT EXISTS "notification_alert_rules"(
+CREATE TABLE "notification_alert_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -38468,7 +38468,7 @@ CREATE TABLE IF NOT EXISTS "notification_alert_rules"(
 CREATE INDEX "notification_alert_rules_tenant_id_index" on "notification_alert_rules"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "notification_alert_rule_hits"(
+CREATE TABLE "notification_alert_rule_hits"(
   "id" varchar not null,
   "rule_id" varchar not null,
   "subject_id" varchar not null,
@@ -38489,7 +38489,7 @@ CREATE UNIQUE INDEX "notification_alert_rule_hits_rule_id_subject_id_unique" on 
 CREATE INDEX "notification_alert_rule_hits_rule_id_index" on "notification_alert_rule_hits"(
   "rule_id"
 );
-CREATE TABLE IF NOT EXISTS "notification_digest_items"(
+CREATE TABLE "notification_digest_items"(
   "id" varchar not null,
   "user_id" varchar not null,
   "channel" varchar not null,
@@ -38558,7 +38558,7 @@ CREATE INDEX "notification_settings_tenant_id_index" on "notification_settings"(
 CREATE INDEX "payslip_documents_tenant_id_index" on "payslip_documents"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "rec_application_stage_history"(
+CREATE TABLE "rec_application_stage_history"(
   "id" varchar not null,
   "tenant_id" varchar,
   "application_id" varchar not null,
@@ -38582,7 +38582,7 @@ CREATE INDEX "rec_application_stage_history_actor_user_id_index" on "rec_applica
 CREATE INDEX "rec_application_stage_history_tenant_id_index" on "rec_application_stage_history"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "rec_candidate_applications"(
+CREATE TABLE "rec_candidate_applications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reference" varchar not null,
@@ -38647,7 +38647,7 @@ CREATE UNIQUE INDEX "rec_candidate_applications_tenant_id_reference_unique" on "
   "tenant_id",
   "reference"
 );
-CREATE TABLE IF NOT EXISTS "rec_candidate_emails"(
+CREATE TABLE "rec_candidate_emails"(
   "id" varchar not null,
   "tenant_id" varchar,
   "application_id" varchar not null,
@@ -38675,7 +38675,7 @@ CREATE INDEX "rec_candidate_emails_application_id_created_at_index" on "rec_cand
 CREATE INDEX "rec_candidate_emails_tenant_id_index" on "rec_candidate_emails"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "rec_email_templates"(
+CREATE TABLE "rec_email_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "stage" varchar not null,
@@ -38697,7 +38697,7 @@ CREATE UNIQUE INDEX "rec_email_templates_tenant_id_stage_locale_unique" on "rec_
   "stage",
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "rec_interview_scorecards"(
+CREATE TABLE "rec_interview_scorecards"(
   "id" varchar not null,
   "tenant_id" varchar,
   "application_id" varchar not null,
@@ -38730,7 +38730,7 @@ CREATE UNIQUE INDEX "rec_interview_scorecards_unique_interviewer" on "rec_interv
 CREATE INDEX "rec_interview_scorecards_tenant_id_index" on "rec_interview_scorecards"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "rec_job_offers"(
+CREATE TABLE "rec_job_offers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "application_id" varchar not null,
@@ -38767,7 +38767,7 @@ CREATE INDEX "rec_job_offers_created_by_index" on "rec_job_offers"(
 );
 CREATE INDEX "rec_job_offers_status_index" on "rec_job_offers"("status");
 CREATE INDEX "rec_job_offers_tenant_id_index" on "rec_job_offers"("tenant_id");
-CREATE TABLE IF NOT EXISTS "rec_job_openings"(
+CREATE TABLE "rec_job_openings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reference" varchar not null,
@@ -38809,7 +38809,7 @@ CREATE INDEX "rec_job_openings_tenant_id_status_index" on "rec_job_openings"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "rec_settings"(
+CREATE TABLE "rec_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "careers_slug" varchar,
@@ -38836,7 +38836,7 @@ CREATE UNIQUE INDEX "rec_settings_careers_slug_unique" on "rec_settings"(
 CREATE UNIQUE INDEX "rec_settings_tenant_id_unique" on "rec_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_indexation_adjustments"(
+CREATE TABLE "sub_indexation_adjustments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -38876,7 +38876,7 @@ CREATE UNIQUE INDEX "sub_indexation_unique_cycle" on "sub_indexation_adjustments
 CREATE INDEX "sub_indexation_adjustments_tenant_id_index" on "sub_indexation_adjustments"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sub_inflation_indices"(
+CREATE TABLE "sub_inflation_indices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "index_type" varchar not null,
@@ -38899,7 +38899,7 @@ CREATE UNIQUE INDEX "sub_inflation_indices_tenant_id_index_type_reference_month_
   "reference_month"
 );
 CREATE INDEX "work_sites_tenant_id_index" on "work_sites"("tenant_id");
-CREATE TABLE IF NOT EXISTS "tenant_custom_roles"(
+CREATE TABLE "tenant_custom_roles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "key" varchar not null,
@@ -38920,7 +38920,7 @@ CREATE INDEX "tenant_custom_roles_tenant_id_key_index" on "tenant_custom_roles"(
   "tenant_id",
   "key"
 );
-CREATE TABLE IF NOT EXISTS "tenant_invitations"(
+CREATE TABLE "tenant_invitations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "email" varchar not null,
@@ -38955,7 +38955,7 @@ CREATE INDEX "tenant_invitations_tenant_id_email_index" on "tenant_invitations"(
 CREATE UNIQUE INDEX "tenant_invitations_token_hash_unique" on "tenant_invitations"(
   "token_hash"
 );
-CREATE TABLE IF NOT EXISTS "access_teams"(
+CREATE TABLE "access_teams"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -38974,7 +38974,7 @@ CREATE INDEX "access_teams_tenant_id_name_index" on "access_teams"(
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "access_team_members"(
+CREATE TABLE "access_team_members"(
   "id" varchar not null,
   "tenant_id" varchar,
   "team_id" varchar not null,
@@ -38998,7 +38998,7 @@ CREATE INDEX "access_team_members_tenant_id_user_id_index" on "access_team_membe
   "tenant_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "access_delegations"(
+CREATE TABLE "access_delegations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "delegator_id" varchar not null,
@@ -39037,7 +39037,7 @@ CREATE INDEX "rebate_accruals_accrual_run_id_index" on "rebate_accruals"(
 CREATE INDEX "rebate_settlements_passive_invoice_id_index" on "rebate_settlements"(
   "passive_invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "rebate_contributions"(
+CREATE TABLE "rebate_contributions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_id" varchar not null,
@@ -39065,7 +39065,7 @@ CREATE INDEX "rebate_contributions_tenant_id_agreement_id_status_index" on "reba
 CREATE INDEX "rebate_contributions_tenant_id_index" on "rebate_contributions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "rebate_accrual_runs"(
+CREATE TABLE "rebate_accrual_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_id" varchar not null,
@@ -39097,7 +39097,7 @@ CREATE INDEX "rebate_accrual_runs_tenant_id_agreement_id_period_end_index" on "r
 CREATE INDEX "rebate_accrual_runs_tenant_id_index" on "rebate_accrual_runs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "rebate_accrual_lines"(
+CREATE TABLE "rebate_accrual_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "accrual_run_id" varchar not null,
@@ -39122,7 +39122,7 @@ CREATE INDEX "rebate_accrual_lines_tenant_id_index" on "rebate_accrual_lines"(
 CREATE INDEX "rebate_accrual_lines_passive_invoice_id_index" on "rebate_accrual_lines"(
   "passive_invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "rebate_settlement_lines"(
+CREATE TABLE "rebate_settlement_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "settlement_id" varchar not null,
@@ -39151,7 +39151,7 @@ CREATE INDEX "rebate_settlement_lines_tenant_id_index" on "rebate_settlement_lin
 );
 CREATE INDEX "invoices_qr_reference_index" on "invoices"("qr_reference");
 CREATE INDEX "quotes_quote_group_uuid_index" on "quotes"("quote_group_uuid");
-CREATE TABLE IF NOT EXISTS "quote_approval_tiers"(
+CREATE TABLE "quote_approval_tiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "level" integer not null,
@@ -39174,7 +39174,7 @@ CREATE UNIQUE INDEX "quote_approval_tiers_tenant_id_level_unique" on "quote_appr
   "tenant_id",
   "level"
 );
-CREATE TABLE IF NOT EXISTS "quote_approval_requests"(
+CREATE TABLE "quote_approval_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "quote_id" varchar not null,
@@ -39217,7 +39217,7 @@ CREATE INDEX "quote_approval_requests_approved_by_index" on "quote_approval_requ
 CREATE INDEX "quote_approval_requests_rejected_by_index" on "quote_approval_requests"(
   "rejected_by"
 );
-CREATE TABLE IF NOT EXISTS "quote_signature_requests"(
+CREATE TABLE "quote_signature_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "quote_id" varchar not null,
@@ -39291,7 +39291,7 @@ CREATE INDEX "esm_parts_consumptions_stock_movement_id_index" on "esm_parts_cons
 CREATE INDEX "esm_parts_consumptions_lot_or_serial_id_index" on "esm_parts_consumptions"(
   "lot_or_serial_id"
 );
-CREATE TABLE IF NOT EXISTS "portal_settings"(
+CREATE TABLE "portal_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "portal_slug" varchar,
@@ -39322,7 +39322,7 @@ CREATE UNIQUE INDEX "portal_settings_portal_slug_unique" on "portal_settings"(
 CREATE UNIQUE INDEX "portal_settings_custom_domain_unique" on "portal_settings"(
   "custom_domain"
 );
-CREATE TABLE IF NOT EXISTS "vat_validation_logs"(
+CREATE TABLE "vat_validation_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -39365,7 +39365,7 @@ CREATE INDEX "idx_price_lists_channel" on "price_lists"(
   "channel",
   "currency"
 );
-CREATE TABLE IF NOT EXISTS "customer_special_prices"(
+CREATE TABLE "customer_special_prices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -39395,7 +39395,7 @@ CREATE INDEX "idx_special_prices_lookup" on "customer_special_prices"(
 CREATE INDEX "customer_special_prices_tenant_id_index" on "customer_special_prices"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "price_list_histories"(
+CREATE TABLE "price_list_histories"(
   "id" varchar not null,
   "tenant_id" varchar,
   "price_list_id" varchar,
@@ -39431,7 +39431,7 @@ CREATE INDEX "price_list_histories_price_list_id_index" on "price_list_histories
 CREATE INDEX "price_list_histories_price_list_item_id_index" on "price_list_histories"(
   "price_list_item_id"
 );
-CREATE TABLE IF NOT EXISTS "promotions"(
+CREATE TABLE "promotions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -39456,7 +39456,7 @@ CREATE UNIQUE INDEX "promotions_tenant_id_code_unique" on "promotions"(
   "code"
 );
 CREATE INDEX "promotions_tenant_id_index" on "promotions"("tenant_id");
-CREATE TABLE IF NOT EXISTS "margin_policies"(
+CREATE TABLE "margin_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "scope" varchar not null,
@@ -39482,7 +39482,7 @@ CREATE INDEX "idx_margin_policies_scope" on "margin_policies"(
 CREATE INDEX "margin_policies_tenant_id_index" on "margin_policies"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "margin_override_approvals"(
+CREATE TABLE "margin_override_approvals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_type" varchar not null,
@@ -39533,7 +39533,7 @@ CREATE INDEX "plm_change_orders_change_reason_index" on "plm_change_orders"(
 CREATE INDEX "plm_change_approvals_department_index" on "plm_change_approvals"(
   "department"
 );
-CREATE TABLE IF NOT EXISTS "plm_cad_import_sessions"(
+CREATE TABLE "plm_cad_import_sessions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "session_code" varchar not null,
@@ -39580,7 +39580,7 @@ CREATE INDEX "plm_cad_import_sessions_target_mbom_id_index" on "plm_cad_import_s
 CREATE INDEX "plm_cad_import_sessions_status_index" on "plm_cad_import_sessions"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "plm_technical_dossiers"(
+CREATE TABLE "plm_technical_dossiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mfg_item_id" varchar not null,
@@ -39623,7 +39623,7 @@ CREATE INDEX "plm_technical_dossiers_revision_id_index" on "plm_technical_dossie
 CREATE INDEX "esm_equipment_passports_asset_status_index" on "esm_equipment_passports"(
   "asset_status"
 );
-CREATE TABLE IF NOT EXISTS "esm_service_contract_assets"(
+CREATE TABLE "esm_service_contract_assets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "service_contract_id" varchar not null,
@@ -39647,7 +39647,7 @@ CREATE INDEX "esm_service_contract_assets_tenant_id_equipment_passport_id_index"
   "tenant_id",
   "equipment_passport_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_contract_hour_transactions"(
+CREATE TABLE "esm_contract_hour_transactions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "service_contract_id" varchar not null,
@@ -39690,7 +39690,7 @@ CREATE INDEX "esm_contract_hour_transactions_ticket_id_index" on "esm_contract_h
 CREATE INDEX "esm_contract_hour_transactions_equipment_passport_id_index" on "esm_contract_hour_transactions"(
   "equipment_passport_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_declaration_invoices"(
+CREATE TABLE "customs_declaration_invoices"(
   "tenant_id" varchar,
   "declaration_id" varchar not null,
   "invoice_id" varchar not null,
@@ -39709,7 +39709,7 @@ CREATE INDEX "customs_declaration_invoices_tenant_id_invoice_id_index" on "custo
   "tenant_id",
   "invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_import_bills"(
+CREATE TABLE "customs_import_bills"(
   "id" varchar not null,
   "tenant_id" varchar,
   "declaration_id" varchar,
@@ -39745,7 +39745,7 @@ CREATE UNIQUE INDEX "customs_import_bills_tenant_id_bill_number_unique" on "cust
   "tenant_id",
   "bill_number"
 );
-CREATE TABLE IF NOT EXISTS "esm_digital_service_reports"(
+CREATE TABLE "esm_digital_service_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -39802,7 +39802,7 @@ CREATE UNIQUE INDEX "esm_digital_service_reports_tenant_id_report_number_unique"
 CREATE UNIQUE INDEX "esm_digital_service_reports_work_order_id_unique" on "esm_digital_service_reports"(
   "work_order_id"
 );
-CREATE TABLE IF NOT EXISTS "vat_settlement_periods"(
+CREATE TABLE "vat_settlement_periods"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vat_settlement_id" varchar,
@@ -39838,7 +39838,7 @@ CREATE UNIQUE INDEX "vat_settlement_periods_unique_period" on "vat_settlement_pe
 CREATE INDEX "vat_settlement_periods_vat_settlement_id_index" on "vat_settlement_periods"(
   "vat_settlement_id"
 );
-CREATE TABLE IF NOT EXISTS "blanket_agreements"(
+CREATE TABLE "blanket_agreements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_number" varchar not null,
@@ -39882,7 +39882,7 @@ CREATE INDEX "blanket_agreements_tenant_id_status_valid_to_index" on "blanket_ag
   "status",
   "valid_to"
 );
-CREATE TABLE IF NOT EXISTS "blanket_agreement_lines"(
+CREATE TABLE "blanket_agreement_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "blanket_agreement_id" varchar not null,
@@ -39935,7 +39935,7 @@ CREATE INDEX "sales_order_items_tenant_id_is_backorder_index" on "sales_order_it
   "tenant_id",
   "is_backorder"
 );
-CREATE TABLE IF NOT EXISTS "sales_order_audit_logs"(
+CREATE TABLE "sales_order_audit_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sales_order_id" varchar not null,
@@ -39960,7 +39960,7 @@ CREATE INDEX "sales_order_audit_logs_order_idx" on "sales_order_audit_logs"(
   "sales_order_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "replenishment_requests"(
+CREATE TABLE "replenishment_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sales_order_id" varchar not null,
@@ -39992,7 +39992,7 @@ CREATE INDEX "replenishment_requests_tenant_id_status_index" on "replenishment_r
 CREATE INDEX "replenishment_requests_sales_order_item_id_index" on "replenishment_requests"(
   "sales_order_item_id"
 );
-CREATE TABLE IF NOT EXISTS "sdi_configurations"(
+CREATE TABLE "sdi_configurations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "transmitter_country_code" varchar not null default 'IT',
@@ -40020,7 +40020,7 @@ CREATE TABLE IF NOT EXISTS "sdi_configurations"(
 CREATE UNIQUE INDEX "sdi_configurations_tenant_id_unique" on "sdi_configurations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "fpa_documents"(
+CREATE TABLE "fpa_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar,
@@ -40074,7 +40074,7 @@ CREATE INDEX "fpa_documents_tenant_id_status_index" on "fpa_documents"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "sdi_notifications"(
+CREATE TABLE "sdi_notifications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fpa_document_id" varchar not null,
@@ -40108,7 +40108,7 @@ CREATE INDEX "idx_analytics_schedules_due_at" on "analytics_export_schedules"(
   "is_active",
   "next_run_at"
 );
-CREATE TABLE IF NOT EXISTS "analytical_cost_centers"(
+CREATE TABLE "analytical_cost_centers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "parent_id" varchar,
@@ -40138,7 +40138,7 @@ CREATE INDEX "analytical_cost_centers_tenant_id_index" on "analytical_cost_cente
 CREATE INDEX "analytical_cost_centers_parent_id_index" on "analytical_cost_centers"(
   "parent_id"
 );
-CREATE TABLE IF NOT EXISTS "analytical_jobs"(
+CREATE TABLE "analytical_jobs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -40174,7 +40174,7 @@ CREATE INDEX "analytical_jobs_customer_id_index" on "analytical_jobs"(
 CREATE INDEX "analytical_jobs_sales_order_id_index" on "analytical_jobs"(
   "sales_order_id"
 );
-CREATE TABLE IF NOT EXISTS "cost_allocation_runs"(
+CREATE TABLE "cost_allocation_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fiscal_year" integer not null,
@@ -40201,7 +40201,7 @@ CREATE INDEX "cost_allocation_runs_tenant_id_fiscal_year_fiscal_month_index" on 
 CREATE INDEX "cost_allocation_runs_tenant_id_index" on "cost_allocation_runs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "cost_allocation_rules"(
+CREATE TABLE "cost_allocation_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -40227,7 +40227,7 @@ CREATE INDEX "cost_allocation_rules_tenant_id_step_order_index" on "cost_allocat
 CREATE INDEX "cost_allocation_rules_tenant_id_index" on "cost_allocation_rules"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "analytical_ledger_entries"(
+CREATE TABLE "analytical_ledger_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "posting_date" date not null,
@@ -40281,7 +40281,7 @@ CREATE INDEX "analytical_ledger_entries_tenant_id_source_type_source_id_index" o
 CREATE INDEX "analytical_ledger_entries_tenant_id_index" on "analytical_ledger_entries"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "bi_sales_margin_facts"(
+CREATE TABLE "bi_sales_margin_facts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "posting_date" date not null,
@@ -40348,7 +40348,7 @@ CREATE INDEX "bi_sales_margin_facts_sales_agent_id_index" on "bi_sales_margin_fa
 CREATE INDEX "bi_sales_margin_facts_production_department_id_index" on "bi_sales_margin_facts"(
   "production_department_id"
 );
-CREATE TABLE IF NOT EXISTS "bi_financial_snapshots"(
+CREATE TABLE "bi_financial_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "snapshot_date" date not null,
@@ -40379,7 +40379,7 @@ CREATE UNIQUE INDEX "bi_financial_snapshots_tenant_id_snapshot_date_unique" on "
 CREATE INDEX "bi_financial_snapshots_tenant_id_index" on "bi_financial_snapshots"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "controlling_budget_plans"(
+CREATE TABLE "controlling_budget_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -40414,7 +40414,7 @@ CREATE INDEX "controlling_budget_plans_tenant_id_index" on "controlling_budget_p
 CREATE INDEX "controlling_budget_plans_parent_plan_id_index" on "controlling_budget_plans"(
   "parent_plan_id"
 );
-CREATE TABLE IF NOT EXISTS "controlling_budget_lines"(
+CREATE TABLE "controlling_budget_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "plan_id" varchar not null,
@@ -40464,7 +40464,7 @@ CREATE INDEX "controlling_budget_lines_tenant_id_plan_id_index" on "controlling_
 CREATE INDEX "controlling_budget_lines_tenant_id_index" on "controlling_budget_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "audit_logs"(
+CREATE TABLE "audit_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sequence_number" integer not null,
@@ -40515,7 +40515,7 @@ CREATE INDEX "audit_logs_occurred_at_index" on "audit_logs"("occurred_at");
 CREATE UNIQUE INDEX "audit_logs_current_hash_unique" on "audit_logs"(
   "current_hash"
 );
-CREATE TABLE IF NOT EXISTS "audit_worm_batches"(
+CREATE TABLE "audit_worm_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "from_sequence" integer not null,
@@ -40540,7 +40540,7 @@ CREATE UNIQUE INDEX "audit_worm_batches_tenant_from_unique" on "audit_worm_batch
   "tenant_id",
   "from_sequence"
 );
-CREATE TABLE IF NOT EXISTS "audit_worm_batch_entries"(
+CREATE TABLE "audit_worm_batch_entries"(
   "id" integer primary key autoincrement not null,
   "tenant_id" varchar,
   "batch_id" varchar not null,
@@ -40564,7 +40564,7 @@ CREATE UNIQUE INDEX "audit_worm_batch_entries_audit_log_id_unique" on "audit_wor
 );
 CREATE TRIGGER prevent_audit_log_update BEFORE UPDATE ON audit_logs BEGIN SELECT RAISE(ABORT, 'Audit logs are strictly immutable'); END;
 CREATE TRIGGER prevent_audit_log_delete BEFORE DELETE ON audit_logs BEGIN SELECT RAISE(ABORT, 'Audit logs are strictly immutable'); END;
-CREATE TABLE IF NOT EXISTS "privacy_ropa_records"(
+CREATE TABLE "privacy_ropa_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "activity_code" varchar not null,
@@ -40592,7 +40592,7 @@ CREATE UNIQUE INDEX "privacy_ropa_records_tenant_id_activity_code_unique" on "pr
   "tenant_id",
   "activity_code"
 );
-CREATE TABLE IF NOT EXISTS "privacy_dsar_requests"(
+CREATE TABLE "privacy_dsar_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "request_number" varchar not null,
@@ -40630,7 +40630,7 @@ CREATE INDEX "privacy_dsar_requests_tenant_id_status_index" on "privacy_dsar_req
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "privacy_consent_ledger"(
+CREATE TABLE "privacy_consent_ledger"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sequence" integer not null,
@@ -40664,7 +40664,7 @@ CREATE INDEX "privacy_consent_subject_purpose_idx" on "privacy_consent_ledger"(
   "subject_identifier_hash",
   "purpose_code"
 );
-CREATE TABLE IF NOT EXISTS "privacy_data_breach_incidents"(
+CREATE TABLE "privacy_data_breach_incidents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "incident_code" varchar not null,
@@ -40696,7 +40696,7 @@ CREATE UNIQUE INDEX "privacy_data_breach_incidents_tenant_id_incident_code_uniqu
   "tenant_id",
   "incident_code"
 );
-CREATE TABLE IF NOT EXISTS "privacy_retention_rules"(
+CREATE TABLE "privacy_retention_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "module_code" varchar not null,
@@ -40719,7 +40719,7 @@ CREATE UNIQUE INDEX "privacy_retention_rules_tenant_id_module_code_unique" on "p
   "tenant_id",
   "module_code"
 );
-CREATE TABLE IF NOT EXISTS "privacy_retention_run_logs"(
+CREATE TABLE "privacy_retention_run_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dry_run" tinyint(1) not null default '0',
@@ -40745,7 +40745,7 @@ CREATE INDEX "privacy_retention_run_logs_tenant_id_started_at_index" on "privacy
 );
 CREATE INDEX "contacts_iban_bidx_index" on "contacts"("iban_bidx");
 CREATE INDEX "contacts_qr_iban_bidx_index" on "contacts"("qr_iban_bidx");
-CREATE TABLE IF NOT EXISTS "preservation_configurations"(
+CREATE TABLE "preservation_configurations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "jurisdiction" varchar not null default 'DUAL',
@@ -40770,7 +40770,7 @@ CREATE TABLE IF NOT EXISTS "preservation_configurations"(
 CREATE UNIQUE INDEX "preservation_configurations_tenant_id_unique" on "preservation_configurations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "preservation_batches"(
+CREATE TABLE "preservation_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "batch_number" varchar not null,
@@ -40818,7 +40818,7 @@ CREATE INDEX "preservation_batches_tenant_id_document_category_index" on "preser
   "tenant_id",
   "document_category"
 );
-CREATE TABLE IF NOT EXISTS "preservation_batch_items"(
+CREATE TABLE "preservation_batch_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "preservation_batch_id" varchar not null,
@@ -40872,7 +40872,7 @@ CREATE INDEX "preservation_batch_items_tenant_id_counterparty_tax_id_index" on "
   "tenant_id",
   "counterparty_tax_id"
 );
-CREATE TABLE IF NOT EXISTS "preservation_audit_logs"(
+CREATE TABLE "preservation_audit_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sequence" integer not null,
@@ -40907,7 +40907,7 @@ CREATE INDEX "preservation_audit_logs_tenant_id_preservation_batch_id_index" on 
   "tenant_id",
   "preservation_batch_id"
 );
-CREATE TABLE IF NOT EXISTS "offline_audit_entries"(
+CREATE TABLE "offline_audit_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "device_id" varchar not null,
@@ -40941,7 +40941,7 @@ CREATE UNIQUE INDEX "offline_audit_device_sequence_unique" on "offline_audit_ent
 CREATE INDEX "offline_audit_entries_tenant_id_index" on "offline_audit_entries"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "customer_payment_behavior_models"(
+CREATE TABLE "customer_payment_behavior_models"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -40965,7 +40965,7 @@ CREATE UNIQUE INDEX "cpbm_tenant_customer_unique" on "customer_payment_behavior_
   "tenant_id",
   "customer_id"
 );
-CREATE TABLE IF NOT EXISTS "invoice_expected_collections"(
+CREATE TABLE "invoice_expected_collections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar not null,
@@ -40997,7 +40997,7 @@ CREATE INDEX "iec_tenant_expected_index" on "invoice_expected_collections"(
   "tenant_id",
   "expected_collection_date"
 );
-CREATE TABLE IF NOT EXISTS "ai_liquidity_forecast_runs"(
+CREATE TABLE "ai_liquidity_forecast_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "generated_at" datetime not null,
@@ -41020,7 +41020,7 @@ CREATE INDEX "alfr_tenant_generated_index" on "ai_liquidity_forecast_runs"(
   "tenant_id",
   "generated_at"
 );
-CREATE TABLE IF NOT EXISTS "sku_demand_forecasts"(
+CREATE TABLE "sku_demand_forecasts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_id" varchar not null,
@@ -41055,7 +41055,7 @@ CREATE INDEX "sdf_tenant_period_index" on "sku_demand_forecasts"(
   "tenant_id",
   "forecast_period_start"
 );
-CREATE TABLE IF NOT EXISTS "copilot_conversations"(
+CREATE TABLE "copilot_conversations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -41078,7 +41078,7 @@ CREATE INDEX "copilot_conversations_tenant_id_user_id_updated_at_index" on "copi
   "user_id",
   "updated_at"
 );
-CREATE TABLE IF NOT EXISTS "copilot_messages"(
+CREATE TABLE "copilot_messages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "conversation_id" varchar not null,
@@ -41108,7 +41108,7 @@ CREATE INDEX "copilot_messages_tenant_id_action_status_index" on "copilot_messag
   "tenant_id",
   "action_status"
 );
-CREATE TABLE IF NOT EXISTS "copilot_knowledge_chunks"(
+CREATE TABLE "copilot_knowledge_chunks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "source_type" varchar not null,
@@ -41137,7 +41137,7 @@ CREATE INDEX "copilot_knowledge_chunks_tenant_id_source_type_index" on "copilot_
   "tenant_id",
   "source_type"
 );
-CREATE TABLE IF NOT EXISTS "copilot_usages"(
+CREATE TABLE "copilot_usages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -41160,7 +41160,7 @@ CREATE INDEX "copilot_usages_tenant_id_created_at_index" on "copilot_usages"(
   "tenant_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "roles"(
+CREATE TABLE "roles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "key" varchar not null,
@@ -41180,7 +41180,7 @@ CREATE UNIQUE INDEX "roles_tenant_id_key_unique" on "roles"(
   "tenant_id",
   "key"
 );
-CREATE TABLE IF NOT EXISTS "role_permissions"(
+CREATE TABLE "role_permissions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "role_id" varchar not null,
@@ -41203,7 +41203,7 @@ CREATE INDEX "role_permissions_tenant_id_permission_index" on "role_permissions"
   "tenant_id",
   "permission"
 );
-CREATE TABLE IF NOT EXISTS "role_assignments"(
+CREATE TABLE "role_assignments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -41229,7 +41229,7 @@ CREATE INDEX "role_assignments_tenant_id_role_id_index" on "role_assignments"(
   "tenant_id",
   "role_id"
 );
-CREATE TABLE IF NOT EXISTS "abac_rules"(
+CREATE TABLE "abac_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "role_id" varchar not null,
@@ -41250,7 +41250,7 @@ CREATE INDEX "abac_rules_tenant_id_role_id_index" on "abac_rules"(
   "tenant_id",
   "role_id"
 );
-CREATE TABLE IF NOT EXISTS "field_policies"(
+CREATE TABLE "field_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "role_id" varchar not null,
@@ -41277,7 +41277,7 @@ CREATE INDEX "field_policies_tenant_id_resource_index" on "field_policies"(
   "tenant_id",
   "resource"
 );
-CREATE TABLE IF NOT EXISTS "webauthn_credentials"(
+CREATE TABLE "webauthn_credentials"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -41305,7 +41305,7 @@ CREATE INDEX "webauthn_credentials_tenant_id_user_id_index" on "webauthn_credent
 CREATE UNIQUE INDEX "webauthn_credentials_credential_id_unique" on "webauthn_credentials"(
   "credential_id"
 );
-CREATE TABLE IF NOT EXISTS "academy_learning_tracks"(
+CREATE TABLE "academy_learning_tracks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -41325,7 +41325,7 @@ CREATE UNIQUE INDEX "academy_learning_tracks_tenant_id_code_unique" on "academy_
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "academy_interactive_missions"(
+CREATE TABLE "academy_interactive_missions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "track_id" varchar not null,
@@ -41355,7 +41355,7 @@ CREATE INDEX "academy_interactive_missions_track_id_sequence_index" on "academy_
   "track_id",
   "sequence"
 );
-CREATE TABLE IF NOT EXISTS "academy_contextual_help_articles"(
+CREATE TABLE "academy_contextual_help_articles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "route_pattern" varchar not null,
@@ -41377,7 +41377,7 @@ CREATE UNIQUE INDEX "academy_help_route_locale_unique" on "academy_contextual_he
   "route_pattern",
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "academy_user_progress"(
+CREATE TABLE "academy_user_progress"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -41408,7 +41408,7 @@ CREATE INDEX "academy_user_progress_tenant_id_status_index" on "academy_user_pro
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "academy_certificates"(
+CREATE TABLE "academy_certificates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -41435,7 +41435,7 @@ CREATE UNIQUE INDEX "academy_certificates_tenant_id_user_id_track_id_unique" on 
 CREATE UNIQUE INDEX "academy_certificates_certificate_code_unique" on "academy_certificates"(
   "certificate_code"
 );
-CREATE TABLE IF NOT EXISTS "academy_classroom_cohorts"(
+CREATE TABLE "academy_classroom_cohorts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "teacher_id" varchar not null,
@@ -41457,7 +41457,7 @@ CREATE INDEX "academy_classroom_cohorts_tenant_id_teacher_id_index" on "academy_
 CREATE UNIQUE INDEX "academy_classroom_cohorts_join_code_unique" on "academy_classroom_cohorts"(
   "join_code"
 );
-CREATE TABLE IF NOT EXISTS "academy_classroom_enrollments"(
+CREATE TABLE "academy_classroom_enrollments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "cohort_id" varchar not null,
@@ -41481,7 +41481,7 @@ CREATE INDEX "academy_classroom_enrollments_tenant_id_cohort_id_index" on "acade
   "tenant_id",
   "cohort_id"
 );
-CREATE TABLE IF NOT EXISTS "academy_classroom_assignments"(
+CREATE TABLE "academy_classroom_assignments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "cohort_id" varchar not null,
@@ -41506,7 +41506,7 @@ CREATE INDEX "academy_classroom_assignments_tenant_id_cohort_id_index" on "acade
   "tenant_id",
   "cohort_id"
 );
-CREATE TABLE IF NOT EXISTS "document_extraction_jobs"(
+CREATE TABLE "document_extraction_jobs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dms_document_id" varchar not null,
@@ -41548,7 +41548,7 @@ CREATE INDEX "dej_tenant_document_index" on "document_extraction_jobs"(
   "tenant_id",
   "dms_document_id"
 );
-CREATE TABLE IF NOT EXISTS "vendor_coding_prediction_models"(
+CREATE TABLE "vendor_coding_prediction_models"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vendor_id" varchar not null,
@@ -41578,7 +41578,7 @@ CREATE UNIQUE INDEX "vcpm_tenant_vendor_pattern_unique" on "vendor_coding_predic
   "vendor_id",
   "line_description_pattern"
 );
-CREATE TABLE IF NOT EXISTS "tenant_ocr_configurations"(
+CREATE TABLE "tenant_ocr_configurations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "primary_provider" varchar not null default 'ollama_local',
@@ -41602,7 +41602,7 @@ CREATE UNIQUE INDEX "tenant_ocr_configurations_tenant_id_unique" on "tenant_ocr_
 CREATE UNIQUE INDEX "tenant_ocr_configurations_dedicated_inbox_alias_unique" on "tenant_ocr_configurations"(
   "dedicated_inbox_alias"
 );
-CREATE TABLE IF NOT EXISTS "ai_provider_configs"(
+CREATE TABLE "ai_provider_configs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "provider" varchar not null,
@@ -41632,7 +41632,7 @@ CREATE UNIQUE INDEX "aipc_tenant_provider_unique" on "ai_provider_configs"(
   "tenant_id",
   "provider"
 );
-CREATE TABLE IF NOT EXISTS "ai_prompt_templates"(
+CREATE TABLE "ai_prompt_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "key" varchar not null,
@@ -41657,7 +41657,7 @@ CREATE INDEX "aipt_lookup_index" on "ai_prompt_templates"(
   "locale",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "ai_automation_rules"(
+CREATE TABLE "ai_automation_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "workflow" varchar not null,
@@ -41680,7 +41680,7 @@ CREATE UNIQUE INDEX "aiar_tenant_workflow_unique" on "ai_automation_rules"(
   "tenant_id",
   "workflow"
 );
-CREATE TABLE IF NOT EXISTS "ai_suggestions"(
+CREATE TABLE "ai_suggestions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kind" varchar not null,
@@ -41729,7 +41729,7 @@ CREATE INDEX "aisg_fingerprint_index" on "ai_suggestions"(
   "tenant_id",
   "fingerprint"
 );
-CREATE TABLE IF NOT EXISTS "ai_embeddings"(
+CREATE TABLE "ai_embeddings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "source_type" varchar not null,
@@ -41756,7 +41756,7 @@ CREATE UNIQUE INDEX "aiem_source_unique" on "ai_embeddings"(
   "source_id",
   "chunk_index"
 );
-CREATE TABLE IF NOT EXISTS "ai_usage_logs"(
+CREATE TABLE "ai_usage_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -41791,7 +41791,7 @@ CREATE INDEX "aiul_provider_time_index" on "ai_usage_logs"(
   "provider",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "ai_audit_trails"(
+CREATE TABLE "ai_audit_trails"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sequence" integer not null,
@@ -41828,7 +41828,7 @@ CREATE INDEX "aiat_subject_index" on "ai_audit_trails"(
   "subject_type",
   "subject_id"
 );
-CREATE TABLE IF NOT EXISTS "dim_date"(
+CREATE TABLE "dim_date"(
   "id" varchar not null,
   "tenant_id" varchar,
   "date_key" integer not null,
@@ -41855,7 +41855,7 @@ CREATE UNIQUE INDEX "dim_date_tenant_key_unique" on "dim_date"(
   "tenant_id",
   "date_key"
 );
-CREATE TABLE IF NOT EXISTS "dim_legal_entity"(
+CREATE TABLE "dim_legal_entity"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar not null,
@@ -41877,7 +41877,7 @@ CREATE UNIQUE INDEX "dim_le_tenant_entity_unique" on "dim_legal_entity"(
   "tenant_id",
   "legal_entity_id"
 );
-CREATE TABLE IF NOT EXISTS "dim_counterparty"(
+CREATE TABLE "dim_counterparty"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -41902,7 +41902,7 @@ CREATE UNIQUE INDEX "dim_cp_tenant_contact_unique" on "dim_counterparty"(
   "tenant_id",
   "contact_id"
 );
-CREATE TABLE IF NOT EXISTS "dim_product_service"(
+CREATE TABLE "dim_product_service"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_id" varchar not null,
@@ -41924,7 +41924,7 @@ CREATE UNIQUE INDEX "dim_ps_tenant_product_unique" on "dim_product_service"(
   "tenant_id",
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "dim_cost_center"(
+CREATE TABLE "dim_cost_center"(
   "id" varchar not null,
   "tenant_id" varchar,
   "cost_center_id" varchar not null,
@@ -41944,7 +41944,7 @@ CREATE UNIQUE INDEX "dim_cc_tenant_center_unique" on "dim_cost_center"(
   "tenant_id",
   "cost_center_id"
 );
-CREATE TABLE IF NOT EXISTS "fact_financial_transactions"(
+CREATE TABLE "fact_financial_transactions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar,
@@ -41996,7 +41996,7 @@ CREATE INDEX "fft_entry_index" on "fact_financial_transactions"(
   "tenant_id",
   "journal_entry_id"
 );
-CREATE TABLE IF NOT EXISTS "fact_commercial_velocity"(
+CREATE TABLE "fact_commercial_velocity"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar,
@@ -42039,7 +42039,7 @@ CREATE INDEX "fcv_scope_date_index" on "fact_commercial_velocity"(
   "legal_entity_id",
   "issue_date_key"
 );
-CREATE TABLE IF NOT EXISTS "fact_operational_efficiency"(
+CREATE TABLE "fact_operational_efficiency"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar,
@@ -42079,7 +42079,7 @@ CREATE INDEX "foe_scope_date_index" on "fact_operational_efficiency"(
   "legal_entity_id",
   "date_key"
 );
-CREATE TABLE IF NOT EXISTS "agg_executive_daily_snapshots"(
+CREATE TABLE "agg_executive_daily_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar,
@@ -42121,7 +42121,7 @@ CREATE INDEX "aeds_tenant_date_index" on "agg_executive_daily_snapshots"(
   "tenant_id",
   "date_key"
 );
-CREATE TABLE IF NOT EXISTS "kpi_dashboards"(
+CREATE TABLE "kpi_dashboards"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -42146,7 +42146,7 @@ CREATE INDEX "kpi_dashboards_tenant_id_role_code_user_id_index" on "kpi_dashboar
   "role_code",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "kpi_widgets"(
+CREATE TABLE "kpi_widgets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dashboard_id" varchar not null,
@@ -42176,7 +42176,7 @@ CREATE INDEX "kpi_widgets_tenant_id_dashboard_id_sort_order_index" on "kpi_widge
   "dashboard_id",
   "sort_order"
 );
-CREATE TABLE IF NOT EXISTS "kpi_threshold_rules"(
+CREATE TABLE "kpi_threshold_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kpi_code" varchar not null,
@@ -42199,7 +42199,7 @@ CREATE INDEX "kpi_threshold_rules_tenant_id_kpi_code_index" on "kpi_threshold_ru
   "tenant_id",
   "kpi_code"
 );
-CREATE TABLE IF NOT EXISTS "kpi_threshold_alert_logs"(
+CREATE TABLE "kpi_threshold_alert_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rule_id" varchar not null,
@@ -42228,7 +42228,7 @@ CREATE INDEX "kpi_threshold_alert_logs_tenant_id_kpi_code_status_index" on "kpi_
   "kpi_code",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "cpq_quotes"(
+CREATE TABLE "cpq_quotes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "root_quote_id" varchar,
@@ -42316,7 +42316,7 @@ CREATE UNIQUE INDEX "cpq_quotes_converted_sales_order_id_unique" on "cpq_quotes"
 CREATE UNIQUE INDEX "cpq_quotes_converted_invoice_id_unique" on "cpq_quotes"(
   "converted_invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "cpq_quote_sections"(
+CREATE TABLE "cpq_quote_sections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "quote_id" varchar not null,
@@ -42341,7 +42341,7 @@ CREATE INDEX "cpq_quote_sections_tenant_id_quote_id_sort_order_index" on "cpq_qu
   "quote_id",
   "sort_order"
 );
-CREATE TABLE IF NOT EXISTS "cpq_quote_lines"(
+CREATE TABLE "cpq_quote_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "quote_id" varchar not null,
@@ -42383,7 +42383,7 @@ CREATE INDEX "cpq_quote_lines_tenant_id_quote_id_sort_order_index" on "cpq_quote
 CREATE INDEX "cpq_quote_lines_section_id_index" on "cpq_quote_lines"(
   "section_id"
 );
-CREATE TABLE IF NOT EXISTS "cpq_signature_envelopes"(
+CREATE TABLE "cpq_signature_envelopes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "quote_id" varchar not null,
@@ -42423,7 +42423,7 @@ CREATE INDEX "cpq_signature_envelopes_tenant_id_quote_id_status_index" on "cpq_s
 CREATE INDEX "cpq_signature_envelopes_provider_reference_index" on "cpq_signature_envelopes"(
   "provider_reference"
 );
-CREATE TABLE IF NOT EXISTS "cpq_audit_events"(
+CREATE TABLE "cpq_audit_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "quote_id" varchar not null,
@@ -42453,7 +42453,7 @@ CREATE INDEX "cpq_audit_events_tenant_id_event_index" on "cpq_audit_events"(
   "tenant_id",
   "event"
 );
-CREATE TABLE IF NOT EXISTS "cpq_comments"(
+CREATE TABLE "cpq_comments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "quote_id" varchar not null,
@@ -42475,7 +42475,7 @@ CREATE INDEX "cpq_comments_tenant_id_quote_id_index" on "cpq_comments"(
   "tenant_id",
   "quote_id"
 );
-CREATE TABLE IF NOT EXISTS "core_sovereign_region_nodes"(
+CREATE TABLE "core_sovereign_region_nodes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "node_code" varchar not null,
@@ -42508,7 +42508,7 @@ CREATE UNIQUE INDEX "uq_core_sovereign_node_code" on "core_sovereign_region_node
 CREATE INDEX "core_sovereign_region_nodes_country_iso2_index" on "core_sovereign_region_nodes"(
   "country_iso2"
 );
-CREATE TABLE IF NOT EXISTS "core_data_residency_policies"(
+CREATE TABLE "core_data_residency_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar,
@@ -42549,7 +42549,7 @@ CREATE INDEX "core_data_residency_policies_legal_entity_id_index" on "core_data_
 CREATE INDEX "core_data_residency_policies_jurisdiction_zone_index" on "core_data_residency_policies"(
   "jurisdiction_zone"
 );
-CREATE TABLE IF NOT EXISTS "core_byok_kms_configurations"(
+CREATE TABLE "core_byok_kms_configurations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar,
@@ -42588,7 +42588,7 @@ CREATE INDEX "core_byok_kms_configurations_legal_entity_id_index" on "core_byok_
 CREATE INDEX "core_byok_kms_configurations_status_index" on "core_byok_kms_configurations"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "core_byok_key_access_audit"(
+CREATE TABLE "core_byok_key_access_audit"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar,
@@ -42626,7 +42626,7 @@ CREATE INDEX "core_byok_key_access_audit_kms_configuration_id_index" on "core_by
 CREATE INDEX "core_byok_key_access_audit_occurred_at_index" on "core_byok_key_access_audit"(
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "core_cross_border_transfer_rules"(
+CREATE TABLE "core_cross_border_transfer_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "source_jurisdiction" varchar not null,
@@ -42653,7 +42653,7 @@ CREATE INDEX "idx_core_transfer_rule_lookup" on "core_cross_border_transfer_rule
 CREATE INDEX "core_cross_border_transfer_rules_destination_country_iso2_index" on "core_cross_border_transfer_rules"(
   "destination_country_iso2"
 );
-CREATE TABLE IF NOT EXISTS "core_cross_border_blocked_attempts"(
+CREATE TABLE "core_cross_border_blocked_attempts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar,
@@ -42683,7 +42683,7 @@ CREATE INDEX "core_cross_border_blocked_attempts_legal_entity_id_index" on "core
 CREATE INDEX "core_cross_border_blocked_attempts_occurred_at_index" on "core_cross_border_blocked_attempts"(
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "core_sovereignty_attestations"(
+CREATE TABLE "core_sovereignty_attestations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar,
@@ -42716,7 +42716,7 @@ CREATE INDEX "core_sovereignty_attestations_legal_entity_id_index" on "core_sove
 CREATE UNIQUE INDEX "core_sovereignty_attestations_certificate_number_unique" on "core_sovereignty_attestations"(
   "certificate_number"
 );
-CREATE TABLE IF NOT EXISTS "hse_requirement_matrices"(
+CREATE TABLE "hse_requirement_matrices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -42756,7 +42756,7 @@ CREATE INDEX "hse_requirement_matrices_tenant_id_construction_site_id_index" on 
   "tenant_id",
   "construction_site_id"
 );
-CREATE TABLE IF NOT EXISTS "hse_safety_certificates"(
+CREATE TABLE "hse_safety_certificates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -42788,7 +42788,7 @@ CREATE INDEX "hse_safety_certificates_tenant_id_expires_at_index" on "hse_safety
   "tenant_id",
   "expires_at"
 );
-CREATE TABLE IF NOT EXISTS "hse_medical_visits"(
+CREATE TABLE "hse_medical_visits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -42820,7 +42820,7 @@ CREATE INDEX "hse_medical_visits_tenant_id_next_visit_due_date_index" on "hse_me
   "tenant_id",
   "next_visit_due_date"
 );
-CREATE TABLE IF NOT EXISTS "hse_medical_clinical_vault"(
+CREATE TABLE "hse_medical_clinical_vault"(
   "id" varchar not null,
   "tenant_id" varchar,
   "medical_visit_id" varchar not null,
@@ -42842,7 +42842,7 @@ CREATE INDEX "hse_medical_clinical_vault_tenant_id_medical_visit_id_index" on "h
   "tenant_id",
   "medical_visit_id"
 );
-CREATE TABLE IF NOT EXISTS "hse_employee_clearance_cache"(
+CREATE TABLE "hse_employee_clearance_cache"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -42863,7 +42863,7 @@ CREATE UNIQUE INDEX "hse_employee_clearance_cache_tenant_id_employee_id_unique" 
   "tenant_id",
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "hse_ppe_distributions"(
+CREATE TABLE "hse_ppe_distributions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -42898,7 +42898,7 @@ CREATE INDEX "hse_ppe_distributions_tenant_id_replacement_due_at_index" on "hse_
   "tenant_id",
   "replacement_due_at"
 );
-CREATE TABLE IF NOT EXISTS "hse_incident_reports"(
+CREATE TABLE "hse_incident_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "protocol_number" varchar not null,
@@ -42936,7 +42936,7 @@ CREATE INDEX "hse_incident_reports_tenant_id_incident_type_status_index" on "hse
   "incident_type",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "hse_accident_claim_drafts"(
+CREATE TABLE "hse_accident_claim_drafts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "incident_report_id" varchar not null,
@@ -42959,7 +42959,7 @@ CREATE INDEX "hse_accident_claim_drafts_tenant_id_incident_report_id_index" on "
   "tenant_id",
   "incident_report_id"
 );
-CREATE TABLE IF NOT EXISTS "hse_safety_audits"(
+CREATE TABLE "hse_safety_audits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "audit_type" varchar not null,
@@ -42983,7 +42983,7 @@ CREATE INDEX "hse_safety_audits_tenant_id_audit_type_audit_date_index" on "hse_s
   "audit_type",
   "audit_date"
 );
-CREATE TABLE IF NOT EXISTS "hse_dvr_documents"(
+CREATE TABLE "hse_dvr_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "revision_number" integer not null,
@@ -43005,7 +43005,7 @@ CREATE UNIQUE INDEX "hse_dvr_documents_tenant_id_revision_number_unique" on "hse
   "tenant_id",
   "revision_number"
 );
-CREATE TABLE IF NOT EXISTS "hse_toolbox_talks"(
+CREATE TABLE "hse_toolbox_talks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "topic" varchar not null,
@@ -43026,7 +43026,7 @@ CREATE INDEX "hse_toolbox_talks_tenant_id_conducted_at_index" on "hse_toolbox_ta
   "tenant_id",
   "conducted_at"
 );
-CREATE TABLE IF NOT EXISTS "hse_toolbox_talk_attendances"(
+CREATE TABLE "hse_toolbox_talk_attendances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "toolbox_talk_id" varchar not null,
@@ -43052,7 +43052,7 @@ CREATE INDEX "hse_toolbox_talk_attendances_tenant_id_toolbox_talk_id_index" on "
   "tenant_id",
   "toolbox_talk_id"
 );
-CREATE TABLE IF NOT EXISTS "hse_expiration_alerts"(
+CREATE TABLE "hse_expiration_alerts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subject_type" varchar not null,
@@ -43076,7 +43076,7 @@ CREATE UNIQUE INDEX "uq_hse_expiration_alert" on "hse_expiration_alerts"(
   "threshold_days",
   "alert_date"
 );
-CREATE TABLE IF NOT EXISTS "ipp_payroll_periods"(
+CREATE TABLE "ipp_payroll_periods"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar,
@@ -43108,7 +43108,7 @@ CREATE UNIQUE INDEX "ipp_periods_unique" on "ipp_payroll_periods"(
   "year",
   "month"
 );
-CREATE TABLE IF NOT EXISTS "ipp_lul_records"(
+CREATE TABLE "ipp_lul_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payroll_period_id" varchar not null,
@@ -43135,7 +43135,7 @@ CREATE INDEX "ipp_lul_period_employee_idx" on "ipp_lul_records"(
   "payroll_period_id",
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "ipp_causal_mappings"(
+CREATE TABLE "ipp_causal_mappings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "consultant_format" varchar not null,
@@ -43155,7 +43155,7 @@ CREATE UNIQUE INDEX "ipp_causal_unique" on "ipp_causal_mappings"(
   "consultant_format",
   "causal_code"
 );
-CREATE TABLE IF NOT EXISTS "ipp_documents"(
+CREATE TABLE "ipp_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kind" varchar not null,
@@ -43176,7 +43176,7 @@ CREATE INDEX "ipp_documents_tenant_id_kind_index" on "ipp_documents"(
   "tenant_id",
   "kind"
 );
-CREATE TABLE IF NOT EXISTS "ipp_payslip_distributions"(
+CREATE TABLE "ipp_payslip_distributions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payroll_period_id" varchar not null,
@@ -43201,7 +43201,7 @@ CREATE UNIQUE INDEX "ipp_distribution_unique" on "ipp_payslip_distributions"(
   "payroll_period_id",
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "ipp_download_audits"(
+CREATE TABLE "ipp_download_audits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "distribution_id" varchar not null,
@@ -43225,7 +43225,7 @@ CREATE INDEX "ipp_download_audits_tenant_id_distribution_id_index" on "ipp_downl
   "tenant_id",
   "distribution_id"
 );
-CREATE TABLE IF NOT EXISTS "ipp_accounting_imports"(
+CREATE TABLE "ipp_accounting_imports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payroll_period_id" varchar not null,
@@ -43253,7 +43253,7 @@ CREATE UNIQUE INDEX "ipp_accounting_period_unique" on "ipp_accounting_imports"(
   "tenant_id",
   "payroll_period_id"
 );
-CREATE TABLE IF NOT EXISTS "ipp_gl_account_settings"(
+CREATE TABLE "ipp_gl_account_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "role" varchar not null,
@@ -43271,7 +43271,7 @@ CREATE UNIQUE INDEX "ipp_gl_role_unique" on "ipp_gl_account_settings"(
   "tenant_id",
   "role"
 );
-CREATE TABLE IF NOT EXISTS "roster_shift_templates"(
+CREATE TABLE "roster_shift_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -43300,7 +43300,7 @@ CREATE INDEX "roster_shift_templates_tenant_id_is_active_index" on "roster_shift
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "roster_schedule_periods"(
+CREATE TABLE "roster_schedule_periods"(
   "id" varchar not null,
   "tenant_id" varchar,
   "location_or_department_id" varchar,
@@ -43337,7 +43337,7 @@ CREATE INDEX "roster_schedule_periods_tenant_id_production_line_id_index" on "ro
   "tenant_id",
   "production_line_id"
 );
-CREATE TABLE IF NOT EXISTS "roster_shift_assignments"(
+CREATE TABLE "roster_shift_assignments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "roster_schedule_period_id" varchar not null,
@@ -43376,7 +43376,7 @@ CREATE INDEX "roster_assign_employee_end_idx" on "roster_shift_assignments"(
   "employee_id",
   "end_at"
 );
-CREATE TABLE IF NOT EXISTS "roster_shift_swap_requests"(
+CREATE TABLE "roster_shift_swap_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "requester_employee_id" varchar not null,
@@ -43419,7 +43419,7 @@ CREATE INDEX "roster_shift_swap_requests_tenant_id_shift_assignment_id_index" on
 CREATE INDEX "mfg_engineering_change_orders_approval_workflow_id_index" on "mfg_engineering_change_orders"(
   "approval_workflow_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_bom_co_products"(
+CREATE TABLE "mfg_bom_co_products"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bom_id" varchar not null,
@@ -43470,7 +43470,7 @@ CREATE INDEX "procurement_rfq_lines_awarded_bid_line_id_index" on "procurement_r
 CREATE INDEX "procurement_rfq_lines_generated_purchase_order_id_index" on "procurement_rfq_lines"(
   "generated_purchase_order_id"
 );
-CREATE TABLE IF NOT EXISTS "procurement_rfq_attachments"(
+CREATE TABLE "procurement_rfq_attachments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rfq_id" varchar not null,
@@ -43515,7 +43515,7 @@ CREATE INDEX "purchase_order_lines_rfq_line_id_index" on "purchase_order_lines"(
 CREATE INDEX "purchase_order_lines_supplier_bid_line_id_index" on "purchase_order_lines"(
   "supplier_bid_line_id"
 );
-CREATE TABLE IF NOT EXISTS "hse_incident_photos"(
+CREATE TABLE "hse_incident_photos"(
   "id" varchar not null,
   "tenant_id" varchar,
   "incident_report_id" varchar not null,
@@ -43536,7 +43536,7 @@ CREATE INDEX "hse_incident_photos_tenant_id_incident_report_id_index" on "hse_in
   "tenant_id",
   "incident_report_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_requisitions"(
+CREATE TABLE "purchase_requisitions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -43613,7 +43613,7 @@ CREATE UNIQUE INDEX "uq_pr_number" on "purchase_requisitions"(
 CREATE INDEX "purchase_requisitions_requester_user_id_index" on "purchase_requisitions"(
   "requester_user_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_requisition_lines"(
+CREATE TABLE "purchase_requisition_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "purchase_requisition_id" varchar not null,
@@ -43667,7 +43667,7 @@ CREATE INDEX "purchase_requisition_lines_project_id_index" on "purchase_requisit
 CREATE INDEX "purchase_requisition_lines_conversion_status_index" on "purchase_requisition_lines"(
   "conversion_status"
 );
-CREATE TABLE IF NOT EXISTS "purchase_requisition_approval_logs"(
+CREATE TABLE "purchase_requisition_approval_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "purchase_requisition_id" varchar not null,
@@ -43703,7 +43703,7 @@ CREATE INDEX "purchase_requisition_approval_logs_tenant_id_index" on "purchase_r
 CREATE INDEX "purchase_requisition_approval_logs_approver_user_id_index" on "purchase_requisition_approval_logs"(
   "approver_user_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_requisition_document_links"(
+CREATE TABLE "purchase_requisition_document_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "purchase_requisition_id" varchar not null,
@@ -43748,7 +43748,7 @@ CREATE INDEX "purchase_requisition_document_links_target_document_line_id_index"
 CREATE INDEX "purchase_requisition_document_links_created_by_user_id_index" on "purchase_requisition_document_links"(
   "created_by_user_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_reason_codes"(
+CREATE TABLE "mfg_reason_codes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -43770,7 +43770,7 @@ CREATE UNIQUE INDEX "mfg_reason_codes_tenant_id_code_unique" on "mfg_reason_code
 CREATE INDEX "mfg_reason_codes_tenant_id_index" on "mfg_reason_codes"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_reason_code_labels"(
+CREATE TABLE "mfg_reason_code_labels"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reason_code_id" varchar not null,
@@ -43795,7 +43795,7 @@ CREATE INDEX "mfg_reason_code_labels_tenant_id_index" on "mfg_reason_code_labels
 CREATE INDEX "mfg_reason_code_labels_reason_code_id_index" on "mfg_reason_code_labels"(
   "reason_code_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_shift_instances"(
+CREATE TABLE "mfg_shift_instances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "scope_type" varchar not null,
@@ -43828,7 +43828,7 @@ CREATE INDEX "mfg_shift_instances_tenant_id_scope_id_starts_at_index" on "mfg_sh
 CREATE INDEX "mfg_shift_instances_tenant_id_index" on "mfg_shift_instances"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mes_sync_changes"(
+CREATE TABLE "mfg_mes_sync_changes"(
   "seq" integer primary key autoincrement not null,
   "tenant_id" varchar,
   "resource" varchar not null,
@@ -43852,7 +43852,7 @@ CREATE INDEX "mfg_mes_sync_changes_tenant_id_resource_entity_id_index" on "mfg_m
   "resource",
   "entity_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mes_sync_floors"(
+CREATE TABLE "mfg_mes_sync_floors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "pruned_through_seq" integer not null default '0',
@@ -43867,7 +43867,7 @@ CREATE TABLE IF NOT EXISTS "mfg_mes_sync_floors"(
 CREATE UNIQUE INDEX "mfg_mes_sync_floors_tenant_id_unique" on "mfg_mes_sync_floors"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mes_inbox"(
+CREATE TABLE "mfg_mes_inbox"(
   "event_id" varchar not null,
   "tenant_id" varchar,
   "event_type" varchar not null,
@@ -43881,7 +43881,7 @@ CREATE TABLE IF NOT EXISTS "mfg_mes_inbox"(
   primary key("event_id")
 );
 CREATE INDEX "mfg_mes_inbox_tenant_id_index" on "mfg_mes_inbox"("tenant_id");
-CREATE TABLE IF NOT EXISTS "mfg_mes_oee_snapshots"(
+CREATE TABLE "mfg_mes_oee_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "machine_id" varchar not null,
@@ -43915,7 +43915,7 @@ CREATE INDEX "mfg_mes_oee_snapshots_machine_id_index" on "mfg_mes_oee_snapshots"
 CREATE INDEX "mfg_mes_oee_snapshots_production_order_operation_id_index" on "mfg_mes_oee_snapshots"(
   "production_order_operation_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mes_oee_snapshot_revisions"(
+CREATE TABLE "mfg_mes_oee_snapshot_revisions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "snapshot_id" varchar not null,
@@ -43944,7 +43944,7 @@ CREATE INDEX "mfg_mes_oee_snapshot_revisions_snapshot_id_index" on "mfg_mes_oee_
 CREATE UNIQUE INDEX "mfg_mes_oee_snapshot_revisions_event_id_unique" on "mfg_mes_oee_snapshot_revisions"(
   "event_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mes_machine_time_postings"(
+CREATE TABLE "mfg_mes_machine_time_postings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "production_order_operation_id" varchar not null,
@@ -43977,7 +43977,7 @@ CREATE INDEX "mfg_mes_machine_time_postings_tenant_id_index" on "mfg_mes_machine
 CREATE INDEX "mfg_mes_machine_time_postings_snapshot_id_index" on "mfg_mes_machine_time_postings"(
   "snapshot_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_mes_count_proposals"(
+CREATE TABLE "mfg_mes_count_proposals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "production_order_operation_id" varchar not null,
@@ -44003,7 +44003,7 @@ CREATE UNIQUE INDEX "mfg_op_conf_posting_uuid_unique" on "mfg_operation_confirma
   "tenant_id",
   "posting_uuid"
 );
-CREATE TABLE IF NOT EXISTS "mrp_run_executions"(
+CREATE TABLE "mrp_run_executions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_code" varchar not null,
@@ -44036,7 +44036,7 @@ CREATE INDEX "mrp_run_executions_tenant_id_status_index" on "mrp_run_executions"
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "mrp_action_proposals"(
+CREATE TABLE "mrp_action_proposals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mrp_run_id" varchar not null,
@@ -44091,7 +44091,7 @@ CREATE INDEX "mrp_action_proposals_tenant_id_need_by_date_index" on "mrp_action_
   "tenant_id",
   "need_by_date"
 );
-CREATE TABLE IF NOT EXISTS "mrp_schedule_blocks"(
+CREATE TABLE "mrp_schedule_blocks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mrp_run_id" varchar not null,
@@ -44124,7 +44124,7 @@ CREATE INDEX "mrp_schedule_blocks_tenant_id_proposal_id_index" on "mrp_schedule_
   "tenant_id",
   "proposal_id"
 );
-CREATE TABLE IF NOT EXISTS "mrp_work_center_capacity_buckets"(
+CREATE TABLE "mrp_work_center_capacity_buckets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mrp_run_id" varchar not null,
@@ -44152,7 +44152,7 @@ CREATE INDEX "mrp_buckets_run_wc_date_index" on "mrp_work_center_capacity_bucket
   "work_center_id",
   "bucket_date"
 );
-CREATE TABLE IF NOT EXISTS "mrp_item_parameters"(
+CREATE TABLE "mrp_item_parameters"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mfg_item_id" varchar not null,
@@ -44175,7 +44175,7 @@ CREATE UNIQUE INDEX "mrp_item_parameters_tenant_id_mfg_item_id_unique" on "mrp_i
   "tenant_id",
   "mfg_item_id"
 );
-CREATE TABLE IF NOT EXISTS "mrp_shutdown_periods"(
+CREATE TABLE "mrp_shutdown_periods"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar,
@@ -44201,7 +44201,7 @@ CREATE INDEX "mrp_shutdown_periods_tenant_id_supplier_id_index" on "mrp_shutdown
   "tenant_id",
   "supplier_id"
 );
-CREATE TABLE IF NOT EXISTS "mrp_work_center_alternatives"(
+CREATE TABLE "mrp_work_center_alternatives"(
   "id" varchar not null,
   "tenant_id" varchar,
   "work_center_id" varchar not null,
@@ -44237,7 +44237,7 @@ CREATE INDEX "mfg_machine_centers_maintenance_schedule_id_index" on "mfg_machine
   "maintenance_schedule_id"
 );
 CREATE INDEX "mfg_routings_bom_id_index" on "mfg_routings"("bom_id");
-CREATE TABLE IF NOT EXISTS "mfg_operations"(
+CREATE TABLE "mfg_operations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "routing_id" varchar not null,
@@ -44296,7 +44296,7 @@ CREATE INDEX "mfg_operations_work_center_id_index" on "mfg_operations"(
 CREATE INDEX "mfg_operations_work_instruction_doc_id_index" on "mfg_operations"(
   "work_instruction_doc_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_working_calendars"(
+CREATE TABLE "mfg_working_calendars"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -44324,7 +44324,7 @@ CREATE INDEX "mfg_working_calendars_tenant_id_index" on "mfg_working_calendars"(
 CREATE INDEX "mfg_working_calendars_inherit_holiday_calendar_id_index" on "mfg_working_calendars"(
   "inherit_holiday_calendar_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_working_calendar_shifts"(
+CREATE TABLE "mfg_working_calendar_shifts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "working_calendar_id" varchar not null,
@@ -44356,7 +44356,7 @@ CREATE INDEX "mfg_working_calendar_shifts_tenant_id_index" on "mfg_working_calen
 CREATE INDEX "mfg_working_calendar_shifts_working_calendar_id_index" on "mfg_working_calendar_shifts"(
   "working_calendar_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_working_calendar_closures"(
+CREATE TABLE "mfg_working_calendar_closures"(
   "id" varchar not null,
   "tenant_id" varchar,
   "working_calendar_id" varchar not null,
@@ -44378,7 +44378,7 @@ CREATE INDEX "mfg_working_calendar_closures_tenant_id_index" on "mfg_working_cal
 CREATE INDEX "mfg_working_calendar_closures_working_calendar_id_index" on "mfg_working_calendar_closures"(
   "working_calendar_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_routing_step_bom_components"(
+CREATE TABLE "mfg_routing_step_bom_components"(
   "id" varchar not null,
   "tenant_id" varchar,
   "operation_id" varchar not null,
@@ -44407,7 +44407,7 @@ CREATE INDEX "mfg_routing_step_bom_components_operation_id_index" on "mfg_routin
 CREATE INDEX "mfg_routing_step_bom_components_bom_component_id_index" on "mfg_routing_step_bom_components"(
   "bom_component_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_oee_logs"(
+CREATE TABLE "mfg_oee_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "work_center_id" varchar not null,
@@ -44442,7 +44442,7 @@ CREATE INDEX "mfg_oee_logs_work_center_id_index" on "mfg_oee_logs"(
 CREATE INDEX "mfg_oee_logs_machine_center_id_index" on "mfg_oee_logs"(
   "machine_center_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_wip_transactions"(
+CREATE TABLE "mfg_wip_transactions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "production_order_id" varchar not null,
@@ -44470,7 +44470,7 @@ CREATE INDEX "mfg_wip_transactions_production_order_id_index" on "mfg_wip_transa
 CREATE INDEX "mfg_wip_transactions_transaction_type_index" on "mfg_wip_transactions"(
   "transaction_type"
 );
-CREATE TABLE IF NOT EXISTS "mfg_edge_gateways"(
+CREATE TABLE "mfg_edge_gateways"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -44488,7 +44488,7 @@ CREATE TABLE IF NOT EXISTS "mfg_edge_gateways"(
 CREATE INDEX "mfg_edge_gateways_tenant_id_index" on "mfg_edge_gateways"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_machine_state_events"(
+CREATE TABLE "mfg_machine_state_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "gateway_id" varchar not null,
@@ -44522,7 +44522,7 @@ CREATE INDEX "mfg_machine_state_events_machine_id_index" on "mfg_machine_state_e
 CREATE INDEX "mfg_machine_state_events_production_order_operation_id_index" on "mfg_machine_state_events"(
   "production_order_operation_id"
 );
-CREATE TABLE IF NOT EXISTS "accounting_templates"(
+CREATE TABLE "accounting_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -44550,7 +44550,7 @@ CREATE UNIQUE INDEX "uq_accounting_template_code" on "accounting_templates"(
 CREATE INDEX "accounting_templates_tenant_id_index" on "accounting_templates"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_cost_ledger_entries"(
+CREATE TABLE "project_cost_ledger_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -44595,7 +44595,7 @@ CREATE INDEX "idx_proj_cost_ledger_date" on "project_cost_ledger_entries"(
 CREATE INDEX "project_cost_ledger_entries_tenant_id_index" on "project_cost_ledger_entries"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_financial_snapshots"(
+CREATE TABLE "project_financial_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -44645,7 +44645,7 @@ CREATE INDEX "idx_proj_fin_snapshot_wbs" on "project_financial_snapshots"(
 CREATE INDEX "project_financial_snapshots_tenant_id_index" on "project_financial_snapshots"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_etc_overrides"(
+CREATE TABLE "project_etc_overrides"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -44670,7 +44670,7 @@ CREATE INDEX "idx_proj_etc_override_node" on "project_etc_overrides"(
 CREATE INDEX "project_etc_overrides_tenant_id_index" on "project_etc_overrides"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_evm_alert_states"(
+CREATE TABLE "project_evm_alert_states"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -44711,7 +44711,7 @@ CREATE INDEX "purchase_orders_promised_delivery_date_index" on "purchase_orders"
 CREATE INDEX "purchase_order_lines_sales_order_line_id_index" on "purchase_order_lines"(
   "sales_order_line_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_order_confirmations"(
+CREATE TABLE "purchase_order_confirmations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "purchase_order_id" varchar not null,
@@ -44737,7 +44737,7 @@ CREATE INDEX "purchase_order_confirmations_tenant_id_purchase_order_id_index" on
   "tenant_id",
   "purchase_order_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_order_confirmation_lines"(
+CREATE TABLE "purchase_order_confirmation_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "purchase_order_confirmation_id" varchar not null,
@@ -44770,7 +44770,7 @@ CREATE INDEX "po_conf_lines_tenant_line_idx" on "purchase_order_confirmation_lin
   "tenant_id",
   "purchase_order_line_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_order_dispatches"(
+CREATE TABLE "purchase_order_dispatches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "purchase_order_id" varchar not null,
@@ -44795,7 +44795,7 @@ CREATE INDEX "purchase_order_dispatches_tenant_id_purchase_order_id_index" on "p
   "tenant_id",
   "purchase_order_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_order_reminders"(
+CREATE TABLE "purchase_order_reminders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "purchase_order_id" varchar not null,
@@ -44821,7 +44821,7 @@ CREATE INDEX "purchase_order_reminders_tenant_id_purchase_order_id_index" on "pu
   "tenant_id",
   "purchase_order_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_order_dropships"(
+CREATE TABLE "purchase_order_dropships"(
   "id" varchar not null,
   "tenant_id" varchar,
   "purchase_order_id" varchar not null,
@@ -44863,7 +44863,7 @@ CREATE UNIQUE INDEX "purchase_order_dropships_tenant_id_purchase_order_id_unique
 CREATE INDEX "purchase_order_dropships_sales_order_id_index" on "purchase_order_dropships"(
   "sales_order_id"
 );
-CREATE TABLE IF NOT EXISTS "purchase_order_virtual_stock_movements"(
+CREATE TABLE "purchase_order_virtual_stock_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "purchase_order_dropship_id" varchar not null,
@@ -44889,7 +44889,7 @@ CREATE INDEX "po_virtual_moves_tenant_line_idx" on "purchase_order_virtual_stock
   "tenant_id",
   "purchase_order_line_id"
 );
-CREATE TABLE IF NOT EXISTS "reconciliation_proposals"(
+CREATE TABLE "reconciliation_proposals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bank_statement_line_id" varchar not null,
@@ -44928,7 +44928,7 @@ CREATE INDEX "reconciliation_proposals_bank_statement_line_id_index" on "reconci
 CREATE INDEX "reconciliation_proposals_status_index" on "reconciliation_proposals"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "f24_tax_codes"(
+CREATE TABLE "f24_tax_codes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -44951,7 +44951,7 @@ CREATE UNIQUE INDEX "f24_tax_codes_section_code_unique" on "f24_tax_codes"(
 );
 CREATE INDEX "f24_tax_codes_tenant_id_index" on "f24_tax_codes"("tenant_id");
 CREATE INDEX "f24_tax_codes_section_index" on "f24_tax_codes"("section");
-CREATE TABLE IF NOT EXISTS "f24_delegations"(
+CREATE TABLE "f24_delegations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bank_account_id" varchar,
@@ -45006,7 +45006,7 @@ CREATE INDEX "f24_delegations_bank_account_id_index" on "f24_delegations"(
   "bank_account_id"
 );
 CREATE INDEX "f24_delegations_status_index" on "f24_delegations"("status");
-CREATE TABLE IF NOT EXISTS "f24_delegation_lines"(
+CREATE TABLE "f24_delegation_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "f24_delegation_id" varchar not null,
@@ -45041,7 +45041,7 @@ CREATE INDEX "f24_delegation_lines_tenant_id_index" on "f24_delegation_lines"(
 CREATE INDEX "f24_delegation_lines_f24_delegation_id_index" on "f24_delegation_lines"(
   "f24_delegation_id"
 );
-CREATE TABLE IF NOT EXISTS "statement_csv_profiles"(
+CREATE TABLE "statement_csv_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -45068,7 +45068,7 @@ CREATE UNIQUE INDEX "statement_csv_profiles_tenant_id_name_unique" on "statement
 CREATE INDEX "statement_csv_profiles_tenant_id_index" on "statement_csv_profiles"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "open_banking_sync_runs"(
+CREATE TABLE "open_banking_sync_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "consent_id" varchar not null,
@@ -45101,7 +45101,7 @@ CREATE INDEX "open_banking_sync_runs_consent_id_index" on "open_banking_sync_run
 CREATE INDEX "open_banking_sync_runs_status_index" on "open_banking_sync_runs"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "year_end_closing_stages"(
+CREATE TABLE "year_end_closing_stages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fiscal_year_id" varchar not null,
@@ -45129,7 +45129,7 @@ CREATE UNIQUE INDEX "uq_year_end_closing_stage" on "year_end_closing_stages"(
 CREATE INDEX "year_end_closing_stages_tenant_id_index" on "year_end_closing_stages"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_escalation_chains"(
+CREATE TABLE "esm_escalation_chains"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -45148,7 +45148,7 @@ CREATE UNIQUE INDEX "esm_escalation_chains_tenant_id_code_unique" on "esm_escala
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "esm_escalation_steps"(
+CREATE TABLE "esm_escalation_steps"(
   "id" varchar not null,
   "tenant_id" varchar,
   "chain_id" varchar not null,
@@ -45175,7 +45175,7 @@ CREATE INDEX "esm_escalation_steps_tenant_id_chain_id_target_index" on "esm_esca
   "chain_id",
   "target"
 );
-CREATE TABLE IF NOT EXISTS "esm_ticket_escalation_logs"(
+CREATE TABLE "esm_ticket_escalation_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -45219,7 +45219,7 @@ CREATE INDEX "esm_rma_orders_tenant_id_ticket_id_index" on "esm_rma_orders"(
   "tenant_id",
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "analytical_centers"(
+CREATE TABLE "analytical_centers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "parent_id" varchar,
@@ -45264,7 +45264,7 @@ CREATE INDEX "analytical_centers_tenant_id_index" on "analytical_centers"(
 CREATE INDEX "analytical_centers_parent_id_index" on "analytical_centers"(
   "parent_id"
 );
-CREATE TABLE IF NOT EXISTS "analytical_allocation_drivers"(
+CREATE TABLE "analytical_allocation_drivers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -45289,7 +45289,7 @@ CREATE UNIQUE INDEX "analytical_allocation_drivers_tenant_id_code_unique" on "an
 CREATE INDEX "analytical_allocation_drivers_tenant_id_index" on "analytical_allocation_drivers"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "analytical_driver_values"(
+CREATE TABLE "analytical_driver_values"(
   "id" varchar not null,
   "tenant_id" varchar,
   "allocation_driver_id" varchar not null,
@@ -45319,7 +45319,7 @@ CREATE INDEX "analytical_driver_values_tenant_id_period_key_index" on "analytica
 CREATE INDEX "analytical_driver_values_tenant_id_index" on "analytical_driver_values"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "analytical_derivation_rules"(
+CREATE TABLE "analytical_derivation_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -45356,7 +45356,7 @@ CREATE INDEX "analytical_derivation_rules_tenant_id_is_active_priority_index" on
 CREATE INDEX "analytical_derivation_rules_tenant_id_index" on "analytical_derivation_rules"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "analytical_entries"(
+CREATE TABLE "analytical_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "entry_type" varchar not null,
@@ -45396,7 +45396,7 @@ CREATE INDEX "analytical_entries_apportionment_run_id_index" on "analytical_entr
 CREATE INDEX "analytical_entries_tenant_id_index" on "analytical_entries"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "analytical_entry_lines"(
+CREATE TABLE "analytical_entry_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "analytical_entry_id" varchar not null,
@@ -45448,7 +45448,7 @@ CREATE INDEX "analytical_entry_lines_project_id_index" on "analytical_entry_line
 CREATE INDEX "analytical_entry_lines_product_line_id_index" on "analytical_entry_lines"(
   "product_line_id"
 );
-CREATE TABLE IF NOT EXISTS "apportionment_schedules"(
+CREATE TABLE "apportionment_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -45470,7 +45470,7 @@ CREATE UNIQUE INDEX "apportionment_schedules_tenant_id_name_unique" on "apportio
 CREATE INDEX "apportionment_schedules_tenant_id_index" on "apportionment_schedules"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "apportionment_schedule_steps"(
+CREATE TABLE "apportionment_schedule_steps"(
   "id" varchar not null,
   "tenant_id" varchar,
   "apportionment_schedule_id" varchar not null,
@@ -45500,7 +45500,7 @@ CREATE UNIQUE INDEX "uq_apportionment_step_order" on "apportionment_schedule_ste
 CREATE INDEX "apportionment_schedule_steps_tenant_id_index" on "apportionment_schedule_steps"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "apportionment_runs"(
+CREATE TABLE "apportionment_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "apportionment_schedule_id" varchar,
@@ -45537,7 +45537,7 @@ CREATE INDEX "apportionment_runs_tenant_id_index" on "apportionment_runs"(
 CREATE INDEX "apportionment_runs_apportionment_schedule_id_index" on "apportionment_runs"(
   "apportionment_schedule_id"
 );
-CREATE TABLE IF NOT EXISTS "apportionment_run_steps"(
+CREATE TABLE "apportionment_run_steps"(
   "id" varchar not null,
   "tenant_id" varchar,
   "apportionment_run_id" varchar not null,
@@ -45569,7 +45569,7 @@ CREATE INDEX "apportionment_run_steps_tenant_id_index" on "apportionment_run_ste
 CREATE INDEX "apportionment_run_steps_source_center_id_index" on "apportionment_run_steps"(
   "source_center_id"
 );
-CREATE TABLE IF NOT EXISTS "apportionment_run_allocations"(
+CREATE TABLE "apportionment_run_allocations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "apportionment_run_id" varchar not null,
@@ -45606,7 +45606,7 @@ CREATE INDEX "apportionment_run_allocations_source_center_id_index" on "apportio
 CREATE INDEX "apportionment_run_allocations_target_center_id_index" on "apportionment_run_allocations"(
   "target_center_id"
 );
-CREATE TABLE IF NOT EXISTS "gelato_technical_ingredients"(
+CREATE TABLE "gelato_technical_ingredients"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -45651,7 +45651,7 @@ CREATE INDEX "gelato_technical_ingredients_tenant_id_category_index" on "gelato_
   "tenant_id",
   "category"
 );
-CREATE TABLE IF NOT EXISTS "gelato_balanced_recipes"(
+CREATE TABLE "gelato_balanced_recipes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -45692,7 +45692,7 @@ CREATE INDEX "gelato_balanced_recipes_tenant_id_kind_index" on "gelato_balanced_
   "tenant_id",
   "kind"
 );
-CREATE TABLE IF NOT EXISTS "gelato_recipe_lines"(
+CREATE TABLE "gelato_recipe_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "recipe_id" varchar not null,
@@ -45720,7 +45720,7 @@ CREATE INDEX "gelato_recipe_lines_ingredient_id_index" on "gelato_recipe_lines"(
 CREATE INDEX "gelato_recipe_lines_sub_recipe_id_index" on "gelato_recipe_lines"(
   "sub_recipe_id"
 );
-CREATE TABLE IF NOT EXISTS "gelato_pasteurization_churn_lots"(
+CREATE TABLE "gelato_pasteurization_churn_lots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lot_code" varchar not null,
@@ -45765,7 +45765,7 @@ CREATE INDEX "gelato_pasteurization_churn_lots_tenant_id_kind_status_index" on "
 CREATE INDEX "gelato_pasteurization_churn_lots_parent_lot_id_index" on "gelato_pasteurization_churn_lots"(
   "parent_lot_id"
 );
-CREATE TABLE IF NOT EXISTS "gelato_lot_material_consumptions"(
+CREATE TABLE "gelato_lot_material_consumptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lot_id" varchar not null,
@@ -45790,7 +45790,7 @@ CREATE INDEX "gelato_lot_material_consumptions_tenant_id_lot_id_index" on "gelat
 CREATE INDEX "gelato_lot_material_consumptions_source_lot_id_index" on "gelato_lot_material_consumptions"(
   "source_lot_id"
 );
-CREATE TABLE IF NOT EXISTS "gelato_chocolate_ganache_specs"(
+CREATE TABLE "gelato_chocolate_ganache_specs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "recipe_id" varchar not null,
@@ -45815,7 +45815,7 @@ CREATE INDEX "gelato_chocolate_ganache_specs_tenant_id_recipe_id_index" on "gela
   "tenant_id",
   "recipe_id"
 );
-CREATE TABLE IF NOT EXISTS "gelato_showcase_active_flavors"(
+CREATE TABLE "gelato_showcase_active_flavors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "location_id" varchar,
@@ -45837,7 +45837,7 @@ CREATE INDEX "gelato_showcase_active_flavors_tenant_id_location_key_slot_number_
   "location_key",
   "slot_number"
 );
-CREATE TABLE IF NOT EXISTS "gelato_showcase_ingredient_books"(
+CREATE TABLE "gelato_showcase_ingredient_books"(
   "id" varchar not null,
   "tenant_id" varchar,
   "location_key" varchar not null default 'main',
@@ -45860,7 +45860,7 @@ CREATE INDEX "gelato_showcase_ingredient_books_tenant_id_location_key_version_in
   "location_key",
   "version"
 );
-CREATE TABLE IF NOT EXISTS "gelato_assorted_box_and_cake_orders"(
+CREATE TABLE "gelato_assorted_box_and_cake_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "order_number" varchar not null,
@@ -45887,7 +45887,7 @@ CREATE INDEX "gelato_assorted_box_and_cake_orders_tenant_id_status_pickup_at_ind
   "status",
   "pickup_at"
 );
-CREATE TABLE IF NOT EXISTS "gelato_scale_readings"(
+CREATE TABLE "gelato_scale_readings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lot_id" varchar,
@@ -45909,7 +45909,7 @@ CREATE INDEX "gelato_scale_readings_tenant_id_lot_id_index" on "gelato_scale_rea
   "tenant_id",
   "lot_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_count_policies"(
+CREATE TABLE "inventory_count_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -45946,7 +45946,7 @@ CREATE TABLE IF NOT EXISTS "inventory_count_policies"(
 CREATE UNIQUE INDEX "inventory_count_policies_tenant_id_unique" on "inventory_count_policies"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_abc_runs"(
+CREATE TABLE "inventory_abc_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -45977,7 +45977,7 @@ CREATE INDEX "inventory_abc_runs_tenant_id_index" on "inventory_abc_runs"(
 CREATE INDEX "inventory_abc_runs_warehouse_id_index" on "inventory_abc_runs"(
   "warehouse_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_abc_run_items"(
+CREATE TABLE "inventory_abc_run_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "inventory_abc_run_id" varchar not null,
@@ -46006,7 +46006,7 @@ CREATE INDEX "idx_abc_run_items_class" on "inventory_abc_run_items"(
 CREATE INDEX "inventory_abc_run_items_tenant_id_index" on "inventory_abc_run_items"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_abc_overrides"(
+CREATE TABLE "inventory_abc_overrides"(
   "id" varchar not null,
   "tenant_id" varchar,
   "stock_item_id" varchar not null,
@@ -46030,7 +46030,7 @@ CREATE INDEX "inventory_abc_overrides_tenant_id_index" on "inventory_abc_overrid
 CREATE INDEX "inventory_count_sessions_assigned_to_index" on "inventory_count_sessions"(
   "assigned_to"
 );
-CREATE TABLE IF NOT EXISTS "inventory_count_entries"(
+CREATE TABLE "inventory_count_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "inventory_count_session_id" varchar not null,
@@ -46059,7 +46059,7 @@ CREATE UNIQUE INDEX "uq_count_entry_client_id" on "inventory_count_entries"(
 CREATE INDEX "inventory_count_entries_tenant_id_index" on "inventory_count_entries"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_count_approvals"(
+CREATE TABLE "inventory_count_approvals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "inventory_count_session_id" varchar not null,
@@ -46087,7 +46087,7 @@ CREATE UNIQUE INDEX "uq_count_approval_level" on "inventory_count_approvals"(
 CREATE INDEX "inventory_count_approvals_tenant_id_index" on "inventory_count_approvals"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "inventory_count_events"(
+CREATE TABLE "inventory_count_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "inventory_count_session_id" varchar not null,
@@ -46114,7 +46114,7 @@ CREATE INDEX "inventory_count_events_tenant_id_index" on "inventory_count_events
 CREATE INDEX "inventory_adjustments_journal_entry_id_index" on "inventory_adjustments"(
   "journal_entry_id"
 );
-CREATE TABLE IF NOT EXISTS "project_billing_contracts"(
+CREATE TABLE "project_billing_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -46162,7 +46162,7 @@ CREATE INDEX "idx_proj_billing_contract_status" on "project_billing_contracts"(
 CREATE INDEX "project_billing_contracts_tenant_id_index" on "project_billing_contracts"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_retainer_ledger_entries"(
+CREATE TABLE "project_retainer_ledger_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -46198,7 +46198,7 @@ CREATE INDEX "idx_proj_retainer_date" on "project_retainer_ledger_entries"(
 CREATE INDEX "project_retainer_ledger_entries_tenant_id_index" on "project_retainer_ledger_entries"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_sal_certificates"(
+CREATE TABLE "project_sal_certificates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -46242,7 +46242,7 @@ CREATE INDEX "idx_proj_sal_status" on "project_sal_certificates"(
 CREATE INDEX "project_sal_certificates_tenant_id_index" on "project_sal_certificates"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_retention_ledger_entries"(
+CREATE TABLE "project_retention_ledger_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -46270,7 +46270,7 @@ CREATE INDEX "idx_proj_retention_type" on "project_retention_ledger_entries"(
 CREATE INDEX "project_retention_ledger_entries_tenant_id_index" on "project_retention_ledger_entries"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "project_wip_valuation_runs"(
+CREATE TABLE "project_wip_valuation_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -46309,7 +46309,7 @@ CREATE INDEX "idx_proj_wip_run_tenant_period" on "project_wip_valuation_runs"(
 CREATE INDEX "project_wip_valuation_runs_tenant_id_index" on "project_wip_valuation_runs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "rp_skills"(
+CREATE TABLE "rp_skills"(
   "id" varchar not null,
   "tenant_id" varchar,
   "category" varchar not null,
@@ -46330,7 +46330,7 @@ CREATE UNIQUE INDEX "rp_skills_tenant_id_category_skill_name_unique" on "rp_skil
   "category",
   "skill_name"
 );
-CREATE TABLE IF NOT EXISTS "rp_employee_skill_profiles"(
+CREATE TABLE "rp_employee_skill_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -46353,7 +46353,7 @@ CREATE UNIQUE INDEX "rp_employee_skill_profiles_tenant_id_employee_id_skill_id_u
   "employee_id",
   "skill_id"
 );
-CREATE TABLE IF NOT EXISTS "rp_resource_allocations"(
+CREATE TABLE "rp_resource_allocations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "project_id" varchar,
@@ -46396,7 +46396,7 @@ CREATE INDEX "rp_resource_allocations_wbs_node_id_index" on "rp_resource_allocat
 CREATE INDEX "rp_resource_allocations_crm_opportunity_id_index" on "rp_resource_allocations"(
   "crm_opportunity_id"
 );
-CREATE TABLE IF NOT EXISTS "rp_resource_capacity_snapshots"(
+CREATE TABLE "rp_resource_capacity_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -46433,7 +46433,7 @@ CREATE INDEX "rp_resource_capacity_snapshots_department_id_index" on "rp_resourc
 CREATE INDEX "rp_resource_capacity_snapshots_cost_center_id_index" on "rp_resource_capacity_snapshots"(
   "cost_center_id"
 );
-CREATE TABLE IF NOT EXISTS "rp_utilization_targets"(
+CREATE TABLE "rp_utilization_targets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "department_id" varchar,
@@ -46453,7 +46453,7 @@ CREATE INDEX "rp_target_scope" on "rp_utilization_targets"(
   "department_id",
   "cost_center_id"
 );
-CREATE TABLE IF NOT EXISTS "rp_local_holidays"(
+CREATE TABLE "rp_local_holidays"(
   "id" varchar not null,
   "tenant_id" varchar,
   "country" varchar not null,
@@ -46478,7 +46478,7 @@ CREATE INDEX "rp_local_holidays_tenant_id_country_region_code_index" on "rp_loca
   "country",
   "region_code"
 );
-CREATE TABLE IF NOT EXISTS "customer_credit_limits"(
+CREATE TABLE "customer_credit_limits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -46510,7 +46510,7 @@ CREATE INDEX "customer_credit_limits_tenant_id_customer_id_valid_from_index" on 
   "customer_id",
   "valid_from"
 );
-CREATE TABLE IF NOT EXISTS "customer_credit_overrides"(
+CREATE TABLE "customer_credit_overrides"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -46536,7 +46536,7 @@ CREATE INDEX "customer_credit_overrides_tenant_id_customer_id_expires_at_index" 
   "customer_id",
   "expires_at"
 );
-CREATE TABLE IF NOT EXISTS "customer_statement_dispatches"(
+CREATE TABLE "customer_statement_dispatches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -46562,7 +46562,7 @@ CREATE INDEX "customer_statement_dispatches_tenant_id_customer_id_index" on "cus
   "tenant_id",
   "customer_id"
 );
-CREATE TABLE IF NOT EXISTS "esm_work_order_photos"(
+CREATE TABLE "esm_work_order_photos"(
   "id" varchar not null,
   "tenant_id" varchar,
   "work_order_id" varchar not null,
@@ -46589,7 +46589,7 @@ CREATE UNIQUE INDEX "esm_work_order_photos_tenant_client_uuid_unique" on "esm_wo
 CREATE INDEX "esm_work_order_photos_work_order_id_index" on "esm_work_order_photos"(
   "work_order_id"
 );
-CREATE TABLE IF NOT EXISTS "project_wbs_baselines"(
+CREATE TABLE "project_wbs_baselines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -46618,7 +46618,7 @@ CREATE UNIQUE INDEX "uq_wbs_baseline_number" on "project_wbs_baselines"(
   "project_id",
   "baseline_number"
 );
-CREATE TABLE IF NOT EXISTS "project_wbs_dependencies"(
+CREATE TABLE "project_wbs_dependencies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -46648,7 +46648,7 @@ CREATE UNIQUE INDEX "uq_wbs_dependency_pair" on "project_wbs_dependencies"(
   "predecessor_node_id",
   "successor_node_id"
 );
-CREATE TABLE IF NOT EXISTS "project_wbs_nodes"(
+CREATE TABLE "project_wbs_nodes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -46706,7 +46706,7 @@ CREATE INDEX "project_wbs_nodes_company_id_index" on "project_wbs_nodes"(
 CREATE INDEX "project_wbs_nodes_tenant_id_index" on "project_wbs_nodes"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "receivable_allocations"(
+CREATE TABLE "receivable_allocations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "receivable_item_id" varchar not null,
@@ -46742,7 +46742,7 @@ CREATE INDEX "receivable_allocations_tenant_id_source_type_source_id_index" on "
   "source_type",
   "source_id"
 );
-CREATE TABLE IF NOT EXISTS "receivable_items"(
+CREATE TABLE "receivable_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -46787,7 +46787,7 @@ CREATE INDEX "receivable_items_tenant_id_status_due_date_index" on "receivable_i
   "status",
   "due_date"
 );
-CREATE TABLE IF NOT EXISTS "receivable_provision_rates"(
+CREATE TABLE "receivable_provision_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bucket_key" varchar not null,
@@ -46805,7 +46805,7 @@ CREATE UNIQUE INDEX "receivable_provision_rates_tenant_id_bucket_key_unique" on 
   "tenant_id",
   "bucket_key"
 );
-CREATE TABLE IF NOT EXISTS "ap_open_items"(
+CREATE TABLE "ap_open_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -46858,7 +46858,7 @@ CREATE INDEX "ap_open_items_supplier_id_index" on "ap_open_items"(
 CREATE INDEX "ap_open_items_passive_invoice_id_index" on "ap_open_items"(
   "passive_invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "ap_open_item_events"(
+CREATE TABLE "ap_open_item_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "open_item_id" varchar not null,
@@ -46883,7 +46883,7 @@ CREATE INDEX "ap_open_item_events_open_item_id_occurred_at_index" on "ap_open_it
   "open_item_id",
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "ap_supplier_terms"(
+CREATE TABLE "ap_supplier_terms"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -46913,7 +46913,7 @@ CREATE INDEX "ap_supplier_terms_tenant_id_supplier_id_is_active_index" on "ap_su
 CREATE INDEX "ap_supplier_terms_supplier_id_index" on "ap_supplier_terms"(
   "supplier_id"
 );
-CREATE TABLE IF NOT EXISTS "ap_payment_runs"(
+CREATE TABLE "ap_payment_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_number" varchar not null,
@@ -46959,7 +46959,7 @@ CREATE INDEX "ap_payment_runs_tenant_id_status_index" on "ap_payment_runs"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "ap_payment_run_transfers"(
+CREATE TABLE "ap_payment_run_transfers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payment_run_id" varchar not null,
@@ -46986,7 +46986,7 @@ CREATE TABLE IF NOT EXISTS "ap_payment_run_transfers"(
 CREATE INDEX "ap_payment_run_transfers_supplier_id_index" on "ap_payment_run_transfers"(
   "supplier_id"
 );
-CREATE TABLE IF NOT EXISTS "ap_payment_run_items"(
+CREATE TABLE "ap_payment_run_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payment_run_id" varchar not null,
@@ -47023,7 +47023,7 @@ CREATE INDEX "ap_payment_run_items_transfer_id_index" on "ap_payment_run_items"(
 CREATE INDEX "ap_payment_run_items_supplier_id_index" on "ap_payment_run_items"(
   "supplier_id"
 );
-CREATE TABLE IF NOT EXISTS "ap_payment_run_offsets"(
+CREATE TABLE "ap_payment_run_offsets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "payment_run_id" varchar not null,
@@ -47049,7 +47049,7 @@ CREATE INDEX "ap_payment_run_offsets_credit_item_id_index" on "ap_payment_run_of
 CREATE INDEX "supplier_payments_offset_passive_invoice_id_index" on "supplier_payments"(
   "offset_passive_invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "swiss_vat_configs"(
+CREATE TABLE "swiss_vat_configs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "uid_mwst" varchar,
@@ -47078,7 +47078,7 @@ CREATE TABLE IF NOT EXISTS "swiss_vat_configs"(
 CREATE UNIQUE INDEX "swiss_vat_configs_tenant_id_unique" on "swiss_vat_configs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "swiss_vat_tax_codes"(
+CREATE TABLE "swiss_vat_tax_codes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -47114,7 +47114,7 @@ CREATE INDEX "ch_vat_codes_lookup" on "swiss_vat_tax_codes"(
   "rate_type",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "swiss_vat_returns"(
+CREATE TABLE "swiss_vat_returns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fiscal_year" integer not null,
@@ -47170,7 +47170,7 @@ CREATE INDEX "swiss_vat_returns_tenant_id_status_index" on "swiss_vat_returns"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "swiss_vat_bezugsteuer_entries"(
+CREATE TABLE "swiss_vat_bezugsteuer_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "swiss_vat_return_id" varchar,
@@ -47216,7 +47216,7 @@ CREATE INDEX "ch_bezugsteuer_source_idx" on "swiss_vat_bezugsteuer_entries"(
   "source_document_type",
   "source_document_id"
 );
-CREATE TABLE IF NOT EXISTS "swiss_vat_input_tax_adjustments"(
+CREATE TABLE "swiss_vat_input_tax_adjustments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "swiss_vat_return_id" varchar,
@@ -47251,7 +47251,7 @@ CREATE INDEX "ch_adjustments_period_idx" on "swiss_vat_input_tax_adjustments"(
   "effective_date",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "swiss_vat_xml_exports"(
+CREATE TABLE "swiss_vat_xml_exports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "swiss_vat_return_id" varchar not null,
@@ -47280,7 +47280,7 @@ CREATE INDEX "ch_xml_exports_return_idx" on "swiss_vat_xml_exports"(
   "tenant_id",
   "swiss_vat_return_id"
 );
-CREATE TABLE IF NOT EXISTS "lm_holiday_calendars"(
+CREATE TABLE "lm_holiday_calendars"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -47315,7 +47315,7 @@ CREATE INDEX "lm_hol_cal_lookup_idx" on "lm_holiday_calendars"(
   "canton_or_province_code",
   "year"
 );
-CREATE TABLE IF NOT EXISTS "lm_leave_entitlement_policies"(
+CREATE TABLE "lm_leave_entitlement_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -47369,7 +47369,7 @@ CREATE INDEX "lm_policy_lookup_idx" on "lm_leave_entitlement_policies"(
   "leave_type",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "lm_employee_leave_accrual_ledgers"(
+CREATE TABLE "lm_employee_leave_accrual_ledgers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -47414,7 +47414,7 @@ CREATE INDEX "lm_ledger_lookup_idx" on "lm_employee_leave_accrual_ledgers"(
   "fiscal_year",
   "leave_type"
 );
-CREATE TABLE IF NOT EXISTS "lm_department_staffing_thresholds"(
+CREATE TABLE "lm_department_staffing_thresholds"(
   "id" varchar not null,
   "tenant_id" varchar,
   "department_id" varchar not null,
@@ -47443,7 +47443,7 @@ CREATE INDEX "lm_staffing_active_idx" on "lm_department_staffing_thresholds"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "lm_leave_requests"(
+CREATE TABLE "lm_leave_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -47545,7 +47545,7 @@ CREATE INDEX "idx_gl_accruals_source_cutoff" on "gl_accruals"(
   "source_line_id",
   "cutoff_date"
 );
-CREATE TABLE IF NOT EXISTS "receivable_provision_postings"(
+CREATE TABLE "receivable_provision_postings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "as_of" date not null,
@@ -47576,7 +47576,7 @@ CREATE INDEX "gelato_ingredients_stock_item_index" on "gelato_technical_ingredie
   "tenant_id",
   "stock_item_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_machine_signal_maps"(
+CREATE TABLE "mfg_machine_signal_maps"(
   "id" varchar not null,
   "tenant_id" varchar,
   "machine_id" varchar not null,
@@ -47614,7 +47614,7 @@ CREATE INDEX "mfg_machine_signal_maps_machine_id_index" on "mfg_machine_signal_m
 CREATE INDEX "mfg_machine_signal_maps_gateway_id_index" on "mfg_machine_signal_maps"(
   "gateway_id"
 );
-CREATE TABLE IF NOT EXISTS "mfg_machine_readings"(
+CREATE TABLE "mfg_machine_readings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "gateway_id" varchar not null,
@@ -47655,7 +47655,7 @@ CREATE INDEX "mfg_machine_readings_machine_id_index" on "mfg_machine_readings"(
 CREATE INDEX "mfg_machine_readings_production_order_operation_id_index" on "mfg_machine_readings"(
   "production_order_operation_id"
 );
-CREATE TABLE IF NOT EXISTS "it_annual_vat_reconciliations"(
+CREATE TABLE "it_annual_vat_reconciliations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -47689,7 +47689,7 @@ CREATE UNIQUE INDEX "it_annual_vat_reconciliations_tenant_id_year_unique" on "it
   "tenant_id",
   "year"
 );
-CREATE TABLE IF NOT EXISTS "it_cu_certifications"(
+CREATE TABLE "it_cu_certifications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -47723,7 +47723,7 @@ CREATE UNIQUE INDEX "it_cu_unique" on "it_cu_certifications"(
   "supplier_id",
   "reason_code"
 );
-CREATE TABLE IF NOT EXISTS "it_f24_payments"(
+CREATE TABLE "it_f24_payments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -47754,7 +47754,7 @@ CREATE UNIQUE INDEX "it_f24_payments_tenant_id_year_month_tax_code_unique" on "i
 CREATE INDEX "it_f24_payments_withholding_settlement_id_index" on "it_f24_payments"(
   "withholding_settlement_id"
 );
-CREATE TABLE IF NOT EXISTS "it_lipe_communications"(
+CREATE TABLE "it_lipe_communications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -47788,7 +47788,7 @@ CREATE UNIQUE INDEX "it_lipe_communications_tenant_id_year_quarter_unique" on "i
   "year",
   "quarter"
 );
-CREATE TABLE IF NOT EXISTS "it_third_party_goods_movements"(
+CREATE TABLE "it_third_party_goods_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "section_id" varchar not null,
@@ -47829,7 +47829,7 @@ CREATE INDEX "it_third_party_goods_movements_tenant_id_contact_id_description_in
   "contact_id",
   "description"
 );
-CREATE TABLE IF NOT EXISTS "it_vat_pro_rata_rates"(
+CREATE TABLE "it_vat_pro_rata_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "year" integer not null,
@@ -47851,7 +47851,7 @@ CREATE UNIQUE INDEX "it_vat_pro_rata_rates_tenant_id_year_unique" on "it_vat_pro
   "tenant_id",
   "year"
 );
-CREATE TABLE IF NOT EXISTS "it_vat_register_entries"(
+CREATE TABLE "it_vat_register_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "section_id" varchar not null,
@@ -47909,7 +47909,7 @@ CREATE INDEX "it_vat_register_entries_source_type_source_id_index" on "it_vat_re
   "source_type",
   "source_id"
 );
-CREATE TABLE IF NOT EXISTS "it_vat_register_prints"(
+CREATE TABLE "it_vat_register_prints"(
   "id" varchar not null,
   "tenant_id" varchar,
   "section_id" varchar not null,
@@ -47948,7 +47948,7 @@ CREATE UNIQUE INDEX "it_vat_register_prints_tenant_id_stamp_reference_unique" on
   "tenant_id",
   "stamp_reference"
 );
-CREATE TABLE IF NOT EXISTS "it_vat_sections"(
+CREATE TABLE "it_vat_sections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "register_type" varchar not null,
@@ -47973,7 +47973,7 @@ CREATE INDEX "it_vat_sections_tenant_id_register_type_index" on "it_vat_sections
   "tenant_id",
   "register_type"
 );
-CREATE TABLE IF NOT EXISTS "it_vat_ventilations"(
+CREATE TABLE "it_vat_ventilations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "entry_date" date not null,
@@ -47996,7 +47996,7 @@ CREATE INDEX "it_vat_ventilations_tenant_id_entry_date_index" on "it_vat_ventila
   "tenant_id",
   "entry_date"
 );
-CREATE TABLE IF NOT EXISTS "agc_zones"(
+CREATE TABLE "agc_zones"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -48014,7 +48014,7 @@ CREATE TABLE IF NOT EXISTS "agc_zones"(
   primary key("id")
 );
 CREATE UNIQUE INDEX "agc_zones_code_uq" on "agc_zones"("tenant_id", "code");
-CREATE TABLE IF NOT EXISTS "agc_agent_profiles"(
+CREATE TABLE "agc_agent_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sales_representative_id" varchar not null,
@@ -48055,7 +48055,7 @@ CREATE INDEX "agc_profiles_parent_idx" on "agc_agent_profiles"(
   "tenant_id",
   "parent_agent_profile_id"
 );
-CREATE TABLE IF NOT EXISTS "agc_commission_rules"(
+CREATE TABLE "agc_commission_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agent_profile_id" varchar,
@@ -48085,7 +48085,7 @@ CREATE INDEX "agc_rules_agent_idx" on "agc_commission_rules"(
   "agent_profile_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "agc_commission_rule_tiers"(
+CREATE TABLE "agc_commission_rule_tiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rule_id" varchar not null,
@@ -48105,7 +48105,7 @@ CREATE INDEX "agc_tiers_rule_idx" on "agc_commission_rule_tiers"(
   "tenant_id",
   "rule_id"
 );
-CREATE TABLE IF NOT EXISTS "agc_fiscal_parameters"(
+CREATE TABLE "agc_fiscal_parameters"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -48129,7 +48129,7 @@ CREATE INDEX "agc_fiscal_lookup_idx" on "agc_fiscal_parameters"(
   "mandate_type",
   "year"
 );
-CREATE TABLE IF NOT EXISTS "agc_entries"(
+CREATE TABLE "agc_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agent_profile_id" varchar not null,
@@ -48174,7 +48174,7 @@ CREATE INDEX "agc_entries_invoice_idx" on "agc_entries"(
   "tenant_id",
   "invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "agc_entry_movements"(
+CREATE TABLE "agc_entry_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "entry_id" varchar not null,
@@ -48195,7 +48195,7 @@ CREATE INDEX "agc_movements_entry_idx" on "agc_entry_movements"(
   "tenant_id",
   "entry_id"
 );
-CREATE TABLE IF NOT EXISTS "agc_agent_year_balances"(
+CREATE TABLE "agc_agent_year_balances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agent_profile_id" varchar not null,
@@ -48221,7 +48221,7 @@ CREATE UNIQUE INDEX "agc_balances_uq" on "agc_agent_year_balances"(
   "agent_profile_id",
   "year"
 );
-CREATE TABLE IF NOT EXISTS "agc_statements"(
+CREATE TABLE "agc_statements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agent_profile_id" varchar not null,
@@ -48279,7 +48279,7 @@ CREATE INDEX "agc_statements_status_idx" on "agc_statements"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "agc_statement_lines"(
+CREATE TABLE "agc_statement_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "statement_id" varchar not null,
@@ -48310,7 +48310,7 @@ CREATE INDEX "agc_lines_entry_idx" on "agc_statement_lines"(
   "tenant_id",
   "entry_id"
 );
-CREATE TABLE IF NOT EXISTS "crm_pipelines"(
+CREATE TABLE "crm_pipelines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -48340,7 +48340,7 @@ CREATE INDEX "crm_pipelines_tenant_id_is_active_sequence_index" on "crm_pipeline
   "is_active",
   "sequence"
 );
-CREATE TABLE IF NOT EXISTS "crm_loss_reasons"(
+CREATE TABLE "crm_loss_reasons"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -48371,7 +48371,7 @@ CREATE INDEX "crm_opportunities_pipeline_id_index" on "crm_opportunities"(
 CREATE INDEX "crm_opportunities_loss_reason_code_index" on "crm_opportunities"(
   "loss_reason_code"
 );
-CREATE TABLE IF NOT EXISTS "crm_opportunity_stage_history"(
+CREATE TABLE "crm_opportunity_stage_history"(
   "id" varchar not null,
   "tenant_id" varchar,
   "opportunity_id" varchar not null,
@@ -48406,7 +48406,7 @@ CREATE INDEX "crm_opportunity_stage_history_changed_by_user_id_index" on "crm_op
 CREATE INDEX "supplier_catalogs_item_category_index" on "supplier_catalogs"(
   "item_category"
 );
-CREATE TABLE IF NOT EXISTS "invoice_match_tolerance_rules"(
+CREATE TABLE "invoice_match_tolerance_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -48441,7 +48441,7 @@ CREATE INDEX "invoice_match_tolerance_rules_tenant_id_index" on "invoice_match_t
 CREATE INDEX "invoice_match_tolerance_rules_supplier_id_index" on "invoice_match_tolerance_rules"(
   "supplier_id"
 );
-CREATE TABLE IF NOT EXISTS "invoice_matching_runs"(
+CREATE TABLE "invoice_matching_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -48499,7 +48499,7 @@ CREATE INDEX "invoice_matching_runs_purchase_order_id_index" on "invoice_matchin
 CREATE INDEX "invoice_matching_runs_status_index" on "invoice_matching_runs"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "invoice_match_lines"(
+CREATE TABLE "invoice_match_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -48539,7 +48539,7 @@ CREATE INDEX "invoice_match_lines_tenant_id_index" on "invoice_match_lines"(
 CREATE INDEX "invoice_match_lines_purchase_order_line_id_index" on "invoice_match_lines"(
   "purchase_order_line_id"
 );
-CREATE TABLE IF NOT EXISTS "invoice_match_resolutions"(
+CREATE TABLE "invoice_match_resolutions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -48583,7 +48583,7 @@ CREATE INDEX "ap_payment_run_transfers_tenant_id_payment_run_id_index" on "ap_pa
   "tenant_id",
   "payment_run_id"
 );
-CREATE TABLE IF NOT EXISTS "ma_blueprints"(
+CREATE TABLE "ma_blueprints"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kind" varchar not null,
@@ -48605,7 +48605,7 @@ CREATE UNIQUE INDEX "ma_blueprints_kind_code_uq" on "ma_blueprints"(
   "kind",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "cpq_models"(
+CREATE TABLE "cpq_models"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -48642,7 +48642,7 @@ CREATE INDEX "cpq_models_tenant_id_status_index" on "cpq_models"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "cpq_characteristics"(
+CREATE TABLE "cpq_characteristics"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -48680,7 +48680,7 @@ CREATE INDEX "cpq_characteristics_tenant_id_model_id_sort_order_index" on "cpq_c
   "model_id",
   "sort_order"
 );
-CREATE TABLE IF NOT EXISTS "cpq_characteristic_options"(
+CREATE TABLE "cpq_characteristic_options"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -48714,7 +48714,7 @@ CREATE INDEX "cpq_characteristic_options_tenant_id_model_id_index" on "cpq_chara
   "tenant_id",
   "model_id"
 );
-CREATE TABLE IF NOT EXISTS "cpq_constraint_rules"(
+CREATE TABLE "cpq_constraint_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -48749,7 +48749,7 @@ CREATE INDEX "cpq_constraint_rules_tenant_id_model_id_priority_index" on "cpq_co
   "model_id",
   "priority"
 );
-CREATE TABLE IF NOT EXISTS "cpq_superbom_mappings"(
+CREATE TABLE "cpq_superbom_mappings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -48785,7 +48785,7 @@ CREATE INDEX "cpq_superbom_mappings_tenant_id_model_id_sort_order_index" on "cpq
   "model_id",
   "sort_order"
 );
-CREATE TABLE IF NOT EXISTS "cpq_routing_mappings"(
+CREATE TABLE "cpq_routing_mappings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -48818,7 +48818,7 @@ CREATE INDEX "cpq_routing_mappings_tenant_id_model_id_sort_order_index" on "cpq_
   "model_id",
   "sort_order"
 );
-CREATE TABLE IF NOT EXISTS "cpq_pricing_formulas"(
+CREATE TABLE "cpq_pricing_formulas"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -48849,7 +48849,7 @@ CREATE INDEX "cpq_pricing_formulas_tenant_id_model_id_sort_order_index" on "cpq_
   "model_id",
   "sort_order"
 );
-CREATE TABLE IF NOT EXISTS "cpq_configured_instances"(
+CREATE TABLE "cpq_configured_instances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -48894,7 +48894,7 @@ CREATE INDEX "cpq_configured_instances_tenant_id_status_index" on "cpq_configure
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "signature_provider_configs"(
+CREATE TABLE "signature_provider_configs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "provider" varchar not null,
@@ -48923,7 +48923,7 @@ CREATE INDEX "sig_provider_configs_tenant_idx" on "signature_provider_configs"(
   "provider",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "signature_templates"(
+CREATE TABLE "signature_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -48952,7 +48952,7 @@ CREATE INDEX "sig_templates_tenant_type_idx" on "signature_templates"(
   "document_type",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "signature_envelopes"(
+CREATE TABLE "signature_envelopes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "signable_type" varchar,
@@ -49017,7 +49017,7 @@ CREATE INDEX "sig_envelopes_external_idx" on "signature_envelopes"(
 CREATE UNIQUE INDEX "signature_envelopes_verification_code_unique" on "signature_envelopes"(
   "verification_code"
 );
-CREATE TABLE IF NOT EXISTS "signature_recipients"(
+CREATE TABLE "signature_recipients"(
   "id" varchar not null,
   "tenant_id" varchar,
   "envelope_id" varchar not null,
@@ -49069,7 +49069,7 @@ CREATE INDEX "sig_recipients_envelope_idx" on "signature_recipients"(
 CREATE INDEX "sig_recipients_external_idx" on "signature_recipients"(
   "external_id"
 );
-CREATE TABLE IF NOT EXISTS "signature_audit_logs"(
+CREATE TABLE "signature_audit_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "envelope_id" varchar not null,
@@ -49105,7 +49105,7 @@ CREATE INDEX "sig_audit_envelope_idx" on "signature_audit_logs"(
   "tenant_id",
   "envelope_id"
 );
-CREATE TABLE IF NOT EXISTS "exm_categories"(
+CREATE TABLE "exm_categories"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -49134,7 +49134,7 @@ CREATE UNIQUE INDEX "exm_categories_code_uq" on "exm_categories"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "exm_policies"(
+CREATE TABLE "exm_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -49160,7 +49160,7 @@ CREATE UNIQUE INDEX "exm_policies_code_uq" on "exm_policies"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "exm_policy_rules"(
+CREATE TABLE "exm_policy_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "policy_id" varchar not null,
@@ -49182,7 +49182,7 @@ CREATE INDEX "exm_policy_rules_policy_ix" on "exm_policy_rules"(
   "tenant_id",
   "policy_id"
 );
-CREATE TABLE IF NOT EXISTS "exm_aci_vehicle_rates"(
+CREATE TABLE "exm_aci_vehicle_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "source" varchar not null default 'IT_ACI_TABLE',
@@ -49217,7 +49217,7 @@ CREATE UNIQUE INDEX "exm_vehicle_rates_uq" on "exm_aci_vehicle_rates"(
   "annual_km_bracket",
   "valid_from"
 );
-CREATE TABLE IF NOT EXISTS "exm_card_accounts"(
+CREATE TABLE "exm_card_accounts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -49247,7 +49247,7 @@ CREATE INDEX "exm_card_accounts_company_id_index" on "exm_card_accounts"(
 CREATE INDEX "exm_card_accounts_employee_id_index" on "exm_card_accounts"(
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "exm_reports"(
+CREATE TABLE "exm_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -49299,7 +49299,7 @@ CREATE INDEX "exm_reports_user_id_index" on "exm_reports"("user_id");
 CREATE INDEX "exm_reports_cost_center_id_index" on "exm_reports"(
   "cost_center_id"
 );
-CREATE TABLE IF NOT EXISTS "exm_receipts"(
+CREATE TABLE "exm_receipts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_id" varchar,
@@ -49323,7 +49323,7 @@ CREATE TABLE IF NOT EXISTS "exm_receipts"(
 );
 CREATE INDEX "exm_receipts_sha_ix" on "exm_receipts"("tenant_id", "sha256");
 CREATE INDEX "exm_receipts_document_id_index" on "exm_receipts"("document_id");
-CREATE TABLE IF NOT EXISTS "exm_card_transactions"(
+CREATE TABLE "exm_card_transactions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "card_account_id" varchar not null,
@@ -49354,7 +49354,7 @@ CREATE UNIQUE INDEX "exm_card_tx_external_uq" on "exm_card_transactions"(
   "card_account_id",
   "external_id"
 );
-CREATE TABLE IF NOT EXISTS "exm_lines"(
+CREATE TABLE "exm_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "expense_report_id" varchar not null,
@@ -49409,7 +49409,7 @@ CREATE INDEX "exm_lines_report_ix" on "exm_lines"(
   "expense_report_id"
 );
 CREATE INDEX "exm_lines_project_id_index" on "exm_lines"("project_id");
-CREATE TABLE IF NOT EXISTS "exm_mileage_claims"(
+CREATE TABLE "exm_mileage_claims"(
   "id" varchar not null,
   "tenant_id" varchar,
   "expense_line_id" varchar not null,
@@ -49440,7 +49440,7 @@ CREATE INDEX "exm_mileage_line_ix" on "exm_mileage_claims"(
   "tenant_id",
   "expense_line_id"
 );
-CREATE TABLE IF NOT EXISTS "exm_per_diems"(
+CREATE TABLE "exm_per_diems"(
   "id" varchar not null,
   "tenant_id" varchar,
   "expense_report_id" varchar not null,
@@ -49474,7 +49474,7 @@ CREATE INDEX "exm_per_diems_report_ix" on "exm_per_diems"(
   "tenant_id",
   "expense_report_id"
 );
-CREATE TABLE IF NOT EXISTS "exm_payouts"(
+CREATE TABLE "exm_payouts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "expense_report_id" varchar not null,
@@ -49504,7 +49504,7 @@ CREATE INDEX "exm_payouts_report_ix" on "exm_payouts"(
   "tenant_id",
   "expense_report_id"
 );
-CREATE TABLE IF NOT EXISTS "exm_audit_logs"(
+CREATE TABLE "exm_audit_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "expense_report_id" varchar not null,
@@ -49528,7 +49528,7 @@ CREATE INDEX "exm_audit_report_ix" on "exm_audit_logs"(
   "tenant_id",
   "expense_report_id"
 );
-CREATE TABLE IF NOT EXISTS "lp_settings"(
+CREATE TABLE "lp_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "jurisdiction" varchar not null default 'IT',
@@ -49559,7 +49559,7 @@ CREATE TABLE IF NOT EXISTS "lp_settings"(
 CREATE UNIQUE INDEX "lp_settings_tenant_id_unique" on "lp_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "lp_manual_items"(
+CREATE TABLE "lp_manual_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "label" varchar not null,
@@ -49587,7 +49587,7 @@ CREATE INDEX "lp_manual_items_tenant_id_is_active_first_date_index" on "lp_manua
   "is_active",
   "first_date"
 );
-CREATE TABLE IF NOT EXISTS "lp_scenarios"(
+CREATE TABLE "lp_scenarios"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -49606,7 +49606,7 @@ CREATE INDEX "lp_scenarios_tenant_id_name_index" on "lp_scenarios"(
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "lp_alerts"(
+CREATE TABLE "lp_alerts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "type" varchar not null,
@@ -49652,7 +49652,7 @@ CREATE INDEX "idx_coa_tenant_path" on "chart_of_accounts"(
   "tenant_id",
   "hierarchy_path"
 );
-CREATE TABLE IF NOT EXISTS "gl_coa_templates"(
+CREATE TABLE "gl_coa_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "key" varchar not null,
@@ -49680,7 +49680,7 @@ CREATE INDEX "idx_gl_coa_templates_active" on "gl_coa_templates"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "gl_account_mappings"(
+CREATE TABLE "gl_account_mappings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -49720,7 +49720,7 @@ CREATE INDEX "idx_gl_acc_map_standards" on "gl_account_mappings"(
   "target_standard"
 );
 CREATE INDEX "idx_gl_acc_map_company" on "gl_account_mappings"("company_id");
-CREATE TABLE IF NOT EXISTS "dc_policies"(
+CREATE TABLE "dc_policies"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -49746,7 +49746,7 @@ CREATE INDEX "dc_policies_tenant_id_jurisdiction_is_active_index" on "dc_policie
   "jurisdiction",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "dc_policy_levels"(
+CREATE TABLE "dc_policy_levels"(
   "id" varchar not null,
   "tenant_id" varchar,
   "policy_id" varchar not null,
@@ -49777,7 +49777,7 @@ CREATE INDEX "dc_policy_levels_tenant_id_policy_id_index" on "dc_policy_levels"(
   "tenant_id",
   "policy_id"
 );
-CREATE TABLE IF NOT EXISTS "dc_interest_rates"(
+CREATE TABLE "dc_interest_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "jurisdiction" varchar not null,
@@ -49801,7 +49801,7 @@ CREATE INDEX "dc_interest_rates_tenant_id_jurisdiction_effective_from_index" on 
   "jurisdiction",
   "effective_from"
 );
-CREATE TABLE IF NOT EXISTS "dc_templates"(
+CREATE TABLE "dc_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -49823,7 +49823,7 @@ CREATE INDEX "dc_templates_tenant_id_code_locale_index" on "dc_templates"(
   "code",
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "dc_exclusions"(
+CREATE TABLE "dc_exclusions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -49849,7 +49849,7 @@ CREATE INDEX "dc_exclusions_tenant_id_customer_id_released_at_index" on "dc_excl
   "customer_id",
   "released_at"
 );
-CREATE TABLE IF NOT EXISTS "dc_payment_plans"(
+CREATE TABLE "dc_payment_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -49876,7 +49876,7 @@ CREATE INDEX "dc_payment_plans_tenant_id_customer_id_status_index" on "dc_paymen
   "customer_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "dc_batches"(
+CREATE TABLE "dc_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "channel" varchar not null,
@@ -49899,7 +49899,7 @@ CREATE INDEX "dc_batches_tenant_id_status_index" on "dc_batches"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "dc_cases"(
+CREATE TABLE "dc_cases"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -49928,7 +49928,7 @@ CREATE INDEX "dc_cases_tenant_id_customer_id_index" on "dc_cases"(
   "tenant_id",
   "customer_id"
 );
-CREATE TABLE IF NOT EXISTS "dc_notices"(
+CREATE TABLE "dc_notices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -49977,7 +49977,7 @@ CREATE INDEX "dc_notices_tenant_id_customer_id_status_index" on "dc_notices"(
 CREATE INDEX "dc_notices_pec_message_id_index" on "dc_notices"(
   "pec_message_id"
 );
-CREATE TABLE IF NOT EXISTS "dc_notice_lines"(
+CREATE TABLE "dc_notice_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "notice_id" varchar not null,
@@ -50006,7 +50006,7 @@ CREATE INDEX "dc_notice_lines_tenant_id_receivable_item_id_index" on "dc_notice_
   "tenant_id",
   "receivable_item_id"
 );
-CREATE TABLE IF NOT EXISTS "dc_pec_receipts"(
+CREATE TABLE "dc_pec_receipts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "notice_id" varchar not null,
@@ -50029,7 +50029,7 @@ CREATE INDEX "dc_pec_receipts_tenant_id_notice_id_index" on "dc_pec_receipts"(
   "tenant_id",
   "notice_id"
 );
-CREATE TABLE IF NOT EXISTS "dc_enforcement_offices"(
+CREATE TABLE "dc_enforcement_offices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -50053,7 +50053,7 @@ CREATE INDEX "dc_enforcement_offices_tenant_id_postal_code_from_index" on "dc_en
   "tenant_id",
   "postal_code_from"
 );
-CREATE TABLE IF NOT EXISTS "dc_dossiers"(
+CREATE TABLE "dc_dossiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -50091,7 +50091,7 @@ CREATE INDEX "dc_dossiers_tenant_id_customer_id_index" on "dc_dossiers"(
   "tenant_id",
   "customer_id"
 );
-CREATE TABLE IF NOT EXISTS "dc_events"(
+CREATE TABLE "dc_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -50119,7 +50119,7 @@ CREATE INDEX "dc_events_tenant_id_customer_id_occurred_at_index" on "dc_events"(
   "customer_id",
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "budget_settings"(
+CREATE TABLE "budget_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "amber_threshold_percent" numeric not null default '5',
@@ -50137,7 +50137,7 @@ CREATE TABLE IF NOT EXISTS "budget_settings"(
 CREATE UNIQUE INDEX "budget_settings_tenant_id_unique" on "budget_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "budget_spend_rules"(
+CREATE TABLE "budget_spend_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -50173,7 +50173,7 @@ CREATE INDEX "budget_spend_rules_cost_center_id_index" on "budget_spend_rules"(
 CREATE INDEX "budget_spend_rules_project_id_index" on "budget_spend_rules"(
   "project_id"
 );
-CREATE TABLE IF NOT EXISTS "budget_commitments"(
+CREATE TABLE "budget_commitments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "source_type" varchar not null,
@@ -50224,7 +50224,7 @@ CREATE INDEX "budget_commitments_cost_center_id_index" on "budget_commitments"(
 CREATE INDEX "budget_commitments_project_id_index" on "budget_commitments"(
   "project_id"
 );
-CREATE TABLE IF NOT EXISTS "budget_overrides"(
+CREATE TABLE "budget_overrides"(
   "id" varchar not null,
   "tenant_id" varchar,
   "scope" varchar not null default 'document',
@@ -50271,7 +50271,7 @@ CREATE INDEX "budget_overrides_cost_center_id_index" on "budget_overrides"(
 CREATE INDEX "budget_overrides_project_id_index" on "budget_overrides"(
   "project_id"
 );
-CREATE TABLE IF NOT EXISTS "budget_spend_checks"(
+CREATE TABLE "budget_spend_checks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "source_type" varchar not null,
@@ -50313,7 +50313,7 @@ CREATE INDEX "budget_spend_checks_source_id_index" on "budget_spend_checks"(
 CREATE INDEX "budget_spend_checks_cost_center_id_index" on "budget_spend_checks"(
   "cost_center_id"
 );
-CREATE TABLE IF NOT EXISTS "budget_actual_volumes"(
+CREATE TABLE "budget_actual_volumes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "account_id" varchar not null,
@@ -50344,7 +50344,7 @@ CREATE INDEX "budget_actual_volumes_cost_center_id_index" on "budget_actual_volu
 CREATE INDEX "budget_actual_volumes_project_id_index" on "budget_actual_volumes"(
   "project_id"
 );
-CREATE TABLE IF NOT EXISTS "budget_imports"(
+CREATE TABLE "budget_imports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "version_id" varchar not null,
@@ -50375,7 +50375,7 @@ CREATE INDEX "budget_imports_version_id_created_at_index" on "budget_imports"(
   "version_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "budget_audit_events"(
+CREATE TABLE "budget_audit_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subject_type" varchar not null,
@@ -50403,7 +50403,7 @@ CREATE INDEX "budget_audit_subject" on "budget_audit_events"(
 CREATE INDEX "budget_audit_events_subject_id_index" on "budget_audit_events"(
   "subject_id"
 );
-CREATE TABLE IF NOT EXISTS "gdt_delivery_points"(
+CREATE TABLE "gdt_delivery_points"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -50435,7 +50435,7 @@ CREATE INDEX "gdt_delivery_points_tenant_id_code_index" on "gdt_delivery_points"
 CREATE INDEX "gdt_delivery_points_tenant_id_index" on "gdt_delivery_points"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gdt_contracts"(
+CREATE TABLE "gdt_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -50483,7 +50483,7 @@ CREATE INDEX "gdt_contracts_tenant_id_code_index" on "gdt_contracts"(
   "code"
 );
 CREATE INDEX "gdt_contracts_tenant_id_index" on "gdt_contracts"("tenant_id");
-CREATE TABLE IF NOT EXISTS "gdt_scales"(
+CREATE TABLE "gdt_scales"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_id" varchar not null,
@@ -50517,7 +50517,7 @@ CREATE INDEX "gdt_scales_tenant_id_contract_id_index" on "gdt_scales"(
   "contract_id"
 );
 CREATE INDEX "gdt_scales_tenant_id_index" on "gdt_scales"("tenant_id");
-CREATE TABLE IF NOT EXISTS "gdt_scale_tiers"(
+CREATE TABLE "gdt_scale_tiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "scale_id" varchar not null,
@@ -50543,7 +50543,7 @@ CREATE INDEX "gdt_scale_tiers_scale_id_threshold_index" on "gdt_scale_tiers"(
 CREATE INDEX "gdt_scale_tiers_tenant_id_index" on "gdt_scale_tiers"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gdt_promotions"(
+CREATE TABLE "gdt_promotions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_id" varchar not null,
@@ -50585,7 +50585,7 @@ CREATE INDEX "gdt_promotions_tenant_id_starts_on_ends_on_index" on "gdt_promotio
   "ends_on"
 );
 CREATE INDEX "gdt_promotions_tenant_id_index" on "gdt_promotions"("tenant_id");
-CREATE TABLE IF NOT EXISTS "gdt_sell_out_reports"(
+CREATE TABLE "gdt_sell_out_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_id" varchar not null,
@@ -50624,7 +50624,7 @@ CREATE INDEX "gdt_sell_out_reports_tenant_id_index" on "gdt_sell_out_reports"(
 CREATE INDEX "gdt_sell_out_reports_product_id_index" on "gdt_sell_out_reports"(
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "gdt_invoice_delivery_points"(
+CREATE TABLE "gdt_invoice_delivery_points"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar not null,
@@ -50649,7 +50649,7 @@ CREATE INDEX "gdt_invoice_delivery_points_invoice_id_index" on "gdt_invoice_deli
 CREATE INDEX "gdt_invoice_delivery_points_tenant_id_index" on "gdt_invoice_delivery_points"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "gdt_accrual_runs"(
+CREATE TABLE "gdt_accrual_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "period_key" varchar not null,
@@ -50684,7 +50684,7 @@ CREATE INDEX "gdt_accrual_runs_tenant_id_index" on "gdt_accrual_runs"(
 CREATE UNIQUE INDEX "gdt_accrual_runs_unique_key_unique" on "gdt_accrual_runs"(
   "unique_key"
 );
-CREATE TABLE IF NOT EXISTS "gdt_accrual_lines"(
+CREATE TABLE "gdt_accrual_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -50726,7 +50726,7 @@ CREATE INDEX "gdt_accrual_lines_tenant_id_index" on "gdt_accrual_lines"(
 CREATE INDEX "gdt_accrual_lines_settlement_line_id_index" on "gdt_accrual_lines"(
   "settlement_line_id"
 );
-CREATE TABLE IF NOT EXISTS "gdt_settlements"(
+CREATE TABLE "gdt_settlements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_id" varchar not null,
@@ -50779,7 +50779,7 @@ CREATE INDEX "gdt_settlements_tenant_id_index" on "gdt_settlements"(
 CREATE INDEX "gdt_settlements_credit_note_id_index" on "gdt_settlements"(
   "credit_note_id"
 );
-CREATE TABLE IF NOT EXISTS "gdt_settlement_lines"(
+CREATE TABLE "gdt_settlement_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "settlement_id" varchar not null,
@@ -50816,7 +50816,7 @@ CREATE INDEX "gdt_settlement_lines_tenant_id_source_type_source_id_index" on "gd
 CREATE INDEX "gdt_settlement_lines_tenant_id_index" on "gdt_settlement_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ic_group_settings"(
+CREATE TABLE "ic_group_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar not null,
@@ -50840,7 +50840,7 @@ CREATE UNIQUE INDEX "ic_group_settings_group_uq" on "ic_group_settings"(
   "tenant_id",
   "group_id"
 );
-CREATE TABLE IF NOT EXISTS "ic_party_links"(
+CREATE TABLE "ic_party_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar not null,
@@ -50868,7 +50868,7 @@ CREATE INDEX "ic_party_links_contact_idx" on "ic_party_links"(
   "contact_id"
 );
 CREATE INDEX "ic_party_links_group_id_index" on "ic_party_links"("group_id");
-CREATE TABLE IF NOT EXISTS "ic_transaction_links"(
+CREATE TABLE "ic_transaction_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar not null,
@@ -50921,7 +50921,7 @@ CREATE INDEX "ic_tx_links_mirror_idx" on "ic_transaction_links"(
 CREATE INDEX "ic_transaction_links_pair_id_index" on "ic_transaction_links"(
   "pair_id"
 );
-CREATE TABLE IF NOT EXISTS "ic_sync_events"(
+CREATE TABLE "ic_sync_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar not null,
@@ -50945,7 +50945,7 @@ CREATE INDEX "ic_sync_events_group_id_index" on "ic_sync_events"("group_id");
 CREATE INDEX "ic_sync_events_transaction_id_index" on "ic_sync_events"(
   "transaction_id"
 );
-CREATE TABLE IF NOT EXISTS "ic_netting_runs"(
+CREATE TABLE "ic_netting_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar not null,
@@ -50977,7 +50977,7 @@ CREATE INDEX "ic_netting_runs_status_idx" on "ic_netting_runs"(
   "status"
 );
 CREATE INDEX "ic_netting_runs_group_id_index" on "ic_netting_runs"("group_id");
-CREATE TABLE IF NOT EXISTS "ic_netting_items"(
+CREATE TABLE "ic_netting_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "netting_run_id" varchar not null,
@@ -51001,7 +51001,7 @@ CREATE TABLE IF NOT EXISTS "ic_netting_items"(
 CREATE INDEX "ic_netting_items_netting_run_id_index" on "ic_netting_items"(
   "netting_run_id"
 );
-CREATE TABLE IF NOT EXISTS "ic_reconciliation_batches"(
+CREATE TABLE "ic_reconciliation_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar not null,
@@ -51020,7 +51020,7 @@ CREATE TABLE IF NOT EXISTS "ic_reconciliation_batches"(
 CREATE INDEX "ic_reconciliation_batches_group_id_index" on "ic_reconciliation_batches"(
   "group_id"
 );
-CREATE TABLE IF NOT EXISTS "ic_reconciliation_items"(
+CREATE TABLE "ic_reconciliation_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "batch_id" varchar not null,
@@ -51069,7 +51069,7 @@ CREATE INDEX "ic_recon_items_anomaly_idx" on "ic_reconciliation_items"(
 CREATE INDEX "ic_reconciliation_items_batch_id_index" on "ic_reconciliation_items"(
   "batch_id"
 );
-CREATE TABLE IF NOT EXISTS "ic_period_rates"(
+CREATE TABLE "ic_period_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_id" varchar,
@@ -51096,7 +51096,7 @@ CREATE UNIQUE INDEX "ic_period_rates_uq" on "ic_period_rates"(
   "period_end"
 );
 CREATE INDEX "ic_period_rates_group_id_index" on "ic_period_rates"("group_id");
-CREATE TABLE IF NOT EXISTS "ic_run_workflows"(
+CREATE TABLE "ic_run_workflows"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -51115,7 +51115,7 @@ CREATE UNIQUE INDEX "ic_run_workflows_run_uq" on "ic_run_workflows"(
   "tenant_id",
   "run_id"
 );
-CREATE TABLE IF NOT EXISTS "ic_run_workflow_events"(
+CREATE TABLE "ic_run_workflow_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -51136,7 +51136,7 @@ CREATE TABLE IF NOT EXISTS "ic_run_workflow_events"(
 CREATE INDEX "ic_run_workflow_events_run_id_index" on "ic_run_workflow_events"(
   "run_id"
 );
-CREATE TABLE IF NOT EXISTS "ic_consolidation_packages"(
+CREATE TABLE "ic_consolidation_packages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -51156,7 +51156,7 @@ CREATE TABLE IF NOT EXISTS "ic_consolidation_packages"(
 CREATE INDEX "ic_consolidation_packages_run_id_index" on "ic_consolidation_packages"(
   "run_id"
 );
-CREATE TABLE IF NOT EXISTS "ic_manual_adjustments"(
+CREATE TABLE "ic_manual_adjustments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -51177,7 +51177,7 @@ CREATE TABLE IF NOT EXISTS "ic_manual_adjustments"(
 CREATE INDEX "ic_manual_adjustments_run_id_index" on "ic_manual_adjustments"(
   "run_id"
 );
-CREATE TABLE IF NOT EXISTS "tnd_notices"(
+CREATE TABLE "tnd_notices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "title" varchar not null,
@@ -51228,7 +51228,7 @@ CREATE INDEX "tnd_notices_tenant_id_submission_peremptory_deadline_at_index" on 
   "tenant_id",
   "submission_peremptory_deadline_at"
 );
-CREATE TABLE IF NOT EXISTS "tnd_vault_documents"(
+CREATE TABLE "tnd_vault_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "doc_type" varchar not null,
@@ -51266,7 +51266,7 @@ CREATE INDEX "tnd_vault_documents_tenant_id_verification_status_expiry_date_inde
   "verification_status",
   "expiry_date"
 );
-CREATE TABLE IF NOT EXISTS "tnd_participations"(
+CREATE TABLE "tnd_participations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "tender_id" varchar not null,
@@ -51316,7 +51316,7 @@ CREATE INDEX "tnd_participations_tenant_id_tender_id_index" on "tnd_participatio
   "tenant_id",
   "tender_id"
 );
-CREATE TABLE IF NOT EXISTS "tnd_competitor_benchmarks"(
+CREATE TABLE "tnd_competitor_benchmarks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "tender_id" varchar,
@@ -51351,7 +51351,7 @@ CREATE INDEX "tnd_competitor_benchmarks_tenant_id_cpv_code_index" on "tnd_compet
   "tenant_id",
   "cpv_code"
 );
-CREATE TABLE IF NOT EXISTS "tnd_alerts"(
+CREATE TABLE "tnd_alerts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subject_type" varchar not null,
@@ -51384,7 +51384,7 @@ CREATE INDEX "tnd_alerts_tenant_id_acknowledged_at_index" on "tnd_alerts"(
   "tenant_id",
   "acknowledged_at"
 );
-CREATE TABLE IF NOT EXISTS "ptr_fleet_vehicles"(
+CREATE TABLE "ptr_fleet_vehicles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "license_plate" varchar not null,
@@ -51413,7 +51413,7 @@ CREATE UNIQUE INDEX "ptr_fleet_vehicles_tenant_id_license_plate_unique" on "ptr_
 CREATE INDEX "ptr_fleet_vehicles_tenant_id_index" on "ptr_fleet_vehicles"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ptr_driver_compliance_states"(
+CREATE TABLE "ptr_driver_compliance_states"(
   "id" varchar not null,
   "tenant_id" varchar,
   "driver_employee_id" varchar not null,
@@ -51454,7 +51454,7 @@ CREATE UNIQUE INDEX "ptr_driver_compliance_states_tenant_id_driver_employee_id_u
 CREATE INDEX "ptr_driver_compliance_states_tenant_id_index" on "ptr_driver_compliance_states"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ptr_ddd_archives"(
+CREATE TABLE "ptr_ddd_archives"(
   "id" varchar not null,
   "tenant_id" varchar,
   "driver_employee_id" varchar,
@@ -51491,7 +51491,7 @@ CREATE INDEX "ptr_ddd_archives_tenant_id_driver_employee_id_index" on "ptr_ddd_a
 CREATE INDEX "ptr_ddd_archives_tenant_id_index" on "ptr_ddd_archives"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ptr_driver_tachograph_events"(
+CREATE TABLE "ptr_driver_tachograph_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "driver_employee_id" varchar not null,
@@ -51522,7 +51522,7 @@ CREATE INDEX "ptr_driver_tachograph_events_tenant_id_driver_employee_id_event_da
 CREATE INDEX "ptr_driver_tachograph_events_tenant_id_index" on "ptr_driver_tachograph_events"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ptr_hotel_concierge_contracts"(
+CREATE TABLE "ptr_hotel_concierge_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -51552,7 +51552,7 @@ CREATE UNIQUE INDEX "ptr_hotel_concierge_contracts_tenant_id_code_unique" on "pt
 CREATE INDEX "ptr_hotel_concierge_contracts_tenant_id_index" on "ptr_hotel_concierge_contracts"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ptr_school_bus_contracts"(
+CREATE TABLE "ptr_school_bus_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -51581,7 +51581,7 @@ CREATE UNIQUE INDEX "ptr_school_bus_contracts_tenant_id_code_unique" on "ptr_sch
 CREATE INDEX "ptr_school_bus_contracts_tenant_id_index" on "ptr_school_bus_contracts"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ptr_school_bus_billings"(
+CREATE TABLE "ptr_school_bus_billings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "school_contract_id" varchar not null,
@@ -51605,7 +51605,7 @@ CREATE UNIQUE INDEX "ptr_school_bus_billings_school_contract_id_period_unique" o
 CREATE INDEX "ptr_school_bus_billings_tenant_id_index" on "ptr_school_bus_billings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ptr_bookings"(
+CREATE TABLE "ptr_bookings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "booking_code" varchar not null,
@@ -51697,7 +51697,7 @@ CREATE INDEX "ptr_bookings_tenant_id_assigned_vehicle_id_index" on "ptr_bookings
   "assigned_vehicle_id"
 );
 CREATE INDEX "ptr_bookings_tenant_id_index" on "ptr_bookings"("tenant_id");
-CREATE TABLE IF NOT EXISTS "ptr_service_sheets"(
+CREATE TABLE "ptr_service_sheets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sheet_year" integer not null,
@@ -51744,7 +51744,7 @@ CREATE INDEX "ptr_service_sheets_tenant_id_booking_id_index" on "ptr_service_she
 CREATE INDEX "ptr_service_sheets_tenant_id_index" on "ptr_service_sheets"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ilr_roll_cages"(
+CREATE TABLE "ilr_roll_cages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "barcode" varchar not null,
@@ -51773,7 +51773,7 @@ CREATE INDEX "ilr_roll_cages_tenant_id_holder_contact_id_index" on "ilr_roll_cag
   "holder_contact_id"
 );
 CREATE INDEX "ilr_roll_cages_tenant_id_index" on "ilr_roll_cages"("tenant_id");
-CREATE TABLE IF NOT EXISTS "ilr_garments"(
+CREATE TABLE "ilr_garments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "epc_uid_rfid_hex" varchar not null,
@@ -51824,7 +51824,7 @@ CREATE INDEX "ilr_garments_tenant_id_assigned_locker_code_index" on "ilr_garment
   "assigned_locker_code"
 );
 CREATE INDEX "ilr_garments_tenant_id_index" on "ilr_garments"("tenant_id");
-CREATE TABLE IF NOT EXISTS "ilr_par_contracts"(
+CREATE TABLE "ilr_par_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -51863,7 +51863,7 @@ CREATE INDEX "ilr_par_contracts_tenant_id_customer_id_is_active_index" on "ilr_p
 CREATE INDEX "ilr_par_contracts_tenant_id_index" on "ilr_par_contracts"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ilr_par_contract_lines"(
+CREATE TABLE "ilr_par_contract_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_id" varchar not null,
@@ -51896,7 +51896,7 @@ CREATE UNIQUE INDEX "ilr_par_contract_lines_contract_id_article_type_unique" on 
 CREATE INDEX "ilr_par_contract_lines_tenant_id_index" on "ilr_par_contract_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ilr_scan_sessions"(
+CREATE TABLE "ilr_scan_sessions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "external_scan_id" varchar,
@@ -51942,7 +51942,7 @@ CREATE INDEX "ilr_scan_sessions_customer_idx" on "ilr_scan_sessions"(
 CREATE INDEX "ilr_scan_sessions_tenant_id_index" on "ilr_scan_sessions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ilr_garment_events"(
+CREATE TABLE "ilr_garment_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "garment_id" varchar not null,
@@ -51981,7 +51981,7 @@ CREATE INDEX "ilr_garment_events_billing_idx" on "ilr_garment_events"(
 CREATE INDEX "ilr_garment_events_tenant_id_index" on "ilr_garment_events"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ilr_wash_programs"(
+CREATE TABLE "ilr_wash_programs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -52009,7 +52009,7 @@ CREATE UNIQUE INDEX "ilr_wash_programs_tenant_id_code_unique" on "ilr_wash_progr
 CREATE INDEX "ilr_wash_programs_tenant_id_index" on "ilr_wash_programs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ilr_wash_batches"(
+CREATE TABLE "ilr_wash_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "batch_code" varchar not null,
@@ -52051,7 +52051,7 @@ CREATE INDEX "ilr_wash_batches_tenant_id_rabc_control_status_index" on "ilr_wash
 CREATE INDEX "ilr_wash_batches_tenant_id_index" on "ilr_wash_batches"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ilr_wash_batch_sessions"(
+CREATE TABLE "ilr_wash_batch_sessions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "wash_batch_id" varchar not null,
@@ -52074,7 +52074,7 @@ CREATE UNIQUE INDEX "ilr_wash_batch_sessions_wash_batch_id_scan_session_id_uniqu
 CREATE INDEX "ilr_wash_batch_sessions_tenant_id_index" on "ilr_wash_batch_sessions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ilr_wash_batch_garments"(
+CREATE TABLE "ilr_wash_batch_garments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "wash_batch_id" varchar not null,
@@ -52097,7 +52097,7 @@ CREATE UNIQUE INDEX "ilr_wash_batch_garments_wash_batch_id_garment_id_unique" on
 CREATE INDEX "ilr_wash_batch_garments_tenant_id_index" on "ilr_wash_batch_garments"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ilr_billing_runs"(
+CREATE TABLE "ilr_billing_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_id" varchar not null,
@@ -52145,7 +52145,7 @@ CREATE INDEX "ilr_billing_runs_tenant_id_customer_id_index" on "ilr_billing_runs
 CREATE INDEX "ilr_billing_runs_tenant_id_index" on "ilr_billing_runs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ilr_billing_run_lines"(
+CREATE TABLE "ilr_billing_run_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "billing_run_id" varchar not null,
@@ -52174,7 +52174,7 @@ CREATE INDEX "ilr_billing_run_lines_billing_run_id_position_index" on "ilr_billi
 CREATE INDEX "ilr_billing_run_lines_tenant_id_index" on "ilr_billing_run_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sfs_line_definitions"(
+CREATE TABLE "sfs_line_definitions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -52211,7 +52211,7 @@ CREATE INDEX "sfs_line_definitions_family_statement_index" on "sfs_line_definiti
 CREATE INDEX "sfs_line_definitions_tenant_id_index" on "sfs_line_definitions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sfs_account_mappings"(
+CREATE TABLE "sfs_account_mappings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "family" varchar not null,
@@ -52242,7 +52242,7 @@ CREATE INDEX "sfs_account_mappings_family_code_prefix_index" on "sfs_account_map
 CREATE INDEX "sfs_account_mappings_tenant_id_index" on "sfs_account_mappings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sfs_text_templates"(
+CREATE TABLE "sfs_text_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "template_key" varchar not null,
@@ -52271,7 +52271,7 @@ CREATE INDEX "sfs_text_templates_kind_family_index" on "sfs_text_templates"(
 CREATE INDEX "sfs_text_templates_tenant_id_index" on "sfs_text_templates"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sfs_ratio_definitions"(
+CREATE TABLE "sfs_ratio_definitions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -52301,7 +52301,7 @@ CREATE UNIQUE INDEX "sfs_ratio_definitions_tenant_id_code_unique" on "sfs_ratio_
 CREATE INDEX "sfs_ratio_definitions_tenant_id_index" on "sfs_ratio_definitions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sfs_dossiers"(
+CREATE TABLE "sfs_dossiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fiscal_year_id" varchar not null,
@@ -52349,7 +52349,7 @@ CREATE INDEX "sfs_dossiers_tenant_id_status_index" on "sfs_dossiers"(
   "status"
 );
 CREATE INDEX "sfs_dossiers_tenant_id_index" on "sfs_dossiers"("tenant_id");
-CREATE TABLE IF NOT EXISTS "sfs_dossier_lines"(
+CREATE TABLE "sfs_dossier_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -52381,7 +52381,7 @@ CREATE UNIQUE INDEX "sfs_dossier_lines_dossier_id_statement_line_code_unique" on
 CREATE INDEX "sfs_dossier_lines_tenant_id_index" on "sfs_dossier_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sfs_notes_workspaces"(
+CREATE TABLE "sfs_notes_workspaces"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -52406,7 +52406,7 @@ CREATE UNIQUE INDEX "sfs_notes_workspaces_dossier_id_unique" on "sfs_notes_works
 CREATE INDEX "sfs_notes_workspaces_tenant_id_index" on "sfs_notes_workspaces"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sfs_deposit_packages"(
+CREATE TABLE "sfs_deposit_packages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -52435,7 +52435,7 @@ CREATE UNIQUE INDEX "sfs_deposit_packages_dossier_id_unique" on "sfs_deposit_pac
 CREATE INDEX "sfs_deposit_packages_tenant_id_index" on "sfs_deposit_packages"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sfs_artifacts"(
+CREATE TABLE "sfs_artifacts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -52463,7 +52463,7 @@ CREATE INDEX "sfs_artifacts_dossier_id_kind_index" on "sfs_artifacts"(
   "kind"
 );
 CREATE INDEX "sfs_artifacts_tenant_id_index" on "sfs_artifacts"("tenant_id");
-CREATE TABLE IF NOT EXISTS "sales_partner_conventions"(
+CREATE TABLE "sales_partner_conventions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -52526,7 +52526,7 @@ CREATE INDEX "sales_partner_conventions_tenant_id_index" on "sales_partner_conve
 CREATE UNIQUE INDEX "sales_partner_conventions_slug_unique" on "sales_partner_conventions"(
   "slug"
 );
-CREATE TABLE IF NOT EXISTS "sales_convention_discount_rules"(
+CREATE TABLE "sales_convention_discount_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "convention_id" varchar not null,
@@ -52557,7 +52557,7 @@ CREATE INDEX "sales_convention_discount_rules_convention_id_priority_index" on "
 CREATE INDEX "sales_convention_discount_rules_tenant_id_index" on "sales_convention_discount_rules"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sales_convention_enrollments"(
+CREATE TABLE "sales_convention_enrollments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "convention_id" varchar not null,
@@ -52610,7 +52610,7 @@ CREATE INDEX "sales_convention_enrollments_tenant_id_index" on "sales_convention
 CREATE UNIQUE INDEX "sales_convention_enrollments_wallet_pass_id_unique" on "sales_convention_enrollments"(
   "wallet_pass_id"
 );
-CREATE TABLE IF NOT EXISTS "sales_convention_allowed_hashes"(
+CREATE TABLE "sales_convention_allowed_hashes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "convention_id" varchar not null,
@@ -52639,7 +52639,7 @@ CREATE INDEX "sales_convention_allowed_hashes_identifier_sha256_index" on "sales
 CREATE INDEX "sales_convention_allowed_hashes_tenant_id_index" on "sales_convention_allowed_hashes"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sales_convention_otp_challenges"(
+CREATE TABLE "sales_convention_otp_challenges"(
   "id" varchar not null,
   "tenant_id" varchar,
   "convention_id" varchar not null,
@@ -52665,7 +52665,7 @@ CREATE INDEX "sales_convention_otp_challenges_convention_id_email_index" on "sal
 CREATE INDEX "sales_convention_otp_challenges_tenant_id_index" on "sales_convention_otp_challenges"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sales_convention_split_billings"(
+CREATE TABLE "sales_convention_split_billings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "convention_id" varchar not null,
@@ -52708,7 +52708,7 @@ CREATE INDEX "sales_conv_split_billing_idx" on "sales_convention_split_billings"
 CREATE INDEX "sales_convention_split_billings_tenant_id_index" on "sales_convention_split_billings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "pos_welfare_voucher_redemptions"(
+CREATE TABLE "pos_welfare_voucher_redemptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "source_document_type" varchar not null,
@@ -52757,7 +52757,7 @@ CREATE INDEX "pos_welfare_voucher_redemptions_voucher_barcode_hash_index" on "po
 CREATE INDEX "pos_welfare_voucher_redemptions_settlement_batch_reference_index" on "pos_welfare_voucher_redemptions"(
   "settlement_batch_reference"
 );
-CREATE TABLE IF NOT EXISTS "customer_returns"(
+CREATE TABLE "customer_returns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rma_id" varchar,
@@ -52839,7 +52839,7 @@ CREATE INDEX "customer_returns_sales_order_id_index" on "customer_returns"(
 CREATE INDEX "customer_returns_credit_note_id_index" on "customer_returns"(
   "credit_note_id"
 );
-CREATE TABLE IF NOT EXISTS "customer_return_lines"(
+CREATE TABLE "customer_return_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_return_id" varchar not null,
@@ -52894,7 +52894,7 @@ CREATE INDEX "customer_return_lines_sales_order_item_id_index" on "customer_retu
 CREATE INDEX "customer_return_lines_product_id_index" on "customer_return_lines"(
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "advance_replacements"(
+CREATE TABLE "advance_replacements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "replacement_number" varchar not null,
@@ -52969,7 +52969,7 @@ CREATE INDEX "advance_replacements_refurbished_item_id_index" on "advance_replac
 CREATE INDEX "advance_replacements_penalty_invoice_id_index" on "advance_replacements"(
   "penalty_invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "return_grading_inspections"(
+CREATE TABLE "return_grading_inspections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "inspection_number" varchar not null,
@@ -53038,7 +53038,7 @@ CREATE INDEX "return_grading_inspections_product_id_index" on "return_grading_in
 CREATE INDEX "return_grading_inspections_refurbished_item_id_index" on "return_grading_inspections"(
   "refurbished_item_id"
 );
-CREATE TABLE IF NOT EXISTS "refurbished_items"(
+CREATE TABLE "refurbished_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "refurbished_sku" varchar not null,
@@ -53099,7 +53099,7 @@ CREATE INDEX "refurbished_items_customer_return_id_index" on "refurbished_items"
   "customer_return_id"
 );
 CREATE INDEX "refurbished_items_rma_id_index" on "refurbished_items"("rma_id");
-CREATE TABLE IF NOT EXISTS "van_warehouses"(
+CREATE TABLE "van_warehouses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar,
@@ -53164,7 +53164,7 @@ CREATE INDEX "van_warehouses_driver_user_id_index" on "van_warehouses"(
 CREATE INDEX "van_warehouses_depot_warehouse_id_index" on "van_warehouses"(
   "depot_warehouse_id"
 );
-CREATE TABLE IF NOT EXISTS "van_load_manifests"(
+CREATE TABLE "van_load_manifests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "van_warehouse_id" varchar not null,
@@ -53220,7 +53220,7 @@ CREATE INDEX "van_load_manifests_tenant_id_index" on "van_load_manifests"(
 CREATE INDEX "van_load_manifests_global_ddt_id_index" on "van_load_manifests"(
   "global_ddt_id"
 );
-CREATE TABLE IF NOT EXISTS "field_route_plans"(
+CREATE TABLE "field_route_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "van_warehouse_id" varchar not null,
@@ -53269,7 +53269,7 @@ CREATE INDEX "field_route_plans_tenant_id_index" on "field_route_plans"(
 CREATE INDEX "field_route_plans_van_load_manifest_id_index" on "field_route_plans"(
   "van_load_manifest_id"
 );
-CREATE TABLE IF NOT EXISTS "van_visit_outcomes"(
+CREATE TABLE "van_visit_outcomes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "field_route_plan_id" varchar not null,
@@ -53365,7 +53365,7 @@ CREATE INDEX "van_visit_outcomes_delivery_note_id_index" on "van_visit_outcomes"
 CREATE INDEX "van_visit_outcomes_sales_order_id_index" on "van_visit_outcomes"(
   "sales_order_id"
 );
-CREATE TABLE IF NOT EXISTS "van_eod_settlements"(
+CREATE TABLE "van_eod_settlements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "van_warehouse_id" varchar not null,
@@ -53432,7 +53432,7 @@ CREATE INDEX "van_eod_settlements_van_load_manifest_id_index" on "van_eod_settle
 CREATE INDEX "van_eod_settlements_field_route_plan_id_index" on "van_eod_settlements"(
   "field_route_plan_id"
 );
-CREATE TABLE IF NOT EXISTS "survey_templates"(
+CREATE TABLE "survey_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -53473,7 +53473,7 @@ CREATE INDEX "survey_templates_tenant_id_trigger_event_is_active_index" on "surv
 CREATE INDEX "survey_templates_tenant_id_index" on "survey_templates"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "survey_dispatches"(
+CREATE TABLE "survey_dispatches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "survey_template_id" varchar not null,
@@ -53524,7 +53524,7 @@ CREATE INDEX "survey_dispatches_status_index" on "survey_dispatches"("status");
 CREATE INDEX "survey_dispatches_scheduled_for_index" on "survey_dispatches"(
   "scheduled_for"
 );
-CREATE TABLE IF NOT EXISTS "survey_responses"(
+CREATE TABLE "survey_responses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "survey_dispatch_id" varchar not null,
@@ -53591,7 +53591,7 @@ CREATE INDEX "survey_responses_product_line_code_index" on "survey_responses"(
 CREATE INDEX "survey_responses_branch_code_index" on "survey_responses"(
   "branch_code"
 );
-CREATE TABLE IF NOT EXISTS "detractor_recovery_cases"(
+CREATE TABLE "detractor_recovery_cases"(
   "id" varchar not null,
   "tenant_id" varchar,
   "survey_response_id" varchar not null,
@@ -53645,7 +53645,7 @@ CREATE INDEX "detractor_recovery_cases_status_index" on "detractor_recovery_case
 CREATE INDEX "detractor_recovery_cases_sla_due_at_index" on "detractor_recovery_cases"(
   "sla_due_at"
 );
-CREATE TABLE IF NOT EXISTS "iso_9001_satisfaction_reports"(
+CREATE TABLE "iso_9001_satisfaction_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "title" varchar not null,
@@ -53674,7 +53674,7 @@ CREATE INDEX "iso_9001_satisfaction_reports_tenant_id_period_from_period_to_inde
 CREATE INDEX "iso_9001_satisfaction_reports_tenant_id_index" on "iso_9001_satisfaction_reports"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "survey_opt_outs"(
+CREATE TABLE "survey_opt_outs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -53699,7 +53699,7 @@ CREATE INDEX "survey_opt_outs_tenant_id_index" on "survey_opt_outs"(
 CREATE INDEX "survey_opt_outs_customer_id_index" on "survey_opt_outs"(
   "customer_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_stores"(
+CREATE TABLE "frn_stores"(
   "id" varchar not null,
   "tenant_id" varchar,
   "franchisee_tenant_id" varchar,
@@ -53741,7 +53741,7 @@ CREATE INDEX "frn_stores_area_manager_user_id_index" on "frn_stores"(
   "area_manager_user_id"
 );
 CREATE UNIQUE INDEX "frn_stores_link_code_unique" on "frn_stores"("link_code");
-CREATE TABLE IF NOT EXISTS "frn_formulas"(
+CREATE TABLE "frn_formulas"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -53772,7 +53772,7 @@ CREATE UNIQUE INDEX "frn_formulas_tenant_id_code_unique" on "frn_formulas"(
   "code"
 );
 CREATE INDEX "frn_formulas_tenant_id_index" on "frn_formulas"("tenant_id");
-CREATE TABLE IF NOT EXISTS "frn_agreements"(
+CREATE TABLE "frn_agreements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "store_id" varchar not null,
@@ -53828,7 +53828,7 @@ CREATE INDEX "frn_agreements_store_id_index" on "frn_agreements"("store_id");
 CREATE INDEX "frn_agreements_formula_id_index" on "frn_agreements"(
   "formula_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_entry_fee_deferrals"(
+CREATE TABLE "frn_entry_fee_deferrals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_id" varchar not null,
@@ -53855,7 +53855,7 @@ CREATE INDEX "frn_entry_fee_deferrals_tenant_id_index" on "frn_entry_fee_deferra
 CREATE INDEX "frn_entry_fee_deferrals_agreement_id_index" on "frn_entry_fee_deferrals"(
   "agreement_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_purchase_records"(
+CREATE TABLE "frn_purchase_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "store_id" varchar not null,
@@ -53883,7 +53883,7 @@ CREATE INDEX "frn_purchase_records_tenant_id_index" on "frn_purchase_records"(
 CREATE INDEX "frn_purchase_records_store_id_index" on "frn_purchase_records"(
   "store_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_sell_out_reports"(
+CREATE TABLE "frn_sell_out_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "store_id" varchar not null,
@@ -53923,7 +53923,7 @@ CREATE INDEX "frn_sell_out_reports_tenant_id_index" on "frn_sell_out_reports"(
 CREATE INDEX "frn_sell_out_reports_store_id_index" on "frn_sell_out_reports"(
   "store_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_royalty_runs"(
+CREATE TABLE "frn_royalty_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "period" varchar not null,
@@ -53953,7 +53953,7 @@ CREATE UNIQUE INDEX "frn_royalty_runs_tenant_id_period_unique" on "frn_royalty_r
 CREATE INDEX "frn_royalty_runs_tenant_id_index" on "frn_royalty_runs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_royalty_statements"(
+CREATE TABLE "frn_royalty_statements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -54006,7 +54006,7 @@ CREATE INDEX "frn_royalty_statements_store_id_index" on "frn_royalty_statements"
 CREATE INDEX "frn_royalty_statements_invoice_id_index" on "frn_royalty_statements"(
   "invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_loyalty_transactions"(
+CREATE TABLE "frn_loyalty_transactions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "store_id" varchar not null,
@@ -54045,7 +54045,7 @@ CREATE INDEX "frn_loyalty_transactions_earned_store_id_index" on "frn_loyalty_tr
 CREATE INDEX "frn_loyalty_transactions_settled_run_id_index" on "frn_loyalty_transactions"(
   "settled_run_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_catalog_pushes"(
+CREATE TABLE "frn_catalog_pushes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "push_type" varchar not null,
@@ -54072,7 +54072,7 @@ CREATE INDEX "frn_catalog_pushes_tenant_id_status_index" on "frn_catalog_pushes"
 CREATE INDEX "frn_catalog_pushes_tenant_id_index" on "frn_catalog_pushes"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_catalog_push_targets"(
+CREATE TABLE "frn_catalog_push_targets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "push_id" varchar not null,
@@ -54107,7 +54107,7 @@ CREATE INDEX "frn_catalog_push_targets_push_id_index" on "frn_catalog_push_targe
 CREATE INDEX "frn_catalog_push_targets_store_id_index" on "frn_catalog_push_targets"(
   "store_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_audit_templates"(
+CREATE TABLE "frn_audit_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -54131,7 +54131,7 @@ CREATE UNIQUE INDEX "frn_audit_templates_tenant_id_code_unique" on "frn_audit_te
 CREATE INDEX "frn_audit_templates_tenant_id_index" on "frn_audit_templates"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_audits"(
+CREATE TABLE "frn_audits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "store_id" varchar not null,
@@ -54166,7 +54166,7 @@ CREATE INDEX "frn_audits_tenant_id_index" on "frn_audits"("tenant_id");
 CREATE INDEX "frn_audits_store_id_index" on "frn_audits"("store_id");
 CREATE INDEX "frn_audits_template_id_index" on "frn_audits"("template_id");
 CREATE INDEX "frn_audits_auditor_id_index" on "frn_audits"("auditor_id");
-CREATE TABLE IF NOT EXISTS "frn_audit_actions"(
+CREATE TABLE "frn_audit_actions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "audit_id" varchar not null,
@@ -54197,7 +54197,7 @@ CREATE INDEX "frn_audit_actions_audit_id_index" on "frn_audit_actions"(
 CREATE INDEX "frn_audit_actions_store_id_index" on "frn_audit_actions"(
   "store_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_benchmark_dimensions"(
+CREATE TABLE "frn_benchmark_dimensions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -54222,7 +54222,7 @@ CREATE UNIQUE INDEX "frn_benchmark_dimensions_tenant_id_code_unique" on "frn_ben
 CREATE INDEX "frn_benchmark_dimensions_tenant_id_index" on "frn_benchmark_dimensions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_benchmark_snapshots"(
+CREATE TABLE "frn_benchmark_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "store_id" varchar not null,
@@ -54249,7 +54249,7 @@ CREATE INDEX "frn_benchmark_snapshots_tenant_id_index" on "frn_benchmark_snapsho
 CREATE INDEX "frn_benchmark_snapshots_store_id_index" on "frn_benchmark_snapshots"(
   "store_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_benchmark_network_stats"(
+CREATE TABLE "frn_benchmark_network_stats"(
   "id" varchar not null,
   "tenant_id" varchar,
   "period" varchar not null,
@@ -54277,7 +54277,7 @@ CREATE UNIQUE INDEX "frn_bench_stats_unique" on "frn_benchmark_network_stats"(
 CREATE INDEX "frn_benchmark_network_stats_tenant_id_index" on "frn_benchmark_network_stats"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "frn_collection_batches"(
+CREATE TABLE "frn_collection_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -54328,7 +54328,7 @@ CREATE INDEX "exchange_rates_lookup_index" on "exchange_rates"(
   "rate_type",
   "effective_date"
 );
-CREATE TABLE IF NOT EXISTS "exchange_rate_sync_runs"(
+CREATE TABLE "exchange_rate_sync_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "provider" varchar not null,
@@ -54361,7 +54361,7 @@ CREATE INDEX "exchange_rate_sync_runs_tenant_id_created_at_index" on "exchange_r
 CREATE INDEX "exchange_rate_sync_runs_tenant_id_index" on "exchange_rate_sync_runs"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "currency_settings"(
+CREATE TABLE "currency_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "active_currencies" text not null,
@@ -54387,7 +54387,7 @@ CREATE UNIQUE INDEX "currency_settings_tenant_id_unique" on "currency_settings"(
 CREATE INDEX "currency_settings_tenant_id_index" on "currency_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "currency_fx_revaluations"(
+CREATE TABLE "currency_fx_revaluations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "period_end" date not null,
@@ -54428,7 +54428,7 @@ CREATE INDEX "currency_fx_revaluations_status_reverse_on_index" on "currency_fx_
 CREATE INDEX "currency_fx_revaluations_tenant_id_index" on "currency_fx_revaluations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "currency_fx_revaluation_lines"(
+CREATE TABLE "currency_fx_revaluation_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "revaluation_id" varchar not null,
@@ -54456,7 +54456,7 @@ CREATE TABLE IF NOT EXISTS "currency_fx_revaluation_lines"(
 CREATE INDEX "currency_fx_revaluation_lines_tenant_id_index" on "currency_fx_revaluation_lines"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "currency_realized_fx_differences"(
+CREATE TABLE "currency_realized_fx_differences"(
   "id" varchar not null,
   "tenant_id" varchar,
   "allocation_id" varchar not null,
@@ -54495,7 +54495,7 @@ CREATE INDEX "currency_realized_fx_differences_tenant_id_payment_date_index" on 
 CREATE INDEX "currency_realized_fx_differences_tenant_id_index" on "currency_realized_fx_differences"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "products"(
+CREATE TABLE "products"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sku" varchar not null,
@@ -54575,7 +54575,7 @@ CREATE UNIQUE INDEX "products_tenant_id_sku_unique" on "products"(
 );
 CREATE INDEX "products_product_type_index" on "products"("product_type");
 CREATE INDEX "products_kit_type_index" on "products"("kit_type");
-CREATE TABLE IF NOT EXISTS "catalog_attributes"(
+CREATE TABLE "catalog_attributes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -54599,7 +54599,7 @@ CREATE UNIQUE INDEX "catalog_attributes_tenant_id_code_unique" on "catalog_attri
 CREATE INDEX "catalog_attributes_tenant_id_index" on "catalog_attributes"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "catalog_attribute_values"(
+CREATE TABLE "catalog_attribute_values"(
   "id" varchar not null,
   "tenant_id" varchar,
   "attribute_id" varchar not null,
@@ -54629,7 +54629,7 @@ CREATE UNIQUE INDEX "catalog_attribute_values_attribute_id_code_unique" on "cata
 CREATE INDEX "catalog_attribute_values_tenant_id_index" on "catalog_attribute_values"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "catalog_product_axes"(
+CREATE TABLE "catalog_product_axes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_id" varchar not null,
@@ -54653,7 +54653,7 @@ CREATE UNIQUE INDEX "catalog_product_axes_product_id_attribute_id_unique" on "ca
 CREATE INDEX "catalog_product_axes_tenant_id_index" on "catalog_product_axes"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "catalog_variant_values"(
+CREATE TABLE "catalog_variant_values"(
   "id" varchar not null,
   "tenant_id" varchar,
   "variant_id" varchar not null,
@@ -54678,7 +54678,7 @@ CREATE UNIQUE INDEX "catalog_variant_values_variant_id_attribute_id_unique" on "
 CREATE INDEX "catalog_variant_values_tenant_id_index" on "catalog_variant_values"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "catalog_packagings"(
+CREATE TABLE "catalog_packagings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_id" varchar not null,
@@ -54708,7 +54708,7 @@ CREATE UNIQUE INDEX "catalog_packagings_product_id_code_unique" on "catalog_pack
 CREATE INDEX "catalog_packagings_tenant_id_index" on "catalog_packagings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "catalog_kit_components"(
+CREATE TABLE "catalog_kit_components"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kit_id" varchar not null,
@@ -54734,7 +54734,7 @@ CREATE UNIQUE INDEX "catalog_kit_components_kit_id_component_id_unique" on "cata
 CREATE INDEX "catalog_kit_components_tenant_id_index" on "catalog_kit_components"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "notification_preferences"(
+CREATE TABLE "notification_preferences"(
   "id" varchar not null,
   "user_id" varchar not null,
   "channel" varchar not null,
@@ -54784,7 +54784,7 @@ CREATE INDEX "notification_preferences_tenant_enabled_idx" on "notification_pref
   "tenant_id",
   "enabled"
 );
-CREATE TABLE IF NOT EXISTS "tenant_report_settings"(
+CREATE TABLE "tenant_report_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "timezone" varchar not null default 'Europe/Zurich',
@@ -54814,7 +54814,7 @@ CREATE INDEX "tenant_report_settings_tenant_idx" on "tenant_report_settings"(
 CREATE UNIQUE INDEX "tenant_report_settings_tenant_id_unique" on "tenant_report_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "email_blacklist"(
+CREATE TABLE "email_blacklist"(
   "id" varchar not null,
   "tenant_id" varchar,
   "email" varchar not null,
@@ -54834,7 +54834,7 @@ CREATE INDEX "email_blacklist_tenant_email_idx" on "email_blacklist"(
   "email"
 );
 CREATE INDEX "email_blacklist_email_idx" on "email_blacklist"("email");
-CREATE TABLE IF NOT EXISTS "scheduled_report_deliveries"(
+CREATE TABLE "scheduled_report_deliveries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -54881,7 +54881,7 @@ CREATE INDEX "srd_email_idx" on "scheduled_report_deliveries"(
 );
 CREATE INDEX "srd_period_idx" on "scheduled_report_deliveries"("period_key");
 CREATE INDEX "srd_status_idx" on "scheduled_report_deliveries"("status");
-CREATE TABLE IF NOT EXISTS "scheduled_report_audit_logs"(
+CREATE TABLE "scheduled_report_audit_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -54917,7 +54917,7 @@ CREATE INDEX "sral_event_idx" on "scheduled_report_audit_logs"("event_type");
 CREATE INDEX "sral_occurred_idx" on "scheduled_report_audit_logs"(
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "scim_groups"(
+CREATE TABLE "scim_groups"(
   "id" varchar not null,
   "tenant_id" varchar,
   "display_name" varchar not null,
@@ -54939,7 +54939,7 @@ CREATE INDEX "scim_groups_tenant_id_external_id_index" on "scim_groups"(
   "tenant_id",
   "external_id"
 );
-CREATE TABLE IF NOT EXISTS "scim_group_members"(
+CREATE TABLE "scim_group_members"(
   "id" varchar not null,
   "tenant_id" varchar,
   "scim_group_id" varchar not null,
@@ -54963,7 +54963,7 @@ CREATE INDEX "scim_group_members_tenant_id_user_id_index" on "scim_group_members
   "tenant_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "scim_group_mappings"(
+CREATE TABLE "scim_group_mappings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "group_name" varchar not null,
@@ -54981,7 +54981,7 @@ CREATE UNIQUE INDEX "scim_group_mappings_tenant_id_group_name_unique" on "scim_g
   "tenant_id",
   "group_name"
 );
-CREATE TABLE IF NOT EXISTS "scim_provisioning_logs"(
+CREATE TABLE "scim_provisioning_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "resource" varchar not null,
@@ -55026,7 +55026,7 @@ CREATE INDEX "idx_audit_archive_sequence" on "enterprise_audit_ledger_archive"(
   "restore_id",
   "sequence"
 );
-CREATE TABLE IF NOT EXISTS "audit_checkpoints"(
+CREATE TABLE "audit_checkpoints"(
   "id" varchar not null,
   "tenant_id" varchar,
   "type" varchar not null,
@@ -55055,7 +55055,7 @@ CREATE UNIQUE INDEX "uq_audit_checkpoints_period" on "audit_checkpoints"(
   "type",
   "period_ref"
 );
-CREATE TABLE IF NOT EXISTS "audit_integrity_runs"(
+CREATE TABLE "audit_integrity_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "trigger" varchar not null,
@@ -55086,7 +55086,7 @@ CREATE INDEX "idx_audit_runs_tenant_created" on "audit_integrity_runs"(
   "tenant_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "audit_subject_map"(
+CREATE TABLE "audit_subject_map"(
   "token" varchar not null,
   "tenant_id" varchar,
   "subject_type" varchar not null,
@@ -55105,7 +55105,7 @@ CREATE INDEX "idx_audit_subject_map_subject" on "audit_subject_map"(
   "subject_type",
   "subject_id"
 );
-CREATE TABLE IF NOT EXISTS "audit_exports"(
+CREATE TABLE "audit_exports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "requested_by" varchar,
@@ -55142,7 +55142,7 @@ CREATE UNIQUE INDEX "uq_audit_exports_idempotency" on "audit_exports"(
   "tenant_id",
   "idempotency_key"
 );
-CREATE TABLE IF NOT EXISTS "audit_key_versions"(
+CREATE TABLE "audit_key_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "key_version" integer not null,
@@ -55160,7 +55160,7 @@ CREATE UNIQUE INDEX "uq_audit_key_versions_tenant_version" on "audit_key_version
   "tenant_id",
   "key_version"
 );
-CREATE TABLE IF NOT EXISTS "trusted_devices"(
+CREATE TABLE "trusted_devices"(
   "id" varchar not null,
   "user_id" varchar not null,
   "token_hash" varchar not null,
@@ -55184,7 +55184,7 @@ CREATE INDEX "trusted_devices_user_id_expires_at_index" on "trusted_devices"(
 CREATE UNIQUE INDEX "trusted_devices_token_hash_unique" on "trusted_devices"(
   "token_hash"
 );
-CREATE TABLE IF NOT EXISTS "migration_jobs"(
+CREATE TABLE "migration_jobs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar,
@@ -55229,7 +55229,7 @@ CREATE INDEX "migration_jobs_source_system_index" on "migration_jobs"(
   "source_system"
 );
 CREATE INDEX "migration_jobs_status_index" on "migration_jobs"("status");
-CREATE TABLE IF NOT EXISTS "migration_field_mapping_templates"(
+CREATE TABLE "migration_field_mapping_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -55261,7 +55261,7 @@ CREATE INDEX "migration_field_mapping_templates_source_system_index" on "migrati
 CREATE INDEX "migration_field_mapping_templates_entity_type_index" on "migration_field_mapping_templates"(
   "entity_type"
 );
-CREATE TABLE IF NOT EXISTS "migration_staging_rows"(
+CREATE TABLE "migration_staging_rows"(
   "id" varchar not null,
   "tenant_id" varchar,
   "migration_job_id" varchar not null,
@@ -55297,7 +55297,7 @@ CREATE INDEX "migration_staging_rows_migration_job_id_index" on "migration_stagi
 CREATE INDEX "migration_staging_rows_entity_type_index" on "migration_staging_rows"(
   "entity_type"
 );
-CREATE TABLE IF NOT EXISTS "migration_validation_errors"(
+CREATE TABLE "migration_validation_errors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "migration_job_id" varchar not null,
@@ -55349,7 +55349,7 @@ CREATE INDEX "dms_approval_requests_workflow_instance_id_index" on "dms_approval
 CREATE INDEX "idx_je_fiduciary_verified" on "journal_entries"(
   "fiduciary_verified"
 );
-CREATE TABLE IF NOT EXISTS "fiduciary_account_transcodings"(
+CREATE TABLE "fiduciary_account_transcodings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55395,7 +55395,7 @@ CREATE INDEX "fiduciary_account_transcodings_company_id_index" on "fiduciary_acc
 CREATE INDEX "fiduciary_account_transcodings_studio_system_index" on "fiduciary_account_transcodings"(
   "studio_system"
 );
-CREATE TABLE IF NOT EXISTS "fiduciary_entry_notes"(
+CREATE TABLE "fiduciary_entry_notes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55437,7 +55437,7 @@ CREATE INDEX "fiduciary_entry_notes_parent_note_id_index" on "fiduciary_entry_no
 CREATE INDEX "fiduciary_entry_notes_status_index" on "fiduciary_entry_notes"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "fiduciary_export_runs"(
+CREATE TABLE "fiduciary_export_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55489,7 +55489,7 @@ CREATE INDEX "fiduciary_export_runs_fiscal_period_id_index" on "fiduciary_export
 CREATE INDEX "fiduciary_export_runs_format_code_index" on "fiduciary_export_runs"(
   "format_code"
 );
-CREATE TABLE IF NOT EXISTS "fiduciary_audit_logs"(
+CREATE TABLE "fiduciary_audit_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55536,7 +55536,7 @@ CREATE INDEX "bank_statement_lines_exception_idx" on "bank_statement_lines"(
   "tenant_id",
   "exception_code"
 );
-CREATE TABLE IF NOT EXISTS "distribution_warehouse_profiles"(
+CREATE TABLE "distribution_warehouse_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55584,7 +55584,7 @@ CREATE INDEX "distribution_warehouse_profiles_parent_warehouse_id_index" on "dis
 CREATE INDEX "distribution_warehouse_profiles_third_party_partner_id_index" on "distribution_warehouse_profiles"(
   "third_party_partner_id"
 );
-CREATE TABLE IF NOT EXISTS "distribution_lanes"(
+CREATE TABLE "distribution_lanes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55622,7 +55622,7 @@ CREATE INDEX "distribution_lanes_tenant_id_index" on "distribution_lanes"(
 CREATE INDEX "distribution_lanes_company_id_index" on "distribution_lanes"(
   "company_id"
 );
-CREATE TABLE IF NOT EXISTS "distribution_transfer_meta"(
+CREATE TABLE "distribution_transfer_meta"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55655,7 +55655,7 @@ CREATE INDEX "distribution_transfer_meta_company_id_index" on "distribution_tran
 CREATE INDEX "distribution_transfer_meta_expected_arrival_date_index" on "distribution_transfer_meta"(
   "expected_arrival_date"
 );
-CREATE TABLE IF NOT EXISTS "distribution_replenishment_rules"(
+CREATE TABLE "distribution_replenishment_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55699,7 +55699,7 @@ CREATE INDEX "distribution_replenishment_rules_company_id_index" on "distributio
 CREATE INDEX "distribution_replenishment_rules_source_warehouse_id_index" on "distribution_replenishment_rules"(
   "source_warehouse_id"
 );
-CREATE TABLE IF NOT EXISTS "distribution_drp_runs"(
+CREATE TABLE "distribution_drp_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55734,7 +55734,7 @@ CREATE INDEX "distribution_drp_runs_company_id_index" on "distribution_drp_runs"
 CREATE INDEX "distribution_drp_runs_status_index" on "distribution_drp_runs"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "distribution_drp_plan_lines"(
+CREATE TABLE "distribution_drp_plan_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55769,7 +55769,7 @@ CREATE INDEX "distribution_drp_plan_lines_tenant_id_index" on "distribution_drp_
 CREATE INDEX "distribution_drp_plan_lines_company_id_index" on "distribution_drp_plan_lines"(
   "company_id"
 );
-CREATE TABLE IF NOT EXISTS "distribution_drp_alerts"(
+CREATE TABLE "distribution_drp_alerts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55806,7 +55806,7 @@ CREATE INDEX "distribution_drp_alerts_warehouse_id_index" on "distribution_drp_a
 CREATE INDEX "distribution_drp_alerts_stock_item_id_index" on "distribution_drp_alerts"(
   "stock_item_id"
 );
-CREATE TABLE IF NOT EXISTS "distribution_replenishment_proposals"(
+CREATE TABLE "distribution_replenishment_proposals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55860,7 +55860,7 @@ CREATE INDEX "distribution_replenishment_proposals_source_warehouse_id_index" on
 CREATE INDEX "distribution_replenishment_proposals_transfer_order_id_index" on "distribution_replenishment_proposals"(
   "transfer_order_id"
 );
-CREATE TABLE IF NOT EXISTS "distribution_sales_channels"(
+CREATE TABLE "distribution_sales_channels"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55889,7 +55889,7 @@ CREATE INDEX "distribution_sales_channels_tenant_id_index" on "distribution_sale
 CREATE INDEX "distribution_sales_channels_company_id_index" on "distribution_sales_channels"(
   "company_id"
 );
-CREATE TABLE IF NOT EXISTS "distribution_sales_channel_warehouses"(
+CREATE TABLE "distribution_sales_channel_warehouses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55926,7 +55926,7 @@ CREATE INDEX "distribution_sales_channel_warehouses_tenant_id_index" on "distrib
 CREATE INDEX "distribution_sales_channel_warehouses_company_id_index" on "distribution_sales_channel_warehouses"(
   "company_id"
 );
-CREATE TABLE IF NOT EXISTS "distribution_consignment_settlements"(
+CREATE TABLE "distribution_consignment_settlements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55963,7 +55963,7 @@ CREATE INDEX "distribution_consignment_settlements_company_id_index" on "distrib
 CREATE INDEX "distribution_consignment_settlements_status_index" on "distribution_consignment_settlements"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "distribution_consignment_settlement_lines"(
+CREATE TABLE "distribution_consignment_settlement_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -55989,7 +55989,7 @@ CREATE INDEX "distribution_consignment_settlement_lines_tenant_id_index" on "dis
 CREATE INDEX "distribution_consignment_settlement_lines_company_id_index" on "distribution_consignment_settlement_lines"(
   "company_id"
 );
-CREATE TABLE IF NOT EXISTS "distribution_threepl_reconciliations"(
+CREATE TABLE "distribution_threepl_reconciliations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -56017,7 +56017,7 @@ CREATE INDEX "distribution_threepl_reconciliations_company_id_index" on "distrib
 CREATE INDEX "distribution_threepl_reconciliations_status_index" on "distribution_threepl_reconciliations"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "sct_orders"(
+CREATE TABLE "sct_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "order_number" varchar not null,
@@ -56079,7 +56079,7 @@ CREATE INDEX "sct_orders_partner_id_index" on "sct_orders"("partner_id");
 CREATE INDEX "sct_orders_linked_production_order_id_index" on "sct_orders"(
   "linked_production_order_id"
 );
-CREATE TABLE IF NOT EXISTS "sct_order_components"(
+CREATE TABLE "sct_order_components"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subcontracting_order_id" varchar not null,
@@ -56112,7 +56112,7 @@ CREATE INDEX "sct_order_components_subcontracting_order_id_index" on "sct_order_
 CREATE INDEX "sct_order_components_component_product_id_index" on "sct_order_components"(
   "component_product_id"
 );
-CREATE TABLE IF NOT EXISTS "sct_material_ledger_entries"(
+CREATE TABLE "sct_material_ledger_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "direction" varchar not null,
@@ -56172,7 +56172,7 @@ CREATE INDEX "sct_material_ledger_entries_component_product_id_index" on "sct_ma
 CREATE INDEX "sct_material_ledger_entries_statutory_return_deadline_index" on "sct_material_ledger_entries"(
   "statutory_return_deadline"
 );
-CREATE TABLE IF NOT EXISTS "ebill_settings"(
+CREATE TABLE "ebill_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ebill_enabled" tinyint(1) not null default '0',
@@ -56210,7 +56210,7 @@ CREATE UNIQUE INDEX "ebill_settings_tenant_id_unique" on "ebill_settings"(
 CREATE UNIQUE INDEX "ebill_settings_webhook_slug_unique" on "ebill_settings"(
   "webhook_slug"
 );
-CREATE TABLE IF NOT EXISTS "ebill_transmission_events"(
+CREATE TABLE "ebill_transmission_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "transmission_id" varchar not null,
@@ -56238,7 +56238,7 @@ CREATE INDEX "ebill_transmission_events_transmission_id_occurred_at_index" on "e
 CREATE INDEX "ebill_transmission_events_tenant_id_index" on "ebill_transmission_events"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ebill_webhook_events"(
+CREATE TABLE "ebill_webhook_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "webhook_event_id" varchar not null,
@@ -56265,7 +56265,7 @@ CREATE UNIQUE INDEX "ebill_webhook_events_tenant_id_webhook_event_id_unique" on 
 CREATE INDEX "ebill_webhook_events_tenant_id_index" on "ebill_webhook_events"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ebill_participant_lookups"(
+CREATE TABLE "ebill_participant_lookups"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lookup_type" varchar not null,
@@ -56295,7 +56295,7 @@ CREATE INDEX "contacts_ebill_recipient_id_index" on "contacts"(
   "ebill_recipient_id"
 );
 CREATE INDEX "invoices_ebill_status_index" on "invoices"("ebill_status");
-CREATE TABLE IF NOT EXISTS "down_payment_chains"(
+CREATE TABLE "down_payment_chains"(
   "id" varchar not null,
   "tenant_id" varchar,
   "chain_number" varchar not null,
@@ -56355,7 +56355,7 @@ CREATE INDEX "down_payment_chains_customer_id_index" on "down_payment_chains"(
 CREATE INDEX "down_payment_chains_status_index" on "down_payment_chains"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "down_payment_schedule_installments"(
+CREATE TABLE "down_payment_schedule_installments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "chain_id" varchar not null,
@@ -56396,7 +56396,7 @@ CREATE INDEX "down_payment_schedule_installments_chain_id_index" on "down_paymen
 CREATE INDEX "down_payment_schedule_installments_status_index" on "down_payment_schedule_installments"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "down_payment_links"(
+CREATE TABLE "down_payment_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "chain_id" varchar not null,
@@ -56445,7 +56445,7 @@ CREATE INDEX "down_payment_links_parent_link_id_index" on "down_payment_links"(
 CREATE INDEX "down_payment_links_status_index" on "down_payment_links"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "down_payment_link_vat_lines"(
+CREATE TABLE "down_payment_link_vat_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "down_payment_link_id" varchar not null,
@@ -56480,7 +56480,7 @@ CREATE INDEX "down_payment_link_vat_lines_tenant_id_index" on "down_payment_link
 CREATE INDEX "down_payment_link_vat_lines_down_payment_link_id_index" on "down_payment_link_vat_lines"(
   "down_payment_link_id"
 );
-CREATE TABLE IF NOT EXISTS "earnest_and_security_deposits"(
+CREATE TABLE "earnest_and_security_deposits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "chain_id" varchar not null,
@@ -56529,7 +56529,7 @@ CREATE INDEX "earnest_and_security_deposits_installment_id_index" on "earnest_an
 CREATE INDEX "earnest_and_security_deposits_status_index" on "earnest_and_security_deposits"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "final_settlement_deduction_lines"(
+CREATE TABLE "final_settlement_deduction_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "chain_id" varchar not null,
@@ -56565,7 +56565,7 @@ CREATE INDEX "final_settlement_deduction_lines_final_invoice_id_index" on "final
 CREATE INDEX "final_settlement_deduction_lines_referenced_link_id_index" on "final_settlement_deduction_lines"(
   "referenced_link_id"
 );
-CREATE TABLE IF NOT EXISTS "country_vat_refund_rules"(
+CREATE TABLE "country_vat_refund_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "home_country_code" varchar not null,
@@ -56604,7 +56604,7 @@ CREATE INDEX "cvrr_regime_idx" on "country_vat_refund_rules"(
   "refund_country_code",
   "regime_type"
 );
-CREATE TABLE IF NOT EXISTS "fiscal_representative_mandates"(
+CREATE TABLE "fiscal_representative_mandates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "country_code" varchar not null,
@@ -56635,7 +56635,7 @@ CREATE INDEX "frm_country_idx" on "fiscal_representative_mandates"(
   "country_code",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "foreign_vat_settings"(
+CREATE TABLE "foreign_vat_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "auto_intercept" tinyint(1) not null default '1',
@@ -56653,7 +56653,7 @@ CREATE TABLE IF NOT EXISTS "foreign_vat_settings"(
 CREATE UNIQUE INDEX "foreign_vat_settings_tenant_id_unique" on "foreign_vat_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "vat_refund_claims"(
+CREATE TABLE "vat_refund_claims"(
   "id" varchar not null,
   "tenant_id" varchar,
   "claim_number" varchar not null,
@@ -56703,7 +56703,7 @@ CREATE INDEX "vrc_country_year_idx" on "vat_refund_claims"(
   "target_country_code",
   "fiscal_year"
 );
-CREATE TABLE IF NOT EXISTS "foreign_vat_ledger"(
+CREATE TABLE "foreign_vat_ledger"(
   "id" varchar not null,
   "tenant_id" varchar,
   "source_type" varchar not null,
@@ -56753,7 +56753,7 @@ CREATE INDEX "fvl_country_idx" on "foreign_vat_ledger"(
   "status"
 );
 CREATE INDEX "fvl_claim_idx" on "foreign_vat_ledger"("vat_refund_claim_id");
-CREATE TABLE IF NOT EXISTS "vat_refund_claim_events"(
+CREATE TABLE "vat_refund_claim_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vat_refund_claim_id" varchar not null,
@@ -56776,7 +56776,7 @@ CREATE INDEX "vrce_claim_idx" on "vat_refund_claim_events"(
   "vat_refund_claim_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "foreign_vat_alert_logs"(
+CREATE TABLE "foreign_vat_alert_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "alert_key" varchar not null,
@@ -56796,7 +56796,7 @@ CREATE UNIQUE INDEX "fval_unique" on "foreign_vat_alert_logs"(
   "alert_key",
   "level"
 );
-CREATE TABLE IF NOT EXISTS "green_space_sites"(
+CREATE TABLE "green_space_sites"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -56835,7 +56835,7 @@ CREATE INDEX "green_space_sites_tenant_id_customer_id_index" on "green_space_sit
   "tenant_id",
   "customer_id"
 );
-CREATE TABLE IF NOT EXISTS "seasonal_maintenance_contracts"(
+CREATE TABLE "seasonal_maintenance_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_number" varchar not null,
@@ -56887,7 +56887,7 @@ CREATE INDEX "seasonal_maintenance_contracts_tenant_id_site_id_index" on "season
   "tenant_id",
   "site_id"
 );
-CREATE TABLE IF NOT EXISTS "crew_teams"(
+CREATE TABLE "crew_teams"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -56912,7 +56912,7 @@ CREATE UNIQUE INDEX "crew_teams_tenant_id_code_unique" on "crew_teams"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "crew_team_members"(
+CREATE TABLE "crew_team_members"(
   "id" varchar not null,
   "tenant_id" varchar,
   "crew_team_id" varchar not null,
@@ -56934,7 +56934,7 @@ CREATE INDEX "crew_team_members_tenant_id_crew_team_id_index" on "crew_team_memb
   "tenant_id",
   "crew_team_id"
 );
-CREATE TABLE IF NOT EXISTS "operator_phytosanitary_licenses"(
+CREATE TABLE "operator_phytosanitary_licenses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "crew_team_member_id" varchar not null,
@@ -56959,7 +56959,7 @@ CREATE INDEX "operator_phytosanitary_licenses_tenant_id_crew_team_member_id_inde
   "tenant_id",
   "crew_team_member_id"
 );
-CREATE TABLE IF NOT EXISTS "crew_route_schedules"(
+CREATE TABLE "crew_route_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "schedule_date" date not null,
@@ -56990,7 +56990,7 @@ CREATE INDEX "crew_route_schedules_tenant_id_crew_team_id_schedule_date_index" o
   "crew_team_id",
   "schedule_date"
 );
-CREATE TABLE IF NOT EXISTS "crew_route_stops"(
+CREATE TABLE "crew_route_stops"(
   "id" varchar not null,
   "tenant_id" varchar,
   "route_schedule_id" varchar not null,
@@ -57035,7 +57035,7 @@ CREATE INDEX "crew_route_stops_tenant_id_contract_id_billing_status_index" on "c
   "contract_id",
   "billing_status"
 );
-CREATE TABLE IF NOT EXISTS "phytosanitary_treatment_logs"(
+CREATE TABLE "phytosanitary_treatment_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "site_id" varchar not null,
@@ -57084,7 +57084,7 @@ CREATE INDEX "phytosanitary_treatment_logs_tenant_id_operator_id_index" on "phyt
   "tenant_id",
   "operator_id"
 );
-CREATE TABLE IF NOT EXISTS "green_waste_slips"(
+CREATE TABLE "green_waste_slips"(
   "id" varchar not null,
   "tenant_id" varchar,
   "slip_number" varchar not null,
@@ -57122,7 +57122,7 @@ CREATE INDEX "green_waste_slips_tenant_id_disposal_date_index" on "green_waste_s
   "tenant_id",
   "disposal_date"
 );
-CREATE TABLE IF NOT EXISTS "observability_slow_queries"(
+CREATE TABLE "observability_slow_queries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "kind" varchar not null default 'slow',
@@ -57154,7 +57154,7 @@ CREATE INDEX "obs_slow_captured_fp_idx" on "observability_slow_queries"(
   "captured_at",
   "fingerprint"
 );
-CREATE TABLE IF NOT EXISTS "observability_endpoint_samples"(
+CREATE TABLE "observability_endpoint_samples"(
   "id" varchar not null,
   "tenant_id" varchar,
   "method" varchar not null,
@@ -57181,7 +57181,7 @@ CREATE INDEX "obs_endpoint_captured_route_idx" on "observability_endpoint_sample
   "captured_at",
   "route"
 );
-CREATE TABLE IF NOT EXISTS "observability_settings"(
+CREATE TABLE "observability_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "key" varchar not null,
@@ -57201,7 +57201,7 @@ CREATE INDEX "obs_settings_tenant_key_idx" on "observability_settings"(
   "tenant_id",
   "key"
 );
-CREATE TABLE IF NOT EXISTS "observability_connector_checks"(
+CREATE TABLE "observability_connector_checks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "connector_key" varchar not null,
@@ -57228,7 +57228,7 @@ CREATE INDEX "obs_checks_key_checked_idx" on "observability_connector_checks"(
   "connector_key",
   "checked_at"
 );
-CREATE TABLE IF NOT EXISTS "observability_connector_statuses"(
+CREATE TABLE "observability_connector_statuses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "connector_key" varchar not null,
@@ -57258,7 +57258,7 @@ CREATE INDEX "obs_status_tenant_key_idx" on "observability_connector_statuses"(
   "tenant_id",
   "connector_key"
 );
-CREATE TABLE IF NOT EXISTS "self_invoice_settings"(
+CREATE TABLE "self_invoice_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "auto_generate_mode" varchar not null default 'auto_draft',
@@ -57285,7 +57285,7 @@ CREATE TABLE IF NOT EXISTS "self_invoice_settings"(
 CREATE UNIQUE INDEX "self_invoice_settings_tenant_id_unique" on "self_invoice_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "self_invoice_classification_rules"(
+CREATE TABLE "self_invoice_classification_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -57320,7 +57320,7 @@ CREATE INDEX "sicr_type_region_idx" on "self_invoice_classification_rules"(
   "document_type",
   "supplier_region"
 );
-CREATE TABLE IF NOT EXISTS "self_invoices"(
+CREATE TABLE "self_invoices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "passive_invoice_id" varchar,
@@ -57411,7 +57411,7 @@ CREATE INDEX "si_tenant_passive_idx" on "self_invoices"(
   "tenant_id",
   "passive_invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "self_invoice_lines"(
+CREATE TABLE "self_invoice_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "self_invoice_id" varchar not null,
@@ -57447,7 +57447,7 @@ CREATE INDEX "sil_tenant_si_idx" on "self_invoice_lines"(
   "tenant_id",
   "self_invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "self_invoice_sdi_logs"(
+CREATE TABLE "self_invoice_sdi_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "self_invoice_id" varchar not null,
@@ -57477,7 +57477,7 @@ CREATE INDEX "sisl_tenant_si_idx" on "self_invoice_sdi_logs"(
 CREATE INDEX "stock_lots_customs_status_index" on "stock_lots"(
   "customs_status"
 );
-CREATE TABLE IF NOT EXISTS "fin_cndcec_ateco_thresholds"(
+CREATE TABLE "fin_cndcec_ateco_thresholds"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ateco_section" varchar not null,
@@ -57505,7 +57505,7 @@ CREATE INDEX "fin_cat_section_idx" on "fin_cndcec_ateco_thresholds"(
   "ateco_section",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "fin_public_creditor_thresholds"(
+CREATE TABLE "fin_public_creditor_thresholds"(
   "id" varchar not null,
   "tenant_id" varchar,
   "creditor_code" varchar not null,
@@ -57537,7 +57537,7 @@ CREATE INDEX "fin_pct_creditor_idx" on "fin_public_creditor_thresholds"(
   "creditor_code",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "fin_cnc_practical_test_tiers"(
+CREATE TABLE "fin_cnc_practical_test_tiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -57559,7 +57559,7 @@ CREATE INDEX "fin_cnc_tier_idx" on "fin_cnc_practical_test_tiers"(
   "tenant_id",
   "sort_order"
 );
-CREATE TABLE IF NOT EXISTS "fin_crisis_profiles"(
+CREATE TABLE "fin_crisis_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "jurisdiction" varchar not null default 'IT',
@@ -57605,7 +57605,7 @@ CREATE TABLE IF NOT EXISTS "fin_crisis_profiles"(
 CREATE UNIQUE INDEX "fin_crisis_profiles_tenant_id_unique" on "fin_crisis_profiles"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "fin_dscr_monthly_projections"(
+CREATE TABLE "fin_dscr_monthly_projections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "snapshot_date" date not null,
@@ -57635,7 +57635,7 @@ CREATE UNIQUE INDEX "fin_dscr_proj_unique" on "fin_dscr_monthly_projections"(
   "snapshot_date",
   "month"
 );
-CREATE TABLE IF NOT EXISTS "fin_ccii_crisis_assessments"(
+CREATE TABLE "fin_ccii_crisis_assessments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "assessment_date" date not null,
@@ -57661,7 +57661,7 @@ CREATE UNIQUE INDEX "fin_ccii_assess_unique" on "fin_ccii_crisis_assessments"(
   "tenant_id",
   "assessment_date"
 );
-CREATE TABLE IF NOT EXISTS "fin_swiss_co725_assessments"(
+CREATE TABLE "fin_swiss_co725_assessments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "assessment_date" date not null,
@@ -57692,7 +57692,7 @@ CREATE UNIQUE INDEX "fin_co725_assess_unique" on "fin_swiss_co725_assessments"(
   "tenant_id",
   "assessment_date"
 );
-CREATE TABLE IF NOT EXISTS "fin_subordinated_loans_rangruecktritt"(
+CREATE TABLE "fin_subordinated_loans_rangruecktritt"(
   "id" varchar not null,
   "tenant_id" varchar,
   "creditor_name" varchar not null,
@@ -57719,7 +57719,7 @@ CREATE INDEX "fin_sub_loans_status_idx" on "fin_subordinated_loans_rangruecktrit
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "es_bitemporal_event_streams"(
+CREATE TABLE "es_bitemporal_event_streams"(
   "id" varchar not null,
   "tenant_id" varchar,
   "stream_id" varchar not null,
@@ -57762,7 +57762,7 @@ CREATE INDEX "es_events_recorded_idx" on "es_bitemporal_event_streams"(
   "tenant_id",
   "recorded_at"
 );
-CREATE TABLE IF NOT EXISTS "es_materialized_checkpoints"(
+CREATE TABLE "es_materialized_checkpoints"(
   "id" varchar not null,
   "tenant_id" varchar,
   "aggregate_type" varchar not null,
@@ -57786,7 +57786,7 @@ CREATE INDEX "es_checkpoints_coord_idx" on "es_materialized_checkpoints"(
   "valid_at",
   "recorded_at"
 );
-CREATE TABLE IF NOT EXISTS "es_merkle_audit_anchors"(
+CREATE TABLE "es_merkle_audit_anchors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "period_type" varchar not null,
@@ -57808,7 +57808,7 @@ CREATE UNIQUE INDEX "es_anchors_period_uq" on "es_merkle_audit_anchors"(
   "period_type",
   "period_start"
 );
-CREATE TABLE IF NOT EXISTS "es_whatif_simulation_runs"(
+CREATE TABLE "es_whatif_simulation_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "simulation_name" varchar not null,
@@ -57831,7 +57831,7 @@ CREATE INDEX "es_whatif_tenant_created_idx" on "es_whatif_simulation_runs"(
   "tenant_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "fiscal_recipient_profiles"(
+CREATE TABLE "fiscal_recipient_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -57876,7 +57876,7 @@ CREATE INDEX "fiscal_rp_tax_code_ix" on "fiscal_recipient_profiles"(
   "tenant_id",
   "tax_code"
 );
-CREATE TABLE IF NOT EXISTS "fiscal_agent_reduced_withholding_certs"(
+CREATE TABLE "fiscal_agent_reduced_withholding_certs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "recipient_profile_id" varchar not null,
@@ -57907,7 +57907,7 @@ CREATE INDEX "fiscal_arwc_valid_to_ix" on "fiscal_agent_reduced_withholding_cert
   "tenant_id",
   "valid_to"
 );
-CREATE TABLE IF NOT EXISTS "fiscal_occasional_inl_notifications"(
+CREATE TABLE "fiscal_occasional_inl_notifications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "recipient_profile_id" varchar not null,
@@ -57936,7 +57936,7 @@ CREATE INDEX "fiscal_inl_profile_status_ix" on "fiscal_occasional_inl_notificati
   "recipient_profile_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "fiscal_recipient_settlements"(
+CREATE TABLE "fiscal_recipient_settlements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "recipient_profile_id" varchar not null,
@@ -58005,7 +58005,7 @@ CREATE INDEX "fiscal_rs_payment_ix" on "fiscal_recipient_settlements"(
   "tenant_id",
   "payment_date"
 );
-CREATE TABLE IF NOT EXISTS "fiscal_cu_autonomous_records"(
+CREATE TABLE "fiscal_cu_autonomous_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "recipient_profile_id" varchar not null,
@@ -58047,7 +58047,7 @@ CREATE INDEX "fiscal_cu_year_ix" on "fiscal_cu_autonomous_records"(
   "tenant_id",
   "tax_year"
 );
-CREATE TABLE IF NOT EXISTS "adv_park_configs"(
+CREATE TABLE "adv_park_configs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "buffer_minutes" integer not null default '15',
@@ -58066,7 +58066,7 @@ CREATE TABLE IF NOT EXISTS "adv_park_configs"(
   primary key("id")
 );
 CREATE INDEX "adv_pc_tenant_ix" on "adv_park_configs"("tenant_id");
-CREATE TABLE IF NOT EXISTS "adv_slot_templates"(
+CREATE TABLE "adv_slot_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "start_time" varchar not null,
@@ -58087,7 +58087,7 @@ CREATE INDEX "adv_st_active_ix" on "adv_slot_templates"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "adv_ppe_assets"(
+CREATE TABLE "adv_ppe_assets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "serial_code" varchar not null,
@@ -58128,7 +58128,7 @@ CREATE INDEX "adv_ppe_stock_ix" on "adv_ppe_assets"(
   "size",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "adv_ppe_inspection_logs"(
+CREATE TABLE "adv_ppe_inspection_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ppe_asset_id" varchar not null,
@@ -58156,7 +58156,7 @@ CREATE INDEX "adv_pil_asset_ix" on "adv_ppe_inspection_logs"(
   "ppe_asset_id",
   "inspected_on"
 );
-CREATE TABLE IF NOT EXISTS "adv_daily_course_checks"(
+CREATE TABLE "adv_daily_course_checks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "check_date" date not null,
@@ -58178,7 +58178,7 @@ CREATE INDEX "adv_dcc_date_ix" on "adv_daily_course_checks"(
   "tenant_id",
   "check_date"
 );
-CREATE TABLE IF NOT EXISTS "adv_tickets"(
+CREATE TABLE "adv_tickets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "slot_template_id" varchar,
@@ -58214,7 +58214,7 @@ CREATE INDEX "adv_tk_day_ix" on "adv_tickets"(
   "slot_date",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "adv_ticket_lines"(
+CREATE TABLE "adv_ticket_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -58234,7 +58234,7 @@ CREATE INDEX "adv_tl_ticket_ix" on "adv_ticket_lines"(
   "tenant_id",
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "adv_ticket_participants"(
+CREATE TABLE "adv_ticket_participants"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -58262,7 +58262,7 @@ CREATE INDEX "adv_tp_ticket_ix" on "adv_ticket_participants"(
   "tenant_id",
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "adv_ticket_ppe_assignments"(
+CREATE TABLE "adv_ticket_ppe_assignments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -58292,7 +58292,7 @@ CREATE INDEX "adv_ta_asset_ix" on "adv_ticket_ppe_assignments"(
   "ppe_asset_id",
   "returned_at"
 );
-CREATE TABLE IF NOT EXISTS "adv_safety_waivers"(
+CREATE TABLE "adv_safety_waivers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -58326,7 +58326,7 @@ CREATE UNIQUE INDEX "adv_sw_ticket_uq" on "adv_safety_waivers"(
   "tenant_id",
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "adv_waiver_templates"(
+CREATE TABLE "adv_waiver_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "version_id" varchar not null,
@@ -58348,7 +58348,7 @@ CREATE UNIQUE INDEX "adv_wt_version_uq" on "adv_waiver_templates"(
   "version_id",
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "adv_educational_workshops"(
+CREATE TABLE "adv_educational_workshops"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -58371,7 +58371,7 @@ CREATE UNIQUE INDEX "adv_ew_code_uq" on "adv_educational_workshops"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "adv_school_bookings"(
+CREATE TABLE "adv_school_bookings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_contact_id" varchar,
@@ -58416,7 +58416,7 @@ CREATE INDEX "adv_sb_date_ix" on "adv_school_bookings"(
   "tenant_id",
   "visit_date"
 );
-CREATE TABLE IF NOT EXISTS "adv_school_booking_workshops"(
+CREATE TABLE "adv_school_booking_workshops"(
   "id" varchar not null,
   "tenant_id" varchar,
   "school_booking_id" varchar not null,
@@ -58438,7 +58438,7 @@ CREATE INDEX "adv_sbw_booking_ix" on "adv_school_booking_workshops"(
   "tenant_id",
   "school_booking_id"
 );
-CREATE TABLE IF NOT EXISTS "bee_apiaries"(
+CREATE TABLE "bee_apiaries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -58473,7 +58473,7 @@ CREATE INDEX "bee_apiaries_tenant_id_is_active_index" on "bee_apiaries"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "bee_hives"(
+CREATE TABLE "bee_hives"(
   "id" varchar not null,
   "tenant_id" varchar,
   "apiary_id" varchar not null,
@@ -58517,7 +58517,7 @@ CREATE INDEX "bee_hives_tenant_id_apiary_id_status_index" on "bee_hives"(
   "status"
 );
 CREATE UNIQUE INDEX "bee_hives_qr_token_unique" on "bee_hives"("qr_token");
-CREATE TABLE IF NOT EXISTS "bee_inspections"(
+CREATE TABLE "bee_inspections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "hive_id" varchar not null,
@@ -58557,7 +58557,7 @@ CREATE INDEX "bee_inspections_tenant_id_hive_id_inspected_at_index" on "bee_insp
   "hive_id",
   "inspected_at"
 );
-CREATE TABLE IF NOT EXISTS "bee_varroa_treatments"(
+CREATE TABLE "bee_varroa_treatments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "apiary_id" varchar not null,
@@ -58591,7 +58591,7 @@ CREATE INDEX "bee_varroa_treatments_tenant_id_apiary_id_withdrawal_end_date_inde
   "apiary_id",
   "withdrawal_end_date"
 );
-CREATE TABLE IF NOT EXISTS "bee_varroa_counts"(
+CREATE TABLE "bee_varroa_counts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "hive_id" varchar not null,
@@ -58615,7 +58615,7 @@ CREATE INDEX "bee_varroa_counts_tenant_id_hive_id_counted_on_index" on "bee_varr
   "hive_id",
   "counted_on"
 );
-CREATE TABLE IF NOT EXISTS "bee_nomadism_movements"(
+CREATE TABLE "bee_nomadism_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_number" varchar not null,
@@ -58649,7 +58649,7 @@ CREATE UNIQUE INDEX "bee_nomadism_movements_tenant_id_document_number_unique" on
   "tenant_id",
   "document_number"
 );
-CREATE TABLE IF NOT EXISTS "bee_census_declarations"(
+CREATE TABLE "bee_census_declarations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "census_year" integer not null,
@@ -58677,7 +58677,7 @@ CREATE UNIQUE INDEX "bee_census_declarations_tenant_id_census_year_country_uniqu
   "census_year",
   "country"
 );
-CREATE TABLE IF NOT EXISTS "bee_extraction_batches"(
+CREATE TABLE "bee_extraction_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lot_code" varchar not null,
@@ -58704,7 +58704,7 @@ CREATE UNIQUE INDEX "bee_extraction_batches_tenant_id_lot_code_unique" on "bee_e
   "tenant_id",
   "lot_code"
 );
-CREATE TABLE IF NOT EXISTS "bee_super_intakes"(
+CREATE TABLE "bee_super_intakes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "apiary_id" varchar not null,
@@ -58731,7 +58731,7 @@ CREATE INDEX "bee_super_intakes_tenant_id_apiary_id_harvested_on_index" on "bee_
   "apiary_id",
   "harvested_on"
 );
-CREATE TABLE IF NOT EXISTS "bee_jarring_runs"(
+CREATE TABLE "bee_jarring_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "extraction_batch_id" varchar not null,
@@ -58761,7 +58761,7 @@ CREATE UNIQUE INDEX "bee_jarring_runs_tenant_id_jar_lot_code_unique" on "bee_jar
   "tenant_id",
   "jar_lot_code"
 );
-CREATE TABLE IF NOT EXISTS "bee_tax_profiles"(
+CREATE TABLE "bee_tax_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "country" varchar not null,
@@ -58781,7 +58781,7 @@ CREATE UNIQUE INDEX "bee_tax_profiles_tenant_id_country_unique" on "bee_tax_prof
   "tenant_id",
   "country"
 );
-CREATE TABLE IF NOT EXISTS "dairy_breeders"(
+CREATE TABLE "dairy_breeders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -58812,7 +58812,7 @@ CREATE INDEX "dairy_br_jur_ix" on "dairy_breeders"(
   "tenant_id",
   "jurisdiction"
 );
-CREATE TABLE IF NOT EXISTS "dairy_milk_tanks"(
+CREATE TABLE "dairy_milk_tanks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -58830,7 +58830,7 @@ CREATE TABLE IF NOT EXISTS "dairy_milk_tanks"(
   primary key("id")
 );
 CREATE INDEX "dairy_tk_code_ix" on "dairy_milk_tanks"("tenant_id", "code");
-CREATE TABLE IF NOT EXISTS "dairy_milk_pricing_grids"(
+CREATE TABLE "dairy_milk_pricing_grids"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -58856,7 +58856,7 @@ CREATE INDEX "dairy_pg_jur_ix" on "dairy_milk_pricing_grids"(
   "tenant_id",
   "jurisdiction"
 );
-CREATE TABLE IF NOT EXISTS "dairy_weight_loss_curves"(
+CREATE TABLE "dairy_weight_loss_curves"(
   "id" varchar not null,
   "tenant_id" varchar,
   "cheese_type" varchar not null,
@@ -58875,7 +58875,7 @@ CREATE INDEX "dairy_wlc_type_ix" on "dairy_weight_loss_curves"(
   "tenant_id",
   "cheese_type"
 );
-CREATE TABLE IF NOT EXISTS "dairy_monthly_settlements"(
+CREATE TABLE "dairy_monthly_settlements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "breeder_id" varchar not null,
@@ -58916,7 +58916,7 @@ CREATE INDEX "dairy_ms_breeder_period_ix" on "dairy_monthly_settlements"(
   "breeder_id",
   "period"
 );
-CREATE TABLE IF NOT EXISTS "dairy_milk_deliveries"(
+CREATE TABLE "dairy_milk_deliveries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "breeder_id" varchar not null,
@@ -58959,7 +58959,7 @@ CREATE INDEX "dairy_dl_breeder_ix" on "dairy_milk_deliveries"(
   "breeder_id",
   "collection_date"
 );
-CREATE TABLE IF NOT EXISTS "dairy_milk_quality_tests"(
+CREATE TABLE "dairy_milk_quality_tests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "breeder_id" varchar not null,
@@ -58993,7 +58993,7 @@ CREATE INDEX "dairy_qt_breeder_ix" on "dairy_milk_quality_tests"(
   "breeder_id",
   "sample_date"
 );
-CREATE TABLE IF NOT EXISTS "dairy_cheese_vat_batches"(
+CREATE TABLE "dairy_cheese_vat_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -59033,7 +59033,7 @@ CREATE INDEX "dairy_vb_date_ix" on "dairy_cheese_vat_batches"(
   "tenant_id",
   "production_date"
 );
-CREATE TABLE IF NOT EXISTS "dairy_vat_batch_tank_usages"(
+CREATE TABLE "dairy_vat_batch_tank_usages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vat_batch_id" varchar not null,
@@ -59055,7 +59055,7 @@ CREATE INDEX "dairy_vu_batch_ix" on "dairy_vat_batch_tank_usages"(
   "tenant_id",
   "vat_batch_id"
 );
-CREATE TABLE IF NOT EXISTS "dairy_vat_batch_milk_draws"(
+CREATE TABLE "dairy_vat_batch_milk_draws"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vat_batch_id" varchar not null,
@@ -59089,7 +59089,7 @@ CREATE INDEX "dairy_vd_breeder_ix" on "dairy_vat_batch_milk_draws"(
   "tenant_id",
   "breeder_id"
 );
-CREATE TABLE IF NOT EXISTS "dairy_aging_racks"(
+CREATE TABLE "dairy_aging_racks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "room" varchar not null,
@@ -59111,7 +59111,7 @@ CREATE INDEX "dairy_rk_room_ix" on "dairy_aging_racks"(
   "room",
   "rack"
 );
-CREATE TABLE IF NOT EXISTS "dairy_cheese_aging_wheels"(
+CREATE TABLE "dairy_cheese_aging_wheels"(
   "id" varchar not null,
   "tenant_id" varchar,
   "serial" varchar not null,
@@ -59159,7 +59159,7 @@ CREATE INDEX "dairy_wh_rack_ix" on "dairy_cheese_aging_wheels"(
   "tenant_id",
   "rack_id"
 );
-CREATE TABLE IF NOT EXISTS "dairy_aging_care_logs"(
+CREATE TABLE "dairy_aging_care_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "care_type" varchar not null,
@@ -59190,7 +59190,7 @@ CREATE INDEX "dairy_cl_target_ix" on "dairy_aging_care_logs"(
   "scope",
   "target_id"
 );
-CREATE TABLE IF NOT EXISTS "dairy_regulatory_submissions"(
+CREATE TABLE "dairy_regulatory_submissions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "authority" varchar not null,
@@ -59218,7 +59218,7 @@ CREATE INDEX "dairy_rs_period_ix" on "dairy_regulatory_submissions"(
   "authority",
   "period"
 );
-CREATE TABLE IF NOT EXISTS "dairy_recall_reports"(
+CREATE TABLE "dairy_recall_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "source_type" varchar not null,
@@ -59251,7 +59251,7 @@ CREATE UNIQUE INDEX "translations_tenant_locale_group_key_unique" on "translatio
   "group",
   "key"
 );
-CREATE TABLE IF NOT EXISTS "shipping_reasons"(
+CREATE TABLE "shipping_reasons"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -59271,7 +59271,7 @@ CREATE UNIQUE INDEX "shipping_reasons_tenant_code_unique" on "shipping_reasons"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "standard_texts"(
+CREATE TABLE "standard_texts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -59291,7 +59291,7 @@ CREATE UNIQUE INDEX "standard_texts_tenant_code_unique" on "standard_texts"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "product_translations"(
+CREATE TABLE "product_translations"(
   "id" integer primary key autoincrement not null,
   "product_id" varchar not null,
   "locale" varchar not null,
@@ -59314,7 +59314,7 @@ CREATE UNIQUE INDEX "product_translations_product_id_locale_unique" on "product_
 CREATE INDEX "product_translations_locale_index" on "product_translations"(
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "product_category_translations"(
+CREATE TABLE "product_category_translations"(
   "id" integer primary key autoincrement not null,
   "product_category_id" varchar not null,
   "locale" varchar not null,
@@ -59337,7 +59337,7 @@ CREATE UNIQUE INDEX "product_category_translations_product_category_id_locale_un
 CREATE INDEX "product_category_translations_locale_index" on "product_category_translations"(
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "unit_of_measure_translations"(
+CREATE TABLE "unit_of_measure_translations"(
   "id" integer primary key autoincrement not null,
   "unit_of_measure_id" varchar not null,
   "locale" varchar not null,
@@ -59360,7 +59360,7 @@ CREATE UNIQUE INDEX "unit_of_measure_translations_unit_of_measure_id_locale_uniq
 CREATE INDEX "unit_of_measure_translations_locale_index" on "unit_of_measure_translations"(
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "shipping_reason_translations"(
+CREATE TABLE "shipping_reason_translations"(
   "id" integer primary key autoincrement not null,
   "shipping_reason_id" varchar not null,
   "locale" varchar not null,
@@ -59383,7 +59383,7 @@ CREATE UNIQUE INDEX "shipping_reason_translations_shipping_reason_id_locale_uniq
 CREATE INDEX "shipping_reason_translations_locale_index" on "shipping_reason_translations"(
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "standard_text_translations"(
+CREATE TABLE "standard_text_translations"(
   "id" integer primary key autoincrement not null,
   "standard_text_id" varchar not null,
   "locale" varchar not null,
@@ -59406,7 +59406,7 @@ CREATE UNIQUE INDEX "standard_text_translations_standard_text_id_locale_unique" 
 CREATE INDEX "standard_text_translations_locale_index" on "standard_text_translations"(
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "ski_school_settings"(
+CREATE TABLE "ski_school_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "public_slug" varchar not null,
@@ -59428,7 +59428,7 @@ CREATE UNIQUE INDEX "sks_tenant_uq" on "ski_school_settings"("tenant_id");
 CREATE UNIQUE INDEX "ski_school_settings_public_slug_unique" on "ski_school_settings"(
   "public_slug"
 );
-CREATE TABLE IF NOT EXISTS "ski_instructors"(
+CREATE TABLE "ski_instructors"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -59466,7 +59466,7 @@ CREATE INDEX "ski_ins_name_idx" on "ski_instructors"(
   "last_name",
   "first_name"
 );
-CREATE TABLE IF NOT EXISTS "ski_instructor_languages"(
+CREATE TABLE "ski_instructor_languages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "instructor_id" varchar not null,
@@ -59487,7 +59487,7 @@ CREATE INDEX "ski_insl_lang_idx" on "ski_instructor_languages"(
   "language_code"
 );
 CREATE INDEX "ski_insl_ins_idx" on "ski_instructor_languages"("instructor_id");
-CREATE TABLE IF NOT EXISTS "ski_instructor_disciplines"(
+CREATE TABLE "ski_instructor_disciplines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "instructor_id" varchar not null,
@@ -59509,7 +59509,7 @@ CREATE INDEX "ski_insd_disc_idx" on "ski_instructor_disciplines"(
 CREATE INDEX "ski_insd_ins_idx" on "ski_instructor_disciplines"(
   "instructor_id"
 );
-CREATE TABLE IF NOT EXISTS "ski_instructor_availabilities"(
+CREATE TABLE "ski_instructor_availabilities"(
   "id" varchar not null,
   "tenant_id" varchar,
   "instructor_id" varchar not null,
@@ -59533,7 +59533,7 @@ CREATE INDEX "ski_insa_day_idx" on "ski_instructor_availabilities"(
   "instructor_id",
   "slot_date"
 );
-CREATE TABLE IF NOT EXISTS "group_course_levels"(
+CREATE TABLE "group_course_levels"(
   "id" varchar not null,
   "tenant_id" varchar,
   "system" varchar not null,
@@ -59556,7 +59556,7 @@ CREATE UNIQUE INDEX "gcl_code_uq" on "group_course_levels"(
   "code"
 );
 CREATE INDEX "gcl_sort_idx" on "group_course_levels"("system", "sort_order");
-CREATE TABLE IF NOT EXISTS "group_course_classes"(
+CREATE TABLE "group_course_classes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -59600,7 +59600,7 @@ CREATE INDEX "gcc_ins_idx" on "group_course_classes"(
   "instructor_id",
   "week_start"
 );
-CREATE TABLE IF NOT EXISTS "group_course_enrollments"(
+CREATE TABLE "group_course_enrollments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "class_id" varchar not null,
@@ -59647,7 +59647,7 @@ CREATE INDEX "group_course_enrollments_invoice_id_index" on "group_course_enroll
 CREATE INDEX "group_course_enrollments_addons_invoice_id_index" on "group_course_enrollments"(
   "addons_invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "group_course_attendances"(
+CREATE TABLE "group_course_attendances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "enrollment_id" varchar not null,
@@ -59674,7 +59674,7 @@ CREATE INDEX "gca_class_idx" on "group_course_attendances"(
   "class_id",
   "attendance_date"
 );
-CREATE TABLE IF NOT EXISTS "group_course_transfers"(
+CREATE TABLE "group_course_transfers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "enrollment_id" varchar not null,
@@ -59699,7 +59699,7 @@ CREATE INDEX "gct_enr_idx" on "group_course_transfers"(
   "tenant_id",
   "enrollment_id"
 );
-CREATE TABLE IF NOT EXISTS "ski_lessons"(
+CREATE TABLE "ski_lessons"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reference" varchar not null,
@@ -59763,7 +59763,7 @@ CREATE INDEX "ski_lessons_invoice_id_index" on "ski_lessons"("invoice_id");
 CREATE INDEX "ski_lessons_addons_invoice_id_index" on "ski_lessons"(
   "addons_invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "ski_lesson_package_items"(
+CREATE TABLE "ski_lesson_package_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lesson_id" varchar,
@@ -59796,7 +59796,7 @@ CREATE INDEX "sklp_enr_idx" on "ski_lesson_package_items"(
   "tenant_id",
   "enrollment_id"
 );
-CREATE TABLE IF NOT EXISTS "instructor_payout_statements"(
+CREATE TABLE "instructor_payout_statements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "instructor_id" varchar not null,
@@ -59837,7 +59837,7 @@ CREATE INDEX "ips_month_idx" on "instructor_payout_statements"(
   "period_month",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "instructor_commissions"(
+CREATE TABLE "instructor_commissions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "instructor_id" varchar not null,
@@ -59873,7 +59873,7 @@ CREATE INDEX "ic_period_idx" on "instructor_commissions"(
   "instructor_id",
   "work_date"
 );
-CREATE TABLE IF NOT EXISTS "erepair_tac_models"(
+CREATE TABLE "erepair_tac_models"(
   "id" varchar not null,
   "tenant_id" varchar,
   "tac" varchar not null,
@@ -59894,7 +59894,7 @@ CREATE UNIQUE INDEX "ertac_tenant_tac_uq" on "erepair_tac_models"(
   "tac"
 );
 CREATE INDEX "ertac_tac_ix" on "erepair_tac_models"("tac");
-CREATE TABLE IF NOT EXISTS "erepair_loaner_devices"(
+CREATE TABLE "erepair_loaner_devices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "label" varchar not null,
@@ -59923,7 +59923,7 @@ CREATE INDEX "erloan_ticket_ix" on "erepair_loaner_devices"(
   "tenant_id",
   "current_ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "erepair_b2b_dealer_accounts"(
+CREATE TABLE "erepair_b2b_dealer_accounts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -59950,7 +59950,7 @@ CREATE UNIQUE INDEX "erdealer_tenant_name_uq" on "erepair_b2b_dealer_accounts"(
   "tenant_id",
   "name"
 );
-CREATE TABLE IF NOT EXISTS "erepair_tickets"(
+CREATE TABLE "erepair_tickets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_number" varchar not null,
@@ -60015,7 +60015,7 @@ CREATE INDEX "ertk_ready_ix" on "erepair_tickets"("tenant_id", "ready_at");
 CREATE UNIQUE INDEX "erepair_tickets_tracking_token_unique" on "erepair_tickets"(
   "tracking_token"
 );
-CREATE TABLE IF NOT EXISTS "erepair_diagnostic_checklists"(
+CREATE TABLE "erepair_diagnostic_checklists"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -60045,7 +60045,7 @@ CREATE INDEX "erchk_tenant_ticket_ix" on "erepair_diagnostic_checklists"(
   "tenant_id",
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "erepair_part_quality_variants"(
+CREATE TABLE "erepair_part_quality_variants"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_id" varchar,
@@ -60087,7 +60087,7 @@ CREATE INDEX "erpart_barcode_ix" on "erepair_part_quality_variants"(
   "tenant_id",
   "barcode"
 );
-CREATE TABLE IF NOT EXISTS "erepair_ticket_parts"(
+CREATE TABLE "erepair_ticket_parts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -60116,7 +60116,7 @@ CREATE INDEX "ertp_ticket_ix" on "erepair_ticket_parts"(
   "tenant_id",
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "erepair_supplier_rma_claims"(
+CREATE TABLE "erepair_supplier_rma_claims"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_part_id" varchar not null,
@@ -60147,7 +60147,7 @@ CREATE INDEX "errma_status_ix" on "erepair_supplier_rma_claims"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "erepair_microscope_quote_photos"(
+CREATE TABLE "erepair_microscope_quote_photos"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -60179,7 +60179,7 @@ CREATE INDEX "ermq_ticket_status_ix" on "erepair_microscope_quote_photos"(
 CREATE UNIQUE INDEX "erepair_microscope_quote_photos_approval_token_unique" on "erepair_microscope_quote_photos"(
   "approval_token"
 );
-CREATE TABLE IF NOT EXISTS "erepair_b2b_dealer_orders"(
+CREATE TABLE "erepair_b2b_dealer_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dealer_account_id" varchar not null,
@@ -60215,7 +60215,7 @@ CREATE INDEX "erdord_billing_ix" on "erepair_b2b_dealer_orders"(
   "dealer_account_id",
   "billing_month"
 );
-CREATE TABLE IF NOT EXISTS "erepair_unclaimed_reminders"(
+CREATE TABLE "erepair_unclaimed_reminders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -60243,7 +60243,7 @@ CREATE INDEX "erur_tenant_ticket_ix" on "erepair_unclaimed_reminders"(
   "tenant_id",
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "erepair_buyback_records"(
+CREATE TABLE "erepair_buyback_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "deed_number" varchar not null,
@@ -60283,7 +60283,7 @@ CREATE INDEX "erbb_imei_ix" on "erepair_buyback_records"(
   "tenant_id",
   "imei_or_serial"
 );
-CREATE TABLE IF NOT EXISTS "erepair_gdpr_wipe_logs"(
+CREATE TABLE "erepair_gdpr_wipe_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -60307,7 +60307,7 @@ CREATE INDEX "ergw_ticket_ix" on "erepair_gdpr_wipe_logs"(
   "tenant_id",
   "ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "equine_stable_boxes"(
+CREATE TABLE "equine_stable_boxes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "box_code" varchar not null,
@@ -60332,7 +60332,7 @@ CREATE INDEX "eqbox_zone_idx" on "equine_stable_boxes"(
   "zone",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "equine_patient_dossiers"(
+CREATE TABLE "equine_patient_dossiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "owner_customer_id" varchar,
@@ -60392,7 +60392,7 @@ CREATE INDEX "eqdos_dpa_idx" on "equine_patient_dossiers"(
   "tenant_id",
   "food_chain_status"
 );
-CREATE TABLE IF NOT EXISTS "equine_coownership_shares"(
+CREATE TABLE "equine_coownership_shares"(
   "id" varchar not null,
   "tenant_id" varchar,
   "equine_patient_dossier_id" varchar not null,
@@ -60417,7 +60417,7 @@ CREATE INDEX "eqshr_dossier_idx" on "equine_coownership_shares"(
   "equine_patient_dossier_id",
   "valid_to"
 );
-CREATE TABLE IF NOT EXISTS "equine_stable_diary_entries"(
+CREATE TABLE "equine_stable_diary_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "box_id" varchar not null,
@@ -60441,7 +60441,7 @@ CREATE INDEX "eqdia_box_idx" on "equine_stable_diary_entries"(
   "box_id",
   "entry_date"
 );
-CREATE TABLE IF NOT EXISTS "equine_clinical_visits"(
+CREATE TABLE "equine_clinical_visits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -60475,7 +60475,7 @@ CREATE INDEX "eqvis_type_idx" on "equine_clinical_visits"(
   "tenant_id",
   "visit_type"
 );
-CREATE TABLE IF NOT EXISTS "equine_ppe_exams"(
+CREATE TABLE "equine_ppe_exams"(
   "id" varchar not null,
   "tenant_id" varchar,
   "visit_id" varchar not null,
@@ -60512,7 +60512,7 @@ CREATE INDEX "eqppe_dossier_idx" on "equine_ppe_exams"(
   "tenant_id",
   "dossier_id"
 );
-CREATE TABLE IF NOT EXISTS "equine_substances"(
+CREATE TABLE "equine_substances"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -60536,7 +60536,7 @@ CREATE UNIQUE INDEX "eqsub_code_uq" on "equine_substances"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "equine_medication_lots"(
+CREATE TABLE "equine_medication_lots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "location_type" varchar not null,
@@ -60563,7 +60563,7 @@ CREATE INDEX "eqlot_loc_idx" on "equine_medication_lots"(
   "location_type",
   "substance_code"
 );
-CREATE TABLE IF NOT EXISTS "equine_medication_administrations"(
+CREATE TABLE "equine_medication_administrations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -60607,7 +60607,7 @@ CREATE INDEX "eqmed_rev_idx" on "equine_medication_administrations"(
   "tenant_id",
   "rev_status"
 );
-CREATE TABLE IF NOT EXISTS "equine_farrier_shoeing_logs"(
+CREATE TABLE "equine_farrier_shoeing_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -60634,7 +60634,7 @@ CREATE INDEX "eqfar_dossier_idx" on "equine_farrier_shoeing_logs"(
   "dossier_id",
   "performed_on"
 );
-CREATE TABLE IF NOT EXISTS "equine_mare_reproduction_cycles"(
+CREATE TABLE "equine_mare_reproduction_cycles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mare_dossier_id" varchar not null,
@@ -60669,7 +60669,7 @@ CREATE INDEX "eqcyc_mare_idx" on "equine_mare_reproduction_cycles"(
   "mare_dossier_id",
   "season_year"
 );
-CREATE TABLE IF NOT EXISTS "equine_follicular_exams"(
+CREATE TABLE "equine_follicular_exams"(
   "id" varchar not null,
   "tenant_id" varchar,
   "cycle_id" varchar not null,
@@ -60698,7 +60698,7 @@ CREATE INDEX "eqfol_cycle_idx" on "equine_follicular_exams"(
   "cycle_id",
   "examined_on"
 );
-CREATE TABLE IF NOT EXISTS "equine_cryo_straws"(
+CREATE TABLE "equine_cryo_straws"(
   "id" varchar not null,
   "tenant_id" varchar,
   "tank_code" varchar not null,
@@ -60727,7 +60727,7 @@ CREATE INDEX "eqstr_stallion_idx" on "equine_cryo_straws"(
   "tenant_id",
   "stallion_name"
 );
-CREATE TABLE IF NOT EXISTS "equine_semen_shipments"(
+CREATE TABLE "equine_semen_shipments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "straw_id" varchar not null,
@@ -60752,7 +60752,7 @@ CREATE INDEX "eqship_status_idx" on "equine_semen_shipments"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "equine_syndicate_invoice_batches"(
+CREATE TABLE "equine_syndicate_invoice_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -60773,7 +60773,7 @@ CREATE INDEX "eqbat_dossier_idx" on "equine_syndicate_invoice_batches"(
   "tenant_id",
   "dossier_id"
 );
-CREATE TABLE IF NOT EXISTS "equine_billable_expenses"(
+CREATE TABLE "equine_billable_expenses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -60807,7 +60807,7 @@ CREATE INDEX "eqexp_origin_idx" on "equine_billable_expenses"(
   "origin_type",
   "origin_id"
 );
-CREATE TABLE IF NOT EXISTS "equine_syndicate_invoices"(
+CREATE TABLE "equine_syndicate_invoices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "batch_id" varchar not null,
@@ -60835,7 +60835,7 @@ CREATE INDEX "eqsinv_batch_idx" on "equine_syndicate_invoices"(
   "tenant_id",
   "batch_id"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_collection_models"(
+CREATE TABLE "eyewear_collection_models"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_id" varchar,
@@ -60870,7 +60870,7 @@ CREATE INDEX "ey_model_active_idx" on "eyewear_collection_models"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_caliber_sizes"(
+CREATE TABLE "eyewear_caliber_sizes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -60899,7 +60899,7 @@ CREATE INDEX "ey_cal_model_idx" on "eyewear_caliber_sizes"(
   "tenant_id",
   "model_id"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_colorways"(
+CREATE TABLE "eyewear_colorways"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -60928,7 +60928,7 @@ CREATE INDEX "ey_color_model_idx" on "eyewear_colorways"(
   "tenant_id",
   "model_id"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_colorway_variants"(
+CREATE TABLE "eyewear_colorway_variants"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -60979,7 +60979,7 @@ CREATE INDEX "ey_var_ean_idx" on "eyewear_colorway_variants"(
   "tenant_id",
   "ean13"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_parametric_bom_rules"(
+CREATE TABLE "eyewear_parametric_bom_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -61017,7 +61017,7 @@ CREATE INDEX "ey_bom_map_idx" on "eyewear_parametric_bom_rules"(
   "colorway_id",
   "caliber_id"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_production_lots"(
+CREATE TABLE "eyewear_production_lots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -61055,7 +61055,7 @@ CREATE INDEX "ey_lot_status_idx" on "eyewear_production_lots"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_lot_stages"(
+CREATE TABLE "eyewear_lot_stages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lot_id" varchar not null,
@@ -61091,7 +61091,7 @@ CREATE INDEX "ey_stage_wip_idx" on "eyewear_lot_stages"(
   "subcontractor_contact_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_stage_transfers"(
+CREATE TABLE "eyewear_stage_transfers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "lot_id" varchar not null,
@@ -61127,7 +61127,7 @@ CREATE UNIQUE INDEX "ey_xfer_ddt_uq" on "eyewear_stage_transfers"(
   "tenant_id",
   "ddt_number"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_agent_sample_bags"(
+CREATE TABLE "eyewear_agent_sample_bags"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agent_contact_id" varchar,
@@ -61161,7 +61161,7 @@ CREATE INDEX "ey_bag_status_idx" on "eyewear_agent_sample_bags"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_agent_sample_bag_items"(
+CREATE TABLE "eyewear_agent_sample_bag_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bag_id" varchar not null,
@@ -61191,7 +61191,7 @@ CREATE INDEX "ey_bagitem_tray_idx" on "eyewear_agent_sample_bag_items"(
   "bag_id",
   "tray_number"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_pop_display_rules"(
+CREATE TABLE "eyewear_pop_display_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -61215,7 +61215,7 @@ CREATE UNIQUE INDEX "ey_pop_code_uq" on "eyewear_pop_display_rules"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_trade_orders"(
+CREATE TABLE "eyewear_trade_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_contact_id" varchar,
@@ -61243,7 +61243,7 @@ CREATE INDEX "ey_order_campaign_idx" on "eyewear_trade_orders"(
   "tenant_id",
   "campaign"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_trade_order_lines"(
+CREATE TABLE "eyewear_trade_order_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "order_id" varchar not null,
@@ -61271,7 +61271,7 @@ CREATE INDEX "ey_oline_order_idx" on "eyewear_trade_order_lines"(
   "tenant_id",
   "order_id"
 );
-CREATE TABLE IF NOT EXISTS "eyewear_udi_compliance_records"(
+CREATE TABLE "eyewear_udi_compliance_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "model_id" varchar not null,
@@ -61302,7 +61302,7 @@ CREATE INDEX "ey_doc_model_idx" on "eyewear_udi_compliance_records"(
   "tenant_id",
   "model_id"
 );
-CREATE TABLE IF NOT EXISTS "solar_plant_twins"(
+CREATE TABLE "solar_plant_twins"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -61354,7 +61354,7 @@ CREATE INDEX "solar_plant_twins_tenant_id_country_plant_type_index" on "solar_pl
   "country",
   "plant_type"
 );
-CREATE TABLE IF NOT EXISTS "solar_plant_subfields_and_substations"(
+CREATE TABLE "solar_plant_subfields_and_substations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "plant_id" varchar not null,
@@ -61384,7 +61384,7 @@ CREATE INDEX "solar_plant_subfields_and_substations_tenant_id_plant_id_node_type
   "plant_id",
   "node_type"
 );
-CREATE TABLE IF NOT EXISTS "solar_inverters_and_strings"(
+CREATE TABLE "solar_inverters_and_strings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "plant_id" varchar not null,
@@ -61426,7 +61426,7 @@ CREATE INDEX "solar_inverters_and_strings_tenant_id_plant_id_element_kind_index"
 CREATE INDEX "solar_inverters_and_strings_parent_id_index" on "solar_inverters_and_strings"(
   "parent_id"
 );
-CREATE TABLE IF NOT EXISTS "solar_module_serial_flashtests"(
+CREATE TABLE "solar_module_serial_flashtests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "plant_id" varchar not null,
@@ -61467,7 +61467,7 @@ CREATE INDEX "solar_module_serial_flashtests_tenant_id_plant_id_string_id_table_
   "string_id",
   "table_code"
 );
-CREATE TABLE IF NOT EXISTS "solar_daily_iec61724_metrics"(
+CREATE TABLE "solar_daily_iec61724_metrics"(
   "id" varchar not null,
   "tenant_id" varchar,
   "plant_id" varchar not null,
@@ -61516,7 +61516,7 @@ CREATE INDEX "solar_daily_iec61724_metrics_inverter_id_metric_date_index" on "so
   "inverter_id",
   "metric_date"
 );
-CREATE TABLE IF NOT EXISTS "solar_drone_thermography_inspections"(
+CREATE TABLE "solar_drone_thermography_inspections"(
   "id" varchar not null,
   "tenant_id" varchar,
   "plant_id" varchar not null,
@@ -61549,7 +61549,7 @@ CREATE INDEX "solar_drone_thermography_inspections_tenant_id_plant_id_inspected_
   "plant_id",
   "inspected_on"
 );
-CREATE TABLE IF NOT EXISTS "solar_drone_thermography_defects"(
+CREATE TABLE "solar_drone_thermography_defects"(
   "id" varchar not null,
   "tenant_id" varchar,
   "inspection_id" varchar not null,
@@ -61595,7 +61595,7 @@ CREATE INDEX "solar_drone_thermography_defects_inspection_id_index" on "solar_dr
 CREATE INDEX "solar_drone_thermography_defects_module_id_index" on "solar_drone_thermography_defects"(
   "module_id"
 );
-CREATE TABLE IF NOT EXISTS "solar_work_orders"(
+CREATE TABLE "solar_work_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "plant_id" varchar not null,
@@ -61630,7 +61630,7 @@ CREATE INDEX "solar_work_orders_tenant_id_plant_id_status_index" on "solar_work_
   "plant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "solar_panel_washing_and_mowing_campaigns"(
+CREATE TABLE "solar_panel_washing_and_mowing_campaigns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "plant_id" varchar not null,
@@ -61674,7 +61674,7 @@ CREATE INDEX "solar_panel_washing_and_mowing_campaigns_tenant_id_plant_id_status
   "plant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "solar_regulatory_spi_adm_schedules"(
+CREATE TABLE "solar_regulatory_spi_adm_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "plant_id" varchar not null,
@@ -61710,7 +61710,7 @@ CREATE INDEX "solar_regulatory_spi_adm_schedules_tenant_id_status_due_date_index
   "status",
   "due_date"
 );
-CREATE TABLE IF NOT EXISTS "solar_om_invoices"(
+CREATE TABLE "solar_om_invoices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "plant_id" varchar not null,
@@ -61738,7 +61738,7 @@ CREATE INDEX "solar_om_invoices_tenant_id_plant_id_source_type_index" on "solar_
   "plant_id",
   "source_type"
 );
-CREATE TABLE IF NOT EXISTS "mrp_cutting_stock_profiles"(
+CREATE TABLE "mrp_cutting_stock_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -61773,7 +61773,7 @@ CREATE INDEX "cutprof_mat_idx" on "mrp_cutting_stock_profiles"(
   "material",
   "thickness_mm"
 );
-CREATE TABLE IF NOT EXISTS "mrp_cutting_optimization_jobs"(
+CREATE TABLE "mrp_cutting_optimization_jobs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "job_code" varchar not null,
@@ -61828,7 +61828,7 @@ CREATE INDEX "cutjob_status_idx" on "mrp_cutting_optimization_jobs"(
   "status",
   "optimization_type"
 );
-CREATE TABLE IF NOT EXISTS "mrp_cutting_demand_items"(
+CREATE TABLE "mrp_cutting_demand_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "job_id" varchar not null,
@@ -61861,7 +61861,7 @@ CREATE INDEX "cutdem_job_idx" on "mrp_cutting_demand_items"(
   "tenant_id",
   "job_id"
 );
-CREATE TABLE IF NOT EXISTS "wms_reusable_remnant_lots"(
+CREATE TABLE "wms_reusable_remnant_lots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "barcode" varchar not null,
@@ -61901,7 +61901,7 @@ CREATE INDEX "wmsrem_match_idx" on "wms_reusable_remnant_lots"(
   "material",
   "thickness_mm"
 );
-CREATE TABLE IF NOT EXISTS "mrp_cutting_patterns"(
+CREATE TABLE "mrp_cutting_patterns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "job_id" varchar not null,
@@ -61937,7 +61937,7 @@ CREATE INDEX "cutpat_job_idx" on "mrp_cutting_patterns"(
   "job_id",
   "sequence"
 );
-CREATE TABLE IF NOT EXISTS "mrp_cutting_pattern_placements"(
+CREATE TABLE "mrp_cutting_pattern_placements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "pattern_id" varchar not null,
@@ -61974,7 +61974,7 @@ CREATE INDEX "cutpl_step_idx" on "mrp_cutting_pattern_placements"(
   "pattern_id",
   "step_sequence"
 );
-CREATE TABLE IF NOT EXISTS "notary_deed_dossiers"(
+CREATE TABLE "notary_deed_dossiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_code" varchar not null,
@@ -62032,7 +62032,7 @@ CREATE INDEX "nodos_category_idx" on "notary_deed_dossiers"(
   "tenant_id",
   "category"
 );
-CREATE TABLE IF NOT EXISTS "notary_dossier_parties"(
+CREATE TABLE "notary_dossier_parties"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -62058,7 +62058,7 @@ CREATE INDEX "nopar_role_idx" on "notary_dossier_parties"(
   "dossier_id",
   "role"
 );
-CREATE TABLE IF NOT EXISTS "notary_dossier_assets"(
+CREATE TABLE "notary_dossier_assets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -62086,7 +62086,7 @@ CREATE TABLE IF NOT EXISTS "notary_dossier_assets"(
   primary key("id")
 );
 CREATE INDEX "noass_dossier_idx" on "notary_dossier_assets"("dossier_id");
-CREATE TABLE IF NOT EXISTS "notary_dossier_checklist_items"(
+CREATE TABLE "notary_dossier_checklist_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -62113,7 +62113,7 @@ CREATE INDEX "nochk_type_idx" on "notary_dossier_checklist_items"(
   "dossier_id",
   "item_type"
 );
-CREATE TABLE IF NOT EXISTS "notary_repertory_sequences"(
+CREATE TABLE "notary_repertory_sequences"(
   "id" varchar not null,
   "tenant_id" varchar,
   "notary_code" varchar not null,
@@ -62135,7 +62135,7 @@ CREATE UNIQUE INDEX "noseq_scope_uq" on "notary_repertory_sequences"(
   "year",
   "series"
 );
-CREATE TABLE IF NOT EXISTS "notary_repertory_entries"(
+CREATE TABLE "notary_repertory_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -62178,7 +62178,7 @@ CREATE INDEX "norep_year_idx" on "notary_repertory_entries"(
   "year",
   "series"
 );
-CREATE TABLE IF NOT EXISTS "notary_mui_submissions"(
+CREATE TABLE "notary_mui_submissions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -62225,7 +62225,7 @@ CREATE INDEX "nomui_status_idx" on "notary_mui_submissions"(
   "status"
 );
 CREATE INDEX "nomui_dossier_idx" on "notary_mui_submissions"("dossier_id");
-CREATE TABLE IF NOT EXISTS "notary_dedicated_account_l147_movements"(
+CREATE TABLE "notary_dedicated_account_l147_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -62266,7 +62266,7 @@ CREATE INDEX "noled_date_idx" on "notary_dedicated_account_l147_movements"(
 CREATE INDEX "noled_group_idx" on "notary_dedicated_account_l147_movements"(
   "payment_group"
 );
-CREATE TABLE IF NOT EXISTS "notary_escrow_deposits"(
+CREATE TABLE "notary_escrow_deposits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -62293,7 +62293,7 @@ CREATE INDEX "noesc_status_idx" on "notary_escrow_deposits"(
   "status"
 );
 CREATE INDEX "noesc_dossier_idx" on "notary_escrow_deposits"("dossier_id");
-CREATE TABLE IF NOT EXISTS "notary_archive_monthly_returns"(
+CREATE TABLE "notary_archive_monthly_returns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "notary_code" varchar not null,
@@ -62322,7 +62322,7 @@ CREATE UNIQUE INDEX "noarc_period_uq" on "notary_archive_monthly_returns"(
   "year",
   "month"
 );
-CREATE TABLE IF NOT EXISTS "notary_fee_brackets"(
+CREATE TABLE "notary_fee_brackets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "jurisdiction" varchar not null,
@@ -62343,7 +62343,7 @@ CREATE INDEX "nofee_range_idx" on "notary_fee_brackets"(
   "jurisdiction",
   "from_value"
 );
-CREATE TABLE IF NOT EXISTS "notary_billing_documents"(
+CREATE TABLE "notary_billing_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "dossier_id" varchar not null,
@@ -62372,7 +62372,7 @@ CREATE INDEX "nobil_dossier_idx" on "notary_billing_documents"(
   "dossier_id",
   "kind"
 );
-CREATE TABLE IF NOT EXISTS "pool_installations"(
+CREATE TABLE "pool_installations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -62437,7 +62437,7 @@ CREATE INDEX "poolinst_type_idx" on "pool_installations"(
   "installation_type",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "pool_technical_room_assets"(
+CREATE TABLE "pool_technical_room_assets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "installation_id" varchar not null,
@@ -62475,7 +62475,7 @@ CREATE INDEX "poolasset_serial_idx" on "pool_technical_room_assets"(
   "tenant_id",
   "serial_number"
 );
-CREATE TABLE IF NOT EXISTS "pool_seasonal_contracts"(
+CREATE TABLE "pool_seasonal_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -62527,7 +62527,7 @@ CREATE INDEX "poolcon_tier_idx" on "pool_seasonal_contracts"(
   "tenant_id",
   "contract_tier"
 );
-CREATE TABLE IF NOT EXISTS "pool_chemical_dosing_rules"(
+CREATE TABLE "pool_chemical_dosing_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -62562,7 +62562,7 @@ CREATE INDEX "pooldose_target_idx" on "pool_chemical_dosing_rules"(
   "is_active",
   "priority"
 );
-CREATE TABLE IF NOT EXISTS "pool_service_visits"(
+CREATE TABLE "pool_service_visits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "number" varchar not null,
@@ -62616,7 +62616,7 @@ CREATE INDEX "poolvis_con_idx" on "pool_service_visits"(
   "contract_id",
   "visit_type"
 );
-CREATE TABLE IF NOT EXISTS "pool_water_chemistry_logs"(
+CREATE TABLE "pool_water_chemistry_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "installation_id" varchar not null,
@@ -62670,7 +62670,7 @@ CREATE INDEX "poollog_visit_idx" on "pool_water_chemistry_logs"(
   "tenant_id",
   "visit_id"
 );
-CREATE TABLE IF NOT EXISTS "pool_service_visit_consumables"(
+CREATE TABLE "pool_service_visit_consumables"(
   "id" varchar not null,
   "tenant_id" varchar,
   "visit_id" varchar not null,
@@ -62704,7 +62704,7 @@ CREATE INDEX "poolcons_bill_idx" on "pool_service_visit_consumables"(
   "tenant_id",
   "billing_status"
 );
-CREATE TABLE IF NOT EXISTS "pool_register_entries"(
+CREATE TABLE "pool_register_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "installation_id" varchar not null,
@@ -62736,7 +62736,7 @@ CREATE INDEX "poolreg_type_idx" on "pool_register_entries"(
   "entry_type",
   "recorded_at"
 );
-CREATE TABLE IF NOT EXISTS "stat_survey_obligations"(
+CREATE TABLE "stat_survey_obligations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar,
@@ -62773,7 +62773,7 @@ CREATE INDEX "stat_obl_tenant_survey_period_idx" on "stat_survey_obligations"(
   "survey_code",
   "reference_period"
 );
-CREATE TABLE IF NOT EXISTS "stat_account_mapping_rules"(
+CREATE TABLE "stat_account_mapping_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "authority" varchar not null,
@@ -62804,7 +62804,7 @@ CREATE INDEX "stat_map_authority_survey_idx" on "stat_account_mapping_rules"(
   "authority",
   "survey_code"
 );
-CREATE TABLE IF NOT EXISTS "stat_survey_declaration_runs"(
+CREATE TABLE "stat_survey_declaration_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "obligation_id" varchar not null,
@@ -62834,7 +62834,7 @@ CREATE INDEX "stat_run_tenant_obl_number_idx" on "stat_survey_declaration_runs"(
   "obligation_id",
   "run_number"
 );
-CREATE TABLE IF NOT EXISTS "stat_survey_field_values"(
+CREATE TABLE "stat_survey_field_values"(
   "id" varchar not null,
   "tenant_id" varchar,
   "declaration_run_id" varchar not null,
@@ -62871,7 +62871,7 @@ CREATE INDEX "stat_field_run_code_idx" on "stat_survey_field_values"(
   "declaration_run_id",
   "field_code"
 );
-CREATE TABLE IF NOT EXISTS "picking_wave_rules"(
+CREATE TABLE "picking_wave_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -62911,7 +62911,7 @@ CREATE INDEX "picking_wave_rules_tenant_id_code_index" on "picking_wave_rules"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "picking_carts"(
+CREATE TABLE "picking_carts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -62939,7 +62939,7 @@ CREATE INDEX "picking_carts_tenant_id_barcode_index" on "picking_carts"(
   "tenant_id",
   "barcode"
 );
-CREATE TABLE IF NOT EXISTS "picking_waves"(
+CREATE TABLE "picking_waves"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -62990,7 +62990,7 @@ CREATE INDEX "picking_waves_tenant_id_assigned_user_id_status_index" on "picking
   "assigned_user_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "picking_cart_slots"(
+CREATE TABLE "picking_cart_slots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "picking_cart_id" varchar not null,
@@ -63016,7 +63016,7 @@ CREATE INDEX "picking_cart_slots_tenant_id_barcode_index" on "picking_cart_slots
   "tenant_id",
   "barcode"
 );
-CREATE TABLE IF NOT EXISTS "picking_wave_orders"(
+CREATE TABLE "picking_wave_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "picking_wave_id" varchar not null,
@@ -63051,7 +63051,7 @@ CREATE INDEX "picking_wave_orders_tenant_id_tote_barcode_index" on "picking_wave
   "tenant_id",
   "tote_barcode"
 );
-CREATE TABLE IF NOT EXISTS "picking_tasks"(
+CREATE TABLE "picking_tasks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "picking_wave_id" varchar not null,
@@ -63085,7 +63085,7 @@ CREATE INDEX "picking_tasks_tenant_id_assigned_user_id_status_index" on "picking
   "assigned_user_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "picking_task_lines"(
+CREATE TABLE "picking_task_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "picking_task_id" varchar not null,
@@ -63135,7 +63135,7 @@ CREATE INDEX "picking_task_lines_tenant_id_sales_order_id_index" on "picking_tas
   "tenant_id",
   "sales_order_id"
 );
-CREATE TABLE IF NOT EXISTS "picking_task_line_allocations"(
+CREATE TABLE "picking_task_line_allocations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "picking_task_line_id" varchar not null,
@@ -63163,7 +63163,7 @@ CREATE INDEX "picking_task_line_allocations_tenant_id_sales_order_id_index" on "
   "tenant_id",
   "sales_order_id"
 );
-CREATE TABLE IF NOT EXISTS "packing_stations"(
+CREATE TABLE "packing_stations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -63195,7 +63195,7 @@ CREATE INDEX "packing_stations_tenant_id_code_index" on "packing_stations"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "packing_sessions"(
+CREATE TABLE "packing_sessions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "picking_wave_id" varchar,
@@ -63229,7 +63229,7 @@ CREATE INDEX "packing_sessions_tenant_id_picking_wave_id_index" on "packing_sess
   "tenant_id",
   "picking_wave_id"
 );
-CREATE TABLE IF NOT EXISTS "shipment_parcels"(
+CREATE TABLE "shipment_parcels"(
   "id" varchar not null,
   "tenant_id" varchar,
   "packing_session_id" varchar not null,
@@ -63271,7 +63271,7 @@ CREATE INDEX "shipment_parcels_tenant_id_sscc_code_index" on "shipment_parcels"(
   "tenant_id",
   "sscc_code"
 );
-CREATE TABLE IF NOT EXISTS "shipment_parcel_items"(
+CREATE TABLE "shipment_parcel_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "shipment_parcel_id" varchar not null,
@@ -63327,7 +63327,7 @@ CREATE INDEX "stock_serials_invoice_id_idx" on "stock_serial_numbers"(
 CREATE INDEX "stock_serials_customer_id_idx" on "stock_serial_numbers"(
   "customer_id"
 );
-CREATE TABLE IF NOT EXISTS "nutrition_records"(
+CREATE TABLE "nutrition_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar,
@@ -63371,7 +63371,7 @@ CREATE INDEX "nutrec_customer_idx" on "nutrition_records"(
   "customer_id"
 );
 CREATE INDEX "nutrec_user_idx" on "nutrition_records"("patient_user_id");
-CREATE TABLE IF NOT EXISTS "nutrition_care_packages"(
+CREATE TABLE "nutrition_care_packages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "nutrition_record_id" varchar not null,
@@ -63408,7 +63408,7 @@ CREATE INDEX "nutpkg_due_idx" on "nutrition_care_packages"(
 CREATE INDEX "nutpkg_record_idx" on "nutrition_care_packages"(
   "nutrition_record_id"
 );
-CREATE TABLE IF NOT EXISTS "bia_measurements"(
+CREATE TABLE "bia_measurements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "nutrition_record_id" varchar not null,
@@ -63471,7 +63471,7 @@ CREATE INDEX "nutbia_record_date_idx" on "bia_measurements"(
   "measured_at"
 );
 CREATE INDEX "nutbia_package_idx" on "bia_measurements"("care_package_id");
-CREATE TABLE IF NOT EXISTS "meal_plans"(
+CREATE TABLE "meal_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "nutrition_record_id" varchar not null,
@@ -63499,7 +63499,7 @@ CREATE INDEX "nutmp_record_status_idx" on "meal_plans"(
   "nutrition_record_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "meal_plan_items"(
+CREATE TABLE "meal_plan_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "meal_plan_id" varchar not null,
@@ -63532,7 +63532,7 @@ CREATE INDEX "nutmpi_day_slot_idx" on "meal_plan_items"(
   "day_of_week",
   "meal_slot"
 );
-CREATE TABLE IF NOT EXISTS "meal_plan_shopping_lists"(
+CREATE TABLE "meal_plan_shopping_lists"(
   "id" varchar not null,
   "tenant_id" varchar,
   "meal_plan_id" varchar not null,
@@ -63552,7 +63552,7 @@ CREATE TABLE IF NOT EXISTS "meal_plan_shopping_lists"(
   primary key("id")
 );
 CREATE INDEX "nutmpsl_plan_idx" on "meal_plan_shopping_lists"("meal_plan_id");
-CREATE TABLE IF NOT EXISTS "patient_food_diaries"(
+CREATE TABLE "patient_food_diaries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "nutrition_record_id" varchar not null,
@@ -63589,7 +63589,7 @@ CREATE INDEX "nutdiary_review_idx" on "patient_food_diaries"(
   "tenant_id",
   "reviewed_at"
 );
-CREATE TABLE IF NOT EXISTS "nutrition_food_references"(
+CREATE TABLE "nutrition_food_references"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -63613,7 +63613,7 @@ CREATE INDEX "nutfood_category_idx" on "nutrition_food_references"(
   "tenant_id",
   "category"
 );
-CREATE TABLE IF NOT EXISTS "nutrition_billing_profiles"(
+CREATE TABLE "nutrition_billing_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "jurisdiction" varchar not null default 'IT',
@@ -63639,7 +63639,7 @@ CREATE TABLE IF NOT EXISTS "nutrition_billing_profiles"(
 CREATE UNIQUE INDEX "nutbp_tenant_uq" on "nutrition_billing_profiles"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "nutrition_billing_documents"(
+CREATE TABLE "nutrition_billing_documents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "nutrition_record_id" varchar not null,
@@ -63679,7 +63679,7 @@ CREATE INDEX "nutbd_ts_idx" on "nutrition_billing_documents"(
   "tenant_id",
   "transmission_status"
 );
-CREATE TABLE IF NOT EXISTS "wms_load_units"(
+CREATE TABLE "wms_load_units"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -63731,7 +63731,7 @@ CREATE INDEX "wms_load_units_tenant_id_parent_load_unit_id_index" on "wms_load_u
   "tenant_id",
   "parent_load_unit_id"
 );
-CREATE TABLE IF NOT EXISTS "wms_load_unit_items"(
+CREATE TABLE "wms_load_unit_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "load_unit_id" varchar not null,
@@ -63758,7 +63758,7 @@ CREATE INDEX "wms_load_unit_items_tenant_id_stock_item_id_index" on "wms_load_un
   "tenant_id",
   "stock_item_id"
 );
-CREATE TABLE IF NOT EXISTS "wms_carrier_services"(
+CREATE TABLE "wms_carrier_services"(
   "id" varchar not null,
   "tenant_id" varchar,
   "shipping_carrier_id" varchar not null,
@@ -63790,7 +63790,7 @@ CREATE INDEX "wms_carrier_services_tenant_id_shipping_carrier_id_index" on "wms_
   "tenant_id",
   "shipping_carrier_id"
 );
-CREATE TABLE IF NOT EXISTS "wms_carrier_manifests"(
+CREATE TABLE "wms_carrier_manifests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -63824,7 +63824,7 @@ CREATE INDEX "wms_carrier_manifests_tenant_id_warehouse_id_shipping_carrier_id_m
   "shipping_carrier_id",
   "manifest_date"
 );
-CREATE TABLE IF NOT EXISTS "wms_shipments"(
+CREATE TABLE "wms_shipments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -63874,7 +63874,7 @@ CREATE INDEX "wms_shipments_tenant_id_manifest_id_index" on "wms_shipments"(
   "tenant_id",
   "manifest_id"
 );
-CREATE TABLE IF NOT EXISTS "wms_shipment_load_units"(
+CREATE TABLE "wms_shipment_load_units"(
   "id" varchar not null,
   "tenant_id" varchar,
   "shipment_id" varchar not null,
@@ -63966,7 +63966,7 @@ CREATE INDEX "unit_of_measure_translations_tenant_id_index" on "unit_of_measure_
 CREATE INDEX "vat_refund_claim_events_tenant_id_index" on "vat_refund_claim_events"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_fund_projects"(
+CREATE TABLE "assoc_fund_projects"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -63994,7 +63994,7 @@ CREATE INDEX "assoc_fund_projects_tenant_id_is_active_index" on "assoc_fund_proj
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "assoc_fund_movements"(
+CREATE TABLE "assoc_fund_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fund_project_id" varchar not null,
@@ -64024,7 +64024,7 @@ CREATE INDEX "assoc_donations_tenant_id_fund_project_id_index" on "assoc_donatio
   "tenant_id",
   "fund_project_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_donor_tax_certificates"(
+CREATE TABLE "assoc_donor_tax_certificates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "donor_id" varchar not null,
@@ -64058,7 +64058,7 @@ CREATE INDEX "assoc_donor_tax_certificates_tenant_id_fiscal_year_donor_id_index"
   "fiscal_year",
   "donor_id"
 );
-CREATE TABLE IF NOT EXISTS "assoc_fee_campaigns"(
+CREATE TABLE "assoc_fee_campaigns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fiscal_year" integer not null,
@@ -64090,7 +64090,7 @@ CREATE INDEX "assoc_fee_campaigns_tenant_id_fiscal_year_index" on "assoc_fee_cam
   "tenant_id",
   "fiscal_year"
 );
-CREATE TABLE IF NOT EXISTS "assoc_fee_campaign_items"(
+CREATE TABLE "assoc_fee_campaign_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "campaign_id" varchar not null,
@@ -64125,7 +64125,7 @@ CREATE INDEX "assoc_fee_campaign_items_tenant_id_campaign_id_status_index" on "a
   "campaign_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "attendance_geofence_sites"(
+CREATE TABLE "attendance_geofence_sites"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -64156,7 +64156,7 @@ CREATE INDEX "attgeo_active_idx" on "attendance_geofence_sites"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "attendance_employee_profiles"(
+CREATE TABLE "attendance_employee_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -64180,6 +64180,9 @@ CREATE TABLE IF NOT EXISTS "attendance_employee_profiles"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "waiver_signed_at" datetime,
+  "contractual_daily_minutes" integer,
+  "gps_consent_accepted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("employee_id") references "hr_employees"("id") on delete cascade,
   primary key("id")
@@ -64192,7 +64195,7 @@ CREATE UNIQUE INDEX "attprof_badge_uq" on "attendance_employee_profiles"(
   "tenant_id",
   "badge_identifier"
 );
-CREATE TABLE IF NOT EXISTS "attendance_clock_events"(
+CREATE TABLE "attendance_clock_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -64222,6 +64225,10 @@ CREATE TABLE IF NOT EXISTS "attendance_clock_events"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "ip_address" varchar,
+  "device_info" varchar,
+  "notes" text,
+  "status" varchar not null default 'valid',
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("employee_id") references "hr_employees"("id") on delete cascade,
   foreign key("virtual_geofence_site_id") references "attendance_geofence_sites"("id") on delete set null,
@@ -64241,7 +64248,7 @@ CREATE INDEX "attevt_time_idx" on "attendance_clock_events"(
   "employee_id",
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "attendance_daily_timesheets"(
+CREATE TABLE "attendance_daily_timesheets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -64295,7 +64302,7 @@ CREATE INDEX "attday_status_idx" on "attendance_daily_timesheets"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "attendance_time_bank_ledgers"(
+CREATE TABLE "attendance_time_bank_ledgers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -64319,7 +64326,7 @@ CREATE UNIQUE INDEX "attbank_employee_uq" on "attendance_time_bank_ledgers"(
   "tenant_id",
   "employee_id"
 );
-CREATE TABLE IF NOT EXISTS "attendance_time_bank_transactions"(
+CREATE TABLE "attendance_time_bank_transactions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ledger_id" varchar not null,
@@ -64339,6 +64346,9 @@ CREATE TABLE IF NOT EXISTS "attendance_time_bank_transactions"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "reference_type" varchar,
+  "reference_id" varchar,
+  "notes" text,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("ledger_id") references "attendance_time_bank_ledgers"("id") on delete cascade,
   foreign key("employee_id") references "hr_employees"("id") on delete cascade,
@@ -64354,7 +64364,7 @@ CREATE INDEX "atttx_sheet_idx" on "attendance_time_bank_transactions"(
   "daily_attendance_timesheet_id",
   "bucket"
 );
-CREATE TABLE IF NOT EXISTS "attendance_correction_requests"(
+CREATE TABLE "attendance_correction_requests"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -64390,7 +64400,7 @@ CREATE INDEX "attcorr_day_idx" on "attendance_correction_requests"(
   "employee_id",
   "work_date"
 );
-CREATE TABLE IF NOT EXISTS "attendance_monthly_closures"(
+CREATE TABLE "attendance_monthly_closures"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar not null,
@@ -64417,7 +64427,7 @@ CREATE UNIQUE INDEX "attclose_period_uq" on "attendance_monthly_closures"(
   "year",
   "month"
 );
-CREATE TABLE IF NOT EXISTS "operating_rooms"(
+CREATE TABLE "operating_rooms"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -64442,7 +64452,7 @@ CREATE INDEX "oprm_type_idx" on "operating_rooms"(
   "room_type",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "clinic_staff_members"(
+CREATE TABLE "clinic_staff_members"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -64466,7 +64476,7 @@ CREATE INDEX "clstf_role_idx" on "clinic_staff_members"(
   "is_active"
 );
 CREATE INDEX "clstf_user_idx" on "clinic_staff_members"("user_id");
-CREATE TABLE IF NOT EXISTS "sterile_instrument_kits"(
+CREATE TABLE "sterile_instrument_kits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -64492,7 +64502,7 @@ CREATE INDEX "stkit_status_idx" on "sterile_instrument_kits"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "kit_sterilization_cycles"(
+CREATE TABLE "kit_sterilization_cycles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sterile_instrument_kit_id" varchar not null,
@@ -64519,7 +64529,7 @@ CREATE INDEX "kstc_kit_idx" on "kit_sterilization_cycles"(
   "sterile_instrument_kit_id",
   "started_at"
 );
-CREATE TABLE IF NOT EXISTS "surgical_procedures"(
+CREATE TABLE "surgical_procedures"(
   "id" varchar not null,
   "tenant_id" varchar,
   "procedure_code" varchar not null,
@@ -64607,7 +64617,7 @@ CREATE INDEX "surgp_anesth_idx" on "surgical_procedures"(
   "anesthesiologist_id"
 );
 CREATE INDEX "surgp_scrub_idx" on "surgical_procedures"("scrub_nurse_id");
-CREATE TABLE IF NOT EXISTS "who_checklist_template_items"(
+CREATE TABLE "who_checklist_template_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "phase" varchar not null,
@@ -64628,7 +64638,7 @@ CREATE UNIQUE INDEX "whotpl_item_uq" on "who_checklist_template_items"(
   "phase",
   "item_key"
 );
-CREATE TABLE IF NOT EXISTS "who_safety_checklists"(
+CREATE TABLE "who_safety_checklists"(
   "id" varchar not null,
   "tenant_id" varchar,
   "surgical_procedure_id" varchar not null,
@@ -64656,7 +64666,7 @@ CREATE INDEX "whochk_status_idx" on "who_safety_checklists"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "implant_stock_lots"(
+CREATE TABLE "implant_stock_lots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "gtin" varchar not null,
@@ -64685,7 +64695,7 @@ CREATE UNIQUE INDEX "impstk_lot_uq" on "implant_stock_lots"(
   "serial_number"
 );
 CREATE INDEX "impstk_gtin_idx" on "implant_stock_lots"("tenant_id", "gtin");
-CREATE TABLE IF NOT EXISTS "implantable_prosthesis_logs"(
+CREATE TABLE "implantable_prosthesis_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "surgical_procedure_id" varchar not null,
@@ -64722,7 +64732,7 @@ CREATE INDEX "implog_udi_idx" on "implantable_prosthesis_logs"(
 CREATE INDEX "implog_proc_idx" on "implantable_prosthesis_logs"(
   "surgical_procedure_id"
 );
-CREATE TABLE IF NOT EXISTS "surgical_drug_administrations"(
+CREATE TABLE "surgical_drug_administrations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "surgical_procedure_id" varchar not null,
@@ -64757,7 +64767,7 @@ CREATE UNIQUE INDEX "sdrug_register_uq" on "surgical_drug_administrations"(
   "tenant_id",
   "register_number"
 );
-CREATE TABLE IF NOT EXISTS "clinic_tariff_codes"(
+CREATE TABLE "clinic_tariff_codes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "system" varchar not null,
@@ -64779,7 +64789,7 @@ CREATE UNIQUE INDEX "ctar_code_uq" on "clinic_tariff_codes"(
   "system",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "clinic_billing_profiles"(
+CREATE TABLE "clinic_billing_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "zsr_number" varchar,
@@ -64796,7 +64806,7 @@ CREATE TABLE IF NOT EXISTS "clinic_billing_profiles"(
   primary key("id")
 );
 CREATE UNIQUE INDEX "cbp_tenant_uq" on "clinic_billing_profiles"("tenant_id");
-CREATE TABLE IF NOT EXISTS "clinic_payer_conventions"(
+CREATE TABLE "clinic_payer_conventions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -64821,7 +64831,7 @@ CREATE UNIQUE INDEX "cpay_code_uq" on "clinic_payer_conventions"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "clinic_insurance_claims"(
+CREATE TABLE "clinic_insurance_claims"(
   "id" varchar not null,
   "tenant_id" varchar,
   "surgical_procedure_id" varchar not null,
@@ -64862,7 +64872,7 @@ CREATE INDEX "cicl_status_idx" on "clinic_insurance_claims"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "fee_split_rules"(
+CREATE TABLE "fee_split_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "role" varchar not null,
@@ -64886,7 +64896,7 @@ CREATE INDEX "fsr_role_idx" on "fee_split_rules"(
   "role",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "doctor_fee_splits"(
+CREATE TABLE "doctor_fee_splits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "surgical_procedure_id" varchar not null,
@@ -64919,7 +64929,7 @@ CREATE INDEX "dfs_staff_idx" on "doctor_fee_splits"(
   "clinic_staff_member_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "doctor_fee_settlements"(
+CREATE TABLE "doctor_fee_settlements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "clinic_staff_member_id" varchar not null,
@@ -64946,7 +64956,7 @@ CREATE UNIQUE INDEX "dfst_number_uq" on "doctor_fee_settlements"(
 CREATE INDEX "dfst_staff_idx" on "doctor_fee_settlements"(
   "clinic_staff_member_id"
 );
-CREATE TABLE IF NOT EXISTS "doctor_fee_settlement_items"(
+CREATE TABLE "doctor_fee_settlement_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "doctor_fee_settlement_id" varchar not null,
@@ -64966,7 +64976,7 @@ CREATE TABLE IF NOT EXISTS "doctor_fee_settlement_items"(
 CREATE INDEX "dfsi_settlement_idx" on "doctor_fee_settlement_items"(
   "doctor_fee_settlement_id"
 );
-CREATE TABLE IF NOT EXISTS "pagopa_intermediary_configs"(
+CREATE TABLE "pagopa_intermediary_configs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -65016,7 +65026,7 @@ CREATE INDEX "pagopacfg_company_idx" on "pagopa_intermediary_configs"(
   "tenant_id",
   "company_id"
 );
-CREATE TABLE IF NOT EXISTS "pagopa_iuv_sequences"(
+CREATE TABLE "pagopa_iuv_sequences"(
   "id" varchar not null,
   "tenant_id" varchar,
   "config_id" varchar not null,
@@ -65034,7 +65044,7 @@ CREATE TABLE IF NOT EXISTS "pagopa_iuv_sequences"(
 CREATE UNIQUE INDEX "pagopaseq_config_uq" on "pagopa_iuv_sequences"(
   "config_id"
 );
-CREATE TABLE IF NOT EXISTS "pagopa_debt_positions"(
+CREATE TABLE "pagopa_debt_positions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "config_id" varchar not null,
@@ -65098,7 +65108,7 @@ CREATE INDEX "pagopadp_due_idx" on "pagopa_debt_positions"(
   "tenant_id",
   "due_date"
 );
-CREATE TABLE IF NOT EXISTS "pagopa_installments"(
+CREATE TABLE "pagopa_installments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "debt_position_id" varchar not null,
@@ -65125,7 +65135,7 @@ CREATE UNIQUE INDEX "pagopainst_number_uq" on "pagopa_installments"(
   "installment_number"
 );
 CREATE INDEX "pagopainst_iuv_idx" on "pagopa_installments"("tenant_id", "iuv");
-CREATE TABLE IF NOT EXISTS "pagopa_rt_receipts"(
+CREATE TABLE "pagopa_rt_receipts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "config_id" varchar not null,
@@ -65169,7 +65179,7 @@ CREATE INDEX "pagoparc_position_idx" on "pagopa_rt_receipts"(
   "tenant_id",
   "debt_position_id"
 );
-CREATE TABLE IF NOT EXISTS "pagopa_fdr_flows"(
+CREATE TABLE "pagopa_fdr_flows"(
   "id" varchar not null,
   "tenant_id" varchar,
   "config_id" varchar not null,
@@ -65206,7 +65216,7 @@ CREATE INDEX "pagopafdr_status_idx" on "pagopa_fdr_flows"(
   "tenant_id",
   "reconciliation_status"
 );
-CREATE TABLE IF NOT EXISTS "pagopa_fdr_flow_items"(
+CREATE TABLE "pagopa_fdr_flow_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fdr_flow_id" varchar not null,
@@ -65238,7 +65248,7 @@ CREATE INDEX "pagopafdritem_tenant_iuv_idx" on "pagopa_fdr_flow_items"(
   "tenant_id",
   "iuv"
 );
-CREATE TABLE IF NOT EXISTS "ebill_biller_profiles"(
+CREATE TABLE "ebill_biller_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -65284,7 +65294,7 @@ CREATE INDEX "ebillbiller_company_idx" on "ebill_biller_profiles"(
   "tenant_id",
   "company_id"
 );
-CREATE TABLE IF NOT EXISTS "ebill_recipient_subscriptions"(
+CREATE TABLE "ebill_recipient_subscriptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -65314,7 +65324,7 @@ CREATE INDEX "ebillsub_status_idx" on "ebill_recipient_subscriptions"(
   "tenant_id",
   "subscription_status"
 );
-CREATE TABLE IF NOT EXISTS "ebill_postal_dispatches"(
+CREATE TABLE "ebill_postal_dispatches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar,
@@ -65342,7 +65352,7 @@ CREATE INDEX "ebillpostal_status_idx" on "ebill_postal_dispatches"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "ebill_transmissions"(
+CREATE TABLE "ebill_transmissions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar not null,
@@ -65416,7 +65426,7 @@ CREATE INDEX "ebill_transmissions_tenant_id_status_index" on "ebill_transmission
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "user_access_logs"(
+CREATE TABLE "user_access_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "chain_key" varchar not null,
@@ -65471,7 +65481,7 @@ CREATE INDEX "user_access_logs_ip_address_occurred_at_index" on "user_access_log
 CREATE INDEX "user_access_logs_immutable_hash_index" on "user_access_logs"(
   "immutable_hash"
 );
-CREATE TABLE IF NOT EXISTS "active_user_sessions"(
+CREATE TABLE "active_user_sessions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -65513,7 +65523,7 @@ CREATE INDEX "active_user_sessions_tenant_id_revoked_at_last_activity_at_index" 
 CREATE UNIQUE INDEX "active_user_sessions_jwt_id_jti_unique" on "active_user_sessions"(
   "jwt_id_jti"
 );
-CREATE TABLE IF NOT EXISTS "system_technical_error_logs"(
+CREATE TABLE "system_technical_error_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "trace_id" varchar,
@@ -65552,7 +65562,7 @@ CREATE INDEX "system_technical_error_logs_tenant_id_severity_occurred_at_index" 
   "severity",
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "personal_data_access_audit_logs"(
+CREATE TABLE "personal_data_access_audit_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "chain_key" varchar not null,
@@ -65592,7 +65602,7 @@ CREATE INDEX "personal_data_access_audit_logs_tenant_id_actor_user_id_occurred_a
   "actor_user_id",
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "uni_degree_programs"(
+CREATE TABLE "uni_degree_programs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -65632,7 +65642,7 @@ CREATE INDEX "uni_prog_tenant_juris_idx" on "uni_degree_programs"(
   "jurisdiction",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "uni_course_catalog_modules"(
+CREATE TABLE "uni_course_catalog_modules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "degree_program_id" varchar not null,
@@ -65672,7 +65682,7 @@ CREATE INDEX "uni_course_tenant_teacher_idx" on "uni_course_catalog_modules"(
   "tenant_id",
   "teacher_id"
 );
-CREATE TABLE IF NOT EXISTS "uni_exam_prerequisites"(
+CREATE TABLE "uni_exam_prerequisites"(
   "id" varchar not null,
   "tenant_id" varchar,
   "degree_program_id" varchar not null,
@@ -65700,7 +65710,7 @@ CREATE INDEX "uni_prereq_tenant_prog_idx" on "uni_exam_prerequisites"(
   "tenant_id",
   "degree_program_id"
 );
-CREATE TABLE IF NOT EXISTS "uni_student_careers"(
+CREATE TABLE "uni_student_careers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "matricola_number" varchar,
@@ -65753,7 +65763,7 @@ CREATE INDEX "uni_career_tenant_name_idx" on "uni_student_careers"(
   "last_name",
   "first_name"
 );
-CREATE TABLE IF NOT EXISTS "uni_career_events"(
+CREATE TABLE "uni_career_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "student_career_id" varchar not null,
@@ -65780,7 +65790,7 @@ CREATE INDEX "uni_event_tenant_career_date_idx" on "uni_career_events"(
   "student_career_id",
   "event_date"
 );
-CREATE TABLE IF NOT EXISTS "uni_study_plans"(
+CREATE TABLE "uni_study_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "student_career_id" varchar not null,
@@ -65809,7 +65819,7 @@ CREATE INDEX "uni_plan_tenant_career_status_idx" on "uni_study_plans"(
   "student_career_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "uni_tuition_isee_ciu_fees"(
+CREATE TABLE "uni_tuition_isee_ciu_fees"(
   "id" varchar not null,
   "tenant_id" varchar,
   "student_career_id" varchar not null,
@@ -65857,7 +65867,7 @@ CREATE INDEX "uni_fee_tenant_assessment_idx" on "uni_tuition_isee_ciu_fees"(
   "tenant_id",
   "assessment_id"
 );
-CREATE TABLE IF NOT EXISTS "uni_exam_sessions"(
+CREATE TABLE "uni_exam_sessions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "course_module_id" varchar not null,
@@ -65892,7 +65902,7 @@ CREATE INDEX "uni_session_tenant_status_idx" on "uni_exam_sessions"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "uni_exam_bookings"(
+CREATE TABLE "uni_exam_bookings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "exam_session_id" varchar not null,
@@ -65927,7 +65937,7 @@ CREATE INDEX "uni_booking_tenant_career_status_idx" on "uni_exam_bookings"(
   "student_career_id",
   "booking_status"
 );
-CREATE TABLE IF NOT EXISTS "uni_anvur_surveys"(
+CREATE TABLE "uni_anvur_surveys"(
   "id" varchar not null,
   "tenant_id" varchar,
   "student_career_id" varchar not null,
@@ -65951,7 +65961,7 @@ CREATE UNIQUE INDEX "uni_anvur_tenant_unique_uq" on "uni_anvur_surveys"(
   "course_module_id",
   "academic_year"
 );
-CREATE TABLE IF NOT EXISTS "uni_anvur_survey_responses"(
+CREATE TABLE "uni_anvur_survey_responses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "course_module_id" varchar not null,
@@ -65972,7 +65982,7 @@ CREATE INDEX "uni_anvur_resp_course_year_idx" on "uni_anvur_survey_responses"(
   "course_module_id",
   "academic_year"
 );
-CREATE TABLE IF NOT EXISTS "uni_transcript_records"(
+CREATE TABLE "uni_transcript_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "student_career_id" varchar not null,
@@ -66007,7 +66017,7 @@ CREATE INDEX "uni_transcript_tenant_career_date_idx" on "uni_transcript_records"
   "student_career_id",
   "recorded_date"
 );
-CREATE TABLE IF NOT EXISTS "uni_erasmus_semp_agreements"(
+CREATE TABLE "uni_erasmus_semp_agreements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "student_career_id" varchar not null,
@@ -66036,7 +66046,7 @@ CREATE INDEX "uni_mobility_tenant_career_status_idx" on "uni_erasmus_semp_agreem
   "student_career_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "uni_thesis_graduations"(
+CREATE TABLE "uni_thesis_graduations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "student_career_id" varchar not null,
@@ -66076,7 +66086,7 @@ CREATE INDEX "uni_thesis_tenant_status_date_idx" on "uni_thesis_graduations"(
   "status",
   "graduation_session_date"
 );
-CREATE TABLE IF NOT EXISTS "uni_diploma_supplements"(
+CREATE TABLE "uni_diploma_supplements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "thesis_graduation_id" varchar not null,
@@ -66106,7 +66116,7 @@ CREATE INDEX "uni_supplement_tenant_career_idx" on "uni_diploma_supplements"(
   "tenant_id",
   "student_career_id"
 );
-CREATE TABLE IF NOT EXISTS "wms_scanner_profiles"(
+CREATE TABLE "wms_scanner_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -66136,7 +66146,7 @@ CREATE INDEX "wms_scanner_profiles_tenant_id_vendor_driver_index" on "wms_scanne
   "tenant_id",
   "vendor_driver"
 );
-CREATE TABLE IF NOT EXISTS "wms_scanner_devices"(
+CREATE TABLE "wms_scanner_devices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar,
@@ -66181,7 +66191,7 @@ CREATE INDEX "wms_scanner_devices_tenant_id_assigned_user_id_index" on "wms_scan
   "tenant_id",
   "assigned_user_id"
 );
-CREATE TABLE IF NOT EXISTS "wms_scan_events"(
+CREATE TABLE "wms_scan_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "device_id" varchar,
@@ -66226,7 +66236,7 @@ CREATE INDEX "wms_scan_events_tenant_id_workflow_signal_index" on "wms_scan_even
   "workflow",
   "signal"
 );
-CREATE TABLE IF NOT EXISTS "wms_scan_sync_logs"(
+CREATE TABLE "wms_scan_sync_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "device_id" varchar,
@@ -66270,7 +66280,7 @@ CREATE INDEX "wms_scan_sync_logs_tenant_id_device_uid_sequence_number_index" on 
   "device_uid",
   "sequence_number"
 );
-CREATE TABLE IF NOT EXISTS "push_approval_requests"(
+CREATE TABLE "push_approval_requests"(
   "id" varchar not null,
   "user_id" varchar not null,
   "tenant_id" varchar,
@@ -66300,7 +66310,7 @@ CREATE INDEX "push_approval_requests_challenge_hash_index" on "push_approval_req
 CREATE INDEX "push_approval_requests_tenant_id_index" on "push_approval_requests"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "aeo_compliance_audits"(
+CREATE TABLE "aeo_compliance_audits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "authorization_id" varchar not null,
@@ -66342,7 +66352,7 @@ CREATE INDEX "aca_status_idx" on "aeo_compliance_audits"(
 CREATE INDEX "aeo_compliance_audits_product_id_index" on "aeo_compliance_audits"(
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_bonded_mrn_lots"(
+CREATE TABLE "customs_bonded_mrn_lots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "authorization_id" varchar not null,
@@ -66403,7 +66413,7 @@ CREATE INDEX "cbml_taric_idx" on "customs_bonded_mrn_lots"(
 CREATE INDEX "customs_bonded_mrn_lots_wms_lot_id_index" on "customs_bonded_mrn_lots"(
   "wms_lot_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_cgu_guarantee_ledger"(
+CREATE TABLE "customs_cgu_guarantee_ledger"(
   "id" varchar not null,
   "tenant_id" varchar,
   "authorization_id" varchar not null,
@@ -66435,7 +66445,7 @@ CREATE INDEX "ccgl_ref_idx" on "customs_cgu_guarantee_ledger"(
   "reference_type",
   "reference_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_discharge_movements"(
+CREATE TABLE "customs_discharge_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "authorization_id" varchar not null,
@@ -66479,7 +66489,7 @@ CREATE INDEX "cdm_type_idx" on "customs_discharge_movements"(
 CREATE INDEX "customs_discharge_movements_customs_prospectus_document_id_index" on "customs_discharge_movements"(
   "customs_prospectus_document_id"
 );
-CREATE TABLE IF NOT EXISTS "customs_warehouse_authorizations"(
+CREATE TABLE "customs_warehouse_authorizations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "warehouse_id" varchar not null,
@@ -66520,7 +66530,7 @@ CREATE INDEX "cwa_warehouse_idx" on "customs_warehouse_authorizations"(
   "tenant_id",
   "warehouse_id"
 );
-CREATE TABLE IF NOT EXISTS "ma_attributions"(
+CREATE TABLE "ma_attributions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "campaign_id" varchar not null,
@@ -66557,7 +66567,7 @@ CREATE UNIQUE INDEX "ma_attr_doc_uq" on "ma_attributions"(
   "document_type",
   "document_id"
 );
-CREATE TABLE IF NOT EXISTS "ma_campaigns"(
+CREATE TABLE "ma_campaigns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -66598,7 +66608,7 @@ CREATE INDEX "ma_campaigns_trigger_idx" on "ma_campaigns"(
   "tenant_id",
   "trigger_type"
 );
-CREATE TABLE IF NOT EXISTS "ma_consent_events"(
+CREATE TABLE "ma_consent_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -66625,7 +66635,7 @@ CREATE INDEX "ma_consent_events_idx" on "ma_consent_events"(
   "contact_id",
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "ma_consents"(
+CREATE TABLE "ma_consents"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -66650,7 +66660,7 @@ CREATE UNIQUE INDEX "ma_consents_contact_uq" on "ma_consents"(
   "tenant_id",
   "contact_id"
 );
-CREATE TABLE IF NOT EXISTS "ma_enrollments"(
+CREATE TABLE "ma_enrollments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "campaign_id" varchar not null,
@@ -66676,7 +66686,7 @@ CREATE UNIQUE INDEX "ma_enroll_uq" on "ma_enrollments"(
   "contact_id"
 );
 CREATE INDEX "ma_enrollments_tenant_id_index" on "ma_enrollments"("tenant_id");
-CREATE TABLE IF NOT EXISTS "ma_journey_steps"(
+CREATE TABLE "ma_journey_steps"(
   "id" varchar not null,
   "tenant_id" varchar,
   "campaign_id" varchar not null,
@@ -66706,7 +66716,7 @@ CREATE UNIQUE INDEX "ma_steps_campaign_key_uq" on "ma_journey_steps"(
   "campaign_id",
   "step_key"
 );
-CREATE TABLE IF NOT EXISTS "ma_messages"(
+CREATE TABLE "ma_messages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "campaign_id" varchar not null,
@@ -66745,7 +66755,7 @@ CREATE INDEX "ma_messages_contact_idx" on "ma_messages"(
   "sent_at"
 );
 CREATE UNIQUE INDEX "ma_messages_token_unique" on "ma_messages"("token");
-CREATE TABLE IF NOT EXISTS "ma_metrics"(
+CREATE TABLE "ma_metrics"(
   "id" varchar not null,
   "tenant_id" varchar,
   "campaign_id" varchar not null,
@@ -66781,7 +66791,7 @@ CREATE TABLE IF NOT EXISTS "ma_metrics"(
 );
 CREATE UNIQUE INDEX "ma_metrics_campaign_uq" on "ma_metrics"("campaign_id");
 CREATE INDEX "ma_metrics_tenant_id_index" on "ma_metrics"("tenant_id");
-CREATE TABLE IF NOT EXISTS "ma_segment_members"(
+CREATE TABLE "ma_segment_members"(
   "id" varchar not null,
   "tenant_id" varchar,
   "segment_id" varchar not null,
@@ -66812,7 +66822,7 @@ CREATE UNIQUE INDEX "ma_seg_members_uq" on "ma_segment_members"(
 CREATE INDEX "ma_segment_members_tenant_id_index" on "ma_segment_members"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "ma_segments"(
+CREATE TABLE "ma_segments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar,
@@ -66838,7 +66848,7 @@ CREATE INDEX "ma_segments_refresh_idx" on "ma_segments"(
   "tenant_id",
   "auto_refresh_hourly"
 );
-CREATE TABLE IF NOT EXISTS "ma_step_logs"(
+CREATE TABLE "ma_step_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "enrollment_id" varchar not null,
@@ -66860,7 +66870,7 @@ CREATE TABLE IF NOT EXISTS "ma_step_logs"(
   primary key("id")
 );
 CREATE INDEX "ma_step_logs_tenant_id_index" on "ma_step_logs"("tenant_id");
-CREATE TABLE IF NOT EXISTS "ma_suppressions"(
+CREATE TABLE "ma_suppressions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -66884,7 +66894,7 @@ CREATE UNIQUE INDEX "ma_suppressions_addr_uq" on "ma_suppressions"(
   "channel",
   "address"
 );
-CREATE TABLE IF NOT EXISTS "mill_byproduct_movements"(
+CREATE TABLE "mill_byproduct_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "byproduct_type" varchar not null,
@@ -66922,7 +66932,7 @@ CREATE INDEX "mbp_type_idx" on "mill_byproduct_movements"(
   "byproduct_type",
   "movement_date"
 );
-CREATE TABLE IF NOT EXISTS "mill_deliveries"(
+CREATE TABLE "mill_deliveries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "campaign_year" integer not null,
@@ -66978,7 +66988,7 @@ CREATE INDEX "mdl_slot_idx" on "mill_deliveries"(
   "scheduled_at",
   "hopper_line"
 );
-CREATE TABLE IF NOT EXISTS "mill_milling_cycles"(
+CREATE TABLE "mill_milling_cycles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "delivery_id" varchar not null,
@@ -67033,7 +67043,7 @@ CREATE INDEX "mmc_status_idx" on "mill_milling_cycles"(
   "status",
   "line_code"
 );
-CREATE TABLE IF NOT EXISTS "mill_settlements"(
+CREATE TABLE "mill_settlements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "delivery_id" varchar not null,
@@ -67090,7 +67100,7 @@ CREATE INDEX "mst_settled_idx" on "mill_settlements"(
   "tenant_id",
   "settled_at"
 );
-CREATE TABLE IF NOT EXISTS "mill_sian_movements"(
+CREATE TABLE "mill_sian_movements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "progressive" integer not null,
@@ -67149,7 +67159,7 @@ CREATE INDEX "msm_source_idx" on "mill_sian_movements"(
   "source_type",
   "source_id"
 );
-CREATE TABLE IF NOT EXISTS "mill_tanks"(
+CREATE TABLE "mill_tanks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -67182,7 +67192,7 @@ CREATE INDEX "mtk_category_idx" on "mill_tanks"(
   "category"
 );
 CREATE UNIQUE INDEX "mtk_code_uq" on "mill_tanks"("tenant_id", "code");
-CREATE TABLE IF NOT EXISTS "stock_traceability_links"(
+CREATE TABLE "stock_traceability_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -67289,7 +67299,7 @@ CREATE INDEX "stock_traceability_links_supplier_id_index" on "stock_traceability
 CREATE INDEX "stock_traceability_links_tenant_id_index" on "stock_traceability_links"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "vat_depot_50bis_registers"(
+CREATE TABLE "vat_depot_50bis_registers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "authorization_id" varchar not null,
@@ -67341,7 +67351,7 @@ CREATE UNIQUE INDEX "withholding_lines_payment_type_reason_unique" on "withholdi
   "withholding_type",
   "reason"
 );
-CREATE TABLE IF NOT EXISTS "certified_mail_accounts"(
+CREATE TABLE "certified_mail_accounts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -67394,7 +67404,7 @@ CREATE INDEX "cmacc_provider_idx" on "certified_mail_accounts"(
   "tenant_id",
   "provider_type"
 );
-CREATE TABLE IF NOT EXISTS "certified_messages"(
+CREATE TABLE "certified_messages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "certified_mail_account_id" varchar not null,
@@ -67497,7 +67507,7 @@ CREATE INDEX "cmmsg_preserve_idx" on "certified_messages"(
   "tenant_id",
   "preservation_state"
 );
-CREATE TABLE IF NOT EXISTS "certified_message_attachments"(
+CREATE TABLE "certified_message_attachments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "certified_message_id" varchar not null,
@@ -67526,7 +67536,7 @@ CREATE INDEX "cmatt_sha_idx" on "certified_message_attachments"(
   "tenant_id",
   "sha256"
 );
-CREATE TABLE IF NOT EXISTS "certified_receipts"(
+CREATE TABLE "certified_receipts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "certified_message_id" varchar not null,
@@ -67567,7 +67577,7 @@ CREATE UNIQUE INDEX "cmrec_unique_uq" on "certified_receipts"(
   "receipt_type",
   "receipt_message_id"
 );
-CREATE TABLE IF NOT EXISTS "extracted_legal_deadlines"(
+CREATE TABLE "extracted_legal_deadlines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "certified_message_id" varchar not null,
@@ -67618,7 +67628,7 @@ CREATE INDEX "cmdl_message_idx" on "extracted_legal_deadlines"(
   "tenant_id",
   "certified_message_id"
 );
-CREATE TABLE IF NOT EXISTS "certified_reply_templates"(
+CREATE TABLE "certified_reply_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -67649,7 +67659,7 @@ CREATE INDEX "cmtpl_juris_idx" on "certified_reply_templates"(
   "tenant_id",
   "jurisdiction"
 );
-CREATE TABLE IF NOT EXISTS "sla_policy_matrices"(
+CREATE TABLE "sla_policy_matrices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -67679,7 +67689,7 @@ CREATE INDEX "slamx_active_idx" on "sla_policy_matrices"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "sla_policy_tiers"(
+CREATE TABLE "sla_policy_tiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sla_policy_matrix_id" varchar not null,
@@ -67702,7 +67712,7 @@ CREATE UNIQUE INDEX "slatier_priority_uq" on "sla_policy_tiers"(
   "sla_policy_matrix_id",
   "priority"
 );
-CREATE TABLE IF NOT EXISTS "msp_contracts"(
+CREATE TABLE "msp_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar,
@@ -67758,7 +67768,7 @@ CREATE INDEX "mspctr_customer_idx" on "msp_contracts"(
   "tenant_id",
   "customer_id"
 );
-CREATE TABLE IF NOT EXISTS "ticket_time_deductions"(
+CREATE TABLE "ticket_time_deductions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "msp_contract_id" varchar not null,
@@ -67804,7 +67814,7 @@ CREATE INDEX "ttd_ticket_idx" on "ticket_time_deductions"(
   "ticket_id"
 );
 CREATE INDEX "ttd_reverses_idx" on "ticket_time_deductions"("reverses_id");
-CREATE TABLE IF NOT EXISTS "msp_ticket_slas"(
+CREATE TABLE "msp_ticket_slas"(
   "id" varchar not null,
   "tenant_id" varchar,
   "ticket_id" varchar not null,
@@ -67855,7 +67865,7 @@ CREATE INDEX "mspsla_contract_idx" on "msp_ticket_slas"(
   "msp_contract_id",
   "started_at"
 );
-CREATE TABLE IF NOT EXISTS "msp_sla_credits"(
+CREATE TABLE "msp_sla_credits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "msp_contract_id" varchar not null,
@@ -67883,7 +67893,7 @@ CREATE UNIQUE INDEX "mspcred_period_uq" on "msp_sla_credits"(
   "period_start",
   "period_end"
 );
-CREATE TABLE IF NOT EXISTS "msp_renewal_proposals"(
+CREATE TABLE "msp_renewal_proposals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "msp_contract_id" varchar not null,
@@ -67910,7 +67920,7 @@ CREATE INDEX "mspren_contract_idx" on "msp_renewal_proposals"(
   "msp_contract_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "msp_cloud_subscriptions"(
+CREATE TABLE "msp_cloud_subscriptions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar,
@@ -67957,7 +67967,7 @@ CREATE INDEX "mspcloud_sku_idx" on "msp_cloud_subscriptions"(
   "vendor",
   "sku"
 );
-CREATE TABLE IF NOT EXISTS "subscription_seat_events"(
+CREATE TABLE "subscription_seat_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "cloud_subscription_id" varchar not null,
@@ -67998,7 +68008,7 @@ CREATE INDEX "seatev_status_idx" on "subscription_seat_events"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "msp_billing_lines"(
+CREATE TABLE "msp_billing_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar,
@@ -68037,7 +68047,7 @@ CREATE INDEX "mspline_pending_idx" on "msp_billing_lines"(
   "status",
   "customer_id"
 );
-CREATE TABLE IF NOT EXISTS "msp_distributor_invoices"(
+CREATE TABLE "msp_distributor_invoices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vendor" varchar not null,
@@ -68062,7 +68072,7 @@ CREATE UNIQUE INDEX "mspdinv_number_uq" on "msp_distributor_invoices"(
   "vendor",
   "invoice_number"
 );
-CREATE TABLE IF NOT EXISTS "msp_distributor_invoice_lines"(
+CREATE TABLE "msp_distributor_invoice_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "distributor_invoice_id" varchar not null,
@@ -68092,7 +68102,7 @@ CREATE INDEX "mspdline_ref_idx" on "msp_distributor_invoice_lines"(
   "tenant_id",
   "customer_ref"
 );
-CREATE TABLE IF NOT EXISTS "msp_reconciliation_runs"(
+CREATE TABLE "msp_reconciliation_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "distributor_invoice_id" varchar not null,
@@ -68114,7 +68124,7 @@ CREATE INDEX "mspreconrun_idx" on "msp_reconciliation_runs"(
   "tenant_id",
   "ran_at"
 );
-CREATE TABLE IF NOT EXISTS "msp_reconciliation_findings"(
+CREATE TABLE "msp_reconciliation_findings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "msp_reconciliation_run_id" varchar not null,
@@ -68148,7 +68158,7 @@ CREATE INDEX "mspfind_run_idx" on "msp_reconciliation_findings"(
   "msp_reconciliation_run_id",
   "flag"
 );
-CREATE TABLE IF NOT EXISTS "customer_it_assets"(
+CREATE TABLE "customer_it_assets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar,
@@ -68197,7 +68207,7 @@ CREATE INDEX "cita_warranty_idx" on "customer_it_assets"(
   "warranty_expires_on"
 );
 CREATE INDEX "cita_serial_idx" on "customer_it_assets"("serial_number");
-CREATE TABLE IF NOT EXISTS "customer_it_asset_links"(
+CREATE TABLE "customer_it_asset_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_it_asset_id" varchar not null,
@@ -68222,7 +68232,7 @@ CREATE INDEX "citalink_target_idx" on "customer_it_asset_links"(
   "linkable_type",
   "linkable_id"
 );
-CREATE TABLE IF NOT EXISTS "msp_release_notes"(
+CREATE TABLE "msp_release_notes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_name" varchar not null,
@@ -68247,7 +68257,7 @@ CREATE INDEX "mspnote_status_idx" on "msp_release_notes"(
   "status",
   "published_at"
 );
-CREATE TABLE IF NOT EXISTS "msp_kpi_snapshots"(
+CREATE TABLE "msp_kpi_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "snapshot_date" date not null,
@@ -68274,7 +68284,7 @@ CREATE UNIQUE INDEX "mspkpi_date_uq" on "msp_kpi_snapshots"(
   "tenant_id",
   "snapshot_date"
 );
-CREATE TABLE IF NOT EXISTS "psv_sites"(
+CREATE TABLE "psv_sites"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar,
@@ -68305,7 +68315,7 @@ CREATE INDEX "psv_site_customer_idx" on "psv_sites"(
   "tenant_id",
   "customer_id"
 );
-CREATE TABLE IF NOT EXISTS "psv_security_guards"(
+CREATE TABLE "psv_security_guards"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar,
@@ -68337,7 +68347,7 @@ CREATE INDEX "psv_guard_state_idx" on "psv_security_guards"(
   "is_active",
   "availability_status"
 );
-CREATE TABLE IF NOT EXISTS "psv_firearm_licenses"(
+CREATE TABLE "psv_firearm_licenses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "security_guard_id" varchar not null,
@@ -68369,7 +68379,7 @@ CREATE INDEX "psv_lic_expiry_idx" on "psv_firearm_licenses"(
   "tenant_id",
   "expiry_date"
 );
-CREATE TABLE IF NOT EXISTS "psv_vigilance_contracts"(
+CREATE TABLE "psv_vigilance_contracts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_code" varchar not null,
@@ -68406,7 +68416,7 @@ CREATE INDEX "psv_contract_state_idx" on "psv_vigilance_contracts"(
   "status",
   "customer_id"
 );
-CREATE TABLE IF NOT EXISTS "psv_patrol_tours"(
+CREATE TABLE "psv_patrol_tours"(
   "id" varchar not null,
   "tenant_id" varchar,
   "site_id" varchar,
@@ -68432,7 +68442,7 @@ CREATE UNIQUE INDEX "psv_tour_code_uq" on "psv_patrol_tours"(
   "tenant_id",
   "tour_code"
 );
-CREATE TABLE IF NOT EXISTS "psv_patrol_tour_checkpoints"(
+CREATE TABLE "psv_patrol_tour_checkpoints"(
   "id" varchar not null,
   "tenant_id" varchar,
   "patrol_tour_id" varchar not null,
@@ -68465,7 +68475,7 @@ CREATE INDEX "psv_cp_nfc_idx" on "psv_patrol_tour_checkpoints"(
   "tenant_id",
   "nfc_tag_uid"
 );
-CREATE TABLE IF NOT EXISTS "psv_guard_shift_schedules"(
+CREATE TABLE "psv_guard_shift_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar,
@@ -68512,7 +68522,7 @@ CREATE INDEX "psv_shift_site_idx" on "psv_guard_shift_schedules"(
   "site_id",
   "scheduled_start_at"
 );
-CREATE TABLE IF NOT EXISTS "psv_nfc_checkpoint_scans"(
+CREATE TABLE "psv_nfc_checkpoint_scans"(
   "id" varchar not null,
   "tenant_id" varchar,
   "patrol_tour_id" varchar not null,
@@ -68558,7 +68568,7 @@ CREATE INDEX "psv_scan_state_idx" on "psv_nfc_checkpoint_scans"(
   "scan_status",
   "scanned_at"
 );
-CREATE TABLE IF NOT EXISTS "psv_alarm_interventions"(
+CREATE TABLE "psv_alarm_interventions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "report_number" varchar not null,
@@ -68615,7 +68625,7 @@ CREATE INDEX "psv_alarm_received_idx" on "psv_alarm_interventions"(
   "tenant_id",
   "alarm_received_at"
 );
-CREATE TABLE IF NOT EXISTS "psv_operational_alerts"(
+CREATE TABLE "psv_operational_alerts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "alert_type" varchar not null,
@@ -68647,7 +68657,7 @@ CREATE INDEX "psv_alert_open_idx" on "psv_operational_alerts"(
   "acknowledged_at",
   "severity"
 );
-CREATE TABLE IF NOT EXISTS "psv_contract_invoices"(
+CREATE TABLE "psv_contract_invoices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vigilance_contract_id" varchar not null,
@@ -68675,7 +68685,7 @@ CREATE INDEX "psv_cinv_period_idx" on "psv_contract_invoices"(
   "vigilance_contract_id",
   "period_start"
 );
-CREATE TABLE IF NOT EXISTS "chatbot_channel_configs"(
+CREATE TABLE "chatbot_channel_configs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "name" varchar not null,
@@ -68710,7 +68720,7 @@ CREATE INDEX "chatbot_channel_configs_tenant_id_channel_index" on "chatbot_chann
 CREATE UNIQUE INDEX "chatbot_channel_configs_public_key_unique" on "chatbot_channel_configs"(
   "public_key"
 );
-CREATE TABLE IF NOT EXISTS "chatbot_sessions"(
+CREATE TABLE "chatbot_sessions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "channel_config_id" varchar,
@@ -68754,7 +68764,7 @@ CREATE INDEX "chatbot_sessions_channel_external_identity_index" on "chatbot_sess
   "channel",
   "external_identity"
 );
-CREATE TABLE IF NOT EXISTS "chatbot_messages"(
+CREATE TABLE "chatbot_messages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "session_id" varchar not null,
@@ -68791,7 +68801,7 @@ CREATE INDEX "chatbot_messages_tenant_id_session_id_index" on "chatbot_messages"
   "tenant_id",
   "session_id"
 );
-CREATE TABLE IF NOT EXISTS "chatbot_tool_audit"(
+CREATE TABLE "chatbot_tool_audit"(
   "id" varchar not null,
   "tenant_id" varchar,
   "session_id" varchar not null,
@@ -68824,7 +68834,7 @@ CREATE INDEX "chatbot_tool_audit_tenant_id_outcome_index" on "chatbot_tool_audit
   "tenant_id",
   "outcome"
 );
-CREATE TABLE IF NOT EXISTS "chatbot_knowledge_chunks"(
+CREATE TABLE "chatbot_knowledge_chunks"(
   "id" varchar not null,
   "tenant_id" varchar,
   "locale" varchar not null,
@@ -68858,7 +68868,7 @@ CREATE INDEX "chatbot_knowledge_chunks_tenant_id_source_type_source_id_index" on
   "source_type",
   "source_id"
 );
-CREATE TABLE IF NOT EXISTS "human_agent_handoffs"(
+CREATE TABLE "human_agent_handoffs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "session_id" varchar not null,
@@ -68893,7 +68903,7 @@ CREATE INDEX "human_agent_handoffs_tenant_id_assigned_user_id_index" on "human_a
   "tenant_id",
   "assigned_user_id"
 );
-CREATE TABLE IF NOT EXISTS "clm_contract_agreements"(
+CREATE TABLE "clm_contract_agreements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "legal_entity_id" varchar,
@@ -68992,7 +69002,7 @@ CREATE INDEX "clm_contract_agreements_dms_document_id_index" on "clm_contract_ag
 CREATE INDEX "clm_contract_agreements_signature_envelope_id_index" on "clm_contract_agreements"(
   "signature_envelope_id"
 );
-CREATE TABLE IF NOT EXISTS "clm_clause_templates"(
+CREATE TABLE "clm_clause_templates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -69028,7 +69038,7 @@ CREATE INDEX "clm_clause_templates_tenant_id_index" on "clm_clause_templates"(
 CREATE INDEX "clm_clause_templates_is_onerous_art_1341_index" on "clm_clause_templates"(
   "is_onerous_art_1341"
 );
-CREATE TABLE IF NOT EXISTS "clm_contract_agreement_clauses"(
+CREATE TABLE "clm_contract_agreement_clauses"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_id" varchar not null,
@@ -69062,7 +69072,7 @@ CREATE INDEX "clm_contract_agreement_clauses_tenant_id_index" on "clm_contract_a
 CREATE INDEX "clm_contract_agreement_clauses_clause_template_id_index" on "clm_contract_agreement_clauses"(
   "clause_template_id"
 );
-CREATE TABLE IF NOT EXISTS "clm_contract_obligations"(
+CREATE TABLE "clm_contract_obligations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_id" varchar not null,
@@ -69109,7 +69119,7 @@ CREATE INDEX "clm_contract_obligations_due_date_index" on "clm_contract_obligati
 CREATE INDEX "clm_contract_obligations_status_index" on "clm_contract_obligations"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "clm_contract_versions"(
+CREATE TABLE "clm_contract_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_id" varchar not null,
@@ -69135,7 +69145,7 @@ CREATE UNIQUE INDEX "uq_clm_contract_version" on "clm_contract_versions"(
 CREATE INDEX "clm_contract_versions_tenant_id_index" on "clm_contract_versions"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "clm_contract_linked_records"(
+CREATE TABLE "clm_contract_linked_records"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_id" varchar not null,
@@ -69170,7 +69180,7 @@ CREATE INDEX "clm_contract_linked_records_tenant_id_index" on "clm_contract_link
 CREATE INDEX "clm_contract_linked_records_linked_entity_id_index" on "clm_contract_linked_records"(
   "linked_entity_id"
 );
-CREATE TABLE IF NOT EXISTS "clm_contract_escalations"(
+CREATE TABLE "clm_contract_escalations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_id" varchar not null,
@@ -69197,7 +69207,7 @@ CREATE UNIQUE INDEX "uq_clm_escalation_once" on "clm_contract_escalations"(
 CREATE INDEX "clm_contract_escalations_tenant_id_index" on "clm_contract_escalations"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "clm_contract_signatures"(
+CREATE TABLE "clm_contract_signatures"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contract_id" varchar not null,
@@ -69233,7 +69243,7 @@ CREATE INDEX "clm_contract_signatures_tenant_id_index" on "clm_contract_signatur
 CREATE INDEX "clm_contract_signatures_envelope_id_index" on "clm_contract_signatures"(
   "envelope_id"
 );
-CREATE TABLE IF NOT EXISTS "mps_planning_horizons"(
+CREATE TABLE "mps_planning_horizons"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -69270,7 +69280,7 @@ CREATE INDEX "mps_planning_horizons_tenant_id_is_active_index" on "mps_planning_
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "mps_item_schedules"(
+CREATE TABLE "mps_item_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mps_planning_horizon_id" varchar not null,
@@ -69304,7 +69314,7 @@ CREATE INDEX "mps_sched_tenant_horizon_item_index" on "mps_item_schedules"(
   "mps_planning_horizon_id",
   "mfg_item_id"
 );
-CREATE TABLE IF NOT EXISTS "mps_time_buckets"(
+CREATE TABLE "mps_time_buckets"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mps_item_schedule_id" varchar not null,
@@ -69347,7 +69357,7 @@ CREATE INDEX "mps_bucket_tenant_horizon_period_index" on "mps_time_buckets"(
   "mps_planning_horizon_id",
   "period_start"
 );
-CREATE TABLE IF NOT EXISTS "mps_override_logs"(
+CREATE TABLE "mps_override_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mps_time_bucket_id" varchar not null,
@@ -69375,7 +69385,7 @@ CREATE INDEX "mps_override_tenant_schedule_index" on "mps_override_logs"(
 CREATE INDEX "mps_override_logs_mps_time_bucket_id_index" on "mps_override_logs"(
   "mps_time_bucket_id"
 );
-CREATE TABLE IF NOT EXISTS "mps_rccp_loads"(
+CREATE TABLE "mps_rccp_loads"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mps_planning_horizon_id" varchar not null,
@@ -69402,7 +69412,7 @@ CREATE INDEX "mps_rccp_tenant_horizon_period_index" on "mps_rccp_loads"(
   "mps_planning_horizon_id",
   "period_start"
 );
-CREATE TABLE IF NOT EXISTS "mps_lines"(
+CREATE TABLE "mps_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mfg_item_id" varchar not null,
@@ -69433,7 +69443,7 @@ CREATE INDEX "mps_lines_tenant_item_index" on "mps_lines"(
 CREATE UNIQUE INDEX "mps_lines_mps_time_bucket_id_unique" on "mps_lines"(
   "mps_time_bucket_id"
 );
-CREATE TABLE IF NOT EXISTS "project_timesheet_periods"(
+CREATE TABLE "project_timesheet_periods"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -69483,7 +69493,7 @@ CREATE INDEX "project_timesheets_timesheet_period_id_index" on "project_timeshee
 CREATE INDEX "project_timesheets_wbs_node_id_index" on "project_timesheets"(
   "wbs_node_id"
 );
-CREATE TABLE IF NOT EXISTS "project_active_timers"(
+CREATE TABLE "project_active_timers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -69512,7 +69522,7 @@ CREATE INDEX "project_active_timers_tenant_id_index" on "project_active_timers"(
 CREATE INDEX "project_active_timers_company_id_index" on "project_active_timers"(
   "company_id"
 );
-CREATE TABLE IF NOT EXISTS "project_expense_reports"(
+CREATE TABLE "project_expense_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
@@ -69549,7 +69559,7 @@ CREATE INDEX "project_expense_reports_tenant_id_index" on "project_expense_repor
 CREATE INDEX "project_expense_reports_company_id_index" on "project_expense_reports"(
   "company_id"
 );
-CREATE TABLE IF NOT EXISTS "project_expense_items"(
+CREATE TABLE "project_expense_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "expense_report_id" varchar not null,
@@ -69594,7 +69604,7 @@ CREATE INDEX "stock_lots_tenant_alert_idx" on "stock_lots"(
   "tenant_id",
   "removal_alert_date"
 );
-CREATE TABLE IF NOT EXISTS "customer_shelf_life_rules"(
+CREATE TABLE "customer_shelf_life_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar,
@@ -69632,7 +69642,7 @@ CREATE INDEX "csl_rules_channel_idx" on "customer_shelf_life_rules"(
 CREATE INDEX "customer_shelf_life_rules_tenant_id_index" on "customer_shelf_life_rules"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "allocation_override_logs"(
+CREATE TABLE "allocation_override_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sales_order_id" varchar,
@@ -69682,7 +69692,7 @@ CREATE INDEX "allocation_override_logs_stock_item_id_index" on "allocation_overr
 CREATE INDEX "allocation_override_logs_selected_lot_id_index" on "allocation_override_logs"(
   "selected_lot_id"
 );
-CREATE TABLE IF NOT EXISTS "adr_un_catalog"(
+CREATE TABLE "adr_un_catalog"(
   "id" varchar not null,
   "tenant_id" varchar,
   "catalog_key" varchar not null,
@@ -69720,7 +69730,7 @@ CREATE INDEX "adr_un_class_idx" on "adr_un_catalog"(
   "tenant_id",
   "hazard_class"
 );
-CREATE TABLE IF NOT EXISTS "adr_mixed_loading_rules"(
+CREATE TABLE "adr_mixed_loading_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "class_a" varchar not null,
@@ -69740,7 +69750,7 @@ CREATE INDEX "adr_mix_pair_idx" on "adr_mixed_loading_rules"(
   "class_a",
   "class_b"
 );
-CREATE TABLE IF NOT EXISTS "product_dangerous_profiles"(
+CREATE TABLE "product_dangerous_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_id" varchar not null,
@@ -69787,7 +69797,7 @@ CREATE INDEX "pdp_ufi_idx" on "product_dangerous_profiles"(
   "tenant_id",
   "ufi_code"
 );
-CREATE TABLE IF NOT EXISTS "sds_document_revisions"(
+CREATE TABLE "sds_document_revisions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_id" varchar not null,
@@ -69826,7 +69836,7 @@ CREATE INDEX "sds_rev_active_idx" on "sds_document_revisions"(
   "language",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "customer_sds_deliveries"(
+CREATE TABLE "customer_sds_deliveries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -69873,7 +69883,7 @@ CREATE INDEX "csd_trigger_idx" on "customer_sds_deliveries"(
   "tenant_id",
   "trigger_type"
 );
-CREATE TABLE IF NOT EXISTS "adr_driver_certificates"(
+CREATE TABLE "adr_driver_certificates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "employee_id" varchar,
@@ -69896,7 +69906,7 @@ CREATE INDEX "adr_drv_expiry_idx" on "adr_driver_certificates"(
   "tenant_id",
   "cfp_adr_expiry_date"
 );
-CREATE TABLE IF NOT EXISTS "adr_vehicle_profiles"(
+CREATE TABLE "adr_vehicle_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fleet_vehicle_id" varchar,
@@ -69916,7 +69926,7 @@ CREATE UNIQUE INDEX "adr_veh_plate_uq" on "adr_vehicle_profiles"(
   "tenant_id",
   "license_plate"
 );
-CREATE TABLE IF NOT EXISTS "delivery_note_adr_summaries"(
+CREATE TABLE "delivery_note_adr_summaries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "delivery_note_id" varchar not null,
@@ -69941,7 +69951,7 @@ CREATE UNIQUE INDEX "dnas_note_uq" on "delivery_note_adr_summaries"(
   "tenant_id",
   "delivery_note_id"
 );
-CREATE TABLE IF NOT EXISTS "consignment_stock_agreements"(
+CREATE TABLE "consignment_stock_agreements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_number" varchar not null,
@@ -69975,7 +69985,7 @@ CREATE INDEX "cs_agreement_partner_idx" on "consignment_stock_agreements"(
   "tenant_id",
   "partner_id"
 );
-CREATE TABLE IF NOT EXISTS "consignment_stock_lot_positions"(
+CREATE TABLE "consignment_stock_lot_positions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_id" varchar not null,
@@ -70015,7 +70025,7 @@ CREATE INDEX "cs_lot_fifo_idx" on "consignment_stock_lot_positions"(
   "product_id",
   "delivery_date"
 );
-CREATE TABLE IF NOT EXISTS "consignment_stock_declarations"(
+CREATE TABLE "consignment_stock_declarations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_id" varchar not null,
@@ -70041,7 +70051,7 @@ CREATE INDEX "cs_declaration_agreement_idx" on "consignment_stock_declarations"(
   "agreement_id",
   "period_date"
 );
-CREATE TABLE IF NOT EXISTS "consignment_stock_register_entries"(
+CREATE TABLE "consignment_stock_register_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "entry_number" integer not null,
@@ -70083,7 +70093,7 @@ CREATE INDEX "cs_register_agreement_idx" on "consignment_stock_register_entries"
   "tenant_id",
   "agreement_id"
 );
-CREATE TABLE IF NOT EXISTS "supplier_catalog_imports"(
+CREATE TABLE "supplier_catalog_imports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -70126,7 +70136,7 @@ CREATE INDEX "scimp_created_idx" on "supplier_catalog_imports"(
   "tenant_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "external_catalog_items"(
+CREATE TABLE "external_catalog_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -70204,7 +70214,7 @@ CREATE INDEX "extcat_promoted_idx" on "external_catalog_items"(
   "tenant_id",
   "promoted_product_id"
 );
-CREATE TABLE IF NOT EXISTS "supplier_discount_matrices"(
+CREATE TABLE "supplier_discount_matrices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -70234,7 +70244,7 @@ CREATE INDEX "scdm_lookup_idx" on "supplier_discount_matrices"(
   "rule_type",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "catalog_price_diff_reports"(
+CREATE TABLE "catalog_price_diff_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "import_id" varchar not null,
@@ -70260,7 +70270,7 @@ CREATE INDEX "cpdr_supplier_idx" on "catalog_price_diff_reports"(
   "supplier_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "catalog_price_diff_items"(
+CREATE TABLE "catalog_price_diff_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "report_id" varchar not null,
@@ -70300,7 +70310,7 @@ CREATE INDEX "cpdi_product_idx" on "catalog_price_diff_items"(
   "tenant_id",
   "promoted_product_id"
 );
-CREATE TABLE IF NOT EXISTS "packaging_tariffs"(
+CREATE TABLE "packaging_tariffs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "country_iso" varchar not null,
@@ -70333,7 +70343,7 @@ CREATE INDEX "pkg_tariff_country_idx" on "packaging_tariffs"(
   "country_iso",
   "scheme"
 );
-CREATE TABLE IF NOT EXISTS "partner_environmental_profiles"(
+CREATE TABLE "partner_environmental_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar not null,
@@ -70354,7 +70364,7 @@ CREATE UNIQUE INDEX "pkg_partner_profile_uq" on "partner_environmental_profiles"
   "tenant_id",
   "contact_id"
 );
-CREATE TABLE IF NOT EXISTS "returnable_container_types"(
+CREATE TABLE "returnable_container_types"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -70377,7 +70387,7 @@ CREATE UNIQUE INDEX "pkg_container_code_uq" on "returnable_container_types"(
   "tenant_id",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "product_packaging_specs"(
+CREATE TABLE "product_packaging_specs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "product_id" varchar not null,
@@ -70406,7 +70416,7 @@ CREATE UNIQUE INDEX "pkg_spec_level_uq" on "product_packaging_specs"(
   "product_id",
   "level"
 );
-CREATE TABLE IF NOT EXISTS "returnable_packaging_ledger"(
+CREATE TABLE "returnable_packaging_ledger"(
   "id" varchar not null,
   "tenant_id" varchar,
   "partner_id" varchar not null,
@@ -70455,7 +70465,7 @@ CREATE INDEX "pkg_ledger_document_idx" on "returnable_packaging_ledger"(
   "document_type",
   "document_id"
 );
-CREATE TABLE IF NOT EXISTS "environmental_contribution_entries"(
+CREATE TABLE "environmental_contribution_entries"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_type" varchar not null,
@@ -70498,7 +70508,7 @@ CREATE INDEX "pkg_entry_period_idx" on "environmental_contribution_entries"(
   "scheme",
   "document_date"
 );
-CREATE TABLE IF NOT EXISTS "environmental_declarations"(
+CREATE TABLE "environmental_declarations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "country_iso" varchar not null,
@@ -70527,7 +70537,7 @@ CREATE INDEX "pkg_decl_period_idx" on "environmental_declarations"(
   "consortium_or_form_code",
   "period_start"
 );
-CREATE TABLE IF NOT EXISTS "environmental_declaration_lines"(
+CREATE TABLE "environmental_declaration_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "declaration_id" varchar not null,
@@ -70551,7 +70561,7 @@ CREATE TABLE IF NOT EXISTS "environmental_declaration_lines"(
 CREATE INDEX "pkg_decl_line_idx" on "environmental_declaration_lines"(
   "declaration_id"
 );
-CREATE TABLE IF NOT EXISTS "environmental_document_notices"(
+CREATE TABLE "environmental_document_notices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_type" varchar not null,
@@ -70587,7 +70597,7 @@ CREATE INDEX "hr_employees_italian_cf_hash_index" on "hr_employees"(
   "italian_cf_hash"
 );
 CREATE INDEX "hr_employees_iban_hash_index" on "hr_employees"("iban_hash");
-CREATE TABLE IF NOT EXISTS "border_municipalities"(
+CREATE TABLE "border_municipalities"(
   "id" varchar not null,
   "istat_code" varchar not null,
   "municipality_name" varchar not null,
@@ -70614,7 +70624,7 @@ CREATE INDEX "border_municipalities_canton_code_index" on "border_municipalities
 CREATE INDEX "border_municipalities_is_within_20km_index" on "border_municipalities"(
   "is_within_20km"
 );
-CREATE TABLE IF NOT EXISTS "employee_dossier_history"(
+CREATE TABLE "employee_dossier_history"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "employee_id" varchar not null,
@@ -70651,7 +70661,7 @@ CREATE INDEX "employee_dossier_history_recorded_at_index" on "employee_dossier_h
 CREATE INDEX "employee_dossier_history_recorded_by_user_id_index" on "employee_dossier_history"(
   "recorded_by_user_id"
 );
-CREATE TABLE IF NOT EXISTS "swiss_work_permit_profiles"(
+CREATE TABLE "swiss_work_permit_profiles"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "employee_id" varchar not null,
@@ -70690,7 +70700,7 @@ CREATE INDEX "swiss_work_permit_profiles_permit_expiry_date_index" on "swiss_wor
 CREATE INDEX "swiss_work_permit_profiles_cross_border_regime_index" on "swiss_work_permit_profiles"(
   "cross_border_regime"
 );
-CREATE TABLE IF NOT EXISTS "employee_remote_work_logs"(
+CREATE TABLE "employee_remote_work_logs"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "employee_id" varchar not null,
@@ -70711,7 +70721,7 @@ CREATE INDEX "employee_remote_work_logs_employee_id_index" on "employee_remote_w
 CREATE INDEX "employee_remote_work_logs_work_date_index" on "employee_remote_work_logs"(
   "work_date"
 );
-CREATE TABLE IF NOT EXISTS "payslip_split_batches"(
+CREATE TABLE "payslip_split_batches"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "legal_entity_id" varchar,
@@ -70751,7 +70761,7 @@ CREATE INDEX "payslip_split_batches_period_month_index" on "payslip_split_batche
 CREATE INDEX "payslip_split_batches_status_index" on "payslip_split_batches"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "employee_document_deliveries"(
+CREATE TABLE "employee_document_deliveries"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "employee_id" varchar not null,
@@ -70795,7 +70805,7 @@ CREATE INDEX "employee_document_deliveries_period_month_index" on "employee_docu
 CREATE INDEX "employee_document_deliveries_published_at_index" on "employee_document_deliveries"(
   "published_at"
 );
-CREATE TABLE IF NOT EXISTS "employee_document_access_logs"(
+CREATE TABLE "employee_document_access_logs"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "delivery_id" varchar not null,
@@ -70827,7 +70837,7 @@ CREATE INDEX "employee_document_access_logs_action_index" on "employee_document_
 CREATE INDEX "employee_document_access_logs_occurred_at_index" on "employee_document_access_logs"(
   "occurred_at"
 );
-CREATE TABLE IF NOT EXISTS "employee_profile_change_requests"(
+CREATE TABLE "employee_profile_change_requests"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "employee_id" varchar not null,
@@ -70868,7 +70878,7 @@ CREATE INDEX "sp_doc_req_category_idx" on "sp_document_requirements"(
   "tenant_id",
   "supplier_category_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_compliance_overrides"(
+CREATE TABLE "sp_compliance_overrides"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -70896,7 +70906,7 @@ CREATE INDEX "sp_compl_ovr_expiry_idx" on "sp_compliance_overrides"(
   "tenant_id",
   "expires_at"
 );
-CREATE TABLE IF NOT EXISTS "supplier_portal_users"(
+CREATE TABLE "supplier_portal_users"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -70936,7 +70946,7 @@ CREATE INDEX "sp_users_supplier_status_idx" on "supplier_portal_users"(
   "supplier_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "supplier_portal_login_challenges"(
+CREATE TABLE "supplier_portal_login_challenges"(
   "id" varchar not null,
   "tenant_id" varchar,
   "portal_user_id" varchar not null,
@@ -70969,7 +70979,7 @@ CREATE INDEX "sp_challenges_user_idx" on "supplier_portal_login_challenges"(
   "tenant_id",
   "portal_user_id"
 );
-CREATE TABLE IF NOT EXISTS "supplier_portal_sessions"(
+CREATE TABLE "supplier_portal_sessions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "portal_user_id" varchar not null,
@@ -70994,7 +71004,7 @@ CREATE INDEX "sp_sessions_user_idx" on "supplier_portal_sessions"(
 CREATE UNIQUE INDEX "supplier_portal_sessions_token_hash_unique" on "supplier_portal_sessions"(
   "token_hash"
 );
-CREATE TABLE IF NOT EXISTS "sp_order_change_proposals"(
+CREATE TABLE "sp_order_change_proposals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -71035,7 +71045,7 @@ CREATE INDEX "sp_order_change_proposals_tenant_id_purchase_order_id_index" on "s
   "tenant_id",
   "purchase_order_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_order_change_proposal_lines"(
+CREATE TABLE "sp_order_change_proposal_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "proposal_id" varchar not null,
@@ -71068,7 +71078,7 @@ CREATE INDEX "sp_order_change_proposal_lines_tenant_id_purchase_order_line_id_in
   "tenant_id",
   "purchase_order_line_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_order_attachment_shares"(
+CREATE TABLE "sp_order_attachment_shares"(
   "id" varchar not null,
   "tenant_id" varchar,
   "attachment_id" varchar not null,
@@ -71091,7 +71101,7 @@ CREATE INDEX "sp_order_attachment_shares_tenant_id_attachment_id_index" on "sp_o
   "tenant_id",
   "attachment_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_asns"(
+CREATE TABLE "sp_asns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -71141,7 +71151,7 @@ CREATE INDEX "sp_asns_tenant_id_supplier_ddt_number_index" on "sp_asns"(
   "tenant_id",
   "supplier_ddt_number"
 );
-CREATE TABLE IF NOT EXISTS "sp_asn_lines"(
+CREATE TABLE "sp_asn_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asn_id" varchar not null,
@@ -71172,7 +71182,7 @@ CREATE INDEX "sp_asn_lines_tenant_id_purchase_order_line_id_index" on "sp_asn_li
   "tenant_id",
   "purchase_order_line_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_asn_logistic_units"(
+CREATE TABLE "sp_asn_logistic_units"(
   "id" varchar not null,
   "tenant_id" varchar,
   "asn_id" varchar not null,
@@ -71194,7 +71204,7 @@ CREATE INDEX "sp_asn_logistic_units_tenant_id_asn_id_index" on "sp_asn_logistic_
   "tenant_id",
   "asn_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_asn_logistic_unit_lines"(
+CREATE TABLE "sp_asn_logistic_unit_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "logistic_unit_id" varchar not null,
@@ -71216,7 +71226,7 @@ CREATE INDEX "sp_asn_logistic_unit_lines_tenant_id_asn_line_id_index" on "sp_asn
   "tenant_id",
   "asn_line_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_vendor_rating_profiles"(
+CREATE TABLE "sp_vendor_rating_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "weight_delivery" numeric not null default '40',
@@ -71237,7 +71247,7 @@ CREATE TABLE IF NOT EXISTS "sp_vendor_rating_profiles"(
 CREATE UNIQUE INDEX "sp_vr_profiles_tenant_unique" on "sp_vendor_rating_profiles"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_vendor_rating_snapshots"(
+CREATE TABLE "sp_vendor_rating_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -71281,7 +71291,7 @@ CREATE INDEX "sp_vr_snapshots_history" on "sp_vendor_rating_snapshots"(
   "supplier_id",
   "computed_at"
 );
-CREATE TABLE IF NOT EXISTS "sp_self_billing_agreements"(
+CREATE TABLE "sp_self_billing_agreements"(
   "id" varchar not null,
   "tenant_id" varchar,
   "supplier_id" varchar not null,
@@ -71349,7 +71359,7 @@ CREATE INDEX "sp_self_billing_agreements_tenant_id_status_next_run_on_index" on 
   "status",
   "next_run_on"
 );
-CREATE TABLE IF NOT EXISTS "sp_self_billing_runs"(
+CREATE TABLE "sp_self_billing_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "agreement_id" varchar not null,
@@ -71419,7 +71429,7 @@ CREATE INDEX "sp_self_billing_runs_tenant_id_status_created_at_index" on "sp_sel
   "status",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "sp_self_billing_run_lines"(
+CREATE TABLE "sp_self_billing_run_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -71447,7 +71457,7 @@ CREATE INDEX "sp_self_billing_run_lines_tenant_id_run_id_index" on "sp_self_bill
   "tenant_id",
   "run_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_self_billing_source_links"(
+CREATE TABLE "sp_self_billing_source_links"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -71469,7 +71479,7 @@ CREATE INDEX "sp_self_billing_source_links_tenant_id_run_id_index" on "sp_self_b
   "tenant_id",
   "run_id"
 );
-CREATE TABLE IF NOT EXISTS "sp_self_billing_events"(
+CREATE TABLE "sp_self_billing_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "subject_type" varchar not null,
@@ -71492,7 +71502,7 @@ CREATE INDEX "sp_self_billing_events_tenant_id_subject_type_subject_id_index" on
   "subject_type",
   "subject_id"
 );
-CREATE TABLE IF NOT EXISTS "tax_jurisdictions"(
+CREATE TABLE "tax_jurisdictions"(
   "id" varchar not null,
   "country_code" varchar not null,
   "region_code" varchar,
@@ -71515,7 +71525,7 @@ CREATE TABLE IF NOT EXISTS "tax_jurisdictions"(
 CREATE UNIQUE INDEX "tax_jurisdictions_country_code_unique" on "tax_jurisdictions"(
   "country_code"
 );
-CREATE TABLE IF NOT EXISTS "tax_rate_versions"(
+CREATE TABLE "tax_rate_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "jurisdiction_id" varchar not null,
@@ -71547,7 +71557,7 @@ CREATE INDEX "tax_rate_versions_valid_from_index" on "tax_rate_versions"(
 CREATE INDEX "tax_rate_versions_valid_to_index" on "tax_rate_versions"(
   "valid_to"
 );
-CREATE TABLE IF NOT EXISTS "tax_rule_matrices"(
+CREATE TABLE "tax_rule_matrices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rule_code" varchar not null,
@@ -71593,7 +71603,7 @@ CREATE INDEX "tax_rule_matrices_valid_from_index" on "tax_rule_matrices"(
 CREATE INDEX "tax_rule_matrices_valid_to_index" on "tax_rule_matrices"(
   "valid_to"
 );
-CREATE TABLE IF NOT EXISTS "vies_uid_validation_logs"(
+CREATE TABLE "vies_uid_validation_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "country_code" varchar not null,
@@ -71617,7 +71627,7 @@ CREATE INDEX "vies_uid_validation_logs_tenant_id_index" on "vies_uid_validation_
 CREATE INDEX "vies_uid_validation_logs_vat_number_index" on "vies_uid_validation_logs"(
   "vat_number"
 );
-CREATE TABLE IF NOT EXISTS "vida_drr_submissions"(
+CREATE TABLE "vida_drr_submissions"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "invoice_id" varchar,
@@ -71654,7 +71664,7 @@ CREATE INDEX "vida_drr_submissions_supply_date_index" on "vida_drr_submissions"(
 CREATE INDEX "vida_drr_submissions_status_index" on "vida_drr_submissions"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "f24_tax_credits"(
+CREATE TABLE "f24_tax_credits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "tax_code" varchar not null,
@@ -71675,7 +71685,7 @@ CREATE UNIQUE INDEX "f24_tax_credits_tenant_id_tax_code_reference_year_unique" o
 CREATE INDEX "f24_tax_credits_tenant_id_index" on "f24_tax_credits"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "sdd_mandates"(
+CREATE TABLE "sdd_mandates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "customer_id" varchar not null,
@@ -71720,7 +71730,7 @@ CREATE INDEX "sdd_mandates_bank_account_id_index" on "sdd_mandates"(
   "bank_account_id"
 );
 CREATE INDEX "sdd_mandates_status_index" on "sdd_mandates"("status");
-CREATE TABLE IF NOT EXISTS "sdd_mandate_events"(
+CREATE TABLE "sdd_mandate_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mandate_id" varchar not null,
@@ -71741,7 +71751,7 @@ CREATE INDEX "sdd_mandate_events_mandate_id_index" on "sdd_mandate_events"(
   "mandate_id"
 );
 CREATE INDEX "sdd_mandate_events_event_index" on "sdd_mandate_events"("event");
-CREATE TABLE IF NOT EXISTS "sdd_collection_batches"(
+CREATE TABLE "sdd_collection_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bank_account_id" varchar not null,
@@ -71779,7 +71789,7 @@ CREATE INDEX "sdd_collection_batches_bank_account_id_index" on "sdd_collection_b
 CREATE INDEX "sdd_collection_batches_status_index" on "sdd_collection_batches"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "sdd_prenotifications"(
+CREATE TABLE "sdd_prenotifications"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mandate_id" varchar not null,
@@ -71814,7 +71824,7 @@ CREATE INDEX "sdd_prenotifications_receivable_item_id_index" on "sdd_prenotifica
 CREATE INDEX "sdd_prenotifications_status_index" on "sdd_prenotifications"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "sdd_collection_items"(
+CREATE TABLE "sdd_collection_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sdd_collection_batch_id" varchar not null,
@@ -71853,7 +71863,7 @@ CREATE INDEX "sdd_collection_items_receivable_item_id_index" on "sdd_collection_
 CREATE INDEX "sdd_collection_items_status_index" on "sdd_collection_items"(
   "status"
 );
-CREATE TABLE IF NOT EXISTS "seda_messages"(
+CREATE TABLE "seda_messages"(
   "id" varchar not null,
   "tenant_id" varchar,
   "mandate_id" varchar not null,
@@ -71874,7 +71884,7 @@ CREATE TABLE IF NOT EXISTS "seda_messages"(
 CREATE INDEX "seda_messages_tenant_id_index" on "seda_messages"("tenant_id");
 CREATE INDEX "seda_messages_mandate_id_index" on "seda_messages"("mandate_id");
 CREATE INDEX "seda_messages_status_index" on "seda_messages"("status");
-CREATE TABLE IF NOT EXISTS "sdd_return_events"(
+CREATE TABLE "sdd_return_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "sdd_collection_item_id" varchar not null,
@@ -71910,7 +71920,7 @@ CREATE INDEX "sdd_return_events_mandate_id_index" on "sdd_return_events"(
 CREATE INDEX "sdd_return_events_receivable_item_id_index" on "sdd_return_events"(
   "receivable_item_id"
 );
-CREATE TABLE IF NOT EXISTS "bank_import_profiles"(
+CREATE TABLE "bank_import_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bank_account_id" varchar,
@@ -71940,7 +71950,7 @@ CREATE INDEX "bip_tenant_active_ix" on "bank_import_profiles"(
   "is_active"
 );
 CREATE INDEX "bip_account_ix" on "bank_import_profiles"("bank_account_id");
-CREATE TABLE IF NOT EXISTS "bank_regex_rules"(
+CREATE TABLE "bank_regex_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bank_import_profile_id" varchar,
@@ -71972,7 +71982,7 @@ CREATE INDEX "brr_scope_priority_ix" on "bank_regex_rules"(
   "bank_import_profile_id",
   "priority"
 );
-CREATE TABLE IF NOT EXISTS "bank_statement_import_batches"(
+CREATE TABLE "bank_statement_import_batches"(
   "id" varchar not null,
   "tenant_id" varchar,
   "bank_account_id" varchar not null,
@@ -72020,7 +72030,7 @@ CREATE INDEX "bsib_status_ix" on "bank_statement_import_batches"(
   "tenant_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "imported_statement_lines"(
+CREATE TABLE "imported_statement_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "batch_id" varchar not null,
@@ -72078,7 +72088,7 @@ CREATE INDEX "isl_status_ix" on "imported_statement_lines"(
 CREATE INDEX "isl_recon_ix" on "imported_statement_lines"(
   "reconciliation_ref_id"
 );
-CREATE TABLE IF NOT EXISTS "tpc_tax_codes"(
+CREATE TABLE "tpc_tax_codes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -72104,7 +72114,7 @@ CREATE TABLE IF NOT EXISTS "tpc_tax_codes"(
 );
 CREATE UNIQUE INDEX "tpc_tax_code_uq" on "tpc_tax_codes"("section", "code");
 CREATE INDEX "tpc_tax_code_group_idx" on "tpc_tax_codes"("tax_group");
-CREATE TABLE IF NOT EXISTS "tpc_legal_interest_rates"(
+CREATE TABLE "tpc_legal_interest_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "valid_from" date not null,
@@ -72120,7 +72130,7 @@ CREATE TABLE IF NOT EXISTS "tpc_legal_interest_rates"(
 CREATE UNIQUE INDEX "tpc_legal_rate_from_uq" on "tpc_legal_interest_rates"(
   "valid_from"
 );
-CREATE TABLE IF NOT EXISTS "tpc_ravvedimento_tiers"(
+CREATE TABLE "tpc_ravvedimento_tiers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "regime" varchar not null,
@@ -72145,7 +72155,7 @@ CREATE UNIQUE INDEX "tpc_tier_uq" on "tpc_ravvedimento_tiers"(
   "regime",
   "code"
 );
-CREATE TABLE IF NOT EXISTS "tpc_ch_authority_rules"(
+CREATE TABLE "tpc_ch_authority_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "authority_level" varchar not null,
@@ -72173,7 +72183,7 @@ CREATE INDEX "tpc_ch_rule_lookup_idx" on "tpc_ch_authority_rules"(
   "canton_code",
   "tax_year_from"
 );
-CREATE TABLE IF NOT EXISTS "tpc_taxpayer_profiles"(
+CREATE TABLE "tpc_taxpayer_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "country" varchar not null default 'IT',
@@ -72199,7 +72209,7 @@ CREATE TABLE IF NOT EXISTS "tpc_taxpayer_profiles"(
 CREATE UNIQUE INDEX "tpc_profile_tenant_uq" on "tpc_taxpayer_profiles"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "tpc_f24_delegations"(
+CREATE TABLE "tpc_f24_delegations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "reference" varchar not null,
@@ -72243,7 +72253,7 @@ CREATE INDEX "tpc_f24_lookup_idx" on "tpc_f24_delegations"(
   "status",
   "payment_due_date"
 );
-CREATE TABLE IF NOT EXISTS "tpc_f24_lines"(
+CREATE TABLE "tpc_f24_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "f24_id" varchar not null,
@@ -72268,7 +72278,7 @@ CREATE TABLE IF NOT EXISTS "tpc_f24_lines"(
   primary key("id")
 );
 CREATE INDEX "tpc_f24_line_pos_idx" on "tpc_f24_lines"("f24_id", "position");
-CREATE TABLE IF NOT EXISTS "tpc_ravvedimento_calculations"(
+CREATE TABLE "tpc_ravvedimento_calculations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "f24_id" varchar,
@@ -72297,7 +72307,7 @@ CREATE TABLE IF NOT EXISTS "tpc_ravvedimento_calculations"(
 CREATE INDEX "tpc_ravvedimento_calculations_f24_id_index" on "tpc_ravvedimento_calculations"(
   "f24_id"
 );
-CREATE TABLE IF NOT EXISTS "tpc_tax_credits"(
+CREATE TABLE "tpc_tax_credits"(
   "id" varchar not null,
   "tenant_id" varchar,
   "tax_code" varchar not null,
@@ -72322,7 +72332,7 @@ CREATE INDEX "tpc_credit_lookup_idx" on "tpc_tax_credits"(
   "tax_code",
   "credit_year"
 );
-CREATE TABLE IF NOT EXISTS "tpc_swiss_schedules"(
+CREATE TABLE "tpc_swiss_schedules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "tax_year" integer not null,
@@ -72355,7 +72365,7 @@ CREATE UNIQUE INDEX "tpc_ch_schedule_uq" on "tpc_swiss_schedules"(
   "authority_level",
   "vat_method"
 );
-CREATE TABLE IF NOT EXISTS "tpc_swiss_installments"(
+CREATE TABLE "tpc_swiss_installments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "schedule_id" varchar not null,
@@ -72379,7 +72389,7 @@ CREATE UNIQUE INDEX "tpc_ch_installment_uq" on "tpc_swiss_installments"(
   "schedule_id",
   "installment_number"
 );
-CREATE TABLE IF NOT EXISTS "tpc_pain001_exports"(
+CREATE TABLE "tpc_pain001_exports"(
   "id" varchar not null,
   "tenant_id" varchar,
   "schedule_id" varchar not null,
@@ -72398,7 +72408,7 @@ CREATE TABLE IF NOT EXISTS "tpc_pain001_exports"(
   foreign key("schedule_id") references "tpc_swiss_schedules"("id") on delete cascade,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "weighbridge_tickets"(
+CREATE TABLE "weighbridge_tickets"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "ticket_number" varchar not null,
@@ -72469,7 +72479,7 @@ CREATE INDEX "weighbridge_tickets_supplier_id_index" on "weighbridge_tickets"(
 CREATE INDEX "weighbridge_tickets_invoice_id_index" on "weighbridge_tickets"(
   "invoice_id"
 );
-CREATE TABLE IF NOT EXISTS "school_academic_years"(
+CREATE TABLE "school_academic_years"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "code" varchar not null,
@@ -72489,7 +72499,7 @@ CREATE UNIQUE INDEX "school_academic_years_tenant_id_code_unique" on "school_aca
 CREATE INDEX "school_academic_years_tenant_id_index" on "school_academic_years"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "school_classes"(
+CREATE TABLE "school_classes"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "academic_year_id" varchar not null,
@@ -72516,7 +72526,7 @@ CREATE INDEX "school_classes_academic_year_id_index" on "school_classes"(
 CREATE INDEX "school_classes_homeroom_teacher_id_index" on "school_classes"(
   "homeroom_teacher_id"
 );
-CREATE TABLE IF NOT EXISTS "school_subjects"(
+CREATE TABLE "school_subjects"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "code" varchar not null,
@@ -72535,7 +72545,7 @@ CREATE UNIQUE INDEX "school_subjects_tenant_id_code_unique" on "school_subjects"
 CREATE INDEX "school_subjects_tenant_id_index" on "school_subjects"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "school_teacher_assignments"(
+CREATE TABLE "school_teacher_assignments"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "academic_year_id" varchar not null,
@@ -72570,7 +72580,7 @@ CREATE INDEX "school_teacher_assignments_subject_id_index" on "school_teacher_as
 CREATE INDEX "school_teacher_assignments_teacher_id_index" on "school_teacher_assignments"(
   "teacher_id"
 );
-CREATE TABLE IF NOT EXISTS "vehicle_tare_registries"(
+CREATE TABLE "vehicle_tare_registries"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "license_plate" varchar not null,
@@ -72589,7 +72599,7 @@ CREATE UNIQUE INDEX "vehicle_tare_registries_tenant_id_license_plate_unique" on 
 CREATE INDEX "vehicle_tare_registries_tenant_id_index" on "vehicle_tare_registries"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "lme_daily_quotes"(
+CREATE TABLE "lme_daily_quotes"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "quote_date" date not null,
@@ -72612,7 +72622,7 @@ CREATE UNIQUE INDEX "lme_daily_quotes_tenant_id_quote_date_metal_code_unique" on
 CREATE INDEX "lme_daily_quotes_tenant_id_index" on "lme_daily_quotes"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "metal_fixing_contracts"(
+CREATE TABLE "metal_fixing_contracts"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "contract_number" varchar not null,
@@ -72640,7 +72650,7 @@ CREATE INDEX "metal_fixing_contracts_tenant_id_index" on "metal_fixing_contracts
 CREATE INDEX "metal_fixing_contracts_supplier_id_index" on "metal_fixing_contracts"(
   "supplier_id"
 );
-CREATE TABLE IF NOT EXISTS "weighbridge_ticket_items"(
+CREATE TABLE "weighbridge_ticket_items"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "weighbridge_ticket_id" varchar not null,
@@ -72671,7 +72681,7 @@ CREATE INDEX "weighbridge_ticket_items_weighbridge_ticket_id_index" on "weighbri
 CREATE INDEX "weighbridge_ticket_items_fixing_contract_id_index" on "weighbridge_ticket_items"(
   "fixing_contract_id"
 );
-CREATE TABLE IF NOT EXISTS "weighbridge_ticket_photos"(
+CREATE TABLE "weighbridge_ticket_photos"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "weighbridge_ticket_id" varchar not null,
@@ -72690,7 +72700,7 @@ CREATE INDEX "weighbridge_ticket_photos_tenant_id_index" on "weighbridge_ticket_
 CREATE INDEX "weighbridge_ticket_photos_weighbridge_ticket_id_index" on "weighbridge_ticket_photos"(
   "weighbridge_ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "scrap_purchase_receipts"(
+CREATE TABLE "scrap_purchase_receipts"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "receipt_number" varchar not null,
@@ -72723,7 +72733,7 @@ CREATE INDEX "scrap_purchase_receipts_tenant_id_index" on "scrap_purchase_receip
 CREATE INDEX "scrap_purchase_receipts_weighbridge_ticket_id_index" on "scrap_purchase_receipts"(
   "weighbridge_ticket_id"
 );
-CREATE TABLE IF NOT EXISTS "school_students"(
+CREATE TABLE "school_students"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "student_code" varchar not null,
@@ -72748,7 +72758,7 @@ CREATE INDEX "school_students_tenant_id_index" on "school_students"(
   "tenant_id"
 );
 CREATE INDEX "school_students_user_id_index" on "school_students"("user_id");
-CREATE TABLE IF NOT EXISTS "school_student_guardians"(
+CREATE TABLE "school_student_guardians"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "student_id" varchar not null,
@@ -72775,7 +72785,7 @@ CREATE INDEX "school_student_guardians_student_id_index" on "school_student_guar
 CREATE INDEX "school_student_guardians_user_id_index" on "school_student_guardians"(
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "school_enrollment_contracts"(
+CREATE TABLE "school_enrollment_contracts"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "academic_year_id" varchar not null,
@@ -72816,7 +72826,7 @@ CREATE INDEX "school_enrollment_contracts_student_id_index" on "school_enrollmen
 CREATE INDEX "school_enrollment_contracts_class_id_index" on "school_enrollment_contracts"(
   "class_id"
 );
-CREATE TABLE IF NOT EXISTS "school_optional_services"(
+CREATE TABLE "school_optional_services"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "contract_id" varchar not null,
@@ -72837,7 +72847,7 @@ CREATE INDEX "school_optional_services_tenant_id_index" on "school_optional_serv
 CREATE INDEX "school_optional_services_contract_id_index" on "school_optional_services"(
   "contract_id"
 );
-CREATE TABLE IF NOT EXISTS "school_tuition_installments"(
+CREATE TABLE "school_tuition_installments"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "contract_id" varchar not null,
@@ -72870,7 +72880,7 @@ CREATE INDEX "school_tuition_installments_contract_id_index" on "school_tuition_
 CREATE INDEX "school_tuition_installments_guardian_id_index" on "school_tuition_installments"(
   "guardian_id"
 );
-CREATE TABLE IF NOT EXISTS "school_metered_consumptions"(
+CREATE TABLE "school_metered_consumptions"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "contract_id" varchar not null,
@@ -72894,7 +72904,7 @@ CREATE INDEX "school_metered_consumptions_contract_id_index" on "school_metered_
 CREATE INDEX "school_metered_consumptions_billed_installment_id_index" on "school_metered_consumptions"(
   "billed_installment_id"
 );
-CREATE TABLE IF NOT EXISTS "school_class_lessons"(
+CREATE TABLE "school_class_lessons"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "academic_year_id" varchar not null,
@@ -72926,7 +72936,7 @@ CREATE INDEX "school_class_lessons_subject_id_index" on "school_class_lessons"(
 CREATE INDEX "school_class_lessons_teacher_id_index" on "school_class_lessons"(
   "teacher_id"
 );
-CREATE TABLE IF NOT EXISTS "school_attendance_logs"(
+CREATE TABLE "school_attendance_logs"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "lesson_id" varchar,
@@ -72958,7 +72968,7 @@ CREATE INDEX "school_attendance_logs_student_id_index" on "school_attendance_log
 CREATE INDEX "school_attendance_logs_class_id_index" on "school_attendance_logs"(
   "class_id"
 );
-CREATE TABLE IF NOT EXISTS "school_student_grades"(
+CREATE TABLE "school_student_grades"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "academic_year_id" varchar not null,
@@ -72996,7 +73006,7 @@ CREATE INDEX "school_student_grades_subject_id_index" on "school_student_grades"
 CREATE INDEX "school_student_grades_teacher_id_index" on "school_student_grades"(
   "teacher_id"
 );
-CREATE TABLE IF NOT EXISTS "school_conference_slots"(
+CREATE TABLE "school_conference_slots"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "academic_year_id" varchar not null,
@@ -73020,7 +73030,7 @@ CREATE INDEX "school_conference_slots_academic_year_id_index" on "school_confere
 CREATE INDEX "school_conference_slots_teacher_id_index" on "school_conference_slots"(
   "teacher_id"
 );
-CREATE TABLE IF NOT EXISTS "school_conference_bookings"(
+CREATE TABLE "school_conference_bookings"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "slot_id" varchar not null,
@@ -73045,7 +73055,7 @@ CREATE INDEX "school_conference_bookings_student_id_index" on "school_conference
 CREATE INDEX "school_conference_bookings_guardian_id_index" on "school_conference_bookings"(
   "guardian_id"
 );
-CREATE TABLE IF NOT EXISTS "school_report_cards"(
+CREATE TABLE "school_report_cards"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "academic_year_id" varchar not null,
@@ -73078,7 +73088,7 @@ CREATE INDEX "school_report_cards_student_id_index" on "school_report_cards"(
 CREATE INDEX "school_report_cards_class_id_index" on "school_report_cards"(
   "class_id"
 );
-CREATE TABLE IF NOT EXISTS "school_report_card_subjects"(
+CREATE TABLE "school_report_card_subjects"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "report_card_id" varchar not null,
@@ -73099,7 +73109,7 @@ CREATE INDEX "school_report_card_subjects_report_card_id_index" on "school_repor
 CREATE INDEX "school_report_card_subjects_subject_id_index" on "school_report_card_subjects"(
   "subject_id"
 );
-CREATE TABLE IF NOT EXISTS "school_ministerial_exports"(
+CREATE TABLE "school_ministerial_exports"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "academic_year_id" varchar,
@@ -73123,7 +73133,7 @@ CREATE INDEX "school_ministerial_exports_tenant_id_index" on "school_ministerial
 CREATE INDEX "school_ministerial_exports_academic_year_id_index" on "school_ministerial_exports"(
   "academic_year_id"
 );
-CREATE TABLE IF NOT EXISTS "wbs_nodes"(
+CREATE TABLE "wbs_nodes"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "project_id" varchar not null,
@@ -73162,7 +73172,7 @@ CREATE INDEX "wbs_nodes_tenant_id_index" on "wbs_nodes"("tenant_id");
 CREATE INDEX "wbs_nodes_project_id_index" on "wbs_nodes"("project_id");
 CREATE INDEX "wbs_nodes_parent_node_id_index" on "wbs_nodes"("parent_node_id");
 CREATE INDEX "wbs_nodes_assignee_id_index" on "wbs_nodes"("assignee_id");
-CREATE TABLE IF NOT EXISTS "task_dependencies"(
+CREATE TABLE "task_dependencies"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "project_id" varchar not null,
@@ -73195,7 +73205,7 @@ CREATE INDEX "task_dependencies_predecessor_node_id_index" on "task_dependencies
 CREATE INDEX "task_dependencies_successor_node_id_index" on "task_dependencies"(
   "successor_node_id"
 );
-CREATE TABLE IF NOT EXISTS "project_baselines"(
+CREATE TABLE "project_baselines"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "project_id" varchar not null,
@@ -73220,7 +73230,7 @@ CREATE INDEX "project_baselines_tenant_id_index" on "project_baselines"(
 CREATE INDEX "project_baselines_project_id_index" on "project_baselines"(
   "project_id"
 );
-CREATE TABLE IF NOT EXISTS "rounding_profiles"(
+CREATE TABLE "rounding_profiles"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -73247,7 +73257,7 @@ CREATE INDEX "fxrp_currency_idx" on "rounding_profiles"(
   "currency_code",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "currency_price_lists"(
+CREATE TABLE "currency_price_lists"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -73286,7 +73296,7 @@ CREATE INDEX "fxpl_target_idx" on "currency_price_lists"(
   "target_currency",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "currency_price_list_items"(
+CREATE TABLE "currency_price_list_items"(
   "id" varchar not null,
   "tenant_id" varchar,
   "currency_price_list_id" varchar not null,
@@ -73313,7 +73323,7 @@ CREATE INDEX "fxpli_product_idx" on "currency_price_list_items"(
   "tenant_id",
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "fx_corridor_rules"(
+CREATE TABLE "fx_corridor_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "currency_price_list_id" varchar not null,
@@ -73340,7 +73350,7 @@ CREATE INDEX "fxcr_active_idx" on "fx_corridor_rules"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "fx_corridor_breach_proposals"(
+CREATE TABLE "fx_corridor_breach_proposals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "currency_price_list_id" varchar not null,
@@ -73370,7 +73380,7 @@ CREATE INDEX "fxbp_list_status_idx" on "fx_corridor_breach_proposals"(
   "currency_price_list_id",
   "status"
 );
-CREATE TABLE IF NOT EXISTS "margin_guard_alerts"(
+CREATE TABLE "margin_guard_alerts"(
   "id" varchar not null,
   "tenant_id" varchar,
   "document_type" varchar not null,
@@ -73402,7 +73412,7 @@ CREATE INDEX "fxma_document_idx" on "margin_guard_alerts"(
 );
 CREATE INDEX "fxma_line_idx" on "margin_guard_alerts"("document_line_id");
 CREATE INDEX "fxma_status_idx" on "margin_guard_alerts"("tenant_id", "status");
-CREATE TABLE IF NOT EXISTS "tax_engine_vat_codes"(
+CREATE TABLE "tax_engine_vat_codes"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -73426,7 +73436,7 @@ CREATE INDEX "txe_code_lookup_idx" on "tax_engine_vat_codes"(
   "tax_category",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "tax_engine_vat_rate_intervals"(
+CREATE TABLE "tax_engine_vat_rate_intervals"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vat_code_id" varchar not null,
@@ -73447,7 +73457,7 @@ CREATE INDEX "txe_interval_from_idx" on "tax_engine_vat_rate_intervals"(
   "vat_code_id",
   "valid_from_date"
 );
-CREATE TABLE IF NOT EXISTS "tax_engine_vat_code_translations"(
+CREATE TABLE "tax_engine_vat_code_translations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "vat_code_id" varchar not null,
@@ -73467,7 +73477,7 @@ CREATE UNIQUE INDEX "txe_code_tr_uq" on "tax_engine_vat_code_translations"(
   "vat_code_id",
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "tax_engine_determination_rules"(
+CREATE TABLE "tax_engine_determination_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rule_key" varchar not null,
@@ -73502,7 +73512,7 @@ CREATE INDEX "txe_rule_order_idx" on "tax_engine_determination_rules"(
   "is_active",
   "priority_order"
 );
-CREATE TABLE IF NOT EXISTS "tax_engine_rule_translations"(
+CREATE TABLE "tax_engine_rule_translations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rule_id" varchar not null,
@@ -73521,7 +73531,7 @@ CREATE UNIQUE INDEX "txe_rule_tr_uq" on "tax_engine_rule_translations"(
   "rule_id",
   "locale"
 );
-CREATE TABLE IF NOT EXISTS "tax_engine_company_settings"(
+CREATE TABLE "tax_engine_company_settings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "fiscal_country" varchar not null,
@@ -73545,7 +73555,7 @@ CREATE TABLE IF NOT EXISTS "tax_engine_company_settings"(
 CREATE UNIQUE INDEX "txe_settings_tenant_uq" on "tax_engine_company_settings"(
   "tenant_id"
 );
-CREATE TABLE IF NOT EXISTS "tax_engine_exchange_rates"(
+CREATE TABLE "tax_engine_exchange_rates"(
   "id" varchar not null,
   "tenant_id" varchar,
   "rate_date" date not null,
@@ -73567,7 +73577,7 @@ CREATE INDEX "txe_fx_lookup_idx" on "tax_engine_exchange_rates"(
   "currency",
   "rate_date"
 );
-CREATE TABLE IF NOT EXISTS "tax_engine_cross_border_transactions"(
+CREATE TABLE "tax_engine_cross_border_transactions"(
   "id" varchar not null,
   "tenant_id" varchar,
   "invoice_id" varchar,
@@ -73611,7 +73621,7 @@ CREATE INDEX "txe_tx_country_idx" on "tax_engine_cross_border_transactions"(
   "tenant_id",
   "ship_to_country"
 );
-CREATE TABLE IF NOT EXISTS "tax_engine_oss_xml_files"(
+CREATE TABLE "tax_engine_oss_xml_files"(
   "id" varchar not null,
   "tenant_id" varchar,
   "file_name" varchar not null,
@@ -73627,7 +73637,7 @@ CREATE TABLE IF NOT EXISTS "tax_engine_oss_xml_files"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE TABLE IF NOT EXISTS "tax_engine_oss_returns"(
+CREATE TABLE "tax_engine_oss_returns"(
   "id" varchar not null,
   "tenant_id" varchar,
   "regime_type" varchar not null,
@@ -73652,7 +73662,7 @@ CREATE UNIQUE INDEX "txe_return_period_uq" on "tax_engine_oss_returns"(
   "regime_type",
   "quarter_period"
 );
-CREATE TABLE IF NOT EXISTS "tax_engine_oss_return_lines"(
+CREATE TABLE "tax_engine_oss_return_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "oss_return_id" varchar not null,
@@ -73679,7 +73689,7 @@ CREATE INDEX "invoices_nso_order_id_index" on "invoices"("nso_order_id");
 CREATE INDEX "sales_orders_nso_order_id_index" on "sales_orders"(
   "nso_order_id"
 );
-CREATE TABLE IF NOT EXISTS "separate_vat_activities_art36"(
+CREATE TABLE "separate_vat_activities_art36"(
   "id" varchar not null,
   "tenant_id" varchar,
   "activity_code" varchar not null,
@@ -73704,7 +73714,7 @@ CREATE INDEX "sva36_active_idx" on "separate_vat_activities_art36"(
   "tenant_id",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "company_branch_locations"(
+CREATE TABLE "company_branch_locations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "branch_code" varchar not null,
@@ -73751,7 +73761,7 @@ CREATE INDEX "cbl_country_idx" on "company_branch_locations"(
   "tenant_id",
   "address_country"
 );
-CREATE TABLE IF NOT EXISTS "sectional_document_sequences"(
+CREATE TABLE "sectional_document_sequences"(
   "id" varchar not null,
   "tenant_id" varchar,
   "branch_id" varchar not null,
@@ -73785,7 +73795,7 @@ CREATE INDEX "sds_lookup_idx" on "sectional_document_sequences"(
   "document_type",
   "fiscal_year"
 );
-CREATE TABLE IF NOT EXISTS "geographic_regional_price_lists"(
+CREATE TABLE "geographic_regional_price_lists"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -73817,7 +73827,7 @@ CREATE INDEX "grpl_resolve_idx" on "geographic_regional_price_lists"(
   "is_active",
   "priority"
 );
-CREATE TABLE IF NOT EXISTS "geographic_price_list_item_overrides"(
+CREATE TABLE "geographic_price_list_item_overrides"(
   "id" varchar not null,
   "tenant_id" varchar,
   "geo_price_list_id" varchar not null,
@@ -73840,7 +73850,7 @@ CREATE INDEX "gplio_product_idx" on "geographic_price_list_item_overrides"(
   "tenant_id",
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "user_branch_assignments"(
+CREATE TABLE "user_branch_assignments"(
   "id" varchar not null,
   "tenant_id" varchar,
   "user_id" varchar not null,
@@ -73863,7 +73873,7 @@ CREATE INDEX "uba_user_idx" on "user_branch_assignments"(
   "tenant_id",
   "user_id"
 );
-CREATE TABLE IF NOT EXISTS "art36_internal_transfers"(
+CREATE TABLE "art36_internal_transfers"(
   "id" varchar not null,
   "tenant_id" varchar,
   "from_activity_id" varchar not null,
@@ -73929,7 +73939,7 @@ CREATE INDEX "it_vat_register_entries_branch_id_index" on "it_vat_register_entri
 CREATE INDEX "it_vat_register_entries_separate_vat_activity_art36_id_index" on "it_vat_register_entries"(
   "separate_vat_activity_art36_id"
 );
-CREATE TABLE IF NOT EXISTS "ipa_offices"(
+CREATE TABLE "ipa_offices"(
   "id" varchar not null,
   "tenant_id" varchar,
   "office_code" varchar not null,
@@ -73959,7 +73969,7 @@ CREATE UNIQUE INDEX "ipa_offices_tenant_id_office_code_unique" on "ipa_offices"(
 );
 CREATE INDEX "ipa_offices_office_code_index" on "ipa_offices"("office_code");
 CREATE INDEX "ipa_offices_fiscal_code_index" on "ipa_offices"("fiscal_code");
-CREATE TABLE IF NOT EXISTS "nso_orders"(
+CREATE TABLE "nso_orders"(
   "id" varchar not null,
   "tenant_id" varchar,
   "contact_id" varchar,
@@ -74024,7 +74034,7 @@ CREATE INDEX "nso_orders_related_order_id_index" on "nso_orders"(
   "related_order_id"
 );
 CREATE INDEX "nso_orders_status_index" on "nso_orders"("status");
-CREATE TABLE IF NOT EXISTS "nso_order_lines"(
+CREATE TABLE "nso_order_lines"(
   "id" varchar not null,
   "tenant_id" varchar,
   "nso_order_id" varchar not null,
@@ -74063,7 +74073,7 @@ CREATE INDEX "nso_order_lines_nso_order_id_position_index" on "nso_order_lines"(
 CREATE INDEX "nso_order_lines_product_id_index" on "nso_order_lines"(
   "product_id"
 );
-CREATE TABLE IF NOT EXISTS "nso_order_events"(
+CREATE TABLE "nso_order_events"(
   "id" varchar not null,
   "tenant_id" varchar,
   "nso_order_id" varchar not null,
@@ -74083,7 +74093,7 @@ CREATE INDEX "nso_order_events_nso_order_id_created_at_index" on "nso_order_even
   "nso_order_id",
   "created_at"
 );
-CREATE TABLE IF NOT EXISTS "cost_allocation_pools"(
+CREATE TABLE "cost_allocation_pools"(
   "id" varchar not null,
   "tenant_id" varchar,
   "code" varchar not null,
@@ -74114,7 +74124,7 @@ CREATE INDEX "jca_pool_tier_idx" on "cost_allocation_pools"(
   "cost_tier",
   "is_active"
 );
-CREATE TABLE IF NOT EXISTS "job_cost_allocation_runs"(
+CREATE TABLE "job_cost_allocation_runs"(
   "id" varchar not null,
   "tenant_id" varchar,
   "period_year" integer not null,
@@ -74154,7 +74164,7 @@ CREATE UNIQUE INDEX "jca_run_journal_uq" on "job_cost_allocation_runs"(
   "tenant_id",
   "journal_reference"
 );
-CREATE TABLE IF NOT EXISTS "allocation_driver_weights"(
+CREATE TABLE "allocation_driver_weights"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar,
@@ -74191,7 +74201,7 @@ CREATE INDEX "jca_weight_project_idx" on "allocation_driver_weights"(
   "tenant_id",
   "project_id"
 );
-CREATE TABLE IF NOT EXISTS "indirect_hour_reconciliations"(
+CREATE TABLE "indirect_hour_reconciliations"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -74225,7 +74235,7 @@ CREATE INDEX "jca_recon_employee_idx" on "indirect_hour_reconciliations"(
   "period_year",
   "period_month"
 );
-CREATE TABLE IF NOT EXISTS "job_indirect_cost_postings"(
+CREATE TABLE "job_indirect_cost_postings"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -74259,7 +74269,7 @@ CREATE INDEX "jca_post_journal_idx" on "job_indirect_cost_postings"(
   "tenant_id",
   "journal_reference"
 );
-CREATE TABLE IF NOT EXISTS "job_full_cost_snapshots"(
+CREATE TABLE "job_full_cost_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
   "run_id" varchar not null,
@@ -74322,7 +74332,7 @@ CREATE INDEX "qms_nonconformities_tenant_id_due_date_index" on "qms_nonconformit
   "tenant_id",
   "due_date"
 );
-CREATE TABLE IF NOT EXISTS "qms_evidence"(
+CREATE TABLE "qms_evidence"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "nonconformity_id" varchar,
@@ -74351,7 +74361,7 @@ CREATE INDEX "qms_evidence_tenant_id_capa_action_id_index" on "qms_evidence"(
   "tenant_id",
   "capa_action_id"
 );
-CREATE TABLE IF NOT EXISTS "qms_nonconformity_events"(
+CREATE TABLE "qms_nonconformity_events"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "nonconformity_id" varchar not null,
@@ -74372,7 +74382,7 @@ CREATE UNIQUE INDEX "qms_nonconformity_events_nonconformity_id_seq_unique" on "q
   "nonconformity_id",
   "seq"
 );
-CREATE TABLE IF NOT EXISTS "qms_rca_analyses"(
+CREATE TABLE "qms_rca_analyses"(
   "id" varchar not null,
   "tenant_id" varchar not null,
   "nonconformity_id" varchar not null,
@@ -74395,6 +74405,410 @@ CREATE INDEX "qms_rca_analyses_tenant_id_nonconformity_id_method_index" on "qms_
   "tenant_id",
   "nonconformity_id",
   "method"
+);
+CREATE TABLE "attendance_settings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "default_country_regime" varchar not null default 'CH',
+  "standard_daily_minutes" integer not null default '480',
+  "standard_weekly_minutes" integer not null default '2400',
+  "annual_overtime_cap_minutes" integer not null default '15000',
+  "geofence_enforcement_mode" varchar not null default 'warn_only',
+  "gps_privacy_disclosure_key" varchar not null default 'TIMBRATURE.PRIVACY.GPS_DISCLOSURE',
+  "retention_lock_years" integer not null default '5',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "attset_tenant_uq" on "attendance_settings"("tenant_id");
+CREATE TABLE "time_entry_audit_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "time_entry_id" varchar,
+  "employee_id" varchar not null,
+  "action" varchar not null,
+  "old_values" text,
+  "new_values" text,
+  "reason" text,
+  "performed_by_user_id" varchar,
+  "performed_at" datetime not null,
+  "ip_address" varchar,
+  "user_agent" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("employee_id") references "hr_employees"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "attaud_emp_at_idx" on "time_entry_audit_logs"(
+  "tenant_id",
+  "employee_id",
+  "performed_at"
+);
+CREATE INDEX "attaud_entry_idx" on "time_entry_audit_logs"(
+  "tenant_id",
+  "time_entry_id"
+);
+CREATE INDEX "attaud_action_idx" on "time_entry_audit_logs"(
+  "tenant_id",
+  "action"
+);
+
+CREATE TABLE "qi_control_plans"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "version" integer not null default '1',
+  "product_id" varchar,
+  "product_category_id" varchar,
+  "trigger_stage" varchar not null,
+  "sampling_method" varchar not null,
+  "sampling_every_n" integer,
+  "aql" numeric,
+  "inspection_level" varchar not null default 'II',
+  "is_active" tinyint(1) not null default '1',
+  "is_mandatory" tinyint(1) not null default '1',
+  "instructions" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qi_control_plans_tenant_id_code_version_unique" on "qi_control_plans"(
+  "tenant_id",
+  "code",
+  "version"
+);
+CREATE INDEX "qi_control_plans_tenant_id_trigger_stage_is_active_index" on "qi_control_plans"(
+  "tenant_id",
+  "trigger_stage",
+  "is_active"
+);
+CREATE INDEX "qi_control_plans_tenant_id_product_id_index" on "qi_control_plans"(
+  "tenant_id",
+  "product_id"
+);
+CREATE INDEX "qi_control_plans_tenant_id_product_category_id_index" on "qi_control_plans"(
+  "tenant_id",
+  "product_category_id"
+);
+CREATE TABLE "qi_check_parameters"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "control_plan_id" varchar not null,
+  "sequence" integer not null default '1',
+  "name" varchar not null,
+  "check_type" varchar not null,
+  "nominal_value" numeric,
+  "lower_limit" numeric,
+  "upper_limit" numeric,
+  "unit" varchar,
+  "is_critical" tinyint(1) not null default '0',
+  "instrument_type" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("control_plan_id") references "qi_control_plans"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "qi_check_parameters_tenant_id_control_plan_id_sequence_index" on "qi_check_parameters"(
+  "tenant_id",
+  "control_plan_id",
+  "sequence"
+);
+CREATE TABLE "qi_inspections"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "control_plan_id" varchar not null,
+  "plan_version" integer not null,
+  "trigger_stage" varchar not null,
+  "source_type" varchar,
+  "source_id" varchar,
+  "source_reference" varchar,
+  "product_id" varchar,
+  "lot_id" varchar,
+  "lot_code" varchar,
+  "serial_number" varchar,
+  "supplier_id" varchar,
+  "customer_id" varchar,
+  "inspector_id" varchar,
+  "lot_quantity" numeric not null default '0',
+  "sample_size" integer not null default '1',
+  "accept_number" integer,
+  "reject_number" integer,
+  "inspected_at" datetime,
+  "status" varchar not null default 'pending',
+  "result" varchar not null default 'pending',
+  "concession_notes" text,
+  "conceded_by" varchar,
+  "blocks_release" tinyint(1) not null default '1',
+  "ncr_id" varchar,
+  "completed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("control_plan_id") references "qi_control_plans"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qi_inspections_tenant_id_number_unique" on "qi_inspections"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "qi_inspections_tenant_id_status_trigger_stage_index" on "qi_inspections"(
+  "tenant_id",
+  "status",
+  "trigger_stage"
+);
+CREATE INDEX "qi_inspections_tenant_id_source_type_source_id_index" on "qi_inspections"(
+  "tenant_id",
+  "source_type",
+  "source_id"
+);
+CREATE INDEX "qi_inspections_tenant_id_lot_id_index" on "qi_inspections"(
+  "tenant_id",
+  "lot_id"
+);
+CREATE INDEX "qi_inspections_tenant_id_product_id_inspected_at_index" on "qi_inspections"(
+  "tenant_id",
+  "product_id",
+  "inspected_at"
+);
+CREATE TABLE "qi_inspection_measurements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "inspection_id" varchar not null,
+  "parameter_id" varchar not null,
+  "sample_index" integer not null default '1',
+  "measured_value" numeric,
+  "passed" tinyint(1),
+  "note" varchar,
+  "attachment_path" varchar,
+  "attachment_name" varchar,
+  "attachment_mime" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("inspection_id") references "qi_inspections"("id") on delete cascade,
+  foreign key("parameter_id") references "qi_check_parameters"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "qi_inspection_measurements_tenant_id_inspection_id_parameter_id_index" on "qi_inspection_measurements"(
+  "tenant_id",
+  "inspection_id",
+  "parameter_id"
+);
+CREATE INDEX "qi_inspection_measurements_tenant_id_parameter_id_created_at_index" on "qi_inspection_measurements"(
+  "tenant_id",
+  "parameter_id",
+  "created_at"
+);
+CREATE TABLE "qi_ncrs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "title" varchar not null,
+  "description" text,
+  "source_type" varchar not null,
+  "severity" varchar not null,
+  "status" varchar not null default 'open',
+  "disposition" varchar not null default 'pending',
+  "disposition_notes" text,
+  "dispositioned_at" datetime,
+  "dispositioned_by" varchar,
+  "inspection_id" varchar,
+  "product_id" varchar,
+  "lot_id" varchar,
+  "lot_code" varchar,
+  "serial_number" varchar,
+  "supplier_id" varchar,
+  "customer_id" varchar,
+  "quantity" numeric not null default '0',
+  "unit" varchar,
+  "origin_location_id" varchar,
+  "quarantine_location_id" varchar,
+  "is_quarantined" tinyint(1) not null default '0',
+  "concession_granted" tinyint(1) not null default '0',
+  "currency" varchar not null default 'CHF',
+  "unit_cost" numeric not null default '0',
+  "scrap_cost" numeric not null default '0',
+  "rework_labor_cost" numeric not null default '0',
+  "rework_material_cost" numeric not null default '0',
+  "admin_cost" numeric not null default '0',
+  "return_cost" numeric not null default '0',
+  "total_copq" numeric not null default '0',
+  "rework_order_id" varchar,
+  "scrap_writeoff_id" varchar,
+  "supplier_return_id" varchar,
+  "linked_documents" text,
+  "opened_by" varchar,
+  "opened_at" datetime,
+  "closed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qi_ncrs_tenant_id_number_unique" on "qi_ncrs"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "qi_ncrs_tenant_id_status_severity_index" on "qi_ncrs"(
+  "tenant_id",
+  "status",
+  "severity"
+);
+CREATE INDEX "qi_ncrs_tenant_id_source_type_index" on "qi_ncrs"(
+  "tenant_id",
+  "source_type"
+);
+CREATE INDEX "qi_ncrs_tenant_id_disposition_index" on "qi_ncrs"(
+  "tenant_id",
+  "disposition"
+);
+CREATE INDEX "qi_ncrs_tenant_id_product_id_index" on "qi_ncrs"(
+  "tenant_id",
+  "product_id"
+);
+CREATE INDEX "qi_ncrs_tenant_id_supplier_id_index" on "qi_ncrs"(
+  "tenant_id",
+  "supplier_id"
+);
+CREATE INDEX "qi_ncrs_tenant_id_lot_id_index" on "qi_ncrs"(
+  "tenant_id",
+  "lot_id"
+);
+CREATE INDEX "qi_ncrs_tenant_id_opened_at_index" on "qi_ncrs"(
+  "tenant_id",
+  "opened_at"
+);
+CREATE TABLE "qi_eight_d_investigations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "title" varchar not null,
+  "status" varchar not null default 'open',
+  "current_discipline" varchar not null default 'd1',
+  "lead_owner_id" varchar,
+  "team_member_ids" text,
+  "problem_description" text,
+  "five_whys" text,
+  "ishikawa" text,
+  "root_cause_summary" text,
+  "implementation_notes" text,
+  "validation_notes" text,
+  "systemic_notes" text,
+  "effectiveness_check_date" date,
+  "verification_outcome" varchar not null default 'pending',
+  "verification_notes" text,
+  "signed_off_by" varchar,
+  "signed_off_at" datetime,
+  "closed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qi_eight_d_investigations_tenant_id_number_unique" on "qi_eight_d_investigations"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "qi_eight_d_investigations_tenant_id_status_current_discipline_index" on "qi_eight_d_investigations"(
+  "tenant_id",
+  "status",
+  "current_discipline"
+);
+CREATE INDEX "qi_eight_d_investigations_tenant_id_effectiveness_check_date_index" on "qi_eight_d_investigations"(
+  "tenant_id",
+  "effectiveness_check_date"
+);
+CREATE TABLE "qi_eight_d_ncr"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "eight_d_id" varchar not null,
+  "ncr_id" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("eight_d_id") references "qi_eight_d_investigations"("id") on delete cascade,
+  foreign key("ncr_id") references "qi_ncrs"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qi_eight_d_ncr_eight_d_id_ncr_id_unique" on "qi_eight_d_ncr"(
+  "eight_d_id",
+  "ncr_id"
+);
+CREATE INDEX "qi_eight_d_ncr_tenant_id_ncr_id_index" on "qi_eight_d_ncr"(
+  "tenant_id",
+  "ncr_id"
+);
+CREATE TABLE "qi_eight_d_actions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "eight_d_id" varchar not null,
+  "kind" varchar not null,
+  "description" varchar not null,
+  "assignee_id" varchar,
+  "due_date" date,
+  "status" varchar not null default 'open',
+  "completed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("eight_d_id") references "qi_eight_d_investigations"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "qi_eight_d_actions_tenant_id_eight_d_id_kind_index" on "qi_eight_d_actions"(
+  "tenant_id",
+  "eight_d_id",
+  "kind"
+);
+CREATE INDEX "qi_eight_d_actions_tenant_id_status_due_date_index" on "qi_eight_d_actions"(
+  "tenant_id",
+  "status",
+  "due_date"
+);
+CREATE TABLE "qi_certificates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "inspection_id" varchar not null,
+  "certificate_type" varchar not null default '3.1',
+  "locale" varchar not null,
+  "file_path" varchar not null,
+  "file_size" integer not null default '0',
+  "delivery_note_id" varchar,
+  "generated_by" varchar,
+  "generated_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("inspection_id") references "qi_inspections"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qi_certificates_tenant_id_number_unique" on "qi_certificates"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "qi_certificates_tenant_id_inspection_id_index" on "qi_certificates"(
+  "tenant_id",
+  "inspection_id"
+);
+CREATE INDEX "qi_certificates_tenant_id_delivery_note_id_index" on "qi_certificates"(
+  "tenant_id",
+  "delivery_note_id"
 );
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
@@ -74967,3 +75381,5 @@ INSERT INTO migrations VALUES(568,'2028_02_06_000100_create_multi_branch_mod185_
 INSERT INTO migrations VALUES(569,'2028_02_06_000200_create_ipa_registry_and_nso_order_tables',7);
 INSERT INTO migrations VALUES(570,'2028_02_07_000100_create_job_cost_allocation_mod204_tables',7);
 INSERT INTO migrations VALUES(571,'2028_02_08_100000_extend_quality_ncr_capa_rca_evidence',8);
+INSERT INTO migrations VALUES(572,'2028_01_27_000100_extend_attendance_tracking_issue10_timbrature',9);
+INSERT INTO migrations VALUES(573,'2028_02_08_000100_create_quality_inspection_mod066_tables',10);
