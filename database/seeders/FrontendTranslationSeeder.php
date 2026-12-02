@@ -111,6 +111,7 @@ use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
+use Database\Seeders\Translations\FxHedgingTreasuryFrontendTranslations;
 use Database\Seeders\Translations\NutritionUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
@@ -389,6 +390,7 @@ class FrontendTranslationSeeder extends Seeder
             + MultiBranchTranslations::all($locale)
             + JobCostAllocationTranslations::all($locale)
             + TaxPaymentTranslations::all($locale)
+            + FxHedgingTreasuryFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + QualityMaintenanceCatalogTranslations::all($locale)
