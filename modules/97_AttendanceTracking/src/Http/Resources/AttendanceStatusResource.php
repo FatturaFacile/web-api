@@ -24,6 +24,7 @@ final class AttendanceStatusResource extends JsonResource
         return [
             'employee' => new EmployeeSummaryResource($status['employee']),
             'profile' => new ProfileResource($status['profile']),
+            'settings' => new AttendanceSettingResource($status['settings']),
             'state' => $status['state'],
             'work_mode' => $status['work_mode']?->value,
             'work_date' => $status['work_date'],

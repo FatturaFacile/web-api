@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Modules\ProjectPortfolio\Models;
 
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
-use Enterprise\MultiTenant\Traits\BelongsToTenant;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,9 +14,7 @@ use Modules\ProjectPortfolio\Enums\WbsNodeType;
 
 final class WbsNode extends BaseEnterpriseModel
 {
-    use BelongsToTenant;
     use HasFactory;
-    use HasUuids;
     use SoftDeletes;
 
     protected $table = 'wbs_nodes';

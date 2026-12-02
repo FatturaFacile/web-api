@@ -68,6 +68,8 @@ final class CorrectionController extends Controller
             reason: CorrectionReason::from((string) $request->validated('reason_code')),
             notes: $request->filled('notes') ? (string) $request->validated('notes') : null,
             requestedByUserId: $this->userId(),
+            ipAddress: $request->ip(),
+            userAgent: $request->userAgent(),
         ));
 
         return $this->createdResponse(new CorrectionResource($correction->load('employee')), $this->message('correction_requested'));
@@ -77,7 +79,7 @@ final class CorrectionController extends Controller
     public function approve(string $id, ApproveCorrectionRequest $request, ReviewAttendanceCorrectionHandler $handler): JsonResponse
     {
         Gate::authorize('update', AttendanceCorrectionRequest::query()->findOrFail($id));
-        $correction = $handler->handle(new ReviewAttendanceCorrectionCommand($id, true, (string) $this->userId()));
+        $correction = $handler->handle(new ReviewAttendanceCorrectionCommand($id, true, (string) $this->userId(), null, $request->ip(), $request->userAgent()));
 
         return $this->successResponse(new CorrectionResource($correction->load('employee')), $this->message('correction_approved'));
     }
@@ -86,7 +88,7 @@ final class CorrectionController extends Controller
     public function reject(string $id, RejectCorrectionRequest $request, ReviewAttendanceCorrectionHandler $handler): JsonResponse
     {
         Gate::authorize('update', AttendanceCorrectionRequest::query()->findOrFail($id));
-        $correction = $handler->handle(new ReviewAttendanceCorrectionCommand($id, false, (string) $this->userId(), (string) $request->validated('rejection_reason')));
+        $correction = $handler->handle(new ReviewAttendanceCorrectionCommand($id, false, (string) $this->userId(), (string) $request->validated('rejection_reason'), $request->ip(), $request->userAgent()));
 
         return $this->successResponse(new CorrectionResource($correction->load('employee')), $this->message('correction_rejected'));
     }

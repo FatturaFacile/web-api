@@ -7,6 +7,7 @@ namespace Modules\AttendanceTracking\Application\Commands;
 use Carbon\CarbonImmutable;
 use Modules\AttendanceTracking\Domain\Enums\ClockChannel;
 use Modules\AttendanceTracking\Domain\Enums\ClockEventType;
+use Modules\AttendanceTracking\Domain\Enums\TimeEntryStatus;
 use Modules\AttendanceTracking\Domain\Enums\WorkMode;
 
 /**
@@ -36,5 +37,11 @@ final readonly class RecordAttendanceClockInOutCommand
         public ?int $durationMinutes = null,
         /** The punch comes from a terminal installed at the site: the site is trusted and the punch counts as inside its geofence. */
         public bool $terminalAtSite = false,
+        public ?string $ipAddress = null,
+        public ?string $userAgent = null,
+        public ?string $deviceInfo = null,
+        public ?string $notes = null,
+        public TimeEntryStatus $status = TimeEntryStatus::Valid,
+        public ?string $auditReason = null,
     ) {}
 }

@@ -9,6 +9,7 @@ use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\AttendanceTracking\Domain\Enums\ClockChannel;
 use Modules\AttendanceTracking\Domain\Enums\ClockEventType;
+use Modules\AttendanceTracking\Domain\Enums\TimeEntryStatus;
 use Modules\AttendanceTracking\Domain\Enums\WorkMode;
 use Modules\AttendanceTracking\Domain\Exceptions\AttendanceException;
 use Modules\AttendanceTracking\Domain\ValueObjects\PunchEvent;
@@ -38,6 +39,10 @@ use Modules\HumanResources\Models\Employee;
  * @property string|null $anomaly_reason
  * @property string $raw_payload_hash
  * @property string|null $recorded_by_user_id
+ * @property string|null $ip_address
+ * @property string|null $device_info
+ * @property string|null $notes
+ * @property TimeEntryStatus $status
  */
 final class AttendanceClockEvent extends BaseEnterpriseModel
 {
@@ -69,6 +74,7 @@ final class AttendanceClockEvent extends BaseEnterpriseModel
             'is_within_geofence' => 'boolean',
             'wifi_ssid_matched' => 'boolean',
             'is_manual_correction' => 'boolean',
+            'status' => TimeEntryStatus::class,
         ];
     }
 

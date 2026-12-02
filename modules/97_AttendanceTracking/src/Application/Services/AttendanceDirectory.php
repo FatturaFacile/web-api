@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Tenancy\TenantContext;
 use Modules\AttendanceTracking\Domain\Enums\Jurisdiction;
 use Modules\AttendanceTracking\Domain\Exceptions\AttendanceException;
+use Modules\AttendanceTracking\Models\AttendanceSetting;
 use Modules\AttendanceTracking\Models\EmployeeAttendanceProfile;
 use Modules\HumanResources\Models\Employee;
 
@@ -62,16 +63,25 @@ final class AttendanceDirectory
     public function defaultProfile(string $employeeId): EmployeeAttendanceProfile
     {
         $tenant = $this->tenants->getTenant();
-        $jurisdiction = Jurisdiction::fromCountry($tenant?->country);
+        $setting = AttendanceSetting::query()->first();
+        $jurisdiction = $setting instanceof AttendanceSetting
+            ? $setting->default_country_regime
+            : Jurisdiction::fromCountry($tenant?->country);
         $employee = Employee::query()->find($employeeId);
         $fte = $employee instanceof Employee && (float) $employee->fte_ratio > 0 ? (float) $employee->fte_ratio : 1.0;
-        $base = $jurisdiction === Jurisdiction::Switzerland ? self::DEFAULT_WEEK_MINUTES_SWITZERLAND : self::DEFAULT_WEEK_MINUTES_ITALY;
+        $base = $setting instanceof AttendanceSetting
+            ? $setting->standard_weekly_minutes
+            : ($jurisdiction === Jurisdiction::Switzerland ? self::DEFAULT_WEEK_MINUTES_SWITZERLAND : self::DEFAULT_WEEK_MINUTES_ITALY);
+        $daily = $setting instanceof AttendanceSetting
+            ? (int) round($setting->standard_daily_minutes * $fte)
+            : (int) round(($base * $fte) / 5);
 
         return new EmployeeAttendanceProfile([
             'employee_id' => $employeeId,
             'jurisdiction' => $jurisdiction,
             'swiss_seco_regime' => null,
             'weekly_contractual_minutes' => (int) round($base * $fte),
+            'contractual_daily_minutes' => $daily,
             'swiss_max_weekly_legal_minutes' => 2700,
             'is_cross_border_commuter' => false,
             'telework_max_percentage' => '25.00',
@@ -81,6 +91,8 @@ final class AttendanceDirectory
             'allow_remote_smart_working' => true,
             'auto_deduct_mandatory_break' => false,
             'individual_waiver_signed' => false,
+            'waiver_signed_at' => null,
+            'gps_consent_accepted_at' => null,
         ]);
     }
 }

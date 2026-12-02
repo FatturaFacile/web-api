@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\ScrapMetalTrading\Http\Controllers;
 
+use App\Services\Tenancy\TenantContext;
 use DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -36,12 +37,12 @@ class ScrapMetalTradingController extends Controller
 
     public function dashboard(Request $request): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
 
         $activeTrucks = WeighbridgeTicket::query()
             ->where('tenant_id', $tenantId)
             ->where('status', 'FIRST_WEIGH')
-            ->orderByDesc('first_weigh_at')
+            ->orderByDesc('first_weighed_at')
             ->get();
 
         $latestQuotes = LmeDailyQuote::query()
@@ -72,7 +73,7 @@ class ScrapMetalTradingController extends Controller
 
     public function indexTickets(Request $request): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $tickets = WeighbridgeTicket::query()
             ->with(['items', 'photos', 'purchaseReceipt'])
             ->where('tenant_id', $tenantId)
@@ -84,7 +85,7 @@ class ScrapMetalTradingController extends Controller
 
     public function storeTicket(Request $request): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $validated = $request->validate([
             'direction' => 'required|in:INBOUND,OUTBOUND',
             'license_plate' => 'required|string|max:32',
@@ -123,7 +124,7 @@ class ScrapMetalTradingController extends Controller
 
         $ticket = WeighbridgeTicket::query()->create([
             'tenant_id' => $tenantId,
-            'ticket_number' => 'WB-' . Carbon::now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
+            'ticket_number' => 'WB-'.Carbon::now()->format('Ymd').'-'.strtoupper(Str::random(5)),
             'direction' => $validated['direction'],
             'status' => $status,
             'license_plate' => $plate->normalized,
@@ -138,8 +139,8 @@ class ScrapMetalTradingController extends Controller
             'weigh_mode' => $weighMode,
             'scale_id' => $validated['scale_id'] ?? null,
             'currency' => strtoupper($validated['currency'] ?? 'EUR'),
-            'first_weigh_at' => Carbon::now(),
-            'second_weigh_at' => $tareKg > 0 ? Carbon::now() : null,
+            'first_weighed_at' => Carbon::now(),
+            'second_weighed_at' => $tareKg > 0 ? Carbon::now() : null,
             'notes' => $validated['notes'] ?? null,
         ]);
 
@@ -148,7 +149,7 @@ class ScrapMetalTradingController extends Controller
 
     public function showTicket(Request $request, string $id): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $ticket = WeighbridgeTicket::query()
             ->with(['items', 'photos', 'purchaseReceipt'])
             ->where('tenant_id', $tenantId)
@@ -159,7 +160,7 @@ class ScrapMetalTradingController extends Controller
 
     public function recordSecondWeigh(Request $request, string $id): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $ticket = WeighbridgeTicket::query()
             ->where('tenant_id', $tenantId)
             ->findOrFail($id);
@@ -179,10 +180,10 @@ class ScrapMetalTradingController extends Controller
             'net_kg' => $measurement->netKg,
             'payable_net_kg' => $measurement->payableNetKg,
             'status' => 'COMPLETED',
-            'second_weigh_at' => Carbon::now(),
+            'second_weighed_at' => Carbon::now(),
         ]);
 
-        if (!empty($validated['save_to_registry'])) {
+        if (! empty($validated['save_to_registry'])) {
             VehicleTareRegistry::query()->updateOrCreate(
                 [
                     'tenant_id' => $tenantId,
@@ -200,7 +201,7 @@ class ScrapMetalTradingController extends Controller
 
     public function finalizeTicket(Request $request, string $id): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $ticket = WeighbridgeTicket::query()
             ->where('tenant_id', $tenantId)
             ->findOrFail($id);
@@ -244,7 +245,7 @@ class ScrapMetalTradingController extends Controller
                         quoteDate: $quote->quote_date->toDateString(),
                     );
                 }
-            } elseif ($itemData['pricing_source'] === 'FIXING_CONTRACT' && !empty($itemData['fixing_contract_id'])) {
+            } elseif ($itemData['pricing_source'] === 'FIXING_CONTRACT' && ! empty($itemData['fixing_contract_id'])) {
                 $fixingContract = LmeFixingContract::query()
                     ->where('tenant_id', $tenantId)
                     ->findOrFail($itemData['fixing_contract_id']);
@@ -298,7 +299,7 @@ class ScrapMetalTradingController extends Controller
 
     public function ingestScaleReading(Request $request, string $id): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $ticket = WeighbridgeTicket::query()
             ->where('tenant_id', $tenantId)
             ->findOrFail($id);
@@ -312,10 +313,10 @@ class ScrapMetalTradingController extends Controller
 
         if ($validated['pass'] === 'GROSS') {
             $ticket->gross_kg = (float) $validated['weight_kg'];
-            $ticket->first_weigh_at = Carbon::now();
+            $ticket->first_weighed_at = Carbon::now();
         } else {
             $ticket->tare_kg = (float) $validated['weight_kg'];
-            $ticket->second_weigh_at = Carbon::now();
+            $ticket->second_weighed_at = Carbon::now();
             $ticket->status = 'COMPLETED';
         }
 
@@ -330,7 +331,7 @@ class ScrapMetalTradingController extends Controller
 
     public function uploadPhotos(Request $request, string $id): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $ticket = WeighbridgeTicket::query()
             ->where('tenant_id', $tenantId)
             ->findOrFail($id);
@@ -356,7 +357,7 @@ class ScrapMetalTradingController extends Controller
                     'captured_at' => Carbon::now(),
                 ]);
             }
-        } elseif (!empty($validated['file_path'])) {
+        } elseif (! empty($validated['file_path'])) {
             $created[] = WeighbridgeTicketPhoto::query()->create([
                 'tenant_id' => $tenantId,
                 'weighbridge_ticket_id' => $ticket->id,
@@ -372,7 +373,7 @@ class ScrapMetalTradingController extends Controller
 
     public function acceptanceReportPdf(Request $request, string $id): Response
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $ticket = WeighbridgeTicket::query()
             ->with(['items', 'photos'])
             ->where('tenant_id', $tenantId)
@@ -380,8 +381,8 @@ class ScrapMetalTradingController extends Controller
 
         $html = sprintf(
             '<html><body><h1>Verbale Fotografico di Accettazione - %s</h1>'
-            . '<p>Targa: %s | Lordo: %.3f kg | Tara: %.3f kg | Netto Pagabile: %.3f kg</p>'
-            . '<p>Totale: %.2f %s | Foto allegate: %d</p></body></html>',
+            .'<p>Targa: %s | Lordo: %.3f kg | Tara: %.3f kg | Netto Pagabile: %.3f kg</p>'
+            .'<p>Totale: %.2f %s | Foto allegate: %d</p></body></html>',
             e($ticket->ticket_number),
             e($ticket->license_plate),
             $ticket->gross_kg,
@@ -400,7 +401,7 @@ class ScrapMetalTradingController extends Controller
 
     public function generateReverseChargeInvoice(Request $request, string $id): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $ticket = WeighbridgeTicket::query()
             ->with('items')
             ->where('tenant_id', $tenantId)
@@ -424,7 +425,7 @@ class ScrapMetalTradingController extends Controller
 
     public function indexVehicleTares(Request $request): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $tares = VehicleTareRegistry::query()
             ->where('tenant_id', $tenantId)
             ->orderBy('license_plate')
@@ -435,7 +436,7 @@ class ScrapMetalTradingController extends Controller
 
     public function storeVehicleTare(Request $request): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $validated = $request->validate([
             'license_plate' => 'required|string|max:32',
             'country_code' => 'nullable|string|max:8',
@@ -463,7 +464,7 @@ class ScrapMetalTradingController extends Controller
 
     public function lookupVehicleTare(Request $request, string $plate): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $normalized = (new LicensePlate($plate))->normalized;
 
         $tare = VehicleTareRegistry::query()
@@ -476,7 +477,7 @@ class ScrapMetalTradingController extends Controller
 
     public function indexLmeQuotes(Request $request): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $quotes = LmeDailyQuote::query()
             ->where('tenant_id', $tenantId)
             ->orderByDesc('quote_date')
@@ -488,7 +489,7 @@ class ScrapMetalTradingController extends Controller
 
     public function upsertLmeQuote(Request $request): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $validated = $request->validate([
             'quote_date' => 'required|date',
             'metal_code' => 'required|string|max:16',
@@ -519,7 +520,7 @@ class ScrapMetalTradingController extends Controller
 
     public function syncLmeQuotes(Request $request): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         Artisan::call('scrap-metal:sync-lme-quotes', ['--tenant' => $tenantId]);
 
         return response()->json(['message' => 'LME quotes synchronized.']);
@@ -527,7 +528,7 @@ class ScrapMetalTradingController extends Controller
 
     public function indexFixingContracts(Request $request): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $contracts = LmeFixingContract::query()
             ->where('tenant_id', $tenantId)
             ->orderByDesc('created_at')
@@ -538,7 +539,7 @@ class ScrapMetalTradingController extends Controller
 
     public function storeFixingContract(Request $request): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $validated = $request->validate([
             'contract_number' => 'required|string|max:64',
             'supplier_id' => 'nullable|uuid',
@@ -571,7 +572,7 @@ class ScrapMetalTradingController extends Controller
 
     public function indexPurchaseReceipts(Request $request): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $receipts = ScrapPurchaseReceipt::query()
             ->with('ticket')
             ->where('tenant_id', $tenantId)
@@ -583,7 +584,7 @@ class ScrapMetalTradingController extends Controller
 
     public function storePurchaseReceipt(Request $request): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $validated = $request->validate([
             'weighbridge_ticket_id' => 'required|uuid',
             'seller_full_name' => 'required|string|max:255',
@@ -609,7 +610,7 @@ class ScrapMetalTradingController extends Controller
 
         $receipt = ScrapPurchaseReceipt::query()->create([
             'tenant_id' => $tenantId,
-            'receipt_number' => 'PR-' . Carbon::now()->format('Ymd') . '-' . strtoupper(Str::random(5)),
+            'receipt_number' => 'PR-'.Carbon::now()->format('Ymd').'-'.strtoupper(Str::random(5)),
             'weighbridge_ticket_id' => $validated['weighbridge_ticket_id'],
             'seller_full_name' => $validated['seller_full_name'],
             'seller_tax_code' => $validated['seller_tax_code'] ?? null,
@@ -628,7 +629,7 @@ class ScrapMetalTradingController extends Controller
 
     public function verifyPurchaseReceiptId(Request $request, string $id): JsonResponse
     {
-        $tenantId = $this->resolveTenantId($request);
+        $tenantId = $this->resolveTenantId();
         $receipt = ScrapPurchaseReceipt::query()
             ->where('tenant_id', $tenantId)
             ->findOrFail($id);
@@ -647,8 +648,8 @@ class ScrapMetalTradingController extends Controller
         return response()->json(['data' => $receipt]);
     }
 
-    private function resolveTenantId(Request $request): string
+    private function resolveTenantId(): string
     {
-        return (string) ($request->user()?->tenant_id ?? $request->header('X-Tenant-ID', '00000000-0000-0000-0000-000000000001'));
+        return (string) app(TenantContext::class)->getTenantId();
     }
 }

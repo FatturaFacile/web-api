@@ -151,7 +151,7 @@ final class TaxEngineController extends Controller
     {
         $input = $request->validated();
         $input['tenant_id'] = $request->user()?->tenant_id ?? '00000000-0000-0000-0000-000000000000';
-        $input['invoice_number'] = (string) $request->input('invoice_number', 'INV-' . time());
+        $input['invoice_number'] = (string) $request->input('invoice_number', 'INV-'.time());
 
         $resolution = $this->resolverService->resolve($input);
         $peppol = $this->peppolGenerator->generate($input, $resolution);

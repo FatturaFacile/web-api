@@ -17,8 +17,18 @@ The API is described by an OpenAPI 3.1 specification generated from the real rou
 php -d memory_limit=6G artisan docs:export
 ```
 
-The command writes `openapi.json`, `openapi.yaml` and `postman_collection.json` into `docs/api`. Run it whenever routes,
-requests or resources change, and commit the result. (It analyses the whole API: the extra memory is needed.)
+The command writes `openapi.json`, `openapi.yaml` and `postman_collection.json` into `docs/api`. These files are
+generated and git-ignored: do not commit them. (It analyses the whole API: the extra memory is needed.)
+
+Without running anything locally, download the latest ones from `dev`, published by the `Publish API docs` workflow
+(`docs-api.yml`) as assets of the rolling `api-docs` release:
+
+```bash
+gh release download api-docs --repo FatturaFacile/web-api --pattern 'openapi.json' --dir docs/api --clobber
+# or: https://github.com/FatturaFacile/web-api/releases/download/api-docs/openapi.json (also openapi.yaml, postman_collection.json)
+```
+
+Each run also keeps them as the workflow artifact `api-docs` for 30 days.
 
 Validate the specification with Spectral (the ruleset is `.spectral.yaml`):
 

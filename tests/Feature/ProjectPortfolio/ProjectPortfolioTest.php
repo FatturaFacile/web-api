@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Models\User;
-use Illuminate\Support\Str;
 use Modules\ProjectPortfolio\Enums\BillingModel;
 use Modules\ProjectPortfolio\Enums\PaDocumentType;
 use Modules\ProjectPortfolio\Enums\ProjectStatus;
@@ -11,11 +9,13 @@ use Modules\ProjectPortfolio\Enums\ProjectType;
 use Modules\ProjectPortfolio\Models\Project;
 use Modules\ProjectPortfolio\Services\PaCupCigPropagationService;
 
-it('creates a project, captures baseline, and propagates PA CUP/CIG XML', function (): void {
-    $tenantId = (string) Str::uuid();
-    $user = User::factory()->create(['tenant_id' => $tenantId]);
+require_once __DIR__.'/ProjectPortfolioSupport.php';
 
-    $response = $this->actingAs($user, 'sanctum')->postJson('/api/v1/projects', [
+it('creates a project, captures baseline, and propagates PA CUP/CIG XML', function (): void {
+    $tenant = ppfTenant('Portfolio Srl');
+    ppfActAs($this, ppfMember($tenant, 'project_manager'), $tenant);
+
+    $response = $this->postJson('/api/v1/projects', [
         'project_code' => 'PRJ-PA-2026',
         'name' => 'PA Digitalization',
         'project_type' => ProjectType::ClientBillable->value,
@@ -33,13 +33,15 @@ it('creates a project, captures baseline, and propagates PA CUP/CIG XML', functi
 
     $projectId = (string) $response->json('data.id');
 
-    $baselineResp = $this->actingAs($user, 'sanctum')->postJson("/api/v1/projects/{$projectId}/baselines", [
+    $baselineResp = $this->postJson("/api/v1/projects/{$projectId}/baselines", [
         'name' => 'Baseline 1',
     ]);
     $baselineResp->assertCreated()->assertJsonPath('data.baseline_number', 1);
 
     /** @var Project $project */
     $project = Project::query()->findOrFail($projectId);
+    expect((string) $project->tenant_id)->toBe($tenant->id);
+
     $xml = app(PaCupCigPropagationService::class)->buildFatturaPaXmlBlock($project);
 
     expect($xml)->toContain('<DatiContratto>')

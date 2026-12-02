@@ -75,9 +75,13 @@ return new class extends Migration
                 $table->softDeletes();
 
                 $table->foreign('project_id')->references('id')->on('projects')->cascadeOnDelete();
-                $table->foreign('parent_node_id')->references('id')->on('project_wbs_nodes')->cascadeOnDelete();
                 $table->index(['project_id', 'parent_node_id', 'sort_order'], 'idx_wbs_nodes_tree');
                 $table->index(['project_id', 'status'], 'idx_wbs_nodes_status');
+            });
+
+            // Added after the table exists: PostgreSQL needs the primary key before a foreign key can reference it
+            Schema::table('project_wbs_nodes', function (Blueprint $table): void {
+                $table->foreign('parent_node_id')->references('id')->on('project_wbs_nodes')->cascadeOnDelete();
             });
         }
 

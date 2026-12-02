@@ -43,5 +43,11 @@ final readonly class LaborInput
         /** Days with worked time of the year, this day included. */
         public int $workingDaysYtd,
         public bool $outsideGeofence,
+        /** Year-to-date overtime minutes accrued before this day (D.Lgs. 66/2003 Art. 5). */
+        public int $ytdOvertimeMinutesBefore = 0,
+        /** Configured annual overtime cap in minutes (default 250h = 15,000m per D.Lgs. 66/2003 Art. 5). */
+        public int $annualOvertimeCapMinutes = 15000,
+        /** Longest consecutive rest period in minutes within the rolling 7-day window (D.Lgs. 66/2003 Art. 9: 35h = 2,100m). */
+        public ?int $maxConsecutiveRestMinutesLast7Days = null,
     ) {}
 }

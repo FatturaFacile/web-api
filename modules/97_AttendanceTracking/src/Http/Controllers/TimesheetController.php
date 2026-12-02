@@ -11,21 +11,32 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 use Modules\AttendanceTracking\Application\Commands\ApproveOvertimeAndCloseMonthlyAttendanceCommand;
 use Modules\AttendanceTracking\Application\Handlers\ApproveOvertimeAndCloseMonthlyAttendanceHandler;
+use Modules\AttendanceTracking\Application\Handlers\GetDailyAttendanceDetailsHandler;
 use Modules\AttendanceTracking\Application\Handlers\GetEmployeeMonthlyTimesheetHandler;
 use Modules\AttendanceTracking\Application\Handlers\GetEmployeeTimeBankStatusHandler;
 use Modules\AttendanceTracking\Application\Handlers\ValidateDailyTimesheetHandler;
+use Modules\AttendanceTracking\Application\Queries\GetDailyAttendanceDetailsQuery;
 use Modules\AttendanceTracking\Application\Queries\GetEmployeeMonthlyTimesheetQuery;
 use Modules\AttendanceTracking\Application\Queries\GetEmployeeTimeBankStatusQuery;
 use Modules\AttendanceTracking\Application\Services\AttendanceDirectory;
+use Modules\AttendanceTracking\Application\Services\TimeBankService;
 use Modules\AttendanceTracking\Domain\Enums\OvertimeCompensationMode;
+use Modules\AttendanceTracking\Domain\Enums\TimeBankBucket;
+use Modules\AttendanceTracking\Domain\Enums\TimeBankTransactionType;
 use Modules\AttendanceTracking\Http\Controllers\Concerns\InteractsWithAttendance;
 use Modules\AttendanceTracking\Http\Requests\MonthlyCloseRequest;
 use Modules\AttendanceTracking\Http\Requests\PeriodQueryRequest;
+use Modules\AttendanceTracking\Http\Requests\TimeBankAdjustmentRequest;
+use Modules\AttendanceTracking\Http\Requests\TimeBankLedgerFilterRequest;
 use Modules\AttendanceTracking\Http\Requests\ValidateTimesheetRequest;
+use Modules\AttendanceTracking\Http\Resources\DailyAttendanceDetailsResource;
 use Modules\AttendanceTracking\Http\Resources\MonthlyTimesheetResource;
+use Modules\AttendanceTracking\Http\Resources\TimeBankLedgerResource;
 use Modules\AttendanceTracking\Http\Resources\TimeBankStatusResource;
+use Modules\AttendanceTracking\Http\Resources\TimeBankTransactionResource;
 use Modules\AttendanceTracking\Http\Resources\TimesheetResource;
 use Modules\AttendanceTracking\Models\DailyAttendanceTimesheet;
+use Modules\AttendanceTracking\Models\EmployeeTimeBankLedger;
 use OpenApi\Attributes as OA;
 
 /**
@@ -48,12 +59,65 @@ final class TimesheetController extends Controller
         return $this->successResponse(new MonthlyTimesheetResource($handler->handle($query)), $this->message('loaded'));
     }
 
+    #[OA\Get(path: '/api/v1/attendance/timesheets/daily/{workDate}', operationId: 'attendanceTimesheetsDaily', summary: 'Full breakdown of one working day: summary, chronological punches, correction requests, and immutable audit logs', security: self::SECURITY, tags: ['Attendance'], responses: [new OA\Response(response: 200, description: 'Daily attendance details')])]
+    public function daily(string $workDate, AttendanceDirectory $directory, GetDailyAttendanceDetailsHandler $handler): JsonResponse
+    {
+        $requestedEmployeeId = request()->query('employee_id') === null ? null : (string) request()->query('employee_id');
+        $employeeId = $this->employeeId($directory, $requestedEmployeeId);
+
+        return $this->successResponse(
+            new DailyAttendanceDetailsResource($handler->handle(new GetDailyAttendanceDetailsQuery($employeeId, CarbonImmutable::parse($workDate, 'UTC')->startOfDay()))),
+            $this->message('loaded'),
+        );
+    }
+
     #[OA\Get(path: '/api/v1/attendance/time-bank/{employeeId}', operationId: 'attendanceTimeBank', summary: 'Time bank (Gleitzeit / banca ore, Ueberzeit balance, postings, telework quota); "me" is the signed-in employee', security: self::SECURITY, tags: ['Attendance'], responses: [new OA\Response(response: 200, description: 'Time bank')])]
     public function timeBank(string $employeeId, AttendanceDirectory $directory, GetEmployeeTimeBankStatusHandler $handler): JsonResponse
     {
         $resolved = $this->employeeId($directory, $employeeId === 'me' ? null : $employeeId);
 
         return $this->successResponse(new TimeBankStatusResource($handler->handle(new GetEmployeeTimeBankStatusQuery($resolved))), $this->message('loaded'));
+    }
+
+    #[OA\Get(path: '/api/v1/attendance/time-bank/{employeeId}/ledger', operationId: 'attendanceTimeBankLedger', summary: 'Paginated immutable hours bank ledger postings for an employee (filter by bucket, type, from, to)', security: self::SECURITY, tags: ['Attendance'], responses: [new OA\Response(response: 200, description: 'Hours bank ledger')])]
+    public function timeBankLedger(string $employeeId, TimeBankLedgerFilterRequest $request, AttendanceDirectory $directory, TimeBankService $bank): JsonResponse
+    {
+        $resolved = $this->employeeId($directory, $employeeId === 'me' ? null : $employeeId);
+        $filters = $request->validated();
+        $perPage = (int) ($filters['per_page'] ?? $this->perPage());
+
+        return $this->paged($bank->paginateTransactions($resolved, $filters, $perPage), TimeBankTransactionResource::class);
+    }
+
+    #[OA\Post(path: '/api/v1/attendance/time-bank/{employeeId}/adjustments', operationId: 'attendanceTimeBankAdjust', summary: 'Record a manual hours bank adjustment (accrual, usage, payout, manual_adjustment, monthly_close)', security: self::SECURITY, tags: ['Attendance'], responses: [new OA\Response(response: 201, description: 'Adjustment recorded')])]
+    public function adjustTimeBank(string $employeeId, TimeBankAdjustmentRequest $request, AttendanceDirectory $directory, TimeBankService $bank): JsonResponse
+    {
+        Gate::authorize('manage', EmployeeTimeBankLedger::class);
+        $directory->employee($employeeId);
+
+        $bucket = TimeBankBucket::tryFrom((string) $request->validated('bucket', TimeBankBucket::Gleitzeit->value)) ?? TimeBankBucket::Gleitzeit;
+        $type = TimeBankTransactionType::tryFrom((string) $request->validated('type', TimeBankTransactionType::ManualAdjustment->value)) ?? TimeBankTransactionType::ManualAdjustment;
+        $entryDate = $request->filled('entry_date')
+            ? CarbonImmutable::parse((string) $request->validated('entry_date'), 'UTC')->startOfDay()
+            : CarbonImmutable::now('UTC')->startOfDay();
+
+        $transaction = $bank->manualAdjust(
+            employeeId: $employeeId,
+            bucket: $bucket,
+            type: $type,
+            minutesDelta: (int) $request->validated('minutes_delta'),
+            effectiveDate: $entryDate,
+            reason: (string) $request->validated('reason'),
+            notes: $request->filled('notes') ? (string) $request->validated('notes') : null,
+            userId: $this->userId(),
+            referenceType: $request->filled('reference_type') ? (string) $request->validated('reference_type') : null,
+            referenceId: $request->filled('reference_id') ? (string) $request->validated('reference_id') : null,
+        );
+
+        return $this->createdResponse([
+            'transaction' => new TimeBankTransactionResource($transaction),
+            'ledger' => new TimeBankLedgerResource($bank->ledger($employeeId)),
+        ], $this->message('time_bank_adjusted'));
     }
 
     #[OA\Post(path: '/api/v1/attendance/timesheets/{id}/validate', operationId: 'attendanceTimesheetsValidate', summary: 'Acknowledge a day with anomalies so the month can be closed', security: self::SECURITY, tags: ['Attendance'], responses: [new OA\Response(response: 200, description: 'Timesheet validated')])]

@@ -31,6 +31,12 @@ final class ItalianLaborComplianceEvaluator implements LaborComplianceEvaluator
 
     public const int AVERAGE_WEEKLY_LIMIT_MINUTES = 2880;
 
+    /** Default annual overtime cap (250 hours per D.Lgs. 66/2003 Art. 5). */
+    public const int ANNUAL_OVERTIME_CAP_MINUTES = 15000;
+
+    /** Weekly consecutive rest: 24h weekly + 11h daily = 35 consecutive hours per 7-day period (D.Lgs. 66/2003 Art. 9). */
+    public const int WEEKLY_REST_MINUTES = 2100;
+
     public function __construct(private readonly FrontierTeleworkMonitor $telework) {}
 
     public function jurisdiction(): Jurisdiction
@@ -85,6 +91,31 @@ final class ItalianLaborComplianceEvaluator implements LaborComplianceEvaluator
         }
 
         $overtime = OvertimeSplitter::italian($input->weekMinutesBefore, $net, $input->weeklyContractualMinutes);
+
+        $ytdOvertime = $input->ytdOvertimeMinutesBefore + $overtime;
+        if ($input->annualOvertimeCapMinutes > 0 && $ytdOvertime > $input->annualOvertimeCapMinutes) {
+            $anomalies[] = new LaborAnomaly(
+                AnomalyCode::ItDlgs66AnnualOvertimeCapExceeded,
+                AnomalySeverity::Violation,
+                [
+                    'ytd_overtime_minutes' => $ytdOvertime,
+                    'cap_minutes' => $input->annualOvertimeCapMinutes,
+                    'exceeded_by_minutes' => $ytdOvertime - $input->annualOvertimeCapMinutes,
+                ],
+            );
+        }
+
+        if ($input->maxConsecutiveRestMinutesLast7Days !== null && $input->maxConsecutiveRestMinutesLast7Days < self::WEEKLY_REST_MINUTES) {
+            $anomalies[] = new LaborAnomaly(
+                AnomalyCode::ItDlgs66WeeklyRest35hViolation,
+                AnomalySeverity::Violation,
+                [
+                    'longest_rest_minutes' => $input->maxConsecutiveRestMinutesLast7Days,
+                    'required_minutes' => self::WEEKLY_REST_MINUTES,
+                ],
+            );
+        }
+
         $mealVoucher = $input->mealVoucherEligible && $input->workMode->givesMealVoucher() && $net > 0 && $net >= $input->mealVoucherMinWorkedMinutes;
 
         return new LaborVerdict($anomalies, $required, $deducted, $net, 0, 0, $overtime, $mealVoucher);

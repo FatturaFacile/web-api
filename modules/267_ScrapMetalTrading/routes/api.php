@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\ScrapMetalTrading\Http\Controllers\ScrapMetalTradingController;
 
 Route::prefix('api/v1/scrap-metal')
-    ->middleware(['api', 'auth:sanctum'])
+    ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:inventory'])
     ->group(function (): void {
         Route::get('/dashboard', [ScrapMetalTradingController::class, 'dashboard']);
 

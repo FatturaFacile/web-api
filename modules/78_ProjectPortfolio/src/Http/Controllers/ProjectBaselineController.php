@@ -38,6 +38,8 @@ final class ProjectBaselineController extends Controller
         ProjectBaseline $baseline,
         GetProjectBaselineVarianceQuery $query,
     ): JsonResponse {
+        $project->ensureOwns($baseline);
+
         $result = $query->handle($project, $baseline);
 
         return response()->json([

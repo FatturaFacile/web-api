@@ -9,9 +9,12 @@ use Illuminate\Support\Facades\DB;
 use Modules\AttendanceTracking\Application\Commands\RecordAttendanceClockInOutCommand;
 use Modules\AttendanceTracking\Application\Commands\ReviewAttendanceCorrectionCommand;
 use Modules\AttendanceTracking\Application\Services\AttendanceDirectory;
+use Modules\AttendanceTracking\Application\Services\TimeEntryAuditLogService;
+use Modules\AttendanceTracking\Domain\Enums\AuditLogAction;
 use Modules\AttendanceTracking\Domain\Enums\ClockChannel;
 use Modules\AttendanceTracking\Domain\Enums\ClockEventType;
 use Modules\AttendanceTracking\Domain\Enums\CorrectionStatus;
+use Modules\AttendanceTracking\Domain\Enums\TimeEntryStatus;
 use Modules\AttendanceTracking\Domain\Exceptions\AttendanceException;
 use Modules\AttendanceTracking\Models\AttendanceCorrectionRequest;
 
@@ -25,6 +28,7 @@ final class ReviewAttendanceCorrectionHandler
     public function __construct(
         private readonly AttendanceDirectory $directory,
         private readonly RecordAttendanceClockInOutHandler $recorder,
+        private readonly TimeEntryAuditLogService $auditLogs,
     ) {}
 
     /**
@@ -61,6 +65,18 @@ final class ReviewAttendanceCorrectionHandler
                     'rejection_reason' => $command->rejectionReason,
                 ])->save();
 
+                $this->auditLogs->record(
+                    employeeId: $request->employee_id,
+                    action: AuditLogAction::Rejected,
+                    timeEntryId: (string) $request->id,
+                    oldValues: ['status' => CorrectionStatus::Pending->value],
+                    newValues: ['status' => CorrectionStatus::Rejected->value, 'rejection_reason' => $command->rejectionReason],
+                    reason: $command->rejectionReason,
+                    performedByUserId: $command->reviewerUserId,
+                    ipAddress: $command->ipAddress,
+                    userAgent: $command->userAgent,
+                );
+
                 return $request;
             }
 
@@ -80,6 +96,11 @@ final class ReviewAttendanceCorrectionHandler
                 correctionRequestId: (string) $request->id,
                 anomalyReason: $request->reason_code->value,
                 durationMinutes: $request->requested_duration_minutes,
+                ipAddress: $command->ipAddress,
+                userAgent: $command->userAgent,
+                notes: $request->notes,
+                status: TimeEntryStatus::Rectified,
+                auditReason: $request->reason_code->value,
             ));
 
             $request->forceFill([
@@ -88,6 +109,18 @@ final class ReviewAttendanceCorrectionHandler
                 'reviewed_at' => CarbonImmutable::now(),
                 'resulting_event_id' => (string) $outcome->event->id,
             ])->save();
+
+            $this->auditLogs->record(
+                employeeId: $request->employee_id,
+                action: AuditLogAction::Approved,
+                timeEntryId: (string) $outcome->event->id,
+                oldValues: ['correction_request_id' => (string) $request->id, 'status' => CorrectionStatus::Pending->value],
+                newValues: ['correction_request_id' => (string) $request->id, 'status' => CorrectionStatus::Approved->value, 'resulting_event_id' => (string) $outcome->event->id],
+                reason: $request->reason_code->value,
+                performedByUserId: $command->reviewerUserId,
+                ipAddress: $command->ipAddress,
+                userAgent: $command->userAgent,
+            );
 
             return $request;
         });

@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\Contact;
+use App\Models\Product;
+use App\Services\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
@@ -16,6 +18,8 @@ use Modules\DangerousGoods\Domain\Enums\SdsTrigger;
 use Modules\DangerousGoods\Mail\SdsDeliveryMail;
 use Modules\DangerousGoods\Models\CustomerSdsDelivery;
 use Modules\DangerousGoods\Models\SdsDocumentRevision;
+use Modules\Invoicing\Events\DeliveryNoteDispatching;
+use Modules\Invoicing\Events\DeliveryNoteIssuedEvent;
 use Modules\Invoicing\Events\InvoicePostedEvent;
 use Modules\Invoicing\Models\SalesInvoice;
 use Modules\Invoicing\Models\SalesInvoiceItem;
@@ -135,7 +139,7 @@ test('the language of the country is used when the customer has no preferred lan
 });
 
 test('nothing is sent for a product without dangerous goods profile or without an active sheet', function (): void {
-    $plain = App\Models\Product::create(['sku' => 'P-'.Str::random(6), 'name' => 'Carta', 'unit_measure' => 'PZ']);
+    $plain = Product::create(['sku' => 'P-'.Str::random(6), 'name' => 'Carta', 'unit_measure' => 'PZ']);
     $unsheeted = dgProduct($this, '1263-II');
     $customer = dgCustomer();
 
@@ -211,8 +215,8 @@ test('the first supply on an invoice sends the sheet, with the invoice as source
 
 test('the dangerous goods listeners are registered on the delivery note and invoice events', function (): void {
     expect(Event::hasListeners(InvoicePostedEvent::class))->toBeTrue()
-        ->and(Event::hasListeners(Modules\Invoicing\Events\DeliveryNoteIssuedEvent::class))->toBeTrue()
-        ->and(Event::hasListeners(Modules\Invoicing\Events\DeliveryNoteDispatching::class))->toBeTrue();
+        ->and(Event::hasListeners(DeliveryNoteIssuedEvent::class))->toBeTrue()
+        ->and(Event::hasListeners(DeliveryNoteDispatching::class))->toBeTrue();
 });
 
 test('publishing a revision sends it to the customers that bought within twelve months and to nobody else', function (): void {
@@ -420,7 +424,7 @@ test('a customer of another company is never reached by the audience of a produc
     $product = dgProduct($this, '1263-II');
     dgActiveSds($this, $product, 'it');
 
-    $foreign = app(App\Services\Tenancy\TenantContext::class)->runWithTenant($this->otherTenant, fn (): Contact => dgCustomer(['email' => 'foreign@cliente.example']));
+    $foreign = app(TenantContext::class)->runWithTenant($this->otherTenant, fn (): Contact => dgCustomer(['email' => 'foreign@cliente.example']));
 
     $second = dgUploadSds($this, $product, 'it');
     $this->getJson(DG_API.'/sds-revisions/'.$second->id.'/audience')->assertOk()->assertJsonPath('data.will_receive', 0);

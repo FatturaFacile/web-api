@@ -24,6 +24,9 @@ use Modules\AttendanceTracking\Domain\Exceptions\AttendanceException;
  * @property int $balance_after_minutes
  * @property CarbonInterface $effective_date
  * @property string|null $reason_code
+ * @property string|null $reference_type
+ * @property string|null $reference_id
+ * @property string|null $notes
  * @property string|null $created_by_user_id
  */
 final class EmployeeTimeBankTransaction extends BaseEnterpriseModel

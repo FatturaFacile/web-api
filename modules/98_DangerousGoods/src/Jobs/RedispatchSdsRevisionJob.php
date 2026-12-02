@@ -26,9 +26,10 @@ final class RedispatchSdsRevisionJob implements ShouldQueue
 
     public int $tries = 3;
 
-    public bool $afterCommit = true;
-
-    public function __construct(public readonly string $revisionId, public readonly string $tenantId) {}
+    public function __construct(public readonly string $revisionId, public readonly string $tenantId)
+    {
+        $this->afterCommit = true;
+    }
 
     public function handle(ReachOpchimSdsDispatchService $dispatcher, TenantContext $context): void
     {

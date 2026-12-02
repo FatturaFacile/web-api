@@ -6,13 +6,13 @@ namespace Modules\ProjectPortfolio\Http\Controllers;
 
 use DomainException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\ProjectPortfolio\Commands\LinkTaskDependencyCommand;
 use Modules\ProjectPortfolio\Commands\UnlinkTaskDependencyCommand;
 use Modules\ProjectPortfolio\Commands\UpdateTaskDependencyCommand;
 use Modules\ProjectPortfolio\Enums\DependencyType;
 use Modules\ProjectPortfolio\Http\Requests\LinkDependencyRequest;
+use Modules\ProjectPortfolio\Http\Requests\UpdateDependencyRequest;
 use Modules\ProjectPortfolio\Http\Resources\TaskDependencyResource;
 use Modules\ProjectPortfolio\Models\Project;
 use Modules\ProjectPortfolio\Models\TaskDependency;
@@ -49,16 +49,18 @@ final class TaskDependencyController extends Controller
     }
 
     public function update(
-        Request $request,
+        UpdateDependencyRequest $request,
         Project $project,
         TaskDependency $dependency,
         UpdateTaskDependencyCommand $command,
     ): JsonResponse {
+        $project->ensureOwns($dependency);
+
         $updated = $command->handle(
             $project,
             $dependency,
-            DependencyType::from((string) $request->input('dependency_type', $dependency->dependency_type->value)),
-            (int) $request->input('lag_days', $dependency->lag_days),
+            DependencyType::from((string) $request->validated('dependency_type', $dependency->dependency_type->value)),
+            (int) $request->validated('lag_days', $dependency->lag_days),
         );
 
         return response()->json([
@@ -73,6 +75,8 @@ final class TaskDependencyController extends Controller
         TaskDependency $dependency,
         UnlinkTaskDependencyCommand $command,
     ): JsonResponse {
+        $project->ensureOwns($dependency);
+
         $command->handle($project, $dependency);
 
         return response()->json([

@@ -81,7 +81,7 @@ final class WbsRollupCalculator
     }
 
     /**
-     * @param array<string, list<WbsNode>> $childrenByParent
+     * @param  array<string, list<WbsNode>>  $childrenByParent
      */
     private function assignWbsCodes(array $childrenByParent, string $parentKey, string $prefix): void
     {
@@ -97,7 +97,7 @@ final class WbsRollupCalculator
     }
 
     /**
-     * @param array<string, list<WbsNode>> $childrenByParent
+     * @param  array<string, list<WbsNode>>  $childrenByParent
      */
     private function rollupRecursive(array $childrenByParent, string $parentKey): void
     {

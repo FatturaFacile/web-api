@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Modules\ProjectPortfolio\Models;
 
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
-use Enterprise\MultiTenant\Traits\BelongsToTenant;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -14,12 +12,11 @@ use Modules\ProjectPortfolio\Enums\BillingModel;
 use Modules\ProjectPortfolio\Enums\PaDocumentType;
 use Modules\ProjectPortfolio\Enums\ProjectStatus;
 use Modules\ProjectPortfolio\Enums\ProjectType;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final class Project extends BaseEnterpriseModel
 {
-    use BelongsToTenant;
     use HasFactory;
-    use HasUuids;
     use SoftDeletes;
 
     protected $table = 'projects';
@@ -72,6 +69,17 @@ final class Project extends BaseEnterpriseModel
             'planned_revenue' => 'decimal:2',
             'percent_complete' => 'decimal:2',
         ];
+    }
+
+    /**
+     * A WBS node, dependency or baseline of another project is not reachable through this project, even inside the
+     * same tenant: the route would otherwise act on a record the URL does not name.
+     */
+    public function ensureOwns(WbsNode|TaskDependency|ProjectBaseline $child): void
+    {
+        if ((string) $child->project_id !== (string) $this->id) {
+            throw new NotFoundHttpException;
+        }
     }
 
     /** @return HasMany<WbsNode, $this> */
