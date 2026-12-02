@@ -22,7 +22,7 @@ return [
         'backup_disk' => 'Backup disk is configured (:disk)',
         'storage' => 'Storage directories are writable',
         'database' => 'Database is reachable and migrated',
-        'docs' => 'OpenAPI specification is generated (docs/api/openapi.json)',
+        'docs' => 'OpenAPI specification is generated (storage/api-docs/api-docs.json)',
         'config_cache' => 'Configuration is cached (php artisan config:cache)',
         'route_cache' => 'Routes are cached (php artisan route:cache)',
     ],

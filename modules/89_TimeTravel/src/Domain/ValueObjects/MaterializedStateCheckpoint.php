@@ -30,8 +30,7 @@ final readonly class MaterializedStateCheckpoint
 
     public static function fromModel(MaterializedCheckpoint $model): self
     {
-        /** @var array<string, mixed> $state */
-        $state = is_array($model->state_payload) ? $model->state_payload : [];
+        $state = $model->state_payload;
 
         return new self(
             (string) $model->id,

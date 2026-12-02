@@ -34,7 +34,15 @@ trait FreezesDocumentLocale
                 return;
             }
 
-            $status = (string) $document->getOriginal($document->documentStatusAttribute());
+            $attribute = $document->documentStatusAttribute();
+            $status = $document->getOriginal($attribute);
+
+            // A model created in this request does not hold the status the database defaulted: read the stored one.
+            if ($status === null) {
+                $status = $document->newQueryWithoutScopes()->whereKey($document->getKey())->value($attribute);
+            }
+
+            $status = (string) $status;
 
             if (! in_array($status, $document->documentDraftStatuses(), true)) {
                 throw ValidationException::withMessages(['locale' => __('localization.document.locale_frozen')]);

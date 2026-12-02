@@ -40,6 +40,7 @@ function unscopedModelsWithTenantColumn(): array
         'Modules\Platform\Models\NotificationSetting' => 'Per-user omnichannel notification data, addressed to a central user account and read by user id.',
         'App\Models\CustomsTaricCode' => 'Global catalog of HS / CN / TARIC codes, shared by every tenant.',
         'App\Models\FreeTradeAgreement' => 'Global catalog of free trade agreements, shared by every tenant.',
+        'App\Models\PushApprovalRequest' => 'Pending sign-in awaiting mobile approval: it exists before the tenant context is opened; read by user id.',
         'App\Models\PasswordResetToken' => 'Central authentication data, keyed by e-mail.',
         'App\Models\TenantAccessRequest' => 'Central onboarding data read by the platform administrator.',
         'App\Models\AuditLog' => 'Append-only audit trail (also holds system level events with a null tenant); the readers filter tenant_id explicitly.',

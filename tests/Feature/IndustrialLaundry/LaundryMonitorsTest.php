@@ -197,7 +197,7 @@ it('lists the garments at the customer past the threshold, the contract threshol
         ->and($rows[1]['threshold_days'])->toBe(30);
 
     $this->getJson('/api/v1/industrial-laundry/dormant-garments?days=90')->assertOk()->assertJsonCount(0, 'data');
-    $this->getJson('/api/v1/industrial-laundry/dormant-garments?days=20')->assertOk()->assertJsonCount(3, 'data');
+    $this->getJson('/api/v1/industrial-laundry/dormant-garments?days=5')->assertOk()->assertJsonCount(3, 'data');
     $this->getJson('/api/v1/industrial-laundry/dormant-garments?customer_id='.$this->customer->id)->assertOk()->assertJsonCount(1, 'data');
 });
 

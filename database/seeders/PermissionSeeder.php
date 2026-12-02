@@ -66,6 +66,11 @@ class PermissionSeeder extends GlobalDataSeeder
             ['code' => 'audit.worm.manage', 'label_it' => 'Gestione Archivio WORM Audit Trail', 'label_en' => 'Manage the Audit WORM Archive'],
             ['code' => 'hr.payroll.view', 'label_it' => 'Consultazione Paghe Svizzere', 'label_en' => 'View Swiss Payroll'],
             ['code' => 'hr.payroll.manage', 'label_it' => 'Gestione Paghe Svizzere', 'label_en' => 'Manage Swiss Payroll'],
+            ['code' => 'hcm.dossier.view_sensitive', 'label_it' => 'Consultazione Dati Sensibili Dossier HCM', 'label_en' => 'View Sensitive HCM Dossier Data'],
+            ['code' => 'hcm.dossier.view_team', 'label_it' => 'Consultazione Dossier Team HCM', 'label_en' => 'View Team HCM Dossier'],
+            ['code' => 'hcm.dossier.manage', 'label_it' => 'Gestione Dossier Dipendenti HCM', 'label_en' => 'Manage HCM Employee Dossiers'],
+            ['code' => 'hcm.payslip_splitter.manage', 'label_it' => 'Suddivisione Massiva Cedolini PDF', 'label_en' => 'Manage Bulk PDF Payslip Splitter'],
+            ['code' => 'hcm.change_requests.review', 'label_it' => 'Approvazione Richieste Modifica Dossier', 'label_en' => 'Review Employee Profile Change Requests'],
             ['code' => 'van_sales.view', 'label_it' => 'Consultazione Tentata Vendita e Field Sales', 'label_en' => 'View Van Selling & Field Sales'],
             ['code' => 'van_sales.manage', 'label_it' => 'Gestione Furgoni, Carichi e Giri Tentata Vendita', 'label_en' => 'Manage Van Selling Warehouses, Loads & Routes'],
             ['code' => 'van_sales.settle', 'label_it' => 'Chiusura e Quadratura Fine Giro Furgone', 'label_en' => 'Complete End-of-Day Van Settlement'],
@@ -94,6 +99,9 @@ class PermissionSeeder extends GlobalDataSeeder
             ['code' => 'fiduciary_portal.lock_period', 'label_it' => 'Chiusura Periodo e Blocco Fiduciario (Mod 032)', 'label_en' => 'Manage Fiduciary Period Locks (Mod 032)'],
             ['code' => 'fiduciary_portal.notes', 'label_it' => 'Gestione Registro delle Note su Scritture (Mod 032)', 'label_en' => 'Manage Anchored Entry Notes & Clarifications (Mod 032)'],
             ['code' => 'fiduciary_portal.dossier', 'label_it' => 'Download Fascicolo Digitale di Bilancio (Mod 032)', 'label_en' => 'Download Digital Balance Sheet Dossier (Mod 032)'],
+            ['code' => 'clm.contracts.view', 'label_it' => 'Consultazione Contratti e Radar Scadenze (Mod 098)', 'label_en' => 'View CLM Contracts and Cancellation Radar (Mod 098)'],
+            ['code' => 'clm.contracts.manage', 'label_it' => 'Gestione Contratti, Clausole e Obbligazioni (Mod 098)', 'label_en' => 'Manage CLM Contracts, Clauses and Obligations (Mod 098)'],
+            ['code' => 'clm.contracts.sign', 'label_it' => 'Firma Elettronica e Doppia Firma Art. 1341 (Mod 098)', 'label_en' => 'Execute CLM E-Signature and Art. 1341 Double Signature (Mod 098)'],
         ];
 
         foreach ($permissions as $idx => $perm) {

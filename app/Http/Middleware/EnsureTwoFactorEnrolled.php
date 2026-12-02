@@ -64,6 +64,13 @@ final class EnsureTwoFactorEnrolled
             return $next($request);
         }
 
+        // A member who joined less than the grace period of the policy ago may still finish the setup later (Mod 114).
+        $graceEnds = $tenant === null ? null : $this->policies->graceEndsAt($user, $tenant);
+
+        if ($graceEnds !== null && $graceEnds->isFuture()) {
+            return $next($request);
+        }
+
         $response = $this->problemDetailsResponse(
             title: __('two_factor.errors.setup_required_title'),
             detail: __('two_factor.errors.setup_required_detail'),

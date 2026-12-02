@@ -24,7 +24,9 @@ final class SaveEbillSettingsRequest extends FormRequest
     public function rules(): array
     {
         $enabled = $this->boolean('ebill_enabled');
-        $real = $this->input('provider') !== EbillProvider::SandboxSimulator->value;
+        // Without a provider in the payload the stored one applies (a new company starts on the sandbox simulator).
+        $provider = $this->input('provider') ?? EbillSetting::query()->value('provider') ?? EbillProvider::SandboxSimulator->value;
+        $real = $provider !== EbillProvider::SandboxSimulator->value;
 
         return [
             'ebill_enabled' => ['sometimes', 'boolean'],

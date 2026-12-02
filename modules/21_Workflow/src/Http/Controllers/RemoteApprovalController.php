@@ -59,6 +59,7 @@ final class RemoteApprovalController extends Controller
     public function show(Request $request, string $token, ExternalActionTokenService $tokens, ApprovableRegistry $registry, ApprovalGuardService $guard): JsonResponse
     {
         $record = $tokens->peek($token, $this->signedInUser($request), $request->query('action') !== null ? (string) $request->query('action') : null);
+        app(TenantContext::class)->setTenant(Tenant::query()->findOrFail($record->tenant_id));
         /** @var WorkflowInstanceStep $step */
         $step = $record->step()->with(['instance.approvable'])->firstOrFail();
         $instance = $step->instance;

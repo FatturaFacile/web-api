@@ -173,7 +173,7 @@ final class PolygonGeometry
             }
         }
 
-        if (self::contains($b, $a[0][0], $a[0][1]) || self::contains($a, $b[0][0], $b[0][1])) {
+        if (self::hasPointStrictlyInside($a, $b) || self::hasPointStrictlyInside($b, $a)) {
             return true;
         }
 
@@ -194,6 +194,46 @@ final class PolygonGeometry
         foreach ($b as $p) {
             for ($i = 0; $i < $na; $i++) {
                 if (self::pointSegmentDistance($p, $a[$i], $a[($i + 1) % $na]) < $limit) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * True when a vertex or an edge midpoint of $inner lies strictly inside $outer. A contour that is contained in another one while sharing
+     * border points (so that its first vertex sits on the border) is caught by the other probes; points on the border never count.
+     *
+     * @param  list<array{0: float, 1: float}>  $inner
+     * @param  list<array{0: float, 1: float}>  $outer
+     */
+    private static function hasPointStrictlyInside(array $inner, array $outer): bool
+    {
+        $n = count($inner);
+        $m = count($outer);
+
+        for ($i = 0; $i < $n; $i++) {
+            $next = $inner[($i + 1) % $n];
+            $probes = [$inner[$i], [($inner[$i][0] + $next[0]) / 2, ($inner[$i][1] + $next[1]) / 2]];
+
+            foreach ($probes as $probe) {
+                if (! self::contains($outer, $probe[0], $probe[1])) {
+                    continue;
+                }
+
+                $onBorder = false;
+
+                for ($j = 0; $j < $m; $j++) {
+                    if (self::pointSegmentDistance($probe, $outer[$j], $outer[($j + 1) % $m]) < 1.0e-6) {
+                        $onBorder = true;
+
+                        break;
+                    }
+                }
+
+                if (! $onBorder) {
                     return true;
                 }
             }

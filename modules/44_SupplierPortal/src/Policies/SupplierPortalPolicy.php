@@ -49,6 +49,31 @@ final class SupplierPortalPolicy
     }
 
     /**
+     * Grant an emergency override of the compliance block (owners, administrators, procurement managers, or members
+     * granted supplier_portal.compliance_override).
+     */
+    public function grantOverride(User $user): bool
+    {
+        return $this->hasRoleOrPermission($user, ['owner', 'admin', 'procurement_manager'], ['supplier_portal.compliance_override', 'supplier_portal.*']);
+    }
+
+    /**
+     * Revoke an emergency override: the same people who may grant it.
+     */
+    public function revokeOverride(User $user, Model $override): bool
+    {
+        return $this->isOwnRecord($override) && $this->grantOverride($user);
+    }
+
+    /**
+     * Invite, suspend or reactivate the portal users of a supplier: purchasing managers and owners, like approving a supplier.
+     */
+    public function managePortalUsers(User $user): bool
+    {
+        return $this->hasRoleOrPermission($user, ['owner', 'admin', 'procurement_manager', 'purchasing'], ['supplier_portal.portal_users', 'supplier_portal.approve', 'supplier_portal.*']);
+    }
+
+    /**
      * Approve or reject a bank detail change, and confirm it by callback.
      */
     public function decideBankChange(User $user, BankChangeRequest $request): bool

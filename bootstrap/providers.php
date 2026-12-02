@@ -22,17 +22,21 @@ use Modules\ArtisanalGelato\Providers\ArtisanalGelatoServiceProvider;
 use Modules\AssetManagement\Providers\AssetManagementServiceProvider;
 use Modules\Assistant\Providers\AssistantServiceProvider;
 use Modules\Associations\Providers\AssociationsServiceProvider;
+use Modules\AttendanceTracking\Providers\AttendanceTrackingServiceProvider;
 use Modules\Beekeeping\Providers\BeekeepingServiceProvider;
 use Modules\BondedWarehouses\Providers\BondedWarehousesServiceProvider;
 use Modules\Budgeting\Providers\BudgetingServiceProvider;
 use Modules\BusinessIntelligence\Providers\BusinessIntelligenceServiceProvider;
+use Modules\CertifiedMailNlpGateway\Providers\CertifiedMailNlpGatewayServiceProvider;
 use Modules\Childcare\Providers\ChildcareServiceProvider;
 use Modules\Collaboration\Providers\CollaborationServiceProvider;
 use Modules\Communication\Providers\CommunicationServiceProvider;
 use Modules\Configurator\Providers\ConfiguratorServiceProvider;
+use Modules\ConsignmentStock\Providers\ConsignmentStockServiceProvider;
 use Modules\ConstructionTrades\Providers\ConstructionTradesServiceProvider;
 use Modules\Contracts\Providers\ContractsServiceProvider;
 use Modules\Controlling\Providers\ControllingServiceProvider;
+use Modules\ConversationalPortalAiBot\Providers\ConversationalPortalAiBotServiceProvider;
 use Modules\Copilot\Providers\CopilotServiceProvider;
 use Modules\CorporateConventions\Providers\CorporateConventionsServiceProvider;
 use Modules\CorporateGroup\Providers\CorporateGroupServiceProvider;
@@ -44,6 +48,7 @@ use Modules\CustomerSatisfaction\Providers\CustomerSatisfactionServiceProvider;
 use Modules\Customs\Providers\CustomsServiceProvider;
 use Modules\CuttingOptimizer\Providers\CuttingOptimizerServiceProvider;
 use Modules\DairyCheeseManufacturing\Providers\DairyCheeseManufacturingServiceProvider;
+use Modules\DangerousGoods\Providers\DangerousGoodsServiceProvider;
 use Modules\DataExport\Providers\DataExportServiceProvider;
 use Modules\DataMigration\Providers\DataMigrationServiceProvider;
 use Modules\DataResidency\Providers\DataResidencyServiceProvider;
@@ -53,6 +58,7 @@ use Modules\Distribution\Providers\DistributionServiceProvider;
 use Modules\Documents\Providers\DocumentsServiceProvider;
 use Modules\DocumentTrust\Providers\DocumentTrustServiceProvider;
 use Modules\DownPayments\Providers\DownPaymentsServiceProvider;
+use Modules\DynamicMultiCurrencyPricing\Providers\DynamicMultiCurrencyPricingServiceProvider;
 use Modules\EDocumentNetworks\Providers\EDocumentNetworksServiceProvider;
 use Modules\ElectronicSignature\Providers\ElectronicSignatureServiceProvider;
 use Modules\ElectronicsRepair\Providers\ElectronicsRepairServiceProvider;
@@ -79,11 +85,13 @@ use Modules\HumanResources\Providers\HumanResourcesServiceProvider;
 use Modules\IndustrialLaundry\Providers\IndustrialLaundryServiceProvider;
 use Modules\Integrations\Providers\IntegrationsServiceProvider;
 use Modules\Intercompany\Providers\IntercompanyServiceProvider;
+use Modules\InternationalTaxEngine\Providers\InternationalTaxEngineServiceProvider;
 use Modules\Intrastat\Providers\IntrastatServiceProvider;
 use Modules\Inventory\Providers\InventoryServiceProvider;
 use Modules\Invoicing\Providers\InvoicingServiceProvider;
 use Modules\ItalianPayroll\Providers\ItalianPayrollServiceProvider;
 use Modules\ItalianVat\Providers\ItalianVatServiceProvider;
+use Modules\JobCostAllocation\Providers\JobCostAllocationServiceProvider;
 use Modules\KpiDashboards\Providers\KpiDashboardsServiceProvider;
 use Modules\LeaseAccounting\Providers\LeaseAccountingServiceProvider;
 use Modules\LeaveManagement\Providers\LeaveManagementServiceProvider;
@@ -92,12 +100,18 @@ use Modules\Logistics\Providers\LogisticsServiceProvider;
 use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
+use Modules\MasterProductionSchedule\Providers\MasterProductionScheduleServiceProvider;
 use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
+use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
+use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
 use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
 use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
 use Modules\OliveMillAndGrainMill\Providers\OliveMillServiceProvider;
+use Modules\OutpatientSurgeryClinic\Providers\OutpatientSurgeryClinicServiceProvider;
+use Modules\PackagingCompliance\Providers\PackagingComplianceServiceProvider;
+use Modules\PagoPaEbillHub\Providers\PagoPaEbillHubServiceProvider;
 use Modules\PassengerTransport\Providers\PassengerTransportServiceProvider;
 use Modules\Payroll\Providers\PayrollServiceProvider;
 use Modules\Planning\Providers\PlanningServiceProvider;
@@ -107,36 +121,47 @@ use Modules\Plm\Providers\PlmServiceProvider;
 use Modules\PoolWellness\Providers\PoolWellnessServiceProvider;
 use Modules\PracticeManagement\Providers\PracticeManagementServiceProvider;
 use Modules\Pricing\Providers\PricingServiceProvider;
+use Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProvider;
+use Modules\PrivateSecurityVigilance\Providers\PrivateSecurityVigilanceServiceProvider;
 use Modules\Procurement\Providers\ProcurementServiceProvider;
 use Modules\ProductCatalog\Providers\ProductCatalogServiceProvider;
+use Modules\ProjectPortfolio\Providers\ProjectPortfolioServiceProvider;
 use Modules\Projects\Providers\ProjectsServiceProvider;
+use Modules\PublicAdministration\Providers\PublicAdministrationServiceProvider;
 use Modules\Quality\Providers\QualityServiceProvider;
 use Modules\Quoting\Providers\QuotingServiceProvider;
 use Modules\Rebates\Providers\RebatesServiceProvider;
 use Modules\ResourcePlanning\Providers\ResourcePlanningServiceProvider;
 use Modules\Returns\Providers\ReturnsServiceProvider;
 use Modules\SalesBoundedContext\Providers\SalesBoundedContextServiceProvider;
+use Modules\ScrapMetalTrading\Providers\ScrapMetalTradingServiceProvider;
 use Modules\SDI\Providers\SdiServiceProvider;
 use Modules\ServiceManagement\Providers\ServiceManagementServiceProvider;
 use Modules\ShiftPlanning\Providers\ShiftPlanningServiceProvider;
+use Modules\SiemAccessLogs\Providers\SiemAccessLogsServiceProvider;
 use Modules\SkiOutdoorSchool\Providers\SkiOutdoorSchoolServiceProvider;
+use Modules\SoftwareMspOperations\Providers\SoftwareMspOperationsServiceProvider;
 use Modules\SolarOm\Providers\SolarOmServiceProvider;
 use Modules\StatisticalSurveys\Providers\StatisticalSurveysServiceProvider;
 use Modules\StatutoryFinancials\Providers\StatutoryFinancialsServiceProvider;
 use Modules\Subcontracting\Providers\SubcontractingServiceProvider;
 use Modules\SubscriptionBilling\Providers\SubscriptionBillingServiceProvider;
+use Modules\SupplierCatalog\Providers\SupplierCatalogServiceProvider;
 use Modules\SupplierPortal\Providers\SupplierPortalServiceProvider;
 use Modules\Sustainability\Providers\SustainabilityServiceProvider;
 use Modules\SwissEbill\Providers\SwissEbillServiceProvider;
 use Modules\SwissFiscal\Providers\SwissFiscalServiceProvider;
 use Modules\SwissVat\Providers\SwissVatServiceProvider;
 use Modules\TalentLearning\Providers\TalentLearningServiceProvider;
+use Modules\TaxPaymentCompliance\Providers\TaxPaymentComplianceServiceProvider;
 use Modules\TenderManagement\Providers\TenderManagementServiceProvider;
 use Modules\TimeTravel\Providers\TimeTravelServiceProvider;
 use Modules\Transportation\Providers\TransportationServiceProvider;
 use Modules\TravelExpense\Providers\TravelExpenseServiceProvider;
 use Modules\Treasury\Currency\Providers\CurrencyServiceProvider;
 use Modules\Treasury\Providers\TreasuryServiceProvider;
+use Modules\UniversalBankStatementImporter\Providers\UniversalBankStatementImporterServiceProvider;
+use Modules\UniversitySis\Providers\UniversitySisServiceProvider;
 use Modules\VanSalesAndFieldForce\Providers\VanSalesAndFieldForceServiceProvider;
 use Modules\Visitors\Providers\VisitorsServiceProvider;
 use Modules\WithholdingRecipients\Providers\WithholdingRecipientsServiceProvider;
@@ -236,6 +261,7 @@ return [
     AiCognitiveServiceProvider::class,
     HseServiceProvider::class,
     MrpPlanningServiceProvider::class,
+    MasterProductionScheduleServiceProvider::class,
     ResourcePlanningServiceProvider::class,
     ItalianVatServiceProvider::class,
     AccountsPayableServiceProvider::class,
@@ -250,6 +276,7 @@ return [
     BeekeepingServiceProvider::class,
     DebtCollectionServiceProvider::class,
     ExpenseManagementServiceProvider::class,
+    ProjectPortfolioServiceProvider::class,
     TenderManagementServiceProvider::class,
     GdoTradeTermsServiceProvider::class,
     IndustrialLaundryServiceProvider::class,
@@ -280,7 +307,27 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    UniversalBankStatementImporterServiceProvider::class,
+    PublicAdministrationServiceProvider::class,
+    InternationalTaxEngineServiceProvider::class,
+    CertifiedMailNlpGatewayServiceProvider::class,
+    ConversationalPortalAiBotServiceProvider::class,
+    SoftwareMspOperationsServiceProvider::class,
+    PrivateSecurityVigilanceServiceProvider::class,
+    OutpatientSurgeryClinicServiceProvider::class,
+    SiemAccessLogsServiceProvider::class,
+    PagoPaEbillHubServiceProvider::class,
+    UniversitySisServiceProvider::class,
+    AttendanceTrackingServiceProvider::class,
+    DangerousGoodsServiceProvider::class,
+    PackagingComplianceServiceProvider::class,
+    ConsignmentStockServiceProvider::class,
+    MultiBranchServiceProvider::class,
+    JobCostAllocationServiceProvider::class,
+    TaxPaymentComplianceServiceProvider::class,
+    DynamicMultiCurrencyPricingServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
+    SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,
     PoolWellnessServiceProvider::class,
     ElectronicSignatureServiceProvider::class,
@@ -290,4 +337,7 @@ return [
     CpqConfiguratorServiceProvider::class,
     VanSalesAndFieldForceServiceProvider::class,
     SalesBoundedContextServiceProvider::class,
+    ScrapMetalTradingServiceProvider::class,
+    MultiCountryTaxEngineServiceProvider::class,
+    PrivateSchoolManagementServiceProvider::class,
 ];

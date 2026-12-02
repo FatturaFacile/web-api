@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Esterometro\Services;
 
-use App\Models\Company;
 use Illuminate\Support\Facades\DB;
+use Modules\CorporateGroup\Models\Company;
 use Modules\Esterometro\Exceptions\EsterometroException;
 use Modules\Esterometro\Models\SelfInvoice;
 use Modules\Esterometro\Models\SelfInvoiceSdiLog;
@@ -49,8 +49,8 @@ final class SelfInvoiceVatReconciliationService
             $this->vatSections->ensureDefaults($tenantId);
             $sections = $this->vatSections->list($tenantId);
 
-            $salesCode = $settings?->sales_vat_section_code ?? 'VEN-AUT';
-            $purchaseCode = $settings?->purchase_vat_section_code ?? 'ACQ-RC';
+            $salesCode = $settings->sales_vat_section_code ?? 'VEN-AUT';
+            $purchaseCode = $settings->purchase_vat_section_code ?? 'ACQ-RC';
 
             $salesSection = $sections->firstWhere('code', $salesCode)
                 ?? $sections->firstWhere('register_type', VatSectionService::SALES);
@@ -157,10 +157,8 @@ final class SelfInvoiceVatReconciliationService
             }
 
             $postingDate = $selfInvoice->integration_date->toDateString();
+            // Throws when no open period contains the date: the neutral posting is then skipped (see the catch below).
             $period = $this->periodResolver->forDate($tenantId, $postingDate);
-            if ($period === null) {
-                return null;
-            }
 
             $outputVatAccount = $this->accountResolver->account($tenantId, PostingAccountRole::OutputVat);
             $inputVatAccount = $this->accountResolver->account($tenantId, PostingAccountRole::InputVat);
@@ -183,7 +181,7 @@ final class SelfInvoiceVatReconciliationService
                 ];
             }
             if ($nonDeductible > 0.0) {
-                $nonDedAccountId = $settings?->non_deductible_account_id ?? $expenseAccount?->id ?? $inputVatAccount->id;
+                $nonDedAccountId = $settings->non_deductible_account_id ?? $expenseAccount->id ?? $inputVatAccount->id;
                 $lines[] = [
                     'account_id' => $nonDedAccountId,
                     'debit' => $nonDeductible,

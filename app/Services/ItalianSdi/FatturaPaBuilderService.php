@@ -18,6 +18,12 @@ use Modules\GeneralLedger\Services\Tax\Decimal;
 use Modules\Invoicing\Models\DeclarationOfIntent;
 use Modules\Invoicing\Models\InvoiceInstallment;
 use Modules\Projects\Services\ProjectInvoiceReferenceBlock;
+use Modules\PublicAdministration\Application\Services\PaInvoiceGuard;
+use Modules\PublicAdministration\Domain\Enums\PaReferenceBlock;
+use Modules\PublicAdministration\Domain\Services\PaReferenceBlockPlanner;
+use Modules\PublicAdministration\Domain\ValueObjects\NsoTriplet;
+use Modules\PublicAdministration\Models\NsoOrder;
+use Modules\PublicAdministration\Models\NsoOrderLine;
 use Modules\SDI\Enums\CausalePagamento;
 use Modules\SDI\Enums\NaturaIva;
 use Modules\SDI\Enums\RegimeFiscale;
@@ -32,6 +38,7 @@ class FatturaPaBuilderService
         private readonly VatSummaryCalculator $vat = new VatSummaryCalculator,
         private readonly FatturaPaOptionalBlocks $optional = new FatturaPaOptionalBlocks,
         private readonly ProjectInvoiceReferenceBlock $projectReferences = new ProjectInvoiceReferenceBlock,
+        private readonly PaReferenceBlockPlanner $publicAdministrationReferences = new PaReferenceBlockPlanner,
     ) {}
 
     /**
@@ -248,7 +255,7 @@ class FatturaPaBuilderService
             return 'FPR12';
         }
 
-        return ($contact?->sdi_code && strlen(trim($contact->sdi_code)) === 6) ? 'FPA12' : 'FPR12';
+        return ($contact !== null && PaInvoiceGuard::isPublicAdministration($contact)) ? 'FPA12' : 'FPR12';
     }
 
     /**
@@ -487,6 +494,20 @@ class FatturaPaBuilderService
 
         $datiGenerali->appendChild($datiGeneraliDoc);
 
+        // CIG / CUP, purchase order and NSO references of the public administration (2.1.2 - 2.1.6); they replace the reference of the project. The schema
+        // puts them before the linked invoices (2.1.7): a credit note to a public administration carries both.
+        $publicAdministrationBlocks = $this->publicAdministrationBlocks($dom, $invoice);
+
+        foreach ($publicAdministrationBlocks as $block) {
+            $datiGenerali->appendChild($block);
+        }
+
+        $projectBlock = $publicAdministrationBlocks === [] ? $this->projectReferenceBlock($dom, $invoice) : null;
+
+        if ($projectBlock !== null) {
+            $datiGenerali->appendChild($projectBlock);
+        }
+
         $linked = $this->linkedDocument($dom, $invoice);
 
         if ($linked !== null) {
@@ -495,12 +516,6 @@ class FatturaPaBuilderService
 
         foreach ($this->advanceDocuments($dom, $invoice, $linked !== null ? (string) $invoice->linked_document_number : null) as $advance) {
             $datiGenerali->appendChild($advance);
-        }
-
-        $projectBlock = $this->projectReferenceBlock($dom, $invoice);
-
-        if ($projectBlock !== null) {
-            $datiGenerali->appendChild($projectBlock);
         }
 
         foreach ($this->transportDocuments($dom, $invoice) as $transportDocument) {
@@ -634,6 +649,70 @@ class FatturaPaBuilderService
         }
 
         return $linked;
+    }
+
+    /**
+     * The reference blocks of a public administration invoice: DatiOrdineAcquisto of the NSO order (identification triplet, one block per order line) or the
+     * block chosen on the invoice (order, contract, convention, receipt) with the CIG / CUP of the header and of the lines. A block of the same name given by
+     * hand in `sdi_extra` wins.
+     *
+     * @return list<DOMElement>
+     */
+    private function publicAdministrationBlocks(DOMDocument $dom, Invoice $invoice): array
+    {
+        // Not only a public administration: a subcontractor invoices a private contractor of a public work with the CIG / CUP of the work (supply chain traceability).
+        if (TipoDocumento::ofInvoice($invoice)->isSelfInvoice()) {
+            return [];
+        }
+
+        $nso = $this->nsoTriplet($invoice);
+        $lineIds = $invoice->items->pluck('nso_order_line_id')->filter()->unique()->values()->all();
+        $nsoLines = $nso !== null && $lineIds !== [] ? NsoOrderLine::query()->whereIn('id', $lineIds)->pluck('line_id', 'id')->all() : [];
+        $lines = $invoice->items->values()->map(static fn ($item): array => [
+            'cig' => $item->pa_cig,
+            'cup' => $item->pa_cup,
+            'nso_line_id' => $item->nso_order_line_id !== null ? ($nsoLines[$item->nso_order_line_id] ?? null) : null,
+        ])->all();
+
+        $plan = $this->publicAdministrationReferences->plan(
+            PaReferenceBlock::tryFrom((string) $invoice->pa_reference_block),
+            $invoice->pa_reference_id,
+            $invoice->pa_reference_date?->format('Y-m-d'),
+            $invoice->pa_cig,
+            $invoice->pa_cup,
+            $lines,
+            $nso,
+        );
+
+        $extra = is_array($invoice->sdi_extra) ? $invoice->sdi_extra : [];
+        $elements = [];
+
+        foreach ($plan as $block) {
+            if (isset($extra['FatturaElettronicaBody']['DatiGenerali'][$block['element']])) {
+                continue;
+            }
+
+            $element = $dom->createElement($block['element']);
+
+            foreach ($block['fields'] as [$name, $value]) {
+                $element->appendChild($dom->createElement($name, htmlspecialchars($value)));
+            }
+
+            $elements[] = $element;
+        }
+
+        return $elements;
+    }
+
+    private function nsoTriplet(Invoice $invoice): ?NsoTriplet
+    {
+        if ($invoice->nso_order_id === null) {
+            return null;
+        }
+
+        $order = NsoOrder::query()->find($invoice->nso_order_id);
+
+        return $order === null ? null : new NsoTriplet((string) $order->order_id, $order->issue_date->format('Y-m-d'), $order->buyer_endpoint_id, $order->agreement_code);
     }
 
     /**
@@ -787,6 +866,11 @@ class FatturaPaBuilderService
         foreach ($invoice->items as $item) {
             $rate = $invoice->reverse_charge ? 0.0 : (float) $item->tax_rate;
             $natura = $this->lineNature($invoice, $rate);
+
+            // A zero rated line may state its own nature (a returnable container deposit is excluded by art. 15 DPR 633/72: N1).
+            if ($rate === 0.0 && ! $invoice->reverse_charge && is_string($item->natura) && $item->natura !== '') {
+                $natura = $item->natura;
+            }
 
             $dettaglioLinee = $dom->createElement('DettaglioLinee');
             $dettaglioLinee->appendChild($dom->createElement('NumeroLinea', (string) $lineNumber++));

@@ -16,6 +16,7 @@ use Modules\AdventureParks\Domain\ValueObjects\SlotWindow;
  * @property string $wristband_color
  * @property list<int>|null $weekdays
  * @property bool $is_active
+ * @property string|null $updated_by
  */
 final class SlotTemplate extends BaseEnterpriseModel
 {

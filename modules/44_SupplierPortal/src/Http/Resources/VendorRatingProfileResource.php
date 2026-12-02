@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\SupplierPortal\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\SupplierPortal\Models\VendorRatingProfile;
+
+/**
+ * The weighting and threshold profile of the vendor rating of the company.
+ *
+ * @mixin VendorRatingProfile
+ */
+final class VendorRatingProfileResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            ...$this->toValueObject()->toArray(),
+            'updated_by' => $this->updated_by,
+            'updated_at' => $this->updated_at?->toIso8601String(),
+        ];
+    }
+}

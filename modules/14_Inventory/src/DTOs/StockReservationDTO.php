@@ -15,6 +15,7 @@ final readonly class StockReservationDTO
         public ?string $expiresAt = null,
         public ?string $userId = null,
         public ?string $lotId = null,
-        public ?string $warehouseBinId = null
+        public ?string $warehouseBinId = null,
+        public ?string $expiryFloor = null
     ) {}
 }

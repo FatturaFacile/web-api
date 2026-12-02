@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Esterometro\Services;
 
 use App\Contracts\SdiProvider;
-use App\Models\SdiConfiguration;
 use App\Models\Tenant;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -15,6 +14,7 @@ use Modules\Esterometro\Exceptions\EsterometroException;
 use Modules\Esterometro\Models\SelfInvoice;
 use Modules\Esterometro\Models\SelfInvoiceSdiLog;
 use Modules\Esterometro\Models\SelfInvoiceSetting;
+use Modules\SDI\Models\SdiConfiguration;
 use Modules\SDI\Services\DigitalSignatureService;
 use Throwable;
 
@@ -49,7 +49,7 @@ final class SelfInvoiceSdiDispatcherService
         $signedPath = null;
 
         $settings = SelfInvoiceSetting::query()->where('tenant_id', $selfInvoice->tenant_id)->first();
-        $signatureFormat = $settings?->signature_format ?? 'none';
+        $signatureFormat = $settings->signature_format ?? 'none';
 
         if ($signatureFormat !== 'none') {
             $sdiConfig = SdiConfiguration::query()->where('tenant_id', $selfInvoice->tenant_id)->first();
@@ -72,7 +72,7 @@ final class SelfInvoiceSdiDispatcherService
 
         try {
             $result = $this->sdiProvider->send($fileName, $payloadToSend);
-            $sdiUuid = (string) ($result['uuid'] ?? '');
+            $sdiUuid = $result['uuid'];
 
             $selfInvoice->forceFill([
                 'status' => SelfInvoiceStatus::SentToSdi,

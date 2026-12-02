@@ -23,7 +23,7 @@ final class CompleteRepairRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'results' => ['required', 'array'],
+            'results' => ['present', 'array'],
             'results.*' => ['nullable', Rule::in(['ok', 'fail', 'na'])],
             'battery_health_percent' => ['nullable', 'integer', 'between:0,100'],
             'cosmetic_notes' => ['nullable', 'string', 'max:2000'],

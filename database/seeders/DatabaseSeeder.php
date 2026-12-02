@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             PermissionSeeder::class,
+            BorderMunicipalitySeeder::class,
             SettingSeeder::class,
 
             TenantSeeder::class,
@@ -24,6 +25,7 @@ class DatabaseSeeder extends Seeder
 
             TranslationSeeder::class,
             FrontendTranslationSeeder::class,
+            ScrapMetalTradingLocalizationSeeder::class,
             AgentCommissionsReferenceSeeder::class,
             ForeignVatRefundReferenceSeeder::class,
             DebtCollectionReferenceSeeder::class,
@@ -194,7 +196,32 @@ class DatabaseSeeder extends Seeder
             NotaryDemoAndReferenceDataSeeder::class,
             NutritionVerticalDictionarySeeder::class,
             NutritionReferenceDataSeeder::class,
+            BankStatementImportPresetSeeder::class,
+            PublicAdministrationDictionarySeeder::class,
+            TaxEngineReferenceDataSeeder::class,
+            CertifiedMailReferenceSeeder::class,
+            PortalChatbotReferenceSeeder::class,
+            MspDefaultsSeeder::class,
+            PrivateSecurityVigilanceDemoDataSeeder::class,
+            SurgeryClinicVerticalDictionarySeeder::class,
+            SurgeryClinicReferenceDataSeeder::class,
+            SurgeryClinicDemoDataSeeder::class,
+            UniversitySisReferenceSeeder::class,
+            AdrReachSdsTranslationsSeeder::class,
+            AdrUnCatalogSeeder::class,
+            PackagingComplianceTranslationsSeeder::class,
+            PackagingTariffSeeder::class,
+            ConsignmentStockTranslationsSeeder::class,
+            MultiBranchTranslationsSeeder::class,
+            ConsignmentStockReferenceSeeder::class,
+            JobCostAllocationTranslationsSeeder::class,
+            JobCostAllocationDemoSeeder::class,
+            TaxPaymentTranslationsSeeder::class,
+            TaxPaymentComplianceReferenceSeeder::class,
+            DefaultRoundingProfilesSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
+            ClmClauseTemplateSeeder::class,
+            PagoPaEbillHubDemoSeeder::class,
         ]);
     }
 }

@@ -20,7 +20,9 @@ final class ActivityResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $diff = $this->diff_json;
+        // Entries of the forensic ledger keep the changed attributes in `changes.old` / `changes.new`; older ones in `diff_json`.
+        $changes = $this->changes;
+        $diff = is_array($changes) ? array_merge((array) ($changes['old'] ?? []), (array) ($changes['new'] ?? [])) : $this->diff_json;
         $changed = is_array($diff) ? array_keys($diff) : [];
 
         return [

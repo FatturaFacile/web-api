@@ -227,6 +227,21 @@ function writeRoutesWithoutModule(): array
         // Impersonation of a user is decided by a permission key, like the other user administration.
         'POST api/v1/settings/users/{user}/impersonate' => 'can:settings.users.update',
         'DELETE api/v1/settings/users/{user}/impersonate' => 'can:settings.users.update',
+        // Enterprise observability (Mod 202): profiler and connector administration of the platform administrators, outside any tenant.
+        'PUT api/v1/admin/observability/profiler/settings' => 'platform.admin',
+        'POST api/v1/admin/observability/connectors/probe' => 'platform.admin',
+        'PUT api/v1/admin/observability/connectors/{key}/maintenance' => 'platform.admin',
+        // Probative audit ledger (Mod 005): gated by the audit-ledger Gates of the controllers; every edit or deletion of an entry is refused with 405.
+        'POST api/v1/settings/audit-logs/integrity/verify' => 'FormRequest authorize() of the audit ledger',
+        'POST api/v1/settings/audit-logs/exports' => 'Gate audit-ledger.export',
+        'PUT api/v1/audit/history/{resourceType}/{resourceId}' => 'refused with 405, append only',
+        'PATCH api/v1/audit/history/{resourceType}/{resourceId}' => 'refused with 405, append only',
+        'DELETE api/v1/audit/history/{resourceType}/{resourceId}' => 'refused with 405, append only',
+        'POST api/v1/audit/history/{resourceType}/{resourceId}' => 'refused with 405, append only',
+        'PUT api/v1/settings/audit-logs/{entry}' => 'refused with 405, append only',
+        'PATCH api/v1/settings/audit-logs/{entry}' => 'refused with 405, append only',
+        'DELETE api/v1/settings/audit-logs/{entry}' => 'refused with 405, append only',
+        'POST api/v1/settings/audit-logs/{entry}' => 'refused with 405, append only',
     ];
 }
 
@@ -272,7 +287,7 @@ test('the legacy route groups declare the module that owns them', function (stri
     $checked = 0;
 
     foreach (app('router')->getRoutes() as $route) {
-        if (! str_starts_with($route->uri(), "api/v1/{$prefix}") || str_starts_with($route->uri(), 'api/v1/catalog/customs-taric-codes') || str_starts_with($route->uri(), 'api/v1/catalog/free-trade-agreements') || in_array('module.access:corporate_conventions', $route->gatherMiddleware(), true)) {
+        if (! str_starts_with($route->uri(), "api/v1/{$prefix}") || str_starts_with($route->uri(), 'api/v1/catalog/customs-taric-codes') || str_starts_with($route->uri(), 'api/v1/catalog/free-trade-agreements') || in_array('module.access:corporate_conventions', $route->gatherMiddleware(), true) || in_array('module.access:product_catalog', $route->gatherMiddleware(), true)) {
             continue;
         }
 

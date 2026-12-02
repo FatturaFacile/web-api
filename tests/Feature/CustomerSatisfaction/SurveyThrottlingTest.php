@@ -15,7 +15,7 @@ require_once __DIR__.'/CustomerSatisfactionSupport.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    csSetUp($this);
+    csatSetUp($this);
     $this->template = csTemplate(['code' => 'NPS-TICKET', 'delay_hours' => 2]);
 });
 
@@ -62,12 +62,12 @@ it('applies the cooldown to every campaign of the customer, not only to the same
 });
 
 it('surveys the customer again once the cooldown has passed', function (): void {
-    $old = csDispatch($this->template, $this->customer, ['status' => 'responded', 'responded_at' => now()->subDays(61)]);
+    $old = csatDispatch($this->template, $this->customer, ['status' => 'responded', 'responded_at' => now()->subDays(61)]);
     $old->forceFill(['created_at' => now()->subDays(61)])->save();
 
     csTrigger($this)->assertOk()->assertJsonPath('data.status', 'scheduled');
 
-    $recent = csDispatch($this->template, csCustomer('Altro Cliente'), ['status' => 'sent']);
+    $recent = csatDispatch($this->template, csCustomer('Altro Cliente'), ['status' => 'sent']);
     $recent->forceFill(['created_at' => now()->subDays(59)])->save();
 
     csTrigger($this, ['customer_id' => $recent->customer_id])->assertOk()->assertJsonPath('data.throttle_reason', 'cooldown_active');
@@ -75,21 +75,21 @@ it('surveys the customer again once the cooldown has passed', function (): void 
 
 it('honours a shorter cooldown configured on the template', function (): void {
     $this->template->update(['cooldown_days' => 7]);
-    $old = csDispatch($this->template, $this->customer, ['status' => 'sent']);
+    $old = csatDispatch($this->template, $this->customer, ['status' => 'sent']);
     $old->forceFill(['created_at' => now()->subDays(8)])->save();
 
     csTrigger($this)->assertOk()->assertJsonPath('data.status', 'scheduled');
 });
 
 it('does not count a throttled or failed survey for the cooldown', function (): void {
-    csDispatch($this->template, $this->customer, ['status' => 'throttled', 'throttle_reason' => 'cooldown_active']);
-    csDispatch($this->template, $this->customer, ['status' => 'failed']);
+    csatDispatch($this->template, $this->customer, ['status' => 'throttled', 'throttle_reason' => 'cooldown_active']);
+    csatDispatch($this->template, $this->customer, ['status' => 'failed']);
 
     csTrigger($this)->assertOk()->assertJsonPath('data.status', 'scheduled');
 });
 
 it('suppresses the survey of a customer who opted out through the link', function (): void {
-    $sent = csDispatch($this->template, $this->customer);
+    $sent = csatDispatch($this->template, $this->customer);
 
     $this->postJson('/api/v1/public/surveys/'.$sent->dispatch_token.'/opt-out')->assertOk();
     expect(SurveyOptOut::query()->where('customer_id', $this->customer->id)->exists())->toBeTrue();
@@ -178,7 +178,7 @@ it('lists the dispatches with their status and throttle reason, only of the acti
     app(TenantContext::class)->runWithTenant($other, function () use ($other): void {
         $foreign = csCustomer('Cliente altrui');
         $template = csTemplate(['code' => 'FOREIGN']);
-        csDispatch($template, $foreign);
+        csatDispatch($template, $foreign);
         expect($other->id)->not->toBeNull();
     });
 

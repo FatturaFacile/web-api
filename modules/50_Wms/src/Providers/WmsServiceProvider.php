@@ -33,6 +33,10 @@ use Modules\Wms\Picking\Contracts\PickingStockGateway;
 use Modules\Wms\Picking\Services\DeliveryNotePickingShipmentGateway;
 use Modules\Wms\Picking\Services\InventoryPickingStockGateway;
 use Modules\Wms\Policies\WmsPolicy;
+use Modules\Wms\Scanning\Models\WmsScanEvent;
+use Modules\Wms\Scanning\Models\WmsScannerDevice;
+use Modules\Wms\Scanning\Models\WmsScannerProfile;
+use Modules\Wms\Scanning\Models\WmsScanSyncLog;
 use Modules\Wms\Services\InventoryWmsStockGateway;
 
 /**
@@ -59,6 +63,7 @@ final class WmsServiceProvider extends ServiceProvider
             $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
             $this->loadRoutesFrom(__DIR__.'/../../routes/picking.php');
             $this->loadRoutesFrom(__DIR__.'/../../routes/enterprise.php');
+            $this->loadRoutesFrom(__DIR__.'/../../routes/scanning.php');
         });
 
         foreach ([
@@ -83,6 +88,10 @@ final class WmsServiceProvider extends ServiceProvider
             WmsCarrierService::class,
             WmsShipment::class,
             WmsCarrierManifest::class,
+            WmsScannerDevice::class,
+            WmsScannerProfile::class,
+            WmsScanEvent::class,
+            WmsScanSyncLog::class,
         ] as $model) {
             Gate::policy($model, WmsPolicy::class);
         }

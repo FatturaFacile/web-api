@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Route;
+use Tests\TestCase;
+
+// The route table needs a booted application, which the architecture suite does not bind by default.
+uses(TestCase::class);
 
 arch('the wave picking controllers keep no database facade')
     ->expect('Modules\Wms\Http\Controllers\Picking')

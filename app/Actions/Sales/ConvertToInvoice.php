@@ -25,6 +25,7 @@ use Modules\Invoicing\Contracts\InvoicingServiceInterface;
 use Modules\Invoicing\Models\SalesDeliveryNote;
 use Modules\Invoicing\Models\SalesOrder as ModuleSalesOrder;
 use Modules\Invoicing\Services\OrderBillingService;
+use Modules\PublicAdministration\Application\Services\InvoicePaDataApplier;
 
 /**
  * Turns the documents of the sales API of the app (orders, delivery notes, quotes, proformas, work reports) into issued
@@ -51,6 +52,8 @@ class ConvertToInvoice
         return DB::transaction(function () use ($order): Invoice {
             $issued = $this->invoicing->issueInvoiceFromOrder(ModuleSalesOrder::query()->findOrFail($order->id), ['notes' => $order->notes], $this->actor());
             $invoice = Invoice::query()->with('items')->findOrFail($issued->id);
+            // CIG / CUP, NSO order link and split payment of a sale to a public administration travel from the order to its invoice.
+            app(InvoicePaDataApplier::class)->inheritFromOrder($invoice, $order);
             $this->events->record($invoice, 'invoiced_from_order', ['source_id' => $order->getKey()]);
 
             return $invoice;

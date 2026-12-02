@@ -143,6 +143,8 @@ final class InventoryServiceProvider extends ServiceProvider
         Gate::policy(InventoryCountSession::class, InventoryCountSessionPolicy::class);
         // Manager decisions of the warehouse: putaway rules, ABC classification, cycle count plans.
         Gate::define('inventory.manage', static fn (User $user): bool => InventoryManagers::includes($user));
+        // Mod 054: who may authorize an exception to the FEFO sequence or to a customer's minimum residual shelf life.
+        Gate::define('inventory.override-fefo', static fn (User $user): bool => InventoryManagers::includes($user));
         Gate::policy(LandedCostDocument::class, LandedCostDocumentPolicy::class);
         Gate::policy(InventoryBookExport::class, InventoryBookPolicy::class);
 

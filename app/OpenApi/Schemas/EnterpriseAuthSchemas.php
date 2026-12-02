@@ -42,6 +42,7 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(property: 'idle_timeout_minutes', type: 'integer', minimum: 5, maximum: 1440, nullable: true),
         new OA\Property(property: 'max_concurrent_sessions', type: 'integer', minimum: 1, maximum: 50, nullable: true, description: 'When a new access is opened beyond the limit, the least recently used ones are revoked.'),
+        new OA\Property(property: 'absolute_timeout_hours', type: 'integer', minimum: 1, maximum: 720, nullable: true, description: 'Maximum lifetime of an access, however active it is (Mod 114).'),
     ]
 )]
 #[OA\Schema(
@@ -49,6 +50,15 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(property: 'require_for', type: 'string', enum: ['none', 'all', 'roles']),
         new OA\Property(property: 'roles', type: 'array', items: new OA\Items(type: 'string'), description: 'Roles that must use two factors when require_for is `roles`.'),
+        new OA\Property(property: 'allowed_methods', type: 'array', items: new OA\Items(type: 'string', enum: ['totp', 'webauthn', 'email', 'sms', 'push']), description: 'Second factor methods the members may use. Empty: every method. Recovery codes are always accepted.'),
+        new OA\Property(property: 'grace_period_hours', type: 'integer', minimum: 0, maximum: 720, description: 'Hours after joining the tenant during which a member who must use two factors may still finish the setup.'),
+    ]
+)]
+#[OA\Schema(
+    schema: 'SecurityPolicyConditionalAccess',
+    properties: [
+        new OA\Property(property: 'allowed_countries', type: 'array', items: new OA\Items(type: 'string', example: 'CH'), description: 'ISO 3166-1 alpha-2 codes. Empty: no country restriction. The country is the one the edge reports (see config/conditional_access.php).'),
+        new OA\Property(property: 'allowed_ips', type: 'array', items: new OA\Items(type: 'string', example: '203.0.113.0/24'), description: 'IPv4 or IPv6 addresses or CIDR networks. Empty: no address restriction. A rule that would deny the administrator who saves it is refused (409).'),
     ]
 )]
 #[OA\Schema(
@@ -59,6 +69,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'lockout', ref: '#/components/schemas/SecurityPolicyLockout'),
         new OA\Property(property: 'session', ref: '#/components/schemas/SecurityPolicySession'),
         new OA\Property(property: 'two_factor', ref: '#/components/schemas/SecurityPolicyTwoFactor'),
+        new OA\Property(property: 'conditional_access', ref: '#/components/schemas/SecurityPolicyConditionalAccess'),
         new OA\Property(property: 'sso_only', type: 'boolean', description: 'Password sign-in is refused; members sign in through the tenant SSO. Needs a ready SSO provider.'),
         new OA\Property(property: 'sso_ready', type: 'boolean', readOnly: true),
     ]

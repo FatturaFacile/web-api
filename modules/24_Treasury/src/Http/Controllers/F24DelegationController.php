@@ -131,16 +131,19 @@ final class F24DelegationController extends Controller
     #[OA\Post(
         path: '/api/v1/treasury/f24/delegations/{id}/validate',
         operationId: 'validateTreasuryF24Delegation',
-        description: 'Checks taxpayer data, section data and the balance of debits against compensated credits; answers with the list of problems (empty when valid).',
+        description: 'Checks taxpayer data, section data and the balance of debits against compensated credits; with format=entratel it also runs the formal checks of the telematic flow (credit register, yearly ceiling, visto, payer IBAN and CIN). Answers with the list of problems (empty when valid).',
         summary: 'Validate an F24 delegation',
         security: [['bearerAuth' => [], 'tenantHeader' => []]],
         tags: ['Treasury F24'],
-        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+            new OA\Parameter(name: 'format', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['cbi', 'entratel'])),
+        ],
         responses: [new OA\Response(response: 200, description: 'Validation result', content: new OA\JsonContent(ref: '#/components/schemas/ApiSuccessResponse'))]
     )]
-    public function validateDelegation(string $id): JsonResponse
+    public function validateDelegation(Request $request, string $id): JsonResponse
     {
-        $result = $this->delegations->validate(F24Delegation::query()->findOrFail($id));
+        $result = $this->delegations->validate(F24Delegation::query()->findOrFail($id), null, $request->query('format') === F24Delegation::FORMAT_ENTRATEL);
 
         return $this->successResponse([
             'valid' => $result['issues'] === [],
@@ -181,16 +184,18 @@ final class F24DelegationController extends Controller
     )]
     public function download(string $id): \Illuminate\Http\Response
     {
-        $delegation = F24Delegation::query()->findOrFail($id)->makeVisible('file_content');
+        $delegation = F24Delegation::query()->findOrFail($id)->makeVisible(['file_content', 'entratel_content']);
+        $entratel = $delegation->export_format === F24Delegation::FORMAT_ENTRATEL;
+        $content = $entratel ? $delegation->entratel_content : $delegation->file_content;
 
-        if ($delegation->file_content === null) {
+        if ($content === null) {
             throw ValidationException::withMessages(['status' => __('treasury_flows.f24.not_generated')]);
         }
 
-        return response((string) $delegation->file_content, 200, [
+        return response((string) $content, 200, [
             'Content-Type' => 'text/plain; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="'.$delegation->file_name.'"',
-            'X-Content-SHA256' => (string) $delegation->file_hash,
+            'Content-Disposition' => 'attachment; filename="'.($entratel ? $delegation->entratel_file_name : $delegation->file_name).'"',
+            'X-Content-SHA256' => (string) ($entratel ? $delegation->entratel_hash : $delegation->file_hash),
         ]);
     }
 

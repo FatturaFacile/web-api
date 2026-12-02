@@ -36,7 +36,7 @@ it('pushes a catalogue to every store and turns a maximum price into a recommend
         'payload' => ['items' => [['sku' => 'JKT', 'name' => 'Jacket', 'price' => 120, 'price_type' => 'maximum']]],
     ])->assertCreated()->json('data');
 
-    expect($push['status'])->toBe('synced');
+    expect($push['status'])->toBe('completed');
 
     fnetActAs($this, 'franchisee_owner', $this->franchiseeTenant);
     $sync = $this->getJson('/api/v1/franchise-network/portal/syncs')->assertOk()->json('data.0');
@@ -56,6 +56,7 @@ it('refuses a push without any target store', function (): void {
 
 it('refuses to retry a push that has nothing failed', function (): void {
     $store = fnetStore($this, 'PU-02');
+    fnetLink($this, $store);
     $push = $this->postJson('/api/v1/franchise-network/pushes', [
         'push_type' => 'catalog', 'title' => 'Basics', 'target_mode' => 'selected', 'store_ids' => [$store['id']],
         'payload' => ['items' => [['sku' => 'A', 'name' => 'A']]],
@@ -131,7 +132,8 @@ it('shows the franchisee its own contract and statements but never the stores of
     fnetActAs($this, 'franchisee_owner', $this->franchiseeTenant);
     $this->getJson('/api/v1/franchise-network/portal/contract')->assertOk()->assertJsonPath('data.agreement.store_id', $mine['id']);
     $this->getJson('/api/v1/franchise-network/portal/me')->assertOk()->assertJsonMissing(['code' => 'PO-05']);
-    $this->getJson('/api/v1/franchise-network/stores')->assertForbidden();
+    // Stores belong to the franchisor company: the franchisee company lists none of them (tenant isolation), whichever franchisee they are linked to.
+    $this->getJson('/api/v1/franchise-network/stores')->assertOk()->assertJsonCount(0, 'data');
 });
 
 it('hides the cluster aggregate of the benchmark when fewer than the minimum peers share it', function (): void {

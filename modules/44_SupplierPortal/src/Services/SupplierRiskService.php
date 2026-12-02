@@ -91,7 +91,7 @@ final readonly class SupplierRiskService
         $accepted = SupplierDocumentSubmission::query()
             ->with('requirement')
             ->where('supplier_id', $supplier->id)
-            ->where('status', SupplierDocumentSubmission::Accepted)
+            ->whereIn('status', [SupplierDocumentSubmission::Accepted, SupplierDocumentSubmission::Expired])
             ->whereNotNull('expires_at')
             ->get();
 

@@ -20,6 +20,8 @@ return [
         'notification_received' => 'Meldung empfangen',
         'channel_updated' => 'SDI-Kanal aktualisiert',
         'poll_queued' => 'Lesen des SDI-Kanals eingereiht',
+        'connection_ok' => 'Verbindung zum PEC-Postfach geprüft',
+        'connection_failed' => 'Verbindung zum PEC-Postfach fehlgeschlagen',
         'quarantine' => 'SDI-Nachrichten in Quarantäne abgerufen',
         'quarantine_retried' => 'SDI-Nachricht in Quarantäne erneut gelesen',
     ],
@@ -36,6 +38,8 @@ return [
     'provider_error' => 'Der SDI-Anbieter :provider hat mit :status geantwortet: :error',
     'pec_not_configured' => 'Das PEC-Postfach dieser Firma ist nicht vollständig konfiguriert.',
     'pec_too_large' => 'SDI akzeptiert PEC-Nachrichten bis 30 MB.',
+    'pec_smtp_unreachable' => 'Der SMTP-Server ist nicht erreichbar oder hat die Anmeldung abgelehnt.',
+    'pec_imap_unreachable' => 'Der IMAP-Server ist nicht erreichbar oder hat die Anmeldung abgelehnt.',
     'pec_send_failed' => 'Die PEC-Nachricht konnte nicht gesendet werden: :error',
     'bulk' => [
         'title' => 'Sammelversand an SDI',

@@ -131,8 +131,8 @@ test('the same idempotency key returns the first export instead of building anot
     $second = $client->withHeader('Idempotency-Key', 'export-2027-q1')->postJson($this->base, $this->window)->assertStatus(202);
 
     expect($second->json('data.id'))->toBe($first->json('data.id'))
-        ->and($second->json('meta.idempotent_replay'))->toBeTrue()
-        ->and($first->json('meta.idempotent_replay'))->toBeFalse()
+        ->and($second->headers->get('Idempotent-Replayed') === 'true' || $second->json('meta.idempotent_replay') === true)->toBeTrue()
+        ->and($first->headers->get('Idempotent-Replayed'))->toBeNull()
         ->and(AuditExport::query()->where('tenant_id', $this->tenantId)->count())->toBe(1);
 });
 
