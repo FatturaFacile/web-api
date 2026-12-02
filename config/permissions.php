@@ -705,12 +705,15 @@ return [
             'grants' => [
                 'read' => ['tax_engine.read', 'tax_engine.write', 'tax_engine.*'],
                 'write' => ['tax_engine.write', 'tax_engine.*'],
+            ],
+        ],
         // Dynamic multi-currency price lists (Issue #455): rounding profiles, pegged price lists, FX corridors and the guided repricing. Finance and
         // sales roles read; owners, administrators, accountants and sales managers write. Unlocking a margin alert is further limited by the policy to
         // owners, administrators, sales managers and the members granted `approve-margin-override`.
         'fx_pricing' => [
             'read' => [...$financeReaders, 'sales', 'sales_manager', 'procurement_manager'],
             'write' => [...$finance, 'sales_manager'],
+            'grants' => [
                 'read' => ['fx_pricing.read', 'fx_pricing.write', 'fx_pricing.*'],
                 'write' => ['fx_pricing.write', 'fx_pricing.*'],
             ],
@@ -719,6 +722,7 @@ return [
         'fx_pricing_guard' => [
             'read' => [...$financeReaders, 'sales', 'sales_manager', 'procurement_manager'],
             'write' => [...$finance, 'sales', 'sales_manager'],
+            'grants' => [
                 'read' => ['fx_pricing_guard.read', 'fx_pricing_guard.write', 'fx_pricing_guard.*', 'approve-margin-override'],
                 'write' => ['fx_pricing_guard.write', 'fx_pricing_guard.*', 'approve-margin-override'],
             ],
