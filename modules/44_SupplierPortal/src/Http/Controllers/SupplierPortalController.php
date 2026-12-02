@@ -62,12 +62,15 @@ final class SupplierPortalController extends Controller
                 'registration' => $onboarding->registration,
                 'can_edit' => $onboarding->statusEnum()->acceptsSupplierInput(),
             ],
-            'requirements' => $onboarding === null ? [] : $this->documents->requirementsFor((string) $onboarding->country)->map(static fn (DocumentRequirement $requirement): array => [
+            'requirements' => $onboarding === null ? [] : $this->documents->requirementsForSupplier((string) $supplier->id, (string) $onboarding->country)->map(static fn (DocumentRequirement $requirement): array => [
                 'id' => (string) $requirement->id,
                 'code' => (string) $requirement->code,
                 'name' => (string) $requirement->name,
                 'is_mandatory' => (bool) $requirement->is_mandatory,
                 'requires_expiry' => (bool) $requirement->requires_expiry,
+                'criticality' => (string) $requirement->criticality,
+                'name_key' => $requirement->name_key,
+                'legal_reference' => $requirement->legal_reference,
                 'submission' => $latest->has($requirement->id) ? (new DocumentSubmissionResource($latest->get($requirement->id)))->resolve() : null,
             ])->values()->all(),
         ]]);

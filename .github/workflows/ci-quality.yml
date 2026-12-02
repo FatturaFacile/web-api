@@ -45,10 +45,10 @@ jobs:
         run: ./vendor/bin/pint --test
 
       - name: Run PHPStan / Larastan
-        run: ./vendor/bin/phpstan analyse --memory-limit=6G --no-progress
+        run: php -d memory_limit=12G vendor/bin/phpstan analyse --memory-limit=12G --no-progress
 
       - name: Run Pest Architecture Boundary Tests
-        run: ./vendor/bin/pest tests/Architecture --no-coverage
+        run: php -d memory_limit=12G vendor/bin/pest tests/Architecture --no-coverage
 
   backend-tests:
     name: Backend Pest Tests & Coverage Gate (>=70%)
@@ -63,7 +63,7 @@ jobs:
           php-version: '8.6'
           extensions: dom, curl, libxml, mbstring, xml, ctype, iconv, intl, pdo, sqlite, pdo_sqlite, pdo_pgsql, xmlreader, redis, bcmath, zip, pcov
           coverage: pcov
-          ini-values: memory_limit=6G, max_memory_limit=12G, pcov.directory=${{ github.workspace }}, pcov.exclude="~^(?!${{ github.workspace }}/(app|modules)/).*$~"
+          ini-values: memory_limit=12G, pcov.directory=${{ github.workspace }}, pcov.exclude="~^(?!${{ github.workspace }}/(app|modules)/).*$~"
 
       - name: Install Composer Dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
@@ -71,7 +71,7 @@ jobs:
       - name: Execute Pest Test Suite in Shards with Coverage Gate
         run: |
           for s in 1 2 3 4; do
-            ./vendor/bin/pest --shard=$s/4 --compact --coverage-clover=clover-$s.xml
+            php -d memory_limit=12G vendor/bin/pest --shard=$s/4 --compact --coverage-clover=clover-$s.xml
           done
           python3 scripts/merge-coverage.py --min 70 --output clover.xml clover-*.xml | tee coverage-summary.txt
 

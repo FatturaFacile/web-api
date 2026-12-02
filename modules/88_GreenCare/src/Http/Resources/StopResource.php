@@ -61,7 +61,7 @@ final class StopResource extends JsonResource
     {
         return array_map(
             fn (int $index): string => '/api/v1/green-care/route-stops/'.$this->id.'/photos/'.$type.'/'.$index,
-            array_keys(array_values($paths ?? [])),
+            array_keys($paths ?? []),
         );
     }
 }

@@ -20,6 +20,8 @@ return [
         'notification_received' => 'Notifica ricevuta',
         'channel_updated' => 'Canale SDI aggiornato',
         'poll_queued' => 'Lettura del canale SDI messa in coda',
+        'connection_ok' => 'Connessione alla casella PEC verificata',
+        'connection_failed' => 'Connessione alla casella PEC non riuscita',
         'quarantine' => 'Messaggi SDI in quarantena recuperati',
         'quarantine_retried' => 'Messaggio SDI in quarantena riletto',
     ],
@@ -36,6 +38,8 @@ return [
     'provider_error' => 'Il provider SDI :provider ha risposto :status: :error',
     'pec_not_configured' => 'La casella PEC di questa azienda non è completamente configurata.',
     'pec_too_large' => 'SDI accetta messaggi PEC fino a 30 MB.',
+    'pec_smtp_unreachable' => "Il server SMTP non è raggiungibile o ha rifiutato l'accesso.",
+    'pec_imap_unreachable' => "Il server IMAP non è raggiungibile o ha rifiutato l'accesso.",
     'pec_send_failed' => 'Non è stato possibile inviare il messaggio PEC: :error',
     'bulk' => [
         'title' => 'Invio massivo a SDI',

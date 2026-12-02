@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Modules\Communication\Models\DeliveryLog;
 use Modules\ElectronicsRepair\Application\Handlers\DeliveryHandler;
 use Modules\ElectronicsRepair\Models\DiagnosticChecklist;
@@ -126,7 +127,7 @@ test('posting the invoice of the ticket wipes the credentials of the tickets tha
     erSetUp($this);
     $wiped = erReadyTicket($this);
     $kept = erReadyTicket($this, ['auto_wipe_on_pickup' => false, 'esd_tray_number' => '9']);
-    $invoiceId = (string) Illuminate\Support\Str::uuid();
+    $invoiceId = (string) Str::uuid();
     $this->putJson(ER_API.'/tickets/'.$wiped->id.'/invoice', ['invoice_id' => $invoiceId])->assertOk()->assertJsonPath('data.invoice_id', $invoiceId);
     $this->putJson(ER_API.'/tickets/'.$kept->id.'/invoice', ['invoice_id' => $invoiceId])->assertOk();
 

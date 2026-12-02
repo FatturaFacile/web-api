@@ -105,6 +105,21 @@ final class AccountMappingController extends Controller
         ], 201);
     }
 
+    #[OA\Patch(
+        path: '/api/v1/general-ledger/account-mappings/{mapping}',
+        operationId: 'patchGeneralLedgerAccountMapping',
+        summary: 'Update account mapping (PATCH)',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['General Ledger Accounts'],
+        parameters: [
+            new OA\Parameter(name: 'mapping', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(type: 'object')),
+        responses: [
+            new OA\Response(response: 200, description: 'Mapping updated'),
+            new OA\Response(response: 422, description: 'Validation error'),
+        ]
+    )]
     #[OA\Put(
         path: '/api/v1/general-ledger/account-mappings/{mapping}',
         operationId: 'updateGeneralLedgerAccountMapping',

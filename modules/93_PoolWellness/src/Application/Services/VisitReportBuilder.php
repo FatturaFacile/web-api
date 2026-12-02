@@ -23,7 +23,7 @@ final class VisitReportBuilder
     {
         $installation = $visit->installation;
         $log = $visit->chemistryLog;
-        $evaluation = (array) ($log?->evaluation ?? []);
+        $evaluation = (array) ($log->evaluation ?? []);
         $technician = $visit->technician_id === null ? null : User::query()->whereKey($visit->technician_id)->value('name');
 
         return [

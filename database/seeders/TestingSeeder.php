@@ -30,6 +30,7 @@ class TestingSeeder extends Seeder
             ErpLookupsSeeder::class,
             UnitOfMeasureSeeder::class,
             TreasuryBankingReferenceSeeder::class,
+            CollectionReasonCodeSeeder::class,
             DocumentSequenceSeeder::class,
             PayrollReferenceSeeder::class,
             FiscalDepreciationRateSeeder::class,

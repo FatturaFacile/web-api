@@ -17,11 +17,11 @@ final class AlertExpiringSupplierDocumentsCommand extends Command
 {
     protected $signature = 'supplier-portal:alert-expiring-documents {--tenant= : Only this tenant id}';
 
-    protected $description = 'Alert about supplier documents expiring soon, expire the qualification of suppliers with an expired mandatory document and refresh the risk flags';
+    protected $description = 'Alert about supplier documents expiring soon (30, 15, 7 days and on the expiry day), move overdue documents to EXPIRED, expire the qualification of suppliers with an expired mandatory document and refresh the risk flags';
 
     public function handle(TenantContext $tenantContext, DocumentExpiryAlertService $alerts): int
     {
-        $totals = ['alerts' => 0, 'qualifications_expired' => 0, 'suppliers_evaluated' => 0];
+        $totals = ['alerts' => 0, 'qualifications_expired' => 0, 'suppliers_evaluated' => 0, 'documents_expired' => 0];
 
         Tenant::query()
             ->when($this->option('tenant') !== null, fn ($query) => $query->whereKey((string) $this->option('tenant')))
@@ -33,7 +33,7 @@ final class AlertExpiringSupplierDocumentsCommand extends Command
                 }
             });
 
-        $this->info("Alerts sent: {$totals['alerts']}, qualifications expired: {$totals['qualifications_expired']}, suppliers evaluated: {$totals['suppliers_evaluated']}");
+        $this->info("Alerts sent: {$totals['alerts']}, qualifications expired: {$totals['qualifications_expired']}, suppliers evaluated: {$totals['suppliers_evaluated']}, documents expired: {$totals['documents_expired']}");
 
         return self::SUCCESS;
     }

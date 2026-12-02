@@ -56,6 +56,14 @@ final class Employee extends BaseEnterpriseModel implements AuditableEntityInter
             'hourly_cost_rate' => 'decimal:2',
             'fte_ratio' => 'decimal:2',
             'is_locked' => 'boolean',
+            'is_within_20km_border_zone' => 'boolean',
+            'dependent_children_count' => 'integer',
+            'swiss_ahv_number' => 'encrypted',
+            'italian_codice_fiscale' => 'encrypted',
+            'iban' => 'encrypted',
+            'medical_fitness_notes' => 'encrypted',
+            'disciplinary_notes' => 'encrypted',
+            'emergency_contact_encrypted' => 'encrypted:array',
             'emergency_contact' => 'array',
             'equipment_assigned' => 'array',
             'metadata' => 'array',
@@ -140,6 +148,14 @@ final class Employee extends BaseEnterpriseModel implements AuditableEntityInter
         return $this->hasMany(EmploymentContract::class, 'employee_id');
     }
 
+    /**
+     * @return HasMany<EmploymentContract, $this>
+     */
+    public function employmentContracts(): HasMany
+    {
+        return $this->contracts();
+    }
+
     public function lifecycleEvents(): HasMany
     {
         return $this->hasMany(EmployeeLifecycleEvent::class, 'employee_id');
@@ -188,5 +204,45 @@ final class Employee extends BaseEnterpriseModel implements AuditableEntityInter
     public function performanceReviews(): HasMany
     {
         return $this->hasMany(PerformanceReview::class, 'employee_id');
+    }
+
+    /**
+     * @return HasOne<SwissWorkPermitProfile, $this>
+     */
+    public function permitProfile(): HasOne
+    {
+        return $this->hasOne(SwissWorkPermitProfile::class, 'employee_id');
+    }
+
+    /**
+     * @return HasMany<EmployeeDossierHistory, $this>
+     */
+    public function dossierHistory(): HasMany
+    {
+        return $this->hasMany(EmployeeDossierHistory::class, 'employee_id')->orderByDesc('effective_date')->orderByDesc('recorded_at');
+    }
+
+    /**
+     * @return HasMany<EmployeeRemoteWorkLog, $this>
+     */
+    public function remoteWorkLogs(): HasMany
+    {
+        return $this->hasMany(EmployeeRemoteWorkLog::class, 'employee_id')->orderByDesc('work_date');
+    }
+
+    /**
+     * @return HasMany<EmployeeDocumentDelivery, $this>
+     */
+    public function documentDeliveries(): HasMany
+    {
+        return $this->hasMany(EmployeeDocumentDelivery::class, 'employee_id')->orderByDesc('published_at');
+    }
+
+    /**
+     * @return HasMany<EmployeeProfileChangeRequest, $this>
+     */
+    public function profileChangeRequests(): HasMany
+    {
+        return $this->hasMany(EmployeeProfileChangeRequest::class, 'employee_id')->orderByDesc('created_at');
     }
 }

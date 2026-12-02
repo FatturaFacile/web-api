@@ -58,6 +58,12 @@ final class UpdateProjectRequest extends FormRequest
             'cup_code' => ['sometimes', 'nullable', 'string', 'regex:/^[A-Z0-9]{15}$/'],
             'cig_code' => ['sometimes', 'nullable', 'string', 'regex:/^[A-Z0-9]{10}$/'],
             'sdi_reference_block' => ['sometimes', 'nullable', 'string', Rule::in(['contract', 'convention'])],
+            'sector_type' => ['sometimes', 'string', Rule::in(Project::SectorTypes)],
+            'working_days_mask' => ['SOME', 'string', 'regex:/^[01]{7}$/', 'not_in:0000000'],
+            'non_working_dates' => ['SOME', 'nullable', 'array', 'max:400'],
+            'non_working_dates.*' => ['date_format:Y-m-d'],
+            'auto_schedule' => ['SOME', 'boolean'],
+            'target_margin_percent' => ['SOME', 'nullable', 'numeric', 'between:-100,100'],
         ];
     }
 }

@@ -13,7 +13,7 @@ class CamtParser
      * Parse an ISO 20022 camt.053/camt.054 document into credit entries (incoming payments).
      * Debits and reversals are ignored. One entry is produced per transaction detail (`TxDtls`).
      *
-     * @return array<int, array{hash: string, booking_date: ?string, amount: float, currency: string, reference: ?string, remittance_info: ?string, debtor_name: ?string, fee_amount: float, reference_type: ?string}>
+     * @return array<int, array{hash: string, booking_date: ?string, amount: float, currency: string, entry_reference: ?string, reference: ?string, remittance_info: ?string, debtor_name: ?string, fee_amount: float, reference_type: ?string}>
      */
     public function parse(string $xml): array
     {
@@ -50,7 +50,7 @@ class CamtParser
     }
 
     /**
-     * @return array{hash: string, booking_date: ?string, amount: float, currency: string, reference: ?string, remittance_info: ?string, debtor_name: ?string, fee_amount: float, reference_type: ?string}
+     * @return array{hash: string, booking_date: ?string, amount: float, currency: string, entry_reference: ?string, reference: ?string, remittance_info: ?string, debtor_name: ?string, fee_amount: float, reference_type: ?string}
      */
     private function entry(SimpleXMLElement $ntry, ?SimpleXMLElement $tx, ?string $date, bool $split, int $index): array
     {
@@ -74,6 +74,7 @@ class CamtParser
             'booking_date' => $date,
             'amount' => $amount,
             'currency' => $currency,
+            'entry_reference' => $accountServicerRef !== '' ? mb_substr($accountServicerRef, 0, 100) : null,
             'reference' => $reference !== null ? preg_replace('/\s+/', '', $reference) : null,
             'remittance_info' => $ustrd !== '' ? mb_substr($ustrd, 0, 500) : null,
             'debtor_name' => $first($tx, 'RltdPties/Dbtr/Nm') ?? $first($tx, 'RltdPties/Dbtr/Pty/Nm'),

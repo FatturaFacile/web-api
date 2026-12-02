@@ -39,10 +39,10 @@ it('runs the matching of an invoice and returns the line-by-line comparison', fu
         ->assertJsonCount(2, 'data.lines')
         ->assertJsonPath('data.lines.0.status', 'price_variance')
         ->assertJsonPath('data.lines.0.is_blocking', true)
-        ->assertJsonPath('data.lines.0.ordered_unit_price', 100.0)
-        ->assertJsonPath('data.lines.0.invoiced_unit_price', 110.0)
-        ->assertJsonPath('data.lines.0.received_quantity', 10.0)
-        ->assertJsonPath('data.lines.0.amount_variance', 100.0)
+        ->assertJsonPath('data.lines.0.ordered_unit_price', 100)
+        ->assertJsonPath('data.lines.0.invoiced_unit_price', 110)
+        ->assertJsonPath('data.lines.0.received_quantity', 10)
+        ->assertJsonPath('data.lines.0.amount_variance', 100)
         ->assertJsonPath('data.lines.1.status', 'matched');
 });
 
@@ -98,7 +98,7 @@ it('reports the dashboard figures', function (): void {
         ->assertJsonPath('data.total', 2)
         ->assertJsonPath('data.blocked_count', 1)
         ->assertJsonPath('data.blocked_amount', '1200.00')
-        ->assertJsonPath('data.auto_match_rate', 50.0)
+        ->assertJsonPath('data.auto_match_rate', 50)
         ->assertJsonPath('data.by_status.matched', 1)
         ->assertJsonPath('data.by_status.blocked_discrepancy', 1)
         ->assertJsonPath('data.gr_ir_cleared_amount', '1100.00');
@@ -177,7 +177,7 @@ it('manages the tolerance rules', function (): void {
     $id = $this->postJson(MATCHING_API.'/tolerance-rules', $payload)->assertCreated()
         ->assertJsonPath('data.scope', 'item_category')
         ->assertJsonPath('data.currency', 'CHF')
-        ->assertJsonPath('data.price_tolerance_percent', 2.0)
+        ->assertJsonPath('data.price_tolerance_percent', 2)
         ->assertJsonPath('data.is_active', true)
         ->json('data.id');
 

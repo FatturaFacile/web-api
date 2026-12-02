@@ -226,7 +226,7 @@ final class VanLoadManifestService
                 'warehouse_id' => $depotWarehouse?->id,
                 'origin_warehouse_id' => $depotWarehouse?->id,
                 'destination_warehouse_id' => $vanWarehouseModel?->id,
-                'delivery_number' => $allocation['document_number'],
+                'ddt_number' => $allocation['document_number'],
                 'date' => $manifest->load_date->toDateString(),
                 'status' => 'issued',
                 'transport_reason_code' => 'tentata_vendita',

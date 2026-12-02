@@ -28,6 +28,7 @@ final class AcceptDocumentRequest extends FormRequest
             'reference' => ['nullable', 'string', 'max:100'],
             'issued_at' => ['nullable', 'date_format:Y-m-d'],
             'expires_at' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issued_at'],
+            'reviewer_notes' => ['nullable', 'string', 'max:2000'],
         ];
     }
 }

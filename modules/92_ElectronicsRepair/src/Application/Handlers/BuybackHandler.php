@@ -39,7 +39,7 @@ final class BuybackHandler
         }
 
         $known = $imei->luhnValid ? $this->lookup->lookup($imei->value) : null;
-        $country = strtoupper((string) ($this->tenants->getTenant()?->country ?? 'IT'));
+        $country = strtoupper((string) ($this->tenants->getTenant()->country ?? 'IT'));
         $regime = (array) config('erepair.buyback_margin_regime');
 
         return DB::transaction(fn (): BuybackRecord => BuybackRecord::query()->create([
@@ -58,7 +58,7 @@ final class BuybackHandler
             'fmi_status' => $data['fmi_status'] ?? 'UNKNOWN',
             'purchase_price' => $data['purchase_price'],
             'expected_resale_price' => $data['expected_resale_price'] ?? null,
-            'currency' => $data['currency'] ?? ($this->tenants->getTenant()?->default_currency ?? 'EUR'),
+            'currency' => $data['currency'] ?? ($this->tenants->getTenant()->default_currency ?? 'EUR'),
             'purpose' => $data['purpose'] ?? 'REFURBISH',
             'vat_regime' => (string) ($regime[$country] ?? 'NONE'),
             'purchased_at' => Carbon::now(),

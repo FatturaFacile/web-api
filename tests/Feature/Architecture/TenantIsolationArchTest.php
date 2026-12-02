@@ -9,6 +9,7 @@ use App\Models\Concerns\BelongsToTenant;
 use App\Models\CustomsTaricCode;
 use App\Models\FreeTradeAgreement;
 use App\Models\PasswordHistory;
+use App\Models\PushApprovalRequest;
 use App\Models\TenantAccessRequest;
 use App\Services\Tenancy\TenantSchemaPolicy;
 use Enterprise\MultiTenant\Concerns\AllowsGlobalRecords;
@@ -76,6 +77,8 @@ test('concrete domain models use BelongsToTenant trait', function (): void {
         // Global customs reference catalogs shared by every tenant
         CustomsTaricCode::class,
         FreeTradeAgreement::class,
+        // Pending sign-in awaiting mobile approval: it exists before the access, and with it the tenant context, is opened
+        PushApprovalRequest::class,
     ];
 
     $nonCompliant = [];

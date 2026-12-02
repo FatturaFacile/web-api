@@ -25,6 +25,18 @@ final class DealerAccount extends BaseEnterpriseModel
 {
     protected $table = 'erepair_b2b_dealer_accounts';
 
+    /**
+     * Mirrors the column defaults so a freshly created dealer serializes without a reload.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'price_tier' => 'STANDARD',
+        'discount_percent' => 0,
+        'currency' => 'EUR',
+        'is_active' => true,
+    ];
+
     protected function casts(): array
     {
         return [

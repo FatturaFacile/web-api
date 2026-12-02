@@ -4,6 +4,7 @@ use App\Enums\Auth\AuthProblem;
 use App\Exceptions\SodDocumentConflictException;
 use App\Http\Middleware\AuditSensitiveAccess;
 use App\Http\Middleware\EnforceAuditLoginThrottle;
+use App\Http\Middleware\EnforceConditionalAccess;
 use App\Http\Middleware\EnforceHttps;
 use App\Http\Middleware\EnforceSessionPolicy;
 use App\Http\Middleware\EnsureAuditPermission;
@@ -36,6 +37,7 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 use Modules\DataResidency\Presentation\Http\Middleware\EnforceDataResidencyMiddleware;
+use Modules\MultiBranch\Http\Middleware\ResolveActiveBranch;
 use Modules\Observability\Http\Middleware\ObservabilityMiddleware;
 use Modules\Platform\Http\Middleware\EnforceIdempotency;
 use Modules\Platform\Http\Middleware\HandleConditionalRequests;
@@ -88,6 +90,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // The tenant context and, after it, the two-factor requirement of that tenant.
         $middleware->group('tenant', [
             IdentifyTenant::class,
+            EnforceConditionalAccess::class,
             EnforceSessionPolicy::class,
             EnsureTwoFactorEnrolled::class,
             EnsureCompanyAccess::class,
@@ -95,6 +98,8 @@ return Application::configure(basePath: dirname(__DIR__))
             AppendMaskedFieldsMeta::class,
             EnforceIdempotency::class,
             HandleConditionalRequests::class,
+            // Mod 185: the active branch of the request (header X-Active-Branch-Id), read after the tenant and the user are known.
+            ResolveActiveBranch::class,
         ]);
 
         $middleware->alias([

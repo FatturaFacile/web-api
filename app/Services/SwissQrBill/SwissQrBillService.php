@@ -63,36 +63,83 @@ class SwissQrBillService implements SwissQrBillGeneratorInterface
      */
     public function generatePdf(Invoice $invoice, QrBillPdfOptions $options): string
     {
-        $qrBill = $this->assemble($invoice)['qrBill'];
-        $standalone = $options->mode === QrBillPdfOptions::MODE_STANDALONE;
-        $language = in_array($options->language, QrBillPdfOptions::LANGUAGES, true) ? $options->language : 'en';
+        return $this->renderSlips([['qrBill' => $this->assemble($invoice)['qrBill'], 'headline' => (string) __('qr_bill.additional_message', ['number' => $invoice->invoice_number], $this->language($options))]], $options);
+    }
 
-        $fpdf = $standalone ? new QrBillFpdf('L', 'mm', [105, 210]) : new QrBillFpdf('P', 'mm', 'A4');
-        $fpdf->SetMargins(0, 0, 0);
-        $fpdf->AddPage();
+    /**
+     * A payment slip for a bill that is not an invoice, such as a membership fee notice: the creditor, the account and the debtor come from the
+     * unsaved `$context` invoice (tenant, contact and number), the amount and the message from the arguments. A null amount gives an open-amount slip
+     * (no amount box), the way a voluntary donation is asked for. One page per slip.
+     *
+     * @param  list<array{context: Invoice, amount: ?float, message: string, headline?: string}>  $slips
+     *
+     * @throws QrBillGenerationException
+     */
+    public function generateSlipsPdf(array $slips, QrBillPdfOptions $options): string
+    {
+        $rendered = [];
 
-        if (! $standalone) {
-            $fpdf->SetFont('Helvetica', '', 10);
-            $fpdf->SetXY(20, 20);
-            $fpdf->MultiCell(170, 6, (string) iconv('UTF-8', 'windows-1252//TRANSLIT', (string) __('qr_bill.additional_message', ['number' => $invoice->invoice_number], $language)));
+        foreach ($slips as $slip) {
+            $rendered[] = [
+                'qrBill' => $this->assemble($slip['context'], $slip['amount'], $slip['message'], $slip['amount'] === null)['qrBill'],
+                'headline' => $slip['headline'] ?? $slip['message'],
+            ];
         }
 
-        $output = new FpdfOutput($qrBill, $language, $fpdf, 0, $standalone ? -190 : 0);
-        $output->setDisplayOptions($this->displayOptions($options->perforation));
-        $output->getPaymentPart();
+        return $this->renderSlips($rendered, $options);
+    }
 
-        // The library draws dashed lines only together with the scissors: a plain dashed line is drawn here.
-        if ($options->perforation === QrBillPdfOptions::PERFORATION_DASHED_LINE) {
-            $top = $standalone ? 0.0 : 192.0;
+    /**
+     * The validated QR-bill of a bill that is not an invoice (see generateSlipsPdf); a null amount leaves the amount open.
+     *
+     * @throws QrBillGenerationException
+     */
+    public function generateFor(Invoice $context, ?float $amount, string $message): GeneratedQrBill
+    {
+        return $this->assemble($context, $amount, $message, $amount === null)['bill'];
+    }
+
+    /**
+     * @param  list<array{qrBill: QrBill, headline: string}>  $slips
+     */
+    private function renderSlips(array $slips, QrBillPdfOptions $options): string
+    {
+        $standalone = $options->mode === QrBillPdfOptions::MODE_STANDALONE;
+        $language = $this->language($options);
+        $fpdf = $standalone ? new QrBillFpdf('L', 'mm', [105, 210]) : new QrBillFpdf('P', 'mm', 'A4');
+        $fpdf->SetMargins(0, 0, 0);
+
+        foreach ($slips as $slip) {
+            $fpdf->AddPage();
 
             if (! $standalone) {
-                $this->dashedLine($fpdf, 0, $top, 210, $top);
+                $fpdf->SetFont('Helvetica', '', 10);
+                $fpdf->SetXY(20, 20);
+                $fpdf->MultiCell(170, 6, (string) iconv('UTF-8', 'windows-1252//TRANSLIT', $slip['headline']));
             }
 
-            $this->dashedLine($fpdf, 62, $top, 62, $top + 105);
+            $output = new FpdfOutput($slip['qrBill'], $language, $fpdf, 0, $standalone ? -190 : 0);
+            $output->setDisplayOptions($this->displayOptions($options->perforation));
+            $output->getPaymentPart();
+
+            // The library draws dashed lines only together with the scissors: a plain dashed line is drawn here.
+            if ($options->perforation === QrBillPdfOptions::PERFORATION_DASHED_LINE) {
+                $top = $standalone ? 0.0 : 192.0;
+
+                if (! $standalone) {
+                    $this->dashedLine($fpdf, 0, $top, 210, $top);
+                }
+
+                $this->dashedLine($fpdf, 62, $top, 62, $top + 105);
+            }
         }
 
         return $fpdf->Output('S');
+    }
+
+    private function language(QrBillPdfOptions $options): string
+    {
+        return in_array($options->language, QrBillPdfOptions::LANGUAGES, true) ? $options->language : 'en';
     }
 
     private function dashedLine(QrBillFpdf $fpdf, float $x1, float $y1, float $x2, float $y2): void
@@ -133,7 +180,7 @@ class SwissQrBillService implements SwissQrBillGeneratorInterface
     /**
      * @return array{bill: GeneratedQrBill, qrBill: QrBill}
      */
-    private function assemble(Invoice $invoice): array
+    private function assemble(Invoice $invoice, ?float $amountOverride = null, ?string $messageOverride = null, bool $openAmount = false): array
     {
         $invoice->loadMissing(['tenant', 'contact.addresses', 'qrBillData']);
 
@@ -157,21 +204,21 @@ class SwissQrBillService implements SwissQrBillGeneratorInterface
 
         // A project SAL invoice carries the guarantee retention the customer withholds from the payment (SIA 118).
         $withheld = $invoice->exists ? (float) app(ProjectInvoiceRetention::class)->withheldOn((string) $invoice->getKey()) : 0.0;
-        $amount = round(max((float) $invoice->total_gross - (float) $invoice->total_paid - $withheld, 0), 2);
+        $amount = $openAmount ? 0.0 : round(max($amountOverride ?? (float) $invoice->total_gross - (float) $invoice->total_paid - $withheld, 0), 2);
 
-        if ($amount <= 0) {
+        if (! $openAmount && $amount <= 0) {
             throw QrBillGenerationException::because(QrBillGenerationException::INVALID_AMOUNT);
         }
 
         [$iban, $referenceType, $reference] = $this->accountAndReference($invoice);
         $creditor = $this->creditorAddress($invoice);
         $debtor = $this->debtorAddress($invoice);
-        $message = $this->text(__('qr_bill.additional_message', ['number' => $invoice->invoice_number]), 140);
+        $message = $this->text($messageOverride ?? __('qr_bill.additional_message', ['number' => $invoice->invoice_number]), 140);
 
         $qrBill = QrBill::create();
         $qrBill->setCreditorInformation(CreditorInformation::create($iban));
         $qrBill->setCreditor($this->structuredAddress($creditor));
-        $qrBill->setPaymentAmountInformation(PaymentAmountInformation::create($currency, $amount));
+        $qrBill->setPaymentAmountInformation(PaymentAmountInformation::create($currency, $openAmount ? null : $amount));
         $qrBill->setPaymentReference(PaymentReference::create($referenceType, $reference));
         $qrBill->setAdditionalInformation(AdditionalInformation::create($message));
 

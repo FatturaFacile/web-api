@@ -22,13 +22,13 @@ beforeEach(fn () => projectsSetUp($this));
 afterEach(fn () => app(TenantContext::class)->clear());
 
 /**
- * An active project that starts on Monday 2027-01-04.
+ * An active project that starts on Monday 2027-01-04 and works seven days a week (calendar-day expectations).
  *
  * @param  array<string, mixed>  $attributes
  */
 function wbsProject(object $test, array $attributes = []): Project
 {
-    return projectsProject($test, ['planned_start_date' => '2027-01-04', 'planned_end_date' => '2027-06-30', ...$attributes]);
+    return projectsProject($test, ['planned_start_date' => '2027-01-04', 'planned_end_date' => '2027-06-30', 'working_days_mask' => '1111111', ...$attributes]);
 }
 
 /**
@@ -598,4 +598,89 @@ test('creating from a template validates the request and the permissions', funct
 
     projectsActAs($this, $this->member);
     $this->postJson('/api/v1/projects/from-template', wbsFromTemplatePayload($this, $template))->assertForbidden();
+});
+
+test('the default Monday to Friday calendar pushes a successor over the weekend and keeps float in working days', function (): void {
+    $project = wbsProject($this, ['working_days_mask' => '1111100']);
+
+    // Mon 2027-01-04 to Fri 2027-01-08 (5 working days), then a finish-to-start successor.
+    $a = wbsTask($this, $project, 'Design', '2027-01-04', '2027-01-08');
+    $b = wbsTask($this, $project, 'Build', '2027-01-09', '2027-01-13');
+
+    $this->postJson("/api/v1/projects/{$project->id}/dependencies", [
+        'predecessor_node_id' => $a['id'],
+        'successor_node_id' => $b['id'],
+        'dependency_type' => 'FS',
+    ])->assertCreated();
+
+    $build = ProjectWbsNode::query()->findOrFail($b['id']);
+
+    expect($build->early_start->toDateString())->toBe('2027-01-11')
+        ->and($build->early_finish->toDateString())->toBe('2027-01-15')
+        ->and($build->is_critical)->toBeTrue();
+});
+
+test('holidays are skipped by the schedule', function (): void {
+    $project = wbsProject($this, ['working_days_mask' => '1111100', 'non_working_dates' => ['2027-01-12']]);
+
+    $a = wbsTask($this, $project, 'Design', '2027-01-04', '2027-01-08');
+    $b = wbsTask($this, $project, 'Build', '2027-01-11', '2027-01-13');
+
+    $this->postJson("/api/v1/projects/{$project->id}/dependencies", [
+        'predecessor_node_id' => $a['id'],
+        'successor_node_id' => $b['id'],
+        'dependency_type' => 'FS',
+    ])->assertCreated();
+
+    // 11, 13 and 14 January: the 12th is a holiday, so three working days end on the 14th.
+    expect(ProjectWbsNode::query()->findOrFail($b['id'])->early_finish->toDateString())->toBe('2027-01-14');
+});
+
+test('a node stores assignee, cost center, deliverable notes and billable milestone data', function (): void {
+    $project = wbsProject($this);
+
+    $node = wbsNode($this, $project, [
+        'title' => 'Acceptance',
+        'node_type' => 'milestone',
+        'start_date' => '2027-02-01',
+        'assigned_user_id' => $this->manager->id,
+        'cost_center_code' => 'CC-100',
+        'deliverable_notes' => 'Signed acceptance certificate',
+        'is_billable_milestone' => true,
+        'billing_amount' => 25000,
+        'billing_percent' => 25,
+    ]);
+
+    expect($node['assigned_user_id'])->toBe($this->manager->id)
+        ->and($node['cost_center_code'])->toBe('CC-100')
+        ->and($node['is_billable_milestone'])->toBeTrue()
+        ->and($node['billing_amount'])->toBe('25000.00')
+        ->and($node['billing_percent'])->toBe('25.00');
+});
+
+test('sector, calendar and auto-schedule are validated and returned on the project', function (): void {
+    $project = wbsProject($this);
+
+    $this->putJson("/api/v1/projects/{$project->id}", ['sector_type' => 'unknown'])->assertUnprocessable();
+    $this->putJson("/api/v1/projects/{$project->id}", ['working_days_mask' => '0000000'])->assertUnprocessable();
+
+    $this->putJson("/api/v1/projects/{$project->id}", [
+        'sector_type' => 'epc',
+        'working_days_mask' => '1111110',
+        'non_working_dates' => ['2027-04-05'],
+        'auto_schedule' => false,
+    ])->assertOk()
+        ->assertJsonPath('data.sector_type', 'epc')
+        ->assertJsonPath('data.working_days_mask', '1111110')
+        ->assertJsonPath('data.non_working_dates.0', '2027-04-05')
+        ->assertJsonPath('data.auto_schedule', false);
+});
+
+test('the portfolio can be filtered by sector', function (): void {
+    wbsProject($this, ['sector_type' => 'epc']);
+    wbsProject($this, ['sector_type' => 'software']);
+
+    $this->getJson('/api/v1/projects/portfolio?sector_type=epc')->assertOk()
+        ->assertJsonPath('meta.total', 1)
+        ->assertJsonPath('data.0.sector_type', 'epc');
 });

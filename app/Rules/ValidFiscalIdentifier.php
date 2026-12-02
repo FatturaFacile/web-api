@@ -7,6 +7,8 @@ namespace App\Rules;
 use App\Services\Crm\Fiscal\FiscalIdentifiers;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Modules\PublicAdministration\Application\Services\PaDictionary;
+use Modules\PublicAdministration\Domain\Services\PaCodeValidator;
 
 /**
  * Formal validation of a fiscal identifier. `kind`: it_vat, it_fiscal_code, ch_uid, sdi_code.
@@ -26,9 +28,17 @@ final class ValidFiscalIdentifier implements ValidationRule
             'it_fiscal_code' => FiscalIdentifiers::isValidItalianFiscalCode($value),
             'ch_uid' => FiscalIdentifiers::isValidSwissUid($value),
             'sdi_code' => FiscalIdentifiers::isValidSdiCode($value),
+            // 7 characters of an SDI recipient code, or the 6 of the Codice Univoco Ufficio of a public administration (IPA).
+            'recipient_code' => FiscalIdentifiers::isValidSdiCode($value) || PaCodeValidator::isValidIpaCode($value),
             'eori' => FiscalIdentifiers::isValidEori($value),
             default => false,
         };
+
+        if (! $valid && $this->kind === 'recipient_code') {
+            $fail(app(PaDictionary::class)->error('recipient_code_invalid', ['code' => (string) $value]));
+
+            return;
+        }
 
         if (! $valid) {
             $fail("The {$attribute} is not a formally valid ".match ($this->kind) {

@@ -60,11 +60,14 @@ const SCHEDULE_CLEANUPS = [
     'associations:expire-memberships' => 'import previews, memberships stay',
     'sales:expire-quotes' => 'status change only',
     'inventory:expire-lots' => 'status change only',
+    'inventory:quarantine-expired-lots' => 'moves expired stock to the scrap area, nothing is deleted',
+    'inventory:expiring-lot-alerts' => 'notifications only',
     'inventory:expire-reservations' => 'status change only',
     'contracts:deadlines' => 'status change only',
     'sdi:expire-pa-deadlines' => 'status change only',
     'document-trust:verify-preservation' => 'verification only, disposal is manual',
     'Enterprise\EventBus\Jobs\MaintainOutboxLifecycleJob' => 'outbox archive copies (open question)',
+    'marketing:refresh-segments' => 'recomputed audience membership of the marketing segments (derived data, no statutory record; consents and suppressions stay)',
     'observability:prune' => 'diagnostics only (slow queries, endpoint samples, connector probes): technical data, no business or statutory record',
 ];
 
@@ -73,7 +76,7 @@ const SCHEDULE_NON_CLEANUPS = [
     'webhooks:dispatch-overdue', 'treasury:open-banking-sync', 'invoices:send-reminders', 'ecommerce:sync-orders', 'sdi:poll', 'Enterprise\EventBus\Jobs\RelayOutboxEventsJob',
     'Modules\Treasury\Currency\Infrastructure\Jobs\SyncDailyRatesJob', 'Modules\Treasury\Currency\Infrastructure\Jobs\SyncEstvMonthlyRatesJob', 'Modules\Treasury\Currency\Infrastructure\Jobs\ReverseRevaluationsJob',
     'workflow:webhooks', 'workflow:timeouts', 'workflow:reminders', 'crm:activity-reminders', 'esm:sla-breaches', 'esm:support-mailboxes', 'esm:contract-renewals',
-    'forecasting:train-payment-models', 'forecasting:refresh-liquidity', 'liquidity:evaluate-alerts', 'crisis-monitoring:compute', 'olive-mill:send-reminders', 'nutrition:send-followup-reminders', 'forecasting:generate-sku-demand', 'ai-cognitive:nightly-scoring',
+    'forecasting:train-payment-models', 'forecasting:refresh-liquidity', 'liquidity:evaluate-alerts', 'crisis-monitoring:compute', 'olive-mill:send-reminders', 'nutrition:send-followup-reminders', 'Modules\DynamicMultiCurrencyPricing\Jobs\EvaluateFxCorridorsJob', 'ModulesDynamicMultiCurrencyPricingJobsvaluateFxCorridorsJob', 'surgery-clinic:reconcile-fees', 'private-security:scan-expiring-credentials', 'private-security:detect-missed-checkpoints', 'forecasting:generate-sku-demand', 'msp:scan-sla', 'msp:daily', 'ai-cognitive:nightly-scoring',
     'inventory:reorder-rules', 'inventory:valuation', 'procurement:expiring-contracts', 'procurement:supplier-otif', 'procurement:overdue-order-reminders', 'procurement:invoice-matching', 'hr:expiring-certifications', 'hse:check-expirations', 'tender:scan-alerts',
     'eam:expiring-coverage', 'hr:leave-accruals', 'subscriptions:metered-usage', 'manufacturing:mrp', 'manufacturing:forecast',
     'associations:fee-reminders', 'associations:renewal-reminders', 'associations:certificate-alerts', 'associations:volunteer-alerts',
@@ -85,6 +88,10 @@ const SCHEDULE_NON_CLEANUPS = [
     'exports:run-scheduled', 'business-intelligence:run-snapshots', 'marketplace:check-health', 'supplier-portal:alert-expiring-documents',
     'crm:process-automation', 'ebill:poll-pending-statuses', 'esm:loaners:scan-overdue', 'billing:process-recurring', 'audit:archive-worm', 'mfg:mes-shift-instances', 'projects:evm-snapshots',
     'observability:probe-connectors', 'erepair:unclaimed-reminders',
+    'budgeting:reconcile-commitments', 'marketing:run-journeys', 'gdo-trade-terms:accrue', 'franchise-network:maintenance', 'franchise-network:royalties', 'franchise-network:benchmark', 'distribution:drp-run',
+    'passenger-transport:track-flights', 'returns:scan-overdue-replacements', 'surveys:process-dispatches', 'surveys:enqueue-semi-annual', 'foreign-vat:deadline-alerts', 'esterometro:check-deadlines',
+    'vendor-rating:snapshot', 'cmms:evaluate-maintenance-plans', 'cmms:evaluate-spare-part-reorders',
+    'corporate-conventions:expire', 'reports:dispatch-scheduled', 'Enterprise\AuditLedger\Jobs\CreateDailyCheckpointsJob', 'Enterprise\AuditLedger\Jobs\VerifyAuditChainsJob',
 ];
 
 beforeEach(function (): void {

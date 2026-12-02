@@ -13,7 +13,7 @@ const DC_API = '/api/v1/dairy-cheese';
  * A Swiss cheese dairy with an owner signed in, and a second company. The clock stands on Monday 15 June 2026, so May 2026 is a closed
  * month for the declarations and the settlements.
  */
-function dcSetUp(object $test): void
+function dairyCheeseSetUp(object $test): void
 {
     $test->travelTo('2026-06-15 09:00:00');
     $test->tenant = Tenant::create(['name' => 'Caseificio Alpe SA', 'legal_name' => 'Caseificio Alpe SA', 'country' => 'CH', 'default_currency' => 'CHF']);

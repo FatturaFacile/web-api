@@ -16,6 +16,7 @@ use Illuminate\Support\Str;
 use Modules\SDI\Enums\SdiChannel;
 use Modules\SDI\Http\Requests\UpdateSdiChannelRequest;
 use Modules\SDI\Jobs\PollSdiChannelJob;
+use Modules\SDI\Services\PecConnectionTester;
 use Modules\SDI\Services\SdiInboundProcessor;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
@@ -157,6 +158,30 @@ final class SdiChannelController extends Controller
         PollSdiChannelJob::dispatch($this->manageableTenant($request)->id);
 
         return $this->successResponse(null, __('sdi.messages.poll_queued'), Response::HTTP_ACCEPTED);
+    }
+
+    /**
+     * Check the certified mailbox of the active tenant without sending anything to SDI.
+     */
+    #[OA\Post(
+        path: '/api/v1/italy/sdi-pec/test-connection',
+        operationId: 'testSdiPecConnection',
+        description: 'Log in to the SMTP and IMAP servers of the certified mailbox of the active tenant and open the INBOX. No message is sent and none is changed.',
+        summary: 'Test certified mailbox connection',
+        security: [['bearerAuth' => []]],
+        tags: ['SDI'],
+        responses: [
+            new OA\Response(response: 200, description: 'Result of the SMTP and IMAP checks', content: new OA\JsonContent(ref: '#/components/schemas/ApiSuccessResponse')),
+            new OA\Response(response: 401, description: 'Unauthenticated', content: new OA\JsonContent(ref: '#/components/schemas/ApiErrorResponse')),
+            new OA\Response(response: 403, description: 'Only owners and administrators can manage the channel', content: new OA\JsonContent(ref: '#/components/schemas/ApiErrorResponse')),
+        ]
+    )]
+    public function testConnection(Request $request, PecConnectionTester $tester): JsonResponse
+    {
+        $result = $tester->test($this->manageableTenant($request));
+        $ok = $result['smtp']['ok'] && $result['imap']['ok'];
+
+        return $this->successResponse($result + ['ok' => $ok], __($ok ? 'sdi.messages.connection_ok' : 'sdi.messages.connection_failed'));
     }
 
     /**

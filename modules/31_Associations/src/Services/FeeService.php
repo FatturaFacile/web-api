@@ -78,6 +78,24 @@ final class FeeService
     }
 
     /**
+     * What the plan would cost this person for the period, without creating anything: the family discount the position in the family reaches (counting
+     * the people of the same family that would be charged before, $extraPaying) and the totals of the period.
+     *
+     * @return array{gross: string, discount: string, net: string, percentage: string, position: int}
+     */
+    public function quote(Member $member, FeePlan $plan, CarbonImmutable $startsOn, CarbonImmutable $endsOn, int $extraPaying = 0): array
+    {
+        $discount = $this->familyDiscount($member, $plan, $extraPaying);
+        $periods = max(1, $this->periodCount($plan, $startsOn, $endsOn));
+        $base = Money::normalize((string) $plan->amount);
+        $reduction = $discount === null ? '0.00' : Money::percentage($base, (string) $discount->percentage);
+        $gross = bcmul($base, (string) $periods, 2);
+        $off = bcmul($reduction, (string) $periods, 2);
+
+        return ['gross' => $gross, 'discount' => $off, 'net' => Money::sub($gross, $off), 'percentage' => $discount === null ? '0.00' : Money::normalize((string) $discount->percentage), 'position' => $extraPaying + 1];
+    }
+
+    /**
      * A single charge without a plan, such as a ticket.
      */
     public function charge(Member $member, string $description, string $amount, CarbonImmutable $dueOn, ?string $courseId = null): FeeAssignment
@@ -139,7 +157,7 @@ final class FeeService
     /**
      * The best discount the position of this person in the family reaches on this plan.
      */
-    private function familyDiscount(Member $member, FeePlan $plan): ?FamilyDiscount
+    private function familyDiscount(Member $member, FeePlan $plan, int $extraPaying = 0): ?FamilyDiscount
     {
         if ($member->family_id === null) {
             return null;
@@ -156,7 +174,7 @@ final class FeeService
         /** @var ?FamilyDiscount */
         return FamilyDiscount::query()
             ->where('is_active', true)
-            ->where('from_position', '<=', $alreadyPaying + 1)
+            ->where('from_position', '<=', $alreadyPaying + $extraPaying + 1)
             ->orderByDesc('from_position')
             ->first();
     }

@@ -13,10 +13,14 @@ use Modules\DigitalPreservation\Domain\Enums\JurisdictionMode;
  */
 final readonly class CreatePreservationBatchCommand
 {
+    /**
+     * @param  list<string>|null  $preservableIds  restricts the certified mail category to these messages
+     */
     public function __construct(
         public DocumentCategory $category,
         public CarbonInterface $periodFrom,
         public CarbonInterface $periodTo,
         public ?JurisdictionMode $jurisdiction = null,
+        public ?array $preservableIds = null,
     ) {}
 }

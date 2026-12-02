@@ -16,6 +16,9 @@ use Modules\GeneralLedger\Exceptions\FiscalPeriodException;
 
 class ImportBankPayments
 {
+    /** @var array<string, ?string> the bank booking reference of each imported line, for the payment it books */
+    private array $entryReferences = [];
+
     public function __construct(
         private readonly CamtParser $parser,
         private readonly RecordPayment $recordPayment,
@@ -63,6 +66,7 @@ class ImportBankPayments
                     'reference_type' => $entry['reference_type'],
                 ]);
                 $fees += $entry['fee_amount'];
+                $this->entryReferences[(string) $line->id] = $entry['entry_reference'] ?? null;
 
                 $invoice = $this->findInvoice($entry);
 
@@ -191,7 +195,8 @@ class ImportBankPayments
             'amount' => (float) $line->amount,
             'paid_at' => ($line->booking_date ?? today())->toDateString(),
             'payment_method' => null,
-            'reference' => $line->reference,
+            // Entries without a QR / SCOR reference keep the bank's own booking reference on the payment.
+            'reference' => $line->reference ?? $this->entryReferences[(string) $line->id] ?? null,
             'notes' => __('sales.bank_import_note', ['detail' => $line->remittance_info ?? $line->debtor_name ?? '']),
         ];
     }

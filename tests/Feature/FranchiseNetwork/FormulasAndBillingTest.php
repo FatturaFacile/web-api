@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 require_once __DIR__.'/FranchiseNetworkSupport.php';
 
@@ -67,7 +68,7 @@ it('skips a store without a sell-out and a directly operated store, saying why',
     $formula = fnetFormula($this);
     $silent = fnetStore($this, 'RB-03');
     fnetAgreement($this, $silent['id'], $formula['id']);
-    fnetStore($this, 'RB-04', ['store_type' => 'directly_operated']);
+    fnetStore($this, 'RB-04', ['store_type' => 'dos']);
 
     $run = $this->postJson('/api/v1/franchise-network/royalty-runs', ['period' => $this->period])->assertCreated()->json('data');
     $reasons = collect($run['statements'])->pluck('skip_reason', 'store_code');
@@ -95,6 +96,8 @@ it('refuses a negative sell-out', function (): void {
 it('refuses to invoice a store that has no customer record', function (): void {
     $formula = fnetFormula($this);
     $store = fnetStore($this, 'RB-07');
+    // A franchisee store gets its customer record on save: simulate a store whose customer was detached afterwards.
+    DB::table('frn_stores')->where('id', $store['id'])->update(['contact_id' => null]);
     fnetAgreement($this, $store['id'], $formula['id']);
     fnetSellOut($this, $store['id'], $this->period);
     $run = $this->postJson('/api/v1/franchise-network/royalty-runs', ['period' => $this->period])->json('data');

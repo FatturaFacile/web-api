@@ -81,7 +81,8 @@ final class WorkflowDefinitionController extends Controller
     {
         $definition = WorkflowDefinition::with(['nodes.outgoingTransitions', 'transitions'])->findOrFail($id);
 
-        return response()->json(new WorkflowDefinitionResource($definition));
+        // The ETag carries the lock version the editor must send back as If-Match when it saves.
+        return response()->json(new WorkflowDefinitionResource($definition))->header('ETag', '"'.$definition->lock_version.'"');
     }
 
     /**

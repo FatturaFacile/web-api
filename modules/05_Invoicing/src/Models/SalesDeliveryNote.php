@@ -15,6 +15,7 @@ use Modules\Inventory\Models\Warehouse;
 use Modules\Logistics\Concerns\HasAuditUsers;
 use Modules\Logistics\Enums\TransportReason;
 use Modules\Logistics\Models\DeliveryNoteInvoiceLink;
+use Modules\MultiBranch\Concerns\BelongsToBranch;
 use Modules\Platform\Localization\Infrastructure\Eloquent\FreezesDocumentLocale;
 
 /**
@@ -28,6 +29,7 @@ use Modules\Platform\Localization\Infrastructure\Eloquent\FreezesDocumentLocale;
  */
 class SalesDeliveryNote extends BaseEnterpriseModel
 {
+    use BelongsToBranch;
     use FreezesDocumentLocale;
     use HasAuditUsers;
 

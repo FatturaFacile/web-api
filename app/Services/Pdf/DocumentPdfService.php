@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Pdf;
 
+use App\Contracts\DeliveryNoteAnnexProvider;
 use App\Contracts\PdfGenerator;
 use App\Exceptions\QrBillGenerationException;
 use App\Models\Contact;
@@ -28,6 +29,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Localizable;
 use InvalidArgumentException;
+use Modules\DynamicMultiCurrencyPricing\Application\Services\QuoteFxClauseResolver;
 use Modules\SDI\Enums\RegimeFiscale;
 
 /**
@@ -234,6 +236,8 @@ class DocumentPdfService
                 'image' => $quote->signature_data !== null ? $this->dataUri(PngSignature::decode($quote->signature_data)) : null,
             ],
             'cpq' => $this->quoteCpq($quote, $options),
+            // Contractual FX price-revision clause of a quote in a pegged foreign currency (Issue #455).
+            'fx_clause' => app(QuoteFxClauseResolver::class)->forDocument($quote),
         ]), 'quote', $quote->quote_number];
     }
 
@@ -304,6 +308,7 @@ class DocumentPdfService
             ],
             'sender_override' => $this->senderOverride($note),
             'jurisdiction' => $note->tenant?->country === 'CH' ? 'CH' : 'IT',
+            'adr' => app()->bound(DeliveryNoteAnnexProvider::class) ? app(DeliveryNoteAnnexProvider::class)->annexFor((string) $note->id, $options['locale'] ?? null) : null,
         ]), 'delivery_note', $note->ddt_number];
     }
 

@@ -32,7 +32,10 @@ function frontendDictionaries(): array
  */
 function placeholdersOf(string $text): array
 {
-    preg_match_all('/\{\w+}|:\w+/', $text, $matches);
+    // The translated branches of an ICU plural ("one {In # day}") are text, not placeholders: only the argument name counts
+    $text = (string) preg_replace('/(?:=\d+|\b(?:zero|one|two|few|many|other)\b)\s*\{[^{}]*\}/', '', $text);
+
+    preg_match_all('/\{\w+}|\{\w+(?=,)|:\w+/', $text, $matches);
     $found = $matches[0];
     sort($found);
 

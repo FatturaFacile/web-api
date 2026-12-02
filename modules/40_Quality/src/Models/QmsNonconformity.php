@@ -33,6 +33,22 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $closed_at
  * @property string|null $closed_by
  * @property string|null $closure_notes
+ * @property string $priority
+ * @property string|null $department
+ * @property Carbon|null $due_date
+ * @property string|null $product_id
+ * @property string|null $stock_lot_id
+ * @property string|null $lot_number
+ * @property string|null $purchase_order_id
+ * @property string|null $sales_order_id
+ * @property string|null $production_order_id
+ * @property string|null $inspection_plan_id
+ * @property string|null $affected_quantity
+ * @property string|null $blocked_quantity
+ * @property string|null $containment_type
+ * @property Carbon|null $containment_completed_at
+ * @property string|null $non_quality_cost
+ * @property string|null $cost_currency
  */
 final class QmsNonconformity extends BaseEnterpriseModel
 {
@@ -40,7 +56,11 @@ final class QmsNonconformity extends BaseEnterpriseModel
 
     public const array Severities = ['minor', 'major', 'critical'];
 
-    public const array OpenStatuses = ['open', 'investigating', 'capa_in_progress'];
+    public const array Priorities = ['low', 'medium', 'high', 'urgent'];
+
+    public const array ContainmentTypes = ['quarantine', 'rework', 'scrap', 'sort', 'return_to_vendor', 'use_as_is'];
+
+    public const array OpenStatuses = ['open', 'investigating', 'containment', 'rca_in_progress', 'capa_in_progress', 'verification'];
 
     protected $table = 'qms_nonconformities';
 
@@ -48,6 +68,11 @@ final class QmsNonconformity extends BaseEnterpriseModel
     {
         return [
             'detected_at' => 'date',
+            'due_date' => 'date',
+            'containment_completed_at' => 'datetime',
+            'affected_quantity' => 'decimal:3',
+            'blocked_quantity' => 'decimal:3',
+            'non_quality_cost' => 'decimal:2',
             'closed_at' => 'datetime',
         ];
     }
@@ -58,6 +83,30 @@ final class QmsNonconformity extends BaseEnterpriseModel
     public function capaActions(): HasMany
     {
         return $this->hasMany(QmsCapaAction::class, 'nonconformity_id');
+    }
+
+    /**
+     * @return HasMany<QmsRcaAnalysis, $this>
+     */
+    public function rcaAnalyses(): HasMany
+    {
+        return $this->hasMany(QmsRcaAnalysis::class, 'nonconformity_id');
+    }
+
+    /**
+     * @return HasMany<QmsEvidence, $this>
+     */
+    public function evidence(): HasMany
+    {
+        return $this->hasMany(QmsEvidence::class, 'nonconformity_id');
+    }
+
+    /**
+     * @return HasMany<QmsNonconformityEvent, $this>
+     */
+    public function events(): HasMany
+    {
+        return $this->hasMany(QmsNonconformityEvent::class, 'nonconformity_id')->orderBy('seq');
     }
 
     public function isOpen(): bool

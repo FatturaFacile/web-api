@@ -58,7 +58,7 @@ final class SecurityAuditReader
 
         if (! empty($filters['subject_user_id'])) {
             $userId = (string) $filters['subject_user_id'];
-            $query->where(fn (Builder $who) => $who->where('resource_id', $userId)->orWhere('payload_after->user_id', $userId));
+            $query->where(fn (Builder $who) => $who->where('resource_id', $userId)->orWhere('payload_after->user_id', $userId)->orWhere('changes->new->user_id', $userId));
         }
 
         $types = $filters['event_type'] ?? null;
@@ -121,12 +121,14 @@ final class SecurityAuditReader
     private function filterAuthMethod(Builder $query, string $method): void
     {
         $query->where(function (Builder $scope) use ($method): void {
-            $scope->where('payload_after->auth_method', $method)->orWhere('payload_after->authMethod', $method);
+            $scope->where('payload_after->auth_method', $method)->orWhere('payload_after->authMethod', $method)
+                ->orWhere('changes->new->auth_method', $method)->orWhere('changes->new->authMethod', $method);
 
             // SSO entries recorded before `auth_method` existed carry the protocol.
             if (in_array($method, ['sso_saml', 'sso_oidc'], true)) {
                 $scope->orWhere(function (Builder $legacy) use ($method): void {
-                    $legacy->where('action', 'like', 'SSO_%')->where('payload_after->protocol', $method === 'sso_saml' ? 'saml' : 'oidc');
+                    $protocol = $method === 'sso_saml' ? 'saml' : 'oidc';
+                    $legacy->where('action', 'like', 'SSO_%')->where(fn (Builder $p) => $p->where('payload_after->protocol', $protocol)->orWhere('changes->new->protocol', $protocol));
                 });
             }
         });

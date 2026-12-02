@@ -96,7 +96,7 @@ final readonly class OverheadAllocationService
 
         if ($command->driver === 'labor_hours') {
             ProjectTimesheet::query()->whereIn('project_id', $projectIds)->where('status', 'approved')
-                ->whereBetween('work_date', [$command->periodStart, $command->periodEnd])
+                ->whereDate('work_date', '>=', $command->periodStart)->whereDate('work_date', '<=', $command->periodEnd)
                 ->get(['project_id', 'hours_worked'])
                 ->each(function (ProjectTimesheet $timesheet) use (&$weights): void {
                     $weights[(string) $timesheet->project_id] = Money::add($weights[(string) $timesheet->project_id], $timesheet->hours_worked);
@@ -106,7 +106,7 @@ final readonly class OverheadAllocationService
         }
 
         ProjectCostEntry::query()->whereIn('project_id', $projectIds)->approved()
-            ->whereBetween('incurred_date', [$command->periodStart, $command->periodEnd])
+            ->whereDate('incurred_date', '>=', $command->periodStart)->whereDate('incurred_date', '<=', $command->periodEnd)
             ->get(['project_id', 'total_cost'])
             ->each(function (ProjectCostEntry $entry) use (&$weights): void {
                 $weights[(string) $entry->project_id] = Money::add($weights[(string) $entry->project_id], $entry->total_cost);

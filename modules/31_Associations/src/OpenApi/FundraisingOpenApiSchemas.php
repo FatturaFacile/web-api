@@ -17,6 +17,8 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'in_kind_description', type: 'string', nullable: true),
     new OA\Property(property: 'received_on', type: 'string', format: 'date'),
     new OA\Property(property: 'payment_method', type: 'string', enum: ['cash', 'bank'], nullable: true),
+    new OA\Property(property: 'payment_channel', description: 'bank_transfer, qr_bill, twint, card, sepa_sdd or cash; in Italy cash is never deductible (art. 83 D.Lgs. 117/2017)', type: 'string', enum: ['bank_transfer', 'qr_bill', 'twint', 'card', 'sepa_sdd', 'cash'], nullable: true),
+    new OA\Property(property: 'fund_project_id', description: 'Null means the unrestricted fund', type: 'string', format: 'uuid', nullable: true),
     new OA\Property(property: 'purpose', type: 'string', nullable: true),
     new OA\Property(property: 'revenue_account_id', type: 'string', format: 'uuid', nullable: true),
     new OA\Property(property: 'cost_center_id', type: 'string', format: 'uuid', nullable: true),
