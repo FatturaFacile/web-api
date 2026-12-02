@@ -111,6 +111,7 @@ use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
+use Database\Seeders\Translations\FxHedgingTreasuryFrontendTranslations;
 use Database\Seeders\Translations\NutritionUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
@@ -159,6 +160,7 @@ use Database\Seeders\Translations\SrmFrontendTranslations;
 use Database\Seeders\Translations\StatisticalSurveysCatalogTranslations;
 use Database\Seeders\Translations\StatisticalSurveysUiFrontendTranslations;
 use Database\Seeders\Translations\StatutoryFinancialsFrontendTranslations;
+use Database\Seeders\Translations\StrategicFinancialPlanningFrontendTranslations;
 use Database\Seeders\Translations\SubcontractingFrontendTranslations;
 use Database\Seeders\Translations\SupplierAreaFrontendTranslations;
 use Database\Seeders\Translations\SupplierCatalogFrontendTranslations;
@@ -302,6 +304,7 @@ class FrontendTranslationSeeder extends Seeder
             + CorporateInsuranceFrontendTranslations::all($locale)
             + TransferPricingFrontendTranslations::all($locale)
             + DebtAndLeasingFrontendTranslations::all($locale)
+            + StrategicFinancialPlanningFrontendTranslations::all($locale)
             + WithholdingRecipientsFrontendTranslations::all($locale)
             + CertifiedMailFrontendTranslations::all($locale)
             + PortalChatbotFrontendTranslations::all($locale)
@@ -391,6 +394,7 @@ class FrontendTranslationSeeder extends Seeder
             + MultiBranchTranslations::all($locale)
             + JobCostAllocationTranslations::all($locale)
             + TaxPaymentTranslations::all($locale)
+            + FxHedgingTreasuryFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + QualityMaintenanceCatalogTranslations::all($locale)

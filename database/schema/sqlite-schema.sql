@@ -77648,6 +77648,755 @@ CREATE INDEX "bga_status_idx" on "bank_guarantee_alerts"(
   "status",
   "due_date"
 );
+CREATE TABLE "fxh_market_rates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "rate_date" date not null,
+  "base_currency" varchar not null,
+  "quote_currency" varchar not null,
+  "tenor_days" integer not null default '0',
+  "rate" numeric not null,
+  "swap_points" numeric not null default '0',
+  "source" varchar not null,
+  "is_manual" tinyint(1) not null default '0',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhrate_pair_idx" on "fxh_market_rates"(
+  "tenant_id",
+  "base_currency",
+  "quote_currency",
+  "rate_date"
+);
+CREATE INDEX "fxhrate_date_idx" on "fxh_market_rates"(
+  "rate_date",
+  "tenor_days"
+);
+CREATE TABLE "fxh_estv_safe_harbour_rates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "fiscal_year" integer not null,
+  "currency" varchar not null,
+  "direction" varchar not null,
+  "category" varchar not null default 'operational',
+  "min_lending_rate" numeric,
+  "max_borrowing_rate" numeric,
+  "circular_reference" varchar,
+  "notes" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "fxhestv_rate_uq" on "fxh_estv_safe_harbour_rates"(
+  "tenant_id",
+  "fiscal_year",
+  "currency",
+  "direction",
+  "category"
+);
+CREATE TABLE "fxh_derivative_contracts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "contract_code" varchar not null,
+  "bank_counterparty_id" varchar,
+  "bank_counterparty_name" varchar,
+  "instrument_type" varchar not null,
+  "hedge_purpose" varchar not null,
+  "buy_currency" varchar not null,
+  "sell_currency" varchar not null,
+  "notional_amount" numeric not null,
+  "forward_strike_rate" numeric not null,
+  "spot_rate_at_inception" numeric,
+  "swap_points" numeric not null default '0',
+  "option_cap_rate" numeric,
+  "option_floor_rate" numeric,
+  "trade_date" date not null,
+  "value_date" date not null,
+  "maturity_date" date not null,
+  "status" varchar not null default 'draft',
+  "jurisdiction" varchar not null,
+  "reporting_currency" varchar not null,
+  "hedged_item_description" varchar,
+  "hedge_documentation" text,
+  "allocated_notional" numeric not null default '0',
+  "settled_notional" numeric not null default '0',
+  "mark_to_market_fair_value" numeric not null default '0',
+  "carrying_amount" numeric not null default '0',
+  "last_mtm_valuation_date" date,
+  "effective_portion_mtm" numeric not null default '0',
+  "ineffective_portion_mtm" numeric not null default '0',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("company_id") references "companies"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "fxhctr_code_uq" on "fxh_derivative_contracts"(
+  "tenant_id",
+  "contract_code"
+);
+CREATE INDEX "fxhctr_status_idx" on "fxh_derivative_contracts"(
+  "tenant_id",
+  "status",
+  "maturity_date"
+);
+CREATE TABLE "fxh_contract_allocations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_id" varchar not null,
+  "item_type" varchar not null,
+  "item_id" varchar not null,
+  "item_reference" varchar,
+  "item_currency" varchar not null,
+  "item_due_date" date,
+  "allocated_amount" numeric not null,
+  "allocated_notional" numeric not null,
+  "locked_rate" numeric not null,
+  "status" varchar not null default 'open',
+  "settled_amount" numeric not null default '0',
+  "settlement_date" date,
+  "settlement_spot_rate" numeric,
+  "hedged_value_reporting" numeric,
+  "unhedged_value_reporting" numeric,
+  "realized_result" numeric,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("contract_id") references "fxh_derivative_contracts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhalloc_contract_idx" on "fxh_contract_allocations"(
+  "contract_id",
+  "status"
+);
+CREATE INDEX "fxhalloc_item_idx" on "fxh_contract_allocations"(
+  "tenant_id",
+  "item_type",
+  "item_id"
+);
+CREATE TABLE "fxh_valuations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_id" varchar not null,
+  "valuation_date" date not null,
+  "spot_rate" numeric not null,
+  "forward_rate" numeric not null,
+  "discount_factor" numeric not null,
+  "fair_value_sell_currency" numeric not null,
+  "fair_value" numeric not null,
+  "carrying_amount" numeric not null,
+  "hypothetical_fair_value" numeric not null,
+  "effective_portion" numeric not null,
+  "ineffective_portion" numeric not null,
+  "offset_ratio" numeric,
+  "within_corridor" tinyint(1),
+  "market_observable" tinyint(1) not null default '1',
+  "hierarchy_level" varchar not null,
+  "reporting_currency" varchar not null,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("contract_id") references "fxh_derivative_contracts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhval_contract_idx" on "fxh_valuations"(
+  "tenant_id",
+  "contract_id",
+  "valuation_date"
+);
+CREATE TABLE "fxh_accounting_entries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_id" varchar not null,
+  "allocation_id" varchar,
+  "valuation_id" varchar,
+  "event_type" varchar not null,
+  "entry_date" date not null,
+  "standard" varchar not null,
+  "jurisdiction" varchar not null,
+  "description" varchar not null,
+  "lines" text not null,
+  "total_amount" numeric not null default '0',
+  "status" varchar not null default 'proposed',
+  "journal_entry_id" varchar,
+  "posted_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("contract_id") references "fxh_derivative_contracts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhentry_contract_idx" on "fxh_accounting_entries"(
+  "tenant_id",
+  "contract_id",
+  "status"
+);
+CREATE TABLE "fxh_account_templates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "jurisdiction" varchar not null,
+  "role" varchar not null,
+  "statement_reference" varchar not null,
+  "suggested_code" varchar not null,
+  "label_key" varchar not null,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "fxhtpl_role_uq" on "fxh_account_templates"(
+  "jurisdiction",
+  "role"
+);
+CREATE INDEX "fxhtpl_tenant_idx" on "fxh_account_templates"(
+  "tenant_id",
+  "jurisdiction"
+);
+CREATE TABLE "fxh_account_mappings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "role" varchar not null,
+  "account_id" varchar not null,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("account_id") references "chart_of_accounts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "fxhmap_role_uq" on "fxh_account_mappings"(
+  "tenant_id",
+  "role"
+);
+CREATE TABLE "fxh_securities_holdings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "custody_bank_account_id" varchar,
+  "isin_code" varchar not null,
+  "security_name" varchar not null,
+  "issuer_name" varchar,
+  "currency" varchar not null,
+  "asset_class" varchar not null,
+  "quantity_nominal" numeric not null default '0',
+  "average_purchase_price" numeric not null default '0',
+  "current_market_price" numeric not null default '0',
+  "price_date" date,
+  "accrued_coupon_rateo" numeric not null default '0',
+  "coupon_rate" numeric,
+  "coupon_frequency" varchar not null default 'none',
+  "purchase_date" date,
+  "maturity_date" date,
+  "unrealized_pnl" numeric not null default '0',
+  "realized_pnl" numeric not null default '0',
+  "income_received" numeric not null default '0',
+  "status" varchar not null default 'open',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("company_id") references "companies"("id") on delete set null,
+  foreign key("custody_bank_account_id") references "bank_accounts"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "fxhsec_isin_idx" on "fxh_securities_holdings"(
+  "tenant_id",
+  "isin_code"
+);
+CREATE INDEX "fxhsec_class_idx" on "fxh_securities_holdings"(
+  "tenant_id",
+  "asset_class",
+  "status"
+);
+CREATE TABLE "fxh_securities_transactions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "holding_id" varchar not null,
+  "transaction_type" varchar not null,
+  "trade_date" date not null,
+  "quantity" numeric not null default '0',
+  "price" numeric not null default '0',
+  "gross_amount" numeric not null default '0',
+  "fees" numeric not null default '0',
+  "accrued_interest" numeric not null default '0',
+  "withholding_tax" numeric not null default '0',
+  "net_amount" numeric not null default '0',
+  "realized_pnl" numeric not null default '0',
+  "notes" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("holding_id") references "fxh_securities_holdings"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhsectx_holding_idx" on "fxh_securities_transactions"(
+  "tenant_id",
+  "holding_id",
+  "trade_date"
+);
+CREATE TABLE "fxh_cash_pools"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "group_holding_company_id" varchar not null,
+  "pool_code" varchar not null,
+  "pool_name" varchar not null,
+  "currency" varchar not null,
+  "header_master_account_id" varchar not null,
+  "pooling_type" varchar not null,
+  "target_balance_amount" numeric not null default '0',
+  "intercompany_lending_rate_rule" text not null,
+  "intercompany_borrowing_rate_rule" text not null,
+  "day_count_convention" varchar not null default 'act_360',
+  "quarter_liquidation_schedule" text,
+  "safe_harbour_enforcement" varchar not null default 'warn',
+  "status" varchar not null default 'draft',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("group_holding_company_id") references "companies"("id") on delete cascade,
+  foreign key("header_master_account_id") references "bank_accounts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "fxhpool_code_uq" on "fxh_cash_pools"(
+  "tenant_id",
+  "pool_code"
+);
+CREATE TABLE "fxh_cash_pool_participants"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pool_id" varchar not null,
+  "subsidiary_company_id" varchar not null,
+  "subsidiary_bank_account_id" varchar not null,
+  "intercompany_current_account_id" varchar,
+  "jurisdiction" varchar not null,
+  "target_floor" numeric,
+  "target_ceiling" numeric,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pool_id") references "fxh_cash_pools"("id") on delete cascade,
+  foreign key("subsidiary_company_id") references "companies"("id") on delete cascade,
+  foreign key("subsidiary_bank_account_id") references "bank_accounts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "fxhpart_account_uq" on "fxh_cash_pool_participants"(
+  "pool_id",
+  "subsidiary_bank_account_id"
+);
+CREATE INDEX "fxhpart_pool_idx" on "fxh_cash_pool_participants"(
+  "tenant_id",
+  "pool_id"
+);
+CREATE TABLE "fxh_cash_pool_sweeps"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pool_id" varchar not null,
+  "participant_id" varchar not null,
+  "run_id" varchar not null,
+  "sweep_date" date not null,
+  "status" varchar not null,
+  "direction" varchar not null,
+  "is_virtual" tinyint(1) not null default '0',
+  "balance_before" numeric not null,
+  "transfer_amount" numeric not null,
+  "balance_after" numeric not null,
+  "applied_rate" numeric,
+  "safe_harbour_status" varchar not null default 'not_applicable',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pool_id") references "fxh_cash_pools"("id") on delete cascade,
+  foreign key("participant_id") references "fxh_cash_pool_participants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhsweep_pool_idx" on "fxh_cash_pool_sweeps"(
+  "tenant_id",
+  "pool_id",
+  "sweep_date"
+);
+CREATE INDEX "fxhsweep_run_idx" on "fxh_cash_pool_sweeps"("run_id");
+CREATE TABLE "fxh_cash_pool_scalar_entries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pool_id" varchar not null,
+  "participant_id" varchar not null,
+  "sweep_id" varchar,
+  "value_date" date not null,
+  "movement_amount" numeric not null,
+  "balance_after" numeric not null,
+  "entry_type" varchar not null default 'sweep',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pool_id") references "fxh_cash_pools"("id") on delete cascade,
+  foreign key("participant_id") references "fxh_cash_pool_participants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhscalar_part_idx" on "fxh_cash_pool_scalar_entries"(
+  "tenant_id",
+  "participant_id",
+  "value_date"
+);
+CREATE TABLE "fxh_cash_pool_liquidations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pool_id" varchar not null,
+  "fiscal_year" integer not null,
+  "quarter" integer not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "status" varchar not null,
+  "total_credit_interest" numeric not null default '0',
+  "total_debit_interest" numeric not null default '0',
+  "safe_harbour_breaches" integer not null default '0',
+  "journal_entry_id" varchar,
+  "posted_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pool_id") references "fxh_cash_pools"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhliq_period_idx" on "fxh_cash_pool_liquidations"(
+  "tenant_id",
+  "pool_id",
+  "fiscal_year",
+  "quarter"
+);
+CREATE TABLE "fxh_cash_pool_liquidation_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "liquidation_id" varchar not null,
+  "participant_id" varchar not null,
+  "creditor_numbers" numeric not null default '0',
+  "debtor_numbers" numeric not null default '0',
+  "credit_rate" numeric not null default '0',
+  "debit_rate" numeric not null default '0',
+  "credit_interest" numeric not null default '0',
+  "debit_interest" numeric not null default '0',
+  "net_interest" numeric not null default '0',
+  "withholding_tax_amount" numeric not null default '0',
+  "note_type" varchar not null,
+  "note_number" varchar not null,
+  "safe_harbour_status" varchar not null default 'not_applicable',
+  "safe_harbour_detail" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("liquidation_id") references "fxh_cash_pool_liquidations"("id") on delete cascade,
+  foreign key("participant_id") references "fxh_cash_pool_participants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhliqline_liq_idx" on "fxh_cash_pool_liquidation_lines"(
+  "tenant_id",
+  "liquidation_id"
+);
+CREATE TABLE "fxh_compliance_findings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "subject_type" varchar not null,
+  "subject_id" varchar not null,
+  "rule" varchar not null,
+  "status" varchar not null,
+  "applied_rate" numeric,
+  "reference_rate" numeric,
+  "delta" numeric,
+  "hidden_distribution_base" numeric not null default '0',
+  "withholding_tax_amount" numeric not null default '0',
+  "blocked" tinyint(1) not null default '0',
+  "detail" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhfind_subject_idx" on "fxh_compliance_findings"(
+  "tenant_id",
+  "subject_type",
+  "subject_id"
+);
+CREATE TABLE "financial_plans"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "name" varchar not null,
+  "description" text,
+  "jurisdiction" varchar not null,
+  "currency" varchar not null default 'EUR',
+  "fx_chf_eur" numeric,
+  "horizon_months" integer not null default '36',
+  "start_month" date not null,
+  "status" varchar not null default 'draft',
+  "opening_source" varchar not null default 'manual',
+  "opening_as_of" date,
+  "opening_snapshot" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "financial_plans_tenant_id_index" on "financial_plans"(
+  "tenant_id"
+);
+CREATE INDEX "financial_plans_tenant_id_status_index" on "financial_plans"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "financial_scenarios"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "plan_id" varchar not null,
+  "kind" varchar not null,
+  "name" varchar,
+  "sort_order" integer not null default '0',
+  "revenue_mix" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plan_id") references "financial_plans"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "financial_scenarios_tenant_id_index" on "financial_scenarios"(
+  "tenant_id"
+);
+CREATE INDEX "financial_scenarios_plan_id_sort_order_index" on "financial_scenarios"(
+  "plan_id",
+  "sort_order"
+);
+CREATE TABLE "scenario_assumptions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "scenario_id" varchar not null,
+  "driver_key" varchar not null,
+  "value" numeric not null,
+  "month_from" integer,
+  "month_to" integer,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("scenario_id") references "financial_scenarios"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "scenario_assumptions_tenant_id_index" on "scenario_assumptions"(
+  "tenant_id"
+);
+CREATE INDEX "scenario_assumptions_scenario_id_driver_key_index" on "scenario_assumptions"(
+  "scenario_id",
+  "driver_key"
+);
+CREATE TABLE "plan_headcount_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "plan_id" varchar not null,
+  "role" varchar not null,
+  "headcount" numeric not null,
+  "gross_annual_salary" numeric not null,
+  "start_month" integer not null,
+  "end_month" integer,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plan_id") references "financial_plans"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "plan_headcount_lines_tenant_id_index" on "plan_headcount_lines"(
+  "tenant_id"
+);
+CREATE INDEX "plan_headcount_lines_plan_id_index" on "plan_headcount_lines"(
+  "plan_id"
+);
+CREATE TABLE "plan_capex_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "plan_id" varchar not null,
+  "category" varchar not null,
+  "amount" numeric not null,
+  "month" integer not null,
+  "useful_life_months" integer not null,
+  "depreciation_start_month" integer not null,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plan_id") references "financial_plans"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "plan_capex_items_tenant_id_index" on "plan_capex_items"(
+  "tenant_id"
+);
+CREATE INDEX "plan_capex_items_plan_id_index" on "plan_capex_items"("plan_id");
+CREATE TABLE "plan_debt_facilities"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "plan_id" varchar not null,
+  "name" varchar not null,
+  "principal" numeric not null,
+  "start_month" integer not null,
+  "duration_months" integer not null,
+  "amortization" varchar not null,
+  "benchmark" varchar not null,
+  "fixed_rate_pct" numeric not null default '0',
+  "spread_bps" numeric not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plan_id") references "financial_plans"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "plan_debt_facilities_tenant_id_index" on "plan_debt_facilities"(
+  "tenant_id"
+);
+CREATE INDEX "plan_debt_facilities_plan_id_index" on "plan_debt_facilities"(
+  "plan_id"
+);
+CREATE TABLE "covenant_thresholds"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "plan_id" varchar not null,
+  "code" varchar not null,
+  "comparator" varchar not null,
+  "threshold" numeric not null,
+  "warning_margin" numeric not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plan_id") references "financial_plans"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "covenant_thresholds_tenant_id_index" on "covenant_thresholds"(
+  "tenant_id"
+);
+CREATE INDEX "covenant_thresholds_plan_id_code_index" on "covenant_thresholds"(
+  "plan_id",
+  "code"
+);
+CREATE TABLE "projected_statements_monthly"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "scenario_id" varchar not null,
+  "month_index" integer not null,
+  "period" date not null,
+  "income" text not null,
+  "balance" text not null,
+  "cashflow" text not null,
+  "debt" text not null,
+  "ending_cash" numeric not null,
+  "ebitda" numeric not null,
+  "net_income" numeric not null,
+  "balance_check" numeric not null default '0',
+  "solver_iterations" integer not null default '1',
+  "calculated_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("scenario_id") references "financial_scenarios"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "projected_statements_monthly_tenant_id_index" on "projected_statements_monthly"(
+  "tenant_id"
+);
+CREATE INDEX "projected_statements_monthly_scenario_id_month_index_index" on "projected_statements_monthly"(
+  "scenario_id",
+  "month_index"
+);
+CREATE TABLE "solvency_assessments"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "scenario_id" varchar not null,
+  "code" varchar not null,
+  "assessment_group" varchar not null,
+  "status" varchar not null,
+  "worst_value" numeric,
+  "threshold" numeric,
+  "first_warning_month" integer,
+  "first_breach_month" integer,
+  "details" text,
+  "evaluated_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("scenario_id") references "financial_scenarios"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "solvency_assessments_tenant_id_index" on "solvency_assessments"(
+  "tenant_id"
+);
+CREATE INDEX "solvency_assessments_scenario_id_code_index" on "solvency_assessments"(
+  "scenario_id",
+  "code"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -78231,3 +78980,5 @@ INSERT INTO migrations VALUES(580,'2028_02_12_000100_complete_audit_columns_on_l
 INSERT INTO migrations VALUES(581,'2028_02_13_000100_create_corporate_insurance_mod225_tables',12);
 INSERT INTO migrations VALUES(582,'2028_02_13_000100_create_responsibility_centers_transfer_pricing_mod226_tables',13);
 INSERT INTO migrations VALUES(583,'2028_02_13_000100_create_debt_and_leasing_mod147_tables',14);
+INSERT INTO migrations VALUES(584,'2028_01_26_000100_create_fx_hedging_treasury_mod166_tables',15);
+INSERT INTO migrations VALUES(585,'2028_02_13_000100_create_strategic_financial_planning_mod228_tables',15);

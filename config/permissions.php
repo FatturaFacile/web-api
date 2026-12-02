@@ -840,6 +840,16 @@ return [
                 'write' => ['debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
             ],
         ],
+        // Strategic financial planning (Mod 228): multi-year three statement plans, scenarios, stress tests and covenant / Art. 2086 c.c. / Art. 725 CO monitoring.
+        // Finance roles work the whole module; the read-only roles consult it.
+        'strategic_financial_planning' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['strategic_financial_planning.read', 'strategic_financial_planning.write', 'strategic_financial_planning.*', 'treasury.*'],
+                'write' => ['strategic_financial_planning.write', 'strategic_financial_planning.*', 'treasury.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],

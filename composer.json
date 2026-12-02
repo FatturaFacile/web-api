@@ -169,6 +169,8 @@
             "Modules\\CollectionRemittances\\": "modules/105_CollectionRemittances/src/",
             "Modules\\TransferPricing\\": "modules/106_TransferPricing/src/",
             "Modules\\DebtAndLeasing\\": "modules/106_DebtAndLeasing/src/",
+            "Modules\\FxHedgingTreasury\\": "modules/106_FxHedgingTreasury/src/",
+            "Modules\\StrategicFinancialPlanning\\": "modules/106_StrategicFinancialPlanning/src/",
             "Modules\\SwissVat\\": "modules/75_SwissVat/src/",
             "Modules\\LeaveManagement\\": "modules/76_LeaveManagement/src/",
             "Modules\\MarketingAutomation\\": "modules/77_MarketingAutomation/src/",
