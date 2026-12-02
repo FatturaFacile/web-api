@@ -24,7 +24,9 @@ final class AdrTransportDocumentFormatter
         $technical = $line->technicalNames[$language] ?? $line->technicalNames['en'] ?? null;
         $head = 'UN '.$line->unNumber.' '.$name.($technical !== null && $technical !== '' ? ' ('.$technical.')' : '');
 
-        $class = $line->hazardClass.($line->labels === [] ? '' : ' ('.implode(', ', $line->labels).')');
+        // ADR 5.4.1.1.1: the class is followed by the subsidiary hazard labels only; the label of the class itself is not repeated.
+        $subsidiary = array_values(array_filter($line->labels, static fn (string $label): bool => $label !== $line->hazardClass));
+        $class = $line->hazardClass.($subsidiary === [] ? '' : ' ('.implode(', ', $subsidiary).')');
         $parts = [$head, $class];
 
         if ($line->packingGroup !== null && $line->packingGroup !== '') {

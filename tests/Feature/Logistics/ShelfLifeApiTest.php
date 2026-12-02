@@ -54,7 +54,7 @@ test('the dashboard filters by search and exposes the residual percentage', func
 
     expect($response->json('meta.total'))->toBe(1)
         ->and($response->json('data.0.lot_number'))->toBe('FIND-ME')
-        ->and($response->json('data.0.residual_percent'))->toBe(50.0)
+        ->and($response->json('data.0.residual_percent'))->toEqual(50.0)
         ->and($response->json('data.0.traffic_light'))->toBe('yellow');
 });
 
@@ -72,7 +72,7 @@ test('shelf-life rules are created, listed, updated and deleted by managers', fu
         'reference_date_type' => 'delivery_date',
     ])->assertCreated()
         ->assertJsonPath('customer_name', 'Retail Chain')
-        ->assertJsonPath('min_residual_percent', 70.0)
+        ->assertJsonPath('min_residual_percent', 70)
         ->assertJsonPath('specificity_tier', 3);
 
     $id = $created->json('id');

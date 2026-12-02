@@ -24,6 +24,7 @@ final class TenantSchemaPolicy
      */
     public const EXCLUDED_TABLES = [
         'cache' => 'framework cache store',
+        'border_municipalities' => 'official CH-IT cross-border catalogue (ISTAT codes within 20 km of Switzerland), shared by every tenant',
         'cache_locks' => 'framework cache store',
         'failed_jobs' => 'framework queue (the tenant travels in the job payload)',
         'job_batches' => 'framework queue',
@@ -34,6 +35,7 @@ final class TenantSchemaPolicy
         'password_reset_tokens' => 'framework password reset, keyed by e-mail of a central account',
         'personal_access_tokens' => 'framework API tokens, owned by a central user account',
         'sessions' => 'framework sessions',
+        'tax_jurisdictions' => 'official list of tax jurisdictions (country, VAT thresholds, OSS/IOSS flags), shared by every tenant; tenants own the rate versions and rules that reference it',
         'tenants' => 'the tenants themselves',
         'trusted_devices' => 'devices remembered at the second-factor challenge, owned by a central user account (a user belongs to many tenants)',
         'transaction_locks' => 'named locks of App\Support\Database\TransactionLock, shared by every tenant',

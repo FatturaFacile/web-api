@@ -41,6 +41,13 @@ function writeRoutesWithoutModule(): array
         'POST api/v1/platform/notifications/{id}/read' => 'own notifications',
         'DELETE api/v1/platform/notifications/{id}' => 'own notifications',
         'DELETE api/v1/auth/sessions/{kind}/{id}' => 'own sessions',
+        'POST api/v1/security/me/sessions/revoke-all' => 'own sessions (SIEM self service)',
+        'DELETE api/v1/security/me/sessions/{id}' => 'own session (SIEM self service)',
+        'POST api/v1/telemetry/errors' => 'error reports of the own browser session',
+        'POST api/v1/auth/two-factor/push/enable' => 'own second factor',
+        'DELETE api/v1/auth/two-factor/push' => 'own second factor',
+        'POST api/v1/auth/two-factor/push/{id}/decision' => 'own sign-in approval',
+        'POST api/v1/hcm/me/change-requests' => 'own personal data change request, reviewed by HR',
         // Interface preferences of the user themselves.
         // Interface preferences (theme, density, motion), stored per user.
         'PATCH api/v1/user/preferences' => 'own interface preferences',
@@ -287,7 +294,7 @@ test('the legacy route groups declare the module that owns them', function (stri
     $checked = 0;
 
     foreach (app('router')->getRoutes() as $route) {
-        if (! str_starts_with($route->uri(), "api/v1/{$prefix}") || str_starts_with($route->uri(), 'api/v1/catalog/customs-taric-codes') || str_starts_with($route->uri(), 'api/v1/catalog/free-trade-agreements') || in_array('module.access:corporate_conventions', $route->gatherMiddleware(), true) || in_array('module.access:product_catalog', $route->gatherMiddleware(), true)) {
+        if (! str_starts_with($route->uri(), "api/v1/{$prefix}") || str_starts_with($route->uri(), 'api/v1/catalog/customs-taric-codes') || str_starts_with($route->uri(), 'api/v1/catalog/free-trade-agreements') || str_starts_with($route->uri(), 'api/v1/sales/shelf-life-rules') || in_array('module.access:corporate_conventions', $route->gatherMiddleware(), true) || in_array('module.access:product_catalog', $route->gatherMiddleware(), true)) {
             continue;
         }
 

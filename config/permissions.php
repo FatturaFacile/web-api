@@ -614,6 +614,17 @@ return [
                 'write' => ['olive_mill.write', 'olive_mill.*'],
             ],
         ],
+        // Private schools (Mod 312): academic setup, enrolments and tuition, class register, report cards and the ministerial exports. The roles of a
+        // school (teacher, school administrator, family) are specific to it, so the module opens to every member and the policies of the module
+        // (ClassRegisterPolicy, EnrollmentContractPolicy, ReportCardPolicy, TuitionInstallmentPolicy) decide what each role may do.
+        'private_school' => [
+            'read' => $anyMember,
+            'write' => $anyMember,
+            'grants' => [
+                'read' => ['private_school.read', 'private_school.write', 'private_school.*'],
+                'write' => ['private_school.write', 'private_school.*'],
+            ],
+        ],
         // Ski and snowboard schools, alpine guides and outdoor centres (Mod 286): instructor roster, planning board, group courses, packages and payouts.
         // Finance and operations managers write (the school secretariat plans and bills); sales and HR read.
         'ski_school' => [

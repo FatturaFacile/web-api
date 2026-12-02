@@ -422,7 +422,7 @@ final class WorkOrderService
             'user_id' => $userId,
             'started_at' => $start,
             'ended_at' => $end,
-            'minutes' => (int) ceil($start->diffInSeconds($end, true) / 60),
+            'minutes' => max(1, (int) round($start->diffInSeconds($end, true) / 60)),
             'notes' => $data['notes'] ?? null,
         ]);
 
@@ -540,7 +540,7 @@ final class WorkOrderService
 
     private function closeLog(CmmsWorkOrderTimeLog $log, CarbonImmutable $at): void
     {
-        $log->forceFill(['ended_at' => $at, 'minutes' => (int) ceil(CarbonImmutable::parse($log->started_at)->diffInSeconds($at, true) / 60)])->save();
+        $log->forceFill(['ended_at' => $at, 'minutes' => max(1, (int) round(CarbonImmutable::parse($log->started_at)->diffInSeconds($at, true) / 60))])->save();
     }
 
     /** The asset is "in maintenance" while one of its orders is being worked on and active again when none is left. */

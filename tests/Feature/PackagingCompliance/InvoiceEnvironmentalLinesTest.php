@@ -37,7 +37,7 @@ test('an invoice of products with a packaging profile carries one CONAI line per
 
     expect($entries)->toHaveCount(3)
         ->and($entries->pluck('tariff_code')->all())->toBe(['GLASS', 'PAPER', 'WOOD'])
-        ->and((float) $entries[0]->weight_kg)->toBe(42.0)
+        ->and((float) $entries[0]->weight_kg)->toEqual(42.0)
         ->and((float) $entries[0]->net_amount)->toBe(1.01)
         ->and($entries[0]->scheme)->toBe('CONAI')
         ->and($entries[0]->country_iso)->toBe('IT')
@@ -47,7 +47,7 @@ test('an invoice of products with a packaging profile carries one CONAI line per
         ->assertJsonPath('data.can_recalculate', true)
         ->assertJsonCount(3, 'data.contributions')
         ->assertJsonPath('data.totals.contribution_net', 1.29)
-        ->assertJsonPath('data.totals.deposit_total', 0.0);
+        ->assertJsonPath('data.totals.deposit_total', 0);
 });
 
 test('an invoice without a packaging profile is left as it is', function (): void {
@@ -55,7 +55,7 @@ test('an invoice without a packaging profile is left as it is', function (): voi
     $invoice = pkgInvoice($this, pkgCustomer(), [[$product, 2, 50.0, 22.0]]);
 
     expect($invoice->items)->toHaveCount(1)
-        ->and((float) $invoice->total_net)->toBe(100.0)
+        ->and((float) $invoice->total_net)->toEqual(100.0)
         ->and(EnvironmentalContributionEntry::query()->count())->toBe(0);
 });
 
@@ -68,7 +68,7 @@ test('the legend replaces the lines for a producer and the contribution is still
     $invoice = pkgInvoice($this, $customer, [[$product, 120, 10.0, 22.0]]);
 
     expect($invoice->items)->toHaveCount(1)
-        ->and((float) $invoice->total_net)->toBe(1200.0)
+        ->and((float) $invoice->total_net)->toEqual(1200.0)
         ->and($invoice->notes)->toBe('Contributo Ambientale CONAI assolto')
         ->and(EnvironmentalContributionEntry::query()->where('document_id', $invoice->id)->count())->toBe(3)
         ->and(EnvironmentalContributionEntry::query()->where('document_id', $invoice->id)->value('display_mode'))->toBe('LEGEND');
@@ -121,14 +121,14 @@ test('the deposit of the pallets of a delivery note is added to its invoice outs
     $invoice = pkgInvoice($this, $customer, [[$product, 480, 5.0, 22.0]], ['delivery_note_id' => $note->id]);
     $deposit = SalesInvoiceItem::query()->where('invoice_id', $invoice->id)->where('environmental_line', 'like', 'DEPOSIT:%')->firstOrFail();
 
-    expect((float) $deposit->quantity)->toBe(2.0)
-        ->and((float) $deposit->unit_price)->toBe(8.0)
-        ->and((float) $deposit->tax_rate)->toBe(0.0)
+    expect((float) $deposit->quantity)->toEqual(2.0)
+        ->and((float) $deposit->unit_price)->toEqual(8.0)
+        ->and((float) $deposit->tax_rate)->toEqual(0.0)
         ->and($deposit->natura)->toBe('N1')
-        ->and((float) $deposit->line_total)->toBe(16.0)
+        ->and((float) $deposit->line_total)->toEqual(16.0)
         // 2,400.00 of goods + 4.55 of contribution + 16.00 of deposit; the VAT is only due on the goods and the contribution.
         ->and((float) $invoice->total_net)->toBe(2420.55)
-        ->and(round((float) $invoice->total_tax, 2))->toBe(529.0)
+        ->and(round((float) $invoice->total_tax, 2))->toEqual(529.0)
         ->and($invoice->notes)->toContain('art. 15')->toContain('N1');
 
     $ledger = ReturnablePackagingLedgerEntry::query()->where('document_id', $note->id)->firstOrFail();
@@ -139,7 +139,7 @@ test('the deposit of the pallets of a delivery note is added to its invoice outs
         ->assertJsonCount(1, 'data.deposit_lines')
         ->assertJsonPath('data.deposit_lines.0.natura', 'N1')
         ->assertJsonPath('data.deposit_lines.0.regime', 'IT_ART_15_N1')
-        ->assertJsonPath('data.totals.deposit_total', 16.0);
+        ->assertJsonPath('data.totals.deposit_total', 16);
 
     // The same delivery note is not charged a second time.
     $second = pkgInvoice($this, $customer, [[$product, 10, 5.0, 22.0]], ['delivery_note_id' => $note->id]);

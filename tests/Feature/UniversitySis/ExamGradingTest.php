@@ -122,8 +122,8 @@ test('the minutes are sealed, the accepted grades enter the booklet and the aver
 
     $career = StudentCareer::query()->findOrFail($s['students'][0]['id']);
 
-    expect((float) $career->weighted_gpa)->toBe(28.0)
-        ->and((float) $career->arithmetic_gpa)->toBe(28.0)
+    expect((float) $career->weighted_gpa)->toEqual(28.0)
+        ->and((float) $career->arithmetic_gpa)->toEqual(28.0)
         ->and($career->earned_credits_cfu_ects)->toBe(12)
         ->and((float) $career->projected_graduation_base)->toBe(round(28 / 30 * 110 + 2, 2))
         ->and(StudentCareer::query()->findOrFail($s['students'][1]['id'])->earned_credits_cfu_ects)->toBe(0)
@@ -228,5 +228,5 @@ test('the Swiss scale accepts quarter steps and 4.0 passes', function (): void {
     $this->postJson(UNI_API."/exam-sessions/{$session['id']}/close-minutes", uniSignature())->assertOk();
 
     expect(TranscriptRecord::query()->firstOrFail()->grade_display)->toBe('5.75')
-        ->and((float) StudentCareer::query()->findOrFail($students[0]['id'])->weighted_gpa)->toBe(5.75);
+        ->and((float) StudentCareer::query()->findOrFail($students[0]['id'])->weighted_gpa)->toEqual(5.75);
 });

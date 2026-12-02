@@ -251,6 +251,11 @@ final class CareerHandler
 
                 if ($grade > 0) {
                     $this->grades->assertValid($program->degree_scale, $grade, $laude);
+
+                    // Only a passed exam can be validated for a student coming from another university.
+                    if (! $this->grades->passes($program->degree_scale, $grade)) {
+                        throw UniversitySisException::because('invalid_grade', ['grade' => $grade, 'scale' => $program->degree_scale->value]);
+                    }
                 }
 
                 $value = isset($item['credits']) ? (int) $item['credits'] : $course->cfu_ects;

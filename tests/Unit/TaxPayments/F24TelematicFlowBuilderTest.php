@@ -53,7 +53,7 @@ test('the Entratel flow has the supplier header, one delegation, one record per 
         ->and(substr($records[2], 0, 1))->toBe('V')
         ->and(substr($records[5], 0, 1))->toBe('Z')
         // delegations, lines, debit and credit of the trailer
-        ->and($records[5])->toStartWith('Z000001000003000000000150000000000050000');
+        ->and($records[5])->toStartWith('Z000001000003'.'000000000150000'.'000000000050000');
 });
 
 test('text is folded to upper-case ASCII, so no accent or typographic quote reaches the flow', function (): void {

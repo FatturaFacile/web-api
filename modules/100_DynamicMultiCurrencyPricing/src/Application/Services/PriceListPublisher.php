@@ -77,7 +77,7 @@ final class PriceListPublisher
     private function ensure(CurrencyPriceList $list): PriceList
     {
         $values = [
-            'name' => (string) ($list->name ?: $list->code),
+            'name' => $this->publishedName($list),
             'currency' => $list->target_currency->value,
             'is_active' => $list->is_active,
             'valid_from' => $list->valid_from?->toDateString(),
@@ -97,6 +97,22 @@ final class PriceListPublisher
         $published->update($values);
 
         return $published;
+    }
+
+    /**
+     * The display name of the pegged list. The standard price lists of a company have a unique name, while two currency lists may share a label:
+     * the code of the currency list tells them apart when the plain name is already taken by another standard list.
+     */
+    private function publishedName(CurrencyPriceList $list): string
+    {
+        $name = (string) ($list->name ?: $list->code);
+
+        $taken = PriceList::query()
+            ->where('name', $name)
+            ->when($list->published_price_list_id !== null, fn ($query) => $query->whereKeyNot($list->published_price_list_id))
+            ->exists();
+
+        return $taken ? $name.' ('.$list->code.')' : $name;
     }
 
     private function write(PriceList $published, CurrencyPriceListItem $item): void

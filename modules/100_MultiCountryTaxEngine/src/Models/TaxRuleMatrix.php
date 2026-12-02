@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\MultiCountryTaxEngine\Models;
 
 use Carbon\CarbonInterface;
+use Enterprise\MultiTenant\Concerns\AllowsGlobalRecords;
+use Enterprise\MultiTenant\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +14,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 final class TaxRuleMatrix extends Model
 {
+    use AllowsGlobalRecords;
+    use BelongsToTenant;
     use HasUuids;
     use SoftDeletes;
 

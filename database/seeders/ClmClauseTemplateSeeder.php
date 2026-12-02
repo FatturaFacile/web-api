@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use Modules\Contracts\Domain\Enums\ClauseCategory;
 use Modules\Contracts\Domain\Enums\GoverningLaw;
 use Modules\Contracts\Models\ContractClauseTemplate;
@@ -12,9 +11,9 @@ use Modules\Contracts\Models\ContractClauseTemplate;
 /**
  * Seeds global quad-lingual CLM clause templates including Art. 1341-1342 c.c. onerous clauses.
  */
-final class ClmClauseTemplateSeeder extends Seeder
+final class ClmClauseTemplateSeeder extends GlobalDataSeeder
 {
-    public function run(): void
+    protected function seedGlobalData(): void
     {
         $templates = [
             [

@@ -31,6 +31,16 @@ final class SecurityGuard extends BaseEnterpriseModel
 {
     protected $table = 'psv_security_guards';
 
+    /**
+     * The defaults of the table, so a guard that was just created carries them without being read back.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'availability_status' => 'available',
+        'is_active' => true,
+    ];
+
     protected function casts(): array
     {
         return [

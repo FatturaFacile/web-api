@@ -47,7 +47,7 @@ final class SaveAssetRequest extends FormRequest
             'warranty_expires_on' => ['nullable', 'date'],
             'maintenance_expires_on' => ['nullable', 'date'],
             'custom_attributes' => ['nullable', 'array', 'max:50'],
-            'custom_attributes.*' => ['nullable', 'scalar'],
+            'custom_attributes.*' => ['nullable', Rule::anyOf([['string', 'max:1000'], ['numeric'], ['boolean']])],
             'notes' => ['nullable', 'string', 'max:5000'],
         ];
     }

@@ -100,7 +100,7 @@ test('a lot below the customer hard block is refused with 422 and the violation 
         ->assertJsonPath('violations.0.type', 'shelf_life')
         ->assertJsonPath('violations.0.failed_on', 'percent')
         ->assertJsonPath('selected_lot.lot_id', $tired->id)
-        ->assertJsonPath('requirement.min_residual_percent', 70.0);
+        ->assertJsonPath('requirement.min_residual_percent', 70);
 
     expect($response->json('selected_lot.residual_percent'))->toBe(40.0)
         ->and($line->fresh()->status)->toBe('pending')

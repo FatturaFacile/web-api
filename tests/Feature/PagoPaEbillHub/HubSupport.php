@@ -22,7 +22,10 @@ function hubSetUp(object $test, string $role = 'accountant'): void
 {
     ebSetUp($test, $role, false);
     Storage::fake('local');
-    $test->mock(PdfGenerator::class, fn ($mock) => $mock->shouldReceive('render')->andReturn('%PDF-1.4 notice'));
+    // `TestCase::mock()` is protected, so a global helper binds a Mockery double on the container itself.
+    $pdf = Mockery::mock(PdfGenerator::class);
+    $pdf->shouldReceive('render')->andReturn('%PDF-1.4 notice');
+    app()->instance(PdfGenerator::class, $pdf);
 }
 
 /**
@@ -47,10 +50,17 @@ function hubConfig(object $test, array $overrides = []): PagoPaIntermediaryConfi
  */
 function hubPosition(object $test, PagoPaIntermediaryConfig $config, array $overrides = []): PagoPaDebtPosition
 {
-    $id = $test->postJson('/api/v1/fiscal/pagopa/debt-positions', $overrides + [
-        'config_id' => $config->id, 'debtor_full_name' => 'Mario Rossi', 'debtor_fiscal_code' => 'RSSMRA80A01H501U', 'amount_cents' => 10000,
+    // A position tied to an invoice takes its amount from the invoice; a default amount would override it.
+    $defaults = [
+        'config_id' => $config->id, 'debtor_full_name' => 'Mario Rossi', 'debtor_fiscal_code' => 'RSSMRA80A01H501U',
         'due_date' => '2026-04-30', 'causale' => 'Canone 2026',
-    ])->assertCreated()->json('data.id');
+    ];
+
+    if (! isset($overrides['invoice_id'])) {
+        $defaults['amount_cents'] = 10000;
+    }
+
+    $id = $test->postJson('/api/v1/fiscal/pagopa/debt-positions', $overrides + $defaults)->assertCreated()->json('data.id');
 
     return PagoPaDebtPosition::query()->findOrFail($id);
 }

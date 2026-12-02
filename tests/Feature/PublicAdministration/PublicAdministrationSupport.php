@@ -154,7 +154,7 @@ function paxProduct(string $sku, ?string $barcode = null): Product
         'sku' => $sku,
         'barcode' => $barcode,
         'name' => 'Product '.$sku,
-        'cost_price' => 10,
+        'cost_price' => 5,
         'sale_price' => 25,
         'tax_rate' => 22,
     ]);

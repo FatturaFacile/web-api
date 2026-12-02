@@ -19,7 +19,7 @@ test('a student under the ISEE-U threshold pays only the regional tax and the st
 
     expect($fees)->toHaveCount(2)
         ->and(array_column($fees, 'component'))->toBe(['regional_tax', 'stamp_duty'])
-        ->and(array_column($fees, 'amount'))->toBe([140.0, 16.0])
+        ->and(array_column($fees, 'amount'))->toEqual([140.0, 16.0])
         ->and(array_column($fees, 'no_tax_area_applied'))->toBe([true, true])
         ->and($fees[0]['due_date'])->toBe('2025-09-30')
         ->and($fees[0]['pagopa_iuv_reference'])->toMatch('/^\d{13}$/');
@@ -40,7 +40,7 @@ test('above the threshold the contribution is split in installments that add up 
     $tuition = $fees->where('component', 'tuition');
 
     expect($tuition)->toHaveCount(3)
-        ->and(round($tuition->sum('amount'), 2))->toBe(1300.0)
+        ->and(round($tuition->sum('amount'), 2))->toEqual(1300.0)
         ->and($tuition->pluck('due_date')->all())->toBe(['2025-09-30', '2025-12-30', '2026-03-30'])
         ->and($tuition->pluck('installment_number')->all())->toBe([1, 2, 3])
         ->and($fees->where('no_tax_area_applied', false))->toHaveCount(5)
@@ -56,8 +56,8 @@ test('the merit reduction and the scholarship exemption change the amounts', fun
     $reduced = collect($this->postJson(UNI_API."/careers/{$merit['id']}/tuition/assess", ['academic_year' => '2025/2026', 'study_year' => 2, 'merit_cfu_by_aug10' => 45, 'installments' => 1])->assertCreated()->json('data'));
     $exempt = collect($this->postJson(UNI_API."/careers/{$scholar['id']}/tuition/assess", ['academic_year' => '2025/2026', 'dsu_scholarship_exempt' => true])->assertCreated()->json('data'));
 
-    expect($reduced->firstWhere('component', 'tuition')['amount'])->toBe(1170.0)
-        ->and($reduced->firstWhere('component', 'tuition')['merit_reduction_amount'])->toBe(130.0)
+    expect($reduced->firstWhere('component', 'tuition')['amount'])->toEqual(1170.0)
+        ->and($reduced->firstWhere('component', 'tuition')['merit_reduction_amount'])->toEqual(130.0)
         ->and($exempt->pluck('component')->all())->toBe(['stamp_duty'])
         ->and($exempt[0]['dsu_scholarship_exempt'])->toBeTrue();
 });
@@ -100,10 +100,10 @@ test('a Swiss student pays semester fees with a valid QR reference and the canto
 
     expect($fees->pluck('component')->all())->toBe(['semester_fee', 'semester_fee', 'admin_fee', 'ciu_contribution'])
         ->and($payable->pluck('currency')->unique()->all())->toBe(['CHF'])
-        ->and($payable->where('component', 'semester_fee')->pluck('amount')->all())->toBe([800.0, 800.0])
+        ->and($payable->where('component', 'semester_fee')->pluck('amount')->all())->toEqual([800.0, 800.0])
         ->and($payable->where('component', 'semester_fee')->pluck('due_date')->all())->toBe(['2025-09-15', '2026-03-15'])
-        ->and($ciu['amount'])->toBe(0.0)
-        ->and($ciu['intercantonal_ciu_contribution_amount'])->toBe(18000.0)
+        ->and($ciu['amount'])->toEqual(0.0)
+        ->and($ciu['intercantonal_ciu_contribution_amount'])->toEqual(18000.0)
         ->and($ciu['intercantonal_debtor_canton'])->toBe('ZH')
         ->and($ciu['qr_bill_reference'])->toBeNull();
 
@@ -125,7 +125,7 @@ test('a foreign student pays the higher semester fee', function (): void {
 
     $fees = collect($this->postJson(UNI_API."/careers/{$career['id']}/tuition/assess", ['academic_year' => '2025/2026'])->assertCreated()->json('data'));
 
-    expect($fees->where('component', 'semester_fee')->pluck('amount')->all())->toBe([1600.0, 1600.0])->and($fees->pluck('component')->contains('ciu_contribution'))->toBeFalse();
+    expect($fees->where('component', 'semester_fee')->pluck('amount')->all())->toEqual([1600.0, 1600.0])->and($fees->pluck('component')->contains('ciu_contribution'))->toBeFalse();
 });
 
 test('an installment past its due date is overdue and blocks the student until it is paid', function (): void {
@@ -203,5 +203,5 @@ test('the Swiss exports list the students with the federal identifier and bill t
 
     expect($sius['files'][0]['content'])->toContain('756.1234.5678.97')->and($sius['files'][0]['content'])->toContain('FH-BSC-INF')
         ->and($invoice['invoices'][0]['debtor_canton'])->toBe('ZH')
-        ->and($invoice['total'])->toBe(18000.0);
+        ->and($invoice['total'])->toEqual(18000.0);
 });

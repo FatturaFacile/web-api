@@ -118,7 +118,7 @@ test('an agreement can bring its own conversion table', function (): void {
     $this->postJson(UNI_API."/mobility/{$agreement['id']}/approve")->assertOk();
     $this->postJson(UNI_API."/mobility/{$agreement['id']}/tor", ['courses' => [['host_code' => 'H-MATH', 'ects' => 6, 'ects_grade' => 'A']]])->assertOk();
 
-    $this->postJson(UNI_API."/mobility/{$agreement['id']}/recognize")->assertOk()->assertJsonPath('data.recognized.0.grade', 29.0);
+    $this->postJson(UNI_API."/mobility/{$agreement['id']}/recognize")->assertOk()->assertJsonPath('data.recognized.0.grade', 29);
 });
 
 test('a Swiss SEMP stay converts to the 1 to 6 scale', function (): void {

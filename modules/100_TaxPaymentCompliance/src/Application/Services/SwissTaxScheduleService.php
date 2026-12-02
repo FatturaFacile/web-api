@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\TaxPaymentCompliance\Application\Services;
 
+use App\Exceptions\QrBillParseException;
 use App\Services\SwissQrBill\SwissQrBillParserService;
 use App\Services\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
@@ -138,7 +139,11 @@ final readonly class SwissTaxScheduleService
 
     private function attach(SwissTaxInstallment $installment, string $payload): void
     {
-        $bill = $this->qrParser->parsePayload($payload);
+        try {
+            $bill = $this->qrParser->parsePayload($payload);
+        } catch (QrBillParseException $e) {
+            throw TaxPaymentRuleViolation::because('QRBILL_INVALID', ['reason' => $e->getMessage()]);
+        }
 
         if (! $bill->valid) {
             throw TaxPaymentRuleViolation::because('QRBILL_INVALID', ['reason' => implode(', ', $bill->errors)]);

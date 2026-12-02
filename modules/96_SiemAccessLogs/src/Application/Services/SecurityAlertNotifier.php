@@ -12,7 +12,7 @@ use Throwable;
  * Adapter to the Notification & Alert Engine (Mod 008): a brute-force burst or an impossible travel is reported at once to the owners and administrators
  * of the tenant (the CISO and the DPO are among them), in the category `security`.
  */
-final class SecurityAlertNotifier
+class SecurityAlertNotifier
 {
     public function __construct(private readonly TenantNotifier $notifier) {}
 

@@ -82,11 +82,26 @@ final class ReceiptService
     }
 
     /**
-     * The message shows its latest receipt (the legal state of the notification).
+     * The message shows its latest receipt (the legal state of the notification). Receipts issued at the same instant are ordered by the
+     * stage of the delivery chain (acceptance, then delivery or failure), so the outcome never loses to the acceptance written in the same second.
      */
     public function refreshStatus(CertifiedMessage $message): void
     {
-        $latest = CertifiedReceipt::query()->where('certified_message_id', $message->getKey())->orderByDesc('issued_at')->orderByDesc('created_at')->first();
+        $latest = CertifiedReceipt::query()->where('certified_message_id', $message->getKey())->get()
+            ->sortBy([
+                fn (CertifiedReceipt $a, CertifiedReceipt $b): int => ($b->issued_at?->getTimestamp() ?? 0) <=> ($a->issued_at?->getTimestamp() ?? 0),
+                fn (CertifiedReceipt $a, CertifiedReceipt $b): int => $this->stage($b->receipt_type) <=> $this->stage($a->receipt_type),
+                fn (CertifiedReceipt $a, CertifiedReceipt $b): int => ($b->created_at?->getTimestamp() ?? 0) <=> ($a->created_at?->getTimestamp() ?? 0),
+            ])->first();
         $message->forceFill(['receipt_status' => $latest?->receipt_type->value])->save();
+    }
+
+    private function stage(ReceiptType $type): int
+    {
+        return match (true) {
+            $type->isDelivery() || $type->isFailure() => 3,
+            $type->isAcceptance() => 1,
+            default => 2,
+        };
     }
 }

@@ -54,7 +54,7 @@ function resolveRouteUri(RouteDefinition $route): string
 {
     return preg_replace_callback('/\{([a-zA-Z_]+)\??\}/', function (array $parameter) use ($route): string {
         $constraint = $route->wheres[$parameter[1]] ?? null;
-        $candidates = [(string) Str::uuid(), '2026', 'sample', 'LETTERING', ...explode('|', (string) $constraint)];
+        $candidates = [(string) Str::uuid(), '2026', 'sample', 'LETTERING', str_replace('-', '', (string) Str::uuid()), ...explode('|', (string) $constraint)];
 
         return $constraint === null ? $candidates[0] : (collect($candidates)->first(fn (string $value): bool => $value !== '' && preg_match("#^(?:{$constraint})$#", $value) === 1) ?? $candidates[0]);
     }, $route->uri());

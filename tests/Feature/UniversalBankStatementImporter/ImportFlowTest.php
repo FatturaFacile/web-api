@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Database\Seeders\BankStatementImportPresetSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Modules\UniversalBankStatementImporter\Models\BankStatementImportBatch;
@@ -20,6 +21,7 @@ uses(RefreshDatabase::class);
 beforeEach(function (): void {
     $this->travelTo('2026-02-10');
     treasurySetUp($this);
+    (new BankStatementImportPresetSeeder)->run();
     $this->bank = treasuryBank($this->tenant, 'CH9300762011623852957', $this->accounts['1002'], ['currency' => 'CHF', 'opening_balance' => '1000.00', 'current_balance' => '1000.00']);
 });
 

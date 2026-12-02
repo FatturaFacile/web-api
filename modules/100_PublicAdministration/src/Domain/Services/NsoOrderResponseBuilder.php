@@ -67,7 +67,7 @@ final class NsoOrderResponseBuilder
                 $wrapper = $dom->createElementNS(self::CAC, 'cac:OrderLine');
                 $item = $dom->createElementNS(self::CAC, 'cac:LineItem');
                 $this->add($dom, $item, 'cbc:ID', $line['line_id']);
-                $quantity = $this->add($dom, $item, 'cbc:Quantity', $line['quantity']);
+                $quantity = $this->add($dom, $item, 'cbc:Quantity', self::plain($line['quantity']));
                 $quantity->setAttribute('unitCode', 'C62');
                 $price = $dom->createElementNS(self::CAC, 'cac:Price');
                 $this->add($dom, $price, 'cbc:PriceAmount', $line['unit_price'])->setAttribute('currencyID', $currency);
@@ -102,6 +102,14 @@ final class NsoOrderResponseBuilder
         $wrapper->appendChild($element);
 
         return $wrapper;
+    }
+
+    /**
+     * A quantity without the trailing zeros of the fixed scale (8.0000 is written 8, 2.5000 is written 2.5).
+     */
+    private static function plain(string $value): string
+    {
+        return str_contains($value, '.') ? rtrim(rtrim($value, '0'), '.') : $value;
     }
 
     private function add(DOMDocument $dom, DOMElement $parent, string $name, string $value): DOMElement

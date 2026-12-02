@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\MultiCountryTaxEngine\Models;
 
+use Enterprise\MultiTenant\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -13,6 +14,7 @@ use Illuminate\Support\Carbon;
  */
 final class ViesUidValidationLog extends Model
 {
+    use BelongsToTenant;
     use HasUuids;
 
     protected $table = 'vies_uid_validation_logs';

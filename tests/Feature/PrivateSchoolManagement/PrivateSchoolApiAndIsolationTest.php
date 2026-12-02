@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Models\Tenant;
 use App\Models\User;
+use App\Services\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Modules\PrivateSchoolManagement\Events\StudentAttendanceRecorded;
@@ -13,10 +15,28 @@ use Modules\PrivateSchoolManagement\Models\Student;
 use Modules\PrivateSchoolManagement\Models\StudentEnrollmentContract;
 use Modules\PrivateSchoolManagement\Models\StudentGuardian;
 use Modules\PrivateSchoolManagement\Services\MinisterialExportService;
+use Spatie\Permission\Models\Role;
+
+/**
+ * A member of a new company holding a school role: the company membership is the pivot of the user, the school policies read the Spatie role.
+ *
+ * @return array{0: User, 1: Tenant}
+ */
+function schoolMember(object $test, string $role): array
+{
+    $tenant = Tenant::create(['name' => 'Scuola '.Str::random(5), 'legal_name' => 'Scuola Srl', 'country' => 'IT', 'default_currency' => 'EUR']);
+    app(TenantContext::class)->setTenant($tenant);
+    $user = User::create(['name' => $role, 'email' => Str::uuid().'@example.com', 'password' => 'secret123']);
+    $user->tenants()->attach($tenant->id, ['id' => (string) Str::uuid(), 'role' => $role, 'permissions' => json_encode([])]);
+    Role::findOrCreate($role, 'web');
+    $user->assignRole($role);
+    $test->withHeader('X-Tenant-Id', (string) $tenant->id);
+
+    return [$user, $tenant];
+}
 
 it('blocks teachers from accessing tuition contracts and installments', function (): void {
-    $teacher = User::factory()->create(['tenant_id' => (string) Str::uuid()]);
-    $teacher->assignRole('teacher');
+    [$teacher] = schoolMember($this, 'teacher');
 
     $this->actingAs($teacher)
         ->getJson('/api/v1/private-schools/enrollments')
@@ -30,9 +50,8 @@ it('blocks teachers from accessing tuition contracts and installments', function
 it('dispatches parent notification event on student absence', function (): void {
     Event::fake([StudentAttendanceRecorded::class]);
 
-    $tenantId = (string) Str::uuid();
-    $admin = User::factory()->create(['tenant_id' => $tenantId]);
-    $admin->assignRole('school_admin');
+    [$admin, $tenant] = schoolMember($this, 'school_admin');
+    $tenantId = (string) $tenant->id;
 
     $year = AcademicYear::create([
         'tenant_id' => $tenantId,

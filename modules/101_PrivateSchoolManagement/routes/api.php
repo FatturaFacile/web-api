@@ -9,7 +9,7 @@ use Modules\PrivateSchoolManagement\Http\Controllers\EnrollmentTuitionController
 use Modules\PrivateSchoolManagement\Http\Controllers\MinisterialExportController;
 use Modules\PrivateSchoolManagement\Http\Controllers\ReportCardScrutinyController;
 
-Route::middleware(['api', 'auth:sanctum'])
+Route::middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:private_school'])
     ->prefix('api/v1/private-schools')
     ->group(function (): void {
         Route::get('academic-years', [AcademicSetupController::class, 'indexAcademicYears']);

@@ -107,7 +107,7 @@ test('the pain.001 order needs a QR-bill and the XML can be downloaded', functio
 
     $this->postJson(TP_API.'/swiss/schedules/'.$schedule['id'].'/installments/'.$installment['id'].'/qr-bill', ['qr_payload' => tpQrPayload()])->assertOk();
 
-    $export = $this->postJson(TP_API.'/swiss/schedules/'.$schedule['id'].'/pain001', ['version' => '09', 'execution_date' => '2026-07-15'])->assertCreated()->json('data');
+    $export = $this->postJson(TP_API.'/swiss/schedules/'.$schedule['id'].'/pain001', ['version' => '09', 'execution_date' => now()->addDays(14)->toDateString()])->assertCreated()->json('data');
 
     expect(Pain001Export::query()->count())->toBe(1);
 

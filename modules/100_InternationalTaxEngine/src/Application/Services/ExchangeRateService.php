@@ -25,6 +25,42 @@ final class ExchangeRateService
      */
     public function rateMicro(string $currency, CarbonImmutable $date): int
     {
+        return $this->findRateMicro($currency, $date)
+            ?? throw TaxEngineException::because('exchange_rate_missing', ['currency' => strtoupper($currency), 'date' => $date->toDateString()]);
+    }
+
+    /**
+     * Amount in the currency converted to euro (minor units).
+     */
+    public function toEurMinor(int $minor, string $currency, CarbonImmutable $date): int
+    {
+        return Money::divideHalfUp($minor * self::MICRO, $this->rateMicro($currency, $date));
+    }
+
+    /**
+     * Amount in the currency converted to Swiss francs (minor units), through the euro reference rates. The franc figure only feeds the
+     * Swiss mail-order threshold, so a day without a published CHF rate gives 0 (not measured) instead of blocking the record; a missing
+     * rate of the currency of the amount itself still raises.
+     */
+    public function toChfMinor(int $minor, string $currency, CarbonImmutable $date): int
+    {
+        if (strtoupper($currency) === 'CHF') {
+            return $minor;
+        }
+
+        $chfMicro = $this->findRateMicro('CHF', $date);
+
+        if ($chfMicro === null) {
+            $this->rateMicro($currency, $date);
+
+            return 0;
+        }
+
+        return Money::divideHalfUp($this->toEurMinor($minor, $currency, $date) * $chfMicro, self::MICRO);
+    }
+
+    private function findRateMicro(string $currency, CarbonImmutable $date): ?int
+    {
         $currency = strtoupper($currency);
 
         if ($currency === 'EUR') {
@@ -38,30 +74,6 @@ final class ExchangeRateService
             ->orderByDesc('rate_date')
             ->first();
 
-        if ($row === null) {
-            throw TaxEngineException::because('exchange_rate_missing', ['currency' => $currency, 'date' => $date->toDateString()]);
-        }
-
-        return (int) round((float) $row->rate_per_eur * self::MICRO);
-    }
-
-    /**
-     * Amount in the currency converted to euro (minor units).
-     */
-    public function toEurMinor(int $minor, string $currency, CarbonImmutable $date): int
-    {
-        return Money::divideHalfUp($minor * self::MICRO, $this->rateMicro($currency, $date));
-    }
-
-    /**
-     * Amount in the currency converted to Swiss francs (minor units), through the euro reference rates.
-     */
-    public function toChfMinor(int $minor, string $currency, CarbonImmutable $date): int
-    {
-        if (strtoupper($currency) === 'CHF') {
-            return $minor;
-        }
-
-        return Money::divideHalfUp($this->toEurMinor($minor, $currency, $date) * $this->rateMicro('CHF', $date), self::MICRO);
+        return $row === null ? null : (int) round((float) $row->rate_per_eur * self::MICRO);
     }
 }

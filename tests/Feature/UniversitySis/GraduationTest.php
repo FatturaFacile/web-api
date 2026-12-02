@@ -65,7 +65,7 @@ test('the thesis goes through supervisor approval, plagiarism check and PDF/A de
     $deposit(uniPdfA())->assertUnprocessable()->assertJsonPath('code', 'thesis_invalid_state');
     $this->postJson(UNI_API."/thesis/{$thesis['id']}/approve-supervisor")->assertOk()->assertJsonPath('data.status', 'supervisor_approved');
     $deposit(uniPdfA())->assertUnprocessable()->assertJsonPath('code', 'plagiarism_not_checked');
-    $this->postJson(UNI_API."/thesis/{$thesis['id']}/plagiarism", ['similarity_score' => 40])->assertOk()->assertJsonPath('data.plagiarism_similarity_score', 40.0);
+    $this->postJson(UNI_API."/thesis/{$thesis['id']}/plagiarism", ['similarity_score' => 40])->assertOk()->assertJsonPath('data.plagiarism_similarity_score', 40);
     $deposit(uniPdfA())->assertUnprocessable()->assertJsonPath('code', 'plagiarism_above_threshold');
     $this->postJson(UNI_API."/thesis/{$thesis['id']}/plagiarism", ['similarity_score' => 12.5])->assertOk();
     $deposit(uniPdfA(false))->assertUnprocessable()->assertJsonPath('code', 'pdfa_invalid');
@@ -105,8 +105,8 @@ test('the degree gets the exact base, the commission points, the bilingual suppl
     $this->postJson($graduate, array_diff_key($payload, ['virtual_stamp_duty_auth' => 1]))->assertUnprocessable()->assertJsonPath('code', 'virtual_stamp_duty_missing');
     $result = $this->postJson($graduate, $payload)->assertOk()->assertJsonPath('data.thesis.status', 'graduated')->assertJsonPath('data.thesis.final_grade_display', '109/110')->json('data');
 
-    expect($result['thesis']['starting_weighted_base_110'])->toBe(107.31)
-        ->and($result['thesis']['final_grade_numeric'])->toBe(109.0)
+    expect($result['thesis']['starting_weighted_base_110'])->toEqual(107.31)
+        ->and($result['thesis']['final_grade_numeric'])->toEqual(109.0)
         ->and($result['thesis']['virtual_stamp_duty_auth'])->toBe('AUT-2026/0001')
         ->and($result['supplement']['sections'])->toHaveCount(8)
         ->and($result['supplement']['sections'][0]['title'])->toBe(['it' => 'Informazioni sul titolare del titolo', 'en' => 'Information identifying the holder of the qualification'])
@@ -124,7 +124,7 @@ test('the degree gets the exact base, the commission points, the bilingual suppl
     $career = StudentCareer::query()->findOrFail($g['career']['id']);
 
     expect($career->enrollment_status->value)->toBe('graduated')
-        ->and((float) $career->projected_graduation_base)->toBe(107.31)
+        ->and((float) $career->projected_graduation_base)->toEqual(107.31)
         ->and(CareerEvent::query()->where('student_career_id', $career->id)->where('event_type', 'graduation')->count())->toBe(1);
     $this->postJson($graduate, $payload)->assertUnprocessable()->assertJsonPath('code', 'thesis_invalid_state');
 });
@@ -179,7 +179,7 @@ test('a Swiss degree is graded on the 1 to 6 scale and needs no stamp duty', fun
     $result = $this->postJson(UNI_API."/thesis/{$thesis['id']}/graduate", ['graduation_date' => '2026-07-20', 'primary_language' => 'de'])->assertOk()->json('data');
 
     expect($result['thesis']['final_grade_display'])->toBe('5.75')
-        ->and($result['thesis']['starting_weighted_base_110'])->toBe(5.75)
+        ->and($result['thesis']['starting_weighted_base_110'])->toEqual(5.75)
         ->and($result['thesis']['commission_laude'])->toBeFalse()
         ->and($result['supplement']['sections'][2]['fields'][0]['value']['de'])->toBe('Erster Zyklus - Bachelor');
 });

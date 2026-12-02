@@ -32,7 +32,7 @@ final class OrderStatusResolver
             bccomp($dispatched, '0', 4) === 0 => $order->status,
             $finished && bccomp($held, '0', 4) === 0 => OrderStatus::Completed,
             bccomp($done, '0', 4) > 0 => OrderStatus::PartiallyReturned,
-            $active && bccomp((string) $order->received_quantity, '0', 4) > 0 => OrderStatus::InProgress,
+            $active => OrderStatus::InProgress, // the customer's material is in the house: the processing is under way
             default => OrderStatus::MaterialsDispatched,
         };
     }
