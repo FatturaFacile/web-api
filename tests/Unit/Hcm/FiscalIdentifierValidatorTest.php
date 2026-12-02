@@ -15,7 +15,7 @@ it('validates Swiss AHV/AVS EAN-13 numbers', function (): void {
 it('validates Italian Codice Fiscale format and check digit', function (): void {
     $validator = new FiscalIdentifierValidator;
 
-    expect($validator->isValidItalianCodiceFiscale('RSSMRA85M01H501Z'))->toBeTrue()
+    expect($validator->isValidItalianCodiceFiscale('RSSMRA85M01H501Q'))->toBeTrue()
         ->and($validator->isValidItalianCodiceFiscale('RSSMRA85M01H501A'))->toBeFalse()
         ->and($validator->isValidItalianCodiceFiscale('INVALID'))->toBeFalse();
 });

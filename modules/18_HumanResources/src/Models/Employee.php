@@ -148,6 +148,14 @@ final class Employee extends BaseEnterpriseModel implements AuditableEntityInter
         return $this->hasMany(EmploymentContract::class, 'employee_id');
     }
 
+    /**
+     * @return HasMany<EmploymentContract, $this>
+     */
+    public function employmentContracts(): HasMany
+    {
+        return $this->contracts();
+    }
+
     public function lifecycleEvents(): HasMany
     {
         return $this->hasMany(EmployeeLifecycleEvent::class, 'employee_id');

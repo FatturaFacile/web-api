@@ -11,7 +11,7 @@ use Modules\ProjectPortfolio\Models\Project;
 final readonly class GetPortfolioOverviewQuery
 {
     /**
-     * @param array<string, mixed> $filters
+     * @param  array<string, mixed>  $filters
      * @return array{kpis: array<string, float|int>, projects: Collection<int, Project>}
      */
     public function handle(array $filters = []): array

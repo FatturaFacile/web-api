@@ -9,6 +9,16 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property string $metal_code
+ * @property string $grade_code
+ * @property string|null $cer_code
+ * @property float $payable_kg
+ * @property float $impurity_deduction_pct
+ * @property float $yield_pct
+ * @property float $unit_price_per_kg
+ * @property float $line_total
+ */
 class WeighbridgeTicketItem extends Model
 {
     use BelongsToTenant;

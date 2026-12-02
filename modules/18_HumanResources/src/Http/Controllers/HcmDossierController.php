@@ -7,6 +7,7 @@ namespace Modules\HumanResources\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\HumanResources\Actions\HcmDossierService;
@@ -125,7 +126,7 @@ final class HcmDossierController extends Controller
         $employee = Employee::query()->findOrFail($id);
         $data = $request->all();
         $firstDate = isset($data['first_cross_border_employment_date'])
-            ? \Illuminate\Support\Carbon::parse((string) $data['first_cross_border_employment_date'])
+            ? Carbon::parse((string) $data['first_cross_border_employment_date'])
             : null;
 
         if (! isset($data['cross_border_regime'])) {

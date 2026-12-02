@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 use Modules\MultiCountryTaxEngine\Models\TaxJurisdiction;
 use Modules\MultiCountryTaxEngine\Models\TaxRateVersion;
 use Modules\MultiCountryTaxEngine\Models\TaxRuleMatrix;
@@ -96,7 +95,7 @@ final class MultiCountryTaxEngineSeeder extends Seeder
     }
 
     /**
-     * @param array<string, TaxJurisdiction> $jurisdictions
+     * @param  array<string, TaxJurisdiction>  $jurisdictions
      */
     private function seedRateVersions(array $jurisdictions): void
     {
@@ -149,7 +148,7 @@ final class MultiCountryTaxEngineSeeder extends Seeder
         }
 
         foreach ($rates as [$code, $type, $pct, $uncl, $natura, $vatex, $from, $to, $descKey, $legalRef]) {
-            if (!isset($jurisdictions[$code])) {
+            if (! isset($jurisdictions[$code])) {
                 continue;
             }
             TaxRateVersion::updateOrCreate(

@@ -9,7 +9,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Validation\ValidationException;
 use Modules\Contracts\Domain\Enums\LinkedModuleCode;
 use Modules\Contracts\Models\ContractAgreement;
-use Modules\Contracts\Models\ContractLinkedRecord;
 use Modules\GeneralLedger\Models\Accrual;
 use Modules\Procurement\Models\PurchaseOrder;
 use Modules\Procurement\Models\SupplierContract;

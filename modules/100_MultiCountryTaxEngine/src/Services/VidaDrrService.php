@@ -12,8 +12,8 @@ final class VidaDrrService
     /**
      * Generates and records a ViDA Digital Reporting Requirements (DRR) payload.
      *
-     * @param array<string, mixed> $input
-     * @param array<string, mixed> $taxResolution
+     * @param  array<string, mixed>  $input
+     * @param  array<string, mixed>  $taxResolution
      */
     public function createSubmission(array $input, array $taxResolution, ?string $en16931XmlHash = null): VidaDrrSubmission
     {

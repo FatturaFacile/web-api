@@ -2,16 +2,20 @@
 
 declare(strict_types=1);
 
-use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Modules\ScrapMetalTrading\Models\WeighbridgeTicket;
 
+require_once __DIR__.'/Logistics/fixtures.php';
+
 uses(LazilyRefreshDatabase::class);
 
-it('creates a two-pass weighbridge ticket and records second weigh with tare registry', function (): void {
-    $user = User::factory()->create();
+beforeEach(function (): void {
+    $this->tenant = logisticsTenant();
+    logisticsUser($this->tenant);
+});
 
-    $createResponse = $this->actingAs($user)->postJson('/api/v1/scrap-metal/tickets', [
+it('creates a two-pass weighbridge ticket and records second weigh with tare registry', function (): void {
+    $createResponse = $this->postJson('/api/v1/scrap-metal/tickets', [
         'direction' => 'INBOUND',
         'license_plate' => 'AB 123 CD',
         'gross_kg' => 24500,
@@ -22,7 +26,7 @@ it('creates a two-pass weighbridge ticket and records second weigh with tare reg
     $createResponse->assertCreated();
     $ticketId = $createResponse->json('data.id');
 
-    $tareResponse = $this->actingAs($user)->postJson("/api/v1/scrap-metal/tickets/{$ticketId}/tare", [
+    $tareResponse = $this->postJson("/api/v1/scrap-metal/tickets/{$ticketId}/tare", [
         'tare_kg' => 9500,
         'save_to_registry' => true,
     ]);
@@ -33,9 +37,8 @@ it('creates a two-pass weighbridge ticket and records second weigh with tare reg
 });
 
 it('rejects private seller cash purchase receipt above AML threshold', function (): void {
-    $user = User::factory()->create();
     $ticket = WeighbridgeTicket::query()->create([
-        'tenant_id' => $user->tenant_id ?? '00000000-0000-0000-0000-000000000001',
+        'tenant_id' => $this->tenant->id,
         'ticket_number' => 'WB-TEST-001',
         'direction' => 'INBOUND',
         'status' => 'COMPLETED',
@@ -47,7 +50,7 @@ it('rejects private seller cash purchase receipt above AML threshold', function 
         'is_private_seller' => true,
     ]);
 
-    $response = $this->actingAs($user)->postJson('/api/v1/scrap-metal/purchase-receipts', [
+    $response = $this->postJson('/api/v1/scrap-metal/purchase-receipts', [
         'weighbridge_ticket_id' => $ticket->id,
         'seller_full_name' => 'Mario Rossi',
         'id_document_type' => 'ID_CARD',

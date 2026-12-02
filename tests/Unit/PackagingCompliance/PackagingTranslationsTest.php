@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Database\Seeders\Data\PackagingTariffData;
 use Database\Seeders\Translations\PackagingComplianceTranslations;
+use Database\Seeders\Translations\PackagingComplianceUiFrontendTranslations;
 use Modules\PackagingCompliance\Domain\Enums\BillingStatus;
 use Modules\PackagingCompliance\Domain\Enums\ConaiStatus;
 use Modules\PackagingCompliance\Domain\Enums\ContainerKind;
@@ -113,13 +114,13 @@ test('the reference tariffs cover every CONAI material, the Swiss schemes and a 
 });
 
 test('the labels of the Angular screens exist in the four locales with the same placeholders and never repeat a backend key', function (): void {
-    $reference = Database\Seeders\Translations\PackagingComplianceUiFrontendTranslations::all('it');
+    $reference = PackagingComplianceUiFrontendTranslations::all('it');
     $backend = PackagingComplianceTranslations::all('it');
 
     expect($reference)->not->toBeEmpty();
 
     foreach (['en', 'de', 'fr'] as $locale) {
-        $texts = Database\Seeders\Translations\PackagingComplianceUiFrontendTranslations::all($locale);
+        $texts = PackagingComplianceUiFrontendTranslations::all($locale);
 
         expect(array_keys($texts))->toBe(array_keys($reference));
 

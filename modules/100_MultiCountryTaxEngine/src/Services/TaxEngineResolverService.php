@@ -48,7 +48,7 @@ final class TaxEngineResolverService
 
         $vatValidationStatus = 'NOT_APPLICABLE';
         $vatValidationResult = null;
-        if (!empty($input['buyer_vat_number']) && $buyerType === 'B2B') {
+        if (! empty($input['buyer_vat_number']) && $buyerType === 'B2B') {
             $vatValidationResult = $this->viesUidService->validate($buyerCountry, $input['buyer_vat_number'], $tenantId);
             $vatValidationStatus = $vatValidationResult['is_valid'] ? 'VALID' : 'INVALID';
         }
@@ -56,7 +56,7 @@ final class TaxEngineResolverService
         // 1. IOSS Check: Extra-EU seller -> EU B2C goods <= 150 EUR
         if (
             $sellerJurisdiction !== null
-            && !$sellerJurisdiction->is_eu_member
+            && ! $sellerJurisdiction->is_eu_member
             && $buyerJurisdiction !== null
             && $buyerJurisdiction->is_eu_member
             && $buyerType === 'B2C'
@@ -207,7 +207,7 @@ final class TaxEngineResolverService
     }
 
     /**
-     * @param array<string, mixed>|null $vatValidationResult
+     * @param  array<string, mixed>|null  $vatValidationResult
      * @return array<string, mixed>
      */
     private function buildResolution(
@@ -228,7 +228,7 @@ final class TaxEngineResolverService
         $ratePercentage = 0.0;
         $legalReference = null;
 
-        if (!$forceZeroRate) {
+        if (! $forceZeroRate) {
             $jurisdiction = TaxJurisdiction::where('country_code', $targetCountry)->first();
             if ($jurisdiction !== null) {
                 $rateVersion = TaxRateVersion::query()

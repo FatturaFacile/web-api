@@ -42,7 +42,7 @@ test('a text uses the same placeholders in every language', function (): void {
 
             // Ordinary words after a colon ("Check: ...") are not placeholders, so compare only the ones the English text declares.
             foreach ($placeholders($english) as $name) {
-                expect($translated)->toContain($name, "{$locale} feedback.{$key}");
+                expect(str_contains($translated, $name))->toBeTrue("{$locale} feedback.{$key} lacks {$name}");
             }
         }
     }

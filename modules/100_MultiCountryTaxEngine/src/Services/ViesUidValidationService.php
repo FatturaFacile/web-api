@@ -30,7 +30,7 @@ final class ViesUidValidationService
                 'source' => 'CACHE',
                 'trader_name' => $cached->trader_name,
                 'consultation_number' => $cached->consultation_number,
-                'validated_at' => $cached->validated_at?->toIso8601String(),
+                'validated_at' => $cached->validated_at->toIso8601String(),
             ];
         }
 
@@ -45,7 +45,7 @@ final class ViesUidValidationService
             'is_valid' => $isValid,
             'trader_name' => $isValid ? "{$countryCode} Registered Entity" : null,
             'trader_address' => null,
-            'consultation_number' => $isValid ? 'CONS-' . strtoupper(substr(md5($countryCode . $normalizedVat), 0, 10)) : null,
+            'consultation_number' => $isValid ? 'CONS-'.strtoupper(substr(md5($countryCode.$normalizedVat), 0, 10)) : null,
             'source' => 'FORMAT_FALLBACK',
             'raw_response' => ['format_valid' => $isValid],
             'validated_at' => Carbon::now(),

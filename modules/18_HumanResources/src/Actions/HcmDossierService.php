@@ -15,6 +15,7 @@ use Modules\HumanResources\Models\EmployeeDocumentAccessLog;
 use Modules\HumanResources\Models\EmployeeDocumentDelivery;
 use Modules\HumanResources\Models\EmployeeDossierHistory;
 use Modules\HumanResources\Models\EmploymentContract;
+use Modules\HumanResources\Services\FiscalIdentifierValidator;
 
 /**
  * CQRS Command & Query Handler for Employee Master Data & Digital Dossier (Mod 068).
@@ -22,7 +23,7 @@ use Modules\HumanResources\Models\EmploymentContract;
 final class HcmDossierService
 {
     public function __construct(
-        private readonly \Modules\HumanResources\Services\FiscalIdentifierValidator $validator,
+        private readonly FiscalIdentifierValidator $validator,
     ) {}
 
     /**

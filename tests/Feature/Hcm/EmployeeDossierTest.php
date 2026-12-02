@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Modules\HumanResources\Actions\HcmDossierService;
 use Modules\HumanResources\Models\Employee;
 use Modules\HumanResources\Models\SwissWorkPermitProfile;
@@ -12,11 +13,11 @@ use Modules\HumanResources\Services\FiscalIdentifierValidator;
 it('evaluates Old vs New Frontaliere regime based on 17 July 2023 cutoff', function (): void {
     $service = new HcmDossierService(new FiscalIdentifierValidator);
 
-    expect($service->evaluateCrossBorderRegime(\Illuminate\Support\Carbon::parse('2023-07-16'), true))
+    expect($service->evaluateCrossBorderRegime(Carbon::parse('2023-07-16'), true))
         ->toBe('OldFrontaliere_Pre17July2023')
-        ->and($service->evaluateCrossBorderRegime(\Illuminate\Support\Carbon::parse('2023-07-17'), true))
+        ->and($service->evaluateCrossBorderRegime(Carbon::parse('2023-07-17'), true))
         ->toBe('NewFrontaliere_Post17July2023')
-        ->and($service->evaluateCrossBorderRegime(\Illuminate\Support\Carbon::parse('2023-07-16'), false))
+        ->and($service->evaluateCrossBorderRegime(Carbon::parse('2023-07-16'), false))
         ->toBe('NotApplicable');
 });
 
@@ -37,7 +38,7 @@ it('computes telework percentage and alert levels at 20% and 25% thresholds', fu
 
 it('masks sensitive dossier fields for department managers', function (): void {
     $policy = new EmployeeFieldMaskingPolicy;
-    $manager = Mockery::mock(User::class);
+    $manager = Mockery::mock(User::class)->makePartial();
     $manager->shouldReceive('can')->with('hcm.dossier.view_sensitive')->andReturn(false);
     $manager->shouldReceive('can')->with('hcm.dossier.manage')->andReturn(false);
     $manager->shouldReceive('can')->with('hcm.dossier.view_team')->andReturn(true);

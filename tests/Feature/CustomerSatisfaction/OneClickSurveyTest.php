@@ -13,9 +13,9 @@ require_once __DIR__.'/CustomerSatisfactionSupport.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    csSetUp($this);
+    csatSetUp($this);
     $this->template = csTemplate();
-    $this->dispatch = csDispatch($this->template, $this->customer);
+    $this->dispatch = csatDispatch($this->template, $this->customer);
     $this->base = '/api/v1/public/surveys/'.$this->dispatch->dispatch_token;
 });
 
@@ -52,7 +52,7 @@ it('keeps the first answer when the link is clicked again', function (): void {
 
 it('refuses a score outside the scale of the instrument', function (): void {
     $csat = csTemplate(['survey_type' => 'csat', 'code' => 'CSAT-X']);
-    $dispatch = csDispatch($csat, $this->customer);
+    $dispatch = csatDispatch($csat, $this->customer);
 
     $this->getJson('/api/v1/public/surveys/'.$dispatch->dispatch_token.'/rate/7')->assertStatus(422)->assertJsonPath('code', 'invalid_score');
     $this->getJson($this->base.'/rate/11')->assertStatus(422)->assertJsonPath('code', 'invalid_score');
@@ -95,7 +95,7 @@ it('needs a score before a comment and a comment or a voice note in the follow-u
 it('refuses a voice note when the template does not allow it', function (): void {
     Storage::fake('local');
     $template = csTemplate(['allow_voice_comment' => false, 'code' => 'NOVOICE']);
-    $dispatch = csDispatch($template, $this->customer);
+    $dispatch = csatDispatch($template, $this->customer);
     $base = '/api/v1/public/surveys/'.$dispatch->dispatch_token;
     $this->getJson($base.'/rate/8')->assertOk();
 
@@ -115,7 +115,7 @@ it('shows the landing page the follow-up question that matches the score, in the
         ->assertJsonPath('data.prompt', 'What went wrong?')
         ->assertJsonPath('data.prompts.high', 'What did you like?');
 
-    $italian = csDispatch($this->template, $this->customer, ['locale' => 'it-CH']);
+    $italian = csatDispatch($this->template, $this->customer, ['locale' => 'it-CH']);
     $this->getJson('/api/v1/public/surveys/'.$italian->dispatch_token)->assertOk()->assertJsonPath('data.prompts.low', 'Cosa è andato storto?');
 });
 
@@ -131,10 +131,10 @@ it('records the interactive reply of WhatsApp', function (): void {
 it('answers an unknown, throttled or expired link with a problem and never exposes another survey', function (): void {
     $this->getJson('/api/v1/public/surveys/'.str_repeat('x', 48))->assertNotFound()->assertJsonPath('code', 'survey_not_found');
 
-    $throttled = csDispatch($this->template, $this->customer, ['status' => 'throttled', 'throttle_reason' => 'cooldown_active']);
+    $throttled = csatDispatch($this->template, $this->customer, ['status' => 'throttled', 'throttle_reason' => 'cooldown_active']);
     $this->getJson('/api/v1/public/surveys/'.$throttled->dispatch_token.'/rate/9')->assertStatus(410)->assertJsonPath('code', 'survey_not_available');
 
-    $old = csDispatch($this->template, $this->customer, ['sent_at' => now()->subDays(40), 'scheduled_for' => now()->subDays(41)]);
+    $old = csatDispatch($this->template, $this->customer, ['sent_at' => now()->subDays(40), 'scheduled_for' => now()->subDays(41)]);
     $this->getJson('/api/v1/public/surveys/'.$old->dispatch_token.'/rate/9')->assertStatus(410)->assertJsonPath('code', 'survey_expired');
 
     expect($old->refresh()->status->value)->toBe('expired')
