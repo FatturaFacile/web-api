@@ -28,7 +28,6 @@ use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
 use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
 use Database\Seeders\Translations\ClmContractsFrontendTranslations;
 use Database\Seeders\Translations\ConsignmentStockTranslations;
-use Database\Seeders\Translations\JobCostAllocationTranslations;
 use Database\Seeders\Translations\CopilotFrontendTranslations;
 use Database\Seeders\Translations\CorporateConventionsFrontendTranslations;
 use Database\Seeders\Translations\CpqConfiguratorFrontendTranslations;
@@ -82,6 +81,7 @@ use Database\Seeders\Translations\ItalianFrontendTranslations;
 use Database\Seeders\Translations\ItalianPayrollFrontendTranslations;
 use Database\Seeders\Translations\ItalianVatFrontendTranslations;
 use Database\Seeders\Translations\ItalianVatWorkbenchFrontendTranslations;
+use Database\Seeders\Translations\JobCostAllocationTranslations;
 use Database\Seeders\Translations\KpiDashboardsFrontendTranslations;
 use Database\Seeders\Translations\LeadFrontendTranslations;
 use Database\Seeders\Translations\LeaveManagementFrontendTranslations;
@@ -101,9 +101,9 @@ use Database\Seeders\Translations\MpsFrontendTranslations;
 use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
 use Database\Seeders\Translations\MspUiFrontendTranslations;
 use Database\Seeders\Translations\MultiBranchTranslations;
-use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\MultiCurrencyPricingCatalogTranslations;
 use Database\Seeders\Translations\MultiCurrencyPricingUiFrontendTranslations;
+use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
@@ -373,6 +373,7 @@ class FrontendTranslationSeeder extends Seeder
             + TaxPaymentTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
+            + QualityMaintenanceCatalogTranslations::all($locale)
             + QualityMaintenanceUiFrontendTranslations::all($locale)
             + SupplierCatalogFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)
