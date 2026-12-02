@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\Quality\Http\Controllers\Area10DashboardController;
 use Modules\Quality\Http\Controllers\AuditController;
 use Modules\Quality\Http\Controllers\CapaController;
 use Modules\Quality\Http\Controllers\ComplaintController;
@@ -114,4 +115,6 @@ Route::prefix('api/v1/quality')
         Route::post('/procedures/{id}/reject', [ProcedureController::class, 'reject'])->name('procedures.reject');
         Route::post('/procedures/{id}/revise', [ProcedureController::class, 'revise'])->name('procedures.revise');
         Route::post('/procedures/{id}/obsolete', [ProcedureController::class, 'obsolete'])->name('procedures.obsolete');
+
+        Route::get('/area10/dashboard', [Area10DashboardController::class, 'show'])->name('area10.dashboard');
     });

@@ -15,6 +15,7 @@ use Database\Seeders\Translations\AgentCommissionsFrontendTranslations;
 use Database\Seeders\Translations\AiCognitiveFrontendTranslations;
 use Database\Seeders\Translations\AiForecastingFrontendTranslations;
 use Database\Seeders\Translations\AnalyticalAccountingFrontendTranslations;
+use Database\Seeders\Translations\Area10DashboardFrontendTranslations;
 use Database\Seeders\Translations\ArtisanalGelatoFrontendTranslations;
 use Database\Seeders\Translations\AttendanceFrontendTranslations;
 use Database\Seeders\Translations\AuditLedgerFrontendTranslations;
@@ -359,6 +360,7 @@ class FrontendTranslationSeeder extends Seeder
             + NutritionUiFrontendTranslations::all($locale)
             + QualityInspectionFrontendTranslations::all($locale)
             + QualityInspectionUiFrontendTranslations::all($locale)
+            + Area10DashboardFrontendTranslations::all($locale)
             + BankStatementImportCatalogTranslations::all($locale)
             + BankStatementImportUiFrontendTranslations::all($locale)
             + PublicAdministrationTranslations::all($locale)
