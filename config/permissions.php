@@ -951,6 +951,18 @@ return [
                 'write' => ['packaging_compliance.write', 'packaging_compliance.*'],
             ],
         ],
+        // Integrated QMS + CMMS (Mod 066, issue #199): inspection plans, inspections, NCR details, 8D reports, plant asset profiles, maintenance plans,
+        // condition monitoring and maintenance work orders. Every member reads; plant, quality and service staff write. Signing off an 8D closure and
+        // overriding an inspection disposition are reserved by the policy to owners, administrators and members granted quality_maintenance.approve.
+        'quality_maintenance' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin', 'production', 'technician', 'service_manager', 'operations_manager', 'member'],
+            'grants' => [
+                'read' => ['quality_maintenance.read', 'quality_maintenance.write', 'quality_maintenance.*'],
+                'write' => ['quality_maintenance.write', 'quality_maintenance.*'],
+                'approve' => ['quality_maintenance.approve', 'quality_maintenance.*'],
+            ],
+        ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
         // Finance and operations managers write; HR and members only read.
         'statistical_surveys' => [

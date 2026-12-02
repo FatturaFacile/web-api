@@ -89,6 +89,7 @@ return [
         'packaging_compliance' => env('FEATURE_MODULE_PACKAGING_COMPLIANCE'),
         'consignment_stock' => env('FEATURE_MODULE_CONSIGNMENT_STOCK'),
         'cmms' => env('FEATURE_MODULE_CMMS'),
+        'quality_maintenance' => env('FEATURE_MODULE_QUALITY_MAINTENANCE'),
         'multi_branch' => env('FEATURE_MODULE_MULTI_BRANCH'),
         'job_cost_allocation' => env('FEATURE_MODULE_JOB_COST_ALLOCATION'),
         'tax_payments' => env('FEATURE_MODULE_TAX_PAYMENTS'),

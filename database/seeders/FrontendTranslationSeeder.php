@@ -137,6 +137,8 @@ use Database\Seeders\Translations\PurchaseRequisitionFrontendTranslations;
 use Database\Seeders\Translations\QualityInspectionFrontendTranslations;
 use Database\Seeders\Translations\QualityInspectionUiFrontendTranslations;
 use Database\Seeders\Translations\QualityNcrFrontendTranslations;
+use Database\Seeders\Translations\QualityMaintenanceCatalogTranslations;
+use Database\Seeders\Translations\QualityMaintenanceUiFrontendTranslations;
 use Database\Seeders\Translations\ReceivablesFrontendTranslations;
 use Database\Seeders\Translations\ReleaseAuditFrontendTranslations;
 use Database\Seeders\Translations\ResourcePlanningFrontendTranslations;
@@ -383,6 +385,8 @@ class FrontendTranslationSeeder extends Seeder
             + TaxPaymentTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
+            + QualityMaintenanceCatalogTranslations::all($locale)
+            + QualityMaintenanceUiFrontendTranslations::all($locale)
             + SupplierCatalogFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)
             + WmsEnterpriseUiFrontendTranslations::all($locale)

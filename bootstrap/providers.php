@@ -131,6 +131,7 @@ use Modules\Projects\Providers\ProjectsServiceProvider;
 use Modules\PublicAdministration\Providers\PublicAdministrationServiceProvider;
 use Modules\Quality\Providers\QualityServiceProvider;
 use Modules\QualityInspection\Providers\QualityInspectionServiceProvider;
+use Modules\QualityMaintenance\Providers\QualityMaintenanceServiceProvider;
 use Modules\Quoting\Providers\QuotingServiceProvider;
 use Modules\Rebates\Providers\RebatesServiceProvider;
 use Modules\ResourcePlanning\Providers\ResourcePlanningServiceProvider;
@@ -344,4 +345,5 @@ return [
     ScrapMetalTradingServiceProvider::class,
     MultiCountryTaxEngineServiceProvider::class,
     PrivateSchoolManagementServiceProvider::class,
+    QualityMaintenanceServiceProvider::class,
 ];

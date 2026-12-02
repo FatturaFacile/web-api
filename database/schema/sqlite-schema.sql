@@ -74811,6 +74811,503 @@ CREATE INDEX "qi_certificates_tenant_id_delivery_note_id_index" on "qi_certifica
   "delivery_note_id"
 );
 
+CREATE TABLE "qmc_inspection_plans"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "revision" integer not null default '1',
+  "status" varchar not null default 'draft',
+  "scope" varchar not null,
+  "item_id" varchar,
+  "item_category" varchar,
+  "production_order_id" varchar,
+  "production_order_reference" varchar,
+  "standards" text,
+  "sampling_method" varchar not null default 'full',
+  "aql_level" varchar,
+  "sample_size" integer,
+  "description" text,
+  "is_active" tinyint(1) not null default '1',
+  "previous_revision_id" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qmc_ip_code_rev_uq" on "qmc_inspection_plans"(
+  "tenant_id",
+  "code",
+  "revision"
+);
+CREATE INDEX "qmc_ip_status_idx" on "qmc_inspection_plans"(
+  "tenant_id",
+  "status",
+  "scope"
+);
+CREATE INDEX "qmc_ip_item_idx" on "qmc_inspection_plans"(
+  "tenant_id",
+  "item_id"
+);
+CREATE TABLE "qmc_inspection_plan_items"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plan_id" varchar not null,
+  "characteristic_code" varchar not null,
+  "name" varchar not null,
+  "inspection_type" varchar not null,
+  "unit" varchar,
+  "nominal" numeric,
+  "lsl" numeric,
+  "usl" numeric,
+  "warning_margin_pct" numeric not null default '10',
+  "severity" varchar not null default 'minor',
+  "instrument_type" varchar,
+  "is_mandatory" tinyint(1) not null default '1',
+  "sort_order" integer not null default '0',
+  "max_defects" integer,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plan_id") references "qmc_inspection_plans"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qmc_ipi_plan_char_uq" on "qmc_inspection_plan_items"(
+  "plan_id",
+  "characteristic_code"
+);
+CREATE INDEX "qmc_ipi_plan_idx" on "qmc_inspection_plan_items"(
+  "tenant_id",
+  "plan_id"
+);
+CREATE TABLE "qmc_inspections"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "plan_id" varchar not null,
+  "plan_revision" integer not null default '1',
+  "type" varchar not null,
+  "status" varchar not null default 'pending',
+  "computed_status" varchar,
+  "lot_number" varchar,
+  "serial_number" varchar,
+  "reference_type" varchar,
+  "reference_id" varchar,
+  "reference_label" varchar,
+  "inspector_id" varchar,
+  "instrument_id" varchar,
+  "inspected_at" datetime,
+  "quantity_inspected" numeric,
+  "quantity_rejected" numeric not null default '0',
+  "disposition_notes" text,
+  "overridden_by" varchar,
+  "auto_ncr" tinyint(1) not null default '1',
+  "ncr_id" varchar,
+  "completed_at" datetime,
+  "completed_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plan_id") references "qmc_inspection_plans"("id") on delete restrict,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qmc_insp_number_uq" on "qmc_inspections"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "qmc_insp_status_idx" on "qmc_inspections"(
+  "tenant_id",
+  "status",
+  "type"
+);
+CREATE INDEX "qmc_insp_plan_idx" on "qmc_inspections"("tenant_id", "plan_id");
+CREATE INDEX "qmc_insp_lot_idx" on "qmc_inspections"(
+  "tenant_id",
+  "lot_number"
+);
+CREATE TABLE "qmc_inspection_results"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "inspection_id" varchar not null,
+  "plan_item_id" varchar,
+  "characteristic_code" varchar not null,
+  "name" varchar not null,
+  "inspection_type" varchar not null,
+  "unit" varchar,
+  "nominal" numeric,
+  "lsl" numeric,
+  "usl" numeric,
+  "warning_margin_pct" numeric not null default '10',
+  "severity" varchar not null default 'minor',
+  "is_mandatory" tinyint(1) not null default '1',
+  "max_defects" integer,
+  "sort_order" integer not null default '0',
+  "measured_value" numeric,
+  "defect_count" integer,
+  "qualitative_result" varchar,
+  "outcome" varchar,
+  "instrument_id" varchar,
+  "measured_at" datetime,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("inspection_id") references "qmc_inspections"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qmc_ir_insp_char_uq" on "qmc_inspection_results"(
+  "inspection_id",
+  "characteristic_code"
+);
+CREATE INDEX "qmc_ir_insp_idx" on "qmc_inspection_results"(
+  "tenant_id",
+  "inspection_id"
+);
+CREATE INDEX "qmc_ir_outcome_idx" on "qmc_inspection_results"(
+  "tenant_id",
+  "outcome"
+);
+CREATE TABLE "qmc_ncr_details"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "ncr_id" varchar not null,
+  "product_id" varchar,
+  "lot_number" varchar,
+  "quantity_affected" numeric not null default '0',
+  "quantity_defective" numeric not null default '0',
+  "defect_code" varchar,
+  "containment_disposition" varchar,
+  "containment_applied_at" datetime,
+  "estimated_cost" numeric not null default '0',
+  "actual_cost" numeric not null default '0',
+  "due_date" date,
+  "extended_status" varchar not null default 'open',
+  "inspection_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("ncr_id") references "qms_nonconformities"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qmc_ncrd_ncr_uq" on "qmc_ncr_details"("ncr_id");
+CREATE INDEX "qmc_ncrd_status_idx" on "qmc_ncr_details"(
+  "tenant_id",
+  "extended_status"
+);
+CREATE INDEX "qmc_ncrd_product_idx" on "qmc_ncr_details"(
+  "tenant_id",
+  "product_id"
+);
+CREATE INDEX "qmc_ncrd_due_idx" on "qmc_ncr_details"("tenant_id", "due_date");
+CREATE TABLE "qmc_eight_d_reports"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "number" varchar not null,
+  "title" varchar not null,
+  "origin" varchar not null default 'ncr',
+  "kind" varchar not null default 'corrective',
+  "current_discipline" integer not null default '1',
+  "status" varchar not null default 'open',
+  "leader_id" varchar,
+  "target_date" date,
+  "d1_team" text,
+  "d2_problem" text,
+  "d3_containment" text,
+  "d4_root_cause" text,
+  "d5_notes" text,
+  "d6_notes" text,
+  "d7_prevention" text,
+  "d8_closure" text,
+  "effectiveness_verified_at" datetime,
+  "effectiveness_result" varchar,
+  "effectiveness_notes" text,
+  "opened_by" varchar,
+  "closed_at" datetime,
+  "cancelled_at" datetime,
+  "cancel_reason" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qmc_8d_number_uq" on "qmc_eight_d_reports"(
+  "tenant_id",
+  "number"
+);
+CREATE INDEX "qmc_8d_status_idx" on "qmc_eight_d_reports"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "qmc_8d_target_idx" on "qmc_eight_d_reports"(
+  "tenant_id",
+  "target_date"
+);
+CREATE INDEX "qmc_8d_leader_idx" on "qmc_eight_d_reports"(
+  "tenant_id",
+  "leader_id"
+);
+CREATE TABLE "qmc_eight_d_actions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "eight_d_id" varchar not null,
+  "discipline" integer not null,
+  "type" varchar not null,
+  "title" varchar not null,
+  "description" text,
+  "assignee_id" varchar,
+  "target_date" date,
+  "completed_at" datetime,
+  "evidence_document_id" varchar,
+  "evidence_notes" text,
+  "status" varchar not null default 'open',
+  "capa_action_id" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("eight_d_id") references "qmc_eight_d_reports"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "qmc_8da_report_idx" on "qmc_eight_d_actions"(
+  "tenant_id",
+  "eight_d_id"
+);
+CREATE INDEX "qmc_8da_status_idx" on "qmc_eight_d_actions"(
+  "tenant_id",
+  "status",
+  "target_date"
+);
+CREATE INDEX "qmc_8da_capa_idx" on "qmc_eight_d_actions"(
+  "tenant_id",
+  "capa_action_id"
+);
+CREATE TABLE "qmc_eight_d_ncr"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "eight_d_id" varchar not null,
+  "ncr_id" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("eight_d_id") references "qmc_eight_d_reports"("id") on delete cascade,
+  foreign key("ncr_id") references "qms_nonconformities"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qmc_8dn_pair_uq" on "qmc_eight_d_ncr"(
+  "eight_d_id",
+  "ncr_id"
+);
+CREATE INDEX "qmc_8dn_ncr_idx" on "qmc_eight_d_ncr"("tenant_id", "ncr_id");
+CREATE TABLE "qmc_plant_asset_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "asset_id" varchar not null,
+  "criticality" varchar not null default 'medium',
+  "operational_status" varchar not null default 'operational',
+  "node_type" varchar not null default 'machine',
+  "manufacturer" varchar,
+  "model" varchar,
+  "operating_hours" numeric not null default '0',
+  "cycle_count" integer not null default '0',
+  "hours_meter_code" varchar not null default 'hours',
+  "spare_parts" text,
+  "technical_specs" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("asset_id") references "eam_fixed_assets"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qmc_pap_asset_uq" on "qmc_plant_asset_profiles"(
+  "asset_id"
+);
+CREATE INDEX "qmc_pap_crit_idx" on "qmc_plant_asset_profiles"(
+  "tenant_id",
+  "criticality"
+);
+CREATE INDEX "qmc_pap_status_idx" on "qmc_plant_asset_profiles"(
+  "tenant_id",
+  "operational_status"
+);
+CREATE TABLE "qmc_plan_extensions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plan_id" varchar not null,
+  "recurrence_unit" varchar not null default 'monthly',
+  "recurrence_interval" integer not null default '1',
+  "safety_instructions" text,
+  "loto_required" tinyint(1) not null default '0',
+  "required_skills" text,
+  "strategy" varchar not null default 'preventive',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("plan_id") references "eam_maintenance_plans"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qmc_pe_plan_uq" on "qmc_plan_extensions"("plan_id");
+CREATE INDEX "qmc_pe_strategy_idx" on "qmc_plan_extensions"(
+  "tenant_id",
+  "strategy"
+);
+CREATE TABLE "qmc_condition_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "asset_id" varchar not null,
+  "name" varchar not null,
+  "parameter_code" varchar not null,
+  "unit" varchar,
+  "direction" varchar not null,
+  "warning_threshold" numeric not null,
+  "critical_threshold" numeric not null,
+  "plan_id" varchar,
+  "auto_work_order" tinyint(1) not null default '0',
+  "cooldown_hours" integer not null default '24',
+  "is_active" tinyint(1) not null default '1',
+  "last_triggered_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("asset_id") references "eam_fixed_assets"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "qmc_cr_asset_idx" on "qmc_condition_rules"(
+  "tenant_id",
+  "asset_id"
+);
+CREATE INDEX "qmc_cr_active_idx" on "qmc_condition_rules"(
+  "tenant_id",
+  "is_active"
+);
+CREATE TABLE "qmc_condition_readings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "asset_id" varchar not null,
+  "rule_id" varchar not null,
+  "value" numeric not null,
+  "read_at" datetime not null,
+  "status" varchar not null default 'normal',
+  "work_order_id" varchar,
+  "source" varchar not null default 'manual',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("asset_id") references "eam_fixed_assets"("id") on delete cascade,
+  foreign key("rule_id") references "qmc_condition_rules"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "qmc_crd_asset_idx" on "qmc_condition_readings"(
+  "tenant_id",
+  "asset_id",
+  "read_at"
+);
+CREATE INDEX "qmc_crd_rule_idx" on "qmc_condition_readings"(
+  "tenant_id",
+  "rule_id",
+  "read_at"
+);
+CREATE INDEX "qmc_crd_status_idx" on "qmc_condition_readings"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "qmc_work_order_details"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "work_order_id" varchar not null,
+  "title" varchar,
+  "kind" varchar not null default 'corrective',
+  "extended_status" varchar not null default 'scheduled',
+  "failure_code" varchar,
+  "symptom" text,
+  "cause" text,
+  "remedy" text,
+  "ncr_id" varchar,
+  "condition_rule_id" varchar,
+  "stops_asset" tinyint(1) not null default '0',
+  "manual_downtime_minutes" integer not null default '0',
+  "waiting_parts_since" datetime,
+  "verified_by" varchar,
+  "verified_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("work_order_id") references "eam_maintenance_work_orders"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qmc_wod_wo_uq" on "qmc_work_order_details"(
+  "work_order_id"
+);
+CREATE INDEX "qmc_wod_kind_idx" on "qmc_work_order_details"(
+  "tenant_id",
+  "kind",
+  "extended_status"
+);
+CREATE INDEX "qmc_wod_rule_idx" on "qmc_work_order_details"(
+  "tenant_id",
+  "condition_rule_id"
+);
+CREATE INDEX "qmc_wod_ncr_idx" on "qmc_work_order_details"(
+  "tenant_id",
+  "ncr_id"
+);
+CREATE TABLE "qmc_work_order_tasks"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "work_order_id" varchar not null,
+  "title" varchar not null,
+  "is_required" tinyint(1) not null default '1',
+  "is_done" tinyint(1) not null default '0',
+  "done_by" varchar,
+  "done_at" datetime,
+  "notes" text,
+  "sort_order" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("work_order_id") references "eam_maintenance_work_orders"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "qmc_wot_wo_idx" on "qmc_work_order_tasks"(
+  "tenant_id",
+  "work_order_id"
+);
+CREATE TABLE "qmc_work_order_technicians"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "work_order_id" varchar not null,
+  "user_id" varchar not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("work_order_id") references "eam_maintenance_work_orders"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "qmc_wotech_pair_uq" on "qmc_work_order_technicians"(
+  "work_order_id",
+  "user_id"
+);
+CREATE INDEX "qmc_wotech_user_idx" on "qmc_work_order_technicians"(
+  "tenant_id",
+  "user_id"
+);
+
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -75383,3 +75880,4 @@ INSERT INTO migrations VALUES(570,'2028_02_07_000100_create_job_cost_allocation_
 INSERT INTO migrations VALUES(571,'2028_02_08_100000_extend_quality_ncr_capa_rca_evidence',8);
 INSERT INTO migrations VALUES(572,'2028_01_27_000100_extend_attendance_tracking_issue10_timbrature',9);
 INSERT INTO migrations VALUES(573,'2028_02_08_000100_create_quality_inspection_mod066_tables',10);
+INSERT INTO migrations VALUES(574,'2028_02_09_000100_create_quality_maintenance_mod066_tables',11);

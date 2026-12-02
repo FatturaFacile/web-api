@@ -213,6 +213,8 @@ class DatabaseSeeder extends Seeder
             AdrUnCatalogSeeder::class,
             PackagingComplianceTranslationsSeeder::class,
             PackagingTariffSeeder::class,
+            QualityMaintenanceTranslationsSeeder::class,
+            QualityMaintenanceDemoSeeder::class,
             ConsignmentStockTranslationsSeeder::class,
             CmmsTranslationsSeeder::class,
             MultiBranchTranslationsSeeder::class,
