@@ -18,7 +18,9 @@ arch('the quality inspection enums are enums')
 arch('the quality inspection models are final enterprise models')
     ->expect('Modules\QualityInspection\Models')
     ->toBeFinal()
-    ->toExtend('Enterprise\Foundation\Models\BaseEnterpriseModel');
+    ->toExtend('Enterprise\Foundation\Models\BaseEnterpriseModel')
+    // the 8D/NCR link is a plain Pivot (UUID key), not a tenant-owned model: the tenant lives on both parents
+    ->ignoring('Modules\QualityInspection\Models\QiEightDNcrLink');
 
 arch('the quality inspection requests and resources are final')
     ->expect(['Modules\QualityInspection\Http\Resources'])

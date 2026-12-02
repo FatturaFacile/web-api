@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Services\Tenancy\TenantContext;
 use Illuminate\Database\Seeder;
 use Modules\MultiCountryTaxEngine\Models\TaxJurisdiction;
 use Modules\MultiCountryTaxEngine\Models\TaxRateVersion;
@@ -13,9 +14,12 @@ final class MultiCountryTaxEngineSeeder extends Seeder
 {
     public function run(): void
     {
-        $jurisdictions = $this->seedJurisdictions();
-        $this->seedRateVersions($jurisdictions);
-        $this->seedRuleMatrices();
+        // The catalogue is shared by every tenant: its rows are global (tenant_id null).
+        app(TenantContext::class)->runAsGlobal(function (): void {
+            $jurisdictions = $this->seedJurisdictions();
+            $this->seedRateVersions($jurisdictions);
+            $this->seedRuleMatrices();
+        });
     }
 
     /**

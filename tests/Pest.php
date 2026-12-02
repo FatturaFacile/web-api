@@ -207,6 +207,6 @@ function tfrOrder(string $tenantId, string $customerId, string $productId, float
 |
 */
 
-pest()->afterEach(static function (): void {
+pest()->afterEach(function (): void {
     gc_collect_cycles();
 })->in('Architecture');

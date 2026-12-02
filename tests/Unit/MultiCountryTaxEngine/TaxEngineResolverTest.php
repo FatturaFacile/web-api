@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Services\Tenancy\TenantContext;
 use Database\Seeders\MultiCountryTaxEngineSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\MultiCountryTaxEngine\Services\PeppolEn16931GeneratorService;
@@ -11,6 +12,8 @@ uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
     $this->seed(MultiCountryTaxEngineSeeder::class);
+    // the VIES validation log is tenant-owned: resolve inside a tenant while the seeded catalogue stays global
+    app(TenantContext::class)->setTenant(tfrTenant()['tenant']);
 });
 
 it('resolves Swiss MWST historical rate 7.7% in 2023 and 8.1% in 2024+ by supply date', function (): void {
