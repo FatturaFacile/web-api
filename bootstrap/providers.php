@@ -29,6 +29,7 @@ use Modules\Budgeting\Providers\BudgetingServiceProvider;
 use Modules\BusinessIntelligence\Providers\BusinessIntelligenceServiceProvider;
 use Modules\CertifiedMailNlpGateway\Providers\CertifiedMailNlpGatewayServiceProvider;
 use Modules\Childcare\Providers\ChildcareServiceProvider;
+use Modules\Cmms\Providers\CmmsServiceProvider;
 use Modules\Collaboration\Providers\CollaborationServiceProvider;
 use Modules\Communication\Providers\CommunicationServiceProvider;
 use Modules\Configurator\Providers\ConfiguratorServiceProvider;
@@ -66,7 +67,6 @@ use Modules\EquineVertical\Providers\EquineVerticalServiceProvider;
 use Modules\Esterometro\Providers\EsterometroServiceProvider;
 use Modules\Events\Providers\EventsServiceProvider;
 use Modules\ExpenseManagement\Providers\ExpenseManagementServiceProvider;
-use Modules\ProjectPortfolio\Providers\ProjectPortfolioServiceProvider;
 use Modules\EyewearManufacturing\Providers\EyewearManufacturingServiceProvider;
 use Modules\Facility\Providers\FacilityServiceProvider;
 use Modules\FiduciaryPortal\Providers\FiduciaryPortalServiceProvider;
@@ -126,6 +126,7 @@ use Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProv
 use Modules\PrivateSecurityVigilance\Providers\PrivateSecurityVigilanceServiceProvider;
 use Modules\Procurement\Providers\ProcurementServiceProvider;
 use Modules\ProductCatalog\Providers\ProductCatalogServiceProvider;
+use Modules\ProjectPortfolio\Providers\ProjectPortfolioServiceProvider;
 use Modules\Projects\Providers\ProjectsServiceProvider;
 use Modules\PublicAdministration\Providers\PublicAdministrationServiceProvider;
 use Modules\Quality\Providers\QualityServiceProvider;
@@ -308,6 +309,7 @@ return [
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
     UniversalBankStatementImporterServiceProvider::class,
+    CmmsServiceProvider::class,
     PublicAdministrationServiceProvider::class,
     InternationalTaxEngineServiceProvider::class,
     CertifiedMailNlpGatewayServiceProvider::class,
