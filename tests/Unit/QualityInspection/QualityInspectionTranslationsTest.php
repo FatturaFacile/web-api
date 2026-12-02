@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Database\Seeders\Translations\QualityInspectionFrontendTranslations;
+use Database\Seeders\Translations\QualityInspectionUiFrontendTranslations;
 use Modules\QualityInspection\Domain\Enums\ActionKind;
 use Modules\QualityInspection\Domain\Enums\ActionStatus;
 use Modules\QualityInspection\Domain\Enums\CheckType;
@@ -74,6 +75,22 @@ test('the navigation, the page titles and the certificate texts exist in the fou
     }
 
     foreach (QualityInspectionFrontendTranslations::definitions() as $key => $tuple) {
+        expect(count(array_filter($tuple, static fn (string $text): bool => trim($text) !== '')))->toBe(4, $key);
+    }
+});
+
+test('the screen texts have the same keys in the four languages and never repeat a key of the enumeration texts', function (): void {
+    $reference = array_keys(QualityInspectionUiFrontendTranslations::all('en'));
+
+    expect($reference)->not->toBeEmpty();
+
+    foreach (['it', 'de', 'fr'] as $locale) {
+        expect(array_keys(QualityInspectionUiFrontendTranslations::all($locale)))->toBe($reference);
+    }
+
+    expect(array_intersect($reference, array_keys(QualityInspectionFrontendTranslations::all('en'))))->toBe([]);
+
+    foreach (QualityInspectionUiFrontendTranslations::definitions() as $key => $tuple) {
         expect(count(array_filter($tuple, static fn (string $text): bool => trim($text) !== '')))->toBe(4, $key);
     }
 });
