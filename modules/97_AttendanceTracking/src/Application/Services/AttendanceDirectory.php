@@ -40,6 +40,16 @@ final class AttendanceDirectory
     }
 
     /**
+     * The id of the employee record of a user, or null for a user without one (an administrator who is not on the payroll).
+     */
+    public function employeeIdOfUserOrNull(User $user): ?string
+    {
+        $id = Employee::query()->where('user_id', (string) $user->getKey())->value('id');
+
+        return $id === null ? null : (string) $id;
+    }
+
+    /**
      * @throws AttendanceException employee_not_found
      */
     public function employee(string $employeeId): Employee

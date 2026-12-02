@@ -10,6 +10,8 @@ use Modules\AttendanceTracking\Http\Controllers\AuditLogController;
 use Modules\AttendanceTracking\Http\Controllers\ClockController;
 use Modules\AttendanceTracking\Http\Controllers\CorrectionController;
 use Modules\AttendanceTracking\Http\Controllers\GeofenceSiteController;
+use Modules\AttendanceTracking\Http\Controllers\ManualEntryController;
+use Modules\AttendanceTracking\Http\Controllers\PresenceController;
 use Modules\AttendanceTracking\Http\Controllers\ProfileController;
 use Modules\AttendanceTracking\Http\Controllers\TerminalController;
 use Modules\AttendanceTracking\Http\Controllers\TimesheetController;
@@ -47,6 +49,8 @@ Route::prefix('api/v1/attendance')->middleware(['api', 'auth:sanctum', 'tenant',
     Route::middleware('module.access:attendance')->group(function (): void {
         Route::put('settings', [AttendanceSettingController::class, 'update'])->name('attendance.settings.update');
         Route::get('approvals', [ApprovalController::class, 'index'])->name('attendance.approvals');
+        Route::get('presence', [PresenceController::class, 'index'])->name('attendance.presence');
+        Route::post('manual-entry', [ManualEntryController::class, 'store'])->name('attendance.manual-entry');
         Route::post('corrections/{id}/approve', [CorrectionController::class, 'approve'])->whereUuid('id')->name('attendance.corrections.approve');
         Route::post('corrections/{id}/reject', [CorrectionController::class, 'reject'])->whereUuid('id')->name('attendance.corrections.reject');
         Route::post('timesheets/monthly-close', [TimesheetController::class, 'monthlyClose'])->name('attendance.timesheets.monthly-close');
