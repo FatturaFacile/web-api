@@ -893,6 +893,15 @@ return [
                 'write' => ['consignment_stock.write', 'consignment_stock.*'],
             ],
         ],
+        // CMMS (Issue #202): asset registry, preventive plans, work orders, spare parts. Every member reads; operations, service and the technicians write.
+        'cmms' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin', 'operations_manager', 'service_manager', 'technician'],
+            'grants' => [
+                'read' => ['cmms.read', 'cmms.write', 'cmms.*'],
+                'write' => ['cmms.write', 'cmms.*'],
+            ],
+        ],
         // Multi-branch (Mod 185): branches / local units, sectional sequences, geographic price lists and separate VAT activities (Art. 36 DPR 633/72). Every member
         // reads (the branch selector needs the list of the branches); owners, admins and accountants write, the assignment of the users included.
         'multi_branch' => [

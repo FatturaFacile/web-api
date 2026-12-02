@@ -27,6 +27,7 @@ use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
 use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
 use Database\Seeders\Translations\ClmContractsFrontendTranslations;
+use Database\Seeders\Translations\CmmsTranslations;
 use Database\Seeders\Translations\ConsignmentStockTranslations;
 use Database\Seeders\Translations\CopilotFrontendTranslations;
 use Database\Seeders\Translations\CorporateConventionsFrontendTranslations;
@@ -370,6 +371,7 @@ class FrontendTranslationSeeder extends Seeder
             + PackagingComplianceTranslations::all($locale)
             + PackagingComplianceUiFrontendTranslations::all($locale)
             + ConsignmentStockTranslations::all($locale)
+            + CmmsTranslations::all($locale)
             + MultiBranchTranslations::all($locale)
             + JobCostAllocationTranslations::all($locale)
             + TaxPaymentTranslations::all($locale)

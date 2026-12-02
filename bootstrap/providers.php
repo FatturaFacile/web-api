@@ -29,6 +29,7 @@ use Modules\Budgeting\Providers\BudgetingServiceProvider;
 use Modules\BusinessIntelligence\Providers\BusinessIntelligenceServiceProvider;
 use Modules\CertifiedMailNlpGateway\Providers\CertifiedMailNlpGatewayServiceProvider;
 use Modules\Childcare\Providers\ChildcareServiceProvider;
+use Modules\Cmms\Providers\CmmsServiceProvider;
 use Modules\Collaboration\Providers\CollaborationServiceProvider;
 use Modules\Communication\Providers\CommunicationServiceProvider;
 use Modules\Configurator\Providers\ConfiguratorServiceProvider;
@@ -308,6 +309,7 @@ return [
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
     UniversalBankStatementImporterServiceProvider::class,
+    CmmsServiceProvider::class,
     PublicAdministrationServiceProvider::class,
     InternationalTaxEngineServiceProvider::class,
     CertifiedMailNlpGatewayServiceProvider::class,

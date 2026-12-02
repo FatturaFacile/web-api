@@ -213,6 +213,7 @@ class DatabaseSeeder extends Seeder
             PackagingComplianceTranslationsSeeder::class,
             PackagingTariffSeeder::class,
             ConsignmentStockTranslationsSeeder::class,
+            CmmsTranslationsSeeder::class,
             MultiBranchTranslationsSeeder::class,
             ConsignmentStockReferenceSeeder::class,
             JobCostAllocationTranslationsSeeder::class,
