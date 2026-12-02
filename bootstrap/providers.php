@@ -108,6 +108,7 @@ use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
 use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
 use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
+use Modules\CorporateInsurance\Providers\CorporateInsuranceServiceProvider;
 use Modules\FxHedgingTreasury\Providers\FxHedgingTreasuryServiceProvider;
 use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
@@ -315,6 +316,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    CorporateInsuranceServiceProvider::class,
     QualityInspectionServiceProvider::class,
     UniversalBankStatementImporterServiceProvider::class,
     CmmsServiceProvider::class,

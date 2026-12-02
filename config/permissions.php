@@ -821,6 +821,16 @@ return [
                 'write' => ['collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
             ],
         ],
+        // Corporate insurance and claims (Mod 225): policy register, insured assets, premium competence plan, year-end premium adjustment and claim
+        // dossiers. Finance roles work the whole module; the read-only roles consult it.
+        'corporate_insurance' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['corporate_insurance.read', 'corporate_insurance.write', 'corporate_insurance.*'],
+                'write' => ['corporate_insurance.write', 'corporate_insurance.*'],
+            ],
+        ],
         // Debt, leasing and bank guarantees (Mod 147): loans and mortgages, leases (OIC 12 / IFRS 16 / FER 13), guarantees and the net financial position.
         'debt_and_leasing' => [
             'read' => $financeReaders,
