@@ -821,6 +821,35 @@ return [
                 'write' => ['collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
             ],
         ],
+        // Corporate insurance and claims (Mod 225): policy register, insured assets, premium competence plan, year-end premium adjustment and claim
+        // dossiers. Finance roles work the whole module; the read-only roles consult it.
+        'corporate_insurance' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['corporate_insurance.read', 'corporate_insurance.write', 'corporate_insurance.*'],
+                'write' => ['corporate_insurance.write', 'corporate_insurance.*'],
+            ],
+        ],
+        // Debt, leasing and bank guarantees (Mod 147): loans and mortgages, leases (OIC 12 / IFRS 16 / FER 13), guarantees and the net financial position.
+        'debt_and_leasing' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['debt_and_leasing.read', 'debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+                'write' => ['debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+            ],
+        ],
+        // Strategic financial planning (Mod 228): multi-year three statement plans, scenarios, stress tests and covenant / Art. 2086 c.c. / Art. 725 CO monitoring.
+        // Finance roles work the whole module; the read-only roles consult it.
+        'strategic_financial_planning' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['strategic_financial_planning.read', 'strategic_financial_planning.write', 'strategic_financial_planning.*', 'treasury.*'],
+                'write' => ['strategic_financial_planning.write', 'strategic_financial_planning.*', 'treasury.*'],
+            ],
+        ],
         // Advanced industrial cost accounting (Mod 148): controllers and finance run the BAB allocation, the ABC costing and the inventory valuation;
         // production and operations managers read the results and maintain the drivers.
         'industrial_costing' => [

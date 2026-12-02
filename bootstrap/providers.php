@@ -54,6 +54,7 @@ use Modules\DangerousGoods\Providers\DangerousGoodsServiceProvider;
 use Modules\DataExport\Providers\DataExportServiceProvider;
 use Modules\DataMigration\Providers\DataMigrationServiceProvider;
 use Modules\DataResidency\Providers\DataResidencyServiceProvider;
+use Modules\DebtAndLeasing\Providers\DebtAndLeasingServiceProvider;
 use Modules\DebtCollection\Providers\DebtCollectionServiceProvider;
 use Modules\DigitalPreservation\Providers\DigitalPreservationServiceProvider;
 use Modules\Distribution\Providers\DistributionServiceProvider;
@@ -108,6 +109,8 @@ use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
 use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
 use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
+use Modules\CorporateInsurance\Providers\CorporateInsuranceServiceProvider;
+use Modules\FxHedgingTreasury\Providers\FxHedgingTreasuryServiceProvider;
 use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
@@ -149,6 +152,7 @@ use Modules\SoftwareMspOperations\Providers\SoftwareMspOperationsServiceProvider
 use Modules\SolarOm\Providers\SolarOmServiceProvider;
 use Modules\StatisticalSurveys\Providers\StatisticalSurveysServiceProvider;
 use Modules\StatutoryFinancials\Providers\StatutoryFinancialsServiceProvider;
+use Modules\StrategicFinancialPlanning\Providers\StrategicFinancialPlanningServiceProvider;
 use Modules\Subcontracting\Providers\SubcontractingServiceProvider;
 use Modules\SubscriptionBilling\Providers\SubscriptionBillingServiceProvider;
 use Modules\SupplierCatalog\Providers\SupplierCatalogServiceProvider;
@@ -314,6 +318,7 @@ return [
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
     IndustrialCostAccountingServiceProvider::class,
+    CorporateInsuranceServiceProvider::class,
     QualityInspectionServiceProvider::class,
     UniversalBankStatementImporterServiceProvider::class,
     CmmsServiceProvider::class,
@@ -337,6 +342,9 @@ return [
     DynamicMultiCurrencyPricingServiceProvider::class,
     CollectionRemittancesServiceProvider::class,
     TransferPricingServiceProvider::class,
+    DebtAndLeasingServiceProvider::class,
+    FxHedgingTreasuryServiceProvider::class,
+    StrategicFinancialPlanningServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

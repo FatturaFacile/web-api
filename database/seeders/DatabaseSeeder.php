@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             AgentCommissionsReferenceSeeder::class,
             ForeignVatRefundReferenceSeeder::class,
             DebtCollectionReferenceSeeder::class,
+            DebtAndLeasingReferenceSeeder::class,
             ExpenseManagementReferenceSeeder::class,
             WorkflowApprovalEngineSeeder::class,
             ExpenseManagementDemoSeeder::class,
@@ -105,6 +106,7 @@ class DatabaseSeeder extends Seeder
             ProcurementLookupSeeder::class,
             ExpenseLookupSeeder::class,
             ProcurementDemoDataSeeder::class,
+            DebtAndLeasingDemoSeeder::class,
             InvoiceMatchingDemoSeeder::class,
 
             PaymentSeeder::class,
@@ -226,6 +228,7 @@ class DatabaseSeeder extends Seeder
             TaxPaymentTranslationsSeeder::class,
             TaxPaymentComplianceReferenceSeeder::class,
             DefaultRoundingProfilesSeeder::class,
+            FxHedgingReferenceDataSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
             IndustrialCostDriverSeeder::class,
             ClmClauseTemplateSeeder::class,
