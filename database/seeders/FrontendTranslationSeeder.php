@@ -80,6 +80,8 @@ use Database\Seeders\Translations\GdoTradeTermsFrontendTranslations;
 use Database\Seeders\Translations\GeneralLedgerLocalizationFrontendTranslations;
 use Database\Seeders\Translations\GeneralLedgerPrimaNotaFrontendTranslations;
 use Database\Seeders\Translations\GermanFrontendTranslations;
+use Database\Seeders\Translations\GrantsCatalogTranslations;
+use Database\Seeders\Translations\GrantsUiFrontendTranslations;
 use Database\Seeders\Translations\GreenCareFrontendTranslations;
 use Database\Seeders\Translations\HcmDossierFrontendTranslations;
 use Database\Seeders\Translations\HelpdeskSlaFrontendTranslations;
@@ -413,6 +415,8 @@ class FrontendTranslationSeeder extends Seeder
             + JobCostAllocationTranslations::all($locale)
             + TaxPaymentTranslations::all($locale)
             + FxHedgingTreasuryFrontendTranslations::all($locale)
+            + GrantsCatalogTranslations::all($locale)
+            + GrantsUiFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + QualityMaintenanceCatalogTranslations::all($locale)

@@ -178,6 +178,7 @@
             "Modules\\DebtAndLeasing\\": "modules/106_DebtAndLeasing/src/",
             "Modules\\FxHedgingTreasury\\": "modules/106_FxHedgingTreasury/src/",
             "Modules\\StrategicFinancialPlanning\\": "modules/106_StrategicFinancialPlanning/src/",
+            "Modules\\GrantsInnovation\\": "modules/108_GrantsInnovation/src/",
             "Modules\\SwissVat\\": "modules/75_SwissVat/src/",
             "Modules\\LeaveManagement\\": "modules/76_LeaveManagement/src/",
             "Modules\\MarketingAutomation\\": "modules/77_MarketingAutomation/src/",

@@ -237,6 +237,8 @@ class DatabaseSeeder extends Seeder
             TaxPaymentComplianceReferenceSeeder::class,
             DefaultRoundingProfilesSeeder::class,
             FxHedgingReferenceDataSeeder::class,
+            GrantsDictionarySeeder::class,
+            GrantsReferenceDataSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
             IndustrialCostDriverSeeder::class,
             ClmClauseTemplateSeeder::class,
