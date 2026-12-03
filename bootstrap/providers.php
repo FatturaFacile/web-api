@@ -25,7 +25,6 @@ use Modules\Associations\Providers\AssociationsServiceProvider;
 use Modules\AttendanceTracking\Providers\AttendanceTrackingServiceProvider;
 use Modules\Beekeeping\Providers\BeekeepingServiceProvider;
 use Modules\BillsPortfolio\Providers\BillsPortfolioServiceProvider;
-use Modules\IndustrialEam\Providers\IndustrialEamServiceProvider;
 use Modules\BondedWarehouses\Providers\BondedWarehousesServiceProvider;
 use Modules\Budgeting\Providers\BudgetingServiceProvider;
 use Modules\BusinessIntelligence\Providers\BusinessIntelligenceServiceProvider;
@@ -92,9 +91,11 @@ use Modules\Hospitality\Providers\HospitalityServiceProvider;
 use Modules\Hse\Providers\HseServiceProvider;
 use Modules\HumanResources\Providers\HumanResourcesServiceProvider;
 use Modules\IndustrialCostAccounting\Providers\IndustrialCostAccountingServiceProvider;
+use Modules\IndustrialEam\Providers\IndustrialEamServiceProvider;
 use Modules\IndustrialIot\Providers\IndustrialIotServiceProvider;
 use Modules\IndustrialLaundry\Providers\IndustrialLaundryServiceProvider;
 use Modules\Integrations\Providers\IntegrationsServiceProvider;
+use Modules\IntellectualProperty\Providers\IntellectualPropertyServiceProvider;
 use Modules\Intercompany\Providers\IntercompanyServiceProvider;
 use Modules\InternationalTaxEngine\Providers\InternationalTaxEngineServiceProvider;
 use Modules\Intrastat\Providers\IntrastatServiceProvider;
@@ -324,6 +325,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    IntellectualPropertyServiceProvider::class,
     IndustrialCostAccountingServiceProvider::class,
     ManufacturingCostingServiceProvider::class,
     GroupConsolidationServiceProvider::class,
