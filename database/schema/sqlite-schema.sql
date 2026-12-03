@@ -67487,6 +67487,7 @@ CREATE TABLE "grants_innovation_projects"(
   "in_kind_contribution_budget" numeric not null default '0',
   "double_dipping_strict_lock" tinyint(1) not null default '1',
   "status" varchar not null default 'draft',
+  "project_manager_user_id" varchar,
   "created_by" varchar,
   "created_at" datetime,
   "updated_at" datetime,
@@ -83158,3 +83159,4 @@ INSERT INTO migrations VALUES(617,'2028_10_01_000100_create_print_designer_mod14
 INSERT INTO migrations VALUES(618,'2028_09_25_000100_create_plugin_marketplace_mod106_tables',4);
 INSERT INTO migrations VALUES(619,'2028_10_01_000100_create_omnichannel_messaging_mod143_tables',4);
 INSERT INTO migrations VALUES(620,'2028_09_25_000100_add_measurement_uncertainty_to_qms_calibrations',5);
+INSERT INTO migrations VALUES(621,'2028_10_02_000100_add_project_manager_to_grants_projects',5);

@@ -108,7 +108,7 @@ test('the dictionary serves the texts and the catalogues of the module', functio
     expect($response->json('data.locale'))->toBe('en')
         ->and($texts['GRANTS.V.PROJECT_TYPE.Innosuisse_CH'])->toBe('Innosuisse project (CH)')
         ->and($texts['GRANTS.ERR.f24_locked'])->toContain('F24 quota locked')
-        ->and(collect($catalogs['innosuisse_caps'])->pluck('value', 'code')->all())->toBe(['senior_researcher' => 140.0, 'researcher' => 110.0, 'engineer' => 100.0, 'technician' => 80.0, 'project_manager' => 120.0])
+        ->and(collect($catalogs['innosuisse_caps'])->pluck('value', 'code')->all())->toBe(['senior_researcher' => 140, 'researcher' => 110, 'engineer' => 100, 'technician' => 80, 'project_manager' => 120])
         ->and(collect($catalogs['f24_tax_codes'])->pluck('code')->all())->toBe(['7072', '6936', '6938'])
         ->and(collect($catalogs['academic_partners'])->pluck('code')->all())->toBe(['ETH', 'EPFL', 'SUPSI', 'ZHAW'])
         ->and(collect($catalogs['project_types'])->firstWhere('code', 'Transition50_IT'))->toMatchArray(['requires_cup' => true, 'f24_tax_code' => '7072', 'installments' => 5])

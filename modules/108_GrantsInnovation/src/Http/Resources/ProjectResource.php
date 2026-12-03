@@ -36,6 +36,7 @@ final class ProjectResource extends JsonResource
             'cash_contribution_budget' => is_numeric($this->cash_contribution_budget) ? (float) $this->cash_contribution_budget : null,
             'in_kind_contribution_budget' => is_numeric($this->in_kind_contribution_budget) ? (float) $this->in_kind_contribution_budget : null,
             'double_dipping_strict_lock' => $this->double_dipping_strict_lock,
+            'project_manager_user_id' => $this->project_manager_user_id,
             'status' => $this->status->value,
             'created_at' => $this->created_at?->toIso8601String(),
         ];

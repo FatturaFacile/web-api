@@ -173,3 +173,26 @@ function grTimesheetPayload(string $projectId, string $employeeId, array $overri
         'worked_hours' => 160, 'gross_salary' => 3000, 'social_contributions' => 900,
     ], $overrides);
 }
+
+/**
+ * An employee of the test tenant linked to a user account (the identity allowed to sign the employee's timesheets as researcher).
+ */
+function grEmployeeFor(object $test, App\Models\User $user): string
+{
+    $id = (string) Str::uuid();
+    DB::table('hr_employees')->insert([
+        'id' => $id, 'tenant_id' => $test->tenant->id, 'user_id' => $user->id, 'employee_number' => 'E-'.strtoupper(substr($id, 0, 6)),
+        'first_name' => 'Ada', 'last_name' => 'Rossi', 'full_name' => 'Ada Rossi', 'work_email' => $id.'@example.com', 'hire_date' => '2020-01-01',
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+
+    return $id;
+}
+
+/**
+ * Signs in a second user of the tenant (the technical / project manager) and returns it.
+ */
+function grActAsManager(object $test): App\Models\User
+{
+    return treasuryActor($test, 'accountant');
+}

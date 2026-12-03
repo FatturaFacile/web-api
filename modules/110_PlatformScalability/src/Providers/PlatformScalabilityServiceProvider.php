@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\PlatformScalability\Providers;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\DB;
@@ -62,7 +63,14 @@ final class PlatformScalabilityServiceProvider extends ServiceProvider
 
         foreach ((array) config('scalability.cache.invalidate_on', []) as $model => $groups) {
             if (class_exists($model)) {
-                $model::observe(new CacheInvalidationObserver($this->app->make(TenantCache::class), array_values((array) $groups)));
+                // Closures instead of observe(): the observer carries constructor state, which the container cannot resolve from the class name.
+                $observer = new CacheInvalidationObserver($this->app->make(TenantCache::class), array_values((array) $groups));
+
+                foreach (['saved', 'deleted', 'restored', 'forceDeleted'] as $event) {
+                    $model::{$event}(static function (Model $changed) use ($observer, $event): void {
+                        DB::afterCommit(static fn () => $observer->{$event}($changed));
+                    });
+                }
             }
         }
 

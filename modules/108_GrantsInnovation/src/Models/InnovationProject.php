@@ -30,6 +30,7 @@ use Modules\GrantsInnovation\Domain\Enums\ProjectType;
  * @property string $in_kind_contribution_budget
  * @property bool $double_dipping_strict_lock
  * @property ProjectStatus $status
+ * @property string|null $project_manager_user_id
  */
 final class InnovationProject extends BaseEnterpriseModel
 {
