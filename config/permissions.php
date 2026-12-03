@@ -26,6 +26,8 @@ return [
         'platform_scale' => ['read' => $anyMember, 'write' => $anyMember],
         // Omnichannel messaging (Mod 143): the inbox, template dispatch and consents for the people who talk to customers; channel accounts and template approval for managers only.
         'omnichannel' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager', 'service_manager', 'technician', 'member']],
+        // Enterprise RMA engine (Mod 089): every member reads the workbench; customer service, warehouse and sales write; approval, settlement and policies are reserved by the policy to managers.
+        'rma_engine' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager', 'warehouse', 'service_manager', 'technician', 'member']],
         'omnichannel_admin' => ['read' => $managers, 'write' => $managers],
         'crm' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
         // Sales managers approve or reject quotes when no approval workflow decides (SalesQuotePolicy::approve).
