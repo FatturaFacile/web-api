@@ -24,6 +24,7 @@ use Database\Seeders\Translations\BankStatementImportCatalogTranslations;
 use Database\Seeders\Translations\BankStatementImportUiFrontendTranslations;
 use Database\Seeders\Translations\BeekeepingFrontendTranslations;
 use Database\Seeders\Translations\BillsPortfolioFrontendTranslations;
+use Database\Seeders\Translations\IndustrialIotFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
@@ -306,6 +307,7 @@ class FrontendTranslationSeeder extends Seeder
             + HcmDossierFrontendTranslations::all($locale)
             + AgentCommissionsFrontendTranslations::all($locale)
             + BillsPortfolioFrontendTranslations::all($locale)
+            + IndustrialIotFrontendTranslations::all($locale)
             + FiscalEngineFrontendTranslations::all($locale)
             + Epic140FiscalFrontendTranslations::all($locale)
             + CollectionRemittancesFrontendTranslations::all($locale)
