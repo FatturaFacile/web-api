@@ -37,6 +37,7 @@ use Modules\Plm\Http\Resources\CadImportSessionResource;
 use Modules\Plm\Http\Resources\ChangeOrderResource;
 use Modules\Plm\Models\PlmCadImportSession;
 use Modules\Plm\Models\PlmChangeOrder;
+use Modules\Plm\Models\PlmDocument;
 use Modules\Plm\Models\PlmItemRevision;
 use Modules\Plm\Models\PlmTechnicalDossier;
 use Modules\Plm\Services\ChangeOrderService;
@@ -78,6 +79,9 @@ final class PlmEngineeringController extends Controller
                     'stock_disposition_rules' => StockDispositionRule::values(),
                     'approval_departments' => ApprovalDepartment::values(),
                     'cad_source_systems' => CadSourceSystem::values(),
+                    'document_categories' => PlmDocument::Categories,
+                    'document_statuses' => PlmDocument::Statuses,
+                    'document_extensions' => PlmDocument::Extensions,
                 ],
             ],
         ]);
