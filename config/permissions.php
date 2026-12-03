@@ -672,6 +672,15 @@ return [
                 'write' => ['nutrition.write', 'nutrition.*'],
             ],
         ],
+        // Grants, R&D tax credits, Transizione 5.0 and Innosuisse (Mod 385): finance and operations roles write, HR and members only read.
+        'grants' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['grants.read', 'grants.write', 'grants.*'],
+                'write' => ['grants.write', 'grants.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],
