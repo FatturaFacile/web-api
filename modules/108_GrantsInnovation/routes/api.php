@@ -49,6 +49,7 @@ Route::prefix('api/v1/grants')
         Route::post('dossiers/{id}/close', [DossierController::class, 'close'])->whereUuid('id')->name('grants.dossiers.close');
         Route::get('dossiers/{id}/pillars', [DossierController::class, 'pillars'])->whereUuid('id')->name('grants.dossiers.pillars');
         Route::post('dossiers/{id}/sync', [DossierController::class, 'sync'])->whereUuid('id')->name('grants.dossiers.sync');
+        Route::post('dossiers/{id}/post-accounting', [DossierController::class, 'postAccounting'])->whereUuid('id')->name('grants.dossiers.post-accounting');
         Route::get('dossiers/{id}/deferred-income', [DossierController::class, 'deferredIncome'])->whereUuid('id')->name('grants.dossiers.deferred-income');
 
         Route::get('invoice-checks', [InvoiceCheckController::class, 'index'])->name('grants.invoice-checks.index');

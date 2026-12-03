@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
+use Modules\GrantsInnovation\Application\Commands\PostGrantAccountingCommand;
 use Modules\GrantsInnovation\Application\Commands\SyncAssetGrantAccountingAndF24Command;
 use Modules\GrantsInnovation\Application\Services\DossierService;
 use Modules\GrantsInnovation\Http\Controllers\Concerns\InteractsWithGrants;
@@ -122,6 +123,15 @@ final class DossierController extends Controller
         Gate::authorize('view', $dossier);
 
         return $this->successResponse($service->pillars($dossier), $this->message('loaded'));
+    }
+
+    #[OA\Post(path: '/api/v1/grants/dossiers/{id}/post-accounting', operationId: 'grantsDossiersPostAccounting', summary: 'Post the OIC 16 entries to the ledger: credit recognition and the release of the deferred income of the years that have ended', security: self::SECURITY, tags: ['Grants'], responses: [new OA\Response(response: 200, description: 'Posted')])]
+    public function postAccounting(string $id, DossierService $service, PostGrantAccountingCommand $command): JsonResponse
+    {
+        Gate::authorize('update', $service->find($id));
+        $year = request()->input('up_to_year');
+
+        return $this->successResponse($command->handle($id, $this->userId(), is_numeric($year) ? (int) $year : null), $this->message('accounting_posted'));
     }
 
     #[OA\Post(path: '/api/v1/grants/dossiers/{id}/sync', operationId: 'grantsDossiersSync', summary: 'Synchronise the OIC 16 deferred income with the asset depreciation and generate the F24 quotas', security: self::SECURITY, tags: ['Grants'], responses: [new OA\Response(response: 200, description: 'Synchronised')])]

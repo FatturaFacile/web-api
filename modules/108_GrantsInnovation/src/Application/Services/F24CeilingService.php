@@ -18,7 +18,7 @@ use Modules\GrantsInnovation\Models\Transition50Dossier;
  */
 final class F24CeilingService
 {
-    public function __construct(private readonly F24QuotaPlanner $planner) {}
+    public function __construct(private readonly F24QuotaPlanner $planner, private readonly GrantsLedgerPoster $ledger) {}
 
     /**
      * @return list<array{installment_year: int, installment_number: int, amount: float}>
@@ -131,6 +131,7 @@ final class F24CeilingService
             $quota->utilized_amount = (string) round((float) $quota->utilized_amount + $amount, 2);
             $this->settle($quota, true);
             $quota->save();
+            $this->ledger->postF24Compensation($quota, $amount, request()->user()?->getKey() === null ? null : (string) request()->user()->getKey());
 
             return $quota->refresh();
         });

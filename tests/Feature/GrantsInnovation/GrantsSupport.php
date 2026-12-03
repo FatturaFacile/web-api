@@ -32,6 +32,7 @@ function grSetUp(object $test, string $role = 'accountant'): void
     (new GrantsDictionarySeeder)->run();
     (new GrantsReferenceDataSeeder)->run();
     $test->actor = treasuryActor($test, $role);
+    grOpenFiscalYears($test->tenant, 2026, 2033);
 }
 
 /**
@@ -195,4 +196,20 @@ function grEmployeeFor(object $test, App\Models\User $user): string
 function grActAsManager(object $test): App\Models\User
 {
     return treasuryActor($test, 'accountant');
+}
+
+/**
+ * The ledger needs an open period around the date of every posting: one open fiscal year per calendar year.
+ */
+function grOpenFiscalYears(App\Models\Tenant $tenant, int $from, int $to): void
+{
+    for ($year = $from; $year <= $to; $year++) {
+        $fiscalYear = Modules\GeneralLedger\Models\FiscalYear::create([
+            'tenant_id' => $tenant->id, 'year_code' => 'FY'.$year, 'start_date' => $year.'-01-01', 'end_date' => $year.'-12-31', 'status' => 'open',
+        ]);
+        Modules\GeneralLedger\Models\FiscalPeriod::create([
+            'tenant_id' => $tenant->id, 'fiscal_year_id' => $fiscalYear->id, 'period_number' => 1, 'period_name' => (string) $year,
+            'start_date' => $year.'-01-01', 'end_date' => $year.'-12-31', 'status' => 'open',
+        ]);
+    }
 }
