@@ -361,3 +361,6 @@ Schedule::command('cmms:evaluate-maintenance-plans')->dailyAt('05:00')->withoutO
 Schedule::command('cmms:evaluate-spare-part-reorders')->dailyAt('05:30')->withoutOverlapping()->onOneServer();
 // Industrial EAM (Issue #395): evaluation of the preventive plans (calendar, running hours, strokes, IoT threshold).
 Schedule::command('eam:evaluate-preventive-maintenance')->dailyAt('05:15')->withoutOverlapping()->onOneServer();
+
+// Platform scalability (Mod 264): expired background tasks and their files, tasks abandoned by a killed worker.
+Schedule::command('scalability:prune-tasks')->hourly()->withoutOverlapping()->onOneServer();

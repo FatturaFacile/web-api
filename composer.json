@@ -127,6 +127,7 @@
             "Modules\\SwissEbill\\": "modules/86_SwissEbill/src/",
             "Modules\\ForeignVatRefund\\": "modules/87_ForeignVatRefund/src/",
             "Modules\\Observability\\": "modules/88_Observability/src/",
+            "Modules\\PlatformScalability\\": "modules/110_PlatformScalability/src/",
             "Modules\\TimeTravel\\": "modules/89_TimeTravel/src/",
             "Modules\\GreenCare\\": "modules/88_GreenCare/src/",
             "Modules\\CrisisMonitoring\\": "modules/89_CrisisMonitoring/src/",

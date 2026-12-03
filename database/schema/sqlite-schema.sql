@@ -8669,7 +8669,13 @@ CREATE TABLE "dms_document_versions"(
   "deleted_at" datetime,
   "created_by" varchar,
   "updated_by" varchar,
-  "deleted_by" varchar, "blob_id" varchar, "source" varchar not null default 'web', "capture_metadata" text, "restored_from_version" integer, "is_locked" tinyint(1) not null default '0', "signature_envelope_id" varchar,
+  "deleted_by" varchar,
+  "blob_id" varchar,
+  "source" varchar not null default 'web',
+  "capture_metadata" text,
+  "restored_from_version" integer,
+  "is_locked" tinyint(1) not null default '0',
+  "signature_envelope_id" varchar,
   foreign key("document_id") references "dms_documents"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -8717,7 +8723,10 @@ CREATE TABLE "dms_documents"(
   "checkout_note" varchar,
   "lock_expires_at" datetime,
   "updated_by" varchar,
-  "deleted_by" varchar, "is_confidential" tinyint(1) not null default '0', "source" varchar not null default 'web', "ocr_text" text,
+  "deleted_by" varchar,
+  "is_confidential" tinyint(1) not null default '0',
+  "source" varchar not null default 'web',
+  "ocr_text" text,
   foreign key("retention_policy_id") references "dms_retention_policies"("id") on delete set null on update no action,
   foreign key("folder_id") references "dms_folders"("id") on delete set null on update no action,
   primary key("id")
@@ -81899,12 +81908,178 @@ CREATE INDEX "ippbx_regime_idx" on "ip_patent_box_nexus_ledgers"(
   "fiscal_year",
   "tax_regime"
 );
+CREATE TABLE "dms_blobs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "sha256" varchar not null,
+  "disk" varchar not null,
+  "path" varchar not null,
+  "size" integer not null default '0',
+  "stored_size" integer not null default '0',
+  "is_encrypted" tinyint(1) not null default '0',
+  "ref_count" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "dms_blobs_tenant_id_sha256_unique" on "dms_blobs"(
+  "tenant_id",
+  "sha256"
+);
+CREATE TABLE "dms_tenant_quotas"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "quota_bytes" integer,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "dms_tenant_quotas_tenant_id_unique" on "dms_tenant_quotas"(
+  "tenant_id"
+);
+CREATE INDEX "dms_document_versions_blob_id_index" on "dms_document_versions"(
+  "blob_id"
+);
+CREATE TABLE "background_tasks"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "user_id" varchar,
+  "type" varchar not null,
+  "queue" varchar not null default 'default',
+  "status" varchar not null default 'pending',
+  "idempotency_key" varchar,
+  "title" varchar,
+  "progress" integer not null default '0',
+  "total_rows" integer,
+  "processed_rows" integer not null default '0',
+  "failed_rows" integer not null default '0',
+  "attempts" integer not null default '0',
+  "parameters" text,
+  "result" text,
+  "error_code" varchar,
+  "error_message" text,
+  "input_path" varchar,
+  "artifact_disk" varchar,
+  "artifact_path" varchar,
+  "artifact_name" varchar,
+  "artifact_mime" varchar,
+  "error_report_path" varchar,
+  "started_at" datetime,
+  "finished_at" datetime,
+  "cancel_requested_at" datetime,
+  "expires_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "bgt_tenant_status_created_idx" on "background_tasks"(
+  "tenant_id",
+  "status",
+  "created_at"
+);
+CREATE INDEX "bgt_tenant_user_created_idx" on "background_tasks"(
+  "tenant_id",
+  "user_id",
+  "created_at"
+);
+CREATE INDEX "bgt_tenant_type_created_idx" on "background_tasks"(
+  "tenant_id",
+  "type",
+  "created_at"
+);
+CREATE UNIQUE INDEX "bgt_tenant_idempotency_unique" on "background_tasks"(
+  "tenant_id",
+  "idempotency_key"
+);
+CREATE TABLE "scale_plans"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plan_code" varchar not null,
+  "api_requests_per_minute" integer not null,
+  "api_requests_per_user_per_minute" integer not null,
+  "concurrent_heavy_jobs" integer not null,
+  "max_batch_rows" integer not null,
+  "max_payload_kb" integer not null,
+  "max_export_rows" integer not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "scale_plans_tenant_code_unique" on "scale_plans"(
+  "tenant_id",
+  "plan_code"
+);
+CREATE INDEX "perf_754ab854ea61_idx" on "invoices"(
+  "tenant_id",
+  "status",
+  "date"
+);
+CREATE INDEX "perf_e34dc31556bc_idx" on "invoices"("tenant_id", "due_date");
+CREATE INDEX "perf_f9ca35c2bef1_idx" on "invoices"("tenant_id", "created_at");
+CREATE INDEX "perf_d3c540c602a6_idx" on "contacts"(
+  "tenant_id",
+  "company_name"
+);
+CREATE INDEX "perf_ccf4e282a652_idx" on "contacts"("tenant_id", "last_name");
+CREATE INDEX "perf_3a66a489174f_idx" on "contacts"("tenant_id", "created_at");
+CREATE INDEX "perf_eab4abb58846_idx" on "products"(
+  "tenant_id",
+  "is_active",
+  "name"
+);
+CREATE INDEX "perf_4c9eed136c3d_idx" on "products"("tenant_id", "category_id");
+CREATE INDEX "perf_f000b218063c_idx" on "audit_logs"(
+  "tenant_id",
+  "occurred_at"
+);
+CREATE INDEX "perf_3212eae161c9_idx" on "audit_logs"(
+  "tenant_id",
+  "event_type",
+  "occurred_at"
+);
+CREATE INDEX "perf_893f2fce57ad_idx" on "notifications"(
+  "notifiable_type",
+  "notifiable_id",
+  "read_at"
+);
+CREATE INDEX "perf_7dabe21e9e2d_idx" on "notifications"(
+  "notifiable_type",
+  "notifiable_id",
+  "created_at"
+);
+CREATE INDEX "perf_8d9e0fdcfa8c_idx" on "general_ledger_entries"(
+  "tenant_id",
+  "date"
+);
+CREATE INDEX "perf_1fcba3161977_idx" on "journal_entries"(
+  "tenant_id",
+  "status",
+  "posting_date"
+);
+CREATE INDEX "perf_7992422ebb9b_idx" on "journal_lines"(
+  "tenant_id",
+  "account_id",
+  "posting_date"
+);
+CREATE INDEX "perf_44918e06c8bd_idx" on "customer_ledger_entries"(
+  "tenant_id",
+  "entry_date"
+);
 
-CREATE TABLE "dms_blobs" ("id" varchar not null, "tenant_id" varchar, "sha256" varchar not null, "disk" varchar not null, "path" varchar not null, "size" integer not null default '0', "stored_size" integer not null default '0', "is_encrypted" tinyint(1) not null default '0', "ref_count" integer not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
-CREATE UNIQUE INDEX "dms_blobs_tenant_id_sha256_unique" on "dms_blobs" ("tenant_id", "sha256");
-CREATE TABLE "dms_tenant_quotas" ("id" varchar not null, "tenant_id" varchar not null, "quota_bytes" integer, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
-CREATE UNIQUE INDEX "dms_tenant_quotas_tenant_id_unique" on "dms_tenant_quotas" ("tenant_id");
-CREATE INDEX "dms_document_versions_blob_id_index" on "dms_document_versions" ("blob_id");
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -82518,3 +82693,5 @@ INSERT INTO migrations VALUES(610,'2028_09_02_000100_create_group_consolidation_
 INSERT INTO migrations VALUES(611,'2028_09_02_000100_create_mod187_project_budgeting_evm_wip_tables',2);
 INSERT INTO migrations VALUES(612,'2028_09_20_000100_create_intellectual_property_mod384_tables',2);
 INSERT INTO migrations VALUES(613,'2028_01_26_000100_create_dms_vault_capture_and_confidentiality_tables',2);
+INSERT INTO migrations VALUES(614,'2028_01_26_000100_create_platform_scalability_mod264_tables',3);
+INSERT INTO migrations VALUES(615,'2028_01_26_000200_add_scalability_composite_indexes_mod264',3);
