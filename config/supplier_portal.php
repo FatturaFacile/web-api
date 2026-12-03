@@ -34,6 +34,12 @@ return [
 
     'upload_max_kilobytes' => 10240,
 
+    /*
+    | Magic links (Mod 050): minutes a scoped single-use link stays valid, and hours of the session it is exchanged for.
+    */
+    'magic_link_minutes' => (int) env('SUPPLIER_PORTAL_MAGIC_LINK_MINUTES', 4320),
+    'session_hours' => (int) env('SUPPLIER_PORTAL_SESSION_HOURS', 8),
+
     'documents_disk' => env('SUPPLIER_PORTAL_DOCUMENTS_DISK', 'local'),
 
 ];

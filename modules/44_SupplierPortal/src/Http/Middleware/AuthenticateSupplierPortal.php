@@ -40,7 +40,9 @@ final class AuthenticateSupplierPortal
 
         try {
             try {
-                $request->attributes->set('portalSupplier', $this->access->supplierFor($token));
+                $resolved = $this->access->resolve($token);
+                $request->attributes->set('portalSupplier', $resolved['supplier']);
+                $request->attributes->set('portalAccess', $resolved['access']);
             } catch (HttpExceptionInterface) {
                 return $this->problemDetailsResponse(title: 'Unauthenticated', detail: 'The supplier token is not valid or has expired.', status: Response::HTTP_UNAUTHORIZED);
             }

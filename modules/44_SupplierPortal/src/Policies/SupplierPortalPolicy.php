@@ -49,6 +49,14 @@ final class SupplierPortalPolicy
     }
 
     /**
+     * Receive an advance shipping notice in the warehouse (books the goods receipts).
+     */
+    public function receive(User $user, Model $record): bool
+    {
+        return $this->isOwnRecord($record) && $this->hasRoleOrPermission($user, ['owner', 'admin', 'procurement_manager', 'purchasing', 'warehouse_manager'], ['supplier_portal.receive', 'supplier_portal.*']);
+    }
+
+    /**
      * Approve or reject a bank detail change, and confirm it by callback.
      */
     public function decideBankChange(User $user, BankChangeRequest $request): bool

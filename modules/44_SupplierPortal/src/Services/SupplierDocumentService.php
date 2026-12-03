@@ -36,6 +36,7 @@ final readonly class SupplierDocumentService
         ['code' => 'HANDELSREGISTER_EXTRACT', 'name' => 'Handelsregister extract (Swiss commercial register)', 'country' => 'CH', 'is_mandatory' => true, 'requires_expiry' => true, 'validity_days' => 180, 'alert_days' => 30],
         ['code' => 'SOCIAL_INSURANCE_CH', 'name' => 'Swiss social insurance compliance (AHV/SUVA)', 'country' => 'CH', 'is_mandatory' => false, 'requires_expiry' => true, 'validity_days' => 365, 'alert_days' => 45],
         ['code' => 'INSURANCE_RC', 'name' => 'Liability insurance certificate', 'country' => null, 'is_mandatory' => true, 'requires_expiry' => true, 'validity_days' => null, 'alert_days' => 30],
+        ['code' => 'NDA', 'name' => 'Signed non-disclosure agreement (NDA)', 'country' => null, 'is_mandatory' => false, 'requires_expiry' => false, 'validity_days' => null, 'alert_days' => 30],
         ['code' => 'ISO_9001', 'name' => 'ISO 9001 quality management certificate', 'country' => null, 'is_mandatory' => false, 'requires_expiry' => true, 'validity_days' => null, 'alert_days' => 60],
         ['code' => 'ISO_14001', 'name' => 'ISO 14001 environmental management certificate', 'country' => null, 'is_mandatory' => false, 'requires_expiry' => true, 'validity_days' => null, 'alert_days' => 60],
         ['code' => 'ISO_45001', 'name' => 'ISO 45001 occupational health and safety certificate', 'country' => null, 'is_mandatory' => false, 'requires_expiry' => true, 'validity_days' => null, 'alert_days' => 60],

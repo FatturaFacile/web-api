@@ -60,9 +60,21 @@ final class SupplierPortalAccessService
      */
     public function supplierFor(string $token): Supplier
     {
+        return $this->resolve($token)['supplier'];
+    }
+
+    /**
+     * Resolves a token into the supplier and the access it belongs to (the access carries the audit identity).
+     *
+     * @return array{supplier: Supplier, access: PortalAccessToken}
+     */
+    public function resolve(string $token): array
+    {
         $access = $this->tokens->resolveToken($token, self::TokenType);
 
-        return Supplier::query()->where('tenant_id', $access->tenant_id)->where(static fn ($query) => $query->where('contact_id', $access->contact_id)->orWhere('id', $access->contact_id))->first()
+        $supplier = Supplier::query()->where('tenant_id', $access->tenant_id)->where(static fn ($query) => $query->where('contact_id', $access->contact_id)->orWhere('id', $access->contact_id))->first()
             ?? abort(404, 'Invalid or expired portal link.');
+
+        return ['supplier' => $supplier, 'access' => $access];
     }
 }

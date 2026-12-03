@@ -23,6 +23,8 @@ use Modules\SupplierPortal\Models\DocumentRequirement;
 use Modules\SupplierPortal\Models\SupplierDocumentSubmission;
 use Modules\SupplierPortal\Models\SupplierOnboarding;
 use Modules\SupplierPortal\Services\BankChangeService;
+use Modules\SupplierPortal\Services\PortalOrderService;
+use Modules\SupplierPortal\Services\SupplierActivityLogger;
 use Modules\SupplierPortal\Services\SupplierDocumentService;
 use Modules\SupplierPortal\Services\SupplierOnboardingService;
 use Modules\SupplierPortal\Services\SupplierSelfService;
@@ -41,6 +43,8 @@ final class SupplierPortalController extends Controller
         private readonly SupplierDocumentService $documents,
         private readonly BankChangeService $bankChanges,
         private readonly PortalTokenService $tokens,
+        private readonly PortalOrderService $orders,
+        private readonly SupplierActivityLogger $activity,
     ) {}
 
     #[OA\Get(path: '/api/v1/supplier-self-service/me', operationId: 'supplierPortalMe', description: 'The supplier, the status of its onboarding and the checklist of documents required from it, each with the status of the latest document sent.', summary: 'My profile and onboarding', security: [['supplierToken' => []]], tags: ['Supplier Portal Area'], responses: [
@@ -132,6 +136,7 @@ final class SupplierPortalController extends Controller
             'id' => (string) $order->id,
             'order_number' => (string) $order->order_number,
             'status' => (string) $order->status,
+            'confirmation_state' => $this->orders->confirmationState($order),
             'date' => $order->date?->toDateString(),
             'expected_delivery_date' => $order->expected_delivery_date?->toDateString(),
             'currency' => (string) $order->currency,
@@ -160,7 +165,10 @@ final class SupplierPortalController extends Controller
             'total_tax' => $order->total_tax,
             'total_gross' => $order->total_gross,
             'payment_terms_code' => $order->payment_terms_code,
+            'confirmation_state' => $this->orders->confirmationState($order),
+            'supplier_confirmation_number' => $order->supplier_confirmation_number,
             'lines' => $this->self->orderLines($order)->map(static fn (PurchaseOrderLine $line): array => [
+                'id' => (string) $line->id,
                 'line_number' => (int) $line->line_number,
                 'description' => (string) $line->description,
                 'uom' => (string) $line->uom,
@@ -202,8 +210,10 @@ final class SupplierPortalController extends Controller
     public function submitQuote(PortalQuoteRequest $request, string $id): JsonResponse
     {
         $supplier = $this->supplier($request);
+        $quote = $this->self->submitQuote($supplier, $id, $request->validated());
+        $this->activity->supplier($request, 'quote_submitted', 'rfq', $id, [], ['total_amount' => $quote['total_amount'] ?? null, 'lines' => count($quote['lines'] ?? [])]);
 
-        return response()->json(['data' => $this->self->submitQuote($supplier, $id, $request->validated())], 201);
+        return response()->json(['data' => $quote], 201);
     }
 
     #[OA\Post(path: '/api/v1/supplier-self-service/rfqs/{id}/decline', operationId: 'supplierPortalDeclineRfq', description: 'The supplier declines to quote on an open request it was invited to.', summary: 'Decline to quote', security: [['supplierToken' => []]], tags: ['Supplier Portal Area'], parameters: [new OA\Parameter(ref: '#/components/parameters/SupplierPortalId')], responses: [
@@ -215,6 +225,7 @@ final class SupplierPortalController extends Controller
     public function decline(Request $request, string $id): JsonResponse
     {
         $this->self->decline($this->supplier($request), $id);
+        $this->activity->supplier($request, 'rfq_declined', 'rfq', $id);
 
         return response()->json(['declined' => true]);
     }
@@ -256,9 +267,10 @@ final class SupplierPortalController extends Controller
         $supplier = $this->supplier($request);
         $change = $this->bankChanges->request($supplier, $request->validated(), 'portal', null);
         $onboarding = $this->self->onboardingOf($supplier);
+        $this->activity->supplier($request, 'bank_change_requested', 'bank_change', (string) $change->id, ['iban_last4' => $change->previous_iban === null ? null : substr((string) $change->previous_iban, -4)], ['iban_last4' => substr((string) $change->iban, -4), 'status' => (string) $change->status]);
 
         if ($onboarding !== null) {
-            $this->log($onboarding, 'supplier_bank_change_requested', $change->id);
+            $this->logToken($onboarding, 'supplier_bank_change_requested', $change->id);
         }
 
         return response()->json(['data' => ['id' => (string) $change->id, 'status' => (string) $change->status, 'account_holder' => (string) $change->account_holder, 'created_at' => $change->created_at?->toIso8601String()]], 201);
@@ -278,6 +290,15 @@ final class SupplierPortalController extends Controller
      * Activity of the supplier on the portal, on the audit log of the portal links.
      */
     private function log(SupplierOnboarding $onboarding, string $action, ?string $subjectId = null): void
+    {
+        $this->activity->supplier(request(), $action, 'supplier', $subjectId ?? (string) $onboarding->supplier_id);
+        $this->logToken($onboarding, $action, $subjectId);
+    }
+
+    /**
+     * The same activity on the audit log of the portal links.
+     */
+    private function logToken(SupplierOnboarding $onboarding, string $action, ?string $subjectId = null): void
     {
         $access = PortalAccessToken::query()
             ->where('token_type', 'supplier_portal')
