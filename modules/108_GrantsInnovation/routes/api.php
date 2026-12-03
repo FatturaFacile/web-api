@@ -28,6 +28,7 @@ Route::prefix('api/v1/grants')
         Route::put('projects/{id}', [ProjectController::class, 'update'])->whereUuid('id')->name('grants.projects.update');
         Route::delete('projects/{id}', [ProjectController::class, 'destroy'])->whereUuid('id')->name('grants.projects.destroy');
         Route::get('projects/{id}/balance', [ProjectController::class, 'balance'])->whereUuid('id')->name('grants.projects.balance');
+        Route::get('projects/{id}/innosuisse-export', [ProjectController::class, 'innosuisseExport'])->whereUuid('id')->name('grants.projects.innosuisse-export');
         Route::get('projects/{id}/milestones', [ProjectController::class, 'milestones'])->whereUuid('id')->name('grants.milestones.index');
         Route::post('projects/{id}/milestones', [ProjectController::class, 'storeMilestone'])->whereUuid('id')->name('grants.milestones.store');
         Route::put('projects/{id}/milestones/{milestoneId}', [ProjectController::class, 'updateMilestone'])->whereUuid(['id', 'milestoneId'])->name('grants.milestones.update');

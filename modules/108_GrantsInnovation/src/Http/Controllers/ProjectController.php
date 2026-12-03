@@ -9,6 +9,7 @@ use App\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 use Modules\GrantsInnovation\Application\Services\InvoiceComplianceService;
+use Modules\GrantsInnovation\Application\Services\InnosuisseExportService;
 use Modules\GrantsInnovation\Application\Services\ProjectService;
 use Modules\GrantsInnovation\Http\Controllers\Concerns\InteractsWithGrants;
 use Modules\GrantsInnovation\Http\Requests\LinkPurchaseOrderRequest;
@@ -20,6 +21,7 @@ use Modules\GrantsInnovation\Http\Resources\PartnerPaymentResource;
 use Modules\GrantsInnovation\Http\Resources\ProjectResource;
 use Modules\GrantsInnovation\Models\InnovationProject;
 use OpenApi\Attributes as OA;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Subsidised projects with their Innolink milestones, academic partner payments, cash / in-kind balance and the purchase order links.
@@ -80,6 +82,20 @@ final class ProjectController extends Controller
         Gate::authorize('view', $project);
 
         return $this->successResponse($service->contributionBalance($project), $this->message('loaded'));
+    }
+
+    #[OA\Get(path: '/api/v1/grants/projects/{id}/innosuisse-export', operationId: 'grantsProjectsInnosuisseExport', summary: 'Innosuisse cost statement for the final report (format=json or csv): signed and intact timesheets, totals by role and month, milestones, partner payments', security: self::SECURITY, tags: ['Grants'], responses: [new OA\Response(response: 200, description: 'Statement or CSV file')])]
+    public function innosuisseExport(string $id, InnosuisseExportService $export, ProjectService $service): JsonResponse|Response
+    {
+        Gate::authorize('view', $service->find($id));
+
+        if (request()->query('format') === 'csv') {
+            $file = $export->csv($id);
+
+            return response($file['content'], 200, ['Content-Type' => 'text/csv; charset=UTF-8', 'Content-Disposition' => 'attachment; filename="'.$file['filename'].'"']);
+        }
+
+        return $this->successResponse($export->statement($id), $this->message('loaded'));
     }
 
     #[OA\Get(path: '/api/v1/grants/projects/{id}/milestones', operationId: 'grantsMilestonesIndex', summary: 'Innolink milestones with the cash paid to the partners', security: self::SECURITY, tags: ['Grants'], responses: [new OA\Response(response: 200, description: 'Milestones')])]

@@ -291,3 +291,44 @@ test('the manager signature must come from the project manager named on the proj
     treasuryActAs($this, $manager);
     $this->postJson($path.'/sign', ['role' => 'pm'])->assertOk()->assertJsonPath('data.status', 'signed');
 });
+
+test('the Innosuisse export counts only the signed and intact timesheets with the milestones and the partner payments', function (): void {
+    grSetUp($this);
+    $project = grSwissProject($this);
+    $path = GR_API.'/projects/'.$project['id'];
+    $employee = grEmployeeFor($this, $this->actor);
+
+    $signed = grBook($this, $project['id'], $employee, ['hours_logged' => 80, 'role_category' => 'researcher', 'contribution_type' => 'Innosuisse_InKind_CH'])->assertCreated()->json('data');
+    $draft = grBook($this, $project['id'], $employee, ['hours_logged' => 20, 'period_month' => 2, 'role_category' => 'researcher', 'contribution_type' => 'Innosuisse_InKind_CH'])->assertCreated()->json('data');
+    $this->postJson(GR_API.'/timesheets/'.$signed['id'].'/submit')->assertOk();
+    $this->postJson(GR_API.'/timesheets/'.$signed['id'].'/sign', ['role' => 'researcher'])->assertOk();
+    grActAsManager($this);
+    $this->postJson(GR_API.'/timesheets/'.$signed['id'].'/sign', ['role' => 'pm'])->assertOk();
+    $this->postJson($path.'/milestones', ['code' => 'M1', 'title' => 'Prototype', 'due_date' => '2027-06-30', 'cash_budget' => 20000])->assertCreated();
+    $this->postJson($path.'/partner-payments', ['partner_code' => 'ETH', 'invoice_ref' => 'ETH-1', 'amount' => 12000, 'paid_at' => '2027-03-01'])->assertCreated();
+
+    $data = $this->getJson($path.'/innosuisse-export')->assertOk()->json('data');
+
+    expect($data['personnel'])->toHaveCount(1)
+        ->and($data['personnel'][0]['timesheet_id'])->toBe($signed['id'])
+        ->and($data['personnel'][0]['researcher_signature'])->toHaveLength(64)
+        ->and($data['excluded_timesheets'])->toBe(1)
+        ->and($data['totals']['hours'])->toEqual(80)
+        ->and($data['totals']['cash_paid_to_partners'])->toEqual(12000)
+        ->and($data['totals']['total_eligible_cost'])->toEqual($data['totals']['eligible_personnel_cost'] + 12000)
+        ->and($data['totals']['by_month'][0]['key'])->toBe('2027-01')
+        ->and($data['milestones'])->toHaveCount(1)
+        ->and($data['project']['portal_reference'])->toBe('INNOLINK-5521');
+
+    $csv = $this->get($path.'/innosuisse-export?format=csv')->assertOk();
+    expect($csv->headers->get('Content-Type'))->toContain('text/csv')
+        ->and($csv->getContent())->toStartWith("\u{FEFF}section;reference")
+        ->and($csv->getContent())->toContain('total_eligible')->and($csv->getContent())->toContain($signed['id'])->not->toContain($draft['id']);
+});
+
+test('the Innosuisse export is refused for another scheme', function (): void {
+    grSetUp($this);
+    $project = grProject($this, ['project_type' => 'RdTaxCredit_IT', 'cup_code' => null]);
+
+    $this->getJson(GR_API.'/projects/'.$project['id'].'/innosuisse-export')->assertUnprocessable()->assertJsonPath('code', 'export_not_innosuisse');
+});
