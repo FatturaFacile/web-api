@@ -240,6 +240,8 @@ class DatabaseSeeder extends Seeder
             FxHedgingReferenceDataSeeder::class,
             GrantsDictionarySeeder::class,
             GrantsReferenceDataSeeder::class,
+            CustomFieldsDictionarySeeder::class,
+            CustomFieldsPrintTemplateSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
             IndustrialCostDriverSeeder::class,
             ClmClauseTemplateSeeder::class,

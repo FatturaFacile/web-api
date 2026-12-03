@@ -906,6 +906,16 @@ return [
                 'write' => ['grants.write', 'grants.*'],
             ],
         ],
+        // Custom fields, form builder and print/PDF template designer (Mod 010, Issue #254): every member reads the definitions and templates (forms and
+        // prints need them); owners and administrators write them.
+        'custom_fields' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin'],
+            'grants' => [
+                'read' => ['custom_fields.read', 'custom_fields.write', 'custom_fields.*'],
+                'write' => ['custom_fields.write', 'custom_fields.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],

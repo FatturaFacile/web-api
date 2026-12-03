@@ -7,10 +7,13 @@ namespace App\Http\Requests\Crm;
 use App\Http\Requests\Concerns\ValidatesContactFiscalData;
 use App\Models\Contact;
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
+use Modules\CustomFields\Http\Requests\Concerns\ValidatesCustomFields;
 
 class StoreContactRequest extends FormRequest
 {
     use ValidatesContactFiscalData;
+    use ValidatesCustomFields;
 
     public function authorize(): bool
     {
@@ -28,6 +31,7 @@ class StoreContactRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...$this->customFieldRules(CustomFieldEntity::Customer),
             ...$this->fiscalRules((string) $this->input('country', 'IT')),
             'type' => ['required', 'string', 'in:client,customer,supplier,both,lead'],
             'country' => ['required', 'string', 'regex:/^[A-Z]{2}$/'],
@@ -49,5 +53,13 @@ class StoreContactRequest extends FormRequest
             'address.state_canton' => ['nullable', 'string'],
             'address.country' => ['required_with:address', 'string', 'size:2'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return $this->customFieldAttributes(CustomFieldEntity::Customer);
     }
 }

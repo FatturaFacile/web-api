@@ -103,6 +103,7 @@ return [
         'fiscal_engine' => env('FEATURE_MODULE_FISCAL_ENGINE'),
         'fx_pricing' => env('FEATURE_MODULE_FX_PRICING'),
         'grants' => env('FEATURE_MODULE_GRANTS'),
+        'custom_fields' => env('FEATURE_MODULE_CUSTOM_FIELDS'),
         'cutting' => env('FEATURE_MODULE_CUTTING'),
         'supplier_catalog' => env('FEATURE_MODULE_SUPPLIER_CATALOG'),
         'solar_om' => env('FEATURE_MODULE_SOLAR_OM'),
