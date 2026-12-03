@@ -125,6 +125,7 @@ use Database\Seeders\Translations\StatisticalSurveysCatalogTranslations;
 use Database\Seeders\Translations\StatisticalSurveysUiFrontendTranslations;
 use Database\Seeders\Translations\StatutoryFinancialsFrontendTranslations;
 use Database\Seeders\Translations\SubcontractingFrontendTranslations;
+use Database\Seeders\Translations\SupplierPortalSelfServiceFrontendTranslations;
 use Database\Seeders\Translations\SupplierRebatesFrontendTranslations;
 use Database\Seeders\Translations\SwissQrBillSlipFrontendTranslations;
 use Database\Seeders\Translations\SwissVatFrontendTranslations;
@@ -220,6 +221,7 @@ class FrontendTranslationSeeder extends Seeder
             + ResourcePlanningFrontendTranslations::all($locale)
             + ProjectBillingFrontendTranslations::all($locale)
             + ReceivablesFrontendTranslations::all($locale)
+            + SupplierPortalSelfServiceFrontendTranslations::all($locale)
             + SupplierRebatesFrontendTranslations::all($locale)
             + ItalianVatFrontendTranslations::all($locale)
             + ItalianVatWorkbenchFrontendTranslations::all($locale)
