@@ -22,6 +22,11 @@ $contractManagers = ['owner', 'admin', 'accountant', 'sales_manager', 'procureme
 
 return [
     'modules' => [
+        // Task center, paged datasets and plan limits (Mod 264): every member; the module of each dataset decides what is readable or importable.
+        'platform_scale' => ['read' => $anyMember, 'write' => $anyMember],
+        // Omnichannel messaging (Mod 143): the inbox, template dispatch and consents for the people who talk to customers; channel accounts and template approval for managers only.
+        'omnichannel' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager', 'service_manager', 'technician', 'member']],
+        'omnichannel_admin' => ['read' => $managers, 'write' => $managers],
         'crm' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
         // Sales managers approve or reject quotes when no approval workflow decides (SalesQuotePolicy::approve).
         'invoicing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
@@ -479,6 +484,10 @@ return [
         'platform' => ['read' => $managers, 'write' => $managers],
         // Marketplace (connectors holding credentials of external systems): only owners and administrators manage them.
         'marketplace' => ['read' => $managers, 'write' => $managers],
+        // Plugin framework (Mod 106): only owners and administrators browse, install, configure and monitor plugins (they run code next to company data
+        // and hold secrets of external systems); every member reads the declarative widgets the installed plugins render in the UI slots.
+        'plugins' => ['read' => $managers, 'write' => $managers],
+        'plugin_slots' => ['read' => $anyMember, 'write' => $managers],
         // Event management (events, sessions, tickets, registrations, check-in): every member reads; owners,
         // administrators, accountants, sales and service staff keep them.
         'events' => [
@@ -751,6 +760,16 @@ return [
                 'write' => ['nutrition.write', 'nutrition.*'],
             ],
         ],
+        // Print engine and visual document designer (Mod 142): finance, sales and operations roles read the templates; finance and operations roles design them
+        // (layout, protected regulatory zones, letterheads, rollback). The system templates are read-only for everyone.
+        'print_designer' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['print_designer.read', 'print_designer.write', 'print_designer.*'],
+                'write' => ['print_designer.write', 'print_designer.*'],
+            ],
+        ],
         // Certified mail gateway (Mod 306): PEC / REM and IncaMail / PrivaSphere mailboxes, the acts with their peremptory deadlines, replies and the hand-over to
         // the digital preservation. Finance and operations roles read and write; the `certified_mail.manage` grant also receives the 24 hour escalations.
         'certified_mail' => [
@@ -904,6 +923,16 @@ return [
             'grants' => [
                 'read' => ['grants.read', 'grants.write', 'grants.*'],
                 'write' => ['grants.write', 'grants.*'],
+            ],
+        ],
+        // Custom fields, form builder and print/PDF template designer (Mod 010, Issue #254): every member reads the definitions and templates (forms and
+        // prints need them); owners and administrators write them.
+        'custom_fields' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin'],
+            'grants' => [
+                'read' => ['custom_fields.read', 'custom_fields.write', 'custom_fields.*'],
+                'write' => ['custom_fields.write', 'custom_fields.*'],
             ],
         ],
         'nutrition_patient' => [
@@ -1259,6 +1288,15 @@ return [
             'grants' => [
                 'read' => ['sales_bc.view', 'sales_bc.manage', 'sales_bc.approve_margin', 'sales_bc.*'],
                 'write' => ['sales_bc.manage', 'sales_bc.approve_margin', 'sales_bc.*'],
+            ],
+        ],
+        // Bulk import/export, data quality and reversible bulk updates (Mod 104, Issue #279).
+        'bulk_operations' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['bulk_operations.read', 'bulk_operations.view', 'bulk_operations.write', 'bulk_operations.manage', 'bulk_operations.rollback', 'bulk_operations.*'],
+                'write' => ['bulk_operations.write', 'bulk_operations.manage', 'bulk_operations.rollback', 'bulk_operations.*'],
             ],
         ],
         // Guided Data Migration & Import/Export Wizard (Mod 104, Issue #253).

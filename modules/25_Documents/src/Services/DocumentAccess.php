@@ -46,6 +46,27 @@ final readonly class DocumentAccess
     }
 
     /**
+     * Confidential documents are for owners, administrators and the roles of `dms.confidential_roles`. Everybody else
+     * gets a 404 for them, as for any document they cannot see.
+     */
+    public function canSeeConfidential(User $user): bool
+    {
+        return $this->isManager($user) || in_array($this->roleOf($user), (array) config('dms.confidential_roles', []), true);
+    }
+
+    /**
+     * Marking a document confidential (or lifting the mark) is for those who may read confidential documents.
+     *
+     * @throws AccessDeniedHttpException
+     */
+    public function assertCanClassify(User $user): void
+    {
+        if (! $this->canSeeConfidential($user)) {
+            throw new AccessDeniedHttpException('Only roles with access to confidential documents can change the confidentiality.');
+        }
+    }
+
+    /**
      * @throws AccessDeniedHttpException
      */
     public function assertManager(User $user): void
@@ -69,6 +90,7 @@ final readonly class DocumentAccess
         $deniedFolderIds = $this->deniedFolderIds($role);
 
         return $query
+            ->when(! $this->canSeeConfidential($user), static fn (Builder $confidential): Builder => $confidential->where('dms_documents.is_confidential', false))
             ->where(function (Builder $visible) use ($role): void {
                 $visible->whereJsonLength('dms_documents.access_roles', 0)
                     ->orWhereJsonContains('dms_documents.access_roles', $role);

@@ -33,6 +33,33 @@ final readonly class OcrEngineRegistry
     }
 
     /**
+     * Every engine that reads the format, in order of preference: the first is tried and the next ones are the fallback
+     * when it fails.
+     *
+     * @return list<OcrEngine>
+     */
+    public function enginesFor(string $mimeType): array
+    {
+        $matching = [];
+
+        foreach ($this->engines as $engine) {
+            if ($engine->supports($mimeType)) {
+                $matching[] = $engine;
+            }
+        }
+
+        return $matching;
+    }
+
+    /**
+     * Whether some engine reads the format.
+     */
+    public function supports(string $mimeType): bool
+    {
+        return $this->enginesFor($mimeType) !== [];
+    }
+
+    /**
      * Names of the registered engines.
      *
      * @return list<string>

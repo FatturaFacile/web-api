@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Modules\CustomFields\Concerns\HasCustomFields;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
 use Modules\Invoicing\Models\DeclarationOfIntent;
 use Modules\Platform\Localization\Infrastructure\Eloquent\FreezesDocumentLocale;
 
@@ -34,6 +36,7 @@ class Invoice extends Model implements AuditableEntityInterface
 {
     use BelongsToTenant, HasFactory, HasFiscalAmounts, HasUuids, ProtectsIssuedInvoice, SoftDeletes;
     use FreezesDocumentLocale;
+    use HasCustomFields;
     use HasImmutableAuditTrail;
 
     protected bool $auditTrackReads = true;
@@ -301,5 +304,10 @@ class Invoice extends Model implements AuditableEntityInterface
     public function sdiUuidLinks(): HasMany
     {
         return $this->hasMany(SdiUuidLink::class);
+    }
+
+    public function customFieldEntity(): CustomFieldEntity
+    {
+        return CustomFieldEntity::Invoice;
     }
 }

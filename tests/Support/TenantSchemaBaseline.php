@@ -24,6 +24,7 @@ final class TenantSchemaBaseline
         'fxh_market_rates',
         'fxh_estv_safe_harbour_rates',
         'fxh_account_templates',
+        'plugin_marketplace_manifests',
         'erepair_tac_models',
         'abac_rules',
         'fin_cndcec_ateco_thresholds',

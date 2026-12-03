@@ -8670,6 +8670,12 @@ CREATE TABLE "dms_document_versions"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "blob_id" varchar,
+  "source" varchar not null default 'web',
+  "capture_metadata" text,
+  "restored_from_version" integer,
+  "is_locked" tinyint(1) not null default '0',
+  "signature_envelope_id" varchar,
   foreign key("document_id") references "dms_documents"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -8718,6 +8724,9 @@ CREATE TABLE "dms_documents"(
   "lock_expires_at" datetime,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "is_confidential" tinyint(1) not null default '0',
+  "source" varchar not null default 'web',
+  "ocr_text" text,
   foreign key("retention_policy_id") references "dms_retention_policies"("id") on delete set null on update no action,
   foreign key("folder_id") references "dms_folders"("id") on delete set null on update no action,
   primary key("id")
@@ -81904,7 +81913,631 @@ CREATE INDEX "ippbx_regime_idx" on "ip_patent_box_nexus_ledgers"(
   "fiscal_year",
   "tax_regime"
 );
+CREATE TABLE "dms_blobs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "sha256" varchar not null,
+  "disk" varchar not null,
+  "path" varchar not null,
+  "size" integer not null default '0',
+  "stored_size" integer not null default '0',
+  "is_encrypted" tinyint(1) not null default '0',
+  "ref_count" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "dms_blobs_tenant_id_sha256_unique" on "dms_blobs"(
+  "tenant_id",
+  "sha256"
+);
+CREATE TABLE "dms_tenant_quotas"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "quota_bytes" integer,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "dms_tenant_quotas_tenant_id_unique" on "dms_tenant_quotas"(
+  "tenant_id"
+);
+CREATE INDEX "dms_document_versions_blob_id_index" on "dms_document_versions"(
+  "blob_id"
+);
+CREATE TABLE "background_tasks"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "user_id" varchar,
+  "type" varchar not null,
+  "queue" varchar not null default 'default',
+  "status" varchar not null default 'pending',
+  "idempotency_key" varchar,
+  "title" varchar,
+  "progress" integer not null default '0',
+  "total_rows" integer,
+  "processed_rows" integer not null default '0',
+  "failed_rows" integer not null default '0',
+  "attempts" integer not null default '0',
+  "parameters" text,
+  "result" text,
+  "error_code" varchar,
+  "error_message" text,
+  "input_path" varchar,
+  "artifact_disk" varchar,
+  "artifact_path" varchar,
+  "artifact_name" varchar,
+  "artifact_mime" varchar,
+  "error_report_path" varchar,
+  "started_at" datetime,
+  "finished_at" datetime,
+  "cancel_requested_at" datetime,
+  "expires_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "bgt_tenant_status_created_idx" on "background_tasks"(
+  "tenant_id",
+  "status",
+  "created_at"
+);
+CREATE INDEX "bgt_tenant_user_created_idx" on "background_tasks"(
+  "tenant_id",
+  "user_id",
+  "created_at"
+);
+CREATE INDEX "bgt_tenant_type_created_idx" on "background_tasks"(
+  "tenant_id",
+  "type",
+  "created_at"
+);
+CREATE UNIQUE INDEX "bgt_tenant_idempotency_unique" on "background_tasks"(
+  "tenant_id",
+  "idempotency_key"
+);
+CREATE TABLE "scale_plans"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plan_code" varchar not null,
+  "api_requests_per_minute" integer not null,
+  "api_requests_per_user_per_minute" integer not null,
+  "concurrent_heavy_jobs" integer not null,
+  "max_batch_rows" integer not null,
+  "max_payload_kb" integer not null,
+  "max_export_rows" integer not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "scale_plans_tenant_code_unique" on "scale_plans"(
+  "tenant_id",
+  "plan_code"
+);
+CREATE INDEX "perf_754ab854ea61_idx" on "invoices"(
+  "tenant_id",
+  "status",
+  "date"
+);
+CREATE INDEX "perf_e34dc31556bc_idx" on "invoices"("tenant_id", "due_date");
+CREATE INDEX "perf_f9ca35c2bef1_idx" on "invoices"("tenant_id", "created_at");
+CREATE INDEX "perf_d3c540c602a6_idx" on "contacts"(
+  "tenant_id",
+  "company_name"
+);
+CREATE INDEX "perf_ccf4e282a652_idx" on "contacts"("tenant_id", "last_name");
+CREATE INDEX "perf_3a66a489174f_idx" on "contacts"("tenant_id", "created_at");
+CREATE INDEX "perf_eab4abb58846_idx" on "products"(
+  "tenant_id",
+  "is_active",
+  "name"
+);
+CREATE INDEX "perf_4c9eed136c3d_idx" on "products"("tenant_id", "category_id");
+CREATE INDEX "perf_f000b218063c_idx" on "audit_logs"(
+  "tenant_id",
+  "occurred_at"
+);
+CREATE INDEX "perf_3212eae161c9_idx" on "audit_logs"(
+  "tenant_id",
+  "event_type",
+  "occurred_at"
+);
+CREATE INDEX "perf_893f2fce57ad_idx" on "notifications"(
+  "notifiable_type",
+  "notifiable_id",
+  "read_at"
+);
+CREATE INDEX "perf_7dabe21e9e2d_idx" on "notifications"(
+  "notifiable_type",
+  "notifiable_id",
+  "created_at"
+);
+CREATE INDEX "perf_8d9e0fdcfa8c_idx" on "general_ledger_entries"(
+  "tenant_id",
+  "date"
+);
+CREATE INDEX "perf_1fcba3161977_idx" on "journal_entries"(
+  "tenant_id",
+  "status",
+  "posting_date"
+);
+CREATE INDEX "perf_7992422ebb9b_idx" on "journal_lines"(
+  "tenant_id",
+  "account_id",
+  "posting_date"
+);
+CREATE INDEX "perf_44918e06c8bd_idx" on "customer_ledger_entries"(
+  "tenant_id",
+  "entry_date"
+);
+CREATE TABLE "tenant_letterhead_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "brand_name" varchar not null,
+  "logo_asset_path" varchar,
+  "secondary_logo_path" varchar,
+  "header_html_json" text,
+  "footer_html_json" text,
+  "primary_color_hex" varchar,
+  "accent_color_hex" varchar,
+  "iban_chf" varchar,
+  "iban_eur" varchar,
+  "qr_iban" varchar,
+  "is_default" tinyint(1) not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "prtlh_default_idx" on "tenant_letterhead_profiles"(
+  "tenant_id",
+  "is_default"
+);
+CREATE TABLE "print_document_templates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "letterhead_profile_id" varchar,
+  "name" varchar not null,
+  "description" text,
+  "document_type" varchar not null,
+  "page_size" varchar not null default 'a4',
+  "custom_width_mm" numeric,
+  "custom_height_mm" numeric,
+  "orientation" varchar not null default 'portrait',
+  "layout_schema_json" text not null,
+  "css_print_styles" text,
+  "is_default_for_tenant" tinyint(1) not null default '0',
+  "is_system" tinyint(1) not null default '0',
+  "system_key" varchar,
+  "version_number" integer not null default '1',
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("letterhead_profile_id") references "tenant_letterhead_profiles"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "prtpl_default_idx" on "print_document_templates"(
+  "tenant_id",
+  "document_type",
+  "is_default_for_tenant"
+);
+CREATE INDEX "prtpl_type_idx" on "print_document_templates"(
+  "tenant_id",
+  "document_type",
+  "is_active"
+);
+CREATE INDEX "prtpl_system_idx" on "print_document_templates"("system_key");
+CREATE TABLE "print_document_template_versions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "template_id" varchar not null,
+  "version_number" integer not null,
+  "layout_schema_json" text not null,
+  "css_print_styles" text,
+  "protected_zones_snapshot_json" text,
+  "geometry_snapshot_json" text,
+  "change_summary" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("template_id") references "print_document_templates"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "prtver_number_uq" on "print_document_template_versions"(
+  "template_id",
+  "version_number"
+);
+CREATE TABLE "protected_regulatory_zones"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "template_id" varchar not null,
+  "zone_type" varchar not null,
+  "locked_dimensions_mm" text not null,
+  "enforced_font_family" varchar not null default 'Liberation Sans',
+  "perforation_scissors_line_enabled" tinyint(1) not null default '1',
+  "is_locked" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("template_id") references "print_document_templates"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "prtzone_type_uq" on "protected_regulatory_zones"(
+  "template_id",
+  "zone_type"
+);
+CREATE TABLE "template_data_binding_fields"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "document_type" varchar not null default '*',
+  "field_path" varchar not null,
+  "category" varchar not null default 'calculated',
+  "translation_key" varchar not null,
+  "data_type" varchar not null default 'string',
+  "calculation_formula" text,
+  "conditional_visibility_expression" text,
+  "localized_format_rule" text,
+  "is_system" tinyint(1) not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "prtfld_type_idx" on "template_data_binding_fields"(
+  "tenant_id",
+  "document_type"
+);
+CREATE INDEX "prtfld_path_idx" on "template_data_binding_fields"("field_path");
 
+CREATE TABLE "bulk_data_quality_rules" ("id" varchar not null, "tenant_id" varchar, "entity_type" varchar not null, "rule_type" varchar not null, "rule_code" varchar not null, "is_enabled" tinyint(1) not null default '1', "severity" varchar not null default 'warning', "config" text, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "bulk_duplicate_reviews" ("id" varchar not null, "tenant_id" varchar, "bulk_operation_id" varchar not null, "entity_type" varchar not null, "row_number" integer not null, "matched_record_id" varchar, "match_key" varchar not null, "payload" text not null, "status" varchar not null default 'pending', "resolved_at" datetime, "resolved_by" varchar, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bulk_operation_id") references "bulk_operations"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "bulk_operation_errors" ("id" varchar not null, "tenant_id" varchar, "bulk_operation_id" varchar not null, "row_number" integer not null, "raw_values" text, "issues" text not null, "created_at" datetime, "updated_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bulk_operation_id") references "bulk_operations"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "bulk_operation_snapshots" ("id" varchar not null, "tenant_id" varchar, "bulk_operation_id" varchar not null, "entity_type" varchar not null, "record_id" varchar not null, "action" varchar not null, "before" text, "after" text, "created_at" datetime, "updated_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bulk_operation_id") references "bulk_operations"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "bulk_operations" ("id" varchar not null, "tenant_id" varchar, "user_id" varchar, "type" varchar not null, "entity_type" varchar not null, "status" varchar not null default 'pending', "total_rows" integer not null default '0', "processed_rows" integer not null default '0', "success_rows" integer not null default '0', "error_rows" integer not null default '0', "duplicate_rows" integer not null default '0', "file_disk" varchar, "file_path" varchar, "file_name" varchar, "output_path" varchar, "error_report_path" varchar, "failure_reason" text, "metadata" text, "started_at" datetime, "completed_at" datetime, "rolled_back_at" datetime, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
+CREATE UNIQUE INDEX "bulk_dq_rules_unique" on "bulk_data_quality_rules" ("tenant_id", "entity_type", "rule_type", "rule_code");
+CREATE INDEX "bulk_duplicate_reviews_bulk_operation_id_status_index" on "bulk_duplicate_reviews" ("bulk_operation_id", "status");
+CREATE INDEX "bulk_operation_errors_bulk_operation_id_row_number_index" on "bulk_operation_errors" ("bulk_operation_id", "row_number");
+CREATE INDEX "bulk_operation_snapshots_bulk_operation_id_action_index" on "bulk_operation_snapshots" ("bulk_operation_id", "action");
+CREATE INDEX "bulk_operation_snapshots_entity_type_record_id_index" on "bulk_operation_snapshots" ("entity_type", "record_id");
+CREATE INDEX "bulk_operations_tenant_id_created_at_index" on "bulk_operations" ("tenant_id", "created_at");
+CREATE INDEX "bulk_operations_tenant_id_entity_type_index" on "bulk_operations" ("tenant_id", "entity_type");
+CREATE INDEX "bulk_operations_tenant_id_type_status_index" on "bulk_operations" ("tenant_id", "type", "status");
+
+CREATE TABLE "plugin_marketplace_manifests"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plugin_id" varchar not null,
+  "name" varchar not null,
+  "description" text not null,
+  "version" varchar not null,
+  "author" varchar not null,
+  "license" varchar not null,
+  "min_core_version" varchar not null,
+  "max_core_version" varchar,
+  "required_permissions" text not null,
+  "allowed_outbound_domains" text not null,
+  "entry_points_json" text not null,
+  "config_schema_json" text,
+  "package_sha256" varchar not null,
+  "signature_public_key" text not null,
+  "package_signature" text not null,
+  "is_verified" tinyint(1) not null default '0',
+  "category" varchar not null,
+  "readme" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "plg_manifest_tenant_idx" on "plugin_marketplace_manifests"(
+  "tenant_id"
+);
+CREATE INDEX "plg_manifest_verified_idx" on "plugin_marketplace_manifests"(
+  "is_verified",
+  "category"
+);
+CREATE UNIQUE INDEX "plugin_marketplace_manifests_plugin_id_unique" on "plugin_marketplace_manifests"(
+  "plugin_id"
+);
+CREATE INDEX "plugin_marketplace_manifests_category_index" on "plugin_marketplace_manifests"(
+  "category"
+);
+CREATE TABLE "plugin_tenant_installed"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plugin_id" varchar not null,
+  "installed_version" varchar not null,
+  "encrypted_settings_json" text,
+  "is_enabled" tinyint(1) not null default '1',
+  "circuit_breaker_state" varchar not null default 'CLOSED',
+  "consecutive_failures" integer not null default '0',
+  "circuit_opened_at" datetime,
+  "installed_by_user_id" varchar,
+  "granted_permissions" text,
+  "installed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "plg_installed_unique" on "plugin_tenant_installed"(
+  "tenant_id",
+  "plugin_id"
+);
+CREATE INDEX "plg_installed_enabled_idx" on "plugin_tenant_installed"(
+  "tenant_id",
+  "is_enabled"
+);
+CREATE TABLE "plugin_execution_audits"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plugin_id" varchar not null,
+  "hook_event_name" varchar not null,
+  "extension_point" varchar,
+  "duration_ms" integer not null default '0',
+  "success" tinyint(1) not null default '1',
+  "error_log" text,
+  "executed_at" datetime not null,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "plg_audit_plugin_idx" on "plugin_execution_audits"(
+  "tenant_id",
+  "plugin_id",
+  "executed_at"
+);
+CREATE INDEX "plg_audit_success_idx" on "plugin_execution_audits"(
+  "tenant_id",
+  "success",
+  "executed_at"
+);
+CREATE TABLE "plugin_applied_migrations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plugin_id" varchar not null,
+  "migration_key" varchar not null,
+  "plugin_version" varchar not null,
+  "applied_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "plg_applied_unique" on "plugin_applied_migrations"(
+  "tenant_id",
+  "plugin_id",
+  "migration_key"
+);
+CREATE TABLE "omni_messaging_accounts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "channel_type" varchar not null,
+  "display_name" varchar not null,
+  "waba_phone_number_id" varchar,
+  "waba_business_account_id" varchar,
+  "telegram_bot_username" varchar,
+  "alphanumeric_sender_id" varchar,
+  "agcom_alias_registration_code" varchar,
+  "api_credentials_encrypted" text,
+  "webhook_secret" text,
+  "opt_out_keywords" text,
+  "fallback_delay_minutes" integer not null default '5',
+  "is_active" tinyint(1) not null default '1',
+  "is_default_for_channel" tinyint(1) not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "omni_acc_tenant_channel_ix" on "omni_messaging_accounts"(
+  "tenant_id",
+  "channel_type",
+  "is_active"
+);
+CREATE TABLE "omni_message_templates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "account_id" varchar not null,
+  "template_code" varchar not null,
+  "external_template_name" varchar,
+  "category" varchar not null,
+  "locale_code" varchar not null,
+  "header_media_type" varchar not null default 'none',
+  "body_text" text not null,
+  "body_placeholders_schema" text,
+  "interactive_buttons" text,
+  "approval_status" varchar not null default 'draft',
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("account_id") references "omni_messaging_accounts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "omni_tpl_code_locale_uq" on "omni_message_templates"(
+  "tenant_id",
+  "account_id",
+  "template_code",
+  "locale_code"
+);
+CREATE INDEX "omni_tpl_tenant_status_ix" on "omni_message_templates"(
+  "tenant_id",
+  "approval_status",
+  "is_active"
+);
+CREATE TABLE "omni_conversation_threads"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contact_id" varchar,
+  "account_id" varchar,
+  "recipient_phone_e164" varchar,
+  "recipient_telegram_chat_id" varchar,
+  "linked_entity_type" varchar,
+  "linked_entity_id" varchar,
+  "preferred_channel" varchar not null,
+  "assigned_user_id" varchar,
+  "status" varchar not null default 'open',
+  "unread_count" integer not null default '0',
+  "last_message_at" datetime,
+  "last_inbound_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("contact_id") references "contacts"("id") on delete set null,
+  foreign key("account_id") references "omni_messaging_accounts"("id") on delete set null,
+  foreign key("assigned_user_id") references "users"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "omni_thr_phone_ix" on "omni_conversation_threads"(
+  "tenant_id",
+  "recipient_phone_e164"
+);
+CREATE INDEX "omni_thr_chat_ix" on "omni_conversation_threads"(
+  "tenant_id",
+  "recipient_telegram_chat_id"
+);
+CREATE INDEX "omni_thr_status_ix" on "omni_conversation_threads"(
+  "tenant_id",
+  "status",
+  "last_message_at"
+);
+CREATE INDEX "omni_thr_entity_ix" on "omni_conversation_threads"(
+  "tenant_id",
+  "linked_entity_type",
+  "linked_entity_id"
+);
+CREATE INDEX "omni_thr_assignee_ix" on "omni_conversation_threads"(
+  "tenant_id",
+  "assigned_user_id"
+);
+CREATE TABLE "omni_message_delivery_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "thread_id" varchar not null,
+  "account_id" varchar,
+  "template_id" varchar,
+  "channel_type" varchar not null,
+  "direction" varchar not null,
+  "external_message_id" varchar,
+  "sender_identifier" varchar,
+  "recipient_identifier" varchar,
+  "message_body" text not null,
+  "attachment_document_type" varchar,
+  "attachment_storage_path" varchar,
+  "payment_link_url" text,
+  "category" varchar,
+  "interactive_payload" text,
+  "delivery_status" varchar not null default 'queued',
+  "failure_reason" text,
+  "is_fallback_attempt" tinyint(1) not null default '0',
+  "is_system" tinyint(1) not null default '0',
+  "parent_message_id" varchar,
+  "cost_credits_used" numeric not null default '0',
+  "queued_at" datetime,
+  "sent_at" datetime,
+  "delivered_at" datetime,
+  "read_at" datetime,
+  "replied_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("thread_id") references "omni_conversation_threads"("id") on delete cascade,
+  foreign key("account_id") references "omni_messaging_accounts"("id") on delete set null,
+  foreign key("template_id") references "omni_message_templates"("id") on delete set null,
+  foreign key("parent_message_id") references "omni_message_delivery_logs"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "omni_log_thread_ix" on "omni_message_delivery_logs"(
+  "tenant_id",
+  "thread_id",
+  "created_at"
+);
+CREATE INDEX "omni_log_external_ix" on "omni_message_delivery_logs"(
+  "account_id",
+  "external_message_id"
+);
+CREATE INDEX "omni_log_status_ix" on "omni_message_delivery_logs"(
+  "tenant_id",
+  "delivery_status"
+);
+CREATE INDEX "omni_log_parent_ix" on "omni_message_delivery_logs"(
+  "parent_message_id"
+);
+CREATE TABLE "omni_contact_consents"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contact_id" varchar,
+  "phone_e164" varchar not null,
+  "channel_type" varchar not null,
+  "utility_opt_in" tinyint(1) not null default '0',
+  "marketing_opt_in" tinyint(1) not null default '0',
+  "opted_out_at" datetime,
+  "opt_out_reason" varchar,
+  "consent_source" varchar not null,
+  "recorded_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("contact_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "omni_consent_phone_channel_uq" on "omni_contact_consents"(
+  "tenant_id",
+  "phone_e164",
+  "channel_type"
+);
+CREATE INDEX "omni_consent_contact_ix" on "omni_contact_consents"(
+  "tenant_id",
+  "contact_id"
+);
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -82517,4 +83150,11 @@ INSERT INTO migrations VALUES(609,'2028_09_01_000500_create_intrastat_transmissi
 INSERT INTO migrations VALUES(610,'2028_09_02_000100_create_group_consolidation_mod383_tables',2);
 INSERT INTO migrations VALUES(611,'2028_09_02_000100_create_mod187_project_budgeting_evm_wip_tables',2);
 INSERT INTO migrations VALUES(612,'2028_09_20_000100_create_intellectual_property_mod384_tables',2);
-INSERT INTO migrations VALUES(613,'2028_09_25_000100_add_measurement_uncertainty_to_qms_calibrations',2);
+INSERT INTO migrations VALUES(613,'2028_01_26_000100_create_dms_vault_capture_and_confidentiality_tables',2);
+INSERT INTO migrations VALUES(614,'2028_01_26_000100_create_platform_scalability_mod264_tables',3);
+INSERT INTO migrations VALUES(615,'2028_01_26_000200_add_scalability_composite_indexes_mod264',3);
+INSERT INTO migrations VALUES(616,'2028_02_01_000100_create_bulk_operations_tables',3);
+INSERT INTO migrations VALUES(617,'2028_10_01_000100_create_print_designer_mod142_tables',4);
+INSERT INTO migrations VALUES(618,'2028_09_25_000100_create_plugin_marketplace_mod106_tables',4);
+INSERT INTO migrations VALUES(619,'2028_10_01_000100_create_omnichannel_messaging_mod143_tables',4);
+INSERT INTO migrations VALUES(620,'2028_09_25_000100_add_measurement_uncertainty_to_qms_calibrations',5);

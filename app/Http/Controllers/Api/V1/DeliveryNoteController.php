@@ -54,6 +54,7 @@ class DeliveryNoteController extends Controller
         $notes = DeliveryNote::with('contact')
             ->when($request->boolean('billable'), static fn ($query) => $query->whereNotIn('status', ['draft', 'invoiced']))
             ->latest('date')
+            ->filterByCustomFields($request->query())
             ->gridPaginate($perPage);
 
         return $this->successResponse(

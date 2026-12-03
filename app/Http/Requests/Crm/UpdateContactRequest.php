@@ -7,10 +7,13 @@ namespace App\Http\Requests\Crm;
 use App\Http\Requests\Concerns\ValidatesContactFiscalData;
 use App\Models\Contact;
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
+use Modules\CustomFields\Http\Requests\Concerns\ValidatesCustomFields;
 
 class UpdateContactRequest extends FormRequest
 {
     use ValidatesContactFiscalData;
+    use ValidatesCustomFields;
 
     /**
      * The ContactPolicy update ability needs the record, which the controller resolves (in the active tenant) and
@@ -34,6 +37,7 @@ class UpdateContactRequest extends FormRequest
         $current = Contact::find($this->route('id') ?? $this->route('contact'));
 
         return [
+            ...$this->customFieldRules(CustomFieldEntity::Customer),
             ...$this->fiscalRules((string) ($this->input('country') ?? $current->country ?? 'IT'), $current),
             'type' => ['sometimes', 'string', 'in:client,customer,supplier,both,lead'],
             'country' => ['sometimes', 'string', 'regex:/^[A-Z]{2}$/'],
@@ -55,5 +59,13 @@ class UpdateContactRequest extends FormRequest
             'address.state_canton' => ['nullable', 'string'],
             'address.country' => ['required_with:address', 'string', 'size:2'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return $this->customFieldAttributes(CustomFieldEntity::Customer);
     }
 }

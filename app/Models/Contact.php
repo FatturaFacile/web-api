@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Modules\CustomFields\Concerns\HasCustomFields;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
 
 /**
  * @property Carbon|null $fiscal_verified_at
@@ -30,6 +32,7 @@ use Illuminate\Support\Carbon;
 class Contact extends Model implements AuditableEntityInterface
 {
     use BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
+    use HasCustomFields;
     use HasEncryptedFields;
     use HasImmutableAuditTrail;
 
@@ -230,5 +233,10 @@ class Contact extends Model implements AuditableEntityInterface
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    public function customFieldEntity(): CustomFieldEntity
+    {
+        return CustomFieldEntity::Customer;
     }
 }

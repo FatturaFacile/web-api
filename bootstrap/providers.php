@@ -27,6 +27,7 @@ use Modules\Beekeeping\Providers\BeekeepingServiceProvider;
 use Modules\BillsPortfolio\Providers\BillsPortfolioServiceProvider;
 use Modules\BondedWarehouses\Providers\BondedWarehousesServiceProvider;
 use Modules\Budgeting\Providers\BudgetingServiceProvider;
+use Modules\BulkOperations\Providers\BulkOperationsServiceProvider;
 use Modules\BusinessIntelligence\Providers\BusinessIntelligenceServiceProvider;
 use Modules\CertifiedMailNlpGateway\Providers\CertifiedMailNlpGatewayServiceProvider;
 use Modules\Childcare\Providers\ChildcareServiceProvider;
@@ -49,6 +50,7 @@ use Modules\CreditManagement\Providers\CreditManagementServiceProvider;
 use Modules\CrisisMonitoring\Providers\CrisisMonitoringServiceProvider;
 use Modules\CRM\Providers\CRMServiceProvider;
 use Modules\CustomerSatisfaction\Providers\CustomerSatisfactionServiceProvider;
+use Modules\CustomFields\Providers\CustomFieldsServiceProvider;
 use Modules\Customs\Providers\CustomsServiceProvider;
 use Modules\CuttingOptimizer\Providers\CuttingOptimizerServiceProvider;
 use Modules\DairyCheeseManufacturing\Providers\DairyCheeseManufacturingServiceProvider;
@@ -86,6 +88,7 @@ use Modules\GeneralLedger\Providers\GeneralLedgerServiceProvider;
 use Modules\Governance\Providers\GovernanceServiceProvider;
 use Modules\GrantsInnovation\Providers\GrantsInnovationServiceProvider;
 use Modules\GreenCare\Providers\GreenCareServiceProvider;
+use Modules\GroupConsolidation\Providers\GroupConsolidationServiceProvider;
 use Modules\HealthExpenses\Providers\HealthExpensesServiceProvider;
 use Modules\Hospitality\Providers\HospitalityServiceProvider;
 use Modules\Hse\Providers\HseServiceProvider;
@@ -110,7 +113,6 @@ use Modules\LeaveManagement\Providers\LeaveManagementServiceProvider;
 use Modules\LiquidityPlanning\Providers\LiquidityPlanningServiceProvider;
 use Modules\Logistics\Providers\LogisticsServiceProvider;
 use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
-use Modules\GroupConsolidation\Providers\GroupConsolidationServiceProvider;
 use Modules\ManufacturingCosting\Providers\ManufacturingCostingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
@@ -123,6 +125,7 @@ use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
 use Modules\OliveMillAndGrainMill\Providers\OliveMillServiceProvider;
+use Modules\OmnichannelMessaging\Providers\OmnichannelMessagingServiceProvider;
 use Modules\OutpatientSurgeryClinic\Providers\OutpatientSurgeryClinicServiceProvider;
 use Modules\PackagingCompliance\Providers\PackagingComplianceServiceProvider;
 use Modules\PagoPaEbillHub\Providers\PagoPaEbillHubServiceProvider;
@@ -131,10 +134,13 @@ use Modules\Payroll\Providers\PayrollServiceProvider;
 use Modules\Planning\Providers\PlanningServiceProvider;
 use Modules\Platform\Identity\Providers\IdentityServiceProvider;
 use Modules\Platform\Providers\PlatformServiceProvider;
+use Modules\PlatformScalability\Providers\PlatformScalabilityServiceProvider;
 use Modules\Plm\Providers\PlmServiceProvider;
+use Modules\PluginMarketplace\Providers\PluginMarketplaceServiceProvider;
 use Modules\PoolWellness\Providers\PoolWellnessServiceProvider;
 use Modules\PracticeManagement\Providers\PracticeManagementServiceProvider;
 use Modules\Pricing\Providers\PricingServiceProvider;
+use Modules\PrintDesigner\Providers\PrintDesignerServiceProvider;
 use Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProvider;
 use Modules\PrivateSecurityVigilance\Providers\PrivateSecurityVigilanceServiceProvider;
 use Modules\Procurement\Providers\ProcurementServiceProvider;
@@ -313,6 +319,8 @@ return [
     SwissEbillServiceProvider::class,
     ForeignVatRefundServiceProvider::class,
     ObservabilityServiceProvider::class,
+    PlatformScalabilityServiceProvider::class,
+    OmnichannelMessagingServiceProvider::class,
     TimeTravelServiceProvider::class,
     GreenCareServiceProvider::class,
     CrisisMonitoringServiceProvider::class,
@@ -325,6 +333,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    PrintDesignerServiceProvider::class,
     IntellectualPropertyServiceProvider::class,
     IndustrialCostAccountingServiceProvider::class,
     ManufacturingCostingServiceProvider::class,
@@ -360,6 +369,8 @@ return [
     FxHedgingTreasuryServiceProvider::class,
     StrategicFinancialPlanningServiceProvider::class,
     GrantsInnovationServiceProvider::class,
+    CustomFieldsServiceProvider::class,
+    BulkOperationsServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,
@@ -376,4 +387,5 @@ return [
     PrivateSchoolManagementServiceProvider::class,
     QualityMaintenanceServiceProvider::class,
     IndustrialIotServiceProvider::class,
+    PluginMarketplaceServiceProvider::class,
 ];
