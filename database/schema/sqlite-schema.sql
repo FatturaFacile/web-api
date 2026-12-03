@@ -79502,6 +79502,381 @@ CREATE INDEX "intrastat_transmissions_tenant_id_index" on "intrastat_transmissio
   "tenant_id"
 );
 
+CREATE TABLE "ieam_failure_codes"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "level" varchar not null,
+  "parent_code" varchar,
+  "sort_order" integer not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ieam_fc_code_uq" on "ieam_failure_codes"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "ieam_fc_level_idx" on "ieam_failure_codes"(
+  "level",
+  "parent_code"
+);
+CREATE TABLE "ieam_checklist_templates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "jurisdiction" varchar not null,
+  "kind" varchar not null,
+  "steps_count" integer not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ieam_tpl_code_uq" on "ieam_checklist_templates"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "ieam_tpl_juris_idx" on "ieam_checklist_templates"(
+  "jurisdiction",
+  "kind"
+);
+CREATE TABLE "ieam_plant_assets"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "parent_asset_id" varchar,
+  "hierarchy_level" varchar not null default 'machine',
+  "work_center_id" varchar,
+  "fixed_asset_id" varchar,
+  "asset_code" varchar not null,
+  "asset_tag_qr" varchar not null,
+  "name" varchar not null,
+  "manufacturer" varchar,
+  "model" varchar,
+  "serial_number" varchar,
+  "commissioning_date" date,
+  "status" varchar not null default 'operational',
+  "criticality_class" varchar not null default 'C_Standard',
+  "jurisdiction" varchar not null default 'IT_DLGS81',
+  "equipment_class" varchar,
+  "running_hours_counter" numeric not null default '0',
+  "cycles_stroke_counter" integer not null default '0',
+  "iot_metrics_json" text,
+  "last_counter_at" datetime,
+  "mtbf_hours" numeric,
+  "mttr_minutes" numeric,
+  "availability_percentage" numeric,
+  "replacement_value" numeric not null default '0',
+  "annual_cost_ratio_percentage" numeric,
+  "tax_credit_program" varchar not null default 'none',
+  "sworn_appraisal_reference" varchar,
+  "sworn_appraisal_date" date,
+  "responsible_user_id" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("parent_asset_id") references "ieam_plant_assets"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ieam_asset_code_uq" on "ieam_plant_assets"(
+  "tenant_id",
+  "asset_code"
+);
+CREATE UNIQUE INDEX "ieam_asset_qr_uq" on "ieam_plant_assets"(
+  "tenant_id",
+  "asset_tag_qr"
+);
+CREATE INDEX "ieam_asset_status_idx" on "ieam_plant_assets"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "ieam_asset_parent_idx" on "ieam_plant_assets"(
+  "tenant_id",
+  "parent_asset_id"
+);
+CREATE INDEX "ieam_asset_wc_idx" on "ieam_plant_assets"("work_center_id");
+CREATE TABLE "ieam_counter_readings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "asset_id" varchar not null,
+  "source" varchar not null default 'manual',
+  "running_hours" numeric,
+  "cycles_stroke" integer,
+  "iot_metrics_json" text,
+  "recorded_at" datetime not null,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("asset_id") references "ieam_plant_assets"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "ieam_reading_asset_idx" on "ieam_counter_readings"(
+  "asset_id",
+  "recorded_at"
+);
+CREATE TABLE "ieam_preventive_plans"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "asset_id" varchar not null,
+  "plan_code" varchar not null,
+  "title" varchar not null,
+  "description" text,
+  "trigger_type" varchar not null,
+  "calendar_interval_days" integer,
+  "hours_interval" numeric,
+  "strokes_interval" integer,
+  "iot_metric_key" varchar,
+  "iot_threshold_value" numeric,
+  "last_triggered_at" datetime,
+  "last_triggered_hours" numeric,
+  "last_triggered_strokes" integer,
+  "next_due_date" date,
+  "next_due_hours" numeric,
+  "next_due_strokes" integer,
+  "checklist_tasks_json" text,
+  "required_spare_parts_kit_json" text,
+  "estimated_downtime_minutes" integer not null default '0',
+  "requires_loto" tinyint(1) not null default '0',
+  "safety_lockout_procedure_loto" text,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("asset_id") references "ieam_plant_assets"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ieam_plan_code_uq" on "ieam_preventive_plans"(
+  "tenant_id",
+  "plan_code"
+);
+CREATE INDEX "ieam_plan_active_idx" on "ieam_preventive_plans"(
+  "tenant_id",
+  "is_active",
+  "trigger_type"
+);
+CREATE TABLE "ieam_work_orders"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "work_order_number" varchar not null,
+  "asset_id" varchar not null,
+  "plan_id" varchar,
+  "maintenance_type" varchar not null,
+  "priority" varchar not null default 'Medium',
+  "status" varchar not null default 'Open',
+  "failure_code_iso14224" varchar,
+  "failure_description" text,
+  "root_cause_analysis" text,
+  "resolution_notes" text,
+  "reported_by_operator_id" varchar,
+  "assigned_technician_id" varchar,
+  "external_vendor_id" varchar,
+  "external_vendor_cost" numeric not null default '0',
+  "internal_labor_hours" numeric not null default '0',
+  "internal_labor_cost" numeric not null default '0',
+  "spare_parts_total_cost" numeric not null default '0',
+  "machine_stopped_at" datetime,
+  "machine_restarted_at" datetime,
+  "actual_downtime_minutes" integer not null default '0',
+  "requires_loto" tinyint(1) not null default '0',
+  "loto_instructions_json" text,
+  "safety_permit_signed" tinyint(1) not null default '0',
+  "loto_checklist_completed_json" text,
+  "operator_signature_hash" varchar,
+  "technician_signature_hash" varchar,
+  "reported_via" varchar,
+  "scheduled_for" datetime,
+  "started_at" datetime,
+  "completed_at" datetime,
+  "verified_at" datetime,
+  "cancelled_at" datetime,
+  "cancel_reason" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("asset_id") references "ieam_plant_assets"("id") on delete cascade,
+  foreign key("plan_id") references "ieam_preventive_plans"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ieam_wo_number_uq" on "ieam_work_orders"(
+  "tenant_id",
+  "work_order_number"
+);
+CREATE INDEX "ieam_wo_status_idx" on "ieam_work_orders"("tenant_id", "status");
+CREATE INDEX "ieam_wo_asset_idx" on "ieam_work_orders"(
+  "asset_id",
+  "maintenance_type",
+  "status"
+);
+CREATE INDEX "ieam_wo_plan_idx" on "ieam_work_orders"("plan_id");
+CREATE TABLE "ieam_work_order_spare_parts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "work_order_id" varchar not null,
+  "warehouse_item_id" varchar not null,
+  "warehouse_id" varchar,
+  "reserved_qty" numeric not null default '0',
+  "consumed_qty" numeric not null default '0',
+  "unit_cost" numeric not null default '0',
+  "stock_movement_id" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("work_order_id") references "ieam_work_orders"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "ieam_wop_wo_idx" on "ieam_work_order_spare_parts"(
+  "work_order_id",
+  "warehouse_item_id"
+);
+CREATE INDEX "ieam_wop_item_idx" on "ieam_work_order_spare_parts"(
+  "warehouse_item_id"
+);
+CREATE TABLE "ieam_critical_spares"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "asset_id" varchar not null,
+  "warehouse_item_id" varchar not null,
+  "min_stock_threshold" numeric not null default '0',
+  "reorder_qty" numeric not null default '0',
+  "lead_time_days" integer not null default '0',
+  "is_critical_spare" tinyint(1) not null default '1',
+  "last_alert_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("asset_id") references "ieam_plant_assets"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ieam_spare_uq" on "ieam_critical_spares"(
+  "tenant_id",
+  "asset_id",
+  "warehouse_item_id"
+);
+CREATE INDEX "ieam_spare_item_idx" on "ieam_critical_spares"(
+  "warehouse_item_id"
+);
+CREATE TABLE "ieam_capacity_blocks"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "work_center_id" varchar,
+  "asset_id" varchar not null,
+  "work_order_id" varchar,
+  "kind" varchar not null,
+  "starts_at" datetime not null,
+  "ends_at" datetime,
+  "released_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("asset_id") references "ieam_plant_assets"("id") on delete cascade,
+  foreign key("work_order_id") references "ieam_work_orders"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "ieam_block_wc_idx" on "ieam_capacity_blocks"(
+  "work_center_id",
+  "starts_at"
+);
+CREATE INDEX "ieam_block_wo_idx" on "ieam_capacity_blocks"("work_order_id");
+CREATE TABLE "ieam_inspection_schedules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "asset_id" varchar not null,
+  "jurisdiction" varchar not null,
+  "inspection_type" varchar not null,
+  "regulation_reference" varchar,
+  "inspecting_body" varchar,
+  "interval_months" integer not null,
+  "last_inspected_on" date,
+  "next_due_on" date,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("asset_id") references "ieam_plant_assets"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ieam_sched_uq" on "ieam_inspection_schedules"(
+  "tenant_id",
+  "asset_id",
+  "inspection_type"
+);
+CREATE INDEX "ieam_sched_due_idx" on "ieam_inspection_schedules"(
+  "tenant_id",
+  "next_due_on"
+);
+CREATE TABLE "ieam_register_entries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "asset_id" varchar not null,
+  "work_order_id" varchar,
+  "schedule_id" varchar,
+  "jurisdiction" varchar not null,
+  "regulation_reference" varchar not null,
+  "inspection_type" varchar not null,
+  "checklist_snapshot_json" text not null,
+  "outcome" varchar not null,
+  "next_mandatory_inspection_date" date,
+  "inspector_name" varchar not null,
+  "inspector_license_or_body" varchar,
+  "notes" text,
+  "previous_hash" varchar,
+  "entry_hash" varchar not null,
+  "digital_signature_payload" text not null,
+  "signed_at" datetime not null,
+  "signed_by" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("asset_id") references "ieam_plant_assets"("id") on delete cascade,
+  foreign key("work_order_id") references "ieam_work_orders"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "ieam_reg_juris_idx" on "ieam_register_entries"(
+  "tenant_id",
+  "jurisdiction",
+  "signed_at"
+);
+CREATE INDEX "ieam_reg_asset_idx" on "ieam_register_entries"(
+  "asset_id",
+  "signed_at"
+);
+
 CREATE TABLE "standard_cost_rollup_versions" ("id" varchar not null, "tenant_id" varchar, "code" varchar not null, "name" varchar not null, "fiscal_year" integer not null, "effective_from" date not null, "effective_to" date, "status" varchar not null default 'simulated', "valuation_standard" varchar not null, "currency_code" varchar not null, "notes" text, "root_item_ids" text, "items_count" integer not null default '0', "nodes_count" integer not null default '0', "total_standard_value" numeric not null default '0', "calculated_at" datetime, "frozen_at" datetime, "frozen_by" varchar, "created_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
 CREATE UNIQUE INDEX "scrv_code_uq" on "standard_cost_rollup_versions" ("tenant_id", "code");
 CREATE INDEX "scrv_year_idx" on "standard_cost_rollup_versions" ("tenant_id", "fiscal_year", "status");
@@ -80120,3 +80495,4 @@ INSERT INTO migrations VALUES(594,'2028_09_01_000300_add_validity_and_measures_t
 INSERT INTO migrations VALUES(595,'2028_09_01_000400_create_customs_bonded_mrn_lot_proposals_table',3);
 INSERT INTO migrations VALUES(596,'2028_09_01_000500_create_intrastat_transmissions_table',3);
 INSERT INTO migrations VALUES(597,'2028_02_14_000100_create_manufacturing_costing_mod067_tables',2);
+INSERT INTO migrations VALUES(598,'2028_02_14_000100_create_industrial_eam_mod149_tables',3);

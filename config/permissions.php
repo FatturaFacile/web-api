@@ -1008,6 +1008,16 @@ return [
                 'write' => ['cmms.write', 'cmms.*'],
             ],
         ],
+        // Industrial EAM / CMMS (Mod 149, issue #395): asset hierarchy, preventive plans, breakdown dispatch, work orders with LOTO, MRO critical spares and the
+        // statutory safety register (SUVA / EKAS, D.Lgs. 81/08). Every member reads; operations, service and the technicians write.
+        'industrial_eam' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin', 'operations_manager', 'service_manager', 'technician', 'production'],
+            'grants' => [
+                'read' => ['industrial_eam.read', 'industrial_eam.write', 'industrial_eam.*'],
+                'write' => ['industrial_eam.write', 'industrial_eam.*'],
+            ],
+        ],
         // Multi-branch (Mod 185): branches / local units, sectional sequences, geographic price lists and separate VAT activities (Art. 36 DPR 633/72). Every member
         // reads (the branch selector needs the list of the branches); owners, admins and accountants write, the assignment of the users included.
         'multi_branch' => [

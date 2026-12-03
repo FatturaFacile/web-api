@@ -32,6 +32,7 @@ class TestingSeeder extends Seeder
             TreasuryBankingReferenceSeeder::class,
             CollectionReasonCodeSeeder::class,
             BillsPortfolioReferenceSeeder::class,
+            EamReferenceSeeder::class,
             FiscalRulesReferenceSeeder::class,
             DocumentSequenceSeeder::class,
             PayrollReferenceSeeder::class,
