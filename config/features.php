@@ -97,6 +97,7 @@ return [
         'multi_branch' => env('FEATURE_MODULE_MULTI_BRANCH'),
         'job_cost_allocation' => env('FEATURE_MODULE_JOB_COST_ALLOCATION'),
         'tax_payments' => env('FEATURE_MODULE_TAX_PAYMENTS'),
+        'fiscal_engine' => env('FEATURE_MODULE_FISCAL_ENGINE'),
         'fx_pricing' => env('FEATURE_MODULE_FX_PRICING'),
         'cutting' => env('FEATURE_MODULE_CUTTING'),
         'supplier_catalog' => env('FEATURE_MODULE_SUPPLIER_CATALOG'),

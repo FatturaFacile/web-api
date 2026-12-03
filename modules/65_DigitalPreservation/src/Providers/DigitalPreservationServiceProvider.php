@@ -8,8 +8,10 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\DigitalPreservation\Infrastructure\Console\PreservationRunCommand;
 use Modules\DigitalPreservation\Infrastructure\Console\PreservationVerifyCommand;
+use Modules\DigitalPreservation\Infrastructure\Console\PreservationVerifyImmutabilityCommand;
 use Modules\DigitalPreservation\Infrastructure\Models\PreservationBatch;
 use Modules\DigitalPreservation\Infrastructure\Models\PreservationBatchItem;
+use Modules\DigitalPreservation\Infrastructure\Models\PreservationProcedureDossier;
 use Modules\DigitalPreservation\Presentation\Policies\PreservationPolicy;
 
 /**
@@ -21,10 +23,11 @@ final class DigitalPreservationServiceProvider extends ServiceProvider
     {
         Gate::policy(PreservationBatch::class, PreservationPolicy::class);
         Gate::policy(PreservationBatchItem::class, PreservationPolicy::class);
+        Gate::policy(PreservationProcedureDossier::class, PreservationPolicy::class);
         $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PreservationRunCommand::class, PreservationVerifyCommand::class]);
+            $this->commands([PreservationRunCommand::class, PreservationVerifyCommand::class, PreservationVerifyImmutabilityCommand::class]);
         }
     }
 }

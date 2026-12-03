@@ -7,6 +7,7 @@ namespace Modules\SDI\Signature;
 use DOMDocument;
 use DOMElement;
 use Modules\SDI\Contracts\SignatureProviderInterface;
+use Modules\SDI\Contracts\SignatureTimestamperInterface;
 use Modules\SDI\DTOs\SignedPayload;
 use RuntimeException;
 
@@ -24,7 +25,10 @@ final class LocalPkcs12SignatureProvider implements SignatureProviderInterface
 
     private \OpenSSLAsymmetricKey $privateKey;
 
-    public function __construct(string $pkcs12, string $password)
+    /**
+     * @param  SignatureTimestamperInterface|null  $timestamper  when given, the signatures are upgraded to CAdES-T / XAdES-T with an RFC 3161 token
+     */
+    public function __construct(string $pkcs12, string $password, private readonly ?SignatureTimestamperInterface $timestamper = null)
     {
         $parts = [];
 
@@ -83,7 +87,15 @@ final class LocalPkcs12SignatureProvider implements SignatureProviderInterface
                 throw new RuntimeException('CAdES signature failed.');
             }
 
-            return new SignedPayload((string) file_get_contents($out), $fileName.'.p7m', 'application/pkcs7-mime');
+            $cms = (string) file_get_contents($out);
+
+            if ($this->timestamper !== null) {
+                // CAdES-T: the token stamps the signature value of the signer.
+                $embedder = new CmsTimestampEmbedder;
+                $cms = $embedder->embed($cms, $this->timestamper->timestamp(hash('sha256', $embedder->signatureValue($cms), true)));
+            }
+
+            return new SignedPayload($cms, $fileName.'.p7m', 'application/pkcs7-mime');
         } finally {
             @unlink($in);
             @unlink($out);
@@ -148,6 +160,18 @@ final class LocalPkcs12SignatureProvider implements SignatureProviderInterface
         openssl_sign($signedInfo->C14N(), $value, $this->privateKey, OPENSSL_ALGO_SHA256);
         $signatureValue = $doc->createElementNS(self::DsNs, 'ds:SignatureValue', base64_encode($value));
         $signature->insertBefore($signatureValue, $keyInfo);
+
+        if ($this->timestamper !== null) {
+            // XAdES-T: the token stamps the canonical ds:SignatureValue and travels as an unsigned signature property.
+            $token = $this->timestamper->timestamp(hash('sha256', $signatureValue->C14N(), true));
+            $unsigned = $doc->createElementNS(self::XadesNs, 'xades:UnsignedProperties');
+            $unsignedSignature = $doc->createElementNS(self::XadesNs, 'xades:UnsignedSignatureProperties');
+            $stamp = $doc->createElementNS(self::XadesNs, 'xades:SignatureTimeStamp');
+            $stamp->appendChild($doc->createElementNS(self::XadesNs, 'xades:EncapsulatedTimeStamp', base64_encode($token)));
+            $unsignedSignature->appendChild($stamp);
+            $unsigned->appendChild($unsignedSignature);
+            $qualifying->appendChild($unsigned);
+        }
 
         return new SignedPayload((string) $doc->saveXML(), $fileName, 'application/xml');
     }

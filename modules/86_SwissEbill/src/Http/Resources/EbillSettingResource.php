@@ -28,6 +28,8 @@ final class EbillSettingResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'issuer_name' => $this->issuer_name,
+            'is_default' => (bool) $this->is_default,
             'ebill_enabled' => $this->ebill_enabled,
             'biller_id' => $this->biller_id,
             'provider' => $this->provider->value,

@@ -25,6 +25,7 @@ final class TaxPaymentTranslations
             TaxPaymentUiTranslations::definitions(),
             self::errors(),
             self::messages(),
+            self::verrechnungssteuer(),
             self::issues(),
             self::documents(),
             self::codes(),
@@ -67,6 +68,32 @@ final class TaxPaymentTranslations
         }
 
         return $texts;
+    }
+
+    /**
+     * Verrechnungssteuer (35%): messages and business-rule errors of the declaration (forms 103 / 102), the refund claim (form 25) and the deadlines.
+     *
+     * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
+     */
+    private static function verrechnungssteuer(): array
+    {
+        return [
+            'TAXPAY.MSG.vst_computed' => ['Imposta preventiva calcolata.', 'Withholding tax computed.', 'Verrechnungssteuer berechnet.', 'Impôt anticipé calculé.'],
+            'TAXPAY.MSG.vst_declaration_created' => ['Dichiarazione dell’imposta preventiva creata.', 'Withholding tax declaration created.', 'Verrechnungssteuer-Deklaration erstellt.', 'Déclaration de l’impôt anticipé créée.'],
+            'TAXPAY.MSG.vst_declared' => ['Dichiarazione inviata all’AFC.', 'Declaration filed with the ESTV.', 'Deklaration bei der ESTV eingereicht.', 'Déclaration déposée auprès de l’AFC.'],
+            'TAXPAY.MSG.vst_paid' => ['Pagamento dell’imposta registrato.', 'Tax payment recorded.', 'Steuerzahlung erfasst.', 'Paiement de l’impôt enregistré.'],
+            'TAXPAY.MSG.vst_claim_created' => ['Richiesta di rimborso preparata.', 'Refund claim prepared.', 'Rückerstattungsantrag vorbereitet.', 'Demande de remboursement préparée.'],
+            'TAXPAY.MSG.vst_claim_filed' => ['Richiesta di rimborso inoltrata.', 'Refund claim filed.', 'Rückerstattungsantrag eingereicht.', 'Demande de remboursement déposée.'],
+            'TAXPAY.MSG.vst_claim_refunded' => ['Rimborso registrato.', 'Refund recorded.', 'Rückerstattung erfasst.', 'Remboursement enregistré.'],
+            'TAXPAY.ERR.VST_ALREADY_DECLARED' => ['La dichiarazione è già stata inviata.', 'The declaration has already been filed.', 'Die Deklaration wurde bereits eingereicht.', 'La déclaration a déjà été déposée.'],
+            'TAXPAY.ERR.VST_NOT_DECLARED' => ['Invia prima la dichiarazione all’AFC.', 'File the declaration with the ESTV first.', 'Reichen Sie die Deklaration zuerst bei der ESTV ein.', 'Déposez d’abord la déclaration auprès de l’AFC.'],
+            'TAXPAY.ERR.VST_ALREADY_PAID' => ['L’imposta è già stata pagata.', 'The tax has already been paid.', 'Die Steuer wurde bereits bezahlt.', 'L’impôt a déjà été payé.'],
+            'TAXPAY.ERR.VST_PAYMENT_INSUFFICIENT' => ['Il pagamento è inferiore all’imposta dovuta ({due}).', 'The payment is below the tax due ({due}).', 'Die Zahlung liegt unter der geschuldeten Steuer ({due}).', 'Le paiement est inférieur à l’impôt dû ({due}).'],
+            'TAXPAY.ERR.VST_CLAIM_ALREADY_FILED' => ['La richiesta di rimborso è già stata inoltrata.', 'The refund claim has already been filed.', 'Der Rückerstattungsantrag wurde bereits eingereicht.', 'La demande de remboursement a déjà été déposée.'],
+            'TAXPAY.ERR.VST_CLAIM_EXPIRED' => ['Il diritto al rimborso è scaduto il {deadline}.', 'The right to the refund expired on {deadline}.', 'Der Rückerstattungsanspruch ist am {deadline} erloschen.', 'Le droit au remboursement s’est éteint le {deadline}.'],
+            'TAXPAY.ERR.VST_CLAIM_NOT_FILED' => ['Inoltra prima la richiesta di rimborso.', 'File the refund claim first.', 'Reichen Sie den Rückerstattungsantrag zuerst ein.', 'Déposez d’abord la demande de remboursement.'],
+            'TAXPAY.ERR.VST_CLAIM_ALREADY_REFUNDED' => ['Il rimborso è già stato registrato.', 'The refund has already been recorded.', 'Die Rückerstattung wurde bereits erfasst.', 'Le remboursement a déjà été enregistré.'],
+        ];
     }
 
     /**

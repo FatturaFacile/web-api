@@ -19,7 +19,7 @@ final class TestEbillConnectionHandler
 
     public function handle(TestEbillConnectionCommand $command): GatewayConnectionResult
     {
-        $setting = $this->settings->current();
+        $setting = $this->settings->forIssuer($command->issuerId);
 
         if ($setting === null) {
             throw new EbillException('not_configured', 'Swiss eBill is not configured for this company.', 422);

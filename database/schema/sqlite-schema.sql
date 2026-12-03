@@ -582,6 +582,15 @@ CREATE TABLE "customs_taric_codes"(
   "tenant_id" varchar,
   "deleted_at" datetime,
   "deleted_by" varchar,
+  "valid_from" date,
+  "valid_to" date,
+  "duty_rate_percent" numeric,
+  "duty_specific_amount" numeric,
+  "duty_specific_currency" varchar,
+  "duty_specific_unit" varchar,
+  "measures_json" text,
+  "source" varchar,
+  "imported_at" datetime,
   primary key("id")
 );
 CREATE UNIQUE INDEX "customs_taric_codes_code_unique" on "customs_taric_codes"(
@@ -42327,6 +42336,7 @@ CREATE TABLE "preservation_batches"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "evidence_sha256" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
@@ -50444,10 +50454,21 @@ CREATE TABLE "plm_documents"(
   primary key("id")
 );
 CREATE INDEX "plm_documents_tenant_id_index" on "plm_documents"("tenant_id");
-CREATE INDEX "plm_documents_mfg_item_id_index" on "plm_documents"("mfg_item_id");
-CREATE INDEX "plm_documents_revision_id_index" on "plm_documents"("revision_id");
-CREATE UNIQUE INDEX "plm_documents_tenant_id_code_unique" on "plm_documents"("tenant_id", "code");
-CREATE INDEX "plm_documents_tenant_id_mfg_item_id_status_index" on "plm_documents"("tenant_id", "mfg_item_id", "status");
+CREATE INDEX "plm_documents_mfg_item_id_index" on "plm_documents"(
+  "mfg_item_id"
+);
+CREATE INDEX "plm_documents_revision_id_index" on "plm_documents"(
+  "revision_id"
+);
+CREATE UNIQUE INDEX "plm_documents_tenant_id_code_unique" on "plm_documents"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "plm_documents_tenant_id_mfg_item_id_status_index" on "plm_documents"(
+  "tenant_id",
+  "mfg_item_id",
+  "status"
+);
 CREATE TABLE "plm_document_versions"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -50471,9 +50492,17 @@ CREATE TABLE "plm_document_versions"(
   foreign key("document_id") references "plm_documents"("id") on delete cascade,
   primary key("id")
 );
-CREATE INDEX "plm_document_versions_tenant_id_index" on "plm_document_versions"("tenant_id");
-CREATE UNIQUE INDEX "plm_document_versions_document_id_version_unique" on "plm_document_versions"("document_id", "version");
-CREATE INDEX "plm_document_versions_tenant_id_checksum_sha256_index" on "plm_document_versions"("tenant_id", "checksum_sha256");
+CREATE INDEX "plm_document_versions_tenant_id_index" on "plm_document_versions"(
+  "tenant_id"
+);
+CREATE UNIQUE INDEX "plm_document_versions_document_id_version_unique" on "plm_document_versions"(
+  "document_id",
+  "version"
+);
+CREATE INDEX "plm_document_versions_tenant_id_checksum_sha256_index" on "plm_document_versions"(
+  "tenant_id",
+  "checksum_sha256"
+);
 CREATE TABLE "cpq_production_handoffs"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -50495,11 +50524,22 @@ CREATE TABLE "cpq_production_handoffs"(
   foreign key("instance_id") references "cpq_configured_instances"("id") on delete cascade,
   primary key("id")
 );
-CREATE INDEX "cpq_production_handoffs_tenant_id_index" on "cpq_production_handoffs"("tenant_id");
-CREATE INDEX "cpq_production_handoffs_production_order_id_index" on "cpq_production_handoffs"("production_order_id");
-CREATE INDEX "cpq_production_handoffs_sales_order_id_index" on "cpq_production_handoffs"("sales_order_id");
-CREATE INDEX "cpq_production_handoffs_quote_id_index" on "cpq_production_handoffs"("quote_id");
-CREATE INDEX "cpq_production_handoffs_tenant_id_instance_id_index" on "cpq_production_handoffs"("tenant_id", "instance_id");
+CREATE INDEX "cpq_production_handoffs_tenant_id_index" on "cpq_production_handoffs"(
+  "tenant_id"
+);
+CREATE INDEX "cpq_production_handoffs_production_order_id_index" on "cpq_production_handoffs"(
+  "production_order_id"
+);
+CREATE INDEX "cpq_production_handoffs_sales_order_id_index" on "cpq_production_handoffs"(
+  "sales_order_id"
+);
+CREATE INDEX "cpq_production_handoffs_quote_id_index" on "cpq_production_handoffs"(
+  "quote_id"
+);
+CREATE INDEX "cpq_production_handoffs_tenant_id_instance_id_index" on "cpq_production_handoffs"(
+  "tenant_id",
+  "instance_id"
+);
 CREATE TABLE "signature_provider_configs"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -57115,6 +57155,9 @@ CREATE TABLE "fiduciary_audit_logs"(
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
+  "sequence" integer,
+  "prev_hash" varchar,
+  "hash" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
@@ -57807,11 +57850,10 @@ CREATE TABLE "ebill_settings"(
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
+  "issuer_name" varchar,
+  "is_default" tinyint(1) not null default '1',
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
-);
-CREATE UNIQUE INDEX "ebill_settings_tenant_id_unique" on "ebill_settings"(
-  "tenant_id"
 );
 CREATE UNIQUE INDEX "ebill_settings_webhook_slug_unique" on "ebill_settings"(
   "webhook_slug"
@@ -68080,6 +68122,7 @@ CREATE TABLE "ebill_transmissions"(
   "fallback_executed_at" datetime,
   "fallback_reference" varchar,
   "viewed_at" datetime,
+  "issuer_setting_id" varchar,
   foreign key("contact_id") references "contacts"("id") on delete set null on update no action,
   foreign key("invoice_id") references "invoices"("id") on delete cascade on update no action,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
@@ -78825,7 +78868,6 @@ CREATE INDEX "solvency_assessments_scenario_id_code_index" on "solvency_assessme
   "scenario_id",
   "code"
 );
-
 CREATE TABLE "portfolio_stamp_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -79165,6 +79207,299 @@ CREATE INDEX "efle_effect_idx" on "effect_lifecycle_events"(
   "tenant_id",
   "portfolio_effect_id",
   "occurred_at"
+);
+CREATE TABLE "fiscal_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "country" varchar not null,
+  "rule_type" varchar not null,
+  "code" varchar not null,
+  "value_decimal" numeric,
+  "value" text,
+  "valid_from" date not null,
+  "valid_to" date,
+  "is_active" tinyint(1) not null default '1',
+  "legal_reference" varchar,
+  "notes" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fiscal_rules_lookup_idx" on "fiscal_rules"(
+  "country",
+  "rule_type",
+  "code",
+  "valid_from"
+);
+CREATE INDEX "fiscal_rules_tenant_idx" on "fiscal_rules"(
+  "tenant_id",
+  "country",
+  "rule_type"
+);
+CREATE INDEX "ebill_settings_tenant_id_index" on "ebill_settings"("tenant_id");
+CREATE INDEX "ebill_transmissions_issuer_setting_id_index" on "ebill_transmissions"(
+  "issuer_setting_id"
+);
+CREATE TABLE "tpc_vst_declarations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "form_code" varchar not null,
+  "tax_year" integer not null,
+  "benefit_type" varchar not null default 'dividend',
+  "beneficiary_name" varchar,
+  "beneficiary_country" varchar,
+  "resolution_date" date,
+  "due_date" date not null,
+  "gross_amount" numeric not null,
+  "rate_percent" numeric not null,
+  "tax_amount" numeric not null,
+  "net_amount" numeric not null,
+  "payment_deadline" date not null,
+  "status" varchar not null default 'draft',
+  "declared_at" datetime,
+  "paid_on" date,
+  "paid_amount" numeric,
+  "payment_reference" varchar,
+  "form_data" text,
+  "notes" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tpc_vst_decl_deadline_idx" on "tpc_vst_declarations"(
+  "tenant_id",
+  "status",
+  "payment_deadline"
+);
+CREATE TABLE "tpc_vst_refund_claims"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "declaration_id" varchar,
+  "claimant_name" varchar,
+  "claim_year" integer not null,
+  "due_date" date not null,
+  "gross_income" numeric not null,
+  "rate_percent" numeric not null,
+  "withheld_amount" numeric not null,
+  "refund_amount" numeric not null,
+  "claim_deadline" date not null,
+  "status" varchar not null default 'draft',
+  "filed_at" datetime,
+  "refunded_on" date,
+  "refunded_amount" numeric,
+  "form_data" text,
+  "notes" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tpc_vst_claim_deadline_idx" on "tpc_vst_refund_claims"(
+  "tenant_id",
+  "status",
+  "claim_deadline"
+);
+CREATE INDEX "tpc_vst_refund_claims_declaration_id_index" on "tpc_vst_refund_claims"(
+  "declaration_id"
+);
+CREATE TABLE "preservation_procedure_dossiers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "version" integer not null,
+  "title" varchar not null,
+  "organisation_description" text not null,
+  "responsibilities" text not null,
+  "process_description" text not null,
+  "technical_description" text not null,
+  "security_measures" text not null,
+  "periodic_check_policy" text not null,
+  "valid_from" date not null,
+  "status" varchar not null default 'draft',
+  "content_sha256" varchar not null,
+  "approved_by" varchar,
+  "approved_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "preservation_procedure_dossiers_tenant_id_version_unique" on "preservation_procedure_dossiers"(
+  "tenant_id",
+  "version"
+);
+CREATE INDEX "preservation_procedure_dossiers_tenant_id_status_index" on "preservation_procedure_dossiers"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "preservation_periodic_checks"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "preservation_batch_id" varchar not null,
+  "check_type" varchar not null,
+  "passed" tinyint(1) not null,
+  "files_checked" integer not null default '0',
+  "files_failed" integer not null default '0',
+  "details_json" text,
+  "performed_at" datetime not null,
+  "performed_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("preservation_batch_id") references "preservation_batches"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "ppc_batch_type_idx" on "preservation_periodic_checks"(
+  "tenant_id",
+  "preservation_batch_id",
+  "check_type"
+);
+CREATE UNIQUE INDEX "uq_fid_audit_tenant_sequence" on "fiduciary_audit_logs"(
+  "tenant_id",
+  "sequence"
+);
+CREATE TABLE "fiduciary_access_grants"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "invitee_email" varchar not null,
+  "invitee_name" varchar,
+  "role" varchar not null,
+  "access_level" varchar not null default 'read',
+  "scopes" text,
+  "period_from" date,
+  "period_to" date,
+  "expires_at" datetime not null,
+  "token_hash" varchar not null,
+  "invited_by" varchar,
+  "user_id" varchar,
+  "accepted_at" datetime,
+  "revoked_at" datetime,
+  "revoked_by" varchar,
+  "revoke_reason" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "idx_fid_grant_tenant_email" on "fiduciary_access_grants"(
+  "tenant_id",
+  "invitee_email"
+);
+CREATE INDEX "idx_fid_grant_tenant_user" on "fiduciary_access_grants"(
+  "tenant_id",
+  "user_id"
+);
+CREATE INDEX "fiduciary_access_grants_tenant_id_index" on "fiduciary_access_grants"(
+  "tenant_id"
+);
+CREATE UNIQUE INDEX "fiduciary_access_grants_token_hash_unique" on "fiduciary_access_grants"(
+  "token_hash"
+);
+CREATE INDEX "fiduciary_access_grants_user_id_index" on "fiduciary_access_grants"(
+  "user_id"
+);
+CREATE INDEX "idx_taric_validity" on "customs_taric_codes"(
+  "valid_from",
+  "valid_to"
+);
+CREATE TABLE "customs_bonded_mrn_lot_proposals"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customs_declaration_id" varchar not null,
+  "customs_declaration_item_id" varchar not null,
+  "trigger" varchar not null,
+  "mrn" varchar not null,
+  "mrn_item_number" integer not null,
+  "product_id" varchar,
+  "taric_hs_code" varchar not null,
+  "country_of_origin" varchar,
+  "preferential_origin" tinyint(1) not null default '0',
+  "suggested_quantity" numeric,
+  "net_weight_kg" numeric not null default '0',
+  "gross_weight_kg" numeric not null default '0',
+  "customs_statistical_value" numeric not null default '0',
+  "duty_rate_percent" numeric,
+  "entry_date" date not null,
+  "suggested_authorization_id" varchar,
+  "status" varchar not null default 'pending',
+  "bonded_mrn_lot_id" varchar,
+  "failure_reason" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "idx_bonded_proposal_tenant_status" on "customs_bonded_mrn_lot_proposals"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "idx_bonded_proposal_tenant_mrn" on "customs_bonded_mrn_lot_proposals"(
+  "tenant_id",
+  "mrn"
+);
+CREATE INDEX "customs_bonded_mrn_lot_proposals_tenant_id_index" on "customs_bonded_mrn_lot_proposals"(
+  "tenant_id"
+);
+CREATE INDEX "customs_bonded_mrn_lot_proposals_customs_declaration_id_index" on "customs_bonded_mrn_lot_proposals"(
+  "customs_declaration_id"
+);
+CREATE UNIQUE INDEX "customs_bonded_mrn_lot_proposals_customs_declaration_item_id_unique" on "customs_bonded_mrn_lot_proposals"(
+  "customs_declaration_item_id"
+);
+CREATE TABLE "intrastat_transmissions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "declaration_id" varchar not null,
+  "channel" varchar not null,
+  "file_name" varchar not null,
+  "content_sha256" varchar not null,
+  "status" varchar not null,
+  "protocol_number" varchar,
+  "detail" varchar,
+  "attempted_at" datetime not null,
+  "attempted_by" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("declaration_id") references "intrastat_declarations"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "idx_intrastat_tx_declaration" on "intrastat_transmissions"(
+  "tenant_id",
+  "declaration_id"
+);
+CREATE INDEX "intrastat_transmissions_tenant_id_index" on "intrastat_transmissions"(
+  "tenant_id"
 );
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
@@ -79755,3 +80090,11 @@ INSERT INTO migrations VALUES(585,'2028_02_13_000100_create_strategic_financial_
 INSERT INTO migrations VALUES(586,'2028_02_13_000100_create_bills_portfolio_mod229_tables',2);
 INSERT INTO migrations VALUES(587,'2028_02_14_000100_create_plm_documents_and_cpq_production_handoffs',2);
 INSERT INTO migrations VALUES(588,'2028_01_26_000100_create_frontier_cross_border_tables',2);
+INSERT INTO migrations VALUES(589,'2028_03_05_100100_create_fiscal_engine_rules_table',3);
+INSERT INTO migrations VALUES(590,'2028_03_05_100200_add_multi_issuer_to_swiss_ebill',3);
+INSERT INTO migrations VALUES(591,'2028_03_05_100300_create_tax_payment_verrechnungssteuer_tables',3);
+INSERT INTO migrations VALUES(592,'2028_09_01_000100_add_swiss_gebuev_preservation_structures',3);
+INSERT INTO migrations VALUES(593,'2028_09_01_000200_add_fiduciary_audit_hash_chain_and_access_grants',3);
+INSERT INTO migrations VALUES(594,'2028_09_01_000300_add_validity_and_measures_to_customs_taric_codes',3);
+INSERT INTO migrations VALUES(595,'2028_09_01_000400_create_customs_bonded_mrn_lot_proposals_table',3);
+INSERT INTO migrations VALUES(596,'2028_09_01_000500_create_intrastat_transmissions_table',3);

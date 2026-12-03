@@ -32,6 +32,21 @@ final class EnasarcoParameter extends Model
         ];
     }
 
+    /**
+     * The parameters of the latest year not after the one asked: a year without its own row (a new year not yet entered)
+     * keeps the last figures instead of failing. A row of the tenant wins over a generic row of the same year.
+     */
+    public static function latestNotAfter(string $tenantId, int $year, string $agentType): ?self
+    {
+        return self::withoutGlobalScopes()
+            ->where('year', '<=', $year)
+            ->where('agent_type', $agentType)
+            ->where(fn ($query) => $query->where('tenant_id', $tenantId)->orWhereNull('tenant_id'))
+            ->orderByDesc('year')
+            ->orderByRaw('tenant_id IS NULL')
+            ->first();
+    }
+
     public static function resolve(string $tenantId, int $year, string $agentType): ?self
     {
         return self::withoutGlobalScopes()

@@ -8,6 +8,7 @@ use Modules\BondedWarehouses\Http\Controllers\AuthorizationController;
 use Modules\BondedWarehouses\Http\Controllers\CguController;
 use Modules\BondedWarehouses\Http\Controllers\ExportController;
 use Modules\BondedWarehouses\Http\Controllers\MrnLotController;
+use Modules\BondedWarehouses\Http\Controllers\MrnLotProposalController;
 use Modules\BondedWarehouses\Http\Controllers\OverviewController;
 use Modules\BondedWarehouses\Http\Controllers\VatDepotController;
 
@@ -33,6 +34,10 @@ Route::prefix('api/v1/bonded-warehouses')
         Route::post('mrn-lots/discharge/simulate', [MrnLotController::class, 'simulate'])->name('bonded-warehouses.mrn-lots.discharge.simulate');
         Route::post('mrn-lots/discharge', [MrnLotController::class, 'discharge'])->name('bonded-warehouses.mrn-lots.discharge');
         Route::get('mrn-lots/{id}', [MrnLotController::class, 'show'])->whereUuid('id')->name('bonded-warehouses.mrn-lots.show');
+
+        Route::get('mrn-proposals', [MrnLotProposalController::class, 'index'])->name('bonded-warehouses.mrn-proposals.index');
+        Route::post('mrn-proposals/{id}/confirm', [MrnLotProposalController::class, 'confirm'])->whereUuid('id')->name('bonded-warehouses.mrn-proposals.confirm');
+        Route::post('mrn-proposals/{id}/reject', [MrnLotProposalController::class, 'reject'])->whereUuid('id')->name('bonded-warehouses.mrn-proposals.reject');
 
         Route::get('cgu/plafond', [CguController::class, 'plafond'])->name('bonded-warehouses.cgu.plafond');
         Route::get('cgu/ledger', [CguController::class, 'ledger'])->name('bonded-warehouses.cgu.ledger');

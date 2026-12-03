@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'messages' => [
+        'mrn_proposal_rejected' => 'The MRN lot proposal was rejected.',
         'listed' => 'List retrieved successfully.',
         'loaded' => 'Data retrieved successfully.',
         'authorization_saved' => 'The warehouse authorization was saved.',
@@ -18,6 +19,10 @@ return [
     ],
 
     'errors' => [
+        'mrn_proposal_not_found' => 'MRN lot proposal not found.',
+        'mrn_proposal_not_pending' => 'This proposal was already confirmed or rejected.',
+        'mrn_proposal_quantity_required' => 'Enter the quantity entering the warehouse.',
+        'mrn_proposal_product_required' => 'Choose the product of the lot.',
         'record_immutable' => 'This record is part of the audit trail and can be neither changed nor deleted.',
         'authorization_not_found' => 'Warehouse authorization not found.',
         'authorization_inactive' => 'Authorization :code is not active or not valid on the date of the operation.',
