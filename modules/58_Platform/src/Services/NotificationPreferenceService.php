@@ -6,13 +6,14 @@ namespace Modules\Platform\Services;
 
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
+use Modules\Platform\Models\NotificationEventDefinition;
 use Modules\Platform\Models\NotificationPreference;
 use Modules\Platform\Models\NotificationSetting;
 
 /**
- * Per-user, per-channel, per-category notification choices (on/off and immediate vs daily digest) plus do-not-disturb
- * settings. A missing row means enabled and immediate. Notifications call deliveryFor() (or channelsFor()) in their
- * via() method so a user who switched a channel off, asked for a digest or is silenced is respected.
+ * Per-user, per-channel, per-category notification choices (on/off and immediate vs daily/weekly digest) plus
+ * do-not-disturb settings. A missing row means enabled and immediate. Mandatory categories/events cannot be disabled.
  */
 final class NotificationPreferenceService
 {
@@ -20,7 +21,11 @@ final class NotificationPreferenceService
 
     public const DIGEST = 'digest';
 
-    public const FREQUENCIES = [self::IMMEDIATE, self::DIGEST];
+    public const DAILY_DIGEST = 'daily_digest';
+
+    public const WEEKLY_DIGEST = 'weekly_digest';
+
+    public const FREQUENCIES = [self::IMMEDIATE, self::DAILY_DIGEST, self::WEEKLY_DIGEST, self::DIGEST];
 
     /**
      * @return array{channels: list<string>, categories: list<string>, frequencies: list<string>, preferences: list<array{channel: string, category: string, enabled: bool, frequency: string}>}
@@ -35,21 +40,36 @@ final class NotificationPreferenceService
             static fn (NotificationPreference $row): array => ["{$row->channel}|{$row->category}" => $row],
         );
 
+        $mandatoryCategories = NotificationEventDefinition::query()
+            ->where('is_mandatory', true)
+            ->where('is_active', true)
+            ->pluck('category')
+            ->unique()
+            ->all();
+
         $preferences = [];
 
         foreach ($channels as $channel) {
             foreach ($categories as $category) {
                 $row = $stored["{$channel}|{$category}"] ?? null;
+                $isMandatory = in_array($category, $mandatoryCategories, true);
                 $preferences[] = [
                     'channel' => $channel,
                     'category' => $category,
-                    'enabled' => $row === null ? true : $row->enabled,
+                    'enabled' => $isMandatory ? true : ($row === null ? true : $row->enabled),
                     'frequency' => $row === null ? self::IMMEDIATE : $row->frequency,
+                    'is_mandatory' => $isMandatory,
                 ];
             }
         }
 
-        return ['channels' => $channels, 'categories' => $categories, 'frequencies' => self::FREQUENCIES, 'preferences' => $preferences];
+        return [
+            'channels' => $channels,
+            'categories' => $categories,
+            'frequencies' => [self::IMMEDIATE, self::DAILY_DIGEST, self::WEEKLY_DIGEST],
+            'mandatory_categories' => $mandatoryCategories,
+            'preferences' => $preferences,
+        ];
     }
 
     /**
@@ -59,7 +79,24 @@ final class NotificationPreferenceService
      */
     public function update(User $user, array $changes): void
     {
+        $mandatoryCategories = NotificationEventDefinition::query()
+            ->where('is_mandatory', true)
+            ->where('is_active', true)
+            ->pluck('category')
+            ->unique()
+            ->all();
+
         foreach ($changes as $change) {
+            if (
+                array_key_exists('enabled', $change)
+                && ! (bool) $change['enabled']
+                && in_array($change['category'], $mandatoryCategories, true)
+            ) {
+                throw ValidationException::withMessages([
+                    'preferences' => ["Category '{$change['category']}' is mandatory and cannot be disabled."],
+                ]);
+            }
+
             $values = [];
 
             if (array_key_exists('enabled', $change)) {

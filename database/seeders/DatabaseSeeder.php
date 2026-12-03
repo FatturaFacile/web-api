@@ -78,6 +78,7 @@ class DatabaseSeeder extends Seeder
             PriceListSeeder::class,
             PriceListItemSeeder::class,
 
+            NotificationCatalogSeeder::class,
             WarehouseSeeder::class,
             StockMovementSeeder::class,
 
