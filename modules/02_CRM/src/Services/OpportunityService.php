@@ -31,6 +31,7 @@ use Modules\CRM\Support\WeightedValue;
 use Modules\Invoicing\Contracts\SalesQuoteServiceInterface;
 use Modules\Invoicing\Models\SalesQuote;
 use Modules\Projects\Models\Project;
+use Modules\Projects\Models\ProjectWbsNode;
 use Modules\Workflow\Contracts\WorkflowEngineInterface;
 use Modules\Workflow\DTOs\StartWorkflowDTO;
 
@@ -511,7 +512,10 @@ final readonly class OpportunityService implements OpportunityServiceInterface
                 'contract_value' => (float) $lockedOpp->amount,
                 'project_type' => 'fixed_price',
                 'billing_method' => 'percentage_of_completion',
+                'currency' => (string) ($lockedOpp->currency ?: 'EUR'),
             ]);
+
+            $this->seedWbsFromQuote($lockedOpp, $project);
 
             $lockedOpp->update([
                 'project_id' => (string) $project->id,
@@ -550,6 +554,49 @@ final readonly class OpportunityService implements OpportunityServiceInterface
                 'project_id' => (string) $project->id,
             ];
         });
+    }
+
+    /**
+     * Turn the selected, non-optional lines of the opportunity quote into one billable work package each,
+     * so the won quote is the starting WBS and revenue baseline of the project (quote -> project -> WBS).
+     */
+    private function seedWbsFromQuote(Opportunity $opp, Project $project): void
+    {
+        if ($opp->sales_quote_id === null) {
+            return;
+        }
+
+        $quote = SalesQuote::query()->with('items')->find($opp->sales_quote_id);
+
+        if ($quote === null) {
+            return;
+        }
+
+        $sort = 0;
+
+        foreach ($quote->items as $item) {
+            if ((bool) $item->is_optional || ! (bool) $item->is_selected) {
+                continue;
+            }
+
+            $sort++;
+            $lineTotal = round((float) $item->line_total, 2);
+
+            ProjectWbsNode::create([
+                'id' => (string) Str::uuid7(),
+                'tenant_id' => (string) $project->tenant_id,
+                'project_id' => (string) $project->id,
+                'wbs_code' => (string) $sort,
+                'title' => mb_substr((string) $item->description, 0, 255),
+                'node_type' => 'work_package',
+                'status' => 'todo',
+                'planned_cost' => round((float) $item->cost_price * (float) $item->quantity, 2),
+                'planned_revenue' => $lineTotal,
+                'is_billable_milestone' => true,
+                'billing_amount' => $lineTotal,
+                'sort_order' => $sort,
+            ]);
+        }
     }
 
     public function checkWorkflowRequirement(Opportunity $opp, string $targetStageCode): ?string
