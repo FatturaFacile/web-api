@@ -50,6 +50,7 @@ return [
         'retired' => 'Lo strumento è dismesso.',
         'due_before_calibration' => 'La prossima scadenza deve essere successiva alla data di taratura.',
         'error_exceeds_tolerance' => 'L\'errore rilevato supera la tolleranza: registra il risultato come out_of_tolerance.',
+        'guard_band_exceeded' => 'L\'errore rilevato più l\'incertezza estesa supera la tolleranza (guard band): il risultato non può essere conforme.',
         'nonconformity_title' => 'Strumento :code fuori tolleranza',
         'nonconformity_description' => 'La taratura di :code del :date era fuori tolleranza: rivedere i risultati misurati dalla taratura precedente.',
     ],

@@ -50,6 +50,7 @@ return [
         'retired' => 'L\'instrument est réformé.',
         'due_before_calibration' => 'La prochaine échéance doit suivre la date d\'étalonnage.',
         'error_exceeds_tolerance' => 'L\'écart constaté dépasse la tolérance : enregistrer le résultat comme out_of_tolerance.',
+        'guard_band_exceeded' => 'L\'écart constaté plus l\'incertitude élargie dépasse la tolérance (bande de garde) : le résultat ne peut pas être conforme.',
         'nonconformity_title' => 'Instrument :code hors tolérance',
         'nonconformity_description' => 'L\'étalonnage de :code du :date était hors tolérance : revoir les résultats mesurés depuis l\'étalonnage précédent.',
     ],

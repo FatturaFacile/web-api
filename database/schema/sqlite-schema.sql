@@ -35693,6 +35693,11 @@ CREATE TABLE "qms_calibrations"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "expanded_uncertainty" numeric,
+  "coverage_factor" numeric,
+  "reference_standard" varchar,
+  "traceability_reference" varchar,
+  "decision_rule" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("instrument_id") references "qms_instruments"("id") on delete cascade,
   primary key("id")
@@ -82512,3 +82517,4 @@ INSERT INTO migrations VALUES(609,'2028_09_01_000500_create_intrastat_transmissi
 INSERT INTO migrations VALUES(610,'2028_09_02_000100_create_group_consolidation_mod383_tables',2);
 INSERT INTO migrations VALUES(611,'2028_09_02_000100_create_mod187_project_budgeting_evm_wip_tables',2);
 INSERT INTO migrations VALUES(612,'2028_09_20_000100_create_intellectual_property_mod384_tables',2);
+INSERT INTO migrations VALUES(613,'2028_09_25_000100_add_measurement_uncertainty_to_qms_calibrations',2);
