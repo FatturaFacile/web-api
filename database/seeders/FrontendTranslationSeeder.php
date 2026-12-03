@@ -153,6 +153,8 @@ use Database\Seeders\Translations\PoolWellnessCatalogTranslations;
 use Database\Seeders\Translations\PoolWellnessUiFrontendTranslations;
 use Database\Seeders\Translations\PortalChatbotFrontendTranslations;
 use Database\Seeders\Translations\PreservationFrontendTranslations;
+use Database\Seeders\Translations\PrintDesignerCatalogFrontendTranslations;
+use Database\Seeders\Translations\PrintDesignerUiFrontendTranslations;
 use Database\Seeders\Translations\PrivacyGovernanceFrontendTranslations;
 use Database\Seeders\Translations\PrivateSecurityVigilanceTranslations;
 use Database\Seeders\Translations\ProductCatalogFrontendTranslations;
@@ -448,6 +450,8 @@ class FrontendTranslationSeeder extends Seeder
             + SupplierCatalogFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)
             + WmsEnterpriseUiFrontendTranslations::all($locale)
+            + PrintDesignerCatalogFrontendTranslations::all($locale)
+            + PrintDesignerUiFrontendTranslations::all($locale)
             + WmsScanningUiFrontendTranslations::all($locale)
             + BulkOperationsCatalogTranslations::all($locale)
             + BulkOperationsUiFrontendTranslations::all($locale)

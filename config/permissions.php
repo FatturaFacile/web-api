@@ -756,6 +756,16 @@ return [
                 'write' => ['nutrition.write', 'nutrition.*'],
             ],
         ],
+        // Print engine and visual document designer (Mod 142): finance, sales and operations roles read the templates; finance and operations roles design them
+        // (layout, protected regulatory zones, letterheads, rollback). The system templates are read-only for everyone.
+        'print_designer' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['print_designer.read', 'print_designer.write', 'print_designer.*'],
+                'write' => ['print_designer.write', 'print_designer.*'],
+            ],
+        ],
         // Certified mail gateway (Mod 306): PEC / REM and IncaMail / PrivaSphere mailboxes, the acts with their peremptory deadlines, replies and the hand-over to
         // the digital preservation. Finance and operations roles read and write; the `certified_mail.manage` grant also receives the 24 hour escalations.
         'certified_mail' => [

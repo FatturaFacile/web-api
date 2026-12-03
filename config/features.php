@@ -79,6 +79,7 @@ return [
         'statistical_surveys' => env('FEATURE_MODULE_STATISTICAL_SURVEYS'),
         'notary' => env('FEATURE_MODULE_NOTARY'),
         'nutrition' => env('FEATURE_MODULE_NUTRITION'),
+        'print_designer' => env('FEATURE_MODULE_PRINT_DESIGNER'),
         'intellectual_property' => env('FEATURE_MODULE_INTELLECTUAL_PROPERTY'),
         'industrial_costing' => env('FEATURE_MODULE_INDUSTRIAL_COSTING'),
         'manufacturing_costing' => env('FEATURE_MODULE_MANUFACTURING_COSTING'),
