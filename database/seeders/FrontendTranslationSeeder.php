@@ -56,6 +56,7 @@ use Database\Seeders\Translations\ElectronicSignatureFrontendTranslations;
 use Database\Seeders\Translations\ElectronicSignatureNotificationTranslations;
 use Database\Seeders\Translations\ElectronicsRepairFrontendTranslations;
 use Database\Seeders\Translations\EnglishFrontendTranslations;
+use Database\Seeders\Translations\Epic140FiscalFrontendTranslations;
 use Database\Seeders\Translations\EquineCatalogTranslations;
 use Database\Seeders\Translations\EquineUiFrontendTranslations;
 use Database\Seeders\Translations\EsterometroFrontendTranslations;
@@ -64,6 +65,7 @@ use Database\Seeders\Translations\ExpenseManagementFrontendTranslations;
 use Database\Seeders\Translations\EyewearFrontendTranslations;
 use Database\Seeders\Translations\FiduciaryPortalFrontendTranslations;
 use Database\Seeders\Translations\FieldServiceManagementFrontendTranslations;
+use Database\Seeders\Translations\FiscalEngineFrontendTranslations;
 use Database\Seeders\Translations\FixedAssetsFrontendTranslations;
 use Database\Seeders\Translations\ForeignVatRefundFrontendTranslations;
 use Database\Seeders\Translations\FranchiseNetworkFrontendTranslations;
@@ -303,6 +305,8 @@ class FrontendTranslationSeeder extends Seeder
             + HcmDossierFrontendTranslations::all($locale)
             + AgentCommissionsFrontendTranslations::all($locale)
             + BillsPortfolioFrontendTranslations::all($locale)
+            + FiscalEngineFrontendTranslations::all($locale)
+            + Epic140FiscalFrontendTranslations::all($locale)
             + CollectionRemittancesFrontendTranslations::all($locale)
             + CorporateInsuranceFrontendTranslations::all($locale)
             + TransferPricingFrontendTranslations::all($locale)

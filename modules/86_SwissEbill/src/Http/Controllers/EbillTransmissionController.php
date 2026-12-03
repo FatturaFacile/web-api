@@ -23,6 +23,7 @@ use Modules\SwissEbill\Domain\Exceptions\EbillException;
 use Modules\SwissEbill\Http\Controllers\Concerns\InteractsWithEbill;
 use Modules\SwissEbill\Http\Requests\ListTransmissionsRequest;
 use Modules\SwissEbill\Http\Requests\NoInputRequest;
+use Modules\SwissEbill\Http\Requests\SendEbillInvoiceRequest;
 use Modules\SwissEbill\Http\Resources\EbillTransmissionResource;
 use Modules\SwissEbill\Models\EbillTransmission;
 use OpenApi\Attributes as OA;
@@ -98,11 +99,11 @@ final class EbillTransmissionController extends Controller
     }
 
     #[OA\Post(path: '/api/v1/swiss-ebill/invoices/{id}/send', operationId: 'swissEbillSendInvoice', summary: 'Send an issued invoice through the Swiss eBill network', security: self::SECURITY, tags: ['Swiss eBill'], parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))], responses: [new OA\Response(response: 202, description: 'The transmission was queued'), new OA\Response(response: 422, description: 'The payload lacks mandatory data (violations listed)')])]
-    public function send(string $id, NoInputRequest $request, TransmitInvoiceToEbillHandler $handler): JsonResponse
+    public function send(string $id, SendEbillInvoiceRequest $request, TransmitInvoiceToEbillHandler $handler): JsonResponse
     {
         Gate::authorize('create', EbillTransmission::class);
 
-        $transmission = $handler->handle(new TransmitInvoiceToEbillCommand($id, $this->userId()));
+        $transmission = $handler->handle(new TransmitInvoiceToEbillCommand($id, $this->userId(), null, 'user', $request->validated('issuer_id')));
 
         return $this->successResponse(new EbillTransmissionResource($transmission), $this->message('transmission_queued'), 202);
     }
@@ -113,7 +114,7 @@ final class EbillTransmissionController extends Controller
         $previous = EbillTransmission::query()->findOrFail($id);
         Gate::authorize('update', $previous);
 
-        $transmission = $handler->handle(new TransmitInvoiceToEbillCommand($previous->invoice_id, $this->userId(), $previous->id));
+        $transmission = $handler->handle(new TransmitInvoiceToEbillCommand($previous->invoice_id, $this->userId(), $previous->id, 'user', $previous->issuer_setting_id));
 
         return $this->successResponse(new EbillTransmissionResource($transmission), $this->message('transmission_queued'), 202);
     }

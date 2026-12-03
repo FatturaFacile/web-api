@@ -1022,6 +1022,15 @@ return [
                 'write' => ['tax_payments.write', 'tax_payments.*'],
             ],
         ],
+        // Shared fiscal engine (Mod 107): country strategies, effective-dated rule table and the preventive XML schema pipeline. Finance writes company rules; operations and members read.
+        'fiscal_engine' => [
+            'read' => [...$financeReaders, 'operations_manager', 'member'],
+            'write' => [...$finance],
+            'grants' => [
+                'read' => ['fiscal_engine.read', 'fiscal_engine.write', 'fiscal_engine.*'],
+                'write' => ['fiscal_engine.write', 'fiscal_engine.*'],
+            ],
+        ],
         // Dangerous goods (Mod 236): ADR / SDR / RID classification, the 1,000 point rule, mixed loading, UFI / OPChim data and the tracked SDS dispatch.
         // Finance and operations managers write; sales and members read the compliance panels.
         'dangerous_goods' => [

@@ -14,6 +14,8 @@ use App\Services\Sales\DocumentEventRecorder;
 use App\Services\Tenancy\TenantPreferences;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\FiscalEngine\Xml\XmlPreflightException;
+use Modules\FiscalEngine\Xml\XmlPreflightPipeline;
 use Modules\PublicAdministration\Application\Services\PaInvoiceValidator;
 use Modules\SDI\Services\FatturaPaSchemaValidator;
 use Modules\SDI\Services\FpaEnvelopeRecorder;
@@ -46,6 +48,7 @@ class SendInvoiceToSdi
         private readonly FpaEnvelopeRecorder $envelopes,
         private readonly FatturaPaSchemaValidator $schema,
         private readonly PaInvoiceValidator $publicAdministration,
+        private readonly XmlPreflightPipeline $preflightPipeline,
     ) {}
 
     /**
@@ -124,20 +127,27 @@ class SendInvoiceToSdi
 
     /**
      * A file for a public administration is always checked against the official schema bundled with the application before it is signed and sent, whatever
-     * the channel: the real channels check every file again when they transmit it.
+     * the channel: the real channels check every file again when they transmit it. The other formats go through the preventive XML pipeline of the fiscal engine.
      *
      * @throws ValidationException listing the schema violations
      */
     private function assertValidAgainstSchema(string $format, string $xml): void
     {
-        if ($format !== 'FPA12') {
+        if ($format === 'FPA12') {
+            $errors = $this->schema->errors($xml);
+
+            if ($errors !== []) {
+                throw ValidationException::withMessages($this->publicAdministration->schemaMessages($errors));
+            }
+
             return;
         }
 
-        $errors = $this->schema->errors($xml);
-
-        if ($errors !== []) {
-            throw ValidationException::withMessages($this->publicAdministration->schemaMessages($errors));
+        // Every other FatturaPA format goes through the preventive XML pipeline (switchable in config/fiscal_engine.php).
+        try {
+            $this->preflightPipeline->assertValid('fatturapa', $xml);
+        } catch (XmlPreflightException $exception) {
+            throw ValidationException::withMessages(['xml' => $exception->errors()]);
         }
     }
 

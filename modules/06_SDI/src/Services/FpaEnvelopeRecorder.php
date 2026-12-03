@@ -6,11 +6,13 @@ namespace Modules\SDI\Services;
 
 use App\Models\Invoice;
 use App\Models\PassiveInvoice;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Modules\SDI\Enums\FpaDirection;
 use Modules\SDI\Enums\FpaStatus;
 use Modules\SDI\Enums\SdiNotificationType;
 use Modules\SDI\Enums\TipoDocumento;
+use Modules\SDI\Events\SdiEnvelopeReceiptApplied;
 use Modules\SDI\Models\FpaDocument;
 
 /**
@@ -28,6 +30,12 @@ final class FpaEnvelopeRecorder
         'DT' => SdiNotificationType::DT,
         'NEC1' => SdiNotificationType::NE,
         'NEC2' => SdiNotificationType::NE,
+        // Receipts of the generic channels: the outcome of the customer (NE, EC) and the metadata and outcome-discard
+        // notices (MT, SE), which are kept in the history and never move the state.
+        'NE' => SdiNotificationType::NE,
+        'EC' => SdiNotificationType::NE,
+        'MT' => SdiNotificationType::MT,
+        'SE' => SdiNotificationType::MT,
     ];
 
     public function __construct(private readonly SdiNotificationProcessorService $processor) {}
@@ -76,11 +84,26 @@ final class FpaEnvelopeRecorder
      */
     public function mirrorEvent(Invoice $invoice, string $eventType, ?string $message): void
     {
-        $type = self::EventTypes[$eventType] ?? null;
         $document = FpaDocument::withoutGlobalScopes()->where('invoice_id', $invoice->id)->latest()->first();
 
-        if ($type === null || $document === null) {
+        if ($document === null) {
             return;
+        }
+
+        $this->mirrorDocumentEvent($document, $eventType, $message);
+    }
+
+    /**
+     * Applies a receipt to a given envelope, also one that belongs to no sales invoice (an Esterometro self-invoice).
+     * Returns false when the receipt code is not supported.
+     */
+    public function mirrorDocumentEvent(FpaDocument $document, string $eventType, ?string $message): bool
+    {
+        $eventType = strtoupper(trim($eventType));
+        $type = self::EventTypes[$eventType] ?? null;
+
+        if ($type === null) {
+            return false;
         }
 
         $id = htmlspecialchars((string) $document->sdi_identifier, ENT_XML1);
@@ -88,7 +111,8 @@ final class FpaEnvelopeRecorder
         $messageId = substr(hash('sha256', $document->id.$eventType.$message), 0, 16);
         $body = match ($type) {
             SdiNotificationType::NS => '<ListaErrori><Errore><Codice>NS</Codice><Descrizione>'.$note.'</Descrizione></Errore></ListaErrori>',
-            SdiNotificationType::NE => '<Esito>'.($eventType === 'NEC2' ? 'EC02' : 'EC01').'</Esito>',
+            SdiNotificationType::NE => '<Esito>'.($eventType === 'NEC2' || str_contains((string) $message, 'EC02') ? 'EC02' : 'EC01').'</Esito>',
+            SdiNotificationType::MT => $eventType === 'SE' ? '<ListaErrori><Errore><Codice>SE</Codice><Descrizione>'.$note.'</Descrizione></Errore></ListaErrori>' : '',
             default => '',
         };
 
@@ -97,6 +121,10 @@ final class FpaEnvelopeRecorder
             $type,
             sprintf('<Notifica><IdentificativoSdI>%s</IdentificativoSdI><MessageId>%s</MessageId>%s</Notifica>', $id, $messageId, $body),
         );
+
+        Event::dispatch(new SdiEnvelopeReceiptApplied($document->refresh(), $eventType, $message));
+
+        return true;
     }
 
     /**
