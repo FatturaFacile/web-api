@@ -123,6 +123,7 @@ use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
 use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
 use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
+use Modules\AiGovernance\Providers\AiGovernanceServiceProvider;
 use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
@@ -337,6 +338,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    AiGovernanceServiceProvider::class,
     PrintDesignerServiceProvider::class,
     VoiceAssistantsServiceProvider::class,
     IntellectualPropertyServiceProvider::class,

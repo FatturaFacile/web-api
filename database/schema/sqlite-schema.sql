@@ -83117,6 +83117,27 @@ CREATE INDEX "voice_txt_kind_locale_ix" on "voice_text_templates"(
   "locale"
 );
 
+CREATE TABLE "tenant_ai_policies"("id" varchar not null,"tenant_id" varchar not null,"is_ai_enabled" tinyint(1) not null default '1',"default_redaction_mode" varchar not null default 'strict',"vault_ttl_seconds" integer not null default '300',"require_hitl_for_accounting" tinyint(1) not null default '1',"require_hitl_for_tax" tinyint(1) not null default '1',"require_hitl_for_hr" tinyint(1) not null default '1',"zero_data_retention_enforced" tinyint(1) not null default '0',"allowed_regions" text,"pii_entity_rules" text,"created_by" varchar,"updated_by" varchar,"created_at" datetime,"updated_at" datetime,"deleted_at" datetime,foreign key("tenant_id") references "tenants"("id") on delete cascade,primary key("id"));
+CREATE UNIQUE INDEX "aipol_tenant_uq" on "tenant_ai_policies"("tenant_id");
+CREATE TABLE "tenant_llm_routing_policies"("id" varchar not null,"tenant_id" varchar not null,"data_sensitivity_class" varchar not null,"feature_module" varchar,"primary_provider" varchar not null,"fallback_provider" varchar,"model_name" varchar not null,"endpoint_url" varchar,"region_code" varchar not null,"is_sovereign_local" tinyint(1) not null default '0',"zero_data_retention" tinyint(1) not null default '0',"fallback_model_name" varchar,"fallback_endpoint_url" varchar,"fallback_region_code" varchar,"fallback_zero_data_retention" tinyint(1) not null default '0',"encrypted_api_key" text,"max_tokens_per_request" integer not null default '4096',"temperature_cap" numeric not null default '1',"is_active" tinyint(1) not null default '1',"created_by" varchar,"created_at" datetime,"updated_at" datetime,"deleted_at" datetime,foreign key("tenant_id") references "tenants"("id") on delete cascade,primary key("id"));
+CREATE INDEX "airoute_lookup_idx" on "tenant_llm_routing_policies"("tenant_id","data_sensitivity_class","is_active");
+CREATE TABLE "ai_token_budgets"("id" varchar not null,"tenant_id" varchar not null,"department_id" varchar,"user_id" varchar,"feature_code" varchar not null default 'all',"period_type" varchar not null default 'monthly',"currency" varchar not null default 'CHF',"monthly_token_limit" integer,"monthly_cost_limit" numeric,"alert_threshold_percent" integer not null default '80',"hard_cap_enabled" tinyint(1) not null default '1',"last_alert_sent_at" datetime,"created_by" varchar,"created_at" datetime,"updated_at" datetime,"deleted_at" datetime,foreign key("tenant_id") references "tenants"("id") on delete cascade,primary key("id"));
+CREATE INDEX "aibud_user_idx" on "ai_token_budgets"("tenant_id","user_id");
+CREATE INDEX "aibud_dept_idx" on "ai_token_budgets"("tenant_id","department_id");
+CREATE INDEX "aibud_feature_idx" on "ai_token_budgets"("tenant_id","feature_code");
+CREATE TABLE "ai_token_ledgers"("id" varchar not null,"tenant_id" varchar not null,"user_id" varchar,"department_id" varchar,"audit_log_id" varchar,"feature_code" varchar not null,"provider" varchar not null,"model_name" varchar not null,"region_code" varchar not null,"input_tokens" integer not null default '0',"output_tokens" integer not null default '0',"total_tokens" integer not null default '0',"unit_input_cost" numeric not null default '0',"unit_output_cost" numeric not null default '0',"estimated_cost" numeric not null default '0',"currency" varchar not null default 'CHF',"billing_period" varchar not null,"created_at" datetime,foreign key("tenant_id") references "tenants"("id") on delete cascade,primary key("id"));
+CREATE INDEX "ailed_period_idx" on "ai_token_ledgers"("tenant_id","billing_period");
+CREATE INDEX "ailed_user_idx" on "ai_token_ledgers"("tenant_id","billing_period","user_id");
+CREATE INDEX "ailed_dept_idx" on "ai_token_ledgers"("tenant_id","billing_period","department_id");
+CREATE INDEX "ailed_feature_idx" on "ai_token_ledgers"("tenant_id","billing_period","feature_code");
+CREATE TABLE "ai_audit_logs"("id" varchar not null,"tenant_id" varchar not null,"chain_sequence" integer not null,"previous_hash" varchar not null,"payload_hash" varchar not null,"user_id" varchar,"correlation_id" varchar not null,"feature_code" varchar not null,"data_sensitivity_class" varchar not null,"action_category" varchar not null default 'none',"provider_used" varchar,"model_used" varchar,"region_code" varchar,"is_sovereign_route" tinyint(1) not null default '0',"pii_entities_detected_count" integer not null default '0',"pii_entity_types_summary" text,"prompt_sanitized_preview" text,"response_sanitized_preview" text,"status" varchar not null,"requires_hitl" tinyint(1) not null default '0',"hitl_status" varchar not null default 'not_required',"hitl_reviewed_by" varchar,"hitl_reviewed_at" datetime,"hitl_notes" text,"latency_ms" integer not null default '0',"created_at" datetime,"updated_at" datetime,foreign key("tenant_id") references "tenants"("id") on delete cascade,primary key("id"));
+CREATE UNIQUE INDEX "aiaud_chain_uq" on "ai_audit_logs"("tenant_id","chain_sequence");
+CREATE INDEX "aiaud_created_idx" on "ai_audit_logs"("tenant_id","created_at");
+CREATE INDEX "aiaud_status_idx" on "ai_audit_logs"("tenant_id","status");
+CREATE INDEX "aiaud_hitl_idx" on "ai_audit_logs"("tenant_id","hitl_status");
+CREATE INDEX "aiaud_corr_idx" on "ai_audit_logs"("tenant_id","correlation_id");
+CREATE TABLE "ai_opt_outs"("id" varchar not null,"tenant_id" varchar not null,"subject_type" varchar not null,"subject_id" varchar not null,"reason" text,"opted_out_by" varchar,"opted_out_at" datetime not null,"revoked_at" datetime,"revoked_by" varchar,"created_at" datetime,"updated_at" datetime,"deleted_at" datetime,foreign key("tenant_id") references "tenants"("id") on delete cascade,primary key("id"));
+CREATE INDEX "aioptout_subject_idx" on "ai_opt_outs"("tenant_id","subject_type","subject_id");
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -83741,3 +83762,4 @@ INSERT INTO migrations VALUES(621,'2028_11_15_000100_create_collaboration_worksp
 INSERT INTO migrations VALUES(622,'2028_01_26_000100_create_ai_orchestrator_mod119_tables',5);
 INSERT INTO migrations VALUES(623,'2028_10_01_000100_create_custom_fields_mod010_tables',6);
 INSERT INTO migrations VALUES(624,'2028_10_02_000100_create_voice_assistants_mod121_tables',6);
+INSERT INTO migrations VALUES(625,'2028_01_26_000100_create_ai_governance_mod208_tables',6);

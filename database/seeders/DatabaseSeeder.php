@@ -208,6 +208,7 @@ class DatabaseSeeder extends Seeder
             NutritionVerticalDictionarySeeder::class,
             FrontierCrossBorderDictionarySeeder::class,
             NutritionReferenceDataSeeder::class,
+            AiGovernanceDefaultsSeeder::class,
             SystemPrintTemplatesSeeder::class,
             PrintDesignerTranslationSeeder::class,
             VoiceAssistantTextSeeder::class,

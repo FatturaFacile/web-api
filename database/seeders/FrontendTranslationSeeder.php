@@ -13,6 +13,7 @@ use Database\Seeders\Translations\AdvancedAuthMfaFrontendTranslations;
 use Database\Seeders\Translations\AdventureParksFrontendTranslations;
 use Database\Seeders\Translations\AgentCommissionsFrontendTranslations;
 use Database\Seeders\Translations\AiCognitiveFrontendTranslations;
+use Database\Seeders\Translations\AiGovernanceFrontendTranslations;
 use Database\Seeders\Translations\AiForecastingFrontendTranslations;
 use Database\Seeders\Translations\AiOrchestratorUiFrontendTranslations;
 use Database\Seeders\Translations\AnalyticalAccountingFrontendTranslations;
@@ -419,6 +420,7 @@ class FrontendTranslationSeeder extends Seeder
             + MultiCurrencyPricingUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + AiGovernanceFrontendTranslations::all($locale)
             + FrontierCrossBorderFrontendTranslations::all($locale)
             + QualityInspectionFrontendTranslations::all($locale)
             + QualityInspectionUiFrontendTranslations::all($locale)
