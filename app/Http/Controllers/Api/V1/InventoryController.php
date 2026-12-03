@@ -46,6 +46,7 @@ class InventoryController extends Controller
                 ->orWhereLike('name', "%{$term}%")
                 ->orWhereLike('barcode', "%{$term}%")))
             ->latest()
+            ->filterByCustomFields($request->query())
             ->gridPaginate(RequestedPerPage::resolve(25));
 
         return $this->successResponse(data: $products, message: 'Products retrieved');

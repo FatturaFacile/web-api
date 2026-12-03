@@ -8,6 +8,8 @@ use App\Http\Resources\Concerns\ExposesItalianFiscalFields;
 use App\Models\Invoice;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\CustomFields\Application\Services\CustomFieldPresenter;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
 
 /**
  * @mixin Invoice
@@ -22,6 +24,7 @@ class InvoiceResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            ...app(CustomFieldPresenter::class)->present(CustomFieldEntity::Invoice, $this->resource),
             'id' => $this->id,
             'tenant_id' => $this->tenant_id,
             'contact_id' => $this->contact_id,

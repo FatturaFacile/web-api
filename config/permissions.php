@@ -911,6 +911,16 @@ return [
                 'write' => ['grants.write', 'grants.*'],
             ],
         ],
+        // Custom fields, form builder and print/PDF template designer (Mod 010, Issue #254): every member reads the definitions and templates (forms and
+        // prints need them); owners and administrators write them.
+        'custom_fields' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin'],
+            'grants' => [
+                'read' => ['custom_fields.read', 'custom_fields.write', 'custom_fields.*'],
+                'write' => ['custom_fields.write', 'custom_fields.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],
@@ -1264,6 +1274,15 @@ return [
             'grants' => [
                 'read' => ['sales_bc.view', 'sales_bc.manage', 'sales_bc.approve_margin', 'sales_bc.*'],
                 'write' => ['sales_bc.manage', 'sales_bc.approve_margin', 'sales_bc.*'],
+            ],
+        ],
+        // Bulk import/export, data quality and reversible bulk updates (Mod 104, Issue #279).
+        'bulk_operations' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['bulk_operations.read', 'bulk_operations.view', 'bulk_operations.write', 'bulk_operations.manage', 'bulk_operations.rollback', 'bulk_operations.*'],
+                'write' => ['bulk_operations.write', 'bulk_operations.manage', 'bulk_operations.rollback', 'bulk_operations.*'],
             ],
         ],
         // Guided Data Migration & Import/Export Wizard (Mod 104, Issue #253).
