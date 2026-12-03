@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\HumanResources\Casts\UtcInstant;
+use Modules\HumanResources\Enums\WorkLocation;
 use Modules\HumanResources\Models\Concerns\ProtectsTimeRecord;
 use Modules\HumanResources\Services\TimeTracking\SwissWorkingTimeRules;
 use Modules\HumanResources\Services\TimeTracking\TimeEventType;
@@ -25,6 +26,8 @@ use Modules\HumanResources\Services\TimeTracking\TimeRecordSource;
  * @property string|null $gps_lat
  * @property string|null $gps_lng
  * @property CarbonImmutable|null $geolocation_consent_at
+ * @property WorkLocation|null $work_location
+ * @property string|null $work_location_note
  */
 final class TimeClockEvent extends BaseEnterpriseModel
 {
@@ -43,6 +46,7 @@ final class TimeClockEvent extends BaseEnterpriseModel
             'geolocation_consent_at' => UtcInstant::class,
             'amended_from_id' => 'string',
             'source_device' => 'string',
+            'work_location' => WorkLocation::class,
         ];
     }
 
@@ -62,7 +66,7 @@ final class TimeClockEvent extends BaseEnterpriseModel
     /**
      * The values kept in the history of the changes.
      *
-     * @return array{occurred_at: string, event_type: string, source: string, note: string|null}
+     * @return array<string, mixed>
      */
     public function auditValues(): array
     {
@@ -74,6 +78,7 @@ final class TimeClockEvent extends BaseEnterpriseModel
             'source_device' => $this->source_device,
             'amended_from_id' => $this->amended_from_id,
             'has_gps' => $this->gps_lat !== null,
+            ...($this->work_location === null ? [] : ['work_location' => $this->work_location->value, 'work_location_note' => $this->work_location_note]),
         ];
     }
 }

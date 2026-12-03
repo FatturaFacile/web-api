@@ -6,6 +6,8 @@ namespace Modules\HumanResources\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\HumanResources\Contracts\EmployeeSwissPermitReaderInterface;
+use Modules\HumanResources\Models\Employee;
 use Modules\Platform\Identity\Http\Concerns\MasksSensitiveFields;
 
 /** Salary and cost rate follow the field policies of the caller (resource `hr.employee`). */
@@ -15,9 +17,13 @@ final class EmployeeResource extends JsonResource
 
     public function toArray(Request $request): array
     {
+        /** @var Employee $employee */
+        $employee = $this->resource;
+
         return $this->maskFields($request, 'hr.employee', [
             'id' => $this->id,
             'tenant_id' => $this->tenant_id,
+            'user_id' => $this->user_id,
             'employee_number' => $this->employee_number,
             'first_name' => $this->first_name,
             'last_name' => $this->last_name,
@@ -43,6 +49,16 @@ final class EmployeeResource extends JsonResource
             'is_locked' => (bool) $this->is_locked,
             'equipment_assigned' => $this->equipment_assigned ?? [],
             'created_at' => $this->created_at?->toIso8601String(),
+            'is_eu_eea_ch_citizen' => $employee->is_eu_eea_ch_citizen,
+            'status_period' => [
+                'started_on' => $employee->status_started_on?->format('Y-m-d'),
+                'ends_on' => $employee->status_ends_on?->format('Y-m-d'),
+                'reason' => $employee->status_reason,
+                'previous_status' => $employee->status_previous,
+            ],
+            'emergency_contacts' => EmergencyContactResource::collection($this->whenLoaded('emergencyContacts')),
+            'residence_permits' => ResidencePermitResource::collection($this->whenLoaded('residencePermits')),
+            'swiss_permit' => $this->when($employee->relationLoaded('residencePermits') && app()->bound(EmployeeSwissPermitReaderInterface::class), fn () => app(EmployeeSwissPermitReaderInterface::class)->forEmployee((string) $employee->id)),
         ]);
     }
 }

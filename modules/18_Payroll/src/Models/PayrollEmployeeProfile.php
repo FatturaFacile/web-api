@@ -34,6 +34,7 @@ final class PayrollEmployeeProfile extends PayrollRecord
             'frontier_commune_in_zone' => 'boolean',
             'frontier_returns_daily' => 'boolean',
             'iban' => 'encrypted',
+            'qr_iban' => 'encrypted',
             'street' => 'encrypted',
             'house_number' => 'encrypted',
             'postal_code' => 'encrypted',

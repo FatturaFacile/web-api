@@ -11,6 +11,7 @@ use Illuminate\Support\ServiceProvider;
 use Modules\AssetManagement\Events\AssetAssignedEvent;
 use Modules\AssetManagement\Events\AssetDisposedEvent;
 use Modules\AssetManagement\Events\AssetTransferredEvent;
+use Modules\HumanResources\Console\Commands\CheckHrDeadlinesCommand;
 use Modules\HumanResources\Console\Commands\PurgeExpiredTimeRecordsCommand;
 use Modules\HumanResources\Console\PurgeExpiredCandidateDataCommand;
 use Modules\HumanResources\Contracts\CandidateDocumentStorageInterface;
@@ -18,9 +19,11 @@ use Modules\HumanResources\Contracts\CandidateEmailSenderInterface;
 use Modules\HumanResources\Contracts\CvParserInterface;
 use Modules\HumanResources\Contracts\DigitalSignatureProviderInterface;
 use Modules\HumanResources\Contracts\EmployeeLifecycleServiceInterface;
+use Modules\HumanResources\Contracts\ExpiryComplianceSourceInterface;
 use Modules\HumanResources\Contracts\LeaveAndTimeServiceInterface;
 use Modules\HumanResources\Contracts\OnboardingStarterInterface;
 use Modules\HumanResources\Contracts\OrganizationManagementServiceInterface;
+use Modules\HumanResources\Contracts\PendingLeaveSourceInterface;
 use Modules\HumanResources\Contracts\PerformanceManagementServiceInterface;
 use Modules\HumanResources\Contracts\RecruitmentServiceInterface;
 use Modules\HumanResources\Contracts\TrainingAndCertificationServiceInterface;
@@ -71,6 +74,8 @@ use Modules\HumanResources\Policies\LeaveRequestPolicy;
 use Modules\HumanResources\Policies\PerformanceReviewPolicy;
 use Modules\HumanResources\Policies\TimeTrackingPolicy;
 use Modules\HumanResources\Policies\TrainingRecordPolicy;
+use Modules\HumanResources\Services\Dashboard\HseAndPermitExpirySource;
+use Modules\HumanResources\Services\Dashboard\LeaveManagementPendingLeaveSource;
 use Modules\HumanResources\Services\EmployeeLifecycleService;
 use Modules\HumanResources\Services\LaravelMailCandidateEmailSender;
 use Modules\HumanResources\Services\LeaveAndTimeService;
@@ -103,6 +108,10 @@ final class HumanResourcesServiceProvider extends ServiceProvider
         $this->app->singleton(CandidateDocumentStorageInterface::class, PrivateDiskCandidateDocumentStorage::class);
         $this->app->singleton(CandidateEmailSenderInterface::class, LaravelMailCandidateEmailSender::class);
         $this->app->singleton(OnboardingStarterInterface::class, NullOnboardingStarter::class);
+
+        // HCM dashboard and payroll reconciliation: leave and expiry data of other modules come through these seams
+        $this->app->singleton(PendingLeaveSourceInterface::class, LeaveManagementPendingLeaveSource::class);
+        $this->app->singleton(ExpiryComplianceSourceInterface::class, HseAndPermitExpirySource::class);
         $this->app->singleton(CvParserInterface::class, fn (): CvParserInterface => match (config('recruiting.cv_parser', 'naive')) {
             default => new NaiveTextCvParser,
         });
@@ -116,6 +125,8 @@ final class HumanResourcesServiceProvider extends ServiceProvider
         $this->app->booted(function (): void {
             $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
             $this->loadRoutesFrom(__DIR__.'/../../routes/workforce.php');
+            $this->loadRoutesFrom(__DIR__.'/../../routes/reconciliation.php');
+            $this->loadRoutesFrom(__DIR__.'/../../routes/hcm-master-data.php');
         });
 
         $this->loadViewsFrom(__DIR__.'/../../resources/views', 'hr');
@@ -133,7 +144,7 @@ final class HumanResourcesServiceProvider extends ServiceProvider
         Gate::policy(CandidateApplication::class, CandidateApplicationPolicy::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PurgeExpiredTimeRecordsCommand::class]);
+            $this->commands([PurgeExpiredTimeRecordsCommand::class, CheckHrDeadlinesCommand::class]);
         }
 
         $domainEvents = [

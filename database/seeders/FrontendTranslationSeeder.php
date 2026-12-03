@@ -61,6 +61,11 @@ use Database\Seeders\Translations\GeneralLedgerLocalizationFrontendTranslations;
 use Database\Seeders\Translations\GeneralLedgerPrimaNotaFrontendTranslations;
 use Database\Seeders\Translations\GermanFrontendTranslations;
 use Database\Seeders\Translations\GreenCareFrontendTranslations;
+use Database\Seeders\Translations\HcmDashboardFrontendTranslations;
+use Database\Seeders\Translations\HcmEmployee360FrontendTranslations;
+use Database\Seeders\Translations\HcmMasterDataFrontendTranslations;
+use Database\Seeders\Translations\HcmQualityFrontendTranslations;
+use Database\Seeders\Translations\HcmReconciliationFrontendTranslations;
 use Database\Seeders\Translations\HelpdeskSlaFrontendTranslations;
 use Database\Seeders\Translations\HrAtsFrontendTranslations;
 use Database\Seeders\Translations\HseFrontendTranslations;
@@ -199,6 +204,11 @@ class FrontendTranslationSeeder extends Seeder
             + AnalyticalAccountingFrontendTranslations::all($locale)
             + ArtisanalGelatoFrontendTranslations::all($locale)
             + HseFrontendTranslations::all($locale)
+            + HcmMasterDataFrontendTranslations::all($locale)
+            + HcmEmployee360FrontendTranslations::all($locale)
+            + HcmQualityFrontendTranslations::all($locale)
+            + HcmReconciliationFrontendTranslations::all($locale)
+            + HcmDashboardFrontendTranslations::all($locale)
             + InventoryCountingFrontendTranslations::all($locale)
             + MrpPlanningFrontendTranslations::all($locale)
             + ProposalPortalFrontendTranslations::all($locale)

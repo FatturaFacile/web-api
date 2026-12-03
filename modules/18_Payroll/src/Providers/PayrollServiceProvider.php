@@ -7,6 +7,7 @@ namespace Modules\Payroll\Providers;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Modules\HumanResources\Contracts\EmployeeSwissPermitReaderInterface;
 use Modules\Payroll\Console\Commands\ImportGenericTariffsCommand;
 use Modules\Payroll\Events\PayrollRunFinalizedEvent;
 use Modules\Payroll\Events\PayrollRunReopenedEvent;
@@ -29,6 +30,7 @@ use Modules\Payroll\Models\SalaryCertificate;
 use Modules\Payroll\Models\SwissPayrollSettings;
 use Modules\Payroll\Policies\EmployeeDocumentPolicy;
 use Modules\Payroll\Policies\PayrollPolicy;
+use Modules\Payroll\Services\EmployeeSwissPermitReader;
 use Modules\Payroll\Swissdec\SalaryDeclarationTransmitter;
 use Modules\Payroll\Swissdec\UncertifiedTransmitterStub;
 use Modules\ShiftPlanning\Domain\Events\RosterPublishedEvent;
@@ -39,6 +41,7 @@ final class PayrollServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(SalaryDeclarationTransmitter::class, UncertifiedTransmitterStub::class);
+        $this->app->bind(EmployeeSwissPermitReaderInterface::class, EmployeeSwissPermitReader::class);
     }
 
     public function boot(): void

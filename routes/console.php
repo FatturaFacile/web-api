@@ -266,6 +266,7 @@ Schedule::command('fatturafacile:preservation:verify')->weeklyOn(0, '04:00')->wi
 
 // Workplace health and safety (Mod 099): the 60/30/7 day and overdue alerts for certificates, medical visits and PPE.
 Schedule::command('hse:check-expirations')->dailyAt('06:30')->withoutOverlapping()->onOneServer();
+Schedule::command('hr:check-contract-deadlines')->dailyAt('06:35')->withoutOverlapping()->onOneServer();
 
 // Tender management (Mod 169): hourly deadline milestones (7 days, 72 h, 24 h, 4 h) and qualification vault expirations.
 Schedule::command('tender:scan-alerts')->hourly()->withoutOverlapping()->onOneServer();

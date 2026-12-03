@@ -62,7 +62,7 @@ final class LeaveRequestController extends Controller
 
         $query = LeaveRequest::query()
             ->where('tenant_id', $tenantId)
-            ->with(['employee:id,full_name,employee_number', 'department:id,name'])
+            ->with(['employee:id,full_name,employee_number', 'department:id,name', 'approvalSteps'])
             ->when(is_string($country) && $country !== '', static fn ($q) => $q->where('country', strtoupper($country)))
             ->when(is_string($leaveType) && $leaveType !== '', static fn ($q) => $q->where('leave_type', $leaveType))
             ->when(is_string($status) && $status !== '', static fn ($q) => $q->where('status', $status))
@@ -102,7 +102,7 @@ final class LeaveRequestController extends Controller
         $tenantId = $this->tenantId();
         $leaveRequest = LeaveRequest::query()
             ->where('tenant_id', $tenantId)
-            ->with(['employee:id,full_name,employee_number,user_id', 'department:id,name'])
+            ->with(['employee:id,full_name,employee_number,user_id', 'department:id,name', 'approvalSteps'])
             ->findOrFail($id);
 
         if (! Gate::allows('manageConfiguration', LeaveRequest::class) && $leaveRequest->employee?->user_id !== $request->user()?->id) {
