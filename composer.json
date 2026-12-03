@@ -146,6 +146,7 @@
             "Modules\\IndustrialCostAccounting\\": "modules/106_IndustrialCostAccounting/src/",
             "Modules\\IndustrialIot\\": "modules/107_IndustrialIot/src/",
             "Modules\\ManufacturingCosting\\": "modules/107_ManufacturingCosting/src/",
+            "Modules\\GroupConsolidation\\": "modules/108_GroupConsolidation/src/",
             "Modules\\CorporateInsurance\\": "modules/106_CorporateInsurance/src/",
             "Modules\\QualityInspection\\": "modules/103_QualityInspection/src/",
             "Modules\\UniversalBankStatementImporter\\": "modules/102_UniversalBankStatementImporter/src/",
