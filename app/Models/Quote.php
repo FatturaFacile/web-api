@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Modules\CustomFields\Concerns\HasCustomFields;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
 use Modules\Platform\Localization\Infrastructure\Eloquent\FreezesDocumentLocale;
 
 /**
@@ -22,6 +24,7 @@ use Modules\Platform\Localization\Infrastructure\Eloquent\FreezesDocumentLocale;
 class Quote extends Model
 {
     use BelongsToTenant, FreezesDocumentLocale, HasFactory, HasUuids, SoftDeletes;
+    use HasCustomFields;
 
     protected $fillable = [
         'contact_id',
@@ -88,5 +91,10 @@ class Quote extends Model
     public function signatureRequests(): HasMany
     {
         return $this->hasMany(QuoteSignatureRequest::class);
+    }
+
+    public function customFieldEntity(): CustomFieldEntity
+    {
+        return CustomFieldEntity::Quote;
     }
 }
