@@ -33,6 +33,8 @@ return [
         'construction' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'project_manager', 'technician', 'member']],
         'professionals' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'project_manager', 'member']],
         'manufacturing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'production', 'technician', 'member']],
+        // Industrial IoT connector (Mod 163): CNC / PLC gateways, telemetry, Andon board, OEE, energy and Industria 4.0 / EnAW evidence.
+        'industrial_iot' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'production', 'technician', 'member']],
         'treasury' => ['read' => $financeReaders, 'write' => $finance],
         // Bi-temporal time travel and audit engine (Mod 354): finance and auditors read the books at any (valid, known) coordinate and the
         // integrity certificate; finance runs the what-if replays and materializes the checkpoints.
