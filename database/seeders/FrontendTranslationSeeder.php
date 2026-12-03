@@ -68,6 +68,7 @@ use Database\Seeders\Translations\FixedAssetsFrontendTranslations;
 use Database\Seeders\Translations\ForeignVatRefundFrontendTranslations;
 use Database\Seeders\Translations\FranchiseNetworkFrontendTranslations;
 use Database\Seeders\Translations\FrenchFrontendTranslations;
+use Database\Seeders\Translations\FrontierCrossBorderFrontendTranslations;
 use Database\Seeders\Translations\FxHedgingTreasuryFrontendTranslations;
 use Database\Seeders\Translations\GapViewsFrontendTranslations;
 use Database\Seeders\Translations\GdoTradeTermsFrontendTranslations;
@@ -374,6 +375,7 @@ class FrontendTranslationSeeder extends Seeder
             + MultiCurrencyPricingUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + FrontierCrossBorderFrontendTranslations::all($locale)
             + QualityInspectionFrontendTranslations::all($locale)
             + QualityInspectionUiFrontendTranslations::all($locale)
             + Area10DashboardFrontendTranslations::all($locale)
