@@ -86,6 +86,7 @@ use Modules\GeneralLedger\Providers\GeneralLedgerServiceProvider;
 use Modules\Governance\Providers\GovernanceServiceProvider;
 use Modules\GrantsInnovation\Providers\GrantsInnovationServiceProvider;
 use Modules\GreenCare\Providers\GreenCareServiceProvider;
+use Modules\GroupConsolidation\Providers\GroupConsolidationServiceProvider;
 use Modules\HealthExpenses\Providers\HealthExpensesServiceProvider;
 use Modules\Hospitality\Providers\HospitalityServiceProvider;
 use Modules\Hse\Providers\HseServiceProvider;
@@ -110,7 +111,6 @@ use Modules\LeaveManagement\Providers\LeaveManagementServiceProvider;
 use Modules\LiquidityPlanning\Providers\LiquidityPlanningServiceProvider;
 use Modules\Logistics\Providers\LogisticsServiceProvider;
 use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
-use Modules\GroupConsolidation\Providers\GroupConsolidationServiceProvider;
 use Modules\ManufacturingCosting\Providers\ManufacturingCostingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
@@ -136,6 +136,7 @@ use Modules\Plm\Providers\PlmServiceProvider;
 use Modules\PoolWellness\Providers\PoolWellnessServiceProvider;
 use Modules\PracticeManagement\Providers\PracticeManagementServiceProvider;
 use Modules\Pricing\Providers\PricingServiceProvider;
+use Modules\PrintDesigner\Providers\PrintDesignerServiceProvider;
 use Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProvider;
 use Modules\PrivateSecurityVigilance\Providers\PrivateSecurityVigilanceServiceProvider;
 use Modules\Procurement\Providers\ProcurementServiceProvider;
@@ -327,6 +328,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    PrintDesignerServiceProvider::class,
     IntellectualPropertyServiceProvider::class,
     IndustrialCostAccountingServiceProvider::class,
     ManufacturingCostingServiceProvider::class,
