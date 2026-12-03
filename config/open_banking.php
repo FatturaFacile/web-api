@@ -13,7 +13,8 @@ declare(strict_types=1);
 |  - sandbox: deterministic sample accounts and movements, so the whole import and reconciliation workflow can be tried
 |              without credentials (never runs in production);
 |  - psd2:    a NextGenPSD2 (Berlin Group) account information and payment initiation API of a bank or aggregator;
-|  - blink:   SIX bLink account information API.
+|  - blink:   SIX bLink account information API;
+|  - fabrick: Fabrick (Italian PSD2 aggregator) banking API v4.0: Api-Key authentication, `payload` envelope, accountId addressing.
 |
 | Credentials of a real connection are read from the environment, never stored in code. Paths are relative to `base_url`
 | and can be adapted to the provider without touching the gateway.
@@ -53,6 +54,19 @@ return [
             'balances' => '/accounts/{account}/balances',
             'transactions' => '/accounts/{account}/transactions',
             'payments' => '/payments',
+        ],
+    ],
+
+    'fabrick' => [
+        'base_url' => env('OPEN_BANKING_FABRICK_BASE_URL'),
+        'api_key' => env('OPEN_BANKING_FABRICK_API_KEY'),
+        'auth_schema' => env('OPEN_BANKING_FABRICK_AUTH_SCHEMA', 'S2S'),
+        'timeout' => (int) env('OPEN_BANKING_FABRICK_TIMEOUT', 20),
+        'paths' => [
+            'accounts' => '/api/gbs/banking/v4.0/accounts',
+            'balance' => '/api/gbs/banking/v4.0/accounts/{account}/balance',
+            'transactions' => '/api/gbs/banking/v4.0/accounts/{account}/transactions',
+            'payments' => '/api/gbs/banking/v4.0/accounts/{account}/payments/sct-transfers',
         ],
     ],
 ];

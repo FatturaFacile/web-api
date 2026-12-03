@@ -191,6 +191,7 @@ final class TreasuryBankingFrontendTranslations
             'tbk.hub.ob.driver.sandbox' => ['Banca di prova (sandbox)', 'Test bank (sandbox)', 'Testbank (Sandbox)', 'Banque de test (sandbox)'],
             'tbk.hub.ob.driver.psd2' => ['PSD2 (NextGenPSD2)', 'PSD2 (NextGenPSD2)', 'PSD2 (NextGenPSD2)', 'PSD2 (NextGenPSD2)'],
             'tbk.hub.ob.driver.blink' => ['SIX bLink', 'SIX bLink', 'SIX bLink', 'SIX bLink'],
+            'tbk.hub.ob.driver.fabrick' => ['Fabrick', 'Fabrick', 'Fabrick', 'Fabrick'],
             'tbk.hub.ob.available' => ['Il provider è disponibile.', 'The provider is available.', 'Der Anbieter ist verfügbar.', 'Le fournisseur est disponible.'],
             'tbk.hub.ob.unavailable' => ['Il provider non è utilizzabile: servono credenziali e URL nella configurazione del server.', 'The provider cannot be used: credentials and URLs are missing in the server configuration.', 'Der Anbieter ist nicht nutzbar: Zugangsdaten und URLs fehlen in der Serverkonfiguration.', 'Le fournisseur est inutilisable : identifiants et URL absents de la configuration du serveur.'],
             'tbk.hub.ob.connections' => ['Connessioni ai conti', 'Account connections', 'Kontoverbindungen', 'Connexions aux comptes'],
