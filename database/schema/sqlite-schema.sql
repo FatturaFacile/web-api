@@ -82533,6 +82533,165 @@ CREATE INDEX "omni_consent_contact_ix" on "omni_contact_consents"(
   "tenant_id",
   "contact_id"
 );
+CREATE TABLE "collaboration_workspace_integrations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "platform_type" varchar not null,
+  "external_tenant_or_workspace_id" varchar not null,
+  "external_workspace_name" varchar,
+  "encrypted_oauth_tokens_json" text,
+  "default_alerts_channel_id" varchar,
+  "bot_user_id" varchar,
+  "is_active" tinyint(1) not null default '1',
+  "connected_by_user_id" varchar,
+  "last_health_check_at" datetime,
+  "last_health_status" varchar,
+  "last_health_error" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "collab_ws_tenant_platform_ix" on "collaboration_workspace_integrations"(
+  "tenant_id",
+  "platform_type",
+  "is_active"
+);
+CREATE INDEX "collab_ws_external_ix" on "collaboration_workspace_integrations"(
+  "platform_type",
+  "external_tenant_or_workspace_id"
+);
+CREATE TABLE "interactive_approval_card_deliveries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "approval_instance_id" varchar not null,
+  "approval_step_id" varchar,
+  "recipient_user_id" varchar not null,
+  "platform_type" varchar not null,
+  "external_channel_or_chat_id" varchar,
+  "external_message_id" varchar,
+  "card_state" varchar not null default 'pending_action',
+  "locale" varchar,
+  "action_comment" text,
+  "actioned_by_external_user_id" varchar,
+  "actioned_at" datetime,
+  "expires_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "collab_card_state_ix" on "interactive_approval_card_deliveries"(
+  "tenant_id",
+  "card_state",
+  "expires_at"
+);
+CREATE INDEX "collab_card_instance_ix" on "interactive_approval_card_deliveries"(
+  "tenant_id",
+  "approval_instance_id"
+);
+CREATE INDEX "collab_card_message_ix" on "interactive_approval_card_deliveries"(
+  "platform_type",
+  "external_message_id"
+);
+CREATE UNIQUE INDEX "collab_card_step_recipient_uq" on "interactive_approval_card_deliveries"(
+  "approval_step_id",
+  "recipient_user_id",
+  "platform_type"
+);
+CREATE TABLE "calendar_sync_bindings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "user_id" varchar not null,
+  "provider" varchar not null,
+  "external_calendar_id" varchar not null,
+  "external_calendar_name" varchar,
+  "sync_direction" varchar not null default 'bi_directional',
+  "sync_crm_meetings" tinyint(1) not null default '1',
+  "sync_field_service_visits" tinyint(1) not null default '1',
+  "sync_approved_leaves" tinyint(1) not null default '0',
+  "sync_tax_deadlines" tinyint(1) not null default '0',
+  "delta_sync_token" text,
+  "last_synced_at" datetime,
+  "last_sync_error" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "collab_cal_user_ix" on "calendar_sync_bindings"(
+  "tenant_id",
+  "user_id"
+);
+CREATE INDEX "collab_cal_provider_ix" on "calendar_sync_bindings"(
+  "tenant_id",
+  "provider"
+);
+CREATE TABLE "calendar_synced_event_mappings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "binding_id" varchar not null,
+  "erp_entity_type" varchar not null,
+  "erp_entity_id" varchar not null,
+  "external_event_id" varchar not null,
+  "external_etag" varchar,
+  "last_synced_hash" varchar not null,
+  "event_ends_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("binding_id") references "calendar_sync_bindings"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "collab_map_entity_ix" on "calendar_synced_event_mappings"(
+  "tenant_id",
+  "binding_id",
+  "erp_entity_type",
+  "erp_entity_id"
+);
+CREATE INDEX "collab_map_external_ix" on "calendar_synced_event_mappings"(
+  "binding_id",
+  "external_event_id"
+);
+CREATE TABLE "collaboration_user_identities"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "user_id" varchar not null,
+  "platform_type" varchar not null,
+  "external_user_id" varchar not null,
+  "external_email" varchar,
+  "encrypted_oauth_tokens_json" text,
+  "verified_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "collab_ident_user_ix" on "collaboration_user_identities"(
+  "tenant_id",
+  "user_id",
+  "platform_type"
+);
+CREATE INDEX "collab_ident_external_ix" on "collaboration_user_identities"(
+  "tenant_id",
+  "platform_type",
+  "external_user_id"
+);
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -83152,3 +83311,4 @@ INSERT INTO migrations VALUES(616,'2028_02_01_000100_create_bulk_operations_tabl
 INSERT INTO migrations VALUES(617,'2028_10_01_000100_create_print_designer_mod142_tables',4);
 INSERT INTO migrations VALUES(618,'2028_09_25_000100_create_plugin_marketplace_mod106_tables',4);
 INSERT INTO migrations VALUES(619,'2028_10_01_000100_create_omnichannel_messaging_mod143_tables',4);
+INSERT INTO migrations VALUES(620,'2028_11_15_000100_create_collaboration_workspace_mod120_tables',4);

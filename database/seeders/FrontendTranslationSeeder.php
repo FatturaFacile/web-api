@@ -33,6 +33,8 @@ use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
 use Database\Seeders\Translations\ClmContractsFrontendTranslations;
 use Database\Seeders\Translations\CmmsTranslations;
 use Database\Seeders\Translations\CollectionRemittancesFrontendTranslations;
+use Database\Seeders\Translations\CollaborationWorkspaceTranslations;
+use Database\Seeders\Translations\CollaborationWorkspaceUiFrontendTranslations;
 use Database\Seeders\Translations\ConsignmentStockTranslations;
 use Database\Seeders\Translations\CopilotFrontendTranslations;
 use Database\Seeders\Translations\CorporateConventionsFrontendTranslations;
@@ -434,6 +436,8 @@ class FrontendTranslationSeeder extends Seeder
             + PackagingComplianceTranslations::all($locale)
             + PackagingComplianceUiFrontendTranslations::all($locale)
             + ConsignmentStockTranslations::all($locale)
+            + CollaborationWorkspaceTranslations::all($locale)
+            + CollaborationWorkspaceUiFrontendTranslations::all($locale)
             + CmmsTranslations::all($locale)
             + EamTranslations::all($locale)
             + MultiBranchTranslations::all($locale)
