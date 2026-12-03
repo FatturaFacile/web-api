@@ -6,6 +6,7 @@ namespace Modules\GreenCare\Application\Handlers;
 
 use App\Models\Tenant;
 use App\Services\Tenancy\TenantContext;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\GreenCare\Application\Commands\GenerateGreenCareBillingCommand;
 use Modules\GreenCare\Application\Services\GreenCareBillingBuilder;
@@ -13,6 +14,7 @@ use Modules\GreenCare\Domain\Enums\BillingStatus;
 use Modules\GreenCare\Models\CrewRouteStop;
 use Modules\GreenCare\Models\GreenWasteSlip;
 use Modules\GreenCare\Models\SeasonalMaintenanceContract;
+use Modules\Invoicing\Models\SalesInvoice;
 use Modules\Invoicing\Services\InvoicingService;
 
 /**
@@ -96,7 +98,7 @@ final class GenerateGreenCareBillingHandler
      *
      * @param  array<string, mixed>  $preview
      */
-    private function attachFatturaPaMetadata(\Modules\Invoicing\Models\SalesInvoice $invoice, SeasonalMaintenanceContract $contract, array $preview): void
+    private function attachFatturaPaMetadata(SalesInvoice $invoice, SeasonalMaintenanceContract $contract, array $preview): void
     {
         if (! $contract->is_condominium) {
             return;
@@ -128,9 +130,9 @@ final class GenerateGreenCareBillingHandler
      */
     private function markBilled(SeasonalMaintenanceContract $contract, array $preview, string $invoiceId): void
     {
-        /** @var \Illuminate\Support\Collection<int, CrewRouteStop> $stops */
+        /** @var Collection<int, CrewRouteStop> $stops */
         $stops = $preview['stops'];
-        /** @var \Illuminate\Support\Collection<int, GreenWasteSlip> $slips */
+        /** @var Collection<int, GreenWasteSlip> $slips */
         $slips = $preview['slips'];
 
         CrewRouteStop::query()->whereKey($stops->pluck('id')->all())->update(['billing_status' => BillingStatus::Invoiced->value, 'invoice_id' => $invoiceId]);

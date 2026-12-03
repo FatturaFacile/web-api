@@ -8,11 +8,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use App\Services\Banking\Iso20022\Pain001CategoryPurpose;
 use App\Services\Banking\Iso20022\Pain001ChargeBearer;
+use App\Services\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Modules\Treasury\Http\Requests\PaymentFlowRequest;
 use Modules\Treasury\Http\Resources\PaymentBatchResource;
 use Modules\Treasury\Services\PaymentFlows\PaymentFlow;
 use Modules\Treasury\Services\PaymentFlows\PaymentFlowService;
+use Modules\Treasury\Services\PaymentProposalService;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -20,7 +23,7 @@ final class PaymentFlowController extends Controller
 {
     use ApiResponse;
 
-    public function __construct(private readonly PaymentFlowService $flows) {}
+    public function __construct(private readonly PaymentFlowService $flows, private readonly PaymentProposalService $proposals, private readonly TenantContext $tenantContext) {}
 
     #[OA\Get(
         path: '/api/v1/treasury/payment-flows',
@@ -82,5 +85,22 @@ final class PaymentFlowController extends Controller
         $batch = $this->flows->createBatch(PaymentFlow::from($data['flow']), $data['bank_account_id'], $data['execution_date'], $data['lines'], $data['cuc'] ?? null, $data['currency'] ?? null, (string) $request->user()->id, Pain001CategoryPurpose::tryFrom((string) ($data['category_purpose'] ?? '')), Pain001ChargeBearer::tryFrom((string) ($data['charge_bearer'] ?? '')));
 
         return $this->successResponse(new PaymentBatchResource($batch), __('treasury_flows.messages.batch_created'), Response::HTTP_CREATED);
+    }
+
+    #[OA\Get(
+        path: '/api/v1/treasury/payment-flows/payables',
+        operationId: 'listTreasuryPaymentFlowPayables',
+        description: 'Open supplier invoices of one currency that can enter a SEPA or CBI credit transfer batch; invoices already held by an active batch or proposal are left out.',
+        summary: 'List payables for a credit transfer batch',
+        security: [['bearerAuth' => [], 'tenantHeader' => []]],
+        tags: ['Treasury Payment Flows'],
+        parameters: [new OA\Parameter(name: 'currency', in: 'query', required: false, schema: new OA\Schema(type: 'string', default: 'EUR'))],
+        responses: [new OA\Response(response: 200, description: 'Payables', content: new OA\JsonContent(ref: '#/components/schemas/ApiSuccessResponse'))]
+    )]
+    public function payables(Request $request): JsonResponse
+    {
+        $currency = strtoupper((string) ($request->query('currency') ?: 'EUR'));
+
+        return $this->successResponse($this->proposals->openPayables((string) $this->tenantContext->getTenantId(), $currency));
     }
 }

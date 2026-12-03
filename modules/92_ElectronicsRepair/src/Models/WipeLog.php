@@ -29,10 +29,10 @@ final class WipeLog extends BaseEnterpriseModel
 
     protected static function booted(): void
     {
-        static::updating(static function (): never {
+        self::updating(static function (): never {
             throw new LogicException('The credential audit trail is immutable.');
         });
-        static::deleting(static function (): never {
+        self::deleting(static function (): never {
             throw new LogicException('The credential audit trail is immutable.');
         });
     }

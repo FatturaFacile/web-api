@@ -22,7 +22,7 @@ final class TwoFactorChallengeVerifier
     public function __construct(private readonly TwoFactorAuthentication $twoFactor) {}
 
     /**
-     * @param  array{code?: string|null, recovery_code?: string|null, email_code?: string|null, sms_code?: string|null, webauthn?: array{ceremony_id?: string, credential?: array<string, mixed>}|null}  $input
+     * @param  array{code?: string|null, recovery_code?: string|null, email_code?: string|null, sms_code?: string|null, push?: array<string, mixed>|null, challenge_token?: string|null, webauthn?: array{ceremony_id?: string, credential?: array<string, mixed>}|null}  $input
      */
     public function verify(User $user, array $input): ChallengeResult
     {
@@ -30,6 +30,18 @@ final class TwoFactorChallengeVerifier
 
         if (is_array($webauthn) && $webauthn !== []) {
             return $this->verifyWebAuthn($user, $webauthn);
+        }
+
+        $push = $input['push'] ?? null;
+
+        if (is_array($push) && $push !== []) {
+            $requestId = $push['request_id'] ?? null;
+            $token = $input['challenge_token'] ?? null;
+            $passed = is_string($requestId) && is_string($token) && app(PushApprovals::class)->consume($user, $requestId, $token);
+
+            return $passed
+                ? ChallengeResult::passed(TwoFactorAuthentication::METHOD_PUSH)
+                : ChallengeResult::failed(TwoFactorAuthentication::METHOD_PUSH, self::REASON_INVALID);
         }
 
         $smsCode = $input['sms_code'] ?? null;

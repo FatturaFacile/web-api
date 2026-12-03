@@ -58,7 +58,7 @@ it('receives the customer material at zero balance-sheet value and logs the stat
     $order = sctActiveWithMaterial($this);
 
     expect($this->stock->onHand((string) $order->subcontractor_warehouse_id, (string) $this->steel->id))->toBe(20.0)
-        ->and($order->status->value)->toBe('materials_dispatched');
+        ->and($order->status->value)->toBe('in_progress');
 
     $entry = SubcontractMaterialLedgerEntry::query()->where('subcontracting_order_id', $order->id)->firstOrFail();
     expect($entry->movement_type->value)->toBe('customer_material_receipt')

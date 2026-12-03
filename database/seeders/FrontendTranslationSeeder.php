@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use Database\Seeders\Translations\AcademyFrontendTranslations;
 use Database\Seeders\Translations\AccountsPayableFrontendTranslations;
 use Database\Seeders\Translations\AccrualsDeferralsFrontendTranslations;
+use Database\Seeders\Translations\AdrReachSdsTranslations;
 use Database\Seeders\Translations\AdvancedAuthEnterpriseFrontendTranslations;
 use Database\Seeders\Translations\AdvancedAuthMfaFrontendTranslations;
 use Database\Seeders\Translations\AdventureParksFrontendTranslations;
@@ -14,15 +15,26 @@ use Database\Seeders\Translations\AgentCommissionsFrontendTranslations;
 use Database\Seeders\Translations\AiCognitiveFrontendTranslations;
 use Database\Seeders\Translations\AiForecastingFrontendTranslations;
 use Database\Seeders\Translations\AnalyticalAccountingFrontendTranslations;
+use Database\Seeders\Translations\Area10DashboardFrontendTranslations;
 use Database\Seeders\Translations\ArtisanalGelatoFrontendTranslations;
+use Database\Seeders\Translations\AttendanceFrontendTranslations;
 use Database\Seeders\Translations\AuditLedgerFrontendTranslations;
 use Database\Seeders\Translations\AuditTrailFrontendTranslations;
+use Database\Seeders\Translations\BankStatementImportCatalogTranslations;
+use Database\Seeders\Translations\BankStatementImportUiFrontendTranslations;
 use Database\Seeders\Translations\BeekeepingFrontendTranslations;
+use Database\Seeders\Translations\BillsPortfolioFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
+use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
+use Database\Seeders\Translations\ClmContractsFrontendTranslations;
+use Database\Seeders\Translations\CmmsTranslations;
+use Database\Seeders\Translations\CollectionRemittancesFrontendTranslations;
+use Database\Seeders\Translations\ConsignmentStockTranslations;
 use Database\Seeders\Translations\CopilotFrontendTranslations;
 use Database\Seeders\Translations\CorporateConventionsFrontendTranslations;
+use Database\Seeders\Translations\CorporateInsuranceFrontendTranslations;
 use Database\Seeders\Translations\CpqConfiguratorFrontendTranslations;
 use Database\Seeders\Translations\CpqQuotesFrontendTranslations;
 use Database\Seeders\Translations\CrisisMonitoringFrontendTranslations;
@@ -35,6 +47,7 @@ use Database\Seeders\Translations\CuttingOptimizerTranslations;
 use Database\Seeders\Translations\DairyCheeseFrontendTranslations;
 use Database\Seeders\Translations\DataMigrationFrontendTranslations;
 use Database\Seeders\Translations\DataSovereigntyFrontendTranslations;
+use Database\Seeders\Translations\DebtAndLeasingFrontendTranslations;
 use Database\Seeders\Translations\DebtCollectionFrontendTranslations;
 use Database\Seeders\Translations\DistributionFrontendTranslations;
 use Database\Seeders\Translations\DownPaymentsFrontendTranslations;
@@ -56,16 +69,19 @@ use Database\Seeders\Translations\ForeignVatRefundFrontendTranslations;
 use Database\Seeders\Translations\FranchiseNetworkFrontendTranslations;
 use Database\Seeders\Translations\FrenchFrontendTranslations;
 use Database\Seeders\Translations\FrontierCrossBorderFrontendTranslations;
+use Database\Seeders\Translations\FxHedgingTreasuryFrontendTranslations;
 use Database\Seeders\Translations\GapViewsFrontendTranslations;
 use Database\Seeders\Translations\GdoTradeTermsFrontendTranslations;
 use Database\Seeders\Translations\GeneralLedgerLocalizationFrontendTranslations;
 use Database\Seeders\Translations\GeneralLedgerPrimaNotaFrontendTranslations;
 use Database\Seeders\Translations\GermanFrontendTranslations;
 use Database\Seeders\Translations\GreenCareFrontendTranslations;
+use Database\Seeders\Translations\HcmDossierFrontendTranslations;
 use Database\Seeders\Translations\HelpdeskSlaFrontendTranslations;
 use Database\Seeders\Translations\HrAtsFrontendTranslations;
 use Database\Seeders\Translations\HseFrontendTranslations;
 use Database\Seeders\Translations\IdentityFrontendTranslations;
+use Database\Seeders\Translations\IndustrialCostAccountingFrontendTranslations;
 use Database\Seeders\Translations\IndustrialLaundryFrontendTranslations;
 use Database\Seeders\Translations\IntercompanyFrontendTranslations;
 use Database\Seeders\Translations\InventoryCountingFrontendTranslations;
@@ -74,6 +90,7 @@ use Database\Seeders\Translations\ItalianFrontendTranslations;
 use Database\Seeders\Translations\ItalianPayrollFrontendTranslations;
 use Database\Seeders\Translations\ItalianVatFrontendTranslations;
 use Database\Seeders\Translations\ItalianVatWorkbenchFrontendTranslations;
+use Database\Seeders\Translations\JobCostAllocationTranslations;
 use Database\Seeders\Translations\KpiDashboardsFrontendTranslations;
 use Database\Seeders\Translations\LeadFrontendTranslations;
 use Database\Seeders\Translations\LeaveManagementFrontendTranslations;
@@ -89,7 +106,13 @@ use Database\Seeders\Translations\MarketingAutomationFrontendTranslations;
 use Database\Seeders\Translations\MesOperatorBoardFrontendTranslations;
 use Database\Seeders\Translations\MobileFeatureTranslations;
 use Database\Seeders\Translations\MobileFrontendTranslations;
+use Database\Seeders\Translations\MpsFrontendTranslations;
 use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
+use Database\Seeders\Translations\MspUiFrontendTranslations;
+use Database\Seeders\Translations\MultiBranchTranslations;
+use Database\Seeders\Translations\MultiCurrencyPricingCatalogTranslations;
+use Database\Seeders\Translations\MultiCurrencyPricingUiFrontendTranslations;
+use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
@@ -97,19 +120,32 @@ use Database\Seeders\Translations\NutritionUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
+use Database\Seeders\Translations\PackagingComplianceTranslations;
+use Database\Seeders\Translations\PackagingComplianceUiFrontendTranslations;
+use Database\Seeders\Translations\PagoPaEbillHubCatalogTranslations;
+use Database\Seeders\Translations\PagoPaEbillHubUiFrontendTranslations;
 use Database\Seeders\Translations\PassengerTransportFrontendTranslations;
 use Database\Seeders\Translations\PayablesFrontendTranslations;
 use Database\Seeders\Translations\PlmFrontendTranslations;
 use Database\Seeders\Translations\PoolWellnessCatalogTranslations;
 use Database\Seeders\Translations\PoolWellnessUiFrontendTranslations;
+use Database\Seeders\Translations\PortalChatbotFrontendTranslations;
 use Database\Seeders\Translations\PreservationFrontendTranslations;
 use Database\Seeders\Translations\PrivacyGovernanceFrontendTranslations;
+use Database\Seeders\Translations\PrivateSecurityVigilanceTranslations;
 use Database\Seeders\Translations\ProductCatalogFrontendTranslations;
 use Database\Seeders\Translations\ProjectBillingFrontendTranslations;
 use Database\Seeders\Translations\ProjectEvmFrontendTranslations;
 use Database\Seeders\Translations\ProjectPortfolioFrontendTranslations;
+use Database\Seeders\Translations\ProjectTimesheetsFrontendTranslations;
 use Database\Seeders\Translations\ProposalPortalFrontendTranslations;
+use Database\Seeders\Translations\PublicAdministrationTranslations;
 use Database\Seeders\Translations\PurchaseRequisitionFrontendTranslations;
+use Database\Seeders\Translations\QualityInspectionFrontendTranslations;
+use Database\Seeders\Translations\QualityInspectionUiFrontendTranslations;
+use Database\Seeders\Translations\QualityMaintenanceCatalogTranslations;
+use Database\Seeders\Translations\QualityMaintenanceUiFrontendTranslations;
+use Database\Seeders\Translations\QualityNcrFrontendTranslations;
 use Database\Seeders\Translations\ReceivablesFrontendTranslations;
 use Database\Seeders\Translations\ReleaseAuditFrontendTranslations;
 use Database\Seeders\Translations\ResourcePlanningFrontendTranslations;
@@ -118,25 +154,45 @@ use Database\Seeders\Translations\SalesBoundedContextBatch1FrontendTranslations;
 use Database\Seeders\Translations\SalesPipelineFrontendTranslations;
 use Database\Seeders\Translations\ScheduledErpReportFrontendTranslations;
 use Database\Seeders\Translations\SecurityCenterFrontendTranslations;
+use Database\Seeders\Translations\SelfBillingFrontendTranslations;
+use Database\Seeders\Translations\ShelfLifeFefoFrontendTranslations;
 use Database\Seeders\Translations\ShiftPlanningFrontendTranslations;
+use Database\Seeders\Translations\SiemAccessLogsFrontendTranslations;
 use Database\Seeders\Translations\SkiSchoolFrontendTranslations;
 use Database\Seeders\Translations\SolarOmFrontendTranslations;
 use Database\Seeders\Translations\SrmFrontendTranslations;
 use Database\Seeders\Translations\StatisticalSurveysCatalogTranslations;
 use Database\Seeders\Translations\StatisticalSurveysUiFrontendTranslations;
 use Database\Seeders\Translations\StatutoryFinancialsFrontendTranslations;
+use Database\Seeders\Translations\StrategicFinancialPlanningFrontendTranslations;
 use Database\Seeders\Translations\SubcontractingFrontendTranslations;
+use Database\Seeders\Translations\SupplierAreaFrontendTranslations;
+use Database\Seeders\Translations\SupplierCatalogFrontendTranslations;
+use Database\Seeders\Translations\SupplierOrderCollaborationFrontendTranslations;
+use Database\Seeders\Translations\SupplierQualificationFrontendTranslations;
 use Database\Seeders\Translations\SupplierRebatesFrontendTranslations;
+use Database\Seeders\Translations\SurgeryClinicCatalogTranslations;
+use Database\Seeders\Translations\SurgeryClinicUiFrontendTranslations;
 use Database\Seeders\Translations\SwissQrBillSlipFrontendTranslations;
 use Database\Seeders\Translations\SwissVatFrontendTranslations;
+use Database\Seeders\Translations\TaxEngineUiFrontendTranslations;
+use Database\Seeders\Translations\TaxPaymentTranslations;
+use Database\Seeders\Translations\TenantSecurityConfiguratorFrontendTranslations;
 use Database\Seeders\Translations\TenderManagementFrontendTranslations;
+use Database\Seeders\Translations\TimbratureFrontendTranslations;
 use Database\Seeders\Translations\TimeTravelFrontendTranslations;
+use Database\Seeders\Translations\TransferPricingFrontendTranslations;
 use Database\Seeders\Translations\TreasuryBankingFrontendTranslations;
+use Database\Seeders\Translations\TreasuryF24CbiSddFrontendTranslations;
 use Database\Seeders\Translations\TreasuryIsoReconciliationFrontendTranslations;
+use Database\Seeders\Translations\UniversitySisCatalogTranslations;
+use Database\Seeders\Translations\UniversitySisUiFrontendTranslations;
 use Database\Seeders\Translations\VanSellingFieldSalesFrontendTranslations;
+use Database\Seeders\Translations\VendorRatingFrontendTranslations;
 use Database\Seeders\Translations\WavePickingUiFrontendTranslations;
 use Database\Seeders\Translations\WithholdingRecipientsFrontendTranslations;
 use Database\Seeders\Translations\WmsEnterpriseUiFrontendTranslations;
+use Database\Seeders\Translations\WmsScanningUiFrontendTranslations;
 use Database\Seeders\Translations\WorkflowApprovalFrontendTranslations;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
@@ -197,11 +253,13 @@ class FrontendTranslationSeeder extends Seeder
             + KpiDashboardsFrontendTranslations::all($locale)
             + ItalianPayrollFrontendTranslations::all($locale)
             + ShiftPlanningFrontendTranslations::all($locale)
+            + AttendanceFrontendTranslations::all($locale)
             + AnalyticalAccountingFrontendTranslations::all($locale)
             + ArtisanalGelatoFrontendTranslations::all($locale)
             + HseFrontendTranslations::all($locale)
             + InventoryCountingFrontendTranslations::all($locale)
             + MrpPlanningFrontendTranslations::all($locale)
+            + MpsFrontendTranslations::all($locale)
             + ProposalPortalFrontendTranslations::all($locale)
             + CpqQuotesFrontendTranslations::all($locale)
             + CpqConfiguratorFrontendTranslations::all($locale)
@@ -211,10 +269,12 @@ class FrontendTranslationSeeder extends Seeder
             + SecurityCenterFrontendTranslations::all($locale)
             + AdvancedAuthMfaFrontendTranslations::all($locale)
             + AdvancedAuthEnterpriseFrontendTranslations::all($locale)
+            + TenantSecurityConfiguratorFrontendTranslations::all($locale)
             + RfqFrontendTranslations::all($locale)
             + PurchaseRequisitionFrontendTranslations::all($locale)
             + ManufacturingCommandCenterFrontendTranslations::all($locale)
             + ProjectEvmFrontendTranslations::all($locale)
+            + ProjectTimesheetsFrontendTranslations::all($locale)
             + ProjectPortfolioFrontendTranslations::all($locale)
             + FieldServiceManagementFrontendTranslations::all($locale)
             + HelpdeskSlaFrontendTranslations::all($locale)
@@ -222,11 +282,17 @@ class FrontendTranslationSeeder extends Seeder
             + ProjectBillingFrontendTranslations::all($locale)
             + ReceivablesFrontendTranslations::all($locale)
             + SupplierRebatesFrontendTranslations::all($locale)
+            + SupplierQualificationFrontendTranslations::all($locale)
+            + SupplierOrderCollaborationFrontendTranslations::all($locale)
+            + VendorRatingFrontendTranslations::all($locale)
+            + SelfBillingFrontendTranslations::all($locale)
+            + SupplierAreaFrontendTranslations::all($locale)
             + ItalianVatFrontendTranslations::all($locale)
             + ItalianVatWorkbenchFrontendTranslations::all($locale)
             + AccountsPayableFrontendTranslations::all($locale)
             + InvoiceMatchingFrontendTranslations::all($locale)
             + PayablesFrontendTranslations::all($locale)
+            + ProjectPortfolioFrontendTranslations::all($locale)
             + SwissQrBillSlipFrontendTranslations::all($locale)
             + SwissVatFrontendTranslations::all($locale)
             + GeneralLedgerLocalizationFrontendTranslations::all($locale)
@@ -235,8 +301,17 @@ class FrontendTranslationSeeder extends Seeder
             + AccrualsDeferralsFrontendTranslations::all($locale)
             + FixedAssetsFrontendTranslations::all($locale)
             + AcademyFrontendTranslations::all($locale)
+            + HcmDossierFrontendTranslations::all($locale)
             + AgentCommissionsFrontendTranslations::all($locale)
+            + BillsPortfolioFrontendTranslations::all($locale)
+            + CollectionRemittancesFrontendTranslations::all($locale)
+            + CorporateInsuranceFrontendTranslations::all($locale)
+            + TransferPricingFrontendTranslations::all($locale)
+            + DebtAndLeasingFrontendTranslations::all($locale)
+            + StrategicFinancialPlanningFrontendTranslations::all($locale)
             + WithholdingRecipientsFrontendTranslations::all($locale)
+            + CertifiedMailFrontendTranslations::all($locale)
+            + PortalChatbotFrontendTranslations::all($locale)
             + AdventureParksFrontendTranslations::all($locale)
             + DairyCheeseFrontendTranslations::all($locale)
             + BeekeepingFrontendTranslations::all($locale)
@@ -247,9 +322,11 @@ class FrontendTranslationSeeder extends Seeder
             + IndustrialLaundryFrontendTranslations::all($locale)
             + StatutoryFinancialsFrontendTranslations::all($locale)
             + PassengerTransportFrontendTranslations::all($locale)
+            + QualityNcrFrontendTranslations::all($locale)
             + CustomerSatisfactionFrontendTranslations::all($locale)
             + EbillFrontendTranslations::all($locale)
             + BondedWarehousesFrontendTranslations::all($locale)
+            + ShelfLifeFefoFrontendTranslations::all($locale)
             + OliveMillFrontendTranslations::all($locale)
             + ForeignVatRefundFrontendTranslations::all($locale)
             + GreenCareFrontendTranslations::all($locale)
@@ -263,6 +340,7 @@ class FrontendTranslationSeeder extends Seeder
             + ElectronicSignatureNotificationTranslations::all($locale)
             + SrmFrontendTranslations::all($locale)
             + TreasuryBankingFrontendTranslations::all($locale)
+            + TreasuryF24CbiSddFrontendTranslations::all($locale)
             + TreasuryIsoReconciliationFrontendTranslations::all($locale)
             + LiquidityPlanningFrontendTranslations::all($locale)
             + LiquidityPlanningTranslations::all($locale)
@@ -285,24 +363,59 @@ class FrontendTranslationSeeder extends Seeder
             + EyewearFrontendTranslations::all($locale)
             + ElectronicsRepairFrontendTranslations::all($locale)
             + CuttingOptimizerTranslations::all($locale)
+            + MspUiFrontendTranslations::all($locale)
             + EquineCatalogTranslations::all($locale)
             + EquineUiFrontendTranslations::all($locale)
             + PoolWellnessCatalogTranslations::all($locale)
             + PoolWellnessUiFrontendTranslations::all($locale)
             + NotaryCatalogTranslations::all($locale)
             + NotaryUiFrontendTranslations::all($locale)
+            + NonProfitUiFrontendTranslations::all($locale)
+            + MultiCurrencyPricingCatalogTranslations::all($locale)
+            + MultiCurrencyPricingUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
             + FrontierCrossBorderFrontendTranslations::all($locale)
+            + QualityInspectionFrontendTranslations::all($locale)
+            + QualityInspectionUiFrontendTranslations::all($locale)
+            + Area10DashboardFrontendTranslations::all($locale)
+            + BankStatementImportCatalogTranslations::all($locale)
+            + BankStatementImportUiFrontendTranslations::all($locale)
+            + PublicAdministrationTranslations::all($locale)
+            + TaxEngineUiFrontendTranslations::all($locale)
+            + PrivateSecurityVigilanceTranslations::all($locale)
+            + SurgeryClinicCatalogTranslations::all($locale)
+            + SurgeryClinicUiFrontendTranslations::all($locale)
+            + SiemAccessLogsFrontendTranslations::all($locale)
+            + PagoPaEbillHubCatalogTranslations::all($locale)
+            + PagoPaEbillHubUiFrontendTranslations::all($locale)
+            + UniversitySisCatalogTranslations::all($locale)
+            + UniversitySisUiFrontendTranslations::all($locale)
+            + AdrReachSdsTranslations::all($locale)
+            + PackagingComplianceTranslations::all($locale)
+            + PackagingComplianceUiFrontendTranslations::all($locale)
+            + ConsignmentStockTranslations::all($locale)
+            + CmmsTranslations::all($locale)
+            + MultiBranchTranslations::all($locale)
+            + JobCostAllocationTranslations::all($locale)
+            + TaxPaymentTranslations::all($locale)
+            + FxHedgingTreasuryFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
+            + QualityMaintenanceCatalogTranslations::all($locale)
+            + QualityMaintenanceUiFrontendTranslations::all($locale)
+            + SupplierCatalogFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)
             + WmsEnterpriseUiFrontendTranslations::all($locale)
+            + WmsScanningUiFrontendTranslations::all($locale)
             + SolarOmFrontendTranslations::all($locale)
             + TimeTravelFrontendTranslations::all($locale)
+            + TimbratureFrontendTranslations::all($locale)
             + LocalizationFrontendTranslations::all($locale)
             + LocalizationStatutoryTranslations::all($locale)
-            + LotSerialTraceabilityFrontendTranslations::all($locale);
+            + LotSerialTraceabilityFrontendTranslations::all($locale)
+            + IndustrialCostAccountingFrontendTranslations::all($locale)
+            + ClmContractsFrontendTranslations::all($locale);
     }
 
     /**

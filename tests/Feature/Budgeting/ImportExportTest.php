@@ -184,7 +184,7 @@ test('the executive pack is one workbook with the summary, the breakdown, the va
     $version = ctlApprovedBudget($this->tenant, $this->expense, $this->center, '1000.00');
     ctlPost($this->tenant, $this->expense, '2028-02-10', '3300.00', $this->center);
     ctlRule($this->tenant, 'hard_block', ['name' => 'Centre lock', 'cost_center_id' => $this->center->id]);
-    $this->postJson('/api/v1/budgeting/spend-control/overrides', ['scope' => 'allowance', 'cost_center_id' => $this->center->id, 'requested_amount' => '500', 'reason' => 'Season peak'])->assertCreated();
+    $this->postJson('/api/v1/budgeting/spend-control/overrides', ['scope' => 'allowance', 'cost_center_id' => $this->center->id, 'requested_amount' => '500', 'reason' => 'Season peak', 'date' => '2028-02-10'])->assertCreated();
 
     $response = $this->get("/api/v1/budgeting/versions/{$version->id}/executive-pack?through_period=3")->assertOk();
     expect($response->baseResponse)->toBeInstanceOf(BinaryFileResponse::class);

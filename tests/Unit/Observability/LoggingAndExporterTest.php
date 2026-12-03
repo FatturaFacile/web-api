@@ -62,7 +62,7 @@ it('writes one scrubbed JSON object per line with the correlation ids', function
 });
 
 it('posts the spans to the OTLP traces endpoint with the configured headers', function (): void {
-    Http::fake(['collector.test/*' => Http::response([], 200)]);
+    Http::fake(['collector.test:4318/*' => Http::response([], 200)]);
     $tracer = new Tracer(new InMemorySpanExporter, new PiiScrubber);
     $span = $tracer->startSpan('GET /x');
     $tracer->endSpan($span);

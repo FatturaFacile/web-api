@@ -167,7 +167,7 @@ test('the package of a lesson bundles rental, ARTVA kit and skipass with the VAT
         ->assertOk()
         ->assertJsonCount(3, 'data')
         ->assertJsonPath('data.0.vat_rate', '22.00')
-        ->assertJsonPath('data.0.line_net', 70.0)
+        ->assertJsonPath('data.0.line_net', 70)
         ->assertJsonPath('data.2.vat_rate', '10.00');
 
     Event::assertDispatched(PackageEquipmentReserved::class, fn (PackageEquipmentReserved $event): bool => $event->ownerType === 'LESSON' && count($event->equipment) === 2);

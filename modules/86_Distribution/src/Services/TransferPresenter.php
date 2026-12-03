@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Distribution\Services;
 
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Modules\Distribution\Models\TransferMeta;
@@ -28,7 +29,8 @@ final class TransferPresenter
      */
     public function orders(Collection $orders): array
     {
-        $orders->load(['sourceWarehouse', 'destinationWarehouse', 'lines.item', 'lines.shippedLots', 'discrepancies']);
+        // A plain support collection has no load(): wrap the models so the relations are eager loaded in one go.
+        (new EloquentCollection($orders->all()))->load(['sourceWarehouse', 'destinationWarehouse', 'lines.item', 'lines.shippedLots', 'discrepancies']);
         $lots = $this->lots($orders);
         $meta = TransferMeta::query()->whereIn('transfer_order_id', $orders->pluck('id')->all())->get()->keyBy('transfer_order_id');
 
@@ -87,7 +89,7 @@ final class TransferPresenter
                 'quantity_damaged' => Quantity::of((string) $line->quantity_damaged),
                 'discrepancy_qty' => Quantity::of((string) $line->discrepancy_qty),
                 'discrepancy_reason' => $line->discrepancy_reason,
-                'unit_cost' => Quantity::of((string) ($line->item?->current_moving_average_cost ?? 0)),
+                'unit_cost' => Quantity::of((string) ($line->item->current_moving_average_cost ?? 0)),
             ])->values()->all(),
             'discrepancies' => $order->discrepancies->map(static fn (TransferDiscrepancy $discrepancy): array => [
                 'id' => (string) $discrepancy->id,

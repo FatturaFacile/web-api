@@ -135,8 +135,9 @@ it('materializes the checkpoints on demand', function (): void {
     $this->getJson(TT_API.'/state?domain=trial_balance&valid_at=2099-12-31&known_at=2099-12-31')
         ->assertOk()
         ->assertJsonPath('meta.checkpoint_used', true)
-        ->assertJsonPath('data.totals.debit', '1250.00')
-        ->and(AggregateType::values())->toHaveCount(4);
+        ->assertJsonPath('data.totals.debit', '1250.00');
+
+    expect(AggregateType::values())->toHaveCount(4);
 });
 
 it('keeps another company out of the books of this one', function (): void {

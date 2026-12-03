@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__.'/DairyCheeseSupport.php';
 
-beforeEach(fn () => dcSetUp($this));
+beforeEach(fn () => dairyCheeseSetUp($this));
 
 it('draws the milk of a vat from the tank first-in first-out and keeps the composition by breeder', function (): void {
     $a = dcBreeder($this, 'CH-001');

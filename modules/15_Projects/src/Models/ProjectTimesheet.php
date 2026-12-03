@@ -39,6 +39,16 @@ use Modules\Invoicing\Models\SalesInvoice;
  * @property string|null $project_cost_entry_id
  * @property string|null $invoice_id
  * @property string|null $work_summary
+ * @property string|null $timesheet_period_id Weekly period (Mod 080) that groups the row; null for hours logged one by one.
+ * @property string|null $wbs_node_id
+ * @property string|null $ticket_id
+ * @property string|null $activity_type_code
+ * @property string $approval_status Project manager decision of the weekly flow: Pending, Approved or Rejected.
+ * @property string|null $pm_approved_by
+ * @property CarbonInterface|null $pm_approved_at
+ * @property string|null $pm_rejection_reason
+ * @property string $billing_status Unbilled, ReadyToBill, Billed or WrittenOff.
+ * @property string|null $sales_invoice_line_id
  */
 final class ProjectTimesheet extends BaseEnterpriseModel
 {
@@ -78,6 +88,7 @@ final class ProjectTimesheet extends BaseEnterpriseModel
             'submitted_at' => 'datetime',
             'approved_at' => 'datetime',
             'rejected_at' => 'datetime',
+            'pm_approved_at' => 'datetime',
         ];
     }
 
@@ -92,6 +103,22 @@ final class ProjectTimesheet extends BaseEnterpriseModel
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    /**
+     * @return BelongsTo<TimesheetPeriod, $this>
+     */
+    public function period(): BelongsTo
+    {
+        return $this->belongsTo(TimesheetPeriod::class, 'timesheet_period_id');
+    }
+
+    /**
+     * @return BelongsTo<ProjectWbsNode, $this>
+     */
+    public function wbsNode(): BelongsTo
+    {
+        return $this->belongsTo(ProjectWbsNode::class, 'wbs_node_id');
     }
 
     /**

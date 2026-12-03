@@ -190,6 +190,99 @@ class AuditLedgerController extends Controller
     /**
      * Every mutation or deletion of a ledger entry is refused: the ledger is append only.
      */
+    #[OA\Put(
+        path: '/api/v1/audit/history/{resourceType}/{resourceId}',
+        operationId: 'rejectAuditLedgerHistoryPut',
+        description: 'The ledger is append only: PUT, PATCH, POST and DELETE on its entries are always answered with 405.',
+        summary: 'Refused: the audit ledger is append only',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Audit Ledger'],
+        parameters: [
+            new OA\Parameter(name: 'resourceType', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'resourceId', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        responses: [
+            new OA\Response(response: 405, description: 'Audit ledger entries are immutable: every edit or deletion is refused'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+        ]
+    )]
+    #[OA\Post(
+        path: '/api/v1/audit/history/{resourceType}/{resourceId}',
+        operationId: 'rejectAuditLedgerHistoryPost',
+        description: 'The ledger is append only: PUT, PATCH, POST and DELETE on its entries are always answered with 405.',
+        summary: 'Refused: the audit ledger is append only',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Audit Ledger'],
+        parameters: [
+            new OA\Parameter(name: 'resourceType', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'resourceId', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        responses: [
+            new OA\Response(response: 405, description: 'Audit ledger entries are immutable: every edit or deletion is refused'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+        ]
+    )]
+    #[OA\Delete(
+        path: '/api/v1/audit/history/{resourceType}/{resourceId}',
+        operationId: 'rejectAuditLedgerHistoryDelete',
+        description: 'The ledger is append only: PUT, PATCH, POST and DELETE on its entries are always answered with 405.',
+        summary: 'Refused: the audit ledger is append only',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Audit Ledger'],
+        parameters: [
+            new OA\Parameter(name: 'resourceType', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'resourceId', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        responses: [
+            new OA\Response(response: 405, description: 'Audit ledger entries are immutable: every edit or deletion is refused'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+        ]
+    )]
+    #[OA\Put(
+        path: '/api/v1/settings/audit-logs/{entry}',
+        operationId: 'rejectAuditLedgerEntryPut',
+        description: 'The ledger is append only: PUT, PATCH, POST and DELETE on its entries are always answered with 405.',
+        summary: 'Refused: the audit ledger is append only',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Audit Ledger'],
+        parameters: [
+            new OA\Parameter(name: 'entry', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        responses: [
+            new OA\Response(response: 405, description: 'Audit ledger entries are immutable: every edit or deletion is refused'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+        ]
+    )]
+    #[OA\Post(
+        path: '/api/v1/settings/audit-logs/{entry}',
+        operationId: 'rejectAuditLedgerEntryPost',
+        description: 'The ledger is append only: PUT, PATCH, POST and DELETE on its entries are always answered with 405.',
+        summary: 'Refused: the audit ledger is append only',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Audit Ledger'],
+        parameters: [
+            new OA\Parameter(name: 'entry', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        responses: [
+            new OA\Response(response: 405, description: 'Audit ledger entries are immutable: every edit or deletion is refused'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+        ]
+    )]
+    #[OA\Delete(
+        path: '/api/v1/settings/audit-logs/{entry}',
+        operationId: 'rejectAuditLedgerEntryDelete',
+        description: 'The ledger is append only: PUT, PATCH, POST and DELETE on its entries are always answered with 405.',
+        summary: 'Refused: the audit ledger is append only',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Audit Ledger'],
+        parameters: [
+            new OA\Parameter(name: 'entry', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        responses: [
+            new OA\Response(response: 405, description: 'Audit ledger entries are immutable: every edit or deletion is refused'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+        ]
+    )]
     public function rejectMutation(): JsonResponse
     {
         return $this->problemDetailsResponse('Method Not Allowed', 'Audit ledger entries are immutable and can never be edited or deleted.', Response::HTTP_METHOD_NOT_ALLOWED)

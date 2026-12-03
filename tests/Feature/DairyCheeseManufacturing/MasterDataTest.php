@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__.'/DairyCheeseSupport.php';
 
-beforeEach(fn () => dcSetUp($this));
+beforeEach(fn () => dairyCheeseSetUp($this));
 
 it('registers breeders with their CH and IT identifiers and keeps the code unique per company', function (): void {
     dcBreeder($this, 'CH-001');

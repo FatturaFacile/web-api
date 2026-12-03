@@ -68,17 +68,17 @@ Route::prefix('api/v1/sales')
 // Public landing page of a convention: no account, the slug of the convention selects the company and the unguessable wallet
 // pass id is the credential of a pass. Rate limited per IP; the code request has its own, stricter limit.
 Route::prefix('api/v1/public/conventions')
-    ->middleware(['api', 'locale', 'throttle:60,1'])
+    ->middleware(['api', 'locale', 'throttle:60,1,conventions_public'])
     ->group(function (): void {
         Route::get('passes/{walletPassId}', [PublicConventionController::class, 'pass'])->whereUuid('walletPassId')->name('corporate-conventions.public.pass');
-        Route::post('passes/{walletPassId}/family-members', [PublicConventionController::class, 'addFamilyMember'])->whereUuid('walletPassId')->middleware('throttle:10,1')->name('corporate-conventions.public.family');
+        Route::post('passes/{walletPassId}/family-members', [PublicConventionController::class, 'addFamilyMember'])->whereUuid('walletPassId')->middleware('throttle:10,1,conventions_family')->name('corporate-conventions.public.family');
         Route::get('passes/{walletPassId}/qr.svg', [PublicConventionController::class, 'qrSvg'])->whereUuid('walletPassId')->name('corporate-conventions.public.qr-svg');
         Route::get('passes/{walletPassId}/qr.png', [PublicConventionController::class, 'qrPng'])->whereUuid('walletPassId')->name('corporate-conventions.public.qr-png');
         Route::get('passes/{walletPassId}/apple.pkpass', [PublicConventionController::class, 'applePass'])->whereUuid('walletPassId')->name('corporate-conventions.public.apple');
 
         Route::get('{slug}', [PublicConventionController::class, 'show'])->name('corporate-conventions.public.show');
         Route::get('{slug}/logo', [PublicConventionController::class, 'logo'])->name('corporate-conventions.public.logo');
-        Route::post('{slug}/request-otp', [PublicConventionController::class, 'requestOtp'])->middleware('throttle:5,1')->name('corporate-conventions.public.request-otp');
-        Route::post('{slug}/verify-otp', [PublicConventionController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('corporate-conventions.public.verify-otp');
-        Route::post('{slug}/verify-identifier', [PublicConventionController::class, 'verifyIdentifier'])->middleware('throttle:10,1')->name('corporate-conventions.public.verify-identifier');
+        Route::post('{slug}/request-otp', [PublicConventionController::class, 'requestOtp'])->middleware('throttle:5,1,conventions_request_otp')->name('corporate-conventions.public.request-otp');
+        Route::post('{slug}/verify-otp', [PublicConventionController::class, 'verifyOtp'])->middleware('throttle:10,1,conventions_verify_otp')->name('corporate-conventions.public.verify-otp');
+        Route::post('{slug}/verify-identifier', [PublicConventionController::class, 'verifyIdentifier'])->middleware('throttle:10,1,conventions_verify_identifier')->name('corporate-conventions.public.verify-identifier');
     });

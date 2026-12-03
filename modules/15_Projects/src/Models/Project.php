@@ -43,6 +43,11 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string $contract_value
  * @property string $progress_percentage
  * @property string $health_status
+ * @property string $sector_type
+ * @property string $working_days_mask
+ * @property list<string>|null $non_working_dates
+ * @property bool $auto_schedule
+ * @property string|null $target_margin_percent
  * @property string|null $cup_code
  * @property string|null $cig_code
  * @property string $sdi_reference_block
@@ -60,6 +65,9 @@ final class Project extends BaseEnterpriseModel
 
     /** Revenue recognition methods the module implements (see ProjectRevenueRecognitionService). */
     public const array RecognitionMethods = ['percentage_of_completion', 'completed_contract'];
+
+    /** Industry the project belongs to; drives the default templates and reporting. */
+    public const array SectorTypes = ['epc', 'software', 'professional_firm', 'shipbuilding_construction', 'general'];
 
     protected $table = 'projects';
 
@@ -81,6 +89,9 @@ final class Project extends BaseEnterpriseModel
             'planned_cost' => 'decimal:2',
             'actual_cost' => 'decimal:2',
             'planned_revenue' => 'decimal:2',
+            'non_working_dates' => 'array',
+            'auto_schedule' => 'boolean',
+            'target_margin_percent' => 'decimal:2',
         ];
     }
 

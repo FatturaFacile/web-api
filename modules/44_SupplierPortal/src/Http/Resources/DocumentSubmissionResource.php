@@ -32,6 +32,8 @@ final class DocumentSubmissionResource extends JsonResource
             'requirement_name' => $this->whenLoaded('requirement', fn () => $this->requirement?->name),
             'is_mandatory' => $this->whenLoaded('requirement', fn () => (bool) $this->requirement?->is_mandatory),
             'status' => $this->status,
+            'verification_status' => $this->verificationStatus()->value,
+            'criticality' => $this->whenLoaded('requirement', fn () => $this->requirement?->criticality),
             'reference' => $this->reference,
             'issued_at' => $this->issued_at?->toDateString(),
             'expires_at' => $this->expires_at?->toDateString(),
@@ -44,6 +46,9 @@ final class DocumentSubmissionResource extends JsonResource
             'submitted_via' => $this->submitted_via,
             'reviewed_at' => $this->reviewed_at?->toIso8601String(),
             'rejection_reason' => $this->rejection_reason,
+            'reviewer_notes' => $this->reviewer_notes,
+            'expired_at' => $this->expired_at?->toIso8601String(),
+            'superseded_by_id' => $this->superseded_by_id,
             'notes' => $this->notes,
             'created_at' => $this->created_at?->toIso8601String(),
         ];

@@ -96,6 +96,6 @@ final class DatasetExporter
             };
         }, $columns), $items);
 
-        return ['columns' => $columns, 'rows' => array_values($rows)];
+        return ['columns' => $columns, 'rows' => $rows];
     }
 }

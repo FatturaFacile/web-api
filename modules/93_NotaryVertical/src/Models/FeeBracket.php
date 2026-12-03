@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\NotaryVertical\Models;
 
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
+use Enterprise\MultiTenant\Concerns\AllowsGlobalRecords;
 
 /**
  * Bracket of the repertory fee schedule (rows without tenant are the global reference schedule).
@@ -17,6 +18,8 @@ use Enterprise\Foundation\Models\BaseEnterpriseModel;
  */
 final class FeeBracket extends BaseEnterpriseModel
 {
+    use AllowsGlobalRecords;
+
     protected $table = 'notary_fee_brackets';
 
     protected function casts(): array

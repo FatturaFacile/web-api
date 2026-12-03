@@ -164,13 +164,13 @@ final class ExecuteVatDepotExtractionAndEmitSelfInvoiceHandler
     private function selfContactId(ExecuteVatDepotExtractionAndEmitSelfInvoiceCommand $command, string $tenantId): string
     {
         if ($command->selfContactId !== null) {
-            return (string) (Contact::query()->find($command->selfContactId)?->id ?? throw BondedWarehouseException::because('self_contact_missing'));
+            return (string) (Contact::query()->find($command->selfContactId)->id ?? throw BondedWarehouseException::because('self_contact_missing'));
         }
 
         $tenant = Tenant::query()->find($this->tenantContext->getTenantId() ?? $tenantId);
         $vat = $tenant?->vat_number;
         $contact = $vat === null || $vat === '' ? null : Contact::query()->where('vat_number', $vat)->first();
 
-        return (string) ($contact?->id ?? throw BondedWarehouseException::because('self_contact_missing'));
+        return (string) ($contact->id ?? throw BondedWarehouseException::because('self_contact_missing'));
     }
 }

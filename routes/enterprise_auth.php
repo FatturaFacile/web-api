@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\ScimGroupSettingsController;
 use App\Http\Controllers\Api\V1\ScimTokenController;
 use App\Http\Controllers\Api\V1\SecurityAuditController;
 use App\Http\Controllers\Api\V1\SecurityPolicyController;
+use App\Http\Controllers\Api\V1\SecurityPostureController;
 use App\Http\Controllers\Api\V1\SsoDiscoveryController;
 use App\Http\Controllers\Api\V1\SsoLoginController;
 use App\Http\Controllers\Api\V1\SsoProviderController;
@@ -48,6 +49,8 @@ Route::middleware(['auth:sanctum', 'tenant', 'locale', 'module.access:system'])
     ->group(function (): void {
         Route::get('/policy', [SecurityPolicyController::class, 'show'])->name('policy');
         Route::put('/policy', [SecurityPolicyController::class, 'update'])->name('policy.update');
+        Route::get('/posture', [SecurityPostureController::class, 'posture'])->name('posture');
+        Route::get('/mfa-report', [SecurityPostureController::class, 'mfaReport'])->name('mfa-report');
 
         Route::get('/sso', [SsoProviderController::class, 'show'])->name('sso');
         Route::put('/sso', [SsoProviderController::class, 'upsert'])->name('sso.update');

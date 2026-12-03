@@ -60,7 +60,7 @@ test('the prezzo-valore option taxes the revalued cadastral value instead of the
 
     $this->postJson(NT_API.'/simulator/quote', ntQuoteInput(['scenario' => 'seconda_casa', 'prezzo_valore' => true, 'cadastral_income' => 800]))
         ->assertOk()
-        ->assertJsonPath('data.details.cadastral_multiplier', 126.0)
+        ->assertJsonPath('data.details.cadastral_multiplier', 126)
         ->assertJsonPath('data.details.cadastral_value', '100800.00')
         // 100,800 x 9 % = 9,072.00
         ->assertJsonPath('data.anticipated.0.amount', '9072.00');

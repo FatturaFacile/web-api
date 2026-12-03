@@ -127,8 +127,8 @@ final class RouteController extends Controller
         Gate::authorize('update', $route);
 
         $site = $route->stops->map(static fn ($stop) => $stop->site)->first(static fn ($site): bool => $site !== null && $site->hasCoordinates());
-        $latitude = $site?->latitude ?? $route->crew->depot_latitude;
-        $longitude = $site?->longitude ?? $route->crew->depot_longitude;
+        $latitude = $site->latitude ?? $route->crew->depot_latitude;
+        $longitude = $site->longitude ?? $route->crew->depot_longitude;
         $forecast = $latitude === null || $longitude === null ? null : $weather->forecast((float) $latitude, (float) $longitude, $route->schedule_date);
 
         if ($forecast !== null) {

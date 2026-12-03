@@ -175,8 +175,8 @@ test('a hand-typed total that breaks the value added reconciliation fails the pl
         ->and($data['export_blocked'])->toBeTrue()
         ->and($data['obligation']['status'])->toBe('PLAUSIBILITY_WARNING')
         ->and($check['severity'])->toBe('ERROR')
-        ->and($check['expected'])->toBe(38000.0)
-        ->and($check['actual'])->toBe(99000.0)
+        ->and((float) $check['expected'])->toBe(38000.0)
+        ->and((float) $check['actual'])->toBe(99000.0)
         ->and($check['message'])->toContain('99000')
         ->and($check['field_codes'])->toContain('value_added')
         ->and(ssField($data, 'value_added')['has_plausibility_flag'])->toBeTrue();
@@ -304,9 +304,9 @@ test('the vacancies are the open positions of the recruiting module at the end o
     $position = (string) Str::uuid7();
     DB::table('hr_positions')->insert(['id' => $position, 'tenant_id' => $this->tenant->id, 'code' => 'POS1', 'title' => 'Engineer', 'created_at' => now(), 'updated_at' => now()]);
     DB::table('rec_job_openings')->insert([
-        ['id' => (string) Str::uuid7(), 'tenant_id' => $this->tenant->id, 'reference' => 'J1', 'position_id' => $position, 'location_site' => 'HQ', 'status' => 'published', 'openings_count' => 2, 'hires_count' => 1, 'published_at' => '2026-09-01 08:00:00', 'created_at' => now(), 'updated_at' => now()],
+        ['id' => (string) Str::uuid7(), 'tenant_id' => $this->tenant->id, 'reference' => 'J1', 'position_id' => $position, 'location_site' => 'HQ', 'status' => 'published', 'openings_count' => 2, 'hires_count' => 1, 'published_at' => '2026-09-01 08:00:00', 'closed_at' => null, 'created_at' => now(), 'updated_at' => now()],
         ['id' => (string) Str::uuid7(), 'tenant_id' => $this->tenant->id, 'reference' => 'J2', 'position_id' => $position, 'location_site' => 'HQ', 'status' => 'published', 'openings_count' => 1, 'hires_count' => 0, 'published_at' => '2026-09-01 08:00:00', 'closed_at' => '2026-11-01 08:00:00', 'created_at' => now(), 'updated_at' => now()],
-        ['id' => (string) Str::uuid7(), 'tenant_id' => $this->tenant->id, 'reference' => 'J3', 'position_id' => $position, 'location_site' => 'HQ', 'status' => 'draft', 'openings_count' => 4, 'hires_count' => 0, 'published_at' => null, 'created_at' => now(), 'updated_at' => now()],
+        ['id' => (string) Str::uuid7(), 'tenant_id' => $this->tenant->id, 'reference' => 'J3', 'position_id' => $position, 'location_site' => 'HQ', 'status' => 'draft', 'openings_count' => 4, 'hires_count' => 0, 'published_at' => null, 'closed_at' => null, 'created_at' => now(), 'updated_at' => now()],
     ]);
 
     $run = ssCompile($this, ssObligation($this, ['authority' => 'UST_BFS_CH', 'survey_code' => 'BESTA', 'periodicity' => 'QUARTERLY', 'reference_period' => '2026-Q3']));

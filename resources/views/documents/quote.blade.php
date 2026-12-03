@@ -46,6 +46,10 @@
         <div class="muted">{{ __('pdf.quote.cpq_disclaimer') }}</div>
     @endif
 
+    @if (! empty($fx_clause))
+        @include('documents.partials.fx-clause', ['clause' => $fx_clause])
+    @endif
+
     @if ($notes)
         <h2>{{ __('pdf.notes') }}</h2>
         <div>{{ $notes }}</div>

@@ -100,6 +100,6 @@ final class ComplianceStatusGuard
         $zone = $destinationBin->rack?->aisle?->zone;
         $zoneType = $zone !== null ? (string) $zone->zone_type : '';
 
-        return $zoneType === 'quarantine' || (string) $destinationBin->bin_type === 'quarantine';
+        return in_array($zoneType, ['quarantine', 'scrap_expired'], true) || in_array((string) $destinationBin->bin_type, ['quarantine', 'scrap_expired'], true);
     }
 }

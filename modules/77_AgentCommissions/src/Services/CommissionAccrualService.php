@@ -330,7 +330,8 @@ final class CommissionAccrualService
                     'entry_id' => $entry->id,
                     'kind' => $this->movementKind($collectedBasis, $delta, $voided),
                     'amount' => Dec::round($delta),
-                    'occurred_on' => $first ? CarbonImmutable::parse($entry->accrued_on)->toDateString() : $today,
+                    // A later movement never predates the accrual of the entry, even when the invoice is dated in the future.
+                    'occurred_on' => $first ? CarbonImmutable::parse($entry->accrued_on)->toDateString() : max($today, CarbonImmutable::parse($entry->accrued_on)->toDateString()),
                     'note' => Str::limit('invoice '.$invoice->invoice_number, 250, ''),
                 ]);
             }

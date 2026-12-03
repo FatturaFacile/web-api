@@ -26,6 +26,7 @@ final class F24DelegationRequest extends FormRequest
     {
         return [
             'bank_account_id' => ['nullable', 'uuid'],
+            'has_compliance_visto' => ['nullable', 'boolean'],
             'taxpayer_fiscal_code' => ['required', 'string', 'min:11', 'max:16'],
             'taxpayer_name' => ['required', 'string', 'max:60'],
             'taxpayer_first_name' => ['nullable', 'string', 'max:60'],
@@ -44,6 +45,18 @@ final class F24DelegationRequest extends FormRequest
             'lines.*.reference_year' => ['nullable', 'string', 'max:4'],
             'lines.*.debit_amount' => ['nullable', 'numeric', 'min:0'],
             'lines.*.credit_amount' => ['nullable', 'numeric', 'min:0'],
+            'lines.*.reference_period_to' => ['nullable', 'string', 'max:8'],
+            'lines.*.line_kind' => ['nullable', 'string', Rule::in(F24DelegationLine::KINDS)],
+            'lines.*.source_type' => ['nullable', 'string', Rule::in(['vat_settlement', 'withholding_settlement', 'payroll_period'])],
+            'lines.*.source_id' => ['nullable', 'uuid'],
+            'lines.*.description' => ['nullable', 'string', 'max:255'],
+            'lines.*.imu_flags' => ['nullable', 'array'],
+            'lines.*.imu_flags.ravvedimento' => ['nullable', 'boolean'],
+            'lines.*.imu_flags.changed_properties' => ['nullable', 'boolean'],
+            'lines.*.imu_flags.advance' => ['nullable', 'boolean'],
+            'lines.*.imu_flags.balance' => ['nullable', 'boolean'],
+            'lines.*.imu_flags.properties_count' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'lines.*.imu_flags.deduction' => ['nullable', 'numeric', 'min:0'],
         ];
     }
 }

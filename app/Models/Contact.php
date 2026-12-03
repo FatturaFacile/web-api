@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property Carbon|null $fiscal_verified_at
+ * @property Carbon|null $ipa_verified_at
  * @property string|null $ebill_recipient_id
  * @property string $ebill_status
  * @property string|null $ebill_channel_type
@@ -61,6 +62,13 @@ class Contact extends Model implements AuditableEntityInterface
         'default_incoterm',
         'sdi_code',
         'pec',
+        'is_public_administration',
+        'is_healthcare_entity',
+        'ipa_office_name',
+        'ipa_administration_name',
+        'ipa_status',
+        'ipa_verified_at',
+        'nso_endpoint_id',
         'iban',
         'qr_iban',
         'payment_terms_days',
@@ -94,6 +102,9 @@ class Contact extends Model implements AuditableEntityInterface
     protected function casts(): array
     {
         return [
+            'is_public_administration' => 'boolean',
+            'is_healthcare_entity' => 'boolean',
+            'ipa_verified_at' => 'datetime',
             'iban' => EncryptedField::class,
             'qr_iban' => EncryptedField::class,
             'processing_restricted_at' => 'datetime',

@@ -144,7 +144,7 @@ final class BatchScheduleSeasonalCampaignAction
                 default => null,
             };
 
-            if ($reason !== null || $contract === null) {
+            if ($reason !== null) {
                 $skipped[] = $this->skip($installation, (string) $reason);
 
                 continue;

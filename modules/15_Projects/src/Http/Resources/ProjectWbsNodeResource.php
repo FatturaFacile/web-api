@@ -48,6 +48,12 @@ final class ProjectWbsNodeResource extends JsonResource
             'total_float_days' => $node->total_float_days,
             'free_float_days' => $node->free_float_days,
             'is_critical' => $node->is_critical,
+            'assigned_user_id' => $node->assigned_user_id,
+            'cost_center_code' => $node->cost_center_code,
+            'deliverable_notes' => $node->deliverable_notes,
+            'is_billable_milestone' => $node->is_billable_milestone,
+            'billing_amount' => (string) $node->billing_amount,
+            'billing_percent' => (string) $node->billing_percent,
         ];
     }
 }

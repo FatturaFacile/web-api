@@ -27,6 +27,8 @@ final class AssociationSetting extends AssociationRecord
         'volunteer_expiry_alert_days' => 30,
         'donation_receipt_prefix' => 'DON-',
         'lex398_enabled' => false,
+        'certificate_prefix' => 'CERT-',
+        'fee_campaign_queue_threshold' => 50,
     ];
 
     protected function casts(): array
@@ -43,6 +45,7 @@ final class AssociationSetting extends AssociationRecord
             'volunteer_expiry_alert_days' => 'integer',
             'lex398_enabled' => 'boolean',
             'lex398_since' => 'date',
+            'fee_campaign_queue_threshold' => 'integer',
         ];
     }
 
