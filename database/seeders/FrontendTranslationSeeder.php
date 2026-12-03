@@ -98,6 +98,7 @@ use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
 use Database\Seeders\Translations\PassengerTransportFrontendTranslations;
 use Database\Seeders\Translations\PayablesFrontendTranslations;
+use Database\Seeders\Translations\PlatformScalabilityFrontendTranslations;
 use Database\Seeders\Translations\PlmFrontendTranslations;
 use Database\Seeders\Translations\PoolWellnessCatalogTranslations;
 use Database\Seeders\Translations\PoolWellnessUiFrontendTranslations;
@@ -287,6 +288,7 @@ class FrontendTranslationSeeder extends Seeder
             + EquineCatalogTranslations::all($locale)
             + EquineUiFrontendTranslations::all($locale)
             + PoolWellnessCatalogTranslations::all($locale)
+            + PlatformScalabilityFrontendTranslations::all($locale)
             + PoolWellnessUiFrontendTranslations::all($locale)
             + NotaryCatalogTranslations::all($locale)
             + NotaryUiFrontendTranslations::all($locale)

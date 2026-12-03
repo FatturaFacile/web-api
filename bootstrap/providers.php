@@ -103,6 +103,7 @@ use Modules\Payroll\Providers\PayrollServiceProvider;
 use Modules\Planning\Providers\PlanningServiceProvider;
 use Modules\Platform\Identity\Providers\IdentityServiceProvider;
 use Modules\Platform\Providers\PlatformServiceProvider;
+use Modules\PlatformScalability\Providers\PlatformScalabilityServiceProvider;
 use Modules\Plm\Providers\PlmServiceProvider;
 use Modules\PoolWellness\Providers\PoolWellnessServiceProvider;
 use Modules\PracticeManagement\Providers\PracticeManagementServiceProvider;
@@ -268,6 +269,7 @@ return [
     SwissEbillServiceProvider::class,
     ForeignVatRefundServiceProvider::class,
     ObservabilityServiceProvider::class,
+    PlatformScalabilityServiceProvider::class,
     TimeTravelServiceProvider::class,
     GreenCareServiceProvider::class,
     CrisisMonitoringServiceProvider::class,

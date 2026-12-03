@@ -312,3 +312,6 @@ Schedule::command('reports:dispatch-scheduled')->everyMinute()->withoutOverlappi
 // by AnchorCheckpointJob) and the nightly verification of every chain, one run per tenant with isolated failures.
 Schedule::job(new CreateDailyCheckpointsJob)->dailyAt('00:10')->withoutOverlapping()->onOneServer();
 Schedule::job(new VerifyAuditChainsJob)->dailyAt('02:45')->withoutOverlapping()->onOneServer();
+
+// Platform scalability (Mod 264): expired background tasks and their files, tasks abandoned by a killed worker.
+Schedule::command('scalability:prune-tasks')->hourly()->withoutOverlapping()->onOneServer();

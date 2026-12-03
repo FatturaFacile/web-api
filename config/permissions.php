@@ -22,6 +22,8 @@ $contractManagers = ['owner', 'admin', 'accountant', 'sales_manager', 'procureme
 
 return [
     'modules' => [
+        // Task center, paged datasets and plan limits (Mod 264): every member; the module of each dataset decides what is readable or importable.
+        'platform_scale' => ['read' => $anyMember, 'write' => $anyMember],
         'crm' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
         // Sales managers approve or reject quotes when no approval workflow decides (SalesQuotePolicy::approve).
         'invoicing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
