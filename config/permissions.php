@@ -1088,6 +1088,16 @@ return [
                 'approve' => ['quality_maintenance.approve', 'quality_maintenance.*'],
             ],
         ],
+        // Intellectual property, royalties and Patent Box (Mod 384): IP portfolio, annuities, employee inventor awards, licensing agreements, royalty statements
+        // and the CH / IT Patent Box ledgers. Finance and operations managers write; HR and the other readers of finance only read.
+        'intellectual_property' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['intellectual_property.read', 'intellectual_property.write', 'intellectual_property.*'],
+                'write' => ['intellectual_property.write', 'intellectual_property.*'],
+            ],
+        ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
         // Finance and operations managers write; HR and members only read.
         'statistical_surveys' => [

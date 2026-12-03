@@ -79898,6 +79898,300 @@ CREATE INDEX "pcvb_settled_idx" on "production_cost_variance_breakdowns" ("tenan
 CREATE TABLE "co_product_cost_allocation_rules" ("id" varchar not null, "tenant_id" varchar, "bom_id" varchar not null, "product_item_id" varchar not null, "product_type" varchar not null, "allocation_method" varchar not null, "output_ratio_qty" numeric not null default '1', "unit_sales_price" numeric not null default '0', "further_processing_cost_unit" numeric not null default '0', "selling_cost_unit" numeric not null default '0', "physical_basis_unit" numeric not null default '0', "fixed_percentage" numeric, "is_active" tinyint(1) not null default '1', "created_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
 CREATE UNIQUE INDEX "cpcr_output_uq" on "co_product_cost_allocation_rules" ("tenant_id", "bom_id", "product_item_id");
 CREATE INDEX "cpcr_bom_idx" on "co_product_cost_allocation_rules" ("tenant_id", "bom_id");
+CREATE TABLE "ip_families"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "title" varchar not null,
+  "abstract" text,
+  "ip_type" varchar not null,
+  "status" varchar not null default 'DRAFT',
+  "earliest_priority_date" date,
+  "priority_country_code" varchar,
+  "priority_application_number" varchar,
+  "rd_project_id" varchar,
+  "protected_product_skus" text,
+  "oecd_nexus_ratio" numeric,
+  "metadata" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("rd_project_id") references "projects"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ipfam_code_uq" on "ip_families"("tenant_id", "code");
+CREATE INDEX "ipfam_type_status_idx" on "ip_families"(
+  "tenant_id",
+  "ip_type",
+  "status"
+);
+CREATE INDEX "ipfam_project_idx" on "ip_families"(
+  "tenant_id",
+  "rd_project_id"
+);
+CREATE TABLE "ip_national_filings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "ip_family_id" varchar not null,
+  "jurisdiction_office" varchar not null,
+  "country_code" varchar not null,
+  "application_number" varchar not null,
+  "filing_date" date not null,
+  "publication_number" varchar,
+  "publication_date" date,
+  "registration_grant_number" varchar,
+  "registration_grant_date" date,
+  "expiration_date" date,
+  "priority_deadline_12m_6m" date,
+  "pct_national_phase_deadline_30m_31m" date,
+  "nice_class_numbers" text,
+  "trademark_mark_type" varchar,
+  "watch_service_active" tinyint(1) not null default '0',
+  "opposition_deadline" date,
+  "opposition_status" varchar not null default 'NONE',
+  "patent_attorney_contact_id" varchar,
+  "intangible_asset_id" varchar,
+  "status" varchar not null default 'FILED',
+  "notes" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("ip_family_id") references "ip_families"("id") on delete cascade,
+  foreign key("patent_attorney_contact_id") references "contacts"("id") on delete set null,
+  foreign key("intangible_asset_id") references "eam_fixed_assets"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ipfil_application_uq" on "ip_national_filings"(
+  "tenant_id",
+  "jurisdiction_office",
+  "application_number"
+);
+CREATE INDEX "ipfil_family_idx" on "ip_national_filings"(
+  "tenant_id",
+  "ip_family_id"
+);
+CREATE INDEX "ipfil_country_idx" on "ip_national_filings"(
+  "tenant_id",
+  "country_code",
+  "status"
+);
+CREATE INDEX "ipfil_opposition_idx" on "ip_national_filings"(
+  "tenant_id",
+  "opposition_deadline"
+);
+CREATE TABLE "ip_annuity_renewal_schedules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "ip_national_filing_id" varchar not null,
+  "annuity_year_or_cycle" integer not null,
+  "fee_type" varchar not null,
+  "due_date" date not null,
+  "grace_period_end_date" date not null,
+  "official_fee_amount" numeric not null default '0',
+  "attorney_fee_amount" numeric not null default '0',
+  "late_surcharge_amount" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "alert_90d_sent_at" datetime,
+  "alert_60d_sent_at" datetime,
+  "alert_30d_sent_at" datetime,
+  "payment_status" varchar not null default 'UPCOMING',
+  "paid_date" date,
+  "expense_invoice_id" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("ip_national_filing_id") references "ip_national_filings"("id") on delete cascade,
+  foreign key("expense_invoice_id") references "passive_invoices"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ipann_cycle_uq" on "ip_annuity_renewal_schedules"(
+  "ip_national_filing_id",
+  "fee_type",
+  "annuity_year_or_cycle"
+);
+CREATE INDEX "ipann_status_due_idx" on "ip_annuity_renewal_schedules"(
+  "tenant_id",
+  "payment_status",
+  "due_date"
+);
+CREATE TABLE "ip_inventor_awards"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "ip_family_id" varchar not null,
+  "employee_id" varchar,
+  "external_inventor_name" varchar,
+  "contribution_percentage" numeric not null default '0',
+  "legal_regime" varchar not null,
+  "invention_category" varchar not null,
+  "award_calculation_basis" text,
+  "award_amount" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "payment_status" varchar not null default 'CALCULATED',
+  "paid_date" date,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("ip_family_id") references "ip_families"("id") on delete cascade,
+  foreign key("employee_id") references "hr_employees"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "ipaw_family_idx" on "ip_inventor_awards"(
+  "tenant_id",
+  "ip_family_id"
+);
+CREATE INDEX "ipaw_employee_idx" on "ip_inventor_awards"(
+  "tenant_id",
+  "employee_id"
+);
+CREATE TABLE "ip_licensing_agreements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_code" varchar not null,
+  "title" varchar not null,
+  "direction" varchar not null,
+  "counterparty_id" varchar not null,
+  "ip_family_ids" text,
+  "covered_product_skus" text,
+  "territory_codes" text,
+  "exclusivity" varchar not null default 'NON_EXCLUSIVE',
+  "effective_date" date not null,
+  "expiration_date" date,
+  "royalty_basis" varchar not null,
+  "tier_mode" varchar not null default 'PROGRESSIVE',
+  "royalty_rate_tiers" text,
+  "deductible_items_config" text,
+  "billing_frequency" varchar not null default 'QUARTERLY',
+  "minimum_guarantee_amount" numeric not null default '0',
+  "minimum_guarantee_period" varchar,
+  "upfront_advance_amount" numeric not null default '0',
+  "advance_recoupment_balance" numeric not null default '0',
+  "withholding_tax_regime" varchar not null default 'NONE',
+  "withholding_tax_rate" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "status" varchar not null default 'DRAFT',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("counterparty_id") references "contacts"("id") on delete restrict,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "iplic_code_uq" on "ip_licensing_agreements"(
+  "tenant_id",
+  "contract_code"
+);
+CREATE INDEX "iplic_status_idx" on "ip_licensing_agreements"(
+  "tenant_id",
+  "status",
+  "direction"
+);
+CREATE INDEX "iplic_counterparty_idx" on "ip_licensing_agreements"(
+  "tenant_id",
+  "counterparty_id"
+);
+CREATE TABLE "ip_royalty_statements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "agreement_id" varchar not null,
+  "statement_number" varchar not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "gross_sales_amount" numeric not null default '0',
+  "deductions_amount" numeric not null default '0',
+  "net_royalty_base_amount" numeric not null default '0',
+  "units_sold" numeric not null default '0',
+  "tier_breakdown" text,
+  "calculated_royalty_amount" numeric not null default '0',
+  "advance_recouped_amount" numeric not null default '0',
+  "net_royalty_after_recoupment" numeric not null default '0',
+  "minimum_guarantee_target" numeric not null default '0',
+  "minimum_guarantee_shortfall_amount" numeric not null default '0',
+  "total_payable_or_receivable_gross" numeric not null default '0',
+  "withholding_tax_rate" numeric not null default '0',
+  "withholding_tax_amount" numeric not null default '0',
+  "net_settlement_amount" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "generated_invoice_id" varchar,
+  "generated_invoice_type" varchar,
+  "source_data" text,
+  "status" varchar not null default 'DRAFT',
+  "confirmed_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("agreement_id") references "ip_licensing_agreements"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "iprst_number_uq" on "ip_royalty_statements"(
+  "tenant_id",
+  "statement_number"
+);
+CREATE INDEX "iprst_period_idx" on "ip_royalty_statements"(
+  "tenant_id",
+  "agreement_id",
+  "period_start"
+);
+CREATE INDEX "iprst_status_idx" on "ip_royalty_statements"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "ip_patent_box_nexus_ledgers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "ip_family_id" varchar not null,
+  "fiscal_year" integer not null,
+  "tax_regime" varchar not null,
+  "qualifying_rd_internal_costs" numeric not null default '0',
+  "qualifying_rd_unrelated_outsourced_costs" numeric not null default '0',
+  "non_qualifying_related_party_rd_costs" numeric not null default '0',
+  "ip_acquisition_costs" numeric not null default '0',
+  "oecd_nexus_ratio" numeric not null default '0',
+  "eligible_ip_gross_income" numeric not null default '0',
+  "eligible_ip_net_profit" numeric not null default '0',
+  "ch_cantonal_relief_percentage" numeric,
+  "ch_tax_exempt_ip_income" numeric not null default '0',
+  "ch_rd_super_deduction_extra_amount" numeric not null default '0',
+  "it_super_deduction_110_amount" numeric not null default '0',
+  "it_recapture_8yr_tracking" text,
+  "estimated_tax_saving_amount" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "penalty_protection_dossier_status" varchar not null default 'NOT_STARTED',
+  "digital_timestamp_hash" varchar,
+  "digital_timestamp_at" datetime,
+  "digital_timestamp_provider" varchar,
+  "digital_timestamp_qualified" tinyint(1) not null default '0',
+  "digital_timestamp_token" text,
+  "dossier_snapshot" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("ip_family_id") references "ip_families"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "ippbx_year_uq" on "ip_patent_box_nexus_ledgers"(
+  "tenant_id",
+  "ip_family_id",
+  "fiscal_year",
+  "tax_regime"
+);
+CREATE INDEX "ippbx_regime_idx" on "ip_patent_box_nexus_ledgers"(
+  "tenant_id",
+  "fiscal_year",
+  "tax_regime"
+);
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -80496,3 +80790,4 @@ INSERT INTO migrations VALUES(595,'2028_09_01_000400_create_customs_bonded_mrn_l
 INSERT INTO migrations VALUES(596,'2028_09_01_000500_create_intrastat_transmissions_table',3);
 INSERT INTO migrations VALUES(597,'2028_02_14_000100_create_manufacturing_costing_mod067_tables',2);
 INSERT INTO migrations VALUES(598,'2028_02_14_000100_create_industrial_eam_mod149_tables',3);
+INSERT INTO migrations VALUES(599,'2028_09_20_000100_create_intellectual_property_mod384_tables',4);

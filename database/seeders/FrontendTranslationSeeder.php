@@ -24,7 +24,6 @@ use Database\Seeders\Translations\BankStatementImportCatalogTranslations;
 use Database\Seeders\Translations\BankStatementImportUiFrontendTranslations;
 use Database\Seeders\Translations\BeekeepingFrontendTranslations;
 use Database\Seeders\Translations\BillsPortfolioFrontendTranslations;
-use Database\Seeders\Translations\IndustrialIotFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
@@ -86,7 +85,9 @@ use Database\Seeders\Translations\HrAtsFrontendTranslations;
 use Database\Seeders\Translations\HseFrontendTranslations;
 use Database\Seeders\Translations\IdentityFrontendTranslations;
 use Database\Seeders\Translations\IndustrialCostAccountingFrontendTranslations;
+use Database\Seeders\Translations\IndustrialIotFrontendTranslations;
 use Database\Seeders\Translations\IndustrialLaundryFrontendTranslations;
+use Database\Seeders\Translations\IntellectualPropertyFrontendTranslations;
 use Database\Seeders\Translations\IntercompanyFrontendTranslations;
 use Database\Seeders\Translations\InventoryCountingFrontendTranslations;
 use Database\Seeders\Translations\InvoiceMatchingFrontendTranslations;
@@ -318,6 +319,7 @@ class FrontendTranslationSeeder extends Seeder
             + DebtAndLeasingFrontendTranslations::all($locale)
             + StrategicFinancialPlanningFrontendTranslations::all($locale)
             + WithholdingRecipientsFrontendTranslations::all($locale)
+            + IntellectualPropertyFrontendTranslations::all($locale)
             + CertifiedMailFrontendTranslations::all($locale)
             + PortalChatbotFrontendTranslations::all($locale)
             + AdventureParksFrontendTranslations::all($locale)

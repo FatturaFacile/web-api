@@ -205,6 +205,7 @@ class DatabaseSeeder extends Seeder
             NutritionVerticalDictionarySeeder::class,
             FrontierCrossBorderDictionarySeeder::class,
             NutritionReferenceDataSeeder::class,
+            IntellectualPropertyDemoSeeder::class,
             TransferPricingReferenceDataSeeder::class,
             QualityInspectionReferenceSeeder::class,
             BankStatementImportPresetSeeder::class,
