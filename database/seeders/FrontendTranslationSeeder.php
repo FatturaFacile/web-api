@@ -148,6 +148,7 @@ use Database\Seeders\Translations\PassengerTransportFrontendTranslations;
 use Database\Seeders\Translations\PayablesFrontendTranslations;
 use Database\Seeders\Translations\PlatformScalabilityFrontendTranslations;
 use Database\Seeders\Translations\PlmFrontendTranslations;
+use Database\Seeders\Translations\PluginMarketplaceFrontendTranslations;
 use Database\Seeders\Translations\PoolWellnessCatalogTranslations;
 use Database\Seeders\Translations\PoolWellnessUiFrontendTranslations;
 use Database\Seeders\Translations\PortalChatbotFrontendTranslations;
@@ -439,6 +440,7 @@ class FrontendTranslationSeeder extends Seeder
             + FxHedgingTreasuryFrontendTranslations::all($locale)
             + GrantsCatalogTranslations::all($locale)
             + GrantsUiFrontendTranslations::all($locale)
+            + PluginMarketplaceFrontendTranslations::all($locale)
             + CustomFieldsCatalogTranslations::all($locale)
             + CustomFieldsUiFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)

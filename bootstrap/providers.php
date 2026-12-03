@@ -135,6 +135,7 @@ use Modules\Platform\Identity\Providers\IdentityServiceProvider;
 use Modules\Platform\Providers\PlatformServiceProvider;
 use Modules\PlatformScalability\Providers\PlatformScalabilityServiceProvider;
 use Modules\Plm\Providers\PlmServiceProvider;
+use Modules\PluginMarketplace\Providers\PluginMarketplaceServiceProvider;
 use Modules\PoolWellness\Providers\PoolWellnessServiceProvider;
 use Modules\PracticeManagement\Providers\PracticeManagementServiceProvider;
 use Modules\Pricing\Providers\PricingServiceProvider;
@@ -384,4 +385,5 @@ return [
     PrivateSchoolManagementServiceProvider::class,
     QualityMaintenanceServiceProvider::class,
     IndustrialIotServiceProvider::class,
+    PluginMarketplaceServiceProvider::class,
 ];
