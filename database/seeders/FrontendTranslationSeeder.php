@@ -51,6 +51,7 @@ use Database\Seeders\Translations\DataSovereigntyFrontendTranslations;
 use Database\Seeders\Translations\DebtAndLeasingFrontendTranslations;
 use Database\Seeders\Translations\DebtCollectionFrontendTranslations;
 use Database\Seeders\Translations\DistributionFrontendTranslations;
+use Database\Seeders\Translations\DmsDossierFrontendTranslations;
 use Database\Seeders\Translations\DownPaymentsFrontendTranslations;
 use Database\Seeders\Translations\EamTranslations;
 use Database\Seeders\Translations\EbillFrontendTranslations;
@@ -363,6 +364,7 @@ class FrontendTranslationSeeder extends Seeder
             + CurrencyFxFrontendTranslations::all($locale)
             + ProductCatalogFrontendTranslations::all($locale)
             + ElectronicSignatureFrontendTranslations::all($locale)
+            + DmsDossierFrontendTranslations::all($locale)
             + ElectronicSignatureNotificationTranslations::all($locale)
             + SrmFrontendTranslations::all($locale)
             + TreasuryBankingFrontendTranslations::all($locale)

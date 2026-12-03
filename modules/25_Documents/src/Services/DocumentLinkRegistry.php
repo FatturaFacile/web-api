@@ -11,6 +11,7 @@ use Modules\AssetManagement\Models\Asset;
 use Modules\Contracts\Models\ContractAgreement;
 use Modules\Documents\Models\DmsDocumentLink;
 use Modules\GeneralLedger\Models\JournalEntry;
+use Modules\HumanResources\Models\Employee;
 use Modules\Procurement\Models\PurchaseRequisition;
 use Modules\Procurement\Models\Supplier;
 use Modules\Procurement\Models\SupplierContract;
@@ -39,6 +40,7 @@ final readonly class DocumentLinkRegistry
         'clm_contract_agreement' => ContractAgreement::class,
         'supplier' => Supplier::class,
         'purchase_requisition' => PurchaseRequisition::class,
+        'employee' => Employee::class,
     ];
 
     /**

@@ -36,7 +36,7 @@ final class DmsDocument extends BaseEnterpriseModel implements ApprovableDocumen
      *
      * @var list<string>
      */
-    protected $hidden = ['search_vector', 'search_text'];
+    protected $hidden = ['search_vector', 'search_text', 'ocr_text'];
 
     /**
      * A document that belongs to a closed preservation package is immutable: it cannot be changed, versioned, deleted or
@@ -103,6 +103,7 @@ final class DmsDocument extends BaseEnterpriseModel implements ApprovableDocumen
             'metadata' => 'array',
             'retention_until' => 'date',
             'legal_hold' => 'boolean',
+            'is_confidential' => 'boolean',
             'legal_hold_at' => 'datetime',
             'checked_out_at' => 'datetime',
             'lock_expires_at' => 'datetime',

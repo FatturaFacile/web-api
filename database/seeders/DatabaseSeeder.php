@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             FrontendTranslationSeeder::class,
             TimbratureLocalizationSeeder::class,
             ScrapMetalTradingLocalizationSeeder::class,
+            DmsReferenceSeeder::class,
             AgentCommissionsReferenceSeeder::class,
             EnasarcoReferenceSeeder::class,
             ForeignVatRefundReferenceSeeder::class,
