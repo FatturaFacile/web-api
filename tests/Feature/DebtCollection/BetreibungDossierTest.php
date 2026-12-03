@@ -89,6 +89,20 @@ it('puts the cases of the dossier in enforcement so they are no longer dunned', 
     expect(DunningCase::query()->where('receivable_item_id', $this->itemA->id)->value('status'))->toBe('enforcement');
 });
 
+it('creates the enforcement case of an item that was never dunned and keeps one case per item', function (): void {
+    expect(DunningCase::query()->where('receivable_item_id', $this->itemB->id)->exists())->toBeFalse();
+
+    dcDossier($this)->assertCreated();
+    dcDossier($this)->assertCreated();
+
+    $cases = DunningCase::query()->where('receivable_item_id', $this->itemB->id)->get();
+
+    expect($cases)->toHaveCount(1)
+        ->and($cases->first()->status)->toBe('enforcement')
+        ->and($cases->first()->current_level)->toBe(3)
+        ->and($cases->first()->jurisdiction)->toBe('CH');
+});
+
 it('marks the dossier as submitted once and not again', function (): void {
     $id = dcDossier($this)->assertCreated()->json('data.id');
 

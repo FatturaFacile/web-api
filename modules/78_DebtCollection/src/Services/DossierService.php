@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\DebtCollection\Exceptions\DebtCollectionException;
 use Modules\DebtCollection\Models\Dossier;
+use Modules\DebtCollection\Models\DunningCase;
 use Modules\DebtCollection\Models\EnforcementOffice;
 use Modules\DebtCollection\Models\Notice;
 use Modules\DebtCollection\Models\Policy;
@@ -143,7 +144,10 @@ final class DossierService
             $dossier->update(['pdf_path' => $base.'.pdf', 'bundle_path' => $base.'.zip']);
 
             foreach ($items as $item) {
-                DB::table('dc_cases')->where('receivable_item_id', $item->id)->update(['status' => 'enforcement', 'current_level' => 3]);
+                // An item can reach the dossier without ever having been dunned here: it then gets its case now.
+                $case = DunningCase::query()->where('receivable_item_id', $item->id)->first()
+                    ?? new DunningCase(['receivable_item_id' => $item->id, 'customer_id' => $contact->id, 'jurisdiction' => 'CH', 'currency' => $currency]);
+                $case->fill(['current_level' => 3, 'status' => 'enforcement'])->save();
             }
 
             $this->history->record((string) $contact->id, 'dossier_generated', 'dossier', (string) $dossier->id, 3, (string) $dossier->total, $currency, ['number' => $dossier->number, 'items' => count($itemIds)], $actorId);
