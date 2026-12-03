@@ -82341,6 +82341,198 @@ CREATE UNIQUE INDEX "plg_applied_unique" on "plugin_applied_migrations"(
   "plugin_id",
   "migration_key"
 );
+CREATE TABLE "omni_messaging_accounts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "channel_type" varchar not null,
+  "display_name" varchar not null,
+  "waba_phone_number_id" varchar,
+  "waba_business_account_id" varchar,
+  "telegram_bot_username" varchar,
+  "alphanumeric_sender_id" varchar,
+  "agcom_alias_registration_code" varchar,
+  "api_credentials_encrypted" text,
+  "webhook_secret" text,
+  "opt_out_keywords" text,
+  "fallback_delay_minutes" integer not null default '5',
+  "is_active" tinyint(1) not null default '1',
+  "is_default_for_channel" tinyint(1) not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "omni_acc_tenant_channel_ix" on "omni_messaging_accounts"(
+  "tenant_id",
+  "channel_type",
+  "is_active"
+);
+CREATE TABLE "omni_message_templates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "account_id" varchar not null,
+  "template_code" varchar not null,
+  "external_template_name" varchar,
+  "category" varchar not null,
+  "locale_code" varchar not null,
+  "header_media_type" varchar not null default 'none',
+  "body_text" text not null,
+  "body_placeholders_schema" text,
+  "interactive_buttons" text,
+  "approval_status" varchar not null default 'draft',
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("account_id") references "omni_messaging_accounts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "omni_tpl_code_locale_uq" on "omni_message_templates"(
+  "tenant_id",
+  "account_id",
+  "template_code",
+  "locale_code"
+);
+CREATE INDEX "omni_tpl_tenant_status_ix" on "omni_message_templates"(
+  "tenant_id",
+  "approval_status",
+  "is_active"
+);
+CREATE TABLE "omni_conversation_threads"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contact_id" varchar,
+  "account_id" varchar,
+  "recipient_phone_e164" varchar,
+  "recipient_telegram_chat_id" varchar,
+  "linked_entity_type" varchar,
+  "linked_entity_id" varchar,
+  "preferred_channel" varchar not null,
+  "assigned_user_id" varchar,
+  "status" varchar not null default 'open',
+  "unread_count" integer not null default '0',
+  "last_message_at" datetime,
+  "last_inbound_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("contact_id") references "contacts"("id") on delete set null,
+  foreign key("account_id") references "omni_messaging_accounts"("id") on delete set null,
+  foreign key("assigned_user_id") references "users"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "omni_thr_phone_ix" on "omni_conversation_threads"(
+  "tenant_id",
+  "recipient_phone_e164"
+);
+CREATE INDEX "omni_thr_chat_ix" on "omni_conversation_threads"(
+  "tenant_id",
+  "recipient_telegram_chat_id"
+);
+CREATE INDEX "omni_thr_status_ix" on "omni_conversation_threads"(
+  "tenant_id",
+  "status",
+  "last_message_at"
+);
+CREATE INDEX "omni_thr_entity_ix" on "omni_conversation_threads"(
+  "tenant_id",
+  "linked_entity_type",
+  "linked_entity_id"
+);
+CREATE INDEX "omni_thr_assignee_ix" on "omni_conversation_threads"(
+  "tenant_id",
+  "assigned_user_id"
+);
+CREATE TABLE "omni_message_delivery_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "thread_id" varchar not null,
+  "account_id" varchar,
+  "template_id" varchar,
+  "channel_type" varchar not null,
+  "direction" varchar not null,
+  "external_message_id" varchar,
+  "sender_identifier" varchar,
+  "recipient_identifier" varchar,
+  "message_body" text not null,
+  "attachment_document_type" varchar,
+  "attachment_storage_path" varchar,
+  "payment_link_url" text,
+  "category" varchar,
+  "interactive_payload" text,
+  "delivery_status" varchar not null default 'queued',
+  "failure_reason" text,
+  "is_fallback_attempt" tinyint(1) not null default '0',
+  "is_system" tinyint(1) not null default '0',
+  "parent_message_id" varchar,
+  "cost_credits_used" numeric not null default '0',
+  "queued_at" datetime,
+  "sent_at" datetime,
+  "delivered_at" datetime,
+  "read_at" datetime,
+  "replied_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("thread_id") references "omni_conversation_threads"("id") on delete cascade,
+  foreign key("account_id") references "omni_messaging_accounts"("id") on delete set null,
+  foreign key("template_id") references "omni_message_templates"("id") on delete set null,
+  foreign key("parent_message_id") references "omni_message_delivery_logs"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "omni_log_thread_ix" on "omni_message_delivery_logs"(
+  "tenant_id",
+  "thread_id",
+  "created_at"
+);
+CREATE INDEX "omni_log_external_ix" on "omni_message_delivery_logs"(
+  "account_id",
+  "external_message_id"
+);
+CREATE INDEX "omni_log_status_ix" on "omni_message_delivery_logs"(
+  "tenant_id",
+  "delivery_status"
+);
+CREATE INDEX "omni_log_parent_ix" on "omni_message_delivery_logs"(
+  "parent_message_id"
+);
+CREATE TABLE "omni_contact_consents"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contact_id" varchar,
+  "phone_e164" varchar not null,
+  "channel_type" varchar not null,
+  "utility_opt_in" tinyint(1) not null default '0',
+  "marketing_opt_in" tinyint(1) not null default '0',
+  "opted_out_at" datetime,
+  "opt_out_reason" varchar,
+  "consent_source" varchar not null,
+  "recorded_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("contact_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "omni_consent_phone_channel_uq" on "omni_contact_consents"(
+  "tenant_id",
+  "phone_e164",
+  "channel_type"
+);
+CREATE INDEX "omni_consent_contact_ix" on "omni_contact_consents"(
+  "tenant_id",
+  "contact_id"
+);
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -82959,3 +83151,4 @@ INSERT INTO migrations VALUES(615,'2028_01_26_000200_add_scalability_composite_i
 INSERT INTO migrations VALUES(616,'2028_02_01_000100_create_bulk_operations_tables',3);
 INSERT INTO migrations VALUES(617,'2028_10_01_000100_create_print_designer_mod142_tables',4);
 INSERT INTO migrations VALUES(618,'2028_09_25_000100_create_plugin_marketplace_mod106_tables',4);
+INSERT INTO migrations VALUES(619,'2028_10_01_000100_create_omnichannel_messaging_mod143_tables',4);
