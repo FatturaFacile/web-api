@@ -25,6 +25,7 @@ Route::prefix('api/v1/resource-planning')->middleware(['api', 'auth:sanctum', 't
 
     Route::get('allocations', [AllocationController::class, 'index'])->name('resource-planning.allocations.index');
     Route::post('allocations', [AllocationController::class, 'store'])->name('resource-planning.allocations.store');
+    Route::get('allocations/{id}/actuals', [AllocationController::class, 'actuals'])->whereUuid('id')->name('resource-planning.allocations.actuals');
     Route::post('allocations/{id}/convert-to-hard', [AllocationController::class, 'convert'])->whereUuid('id')->name('resource-planning.allocations.convert');
     Route::post('allocations/{id}/rebalance', [AllocationController::class, 'rebalance'])->whereUuid('id')->name('resource-planning.allocations.rebalance');
     Route::delete('allocations/{id}', [AllocationController::class, 'destroy'])->whereUuid('id')->name('resource-planning.allocations.destroy');
