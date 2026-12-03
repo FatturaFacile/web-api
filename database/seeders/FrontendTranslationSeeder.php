@@ -14,6 +14,7 @@ use Database\Seeders\Translations\AdventureParksFrontendTranslations;
 use Database\Seeders\Translations\AgentCommissionsFrontendTranslations;
 use Database\Seeders\Translations\AiCognitiveFrontendTranslations;
 use Database\Seeders\Translations\AiForecastingFrontendTranslations;
+use Database\Seeders\Translations\AiOrchestratorUiFrontendTranslations;
 use Database\Seeders\Translations\AnalyticalAccountingFrontendTranslations;
 use Database\Seeders\Translations\Area10DashboardFrontendTranslations;
 use Database\Seeders\Translations\ArtisanalGelatoFrontendTranslations;
@@ -33,6 +34,8 @@ use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
 use Database\Seeders\Translations\ClmContractsFrontendTranslations;
 use Database\Seeders\Translations\CmmsTranslations;
 use Database\Seeders\Translations\CollectionRemittancesFrontendTranslations;
+use Database\Seeders\Translations\CollaborationWorkspaceTranslations;
+use Database\Seeders\Translations\CollaborationWorkspaceUiFrontendTranslations;
 use Database\Seeders\Translations\ConsignmentStockTranslations;
 use Database\Seeders\Translations\CopilotFrontendTranslations;
 use Database\Seeders\Translations\CorporateConventionsFrontendTranslations;
@@ -436,6 +439,8 @@ class FrontendTranslationSeeder extends Seeder
             + PackagingComplianceTranslations::all($locale)
             + PackagingComplianceUiFrontendTranslations::all($locale)
             + ConsignmentStockTranslations::all($locale)
+            + CollaborationWorkspaceTranslations::all($locale)
+            + CollaborationWorkspaceUiFrontendTranslations::all($locale)
             + CmmsTranslations::all($locale)
             + EamTranslations::all($locale)
             + MultiBranchTranslations::all($locale)
@@ -459,6 +464,7 @@ class FrontendTranslationSeeder extends Seeder
             + WmsScanningUiFrontendTranslations::all($locale)
             + BulkOperationsCatalogTranslations::all($locale)
             + BulkOperationsUiFrontendTranslations::all($locale)
+            + AiOrchestratorUiFrontendTranslations::all($locale)
             + SolarOmFrontendTranslations::all($locale)
             + TimeTravelFrontendTranslations::all($locale)
             + TimbratureFrontendTranslations::all($locale)

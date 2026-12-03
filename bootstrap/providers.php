@@ -15,6 +15,7 @@ use Modules\AccountsPayable\Providers\AccountsPayableServiceProvider;
 use Modules\AdventureParks\Providers\AdventureParksServiceProvider;
 use Modules\AgentCommissions\Providers\AgentCommissionsServiceProvider;
 use Modules\AiCognitive\Providers\AiCognitiveServiceProvider;
+use Modules\AiOrchestrator\Providers\AiOrchestratorServiceProvider;
 use Modules\AnalyticalAccounting\Providers\AnalyticalAccountingServiceProvider;
 use Modules\Analytics\Providers\AnalyticsServiceProvider;
 use Modules\AnalyticsDss\Providers\AnalyticsDssServiceProvider;
@@ -125,6 +126,7 @@ use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
 use Modules\OliveMillAndGrainMill\Providers\OliveMillServiceProvider;
+use Modules\CollaborationWorkspace\Providers\CollaborationWorkspaceServiceProvider;
 use Modules\OmnichannelMessaging\Providers\OmnichannelMessagingServiceProvider;
 use Modules\RmaEngine\Providers\RmaEngineServiceProvider;
 use Modules\OutpatientSurgeryClinic\Providers\OutpatientSurgeryClinicServiceProvider;
@@ -323,6 +325,7 @@ return [
     PlatformScalabilityServiceProvider::class,
     OmnichannelMessagingServiceProvider::class,
     RmaEngineServiceProvider::class,
+    CollaborationWorkspaceServiceProvider::class,
     TimeTravelServiceProvider::class,
     GreenCareServiceProvider::class,
     CrisisMonitoringServiceProvider::class,
@@ -373,6 +376,7 @@ return [
     GrantsInnovationServiceProvider::class,
     CustomFieldsServiceProvider::class,
     BulkOperationsServiceProvider::class,
+    AiOrchestratorServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

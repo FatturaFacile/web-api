@@ -126,6 +126,16 @@ it('prorates a quarterly guarantee for shorter statement periods', function (): 
         ->and($quarterly->guaranteeShortfall)->toBe(2500.0);
 });
 
+it('scales a quarterly guarantee up for statements covering more than one quarter', function (): void {
+    $flat = [['min' => 0, 'max' => null, 'rate_percent' => 5.0, 'fixed_unit_amount' => null]];
+    $terms = ipTerms(RoyaltyBasis::NET_SALES_PERCENTAGE, $flat, guarantee: 3000, period: GuaranteePeriod::QUARTERLY);
+
+    $semester = RoyaltyCalculator::fromConfig()->calculate($terms, ipPeriod(20000, months: 6));
+
+    expect($semester->guaranteeTarget)->toBe(6000.0)
+        ->and($semester->guaranteeShortfall)->toBe(5000.0);
+});
+
 it('applies no withholding under the EU directive and the agreement rate for a custom regime', function (): void {
     $flat = [['min' => 0, 'max' => null, 'rate_percent' => 10.0, 'fixed_unit_amount' => null]];
     $calculator = RoyaltyCalculator::fromConfig();

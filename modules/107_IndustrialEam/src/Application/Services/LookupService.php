@@ -50,7 +50,7 @@ final class LookupService
 
         $names = [];
 
-        foreach (DB::table('mfg_work_centers')->whereIn('id', $ids)->get(['id', 'work_center_code', 'name']) as $row) {
+        foreach (DB::table('mfg_work_centers')->where('tenant_id', $this->tenantContext->getTenantId())->whereIn('id', $ids)->get(['id', 'work_center_code', 'name']) as $row) {
             $names[(string) $row->id] = $row->work_center_code.' · '.$row->name;
         }
 
@@ -90,8 +90,8 @@ final class LookupService
             return null;
         }
 
-        $contactId = DB::table('suppliers')->where('id', $supplierId)->value('contact_id');
-        $email = $contactId !== null ? DB::table('contacts')->where('id', $contactId)->value('email') : null;
+        $contactId = DB::table('suppliers')->where('tenant_id', $this->tenantContext->getTenantId())->where('id', $supplierId)->value('contact_id');
+        $email = $contactId !== null ? DB::table('contacts')->where('tenant_id', $this->tenantContext->getTenantId())->where('id', $contactId)->value('email') : null;
 
         return is_string($email) && $email !== '' ? $email : null;
     }
@@ -145,6 +145,6 @@ final class LookupService
     {
         $ids = array_values(array_unique(array_filter($ids)));
 
-        return $ids === [] ? [] : DB::table('suppliers')->whereIn('id', $ids)->pluck('company_name', 'id')->map(static fn (mixed $name): string => (string) $name)->all();
+        return $ids === [] ? [] : DB::table('suppliers')->where('tenant_id', $this->tenantContext->getTenantId())->whereIn('id', $ids)->pluck('company_name', 'id')->map(static fn (mixed $name): string => (string) $name)->all();
     }
 }

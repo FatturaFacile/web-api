@@ -29,6 +29,9 @@ return [
         // Enterprise RMA engine (Mod 089): every member reads the workbench; customer service, warehouse and sales write; approval, settlement and policies are reserved by the policy to managers.
         'rma_engine' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager', 'warehouse', 'service_manager', 'technician', 'member']],
         'omnichannel_admin' => ['read' => $managers, 'write' => $managers],
+        // Teams, Slack and Google Workspace (Mod 120): connecting a workspace and reading the delivery log for managers; linking one's own account and calendar for every member.
+        'collaboration_workspace' => ['read' => $managers, 'write' => $managers],
+        'collaboration_personal' => ['read' => $anyMember, 'write' => $anyMember],
         'crm' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
         // Sales managers approve or reject quotes when no approval workflow decides (SalesQuotePolicy::approve).
         'invoicing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
@@ -749,6 +752,25 @@ return [
             'grants' => [
                 'read' => ['fx_pricing_guard.read', 'fx_pricing_guard.write', 'fx_pricing_guard.*', 'approve-margin-override'],
                 'write' => ['fx_pricing_guard.write', 'fx_pricing_guard.*', 'approve-margin-override'],
+            ],
+        ],
+        // AI orchestrator (Mod 119): the routing, residency, budget and keys of the AI models are administered by owners and admins (write), read by
+        // finance (the cost report). The business roles call the models and search the indexed records; a plain member needs the grant
+        // ai.orchestrator.invoke. The budget cap of the company bounds what the calls can cost.
+        'ai_orchestrator' => [
+            'read' => [...$financeReaders],
+            'write' => $managers,
+            'grants' => [
+                'read' => ['ai.orchestrator.view', 'ai.orchestrator.configure', 'ai.orchestrator.*'],
+                'write' => ['ai.orchestrator.configure', 'ai.orchestrator.*'],
+            ],
+        ],
+        'ai_orchestrator_invoke' => [
+            'read' => [...$managers, 'accountant', 'sales', 'sales_manager', 'operations_manager', 'procurement_manager', 'service_manager', 'project_manager', 'production'],
+            'write' => $managers,
+            'grants' => [
+                'read' => ['ai.orchestrator.invoke', 'ai.orchestrator.*'],
+                'write' => ['ai.orchestrator.configure', 'ai.orchestrator.*'],
             ],
         ],
         // Nutrition practice (Mod 270): patient records, anthropometry/BIA, meal plans, care packages and healthcare billing. Practitioners (finance and

@@ -364,3 +364,7 @@ Schedule::command('eam:evaluate-preventive-maintenance')->dailyAt('05:15')->with
 
 // Platform scalability (Mod 264): expired background tasks and their files, tasks abandoned by a killed worker.
 Schedule::command('scalability:prune-tasks')->hourly()->withoutOverlapping()->onOneServer();
+
+// Teams, Slack and Google Workspace (Mod 120, Issue #366): the delta sync of the Outlook / Google calendars of the users and the expiry of the approval cards nobody actioned.
+Schedule::command('collaboration:sync-calendars')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
+Schedule::command('collaboration:expire-cards')->hourly()->withoutOverlapping()->onOneServer();
