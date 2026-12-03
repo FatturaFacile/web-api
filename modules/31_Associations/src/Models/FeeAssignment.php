@@ -5,11 +5,19 @@ declare(strict_types=1);
 namespace Modules\Associations\Models;
 
 use App\Models\Contact;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * What one person owes under a plan, with the discount applied and, for packages, the lessons left.
+ *
+ * @property string $id
+ * @property string $gross_amount
+ * @property string $discount_amount
+ * @property string $net_amount
+ * @property-read ?FeePlan $plan
+ * @property-read Collection<int, FeeInstalment> $instalments
  */
 final class FeeAssignment extends AssociationRecord
 {

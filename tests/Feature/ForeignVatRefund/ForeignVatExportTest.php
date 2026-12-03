@@ -48,8 +48,8 @@ test('the EU XML is refused for the Swiss and Italian procedures', function (): 
     fvEntry($this, ['supplier_country_code' => 'CH', 'currency_code' => 'CHF', 'net_amount' => 20000, 'foreign_vat_rate' => 3.8, 'foreign_vat_amount' => 760, 'exchange_rate_to_base' => 1.05]);
     $claim = fvClaim($this, ['target_country_code' => 'CH']);
 
-    $this->get(FVR_API.'/claims/'.$claim->id.'/exports/eu-xml')->assertUnprocessable()->assertJsonPath('code', 'export_not_available');
-    $this->get(FVR_API.'/claims/'.$claim->id.'/exports/iva79-package')->assertUnprocessable()->assertJsonPath('code', 'export_not_available');
+    $this->get(FVR_API.'/claims/'.$claim->id.'/exports/eu-xml')->assertUnprocessable()->assertJsonPath('code', 'export_not_supported_for_regime');
+    $this->get(FVR_API.'/claims/'.$claim->id.'/exports/iva79-package')->assertUnprocessable()->assertJsonPath('code', 'export_not_supported_for_regime');
 });
 
 test('the ESTV package is a ZIP with forms 1222 and 1223, the mandate, the certificate and the invoices', function (): void {
@@ -93,7 +93,7 @@ test('the Italian Modello IVA 79 package is produced for a Swiss company claimin
 
     $response = $this->get(FVR_API.'/claims/'.$claim->id.'/exports/iva79-package');
 
-    expect($response->status())->toBeIn([200, 422]);
+    expect($response->getStatusCode())->toBeIn([200, 422]);
 });
 
 test('an unknown export type is not routed', function (): void {

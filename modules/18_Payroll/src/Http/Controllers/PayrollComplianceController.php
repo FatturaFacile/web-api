@@ -36,7 +36,7 @@ use OpenApi\Attributes as OA;
 final class PayrollComplianceController extends PayrollController
 {
     /** @var list<string> */
-    private const array LegalTopics = ['frontier_italy', 'short_time_work', 'bad_weather', 'withholding_tax_statement'];
+    private const array LegalTopics = ['frontier_italy', 'frontier_tax_it', 'short_time_work', 'bad_weather', 'withholding_tax_statement'];
 
     public function __construct(
         TenantContext $tenantContext,
@@ -69,7 +69,7 @@ final class PayrollComplianceController extends PayrollController
      * Set the parameters of a topic for a year.
      */
     #[OA\Put(path: '/api/v1/payroll/legal-parameters/{topic}/{year}', operationId: 'savePayrollLegalParameters', description: 'Set company values for a topic and year, stating their source. They override the generic row for this company.', summary: 'Save legal parameters', security: [['bearerAuth' => []]], requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/PayrollSaveLegalParametersRequest')), tags: ['Payroll'], parameters: [
-        new OA\Parameter(name: 'topic', in: 'path', required: true, schema: new OA\Schema(type: 'string', enum: ['frontier_italy', 'short_time_work', 'bad_weather', 'withholding_tax_statement'])),
+        new OA\Parameter(name: 'topic', in: 'path', required: true, schema: new OA\Schema(type: 'string', enum: ['frontier_italy', 'frontier_tax_it', 'short_time_work', 'bad_weather', 'withholding_tax_statement'])),
         new OA\Parameter(name: 'year', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
     ], responses: [
         new OA\Response(response: 200, description: 'Parameters', content: new OA\JsonContent(ref: '#/components/schemas/ApiSuccessResponse')),

@@ -12,6 +12,8 @@ enum TransactionNature: string
     case GoodsInItaly = 'GOODS_IN_ITALY';
     case Regularization = 'REGULARIZATION';
     case SanMarino = 'SAN_MARINO';
+    case Splafonamento = 'SPLAFONAMENTO';
+    case SelfConsumption = 'SELF_CONSUMPTION';
 
     /**
      * @return list<string>

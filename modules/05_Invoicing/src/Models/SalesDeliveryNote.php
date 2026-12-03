@@ -11,10 +11,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Modules\CustomFields\Concerns\HasCustomFields;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
 use Modules\Inventory\Models\Warehouse;
 use Modules\Logistics\Concerns\HasAuditUsers;
 use Modules\Logistics\Enums\TransportReason;
 use Modules\Logistics\Models\DeliveryNoteInvoiceLink;
+use Modules\MultiBranch\Concerns\BelongsToBranch;
 use Modules\Platform\Localization\Infrastructure\Eloquent\FreezesDocumentLocale;
 
 /**
@@ -28,8 +31,10 @@ use Modules\Platform\Localization\Infrastructure\Eloquent\FreezesDocumentLocale;
  */
 class SalesDeliveryNote extends BaseEnterpriseModel
 {
+    use BelongsToBranch;
     use FreezesDocumentLocale;
     use HasAuditUsers;
+    use HasCustomFields;
 
     protected $table = 'delivery_notes';
 
@@ -111,5 +116,10 @@ class SalesDeliveryNote extends BaseEnterpriseModel
     public function isBillable(): bool
     {
         return $this->transport_reason_code !== TransportReason::OnApproval->value;
+    }
+
+    public function customFieldEntity(): CustomFieldEntity
+    {
+        return CustomFieldEntity::DeliveryNote;
     }
 }

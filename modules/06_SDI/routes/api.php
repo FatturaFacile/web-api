@@ -67,3 +67,7 @@ Route::post('api/v1/sdi/passive/import', SdiPassiveImportController::class)
 Route::post('api/v1/sdi/webhook', SdiWebhookController::class)
     ->middleware(['api', 'throttle:120,1'])
     ->name('sdi.webhook');
+
+Route::post('api/v1/italy/sdi-pec/test-connection', [SdiChannelController::class, 'testConnection'])
+    ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:system'])
+    ->name('sdi.channel.test-connection');

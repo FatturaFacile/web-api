@@ -94,7 +94,7 @@ final readonly class LeaveComportoAndCurtailmentService
             ->where('tenant_id', $tenantId)
             ->where('employee_id', $employee->id)
             ->where('leave_type', LeaveTypeCode::SickLeave_Malattia->value)
-            ->whereIn('status', [LeaveRequestStatus::APPROVED->value, LeaveRequestStatus::PENDING_APPROVAL->value])
+            ->whereIn('status', LeaveRequestStatus::activeValues())
             ->whereDate('end_date', '>=', $windowStart->format('Y-m-d'))
             ->get(['start_date', 'end_date', 'requested_days'])
             ->sum(static function (LeaveRequest $r) use ($windowStart): float {

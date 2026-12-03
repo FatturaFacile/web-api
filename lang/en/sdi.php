@@ -20,6 +20,8 @@ return [
         'notification_received' => 'Notification received',
         'channel_updated' => 'SDI channel updated',
         'poll_queued' => 'SDI channel read queued',
+        'connection_ok' => 'Certified mailbox connection verified',
+        'connection_failed' => 'Certified mailbox connection failed',
         'quarantine' => 'Inbound SDI messages in quarantine retrieved',
         'quarantine_retried' => 'Quarantined SDI message read again',
     ],
@@ -36,6 +38,8 @@ return [
     'provider_error' => 'The SDI provider :provider answered :status: :error',
     'pec_not_configured' => 'The certified mailbox of this company is not fully configured.',
     'pec_too_large' => 'SDI accepts certified messages up to 30 MB.',
+    'pec_smtp_unreachable' => 'The SMTP server could not be reached or refused the login.',
+    'pec_imap_unreachable' => 'The IMAP server could not be reached or refused the login.',
     'pec_send_failed' => 'The certified message could not be sent: :error',
     'bulk' => [
         'title' => 'SDI bulk transmission',

@@ -51,7 +51,7 @@ release dates in the past (`PastDueRelease`), zero-capacity work centres, forwar
 | Mod 051 inventory / safety stock | `StockQuant`, `StockReservation`, `MfgItem.safety_stock` | real |
 | Mod 044 / 046 procurement | open `purchase_order_items`; release creates a draft `PurchaseRequisition` | real |
 | Mod 064 production orders | open `MfgProductionOrder`; release uses `ProductionPlanningService::planOrder` | real |
-| Mod 062 MPS | `MasterScheduleGateway` reads `mps_lines(id, tenant_id, mfg_item_id, due_date, quantity)` **if the table exists**, otherwise the schedule is empty | **stub** — adapt the gateway when Mod 062 lands |
+| Mod 062 MPS | `MasterScheduleGateway` reads the released receipts `mps_lines(id, tenant_id, mfg_item_id, due_date, quantity)` written by `modules/97_MasterProductionSchedule` (freeze and release); the schedule is empty while the table does not exist | real |
 | In-transit stock | open lines of inventory transfer orders (`in_transit`, `partially_received`) | real |
 | Mod 031 customs lead time | per-item `customs_clearance_days` (default `config('mrp_planning.default_customs_days')`) and supplier country in `mrp_item_parameters` | parameters, no customs-module call |
 

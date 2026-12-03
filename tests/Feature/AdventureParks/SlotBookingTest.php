@@ -9,7 +9,7 @@ require_once __DIR__.'/AdventureParksSupport.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    apSetUp($this);
+    adventureParksSetUp($this);
 });
 
 it('refuses the booking that exceeds the stock of a size with slot_sold_out and frees the stock on a no-show', function (): void {

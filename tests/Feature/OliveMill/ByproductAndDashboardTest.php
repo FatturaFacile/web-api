@@ -93,18 +93,18 @@ test('the dashboard summarises the campaign', function (): void {
     $this->getJson(OM_API.'/mill-dashboard/stats')
         ->assertOk()
         ->assertJsonPath('data.campaign_year', 2027)
-        ->assertJsonPath('data.olives_milled_kg', 4000.0)
-        ->assertJsonPath('data.olives_milled_quintals', 40.0)
-        ->assertJsonPath('data.oil_produced_kg', 600.0)
-        ->assertJsonPath('data.average_yield_percent', 15.0)
+        ->assertJsonPath('data.olives_milled_kg', 4000)
+        ->assertJsonPath('data.olives_milled_quintals', 40)
+        ->assertJsonPath('data.oil_produced_kg', 600)
+        ->assertJsonPath('data.average_yield_percent', 15)
         ->assertJsonPath('data.cold_extraction_cycles', 1)
         ->assertJsonPath('data.deliveries_by_status.MILLED', 1)
         ->assertJsonPath('data.deliveries_by_status.IN_HOPPER', 1)
-        ->assertJsonPath('data.quality_breakdown.EVO', 600.0)
-        ->assertJsonPath('data.byproducts_produced.sansa_kg', 2400.0)
+        ->assertJsonPath('data.quality_breakdown.EVO', 600)
+        ->assertJsonPath('data.byproducts_produced.sansa_kg', 2400)
         ->assertJsonPath('data.hoppers.0.line', 'L2')
         ->assertJsonPath('data.sian.overdue', 0)
-        ->assertJsonPath('data.yield_trend.0.yield_percent', 15.0);
+        ->assertJsonPath('data.yield_trend.0.yield_percent', 15);
 });
 
 test('the dashboard counts the oil kept as molenda and the oil in the tanks by category', function (): void {
@@ -116,18 +116,18 @@ test('the dashboard counts the oil kept as molenda and the oil in the tanks by c
         'tariff_mode' => 'PER_QUINTAL_OLIVES', 'tariff_value' => 8, 'settlement_mode' => 'HYBRID_MOLENDA', 'molenda_percent' => 10, 'oil_price_per_kg' => 8, 'tank_id' => $tank->id,
     ])->assertCreated();
 
-    $stats = $this->getJson(OM_API.'/mill-dashboard/stats')->assertOk()->assertJsonPath('data.molenda_retained_kg', 60.0)->json('data');
+    $stats = $this->getJson(OM_API.'/mill-dashboard/stats')->assertOk()->assertJsonPath('data.molenda_retained_kg', 60)->json('data');
 
     $evo = collect($stats['oil_stock_by_category'])->firstWhere('category', 'EVO');
 
-    expect($evo['stock_kg'])->toBe(360.0)->and($evo['tanks'])->toBe(1);
+    expect($evo['stock_kg'])->toBe(360)->and($evo['tanks'])->toBe(1);
 });
 
 test('another campaign year has its own figures', function (): void {
     omSetUp($this);
     omCompletedCycle($this);
 
-    $this->getJson(OM_API.'/mill-dashboard/stats?campaign_year=2026')->assertOk()->assertJsonPath('data.olives_milled_kg', 0.0)->assertJsonPath('data.average_yield_percent', 0.0);
+    $this->getJson(OM_API.'/mill-dashboard/stats?campaign_year=2026')->assertOk()->assertJsonPath('data.olives_milled_kg', 0)->assertJsonPath('data.average_yield_percent', 0);
 });
 
 test('the reference lists the codes and the constants of the module', function (): void {
@@ -138,7 +138,7 @@ test('the reference lists the codes and the constants of the module', function (
         ->assertJsonPath('data.processing_modes.0', 'CONTO_TERZI')
         ->assertJsonPath('data.constants.density_kg_per_l', 0.916)
         ->assertJsonPath('data.constants.sian_deadline_days', 6)
-        ->assertJsonPath('data.constants.cold_extraction_max_c', 27.0)
+        ->assertJsonPath('data.constants.cold_extraction_max_c', 27)
         ->assertJsonPath('data.constants.sms_lead_minutes', 45)
         ->assertJsonCount(8, 'data.sian_causals');
 });

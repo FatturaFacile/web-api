@@ -8,6 +8,8 @@ use App\Http\Resources\Concerns\ExposesItalianFiscalFields;
 use App\Models\Invoice;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\CustomFields\Application\Services\CustomFieldPresenter;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
 
 /**
  * @mixin Invoice
@@ -22,6 +24,7 @@ class InvoiceResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            ...app(CustomFieldPresenter::class)->present(CustomFieldEntity::Invoice, $this->resource),
             'id' => $this->id,
             'tenant_id' => $this->tenant_id,
             'contact_id' => $this->contact_id,
@@ -61,6 +64,14 @@ class InvoiceResource extends JsonResource
             'is_deposit' => (bool) $this->is_deposit,
             'jurisdiction' => $this->jurisdiction,
             'split_payment' => (bool) $this->split_payment,
+            'pa_cig' => $this->pa_cig,
+            'pa_cup' => $this->pa_cup,
+            'pa_cig_exemption_reason' => $this->pa_cig_exemption_reason,
+            'pa_split_payment_exemption' => $this->pa_split_payment_exemption,
+            'pa_reference_block' => $this->pa_reference_block,
+            'pa_reference_id' => $this->pa_reference_id,
+            'pa_reference_date' => $this->pa_reference_date?->toDateString(),
+            'nso_order_id' => $this->nso_order_id,
             'reverse_charge' => (bool) $this->reverse_charge,
             'notes' => $this->notes,
             'free_trade_agreement_id' => $this->free_trade_agreement_id,

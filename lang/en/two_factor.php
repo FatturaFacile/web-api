@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 return [
     'messages' => [
+        'push_enabled' => 'Push approval enabled on this device.',
+        'push_disabled' => 'Push approval disabled.',
+        'push_pending' => 'Sign-ins waiting for approval.',
+        'push_answered' => 'Answer recorded.',
+        'push_requested' => 'We sent a notification to your phone: choose the number shown here.',
+        'push_status' => 'Request status.',
         'challenge_required' => 'Enter the code of your authenticator app to complete the sign-in.',
         'setup_started' => 'Scan the QR code with your authenticator app and confirm with the first code.',
         'enabled' => 'Two-factor authentication enabled. Store the recovery codes in a safe place.',
@@ -22,6 +28,12 @@ return [
         'sms_disabled' => 'SMS code verification disabled.',
     ],
     'errors' => [
+        'push_device_unknown_title' => 'Device not found',
+        'push_device_unknown_detail' => 'The device is not registered, was revoked or cannot receive push notifications.',
+        'push_request_unknown_title' => 'Invalid request',
+        'push_request_unknown_detail' => 'The request expired or was already answered.',
+        'push_wrong_number_title' => 'Wrong number',
+        'push_wrong_number_detail' => 'The number you chose does not match the one shown on the sign-in screen.',
         'challenge_invalid_title' => 'Sign-in expired',
         'challenge_invalid_detail' => 'The verification expired or is not valid. Sign in again with email and password.',
         'code_invalid_title' => 'Invalid code',
@@ -75,5 +87,9 @@ return [
             'validity' => 'The code is valid for :minutes minutes and can be used once.',
             'security' => 'If you did not try to sign in or change your security settings, ignore this email and change your password.',
         ],
+    ],
+    'push' => [
+        'title' => 'Approve the sign-in',
+        'body' => 'Someone is trying to sign in to your account. Open the app to approve or deny.',
     ],
 ];

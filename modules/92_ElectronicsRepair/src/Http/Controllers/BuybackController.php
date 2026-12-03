@@ -51,7 +51,7 @@ final class BuybackController extends Controller
     {
         $record = BuybackRecord::query()->findOrFail($id);
         Gate::authorize('view', $record);
-        $buyer = (string) ($tenants->getTenant()?->legal_name ?? $tenants->getTenant()?->name ?? '');
+        $buyer = (string) ($tenants->getTenant()->legal_name ?? $tenants->getTenant()->name ?? '');
         $locale = app()->getLocale();
 
         if ($request->query('format') === 'html') {

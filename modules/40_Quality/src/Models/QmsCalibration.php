@@ -26,10 +26,18 @@ use Illuminate\Support\Carbon;
  * @property string|null $performed_by
  * @property string|null $nonconformity_id
  * @property string|null $notes
+ * @property string|null $expanded_uncertainty
+ * @property string|null $coverage_factor
+ * @property string|null $reference_standard
+ * @property string|null $traceability_reference
+ * @property string|null $decision_rule
  */
 final class QmsCalibration extends BaseEnterpriseModel
 {
     public const array Results = ['pass', 'adjusted', 'out_of_tolerance'];
+
+    /** Conformity decision rules of ISO/IEC 17025 7.8.6: simple acceptance or guard band (uncertainty subtracted from the tolerance). */
+    public const array DecisionRules = ['simple_acceptance', 'guard_band'];
 
     protected $table = 'qms_calibrations';
 
@@ -40,6 +48,8 @@ final class QmsCalibration extends BaseEnterpriseModel
             'next_due_on' => 'date',
             'as_found_error' => 'decimal:5',
             'as_left_error' => 'decimal:5',
+            'expanded_uncertainty' => 'decimal:6',
+            'coverage_factor' => 'decimal:3',
         ];
     }
 

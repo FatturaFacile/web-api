@@ -70,7 +70,9 @@ function ebSetUp(object $test, string $role = 'accountant', bool $enable = true)
     $test->withHeader('X-Tenant-Id', $test->tenant->id);
     app(TenantContext::class)->setTenant($test->tenant);
 
-    $test->mock(DocumentPdfService::class, fn ($mock) => $mock->shouldReceive('render')->andReturn(new RenderedPdf('%PDF-1.4 courtesy', 'invoice.pdf')));
+    $pdf = Mockery::mock(DocumentPdfService::class);
+    $pdf->shouldReceive('render')->andReturn(new RenderedPdf('%PDF-1.4 courtesy', 'invoice.pdf'));
+    app()->instance(DocumentPdfService::class, $pdf);
 
     if ($enable) {
         $test->setting = ebSettings();

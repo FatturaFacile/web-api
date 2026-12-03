@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Modules\Inventory\Enums\PickingStrategy;
+use Modules\Inventory\Enums\ShelfLifeTrackingMode;
 use Modules\Inventory\Exceptions\StockRuleViolation;
 use Modules\Inventory\Models\StockItem;
 use Modules\Inventory\Models\StockQuant;
@@ -27,14 +28,15 @@ use Modules\Inventory\Support\Decimal;
 final class StockAllocationPlanner
 {
     /** Areas that hold stock which is not available to orders. */
-    public const array BLOCKED_ZONE_TYPES = ['quarantine', 'transit'];
+    public const array BLOCKED_ZONE_TYPES = ['quarantine', 'transit', 'scrap_expired'];
 
     /** Warehouses that hold stock which is not available to orders. */
     public const array NON_SHIPPING_WAREHOUSE_TYPES = ['quarantine', 'transit'];
 
     public function strategyFor(StockItem $item, Warehouse $warehouse): PickingStrategy
     {
-        return PickingStrategy::tryFrom((string) $item->picking_strategy)
+        return ShelfLifeTrackingMode::tryFrom((string) $item->shelf_life_tracking_mode)?->pickingStrategy()
+            ?? PickingStrategy::tryFrom((string) $item->picking_strategy)
             ?? PickingStrategy::tryFrom((string) $warehouse->picking_strategy)
             ?? PickingStrategy::Fifo;
     }
@@ -52,9 +54,9 @@ final class StockAllocationPlanner
      *
      * @return Collection<int, StockQuant>
      */
-    public function lockEligibleQuants(StockItem $item, Warehouse $warehouse, ?string $lotId = null, ?string $binId = null): Collection
+    public function lockEligibleQuants(StockItem $item, Warehouse $warehouse, ?string $lotId = null, ?string $binId = null, ?string $expiryFloor = null): Collection
     {
-        $orderedIds = $this->eligibleQuery($item, $warehouse, $lotId, $binId)->pluck('stock_quants.id')->map(static fn ($id): string => (string) $id)->all();
+        $orderedIds = $this->eligibleQuery($item, $warehouse, $lotId, $binId, $expiryFloor)->pluck('stock_quants.id')->map(static fn ($id): string => (string) $id)->all();
 
         if ($orderedIds === []) {
             return collect();
@@ -127,9 +129,9 @@ final class StockAllocationPlanner
      *
      * @return list<array{quant_id: string, warehouse_bin_id: string, lot_id: ?string, lot_number: ?string, expiration_date: ?string, quantity_available: string}>
      */
-    public function availability(StockItem $item, Warehouse $warehouse): array
+    public function availability(StockItem $item, Warehouse $warehouse, ?string $expiryFloor = null): array
     {
-        return $this->eligibleQuery($item, $warehouse)
+        return $this->eligibleQuery($item, $warehouse, null, null, $expiryFloor)
             ->addSelect(['l.lot_number as eligible_lot_number', 'l.expiration_date as eligible_expiration_date'])
             ->get()
             ->map(static fn (StockQuant $quant): array => [
@@ -154,8 +156,14 @@ final class StockAllocationPlanner
     /**
      * @return Builder<StockQuant>
      */
-    private function eligibleQuery(StockItem $item, Warehouse $warehouse, ?string $lotId = null, ?string $binId = null): Builder
+    private function eligibleQuery(StockItem $item, Warehouse $warehouse, ?string $lotId = null, ?string $binId = null, ?string $expiryFloor = null): Builder
     {
+        $floor = $this->earliestAcceptableExpiry($item);
+        if ($expiryFloor !== null && $expiryFloor > $floor) {
+            $floor = $expiryFloor;
+        }
+        $byBestBefore = (string) $item->expiry_basis === 'best_before_date';
+
         $query = StockQuant::query()
             ->select('stock_quants.*')
             ->join('warehouse_bins as b', 'b.id', '=', 'stock_quants.warehouse_bin_id')
@@ -168,15 +176,21 @@ final class StockAllocationPlanner
             ->where('b.is_locked', false)
             ->whereNotIn('z.zone_type', self::BLOCKED_ZONE_TYPES)
             ->whereColumn('stock_quants.quantity_on_hand', '>', 'stock_quants.quantity_reserved')
-            ->where(function (Builder|\Illuminate\Database\Query\Builder $lot) use ($item): void {
-                $lot->whereNull('stock_quants.lot_id')->orWhere(function ($usable) use ($item): void {
+            ->where(function (Builder|\Illuminate\Database\Query\Builder $lot) use ($floor, $byBestBefore): void {
+                $lot->whereNull('stock_quants.lot_id')->orWhere(function ($usable) use ($floor, $byBestBefore): void {
                     $usable->where('l.is_quarantined', false)
                         ->where(function ($status): void {
                             $status->whereNull('l.compliance_status')
                                 ->orWhere('l.compliance_status', 'released');
                         })
-                        ->where(function ($expiry) use ($item): void {
-                            $expiry->whereNull('l.expiration_date')->orWhereDate('l.expiration_date', '>=', $this->earliestAcceptableExpiry($item));
+                        ->where(function ($expiry) use ($floor, $byBestBefore): void {
+                            if ($byBestBefore) {
+                                $expiry->whereRaw('(COALESCE(l.best_before_date, l.expiration_date) IS NULL OR COALESCE(l.best_before_date, l.expiration_date) >= ?)', [$floor]);
+
+                                return;
+                            }
+
+                            $expiry->whereNull('l.expiration_date')->orWhereDate('l.expiration_date', '>=', $floor);
                         });
                 });
             });

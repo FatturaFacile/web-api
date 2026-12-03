@@ -31,6 +31,7 @@ final readonly class QualityKpiService
             'as_of' => $today->toDateString(),
             'open_nonconformities' => $this->openNonconformities($today),
             'capa' => $this->capa($today),
+            'effectiveness' => $this->effectiveness($today),
             'audits' => [
                 'planned' => QmsAudit::query()->where('status', 'planned')->count(),
                 'in_progress' => QmsAudit::query()->where('status', 'in_progress')->count(),
@@ -45,11 +46,19 @@ final readonly class QualityKpiService
     }
 
     /**
-     * @return array{total: int, by_age: array<string, int>, by_source: array<string, int>, by_severity: array<string, int>, oldest_days: int|null}
+     * @return array{total: int, by_age: array<string, int>, by_source: array<string, int>, by_severity: array<string, int>, by_status: array<string, int>, overdue: int, oldest_days: int|null}
      */
     private function openNonconformities(CarbonImmutable $today): array
     {
-        $open = QmsNonconformity::query()->whereIn('status', QmsNonconformity::OpenStatuses)->get(['id', 'source', 'severity', 'detected_at']);
+        $open = QmsNonconformity::query()->whereIn('status', QmsNonconformity::OpenStatuses)->get(['id', 'source', 'severity', 'detected_at', 'status', 'due_date']);
+        $byStatus = array_fill_keys(QmsNonconformity::OpenStatuses, 0);
+        $overdue = 0;
+        foreach ($open as $nonconformity) {
+            $byStatus[$nonconformity->status]++;
+            if ($nonconformity->due_date !== null && $nonconformity->due_date->toDateString() < $today->toDateString()) {
+                $overdue++;
+            }
+        }
 
         $byAge = array_fill_keys(array_keys(self::AgeBuckets), 0);
         $ages = [];
@@ -72,7 +81,41 @@ final readonly class QualityKpiService
             $bySeverity[$nonconformity->severity]++;
         }
 
-        return ['total' => $open->count(), 'by_age' => $byAge, 'by_source' => $bySource, 'by_severity' => $bySeverity, 'oldest_days' => $ages === [] ? null : max($ages)];
+        return ['total' => $open->count(), 'by_age' => $byAge, 'by_source' => $bySource, 'by_severity' => $bySeverity, 'by_status' => $byStatus, 'overdue' => $overdue, 'oldest_days' => $ages === [] ? null : max($ages)];
+    }
+
+    /**
+     * Delayed effectiveness checks of the completed actions: waiting, overdue and due in the next 30 days.
+     *
+     * @return array{pending: int, overdue: int, upcoming_30_days: int, unscheduled: int, not_effective: int, effective: int}
+     */
+    private function effectiveness(CarbonImmutable $today): array
+    {
+        $completed = QmsCapaAction::query()->where('status', 'completed')->get(['id', 'effectiveness_check_due_date']);
+        $horizon = $today->addDays(30)->toDateString();
+        $overdue = 0;
+        $upcoming = 0;
+        $unscheduled = 0;
+
+        foreach ($completed as $action) {
+            $due = $action->effectiveness_check_due_date?->toDateString();
+            if ($due === null) {
+                $unscheduled++;
+            } elseif ($due < $today->toDateString()) {
+                $overdue++;
+            } elseif ($due <= $horizon) {
+                $upcoming++;
+            }
+        }
+
+        return [
+            'pending' => $completed->count(),
+            'overdue' => $overdue,
+            'upcoming_30_days' => $upcoming,
+            'unscheduled' => $unscheduled,
+            'not_effective' => QmsCapaAction::query()->where('status', 'ineffective')->count(),
+            'effective' => QmsCapaAction::query()->where('status', 'verified')->count(),
+        ];
     }
 
     /**

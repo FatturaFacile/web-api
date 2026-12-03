@@ -143,7 +143,7 @@ final class EmployeeController extends Controller
     public function show(string $id): JsonResponse
     {
         $tenant = $this->tenantContext->getTenant();
-        $employee = Employee::where('tenant_id', $tenant->id)->findOrFail($id);
+        $employee = Employee::where('tenant_id', $tenant->id)->with(['emergencyContacts', 'residencePermits'])->findOrFail($id);
 
         return response()->json(['data' => new EmployeeResource($employee)]);
     }
@@ -174,7 +174,7 @@ final class EmployeeController extends Controller
         $employee = Employee::where('tenant_id', $tenant->id)->findOrFail($id);
 
         $employee->update($request->only([
-            'first_name', 'last_name', 'phone', 'personal_email', 'emergency_contact', 'metadata',
+            'first_name', 'last_name', 'phone', 'personal_email', 'emergency_contact', 'metadata', 'is_eu_eea_ch_citizen',
         ]));
 
         return response()->json(['data' => new EmployeeResource($employee->fresh())]);
@@ -356,7 +356,9 @@ final class EmployeeController extends Controller
             terminationDate: (string) $request->input('termination_date'),
             reason: (string) $request->input('reason'),
             startOffboarding: (bool) $request->input('start_offboarding', true),
-            offboardingTemplateId: $request->input('offboarding_template_id')
+            offboardingTemplateId: $request->input('offboarding_template_id'),
+            noticeGivenOn: $request->input('notice_given_on'),
+            terminatedBy: (string) $request->input('terminated_by', 'employer'),
         ), $actorId);
 
         return response()->json(['data' => new EmployeeResource($updated)]);

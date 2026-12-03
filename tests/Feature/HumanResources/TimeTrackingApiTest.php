@@ -26,13 +26,13 @@ beforeEach(function (): void {
     $this->tenant = Tenant::create(['name' => 'Rossi SA', 'legal_name' => 'Rossi SA', 'country' => 'CH', 'default_currency' => 'CHF']);
     $this->otherTenant = Tenant::create(['name' => 'Bianchi SA', 'legal_name' => 'Bianchi SA', 'country' => 'CH', 'default_currency' => 'CHF']);
 
-    $this->manager = ttMember($this->tenant, 'admin');
-    $this->employee = ttMember($this->tenant, 'member');
-    $this->colleague = ttMember($this->tenant, 'member');
-    $this->stranger = ttMember($this->otherTenant, 'member');
+    $this->manager = timeTrackingMember($this->tenant, 'admin');
+    $this->employee = timeTrackingMember($this->tenant, 'member');
+    $this->colleague = timeTrackingMember($this->tenant, 'member');
+    $this->stranger = timeTrackingMember($this->otherTenant, 'member');
 });
 
-function ttMember(Tenant $tenant, string $role): User
+function timeTrackingMember(Tenant $tenant, string $role): User
 {
     $user = User::create([
         'name' => ucfirst($role).' '.Str::random(4),
@@ -431,7 +431,7 @@ test('the history shows employees their own entries and managers all of them, co
     ttApi($this->manager)->patchJson("/api/v1/hr/time/events/{$otherEvent->id}", ['note' => 'b', 'reason' => 'Secondo'])->assertOk();
 
     $strangerEvent = ttEvent($this->stranger, '2026-11-02 08:00:00', tenant: $this->otherTenant);
-    $strangerManager = ttMember($this->otherTenant, 'owner');
+    $strangerManager = timeTrackingMember($this->otherTenant, 'owner');
     ttApi($strangerManager, $this->otherTenant)->patchJson("/api/v1/hr/time/events/{$strangerEvent->id}", ['note' => 'c', 'reason' => 'Terzo'])->assertOk();
 
     ttApi($this->employee)->getJson('/api/v1/hr/time/audit')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.reason', 'Primo');
@@ -486,7 +486,7 @@ test('profile values are validated', function (): void {
 });
 
 test('the owner of the tenant has the same rights as an admin', function (): void {
-    $owner = ttMember($this->tenant, 'owner');
+    $owner = timeTrackingMember($this->tenant, 'owner');
     $event = ttEvent($this->employee, '2026-11-02 08:00:00');
 
     ttApi($owner)->getJson("/api/v1/hr/time/events?employee_id={$this->employee->id}")->assertOk();
@@ -494,7 +494,7 @@ test('the owner of the tenant has the same rights as an admin', function (): voi
 });
 
 test('other roles have no access to the data of others', function (): void {
-    $accountant = ttMember($this->tenant, 'accountant');
+    $accountant = timeTrackingMember($this->tenant, 'accountant');
 
     ttApi($accountant)->getJson("/api/v1/hr/time/events?employee_id={$this->employee->id}")->assertForbidden();
 });

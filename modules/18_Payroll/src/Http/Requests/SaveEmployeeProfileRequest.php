@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Payroll\Http\Requests;
 
+use App\Services\SwissQrBill\QrBillGeneratorService;
 use App\Services\Tenancy\TenantContext;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Modules\Payroll\Services\Frontier\FrontierRegime;
@@ -27,6 +29,12 @@ final class SaveEmployeeProfileRequest extends FormRequest
         return [
             'social_security_number' => ['sometimes', 'nullable', 'string', 'max:30', Rule::when($isSwiss, 'regex:/^756\.?\d{4}\.?\d{4}\.?\d{2}$/')],
             'iban' => ['sometimes', 'nullable', 'string', 'max:34'],
+            // Hard validation only for the new field: a QR-IBAN has a valid checksum and an IID from 30000 to 31999.
+            'qr_iban' => ['sometimes', 'nullable', 'string', 'max:34', static function (string $attribute, mixed $value, Closure $fail): void {
+                if (is_string($value) && $value !== '' && ! app(QrBillGeneratorService::class)->isValidQrIban($value)) {
+                    $fail(__('hcm_master_data.payroll.qr_iban_invalid'));
+                }
+            }],
             'street' => ['sometimes', 'nullable', 'string', 'max:255'],
             'house_number' => ['sometimes', 'nullable', 'string', 'max:20'],
             'postal_code' => ['sometimes', 'nullable', 'string', 'max:20'],

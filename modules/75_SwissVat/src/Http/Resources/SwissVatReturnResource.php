@@ -30,6 +30,7 @@ final class SwissVatReturnResource extends JsonResource
             'consideration_basis' => $this->consideration_basis,
             'currency' => $this->currency,
             'status' => $this->status,
+            'declaration_form' => $this->afc_boxes['form'] ?? null,
             'box_200_total_turnover' => (string) $this->box_200_total_turnover,
             'box_289_total_deductions' => (string) $this->box_289_total_deductions,
             'box_299_taxable_turnover' => (string) $this->box_299_taxable_turnover,

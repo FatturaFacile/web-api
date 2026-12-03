@@ -29,7 +29,7 @@ final class WipeLogResource extends JsonResource
             'had_pattern' => $this->had_pattern,
             'proof_hash' => $this->proof_hash,
             'actor_id' => $this->actor_id,
-            'occurred_at' => $this->occurred_at?->toIso8601String(),
+            'occurred_at' => $this->occurred_at->toIso8601String(),
         ];
     }
 }

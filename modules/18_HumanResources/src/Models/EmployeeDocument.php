@@ -57,6 +57,8 @@ final class EmployeeDocument extends BaseEnterpriseModel
             'contains_health_data' => 'boolean',
             'visible_to_employee' => 'boolean',
             'size_bytes' => 'integer',
+            'version' => 'integer',
+            'is_current' => 'boolean',
             'metadata' => 'array',
         ];
     }

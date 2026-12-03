@@ -9,5 +9,5 @@ namespace Modules\SwissEbill\Application\Commands;
  */
 final readonly class TestEbillConnectionCommand
 {
-    public function __construct(public ?string $userId = null) {}
+    public function __construct(public ?string $userId = null, public ?string $issuerId = null) {}
 }

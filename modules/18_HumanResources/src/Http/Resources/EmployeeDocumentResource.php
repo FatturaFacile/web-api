@@ -38,6 +38,12 @@ final class EmployeeDocumentResource extends JsonResource
             'is_confidential' => (bool) $document->is_confidential,
             'visible_to_employee' => (bool) $document->visible_to_employee,
             'status' => $document->status,
+            'version' => $document->version,
+            'version_group_id' => $document->version_group_id ?? $document->id,
+            'supersedes_id' => $document->supersedes_id,
+            'is_current' => (bool) $document->is_current,
+            'checksum_sha256' => $document->checksum_sha256,
+            'uploaded_by' => $document->uploaded_by,
             'created_at' => $document->created_at?->toIso8601String(),
         ];
     }

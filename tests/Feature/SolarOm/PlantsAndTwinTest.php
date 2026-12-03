@@ -47,7 +47,7 @@ it('registers a plant with the contract defaults of the O&M service', function (
         ->assertJsonPath('data.plant_type', 'utility_scale')
         ->assertJsonPath('data.guaranteed_availability_percent', 98.5)
         ->assertJsonPath('data.irradiance_threshold_wm2', 50)
-        ->assertJsonPath('data.design_pr_percent', 82.0);
+        ->assertJsonPath('data.design_pr_percent', 82);
 });
 
 it('refuses a duplicate plant code, an unknown country and a negative power', function (): void {
@@ -61,7 +61,7 @@ it('refuses a duplicate plant code, an unknown country and a negative power', fu
 it('updates and deletes a plant', function (): void {
     $plant = soPlant($this);
 
-    $this->putJson(SO_API.'/plants/'.$plant->id, ['guaranteed_availability_percent' => 99, 'name' => 'Parco Alfa 2'])->assertOk()->assertJsonPath('data.guaranteed_availability_percent', 99.0)->assertJsonPath('data.name', 'Parco Alfa 2');
+    $this->putJson(SO_API.'/plants/'.$plant->id, ['guaranteed_availability_percent' => 99, 'name' => 'Parco Alfa 2'])->assertOk()->assertJsonPath('data.guaranteed_availability_percent', 99)->assertJsonPath('data.name', 'Parco Alfa 2');
     $this->deleteJson(SO_API.'/plants/'.$plant->id)->assertOk();
     $this->getJson(SO_API.'/plants/'.$plant->id)->assertNotFound();
 });
@@ -145,7 +145,7 @@ it('shows the portfolio control room with the plants below their SLA guarantee',
     $portfolio = $this->getJson(SO_API.'/portfolio')->assertOk()->json('data');
 
     expect($portfolio['kpis']['plants'])->toBe(2)
-        ->and($portfolio['kpis']['managed_mwp'])->toBe(2.0)
+        ->and($portfolio['kpis']['managed_mwp'])->toEqual(2.0)
         ->and($portfolio['kpis']['plants_below_sla'])->toBe(1)
         ->and(collect($portfolio['plants'])->firstWhere('code', 'GOOD')['sla_status'])->toBe('ok')
         ->and(collect($portfolio['plants'])->firstWhere('code', 'BAD')['sla_status'])->toBe('below')

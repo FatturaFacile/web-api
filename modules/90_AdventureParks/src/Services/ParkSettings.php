@@ -14,27 +14,27 @@ final class ParkSettings
 {
     public function bufferMinutes(): int
     {
-        return $this->row()?->buffer_minutes ?? (int) config('adventure_parks.buffer_minutes', 15);
+        return $this->row()->buffer_minutes ?? (int) config('adventure_parks.buffer_minutes', 15);
     }
 
     public function teacherFreeRatio(): int
     {
-        return max(1, $this->row()?->teacher_free_ratio ?? (int) config('adventure_parks.teacher_free_ratio', 15));
+        return max(1, $this->row()->teacher_free_ratio ?? (int) config('adventure_parks.teacher_free_ratio', 15));
     }
 
     public function teacherFreePerDisabled(): int
     {
-        return $this->row()?->teacher_free_per_disabled ?? (int) config('adventure_parks.teacher_free_per_disabled', 1);
+        return $this->row()->teacher_free_per_disabled ?? (int) config('adventure_parks.teacher_free_per_disabled', 1);
     }
 
     public function picnicCapacity(): int
     {
-        return $this->row()?->picnic_capacity ?? (int) config('adventure_parks.picnic_capacity', 60);
+        return $this->row()->picnic_capacity ?? (int) config('adventure_parks.picnic_capacity', 60);
     }
 
     public function waiverVersionId(): string
     {
-        return $this->row()?->waiver_version_id ?? (string) config('adventure_parks.waiver_version_id', 'v1');
+        return $this->row()->waiver_version_id ?? (string) config('adventure_parks.waiver_version_id', 'v1');
     }
 
     /**
@@ -45,7 +45,7 @@ final class ParkSettings
         $palette = $this->row()?->wristband_palette;
 
         if (is_array($palette) && $palette !== []) {
-            return array_values(array_map('strval', $palette));
+            return $palette;
         }
 
         /** @var list<string> $default */

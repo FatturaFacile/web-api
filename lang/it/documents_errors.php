@@ -32,4 +32,18 @@ return [
     'ocr' => [
         'unsupported' => 'Nessun motore OCR supporta questo formato.',
     ],
+    'quota' => [
+        'exceeded' => 'Il caveau di questa azienda è pieno: :required byte non entrano nella quota di :quota byte (:used byte usati).',
+    ],
+    'version' => [
+        'already_current' => 'Questa versione è già il contenuto attuale del documento.',
+        'restored_comment' => 'Ripristinata dalla versione :version.',
+        'locked' => 'Questa versione porta una firma elettronica ed è bloccata.',
+    ],
+    'capture' => [
+        'default_title' => 'Ricevuta :date',
+    ],
+    'dossier' => [
+        'record_not_found' => 'Il record di questo fascicolo non esiste.',
+    ],
 ];

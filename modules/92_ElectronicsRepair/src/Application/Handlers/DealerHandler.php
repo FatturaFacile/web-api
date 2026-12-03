@@ -28,6 +28,7 @@ final class DealerHandler
     {
         $account = $id === null ? new DealerAccount : DealerAccount::query()->findOrFail($id);
         $account->fill(array_intersect_key($data, array_flip(['contact_id', 'name', 'vat_number', 'email', 'phone', 'price_tier', 'discount_percent', 'currency', 'is_active', 'notes'])))->save();
+        $account->refresh();
 
         return $account;
     }

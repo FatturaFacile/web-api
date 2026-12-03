@@ -80,7 +80,7 @@ final readonly class HistoryBackfiller
                     $this->append($tenantId, $id, 'InvoiceIssued', Instant::startOfDay($date), [
                         'document_id' => $id,
                         'document_number' => (string) $invoice->invoice_number,
-                        'partner_id' => (string) $invoice->customer_id,
+                        'partner_id' => (string) $invoice->contact_id,
                         'partner_type' => 'customer',
                         'issue_date' => $date,
                         'due_date' => $invoice->due_date !== null ? substr((string) $invoice->due_date, 0, 10) : null,
@@ -93,7 +93,7 @@ final readonly class HistoryBackfiller
                         // The payment date was not kept as an event: the books learn it now.
                         $this->append($tenantId, $id, 'PaymentReconciled', Instant::now()->startOfDay(), [
                             'document_id' => $id,
-                            'partner_id' => (string) $invoice->customer_id,
+                            'partner_id' => (string) $invoice->contact_id,
                             'partner_type' => 'customer',
                             'paid_amount' => Amount::of($invoice->total_paid),
                             'paid_at' => Instant::now()->toDateString(),

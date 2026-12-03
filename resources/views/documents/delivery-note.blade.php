@@ -22,6 +22,7 @@
     </table>
 
     @include('documents.partials.lines', ['showDiscount' => false])
+    @includeIf('dangerous-goods::partials.delivery-note-adr', ['adr' => $adr ?? null])
     @include('documents.partials.totals')
 
     @if ($notes)

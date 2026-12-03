@@ -46,6 +46,8 @@ final class SaveOvertimeRuleRequest extends FormRequest
             'valid_to' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after_or_equal:valid_from'],
             'is_active' => ['sometimes', 'boolean'],
             'source_reference' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'time_bank_eligible' => ['sometimes', 'boolean'],
+            'time_bank_credit_percent' => ['sometimes', 'decimal:0,2', 'min:0', 'max:500'],
         ];
     }
 }

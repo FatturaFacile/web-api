@@ -71,7 +71,7 @@ final class VariantMatrixHandler
                 }
             }
 
-            return ['created' => $created, 'existing' => $existing, 'variants' => new Collection($touched)];
+            return ['created' => $created, 'existing' => $existing, 'variants' => (new Collection($touched))->load(['colorway', 'caliber'])];
         });
     }
 

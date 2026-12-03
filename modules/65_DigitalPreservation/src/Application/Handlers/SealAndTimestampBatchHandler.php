@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\DigitalPreservation\Application\Commands\SealAndTimestampBatchCommand;
 use Modules\DigitalPreservation\Domain\Enums\AuditAction;
 use Modules\DigitalPreservation\Domain\Enums\BatchStatus;
+use Modules\DigitalPreservation\Domain\Enums\JurisdictionMode;
 use Modules\DigitalPreservation\Domain\Events\PreservationBatchSealed;
 use Modules\DigitalPreservation\Domain\Exceptions\PreservationException;
 use Modules\DigitalPreservation\Infrastructure\Models\PreservationBatch;
@@ -17,6 +18,7 @@ use Modules\DigitalPreservation\Infrastructure\Services\MerkleTreeHasher;
 use Modules\DigitalPreservation\Infrastructure\Services\PdaArchiveBuilder;
 use Modules\DigitalPreservation\Infrastructure\Services\PreservationAuditLogger;
 use Modules\DigitalPreservation\Infrastructure\Services\PreservationConfigurationResolver;
+use Modules\DigitalPreservation\Infrastructure\Services\PreservationEvidenceHasher;
 use Modules\DigitalPreservation\Infrastructure\Services\PreservationVault;
 use Modules\DigitalPreservation\Infrastructure\Services\Rfc3161TimestampService;
 
@@ -35,6 +37,8 @@ final readonly class SealAndTimestampBatchHandler
         private PreservationVault $vault,
         private PreservationAuditLogger $audit,
         private PreservationConfigurationResolver $configurations,
+        private SwissProcedureDossierHandler $dossiers,
+        private PreservationEvidenceHasher $evidence,
     ) {}
 
     /**
@@ -63,6 +67,11 @@ final readonly class SealAndTimestampBatchHandler
             throw new PreservationException('An empty batch cannot be sealed.');
         }
 
+        // GeBüV: the procedure documentation must be in force before Swiss records are sealed (a dual batch is only reported).
+        if ($batch->jurisdiction === JurisdictionMode::Ch && $this->dossiers->active() === null) {
+            throw new PreservationException('A Swiss (GeBüV) batch can only be sealed while an approved procedure documentation dossier is in force.');
+        }
+
         $configuration = $this->configurations->current();
         $sealedAt = now()->startOfSecond();
         $previous = PreservationBatch::where('id', '!=', $batch->id)->whereNotNull('pdv_sha256')->orderByDesc('sealed_at')->orderByDesc('created_at')->first();
@@ -83,6 +92,7 @@ final readonly class SealAndTimestampBatchHandler
             $batch->status = BatchStatus::Sealed;
             $batch->sealed_by = $actorId ?? auth()->id();
             $batch->sealed_at = $sealedAt;
+            $batch->evidence_sha256 = $this->evidence->hash($batch);
             $batch->save();
         });
 

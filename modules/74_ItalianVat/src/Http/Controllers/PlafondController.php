@@ -9,9 +9,12 @@ use App\Http\Responses\ApiResponse;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Modules\ItalianVat\Http\Controllers\Concerns\ResolvesItalianVatContext;
+use Modules\ItalianVat\Http\Requests\HabitualExporterPlafondRequest;
 use Modules\ItalianVat\Http\Requests\PlafondCheckRequest;
 use Modules\ItalianVat\Http\Requests\PlafondMonitorRequest;
 use Modules\ItalianVat\Http\Requests\RevokeDeclarationRequest;
+use Modules\ItalianVat\Http\Resources\HabitualExporterPlafondResource;
+use Modules\ItalianVat\Services\HabitualExporterPlafondService;
 use Modules\ItalianVat\Services\PlafondGuardService;
 use OpenApi\Attributes as OA;
 
@@ -23,7 +26,34 @@ final class PlafondController extends Controller
     use ApiResponse;
     use ResolvesItalianVatContext;
 
-    public function __construct(private readonly PlafondGuardService $guard) {}
+    public function __construct(
+        private readonly PlafondGuardService $guard,
+        private readonly HabitualExporterPlafondService $exporter,
+    ) {}
+
+    #[OA\Get(path: '/api/v1/italian-vat/plafond/exporter', operationId: 'showItalianVatHabitualExporterPlafond', summary: 'Plafond of the company as a habitual exporter', description: 'Computes the plafond from the export turnover of the sales register, in fixed calendar year mode (turnover of the previous year) or mobile twelve months mode, with the purchases without VAT already made and the splafonamento excess. Nothing is saved or raised.', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Italian VAT'], parameters: [new OA\Parameter(name: 'mode', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['calendar_year', 'mobile_12_months'])), new OA\Parameter(name: 'as_of', in: 'query', required: false, schema: new OA\Schema(type: 'string', format: 'date'))], responses: [new OA\Response(response: 200, description: 'Plafond, used, residual and excess')])]
+    public function exporter(HabitualExporterPlafondRequest $request): JsonResponse
+    {
+        return $this->successResponse((new HabitualExporterPlafondResource($this->exporter->assess($this->tenantId(), $this->modeOf($request), $this->asOfOf($request))))->resolve($request));
+    }
+
+    #[OA\Post(path: '/api/v1/italian-vat/plafond/exporter/evaluate', operationId: 'evaluateItalianVatHabitualExporterPlafond', summary: 'Evaluate the plafond and raise the splafonamento alert', description: 'Same computation as the read endpoint; when the purchases without VAT exceed the plafond it raises the splafonamento event: an alert to the accountants and the draft of the TD21 self-invoice for the excess, once per period.', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Italian VAT'], responses: [new OA\Response(response: 200, description: 'The assessment; the event is raised when it is exceeded')])]
+    public function evaluateExporter(HabitualExporterPlafondRequest $request): JsonResponse
+    {
+        return $this->successResponse((new HabitualExporterPlafondResource($this->exporter->evaluate($this->tenantId(), $this->modeOf($request), $this->asOfOf($request))))->resolve($request));
+    }
+
+    private function modeOf(HabitualExporterPlafondRequest $request): string
+    {
+        return (string) ($request->validated('mode') ?? HabitualExporterPlafondService::CALENDAR_YEAR);
+    }
+
+    private function asOfOf(HabitualExporterPlafondRequest $request): CarbonImmutable
+    {
+        $asOf = $request->validated('as_of');
+
+        return $asOf === null ? CarbonImmutable::today() : CarbonImmutable::parse((string) $asOf);
+    }
 
     #[OA\Post(path: '/api/v1/italian-vat/plafond/check', operationId: 'checkItalianVatPlafond', summary: 'Check a sale without VAT against the plafond', description: 'Tells, before an order or an invoice is issued, whether a declaration of intent of the customer is valid on the date, not revoked and has the plafond left. Nothing is consumed: the plafond is consumed when the invoice is issued.', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Italian VAT'], responses: [new OA\Response(response: 200, description: 'The assessment, with the reason when the sale is not covered')])]
     public function check(PlafondCheckRequest $request): JsonResponse

@@ -7,6 +7,7 @@ namespace Modules\HumanResources\Models;
 use Carbon\CarbonImmutable;
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Modules\HumanResources\Casts\UtcInstant;
+use Modules\HumanResources\Enums\WorkLocation;
 use Modules\HumanResources\Models\Concerns\ProtectsTimeRecord;
 use Modules\HumanResources\Services\TimeTracking\SwissWorkingTimeRules;
 
@@ -16,6 +17,8 @@ use Modules\HumanResources\Services\TimeTracking\SwissWorkingTimeRules;
  *
  * @property CarbonImmutable|null $start_time
  * @property CarbonImmutable|null $end_time
+ * @property WorkLocation|null $work_location
+ * @property string|null $work_location_note
  */
 final class TimeDailyRecord extends BaseEnterpriseModel
 {
@@ -31,13 +34,14 @@ final class TimeDailyRecord extends BaseEnterpriseModel
             'start_time' => UtcInstant::class,
             'end_time' => UtcInstant::class,
             'qualifying_break_minutes' => 'integer',
+            'work_location' => WorkLocation::class,
         ];
     }
 
     /**
      * The values kept in the history of the changes.
      *
-     * @return array{work_date: string, worked_minutes: int, start_time: string|null, end_time: string|null, note: string|null}
+     * @return array<string, mixed>
      */
     public function auditValues(): array
     {
@@ -47,6 +51,7 @@ final class TimeDailyRecord extends BaseEnterpriseModel
             'start_time' => $this->start_time === null ? null : SwissWorkingTimeRules::toLocal($this->start_time)->toIso8601String(),
             'end_time' => $this->end_time === null ? null : SwissWorkingTimeRules::toLocal($this->end_time)->toIso8601String(),
             'note' => $this->note,
+            ...($this->work_location === null ? [] : ['work_location' => $this->work_location->value, 'work_location_note' => $this->work_location_note]),
         ];
     }
 }

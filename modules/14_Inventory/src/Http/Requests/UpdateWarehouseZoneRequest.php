@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
  */
 final class UpdateWarehouseZoneRequest extends FormRequest
 {
-    public const array ZONE_TYPES = ['receiving', 'storage', 'picking', 'packing', 'shipping', 'quarantine', 'transit'];
+    public const array ZONE_TYPES = ['receiving', 'storage', 'picking', 'packing', 'shipping', 'quarantine', 'scrap_expired', 'transit'];
 
     public function authorize(): bool
     {

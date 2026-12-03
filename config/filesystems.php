@@ -63,6 +63,13 @@ return [
             'report' => false,
         ],
 
+        // Encrypting vault of the document management module: wraps `dms.vault.inner_disk` (default: the private disk).
+        'dms_vault' => [
+            'driver' => 'dms-vault',
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

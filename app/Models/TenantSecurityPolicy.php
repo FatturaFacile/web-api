@@ -31,6 +31,11 @@ use Illuminate\Database\Eloquent\Model;
  * @property bool $lockout_backoff
  * @property int $lockout_max_minutes
  * @property bool $password_check_breached
+ * @property list<string>|null $allowed_mfa_methods
+ * @property int $mfa_grace_period_hours
+ * @property int|null $session_absolute_timeout_hours
+ * @property list<string>|null $allowed_countries_iso
+ * @property list<string>|null $allowed_ip_cidrs
  */
 class TenantSecurityPolicy extends Model
 {
@@ -57,6 +62,11 @@ class TenantSecurityPolicy extends Model
             'lockout_backoff' => 'boolean',
             'lockout_max_minutes' => 'integer',
             'password_check_breached' => 'boolean',
+            'allowed_mfa_methods' => 'array',
+            'mfa_grace_period_hours' => 'integer',
+            'session_absolute_timeout_hours' => 'integer',
+            'allowed_countries_iso' => 'array',
+            'allowed_ip_cidrs' => 'array',
         ];
     }
 }

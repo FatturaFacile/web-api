@@ -11,6 +11,8 @@ final readonly class TerminateEmployeeDTO
         public string $terminationDate,
         public string $reason,
         public bool $startOffboarding = true,
-        public ?string $offboardingTemplateId = null
+        public ?string $offboardingTemplateId = null,
+        public ?string $noticeGivenOn = null,
+        public string $terminatedBy = 'employer',
     ) {}
 }

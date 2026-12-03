@@ -10,12 +10,12 @@ use App\Models\User;
 use App\Services\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Modules\GeneralLedger\Actions\OpenFiscalYearAction;
 use Modules\GeneralLedger\Models\ChartOfAccount;
 use Modules\GeneralLedger\Models\JournalEntry;
+use Modules\GeneralLedger\Services\LedgerSettingsService;
 use Modules\Treasury\Currency\Application\Handlers\ReverseFxRevaluationHandler;
 use Modules\Treasury\Currency\Infrastructure\Jobs\ReverseRevaluationsJob;
 use Modules\Treasury\Currency\Infrastructure\Persistence\CurrencyFxRevaluation;
@@ -344,7 +344,7 @@ test('only finance simulates, posts and reverses', function (): void {
 test('when the company requires four-eyes approval, whoever simulated the revaluation cannot post it', function (): void {
     fxrInvoice($this);
     $this->travelTo(CarbonImmutable::parse('2026-06-30 10:00:00'));
-    DB::table('gl_ledger_settings')->where('tenant_id', $this->tenant->id)->update(['manual_journal_approval_required' => true]);
+    app(LedgerSettingsService::class)->update((string) $this->tenant->id, ['manual_journal_approval_required' => true]);
     $draft = fxrSimulate($this);
 
     $this->postJson('/api/v1/accounting/fx-revaluations/'.$draft['id'].'/post', [], ['Idempotency-Key' => 'fx-post-0001'])->assertForbidden();

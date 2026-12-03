@@ -13,11 +13,13 @@ use App\Models\SsoIdentity;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Auth\RegistrationAudit;
+use App\Services\Auth\Security\ConditionalAccess;
 use App\Services\Auth\Security\TenantSecurityPolicies;
 use App\Services\Auth\Sso\SsoConnection;
 use App\Services\Auth\TwoFactorAuthentication;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
@@ -52,6 +54,11 @@ class SecurityPolicyController extends Controller
         'session.max_concurrent_sessions' => 'max_concurrent_sessions',
         'two_factor.roles' => 'two_factor_roles',
         'sso_only' => 'sso_only',
+        'two_factor.allowed_methods' => 'allowed_mfa_methods',
+        'two_factor.grace_period_hours' => 'mfa_grace_period_hours',
+        'session.absolute_timeout_hours' => 'session_absolute_timeout_hours',
+        'conditional_access.allowed_countries' => 'allowed_countries_iso',
+        'conditional_access.allowed_ips' => 'allowed_ip_cidrs',
     ];
 
     public function __construct(
@@ -59,6 +66,7 @@ class SecurityPolicyController extends Controller
         private readonly TenantSecurityPolicies $policies,
         private readonly TwoFactorAuthentication $twoFactor,
         private readonly RegistrationAudit $audit,
+        private readonly ConditionalAccess $conditionalAccess,
     ) {}
 
     #[OA\Get(
@@ -141,6 +149,15 @@ class SecurityPolicyController extends Controller
             );
         }
 
+        if (! $admin->is_platform_admin && $this->locksAdminOut($request, $tenant, $attributes)) {
+            return $this->problemDetailsResponse(
+                title: __('enterprise_auth.errors.conditional_access_self_lockout_title'),
+                detail: __('enterprise_auth.errors.conditional_access_self_lockout_detail'),
+                status: Response::HTTP_CONFLICT,
+                type: AuthProblem::ConditionalAccessDenied->value,
+            );
+        }
+
         $this->policies->save($tenantId, $attributes);
 
         if ($mode !== null) {
@@ -153,6 +170,24 @@ class SecurityPolicyController extends Controller
             data: SecurityPolicyResource::make($this->policies->describe(Tenant::query()->findOrFail($tenantId))),
             message: __('enterprise_auth.messages.policy_updated'),
         );
+    }
+
+    /**
+     * Whether the IP and country lists about to be saved would deny the request of the administrator who saves them.
+     *
+     * @param  array<string, mixed>  $attributes  columns about to be written
+     */
+    private function locksAdminOut(Request $request, Tenant $tenant, array $attributes): bool
+    {
+        if (! array_key_exists('allowed_ip_cidrs', $attributes) && ! array_key_exists('allowed_countries_iso', $attributes)) {
+            return false;
+        }
+
+        $current = $this->policies->forTenant($tenant);
+        $cidrs = array_key_exists('allowed_ip_cidrs', $attributes) ? (array) $attributes['allowed_ip_cidrs'] : $current->allowedIpCidrs;
+        $countries = array_key_exists('allowed_countries_iso', $attributes) ? (array) $attributes['allowed_countries_iso'] : $current->allowedCountriesIso;
+
+        return ! $this->conditionalAccess->evaluateLists(array_values(array_map('strval', $cidrs)), array_values(array_map('strval', $countries)), $request)->allowed;
     }
 
     /**

@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Modules\Procurement\Models\PurchaseOrder;
 use Modules\Procurement\Models\Supplier;
+use Modules\Workflow\Actions\SeedApprovalEngineDefaultsAction;
 use Modules\Workflow\Actions\SeedDefaultWorkflowDefinitionsAction;
 use Modules\Workflow\Models\WorkflowDefinition;
 use Modules\Workflow\Services\WorkflowGraphValidator;
@@ -146,7 +147,7 @@ test('the default definitions cover the workflow codes used by the modules, are 
     $this->artisan('workflows:seed-defaults', ['--tenant' => $this->tenant->id])->assertSuccessful();
     expect(WorkflowDefinition::query()->where('tenant_id', $this->tenant->id)->count())->toBe(count(SeedDefaultWorkflowDefinitionsAction::Defaults));
 
-    // Every literal workflow code started in modules/ has a default.
+    // Every literal workflow code started in modules/ has a default; the expense report one is seeded with its matrix by the approval engine defaults.
     $codes = [];
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path('modules'), FilesystemIterator::SKIP_DOTS)) as $file) {
         if ($file->getExtension() === 'php' && preg_match_all("/workflowCode:\s*'([A-Z_]+)'|WorkflowCode = '([A-Z_]+)'|WORKFLOW_CODE = '([A-Z_]+)'/", (string) file_get_contents($file->getPathname()), $matches)) {
@@ -154,5 +155,5 @@ test('the default definitions cover the workflow codes used by the modules, are 
         }
     }
 
-    expect(array_values(array_diff(array_unique($codes), array_keys(SeedDefaultWorkflowDefinitionsAction::Defaults))))->toBe([]);
+    expect(array_values(array_diff(array_unique($codes), array_keys(SeedDefaultWorkflowDefinitionsAction::Defaults), [SeedApprovalEngineDefaultsAction::ExpenseWorkflowCode])))->toBe([]);
 });

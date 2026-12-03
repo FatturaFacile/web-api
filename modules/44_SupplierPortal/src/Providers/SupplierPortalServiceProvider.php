@@ -22,6 +22,13 @@ use Modules\SupplierPortal\Policies\SupplierPortalPolicy;
  */
 final class SupplierPortalServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        foreach ([QualificationServiceProvider::class, OrderCollaborationServiceProvider::class, VendorRatingServiceProvider::class, SelfBillingServiceProvider::class] as $provider) {
+            $this->app->register($provider);
+        }
+    }
+
     /**
      * Bootstrap the module.
      */

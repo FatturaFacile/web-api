@@ -60,7 +60,7 @@ final readonly class ManufacturingAccountingService
      *
      * @var array<string, string>
      */
-    private const array WipTypes = ['ISS' => 'material', 'CNF' => 'conversion', 'SUB' => 'subcontract', 'RCP' => 'output', 'VAR' => 'variance'];
+    private const array WipTypes = ['ISS' => 'material', 'CNF' => 'conversion', 'SUB' => 'subcontract', 'RCP' => 'output', 'VAR' => 'variance', 'MCH' => 'conversion', 'BYP' => 'output', 'ACT' => 'output'];
 
     public function __construct(
         private DoubleEntryPostingServiceInterface $postingService,
@@ -113,6 +113,36 @@ final readonly class ManufacturingAccountingService
     public function postOutputReceipt(MfgProductionOrder $order, string $amount, string $date, string $sourceId, string $description, ?string $actorUserId): ?JournalEntry
     {
         return $this->postPair($order, 'finished_goods', 'wip', $amount, $date, 'RCP', 'mfg_material_movement', $sourceId, $description, $actorUserId);
+    }
+
+    /**
+     * Dr WIP / Cr overhead absorbed for the machine setup and run time of a confirmed operation, at the machine hour rates (Mod 067).
+     */
+    public function postMachineTime(MfgProductionOrder $order, string $amount, string $date, string $sourceId, string $description, ?string $actorUserId): ?JournalEntry
+    {
+        return $this->postPair($order, 'wip', 'overhead_absorbed', $amount, $date, 'MCH', 'mfg_operation_confirmation', $sourceId, $description, $actorUserId);
+    }
+
+    /**
+     * Dr raw materials / Cr WIP for a by-product or recoverable scrap taken out of WIP at its net realizable value (Mod 067).
+     */
+    public function postByProductRecovery(MfgProductionOrder $order, string $amount, string $date, string $sourceId, string $description, ?string $actorUserId): ?JournalEntry
+    {
+        return $this->postPair($order, 'raw_material', 'wip', $amount, $date, 'BYP', 'mfg_production_order', $sourceId, $description, $actorUserId);
+    }
+
+    /**
+     * Capitalises the WIP left on a settled order into finished goods (actual cost valuation, Mod 067): Dr finished goods / Cr WIP for a positive
+     * amount, the opposite for a negative one.
+     */
+    public function postActualCostCapitalization(MfgProductionOrder $order, string $amount, string $date, string $sourceId, string $description, ?string $actorUserId): ?JournalEntry
+    {
+        $amount = Money::round($amount);
+        if (Money::isNegative($amount)) {
+            return $this->postPair($order, 'wip', 'finished_goods', Money::abs($amount), $date, 'ACT', 'mfg_production_order', $sourceId, $description, $actorUserId);
+        }
+
+        return $this->postPair($order, 'finished_goods', 'wip', $amount, $date, 'ACT', 'mfg_production_order', $sourceId, $description, $actorUserId);
     }
 
     /**

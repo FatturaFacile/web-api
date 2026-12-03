@@ -8,11 +8,14 @@ use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Modules\DigitalPreservation\Domain\Enums\BatchStatus;
 use Modules\DigitalPreservation\Domain\Enums\DocumentCategory;
 use Modules\DigitalPreservation\Domain\Enums\JurisdictionMode;
 use Modules\DigitalPreservation\Domain\Exceptions\PreservationImmutableException;
+use Modules\DigitalPreservation\Infrastructure\Support\ModelMutationPermit;
+use Modules\DigitalPreservation\Infrastructure\Support\ProtectedRecordBuilder;
 
 /**
  * A preservation batch: the PdV while open and sealed, the PdA once time-stamped. After sealing, the evidence fields
@@ -45,6 +48,7 @@ use Modules\DigitalPreservation\Domain\Exceptions\PreservationImmutableException
  * @property ?string $sealed_by
  * @property ?Carbon $sealed_at
  * @property ?Carbon $dispatched_at
+ * @property ?string $evidence_sha256
  * @property ?Carbon $created_at
  */
 class PreservationBatch extends Model
@@ -56,7 +60,7 @@ class PreservationBatch extends Model
      *
      * @var list<string>
      */
-    private const array LifecycleFields = [
+    public const array LifecycleFields = [
         'status', 'pda_archive_path', 'pda_sha256', 'rfc3161_token_path', 'rfc3161_gen_time', 'rfc3161_provider',
         'rfc3161_qualified', 'external_conservator_id', 'rdv_receipt_path', 'dispatched_at', 'updated_at',
     ];
@@ -65,7 +69,7 @@ class PreservationBatch extends Model
         'tenant_id', 'batch_number', 'jurisdiction', 'status', 'document_category', 'period_from', 'period_to', 'item_count',
         'total_size_bytes', 'pdv_xml_path', 'pda_archive_path', 'pdv_sha256', 'pda_sha256', 'merkle_root_sha256',
         'previous_batch_sha256', 'rfc3161_token_path', 'rfc3161_gen_time', 'rfc3161_provider', 'rfc3161_qualified',
-        'external_conservator_id', 'rdv_receipt_path', 'retention_until', 'sealed_by', 'sealed_at', 'dispatched_at',
+        'external_conservator_id', 'rdv_receipt_path', 'retention_until', 'sealed_by', 'sealed_at', 'dispatched_at', 'evidence_sha256',
     ];
 
     protected static function booted(): void
@@ -94,6 +98,19 @@ class PreservationBatch extends Model
                 throw new PreservationImmutableException('A preservation batch cannot be deleted before its retention date.');
             }
         });
+
+        // Registered last: reached only when the guards above passed, it lets the builder accept this model's own query.
+        static::updating(static fn (self $batch) => ModelMutationPermit::allow((string) $batch->getKey()));
+        static::deleting(static fn (self $batch) => ModelMutationPermit::allow((string) $batch->getKey()));
+    }
+
+    /**
+     * @param  Builder  $query
+     * @return ProtectedRecordBuilder<static>
+     */
+    public function newEloquentBuilder($query): ProtectedRecordBuilder
+    {
+        return (new ProtectedRecordBuilder($query))->allowMassUpdateOf(self::LifecycleFields);
     }
 
     protected function casts(): array

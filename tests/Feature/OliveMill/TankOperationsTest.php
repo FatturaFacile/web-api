@@ -17,7 +17,7 @@ test('a tank is registered with its capacity in litres and its place on the map'
         ->assertJsonPath('data.capacity_l', '5458.515')
         ->assertJsonPath('data.stock_kg', '0.000')
         ->assertJsonPath('data.category', null)
-        ->assertJsonPath('data.fill_percent', 0.0)
+        ->assertJsonPath('data.fill_percent', 0)
         ->assertJsonPath('data.grid_row', 2)
         ->assertJsonPath('data.zone_label', 'Cantina');
 

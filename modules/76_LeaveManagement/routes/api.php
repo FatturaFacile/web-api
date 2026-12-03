@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\LeaveManagement\Http\Controllers\DepartmentCalendarController;
 use Modules\LeaveManagement\Http\Controllers\HolidayCalendarController;
 use Modules\LeaveManagement\Http\Controllers\LeaveAccrualLedgerController;
+use Modules\LeaveManagement\Http\Controllers\LeaveApprovalController;
 use Modules\LeaveManagement\Http\Controllers\LeaveEntitlementPolicyController;
 use Modules\LeaveManagement\Http\Controllers\LeaveRequestController;
 
@@ -32,6 +33,11 @@ Route::prefix('api/v1/leave-management')
             Route::get('requests', [LeaveRequestController::class, 'index'])->name('leave-management.requests.index');
             Route::get('requests/{id}', [LeaveRequestController::class, 'show'])->whereUuid('id')->name('leave-management.requests.show');
 
+            Route::get('approval-chains', [LeaveApprovalController::class, 'chains'])->name('leave-management.approval-chains.index');
+            Route::get('requests/{id}/approval-steps', [LeaveApprovalController::class, 'steps'])->whereUuid('id')->name('leave-management.requests.approval-steps');
+            Route::get('approvals/pending', [LeaveApprovalController::class, 'pending'])->name('leave-management.approvals.pending');
+            Route::get('approval-delegations', [LeaveApprovalController::class, 'delegations'])->name('leave-management.approval-delegations.index');
+
             Route::get('department-calendar', [DepartmentCalendarController::class, 'gantt'])->name('leave-management.department-calendar');
             Route::get('staffing-thresholds', [DepartmentCalendarController::class, 'thresholds'])->name('leave-management.staffing-thresholds.index');
         });
@@ -52,6 +58,13 @@ Route::prefix('api/v1/leave-management')
             Route::post('requests/{id}/approve', [LeaveRequestController::class, 'approve'])->whereUuid('id')->name('leave-management.requests.approve');
             Route::post('requests/{id}/reject', [LeaveRequestController::class, 'reject'])->whereUuid('id')->name('leave-management.requests.reject');
             Route::post('requests/{id}/cancel', [LeaveRequestController::class, 'cancel'])->whereUuid('id')->name('leave-management.requests.cancel');
+
+            Route::post('approval-chains', [LeaveApprovalController::class, 'storeChain'])->name('leave-management.approval-chains.store');
+            Route::put('approval-chains/{id}', [LeaveApprovalController::class, 'updateChain'])->whereUuid('id')->name('leave-management.approval-chains.update');
+            Route::delete('approval-chains/{id}', [LeaveApprovalController::class, 'destroyChain'])->whereUuid('id')->name('leave-management.approval-chains.destroy');
+            Route::post('requests/{id}/decisions', [LeaveApprovalController::class, 'decide'])->whereUuid('id')->name('leave-management.requests.decisions');
+            Route::post('approval-delegations', [LeaveApprovalController::class, 'storeDelegation'])->name('leave-management.approval-delegations.store');
+            Route::delete('approval-delegations/{id}', [LeaveApprovalController::class, 'revokeDelegation'])->whereUuid('id')->name('leave-management.approval-delegations.destroy');
 
             Route::put('staffing-thresholds/{departmentId}', [DepartmentCalendarController::class, 'upsertThreshold'])->whereUuid('departmentId')->name('leave-management.staffing-thresholds.upsert');
         });

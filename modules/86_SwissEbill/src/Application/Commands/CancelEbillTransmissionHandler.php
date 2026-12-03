@@ -39,7 +39,7 @@ final class CancelEbillTransmissionHandler
         }
 
         if ($transmission->six_transaction_id !== null) {
-            $setting = $this->settings->current();
+            $setting = $this->settings->forTransmission($transmission);
 
             if ($setting === null) {
                 throw new EbillException('not_configured', 'Swiss eBill is not configured for this company.', 422);

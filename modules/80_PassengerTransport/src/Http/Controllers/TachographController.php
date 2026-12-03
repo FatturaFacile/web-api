@@ -71,6 +71,8 @@ final class TachographController extends Controller
             ->where('event_type', DriverTachographEvent::Infringement)
             ->when($request->input('driver_employee_id'), fn ($rows, $id) => $rows->where('driver_employee_id', $id))
             ->orderByDesc('event_date')
+            ->orderByDesc('infringement_minutes')
+            ->orderBy('infringement_code')
             ->paginate($this->perPage());
 
         return $this->successResponse(

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Hse\Presentation\Http\Controllers\HseController;
+use Modules\Hse\Presentation\Http\Controllers\SafetyAppointmentController;
 
 // hse: members read the matrix, the clearance verdict and the physician judgments (outcome and prescriptions only); the HSE
 // team (hr, hse, admins) writes. hse_medical: who records physician judgments. hse_clinical: only the occupational physician
@@ -27,6 +28,10 @@ Route::prefix('api/v1/hse')->middleware(['api', 'auth:sanctum', 'tenant', 'local
         Route::get('incidents/{id}/claim-draft', [HseController::class, 'claimDraft'])->whereUuid('id')->name('hse.incidents.claim-draft');
         Route::get('incidents/{id}/photos/{photoId}', [HseController::class, 'incidentPhoto'])->whereUuid(['id', 'photoId'])->name('hse.incidents.photo');
         Route::post('toolbox-talks', [HseController::class, 'toolBoxTalk'])->name('hse.toolbox-talks.store');
+        Route::get('appointments', [SafetyAppointmentController::class, 'index'])->name('hse.appointments.index');
+        Route::post('appointments', [SafetyAppointmentController::class, 'store'])->name('hse.appointments.store');
+        Route::put('appointments/{id}', [SafetyAppointmentController::class, 'update'])->whereUuid('id')->name('hse.appointments.update');
+        Route::post('appointments/{id}/revoke', [SafetyAppointmentController::class, 'revoke'])->whereUuid('id')->name('hse.appointments.revoke');
         Route::get('audits', [HseController::class, 'audits'])->name('hse.audits.index');
         Route::post('audits/mssl', [HseController::class, 'saveAudit'])->name('hse.audits.mssl');
         Route::post('audits/dvr', [HseController::class, 'registerDvr'])->name('hse.audits.dvr');
