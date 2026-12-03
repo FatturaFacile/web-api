@@ -138,6 +138,7 @@ use Modules\Plm\Providers\PlmServiceProvider;
 use Modules\PoolWellness\Providers\PoolWellnessServiceProvider;
 use Modules\PracticeManagement\Providers\PracticeManagementServiceProvider;
 use Modules\Pricing\Providers\PricingServiceProvider;
+use Modules\PrintDesigner\Providers\PrintDesignerServiceProvider;
 use Modules\PrivateSchoolManagement\Providers\PrivateSchoolManagementServiceProvider;
 use Modules\PrivateSecurityVigilance\Providers\PrivateSecurityVigilanceServiceProvider;
 use Modules\Procurement\Providers\ProcurementServiceProvider;
@@ -329,6 +330,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    PrintDesignerServiceProvider::class,
     IntellectualPropertyServiceProvider::class,
     IndustrialCostAccountingServiceProvider::class,
     ManufacturingCostingServiceProvider::class,

@@ -82079,6 +82079,145 @@ CREATE INDEX "perf_44918e06c8bd_idx" on "customer_ledger_entries"(
   "tenant_id",
   "entry_date"
 );
+CREATE TABLE "tenant_letterhead_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "brand_name" varchar not null,
+  "logo_asset_path" varchar,
+  "secondary_logo_path" varchar,
+  "header_html_json" text,
+  "footer_html_json" text,
+  "primary_color_hex" varchar,
+  "accent_color_hex" varchar,
+  "iban_chf" varchar,
+  "iban_eur" varchar,
+  "qr_iban" varchar,
+  "is_default" tinyint(1) not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "prtlh_default_idx" on "tenant_letterhead_profiles"(
+  "tenant_id",
+  "is_default"
+);
+CREATE TABLE "print_document_templates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "letterhead_profile_id" varchar,
+  "name" varchar not null,
+  "description" text,
+  "document_type" varchar not null,
+  "page_size" varchar not null default 'a4',
+  "custom_width_mm" numeric,
+  "custom_height_mm" numeric,
+  "orientation" varchar not null default 'portrait',
+  "layout_schema_json" text not null,
+  "css_print_styles" text,
+  "is_default_for_tenant" tinyint(1) not null default '0',
+  "is_system" tinyint(1) not null default '0',
+  "system_key" varchar,
+  "version_number" integer not null default '1',
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("letterhead_profile_id") references "tenant_letterhead_profiles"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "prtpl_default_idx" on "print_document_templates"(
+  "tenant_id",
+  "document_type",
+  "is_default_for_tenant"
+);
+CREATE INDEX "prtpl_type_idx" on "print_document_templates"(
+  "tenant_id",
+  "document_type",
+  "is_active"
+);
+CREATE INDEX "prtpl_system_idx" on "print_document_templates"("system_key");
+CREATE TABLE "print_document_template_versions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "template_id" varchar not null,
+  "version_number" integer not null,
+  "layout_schema_json" text not null,
+  "css_print_styles" text,
+  "protected_zones_snapshot_json" text,
+  "geometry_snapshot_json" text,
+  "change_summary" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("template_id") references "print_document_templates"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "prtver_number_uq" on "print_document_template_versions"(
+  "template_id",
+  "version_number"
+);
+CREATE TABLE "protected_regulatory_zones"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "template_id" varchar not null,
+  "zone_type" varchar not null,
+  "locked_dimensions_mm" text not null,
+  "enforced_font_family" varchar not null default 'Liberation Sans',
+  "perforation_scissors_line_enabled" tinyint(1) not null default '1',
+  "is_locked" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("template_id") references "print_document_templates"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "prtzone_type_uq" on "protected_regulatory_zones"(
+  "template_id",
+  "zone_type"
+);
+CREATE TABLE "template_data_binding_fields"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "document_type" varchar not null default '*',
+  "field_path" varchar not null,
+  "category" varchar not null default 'calculated',
+  "translation_key" varchar not null,
+  "data_type" varchar not null default 'string',
+  "calculation_formula" text,
+  "conditional_visibility_expression" text,
+  "localized_format_rule" text,
+  "is_system" tinyint(1) not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "prtfld_type_idx" on "template_data_binding_fields"(
+  "tenant_id",
+  "document_type"
+);
+CREATE INDEX "prtfld_path_idx" on "template_data_binding_fields"("field_path");
 
 CREATE TABLE "bulk_data_quality_rules" ("id" varchar not null, "tenant_id" varchar, "entity_type" varchar not null, "rule_type" varchar not null, "rule_code" varchar not null, "is_enabled" tinyint(1) not null default '1', "severity" varchar not null default 'warning', "config" text, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
 CREATE TABLE "bulk_duplicate_reviews" ("id" varchar not null, "tenant_id" varchar, "bulk_operation_id" varchar not null, "entity_type" varchar not null, "row_number" integer not null, "matched_record_id" varchar, "match_key" varchar not null, "payload" text not null, "status" varchar not null default 'pending', "resolved_at" datetime, "resolved_by" varchar, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bulk_operation_id") references "bulk_operations"("id") on delete cascade, primary key ("id"));
@@ -82710,3 +82849,4 @@ INSERT INTO migrations VALUES(613,'2028_01_26_000100_create_dms_vault_capture_an
 INSERT INTO migrations VALUES(614,'2028_01_26_000100_create_platform_scalability_mod264_tables',3);
 INSERT INTO migrations VALUES(615,'2028_01_26_000200_add_scalability_composite_indexes_mod264',3);
 INSERT INTO migrations VALUES(616,'2028_02_01_000100_create_bulk_operations_tables',3);
+INSERT INTO migrations VALUES(617,'2028_10_01_000100_create_print_designer_mod142_tables',4);
