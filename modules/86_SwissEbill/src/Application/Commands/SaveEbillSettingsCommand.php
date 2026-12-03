@@ -12,5 +12,5 @@ final readonly class SaveEbillSettingsCommand
     /**
      * @param  array<string, mixed>  $values  validated fields of SaveEbillSettingsRequest
      */
-    public function __construct(public array $values, public ?string $userId = null) {}
+    public function __construct(public array $values, public ?string $userId = null, public ?string $issuerId = null) {}
 }

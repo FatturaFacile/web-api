@@ -13,4 +13,7 @@ return [
     'note_created' => 'Verankerte Buchungsnotiz gespeichert.',
     'note_updated' => 'Notizstatus aktualisiert.',
     'export_generated' => 'Studio-Buchhaltungsexport erstellt.',
+    'grant_invited' => 'Zugangseinladung erstellt. Geben Sie das Einmal-Token an den Treuhänder weiter.',
+    'grant_revoked' => 'Zugang widerrufen.',
+    'grant_accepted' => 'Einladung angenommen.',
 ];

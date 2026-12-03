@@ -47,6 +47,10 @@ final class SuisseTaxXmlBuilder
         $this->appendElement($doc, $header, 'companyName', (string) ($tenant->legal_name ?: $tenant->name ?: 'Swiss Taxpayer'));
         $this->appendElement($doc, $header, 'settlementMethod', (string) $vatReturn->accounting_method);
         $this->appendElement($doc, $header, 'considerationBasis', (string) $vatReturn->consideration_basis);
+        $form = $vatReturn->afc_boxes['form'] ?? null;
+        if (is_string($form) && $form !== '') {
+            $this->appendElement($doc, $header, 'declarationForm', $form);
+        }
         $this->appendElement($doc, $header, 'periodFrom', CarbonImmutable::parse($vatReturn->period_from)->format('Y-m-d'));
         $this->appendElement($doc, $header, 'periodTo', CarbonImmutable::parse($vatReturn->period_to)->format('Y-m-d'));
         $this->appendElement($doc, $header, 'currency', (string) ($vatReturn->currency ?: 'CHF'));

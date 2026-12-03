@@ -11,7 +11,7 @@ use Modules\DigitalPreservation\Application\Commands\CreatePreservationBatchComm
 use Modules\DigitalPreservation\Domain\Enums\AuditAction;
 use Modules\DigitalPreservation\Domain\Enums\BatchStatus;
 use Modules\DigitalPreservation\Domain\Exceptions\PreservationException;
-use Modules\DigitalPreservation\Domain\ValueObjects\RetentionPolicy;
+use Modules\DigitalPreservation\Domain\ValueObjects\SwissGebuevRules;
 use Modules\DigitalPreservation\Infrastructure\Models\PreservationBatch;
 use Modules\DigitalPreservation\Infrastructure\Models\PreservationBatchItem;
 use Modules\DigitalPreservation\Infrastructure\Services\PdfAConformanceService;
@@ -48,8 +48,9 @@ final readonly class CreatePreservationBatchHandler
             throw new PreservationException('There are no unpreserved documents in this category and period.');
         }
 
-        $retention = new RetentionPolicy($configuration->default_retention_years);
-        $until = $retention->lockUntil($command->periodTo);
+        // Italian AgID lock unchanged; the Swiss GeBüV rule set (10 years from the end of the business year) applies for CH and DUAL.
+        $jurisdiction = $command->jurisdiction ?? $configuration->jurisdiction;
+        $until = (new SwissGebuevRules((int) config('digital_preservation.swiss.check_interval_days', 365)))->lockUntil($jurisdiction, $command->periodTo, $configuration->default_retention_years);
         $batchId = (string) Str::uuid7();
         $number = $this->nextNumber();
         $folder = $this->vault->batchFolder($tenantId, $number).'/documents';
@@ -86,9 +87,9 @@ final readonly class CreatePreservationBatchHandler
             ];
         }
 
-        $batch = DB::transaction(function () use ($command, $configuration, $batchId, $number, $until, $size, $rows, $tenantId): PreservationBatch {
+        $batch = DB::transaction(function () use ($command, $jurisdiction, $batchId, $number, $until, $size, $rows, $tenantId): PreservationBatch {
             $batch = new PreservationBatch([
-                'batch_number' => $number, 'jurisdiction' => $command->jurisdiction ?? $configuration->jurisdiction, 'status' => BatchStatus::Draft,
+                'batch_number' => $number, 'jurisdiction' => $jurisdiction, 'status' => BatchStatus::Draft,
                 'document_category' => $command->category, 'period_from' => $command->periodFrom->toDateString(), 'period_to' => $command->periodTo->toDateString(),
                 'item_count' => count($rows), 'total_size_bytes' => $size, 'retention_until' => $until->toDateString(),
             ]);

@@ -13,4 +13,7 @@ return [
     'note_created' => 'Note ancrée sur l\'écriture enregistrée.',
     'note_updated' => 'Statut de la note mis à jour.',
     'export_generated' => 'Export comptable cabinet généré.',
+    'grant_invited' => 'Invitation d’accès créée. Transmettez le jeton à usage unique au comptable.',
+    'grant_revoked' => 'Accès révoqué.',
+    'grant_accepted' => 'Invitation acceptée.',
 ];

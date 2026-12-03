@@ -8,6 +8,7 @@ use Modules\TaxPaymentCompliance\Http\Controllers\RavvedimentoController;
 use Modules\TaxPaymentCompliance\Http\Controllers\ReferenceController;
 use Modules\TaxPaymentCompliance\Http\Controllers\SwissTaxController;
 use Modules\TaxPaymentCompliance\Http\Controllers\TaxCreditController;
+use Modules\TaxPaymentCompliance\Http\Controllers\VerrechnungssteuerController;
 
 /*
 |--------------------------------------------------------------------------
@@ -52,4 +53,18 @@ Route::prefix('api/v1/tax-payments')
         Route::post('swiss/schedules/{id}/pain001', [SwissTaxController::class, 'pain001'])->whereUuid('id')->name('tax-payments.swiss.pain001');
         Route::get('swiss/pain001/{exportId}/download', [SwissTaxController::class, 'download'])->whereUuid('exportId')->name('tax-payments.swiss.pain001.download');
         Route::post('swiss/late-payment-cost', [SwissTaxController::class, 'lateCost'])->name('tax-payments.swiss.late-cost');
+
+        // Verrechnungssteuer 35%: dividend declaration (forms 103 / 102), refund claim (form 25) and the deadline tracker.
+        Route::post('swiss/verrechnungssteuer/preview', [VerrechnungssteuerController::class, 'preview'])->name('tax-payments.vst.preview');
+        Route::get('swiss/verrechnungssteuer/deadlines', [VerrechnungssteuerController::class, 'deadlines'])->name('tax-payments.vst.deadlines');
+        Route::get('swiss/verrechnungssteuer/declarations', [VerrechnungssteuerController::class, 'declarations'])->name('tax-payments.vst.declarations.index');
+        Route::post('swiss/verrechnungssteuer/declarations', [VerrechnungssteuerController::class, 'storeDeclaration'])->name('tax-payments.vst.declarations.store');
+        Route::get('swiss/verrechnungssteuer/declarations/{id}', [VerrechnungssteuerController::class, 'showDeclaration'])->whereUuid('id')->name('tax-payments.vst.declarations.show');
+        Route::post('swiss/verrechnungssteuer/declarations/{id}/declare', [VerrechnungssteuerController::class, 'declare'])->whereUuid('id')->name('tax-payments.vst.declarations.declare');
+        Route::post('swiss/verrechnungssteuer/declarations/{id}/payment', [VerrechnungssteuerController::class, 'pay'])->whereUuid('id')->name('tax-payments.vst.declarations.payment');
+        Route::get('swiss/verrechnungssteuer/refund-claims', [VerrechnungssteuerController::class, 'claims'])->name('tax-payments.vst.claims.index');
+        Route::post('swiss/verrechnungssteuer/refund-claims', [VerrechnungssteuerController::class, 'storeClaim'])->name('tax-payments.vst.claims.store');
+        Route::get('swiss/verrechnungssteuer/refund-claims/{id}', [VerrechnungssteuerController::class, 'showClaim'])->whereUuid('id')->name('tax-payments.vst.claims.show');
+        Route::post('swiss/verrechnungssteuer/refund-claims/{id}/file', [VerrechnungssteuerController::class, 'fileClaim'])->whereUuid('id')->name('tax-payments.vst.claims.file');
+        Route::post('swiss/verrechnungssteuer/refund-claims/{id}/refund', [VerrechnungssteuerController::class, 'refund'])->whereUuid('id')->name('tax-payments.vst.claims.refund');
     });

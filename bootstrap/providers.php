@@ -74,6 +74,7 @@ use Modules\ExpenseManagement\Providers\ExpenseManagementServiceProvider;
 use Modules\EyewearManufacturing\Providers\EyewearManufacturingServiceProvider;
 use Modules\Facility\Providers\FacilityServiceProvider;
 use Modules\FiduciaryPortal\Providers\FiduciaryPortalServiceProvider;
+use Modules\FiscalEngine\Providers\FiscalEngineServiceProvider;
 use Modules\FiscalRetail\Providers\FiscalRetailServiceProvider;
 use Modules\Fleet\Providers\FleetServiceProvider;
 use Modules\Forecasting\Providers\ForecastingServiceProvider;
@@ -344,6 +345,7 @@ return [
     DynamicMultiCurrencyPricingServiceProvider::class,
     CollectionRemittancesServiceProvider::class,
     BillsPortfolioServiceProvider::class,
+    FiscalEngineServiceProvider::class,
     TransferPricingServiceProvider::class,
     DebtAndLeasingServiceProvider::class,
     FxHedgingTreasuryServiceProvider::class,

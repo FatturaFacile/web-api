@@ -6,15 +6,21 @@ namespace Modules\SwissVat\Services;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
+use Modules\FiscalEngine\Contracts\FiscalRuleLookupInterface;
+use Modules\FiscalEngine\Models\FiscalRule;
 use Modules\SwissVat\Models\SwissVatTaxCode;
+use Throwable;
 
 /**
  * Resolves effective-dated Swiss VAT rates (2024+ 8.1%/2.6%/3.8%, 2018-2023 7.7%/2.5%/3.7%, exempt with/without deduction)
- * and the official AFC/ESTV Saldosteuersatz sector rate catalog.
+ * and the official AFC/ESTV Saldosteuersatz sector rate catalog. The rates and the form boxes are read from the shared fiscal rule
+ * table by supply date (a new rate period is a new row); the constants below answer only when the table has no row for the date.
  */
 final class SwissVatRateCatalogService
 {
     public const string CURRENT_EPOCH_START = '2024-01-01';
+
+    public function __construct(private readonly ?FiscalRuleLookupInterface $rules = null) {}
 
     /**
      * Official ESTV Saldosteuersatz rate bands (2024+ epoch).
@@ -43,6 +49,77 @@ final class SwissVatRateCatalogService
      * @return array{standard: string, reduced: string, accommodation: string, zero: string, boxes: array{standard: string, reduced: string, accommodation: string, bezugsteuer: string, sss1: string, sss2: string}}
      */
     public function ratesForDate(CarbonImmutable $date): array
+    {
+        $fallback = $this->constantRatesForDate($date);
+        $stored = $this->storedRates($date);
+
+        if ($stored === null) {
+            return $fallback;
+        }
+
+        return [
+            'standard' => $stored['rates']['standard'] ?? $fallback['standard'],
+            'reduced' => $stored['rates']['reduced'] ?? $fallback['reduced'],
+            'accommodation' => $stored['rates']['accommodation'] ?? $fallback['accommodation'],
+            'zero' => $fallback['zero'],
+            'boxes' => [
+                'standard' => $stored['boxes']['standard'] ?? $fallback['boxes']['standard'],
+                'reduced' => $stored['boxes']['reduced'] ?? $fallback['boxes']['reduced'],
+                'accommodation' => $stored['boxes']['accommodation'] ?? $fallback['boxes']['accommodation'],
+                'bezugsteuer' => $stored['boxes']['bezugsteuer'] ?? $fallback['boxes']['bezugsteuer'],
+                'sss1' => $stored['boxes']['sss1'] ?? $fallback['boxes']['sss1'],
+                'sss2' => $stored['boxes']['sss2'] ?? $fallback['boxes']['sss2'],
+            ],
+        ];
+    }
+
+    /**
+     * The rates and boxes of the shared effective-dated rule table (fiscal_rules, country CH) valid on the date. Null when the table
+     * has no standard rate for the date (or cannot be read), so the built-in constants answer instead.
+     *
+     * @return array{rates: array<string, string>, boxes: array<string, string>}|null
+     */
+    private function storedRates(CarbonImmutable $date): ?array
+    {
+        $lookup = $this->rules ?? (app()->bound(FiscalRuleLookupInterface::class) ? app(FiscalRuleLookupInterface::class) : null);
+
+        if ($lookup === null) {
+            return null;
+        }
+
+        try {
+            $rateRules = $lookup->forType('CH', FiscalRule::TypeVatRate, $date);
+            $boxRules = $lookup->forType('CH', FiscalRule::TypeVatBox, $date);
+        } catch (Throwable) {
+            return null;
+        }
+
+        if (! isset($rateRules['standard'])) {
+            return null;
+        }
+
+        $rates = [];
+        foreach ($rateRules as $code => $rule) {
+            $rates[$code] = (string) $rule->decimal(2);
+        }
+
+        $boxes = [];
+        foreach ($boxRules as $code => $rule) {
+            $box = $rule->value['box'] ?? null;
+            if (is_string($box) && $box !== '') {
+                $boxes[$code] = $box;
+            }
+        }
+
+        return ['rates' => $rates, 'boxes' => $boxes];
+    }
+
+    /**
+     * The built-in statutory constants: used only when the rule table has no row for the date.
+     *
+     * @return array{standard: string, reduced: string, accommodation: string, zero: string, boxes: array{standard: string, reduced: string, accommodation: string, bezugsteuer: string, sss1: string, sss2: string}}
+     */
+    private function constantRatesForDate(CarbonImmutable $date): array
     {
         if ($date->toDateString() >= self::CURRENT_EPOCH_START) {
             return [

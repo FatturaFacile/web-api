@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
 use Modules\Customs\Enums\CustomsChannel;
 use Modules\Customs\Enums\DeclarationStatus;
 use Modules\Customs\Enums\DeclarationType;
+use Modules\Customs\Events\CustomsImportDeclarationAccepted;
 use Modules\Customs\Exceptions\CustomsException;
 use Modules\Customs\Models\CustomsDeclaration;
 use Modules\Customs\Models\CustomsDeclarationItem;
@@ -165,6 +166,10 @@ final class CustomsDeclarationService
             'mrn_version' => $result->version,
             'rejection_reason' => $result->rejectionReason,
         ]);
+
+        if ($result->isAccepted && $declaration->declaration_type === DeclarationType::Import && $result->mrn !== null && $result->mrn !== '') {
+            event(new CustomsImportDeclarationAccepted((string) $declaration->tenant_id, (string) $declaration->id, (string) $result->mrn, CustomsImportDeclarationAccepted::TriggerDeclarationAccepted));
+        }
 
         return $declaration;
     }

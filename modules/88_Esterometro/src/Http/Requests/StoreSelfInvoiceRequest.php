@@ -31,8 +31,9 @@ final class StoreSelfInvoiceRequest extends FormRequest
             'integration_date' => ['required', 'date'],
             'operation_date' => ['nullable', 'date'],
             'receipt_date' => ['nullable', 'date'],
-            'supplier_country_code' => ['required', 'string', 'size:2'],
-            'supplier_name' => ['required', 'string', 'max:200'],
+            // Same-party documents (TD21, TD27) are issued by the company to itself: no supplier is needed.
+            'supplier_country_code' => ['required_unless:document_type,TD21,TD27', 'nullable', 'string', 'size:2'],
+            'supplier_name' => ['required_unless:document_type,TD21,TD27', 'nullable', 'string', 'max:200'],
             'supplier_vat_number' => ['nullable', 'string', 'max:40'],
             'supplier_fiscal_code' => ['nullable', 'string', 'max:30'],
             'supplier_address' => ['nullable', 'array'],

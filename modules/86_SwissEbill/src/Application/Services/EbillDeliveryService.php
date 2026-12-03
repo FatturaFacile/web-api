@@ -40,7 +40,7 @@ final class EbillDeliveryService
             return;
         }
 
-        $setting = $this->settings->current();
+        $setting = $this->settings->forTransmission($transmission);
 
         if ($setting === null) {
             $this->fail($transmission, 'not_configured', 'The eBill settings of the company are gone.');

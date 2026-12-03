@@ -7,8 +7,10 @@ namespace Modules\DigitalPreservation\Infrastructure\Models;
 use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Modules\DigitalPreservation\Domain\Exceptions\PreservationImmutableException;
+use Modules\DigitalPreservation\Infrastructure\Support\ProtectedRecordBuilder;
 
 /**
  * Append-only audit entry, chained to the previous entry of the tenant by SHA-256.
@@ -48,6 +50,17 @@ class PreservationAuditLog extends Model
         static::deleting(static function (): void {
             throw new PreservationImmutableException('Preservation audit entries are append-only.');
         });
+    }
+
+    /**
+     * Every mass update or delete is refused: the entries are only ever inserted.
+     *
+     * @param  Builder  $query
+     * @return ProtectedRecordBuilder<static>
+     */
+    public function newEloquentBuilder($query): ProtectedRecordBuilder
+    {
+        return new ProtectedRecordBuilder($query);
     }
 
     protected function casts(): array

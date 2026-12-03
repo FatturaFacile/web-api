@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'messages' => [
+        'mrn_proposal_rejected' => 'Der MRN-Los-Vorschlag wurde abgelehnt.',
         'listed' => 'Liste erfolgreich abgerufen.',
         'loaded' => 'Daten erfolgreich abgerufen.',
         'authorization_saved' => 'Die Lagerbewilligung wurde gespeichert.',
@@ -18,6 +19,10 @@ return [
     ],
 
     'errors' => [
+        'mrn_proposal_not_found' => 'MRN-Los-Vorschlag nicht gefunden.',
+        'mrn_proposal_not_pending' => 'Dieser Vorschlag wurde bereits bestätigt oder abgelehnt.',
+        'mrn_proposal_quantity_required' => 'Geben Sie die ins Lager eingehende Menge an.',
+        'mrn_proposal_product_required' => 'Wählen Sie das Produkt des Loses.',
         'record_immutable' => 'Dieser Eintrag gehört zum Prüfpfad und kann weder geändert noch gelöscht werden.',
         'authorization_not_found' => 'Lagerbewilligung nicht gefunden.',
         'authorization_inactive' => 'Die Bewilligung :code ist nicht aktiv oder zum Zeitpunkt des Vorgangs nicht gültig.',

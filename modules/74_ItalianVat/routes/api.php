@@ -9,6 +9,7 @@ use Modules\ItalianVat\Http\Controllers\LipeController;
 use Modules\ItalianVat\Http\Controllers\PlafondController;
 use Modules\ItalianVat\Http\Controllers\ReceiptsController;
 use Modules\ItalianVat\Http\Controllers\ThirdPartyGoodsController;
+use Modules\ItalianVat\Http\Controllers\VatRegisterBridgeController;
 use Modules\ItalianVat\Http\Controllers\VatRegisterController;
 use Modules\ItalianVat\Http\Controllers\VatSectionController;
 
@@ -45,8 +46,12 @@ Route::prefix('api/v1/italian-vat')->middleware(['api', 'auth:sanctum', 'tenant'
         Route::post('goods-movements', [ThirdPartyGoodsController::class, 'store'])->name('italian-vat.goods.store');
         Route::get('goods-balances', [ThirdPartyGoodsController::class, 'balances'])->name('italian-vat.goods.balances');
 
+        Route::get('plafond/exporter', [PlafondController::class, 'exporter'])->name('italian-vat.plafond.exporter');
+        Route::post('plafond/exporter/evaluate', [PlafondController::class, 'evaluateExporter'])->name('italian-vat.plafond.exporter.evaluate');
         Route::get('plafond/monitor', [PlafondController::class, 'monitor'])->name('italian-vat.plafond.monitor');
         Route::post('plafond/declarations/{id}/revoke', [PlafondController::class, 'revoke'])->whereUuid('id')->name('italian-vat.plafond.revoke');
+
+        Route::post('register-bridge/corrispettivi', [VatRegisterBridgeController::class, 'corrispettivi'])->name('italian-vat.bridge.corrispettivi');
 
         Route::get('lipe', [LipeController::class, 'index'])->name('italian-vat.lipe.index');
         Route::post('lipe', [LipeController::class, 'generate'])->name('italian-vat.lipe.generate');
@@ -59,6 +64,7 @@ Route::prefix('api/v1/italian-vat')->middleware(['api', 'auth:sanctum', 'tenant'
         Route::post('lipe/{id}/rejection', [LipeController::class, 'rejection'])->whereUuid('id')->name('italian-vat.lipe.rejection');
 
         Route::get('annual-vat/{year}', [AnnualVatController::class, 'show'])->whereNumber('year')->name('italian-vat.annual.show');
+        Route::get('annual-vat/{year}/export', [AnnualVatController::class, 'export'])->whereNumber('year')->name('italian-vat.annual.export');
         Route::post('annual-vat/{year}/calculate', [AnnualVatController::class, 'calculate'])->whereNumber('year')->name('italian-vat.annual.calculate');
         Route::post('annual-vat/{year}/finalize', [AnnualVatController::class, 'finalize'])->whereNumber('year')->name('italian-vat.annual.finalize');
 
