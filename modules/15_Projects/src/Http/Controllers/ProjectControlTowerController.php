@@ -13,6 +13,7 @@ use Modules\Projects\Commands\CalculateProjectEacAndYearEndWipValuationCommand;
 use Modules\Projects\Commands\CheckProjectBudgetAvailabilityOnPurchaseOrderCommand;
 use Modules\Projects\Enums\PoDerogationStatus;
 use Modules\Projects\Enums\ProjectCostCategory;
+use Modules\Projects\Models\Project;
 use Modules\Projects\Models\ProjectBaselineBudgetAndRevision;
 use Modules\Projects\Models\ProjectBaselineWbsCostLine;
 use Modules\Projects\Models\ProjectPoBudgetDerogation;
@@ -21,11 +22,21 @@ use Modules\Projects\Queries\GetProjectEarnedValueSCurveQuery;
 
 final class ProjectControlTowerController extends Controller
 {
+    /**
+     * Resolve the project inside the active tenant scope so every action is authorised against it.
+     */
+    private function project(string $projectId): Project
+    {
+        return Project::query()->findOrFail($projectId);
+    }
+
     public function controlTower(
         Request $request,
         string $projectId,
         GetProjectControlTowerQuery $query,
     ): JsonResponse {
+        $this->authorize('view', $this->project($projectId));
+
         $tenantId = (string) $request->user()->tenant_id;
 
         return response()->json([
@@ -40,6 +51,8 @@ final class ProjectControlTowerController extends Controller
         string $projectId,
         GetProjectEarnedValueSCurveQuery $query,
     ): JsonResponse {
+        $this->authorize('view', $this->project($projectId));
+
         $tenantId = (string) $request->user()->tenant_id;
 
         return response()->json([
@@ -54,6 +67,8 @@ final class ProjectControlTowerController extends Controller
         string $projectId,
         CalculateProjectEacAndYearEndWipValuationCommand $command,
     ): JsonResponse {
+        $this->authorize('manage', $this->project($projectId));
+
         $validated = $request->validate([
             'country_code' => ['required', 'string', 'in:CH,IT'],
             'as_of_date' => ['required', 'date'],
@@ -88,6 +103,8 @@ final class ProjectControlTowerController extends Controller
         string $projectId,
         CheckProjectBudgetAvailabilityOnPurchaseOrderCommand $command,
     ): JsonResponse {
+        $this->authorize('view', $this->project($projectId));
+
         $validated = $request->validate([
             'wbs_node_id' => ['required', 'uuid'],
             'purchase_order_id' => ['required', 'uuid'],
@@ -118,6 +135,8 @@ final class ProjectControlTowerController extends Controller
         string $projectId,
         string $derogationId,
     ): JsonResponse {
+        $this->authorize('manage', $this->project($projectId));
+
         $validated = $request->validate([
             'decision_notes' => ['nullable', 'string', 'max:2000'],
         ]);
@@ -149,6 +168,8 @@ final class ProjectControlTowerController extends Controller
         string $projectId,
         string $derogationId,
     ): JsonResponse {
+        $this->authorize('manage', $this->project($projectId));
+
         $tenantId = (string) $request->user()->tenant_id;
 
         $derogation = DB::transaction(function () use ($tenantId, $projectId, $derogationId, $request): ProjectPoBudgetDerogation {
@@ -207,6 +228,8 @@ final class ProjectControlTowerController extends Controller
         string $projectId,
         string $lineId,
     ): JsonResponse {
+        $this->authorize('manage', $this->project($projectId));
+
         $validated = $request->validate([
             'manual_etc_override' => ['nullable', 'numeric', 'min:0'],
         ]);
