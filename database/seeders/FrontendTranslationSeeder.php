@@ -12,6 +12,7 @@ use Database\Seeders\Translations\AdvancedAuthMfaFrontendTranslations;
 use Database\Seeders\Translations\AdventureParksFrontendTranslations;
 use Database\Seeders\Translations\AgentCommissionsFrontendTranslations;
 use Database\Seeders\Translations\AiCognitiveFrontendTranslations;
+use Database\Seeders\Translations\AiGovernanceFrontendTranslations;
 use Database\Seeders\Translations\AiForecastingFrontendTranslations;
 use Database\Seeders\Translations\AnalyticalAccountingFrontendTranslations;
 use Database\Seeders\Translations\ArtisanalGelatoFrontendTranslations;
@@ -292,6 +293,7 @@ class FrontendTranslationSeeder extends Seeder
             + NotaryUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + AiGovernanceFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)

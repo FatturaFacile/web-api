@@ -661,6 +661,18 @@ return [
                 'write' => ['notary.write', 'notary.*'],
             ],
         ],
+        // AI governance and PII gateway (Mod 208): owners and administrators, or a member (the DPO) granted ai_governance.* permissions on the membership.
+        // AiGovernancePolicy then asks the exact ability (view, manage_policies, manage_budgets, review_hitl, manage_opt_outs). `ai_governance_self` is the
+        // self service of every member: the own opt-out, the status of a subject and the option lists.
+        'ai_governance' => [
+            'read' => $managers,
+            'write' => $managers,
+            'grants' => [
+                'read' => ['ai_governance.view', 'ai_governance.manage_policies', 'ai_governance.manage_budgets', 'ai_governance.review_hitl', 'ai_governance.manage_opt_outs', 'ai_governance.*'],
+                'write' => ['ai_governance.manage_policies', 'ai_governance.manage_budgets', 'ai_governance.review_hitl', 'ai_governance.manage_opt_outs', 'ai_governance.*'],
+            ],
+        ],
+        'ai_governance_self' => ['read' => $anyMember, 'write' => $anyMember],
         // Nutrition practice (Mod 270): patient records, anthropometry/BIA, meal plans, care packages and healthcare billing. Practitioners (finance and
         // operations roles) read and write every record; a patient (role member) only reaches the patient app endpoints (`nutrition_patient`), limited by the
         // policy to the record linked to the own user.
