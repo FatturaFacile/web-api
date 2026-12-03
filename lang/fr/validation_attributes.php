@@ -7188,4 +7188,12 @@ return [
     'comparator' => 'sens du seuil',
     'warning_margin' => 'marge de préalerte',
     'scenario_ids' => 'scénarios',
+    'valuation_standard' => 'norme d\'évaluation',
+    'standard_rate' => 'taux standard',
+    'post_to_gl' => 'comptabilisation en comptabilité générale',
+    'unit_sales_price' => 'prix de vente unitaire',
+    'further_processing_cost_unit' => 'coût unitaire de transformation ultérieure',
+    'selling_cost_unit' => 'coût de vente unitaire',
+    'physical_basis_unit' => 'base physique unitaire (poids ou volume)',
+    'fixed_percentage' => 'pourcentage fixe',
 ];

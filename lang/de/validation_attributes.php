@@ -7188,4 +7188,12 @@ return [
     'comparator' => 'Richtung des Schwellenwerts',
     'warning_margin' => 'Vorwarnmarge',
     'scenario_ids' => 'Szenarien',
+    'valuation_standard' => 'Bewertungsstandard',
+    'standard_rate' => 'Standardsatz',
+    'post_to_gl' => 'Buchung im Hauptbuch',
+    'unit_sales_price' => 'Verkaufspreis pro Einheit',
+    'further_processing_cost_unit' => 'Weiterverarbeitungskosten pro Einheit',
+    'selling_cost_unit' => 'Verkaufskosten pro Einheit',
+    'physical_basis_unit' => 'physische Basis pro Einheit (Gewicht oder Volumen)',
+    'fixed_percentage' => 'fester Prozentsatz',
 ];

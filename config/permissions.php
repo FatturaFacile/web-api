@@ -870,6 +870,19 @@ return [
                 'write' => ['industrial_costing.write', 'industrial_costing.*'],
             ],
         ],
+        // Manufacturing costing (Mod 067): standard cost rollups, WIP ledgers, settlement and production variance analysis. Finance and operations
+        // read and maintain; freezing a rollup version (manufacturing.costing.freeze) and settling an order (manufacturing.costing.settle) are reserved by
+        // the policy to owners, administrators, accountants and members granted those permissions.
+        'manufacturing_costing' => [
+            'read' => [...$financeReaders, 'operations_manager', 'production'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['manufacturing.costing.view', 'manufacturing.costing.manage', 'manufacturing_costing.read', 'manufacturing_costing.write', 'manufacturing_costing.*'],
+                'write' => ['manufacturing.costing.manage', 'manufacturing_costing.write', 'manufacturing_costing.*'],
+                'freeze' => ['manufacturing.costing.freeze', 'manufacturing_costing.*'],
+                'settle' => ['manufacturing.costing.settle', 'manufacturing_costing.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],

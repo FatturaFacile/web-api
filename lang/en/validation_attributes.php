@@ -7188,4 +7188,12 @@ return [
     'comparator' => 'threshold direction',
     'warning_margin' => 'early warning margin',
     'scenario_ids' => 'scenarios',
+    'valuation_standard' => 'valuation standard',
+    'standard_rate' => 'standard rate',
+    'post_to_gl' => 'General Ledger posting',
+    'unit_sales_price' => 'unit sales price',
+    'further_processing_cost_unit' => 'unit further processing cost',
+    'selling_cost_unit' => 'unit selling cost',
+    'physical_basis_unit' => 'unit physical basis (weight or volume)',
+    'fixed_percentage' => 'fixed percentage',
 ];
