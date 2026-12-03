@@ -11,6 +11,7 @@ use Modules\Customs\DTOs\ParsedAssessment;
 use Modules\Customs\DTOs\RetrievedAssessment;
 use Modules\Customs\DTOs\SignatureCheck;
 use Modules\Customs\Enums\SignatureStatus;
+use Modules\Customs\Events\CustomsImportDeclarationAccepted;
 use Modules\Customs\Exceptions\CustomsException;
 use Modules\Customs\Models\CustomsAssessmentDecision;
 use Modules\Customs\Models\CustomsDeclaration;
@@ -77,6 +78,10 @@ final class AssessmentArchive
             'retrieved_at' => now(),
         ]);
         $decision->save();
+
+        if ($decision->declaration_id !== null && $parsed->mrn !== '') {
+            event(new CustomsImportDeclarationAccepted($tenant->id, (string) $decision->declaration_id, (string) $parsed->mrn, CustomsImportDeclarationAccepted::TriggerAssessmentDecision));
+        }
 
         return ['decision' => $decision, 'is_new' => true];
     }

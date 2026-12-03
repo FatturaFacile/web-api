@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property string $status
  * @property string|null $mfg_item_id
  * @property string|null $mfg_bom_id
+ * @property string|null $mfg_routing_id
  * @property string|null $customer_reference
  * @property int $reuse_count
  * @property string|null $created_by

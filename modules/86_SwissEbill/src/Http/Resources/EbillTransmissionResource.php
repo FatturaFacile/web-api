@@ -31,6 +31,7 @@ final class EbillTransmissionResource extends JsonResource
             'channel_type' => $this->channel_type?->value,
             'attempt_count' => $this->attempt_count,
             'biller_id' => $this->biller_id,
+            'issuer_setting_id' => $this->issuer_setting_id,
             'recipient_id' => $this->recipient_id,
             'six_transaction_id' => $this->six_transaction_id,
             'submission_timestamp' => $this->submission_timestamp?->toIso8601String(),

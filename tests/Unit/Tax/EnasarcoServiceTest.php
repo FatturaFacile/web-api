@@ -12,7 +12,9 @@ use App\Services\Invoicing\Tax\FiscalInput;
 use App\Services\Invoicing\Tax\FiscalLine;
 use App\Services\Invoicing\Tax\ItalianFiscalCalculator;
 use App\Services\Tenancy\TenantContext;
+use Database\Seeders\EnasarcoReferenceSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\GeneralLedger\Models\EnasarcoParameter;
 
 uses(RefreshDatabase::class);
 
@@ -57,11 +59,7 @@ test('a tenant row overrides the shared row, which overrides config', function (
     EnasarcoAnnualLimit::create(['tenant_id' => $this->tenant->id, 'year' => 2026, 'rate' => '4.00', 'annual_minimum' => '0.00', 'annual_maximum_commission' => '100000.00']);
 
     expect($this->service->limitsFor(2026)['rate'])->toBe('4.00')
-        ->and($this->service->limitsFor(2025))->toBe([
-            'rate' => config('italian_tax.enasarco.years.2025.rate'),
-            'annual_minimum' => config('italian_tax.enasarco.years.2025.annual_minimum'),
-            'annual_maximum_commission' => config('italian_tax.enasarco.years.2025.annual_maximum_commission'),
-        ]);
+        ->and($this->service->limitsFor(2025))->toBe(['rate' => '8.75', 'annual_minimum' => '439.00', 'annual_maximum_commission' => '28000.00']);
 });
 
 test('a year without a configured rate is rejected with enasarco_rate_not_configured', function (): void {
@@ -123,4 +121,46 @@ test('commissions of other tenants are never counted', function (): void {
     app(TenantContext::class)->setTenant($other);
 
     expect($this->service->ytdCommissionsCents($this->principal->id, 2026))->toBe(0);
+});
+
+test('a year after the last configured one keeps the latest figures instead of failing', function (): void {
+    $expected = ['rate' => '8.75', 'annual_minimum' => '439.00', 'annual_maximum_commission' => '28000.00'];
+
+    expect($this->service->limitsFor(2027))->toBe($expected)
+        ->and($this->service->limitsFor(2031))->toBe($expected)
+        ->and($this->service->limitsFor(2027, 'single_mandate'))->toBe(['rate' => '8.75', 'annual_minimum' => '878.00', 'annual_maximum_commission' => '46000.00']);
+});
+
+test('the parameters table is read before the configuration, per mandate type and with the latest year not after the asked one', function (): void {
+    app(TenantContext::class)->clear();
+    foreach (['single_mandate' => ['46000', '878'], 'multi_mandate' => ['30000', '500']] as $type => [$ceiling, $minimum]) {
+        EnasarcoParameter::createGlobal(['year' => 2026, 'agent_type' => $type, 'rate_percent' => '18.00', 'agent_share_percent' => '50.00', 'annual_ceiling' => $ceiling, 'minimum_contribution' => $minimum, 'source' => 'test']);
+    }
+    app(TenantContext::class)->setTenant($this->tenant);
+
+    expect($this->service->limitsFor(2027, 'multi_mandate'))->toBe(['rate' => '9.00', 'annual_minimum' => '500.00', 'annual_maximum_commission' => '30000.00'])
+        ->and($this->service->limitsFor(2026, 'single_mandate')['annual_maximum_commission'])->toBe('46000.00');
+
+    // The agent type defaults to the tenant setting.
+    $this->tenant->update(['settings' => ['enasarco_agent_type' => 'single_mandate']]);
+    app(TenantContext::class)->setTenant($this->tenant->refresh());
+
+    expect($this->service->limitsFor(2026)['annual_minimum'])->toBe('878.00');
+});
+
+test('the Enasarco reference seeder is idempotent and writes the configured years and mandates', function (): void {
+    (new EnasarcoReferenceSeeder)->run();
+    (new EnasarcoReferenceSeeder)->run();
+
+    $rows = EnasarcoParameter::withoutGlobalScopes()->whereNull('tenant_id')->get();
+
+    expect($rows)->toHaveCount(8)
+        ->and($rows->pluck('year')->unique()->sort()->values()->all())->toBe([2024, 2025, 2026, 2027]);
+
+    $mono = EnasarcoParameter::withoutGlobalScopes()->whereNull('tenant_id')->where('year', 2027)->where('agent_type', 'single_mandate')->firstOrFail();
+
+    expect((string) $mono->rate_percent)->toBe('17.50')
+        ->and((string) $mono->agent_share_percent)->toBe('50.00')
+        ->and((string) $mono->annual_ceiling)->toBe('46000.00')
+        ->and((string) $mono->minimum_contribution)->toBe('878.00');
 });

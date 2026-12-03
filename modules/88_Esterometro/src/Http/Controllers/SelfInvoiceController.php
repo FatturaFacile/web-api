@@ -14,6 +14,7 @@ use Modules\Esterometro\Domain\Enums\TransactionNature;
 use Modules\Esterometro\Exceptions\EsterometroException;
 use Modules\Esterometro\Http\Requests\BatchSendSelfInvoiceRequest;
 use Modules\Esterometro\Http\Requests\ClassifyPreviewRequest;
+use Modules\Esterometro\Http\Requests\RecordSdiNotificationRequest;
 use Modules\Esterometro\Http\Requests\StoreSelfInvoiceRequest;
 use Modules\Esterometro\Http\Requests\UpdateSelfInvoiceRequest;
 use Modules\Esterometro\Http\Resources\SelfInvoiceResource;
@@ -275,20 +276,12 @@ final class SelfInvoiceController extends Controller
 
     #[OA\Post(
         path: '/api/v1/esterometro/self-invoices/{id}/sdi-notification',
-        summary: 'Record an SDI receipt notification (RC or NS)',
+        summary: 'Record an SDI receipt notification manually (RC, NS, MC, AT, DT, NE, NEC1, NEC2, EC, MT, SE); the poll and the webhook apply the same receipts automatically',
         tags: ['Esterometro'],
         responses: [new OA\Response(response: 200, description: 'Notification processed')],
     )]
-    public function recordSdiNotification(Request $request, string $id): JsonResponse
+    public function recordSdiNotification(RecordSdiNotificationRequest $request, string $id): JsonResponse
     {
-        $request->validate([
-            'notification_type' => ['required', 'string', 'in:RC,NS'],
-            'sdi_identificativo' => ['nullable', 'string', 'max:64'],
-            'error_code' => ['nullable', 'string', 'max:30'],
-            'error_description' => ['nullable', 'string', 'max:2000'],
-            'raw_payload' => ['nullable', 'string'],
-        ]);
-
         $selfInvoice = $this->findForTenant($request, $id);
         $updated = $this->dispatcher->handleNotification(
             selfInvoice: $selfInvoice,

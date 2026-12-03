@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'messages' => [
+        'mrn_proposal_rejected' => 'La proposta di lotto MRN è stata respinta.',
         'listed' => 'Elenco recuperato con successo.',
         'loaded' => 'Dato recuperato con successo.',
         'authorization_saved' => 'L’autorizzazione del deposito è stata salvata.',
@@ -18,6 +19,10 @@ return [
     ],
 
     'errors' => [
+        'mrn_proposal_not_found' => 'Proposta di lotto MRN non trovata.',
+        'mrn_proposal_not_pending' => 'Questa proposta è già stata confermata o respinta.',
+        'mrn_proposal_quantity_required' => 'Indica la quantità che entra in deposito.',
+        'mrn_proposal_product_required' => 'Scegli il prodotto del lotto.',
         'record_immutable' => 'Questa registrazione fa parte della pista di audit e non è modificabile né eliminabile.',
         'authorization_not_found' => 'Autorizzazione del deposito non trovata.',
         'authorization_inactive' => 'L’autorizzazione :code non è attiva o non è valida alla data dell’operazione.',

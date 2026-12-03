@@ -35,4 +35,19 @@ return [
     'diff' => [
         'boms_required' => 'Sélectionnez deux révisions ou nomenclatures valides à comparer.',
     ],
+    'document' => [
+        'revision_item_mismatch' => 'La révision appartient à un autre article.',
+        'code_taken' => 'Le code de document :code est déjà utilisé.',
+        'revision_locked' => 'La révision est publiée ou obsolète : les documents liés sont verrouillés. Créez une nouvelle révision via un ordre de modification.',
+        'in_review' => 'Le document est en revue : attendez la décision avant d’ajouter un fichier.',
+        'approved_cannot_delete' => 'Un document approuvé ne peut pas être supprimé : rendez-le obsolète.',
+        'not_draft' => 'Seul un brouillon comportant au moins un fichier peut être soumis.',
+        'not_in_review' => 'Le document n’est pas en revue.',
+        'not_approved' => 'Seul un document approuvé peut être rendu obsolète.',
+        'obsolete' => 'Le document est obsolète et ne peut pas être modifié.',
+        'pending_approval' => 'Ces documents de la révision ne sont pas encore approuvés : :codes.',
+        'checksum_mismatch' => 'Le fichier stocké ne correspond pas à son checksum : il a peut-être été altéré.',
+        'extension_not_allowed' => 'Le type de fichier « .:extension » n’est pas autorisé.',
+        'identical_file' => 'Le fichier est identique à la version actuelle.',
+    ],
 ];

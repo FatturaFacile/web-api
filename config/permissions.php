@@ -33,6 +33,8 @@ return [
         'construction' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'project_manager', 'technician', 'member']],
         'professionals' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'project_manager', 'member']],
         'manufacturing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'production', 'technician', 'member']],
+        // Industrial IoT connector (Mod 163): CNC / PLC gateways, telemetry, Andon board, OEE, energy and Industria 4.0 / EnAW evidence.
+        'industrial_iot' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'production', 'technician', 'member']],
         'treasury' => ['read' => $financeReaders, 'write' => $finance],
         // Bi-temporal time travel and audit engine (Mod 354): finance and auditors read the books at any (valid, known) coordinate and the
         // integrity certificate; finance runs the what-if replays and materializes the checkpoints.
@@ -252,7 +254,7 @@ return [
         // Technical-commercial product configurator (Mod 230): every member reads and configures with live pricing; sales staff confirm
         // configurations and print proposals. Models, rules, mappings and formulas are reserved by the policy to owners, administrators,
         // sales managers and members granted cpq_configurator.manage; industrial cost and margin to cpq_configurator.costs.
-        'cpq_configurator' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
+        'cpq_configurator' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager', 'production']],
         // The definition of models, rules, mappings and formulas of the configurator: the policy asks for owners, administrators, sales managers and cpq_configurator.manage.
         'cpq_configurator_admin' => ['read' => ['owner', 'admin', 'sales_manager'], 'write' => ['owner', 'admin', 'sales_manager']],
         // Data residency, sovereignty and BYOK/HYOK (Mod 381). sovereignty_policy (sovereignty.policy.read / .manage): owners and
@@ -870,6 +872,19 @@ return [
                 'write' => ['industrial_costing.write', 'industrial_costing.*'],
             ],
         ],
+        // Manufacturing costing (Mod 067): standard cost rollups, WIP ledgers, settlement and production variance analysis. Finance and operations
+        // read and maintain; freezing a rollup version (manufacturing.costing.freeze) and settling an order (manufacturing.costing.settle) are reserved by
+        // the policy to owners, administrators, accountants and members granted those permissions.
+        'manufacturing_costing' => [
+            'read' => [...$financeReaders, 'operations_manager', 'production'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['manufacturing.costing.view', 'manufacturing.costing.manage', 'manufacturing_costing.read', 'manufacturing_costing.write', 'manufacturing_costing.*'],
+                'write' => ['manufacturing.costing.manage', 'manufacturing_costing.write', 'manufacturing_costing.*'],
+                'freeze' => ['manufacturing.costing.freeze', 'manufacturing_costing.*'],
+                'settle' => ['manufacturing.costing.settle', 'manufacturing_costing.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],
@@ -1030,6 +1045,15 @@ return [
             'grants' => [
                 'read' => ['tax_payments.read', 'tax_payments.write', 'tax_payments.*'],
                 'write' => ['tax_payments.write', 'tax_payments.*'],
+            ],
+        ],
+        // Shared fiscal engine (Mod 107): country strategies, effective-dated rule table and the preventive XML schema pipeline. Finance writes company rules; operations and members read.
+        'fiscal_engine' => [
+            'read' => [...$financeReaders, 'operations_manager', 'member'],
+            'write' => [...$finance],
+            'grants' => [
+                'read' => ['fiscal_engine.read', 'fiscal_engine.write', 'fiscal_engine.*'],
+                'write' => ['fiscal_engine.write', 'fiscal_engine.*'],
             ],
         ],
         // Dangerous goods (Mod 236): ADR / SDR / RID classification, the 1,000 point rule, mixed loading, UFI / OPChim data and the tracked SDS dispatch.

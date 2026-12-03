@@ -20,6 +20,9 @@ use Modules\Payroll\Models\PayrollAnnualParameter;
 use Modules\Payroll\Models\PayrollEmployeeChild;
 use Modules\Payroll\Models\PayrollEmployeeProfile;
 use Modules\Payroll\Models\PayrollFamilyAllowanceRate;
+use Modules\Payroll\Models\PayrollFrontierMunicipality;
+use Modules\Payroll\Models\PayrollFrontierTaxStatement;
+use Modules\Payroll\Models\PayrollFrontierWorkLog;
 use Modules\Payroll\Models\PayrollInput;
 use Modules\Payroll\Models\PayrollRun;
 use Modules\Payroll\Models\PayrollWageType;
@@ -46,6 +49,7 @@ final class PayrollServiceProvider extends ServiceProvider
         $this->app->booted(function (): void {
             $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
             $this->loadRoutesFrom(__DIR__.'/../../routes/compliance.php');
+            $this->loadRoutesFrom(__DIR__.'/../../routes/frontier.php');
         });
 
         $this->loadViewsFrom(__DIR__.'/../../resources/views', 'payroll');
@@ -55,6 +59,7 @@ final class PayrollServiceProvider extends ServiceProvider
             SwissPayrollSettings::class, ItalianPayrollSettings::class, PayrollAnnualParameter::class,
             PayrollWithholdingTaxTariff::class, PayrollFamilyAllowanceRate::class, PayrollEmployeeProfile::class,
             PayrollEmployeeChild::class, PayrollAbsence::class, PayrollInput::class,
+            PayrollFrontierMunicipality::class, PayrollFrontierWorkLog::class, PayrollFrontierTaxStatement::class,
         ] as $model) {
             Gate::policy($model, PayrollPolicy::class);
         }

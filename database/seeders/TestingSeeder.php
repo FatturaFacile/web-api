@@ -33,6 +33,7 @@ class TestingSeeder extends Seeder
             CollectionReasonCodeSeeder::class,
             BillsPortfolioReferenceSeeder::class,
             EamReferenceSeeder::class,
+            FiscalRulesReferenceSeeder::class,
             DocumentSequenceSeeder::class,
             PayrollReferenceSeeder::class,
             FiscalDepreciationRateSeeder::class,

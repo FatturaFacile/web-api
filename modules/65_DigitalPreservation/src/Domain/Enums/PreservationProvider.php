@@ -14,6 +14,7 @@ enum PreservationProvider: string
     case InfoCert = 'infocert';
     case Namirial = 'namirial';
     case Zucchetti = 'zucchetti';
+    case SwissConservator = 'swiss_conservator';
 
     /**
      * Code written in the PdV.xml `ConservatoreDestinazione` element.

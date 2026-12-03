@@ -17,10 +17,7 @@ it('builds role-inverted FatturaPA XML with supplier as CedentePrestatore and te
         'company_name' => 'FatturaFacile Italia Srl',
         'vat_number' => 'IT12345678901',
         'fiscal_code' => '12345678901',
-        'address' => 'Via Torino 10',
-        'postal_code' => '20123',
-        'city' => 'Milano',
-        'province' => 'MI',
+        'settings' => ['street' => 'Via Torino 10', 'postal_code' => '20123', 'city' => 'Milano', 'province' => 'MI'],
     ]);
 
     $selfInvoice = new SelfInvoice([

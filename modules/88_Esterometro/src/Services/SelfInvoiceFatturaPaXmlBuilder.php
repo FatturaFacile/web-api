@@ -10,9 +10,11 @@ use DOMElement;
 use Modules\Esterometro\Exceptions\EsterometroException;
 use Modules\Esterometro\Models\SelfInvoice;
 use Modules\Esterometro\Models\SelfInvoiceLine;
+use Modules\SDI\Enums\RegimeFiscale;
 
 /**
- * Builds FatturaPA v1.2.2+ XML for TD16–TD28 self-invoices with Cedente/Cessionario role inversion.
+ * Builds FatturaPA v1.2.2+ XML for the Esterometro self-invoices: Cedente/Cessionario role inversion for buyer-issued types,
+ * the company on both sides for same-party types (TD21, TD27). Master data is never invented.
  */
 final class SelfInvoiceFatturaPaXmlBuilder
 {
@@ -27,8 +29,20 @@ final class SelfInvoiceFatturaPaXmlBuilder
             throw EsterometroException::missingTenantFiscalData('vat_number');
         }
 
-        $supplierCountry = strtoupper(trim($selfInvoice->supplier_country_code)) ?: 'IT';
-        $supplierId = $this->cleanVat((string) ($selfInvoice->supplier_vat_number ?: $selfInvoice->supplier_fiscal_code ?: 'OO99999999999'));
+        $sameParty = $selfInvoice->document_type->isSameParty();
+        $supplierCountry = strtoupper(trim((string) $selfInvoice->supplier_country_code)) ?: 'IT';
+        $supplierId = '';
+
+        if (! $sameParty) {
+            $supplierId = $this->cleanVat((string) ($selfInvoice->supplier_vat_number ?: $selfInvoice->supplier_fiscal_code ?: ''));
+            if ($supplierId === '') {
+                throw EsterometroException::missingSupplierData('supplier_vat_number');
+            }
+
+            if (trim((string) $selfInvoice->supplier_name) === '') {
+                throw EsterometroException::missingSupplierData('supplier_name');
+            }
+        }
 
         $dom = new DOMDocument('1.0', 'UTF-8');
         $dom->formatOutput = true;
@@ -43,11 +57,16 @@ final class SelfInvoiceFatturaPaXmlBuilder
         $root->appendChild($header);
 
         $this->appendDatiTrasmissione($dom, $header, $selfInvoice, $tenantVat);
-        $this->appendCedentePrestatore($dom, $header, $selfInvoice, $supplierCountry, $supplierId);
+        if ($sameParty) {
+            $this->appendTenantAsCedente($dom, $header, $tenant, $tenantVat);
+        } else {
+            $this->appendCedentePrestatore($dom, $header, $selfInvoice, $supplierCountry, $supplierId);
+        }
         $this->appendCessionarioCommittente($dom, $header, $tenant, $tenantVat);
 
-        $soggetto = $dom->createElement('SoggettoEmittente', $selfInvoice->soggetto_emittente ?: 'CC');
-        $header->appendChild($soggetto);
+        if ($selfInvoice->document_type->writesSoggettoEmittente()) {
+            $header->appendChild($dom->createElement('SoggettoEmittente', $selfInvoice->soggetto_emittente ?: 'CC'));
+        }
 
         $body = $dom->createElement('FatturaElettronicaBody');
         $root->appendChild($body);
@@ -108,18 +127,52 @@ final class SelfInvoiceFatturaPaXmlBuilder
         $anagrafica = $dom->createElement('Anagrafica');
         $anagrafica->appendChild($this->safeTextElement($dom, 'Denominazione', $selfInvoice->supplier_name, 80));
         $datiAnagrafici->appendChild($anagrafica);
-        $datiAnagrafici->appendChild($dom->createElement('RegimeFiscale', 'RF01'));
+        $regime = trim((string) config('fiscal_it.self_invoice.supplier_regime'));
+        if ($regime === '') {
+            throw EsterometroException::missingTenantFiscalData('fiscal_it.self_invoice.supplier_regime');
+        }
+        $datiAnagrafici->appendChild($dom->createElement('RegimeFiscale', $regime));
 
         $addr = $selfInvoice->supplier_address ?? [];
         $sede = $dom->createElement('Sede');
-        $sede->appendChild($this->safeTextElement($dom, 'Indirizzo', (string) ($addr['street'] ?? 'N/D'), 60));
-        $sede->appendChild($this->safeTextElement($dom, 'CAP', $this->normalizeCap((string) ($addr['postal_code'] ?? '00000'), $supplierCountry), 5));
-        $sede->appendChild($this->safeTextElement($dom, 'Comune', (string) ($addr['city'] ?? 'Estero'), 60));
+        $sede->appendChild($this->safeTextElement($dom, 'Indirizzo', $this->requiredValue($addr['street'] ?? null, 'supplier_address.street', true), 60));
+        $sede->appendChild($this->safeTextElement($dom, 'CAP', $this->normalizeCap($this->requiredValue($addr['postal_code'] ?? null, 'supplier_address.postal_code', true), $supplierCountry), 5));
+        $sede->appendChild($this->safeTextElement($dom, 'Comune', $this->requiredValue($addr['city'] ?? null, 'supplier_address.city', true), 60));
         if (! empty($addr['province'])) {
             $sede->appendChild($this->safeTextElement($dom, 'Provincia', strtoupper((string) $addr['province']), 2));
         }
         $sede->appendChild($dom->createElement('Nazione', $supplierCountry));
         $cedente->appendChild($sede);
+    }
+
+    /**
+     * Same-party documents (TD21, TD27): the company is the cedente as well.
+     */
+    private function appendTenantAsCedente(DOMDocument $dom, DOMElement $header, Tenant $tenant, string $tenantVat): void
+    {
+        $cedente = $dom->createElement('CedentePrestatore');
+        $header->appendChild($cedente);
+
+        $datiAnagrafici = $dom->createElement('DatiAnagrafici');
+        $cedente->appendChild($datiAnagrafici);
+
+        $idFiscale = $dom->createElement('IdFiscaleIVA');
+        $idFiscale->appendChild($dom->createElement('IdPaese', 'IT'));
+        $idFiscale->appendChild($dom->createElement('IdCodice', $tenantVat));
+        $datiAnagrafici->appendChild($idFiscale);
+
+        $cf = strtoupper(trim((string) ($tenant->fiscal_code ?? '')));
+        if ($cf !== '') {
+            $datiAnagrafici->appendChild($dom->createElement('CodiceFiscale', substr($cf, 0, 16)));
+        }
+
+        $anagrafica = $dom->createElement('Anagrafica');
+        $name = $this->requiredValue($tenant->legal_name ?: $tenant->name, 'tenant_name', false);
+        $anagrafica->appendChild($this->safeTextElement($dom, 'Denominazione', $name, 80));
+        $datiAnagrafici->appendChild($anagrafica);
+        $datiAnagrafici->appendChild($dom->createElement('RegimeFiscale', RegimeFiscale::ofTenant($tenant)->value));
+
+        $cedente->appendChild($this->tenantSeat($dom, $tenant));
     }
 
     private function appendCessionarioCommittente(
@@ -145,18 +198,26 @@ final class SelfInvoiceFatturaPaXmlBuilder
         }
 
         $anagrafica = $dom->createElement('Anagrafica');
-        $anagrafica->appendChild($this->safeTextElement($dom, 'Denominazione', (string) ($tenant->company_name ?? $tenant->name ?? 'Azienda'), 80));
+        $name = $this->requiredValue($tenant->legal_name ?: $tenant->name, 'tenant_name', false);
+        $anagrafica->appendChild($this->safeTextElement($dom, 'Denominazione', $name, 80));
         $datiAnagrafici->appendChild($anagrafica);
 
+        $cessionario->appendChild($this->tenantSeat($dom, $tenant));
+    }
+
+    private function tenantSeat(DOMDocument $dom, Tenant $tenant): DOMElement
+    {
+        $address = $this->tenantAddress($tenant);
         $sede = $dom->createElement('Sede');
-        $sede->appendChild($this->safeTextElement($dom, 'Indirizzo', (string) ($tenant->address ?? 'Via Roma 1'), 60));
-        $sede->appendChild($this->safeTextElement($dom, 'CAP', $this->normalizeCap((string) ($tenant->postal_code ?? '00100'), 'IT'), 5));
-        $sede->appendChild($this->safeTextElement($dom, 'Comune', (string) ($tenant->city ?? 'Roma'), 60));
-        if (! empty($tenant->province)) {
-            $sede->appendChild($this->safeTextElement($dom, 'Provincia', strtoupper((string) $tenant->province), 2));
+        $sede->appendChild($this->safeTextElement($dom, 'Indirizzo', $this->requiredValue($address['street'], 'tenant_street', false), 60));
+        $sede->appendChild($this->safeTextElement($dom, 'CAP', $this->normalizeCap($this->requiredValue($address['postal_code'], 'tenant_postal_code', false), 'IT'), 5));
+        $sede->appendChild($this->safeTextElement($dom, 'Comune', $this->requiredValue($address['city'], 'tenant_city', false), 60));
+        if (! empty($address['province'])) {
+            $sede->appendChild($this->safeTextElement($dom, 'Provincia', strtoupper((string) $address['province']), 2));
         }
         $sede->appendChild($dom->createElement('Nazione', 'IT'));
-        $cessionario->appendChild($sede);
+
+        return $sede;
     }
 
     private function appendDatiGenerali(DOMDocument $dom, DOMElement $body, SelfInvoice $selfInvoice): void
@@ -237,10 +298,43 @@ final class SelfInvoiceFatturaPaXmlBuilder
         }
     }
 
+    /**
+     * Master data is never invented: a missing value is a domain error the user can fix on the supplier or the company.
+     */
+    private function requiredValue(mixed $value, string $field, bool $supplier): string
+    {
+        $text = trim((string) $value);
+        if ($text === '') {
+            throw $supplier ? EsterometroException::missingSupplierData($field) : EsterometroException::missingTenantFiscalData($field);
+        }
+
+        return $text;
+    }
+
+    /**
+     * @return array{street: ?string, postal_code: ?string, city: ?string, province: ?string}
+     */
+    private function tenantAddress(Tenant $tenant): array
+    {
+        $settings = (array) ($tenant->settings ?? []);
+        $company = (array) ($settings['preferences']['company'] ?? []);
+        $street = $company['street'] ?? null;
+        if ($street !== null && ! empty($company['house_number'])) {
+            $street .= ' '.$company['house_number'];
+        }
+
+        return [
+            'street' => $settings['street'] ?? $street,
+            'postal_code' => $settings['postal_code'] ?? $company['postal_code'] ?? null,
+            'city' => $settings['city'] ?? $company['city'] ?? null,
+            'province' => $settings['province'] ?? $company['province'] ?? null,
+        ];
+    }
+
     private function safeTextElement(DOMDocument $dom, string $tag, string $value, int $maxLength): DOMElement
     {
         $clean = trim(preg_replace('/\s+/', ' ', $value) ?? $value);
-        $truncated = mb_substr($clean !== '' ? $clean : 'N/D', 0, $maxLength);
+        $truncated = mb_substr($clean, 0, $maxLength);
         $element = $dom->createElement($tag);
         $element->appendChild($dom->createTextNode($truncated));
 
@@ -261,7 +355,8 @@ final class SelfInvoiceFatturaPaXmlBuilder
     {
         $digits = preg_replace('/[^0-9]/', '', $cap) ?? '';
         if ($country !== 'IT') {
-            return '00000';
+            // CAPType admits five digits only: a foreign code is replaced by the configured placeholder.
+            return preg_match('/^\d{5}$/', $cap) === 1 ? $cap : (string) config('fiscal_it.foreign_postal_code');
         }
 
         return str_pad(substr($digits, 0, 5), 5, '0', STR_PAD_LEFT);

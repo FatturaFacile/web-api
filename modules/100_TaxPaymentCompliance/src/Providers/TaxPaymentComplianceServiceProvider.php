@@ -21,6 +21,8 @@ use Modules\TaxPaymentCompliance\Models\SwissTaxInstallmentSchedule;
 use Modules\TaxPaymentCompliance\Models\TaxCode;
 use Modules\TaxPaymentCompliance\Models\TaxCredit;
 use Modules\TaxPaymentCompliance\Models\TaxpayerProfile;
+use Modules\TaxPaymentCompliance\Models\VstDeclaration;
+use Modules\TaxPaymentCompliance\Models\VstRefundClaim;
 use Modules\TaxPaymentCompliance\Policies\TaxPaymentPolicy;
 
 /**
@@ -42,7 +44,7 @@ final class TaxPaymentComplianceServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
         $this->loadViewsFrom(__DIR__.'/../../resources/views', 'tax-payments');
 
-        foreach ([ItalianF24TaxDelegation::class, LegalInterestRate::class, Pain001Export::class, RavvedimentoOperosoCalculation::class, SwissTaxInstallmentSchedule::class, TaxCode::class, TaxCredit::class, TaxpayerProfile::class] as $model) {
+        foreach ([ItalianF24TaxDelegation::class, LegalInterestRate::class, Pain001Export::class, RavvedimentoOperosoCalculation::class, SwissTaxInstallmentSchedule::class, TaxCode::class, TaxCredit::class, TaxpayerProfile::class, VstDeclaration::class, VstRefundClaim::class] as $model) {
             Gate::policy($model, TaxPaymentPolicy::class);
         }
 

@@ -192,7 +192,13 @@ final class SelfInvoiceGeneratorService
     public function createManual(string $tenantId, ?string $actorUserId, array $data): SelfInvoice
     {
         $docType = SelfInvoiceDocumentType::from((string) $data['document_type']);
-        $country = strtoupper(trim((string) ($data['supplier_country_code'] ?? 'IT')));
+        $sameParty = $docType->isSameParty();
+        $country = $sameParty ? 'IT' : strtoupper(trim((string) ($data['supplier_country_code'] ?? 'IT')));
+        if ($sameParty) {
+            $data['supplier_name'] = (string) (Tenant::query()->whereKey($tenantId)->value('name') ?? '');
+            $data['supplier_vat_number'] = null;
+            $data['supplier_fiscal_code'] = null;
+        }
         $nature = isset($data['transaction_nature'])
             ? TransactionNature::from((string) $data['transaction_nature'])
             : $docType->defaultTransactionNature();
@@ -241,7 +247,8 @@ final class SelfInvoiceGeneratorService
                 'source_vat_nature' => $line['source_vat_nature'] ?? null,
                 'vat_rate' => $vatRate,
                 'vat_nature' => $vatRate === 0.0 ? ($line['vat_nature'] ?? 'N2.2') : null,
-                'deductibility_percent' => (float) ($line['deductibility_percent'] ?? $classification['default_deductibility_percent']),
+                // The VAT of a splafonamento or of a self-consumption is never deductible.
+                'deductibility_percent' => $sameParty ? 0.0 : (float) ($line['deductibility_percent'] ?? $classification['default_deductibility_percent']),
                 'cost_account_id' => $line['cost_account_id'] ?? null,
                 'normative_reference' => $line['normative_reference'] ?? $classification['legal_reference'],
             ];
@@ -537,11 +544,18 @@ final class SelfInvoiceGeneratorService
         });
 
         if ($tenant !== null) {
-            $xml = $this->xmlBuilder->build($selfInvoice->fresh('lines') ?? $selfInvoice, $tenant);
-            $selfInvoice->forceFill([
-                'xml_content' => $xml,
-                'xml_sha256' => hash('sha256', $xml),
-            ])->save();
+            try {
+                $xml = $this->xmlBuilder->build($selfInvoice->fresh('lines') ?? $selfInvoice, $tenant);
+                $selfInvoice->forceFill([
+                    'xml_content' => $xml,
+                    'xml_sha256' => hash('sha256', $xml),
+                ])->save();
+            } catch (EsterometroException $e) {
+                // A draft may be saved with incomplete master data: validation (validateAndBuildXml) fails with the same error.
+                if ($validateAndReconcile) {
+                    throw $e;
+                }
+            }
         }
 
         if ($validateAndReconcile) {

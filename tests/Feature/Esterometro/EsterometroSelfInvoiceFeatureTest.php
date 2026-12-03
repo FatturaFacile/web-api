@@ -23,6 +23,13 @@ function actingItalianTenantUser(): array
         'vat_number' => 'IT00743110157',
         'fiscal_code' => '00743110157',
     ]);
+    // The company seat is master data of the file: the builder never invents it.
+    $tenant->update(['settings' => array_merge((array) ($tenant->settings ?? []), [
+        'street' => 'Via Torino 10',
+        'postal_code' => '20123',
+        'city' => 'Milano',
+        'province' => 'MI',
+    ])]);
     $user = User::factory()->create();
     $user->tenants()->attach($tenant->id, ['id' => (string) Str::uuid(), 'role' => 'accountant', 'permissions' => json_encode([])]);
 
@@ -42,6 +49,7 @@ it('creates a TD17 self-invoice, reconciles dual VAT registers, and handles SDI 
             'supplier_country_code' => 'CH',
             'supplier_name' => 'Swiss Cloud AG',
             'supplier_vat_number' => 'CHE123456789MWST',
+            'supplier_address' => ['street' => 'Bahnhofstrasse 1', 'postal_code' => '8001', 'city' => 'Zurich'],
             'original_invoice_number' => 'CH-2026-88',
             'original_invoice_date' => '2026-04-10',
             'original_currency' => 'CHF',

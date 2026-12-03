@@ -24,6 +24,7 @@ use Database\Seeders\Translations\BankStatementImportCatalogTranslations;
 use Database\Seeders\Translations\BankStatementImportUiFrontendTranslations;
 use Database\Seeders\Translations\BeekeepingFrontendTranslations;
 use Database\Seeders\Translations\BillsPortfolioFrontendTranslations;
+use Database\Seeders\Translations\IndustrialIotFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
@@ -57,6 +58,7 @@ use Database\Seeders\Translations\ElectronicSignatureFrontendTranslations;
 use Database\Seeders\Translations\ElectronicSignatureNotificationTranslations;
 use Database\Seeders\Translations\ElectronicsRepairFrontendTranslations;
 use Database\Seeders\Translations\EnglishFrontendTranslations;
+use Database\Seeders\Translations\Epic140FiscalFrontendTranslations;
 use Database\Seeders\Translations\EquineCatalogTranslations;
 use Database\Seeders\Translations\EquineUiFrontendTranslations;
 use Database\Seeders\Translations\EsterometroFrontendTranslations;
@@ -65,10 +67,12 @@ use Database\Seeders\Translations\ExpenseManagementFrontendTranslations;
 use Database\Seeders\Translations\EyewearFrontendTranslations;
 use Database\Seeders\Translations\FiduciaryPortalFrontendTranslations;
 use Database\Seeders\Translations\FieldServiceManagementFrontendTranslations;
+use Database\Seeders\Translations\FiscalEngineFrontendTranslations;
 use Database\Seeders\Translations\FixedAssetsFrontendTranslations;
 use Database\Seeders\Translations\ForeignVatRefundFrontendTranslations;
 use Database\Seeders\Translations\FranchiseNetworkFrontendTranslations;
 use Database\Seeders\Translations\FrenchFrontendTranslations;
+use Database\Seeders\Translations\FrontierCrossBorderFrontendTranslations;
 use Database\Seeders\Translations\FxHedgingTreasuryFrontendTranslations;
 use Database\Seeders\Translations\GapViewsFrontendTranslations;
 use Database\Seeders\Translations\GdoTradeTermsFrontendTranslations;
@@ -101,6 +105,7 @@ use Database\Seeders\Translations\LocalizationStatutoryTranslations;
 use Database\Seeders\Translations\LotSerialTraceabilityFrontendTranslations;
 use Database\Seeders\Translations\MainFrontendTranslations;
 use Database\Seeders\Translations\ManufacturingCommandCenterFrontendTranslations;
+use Database\Seeders\Translations\ManufacturingCostingFrontendTranslations;
 use Database\Seeders\Translations\ManufacturingProductionFrontendTranslations;
 use Database\Seeders\Translations\MarketingAutomationFrontendTranslations;
 use Database\Seeders\Translations\MesOperatorBoardFrontendTranslations;
@@ -304,6 +309,9 @@ class FrontendTranslationSeeder extends Seeder
             + HcmDossierFrontendTranslations::all($locale)
             + AgentCommissionsFrontendTranslations::all($locale)
             + BillsPortfolioFrontendTranslations::all($locale)
+            + IndustrialIotFrontendTranslations::all($locale)
+            + FiscalEngineFrontendTranslations::all($locale)
+            + Epic140FiscalFrontendTranslations::all($locale)
             + CollectionRemittancesFrontendTranslations::all($locale)
             + CorporateInsuranceFrontendTranslations::all($locale)
             + TransferPricingFrontendTranslations::all($locale)
@@ -375,6 +383,7 @@ class FrontendTranslationSeeder extends Seeder
             + MultiCurrencyPricingUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + FrontierCrossBorderFrontendTranslations::all($locale)
             + QualityInspectionFrontendTranslations::all($locale)
             + QualityInspectionUiFrontendTranslations::all($locale)
             + Area10DashboardFrontendTranslations::all($locale)
@@ -415,6 +424,7 @@ class FrontendTranslationSeeder extends Seeder
             + LocalizationStatutoryTranslations::all($locale)
             + LotSerialTraceabilityFrontendTranslations::all($locale)
             + IndustrialCostAccountingFrontendTranslations::all($locale)
+            + ManufacturingCostingFrontendTranslations::all($locale)
             + ClmContractsFrontendTranslations::all($locale);
     }
 

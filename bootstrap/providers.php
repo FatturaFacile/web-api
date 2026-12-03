@@ -75,6 +75,7 @@ use Modules\ExpenseManagement\Providers\ExpenseManagementServiceProvider;
 use Modules\EyewearManufacturing\Providers\EyewearManufacturingServiceProvider;
 use Modules\Facility\Providers\FacilityServiceProvider;
 use Modules\FiduciaryPortal\Providers\FiduciaryPortalServiceProvider;
+use Modules\FiscalEngine\Providers\FiscalEngineServiceProvider;
 use Modules\FiscalRetail\Providers\FiscalRetailServiceProvider;
 use Modules\Fleet\Providers\FleetServiceProvider;
 use Modules\Forecasting\Providers\ForecastingServiceProvider;
@@ -90,6 +91,7 @@ use Modules\Hospitality\Providers\HospitalityServiceProvider;
 use Modules\Hse\Providers\HseServiceProvider;
 use Modules\HumanResources\Providers\HumanResourcesServiceProvider;
 use Modules\IndustrialCostAccounting\Providers\IndustrialCostAccountingServiceProvider;
+use Modules\IndustrialIot\Providers\IndustrialIotServiceProvider;
 use Modules\IndustrialLaundry\Providers\IndustrialLaundryServiceProvider;
 use Modules\Integrations\Providers\IntegrationsServiceProvider;
 use Modules\Intercompany\Providers\IntercompanyServiceProvider;
@@ -106,6 +108,7 @@ use Modules\LeaveManagement\Providers\LeaveManagementServiceProvider;
 use Modules\LiquidityPlanning\Providers\LiquidityPlanningServiceProvider;
 use Modules\Logistics\Providers\LogisticsServiceProvider;
 use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
+use Modules\ManufacturingCosting\Providers\ManufacturingCostingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
 use Modules\MasterProductionSchedule\Providers\MasterProductionScheduleServiceProvider;
@@ -320,6 +323,7 @@ return [
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
     IndustrialCostAccountingServiceProvider::class,
+    ManufacturingCostingServiceProvider::class,
     CorporateInsuranceServiceProvider::class,
     QualityInspectionServiceProvider::class,
     UniversalBankStatementImporterServiceProvider::class,
@@ -345,6 +349,7 @@ return [
     CollectionRemittancesServiceProvider::class,
     BillsPortfolioServiceProvider::class,
     IndustrialEamServiceProvider::class,
+    FiscalEngineServiceProvider::class,
     TransferPricingServiceProvider::class,
     DebtAndLeasingServiceProvider::class,
     FxHedgingTreasuryServiceProvider::class,
@@ -364,4 +369,5 @@ return [
     MultiCountryTaxEngineServiceProvider::class,
     PrivateSchoolManagementServiceProvider::class,
     QualityMaintenanceServiceProvider::class,
+    IndustrialIotServiceProvider::class,
 ];

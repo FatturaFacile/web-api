@@ -23,6 +23,14 @@ final class FiduciaryPortalPolicy
 
     public const string ABILITY_DOSSIER = 'fiduciary-portal.dossier';
 
+    public const string ABILITY_MANAGE_GRANTS = 'fiduciary-portal.manage-grants';
+
+    /**
+     * Client-side roles that invite, list and revoke external accountants. No wildcard permission opens it, so an
+     * external accountant can never widen their own access.
+     */
+    private const array GRANT_MANAGER_ROLES = ['owner', 'admin', 'finance_director'];
+
     private const array VIEW_ROLES = ['owner', 'admin', 'accountant', 'accountant_readonly', 'external_fiduciary', 'finance_director'];
 
     private const array WRITE_ROLES = ['owner', 'admin', 'accountant', 'external_fiduciary', 'finance_director'];
@@ -57,6 +65,13 @@ final class FiduciaryPortalPolicy
     public function notes(User $user): bool
     {
         return $this->hasAbility($user, 'fiduciary_portal.notes', self::WRITE_ROLES);
+    }
+
+    public function manageGrants(User $user): bool
+    {
+        $tenantId = $this->tenantContext->getTenantId() ?? $user->tenant_id;
+
+        return $tenantId !== null && in_array($user->getRoleInTenant($tenantId), self::GRANT_MANAGER_ROLES, true);
     }
 
     public function dossier(User $user): bool

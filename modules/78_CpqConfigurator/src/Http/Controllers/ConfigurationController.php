@@ -10,11 +10,15 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Modules\CpqConfigurator\Http\Requests\EvaluateRequest;
+use Modules\CpqConfigurator\Http\Requests\ProductionHandoffRequest;
+use Modules\CpqConfigurator\Http\Resources\CpqHandoffResource;
 use Modules\CpqConfigurator\Http\Resources\CpqInstanceResource;
 use Modules\CpqConfigurator\Models\CpqConfiguredInstance;
 use Modules\CpqConfigurator\Models\CpqModel;
+use Modules\CpqConfigurator\Models\CpqProductionHandoff;
 use Modules\CpqConfigurator\Services\ConfigurationConfirmationService;
 use Modules\CpqConfigurator\Services\ConfigurationEvaluator;
+use Modules\CpqConfigurator\Services\ProductionHandoffService;
 use Modules\CpqConfigurator\Services\ProposalBuilder;
 use Modules\CpqConfigurator\Services\ProposalRenderer;
 use Modules\CpqConfigurator\Support\CostRedactor;
@@ -31,6 +35,7 @@ final class ConfigurationController extends Controller
         private readonly ConfigurationConfirmationService $confirmation,
         private readonly ProposalBuilder $proposals,
         private readonly ProposalRenderer $renderer,
+        private readonly ProductionHandoffService $handoffs,
     ) {}
 
     #[OA\Post(path: '/api/v1/cpq-configurator/models/{id}/evaluate', operationId: 'evaluateCpqConfiguration', summary: 'Evaluate a selection: constraints, super-BOM, routing, cost, price, margin, lead time, visual layers', security: [['bearerAuth' => []]], tags: ['CpqConfigurator'], responses: [new OA\Response(response: 200, description: 'Evaluation')])]
@@ -102,6 +107,25 @@ final class ConfigurationController extends Controller
         $name = preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) $dossier['document']['reference']);
 
         return response($this->renderer->pdf($dossier), Response::HTTP_OK, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="proposal-'.$name.'.pdf"']);
+    }
+
+    #[OA\Post(path: '/api/v1/cpq-configurator/instances/{id}/production-orders', operationId: 'handOffCpqInstanceToProduction', summary: 'Plan a production order from a configured instance: releases its BOM, materialises its routing and passes both on', security: [['bearerAuth' => []]], tags: ['CpqConfigurator'], responses: [new OA\Response(response: 201, description: 'Hand-off recorded'), new OA\Response(response: 422, description: 'Not producible')])]
+    public function handOff(ProductionHandoffRequest $request, string $id): JsonResponse
+    {
+        $instance = CpqConfiguredInstance::query()->findOrFail($id);
+        $this->authorize('produce', $instance);
+        $handoff = $this->handoffs->handOff($instance, $request->validated(), (string) $request->user()?->id);
+
+        return (new CpqHandoffResource($handoff))->response()->setStatusCode(Response::HTTP_CREATED);
+    }
+
+    #[OA\Get(path: '/api/v1/cpq-configurator/instances/{id}/production-orders', operationId: 'listCpqInstanceHandoffs', summary: 'Production orders planned from a configured instance', security: [['bearerAuth' => []]], tags: ['CpqConfigurator'], responses: [new OA\Response(response: 200, description: 'Hand-offs')])]
+    public function handOffs(string $id): AnonymousResourceCollection
+    {
+        $instance = CpqConfiguredInstance::query()->findOrFail($id);
+        $this->authorize('view', $instance);
+
+        return CpqHandoffResource::collection(CpqProductionHandoff::query()->where('instance_id', $instance->id)->orderByDesc('created_at')->get());
     }
 
     /**
