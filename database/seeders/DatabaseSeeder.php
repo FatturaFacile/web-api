@@ -241,6 +241,8 @@ class DatabaseSeeder extends Seeder
             DefaultRoundingProfilesSeeder::class,
             FxHedgingReferenceDataSeeder::class,
             GrantsDictionarySeeder::class,
+            PluginMarketplaceDictionarySeeder::class,
+            PluginMarketplaceCatalogSeeder::class,
             GrantsReferenceDataSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
             IndustrialCostDriverSeeder::class,

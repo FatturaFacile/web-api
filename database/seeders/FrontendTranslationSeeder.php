@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use Database\Seeders\Translations\AcademyFrontendTranslations;
-use Database\Seeders\Translations\ProjectControlTowerFrontendTranslations;
 use Database\Seeders\Translations\AccountsPayableFrontendTranslations;
 use Database\Seeders\Translations\AccrualsDeferralsFrontendTranslations;
 use Database\Seeders\Translations\AdrReachSdsTranslations;
@@ -83,8 +82,10 @@ use Database\Seeders\Translations\GermanFrontendTranslations;
 use Database\Seeders\Translations\GrantsCatalogTranslations;
 use Database\Seeders\Translations\GrantsUiFrontendTranslations;
 use Database\Seeders\Translations\GreenCareFrontendTranslations;
-use Database\Seeders\Translations\HcmDossierFrontendTranslations;
+use Database\Seeders\Translations\GroupConsolidationCatalogTranslations;
+use Database\Seeders\Translations\GroupConsolidationUiFrontendTranslations;
 use Database\Seeders\Translations\HcmDashboardFrontendTranslations;
+use Database\Seeders\Translations\HcmDossierFrontendTranslations;
 use Database\Seeders\Translations\HcmEmployee360FrontendTranslations;
 use Database\Seeders\Translations\HcmMasterDataFrontendTranslations;
 use Database\Seeders\Translations\HcmQualityFrontendTranslations;
@@ -115,8 +116,6 @@ use Database\Seeders\Translations\LocalizationStatutoryTranslations;
 use Database\Seeders\Translations\LotSerialTraceabilityFrontendTranslations;
 use Database\Seeders\Translations\MainFrontendTranslations;
 use Database\Seeders\Translations\ManufacturingCommandCenterFrontendTranslations;
-use Database\Seeders\Translations\GroupConsolidationCatalogTranslations;
-use Database\Seeders\Translations\GroupConsolidationUiFrontendTranslations;
 use Database\Seeders\Translations\ManufacturingCostingFrontendTranslations;
 use Database\Seeders\Translations\ManufacturingProductionFrontendTranslations;
 use Database\Seeders\Translations\MarketingAutomationFrontendTranslations;
@@ -145,6 +144,7 @@ use Database\Seeders\Translations\PassengerTransportFrontendTranslations;
 use Database\Seeders\Translations\PayablesFrontendTranslations;
 use Database\Seeders\Translations\PlatformScalabilityFrontendTranslations;
 use Database\Seeders\Translations\PlmFrontendTranslations;
+use Database\Seeders\Translations\PluginMarketplaceFrontendTranslations;
 use Database\Seeders\Translations\PoolWellnessCatalogTranslations;
 use Database\Seeders\Translations\PoolWellnessUiFrontendTranslations;
 use Database\Seeders\Translations\PortalChatbotFrontendTranslations;
@@ -153,6 +153,7 @@ use Database\Seeders\Translations\PrivacyGovernanceFrontendTranslations;
 use Database\Seeders\Translations\PrivateSecurityVigilanceTranslations;
 use Database\Seeders\Translations\ProductCatalogFrontendTranslations;
 use Database\Seeders\Translations\ProjectBillingFrontendTranslations;
+use Database\Seeders\Translations\ProjectControlTowerFrontendTranslations;
 use Database\Seeders\Translations\ProjectEvmFrontendTranslations;
 use Database\Seeders\Translations\ProjectPortfolioFrontendTranslations;
 use Database\Seeders\Translations\ProjectTimesheetsFrontendTranslations;
@@ -433,6 +434,7 @@ class FrontendTranslationSeeder extends Seeder
             + FxHedgingTreasuryFrontendTranslations::all($locale)
             + GrantsCatalogTranslations::all($locale)
             + GrantsUiFrontendTranslations::all($locale)
+            + PluginMarketplaceFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + QualityMaintenanceCatalogTranslations::all($locale)

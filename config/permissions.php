@@ -481,6 +481,10 @@ return [
         'platform' => ['read' => $managers, 'write' => $managers],
         // Marketplace (connectors holding credentials of external systems): only owners and administrators manage them.
         'marketplace' => ['read' => $managers, 'write' => $managers],
+        // Plugin framework (Mod 106): only owners and administrators browse, install, configure and monitor plugins (they run code next to company data
+        // and hold secrets of external systems); every member reads the declarative widgets the installed plugins render in the UI slots.
+        'plugins' => ['read' => $managers, 'write' => $managers],
+        'plugin_slots' => ['read' => $anyMember, 'write' => $managers],
         // Event management (events, sessions, tickets, registrations, check-in): every member reads; owners,
         // administrators, accountants, sales and service staff keep them.
         'events' => [

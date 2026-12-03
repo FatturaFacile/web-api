@@ -7376,4 +7376,8 @@ return [
     'extra_months' => 'mensualités supplémentaires',
     'inbound_invoice_id' => 'facture fournisseur',
     'first_quota_year' => 'première année d\'utilisation',
+    'plugin_id' => 'plugin',
+    'accepted_permissions' => 'autorisations acceptées',
+    'accepted_domains' => 'domaines acceptés',
+    'accept_breaking' => 'acceptation des changements incompatibles',
 ];

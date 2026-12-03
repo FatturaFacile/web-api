@@ -7376,4 +7376,8 @@ return [
     'extra_months' => 'extra months',
     'inbound_invoice_id' => 'inbound invoice',
     'first_quota_year' => 'first usage year',
+    'plugin_id' => 'plugin',
+    'accepted_permissions' => 'accepted permissions',
+    'accepted_domains' => 'accepted domains',
+    'accept_breaking' => 'acceptance of breaking changes',
 ];

@@ -7376,4 +7376,8 @@ return [
     'extra_months' => 'zusätzliche Monatslöhne',
     'inbound_invoice_id' => 'Eingangsrechnung',
     'first_quota_year' => 'erstes Nutzungsjahr',
+    'plugin_id' => 'Plugin',
+    'accepted_permissions' => 'akzeptierte Berechtigungen',
+    'accepted_domains' => 'akzeptierte Domains',
+    'accept_breaking' => 'Akzeptanz inkompatibler Änderungen',
 ];

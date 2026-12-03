@@ -82079,6 +82079,114 @@ CREATE INDEX "perf_44918e06c8bd_idx" on "customer_ledger_entries"(
   "tenant_id",
   "entry_date"
 );
+CREATE TABLE "plugin_marketplace_manifests"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plugin_id" varchar not null,
+  "name" varchar not null,
+  "description" text not null,
+  "version" varchar not null,
+  "author" varchar not null,
+  "license" varchar not null,
+  "min_core_version" varchar not null,
+  "max_core_version" varchar,
+  "required_permissions" text not null,
+  "allowed_outbound_domains" text not null,
+  "entry_points_json" text not null,
+  "config_schema_json" text,
+  "package_sha256" varchar not null,
+  "signature_public_key" text not null,
+  "package_signature" text not null,
+  "is_verified" tinyint(1) not null default '0',
+  "category" varchar not null,
+  "readme" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "plg_manifest_tenant_idx" on "plugin_marketplace_manifests"(
+  "tenant_id"
+);
+CREATE INDEX "plg_manifest_verified_idx" on "plugin_marketplace_manifests"(
+  "is_verified",
+  "category"
+);
+CREATE UNIQUE INDEX "plugin_marketplace_manifests_plugin_id_unique" on "plugin_marketplace_manifests"(
+  "plugin_id"
+);
+CREATE INDEX "plugin_marketplace_manifests_category_index" on "plugin_marketplace_manifests"(
+  "category"
+);
+CREATE TABLE "plugin_tenant_installed"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plugin_id" varchar not null,
+  "installed_version" varchar not null,
+  "encrypted_settings_json" text,
+  "is_enabled" tinyint(1) not null default '1',
+  "circuit_breaker_state" varchar not null default 'CLOSED',
+  "consecutive_failures" integer not null default '0',
+  "circuit_opened_at" datetime,
+  "installed_by_user_id" varchar,
+  "granted_permissions" text,
+  "installed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "plg_installed_unique" on "plugin_tenant_installed"(
+  "tenant_id",
+  "plugin_id"
+);
+CREATE INDEX "plg_installed_enabled_idx" on "plugin_tenant_installed"(
+  "tenant_id",
+  "is_enabled"
+);
+CREATE TABLE "plugin_execution_audits"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plugin_id" varchar not null,
+  "hook_event_name" varchar not null,
+  "extension_point" varchar,
+  "duration_ms" integer not null default '0',
+  "success" tinyint(1) not null default '1',
+  "error_log" text,
+  "executed_at" datetime not null,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "plg_audit_plugin_idx" on "plugin_execution_audits"(
+  "tenant_id",
+  "plugin_id",
+  "executed_at"
+);
+CREATE INDEX "plg_audit_success_idx" on "plugin_execution_audits"(
+  "tenant_id",
+  "success",
+  "executed_at"
+);
+CREATE TABLE "plugin_applied_migrations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "plugin_id" varchar not null,
+  "migration_key" varchar not null,
+  "plugin_version" varchar not null,
+  "applied_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "plg_applied_unique" on "plugin_applied_migrations"(
+  "tenant_id",
+  "plugin_id",
+  "migration_key"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -82695,3 +82803,4 @@ INSERT INTO migrations VALUES(612,'2028_09_20_000100_create_intellectual_propert
 INSERT INTO migrations VALUES(613,'2028_01_26_000100_create_dms_vault_capture_and_confidentiality_tables',2);
 INSERT INTO migrations VALUES(614,'2028_01_26_000100_create_platform_scalability_mod264_tables',3);
 INSERT INTO migrations VALUES(615,'2028_01_26_000200_add_scalability_composite_indexes_mod264',3);
+INSERT INTO migrations VALUES(616,'2028_09_25_000100_create_plugin_marketplace_mod106_tables',4);
