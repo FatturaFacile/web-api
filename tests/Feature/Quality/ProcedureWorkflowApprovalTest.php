@@ -113,7 +113,8 @@ function pwfPendingStep(string $workflowInstanceId): WorkflowInstanceStep
 
 function pwfDecide(WorkflowInstanceStep $step, string $decision = 'approved')
 {
-    return test()->postJson("/api/v1/workflows/steps/{$step->id}/decide", ['decision' => $decision]);
+    // A rejection must be motivated
+    return test()->postJson("/api/v1/workflows/steps/{$step->id}/decide", ['decision' => $decision] + ($decision === 'rejected' ? ['comment' => 'Not compliant'] : []));
 }
 
 function pwfProcedureStatus(string $id): string

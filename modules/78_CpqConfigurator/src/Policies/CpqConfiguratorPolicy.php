@@ -47,6 +47,15 @@ final class CpqConfiguratorPolicy
         return $this->hasRoleOrPermission($user, self::ManagerRoles, ['cpq_configurator.manage']) && ($record === null || $this->isOwnRecord($record));
     }
 
+    /**
+     * Hand a configured instance to production (releases its BOM and plans an order): managers, production staff and
+     * members granted `cpq_configurator.produce`.
+     */
+    public function produce(User $user, ?Model $record = null): bool
+    {
+        return $this->hasRoleOrPermission($user, [...self::ManagerRoles, 'production'], ['cpq_configurator.produce']) && ($record === null || $this->isOwnRecord($record));
+    }
+
     public function viewCosts(User $user): bool
     {
         return $this->hasRoleOrPermission($user, self::CostRoles, ['cpq_configurator.costs']);

@@ -22,6 +22,7 @@ use App\Models\TenantReportSetting;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Models\WorkOrder;
+use App\Services\Tenancy\TenantContext;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
@@ -38,10 +39,12 @@ final class ErpDailySummaryAggregator
     public function __construct(
         private readonly ErpInsightsGenerator $insightsGenerator,
         private readonly ReportLocaleHelper $localeHelper,
+        private readonly TenantContext $tenantContext,
     ) {}
 
     /**
-     * Build the full personalized summary payload for a tenant and user.
+     * Build the full personalized summary payload for a tenant and user. The sections are read in the context of the
+     * tenant, so the tenant scope of the models sees its rows whoever calls (a job, the API or a console command).
      *
      * @param  list<string>|null  $requestedModules
      * @return array<string, mixed>
@@ -53,6 +56,21 @@ final class ErpDailySummaryAggregator
         ?TenantReportSetting $settings = null,
         ?array $requestedModules = null,
         bool $useCache = true,
+    ): array {
+        return $this->tenantContext->runWithTenant($tenant, fn (): array => $this->build($tenant, $user, $locale, $settings, $requestedModules, $useCache));
+    }
+
+    /**
+     * @param  list<string>|null  $requestedModules
+     * @return array<string, mixed>
+     */
+    private function build(
+        Tenant $tenant,
+        User $user,
+        string $locale,
+        ?TenantReportSetting $settings,
+        ?array $requestedModules,
+        bool $useCache,
     ): array {
         $timezone = $settings?->timezone ?: TenantReportSetting::defaultTimezoneForTenant($tenant);
         $localNow = Carbon::now($timezone);

@@ -12,6 +12,7 @@ use Modules\CpqConfigurator\Models\CpqConfiguredInstance;
 use Modules\CpqConfigurator\Models\CpqConstraintRule;
 use Modules\CpqConfigurator\Models\CpqModel;
 use Modules\CpqConfigurator\Models\CpqPricingFormula;
+use Modules\CpqConfigurator\Models\CpqProductionHandoff;
 use Modules\CpqConfigurator\Models\CpqRoutingMapping;
 use Modules\CpqConfigurator\Models\CpqSuperBomMapping;
 use Modules\CpqConfigurator\Policies\CpqConfiguratorPolicy;
@@ -27,7 +28,7 @@ final class CpqConfiguratorServiceProvider extends ServiceProvider
             $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
         });
 
-        foreach ([CpqModel::class, CpqCharacteristic::class, CpqCharacteristicOption::class, CpqConstraintRule::class, CpqSuperBomMapping::class, CpqRoutingMapping::class, CpqPricingFormula::class, CpqConfiguredInstance::class] as $model) {
+        foreach ([CpqModel::class, CpqCharacteristic::class, CpqCharacteristicOption::class, CpqConstraintRule::class, CpqSuperBomMapping::class, CpqRoutingMapping::class, CpqPricingFormula::class, CpqConfiguredInstance::class, CpqProductionHandoff::class] as $model) {
             Gate::policy($model, CpqConfiguratorPolicy::class);
         }
     }

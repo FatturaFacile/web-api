@@ -16,6 +16,11 @@ function flattenLangLines(array $lines, string $prefix = ''): array
     $flat = [];
 
     foreach ($lines as $key => $value) {
+        // A list (such as chatbot synonyms) is one entry: each language has as many items as it needs
+        if (is_array($value) && $value !== [] && array_is_list($value) && count(array_filter($value, is_string(...))) === count($value)) {
+            $value = implode(' ', $value);
+        }
+
         if (is_array($value)) {
             $flat += flattenLangLines($value, "{$prefix}{$key}.");
 

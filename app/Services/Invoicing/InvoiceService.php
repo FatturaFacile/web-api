@@ -15,6 +15,7 @@ use App\Services\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\Invoicing\Contracts\InvoicingServiceInterface;
+use Modules\PublicAdministration\Application\Services\InvoicePaDataApplier;
 
 /**
  * Entry point of the sales API of the app for creating sales documents. It owns no arithmetic, numbering or posting:
@@ -53,6 +54,11 @@ class InvoiceService
     public function createInvoice(array $data): Invoice
     {
         $data = $this->normalizeNestedFiscalOptions($data);
+
+        // Public administration: the split payment is enabled for the sale to a PA, and its CIG / CUP and NSO data are stored on the written invoice.
+        $publicAdministration = app(InvoicePaDataApplier::class);
+        ['data' => $data, 'header' => $paHeader, 'items' => $paItems] = $publicAdministration->extract($publicAdministration->resolveSplitPayment($data));
+
         $items = array_map(static fn (array $item): array => array_intersect_key($item, array_flip([
             'product_id', 'description', 'quantity', 'unit_price', 'tax_rate', 'discount_percentage', 'revenue_account_id', 'product_charge_type_id',
             'taric_code', 'country_of_origin', 'origin_type', 'made_in_label', 'natura', 'withholding_applies', 'fund_applies', 'sdi_data',
@@ -60,7 +66,13 @@ class InvoiceService
         ])), $this->withCustomsSnapshot($data['items'] ?? []));
         unset($data['items'], $data['invoice_number']);
 
-        return $this->issue($data, $items);
+        $invoice = $this->issue($data, $items);
+
+        if ($paHeader !== [] || $paItems !== []) {
+            $publicAdministration->persist($invoice, $paHeader, $paItems);
+        }
+
+        return $invoice;
     }
 
     /**

@@ -70,6 +70,13 @@ function ssField(array $run, string $fieldCode): array
     foreach ($run['sections'] as $section) {
         foreach ($section['fields'] as $field) {
             if ($field['field_code'] === $fieldCode) {
+                // JSON turns whole numbers into integers: compare every figure as a float.
+                foreach (['computed_raw_value', 'rounded_official_value', 'manual_override_value', 'effective_value'] as $key) {
+                    if (isset($field[$key]) && is_int($field[$key])) {
+                        $field[$key] = (float) $field[$key];
+                    }
+                }
+
                 return $field;
             }
         }
@@ -108,7 +115,7 @@ function ssEntry(Tenant $tenant, string $date, array $lines): string
 
     if ($period === null) {
         $period = (string) Str::uuid7();
-        DB::table('fiscal_periods')->insert(['id' => $period, 'tenant_id' => $tenant->id, 'fiscal_year_id' => $fiscalYear, 'period_number' => 1, 'period_name' => 'P'.substr($date, 0, 7), 'start_date' => substr($date, 0, 7).'-01', 'end_date' => Carbon::parse($date)->endOfMonth()->toDateString(), 'status' => 'open', 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('fiscal_periods')->insert(['id' => $period, 'tenant_id' => $tenant->id, 'fiscal_year_id' => $fiscalYear, 'period_number' => DB::table('fiscal_periods')->where('fiscal_year_id', $fiscalYear)->count() + 1, 'period_name' => 'P'.substr($date, 0, 7), 'start_date' => substr($date, 0, 7).'-01', 'end_date' => Carbon::parse($date)->endOfMonth()->toDateString(), 'status' => 'open', 'created_at' => now(), 'updated_at' => now()]);
     }
 
     $entry = (string) Str::uuid7();

@@ -24,6 +24,7 @@ use Modules\SupplierPortal\Models\SupplierDocumentSubmission;
 use Modules\SupplierPortal\Models\SupplierOnboarding;
 use Modules\SupplierPortal\Services\SupplierPortalAccessService;
 use Modules\SupplierPortal\Services\TaxIdentifierValidator;
+use Modules\SupplierPortal\Support\SupplierDocumentCatalogue;
 
 uses(RefreshDatabase::class);
 
@@ -118,7 +119,7 @@ test('tax identifiers: Italian partita IVA and Swiss UID are checked for format 
 test('a supplier goes from invitation to approval, and the approval is gated on documents and qualification', function (): void {
     $supplier = spSupplier($this->tenant);
 
-    supplierPortalActAs($this->buyer, $this->tenant)->postJson('/api/v1/supplier-portal/document-requirements/seed-defaults')->assertOk()->assertJsonPath('created', 10);
+    supplierPortalActAs($this->buyer, $this->tenant)->postJson('/api/v1/supplier-portal/document-requirements/seed-defaults')->assertOk()->assertJsonPath('created', count(SupplierDocumentCatalogue::all()));
     $this->postJson('/api/v1/supplier-portal/document-requirements/seed-defaults')->assertOk()->assertJsonPath('created', 0);
 
     [$onboarding, $token] = spInvite($this->tenant, $this->buyer, $supplier);
@@ -129,7 +130,7 @@ test('a supplier goes from invitation to approval, and the approval is gated on 
     supplierPortalActAs($this->buyer, $this->tenant)->postJson('/api/v1/supplier-portal/onboardings', ['supplier_id' => $supplier->id, 'country' => 'IT'])->assertUnprocessable();
 
     $requirements = spRequirementIds($token);
-    expect($requirements)->toHaveCount(7)->toHaveKeys(['DURC', 'VISURA_CAMERALE', 'ANTIMAFIA', 'INSURANCE_RC', 'ISO_9001'])->not->toHaveKey('UID_EXTRACT');
+    expect($requirements)->toHaveCount(11)->toHaveKeys(['DURC', 'VISURA_CAMERALE', 'ANTIMAFIA', 'INSURANCE_RC', 'ISO_9001'])->not->toHaveKey('UID_EXTRACT');
 
     $registration = ['legal_name' => 'Fornitore Spa', 'country' => 'IT', 'vat_number' => '00743110157', 'address_line' => 'Via Roma 1', 'postal_code' => '20100', 'city' => 'Milano', 'contact_name' => 'Giulia Bianchi', 'contact_email' => 'giulia@fornitore.it'];
     spPortal($token)->postJson('/api/v1/supplier-self-service/registration', [...$registration, 'vat_number' => '00743110158'])->assertUnprocessable()->assertJsonValidationErrors('vat_number');
@@ -273,27 +274,30 @@ test('expiring documents alert the purchasing staff once per step, expire the qu
     $send('INSURANCE_RC', '2028-06-01');
     app(TenantContext::class)->runWithTenant($this->tenant, static fn () => Supplier::query()->whereKey($supplier->id)->update(['qualification_status' => 'qualified']));
 
+    // Only the document alerts count: a supplier that turns BLOCKED meanwhile also notifies of the rating downgrade.
+    $alerts = static fn ($user) => $user->notifications()->get()->filter(static fn ($notification): bool => str_starts_with((string) ($notification->data['type'] ?? ''), 'supplier_document_'))->values();
+
     $this->travelTo('2027-06-12 05:50:00');
     $this->artisan('supplier-portal:alert-expiring-documents')->assertSuccessful();
 
-    $notifications = $this->admin->notifications()->get();
+    $notifications = $alerts($this->admin);
     expect($notifications)->toHaveCount(2)
         ->and($notifications->pluck('data.type')->unique()->all())->toBe(['supplier_document_expiring'])
         ->and($notifications->pluck('data.days_left')->sort()->values()->all())->toBe([2, 19])
-        ->and($this->buyer->notifications()->count())->toBe(2);
+        ->and($alerts($this->buyer)->count())->toBe(2);
 
     $this->artisan('supplier-portal:alert-expiring-documents')->assertSuccessful();
-    expect($this->admin->notifications()->count())->toBe(2);
+    expect($alerts($this->admin)->count())->toBe(2);
 
     $this->travelTo('2027-07-05 05:50:00');
     $this->artisan('supplier-portal:alert-expiring-documents')->assertSuccessful();
 
-    expect($this->admin->notifications()->get()->pluck('data.type')->all())->toContain('supplier_document_expired')
-        ->and($this->admin->notifications()->count())->toBe(4);
+    expect($alerts($this->admin)->pluck('data.type')->all())->toContain('supplier_document_expired')
+        ->and($alerts($this->admin)->count())->toBe(4);
     expect(Supplier::query()->withoutGlobalScopes()->find($supplier->id)->qualification_status)->toBe('expired');
 
     $this->artisan('supplier-portal:alert-expiring-documents')->assertSuccessful();
-    expect($this->admin->notifications()->count())->toBe(4);
+    expect($alerts($this->admin)->count())->toBe(4);
 
     $risk = supplierPortalActAs($this->buyer, $this->tenant)->getJson("/api/v1/supplier-portal/suppliers/{$supplier->id}/risk")->assertOk()->json('data.risk');
     expect(collect($risk['reasons'])->pluck('code')->all())->toContain('document_expired')->toContain('qualification_expired');

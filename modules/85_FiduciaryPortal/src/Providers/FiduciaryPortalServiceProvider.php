@@ -6,6 +6,7 @@ namespace Modules\FiduciaryPortal\Providers;
 
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Modules\FiduciaryPortal\Console\VerifyFiduciaryAuditChainCommand;
 use Modules\FiduciaryPortal\Policies\FiduciaryPortalPolicy;
 
 /**
@@ -24,5 +25,10 @@ final class FiduciaryPortalServiceProvider extends ServiceProvider
         Gate::define(FiduciaryPortalPolicy::ABILITY_LOCK_PERIOD, [FiduciaryPortalPolicy::class, 'lockPeriod']);
         Gate::define(FiduciaryPortalPolicy::ABILITY_NOTES, [FiduciaryPortalPolicy::class, 'notes']);
         Gate::define(FiduciaryPortalPolicy::ABILITY_DOSSIER, [FiduciaryPortalPolicy::class, 'dossier']);
+        Gate::define(FiduciaryPortalPolicy::ABILITY_MANAGE_GRANTS, [FiduciaryPortalPolicy::class, 'manageGrants']);
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([VerifyFiduciaryAuditChainCommand::class]);
+        }
     }
 }

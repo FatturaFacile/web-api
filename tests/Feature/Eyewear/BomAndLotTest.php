@@ -80,7 +80,7 @@ test('the explosion enlarges the start quantity by the physiological scrap and d
 
     expect($start)->toBeGreaterThan(100)->toBeLessThan(130)
         ->and($requirements['MAZZ-M1001']['required'])->toBe((int) ceil(round($start * 0.02 / 0.62, 6)))
-        ->and($requirements['MAZZ-M1001']['thickness_mm'])->toBe(6.0)
+        ->and($requirements['MAZZ-M1001']['thickness_mm'])->toEqual(6)
         ->and($requirements['HINGE-FLEX']['required'])->toBe($start * 2)
         ->and($result['shortfalls'])->toBe([])
         ->and($result['lot'])->toBeNull()

@@ -24,6 +24,23 @@ use OpenApi\Attributes as OA;
 #[OA\Tag(name: 'Inventory Serials', description: 'Serial number registry, warranty tracking, compliance blocking and genealogy')]
 final class StockSerialController extends Controller
 {
+    #[OA\Get(
+        path: '/api/v1/inventory/serials',
+        operationId: 'inventorySerialsIndex',
+        summary: 'List serial numbers',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Serials'],
+        parameters: [
+            new OA\Parameter(name: 'stock_item_id', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'lot_id', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'search', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'List serial numbers', tags: ['Inventory'])]
     public function index(Request $request): JsonResponse
     {
@@ -87,6 +104,20 @@ final class StockSerialController extends Controller
         );
     }
 
+    #[OA\Post(
+        path: '/api/v1/inventory/serials',
+        operationId: 'inventorySerialsStore',
+        summary: 'Register a serial number',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Serials'],
+        requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(type: 'object')),
+        responses: [
+            new OA\Response(response: 201, description: 'Serial number created'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 422, description: 'Validation failed'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Create a serial number', tags: ['Inventory'])]
     public function store(StoreStockSerialRequest $request): JsonResponse
     {
@@ -123,6 +154,22 @@ final class StockSerialController extends Controller
         return response()->json(new StockSerialResource($serial), 201);
     }
 
+    #[OA\Get(
+        path: '/api/v1/inventory/serials/{id}',
+        operationId: 'inventorySerialsShow',
+        summary: 'Get a serial number',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Serials'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Get a serial number', tags: ['Inventory'])]
     public function show(string $id): JsonResponse
     {
@@ -132,6 +179,24 @@ final class StockSerialController extends Controller
         return response()->json(new StockSerialResource($serial));
     }
 
+    #[OA\Patch(
+        path: '/api/v1/inventory/serials/{id}',
+        operationId: 'inventorySerialsUpdate',
+        summary: 'Update a serial number',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Serials'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(type: 'object')),
+        responses: [
+            new OA\Response(response: 200, description: 'Serial number updated'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Update a serial number', tags: ['Inventory'])]
     public function update(string $id, UpdateStockSerialRequest $request): JsonResponse
     {
@@ -142,6 +207,24 @@ final class StockSerialController extends Controller
         return response()->json(new StockSerialResource($serial));
     }
 
+    #[OA\Post(
+        path: '/api/v1/inventory/serials/{id}/block',
+        operationId: 'inventorySerialsBlock',
+        summary: 'Precautionary block of a serial number',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Serials'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(type: 'object')),
+        responses: [
+            new OA\Response(response: 200, description: 'Serial number blocked'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Block or quarantine a serial number', tags: ['Inventory'])]
     public function block(string $id, PrecautionaryBlockRequest $request, LotRecallService $recall, InventoryPermissionChecker $permissions): JsonResponse
     {
@@ -162,6 +245,23 @@ final class StockSerialController extends Controller
         return response()->json(new StockSerialResource($updated));
     }
 
+    #[OA\Post(
+        path: '/api/v1/inventory/serials/{id}/quarantine',
+        operationId: 'inventorySerialsQuarantine',
+        summary: 'Quarantine a serial number',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Serials'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(type: 'object')),
+        responses: [
+            new OA\Response(response: 200, description: 'Serial number quarantined'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Quarantine a serial number', tags: ['Inventory'])]
     public function quarantine(string $id, Request $request, LotRecallService $recall, InventoryPermissionChecker $permissions): JsonResponse
     {
@@ -182,6 +282,23 @@ final class StockSerialController extends Controller
         return response()->json(new StockSerialResource($updated));
     }
 
+    #[OA\Post(
+        path: '/api/v1/inventory/serials/{id}/release',
+        operationId: 'inventorySerialsRelease',
+        summary: 'Release a serial number from quarantine',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Serials'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(type: 'object')),
+        responses: [
+            new OA\Response(response: 200, description: 'Serial number released'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Release a serial number from quarantine/block', tags: ['Inventory'])]
     public function release(string $id, Request $request, LotRecallService $recall, InventoryPermissionChecker $permissions): JsonResponse
     {
@@ -197,6 +314,23 @@ final class StockSerialController extends Controller
         return response()->json(new StockSerialResource($updated));
     }
 
+    #[OA\Get(
+        path: '/api/v1/inventory/serials/{id}/graph',
+        operationId: 'inventorySerialsGraph',
+        summary: 'Genealogy graph of a serial number',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Serials'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+            new OA\Parameter(name: 'direction', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Bidirectional genealogy DAG for a serial number', tags: ['Inventory'])]
     public function graph(string $id, Request $request, LotTraceabilityService $traceability): JsonResponse
     {
@@ -206,6 +340,22 @@ final class StockSerialController extends Controller
         return response()->json($traceability->bidirectionalGraph($serial, $direction));
     }
 
+    #[OA\Get(
+        path: '/api/v1/inventory/serials/{id}/recall',
+        operationId: 'inventorySerialsRecallReport',
+        summary: 'Recall report of a serial number',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Serials'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Recall dossier for a serial number', tags: ['Inventory'])]
     public function recallReport(string $id, Request $request, LotRecallService $recall, InventoryPermissionChecker $permissions): JsonResponse
     {
@@ -217,6 +367,22 @@ final class StockSerialController extends Controller
         return response()->json($recall->serialRecallReport(StockSerialNumber::findOrFail($id)));
     }
 
+    #[OA\Get(
+        path: '/api/v1/inventory/serials/warranty-lookup',
+        operationId: 'inventorySerialsWarrantyLookup',
+        summary: 'Warranty lookup by serial number',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Serials'],
+        parameters: [
+            new OA\Parameter(name: 'serial_number', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Lookup warranty status by serial number', tags: ['Inventory'])]
     public function warrantyLookup(Request $request): JsonResponse
     {
@@ -237,6 +403,24 @@ final class StockSerialController extends Controller
         return response()->json(new StockSerialResource($serial));
     }
 
+    #[OA\Patch(
+        path: '/api/v1/inventory/serials/{id}/warranty',
+        operationId: 'inventorySerialsUpdateWarranty',
+        summary: 'Update the warranty of a serial number',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Serials'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(type: 'object')),
+        responses: [
+            new OA\Response(response: 200, description: 'Warranty updated'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Override or extend serial warranty (RMA / manual)', tags: ['Inventory'])]
     public function updateWarranty(string $id, Request $request): JsonResponse
     {

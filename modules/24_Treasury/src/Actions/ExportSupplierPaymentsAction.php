@@ -9,6 +9,7 @@ use App\Models\PassiveInvoice;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Modules\Procurement\Contracts\SupplierComplianceGateInterface;
 use Modules\Treasury\Contracts\PaymentFactoryServiceInterface;
 use Modules\Treasury\Models\BankAccount;
 use Modules\Treasury\Models\PaymentBatch;
@@ -37,6 +38,12 @@ final readonly class ExportSupplierPaymentsAction
 
         if ($invoices->count() !== count(array_unique($data['invoice_ids']))) {
             throw ValidationException::withMessages(['invoice_ids' => __('treasury_errors.payment_export.invoices_missing')]);
+        }
+
+        $gate = app(SupplierComplianceGateInterface::class);
+
+        foreach ($invoices->pluck('supplier_id')->filter()->unique() as $supplierId) {
+            $gate->assertCanBePaid($tenantId, (string) $supplierId);
         }
 
         $currencies = $invoices->pluck('currency')->unique();

@@ -88,6 +88,36 @@ final class LeaveManagementException extends RuntimeException
         ]);
     }
 
+    public static function notCurrentApprover(): self
+    {
+        return new self('not_current_approver', Response::HTTP_FORBIDDEN);
+    }
+
+    public static function ownRequestApproval(): self
+    {
+        return new self('own_request_approval', Response::HTTP_FORBIDDEN);
+    }
+
+    public static function noOpenApprovalStep(): self
+    {
+        return self::conflict('no_open_approval_step');
+    }
+
+    public static function approvalChainInvalid(): self
+    {
+        return self::validation('approval_chain_invalid');
+    }
+
+    public static function approvalChainExists(): self
+    {
+        return self::conflict('approval_chain_exists');
+    }
+
+    public static function delegationInvalid(): self
+    {
+        return self::validation('delegation_invalid');
+    }
+
     public function render(): JsonResponse
     {
         return response()->json([

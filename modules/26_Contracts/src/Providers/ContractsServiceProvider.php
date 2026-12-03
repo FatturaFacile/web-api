@@ -9,15 +9,30 @@ use App\Services\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Modules\Contracts\Console\CheckClmDeadlinesCommand;
 use Modules\Contracts\Enums\ContractKind;
+use Modules\Contracts\Events\ClmContractObligationOverdueEvent;
+use Modules\Contracts\Events\ContractAgreementDraftedEvent;
+use Modules\Contracts\Events\ContractCancellationDeadlineEscalatedEvent;
 use Modules\Contracts\Events\ContractObligationDueEvent;
+use Modules\Contracts\Events\ContractRenewedAndIndexedEvent;
+use Modules\Contracts\Events\ContractSentForESignatureEvent;
+use Modules\Contracts\Events\ContractSignedEvent;
+use Modules\Contracts\Events\ContractTerminationNoticeRecordedEvent;
 use Modules\Contracts\Listeners\DispatchOutboxOnContractEventListener;
+use Modules\Contracts\Listeners\PropagateContractIndexationListener;
+use Modules\Contracts\Models\ClmContractObligation;
+use Modules\Contracts\Models\ContractAgreement;
 use Modules\Contracts\Models\ContractClause;
+use Modules\Contracts\Models\ContractClauseTemplate;
 use Modules\Contracts\Models\ContractComment;
 use Modules\Contracts\Models\ContractDocumentVersion;
+use Modules\Contracts\Models\ContractLinkedRecord;
 use Modules\Contracts\Models\ContractNegotiationRound;
 use Modules\Contracts\Models\ContractSignatureRequest;
 use Modules\Contracts\Models\ContractTemplate;
+use Modules\Contracts\Models\ContractVersion;
+use Modules\Contracts\Policies\ClmContractPolicy;
 use Modules\Contracts\Policies\ContractAuthoringPolicy;
 
 /**
@@ -39,6 +54,10 @@ final class ContractsServiceProvider extends ServiceProvider
     {
         $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
 
+        if ($this->app->runningInConsole()) {
+            $this->commands([CheckClmDeadlinesCommand::class]);
+        }
+
         // Terminating is final: owners, administrators and accountants, plus the manager of that kind of contract.
         Gate::define('contracts.terminate', static function (User $user, ContractKind $kind): bool {
             $role = (string) $user->getRoleInTenant((string) app(TenantContext::class)->getTenantId());
@@ -52,6 +71,23 @@ final class ContractsServiceProvider extends ServiceProvider
             Gate::policy($model, ContractAuthoringPolicy::class);
         }
 
-        Event::listen(ContractObligationDueEvent::class, DispatchOutboxOnContractEventListener::class);
+        foreach ([ContractAgreement::class, ContractClauseTemplate::class, ClmContractObligation::class, ContractVersion::class, ContractLinkedRecord::class] as $clmModel) {
+            Gate::policy($clmModel, ClmContractPolicy::class);
+        }
+
+        foreach ([
+            ContractObligationDueEvent::class,
+            ContractAgreementDraftedEvent::class,
+            ContractSentForESignatureEvent::class,
+            ContractSignedEvent::class,
+            ContractTerminationNoticeRecordedEvent::class,
+            ContractRenewedAndIndexedEvent::class,
+            ContractCancellationDeadlineEscalatedEvent::class,
+            ClmContractObligationOverdueEvent::class,
+        ] as $eventClass) {
+            Event::listen($eventClass, DispatchOutboxOnContractEventListener::class);
+        }
+
+        Event::listen(ContractRenewedAndIndexedEvent::class, PropagateContractIndexationListener::class);
     }
 }

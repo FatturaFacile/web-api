@@ -5038,6 +5038,7 @@ final class ItalianFrontendTranslations
             'RES.A.payment_link' => 'Link di pagamento',
             'RES.A.performance' => 'Performance',
             'RES.A.poll_channel' => 'Leggi ora',
+            'RES.A.test_channel' => 'Verifica connessione',
             'RES.A.poll_now' => 'Leggi ora',
             'RES.A.post' => 'Registra',
             'RES.A.post_to_ledger' => 'Registra in contabilità',

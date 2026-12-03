@@ -12,6 +12,7 @@ use Illuminate\Http\Response;
 use InvalidArgumentException;
 use Modules\HumanResources\Contracts\LeaveAndTimeServiceInterface;
 use Modules\HumanResources\DTOs\SubmitLeaveRequestDTO;
+use Modules\HumanResources\Enums\WorkLocation;
 use Modules\HumanResources\Exceptions\HumanResourcesException;
 use Modules\HumanResources\Http\Requests\ReasonRequest;
 use Modules\HumanResources\Http\Requests\StoreTimeEventRequest;
@@ -357,7 +358,8 @@ final class EmployeeSelfServiceController extends Controller
             $gps = ['lat' => (float) $request->validated('gps_lat'), 'lng' => (float) $request->validated('gps_lng')];
         }
 
-        $event = $this->timeRecords->clock($user, $eventType, $source, $note, $gps);
+        $location = $request->validated('work_location') === null ? null : WorkLocation::from((string) $request->validated('work_location'));
+        $event = $this->timeRecords->clock($user, $eventType, $source, $note, $gps, $location, $request->validated('work_location_note'));
 
         return response()->json(['data' => new TimeClockEventResource($event)], 201);
     }

@@ -15,6 +15,8 @@ final class TimeDailyRecordResource extends JsonResource
             'id' => $this->id,
             'employee_id' => $this->user_id,
             ...$this->auditValues(),
+            'work_location' => $this->resource->work_location?->value,
+            'work_location_note' => $this->resource->work_location_note,
             'created_by' => $this->created_by,
         ];
     }

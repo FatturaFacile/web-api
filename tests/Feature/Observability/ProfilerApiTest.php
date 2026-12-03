@@ -36,8 +36,8 @@ it('ranks the slowest statements by fingerprint with plan, N+1 flag and suggeste
     expect($rows)->toHaveCount(2)
         ->and($rows[0]['fingerprint'])->toBe(str_repeat('a', 40))
         ->and($rows[0]['executions'])->toBe(2)
-        ->and($rows[0]['avg_ms'])->toBe(250.0)
-        ->and($rows[0]['max_ms'])->toBe(400.0)
+        ->and($rows[0]['avg_ms'])->toEqual(250.0)
+        ->and($rows[0]['max_ms'])->toEqual(400.0)
         ->and($rows[0]['tenant_id'])->toBe($tenant)
         ->and($rows[0]['plan_status'])->toBe('available')
         ->and($rows[0]['plan']['Plan']['Node Type'])->toBe('Seq Scan')
@@ -90,16 +90,16 @@ it('ranks the slowest endpoints by p95 with their percentiles, queries and trace
         ->and($rows[0]['route'])->toBe('/api/v1/invoices')
         ->and($rows[0]['method'])->toBe('GET')
         ->and($rows[0]['requests'])->toBe(10)
-        ->and($rows[0]['avg_ms'])->toBe(550.0)
-        ->and($rows[0]['p50_ms'])->toBe(500.0)
-        ->and($rows[0]['p95_ms'])->toBe(1000.0)
-        ->and($rows[0]['p99_ms'])->toBe(1000.0)
+        ->and($rows[0]['avg_ms'])->toEqual(550.0)
+        ->and($rows[0]['p50_ms'])->toEqual(500.0)
+        ->and($rows[0]['p95_ms'])->toEqual(1000.0)
+        ->and($rows[0]['p99_ms'])->toEqual(1000.0)
         ->and($rows[0]['avg_db_queries'])->toBe(5.5)
-        ->and($rows[0]['avg_db_ms'])->toBe(55.0)
-        ->and($rows[0]['error_rate'])->toBe(10.0)
+        ->and($rows[0]['avg_db_ms'])->toEqual(55.0)
+        ->and($rows[0]['error_rate'])->toEqual(10.0)
         ->and($rows[0]['last_trace_id'])->toBe(str_repeat('e', 32))
         ->and($rows[1]['route'])->toBe('/api/v1/ping')
-        ->and($rows[1]['error_rate'])->toBe(0.0);
+        ->and($rows[1]['error_rate'])->toEqual(0.0);
 });
 
 it('flags the tenant that consumes most of the database time', function (): void {
@@ -119,7 +119,7 @@ it('flags the tenant that consumes most of the database time', function (): void
     expect($rows)->toHaveCount(2)
         ->and($rows[0]['tenant_id'])->toBe($noisy)
         ->and($rows[0]['requests'])->toBe(60)
-        ->and($rows[0]['db_ms'])->toBe(900.0)
+        ->and($rows[0]['db_ms'])->toEqual(900.0)
         ->and($rows[0]['share_pct'])->toBeGreaterThan(89.0)
         ->and($rows[0]['flagged'])->toBeTrue()
         ->and($rows[1]['tenant_id'])->toBe($quiet)

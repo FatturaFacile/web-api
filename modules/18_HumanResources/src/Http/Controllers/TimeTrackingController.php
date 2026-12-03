@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Modules\HumanResources\Enums\WorkLocation;
 use Modules\HumanResources\Http\Requests\CorrectTimeEventRequest;
 use Modules\HumanResources\Http\Requests\DeleteTimeEventRequest;
 use Modules\HumanResources\Http\Requests\LegalExportRequest;
@@ -41,6 +42,7 @@ use Modules\HumanResources\Services\TimeTracking\SwitzerlandComplianceCalculator
 use Modules\HumanResources\Services\TimeTracking\SwitzerlandSecoExportService;
 use Modules\HumanResources\Services\TimeTracking\TimeEventType;
 use Modules\HumanResources\Services\TimeTracking\TimeRecordSource;
+use Modules\HumanResources\Services\TimeTracking\WorkLocationSummaryService;
 use Modules\HumanResources\Services\WorkingTimeCalculator;
 use OpenApi\Attributes as OA;
 
@@ -57,6 +59,7 @@ final class TimeTrackingController extends Controller
         private readonly ItalyLulExportService $lulExport,
         private readonly SwitzerlandSecoExportService $secoExport,
         private readonly HashChainIntegrityService $hashChain,
+        private readonly WorkLocationSummaryService $locations,
     ) {}
 
     public function storeEvent(StoreTimeEventRequest $request): JsonResponse
@@ -67,12 +70,14 @@ final class TimeTrackingController extends Controller
         $source = $request->validated('source');
         $note = $request->validated('note');
         $occurredAt = $request->validated('occurred_at');
+        $location = $request->validated('work_location') === null ? null : WorkLocation::from((string) $request->validated('work_location'));
+        $locationNote = $request->validated('work_location_note');
 
         if ($employeeId === (string) $actor->id && $occurredAt === null) {
             $source = $source === null ? TimeRecordSource::Web : TimeRecordSource::from((string) $source);
 
             return response()->json([
-                'data' => new TimeClockEventResource($this->records->clock($actor, $eventType, $source, $note)),
+                'data' => new TimeClockEventResource($this->records->clock($actor, $eventType, $source, $note, null, $location, $locationNote)),
             ], 201);
         }
 
@@ -89,6 +94,8 @@ final class TimeTrackingController extends Controller
             source: $source === null ? TimeRecordSource::Manual : TimeRecordSource::from((string) $source),
             note: $note,
             reason: (string) $request->validated('reason'),
+            location: $location,
+            locationNote: $locationNote,
         );
 
         return response()->json(['data' => new TimeClockEventResource($event)], 201);
@@ -130,6 +137,11 @@ final class TimeTrackingController extends Controller
             $values['note'] = $request->validated('note');
         }
 
+        if ($request->has('work_location')) {
+            $values['work_location'] = $request->validated('work_location') === null ? null : WorkLocation::from((string) $request->validated('work_location'));
+            $values['work_location_note'] = $request->validated('work_location_note');
+        }
+
         return response()->json([
             'data' => new TimeClockEventResource($this->records->correct($this->actor($request), $event, $values, (string) $request->validated('reason'))),
         ]);
@@ -160,6 +172,10 @@ final class TimeTrackingController extends Controller
                 'start_time' => $this->localInstant($request->validated('start_time')),
                 'end_time' => $this->localInstant($request->validated('end_time')),
                 'note' => $request->validated('note'),
+                ...($request->has('work_location') ? [
+                    'work_location' => $request->validated('work_location') === null ? null : WorkLocation::from((string) $request->validated('work_location')),
+                    'work_location_note' => $request->validated('work_location_note'),
+                ] : []),
             ],
             reason: $request->validated('reason'),
         );
@@ -178,7 +194,10 @@ final class TimeTrackingController extends Controller
             (string) $request->validated('to'),
         );
 
-        return response()->json(['data' => $report->toArray()]);
+        return response()->json(['data' => [
+            ...$report->toArray(),
+            'work_location_days' => $this->locations->daysByLocation($employeeId, (string) $request->validated('from'), (string) $request->validated('to')),
+        ]]);
     }
 
     public function audit(ListTimeRecordsRequest $request): AnonymousResourceCollection

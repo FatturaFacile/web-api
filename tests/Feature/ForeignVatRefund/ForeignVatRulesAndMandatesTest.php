@@ -31,7 +31,7 @@ function fvRulePayload(array $overrides = []): array
 test('the reference data lists the countries, the categories and the regimes', function (): void {
     fvSetUp($this);
 
-    $this->getJson(FVR_API.'/reference')->assertOk()->assertJsonStructure(['data' => ['home_country', 'countries', 'categories', 'regimes']]);
+    $this->getJson(FVR_API.'/reference')->assertOk()->assertJsonStructure(['data' => ['home_country', 'countries', 'expense_categories', 'regimes']]);
 });
 
 test('the rules endpoint returns the global matrix of the home country', function (): void {

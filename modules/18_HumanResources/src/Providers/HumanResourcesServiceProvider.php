@@ -11,6 +11,7 @@ use Illuminate\Support\ServiceProvider;
 use Modules\AssetManagement\Events\AssetAssignedEvent;
 use Modules\AssetManagement\Events\AssetDisposedEvent;
 use Modules\AssetManagement\Events\AssetTransferredEvent;
+use Modules\HumanResources\Console\Commands\CheckHrDeadlinesCommand;
 use Modules\HumanResources\Console\Commands\PurgeExpiredTimeRecordsCommand;
 use Modules\HumanResources\Console\PurgeExpiredCandidateDataCommand;
 use Modules\HumanResources\Contracts\CandidateDocumentStorageInterface;
@@ -18,9 +19,11 @@ use Modules\HumanResources\Contracts\CandidateEmailSenderInterface;
 use Modules\HumanResources\Contracts\CvParserInterface;
 use Modules\HumanResources\Contracts\DigitalSignatureProviderInterface;
 use Modules\HumanResources\Contracts\EmployeeLifecycleServiceInterface;
+use Modules\HumanResources\Contracts\ExpiryComplianceSourceInterface;
 use Modules\HumanResources\Contracts\LeaveAndTimeServiceInterface;
 use Modules\HumanResources\Contracts\OnboardingStarterInterface;
 use Modules\HumanResources\Contracts\OrganizationManagementServiceInterface;
+use Modules\HumanResources\Contracts\PendingLeaveSourceInterface;
 use Modules\HumanResources\Contracts\PerformanceManagementServiceInterface;
 use Modules\HumanResources\Contracts\RecruitmentServiceInterface;
 use Modules\HumanResources\Contracts\TrainingAndCertificationServiceInterface;
@@ -71,6 +74,8 @@ use Modules\HumanResources\Policies\LeaveRequestPolicy;
 use Modules\HumanResources\Policies\PerformanceReviewPolicy;
 use Modules\HumanResources\Policies\TimeTrackingPolicy;
 use Modules\HumanResources\Policies\TrainingRecordPolicy;
+use Modules\HumanResources\Services\Dashboard\HseAndPermitExpirySource;
+use Modules\HumanResources\Services\Dashboard\LeaveManagementPendingLeaveSource;
 use Modules\HumanResources\Services\EmployeeLifecycleService;
 use Modules\HumanResources\Services\LaravelMailCandidateEmailSender;
 use Modules\HumanResources\Services\LeaveAndTimeService;
@@ -80,8 +85,14 @@ use Modules\HumanResources\Services\NullOnboardingStarter;
 use Modules\HumanResources\Services\OrganizationManagementService;
 use Modules\HumanResources\Services\PerformanceManagementService;
 use Modules\HumanResources\Services\PrivateDiskCandidateDocumentStorage;
+use Modules\HumanResources\Services\ProjectIntegration\HrAttendanceHoursProvider;
+use Modules\HumanResources\Services\ProjectIntegration\HrEmployeeCostRateProvider;
+use Modules\HumanResources\Services\ProjectIntegration\HrLineManagerResolver;
 use Modules\HumanResources\Services\RecruitmentService;
 use Modules\HumanResources\Services\TrainingAndCertificationService;
+use Modules\Projects\Contracts\AttendanceHoursProviderInterface;
+use Modules\Projects\Contracts\EmployeeCostRateProviderInterface;
+use Modules\Projects\Contracts\LineManagerResolverInterface;
 use Modules\Projects\Events\ProjectClosureReadyEvent;
 use Modules\ShiftPlanning\Domain\Events\RosterPublishedEvent;
 use Modules\ShiftPlanning\Domain\Events\ShiftAssignmentFinalizedEvent;
@@ -95,6 +106,11 @@ final class HumanResourcesServiceProvider extends ServiceProvider
         $this->app->singleton(EmployeeLifecycleServiceInterface::class, EmployeeLifecycleService::class);
         $this->app->singleton(OrganizationManagementServiceInterface::class, OrganizationManagementService::class);
         $this->app->singleton(LeaveAndTimeServiceInterface::class, LeaveAndTimeService::class);
+
+        // Project timesheets (Mod 080) read the HR cost profile, the clocked attendance and the organisation chart.
+        $this->app->singleton(EmployeeCostRateProviderInterface::class, HrEmployeeCostRateProvider::class);
+        $this->app->singleton(AttendanceHoursProviderInterface::class, HrAttendanceHoursProvider::class);
+        $this->app->singleton(LineManagerResolverInterface::class, HrLineManagerResolver::class);
         $this->app->singleton(PerformanceManagementServiceInterface::class, PerformanceManagementService::class);
         $this->app->singleton(TrainingAndCertificationServiceInterface::class, TrainingAndCertificationService::class);
 
@@ -103,6 +119,10 @@ final class HumanResourcesServiceProvider extends ServiceProvider
         $this->app->singleton(CandidateDocumentStorageInterface::class, PrivateDiskCandidateDocumentStorage::class);
         $this->app->singleton(CandidateEmailSenderInterface::class, LaravelMailCandidateEmailSender::class);
         $this->app->singleton(OnboardingStarterInterface::class, NullOnboardingStarter::class);
+
+        // HCM dashboard and payroll reconciliation: leave and expiry data of other modules come through these seams
+        $this->app->singleton(PendingLeaveSourceInterface::class, LeaveManagementPendingLeaveSource::class);
+        $this->app->singleton(ExpiryComplianceSourceInterface::class, HseAndPermitExpirySource::class);
         $this->app->singleton(CvParserInterface::class, fn (): CvParserInterface => match (config('recruiting.cv_parser', 'naive')) {
             default => new NaiveTextCvParser,
         });
@@ -116,6 +136,8 @@ final class HumanResourcesServiceProvider extends ServiceProvider
         $this->app->booted(function (): void {
             $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
             $this->loadRoutesFrom(__DIR__.'/../../routes/workforce.php');
+            $this->loadRoutesFrom(__DIR__.'/../../routes/reconciliation.php');
+            $this->loadRoutesFrom(__DIR__.'/../../routes/hcm-master-data.php');
         });
 
         $this->loadViewsFrom(__DIR__.'/../../resources/views', 'hr');
@@ -133,7 +155,7 @@ final class HumanResourcesServiceProvider extends ServiceProvider
         Gate::policy(CandidateApplication::class, CandidateApplicationPolicy::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PurgeExpiredTimeRecordsCommand::class]);
+            $this->commands([PurgeExpiredTimeRecordsCommand::class, CheckHrDeadlinesCommand::class]);
         }
 
         $domainEvents = [

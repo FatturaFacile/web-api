@@ -284,7 +284,7 @@ final class GreenCareBillingBuilder
         return [
             'kind' => $kind,
             'description' => $description,
-            'quantity' => $quantity,
+            'quantity' => str_contains($quantity, '.') ? rtrim(rtrim($quantity, '0'), '.') : $quantity,
             'unit_price' => $unitPrice,
             'tax_rate' => $rate,
             'net' => Decimal::round2(Decimal::mul($quantity, $unitPrice)),

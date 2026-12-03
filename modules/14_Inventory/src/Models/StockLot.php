@@ -25,6 +25,13 @@ use Modules\Inventory\Enums\LotComplianceStatus;
  * @property Carbon|null $manufacturing_date
  * @property Carbon|null $production_date
  * @property Carbon|null $expiration_date
+ * @property Carbon|null $best_before_date
+ * @property Carbon|null $removal_alert_date
+ * @property string|null $serial_or_sscc
+ * @property Carbon|null $quarantined_at
+ * @property string|null $quarantine_reason
+ * @property string|null $quarantine_location_id
+ * @property string|null $last_alert_stage
  * @property bool $is_quarantined
  * @property string $compliance_status
  * @property string|null $block_reason
@@ -53,6 +60,9 @@ final class StockLot extends BaseEnterpriseModel
             'manufacturing_date' => 'date',
             'production_date' => 'date',
             'expiration_date' => 'date',
+            'best_before_date' => 'date',
+            'removal_alert_date' => 'date',
+            'quarantined_at' => 'datetime',
             'is_quarantined' => 'boolean',
             'received_at' => 'date',
             'certification_date' => 'date',

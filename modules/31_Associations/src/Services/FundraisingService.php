@@ -9,6 +9,7 @@ use App\Services\Sales\DocumentNumberingService;
 use App\Services\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Modules\Associations\Enums\DonationChannel;
 use Modules\Associations\Exceptions\AssociationException;
 use Modules\Associations\Models\AssociationSetting;
 use Modules\Associations\Models\Campaign;
@@ -19,6 +20,8 @@ use Modules\Associations\Models\FivePerMilleAllocation;
 use Modules\Associations\Models\FivePerMilleExpense;
 use Modules\Associations\Models\Reimbursement;
 use Modules\Associations\Support\CsvFile;
+use Modules\Associations\Support\DonationTaxRule;
+use Modules\Associations\Support\JurisdictionResolver;
 use Modules\Associations\Support\Money;
 
 /**
@@ -36,6 +39,7 @@ final class FundraisingService
         private readonly TenantContext $tenantContext,
         private readonly AssociationLedgerPoster $ledger,
         private readonly PdfGenerator $pdf,
+        private readonly JurisdictionResolver $jurisdiction,
     ) {}
 
     /**
@@ -45,8 +49,14 @@ final class FundraisingService
     {
         return DB::transaction(function () use ($data, $userId): Donation {
             $campaign = isset($data['campaign_id']) ? Campaign::query()->findOrFail($data['campaign_id']) : null;
+            $channel = $this->channel($data);
+            $tax = DonationTaxRule::evaluate($this->jurisdiction->current(), $channel, (string) $data['kind']);
+            $data['payment_method'] ??= DonationTaxRule::paymentMethod($channel);
             $donation = Donation::create([
                 ...$data,
+                'payment_channel' => $channel?->value,
+                'is_tax_deductible' => $tax['deductible'],
+                'non_deductible_reason' => $tax['reason'],
                 'amount' => Money::normalize((string) $data['amount']),
                 'cost_center_id' => $data['cost_center_id'] ?? $campaign?->cost_center_id,
                 'status' => 'recorded',
@@ -65,6 +75,24 @@ final class FundraisingService
 
             return $donation;
         });
+    }
+
+    /**
+     * The channel the donation came through: the one given, otherwise cash or a bank transfer from the payment method.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function channel(array $data): ?DonationChannel
+    {
+        if (isset($data['payment_channel'])) {
+            return DonationChannel::from((string) $data['payment_channel']);
+        }
+
+        return match ($data['payment_method'] ?? null) {
+            'cash' => DonationChannel::Cash,
+            'bank' => DonationChannel::BankTransfer,
+            default => null,
+        };
     }
 
     public function issueReceipt(Donation $donation, ?CarbonImmutable $issuedOn = null): DonationReceipt

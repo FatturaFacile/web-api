@@ -132,7 +132,7 @@ final class PartsHandler
             return RmaClaim::query()->create([
                 'ticket_part_id' => $part->id,
                 'rma_number' => $this->numbers->next(RmaClaim::class, 'rma_number', 'RMA'),
-                'supplier_name' => (string) ($part->variant?->supplier_name ?? '-'),
+                'supplier_name' => (string) ($part->variant->supplier_name ?? '-'),
                 'status' => RmaStatus::OPEN->value,
                 'reason' => $note,
             ]);

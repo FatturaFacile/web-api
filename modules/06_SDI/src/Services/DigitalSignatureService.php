@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\SDI\Services;
 
 use Modules\SDI\Contracts\SignatureProviderInterface;
+use Modules\SDI\Contracts\SignatureTimestamperInterface;
 use Modules\SDI\DTOs\SignedPayload;
 use Modules\SDI\Enums\SignatureMode;
 use Modules\SDI\Models\SdiConfiguration;
@@ -46,6 +47,8 @@ final class DigitalSignatureService
             throw new \DomainException('The PKCS#12 certificate is not stored correctly.');
         }
 
-        return new LocalPkcs12SignatureProvider((string) base64_decode((string) $decoded['pkcs12'], true), (string) $decoded['password']);
+        $timestamper = app()->bound(SignatureTimestamperInterface::class) ? app(SignatureTimestamperInterface::class) : null;
+
+        return new LocalPkcs12SignatureProvider((string) base64_decode((string) $decoded['pkcs12'], true), (string) $decoded['password'], $timestamper);
     }
 }

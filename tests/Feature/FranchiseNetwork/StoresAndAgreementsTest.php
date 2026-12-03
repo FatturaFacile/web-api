@@ -52,33 +52,32 @@ it('refuses a second active agreement for the same store', function (): void {
     $this->postJson('/api/v1/franchise-network/agreements/'.$second['id'].'/activate')->assertStatus(409)->assertJsonPath('code', 'store_already_has_active_agreement');
 });
 
-it('refuses to activate an agreement whose exclusivity zone overlaps another one', function (): void {
+it('refuses an agreement whose exclusivity zone overlaps another one', function (): void {
     $formula = fnetFormula($this);
     $first = fnetStore($this, 'MI-05');
     $second = fnetStore($this, 'MI-06');
     fnetAgreement($this, $first['id'], $formula['id'], ['exclusivity_zone' => ['postal_codes' => ['20124', '20129']]]);
 
-    $draft = fnetAgreement($this, $second['id'], $formula['id'], ['exclusivity_zone' => ['postal_codes' => ['20129']]], false);
-
-    $this->postJson('/api/v1/franchise-network/agreements/'.$draft['id'].'/activate')->assertStatus(409)->assertJsonPath('code', 'exclusivity_zone_overlap');
+    $this->postJson('/api/v1/franchise-network/agreements', fnetAgreementPayload($second['id'], $formula['id'], ['exclusivity_zone' => ['postal_codes' => ['20129']]]))
+        ->assertStatus(409)->assertJsonPath('code', 'exclusivity_zone_overlap');
 });
 
-it('refuses an agreement with blocking findings such as a deferral longer than the term', function (): void {
+it('refuses to save an agreement with blocking findings such as a deferral longer than the term', function (): void {
     $store = fnetStore($this, 'MI-07');
     $formula = fnetFormula($this);
-    $draft = fnetAgreement($this, $store['id'], $formula['id'], ['entry_fee' => 5000, 'entry_fee_deferral_months' => 60], false);
-
-    $this->postJson('/api/v1/franchise-network/agreements/'.$draft['id'].'/activate')->assertStatus(422)->assertJsonPath('code', 'entry_fee_deferral_exceeds_term');
+    $this->postJson('/api/v1/franchise-network/agreements', fnetAgreementPayload($store['id'], $formula['id'], ['entry_fee' => 5000, 'entry_fee_deferral_months' => 60]))
+        ->assertStatus(422)->assertJsonPath('code', 'entry_fee_deferral_exceeds_term');
 });
 
-it('renews an active agreement into a new draft and closes the old one on activation', function (): void {
+it('renews an active agreement into a new active one and closes the old one as renewed', function (): void {
     $store = fnetStore($this, 'MI-08');
     $formula = fnetFormula($this);
     $agreement = fnetAgreement($this, $store['id'], $formula['id']);
 
     $renewal = $this->postJson('/api/v1/franchise-network/agreements/'.$agreement['id'].'/renew', ['end_date' => now()->addYears(6)->toDateString()])->assertCreated()->json('data');
 
-    expect($renewal['status'])->toBe('draft')->and($renewal['id'])->not->toBe($agreement['id']);
+    expect($renewal['status'])->toBe('active')->and($renewal['id'])->not->toBe($agreement['id']);
+    $this->getJson('/api/v1/franchise-network/agreements/'.$agreement['id'])->assertOk()->assertJsonPath('data.status', 'renewed');
 });
 
 it('terminates an active agreement and refuses to terminate a draft', function (): void {

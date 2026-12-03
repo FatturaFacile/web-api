@@ -15,6 +15,7 @@ enum DocumentCategory: string
     case AccountingLedgers = 'accounting_ledgers';
     case TaxDocuments = 'tax_documents';
     case AnalogDematerialized = 'analog_dematerialized';
+    case CertifiedMail = 'certified_mail';
 
     /**
      * Default AgID document type of the category (SDI notifications refine it per notification type).
@@ -28,6 +29,7 @@ enum DocumentCategory: string
             self::AccountingLedgers => 'REGISTRO_CONTABILE',
             self::TaxDocuments => 'REGISTRO_IVA',
             self::AnalogDematerialized => 'DOCUMENTO_ANALOGICO_DEMATERIALIZZATO',
+            self::CertifiedMail => 'POSTA_ELETTRONICA_CERTIFICATA',
         };
     }
 

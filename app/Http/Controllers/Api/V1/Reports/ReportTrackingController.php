@@ -13,6 +13,7 @@ use App\Models\ScheduledReportDelivery;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -40,6 +41,38 @@ final class ReportTrackingController extends Controller
      */
     private const TRANSPARENT_GIF_BASE64 = 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
+    #[OA\Get(
+        path: '/api/v1/reports/unsubscribe/{preference}',
+        operationId: 'reportsUnsubscribeGet',
+        description: 'Public: authenticated by the signature of the URL.',
+        summary: 'One-click unsubscribe from the scheduled report mail',
+        security: [],
+        tags: ['Scheduled Reports'],
+        parameters: [
+            new OA\Parameter(name: 'preference', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Unsubscribed'),
+            new OA\Response(response: 403, description: 'Invalid or expired signature'),
+            new OA\Response(response: 404, description: 'Preference not found'),
+        ]
+    )]
+    #[OA\Post(
+        path: '/api/v1/reports/unsubscribe/{preference}',
+        operationId: 'reportsUnsubscribePost',
+        description: 'Public: authenticated by the signature of the URL.',
+        summary: 'One-click unsubscribe (RFC 8058) from the scheduled report mail',
+        security: [],
+        tags: ['Scheduled Reports'],
+        parameters: [
+            new OA\Parameter(name: 'preference', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Unsubscribed'),
+            new OA\Response(response: 403, description: 'Invalid or expired signature'),
+            new OA\Response(response: 404, description: 'Preference not found'),
+        ]
+    )]
     public function unsubscribe(Request $request, string $preference): JsonResponse
     {
         if (! $request->hasValidSignature()) {
@@ -97,6 +130,20 @@ final class ReportTrackingController extends Controller
      *
      * @response 200 scenario="Transparent 1x1 tracking pixel" string
      */
+    #[OA\Get(
+        path: '/api/v1/reports/track/open/{delivery}',
+        operationId: 'reportsTrackOpen',
+        description: 'Public: the UUID of the delivery is the credential.',
+        summary: 'Open tracking pixel of a scheduled report mail',
+        security: [],
+        tags: ['Scheduled Reports'],
+        parameters: [
+            new OA\Parameter(name: 'delivery', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Transparent 1x1 GIF'),
+        ]
+    )]
     public function trackOpen(Request $request, string $delivery): Response
     {
         if (! $request->hasValidSignature()) {
@@ -132,6 +179,21 @@ final class ReportTrackingController extends Controller
         ]);
     }
 
+    #[OA\Get(
+        path: '/api/v1/reports/track/click/{delivery}',
+        operationId: 'reportsTrackClick',
+        description: 'Public: the UUID of the delivery is the credential.',
+        summary: 'Click tracking redirect of a scheduled report mail',
+        security: [],
+        tags: ['Scheduled Reports'],
+        parameters: [
+            new OA\Parameter(name: 'delivery', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        responses: [
+            new OA\Response(response: 302, description: 'Redirect to an allowed application page'),
+            new OA\Response(response: 404, description: 'Delivery not found'),
+        ]
+    )]
     public function trackClick(Request $request, string $delivery): RedirectResponse
     {
         if (! $request->hasValidSignature()) {

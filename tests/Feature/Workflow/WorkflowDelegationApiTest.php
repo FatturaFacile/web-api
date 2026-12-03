@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Services\Tenancy\TenantContext;
+use Illuminate\Auth\Access\AuthorizationException;
 use Laravel\Sanctum\Sanctum;
 use Modules\Workflow\Contracts\WorkflowEngineInterface;
 use Modules\Workflow\DTOs\RecordDecisionDTO;
@@ -72,7 +73,7 @@ test('a delegation limited to other document types does not cover the step', fun
     $instance = wfStart($this->tenant, 'WF_DEL2', wfMember($this->tenant), $this->requester, ['amount' => 100]);
     $step = $instance->steps()->firstOrFail();
 
-    expect(fn () => app(WorkflowEngineInterface::class)->recordDecision(new RecordDecisionDTO((string) $step->id, 'approved', (string) $this->bob->id)))->toThrow(Throwable::class);
+    expect(fn () => app(WorkflowEngineInterface::class)->recordDecision(new RecordDecisionDTO((string) $step->id, 'approved', (string) $this->bob->id)))->toThrow(AuthorizationException::class);
 });
 
 test('a delegation is revoked by its owner', function (): void {

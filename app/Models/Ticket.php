@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+use Database\Factories\LegacyTicketFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,14 @@ class Ticket extends Model
     use BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
 
     protected $table = 'tickets';
+
+    /**
+     * The name TicketFactory belongs to the service desk of Service Management, so the core ticket has its own.
+     */
+    protected static function newFactory(): LegacyTicketFactory
+    {
+        return LegacyTicketFactory::new();
+    }
 
     protected $fillable = [
         'tenant_id',

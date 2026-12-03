@@ -49,7 +49,7 @@ test('confirming a vendor invoice posts it, links the file, audits it and teache
 
     expect($audit)->not->toBeNull()
         ->and($audit->actor_user_id)->toBe($user->id)
-        ->and(json_decode((string) $audit->payload_after, true)['corrected_fields'])->toContain('lines[0].gl_account_id', 'lines[0].cost_center_id');
+        ->and((json_decode((string) $audit->changes, true)['new'] ?? [])['corrected_fields'])->toContain('lines[0].gl_account_id', 'lines[0].cost_center_id');
 
     expect(DB::table('enterprise_audit_ledger')->where('action', 'OCR_EXTRACTION_COMPLETED')->where('resource_id', $job->id)->exists())->toBeTrue();
 });
@@ -183,7 +183,7 @@ test('an invoice outside the tolerance of its purchase order is blocked unless t
 
     expect($job->matched_purchase_order_ids_json)->toBe([$order])
         ->and(PassiveInvoice::withoutGlobalScopes()->find($job->resulting_entity_id)->purchase_order_id)->toBe($order)
-        ->and(json_decode((string) $audit->payload_after, true)['match_override_reason'])->toBe('Supplier raised the toner price, agreed by phone')
+        ->and((json_decode((string) $audit->changes, true)['new'] ?? [])['match_override_reason'])->toBe('Supplier raised the toner price, agreed by phone')
         ->and($audit->actor_user_id)->toBe($user->id);
 });
 

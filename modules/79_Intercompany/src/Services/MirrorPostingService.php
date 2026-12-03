@@ -52,7 +52,7 @@ final readonly class MirrorPostingService
      */
     public function linkFor(string $sourceTenantId, string $contactId): ?PartyLink
     {
-        return PartyLink::withoutGlobalScopes()
+        return PartyLink::withoutGlobalScopes()->whereNull('deleted_at')
             ->where('entity_tenant_id', $sourceTenantId)
             ->where('contact_id', $contactId)
             ->where('role', 'customer')
@@ -83,7 +83,7 @@ final readonly class MirrorPostingService
         $this->scope->assertReadable($user, $group);
         $result = ['created' => 0, 'skipped' => 0, 'failed' => 0, 'transactions' => []];
 
-        $links = PartyLink::withoutGlobalScopes()->where('tenant_id', $group->tenant_id)->where('group_id', $group->id)->where('role', 'customer')->get();
+        $links = PartyLink::withoutGlobalScopes()->whereNull('deleted_at')->where('tenant_id', $group->tenant_id)->where('group_id', $group->id)->where('role', 'customer')->get();
 
         foreach ($links as $party) {
             $invoices = SalesInvoice::withoutGlobalScopes()
@@ -214,7 +214,7 @@ final readonly class MirrorPostingService
      */
     public function propagateCredit(ConsolidationGroup $group, TransactionLink $original, SalesInvoice $creditNote, ?User $user): TransactionLink
     {
-        $party = PartyLink::withoutGlobalScopes()
+        $party = PartyLink::withoutGlobalScopes()->whereNull('deleted_at')
             ->where('group_id', $group->id)
             ->where('entity_tenant_id', $original->source_tenant_id)
             ->where('counterparty_tenant_id', $original->mirror_tenant_id)
@@ -234,7 +234,7 @@ final readonly class MirrorPostingService
         }
 
         $source = SalesInvoice::withoutGlobalScopes()->where('tenant_id', $link->source_tenant_id)->find($link->source_document_id);
-        $supplier = PartyLink::withoutGlobalScopes()
+        $supplier = PartyLink::withoutGlobalScopes()->whereNull('deleted_at')
             ->where('group_id', $group->id)
             ->where('entity_tenant_id', $link->mirror_tenant_id)
             ->where('counterparty_tenant_id', $link->source_tenant_id)

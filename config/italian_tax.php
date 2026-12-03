@@ -140,16 +140,13 @@ return [
     /*
      * ENASARCO contribution withheld on agents' commissions, rendered as DatiRitenuta RT04. The rate is the share
      * withheld on the invoice; the annual maximum is the commission ceiling per principal and calendar year; the annual
-     * minimum is reported as a year-end shortfall. Tenants may override a year in `enasarco_annual_limits`.
-     * Values are placeholders to verify with a tax advisor / ENASARCO before release.
+     * minimum is reported as a year-end shortfall. Tenants may override a year in `enasarco_annual_limits`. The
+     * reference figures (rate, ceilings and minimums by mandate) have one source: `withholding_recipients.agent.enasarco`,
+     * seeded in `enasarco_parameters`, which EnasarcoService reads first.
      */
     'enasarco' => [
         'withholding_type' => 'RT04',
         'default_reason' => 'R',
-        'years' => [
-            2025 => ['rate' => '8.50', 'annual_minimum' => '480.00', 'annual_maximum_commission' => '27000.00'],
-            2026 => ['rate' => '8.50', 'annual_minimum' => '490.00', 'annual_maximum_commission' => '27500.00'],
-        ],
     ],
 
     /*

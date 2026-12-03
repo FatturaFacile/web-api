@@ -13,6 +13,8 @@ use App\Services\Sales\DocumentEventRecorder;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\SDI\Enums\FpaDirection;
+use Modules\SDI\Models\FpaDocument;
 use Modules\SDI\Services\FpaEnvelopeRecorder;
 
 class ProcessSdiNotification
@@ -97,6 +99,12 @@ class ProcessSdiNotification
         }
 
         if ($link === null) {
+            $envelope = $this->standaloneEnvelope($data['uuid']);
+
+            if ($envelope !== null) {
+                return $this->processStandaloneEnvelope($log, $envelope, $data);
+            }
+
             return $this->finishOnce($log, 'ignored', __('sdi.unknown_uuid'));
         }
 
@@ -151,6 +159,48 @@ class ProcessSdiNotification
             ]);
 
             $this->envelopes->mirrorEvent($invoice, $data['event_type'], $data['message'] ?? null);
+
+            return $this->finish($log, 'processed');
+        }));
+    }
+
+    /**
+     * The envelope of a document sent to SDI that is not a sales invoice (an Esterometro self-invoice): it has no UUID link,
+     * its transmission is found by the identifier SDI returned on sending.
+     */
+    private function standaloneEnvelope(string $uuid): ?FpaDocument
+    {
+        return FpaDocument::withoutGlobalScopes()
+            ->where('sdi_identifier', $uuid)
+            ->where('direction', FpaDirection::Outbound->value)
+            ->whereNull('invoice_id')
+            ->whereNull('passive_invoice_id')
+            ->latest()
+            ->first();
+    }
+
+    /**
+     * Applies any receipt (RC, NS, MC, AT, DT, NE/EC, MT, SE) to the envelope: its state machine and the history keep the
+     * precedence and the idempotency, and the document that owns the envelope follows from the event the envelope raises.
+     *
+     * @param  array{provider: string, uuid: string, event_type: string, message?: ?string}  $data
+     */
+    private function processStandaloneEnvelope(EiInboundLog $log, FpaDocument $envelope, array $data): EiInboundLog
+    {
+        $tenant = Tenant::find($envelope->tenant_id);
+
+        return $this->tenantContext->runWithTenant($tenant, fn (): EiInboundLog => DB::transaction(function () use ($log, $envelope, $data): EiInboundLog {
+            $log = EiInboundLog::query()->whereKey($log->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($log->processed_at !== null) {
+                return $log;
+            }
+
+            $log->forceFill(['tenant_id' => $envelope->tenant_id]);
+
+            if (! $this->envelopes->mirrorDocumentEvent($envelope, $data['event_type'], $data['message'] ?? null)) {
+                return $this->finish($log, 'ignored', __('sdi.unsupported_event'));
+            }
 
             return $this->finish($log, 'processed');
         }));

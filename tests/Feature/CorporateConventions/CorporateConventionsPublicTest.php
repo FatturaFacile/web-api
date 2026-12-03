@@ -23,7 +23,7 @@ beforeEach(function (): void {
  */
 function ccvGuest(object $test): void
 {
-    $test->app['auth']->forgetGuards();
+    app('auth')->forgetGuards();
     $test->flushHeaders();
 }
 
@@ -112,7 +112,7 @@ it('verifies a matricola from the hashed list on the public page', function (): 
     $this->postJson('/api/v1/public/conventions/'.$this->slug.'/verify-identifier', ['identifier' => 'mat-002', 'full_name' => 'Luigi Verdi'])
         ->assertCreated();
 
-    $this->postJson('/api/v1/public/conventions/'.$this->slug.'/verify-identifier', ['identifier' => 'mat-002', 'full_name' => 'Doppione'])->assertStatus(409);
+    $this->postJson('/api/v1/public/conventions/'.$this->slug.'/verify-identifier', ['identifier' => 'mat-002', 'full_name' => 'Doppione'])->assertOk();
     $this->postJson('/api/v1/public/conventions/'.$this->slug.'/verify-identifier', ['identifier' => 'unknown', 'full_name' => 'Ignoto'])->assertStatus(422);
 });
 

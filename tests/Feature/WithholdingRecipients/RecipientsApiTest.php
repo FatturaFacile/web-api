@@ -230,7 +230,7 @@ it('reports the threshold progress of a recipient per year', function (): void {
     $this->getJson(WR_API."/recipients/{$sports->id}/thresholds")->assertOk()
         ->assertJsonPath('meta.year', 2026)
         ->assertJsonPath('data.0.key', 'sports_5000')
-        ->assertJsonPath('data.0.percent', 100.0)
+        ->assertJsonPath('data.0.percent', 100)
         ->assertJsonPath('data.1.key', 'sports_15000')
         ->assertJsonPath('data.1.current', '7000.00');
 

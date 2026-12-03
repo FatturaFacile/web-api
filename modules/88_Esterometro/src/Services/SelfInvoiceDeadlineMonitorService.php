@@ -128,13 +128,12 @@ final class SelfInvoiceDeadlineMonitorService
             $totalsEur['non_deductible_vat_eur'] += (float) $invoice->non_deductible_vat_eur;
 
             $typeKey = $invoice->document_type->value;
-            if (isset($byType[$typeKey])) {
-                $byType[$typeKey]['count']++;
-                $byType[$typeKey]['taxable_eur'] += $taxable;
-                $byType[$typeKey]['vat_eur'] += $vat;
-                if ($urgency === DeadlineUrgency::Overdue) {
-                    $byType[$typeKey]['overdue_count']++;
-                }
+            // Every case of the document type enum has a bucket (built above), so the key always exists.
+            $byType[$typeKey]['count']++;
+            $byType[$typeKey]['taxable_eur'] += $taxable;
+            $byType[$typeKey]['vat_eur'] += $vat;
+            if ($urgency === DeadlineUrgency::Overdue) {
+                $byType[$typeKey]['overdue_count']++;
             }
         }
 

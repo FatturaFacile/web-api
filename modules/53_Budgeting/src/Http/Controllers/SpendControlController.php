@@ -156,10 +156,11 @@ final class SpendControlController extends Controller
         new OA\Response(ref: '#/components/responses/BudgetingForbidden', response: 403),
         new OA\Response(ref: '#/components/responses/BudgetingUnprocessable', response: 422),
     ])]
-    public function updateSettings(SettingsRequest $request): SettingsResource
+    public function updateSettings(SettingsRequest $request): JsonResponse
     {
         $this->authorize('manageControl', BudgetSetting::forTenant($this->tenantId()));
 
-        return new SettingsResource($this->settings->update($this->tenantId(), $request->validated()));
+        // The settings row may be created by the first update, which a resource would answer with 201.
+        return (new SettingsResource($this->settings->update($this->tenantId(), $request->validated())))->response()->setStatusCode(200);
     }
 }

@@ -13,4 +13,7 @@ return [
     'note_created' => 'Nota ancorata alla scrittura salvata.',
     'note_updated' => 'Stato della nota aggiornato.',
     'export_generated' => 'Esportazione contabile studio generata con successo.',
+    'grant_invited' => 'Invito di accesso creato. Condividi il token monouso con il commercialista.',
+    'grant_revoked' => 'Accesso revocato.',
+    'grant_accepted' => 'Invito accettato.',
 ];

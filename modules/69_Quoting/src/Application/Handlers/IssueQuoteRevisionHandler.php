@@ -6,6 +6,7 @@ namespace Modules\Quoting\Application\Handlers;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Modules\Pricing\Contracts\ForeignCurrencyMarginGate;
 use Modules\Quoting\Application\Commands\IssueQuoteRevisionCommand;
 use Modules\Quoting\Domain\Enums\QuoteStatus;
 use Modules\Quoting\Domain\Events\QuoteIssued;
@@ -49,6 +50,11 @@ final class IssueQuoteRevisionHandler
                 $this->audit->record($quote, 'approval_requested', $command->userId, null, ['margin_percent' => $snapshot['totals']['margin_percent']]);
 
                 return ['quote' => $quote, 'portal_token' => null, 'pin' => null];
+            }
+
+            // A line below its minimum margin at today's spot rate keeps the proposal from being sent until a manager unlocks it (Issue #455).
+            if (app()->bound(ForeignCurrencyMarginGate::class)) {
+                app(ForeignCurrencyMarginGate::class)->assertDocumentAllowed('cpq_quote', $quote);
             }
 
             $days = $command->validityDays ?? (int) config('quoting.default_validity_days', 30);

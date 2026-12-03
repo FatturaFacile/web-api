@@ -37,6 +37,7 @@ final class ItalyLulExportService
                 'dr.end_time',
                 'dr.worked_minutes',
                 'dr.note',
+                'dr.work_location',
             ])
             ->get();
 
@@ -50,6 +51,7 @@ final class ItalyLulExportService
             'ORE_LAVORATE',
             'TIPO',
             'NOTE',
+            'LUOGO_LAVORO',
         ]);
 
         foreach ($rows as $row) {
@@ -73,6 +75,7 @@ final class ItalyLulExportService
                 $workedHours,
                 'ORD', // All hours are ordinary by default; overtime split requires payroll data
                 $this->escapeCsv((string) ($row->note ?? '')),
+                (string) ($row->work_location ?? ''),
             ]);
         }
 

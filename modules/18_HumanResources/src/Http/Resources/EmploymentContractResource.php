@@ -49,6 +49,15 @@ final class EmploymentContractResource extends JsonResource
             'superseded_by_contract_id' => $contract->superseded_by_contract_id,
             'terms' => $contract->terms,
             'notes' => $contract->notes,
+            'notice_period_value' => $contract->notice_period_value,
+            'notice_period_unit' => $contract->notice_period_unit,
+            'notice_period_employer_value' => $contract->notice_period_employer_value,
+            'notice_period_employer_unit' => $contract->notice_period_employer_unit,
+            'notice_period_employee_value' => $contract->notice_period_employee_value,
+            'notice_period_employee_unit' => $contract->notice_period_employee_unit,
+            'notice_period_basis' => $contract->notice_period_basis,
+            'notice_end_date' => $contract->notice_end_date?->format('Y-m-d'),
+            'installments_per_year' => $contract->installments_per_year,
             'salary_components' => $contract->relationLoaded('salaryComponents')
                 ? $contract->salaryComponents->map(static fn (ContractSalaryComponent $component): array => self::component($component))->values()->all()
                 : [],

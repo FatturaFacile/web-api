@@ -26,6 +26,7 @@ final class RejectDocumentRequest extends FormRequest
     {
         return [
             'reason' => ['required', 'string', 'max:2000'],
+            'reviewer_notes' => ['nullable', 'string', 'max:2000'],
         ];
     }
 }

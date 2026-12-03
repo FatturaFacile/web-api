@@ -9,6 +9,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Treasury\Contracts\OpenBankingGateway;
 use Modules\Treasury\Exceptions\OpenBankingUnavailableException;
 use Modules\Treasury\Gateways\BlinkOpenBankingGateway;
+use Modules\Treasury\Gateways\FabrickOpenBankingGateway;
 use Modules\Treasury\Gateways\LocalOpenBankingGateway;
 use Modules\Treasury\Gateways\Psd2OpenBankingGateway;
 use Modules\Treasury\Gateways\RefusingOpenBankingGateway;
@@ -28,6 +29,7 @@ final readonly class OpenBankingService
             'sandbox' => new SandboxOpenBankingGateway,
             'psd2' => new Psd2OpenBankingGateway,
             'blink' => new BlinkOpenBankingGateway,
+            'fabrick' => new FabrickOpenBankingGateway,
             default => new RefusingOpenBankingGateway,
         };
     }

@@ -35,7 +35,7 @@ uses(RefreshDatabase::class);
 
 const DP = '/api/v1/preservation';
 
-function dpInvoice(Tenant $tenant, string $number, string $date = '2027-01-15'): Invoice
+function lifecycleInvoice(Tenant $tenant, string $number, string $date = '2027-01-15'): Invoice
 {
     $contact = Contact::create(['tenant_id' => $tenant->id, 'type' => 'customer', 'company_name' => 'Cliente Beta', 'vat_number' => '09876543210']);
     $invoice = new Invoice(['contact_id' => $contact->id, 'invoice_type' => 'standard', 'invoice_number' => $number, 'date' => $date, 'due_date' => '2027-02-15', 'currency' => 'EUR', 'total_net' => 1000, 'total_tax' => 220, 'total_gross' => 1220, 'total_paid' => 0, 'payment_status' => 'unpaid']);
@@ -74,8 +74,8 @@ beforeEach(function (): void {
 afterEach(fn () => app(TenantContext::class)->clear());
 
 test('invoices and a scanned receipt go from draft to a dispatched, verifiable and exportable preservation package', function (): void {
-    dpInvoice($this->tenant, 'FT-1');
-    dpInvoice($this->tenant, 'FT-2');
+    lifecycleInvoice($this->tenant, 'FT-1');
+    lifecycleInvoice($this->tenant, 'FT-2');
     dpUploadScan();
 
     $invoices = dpCreateBatch('active_invoices');
@@ -134,7 +134,7 @@ test('invoices and a scanned receipt go from draft to a dispatched, verifiable a
 });
 
 test('a search finds a preserved document by number, tax id, hash and category', function (): void {
-    dpInvoice($this->tenant, 'FT-77');
+    lifecycleInvoice($this->tenant, 'FT-77');
     $batch = dpCreateBatch();
     $this->postJson(DP."/batches/{$batch['id']}/seal")->assertOk();
     $hash = PreservationBatchItem::firstOrFail()->sha256_hash;
@@ -147,7 +147,7 @@ test('a search finds a preserved document by number, tax id, hash and category',
 });
 
 test('a sealed batch, its items and the audit log cannot be changed or deleted before retention ends', function (): void {
-    dpInvoice($this->tenant, 'FT-1');
+    lifecycleInvoice($this->tenant, 'FT-1');
     $batch = dpCreateBatch();
     $this->postJson(DP."/batches/{$batch['id']}/seal")->assertOk();
 
@@ -168,13 +168,13 @@ test('a sealed batch, its items and the audit log cannot be changed or deleted b
     expect(fn () => app(PreservationVault::class)->put((string) $model->pdv_xml_path, 'overwrite'))
         ->toThrow(PreservationImmutableException::class);
 
-    $draft = dpInvoice($this->tenant, 'FT-9', '2028-01-10');
+    $draft = lifecycleInvoice($this->tenant, 'FT-9', '2028-01-10');
     $second = dpCreateBatch('active_invoices', '2028-01-01', '2028-01-31');
     expect(PreservationBatch::findOrFail($second['id'])->delete())->toBeTrue();
 });
 
 test('tampering with a preserved file or the audit log is detected and raises an alert', function (): void {
-    dpInvoice($this->tenant, 'FT-1');
+    lifecycleInvoice($this->tenant, 'FT-1');
     $batch = dpCreateBatch();
     $this->postJson(DP."/batches/{$batch['id']}/seal")->assertOk();
     $item = PreservationBatchItem::firstOrFail();
@@ -193,7 +193,7 @@ test('tampering with a preserved file or the audit log is detected and raises an
 });
 
 test('batches, items and audit entries of another tenant are invisible', function (): void {
-    dpInvoice($this->tenant, 'FT-1');
+    lifecycleInvoice($this->tenant, 'FT-1');
     $batch = dpCreateBatch();
     $this->postJson(DP."/batches/{$batch['id']}/seal")->assertOk();
     $itemId = PreservationBatchItem::firstOrFail()->id;
@@ -240,7 +240,7 @@ test('the configuration keeps credentials encrypted, write-only and validates th
 });
 
 test('a refused dispatch marks the batch failed and can be retried', function (): void {
-    dpInvoice($this->tenant, 'FT-1');
+    lifecycleInvoice($this->tenant, 'FT-1');
     $this->putJson(DP.'/configuration', [
         'jurisdiction' => 'IT', 'provider' => 'aruba_pec', 'credentials' => ['api_key' => 'k'], 'auto_seal_frequency' => 'daily', 'default_retention_years' => 10, 'is_active' => true,
     ])->assertOk();
@@ -287,13 +287,13 @@ test('a batch of an empty period is refused and a draft cannot be exported', fun
     $this->postJson(DP.'/batches', ['document_category' => 'active_invoices', 'period_from' => '2027-01-01', 'period_to' => '2027-12-31'])->assertUnprocessable();
     $this->postJson(DP.'/batches', ['document_category' => 'bogus', 'period_from' => '2027-02-01', 'period_to' => '2027-01-01'])->assertUnprocessable();
 
-    dpInvoice($this->tenant, 'FT-1');
+    lifecycleInvoice($this->tenant, 'FT-1');
     $batch = dpCreateBatch();
     $this->get(DP."/batches/{$batch['id']}/export-pdd")->assertUnprocessable();
 });
 
 test('a document is never preserved twice and a failed time-stamp authority leaves the batch sealed for a retry', function (): void {
-    dpInvoice($this->tenant, 'FT-1');
+    lifecycleInvoice($this->tenant, 'FT-1');
     $batch = dpCreateBatch();
     $this->postJson(DP.'/batches', ['document_category' => 'active_invoices', 'period_from' => '2027-01-01', 'period_to' => '2027-12-31'])->assertUnprocessable();
 
@@ -312,7 +312,7 @@ test('a document is never preserved twice and a failed time-stamp authority leav
 });
 
 test('the scheduled run ingests, seals and dispatches, and the verification job re-checks the vault', function (): void {
-    dpInvoice($this->tenant, 'FT-1', now()->subDays(3)->toDateString());
+    lifecycleInvoice($this->tenant, 'FT-1', now()->subDays(3)->toDateString());
     $this->putJson(DP.'/configuration', [
         'jurisdiction' => 'DUAL', 'provider' => 'local_worm', 'auto_seal_frequency' => 'daily', 'default_retention_years' => 10, 'is_active' => true,
     ])->assertOk();
