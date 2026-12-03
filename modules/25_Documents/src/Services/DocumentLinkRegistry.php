@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\AssetManagement\Models\Asset;
 use Modules\Documents\Models\DmsDocumentLink;
 use Modules\GeneralLedger\Models\JournalEntry;
+use Modules\HumanResources\Models\Employee;
 use Modules\Procurement\Models\PurchaseRequisition;
 use Modules\Procurement\Models\Supplier;
 use Modules\Procurement\Models\SupplierContract;
@@ -37,6 +38,7 @@ final readonly class DocumentLinkRegistry
         'supplier_contract' => SupplierContract::class,
         'supplier' => Supplier::class,
         'purchase_requisition' => PurchaseRequisition::class,
+        'employee' => Employee::class,
     ];
 
     /**

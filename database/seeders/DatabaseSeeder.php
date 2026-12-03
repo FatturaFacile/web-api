@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
 
             TranslationSeeder::class,
             FrontendTranslationSeeder::class,
+            DmsReferenceSeeder::class,
             AgentCommissionsReferenceSeeder::class,
             ForeignVatRefundReferenceSeeder::class,
             DebtCollectionReferenceSeeder::class,

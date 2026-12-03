@@ -8609,7 +8609,7 @@ CREATE TABLE "dms_document_versions"(
   "deleted_at" datetime,
   "created_by" varchar,
   "updated_by" varchar,
-  "deleted_by" varchar,
+  "deleted_by" varchar, "blob_id" varchar, "source" varchar not null default 'web', "capture_metadata" text, "restored_from_version" integer, "is_locked" tinyint(1) not null default '0', "signature_envelope_id" varchar,
   foreign key("document_id") references "dms_documents"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -8657,7 +8657,7 @@ CREATE TABLE "dms_documents"(
   "checkout_note" varchar,
   "lock_expires_at" datetime,
   "updated_by" varchar,
-  "deleted_by" varchar,
+  "deleted_by" varchar, "is_confidential" tinyint(1) not null default '0', "source" varchar not null default 'web', "ocr_text" text,
   foreign key("retention_policy_id") references "dms_retention_policies"("id") on delete set null on update no action,
   foreign key("folder_id") references "dms_folders"("id") on delete set null on update no action,
   primary key("id")
@@ -64188,6 +64188,11 @@ CREATE INDEX "nutbd_ts_idx" on "nutrition_billing_documents"(
   "transmission_status"
 );
 
+CREATE TABLE "dms_blobs" ("id" varchar not null, "tenant_id" varchar, "sha256" varchar not null, "disk" varchar not null, "path" varchar not null, "size" integer not null default '0', "stored_size" integer not null default '0', "is_encrypted" tinyint(1) not null default '0', "ref_count" integer not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
+CREATE UNIQUE INDEX "dms_blobs_tenant_id_sha256_unique" on "dms_blobs" ("tenant_id", "sha256");
+CREATE TABLE "dms_tenant_quotas" ("id" varchar not null, "tenant_id" varchar not null, "quota_bytes" integer, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
+CREATE UNIQUE INDEX "dms_tenant_quotas_tenant_id_unique" on "dms_tenant_quotas" ("tenant_id");
+CREATE INDEX "dms_document_versions_blob_id_index" on "dms_document_versions" ("blob_id");
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -64708,3 +64713,4 @@ INSERT INTO migrations VALUES(517,'2028_01_21_000100_create_wms_wave_picking_mod
 INSERT INTO migrations VALUES(518,'2028_01_21_000100_enhance_lot_serial_traceability_mod053_tables',2);
 INSERT INTO migrations VALUES(519,'2028_01_25_000100_create_wms_enterprise_load_units_and_dispatch_tables',3);
 INSERT INTO migrations VALUES(520,'2028_01_22_000100_create_nutrition_practice_mod270_tables',3);
+INSERT INTO migrations VALUES(521,'2028_01_26_000100_create_dms_vault_capture_and_confidentiality_tables',3);
