@@ -123,6 +123,7 @@ use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
 use Modules\OliveMillAndGrainMill\Providers\OliveMillServiceProvider;
+use Modules\OmnichannelMessaging\Providers\OmnichannelMessagingServiceProvider;
 use Modules\OutpatientSurgeryClinic\Providers\OutpatientSurgeryClinicServiceProvider;
 use Modules\PackagingCompliance\Providers\PackagingComplianceServiceProvider;
 use Modules\PagoPaEbillHub\Providers\PagoPaEbillHubServiceProvider;
@@ -315,6 +316,7 @@ return [
     ForeignVatRefundServiceProvider::class,
     ObservabilityServiceProvider::class,
     PlatformScalabilityServiceProvider::class,
+    OmnichannelMessagingServiceProvider::class,
     TimeTravelServiceProvider::class,
     GreenCareServiceProvider::class,
     CrisisMonitoringServiceProvider::class,
