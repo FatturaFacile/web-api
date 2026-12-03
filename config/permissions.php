@@ -885,6 +885,27 @@ return [
                 'settle' => ['manufacturing.costing.settle', 'manufacturing_costing.*'],
             ],
         ],
+        // Group consolidation (Mod 383): ownership tree, reporting packages, translation, intercompany eliminations and consolidated statements of the group.
+        // Finance reads and maintains it; finalizing a perimeter (group_consolidation.finalize) is reserved by the policy to owners, administrators,
+        // accountants and members granted that permission. Reading the ledger of a member company also requires the ledger read access on that company.
+        'group_consolidation' => [
+            'read' => [...$financeReaders],
+            'write' => [...$finance],
+            'grants' => [
+                'read' => ['group_consolidation.read', 'group_consolidation.write', 'group_consolidation.*'],
+                'write' => ['group_consolidation.write', 'group_consolidation.*'],
+                'finalize' => ['group_consolidation.finalize', 'group_consolidation.*'],
+            ],
+        ],
+        // Grants, R&D tax credits, Transizione 5.0 and Innosuisse (Mod 385): finance and operations managers write; finance readers read.
+        'grants' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['grants.read', 'grants.write', 'grants.*'],
+                'write' => ['grants.write', 'grants.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],

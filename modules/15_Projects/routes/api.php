@@ -7,6 +7,7 @@ use Modules\Projects\Http\Controllers\ProjectBillingController;
 use Modules\Projects\Http\Controllers\ProjectBudgetController;
 use Modules\Projects\Http\Controllers\ProjectChangeOrderController;
 use Modules\Projects\Http\Controllers\ProjectContractBillingController;
+use Modules\Projects\Http\Controllers\ProjectControlTowerController;
 use Modules\Projects\Http\Controllers\ProjectController;
 use Modules\Projects\Http\Controllers\ProjectCostEntryController;
 use Modules\Projects\Http\Controllers\ProjectEvmController;
@@ -210,5 +211,14 @@ Route::prefix('api/v1/projects')
             Route::post('/retainer/top-up', [ProjectContractBillingController::class, 'retainerTopUp'])->name('projects.retainer.top-up');
             Route::post('/retainer/consume', [ProjectContractBillingController::class, 'retainerConsume'])->name('projects.retainer.consume');
             Route::post('/wip-valuations', [ProjectContractBillingController::class, 'wipRunProject'])->name('projects.wip-valuations.run-project');
+
+            // Mod 187: Project Control Tower, PO Budget Availability, EAC & CH/IT WIP Valuation.
+            Route::get('/control-tower', [ProjectControlTowerController::class, 'controlTower'])->name('projects.control-tower');
+            Route::get('/evm/s-curve', [ProjectControlTowerController::class, 'sCurve'])->name('projects.evm.s-curve');
+            Route::post('/evm/wip-valuation', [ProjectControlTowerController::class, 'runWipValuation'])->name('projects.evm.wip-valuation');
+            Route::post('/po-budget-check', [ProjectControlTowerController::class, 'checkPoBudget'])->name('projects.po-budget-check');
+            Route::post('/derogations/{derogationId}/approve', [ProjectControlTowerController::class, 'approveDerogation'])->whereUuid('derogationId')->name('projects.derogations.approve');
+            Route::post('/derogations/{derogationId}/convert-change-order', [ProjectControlTowerController::class, 'convertDerogationToChangeOrder'])->whereUuid('derogationId')->name('projects.derogations.convert-change-order');
+            Route::patch('/wbs-lines/{lineId}/etc', [ProjectControlTowerController::class, 'updateWbsEtc'])->whereUuid('lineId')->name('projects.wbs-lines.etc');
         });
     });

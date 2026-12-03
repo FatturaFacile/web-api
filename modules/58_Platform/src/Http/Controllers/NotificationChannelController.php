@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Modules\Platform\Jobs\DispatchNotificationChannelJob;
 use Modules\Platform\Models\NotificationDelivery;
 use Modules\Platform\Models\NotificationDevice;
 use Modules\Platform\Models\NotificationSetting;
@@ -63,10 +64,44 @@ final class NotificationChannelController extends Controller
     {
         $query = NotificationDelivery::query()->where('user_id', $this->user($request)->id)->latest()
             ->when($request->query('status'), fn ($q, $status) => $q->where('status', $status))
-            ->when($request->query('channel'), fn ($q, $channel) => $q->where('channel', $channel));
+            ->when($request->query('channel'), fn ($q, $channel) => $q->where('channel', $channel))
+            ->when($request->query('category'), fn ($q, $category) => $q->where('category', $category))
+            ->when($request->query('event_key'), fn ($q, $eventKey) => $q->where('event_key', $eventKey));
         $page = $query->paginate(min(max($request->integer('per_page', 25), 1), 100));
 
         return response()->json(['data' => $page->items(), 'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total()]]);
+    }
+
+    public function retryDelivery(Request $request, string $id): JsonResponse
+    {
+        $delivery = NotificationDelivery::query()
+            ->where('user_id', $this->user($request)->id)
+            ->whereKey($id)
+            ->firstOrFail();
+
+        if ($delivery->status !== NotificationDelivery::FAILED) {
+            return response()->json(['message' => 'Only failed deliveries can be retried.'], 422);
+        }
+
+        $delivery->forceFill([
+            'status' => NotificationDelivery::QUEUED,
+            'error' => null,
+            'failed_at' => null,
+            'attempt_count' => $delivery->attempt_count + 1,
+        ])->save();
+
+        DispatchNotificationChannelJob::dispatch(
+            deliveryId: $delivery->id,
+            userId: (string) $delivery->user_id,
+            tenantId: $delivery->tenant_id !== null ? (string) $delivery->tenant_id : null,
+            eventKey: $delivery->event_key ?? $delivery->category,
+            category: $delivery->category,
+            channel: $delivery->channel,
+            title: $delivery->title ?? $delivery->category,
+            deepLink: $delivery->deep_link,
+        );
+
+        return response()->json(['data' => $delivery->fresh()]);
     }
 
     #[OA\Post(path: '/api/v1/platform/notifications/channels/telegram/link', operationId: 'linkTelegram', description: 'Starts linking the Telegram bot: returns the deep link to open in Telegram; pressing Start connects the chat.', summary: 'Link Telegram', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Platform'], responses: [

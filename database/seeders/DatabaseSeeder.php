@@ -78,6 +78,7 @@ class DatabaseSeeder extends Seeder
             PriceListSeeder::class,
             PriceListItemSeeder::class,
 
+            NotificationCatalogSeeder::class,
             WarehouseSeeder::class,
             StockMovementSeeder::class,
 
@@ -237,6 +238,8 @@ class DatabaseSeeder extends Seeder
             TaxPaymentComplianceReferenceSeeder::class,
             DefaultRoundingProfilesSeeder::class,
             FxHedgingReferenceDataSeeder::class,
+            GrantsDictionarySeeder::class,
+            GrantsReferenceDataSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
             IndustrialCostDriverSeeder::class,
             ClmClauseTemplateSeeder::class,

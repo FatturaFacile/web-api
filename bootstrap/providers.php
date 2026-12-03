@@ -84,6 +84,7 @@ use Modules\FxHedgingTreasury\Providers\FxHedgingTreasuryServiceProvider;
 use Modules\GdoTradeTerms\Providers\GdoTradeTermsServiceProvider;
 use Modules\GeneralLedger\Providers\GeneralLedgerServiceProvider;
 use Modules\Governance\Providers\GovernanceServiceProvider;
+use Modules\GrantsInnovation\Providers\GrantsInnovationServiceProvider;
 use Modules\GreenCare\Providers\GreenCareServiceProvider;
 use Modules\HealthExpenses\Providers\HealthExpensesServiceProvider;
 use Modules\Hospitality\Providers\HospitalityServiceProvider;
@@ -109,6 +110,7 @@ use Modules\LeaveManagement\Providers\LeaveManagementServiceProvider;
 use Modules\LiquidityPlanning\Providers\LiquidityPlanningServiceProvider;
 use Modules\Logistics\Providers\LogisticsServiceProvider;
 use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
+use Modules\GroupConsolidation\Providers\GroupConsolidationServiceProvider;
 use Modules\ManufacturingCosting\Providers\ManufacturingCostingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
@@ -326,6 +328,7 @@ return [
     IntellectualPropertyServiceProvider::class,
     IndustrialCostAccountingServiceProvider::class,
     ManufacturingCostingServiceProvider::class,
+    GroupConsolidationServiceProvider::class,
     CorporateInsuranceServiceProvider::class,
     QualityInspectionServiceProvider::class,
     UniversalBankStatementImporterServiceProvider::class,
@@ -356,6 +359,7 @@ return [
     DebtAndLeasingServiceProvider::class,
     FxHedgingTreasuryServiceProvider::class,
     StrategicFinancialPlanningServiceProvider::class,
+    GrantsInnovationServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,
