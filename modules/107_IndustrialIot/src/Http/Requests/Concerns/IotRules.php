@@ -40,7 +40,7 @@ trait IotRules
      */
     protected function tenantExists(string $table): Exists
     {
-        return Rule::exists($table, 'id')->where('tenant_id', (string) app(TenantContext::class)->getTenantId())->whereNull('deleted_at');
+        return Rule::exists($table, 'id')->where('tenant_id', (string) app(TenantContext::class)->getTenantId());
     }
 
     /**
