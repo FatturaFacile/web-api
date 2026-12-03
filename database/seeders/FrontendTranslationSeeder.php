@@ -55,6 +55,7 @@ use Database\Seeders\Translations\FixedAssetsFrontendTranslations;
 use Database\Seeders\Translations\ForeignVatRefundFrontendTranslations;
 use Database\Seeders\Translations\FranchiseNetworkFrontendTranslations;
 use Database\Seeders\Translations\FrenchFrontendTranslations;
+use Database\Seeders\Translations\FrontierCrossBorderFrontendTranslations;
 use Database\Seeders\Translations\GapViewsFrontendTranslations;
 use Database\Seeders\Translations\GdoTradeTermsFrontendTranslations;
 use Database\Seeders\Translations\GeneralLedgerLocalizationFrontendTranslations;
@@ -292,6 +293,7 @@ class FrontendTranslationSeeder extends Seeder
             + NotaryUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
+            + FrontierCrossBorderFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)

@@ -19185,6 +19185,9 @@ CREATE TABLE "payroll_employee_profiles"(
   "spouse_work_status" varchar,
   "religion_code" varchar,
   "single_parent_concubinage" tinyint(1) not null default('0'),
+  "frontier_municipality_istat" varchar,
+  "frontier_continuous_since" date,
+  "frontier_employment_interrupted" tinyint(1) not null default('0'),
   "deleted_at" datetime,
   "created_by" varchar,
   "updated_by" varchar,
@@ -19237,6 +19240,92 @@ CREATE TABLE "payroll_frontier_years"(
 CREATE UNIQUE INDEX "payroll_frontier_years_tenant_id_employee_id_year_unique" on "payroll_frontier_years"(
   "tenant_id",
   "employee_id",
+  "year"
+);
+CREATE TABLE "payroll_frontier_municipalities"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "istat_code" varchar not null,
+  "name" varchar not null,
+  "province" varchar,
+  "distance_km" numeric,
+  "in_border_zone" tinyint(1) not null default('1'),
+  "verified" tinyint(1) not null default('0'),
+  "source" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "payroll_frontier_municipalities_tenant_id_istat_code_unique" on "payroll_frontier_municipalities"(
+  "tenant_id",
+  "istat_code"
+);
+CREATE INDEX "payroll_frontier_municipalities_istat_code_index" on "payroll_frontier_municipalities"(
+  "istat_code"
+);
+CREATE TABLE "payroll_frontier_work_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "employee_id" varchar not null,
+  "work_date" date not null,
+  "location" varchar not null,
+  "day_fraction" numeric not null default('1'),
+  "source" varchar not null default('manual'),
+  "note" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  foreign key("employee_id") references "hr_employees"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "payroll_frontier_work_logs_employee_id_work_date_unique" on "payroll_frontier_work_logs"(
+  "employee_id",
+  "work_date"
+);
+CREATE INDEX "payroll_frontier_work_logs_tenant_id_work_date_index" on "payroll_frontier_work_logs"(
+  "tenant_id",
+  "work_date"
+);
+CREATE TABLE "payroll_frontier_tax_statements"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "employee_id" varchar not null,
+  "year" integer not null,
+  "regime" varchar not null,
+  "exchange_rate" numeric not null,
+  "gross_eur" numeric not null default('0'),
+  "taxable_base_eur" numeric not null default('0'),
+  "swiss_tax_paid_eur" numeric not null default('0'),
+  "credit_art165_eur" numeric not null default('0'),
+  "residual_irpef_eur" numeric not null default('0'),
+  "figures" text not null,
+  "generated_at" datetime not null,
+  "generated_by" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  foreign key("employee_id") references "hr_employees"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "payroll_frontier_tax_statements_employee_id_year_unique" on "payroll_frontier_tax_statements"(
+  "employee_id",
+  "year"
+);
+CREATE INDEX "payroll_frontier_tax_statements_tenant_id_year_index" on "payroll_frontier_tax_statements"(
+  "tenant_id",
   "year"
 );
 CREATE TABLE "payroll_inputs"(
@@ -64708,3 +64797,4 @@ INSERT INTO migrations VALUES(517,'2028_01_21_000100_create_wms_wave_picking_mod
 INSERT INTO migrations VALUES(518,'2028_01_21_000100_enhance_lot_serial_traceability_mod053_tables',2);
 INSERT INTO migrations VALUES(519,'2028_01_25_000100_create_wms_enterprise_load_units_and_dispatch_tables',3);
 INSERT INTO migrations VALUES(520,'2028_01_22_000100_create_nutrition_practice_mod270_tables',3);
+INSERT INTO migrations VALUES(521,'2028_01_26_000100_create_frontier_cross_border_tables',3);
