@@ -51,6 +51,7 @@ use Database\Seeders\Translations\DebtAndLeasingFrontendTranslations;
 use Database\Seeders\Translations\DebtCollectionFrontendTranslations;
 use Database\Seeders\Translations\DistributionFrontendTranslations;
 use Database\Seeders\Translations\DownPaymentsFrontendTranslations;
+use Database\Seeders\Translations\EamTranslations;
 use Database\Seeders\Translations\EbillFrontendTranslations;
 use Database\Seeders\Translations\ElectronicSignatureFrontendTranslations;
 use Database\Seeders\Translations\ElectronicSignatureNotificationTranslations;
@@ -394,6 +395,7 @@ class FrontendTranslationSeeder extends Seeder
             + PackagingComplianceUiFrontendTranslations::all($locale)
             + ConsignmentStockTranslations::all($locale)
             + CmmsTranslations::all($locale)
+            + EamTranslations::all($locale)
             + MultiBranchTranslations::all($locale)
             + JobCostAllocationTranslations::all($locale)
             + TaxPaymentTranslations::all($locale)

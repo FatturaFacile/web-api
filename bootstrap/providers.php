@@ -25,6 +25,7 @@ use Modules\Associations\Providers\AssociationsServiceProvider;
 use Modules\AttendanceTracking\Providers\AttendanceTrackingServiceProvider;
 use Modules\Beekeeping\Providers\BeekeepingServiceProvider;
 use Modules\BillsPortfolio\Providers\BillsPortfolioServiceProvider;
+use Modules\IndustrialEam\Providers\IndustrialEamServiceProvider;
 use Modules\BondedWarehouses\Providers\BondedWarehousesServiceProvider;
 use Modules\Budgeting\Providers\BudgetingServiceProvider;
 use Modules\BusinessIntelligence\Providers\BusinessIntelligenceServiceProvider;
@@ -343,6 +344,7 @@ return [
     DynamicMultiCurrencyPricingServiceProvider::class,
     CollectionRemittancesServiceProvider::class,
     BillsPortfolioServiceProvider::class,
+    IndustrialEamServiceProvider::class,
     TransferPricingServiceProvider::class,
     DebtAndLeasingServiceProvider::class,
     FxHedgingTreasuryServiceProvider::class,
