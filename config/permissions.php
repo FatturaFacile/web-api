@@ -27,6 +27,28 @@ return [
         // Omnichannel messaging (Mod 143): the inbox, template dispatch and consents for the people who talk to customers; channel accounts and template approval for managers only.
         'omnichannel' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager', 'service_manager', 'technician', 'member']],
         'omnichannel_admin' => ['read' => $managers, 'write' => $managers],
+        // Hands-free voice assistants (Mod 121): every member links and uses their own surfaces (voice-assistant.view / voice-assistant.manage-own); the company wide
+        // links and logs are for administrators (voice-assistant.admin); the executive briefing and the pick-by-voice loop have a module of their own, on top of the module they work on.
+        'voice_assistant' => [
+            'read' => $anyMember,
+            'write' => $anyMember,
+            'grants' => ['read' => ['voice-assistant.view'], 'write' => ['voice-assistant.manage-own']],
+        ],
+        'voice_assistant_admin' => [
+            'read' => $managers,
+            'write' => $managers,
+            'grants' => ['read' => ['voice-assistant.admin'], 'write' => ['voice-assistant.admin']],
+        ],
+        'voice_executive_briefing' => [
+            'read' => $finance,
+            'write' => $finance,
+            'grants' => ['read' => ['voice-assistant.executive-briefing'], 'write' => ['voice-assistant.executive-briefing']],
+        ],
+        'voice_pick_by_voice' => [
+            'read' => ['owner', 'admin', 'warehouse', 'production', 'technician', 'member'],
+            'write' => ['owner', 'admin', 'warehouse', 'production', 'technician', 'member'],
+            'grants' => ['read' => ['voice-assistant.pick-by-voice'], 'write' => ['voice-assistant.pick-by-voice']],
+        ],
         'crm' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
         // Sales managers approve or reject quotes when no approval workflow decides (SalesQuotePolicy::approve).
         'invoicing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],

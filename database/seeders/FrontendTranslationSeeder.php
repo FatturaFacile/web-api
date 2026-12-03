@@ -140,13 +140,13 @@ use Database\Seeders\Translations\NutritionUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
+use Database\Seeders\Translations\OmnichannelUiFrontendTranslations;
 use Database\Seeders\Translations\PackagingComplianceTranslations;
 use Database\Seeders\Translations\PackagingComplianceUiFrontendTranslations;
 use Database\Seeders\Translations\PagoPaEbillHubCatalogTranslations;
 use Database\Seeders\Translations\PagoPaEbillHubUiFrontendTranslations;
 use Database\Seeders\Translations\PassengerTransportFrontendTranslations;
 use Database\Seeders\Translations\PayablesFrontendTranslations;
-use Database\Seeders\Translations\OmnichannelUiFrontendTranslations;
 use Database\Seeders\Translations\PlatformScalabilityFrontendTranslations;
 use Database\Seeders\Translations\PlmFrontendTranslations;
 use Database\Seeders\Translations\PluginMarketplaceFrontendTranslations;
@@ -215,6 +215,7 @@ use Database\Seeders\Translations\UniversitySisCatalogTranslations;
 use Database\Seeders\Translations\UniversitySisUiFrontendTranslations;
 use Database\Seeders\Translations\VanSellingFieldSalesFrontendTranslations;
 use Database\Seeders\Translations\VendorRatingFrontendTranslations;
+use Database\Seeders\Translations\VoiceAssistantUiFrontendTranslations;
 use Database\Seeders\Translations\WavePickingUiFrontendTranslations;
 use Database\Seeders\Translations\WithholdingRecipientsFrontendTranslations;
 use Database\Seeders\Translations\WmsEnterpriseUiFrontendTranslations;
@@ -406,6 +407,7 @@ class FrontendTranslationSeeder extends Seeder
             + PoolWellnessCatalogTranslations::all($locale)
             + PlatformScalabilityFrontendTranslations::all($locale)
             + OmnichannelUiFrontendTranslations::all($locale)
+            + VoiceAssistantUiFrontendTranslations::all($locale)
             + PoolWellnessUiFrontendTranslations::all($locale)
             + NotaryCatalogTranslations::all($locale)
             + NotaryUiFrontendTranslations::all($locale)

@@ -188,6 +188,7 @@ use Modules\UniversalBankStatementImporter\Providers\UniversalBankStatementImpor
 use Modules\UniversitySis\Providers\UniversitySisServiceProvider;
 use Modules\VanSalesAndFieldForce\Providers\VanSalesAndFieldForceServiceProvider;
 use Modules\Visitors\Providers\VisitorsServiceProvider;
+use Modules\VoiceAssistants\Providers\VoiceAssistantsServiceProvider;
 use Modules\WithholdingRecipients\Providers\WithholdingRecipientsServiceProvider;
 use Modules\Wms\Providers\WmsServiceProvider;
 use Modules\Workflow\Providers\WorkflowServiceProvider;
@@ -334,6 +335,7 @@ return [
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
     PrintDesignerServiceProvider::class,
+    VoiceAssistantsServiceProvider::class,
     IntellectualPropertyServiceProvider::class,
     IndustrialCostAccountingServiceProvider::class,
     ManufacturingCostingServiceProvider::class,
