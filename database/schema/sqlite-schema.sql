@@ -5671,6 +5671,7 @@ CREATE TABLE "contacts"(
   "ipa_status" varchar,
   "ipa_verified_at" datetime,
   "nso_endpoint_id" varchar,
+  "custom_fields" text,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   foreign key("price_list_id") references "price_lists"("id") on delete set null on update no action,
   foreign key("payment_term_id") references "payment_terms"("id") on delete set null on update no action,
@@ -8499,6 +8500,8 @@ CREATE TABLE "delivery_notes"(
   "locale" varchar,
   "branch_id" varchar,
   "separate_vat_activity_art36_id" varchar,
+  "custom_fields" text,
+  "print_template_id" varchar,
   foreign key("contact_id") references "contacts"("id") on delete cascade on update no action,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   foreign key("sales_order_id") references "sales_orders"("id") on delete set null on update no action,
@@ -16181,6 +16184,8 @@ CREATE TABLE "invoices"(
   "branch_id" varchar,
   "separate_vat_activity_art36_id" varchar,
   "transport_surcharge_amount" numeric not null default '0',
+  "custom_fields" text,
+  "print_template_id" varchar,
   foreign key("payment_term_id") references "payment_terms"("id") on delete set null on update no action,
   foreign key("quote_id") references "quotes"("id") on delete set null on update no action,
   foreign key("delivery_note_id") references "delivery_notes"("id") on delete set null on update no action,
@@ -23364,6 +23369,8 @@ CREATE TABLE "quotes"(
   "revision_notes" text,
   "allow_optional_selection" tinyint(1) not null default '0',
   "locale" varchar,
+  "custom_fields" text,
+  "print_template_id" varchar,
   foreign key("contact_id") references "contacts"("id") on delete cascade on update no action,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
@@ -56156,6 +56163,7 @@ CREATE TABLE "products"(
   "cost_overridden" tinyint(1) not null default '0',
   "vat_code_it_id" varchar,
   "vat_code_ch_id" varchar,
+  "custom_fields" text,
   foreign key("parent_id") references "products"("id") on delete cascade on update no action,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   foreign key("category_id") references "product_categories"("id") on delete set null on update no action,
@@ -82223,21 +82231,140 @@ CREATE INDEX "prtfld_type_idx" on "template_data_binding_fields"(
   "document_type"
 );
 CREATE INDEX "prtfld_path_idx" on "template_data_binding_fields"("field_path");
-
-CREATE TABLE "bulk_data_quality_rules" ("id" varchar not null, "tenant_id" varchar, "entity_type" varchar not null, "rule_type" varchar not null, "rule_code" varchar not null, "is_enabled" tinyint(1) not null default '1', "severity" varchar not null default 'warning', "config" text, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "bulk_duplicate_reviews" ("id" varchar not null, "tenant_id" varchar, "bulk_operation_id" varchar not null, "entity_type" varchar not null, "row_number" integer not null, "matched_record_id" varchar, "match_key" varchar not null, "payload" text not null, "status" varchar not null default 'pending', "resolved_at" datetime, "resolved_by" varchar, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bulk_operation_id") references "bulk_operations"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "bulk_operation_errors" ("id" varchar not null, "tenant_id" varchar, "bulk_operation_id" varchar not null, "row_number" integer not null, "raw_values" text, "issues" text not null, "created_at" datetime, "updated_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bulk_operation_id") references "bulk_operations"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "bulk_operation_snapshots" ("id" varchar not null, "tenant_id" varchar, "bulk_operation_id" varchar not null, "entity_type" varchar not null, "record_id" varchar not null, "action" varchar not null, "before" text, "after" text, "created_at" datetime, "updated_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bulk_operation_id") references "bulk_operations"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "bulk_operations" ("id" varchar not null, "tenant_id" varchar, "user_id" varchar, "type" varchar not null, "entity_type" varchar not null, "status" varchar not null default 'pending', "total_rows" integer not null default '0', "processed_rows" integer not null default '0', "success_rows" integer not null default '0', "error_rows" integer not null default '0', "duplicate_rows" integer not null default '0', "file_disk" varchar, "file_path" varchar, "file_name" varchar, "output_path" varchar, "error_report_path" varchar, "failure_reason" text, "metadata" text, "started_at" datetime, "completed_at" datetime, "rolled_back_at" datetime, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
-CREATE UNIQUE INDEX "bulk_dq_rules_unique" on "bulk_data_quality_rules" ("tenant_id", "entity_type", "rule_type", "rule_code");
-CREATE INDEX "bulk_duplicate_reviews_bulk_operation_id_status_index" on "bulk_duplicate_reviews" ("bulk_operation_id", "status");
-CREATE INDEX "bulk_operation_errors_bulk_operation_id_row_number_index" on "bulk_operation_errors" ("bulk_operation_id", "row_number");
-CREATE INDEX "bulk_operation_snapshots_bulk_operation_id_action_index" on "bulk_operation_snapshots" ("bulk_operation_id", "action");
-CREATE INDEX "bulk_operation_snapshots_entity_type_record_id_index" on "bulk_operation_snapshots" ("entity_type", "record_id");
-CREATE INDEX "bulk_operations_tenant_id_created_at_index" on "bulk_operations" ("tenant_id", "created_at");
-CREATE INDEX "bulk_operations_tenant_id_entity_type_index" on "bulk_operations" ("tenant_id", "entity_type");
-CREATE INDEX "bulk_operations_tenant_id_type_status_index" on "bulk_operations" ("tenant_id", "type", "status");
-
+CREATE TABLE "bulk_data_quality_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "entity_type" varchar not null,
+  "rule_type" varchar not null,
+  "rule_code" varchar not null,
+  "is_enabled" tinyint(1) not null default '1',
+  "severity" varchar not null default 'warning',
+  "config" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE TABLE "bulk_duplicate_reviews"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "bulk_operation_id" varchar not null,
+  "entity_type" varchar not null,
+  "row_number" integer not null,
+  "matched_record_id" varchar,
+  "match_key" varchar not null,
+  "payload" text not null,
+  "status" varchar not null default 'pending',
+  "resolved_at" datetime,
+  "resolved_by" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("bulk_operation_id") references "bulk_operations"("id") on delete cascade,
+  primary key("id")
+);
+CREATE TABLE "bulk_operation_errors"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "bulk_operation_id" varchar not null,
+  "row_number" integer not null,
+  "raw_values" text,
+  "issues" text not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("bulk_operation_id") references "bulk_operations"("id") on delete cascade,
+  primary key("id")
+);
+CREATE TABLE "bulk_operation_snapshots"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "bulk_operation_id" varchar not null,
+  "entity_type" varchar not null,
+  "record_id" varchar not null,
+  "action" varchar not null,
+  "before" text,
+  "after" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("bulk_operation_id") references "bulk_operations"("id") on delete cascade,
+  primary key("id")
+);
+CREATE TABLE "bulk_operations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "user_id" varchar,
+  "type" varchar not null,
+  "entity_type" varchar not null,
+  "status" varchar not null default 'pending',
+  "total_rows" integer not null default '0',
+  "processed_rows" integer not null default '0',
+  "success_rows" integer not null default '0',
+  "error_rows" integer not null default '0',
+  "duplicate_rows" integer not null default '0',
+  "file_disk" varchar,
+  "file_path" varchar,
+  "file_name" varchar,
+  "output_path" varchar,
+  "error_report_path" varchar,
+  "failure_reason" text,
+  "metadata" text,
+  "started_at" datetime,
+  "completed_at" datetime,
+  "rolled_back_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "bulk_dq_rules_unique" on "bulk_data_quality_rules"(
+  "tenant_id",
+  "entity_type",
+  "rule_type",
+  "rule_code"
+);
+CREATE INDEX "bulk_duplicate_reviews_bulk_operation_id_status_index" on "bulk_duplicate_reviews"(
+  "bulk_operation_id",
+  "status"
+);
+CREATE INDEX "bulk_operation_errors_bulk_operation_id_row_number_index" on "bulk_operation_errors"(
+  "bulk_operation_id",
+  "row_number"
+);
+CREATE INDEX "bulk_operation_snapshots_bulk_operation_id_action_index" on "bulk_operation_snapshots"(
+  "bulk_operation_id",
+  "action"
+);
+CREATE INDEX "bulk_operation_snapshots_entity_type_record_id_index" on "bulk_operation_snapshots"(
+  "entity_type",
+  "record_id"
+);
+CREATE INDEX "bulk_operations_tenant_id_created_at_index" on "bulk_operations"(
+  "tenant_id",
+  "created_at"
+);
+CREATE INDEX "bulk_operations_tenant_id_entity_type_index" on "bulk_operations"(
+  "tenant_id",
+  "entity_type"
+);
+CREATE INDEX "bulk_operations_tenant_id_type_status_index" on "bulk_operations"(
+  "tenant_id",
+  "type",
+  "status"
+);
 CREATE TABLE "plugin_marketplace_manifests"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -82789,6 +82916,207 @@ CREATE INDEX "ai_telemetry_capability_index" on "ai_invocation_telemetries"(
   "task_capability",
   "created_at"
 );
+CREATE TABLE "custom_field_definitions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "entity_type" varchar not null,
+  "key" varchar not null,
+  "label" varchar not null,
+  "type" varchar not null,
+  "config" text,
+  "default_value" text,
+  "is_required" tinyint(1) not null default '0',
+  "required_rule" text,
+  "visibility_rule" text,
+  "tab_key" varchar,
+  "section_key" varchar,
+  "position" integer not null default '0',
+  "grid_span" integer not null default '12',
+  "is_active" tinyint(1) not null default '1',
+  "show_in_grid" tinyint(1) not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "cfd_tenant_entity_active_idx" on "custom_field_definitions"(
+  "tenant_id",
+  "entity_type",
+  "is_active"
+);
+CREATE TABLE "custom_form_layouts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "entity_type" varchar not null,
+  "layout" text not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "cfl_tenant_entity_unique" on "custom_form_layouts"(
+  "tenant_id",
+  "entity_type"
+);
+CREATE TABLE "print_templates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "document_type" varchar not null,
+  "code" varchar not null,
+  "name" varchar not null,
+  "description" text,
+  "language" varchar,
+  "brand" varchar,
+  "product_line" varchar,
+  "page_format" varchar not null default 'A4',
+  "orientation" varchar not null default 'portrait',
+  "margins" text,
+  "fonts" text,
+  "palette" text,
+  "blocks" text not null,
+  "custom_css" text,
+  "is_default" tinyint(1) not null default '0',
+  "is_system" tinyint(1) not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "version" integer not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pt_tenant_type_code_unique" on "print_templates"(
+  "tenant_id",
+  "document_type",
+  "code"
+);
+CREATE INDEX "pt_tenant_type_default_idx" on "print_templates"(
+  "tenant_id",
+  "document_type",
+  "is_default"
+);
+CREATE TABLE "voice_account_linkings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "user_id" varchar not null,
+  "voice_platform" varchar not null,
+  "display_name" varchar,
+  "oauth_client_id" varchar,
+  "access_token_hash" varchar,
+  "access_token_expires_at" datetime,
+  "refresh_token_hash" varchar,
+  "refresh_token_expires_at" datetime,
+  "external_account_id" varchar,
+  "device_fingerprint" varchar,
+  "voice_pin_hash" varchar,
+  "pin_failed_attempts" integer not null default '0',
+  "pin_locked_until" datetime,
+  "pin_set_at" datetime,
+  "voice_pin_verified_until" datetime,
+  "allowed_voice_intents_json" text,
+  "locale" varchar not null default 'it-CH',
+  "is_active" tinyint(1) not null default '1',
+  "last_used_at" datetime,
+  "revoked_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("user_id") references "users"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "voice_lnk_tenant_user_ix" on "voice_account_linkings"(
+  "tenant_id",
+  "user_id",
+  "voice_platform"
+);
+CREATE INDEX "voice_lnk_tenant_active_ix" on "voice_account_linkings"(
+  "tenant_id",
+  "is_active"
+);
+CREATE UNIQUE INDEX "voice_lnk_access_uq" on "voice_account_linkings"(
+  "access_token_hash"
+);
+CREATE UNIQUE INDEX "voice_lnk_refresh_uq" on "voice_account_linkings"(
+  "refresh_token_hash"
+);
+CREATE INDEX "voice_lnk_external_ix" on "voice_account_linkings"(
+  "voice_platform",
+  "external_account_id"
+);
+CREATE TABLE "voice_command_execution_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "user_id" varchar,
+  "voice_assistant_account_linking_id" varchar,
+  "voice_platform" varchar not null,
+  "session_id" varchar,
+  "correlation_id" varchar,
+  "transcribed_utterance" text,
+  "resolved_intent_name" varchar,
+  "slot_parameters_json" text,
+  "executed_command_or_query" varchar,
+  "spoken_response_text" text,
+  "requires_pin_verification" tinyint(1) not null default '0',
+  "pin_verified" tinyint(1) not null default '0',
+  "success" tinyint(1) not null default '0',
+  "error_code" varchar,
+  "execution_duration_ms" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("user_id") references "users"("id") on delete set null,
+  foreign key("voice_assistant_account_linking_id") references "voice_account_linkings"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "voice_log_tenant_time_ix" on "voice_command_execution_logs"(
+  "tenant_id",
+  "created_at"
+);
+CREATE INDEX "voice_log_platform_intent_ix" on "voice_command_execution_logs"(
+  "tenant_id",
+  "voice_platform",
+  "resolved_intent_name"
+);
+CREATE INDEX "voice_log_user_time_ix" on "voice_command_execution_logs"(
+  "tenant_id",
+  "user_id",
+  "created_at"
+);
+CREATE INDEX "voice_log_correlation_ix" on "voice_command_execution_logs"(
+  "correlation_id"
+);
+CREATE TABLE "voice_text_templates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "kind" varchar not null,
+  "template_key" varchar not null,
+  "locale" varchar not null,
+  "body" text not null,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "voice_txt_key_locale_uq" on "voice_text_templates"(
+  "tenant_id",
+  "kind",
+  "template_key",
+  "locale"
+);
+CREATE INDEX "voice_txt_kind_locale_ix" on "voice_text_templates"(
+  "kind",
+  "locale"
+);
+
 CREATE TABLE "tenant_ai_policies"("id" varchar not null,"tenant_id" varchar not null,"is_ai_enabled" tinyint(1) not null default '1',"default_redaction_mode" varchar not null default 'strict',"vault_ttl_seconds" integer not null default '300',"require_hitl_for_accounting" tinyint(1) not null default '1',"require_hitl_for_tax" tinyint(1) not null default '1',"require_hitl_for_hr" tinyint(1) not null default '1',"zero_data_retention_enforced" tinyint(1) not null default '0',"allowed_regions" text,"pii_entity_rules" text,"created_by" varchar,"updated_by" varchar,"created_at" datetime,"updated_at" datetime,"deleted_at" datetime,foreign key("tenant_id") references "tenants"("id") on delete cascade,primary key("id"));
 CREATE UNIQUE INDEX "aipol_tenant_uq" on "tenant_ai_policies"("tenant_id");
 CREATE TABLE "tenant_llm_routing_policies"("id" varchar not null,"tenant_id" varchar not null,"data_sensitivity_class" varchar not null,"feature_module" varchar,"primary_provider" varchar not null,"fallback_provider" varchar,"model_name" varchar not null,"endpoint_url" varchar,"region_code" varchar not null,"is_sovereign_local" tinyint(1) not null default '0',"zero_data_retention" tinyint(1) not null default '0',"fallback_model_name" varchar,"fallback_endpoint_url" varchar,"fallback_region_code" varchar,"fallback_zero_data_retention" tinyint(1) not null default '0',"encrypted_api_key" text,"max_tokens_per_request" integer not null default '4096',"temperature_cap" numeric not null default '1',"is_active" tinyint(1) not null default '1',"created_by" varchar,"created_at" datetime,"updated_at" datetime,"deleted_at" datetime,foreign key("tenant_id") references "tenants"("id") on delete cascade,primary key("id"));
@@ -83432,4 +83760,6 @@ INSERT INTO migrations VALUES(619,'2028_10_01_000100_create_omnichannel_messagin
 INSERT INTO migrations VALUES(620,'2028_09_25_000100_add_measurement_uncertainty_to_qms_calibrations',5);
 INSERT INTO migrations VALUES(621,'2028_11_15_000100_create_collaboration_workspace_mod120_tables',5);
 INSERT INTO migrations VALUES(622,'2028_01_26_000100_create_ai_orchestrator_mod119_tables',5);
-INSERT INTO migrations VALUES(623,'2028_01_26_000100_create_ai_governance_mod208_tables',5);
+INSERT INTO migrations VALUES(623,'2028_10_01_000100_create_custom_fields_mod010_tables',6);
+INSERT INTO migrations VALUES(624,'2028_10_02_000100_create_voice_assistants_mod121_tables',6);
+INSERT INTO migrations VALUES(625,'2028_01_26_000100_create_ai_governance_mod208_tables',6);

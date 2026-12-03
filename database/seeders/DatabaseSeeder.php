@@ -211,6 +211,8 @@ class DatabaseSeeder extends Seeder
             AiGovernanceDefaultsSeeder::class,
             SystemPrintTemplatesSeeder::class,
             PrintDesignerTranslationSeeder::class,
+            VoiceAssistantTextSeeder::class,
+            VoiceAssistantDemoSeeder::class,
             IntellectualPropertyDemoSeeder::class,
             TransferPricingReferenceDataSeeder::class,
             QualityInspectionReferenceSeeder::class,
