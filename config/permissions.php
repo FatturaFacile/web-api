@@ -32,6 +32,28 @@ return [
         // Teams, Slack and Google Workspace (Mod 120): connecting a workspace and reading the delivery log for managers; linking one's own account and calendar for every member.
         'collaboration_workspace' => ['read' => $managers, 'write' => $managers],
         'collaboration_personal' => ['read' => $anyMember, 'write' => $anyMember],
+        // Hands-free voice assistants (Mod 121): every member links and uses their own surfaces (voice-assistant.view / voice-assistant.manage-own); the company wide
+        // links and logs are for administrators (voice-assistant.admin); the executive briefing and the pick-by-voice loop have a module of their own, on top of the module they work on.
+        'voice_assistant' => [
+            'read' => $anyMember,
+            'write' => $anyMember,
+            'grants' => ['read' => ['voice-assistant.view'], 'write' => ['voice-assistant.manage-own']],
+        ],
+        'voice_assistant_admin' => [
+            'read' => $managers,
+            'write' => $managers,
+            'grants' => ['read' => ['voice-assistant.admin'], 'write' => ['voice-assistant.admin']],
+        ],
+        'voice_executive_briefing' => [
+            'read' => $finance,
+            'write' => $finance,
+            'grants' => ['read' => ['voice-assistant.executive-briefing'], 'write' => ['voice-assistant.executive-briefing']],
+        ],
+        'voice_pick_by_voice' => [
+            'read' => ['owner', 'admin', 'warehouse', 'production', 'technician', 'member'],
+            'write' => ['owner', 'admin', 'warehouse', 'production', 'technician', 'member'],
+            'grants' => ['read' => ['voice-assistant.pick-by-voice'], 'write' => ['voice-assistant.pick-by-voice']],
+        ],
         'crm' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
         // Sales managers approve or reject quotes when no approval workflow decides (SalesQuotePolicy::approve).
         'invoicing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
@@ -724,6 +746,18 @@ return [
                 'write' => ['notary.write', 'notary.*'],
             ],
         ],
+        // AI governance and PII gateway (Mod 208): owners and administrators, or a member (the DPO) granted ai_governance.* permissions on the membership.
+        // AiGovernancePolicy then asks the exact ability (view, manage_policies, manage_budgets, review_hitl, manage_opt_outs). `ai_governance_self` is the
+        // self service of every member: the own opt-out, the status of a subject and the option lists.
+        'ai_governance' => [
+            'read' => $managers,
+            'write' => $managers,
+            'grants' => [
+                'read' => ['ai_governance.view', 'ai_governance.manage_policies', 'ai_governance.manage_budgets', 'ai_governance.review_hitl', 'ai_governance.manage_opt_outs', 'ai_governance.*'],
+                'write' => ['ai_governance.manage_policies', 'ai_governance.manage_budgets', 'ai_governance.review_hitl', 'ai_governance.manage_opt_outs', 'ai_governance.*'],
+            ],
+        ],
+        'ai_governance_self' => ['read' => $anyMember, 'write' => $anyMember],
         // International tax rules engine (Mod 184): time-versioned VAT / MWST rates, the cross-border decision matrix, EU OSS / IOSS returns and the Swiss
         // mail-order regime. Finance roles read and write; the reference rates and rules (tenant_id null) are read-only for every company.
         'tax_engine' => [

@@ -34,6 +34,7 @@ use Modules\CertifiedMailNlpGateway\Providers\CertifiedMailNlpGatewayServiceProv
 use Modules\Childcare\Providers\ChildcareServiceProvider;
 use Modules\Cmms\Providers\CmmsServiceProvider;
 use Modules\Collaboration\Providers\CollaborationServiceProvider;
+use Modules\CollaborationWorkspace\Providers\CollaborationWorkspaceServiceProvider;
 use Modules\CollectionRemittances\Providers\CollectionRemittancesServiceProvider;
 use Modules\Communication\Providers\CommunicationServiceProvider;
 use Modules\Configurator\Providers\ConfiguratorServiceProvider;
@@ -122,11 +123,11 @@ use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
 use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
 use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
+use Modules\AiGovernance\Providers\AiGovernanceServiceProvider;
 use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
 use Modules\OliveMillAndGrainMill\Providers\OliveMillServiceProvider;
-use Modules\CollaborationWorkspace\Providers\CollaborationWorkspaceServiceProvider;
 use Modules\OmnichannelMessaging\Providers\OmnichannelMessagingServiceProvider;
 use Modules\RmaEngine\Providers\RmaEngineServiceProvider;
 use Modules\OutpatientSurgeryClinic\Providers\OutpatientSurgeryClinicServiceProvider;
@@ -191,6 +192,7 @@ use Modules\UniversalBankStatementImporter\Providers\UniversalBankStatementImpor
 use Modules\UniversitySis\Providers\UniversitySisServiceProvider;
 use Modules\VanSalesAndFieldForce\Providers\VanSalesAndFieldForceServiceProvider;
 use Modules\Visitors\Providers\VisitorsServiceProvider;
+use Modules\VoiceAssistants\Providers\VoiceAssistantsServiceProvider;
 use Modules\WithholdingRecipients\Providers\WithholdingRecipientsServiceProvider;
 use Modules\Wms\Providers\WmsServiceProvider;
 use Modules\Workflow\Providers\WorkflowServiceProvider;
@@ -338,7 +340,9 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    AiGovernanceServiceProvider::class,
     PrintDesignerServiceProvider::class,
+    VoiceAssistantsServiceProvider::class,
     IntellectualPropertyServiceProvider::class,
     IndustrialCostAccountingServiceProvider::class,
     ManufacturingCostingServiceProvider::class,
