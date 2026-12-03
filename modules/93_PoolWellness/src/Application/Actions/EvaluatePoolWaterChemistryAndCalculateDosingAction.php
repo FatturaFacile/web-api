@@ -52,7 +52,7 @@ final class EvaluatePoolWaterChemistryAndCalculateDosingAction
             throw PoolWellnessException::because('volume_required');
         }
 
-        $profile = StandardProfile::tryFrom((string) $command->standardProfile) ?? $installation?->standard_profile ?? StandardProfile::NONE_PRIVATE;
+        $profile = StandardProfile::tryFrom((string) $command->standardProfile) ?? $installation->standard_profile ?? StandardProfile::NONE_PRIVATE;
         $system = DisinfectionSystem::tryFrom((string) $command->disinfectionSystem) ?? $installation?->disinfection_system;
         $readings = $this->normalizer->normalise($command->readings);
 

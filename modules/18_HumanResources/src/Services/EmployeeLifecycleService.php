@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\HumanResources\Services;
 
+use Carbon\CarbonImmutable;
 use Enterprise\AuditLedger\Contracts\AuditLedgerInterface;
 use Enterprise\EventBus\Services\EventDispatcher;
 use Illuminate\Database\Eloquent\Model;
@@ -464,12 +465,24 @@ final readonly class EmployeeLifecycleService implements EmployeeLifecycleServic
                 'termination_reason' => $dto->reason,
             ]);
 
+            // The notice period of the contract, for the party that terminates, gives the end of the notice.
+            $calculator = new NoticePeriodCalculator;
+            $activeContract = EmploymentContract::where('employee_id', $locked->id)->where('is_active', true)->first();
+            $period = $activeContract === null ? null : $calculator->periodFor($activeContract, $dto->terminatedBy);
+            $noticeEnd = $period === null ? null : $calculator->noticeEnd(
+                CarbonImmutable::parse($dto->noticeGivenOn ?? CarbonImmutable::today()->toDateString()),
+                $period['value'],
+                $period['unit'],
+                $activeContract->notice_period_basis,
+            )->toDateString();
+
             EmploymentContract::where('employee_id', $locked->id)
                 ->where('is_active', true)
                 ->update([
                     'status' => 'terminated',
                     'is_active' => false,
                     'end_date' => $dto->terminationDate,
+                    'notice_end_date' => $noticeEnd,
                 ]);
 
             $lifecycleEvent = EmployeeLifecycleEvent::create([
@@ -485,6 +498,7 @@ final readonly class EmployeeLifecycleService implements EmployeeLifecycleServic
                 'to_salary' => 0.00,
                 'reason' => $dto->reason,
                 'initiated_by_user_id' => $actorUuid,
+                'snapshot' => ['notice_end_date' => $noticeEnd, 'terminated_by' => $dto->terminatedBy],
             ]);
 
             if ($dto->startOffboarding) {
@@ -590,6 +604,107 @@ final readonly class EmployeeLifecycleService implements EmployeeLifecycleServic
 
             return $locked->fresh();
         });
+    }
+
+    /** Statuses from which a suspension or a parental leave can start. */
+    private const array WORKING_STATUSES = ['onboarding', 'probation', 'active', 'promoted', 'transferred', 'rehired'];
+
+    public function suspendEmployee(Employee $employee, string $effectiveDate, ?string $endsOn, string $reason, ?string $actorUserId = null): Employee
+    {
+        return $this->startStatusPeriod($employee, 'suspended', 'suspension', $effectiveDate, $endsOn, $reason, $actorUserId);
+    }
+
+    public function reinstateEmployee(Employee $employee, string $effectiveDate, ?string $reason, ?string $actorUserId = null): Employee
+    {
+        return $this->endStatusPeriod($employee, 'suspended', 'reinstatement', $effectiveDate, $reason, $actorUserId);
+    }
+
+    public function startParentalLeave(Employee $employee, string $effectiveDate, ?string $endsOn, ?string $reason, ?string $actorUserId = null): Employee
+    {
+        return $this->startStatusPeriod($employee, 'parental_leave', 'parental_leave_start', $effectiveDate, $endsOn, $reason, $actorUserId);
+    }
+
+    public function endParentalLeave(Employee $employee, string $effectiveDate, ?string $reason, ?string $actorUserId = null): Employee
+    {
+        return $this->endStatusPeriod($employee, 'parental_leave', 'parental_leave_end', $effectiveDate, $reason, $actorUserId);
+    }
+
+    private function startStatusPeriod(Employee $employee, string $status, string $eventType, string $effectiveDate, ?string $endsOn, ?string $reason, ?string $actorUserId): Employee
+    {
+        return DB::transaction(function () use ($employee, $status, $eventType, $effectiveDate, $endsOn, $reason, $actorUserId): Employee {
+            $locked = Employee::where('id', $employee->id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($locked->employment_status, self::WORKING_STATUSES, true)) {
+                throw new HumanResourcesException(__('hcm_master_data.employee_status.invalid_transition', ['from' => $locked->employment_status, 'to' => $status]));
+            }
+
+            if ($endsOn !== null && $endsOn < $effectiveDate) {
+                throw new HumanResourcesException(__('hcm_master_data.employee_status.end_before_start'));
+            }
+
+            $this->recordStatusChange($locked, $status, $eventType, $effectiveDate, $endsOn, $reason, $locked->employment_status, $actorUserId);
+
+            return $locked->fresh() ?? $locked;
+        });
+    }
+
+    private function endStatusPeriod(Employee $employee, string $expected, string $eventType, string $effectiveDate, ?string $reason, ?string $actorUserId): Employee
+    {
+        return DB::transaction(function () use ($employee, $expected, $eventType, $effectiveDate, $reason, $actorUserId): Employee {
+            $locked = Employee::where('id', $employee->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->employment_status !== $expected) {
+                throw new HumanResourcesException(__('hcm_master_data.employee_status.invalid_transition', ['from' => $locked->employment_status, 'to' => 'active']));
+            }
+
+            if ($locked->status_started_on !== null && $effectiveDate < $locked->status_started_on->format('Y-m-d')) {
+                throw new HumanResourcesException(__('hcm_master_data.employee_status.end_before_start'));
+            }
+
+            $restored = $locked->status_previous !== null && in_array($locked->status_previous, self::WORKING_STATUSES, true) ? $locked->status_previous : 'active';
+            $this->recordStatusChange($locked, $restored, $eventType, $effectiveDate, null, $reason, null, $actorUserId);
+
+            return $locked->fresh() ?? $locked;
+        });
+    }
+
+    private function recordStatusChange(Employee $locked, string $toStatus, string $eventType, string $effectiveDate, ?string $endsOn, ?string $reason, ?string $previous, ?string $actorUserId): void
+    {
+        $before = $locked->toArray();
+        $actorUuid = ! empty($actorUserId) && Str::isUuid($actorUserId) ? $actorUserId : null;
+        $opening = $previous !== null;
+
+        $locked->update([
+            'employment_status' => $toStatus,
+            'status_started_on' => $opening ? $effectiveDate : null,
+            'status_ends_on' => $opening ? $endsOn : null,
+            'status_reason' => $opening ? $reason : null,
+            'status_previous' => $opening ? $previous : null,
+        ]);
+
+        EmployeeLifecycleEvent::create([
+            'id' => (string) Str::uuid7(),
+            'tenant_id' => $locked->tenant_id,
+            'company_id' => $locked->company_id ?? $locked->tenant_id,
+            'employee_id' => $locked->id,
+            'event_type' => $eventType,
+            'effective_date' => $effectiveDate,
+            'from_status' => $before['employment_status'],
+            'to_status' => $toStatus,
+            'from_salary' => (float) $locked->base_annual_salary,
+            'to_salary' => (float) $locked->base_annual_salary,
+            'reason' => $reason,
+            'initiated_by_user_id' => $actorUuid,
+            'snapshot' => ['ends_on' => $endsOn, 'previous_status' => $before['status_previous'] ?? null],
+        ]);
+
+        $this->auditLedger->record(
+            action: 'HR_EMPLOYEE_'.strtoupper($eventType),
+            model: $locked,
+            payloadBefore: $before,
+            payloadAfter: $locked->fresh()?->toArray(),
+            moduleCode: 'MODULE_18_HR'
+        );
     }
 
     public function recordAssetAssignment(Employee $employee, string $assetId, string $assetAction, array $assetDetails = []): Employee

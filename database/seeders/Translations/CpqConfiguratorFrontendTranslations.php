@@ -268,6 +268,26 @@ final class CpqConfiguratorFrontendTranslations
             'CPQ_CONFIGURATOR.ERR.NOT_A_LIST' => ['Solo un elenco di valori può avere opzioni', 'Only a value list can have options', 'Nur eine Werteliste kann Optionen haben', 'Seule une liste de valeurs peut avoir des options'],
             'CPQ_CONFIGURATOR.ERR.MODEL_NOT_PUBLISHED' => ['Il modello non è pubblicato: pubblicalo prima di confermare configurazioni', 'The model is not published: publish it before confirming configurations', 'Das Modell ist nicht veröffentlicht: vor dem Bestätigen veröffentlichen', 'Le modèle n’est pas publié : publiez-le avant de confirmer des configurations'],
             'CPQ_CONFIGURATOR.ERR.CONFIGURATION_INCOMPLETE' => ['La configurazione è incompleta o non valida: risolvi le segnalazioni prima di confermare', 'The configuration is incomplete or invalid: resolve the notices before confirming', 'Die Konfiguration ist unvollständig oder ungültig: Hinweise vor dem Bestätigen beheben', 'La configuration est incomplète ou invalide : résolvez les signalements avant de confirmer'],
+
+            'CPQ_CONFIGURATOR.PRODUCTION.TITLE' => ['Produzione', 'Production', 'Produktion', 'Production'],
+            'CPQ_CONFIGURATOR.PRODUCTION.HAND_OFF' => ['Passa in produzione', 'Hand off to production', 'An die Produktion übergeben', 'Transférer en production'],
+            'CPQ_CONFIGURATOR.PRODUCTION.HINT' => ['Rilascia la distinta, genera il ciclo di lavorazione e pianifica un ordine di produzione senza reinserimenti.', 'Releases the BOM, generates the routing and plans a production order without re-entry.', 'Gibt die Stückliste frei, erzeugt den Arbeitsplan und plant einen Fertigungsauftrag ohne Neueingabe.', 'Libère la nomenclature, génère la gamme et planifie un ordre de fabrication sans ressaisie.'],
+            'CPQ_CONFIGURATOR.PRODUCTION.QUANTITY' => ['Quantità da produrre', 'Quantity to produce', 'Zu produzierende Menge', 'Quantité à produire'],
+            'CPQ_CONFIGURATOR.PRODUCTION.START' => ['Inizio pianificato', 'Planned start', 'Geplanter Start', 'Début prévu'],
+            'CPQ_CONFIGURATOR.PRODUCTION.END' => ['Fine pianificata', 'Planned end', 'Geplantes Ende', 'Fin prévue'],
+            'CPQ_CONFIGURATOR.PRODUCTION.SALES_ORDER' => ['Ordine cliente (ID)', 'Sales order (ID)', 'Kundenauftrag (ID)', 'Commande client (ID)'],
+            'CPQ_CONFIGURATOR.PRODUCTION.QUOTE' => ['Preventivo (ID)', 'Quote (ID)', 'Angebot (ID)', 'Devis (ID)'],
+            'CPQ_CONFIGURATOR.PRODUCTION.NOTES' => ['Note', 'Notes', 'Notizen', 'Notes'],
+            'CPQ_CONFIGURATOR.PRODUCTION.ORDERS' => ['Ordini di produzione generati', 'Generated production orders', 'Erzeugte Fertigungsaufträge', 'Ordres de fabrication générés'],
+            'CPQ_CONFIGURATOR.PRODUCTION.ORDER_NUMBER' => ['Ordine', 'Order', 'Auftrag', 'Ordre'],
+            'CPQ_CONFIGURATOR.PRODUCTION.ORDER_STATUS' => ['Stato', 'Status', 'Status', 'Statut'],
+            'CPQ_CONFIGURATOR.PRODUCTION.EMPTY' => ['Nessun ordine di produzione ancora', 'No production orders yet', 'Noch keine Fertigungsaufträge', 'Aucun ordre de fabrication pour le moment'],
+            'CPQ_CONFIGURATOR.PRODUCTION.DONE' => ['Ordine di produzione pianificato', 'Production order planned', 'Fertigungsauftrag geplant', 'Ordre de fabrication planifié'],
+            'CPQ_CONFIGURATOR.PRODUCTION.ROUTING_READY' => ['Ciclo generato', 'Routing generated', 'Arbeitsplan erzeugt', 'Gamme générée'],
+            'CPQ_CONFIGURATOR.ERR.WORK_CENTER_MISSING' => ['Mancano centri di lavoro con questi codici: crearli in produzione', 'Work centres with these codes are missing: create them in manufacturing', 'Arbeitsplätze mit diesen Codes fehlen: in der Fertigung anlegen', 'Des centres de travail avec ces codes sont absents : créez-les en production'],
+            'CPQ_CONFIGURATOR.ERR.NOT_MATERIALIZED' => ['La configurazione non ha articolo e distinta in produzione', 'The configuration has no item and BOM in manufacturing', 'Die Konfiguration hat keinen Artikel und keine Stückliste in der Fertigung', 'La configuration n’a ni article ni nomenclature en production'],
+            'CPQ_CONFIGURATOR.ERR.INSTANCE_ARCHIVED' => ['La configurazione è archiviata', 'The configuration is archived', 'Die Konfiguration ist archiviert', 'La configuration est archivée'],
+            'CPQ_CONFIGURATOR.ERR.END_BEFORE_START' => ['La fine non può precedere l’inizio', 'The end cannot be before the start', 'Das Ende darf nicht vor dem Start liegen', 'La fin ne peut pas précéder le début'],
         ];
     }
 

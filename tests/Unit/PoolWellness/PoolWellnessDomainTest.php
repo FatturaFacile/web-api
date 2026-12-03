@@ -69,7 +69,7 @@ test('warm water, hard water and a high pH push the index towards scale and soft
     expect($calculator->calculate(7.9, 28, 1000, 250, 100)->state)->toBe(WaterBalanceState::SCALE_FORMING)
         ->and($calculator->calculate(6.8, 28, 1000, 250, 100)->state)->toBe(WaterBalanceState::CORROSIVE)
         ->and($calculator->calculate(7.4, 38, 1000, 250, 100)->value)->toBeGreaterThan($calculator->calculate(7.4, 18, 1000, 250, 100)->value)
-        ->and($calculator->calculate(7.4, 28, 1000, 400, 100)->value)->toBeLessThan($calculator->calculate(7.4, 28, 1000, 100, 100)->value);
+        ->and($calculator->calculate(7.4, 28, 1000, 400, 100)->value)->toBeGreaterThan($calculator->calculate(7.4, 28, 1000, 100, 100)->value);
 });
 
 test('the water balance state limits belong to the balanced band', function (): void {

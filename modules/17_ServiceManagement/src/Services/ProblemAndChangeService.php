@@ -149,6 +149,10 @@ final readonly class ProblemAndChangeService implements ProblemAndChangeServiceI
         return DB::transaction(function () use ($changeRequestId, $approvedBy) {
             $change = ChangeRequest::findOrFail($changeRequestId);
 
+            if (in_array($change->status, ['rejected', 'cancelled', 'implemented'], true)) {
+                throw new InvalidArgumentException("Change {$change->change_number} cannot be approved from status {$change->status}.");
+            }
+
             if ($change->status === 'approved') {
                 return $change;
             }

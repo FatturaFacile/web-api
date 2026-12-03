@@ -6,6 +6,7 @@ namespace Modules\Procurement\Services;
 
 use App\Enums\PurchaseOrderStatus;
 use Illuminate\Support\Facades\DB;
+use Modules\Procurement\Contracts\SupplierComplianceGateInterface;
 use Modules\Procurement\Exceptions\ProcurementRuleViolation;
 use Modules\Procurement\Models\PurchaseOrder;
 use Modules\Procurement\Models\Supplier;
@@ -64,6 +65,8 @@ final readonly class PurchaseOrderLifecycleService
      */
     public function markSent(PurchaseOrder $order): PurchaseOrder
     {
+        app(SupplierComplianceGateInterface::class)->assertCanReceivePurchaseOrder((string) $order->tenant_id, (string) $order->supplier_id);
+
         return $this->transition($order, PurchaseOrderStatus::Sent, ['sent_at' => now()]);
     }
 

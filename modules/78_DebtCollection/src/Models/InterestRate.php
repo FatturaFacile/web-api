@@ -27,6 +27,8 @@ final class InterestRate extends BaseEnterpriseModel
 
     protected function casts(): array
     {
-        return ['base_rate_percent' => 'decimal:4', 'markup_percent' => 'decimal:4', 'effective_from' => 'date', 'effective_to' => 'date'];
+        // `date:Y-m-d` stores a bare date on every driver; a plain `date` cast writes a time part on SQLite, so the
+        // exact-match lookup of the idempotent seeder (and any period lookup) would never find the stored row.
+        return ['base_rate_percent' => 'decimal:4', 'markup_percent' => 'decimal:4', 'effective_from' => 'date:Y-m-d', 'effective_to' => 'date:Y-m-d'];
     }
 }

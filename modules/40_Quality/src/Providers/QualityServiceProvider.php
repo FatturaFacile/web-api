@@ -14,9 +14,12 @@ use Modules\Quality\Models\QmsAuditFinding;
 use Modules\Quality\Models\QmsCalibration;
 use Modules\Quality\Models\QmsCapaAction;
 use Modules\Quality\Models\QmsComplaint;
+use Modules\Quality\Models\QmsEvidence;
 use Modules\Quality\Models\QmsInstrument;
 use Modules\Quality\Models\QmsNonconformity;
+use Modules\Quality\Models\QmsNonconformityEvent;
 use Modules\Quality\Models\QmsProcedure;
+use Modules\Quality\Models\QmsRcaAnalysis;
 use Modules\Quality\Models\QmsSpcCharacteristic;
 use Modules\Quality\Models\QmsSpcSample;
 use Modules\Quality\Policies\QualityPolicy;
@@ -35,7 +38,7 @@ final class QualityServiceProvider extends ServiceProvider
             $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
         });
 
-        foreach ([QmsNonconformity::class, QmsCapaAction::class, QmsAudit::class, QmsAuditChecklistItem::class, QmsAuditFinding::class, QmsProcedure::class, QmsSpcCharacteristic::class, QmsSpcSample::class, QmsInstrument::class, QmsCalibration::class, QmsComplaint::class] as $model) {
+        foreach ([QmsNonconformity::class, QmsCapaAction::class, QmsAudit::class, QmsAuditChecklistItem::class, QmsAuditFinding::class, QmsProcedure::class, QmsSpcCharacteristic::class, QmsSpcSample::class, QmsInstrument::class, QmsCalibration::class, QmsComplaint::class, QmsRcaAnalysis::class, QmsEvidence::class, QmsNonconformityEvent::class] as $model) {
             Gate::policy($model, QualityPolicy::class);
         }
 

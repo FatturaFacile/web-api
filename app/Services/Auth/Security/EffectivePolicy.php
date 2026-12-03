@@ -12,6 +12,9 @@ final readonly class EffectivePolicy
 {
     /**
      * @param  list<string>  $twoFactorRoles
+     * @param  list<string>  $allowedMfaMethods  empty: every method is allowed
+     * @param  list<string>  $allowedCountriesIso  empty: no country restriction
+     * @param  list<string>  $allowedIpCidrs  empty: no address restriction
      */
     public function __construct(
         public int $passwordMinLength,
@@ -29,6 +32,11 @@ final readonly class EffectivePolicy
         public bool $lockoutBackoff = false,
         public int $lockoutMaxMinutes = 1440,
         public bool $passwordCheckBreached = false,
+        public array $allowedMfaMethods = [],
+        public int $mfaGracePeriodHours = 0,
+        public ?int $sessionAbsoluteTimeoutHours = null,
+        public array $allowedCountriesIso = [],
+        public array $allowedIpCidrs = [],
     ) {}
 
     /**
@@ -55,6 +63,31 @@ final readonly class EffectivePolicy
             $this->lockoutBackoff || $other->lockoutBackoff,
             max($this->lockoutMaxMinutes, $other->lockoutMaxMinutes),
             $this->passwordCheckBreached || $other->passwordCheckBreached,
+            $this->narrow($this->allowedMfaMethods, $other->allowedMfaMethods),
+            min($this->mfaGracePeriodHours, $other->mfaGracePeriodHours),
+            $smallest($this->sessionAbsoluteTimeoutHours, $other->sessionAbsoluteTimeoutHours),
+            $this->narrow($this->allowedCountriesIso, $other->allowedCountriesIso),
+            $this->narrow($this->allowedIpCidrs, $other->allowedIpCidrs),
         );
+    }
+
+    /**
+     * Two allow lists combined: an empty list restricts nothing, two lists keep what both allow.
+     *
+     * @param  list<string>  $a
+     * @param  list<string>  $b
+     * @return list<string>
+     */
+    private function narrow(array $a, array $b): array
+    {
+        if ($a === []) {
+            return $b;
+        }
+
+        if ($b === []) {
+            return $a;
+        }
+
+        return array_values(array_intersect($a, $b));
     }
 }

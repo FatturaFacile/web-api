@@ -6,11 +6,13 @@ namespace App\Services\Auth;
 
 use App\Contracts\Sms\SmsDeliveryException;
 use App\Enums\Auth\AuthProblem;
+use App\Http\Middleware\EnforceConditionalAccess;
 use App\Http\Middleware\EnforceSessionPolicy;
 use App\Http\Responses\ApiResponse;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\Auth\Security\ConcurrentSessionLimit;
+use App\Services\Auth\Security\ConditionalAccess;
 use App\Services\Auth\Security\TenantSecurityPolicies;
 use App\Services\Auth\Sso\SsoBrowserBinding;
 use Illuminate\Auth\Events\Login;
@@ -51,6 +53,7 @@ final class LoginResponder
         private readonly RegistrationAudit $audit,
         private readonly TrustedDevices $trustedDevices,
         private readonly SecondFactorCodes $codes,
+        private readonly ConditionalAccess $conditionalAccess,
     ) {}
 
     /**
@@ -61,6 +64,10 @@ final class LoginResponder
      */
     public function secondFactorStep(Request $request, User $user, ?string $tenantId, string $authMethod, bool $tokenMode): ?JsonResponse
     {
+        if ($tenantId !== null && ($denied = $this->conditionalAccessDenial($request, $user, $tenantId)) !== null) {
+            return $denied;
+        }
+
         if (! $this->twoFactor->isEnabled($user)) {
             return null;
         }
@@ -76,7 +83,11 @@ final class LoginResponder
             return null;
         }
 
-        $methods = $this->twoFactor->availableMethods($user);
+        // The methods the tenant does not allow are not offered; the recovery code is never restricted.
+        $methods = array_values(array_filter(
+            $this->twoFactor->availableMethods($user),
+            fn (string $method): bool => $this->policies->methodAllowed($tenantId, $method),
+        ));
         $codeSent = ['email' => false, 'sms' => false];
         $default = $methods[0] ?? null;
 
@@ -104,6 +115,32 @@ final class LoginResponder
             ],
             message: __('two_factor.messages.challenge_required')
         );
+    }
+
+    /**
+     * The 403 answered to a sign-in from an IP address or country the tenant policy does not allow (audited), or null.
+     * Platform administrators are exempt, as in the middleware.
+     */
+    public function conditionalAccessDenial(Request $request, User $user, string $tenantId): ?JsonResponse
+    {
+        if ($user->is_platform_admin) {
+            return null;
+        }
+
+        $decision = $this->conditionalAccess->evaluate($this->policies->forTenant($tenantId), $request);
+
+        if ($decision->allowed) {
+            return null;
+        }
+
+        $this->audit->record(RegistrationAudit::CONDITIONAL_ACCESS_DENIED, (string) $user->id, [
+            'reason' => $decision->reason,
+            'ip' => $decision->ip,
+            'country' => $decision->country,
+            'phase' => 'login',
+        ], $tenantId);
+
+        return app(EnforceConditionalAccess::class)->denied($decision);
     }
 
     /**
@@ -199,12 +236,17 @@ final class LoginResponder
         $tokenId = null;
         $boundTenantId = $authMethod === self::METHOD_SSO ? $activeTenant?->id : null;
 
+        if ($activeTenant !== null && ($denied = $this->conditionalAccessDenial($request, $user, (string) $activeTenant->id)) !== null) {
+            return $denied;
+        }
+
         if (! $tokenMode) {
             Auth::guard('web')->login($user);
             $request->session()->regenerate();
             $request->session()->put(EnforceSessionPolicy::SESSION_METHOD, $authMethod);
             $request->session()->put(EnforceSessionPolicy::SESSION_TENANT, $boundTenantId);
             $request->session()->put(EnforceSessionPolicy::SESSION_ACTIVITY, now()->getTimestamp());
+            $request->session()->put(EnforceSessionPolicy::SESSION_STARTED, now()->getTimestamp());
         } else {
             [$token, $expiresAt, $tokenId] = $this->issueToken($request, $user, $authMethod, $boundTenantId);
         }

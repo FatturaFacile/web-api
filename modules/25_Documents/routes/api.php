@@ -6,15 +6,19 @@ use Illuminate\Support\Facades\Route;
 use Modules\Documents\Http\Controllers\AiSettingController;
 use Modules\Documents\Http\Controllers\ApprovalRequestController;
 use Modules\Documents\Http\Controllers\ApprovalTemplateController;
+use Modules\Documents\Http\Controllers\DocumentCaptureController;
 use Modules\Documents\Http\Controllers\DocumentController;
 use Modules\Documents\Http\Controllers\DocumentExtractionController;
 use Modules\Documents\Http\Controllers\DocumentFolderController;
 use Modules\Documents\Http\Controllers\DocumentLifecycleController;
 use Modules\Documents\Http\Controllers\DocumentOcrController;
+use Modules\Documents\Http\Controllers\DocumentSearchController;
 use Modules\Documents\Http\Controllers\DocumentTagController;
 use Modules\Documents\Http\Controllers\DocumentVersionController;
+use Modules\Documents\Http\Controllers\EntityDossierController;
 use Modules\Documents\Http\Controllers\PreservationChainController;
 use Modules\Documents\Http\Controllers\RetentionPolicyController;
+use Modules\Documents\Http\Controllers\StorageQuotaController;
 
 Route::prefix('api/v1/dms')
     ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:documents'])
@@ -36,6 +40,14 @@ Route::prefix('api/v1/dms')
         Route::get('ai-settings', [AiSettingController::class, 'show'])->name('dms.ai-settings.show');
         Route::put('ai-settings', [AiSettingController::class, 'update'])->name('dms.ai-settings.update');
 
+        Route::get('search', [DocumentSearchController::class, 'index'])->name('dms.search');
+        Route::get('storage', [StorageQuotaController::class, 'show'])->name('dms.storage.show');
+        Route::put('storage', [StorageQuotaController::class, 'update'])->name('dms.storage.update');
+        Route::get('dossiers', [EntityDossierController::class, 'types'])->name('dms.dossiers.types');
+        Route::get('dossiers/{type}/{id}/documents', [EntityDossierController::class, 'documents'])->whereUuid('id')->name('dms.dossiers.documents');
+        Route::get('dossiers/{type}/{id}/summary', [EntityDossierController::class, 'summary'])->whereUuid('id')->name('dms.dossiers.summary');
+        Route::post('dossiers/{type}/{id}/documents', [EntityDossierController::class, 'upload'])->whereUuid('id')->name('dms.dossiers.upload');
+        Route::post('documents/capture', [DocumentCaptureController::class, 'store'])->name('dms.documents.capture');
         Route::get('documents', [DocumentController::class, 'index'])->name('dms.documents.index');
         Route::post('documents', [DocumentController::class, 'store'])->name('dms.documents.store');
         Route::get('documents/duplicates', [DocumentController::class, 'duplicates'])->name('dms.documents.duplicates');
@@ -56,6 +68,9 @@ Route::prefix('api/v1/dms')
 
         Route::get('documents/{id}/versions', [DocumentVersionController::class, 'index'])->whereUuid('id')->name('dms.versions.index');
         Route::post('documents/{id}/versions', [DocumentVersionController::class, 'store'])->whereUuid('id')->name('dms.versions.store');
+        Route::get('documents/{id}/versions/compare', [DocumentVersionController::class, 'compare'])->whereUuid('id')->name('dms.versions.compare');
+        Route::get('documents/{id}/versions/{versionId}/preview', [DocumentVersionController::class, 'preview'])->whereUuid(['id', 'versionId'])->name('dms.versions.preview');
+        Route::post('documents/{id}/versions/{versionId}/restore', [DocumentVersionController::class, 'restore'])->whereUuid(['id', 'versionId'])->name('dms.versions.restore');
         Route::get('documents/{id}/versions/{versionId}/download', [DocumentVersionController::class, 'download'])->whereUuid(['id', 'versionId'])->name('dms.versions.download');
         Route::get('documents/{id}/versions/{versionId}/verify', [DocumentVersionController::class, 'verify'])->whereUuid(['id', 'versionId'])->name('dms.versions.verify');
 

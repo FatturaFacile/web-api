@@ -36,6 +36,15 @@ final class PlmPolicy
         return $this->isMember($user) && $this->isOwnRecord($record);
     }
 
+    /**
+     * Approving or retiring a technical document is reserved to owners, administrators, production and technical staff
+     * (or members granted plm.approve).
+     */
+    public function approveDocument(User $user, Model $record): bool
+    {
+        return $this->hasRoleOrPermission($user, ['owner', 'admin', 'production', 'technician'], ['plm.approve']) && $this->isOwnRecord($record);
+    }
+
     public function delete(User $user, Model $record): bool
     {
         return $this->isMember($user) && $this->isOwnRecord($record);

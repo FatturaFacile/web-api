@@ -196,7 +196,7 @@ shared preferences or in logs.
 
 ## Postman
 
-Import `docs/api/postman_collection.json`, set the `baseUrl` collection variable and run **Auth → login**: its
+Import `postman_collection.json` (generate it with `php artisan docs:export`, or download it from the `api-docs` release of this repository), set the `baseUrl` collection variable and run **Auth → login**: its
 post-response script stores `authToken` and `tenantId` in the collection session, and every other request uses them
 (`Authorization: Bearer {{authToken}}`, `X-Tenant-Id: {{tenantId}}`). `refresh` and `switch-tenant` update the same
 variables; `logout` clears the token.

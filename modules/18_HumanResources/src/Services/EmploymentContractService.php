@@ -66,6 +66,14 @@ final class EmploymentContractService
                 'is_active' => true,
                 'terms' => $values['terms'] ?? null,
                 'notes' => $values['notes'] ?? null,
+                'notice_period_value' => $values['notice_period_value'] ?? null,
+                'notice_period_unit' => $values['notice_period_unit'] ?? null,
+                'notice_period_employer_value' => $values['notice_period_employer_value'] ?? null,
+                'notice_period_employer_unit' => $values['notice_period_employer_unit'] ?? null,
+                'notice_period_employee_value' => $values['notice_period_employee_value'] ?? null,
+                'notice_period_employee_unit' => $values['notice_period_employee_unit'] ?? null,
+                'notice_period_basis' => $values['notice_period_basis'] ?? null,
+                'installments_per_year' => $values['installments_per_year'] ?? 12,
             ]);
 
             if ($previous !== null) {

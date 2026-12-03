@@ -76,6 +76,8 @@ final class ItemRevisionService
                 throw ValidationException::withMessages(['revision' => [__('plm_errors.revision.change_order_required')]]);
             }
 
+            app(TechnicalDocumentService::class)->assertRevisionDocumentsApproved($revision);
+
             $revision->update([
                 'status' => PlmItemRevision::Released,
                 'lifecycle_state' => RevisionLifecycleState::ReleasedForProduction->value,

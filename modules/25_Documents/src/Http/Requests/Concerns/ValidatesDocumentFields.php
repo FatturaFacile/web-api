@@ -29,6 +29,7 @@ trait ValidatesDocumentFields
             'retention_policy_id' => ['nullable', 'uuid', $this->existsInTenant('dms_retention_policies')],
             'description' => ['nullable', 'string', 'max:5000'],
             'document_type' => ['nullable', 'string', 'max:100'],
+            'is_confidential' => ['sometimes', 'boolean'],
             'access_roles' => ['nullable', 'array'],
             'access_roles.*' => ['string', 'max:60'],
             'metadata' => ['nullable', 'array'],

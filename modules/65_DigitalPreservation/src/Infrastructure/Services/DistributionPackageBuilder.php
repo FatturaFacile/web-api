@@ -17,7 +17,12 @@ use ZipArchive;
  */
 final readonly class DistributionPackageBuilder
 {
-    public function __construct(private PreservationVault $vault, private PreservationIntegrityVerifier $verifier) {}
+    public function __construct(
+        private PreservationVault $vault,
+        private PreservationIntegrityVerifier $verifier,
+        private MerkleInclusionProofService $proofs,
+        private SwissGebuevManifestBuilder $swissManifest,
+    ) {}
 
     /**
      * Whole batch.
@@ -77,6 +82,16 @@ final readonly class DistributionPackageBuilder
 
         if (($rdv = $this->vault->get($batch->rdv_receipt_path)) !== null) {
             $zip->addFromString('RdV.xml', $rdv);
+        }
+
+        $allItems = $batch->items()->get();
+        $zip->addFromString('merkle_proofs.json', (string) json_encode([
+            'root_sha256' => $batch->merkle_root_sha256,
+            'proofs' => $items->map(fn (PreservationBatchItem $item): array => $this->proofs->forItemOfBatch($batch, $item, $allItems))->values()->all(),
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+
+        if ($batch->jurisdiction->appliesSwitzerland()) {
+            $zip->addFromString('GeBueV_manifest.json', (string) json_encode($this->swissManifest->build($batch), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
         }
 
         $zip->addFromString('verification_report.json', (string) json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));

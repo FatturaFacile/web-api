@@ -120,7 +120,7 @@ final readonly class SpendControlService
     private function shortfall(Availability $availability, string $requested, string $thresholdPercent, bool $enforceWithoutBudget): string
     {
         if (! $availability->hasBudget) {
-            return $enforceWithoutBudget ? $requested : '0.00';
+            return $enforceWithoutBudget ? bcadd($requested, '0', 2) : '0.00';
         }
 
         $limit = bcmul($availability->budget, bcdiv($thresholdPercent, '100', 8), 2);

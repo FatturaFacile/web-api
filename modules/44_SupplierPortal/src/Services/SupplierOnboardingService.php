@@ -29,6 +29,7 @@ final readonly class SupplierOnboardingService
         private SupplierRiskService $risk,
         private SupplierQualificationService $procurementQualification,
         private SupplierPortalLedger $ledger,
+        private PortalUserService $portalUsers,
     ) {}
 
     /**
@@ -53,6 +54,11 @@ final readonly class SupplierOnboardingService
         ]);
 
         $this->access->issueAccess($onboarding, $email);
+
+        // The passwordless account of the supplier: an owner user with the invitation address and its one-time login link.
+        $contact = $this->access->contactOf($supplier);
+        $recipient = (string) ($email ?? $contact->email);
+        $this->portalUsers->inviteOwner($supplier, $recipient, (string) ($supplier->company_name ?? $contact->name ?? $recipient), $userId, request()->ip());
 
         if ((string) $supplier->qualification_status === SupplierQualificationStatus::Prospect->value) {
             $supplier->update(['qualification_status' => SupplierQualificationStatus::InQualification->value]);

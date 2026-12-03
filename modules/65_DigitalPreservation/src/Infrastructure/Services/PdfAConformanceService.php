@@ -29,6 +29,8 @@ final class PdfAConformanceService
     private const array OpenFormats = [
         'xml' => ['application/xml', 'text/xml'],
         'p7m' => ['application/pkcs7-mime', 'application/octet-stream'],
+        'p7s' => ['application/pkcs7-signature', 'application/x-pkcs7-signature', 'application/octet-stream'],
+        'eml' => ['message/rfc822'],
         'csv' => ['text/csv', 'text/plain', 'application/csv'],
         'json' => ['application/json'],
     ];

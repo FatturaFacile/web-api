@@ -176,7 +176,8 @@ final readonly class MaintenanceManagementService implements MaintenanceManageme
                 $workOrder->lockByWorkflow($instance);
             }
 
-            if (in_array($dto->maintenanceType, ['corrective', 'emergency'], true) || $dto->priority === 'critical') {
+            // The status to go back to is remembered by the first work order that stops the asset: a second one must not overwrite it with "under_maintenance".
+            if ((in_array($dto->maintenanceType, ['corrective', 'emergency'], true) || $dto->priority === 'critical') && $asset->status !== 'under_maintenance') {
                 $asset->update(['status' => 'under_maintenance', 'metadata' => [...($asset->metadata ?? []), 'status_before_maintenance' => $asset->status]]);
             }
 

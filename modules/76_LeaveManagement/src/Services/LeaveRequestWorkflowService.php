@@ -43,6 +43,7 @@ final readonly class LeaveRequestWorkflowService
         private LeaveIndemnityCalculatorService $indemnityCalculator,
         private EventDispatcher $dispatcher,
         private AuditLedgerInterface $auditLedger,
+        private LeaveApprovalChainResolver $approvalChains,
         private ?WorkflowEngineInterface $workflowEngine = null,
     ) {}
 
@@ -163,6 +164,11 @@ final readonly class LeaveRequestWorkflowService
             }
 
             $this->startApprovalWorkflowIfConfigured($leaveRequest, $tenantId, $actorUserId);
+
+            // The Mod 006 workflow engine keeps precedence: the native chain applies only when it did not take the request.
+            if (! $leaveRequest->fresh()?->isLockedByWorkflow()) {
+                $this->approvalChains->initialise($leaveRequest);
+            }
 
             return $leaveRequest->fresh() ?? $leaveRequest;
         });
@@ -308,7 +314,7 @@ final readonly class LeaveRequestWorkflowService
                 return $locked;
             }
 
-            if ($locked->status !== LeaveRequestStatus::PENDING_APPROVAL->value) {
+            if (! in_array($locked->status, LeaveRequestStatus::pendingValues(), true)) {
                 throw LeaveManagementException::invalidStateTransition($locked->status, 'approve');
             }
 
@@ -357,7 +363,7 @@ final readonly class LeaveRequestWorkflowService
                 return $locked;
             }
 
-            if ($locked->status !== LeaveRequestStatus::PENDING_APPROVAL->value) {
+            if (! in_array($locked->status, LeaveRequestStatus::pendingValues(), true)) {
                 throw LeaveManagementException::invalidStateTransition($locked->status, 'reject');
             }
 
@@ -395,7 +401,7 @@ final readonly class LeaveRequestWorkflowService
             $locked = LeaveRequest::query()->whereKey($leaveRequest->id)->lockForUpdate()->firstOrFail();
             $before = $locked->auditPayload($locked->attributesToArray());
 
-            if ($locked->status === LeaveRequestStatus::PENDING_APPROVAL->value) {
+            if (in_array($locked->status, LeaveRequestStatus::pendingValues(), true)) {
                 if ($locked->workflow_instance_id !== null && $this->workflowEngine !== null) {
                     $instance = WorkflowInstance::query()->find($locked->workflow_instance_id);
                     if ($instance !== null && in_array($instance->status, ['pending', 'in_progress'], true)) {
@@ -436,7 +442,7 @@ final readonly class LeaveRequestWorkflowService
         $exists = LeaveRequest::query()
             ->where('tenant_id', $tenantId)
             ->where('employee_id', $employeeId)
-            ->whereIn('status', [LeaveRequestStatus::PENDING_APPROVAL->value, LeaveRequestStatus::APPROVED->value])
+            ->whereIn('status', LeaveRequestStatus::activeValues())
             ->whereDate('start_date', '<=', $end->format('Y-m-d'))
             ->whereDate('end_date', '>=', $start->format('Y-m-d'))
             ->exists();
@@ -464,7 +470,7 @@ final readonly class LeaveRequestWorkflowService
             ->where('tenant_id', $tenantId)
             ->where('employee_id', $employeeId)
             ->where('leave_type', LeaveTypeCode::IT_Legge104_Permessi->value)
-            ->whereIn('status', [LeaveRequestStatus::PENDING_APPROVAL->value, LeaveRequestStatus::APPROVED->value])
+            ->whereIn('status', LeaveRequestStatus::activeValues())
             ->whereDate('start_date', '>=', $monthStart)
             ->whereDate('start_date', '<=', $monthEnd)
             ->sum('requested_hours');

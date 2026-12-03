@@ -98,12 +98,13 @@ final class DossierService
             $payload = Arr::only($data, self::FIELDS);
             $payload['jurisdiction'] ??= Jurisdiction::IT->value;
 
+            // Reloaded: the aml_* and other enum columns are filled by database defaults.
             return DeedDossier::query()->create($payload + [
                 'tenant_id' => $tenantId,
                 'dossier_code' => (string) ($data['dossier_code'] ?? $this->nextCode()),
                 'status' => DossierStatus::DRAFT->value,
                 'created_by' => $userId,
-            ]);
+            ])->refresh();
         });
     }
 

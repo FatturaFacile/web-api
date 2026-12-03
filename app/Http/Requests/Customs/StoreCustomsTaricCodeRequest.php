@@ -32,6 +32,19 @@ class StoreCustomsTaricCodeRequest extends FormRequest
             'supplementary_unit' => ['nullable', 'string', 'max:255'],
             'duty_rate_notes' => ['nullable', 'string'],
             'is_active' => ['sometimes', 'boolean'],
+            'valid_from' => ['nullable', 'date_format:Y-m-d'],
+            'valid_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:valid_from'],
+            'duty_rate_percent' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            'duty_specific_amount' => ['nullable', 'numeric', 'min:0'],
+            'duty_specific_currency' => ['nullable', 'string', 'size:3', 'required_with:duty_specific_amount'],
+            'duty_specific_unit' => ['nullable', 'string', 'max:20'],
+            'measures' => ['nullable', 'array'],
+            'measures.*.type' => ['required_with:measures', 'string', 'max:60'],
+            'measures.*.geographical_area' => ['nullable', 'string', 'max:20'],
+            'measures.*.rate_percent' => ['nullable', 'numeric', 'min:0', 'max:1000'],
+            'measures.*.valid_from' => ['nullable', 'date_format:Y-m-d'],
+            'measures.*.valid_to' => ['nullable', 'date_format:Y-m-d'],
+            'measures.*.legal_base' => ['nullable', 'string', 'max:120'],
         ];
     }
 
@@ -64,6 +77,10 @@ class StoreCustomsTaricCodeRequest extends FormRequest
     public function validatedWithDerivedFields(): array
     {
         $data = $this->validated();
+        if (array_key_exists('measures', $data)) {
+            $data['measures_json'] = $data['measures'];
+            unset($data['measures']);
+        }
         if (isset($data['code'])) {
             $data['level'] = TaricCodeLevel::fromCode($data['code'])?->value;
             $data['chapter'] = substr($data['code'], 0, 2);

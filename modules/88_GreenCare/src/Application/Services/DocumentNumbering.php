@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\GreenCare\Application\Services;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Carbon;
 use Modules\GreenCare\Models\GreenWasteSlip;
 use Modules\GreenCare\Models\SeasonalMaintenanceContract;
@@ -30,7 +31,7 @@ final class DocumentNumbering
     private function next(string $model, string $column, string $prefix, Carbon $date): string
     {
         $stem = $prefix.'-'.$date->format('Y').'-';
-        $last = $model::query()->withTrashed()->where($column, 'like', $stem.'%')->orderByDesc($column)->value($column);
+        $last = $model::query()->withoutGlobalScope(SoftDeletingScope::class)->where($column, 'like', $stem.'%')->orderByDesc($column)->value($column);
         $sequence = is_string($last) ? ((int) substr($last, strlen($stem))) + 1 : 1;
 
         return $stem.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);

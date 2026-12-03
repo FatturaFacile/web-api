@@ -9,6 +9,7 @@ use App\Services\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\HumanResources\Enums\WorkLocation;
 use Modules\HumanResources\Models\TimeAuditEntry;
 use Modules\HumanResources\Models\TimeClockEvent;
 use Modules\HumanResources\Models\TimeDailyRecord;
@@ -42,9 +43,9 @@ final class TimeRecordService
      *
      * @param  array{lat: float, lng: float, accuracy_meters?: float}|null  $gps  Point-in-time GPS only when consent is on file.
      */
-    public function clock(User $employee, TimeEventType $eventType, TimeRecordSource $source, ?string $note, ?array $gps = null): TimeClockEvent
+    public function clock(User $employee, TimeEventType $eventType, TimeRecordSource $source, ?string $note, ?array $gps = null, ?WorkLocation $location = null, ?string $locationNote = null): TimeClockEvent
     {
-        return DB::transaction(function () use ($employee, $eventType, $source, $note, $gps): TimeClockEvent {
+        return DB::transaction(function () use ($employee, $eventType, $source, $note, $gps, $location, $locationNote): TimeClockEvent {
             // Two clicks on the badge must not both see the previous state.
             User::query()->whereKey($employee->id)->lockForUpdate()->first();
 
@@ -57,7 +58,7 @@ final class TimeRecordService
                 ]);
             }
 
-            return $this->storeEvent($employee, (string) $employee->id, $now->startOfMinute(), $eventType, $source, $note, null, $gps);
+            return $this->storeEvent($employee, (string) $employee->id, $now->startOfMinute(), $eventType, $source, $note, null, $gps, $location, $locationNote);
         });
     }
 
@@ -73,15 +74,17 @@ final class TimeRecordService
         TimeRecordSource $source,
         ?string $note,
         string $reason,
+        ?WorkLocation $location = null,
+        ?string $locationNote = null,
     ): TimeClockEvent {
-        return DB::transaction(fn (): TimeClockEvent => $this->storeEvent($actor, $employeeId, $occurredAt, $eventType, $source, $note, $reason));
+        return DB::transaction(fn (): TimeClockEvent => $this->storeEvent($actor, $employeeId, $occurredAt, $eventType, $source, $note, $reason, null, $location, $locationNote));
     }
 
     /**
      * Append-only correction: soft-deletes the original event (reason='amended') and creates a replacement
      * linked via amended_from_id. Complies with CJEU C-55/18 immutability requirements.
      *
-     * @param  array{occurred_at?: CarbonImmutable, event_type?: TimeEventType, source: TimeRecordSource, note?: string|null}  $values
+     * @param  array{occurred_at?: CarbonImmutable, event_type?: TimeEventType, source: TimeRecordSource, note?: string|null, work_location?: WorkLocation|null, work_location_note?: string|null}  $values
      */
     public function correct(User $actor, TimeClockEvent $event, array $values, string $reason): TimeClockEvent
     {
@@ -110,6 +113,8 @@ final class TimeRecordService
                 'event_type' => $values['event_type'] ?? $event->event_type,
                 'source' => $values['source'],
                 'note' => array_key_exists('note', $values) ? $values['note'] : $event->note,
+                'work_location' => array_key_exists('work_location', $values) ? $values['work_location'] : $event->work_location,
+                'work_location_note' => array_key_exists('work_location', $values) ? ($values['work_location_note'] ?? null) : $event->work_location_note,
                 'created_by' => $actor->id,
                 'amended_from_id' => $event->id,
             ]);
@@ -136,7 +141,7 @@ final class TimeRecordService
     /**
      * Create or correct the record of a day: changing an existing day needs a reason.
      *
-     * @param  array{worked_minutes: int, start_time: CarbonImmutable|null, end_time: CarbonImmutable|null, note: string|null}  $values
+     * @param  array{worked_minutes: int, start_time: CarbonImmutable|null, end_time: CarbonImmutable|null, note: string|null, work_location?: WorkLocation|null, work_location_note?: string|null}  $values
      */
     public function saveDailyRecord(User $actor, string $employeeId, string $workDate, array $values, ?string $reason): TimeDailyRecord
     {
@@ -214,10 +219,13 @@ final class TimeRecordService
         ?string $note,
         ?string $reason,
         ?array $gps = null,
+        ?WorkLocation $location = null,
+        ?string $locationNote = null,
     ): TimeClockEvent {
         $this->closings->assertOpen($occurredAt);
 
-        $gpsData = $this->resolveGps($employeeId, $gps);
+        // A position taken at home would reveal the private home of the employee: never stored for home based work.
+        $gpsData = $location?->isHomeBased() === true ? null : $this->resolveGps($employeeId, $gps);
 
         $event = TimeClockEvent::create([
             'user_id' => $employeeId,
@@ -225,6 +233,8 @@ final class TimeRecordService
             'event_type' => $eventType,
             'source' => $source,
             'note' => $note,
+            'work_location' => $location,
+            'work_location_note' => $location === null ? null : $locationNote,
             'created_by' => $actor->id,
             'gps_lat' => $gpsData['lat'] ?? null,
             'gps_lng' => $gpsData['lng'] ?? null,

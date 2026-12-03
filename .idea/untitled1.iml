@@ -108,6 +108,80 @@
       <sourceFolder url="file://$MODULE_DIR$/modules/77_AgentCommissions/src" isTestSource="false" packagePrefix="Modules\AgentCommissions\" />
       <sourceFolder url="file://$MODULE_DIR$/modules/77_MarketingAutomation/src" isTestSource="false" packagePrefix="Modules\MarketingAutomation\" />
       <sourceFolder url="file://$MODULE_DIR$/tests/Architecture" isTestSource="true" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/100_DynamicMultiCurrencyPricing/src" isTestSource="false" packagePrefix="Modules\DynamicMultiCurrencyPricing\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/100_InternationalTaxEngine/src" isTestSource="false" packagePrefix="Modules\InternationalTaxEngine\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/100_MultiCountryTaxEngine/src" isTestSource="false" packagePrefix="Modules\MultiCountryTaxEngine\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/100_PublicAdministration/src" isTestSource="false" packagePrefix="Modules\PublicAdministration\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/100_TaxPaymentCompliance/src" isTestSource="false" packagePrefix="Modules\TaxPaymentCompliance\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/101_PrivateSchoolManagement/database/seeders" isTestSource="false" packagePrefix="Modules\PrivateSchoolManagement\Database\Seeders\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/101_PrivateSchoolManagement/src" isTestSource="false" packagePrefix="Modules\PrivateSchoolManagement\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/102_UniversalBankStatementImporter/src" isTestSource="false" packagePrefix="Modules\UniversalBankStatementImporter\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/103_Cmms/src" isTestSource="false" packagePrefix="Modules\Cmms\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/103_QualityInspection/src" isTestSource="false" packagePrefix="Modules\QualityInspection\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/104_QualityMaintenance/src" isTestSource="false" packagePrefix="Modules\QualityMaintenance\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/267_ScrapMetalTrading/src" isTestSource="false" packagePrefix="Modules\ScrapMetalTrading\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/78_CpqConfigurator/src" isTestSource="false" packagePrefix="Modules\CpqConfigurator\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/78_DebtCollection/src" isTestSource="false" packagePrefix="Modules\DebtCollection\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/78_ElectronicSignature/src" isTestSource="false" packagePrefix="Modules\ElectronicSignature\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/78_ExpenseManagement/src" isTestSource="false" packagePrefix="Modules\ExpenseManagement\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/78_LiquidityPlanning/src" isTestSource="false" packagePrefix="Modules\LiquidityPlanning\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/78_ProjectPortfolio/src" isTestSource="false" packagePrefix="Modules\ProjectPortfolio\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/79_GdoTradeTerms/src" isTestSource="false" packagePrefix="Modules\GdoTradeTerms\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/79_Intercompany/src" isTestSource="false" packagePrefix="Modules\Intercompany\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/79_TenderManagement/src" isTestSource="false" packagePrefix="Modules\TenderManagement\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/80_IndustrialLaundry/src" isTestSource="false" packagePrefix="Modules\IndustrialLaundry\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/80_PassengerTransport/src" isTestSource="false" packagePrefix="Modules\PassengerTransport\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/80_StatutoryFinancials/src" isTestSource="false" packagePrefix="Modules\StatutoryFinancials\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/81_CorporateConventions/src" isTestSource="false" packagePrefix="Modules\CorporateConventions\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/81_CustomerSatisfaction/src" isTestSource="false" packagePrefix="Modules\CustomerSatisfaction\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/81_FranchiseNetwork/src" isTestSource="false" packagePrefix="Modules\FranchiseNetwork\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/81_VanSalesAndFieldForce/src" isTestSource="false" packagePrefix="Modules\VanSalesAndFieldForce\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/82_SalesBoundedContext/src" isTestSource="false" packagePrefix="Modules\SalesBoundedContext\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/83_ProductCatalog/src" isTestSource="false" packagePrefix="Modules\ProductCatalog\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/84_DataMigration/src" isTestSource="false" packagePrefix="Modules\DataMigration\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/85_FiduciaryPortal/src" isTestSource="false" packagePrefix="Modules\FiduciaryPortal\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/86_Distribution/src" isTestSource="false" packagePrefix="Modules\Distribution\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/86_Subcontracting/src" isTestSource="false" packagePrefix="Modules\Subcontracting\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/86_SwissEbill/src" isTestSource="false" packagePrefix="Modules\SwissEbill\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/87_DownPayments/src" isTestSource="false" packagePrefix="Modules\DownPayments\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/87_ForeignVatRefund/src" isTestSource="false" packagePrefix="Modules\ForeignVatRefund\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/88_Esterometro/src" isTestSource="false" packagePrefix="Modules\Esterometro\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/88_GreenCare/src" isTestSource="false" packagePrefix="Modules\GreenCare\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/88_Observability/src" isTestSource="false" packagePrefix="Modules\Observability\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/89_BondedWarehouses/src" isTestSource="false" packagePrefix="Modules\BondedWarehouses\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/89_CrisisMonitoring/src" isTestSource="false" packagePrefix="Modules\CrisisMonitoring\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/89_TimeTravel/src" isTestSource="false" packagePrefix="Modules\TimeTravel\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/89_WithholdingRecipients/src" isTestSource="false" packagePrefix="Modules\WithholdingRecipients\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/90_AdventureParks/src" isTestSource="false" packagePrefix="Modules\AdventureParks\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/90_Beekeeping/src" isTestSource="false" packagePrefix="Modules\Beekeeping\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/90_DairyCheeseManufacturing/src" isTestSource="false" packagePrefix="Modules\DairyCheeseManufacturing\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/90_OliveMillAndGrainMill/src" isTestSource="false" packagePrefix="Modules\OliveMillAndGrainMill\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/91_SkiOutdoorSchool/src" isTestSource="false" packagePrefix="Modules\SkiOutdoorSchool\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/92_ElectronicsRepair/src" isTestSource="false" packagePrefix="Modules\ElectronicsRepair\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/92_EquineVertical/src" isTestSource="false" packagePrefix="Modules\EquineVertical\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/92_EyewearManufacturing/src" isTestSource="false" packagePrefix="Modules\EyewearManufacturing\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/92_SolarOm/src" isTestSource="false" packagePrefix="Modules\SolarOm\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/93_CuttingOptimizer/src" isTestSource="false" packagePrefix="Modules\CuttingOptimizer\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/93_NotaryVertical/src" isTestSource="false" packagePrefix="Modules\NotaryVertical\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/93_PoolWellness/src" isTestSource="false" packagePrefix="Modules\PoolWellness\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/93_StatisticalSurveys/src" isTestSource="false" packagePrefix="Modules\StatisticalSurveys\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/94_NutritionPractice/src" isTestSource="false" packagePrefix="Modules\NutritionPractice\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/95_CertifiedMailNlpGateway/src" isTestSource="false" packagePrefix="Modules\CertifiedMailNlpGateway\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/95_ConversationalPortalAiBot/src" isTestSource="false" packagePrefix="Modules\ConversationalPortalAiBot\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/95_OutpatientSurgeryClinic/src" isTestSource="false" packagePrefix="Modules\OutpatientSurgeryClinic\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/95_PrivateSecurityVigilance/src" isTestSource="false" packagePrefix="Modules\PrivateSecurityVigilance\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/95_SoftwareMspOperations/src" isTestSource="false" packagePrefix="Modules\SoftwareMspOperations\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/96_SiemAccessLogs/src" isTestSource="false" packagePrefix="Modules\SiemAccessLogs\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/97_AttendanceTracking/src" isTestSource="false" packagePrefix="Modules\AttendanceTracking\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/97_MasterProductionSchedule/src" isTestSource="false" packagePrefix="Modules\MasterProductionSchedule\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/97_PagoPaEbillHub/src" isTestSource="false" packagePrefix="Modules\PagoPaEbillHub\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/97_UniversitySis/src" isTestSource="false" packagePrefix="Modules\UniversitySis\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/98_DangerousGoods/src" isTestSource="false" packagePrefix="Modules\DangerousGoods\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/98_SupplierCatalog/src" isTestSource="false" packagePrefix="Modules\SupplierCatalog\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/99_ConsignmentStock/src" isTestSource="false" packagePrefix="Modules\ConsignmentStock\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/99_JobCostAllocation/src" isTestSource="false" packagePrefix="Modules\JobCostAllocation\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/99_MultiBranch/src" isTestSource="false" packagePrefix="Modules\MultiBranch\" />
+      <sourceFolder url="file://$MODULE_DIR$/modules/99_PackagingCompliance/src" isTestSource="false" packagePrefix="Modules\PackagingCompliance\" />
       <excludeFolder url="file://$MODULE_DIR$/bootstrap/cache" />
       <excludeFolder url="file://$MODULE_DIR$/storage/app" />
       <excludeFolder url="file://$MODULE_DIR$/storage/framework" />
@@ -276,6 +350,22 @@
       <excludeFolder url="file://$MODULE_DIR$/.claude" />
       <excludeFolder url="file://$MODULE_DIR$/.ai" />
       <excludeFolder url="file://$MODULE_DIR$/.codex" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Edge.Gateway/bin" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Edge.Gateway/obj" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Mes.Application/bin" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Mes.Application/obj" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Mes.Domain/bin" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Mes.Domain/obj" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Mes.Infrastructure.Connectors/bin" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Mes.Infrastructure.Connectors/obj" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Mes.Infrastructure.LaravelSync/bin" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Mes.Infrastructure.LaravelSync/obj" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Mes.Infrastructure.Persistence/bin" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Mes.Infrastructure.Persistence/obj" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Mes.Presentation/bin" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/src/Mes.Presentation/obj" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/tests/Mes.Tests/bin" />
+      <excludeFolder url="file://$MODULE_DIR$/services/mes/tests/Mes.Tests/obj" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

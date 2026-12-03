@@ -8,6 +8,7 @@ use App\Models\Tenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Modules\FiscalEngine\Xml\XmlPreflightPipeline;
 use Modules\SwissVat\Domain\Enums\BezugsteuerStatus;
 use Modules\SwissVat\Domain\Enums\SwissVatFrequency;
 use Modules\SwissVat\Domain\Enums\SwissVatReturnStatus;
@@ -28,6 +29,7 @@ final class SwissVatReturnWorkflowService
         private readonly SwissVatReconciliationService $reconciliation,
         private readonly SuisseTaxXmlBuilder $xmlBuilder,
         private readonly SuisseTaxXsdValidator $xsdValidator,
+        private readonly XmlPreflightPipeline $preflight,
     ) {}
 
     /**
@@ -219,7 +221,10 @@ final class SwissVatReturnWorkflowService
             pendingBezugsteuerCount: 0,
             periodTo: $vatReturn->period_to,
         );
+        // The preventive pipeline checks the file in front of the export; its violations join the audit record.
+        $preflight = $this->preflight->check('suissetax', $xml);
         $validation = $this->xsdValidator->validate($xml, $vatReturn, $config, $quadratura);
+        $errors = array_values(array_unique([...$preflight->errors, ...$validation->allErrors()]));
 
         $export = SwissVatXmlExport::create([
             'tenant_id' => $tenantId,
@@ -229,19 +234,19 @@ final class SwissVatReturnWorkflowService
             'schema_version' => 'eCH-0217-v2.0',
             'file_name' => $this->xmlBuilder->fileName($vatReturn),
             'sha256_checksum' => hash('sha256', $xml),
-            'xsd_valid' => $validation->xsdErrors === [],
+            'xsd_valid' => $validation->xsdErrors === [] && $preflight->valid(),
             'quadratura_passed' => $validation->quadraturaPassed,
-            'validation_errors' => $validation->allErrors(),
+            'validation_errors' => $errors,
             'xml_payload' => $xml,
             'exported_by' => $userId,
             'exported_at' => now(),
             'created_by' => $userId,
         ]);
 
-        if (! $validation->valid) {
+        if (! $validation->valid || ! $preflight->valid()) {
             throw SwissVatException::invalid('suissetax_validation_failed', [
-                'count' => count($validation->allErrors()),
-                'first' => $validation->allErrors()[0] ?? 'XSD error',
+                'count' => count($errors),
+                'first' => $errors[0] ?? 'XSD error',
             ]);
         }
 

@@ -14,6 +14,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Modules\CertifiedMailNlpGateway\Application\Services\CertifiedMailPreservationSource;
 use Modules\DigitalPreservation\Application\DTOs\PreservationCandidate;
 use Modules\DigitalPreservation\Domain\Enums\DocumentCategory;
 use Modules\DigitalPreservation\Infrastructure\Models\PreservationBatchItem;
@@ -32,14 +33,16 @@ final readonly class PreservationCandidateCollector
     public function __construct(private TenantContext $tenantContext) {}
 
     /**
+     * @param  list<string>|null  $onlyIds  restricts the certified mail category to these messages (on-demand preservation of one envelope)
      * @return Collection<int, PreservationCandidate>
      */
-    public function collect(DocumentCategory $category, CarbonInterface $from, CarbonInterface $to): Collection
+    public function collect(DocumentCategory $category, CarbonInterface $from, CarbonInterface $to, ?array $onlyIds = null): Collection
     {
         $candidates = match ($category) {
             DocumentCategory::ActiveInvoices => $this->activeInvoices($from, $to),
             DocumentCategory::PassiveInvoices => $this->passiveInvoices($from, $to),
             DocumentCategory::SdiNotifications => $this->notifications($from, $to),
+            DocumentCategory::CertifiedMail => app(CertifiedMailPreservationSource::class)->candidates($from, $to, $onlyIds),
             default => $this->libraryDocuments($category, $from, $to),
         };
 

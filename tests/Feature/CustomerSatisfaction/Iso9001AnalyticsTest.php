@@ -14,7 +14,7 @@ require_once __DIR__.'/CustomerSatisfactionSupport.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    csSetUp($this);
+    csatSetUp($this);
     $this->nps = csTemplate(['code' => 'NPS-A']);
     $this->csat = csTemplate(['code' => 'CSAT-A', 'survey_type' => 'csat', 'trigger_event' => 'order_delivered']);
     $this->ces = csTemplate(['code' => 'CES-A', 'survey_type' => 'ces', 'trigger_event' => 'field_intervention_signed']);
@@ -117,8 +117,8 @@ it('aggregates the sentiment and the recurring themes of the open comments', fun
 
 it('measures the response rate and the closed-loop SLA adherence', function (): void {
     csSeedAnswers($this);
-    csDispatch($this->nps, $this->customer, ['status' => 'sent']);
-    csDispatch($this->nps, $this->customer, ['status' => 'throttled']);
+    csatDispatch($this->nps, $this->customer, ['status' => 'sent']);
+    csatDispatch($this->nps, $this->customer, ['status' => 'throttled']);
 
     // Contacted before the deadline, contacted after it, past the deadline untouched, deadline still ahead.
     recoveryCase($this, 'in_progress', now()->subHours(30), now()->subHours(20));

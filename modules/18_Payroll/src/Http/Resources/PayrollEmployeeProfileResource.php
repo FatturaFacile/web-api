@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Payroll\Http\Resources;
 
+use App\Services\SwissQrBill\QrBillGeneratorService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Payroll\Models\PayrollEmployeeProfile;
@@ -31,6 +32,9 @@ final class PayrollEmployeeProfileResource extends JsonResource
             'employee_id' => $this->employee_id,
             'social_security_number' => $this->social_security_number,
             'iban' => $this->iban,
+            'qr_iban' => $this->qr_iban,
+            // Soft validation only: a bad checksum is reported, never refused (legacy data stays saveable).
+            'iban_warnings' => $this->iban !== null && $this->iban !== '' && ! app(QrBillGeneratorService::class)->validateIbanChecksum((string) $this->iban) ? ['iban_checksum_invalid'] : [],
             'street' => $this->street,
             'house_number' => $this->house_number,
             'postal_code' => $this->postal_code,

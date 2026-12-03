@@ -31,6 +31,14 @@ final class DocumentRequirementResource extends JsonResource
             'alert_days' => $this->alert_days,
             'is_active' => $this->is_active,
             'sort_order' => $this->sort_order,
+            'criticality' => $this->criticality,
+            'supplier_category_id' => $this->supplier_category_id,
+            'legal_reference' => $this->legal_reference,
+            'issuing_authority' => $this->issuing_authority,
+            'alert_thresholds' => $this->alert_thresholds,
+            'alert_steps' => $this->effectiveAlertSteps(),
+            'name_key' => $this->name_key,
+            'description_key' => $this->description_key,
         ];
     }
 }

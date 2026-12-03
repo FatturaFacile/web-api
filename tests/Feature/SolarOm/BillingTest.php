@@ -41,12 +41,12 @@ it('invoices the monthly O&M fee of an Italian plant through the invoicing modul
     $invoice = SalesInvoice::query()->findOrFail($result['invoice_id']);
 
     expect($result['kind'])->toBe('invoice')
-        ->and($result['amount'])->toBe(1100.0)
+        ->and($result['amount'])->toEqual(1100.0)
         ->and($invoice->invoice_type)->toBe('standard')
         ->and($invoice->jurisdiction)->toBe('IT')
         ->and($invoice->currency)->toBe('EUR')
-        ->and((float) $invoice->total_net)->toBe(1100.0)
-        ->and((float) $invoice->total_tax)->toBe(242.0)
+        ->and((float) $invoice->total_net)->toEqual(1100.0)
+        ->and((float) $invoice->total_tax)->toEqual(242.0)
         ->and($invoice->items->first()->description)->toContain('IT-PV-001');
 
     expect(treasuryInTenant($this->tenant, fn (): int => OmInvoice::query()->where('source_type', 'om_fee')->count()))->toBe(1)
@@ -59,7 +59,7 @@ it('invoices a Swiss plant in CHF for the QR-bill', function (): void {
     $result = $this->postJson(SO_API.'/plants/'.$plant->id.'/invoices', ['source' => 'om_fee', 'contact_id' => $this->customer->id])->assertCreated()->json('data');
     $invoice = SalesInvoice::query()->findOrFail($result['invoice_id']);
 
-    expect($result['currency'])->toBe('CHF')->and($invoice->currency)->toBe('CHF')->and($invoice->jurisdiction)->toBe('CH')->and((float) $invoice->total_net)->toBe(900.0);
+    expect($result['currency'])->toBe('CHF')->and($invoice->currency)->toBe('CHF')->and($invoice->jurisdiction)->toBe('CH')->and((float) $invoice->total_net)->toEqual(900.0);
 });
 
 it('uses the customer of the plant when no contact is given and asks for one otherwise', function (): void {
@@ -118,7 +118,7 @@ it('invoices an executed washing campaign once and links the invoice to it', fun
 
     $result = soInvoice($this, ['source' => 'washing_campaign', 'contact_id' => $this->customer->id, 'source_id' => $campaign])->json('data');
 
-    expect($result['amount'])->toBe(3500.0)
+    expect($result['amount'])->toEqual(3500.0)
         ->and(treasuryInTenant($this->tenant, fn (): ?string => Campaign::query()->findOrFail($campaign)->invoice_id))->toBe($result['invoice_id']);
 
     soInvoice($this, ['source' => 'washing_campaign', 'contact_id' => $this->customer->id, 'source_id' => $campaign], 422);
@@ -136,7 +136,7 @@ it('invoices a completed compliance service with the agreed amount', function ()
 
     $result = soInvoice($this, ['source' => 'compliance_service', 'contact_id' => $this->customer->id, 'source_id' => $item['id'], 'amount' => 800])->json('data');
 
-    expect($result['amount'])->toBe(800.0)
+    expect($result['amount'])->toEqual(800.0)
         ->and(treasuryInTenant($this->tenant, fn (): ?string => ComplianceSchedule::query()->findOrFail($item['id'])->invoice_id))->toBe($result['invoice_id']);
 });
 

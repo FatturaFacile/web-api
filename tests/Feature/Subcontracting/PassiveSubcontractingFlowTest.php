@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Modules\Inventory\Models\Warehouse;
 use Modules\Invoicing\Models\SalesDeliveryNote;
 use Modules\Manufacturing\Models\MfgBom;

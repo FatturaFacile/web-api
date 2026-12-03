@@ -131,7 +131,7 @@ final readonly class ProjectBillingService
 
             $invoice = $this->invoicing->createInvoice($this->header($project, $actorUserId, "Time and materials up to {$upToDate}", null), $items);
 
-            ProjectTimesheet::query()->whereIn('id', $timesheets->pluck('id'))->update(['invoice_id' => $invoice->id]);
+            ProjectTimesheet::query()->whereIn('id', $timesheets->pluck('id'))->update(['invoice_id' => $invoice->id, 'billing_status' => 'Billed']);
             ProjectCostEntry::query()->whereIn('id', $costs->pluck('id'))->update(['invoice_id' => $invoice->id, 'is_invoiced' => true]);
             $this->recordEvent($project, 'time_and_materials', null, Money::amount($total), $invoice, $actorUserId);
 

@@ -7,6 +7,7 @@ namespace Modules\Payroll\Providers;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Modules\HumanResources\Contracts\EmployeeSwissPermitReaderInterface;
 use Modules\Payroll\Console\Commands\ImportGenericTariffsCommand;
 use Modules\Payroll\Events\PayrollRunFinalizedEvent;
 use Modules\Payroll\Events\PayrollRunReopenedEvent;
@@ -20,6 +21,9 @@ use Modules\Payroll\Models\PayrollAnnualParameter;
 use Modules\Payroll\Models\PayrollEmployeeChild;
 use Modules\Payroll\Models\PayrollEmployeeProfile;
 use Modules\Payroll\Models\PayrollFamilyAllowanceRate;
+use Modules\Payroll\Models\PayrollFrontierMunicipality;
+use Modules\Payroll\Models\PayrollFrontierTaxStatement;
+use Modules\Payroll\Models\PayrollFrontierWorkLog;
 use Modules\Payroll\Models\PayrollInput;
 use Modules\Payroll\Models\PayrollRun;
 use Modules\Payroll\Models\PayrollWageType;
@@ -29,6 +33,7 @@ use Modules\Payroll\Models\SalaryCertificate;
 use Modules\Payroll\Models\SwissPayrollSettings;
 use Modules\Payroll\Policies\EmployeeDocumentPolicy;
 use Modules\Payroll\Policies\PayrollPolicy;
+use Modules\Payroll\Services\EmployeeSwissPermitReader;
 use Modules\Payroll\Swissdec\SalaryDeclarationTransmitter;
 use Modules\Payroll\Swissdec\UncertifiedTransmitterStub;
 use Modules\ShiftPlanning\Domain\Events\RosterPublishedEvent;
@@ -39,6 +44,7 @@ final class PayrollServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(SalaryDeclarationTransmitter::class, UncertifiedTransmitterStub::class);
+        $this->app->bind(EmployeeSwissPermitReaderInterface::class, EmployeeSwissPermitReader::class);
     }
 
     public function boot(): void
@@ -46,6 +52,7 @@ final class PayrollServiceProvider extends ServiceProvider
         $this->app->booted(function (): void {
             $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
             $this->loadRoutesFrom(__DIR__.'/../../routes/compliance.php');
+            $this->loadRoutesFrom(__DIR__.'/../../routes/frontier.php');
         });
 
         $this->loadViewsFrom(__DIR__.'/../../resources/views', 'payroll');
@@ -55,6 +62,7 @@ final class PayrollServiceProvider extends ServiceProvider
             SwissPayrollSettings::class, ItalianPayrollSettings::class, PayrollAnnualParameter::class,
             PayrollWithholdingTaxTariff::class, PayrollFamilyAllowanceRate::class, PayrollEmployeeProfile::class,
             PayrollEmployeeChild::class, PayrollAbsence::class, PayrollInput::class,
+            PayrollFrontierMunicipality::class, PayrollFrontierWorkLog::class, PayrollFrontierTaxStatement::class,
         ] as $model) {
             Gate::policy($model, PayrollPolicy::class);
         }

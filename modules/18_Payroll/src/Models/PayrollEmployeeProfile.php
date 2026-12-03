@@ -19,6 +19,16 @@ use Modules\HumanResources\Models\Employee;
  * @property bool|null $extrapolate_qst_to_full_time
  * @property bool|null $frontier_apply_80_percent_basis
  * @property bool|null $single_parent_concubinage
+ * @property string|null $frontier_regime
+ * @property Carbon|null $frontier_status_valid_from
+ * @property bool|null $frontier_commune_in_zone
+ * @property bool|null $frontier_returns_daily
+ * @property string|null $frontier_municipality_istat
+ * @property Carbon|null $frontier_continuous_since
+ * @property bool|null $frontier_employment_interrupted
+ * @property string|null $residence_country
+ * @property string|null $work_canton
+ * @property string|null $withholding_tax_code
  */
 final class PayrollEmployeeProfile extends PayrollRecord
 {
@@ -33,7 +43,10 @@ final class PayrollEmployeeProfile extends PayrollRecord
             'frontier_status_valid_from' => 'date:Y-m-d',
             'frontier_commune_in_zone' => 'boolean',
             'frontier_returns_daily' => 'boolean',
+            'frontier_continuous_since' => 'date:Y-m-d',
+            'frontier_employment_interrupted' => 'boolean',
             'iban' => 'encrypted',
+            'qr_iban' => 'encrypted',
             'street' => 'encrypted',
             'house_number' => 'encrypted',
             'postal_code' => 'encrypted',

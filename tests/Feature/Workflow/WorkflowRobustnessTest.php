@@ -83,7 +83,8 @@ function wfxPastDue(WorkflowInstanceStep $step, int $hours = 1): void
 
 function wfxDecide(WorkflowInstanceStep $step, string $decision = 'approved', ?string $key = null)
 {
-    return test()->postJson("/api/v1/workflows/steps/{$step->id}/decide", array_filter(['decision' => $decision, 'idempotency_key' => $key]));
+    // A rejection must be motivated
+    return test()->postJson("/api/v1/workflows/steps/{$step->id}/decide", array_filter(['decision' => $decision, 'idempotency_key' => $key, 'comment' => $decision === 'rejected' ? 'Not acceptable' : null]));
 }
 
 beforeEach(function (): void {

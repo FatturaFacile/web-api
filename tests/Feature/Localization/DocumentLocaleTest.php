@@ -113,7 +113,7 @@ it('exposes the frozen locale of an invoice and accepts it at creation and while
     $this->getJson("/api/v1/documents/invoice/{$invoice->id}/locale")->assertOk()->assertJsonPath('data.locale', 'de-CH');
     $this->putJson("/api/v1/documents/invoice/{$invoice->id}/locale", ['locale' => 'it-CH'])->assertOk();
 
-    $invoice->fresh()->update(['status' => 'approved']);
+    $invoice->fresh()->forceFill(['status' => 'approved'])->save();
 
     $this->putJson("/api/v1/documents/invoice/{$invoice->id}/locale", ['locale' => 'fr-CH'])->assertStatus(422);
     expect(Invoice::query()->find($invoice->id)?->locale)->toBe('it-CH');
@@ -137,7 +137,7 @@ it('has a locale column on every document table', function (): void {
 
 it('refuses the Italian translation print for a company that is not Italian', function (): void {
     $invoice = locInvoice($this, 'de');
-    $invoice->update(['status' => 'approved']);
+    $invoice->forceFill(['status' => 'approved'])->save();
 
     $this->getJson("/api/v1/sales/invoices/{$invoice->id}/italian-translation-print")->assertStatus(422)
         ->assertJsonPath('status', 422);
@@ -148,7 +148,7 @@ it('refuses the Italian translation print for an invoice that is not issued or a
 
     $contact = locContact($this->otherTenant, 'it');
     $italian = locInTenant($this->otherTenant, fn (): Invoice => Invoice::create(['tenant_id' => $this->otherTenant->id, 'contact_id' => $contact->id, 'invoice_number' => 'F-IT', 'date' => '2026-03-01']));
-    $italian->update(['status' => 'approved']);
+    $italian->forceFill(['status' => 'approved'])->save();
 
     $this->getJson("/api/v1/sales/invoices/{$italian->id}/italian-translation-print")->assertStatus(422);
 
@@ -163,7 +163,7 @@ it('prints the Italian translation of an issued foreign-language invoice of an I
 
     $contact = locContact($this->otherTenant, 'de');
     $invoice = locInTenant($this->otherTenant, fn (): Invoice => Invoice::create(['tenant_id' => $this->otherTenant->id, 'contact_id' => $contact->id, 'invoice_number' => 'F-DE-1', 'date' => '2026-03-01']));
-    $invoice->update(['status' => 'approved']);
+    $invoice->forceFill(['status' => 'approved'])->save();
 
     $this->mock(DocumentPdfService::class, function (MockInterface $mock): void {
         $mock->shouldReceive('render')->once()->withArgs(fn (Invoice $document, array $options): bool => $options === ['locale' => 'it'])

@@ -32,4 +32,18 @@ return [
     'ocr' => [
         'unsupported' => 'Kein OCR-Modul unterstützt dieses Format.',
     ],
+    'quota' => [
+        'exceeded' => 'Der Tresor dieses Unternehmens ist voll: :required Byte passen nicht in das Kontingent von :quota Byte (:used Byte belegt).',
+    ],
+    'version' => [
+        'already_current' => 'Diese Version ist bereits der aktuelle Inhalt des Dokuments.',
+        'restored_comment' => 'Wiederhergestellt aus Version :version.',
+        'locked' => 'Diese Version trägt eine elektronische Signatur und ist gesperrt.',
+    ],
+    'capture' => [
+        'default_title' => 'Beleg :date',
+    ],
+    'dossier' => [
+        'record_not_found' => 'Der Datensatz dieser Akte existiert nicht.',
+    ],
 ];

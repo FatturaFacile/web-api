@@ -34,6 +34,7 @@ final class ProjectPortfolioController extends Controller
         parameters: [
             new OA\Parameter(name: 'status', in: 'query', required: false, description: 'One status or a comma separated list', schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'project_type', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'sector_type', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: Project::SectorTypes)),
             new OA\Parameter(name: 'billing_method', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'contact_id', in: 'query', required: false, schema: new OA\Schema(type: 'string', format: 'uuid')),
             new OA\Parameter(name: 'project_manager_user_id', in: 'query', required: false, schema: new OA\Schema(type: 'string', format: 'uuid')),
@@ -52,7 +53,7 @@ final class ProjectPortfolioController extends Controller
         ])]
     public function portfolio(Request $request, GetProjectPortfolioQuery $query): JsonResponse
     {
-        $filters = $request->only(['status', 'project_type', 'billing_method', 'contact_id', 'project_manager_user_id', 'portfolio_id', 'health_status', 'has_public_codes', 'search', 'from', 'to']);
+        $filters = $request->only(['status', 'project_type', 'sector_type', 'billing_method', 'contact_id', 'project_manager_user_id', 'portfolio_id', 'health_status', 'has_public_codes', 'search', 'from', 'to']);
         $filters['has_public_codes'] = $request->boolean('has_public_codes');
         $result = $query->handle($filters, $this->perPage($request, 15));
         $page = $result['items'];
