@@ -15,6 +15,7 @@ return [
     'period' => [
         'overlap' => 'Der Zeitraum überschneidet sich mit dem Berichtszeitraum :name.',
         'closed' => 'Der Berichtszeitraum :name ist abgeschlossen.',
+        'not_recalculable' => 'Der Berichtszeitraum :name ist :status: Die automatische Neuberechnung ist nur in einem offenen Zeitraum möglich.',
         'status_expected' => 'Der Berichtszeitraum ist :status: erwartet :expected.',
     ],
     'activity' => [
@@ -48,5 +49,17 @@ return [
         'not_scope3' => 'Die Aktivitaetsart :type gehoert nicht zu Scope 3.',
         'category_mismatch' => 'Die Aktivitaetsart :type gehoert nicht zur Scope-3-Kategorie :category.',
         'status_expected' => 'Die Anfrage ist :status: erwartet :expected.',
+    ],
+    'entry' => [
+        'verified_locked' => 'Ein verifizierter Eintrag kann nicht geändert werden: Zuerst die Verifizierung entfernen.',
+        'outside_period' => 'Das Datum liegt ausserhalb des Berichtszeitraums :name.',
+    ],
+    'utility_bill' => [
+        'unsupported_unit' => 'Die Einheit :unit ist für die Energieart :energy nicht gültig.',
+        'outside_period' => 'Das Ende der Abrechnungsperiode liegt ausserhalb des Berichtszeitraums :name.',
+        'verified' => 'Die Rechnung wurde bereits importiert und ihr Eintrag ist verifiziert: Zuerst die Verifizierung entfernen.',
+    ],
+    'report' => [
+        'unsupported' => 'Nicht unterstützter Berichtsstandard oder nicht unterstütztes Format.',
     ],
 ];

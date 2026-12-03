@@ -34,12 +34,18 @@ final class ReportingPeriodController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorize('viewAny', EsgReportingPeriod::class);
-        $filters = $request->validate(['status' => ['nullable', Rule::in(EsgReportingPeriod::Statuses)]]);
+        $filters = $request->validate([
+            'status' => ['nullable', Rule::in(EsgReportingPeriod::Statuses)],
+            'legal_entity_id' => ['nullable', 'uuid'],
+            'standard' => ['nullable', Rule::in(EsgReportingPeriod::Standards)],
+        ]);
 
         return ReportingPeriodResource::collection(
             EsgReportingPeriod::query()
                 ->where('tenant_id', $this->tenantId())
                 ->when(isset($filters['status']), static fn ($query) => $query->where('status', $filters['status']))
+                ->when(isset($filters['legal_entity_id']), static fn ($query) => $query->where('legal_entity_id', $filters['legal_entity_id']))
+                ->when(isset($filters['standard']), static fn ($query) => $query->where('standard', $filters['standard']))
                 ->orderByDesc('starts_on')
                 ->paginate($this->perPage()),
         );

@@ -32,6 +32,10 @@ final readonly class ReportingPeriodService
             'revenue' => $data['revenue'] ?? null,
             'currency' => $data['currency'] ?? 'EUR',
             'employees_fte' => $data['employees_fte'] ?? null,
+            'legal_entity_id' => $data['legal_entity_id'] ?? null,
+            'year' => $data['year'] ?? (int) substr((string) $data['starts_on'], 0, 4),
+            'standard' => $data['standard'] ?? EsgReportingPeriod::StandardEfragVsme,
+            'notes' => $data['notes'] ?? null,
         ]);
     }
 
@@ -45,9 +49,53 @@ final readonly class ReportingPeriodService
         $ends = (string) ($data['ends_on'] ?? $period->ends_on->toDateString());
         $this->assertNoOverlap((string) $period->tenant_id, $starts, $ends, $period->id);
 
-        $period->update(array_intersect_key($data, array_flip(['name', 'starts_on', 'ends_on', 'revenue', 'currency', 'employees_fte'])));
+        $period->update(array_intersect_key($data, array_flip(['name', 'starts_on', 'ends_on', 'revenue', 'currency', 'employees_fte', 'legal_entity_id', 'year', 'standard', 'notes'])));
 
         return $period->refresh();
+    }
+
+    /**
+     * Sign-off of the figures (Open -> Verified). Automatic recalculation is refused from here on; reopening is reserved to
+     * approvers.
+     */
+    public function verify(EsgReportingPeriod $period, ?string $actorId): EsgReportingPeriod
+    {
+        return $this->transition($period, EsgReportingPeriod::Open, EsgReportingPeriod::Verified, 'ESG_PERIOD_VERIFIED', [
+            'verified_at' => now(),
+            'verified_by' => $actorId,
+        ]);
+    }
+
+    /**
+     * Publication of the disclosure (Verified -> Published). A published period is locked for good.
+     */
+    public function publish(EsgReportingPeriod $period): EsgReportingPeriod
+    {
+        return $this->transition($period, EsgReportingPeriod::Verified, EsgReportingPeriod::Published, 'ESG_PERIOD_PUBLISHED', [
+            'published_at' => now(),
+        ]);
+    }
+
+    /**
+     * Automatic recalculation changes figures, so it needs a period that is still open.
+     */
+    public function assertRecalculable(EsgReportingPeriod $period): void
+    {
+        if (! $period->isOpen()) {
+            throw ValidationException::withMessages(['status' => [__('sustainability_errors.period.not_recalculable', ['name' => $period->name, 'status' => $period->status])]]);
+        }
+    }
+
+    /**
+     * The period of the company that contains the date, whatever its status.
+     */
+    public function periodOn(string $tenantId, string $date): ?EsgReportingPeriod
+    {
+        return EsgReportingPeriod::query()
+            ->where('tenant_id', $tenantId)
+            ->whereDate('starts_on', '<=', $date)
+            ->whereDate('ends_on', '>=', $date)
+            ->first();
     }
 
     public function close(EsgReportingPeriod $period, ?string $actorId): EsgReportingPeriod
@@ -60,6 +108,13 @@ final readonly class ReportingPeriodService
 
     public function reopen(EsgReportingPeriod $period): EsgReportingPeriod
     {
+        if ($period->status === EsgReportingPeriod::Verified) {
+            return $this->transition($period, EsgReportingPeriod::Verified, EsgReportingPeriod::Open, 'ESG_PERIOD_REOPENED', [
+                'verified_at' => null,
+                'verified_by' => null,
+            ]);
+        }
+
         return $this->transition($period, EsgReportingPeriod::Closed, EsgReportingPeriod::Open, 'ESG_PERIOD_REOPENED', [
             'closed_at' => null,
             'closed_by' => null,
@@ -73,7 +128,7 @@ final readonly class ReportingPeriodService
     {
         return EsgReportingPeriod::query()
             ->where('tenant_id', $tenantId)
-            ->where('status', EsgReportingPeriod::Closed)
+            ->whereIn('status', EsgReportingPeriod::LockedStatuses)
             ->whereDate('starts_on', '<=', $date)
             ->whereDate('ends_on', '>=', $date)
             ->first();

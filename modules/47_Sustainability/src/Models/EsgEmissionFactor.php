@@ -28,6 +28,9 @@ use Illuminate\Support\Carbon;
  * @property bool $is_example
  * @property bool $is_active
  * @property string|null $notes
+ * @property string|null $source_database
+ * @property string|null $market_based_kg_co2e_per_unit
+ * @property string|null $source_reference_url
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -42,6 +45,7 @@ final class EsgEmissionFactor extends BaseEnterpriseModel
             'scope' => 'integer',
             'source_year' => 'integer',
             'kg_co2e_per_unit' => 'decimal:8',
+            'market_based_kg_co2e_per_unit' => 'decimal:8',
             'is_example' => 'boolean',
             'is_active' => 'boolean',
         ];

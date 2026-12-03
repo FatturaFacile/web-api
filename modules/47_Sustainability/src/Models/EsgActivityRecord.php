@@ -33,9 +33,25 @@ use Illuminate\Support\Carbon;
  * @property string|null $source_id
  * @property string|null $notes
  * @property string|null $recorded_by
+ * @property string|null $reporting_period_id
+ * @property string|null $calculation_method
+ * @property string $origin
+ * @property string|null $source_document_number
+ * @property Carbon|null $source_document_date
+ * @property string|null $market_based_co2e_kg
+ * @property bool $is_verified
+ * @property string|null $verified_by
+ * @property Carbon|null $verified_at
+ * @property array<string, mixed>|null $audit_trail_metadata
  */
 final class EsgActivityRecord extends BaseEnterpriseModel
 {
+    public const string OriginManual = 'manual';
+
+    public const string OriginAutomatic = 'auto';
+
+    public const string OriginOcr = 'ocr';
+
     protected $table = 'esg_activity_records';
 
     protected function casts(): array
@@ -46,6 +62,11 @@ final class EsgActivityRecord extends BaseEnterpriseModel
             'factor_kg_co2e_per_unit' => 'decimal:8',
             'co2e_kg' => 'decimal:4',
             'scope' => 'integer',
+            'source_document_date' => 'date',
+            'market_based_co2e_kg' => 'decimal:4',
+            'is_verified' => 'boolean',
+            'verified_at' => 'datetime',
+            'audit_trail_metadata' => 'array',
             'factor_version' => 'integer',
         ];
     }
