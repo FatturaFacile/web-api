@@ -35702,6 +35702,11 @@ CREATE TABLE "qms_calibrations"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "expanded_uncertainty" numeric,
+  "coverage_factor" numeric,
+  "reference_standard" varchar,
+  "traceability_reference" varchar,
+  "decision_rule" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("instrument_id") references "qms_instruments"("id") on delete cascade,
   primary key("id")
@@ -83152,3 +83157,4 @@ INSERT INTO migrations VALUES(616,'2028_02_01_000100_create_bulk_operations_tabl
 INSERT INTO migrations VALUES(617,'2028_10_01_000100_create_print_designer_mod142_tables',4);
 INSERT INTO migrations VALUES(618,'2028_09_25_000100_create_plugin_marketplace_mod106_tables',4);
 INSERT INTO migrations VALUES(619,'2028_10_01_000100_create_omnichannel_messaging_mod143_tables',4);
+INSERT INTO migrations VALUES(620,'2028_09_25_000100_add_measurement_uncertainty_to_qms_calibrations',5);

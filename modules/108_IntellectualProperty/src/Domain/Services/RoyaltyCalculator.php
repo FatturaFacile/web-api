@@ -208,7 +208,7 @@ final class RoyaltyCalculator
     }
 
     /**
-     * Minimum guarantee: a QUARTERLY guarantee is the amount per quarter (prorated for shorter periods) and is checked on every statement; an ANNUAL
+     * Minimum guarantee: a QUARTERLY guarantee is the amount per quarter (prorated to the statement length: 6 months = two quarters, 1 month = a third) and is checked on every statement; an ANNUAL
      * guarantee is checked once, on the statement that closes the guarantee year, against the royalties earned since the start of the year.
      *
      * @return array{0: float, 1: float}
@@ -220,7 +220,7 @@ final class RoyaltyCalculator
         }
 
         if ($terms->guaranteePeriod === GuaranteePeriod::QUARTERLY) {
-            $target = round($terms->minimumGuarantee * min(1.0, max(1, $period->months) / 3), 2);
+            $target = round($terms->minimumGuarantee * (max(1, $period->months) / 3), 2);
 
             return [$target, round(max(0.0, $target - $earned), 2)];
         }

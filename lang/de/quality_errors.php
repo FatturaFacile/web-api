@@ -50,6 +50,7 @@ return [
         'retired' => 'Das Pruefmittel ist ausgemustert.',
         'due_before_calibration' => 'Das naechste Faelligkeitsdatum muss nach dem Kalibrierdatum liegen.',
         'error_exceeds_tolerance' => 'Die gefundene Abweichung ueberschreitet die Toleranz: Ergebnis als out_of_tolerance erfassen.',
+        'guard_band_exceeded' => 'Die gefundene Abweichung plus die erweiterte Messunsicherheit überschreitet die Toleranz (Guard Band): das Ergebnis kann nicht bestanden sein.',
         'nonconformity_title' => 'Pruefmittel :code ausser Toleranz',
         'nonconformity_description' => 'Die Kalibrierung von :code am :date war ausser Toleranz: Messergebnisse seit der letzten Kalibrierung pruefen.',
     ],

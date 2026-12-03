@@ -44,8 +44,8 @@ final readonly class TicketService implements TicketServiceInterface
         return DB::transaction(function () use ($dto, $actorUserId) {
             $ticketNumber = 'TCK-'.date('Ymd').'-'.strtoupper(Str::random(6));
 
-            $responseDue = $this->slaService->calculateDueDate($dto->slaPolicyId, $dto->priority, 'response');
-            $resolutionDue = $this->slaService->calculateDueDate($dto->slaPolicyId, $dto->priority, 'resolution');
+            $responseDue = $this->slaService->calculateDueDate($dto->slaPolicyId, $dto->priority, 'response', $dto->serviceContractId);
+            $resolutionDue = $this->slaService->calculateDueDate($dto->slaPolicyId, $dto->priority, 'resolution', $dto->serviceContractId);
 
             $contactDetails = array_filter([
                 'contact_email' => $dto->contactEmail,
