@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Services\Security\PiiMasker;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\CustomFields\Application\Services\CustomFieldPresenter;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
 
 /**
  * @mixin Contact
@@ -40,6 +42,7 @@ class ContactResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            ...app(CustomFieldPresenter::class)->present(CustomFieldEntity::Customer, $this->resource),
             'id' => $this->id,
             'tenant_id' => $this->tenant_id,
             'type' => $this->type,

@@ -27,6 +27,8 @@ use Database\Seeders\Translations\BillsPortfolioFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
+use Database\Seeders\Translations\BulkOperationsCatalogTranslations;
+use Database\Seeders\Translations\BulkOperationsUiFrontendTranslations;
 use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
 use Database\Seeders\Translations\ClmContractsFrontendTranslations;
 use Database\Seeders\Translations\CmmsTranslations;
@@ -43,6 +45,8 @@ use Database\Seeders\Translations\CurrencyFxFrontendTranslations;
 use Database\Seeders\Translations\Customer360FrontendTranslations;
 use Database\Seeders\Translations\CustomerReturnsReverseLogisticsFrontendTranslations;
 use Database\Seeders\Translations\CustomerSatisfactionFrontendTranslations;
+use Database\Seeders\Translations\CustomFieldsCatalogTranslations;
+use Database\Seeders\Translations\CustomFieldsUiFrontendTranslations;
 use Database\Seeders\Translations\CuttingOptimizerTranslations;
 use Database\Seeders\Translations\DairyCheeseFrontendTranslations;
 use Database\Seeders\Translations\DataMigrationFrontendTranslations;
@@ -435,6 +439,8 @@ class FrontendTranslationSeeder extends Seeder
             + GrantsCatalogTranslations::all($locale)
             + GrantsUiFrontendTranslations::all($locale)
             + PluginMarketplaceFrontendTranslations::all($locale)
+            + CustomFieldsCatalogTranslations::all($locale)
+            + CustomFieldsUiFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + QualityMaintenanceCatalogTranslations::all($locale)
@@ -443,6 +449,8 @@ class FrontendTranslationSeeder extends Seeder
             + WavePickingUiFrontendTranslations::all($locale)
             + WmsEnterpriseUiFrontendTranslations::all($locale)
             + WmsScanningUiFrontendTranslations::all($locale)
+            + BulkOperationsCatalogTranslations::all($locale)
+            + BulkOperationsUiFrontendTranslations::all($locale)
             + SolarOmFrontendTranslations::all($locale)
             + TimeTravelFrontendTranslations::all($locale)
             + TimbratureFrontendTranslations::all($locale)

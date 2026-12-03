@@ -75,6 +75,8 @@ class CrmController extends Controller
             });
         }
 
+        $query->filterByCustomFields($request->query());
+
         return $this->successResponse(
             data: $query->gridPaginate(RequestedPerPage::resolve(25)),
             message: 'Contacts retrieved successfully'

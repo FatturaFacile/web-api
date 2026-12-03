@@ -244,6 +244,8 @@ class DatabaseSeeder extends Seeder
             PluginMarketplaceDictionarySeeder::class,
             PluginMarketplaceCatalogSeeder::class,
             GrantsReferenceDataSeeder::class,
+            CustomFieldsDictionarySeeder::class,
+            CustomFieldsPrintTemplateSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
             IndustrialCostDriverSeeder::class,
             ClmClauseTemplateSeeder::class,

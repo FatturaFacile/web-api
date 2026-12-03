@@ -8,6 +8,8 @@ use App\Http\Resources\Concerns\SerializesDecimalAttributes;
 use App\Models\Quote;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\CustomFields\Application\Services\CustomFieldPresenter;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
 
 /**
  * @mixin Quote
@@ -29,6 +31,7 @@ class QuoteResource extends JsonResource
     {
         return array_merge(
             collect($this->attributesWithDecimals())->except(['deleted_at', 'signature_data'])->all(),
+            app(CustomFieldPresenter::class)->present(CustomFieldEntity::Quote, $this->resource),
             [
                 'contact_id' => $this->contact_id,
                 'contact' => $this->whenLoaded('contact', fn () => ['id' => $this->contact->id, 'name' => $this->contact->company_name ?: trim($this->contact->first_name.' '.$this->contact->last_name)]),
