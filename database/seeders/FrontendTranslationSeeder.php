@@ -48,6 +48,7 @@ use Database\Seeders\Translations\CrisisMonitoringTranslations;
 use Database\Seeders\Translations\CurrencyFxFrontendTranslations;
 use Database\Seeders\Translations\Customer360FrontendTranslations;
 use Database\Seeders\Translations\CustomerReturnsReverseLogisticsFrontendTranslations;
+use Database\Seeders\Translations\RmaEngineFrontendTranslations;
 use Database\Seeders\Translations\CustomerSatisfactionFrontendTranslations;
 use Database\Seeders\Translations\CustomFieldsCatalogTranslations;
 use Database\Seeders\Translations\CustomFieldsUiFrontendTranslations;
@@ -389,6 +390,7 @@ class FrontendTranslationSeeder extends Seeder
             + CrisisMonitoringFrontendTranslations::all($locale)
             + CrisisMonitoringTranslations::all($locale)
             + CustomerReturnsReverseLogisticsFrontendTranslations::all($locale)
+            + RmaEngineFrontendTranslations::all($locale)
             + DistributionFrontendTranslations::all($locale)
             + VanSellingFieldSalesFrontendTranslations::all($locale)
             + SalesBoundedContextBatch1FrontendTranslations::all($locale)

@@ -43,6 +43,7 @@ class DatabaseSeeder extends Seeder
             StatutoryFinancialsReferenceSeeder::class,
             PassengerTransportDemoSeeder::class,
             CustomerReturnsReverseLogisticsDemoSeeder::class,
+            RmaEngineDemoSeeder::class,
             VanSellingFieldSalesDemoSeeder::class,
             CustomerSatisfactionDemoSeeder::class,
             SalesBoundedContextBatch1LocalizationSeeder::class,

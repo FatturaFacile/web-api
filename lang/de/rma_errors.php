@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'transition' => 'Eine Retoure kann nicht von :from nach :to wechseln.',
+    'create' => [
+        'customer_mismatch' => 'Der Kunde ist nicht der Kunde des ursprünglichen Verkaufs.',
+        'customer_unknown' => 'Der Kunde existiert nicht.',
+        'source_not_found' => 'Ursprüngliche Rechnung, Bestellung oder POS-Beleg nicht gefunden.',
+        'line_not_of_source' => 'Die Zeile gehört nicht zum ursprünglichen Verkauf.',
+        'quantity_positive' => 'Die Menge muss grösser als null sein.',
+        'quantity_exceeds' => 'Von ":line" können nur noch :available zurückgegeben werden.',
+        'window_expired' => 'Die Rückgabefrist von :days Tagen ist abgelaufen.',
+        'override_not_allowed' => 'Sie dürfen die Rückgabefrist nicht übersteuern.',
+        'warranty_expired' => 'Die Garantie von :months Monaten ist abgelaufen.',
+        'lot_unknown' => 'Charge :lot ist für dieses Produkt nicht bekannt.',
+        'serial_unknown' => 'Seriennummer :serial ist für dieses Produkt nicht bekannt.',
+        'serial_not_sold_to_customer' => 'Seriennummer :serial wurde diesem Kunden mit diesem Beleg nicht verkauft.',
+        'serial_already_returned' => 'Seriennummer :serial ist bereits Teil einer offenen Retoure.',
+    ],
+    'approve' => [
+        'line_not_of_rma' => 'Die Zeile gehört nicht zu dieser Retoure.',
+        'quantity_exceeds' => 'Die genehmigte Menge von ":line" übersteigt die beantragte Menge.',
+        'nothing_approved' => 'Genehmigen Sie mindestens eine Zeile oder lehnen Sie die Retoure ab.',
+    ],
+    'label' => [
+        'carrier_unsupported' => 'Der Transporteur :carrier wird nicht unterstützt.',
+        'not_approved' => 'Ein Retourenetikett kann nur für eine genehmigte Retoure erstellt werden.',
+        'not_generated' => 'Es wurde noch kein Retourenetikett erstellt.',
+        'title' => 'Vorfrankiertes Retourenetikett',
+        'from' => 'Von',
+        'to' => 'An',
+        'tracking' => 'Tracking',
+    ],
+    'inspect' => [
+        'line_not_of_rma' => 'Die Zeile gehört nicht zu dieser Retoure.',
+        'not_receivable' => 'Eine Retoure im Status :status kann nicht empfangen oder geprüft werden.',
+        'received_exceeds' => 'Die empfangene Menge von ":line" übersteigt die genehmigte Menge.',
+        'nothing_received' => 'Es wurde keine Ware empfangen.',
+        'disposition_required' => 'Wählen Sie die Verwendung für ":line".',
+        'supplier_required' => 'Wählen Sie den Lieferanten für ":line".',
+    ],
+    'settle' => [
+        'not_inspected' => 'Nur eine geprüfte Retoure kann abgerechnet werden.',
+        'line_not_of_rma' => 'Die Zeile gehört nicht zu dieser Retoure.',
+        'resolution_required' => 'Wählen Sie die finanzielle Abwicklung für ":line".',
+        'fee_invalid' => 'Die Wiedereinlagerungsgebühr von ":line" muss zwischen 0 und 100 Prozent liegen.',
+        'original_invoice_required' => 'Eine Gutschrift braucht die ursprüngliche Rechnung: Erstellen Sie die Retoure aus der Rechnung.',
+        'pos_sale_required' => 'Ursprünglicher POS-Beleg nicht gefunden.',
+        'pos_document_missing' => 'POS-Beleg :receipt hat kein Handelsdokument zum Stornieren.',
+        'pos_line_unmatched' => 'Eine zurückgegebene Zeile passt zu keiner Zeile des POS-Belegs.',
+        'iban_required' => 'Die IBAN des Kunden ist für die Banküberweisung erforderlich.',
+        'credit_note_note' => 'Gutschrift für Retoure :rma zur Rechnung :invoice.',
+        'replacement_note' => 'Kostenloser Ersatz für Retoure :rma.',
+        'store_credit_note' => 'Ladenguthaben für Retoure :rma.',
+        'loyalty_note' => 'Treuepunkte für Retoure :rma storniert.',
+        'refund_reference' => 'Rückerstattung der Retoure :rma',
+    ],
+    'fiscal' => [
+        'art26_over_one_year' => 'Seit Rechnung :invoice vom :date sind mehr als ein Jahr vergangen (:days Tage): nach Art. 26 DPR 633/72 ist die MWST einer kommerziellen Retoure nicht mehr rückforderbar, die Gutschrift wird ausserhalb der MWST-Berichtigung ausgestellt (Natur N2.2).',
+        'ch_mwst_notice' => 'Die Gutschrift verweist auf Rechnung :invoice und mindert das MWST-pflichtige Entgelt.',
+    ],
+    'stock' => [
+        'restock' => 'Retoure :number in verkaufbaren Bestand zurückgelegt',
+        'quarantine' => 'Retoure :number in Quarantäne / Reparatur verschoben',
+        'scrap_in' => 'Retoure :number zur Verschrottung empfangen',
+        'scrap_out' => 'Retoure :number Verschrottung',
+        'supplier' => 'Retoure :number zur Rücksendung an den Lieferanten empfangen',
+    ],
+    'photo' => ['not_found' => 'Foto nicht gefunden.'],
+];

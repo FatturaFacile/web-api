@@ -129,6 +129,7 @@ use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
 use Modules\OliveMillAndGrainMill\Providers\OliveMillServiceProvider;
 use Modules\OmnichannelMessaging\Providers\OmnichannelMessagingServiceProvider;
+use Modules\RmaEngine\Providers\RmaEngineServiceProvider;
 use Modules\OutpatientSurgeryClinic\Providers\OutpatientSurgeryClinicServiceProvider;
 use Modules\PackagingCompliance\Providers\PackagingComplianceServiceProvider;
 use Modules\PagoPaEbillHub\Providers\PagoPaEbillHubServiceProvider;
@@ -325,6 +326,7 @@ return [
     ObservabilityServiceProvider::class,
     PlatformScalabilityServiceProvider::class,
     OmnichannelMessagingServiceProvider::class,
+    RmaEngineServiceProvider::class,
     CollaborationWorkspaceServiceProvider::class,
     TimeTravelServiceProvider::class,
     GreenCareServiceProvider::class,

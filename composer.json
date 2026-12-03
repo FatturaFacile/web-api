@@ -129,6 +129,7 @@
             "Modules\\Observability\\": "modules/88_Observability/src/",
             "Modules\\PlatformScalability\\": "modules/110_PlatformScalability/src/",
             "Modules\\OmnichannelMessaging\\": "modules/111_OmnichannelMessaging/src/",
+            "Modules\\RmaEngine\\": "modules/112_RmaEngine/src/",
             "Modules\\CollaborationWorkspace\\": "modules/112_CollaborationWorkspace/src/",
             "Modules\\TimeTravel\\": "modules/89_TimeTravel/src/",
             "Modules\\GreenCare\\": "modules/88_GreenCare/src/",
