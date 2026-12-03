@@ -73,6 +73,33 @@ final class NotificationController extends Controller
         return response()->json(['data' => ['marked' => $count]]);
     }
 
+    public function bulkMarkRead(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['uuid'],
+        ]);
+
+        $count = $this->user($request)->unreadNotifications()->whereIn('id', $validated['ids'])->update(['read_at' => now()]);
+        event(UnreadNotificationsChanged::for($this->user($request)));
+
+        return response()->json(['data' => ['marked' => $count]]);
+    }
+
+    public function archive(Request $request, string $id): JsonResponse
+    {
+        $notification = $this->user($request)->notifications()->whereKey($id)->firstOrFail();
+        $notification->forceFill(['archived_at' => now(), 'read_at' => $notification->read_at ?? now()])->save();
+        event(UnreadNotificationsChanged::for($this->user($request)));
+
+        return response()->json(['data' => (new NotificationResource($notification->refresh()))->resolve()]);
+    }
+
+    public function unreadCount(Request $request): JsonResponse
+    {
+        return response()->json(['data' => ['unread_count' => $this->user($request)->unreadNotifications()->count()]]);
+    }
+
     #[OA\Delete(path: '/api/v1/platform/notifications/{id}', operationId: 'deleteNotification', description: 'Removes one notification of the user.', summary: 'Delete a notification', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Platform'], parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))], responses: [
         new OA\Response(response: 204, description: 'Deleted'),
         new OA\Response(ref: '#/components/responses/PlatformUnauthenticated', response: 401),
