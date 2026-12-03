@@ -76,8 +76,8 @@ final readonly class PostProductionEventsToCostLedgerListener
         $center = $operation->workCenter;
         $machineMinutes = Money::add($confirmation->setup_minutes, $confirmation->run_minutes);
         $machineCost = Money::add(
-            Money::mul(Money::div($confirmation->setup_minutes, '60'), $center?->hourly_setup_cost_rate ?? '0'),
-            Money::mul(Money::div($confirmation->run_minutes, '60'), $center?->hourly_machine_run_cost_rate ?? '0'),
+            Money::mul(Money::div($confirmation->setup_minutes, '60'), $center->hourly_setup_cost_rate ?? '0'),
+            Money::mul(Money::div($confirmation->run_minutes, '60'), $center->hourly_machine_run_cost_rate ?? '0'),
         );
         if (Money::isPositive($machineCost)) {
             $this->handler->handle(new PostWipMaterialAndTimeConsumptionCommand(

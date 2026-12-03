@@ -12,6 +12,7 @@ use Modules\Manufacturing\Contracts\BillOfMaterialsServiceInterface;
 use Modules\Manufacturing\Contracts\RoutingServiceInterface;
 use Modules\Manufacturing\Support\Money;
 use Modules\ManufacturingCosting\Application\Commands\RunMultiLevelStandardCostRollupCommand;
+use Modules\ManufacturingCosting\Application\Services\BomOutputRules;
 use Modules\ManufacturingCosting\Application\Services\StandardCostRollupEngine;
 use Modules\ManufacturingCosting\Domain\Enums\RollupStatus;
 use Modules\ManufacturingCosting\Domain\Exceptions\ManufacturingCostingException;

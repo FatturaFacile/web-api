@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\ManufacturingCosting\Application\Commands;
+namespace Modules\ManufacturingCosting\Application\Queries;
 
 use Modules\ManufacturingCosting\Domain\Enums\ValuationStandard;
 

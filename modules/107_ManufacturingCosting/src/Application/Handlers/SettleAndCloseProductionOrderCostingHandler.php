@@ -107,7 +107,7 @@ final readonly class SettleAndCloseProductionOrderCostingHandler
         }
 
         $ledger = ProductionOrderCostLedger::query()->where('production_order_id', $order->id)->first();
-        $method = $command->valuationMethod ?? $ledger?->valuation_method ?? (CostValuationMethod::tryFrom((string) config('manufacturing_costing.default_valuation_method')) ?? CostValuationMethod::StandardCost);
+        $method = $command->valuationMethod ?? $ledger->valuation_method ?? (CostValuationMethod::tryFrom((string) config('manufacturing_costing.default_valuation_method')) ?? CostValuationMethod::StandardCost);
 
         return $this->planner->plan($order, $ledger, $method) + ['ledger_id' => $ledger?->id, 'journal_entry_id' => null, 'preview' => true];
     }
@@ -176,9 +176,10 @@ final readonly class SettleAndCloseProductionOrderCostingHandler
         }
 
         $order->received_value = Money::round(Money::add($order->received_value, $residual), 4);
-        $this->closeAtActualCost($order, $plan, $varianceEntry?->id ?? $capitalizedEntry?->id, $actor);
+        $journalEntryId = $varianceEntry->id ?? $capitalizedEntry->id ?? null;
+        $this->closeAtActualCost($order, $plan, $journalEntryId, $actor);
 
-        return ($varianceEntry?->id ?? $capitalizedEntry?->id) !== null ? (string) ($varianceEntry?->id ?? $capitalizedEntry?->id) : null;
+        return $journalEntryId !== null ? (string) $journalEntryId : null;
     }
 
     /**

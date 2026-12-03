@@ -161,7 +161,7 @@ final class JointCostAllocator
     /**
      * Puts the cent left by rounding on the main product so that the allocated costs total the net joint cost.
      *
-     * @param  array<string, array{product_type: string, share_percentage: string, allocated_cost: string, unit_cost: string, credit: string}>  $result
+     * @param  array<string, array<string, string>>  $result
      * @param  list<array{product_item_id: string, product_type: ProductType, output_ratio_qty: string}>  $participants
      */
     private function absorbRounding(array &$result, string $net, array $participants): void

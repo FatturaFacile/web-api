@@ -6,6 +6,7 @@ namespace Modules\ManufacturingCosting\Models;
 
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Modules\ManufacturingCosting\Domain\Enums\LedgerEntryType;
 use Modules\ManufacturingCosting\Domain\Exceptions\ManufacturingCostingException;
 
@@ -16,7 +17,7 @@ use Modules\ManufacturingCosting\Domain\Exceptions\ManufacturingCostingException
  * @property string $cost_ledger_id
  * @property string $production_order_id
  * @property LedgerEntryType $entry_type
- * @property string $posting_date
+ * @property Carbon $posting_date
  * @property string|null $source_type
  * @property string|null $source_id
  * @property string|null $mfg_item_id

@@ -147,7 +147,7 @@ final readonly class CostingQueries
         /** @var MfgProductionOrder $order */
         $order = MfgProductionOrder::query()->with('mfgItem')->whereKey($orderId)->first() ?? throw ManufacturingCostingException::notFound('order_not_found');
         $ledger = ProductionOrderCostLedger::query()->where('production_order_id', $order->id)->first();
-        $method = $ledger?->valuation_method ?? (CostValuationMethod::tryFrom((string) config('manufacturing_costing.default_valuation_method')) ?? CostValuationMethod::StandardCost);
+        $method = $ledger->valuation_method ?? (CostValuationMethod::tryFrom((string) config('manufacturing_costing.default_valuation_method')) ?? CostValuationMethod::StandardCost);
 
         $plan = in_array($order->status, ['planned', 'cancelled'], true) ? null : $this->planner->plan($order, $ledger, $method);
         $settled = $ledger?->isSettled() === true;
@@ -160,7 +160,7 @@ final readonly class CostingQueries
             ],
             'ledger' => $ledger !== null ? $this->ledgerSummary($ledger) : null,
             'buckets' => $this->buckets($order, $ledger),
-            'wip_balance' => (float) ($ledger?->current_wip_balance ?? $order->wipBalance()),
+            'wip_balance' => (float) ($ledger->current_wip_balance ?? $order->wipBalance()),
             'planned_unit_cost' => (float) $order->standardUnitCost(),
             'actual_unit_cost' => $plan !== null ? (float) $plan['actual_unit_cost'] : 0.0,
             'waterfall' => $plan !== null ? $this->waterfall($plan, $settled ? $this->storedTotals($order->id) : null) : [],

@@ -8,6 +8,22 @@ use Enterprise\Foundation\Models\BaseEnterpriseModel;
 
 /**
  * Rolled-up standard cost of one item in a rollup version: the cost components per unit of output and the BOM / routing they come from.
+ *
+ * @property string $rollup_version_id
+ * @property string $mfg_item_id
+ * @property string|null $bom_id
+ * @property string|null $routing_id
+ * @property int $low_level
+ * @property bool $is_manufactured
+ * @property string $base_quantity
+ * @property string $component_material_cost
+ * @property string $direct_labor_cost
+ * @property string $machine_run_and_setup_cost
+ * @property string $subcontracting_cost
+ * @property string $manufacturing_overhead_surcharge
+ * @property string $co_product_by_product_credit
+ * @property string $total_standard_unit_cost
+ * @property string $excluded_non_production_cost
  */
 final class StandardCostItemBreakdown extends BaseEnterpriseModel
 {

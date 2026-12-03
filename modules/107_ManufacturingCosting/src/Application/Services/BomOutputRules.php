@@ -43,7 +43,7 @@ final class BomOutputRules
             return [];
         }
 
-        $method = $mainRule?->allocation_method ?? $this->dominantMethod($outputs);
+        $method = $mainRule->allocation_method ?? $this->dominantMethod($outputs);
         array_unshift($outputs, $this->output(
             (string) $item->id,
             ProductType::MainProduct,

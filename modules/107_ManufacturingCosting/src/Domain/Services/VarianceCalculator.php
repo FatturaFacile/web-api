@@ -187,9 +187,6 @@ final class VarianceCalculator
 
         foreach ($lines as $line) {
             foreach (array_keys($totals) as $column) {
-                if ($column === 'total_variance') {
-                    continue;
-                }
                 $totals[$column] = Money::add($totals[$column], (string) $line[$column]);
             }
         }

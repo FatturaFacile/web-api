@@ -37,6 +37,12 @@ final class StandardCostRollupEngine
         private readonly BomOutputRules $rules,
     ) {}
 
+    private function resetState(): void
+    {
+        $this->memo = [];
+        $this->coProductCosts = [];
+    }
+
     /**
      * Rolls up the items (every manufactured item with an effective BOM when none is given).
      *
@@ -45,8 +51,7 @@ final class StandardCostRollupEngine
      */
     public function rollup(string $tenantId, string $date, array $itemIds = []): array
     {
-        $this->memo = [];
-        $this->coProductCosts = [];
+        $this->resetState();
 
         $query = MfgItem::query()->where('tenant_id', $tenantId)->where('is_active', true);
         if ($itemIds !== []) {
@@ -71,7 +76,7 @@ final class StandardCostRollupEngine
             if (isset($this->memo[$coProductId])) {
                 continue;
             }
-            $coProduct = MfgItem::query()->where('tenant_id', $tenantId)->find($coProductId);
+            $coProduct = MfgItem::query()->where('tenant_id', $tenantId)->where('id', $coProductId)->first();
             if ($coProduct === null) {
                 continue;
             }

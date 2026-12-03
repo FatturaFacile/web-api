@@ -7,6 +7,7 @@ namespace Modules\ManufacturingCosting\Models;
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Modules\Manufacturing\Models\MfgProductionOrder;
 use Modules\ManufacturingCosting\Domain\Enums\CostValuationMethod;
 use Modules\ManufacturingCosting\Domain\Enums\LedgerStatus;
@@ -45,7 +46,7 @@ use Modules\ManufacturingCosting\Domain\Enums\LedgerStatus;
  * @property string $completed_quantity
  * @property string $scrapped_quantity
  * @property bool $post_to_gl
- * @property string|null $settled_at
+ * @property Carbon|null $settled_at
  * @property string|null $settled_by
  * @property string|null $settlement_journal_entry_id
  */

@@ -49,10 +49,10 @@ final readonly class ProductionOrderSettlementPlanner
             'subcontracting' => Money::of($order->actual_subcontract_cost),
             'overhead_total' => Money::of($order->actual_overhead_cost),
         ];
-        $machineActual = Money::min($ledger?->actual_machine_cost ?? '0', $gross['overhead_total']);
+        $machineActual = Money::min($ledger->actual_machine_cost ?? '0', $gross['overhead_total']);
         $overheadApplied = Money::sub($gross['overhead_total'], $machineActual);
         $grossTotal = Money::add(Money::add($gross['material'], $gross['labor']), Money::add($gross['subcontracting'], $gross['overhead_total']));
-        $byProduct = Money::of($ledger?->by_product_scrap_credit ?? '0');
+        $byProduct = Money::of($ledger->by_product_scrap_credit ?? '0');
 
         $co = $this->coProducts($order, Money::sub($grossTotal, $byProduct), $output);
         $mainActual = Money::round(Money::sub(Money::sub($grossTotal, $byProduct), $co['allocated']), 4);
@@ -63,7 +63,7 @@ final readonly class ProductionOrderSettlementPlanner
             'subcontracting' => Money::mul($order->std_unit_subcontract_cost, $output),
             'overhead_total' => Money::mul($order->std_unit_overhead_cost, $output),
         ];
-        $machineStd = Money::min(Money::mul($ledger?->planned_machine_cost ?? '0', $flex), $std['overhead_total']);
+        $machineStd = Money::min(Money::mul($ledger->planned_machine_cost ?? '0', $flex), $std['overhead_total']);
         $standardTotal = Money::round(Money::add(Money::add($std['material'], $std['labor']), Money::add($std['subcontracting'], $std['overhead_total'])), 4);
 
         $decomposition = $this->variances->decompose(
@@ -218,8 +218,8 @@ final readonly class ProductionOrderSettlementPlanner
             $laborStdSum = Money::add($laborStdSum, Money::round(Money::mul(Money::div($standardMinutes, '60'), $operation->labor_rate), 4));
             $laborActualSum = Money::add($laborActualSum, Money::round($operation->actual_labor_cost, 4));
 
-            $setupRate = $center?->hourly_setup_cost_rate ?? '0';
-            $runRate = $center?->hourly_machine_run_cost_rate ?? '0';
+            $setupRate = $center->hourly_setup_cost_rate ?? '0';
+            $runRate = $center->hourly_machine_run_cost_rate ?? '0';
             $plannedMinutes = Money::add($operation->planned_setup_minutes, $operation->planned_run_minutes);
             $plannedCost = Money::add(Money::mul(Money::div($operation->planned_setup_minutes, '60'), $setupRate), Money::mul(Money::div($operation->planned_run_minutes, '60'), $runRate));
             $actualCost = Money::add(Money::mul(Money::div($operation->actual_setup_minutes, '60'), $setupRate), Money::mul(Money::div($operation->actual_run_minutes, '60'), $runRate));
