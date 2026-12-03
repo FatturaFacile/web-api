@@ -13,6 +13,7 @@ use Database\Seeders\Translations\AdventureParksFrontendTranslations;
 use Database\Seeders\Translations\AgentCommissionsFrontendTranslations;
 use Database\Seeders\Translations\AiCognitiveFrontendTranslations;
 use Database\Seeders\Translations\AiForecastingFrontendTranslations;
+use Database\Seeders\Translations\AiOrchestratorUiFrontendTranslations;
 use Database\Seeders\Translations\AnalyticalAccountingFrontendTranslations;
 use Database\Seeders\Translations\ArtisanalGelatoFrontendTranslations;
 use Database\Seeders\Translations\AuditLedgerFrontendTranslations;
@@ -296,6 +297,7 @@ class FrontendTranslationSeeder extends Seeder
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)
             + WmsEnterpriseUiFrontendTranslations::all($locale)
+            + AiOrchestratorUiFrontendTranslations::all($locale)
             + SolarOmFrontendTranslations::all($locale)
             + TimeTravelFrontendTranslations::all($locale)
             + LocalizationFrontendTranslations::all($locale)

@@ -661,6 +661,25 @@ return [
                 'write' => ['notary.write', 'notary.*'],
             ],
         ],
+        // AI orchestrator (Mod 119): the routing, residency, budget and keys of the AI models are administered by owners and admins (write), read by
+        // finance (the cost report). The business roles call the models and search the indexed records; a plain member needs the grant
+        // ai.orchestrator.invoke. The budget cap of the company bounds what the calls can cost.
+        'ai_orchestrator' => [
+            'read' => [...$financeReaders],
+            'write' => $managers,
+            'grants' => [
+                'read' => ['ai.orchestrator.view', 'ai.orchestrator.configure', 'ai.orchestrator.*'],
+                'write' => ['ai.orchestrator.configure', 'ai.orchestrator.*'],
+            ],
+        ],
+        'ai_orchestrator_invoke' => [
+            'read' => [...$managers, 'accountant', 'sales', 'sales_manager', 'operations_manager', 'procurement_manager', 'service_manager', 'project_manager', 'production'],
+            'write' => $managers,
+            'grants' => [
+                'read' => ['ai.orchestrator.invoke', 'ai.orchestrator.*'],
+                'write' => ['ai.orchestrator.configure', 'ai.orchestrator.*'],
+            ],
+        ],
         // Nutrition practice (Mod 270): patient records, anthropometry/BIA, meal plans, care packages and healthcare billing. Practitioners (finance and
         // operations roles) read and write every record; a patient (role member) only reaches the patient app endpoints (`nutrition_patient`), limited by the
         // policy to the record linked to the own user.

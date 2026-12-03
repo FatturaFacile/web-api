@@ -64188,6 +64188,98 @@ CREATE INDEX "nutbd_ts_idx" on "nutrition_billing_documents"(
   "transmission_status"
 );
 
+CREATE TABLE "tenant_ai_provider_routings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "task_capability" varchar not null,
+  "primary_provider" varchar not null,
+  "fallback_provider" varchar,
+  "model_identifier" varchar not null,
+  "fallback_model_identifier" varchar,
+  "endpoint_base_url" varchar,
+  "encrypted_api_key" text,
+  "fallback_endpoint_base_url" varchar,
+  "fallback_encrypted_api_key" text,
+  "data_residency_mode" varchar not null default 'CloudAllowed',
+  "enable_pii_scrubbing_before_cloud_call" tinyint(1) not null default '1',
+  "monthly_token_budget_cap_amount" numeric,
+  "budget_currency" varchar not null default 'CHF',
+  "degrade_to_local_on_budget_exceeded" tinyint(1) not null default '1',
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tenant_ai_routings_tenant_capability_unique" on "tenant_ai_provider_routings"(
+  "tenant_id",
+  "task_capability"
+);
+CREATE INDEX "tenant_ai_provider_routings_tenant_id_is_active_index" on "tenant_ai_provider_routings"(
+  "tenant_id",
+  "is_active"
+);
+CREATE TABLE "rag_vector_document_chunks"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "source_entity_type" varchar not null,
+  "source_entity_id" varchar not null,
+  "required_rbac_permission" varchar,
+  "chunk_index" integer not null,
+  "chunk_text" text not null,
+  "embedding_vector" text,
+  "metadata_json" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "rag_chunks_entity_index" on "rag_vector_document_chunks"(
+  "tenant_id",
+  "source_entity_type",
+  "source_entity_id"
+);
+CREATE INDEX "rag_chunks_permission_index" on "rag_vector_document_chunks"(
+  "tenant_id",
+  "required_rbac_permission"
+);
+CREATE UNIQUE INDEX "rag_chunks_entity_chunk_unique" on "rag_vector_document_chunks"(
+  "tenant_id",
+  "source_entity_type",
+  "source_entity_id",
+  "chunk_index"
+);
+CREATE TABLE "ai_invocation_telemetries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "user_id" varchar,
+  "task_capability" varchar not null,
+  "provider_used" varchar not null,
+  "model_used" varchar not null,
+  "is_fallback" tinyint(1) not null default '0',
+  "is_cache_hit" tinyint(1) not null default '0',
+  "input_tokens" integer not null default '0',
+  "output_tokens" integer not null default '0',
+  "estimated_cost" numeric not null default '0',
+  "currency" varchar not null default 'CHF',
+  "latency_ms" integer not null default '0',
+  "pii_redacted_count" integer not null default '0',
+  "status" varchar not null,
+  "error_code" varchar,
+  "created_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "ai_telemetry_tenant_created_index" on "ai_invocation_telemetries"(
+  "tenant_id",
+  "created_at"
+);
+CREATE INDEX "ai_telemetry_capability_index" on "ai_invocation_telemetries"(
+  "tenant_id",
+  "task_capability",
+  "created_at"
+);
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -64708,3 +64800,4 @@ INSERT INTO migrations VALUES(517,'2028_01_21_000100_create_wms_wave_picking_mod
 INSERT INTO migrations VALUES(518,'2028_01_21_000100_enhance_lot_serial_traceability_mod053_tables',2);
 INSERT INTO migrations VALUES(519,'2028_01_25_000100_create_wms_enterprise_load_units_and_dispatch_tables',3);
 INSERT INTO migrations VALUES(520,'2028_01_22_000100_create_nutrition_practice_mod270_tables',3);
+INSERT INTO migrations VALUES(521,'2028_01_26_000100_create_ai_orchestrator_mod119_tables',3);
