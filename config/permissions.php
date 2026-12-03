@@ -822,6 +822,15 @@ return [
                 'write' => ['sales_bc.manage', 'sales_bc.approve_margin', 'sales_bc.*'],
             ],
         ],
+        // Bulk import/export, data quality and reversible bulk updates (Mod 104, Issue #279).
+        'bulk_operations' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['bulk_operations.read', 'bulk_operations.view', 'bulk_operations.write', 'bulk_operations.manage', 'bulk_operations.rollback', 'bulk_operations.*'],
+                'write' => ['bulk_operations.write', 'bulk_operations.manage', 'bulk_operations.rollback', 'bulk_operations.*'],
+            ],
+        ],
         // Guided Data Migration & Import/Export Wizard (Mod 104, Issue #253).
         'data_migration' => [
             'read' => $financeReaders,
