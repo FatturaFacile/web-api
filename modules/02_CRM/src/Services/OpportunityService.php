@@ -30,6 +30,7 @@ use Modules\CRM\Models\OpportunityStageHistory;
 use Modules\CRM\Support\WeightedValue;
 use Modules\Invoicing\Contracts\SalesQuoteServiceInterface;
 use Modules\Invoicing\Models\SalesQuote;
+use Modules\Invoicing\Models\SalesQuoteItem;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\ProjectWbsNode;
 use Modules\Workflow\Contracts\WorkflowEngineInterface;
@@ -566,15 +567,9 @@ final readonly class OpportunityService implements OpportunityServiceInterface
             return;
         }
 
-        $quote = SalesQuote::query()->with('items')->find($opp->sales_quote_id);
-
-        if ($quote === null) {
-            return;
-        }
-
         $sort = 0;
 
-        foreach ($quote->items as $item) {
+        foreach (SalesQuoteItem::query()->where('quote_id', $opp->sales_quote_id)->orderBy('created_at')->get() as $item) {
             if ((bool) $item->is_optional || ! (bool) $item->is_selected) {
                 continue;
             }
