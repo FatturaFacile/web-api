@@ -655,6 +655,7 @@ CREATE TABLE "notifications"(
   "read_at" datetime,
   "created_at" datetime,
   "updated_at" datetime,
+  "archived_at" datetime,
   primary key("id")
 );
 CREATE INDEX "notifications_notifiable_type_notifiable_id_index" on "notifications"(
@@ -14049,6 +14050,11 @@ CREATE TABLE "hr_employee_documents"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "version" integer not null default '1',
+  "version_group_id" varchar,
+  "supersedes_id" varchar,
+  "is_current" tinyint(1) not null default '1',
+  "checksum_sha256" varchar,
   foreign key("employee_id") references "hr_employees"("id") on delete cascade on update no action,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
@@ -14206,6 +14212,11 @@ CREATE TABLE "hr_employees"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "is_eu_eea_ch_citizen" tinyint(1),
+  "status_started_on" date,
+  "status_ends_on" date,
+  "status_reason" varchar,
+  "status_previous" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   foreign key("department_id") references "hr_departments"("id") on delete set null on update no action,
   foreign key("team_id") references "hr_teams"("id") on delete set null on update no action,
@@ -14283,6 +14294,15 @@ CREATE TABLE "hr_employment_contracts"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "notice_period_value" integer,
+  "notice_period_unit" varchar,
+  "notice_period_employer_value" integer,
+  "notice_period_employer_unit" varchar,
+  "notice_period_employee_value" integer,
+  "notice_period_employee_unit" varchar,
+  "notice_period_basis" varchar,
+  "notice_end_date" date,
+  "installments_per_year" integer not null default '12',
   foreign key("employee_id") references "hr_employees"("id") on delete cascade on update no action,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
@@ -14720,6 +14740,8 @@ CREATE TABLE "hr_overtime_rules"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "time_bank_eligible" tinyint(1) not null default '0',
+  "time_bank_credit_percent" numeric not null default '100',
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -19357,13 +19379,14 @@ CREATE TABLE "payroll_employee_profiles"(
   "spouse_work_status" varchar,
   "religion_code" varchar,
   "single_parent_concubinage" tinyint(1) not null default('0'),
-  "frontier_municipality_istat" varchar,
-  "frontier_continuous_since" date,
-  "frontier_employment_interrupted" tinyint(1) not null default('0'),
   "deleted_at" datetime,
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "frontier_municipality_istat" varchar,
+  "frontier_continuous_since" date,
+  "frontier_employment_interrupted" tinyint(1) not null default '0',
+  "qr_iban" text,
   foreign key("employee_id") references "hr_employees"("id") on delete cascade on update no action,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
@@ -19412,92 +19435,6 @@ CREATE TABLE "payroll_frontier_years"(
 CREATE UNIQUE INDEX "payroll_frontier_years_tenant_id_employee_id_year_unique" on "payroll_frontier_years"(
   "tenant_id",
   "employee_id",
-  "year"
-);
-CREATE TABLE "payroll_frontier_municipalities"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "istat_code" varchar not null,
-  "name" varchar not null,
-  "province" varchar,
-  "distance_km" numeric,
-  "in_border_zone" tinyint(1) not null default('1'),
-  "verified" tinyint(1) not null default('0'),
-  "source" varchar,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "payroll_frontier_municipalities_tenant_id_istat_code_unique" on "payroll_frontier_municipalities"(
-  "tenant_id",
-  "istat_code"
-);
-CREATE INDEX "payroll_frontier_municipalities_istat_code_index" on "payroll_frontier_municipalities"(
-  "istat_code"
-);
-CREATE TABLE "payroll_frontier_work_logs"(
-  "id" varchar not null,
-  "tenant_id" varchar not null,
-  "employee_id" varchar not null,
-  "work_date" date not null,
-  "location" varchar not null,
-  "day_fraction" numeric not null default('1'),
-  "source" varchar not null default('manual'),
-  "note" varchar,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
-  foreign key("employee_id") references "hr_employees"("id") on delete cascade on update no action,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "payroll_frontier_work_logs_employee_id_work_date_unique" on "payroll_frontier_work_logs"(
-  "employee_id",
-  "work_date"
-);
-CREATE INDEX "payroll_frontier_work_logs_tenant_id_work_date_index" on "payroll_frontier_work_logs"(
-  "tenant_id",
-  "work_date"
-);
-CREATE TABLE "payroll_frontier_tax_statements"(
-  "id" varchar not null,
-  "tenant_id" varchar not null,
-  "employee_id" varchar not null,
-  "year" integer not null,
-  "regime" varchar not null,
-  "exchange_rate" numeric not null,
-  "gross_eur" numeric not null default('0'),
-  "taxable_base_eur" numeric not null default('0'),
-  "swiss_tax_paid_eur" numeric not null default('0'),
-  "credit_art165_eur" numeric not null default('0'),
-  "residual_irpef_eur" numeric not null default('0'),
-  "figures" text not null,
-  "generated_at" datetime not null,
-  "generated_by" varchar,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
-  foreign key("employee_id") references "hr_employees"("id") on delete cascade on update no action,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "payroll_frontier_tax_statements_employee_id_year_unique" on "payroll_frontier_tax_statements"(
-  "employee_id",
-  "year"
-);
-CREATE INDEX "payroll_frontier_tax_statements_tenant_id_year_index" on "payroll_frontier_tax_statements"(
-  "tenant_id",
   "year"
 );
 CREATE TABLE "payroll_inputs"(
@@ -28969,6 +28906,8 @@ CREATE TABLE "time_clock_events"(
   "amended_from_id" varchar,
   "source_device" varchar,
   "updated_by" varchar,
+  "work_location" varchar,
+  "work_location_note" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -29001,6 +28940,8 @@ CREATE TABLE "time_daily_records"(
   "qualifying_break_minutes" integer,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "work_location" varchar,
+  "work_location_note" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -29174,6 +29115,8 @@ CREATE TABLE "time_recording_profiles"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "time_bank_cap_minutes" integer,
+  "time_bank_expiry_months" integer,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -39654,36 +39597,6 @@ CREATE TABLE "notification_settings"(
 CREATE UNIQUE INDEX "notification_settings_user_id_unique" on "notification_settings"(
   "user_id"
 );
-CREATE TABLE "notification_deliveries"(
-  "id" varchar not null,
-  "user_id" varchar not null,
-  "notification_id" varchar,
-  "category" varchar not null,
-  "channel" varchar not null,
-  "title" varchar,
-  "deep_link" varchar,
-  "status" varchar not null default 'sent',
-  "error" text,
-  "sent_at" datetime,
-  "opened_at" datetime,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "tenant_id" varchar,
-  "deleted_at" datetime,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  primary key("id")
-);
-CREATE INDEX "notification_deliveries_user_id_index" on "notification_deliveries"(
-  "user_id"
-);
-CREATE INDEX "notification_deliveries_notification_id_index" on "notification_deliveries"(
-  "notification_id"
-);
-CREATE INDEX "notification_deliveries_status_index" on "notification_deliveries"(
-  "status"
-);
 CREATE TABLE "notification_devices"(
   "id" varchar not null,
   "user_id" varchar not null,
@@ -39987,9 +39900,6 @@ CREATE INDEX "mobile_offline_cache_manifests_tenant_id_index" on "mobile_offline
   "tenant_id"
 );
 CREATE INDEX "notification_alert_rule_hits_tenant_id_index" on "notification_alert_rule_hits"(
-  "tenant_id"
-);
-CREATE INDEX "notification_deliveries_tenant_id_index" on "notification_deliveries"(
   "tenant_id"
 );
 CREATE INDEX "notification_devices_tenant_id_index" on "notification_devices"(
@@ -41524,6 +41434,151 @@ CREATE INDEX "replenishment_requests_tenant_id_status_index" on "replenishment_r
 );
 CREATE INDEX "replenishment_requests_sales_order_item_id_index" on "replenishment_requests"(
   "sales_order_item_id"
+);
+CREATE INDEX "notifications_archived_at_index" on "notifications"(
+  "archived_at"
+);
+CREATE TABLE "notification_deliveries"(
+  "id" varchar not null,
+  "user_id" varchar not null,
+  "notification_id" varchar,
+  "category" varchar not null,
+  "channel" varchar not null,
+  "title" varchar,
+  "deep_link" varchar,
+  "status" varchar not null default 'sent',
+  "error" text,
+  "sent_at" datetime,
+  "opened_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "tenant_id" varchar,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "event_key" varchar,
+  "priority" varchar not null default 'normal',
+  "provider_id" varchar,
+  "attempt_count" integer not null default '1',
+  "delivered_at" datetime,
+  "failed_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "notification_deliveries_notification_id_index" on "notification_deliveries"(
+  "notification_id"
+);
+CREATE INDEX "notification_deliveries_status_index" on "notification_deliveries"(
+  "status"
+);
+CREATE INDEX "notification_deliveries_tenant_id_index" on "notification_deliveries"(
+  "tenant_id"
+);
+CREATE INDEX "notification_deliveries_user_id_index" on "notification_deliveries"(
+  "user_id"
+);
+CREATE INDEX "notification_deliveries_event_key_index" on "notification_deliveries"(
+  "event_key"
+);
+CREATE TABLE "notification_event_definitions"(
+  "id" varchar not null,
+  "event_key" varchar not null,
+  "category" varchar not null,
+  "priority" varchar not null default 'normal',
+  "is_mandatory" tinyint(1) not null default '0',
+  "default_channels" text,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "notification_event_definitions_event_key_unique" on "notification_event_definitions"(
+  "event_key"
+);
+CREATE INDEX "notification_event_definitions_category_index" on "notification_event_definitions"(
+  "category"
+);
+CREATE TABLE "notification_email_templates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "event_key" varchar not null,
+  "locale" varchar not null,
+  "subject" varchar not null,
+  "body_html" text not null,
+  "body_text" text,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "notif_email_tpl_unique" on "notification_email_templates"(
+  "tenant_id",
+  "event_key",
+  "locale"
+);
+CREATE INDEX "notification_email_templates_tenant_id_index" on "notification_email_templates"(
+  "tenant_id"
+);
+CREATE INDEX "notification_email_templates_event_key_index" on "notification_email_templates"(
+  "event_key"
+);
+CREATE INDEX "notification_email_templates_locale_index" on "notification_email_templates"(
+  "locale"
+);
+CREATE TABLE "notification_branding_settings"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "logo_url" varchar,
+  "primary_color" varchar not null default '#1890ff',
+  "secondary_color" varchar not null default '#001529',
+  "footer_text" text,
+  "sender_name" varchar,
+  "sender_email" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "notification_branding_settings_tenant_id_unique" on "notification_branding_settings"(
+  "tenant_id"
+);
+CREATE TABLE "notification_webhooks"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "user_id" varchar,
+  "name" varchar not null,
+  "url" varchar not null,
+  "secret" varchar not null,
+  "event_keys" text,
+  "timeout_seconds" integer not null default '10',
+  "is_active" tinyint(1) not null default '1',
+  "last_status_code" integer,
+  "last_response_body" text,
+  "last_triggered_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  primary key("id")
+);
+CREATE INDEX "notification_webhooks_tenant_id_index" on "notification_webhooks"(
+  "tenant_id"
+);
+CREATE INDEX "notification_webhooks_user_id_index" on "notification_webhooks"(
+  "user_id"
 );
 CREATE TABLE "sdi_configurations"(
   "id" varchar not null,
@@ -50402,7 +50457,6 @@ CREATE TABLE "cpq_configured_instances"(
   "status" varchar not null default 'confirmed',
   "mfg_item_id" varchar,
   "mfg_bom_id" varchar,
-  "mfg_routing_id" varchar,
   "customer_reference" varchar,
   "reuse_count" integer not null default '0',
   "created_by" varchar,
@@ -50412,6 +50466,7 @@ CREATE TABLE "cpq_configured_instances"(
   "deleted_at" datetime,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "mfg_routing_id" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("model_id") references "cpq_models"("id") on delete cascade,
   primary key("id")
@@ -50428,117 +50483,6 @@ CREATE UNIQUE INDEX "cpq_configured_instances_tenant_id_part_number_unique" on "
 CREATE INDEX "cpq_configured_instances_tenant_id_status_index" on "cpq_configured_instances"(
   "tenant_id",
   "status"
-);
-CREATE TABLE "plm_documents"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "mfg_item_id" varchar not null,
-  "revision_id" varchar,
-  "code" varchar not null,
-  "title" varchar not null,
-  "category" varchar not null default 'drawing',
-  "status" varchar not null default 'draft',
-  "description" text,
-  "current_version" integer not null default '0',
-  "created_by" varchar,
-  "decided_by" varchar,
-  "decided_at" datetime,
-  "decision_comment" text,
-  "audit_trail_json" text,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "plm_documents_tenant_id_index" on "plm_documents"("tenant_id");
-CREATE INDEX "plm_documents_mfg_item_id_index" on "plm_documents"(
-  "mfg_item_id"
-);
-CREATE INDEX "plm_documents_revision_id_index" on "plm_documents"(
-  "revision_id"
-);
-CREATE UNIQUE INDEX "plm_documents_tenant_id_code_unique" on "plm_documents"(
-  "tenant_id",
-  "code"
-);
-CREATE INDEX "plm_documents_tenant_id_mfg_item_id_status_index" on "plm_documents"(
-  "tenant_id",
-  "mfg_item_id",
-  "status"
-);
-CREATE TABLE "plm_document_versions"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "document_id" varchar not null,
-  "version" integer not null,
-  "file_name" varchar not null,
-  "extension" varchar not null,
-  "mime_type" varchar,
-  "size_bytes" integer not null,
-  "checksum_sha256" varchar not null,
-  "storage_disk" varchar not null,
-  "storage_path" varchar not null,
-  "change_note" text,
-  "uploaded_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("document_id") references "plm_documents"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "plm_document_versions_tenant_id_index" on "plm_document_versions"(
-  "tenant_id"
-);
-CREATE UNIQUE INDEX "plm_document_versions_document_id_version_unique" on "plm_document_versions"(
-  "document_id",
-  "version"
-);
-CREATE INDEX "plm_document_versions_tenant_id_checksum_sha256_index" on "plm_document_versions"(
-  "tenant_id",
-  "checksum_sha256"
-);
-CREATE TABLE "cpq_production_handoffs"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "instance_id" varchar not null,
-  "production_order_id" varchar not null,
-  "sales_order_id" varchar,
-  "quote_id" varchar,
-  "quantity" numeric not null,
-  "planned_start_date" date not null,
-  "planned_end_date" date not null,
-  "notes" text,
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("instance_id") references "cpq_configured_instances"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "cpq_production_handoffs_tenant_id_index" on "cpq_production_handoffs"(
-  "tenant_id"
-);
-CREATE INDEX "cpq_production_handoffs_production_order_id_index" on "cpq_production_handoffs"(
-  "production_order_id"
-);
-CREATE INDEX "cpq_production_handoffs_sales_order_id_index" on "cpq_production_handoffs"(
-  "sales_order_id"
-);
-CREATE INDEX "cpq_production_handoffs_quote_id_index" on "cpq_production_handoffs"(
-  "quote_id"
-);
-CREATE INDEX "cpq_production_handoffs_tenant_id_instance_id_index" on "cpq_production_handoffs"(
-  "tenant_id",
-  "instance_id"
 );
 CREATE TABLE "signature_provider_configs"(
   "id" varchar not null,
@@ -66885,6 +66829,964 @@ CREATE INDEX "fxma_document_idx" on "margin_guard_alerts"(
 );
 CREATE INDEX "fxma_line_idx" on "margin_guard_alerts"("document_line_id");
 CREATE INDEX "fxma_status_idx" on "margin_guard_alerts"("tenant_id", "status");
+CREATE TABLE "payroll_frontier_municipalities"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "istat_code" varchar not null,
+  "name" varchar not null,
+  "province" varchar,
+  "distance_km" numeric,
+  "in_border_zone" tinyint(1) not null default '1',
+  "verified" tinyint(1) not null default '0',
+  "source" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "payroll_frontier_municipalities_tenant_id_istat_code_unique" on "payroll_frontier_municipalities"(
+  "tenant_id",
+  "istat_code"
+);
+CREATE INDEX "payroll_frontier_municipalities_istat_code_index" on "payroll_frontier_municipalities"(
+  "istat_code"
+);
+CREATE TABLE "payroll_frontier_work_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "employee_id" varchar not null,
+  "work_date" date not null,
+  "location" varchar not null,
+  "day_fraction" numeric not null default '1',
+  "source" varchar not null default 'manual',
+  "note" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("employee_id") references "hr_employees"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "payroll_frontier_work_logs_employee_id_work_date_unique" on "payroll_frontier_work_logs"(
+  "employee_id",
+  "work_date"
+);
+CREATE INDEX "payroll_frontier_work_logs_tenant_id_work_date_index" on "payroll_frontier_work_logs"(
+  "tenant_id",
+  "work_date"
+);
+CREATE TABLE "payroll_frontier_tax_statements"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "employee_id" varchar not null,
+  "year" integer not null,
+  "regime" varchar not null,
+  "exchange_rate" numeric not null,
+  "gross_eur" numeric not null default '0',
+  "taxable_base_eur" numeric not null default '0',
+  "swiss_tax_paid_eur" numeric not null default '0',
+  "credit_art165_eur" numeric not null default '0',
+  "residual_irpef_eur" numeric not null default '0',
+  "figures" text not null,
+  "generated_at" datetime not null,
+  "generated_by" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("employee_id") references "hr_employees"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "payroll_frontier_tax_statements_employee_id_year_unique" on "payroll_frontier_tax_statements"(
+  "employee_id",
+  "year"
+);
+CREATE INDEX "payroll_frontier_tax_statements_tenant_id_year_index" on "payroll_frontier_tax_statements"(
+  "tenant_id",
+  "year"
+);
+CREATE TABLE "fxh_market_rates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "rate_date" date not null,
+  "base_currency" varchar not null,
+  "quote_currency" varchar not null,
+  "tenor_days" integer not null default '0',
+  "rate" numeric not null,
+  "swap_points" numeric not null default '0',
+  "source" varchar not null,
+  "is_manual" tinyint(1) not null default '0',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhrate_pair_idx" on "fxh_market_rates"(
+  "tenant_id",
+  "base_currency",
+  "quote_currency",
+  "rate_date"
+);
+CREATE INDEX "fxhrate_date_idx" on "fxh_market_rates"(
+  "rate_date",
+  "tenor_days"
+);
+CREATE TABLE "fxh_estv_safe_harbour_rates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "fiscal_year" integer not null,
+  "currency" varchar not null,
+  "direction" varchar not null,
+  "category" varchar not null default 'operational',
+  "min_lending_rate" numeric,
+  "max_borrowing_rate" numeric,
+  "circular_reference" varchar,
+  "notes" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "fxhestv_rate_uq" on "fxh_estv_safe_harbour_rates"(
+  "tenant_id",
+  "fiscal_year",
+  "currency",
+  "direction",
+  "category"
+);
+CREATE TABLE "fxh_derivative_contracts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "contract_code" varchar not null,
+  "bank_counterparty_id" varchar,
+  "bank_counterparty_name" varchar,
+  "instrument_type" varchar not null,
+  "hedge_purpose" varchar not null,
+  "buy_currency" varchar not null,
+  "sell_currency" varchar not null,
+  "notional_amount" numeric not null,
+  "forward_strike_rate" numeric not null,
+  "spot_rate_at_inception" numeric,
+  "swap_points" numeric not null default '0',
+  "option_cap_rate" numeric,
+  "option_floor_rate" numeric,
+  "trade_date" date not null,
+  "value_date" date not null,
+  "maturity_date" date not null,
+  "status" varchar not null default 'draft',
+  "jurisdiction" varchar not null,
+  "reporting_currency" varchar not null,
+  "hedged_item_description" varchar,
+  "hedge_documentation" text,
+  "allocated_notional" numeric not null default '0',
+  "settled_notional" numeric not null default '0',
+  "mark_to_market_fair_value" numeric not null default '0',
+  "carrying_amount" numeric not null default '0',
+  "last_mtm_valuation_date" date,
+  "effective_portion_mtm" numeric not null default '0',
+  "ineffective_portion_mtm" numeric not null default '0',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("company_id") references "companies"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "fxhctr_code_uq" on "fxh_derivative_contracts"(
+  "tenant_id",
+  "contract_code"
+);
+CREATE INDEX "fxhctr_status_idx" on "fxh_derivative_contracts"(
+  "tenant_id",
+  "status",
+  "maturity_date"
+);
+CREATE TABLE "fxh_contract_allocations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_id" varchar not null,
+  "item_type" varchar not null,
+  "item_id" varchar not null,
+  "item_reference" varchar,
+  "item_currency" varchar not null,
+  "item_due_date" date,
+  "allocated_amount" numeric not null,
+  "allocated_notional" numeric not null,
+  "locked_rate" numeric not null,
+  "status" varchar not null default 'open',
+  "settled_amount" numeric not null default '0',
+  "settlement_date" date,
+  "settlement_spot_rate" numeric,
+  "hedged_value_reporting" numeric,
+  "unhedged_value_reporting" numeric,
+  "realized_result" numeric,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("contract_id") references "fxh_derivative_contracts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhalloc_contract_idx" on "fxh_contract_allocations"(
+  "contract_id",
+  "status"
+);
+CREATE INDEX "fxhalloc_item_idx" on "fxh_contract_allocations"(
+  "tenant_id",
+  "item_type",
+  "item_id"
+);
+CREATE TABLE "fxh_valuations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_id" varchar not null,
+  "valuation_date" date not null,
+  "spot_rate" numeric not null,
+  "forward_rate" numeric not null,
+  "discount_factor" numeric not null,
+  "fair_value_sell_currency" numeric not null,
+  "fair_value" numeric not null,
+  "carrying_amount" numeric not null,
+  "hypothetical_fair_value" numeric not null,
+  "effective_portion" numeric not null,
+  "ineffective_portion" numeric not null,
+  "offset_ratio" numeric,
+  "within_corridor" tinyint(1),
+  "market_observable" tinyint(1) not null default '1',
+  "hierarchy_level" varchar not null,
+  "reporting_currency" varchar not null,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("contract_id") references "fxh_derivative_contracts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhval_contract_idx" on "fxh_valuations"(
+  "tenant_id",
+  "contract_id",
+  "valuation_date"
+);
+CREATE TABLE "fxh_accounting_entries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "contract_id" varchar not null,
+  "allocation_id" varchar,
+  "valuation_id" varchar,
+  "event_type" varchar not null,
+  "entry_date" date not null,
+  "standard" varchar not null,
+  "jurisdiction" varchar not null,
+  "description" varchar not null,
+  "lines" text not null,
+  "total_amount" numeric not null default '0',
+  "status" varchar not null default 'proposed',
+  "journal_entry_id" varchar,
+  "posted_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("contract_id") references "fxh_derivative_contracts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhentry_contract_idx" on "fxh_accounting_entries"(
+  "tenant_id",
+  "contract_id",
+  "status"
+);
+CREATE TABLE "fxh_account_templates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "jurisdiction" varchar not null,
+  "role" varchar not null,
+  "statement_reference" varchar not null,
+  "suggested_code" varchar not null,
+  "label_key" varchar not null,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "fxhtpl_role_uq" on "fxh_account_templates"(
+  "jurisdiction",
+  "role"
+);
+CREATE INDEX "fxhtpl_tenant_idx" on "fxh_account_templates"(
+  "tenant_id",
+  "jurisdiction"
+);
+CREATE TABLE "fxh_account_mappings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "role" varchar not null,
+  "account_id" varchar not null,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("account_id") references "chart_of_accounts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "fxhmap_role_uq" on "fxh_account_mappings"(
+  "tenant_id",
+  "role"
+);
+CREATE TABLE "fxh_securities_holdings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "custody_bank_account_id" varchar,
+  "isin_code" varchar not null,
+  "security_name" varchar not null,
+  "issuer_name" varchar,
+  "currency" varchar not null,
+  "asset_class" varchar not null,
+  "quantity_nominal" numeric not null default '0',
+  "average_purchase_price" numeric not null default '0',
+  "current_market_price" numeric not null default '0',
+  "price_date" date,
+  "accrued_coupon_rateo" numeric not null default '0',
+  "coupon_rate" numeric,
+  "coupon_frequency" varchar not null default 'none',
+  "purchase_date" date,
+  "maturity_date" date,
+  "unrealized_pnl" numeric not null default '0',
+  "realized_pnl" numeric not null default '0',
+  "income_received" numeric not null default '0',
+  "status" varchar not null default 'open',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("company_id") references "companies"("id") on delete set null,
+  foreign key("custody_bank_account_id") references "bank_accounts"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "fxhsec_isin_idx" on "fxh_securities_holdings"(
+  "tenant_id",
+  "isin_code"
+);
+CREATE INDEX "fxhsec_class_idx" on "fxh_securities_holdings"(
+  "tenant_id",
+  "asset_class",
+  "status"
+);
+CREATE TABLE "fxh_securities_transactions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "holding_id" varchar not null,
+  "transaction_type" varchar not null,
+  "trade_date" date not null,
+  "quantity" numeric not null default '0',
+  "price" numeric not null default '0',
+  "gross_amount" numeric not null default '0',
+  "fees" numeric not null default '0',
+  "accrued_interest" numeric not null default '0',
+  "withholding_tax" numeric not null default '0',
+  "net_amount" numeric not null default '0',
+  "realized_pnl" numeric not null default '0',
+  "notes" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("holding_id") references "fxh_securities_holdings"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhsectx_holding_idx" on "fxh_securities_transactions"(
+  "tenant_id",
+  "holding_id",
+  "trade_date"
+);
+CREATE TABLE "fxh_cash_pools"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "group_holding_company_id" varchar not null,
+  "pool_code" varchar not null,
+  "pool_name" varchar not null,
+  "currency" varchar not null,
+  "header_master_account_id" varchar not null,
+  "pooling_type" varchar not null,
+  "target_balance_amount" numeric not null default '0',
+  "intercompany_lending_rate_rule" text not null,
+  "intercompany_borrowing_rate_rule" text not null,
+  "day_count_convention" varchar not null default 'act_360',
+  "quarter_liquidation_schedule" text,
+  "safe_harbour_enforcement" varchar not null default 'warn',
+  "status" varchar not null default 'draft',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("group_holding_company_id") references "companies"("id") on delete cascade,
+  foreign key("header_master_account_id") references "bank_accounts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "fxhpool_code_uq" on "fxh_cash_pools"(
+  "tenant_id",
+  "pool_code"
+);
+CREATE TABLE "fxh_cash_pool_participants"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pool_id" varchar not null,
+  "subsidiary_company_id" varchar not null,
+  "subsidiary_bank_account_id" varchar not null,
+  "intercompany_current_account_id" varchar,
+  "jurisdiction" varchar not null,
+  "target_floor" numeric,
+  "target_ceiling" numeric,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pool_id") references "fxh_cash_pools"("id") on delete cascade,
+  foreign key("subsidiary_company_id") references "companies"("id") on delete cascade,
+  foreign key("subsidiary_bank_account_id") references "bank_accounts"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "fxhpart_account_uq" on "fxh_cash_pool_participants"(
+  "pool_id",
+  "subsidiary_bank_account_id"
+);
+CREATE INDEX "fxhpart_pool_idx" on "fxh_cash_pool_participants"(
+  "tenant_id",
+  "pool_id"
+);
+CREATE TABLE "fxh_cash_pool_sweeps"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pool_id" varchar not null,
+  "participant_id" varchar not null,
+  "run_id" varchar not null,
+  "sweep_date" date not null,
+  "status" varchar not null,
+  "direction" varchar not null,
+  "is_virtual" tinyint(1) not null default '0',
+  "balance_before" numeric not null,
+  "transfer_amount" numeric not null,
+  "balance_after" numeric not null,
+  "applied_rate" numeric,
+  "safe_harbour_status" varchar not null default 'not_applicable',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pool_id") references "fxh_cash_pools"("id") on delete cascade,
+  foreign key("participant_id") references "fxh_cash_pool_participants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhsweep_pool_idx" on "fxh_cash_pool_sweeps"(
+  "tenant_id",
+  "pool_id",
+  "sweep_date"
+);
+CREATE INDEX "fxhsweep_run_idx" on "fxh_cash_pool_sweeps"("run_id");
+CREATE TABLE "fxh_cash_pool_scalar_entries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pool_id" varchar not null,
+  "participant_id" varchar not null,
+  "sweep_id" varchar,
+  "value_date" date not null,
+  "movement_amount" numeric not null,
+  "balance_after" numeric not null,
+  "entry_type" varchar not null default 'sweep',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pool_id") references "fxh_cash_pools"("id") on delete cascade,
+  foreign key("participant_id") references "fxh_cash_pool_participants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhscalar_part_idx" on "fxh_cash_pool_scalar_entries"(
+  "tenant_id",
+  "participant_id",
+  "value_date"
+);
+CREATE TABLE "fxh_cash_pool_liquidations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pool_id" varchar not null,
+  "fiscal_year" integer not null,
+  "quarter" integer not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "status" varchar not null,
+  "total_credit_interest" numeric not null default '0',
+  "total_debit_interest" numeric not null default '0',
+  "safe_harbour_breaches" integer not null default '0',
+  "journal_entry_id" varchar,
+  "posted_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pool_id") references "fxh_cash_pools"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhliq_period_idx" on "fxh_cash_pool_liquidations"(
+  "tenant_id",
+  "pool_id",
+  "fiscal_year",
+  "quarter"
+);
+CREATE TABLE "fxh_cash_pool_liquidation_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "liquidation_id" varchar not null,
+  "participant_id" varchar not null,
+  "creditor_numbers" numeric not null default '0',
+  "debtor_numbers" numeric not null default '0',
+  "credit_rate" numeric not null default '0',
+  "debit_rate" numeric not null default '0',
+  "credit_interest" numeric not null default '0',
+  "debit_interest" numeric not null default '0',
+  "net_interest" numeric not null default '0',
+  "withholding_tax_amount" numeric not null default '0',
+  "note_type" varchar not null,
+  "note_number" varchar not null,
+  "safe_harbour_status" varchar not null default 'not_applicable',
+  "safe_harbour_detail" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("liquidation_id") references "fxh_cash_pool_liquidations"("id") on delete cascade,
+  foreign key("participant_id") references "fxh_cash_pool_participants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhliqline_liq_idx" on "fxh_cash_pool_liquidation_lines"(
+  "tenant_id",
+  "liquidation_id"
+);
+CREATE TABLE "fxh_compliance_findings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "subject_type" varchar not null,
+  "subject_id" varchar not null,
+  "rule" varchar not null,
+  "status" varchar not null,
+  "applied_rate" numeric,
+  "reference_rate" numeric,
+  "delta" numeric,
+  "hidden_distribution_base" numeric not null default '0',
+  "withholding_tax_amount" numeric not null default '0',
+  "blocked" tinyint(1) not null default '0',
+  "detail" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fxhfind_subject_idx" on "fxh_compliance_findings"(
+  "tenant_id",
+  "subject_type",
+  "subject_id"
+);
+CREATE TABLE "grants_innovation_projects"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "code" varchar not null,
+  "title" varchar not null,
+  "project_type" varchar not null,
+  "cup_code" varchar,
+  "granting_authority" varchar not null,
+  "external_portal_ref" varchar,
+  "statutory_clause_template" text,
+  "start_date" date,
+  "end_date" date,
+  "currency" varchar not null default 'EUR',
+  "total_approved_budget" numeric not null default '0',
+  "approved_grant_amount" numeric not null default '0',
+  "cash_contribution_budget" numeric not null default '0',
+  "in_kind_contribution_budget" numeric not null default '0',
+  "double_dipping_strict_lock" tinyint(1) not null default '1',
+  "status" varchar not null default 'draft',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "grants_proj_code_unique" on "grants_innovation_projects"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "grants_proj_type_idx" on "grants_innovation_projects"(
+  "tenant_id",
+  "project_type",
+  "status"
+);
+CREATE INDEX "grants_innovation_projects_company_id_index" on "grants_innovation_projects"(
+  "company_id"
+);
+CREATE TABLE "grants_transition50_dossiers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "project_id" varchar not null,
+  "fixed_asset_id" varchar,
+  "iot_device_id" varchar,
+  "investment_amount" numeric not null default '0',
+  "pv_investment_amount" numeric not null default '0',
+  "energy_reduction_facility_pct" numeric,
+  "energy_reduction_process_pct" numeric,
+  "energy_savings_tep" numeric,
+  "energy_reduction_tier" varchar not null default 'none',
+  "pv_module_enea_registry_tier" varchar not null default 'none',
+  "pv_bonus_amount" numeric not null default '0',
+  "calculated_tax_credit_rate" numeric not null default '0',
+  "calculated_tax_credit_amount" numeric not null default '0',
+  "gse_ex_ante_protocol" varchar,
+  "gse_ex_ante_date" date,
+  "gse_ex_ante_status" varchar not null default 'not_submitted',
+  "interconnection_date" date,
+  "interconnection_verified" tinyint(1) not null default '0',
+  "gse_ex_post_protocol" varchar,
+  "gse_ex_post_date" date,
+  "gse_ex_post_status" varchar not null default 'not_submitted',
+  "auditor_certification_ref" varchar,
+  "auditor_certification_date" date,
+  "auditor_certified" tinyint(1) not null default '0',
+  "compliance_pillars_state" text,
+  "status" varchar not null default 'draft',
+  "closed_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "grants_dos_project_idx" on "grants_transition50_dossiers"(
+  "tenant_id",
+  "project_id"
+);
+CREATE INDEX "grants_transition50_dossiers_fixed_asset_id_index" on "grants_transition50_dossiers"(
+  "fixed_asset_id"
+);
+CREATE TABLE "grants_invoice_compliance_checks"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "project_id" varchar not null,
+  "dossier_id" varchar,
+  "purchase_order_id" varchar,
+  "inbound_invoice_id" varchar,
+  "invoice_number" varchar,
+  "supplier_name" varchar,
+  "expected_cup_code" varchar,
+  "expected_statutory_clause" text,
+  "cup_found" tinyint(1) not null default '0',
+  "clause_found" tinyint(1) not null default '0',
+  "xml_matched_fields" text,
+  "xml_snippet" text,
+  "compliance_status" varchar not null,
+  "regularization_document_type" varchar,
+  "regularization_notes" text,
+  "regularization_draft" text,
+  "resolved_at" datetime,
+  "resolved_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade,
+  foreign key("dossier_id") references "grants_transition50_dossiers"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "grants_inv_status_idx" on "grants_invoice_compliance_checks"(
+  "tenant_id",
+  "project_id",
+  "compliance_status"
+);
+CREATE INDEX "grants_invoice_compliance_checks_purchase_order_id_index" on "grants_invoice_compliance_checks"(
+  "purchase_order_id"
+);
+CREATE INDEX "grants_invoice_compliance_checks_inbound_invoice_id_index" on "grants_invoice_compliance_checks"(
+  "inbound_invoice_id"
+);
+CREATE TABLE "grants_rd_innosuisse_timesheets"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "project_id" varchar not null,
+  "employee_id" varchar not null,
+  "period_year" integer not null,
+  "period_month" integer not null,
+  "contribution_type" varchar not null,
+  "role_category" varchar,
+  "hours_logged" numeric not null,
+  "total_employee_worked_hours_month" numeric not null,
+  "actual_hourly_employer_cost" numeric not null default '0',
+  "cost_breakdown" text,
+  "innosuisse_max_hourly_cap" numeric,
+  "applied_hourly_rate" numeric not null default '0',
+  "total_eligible_cost" numeric not null default '0',
+  "double_dipping_verified" tinyint(1) not null default '0',
+  "researcher_signed_at" datetime,
+  "researcher_signature_hash" varchar,
+  "researcher_signed_by" varchar,
+  "pm_signed_at" datetime,
+  "pm_signature_hash" varchar,
+  "pm_signed_by" varchar,
+  "status" varchar not null default 'draft',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "grants_ts_employee_idx" on "grants_rd_innosuisse_timesheets"(
+  "tenant_id",
+  "employee_id",
+  "period_year",
+  "period_month"
+);
+CREATE INDEX "grants_ts_project_idx" on "grants_rd_innosuisse_timesheets"(
+  "tenant_id",
+  "project_id",
+  "period_year",
+  "period_month"
+);
+CREATE TABLE "grants_deferred_income_schedules_oic16"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "dossier_id" varchar not null,
+  "fixed_asset_id" varchar not null,
+  "fiscal_year" integer not null,
+  "asset_depreciation_rate_pct" numeric not null default '0',
+  "asset_depreciation_amount" numeric not null default '0',
+  "grant_revenue_recognized_amount" numeric not null default '0',
+  "remaining_deferred_income_balance" numeric not null default '0',
+  "journal_entry_id" varchar,
+  "is_posted" tinyint(1) not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("dossier_id") references "grants_transition50_dossiers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "grants_oic16_year_unique" on "grants_deferred_income_schedules_oic16"(
+  "dossier_id",
+  "fiscal_year"
+);
+CREATE INDEX "grants_deferred_income_schedules_oic16_fixed_asset_id_index" on "grants_deferred_income_schedules_oic16"(
+  "fixed_asset_id"
+);
+CREATE TABLE "grants_f24_credit_ceilings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "project_id" varchar not null,
+  "dossier_id" varchar,
+  "tax_code" varchar not null,
+  "installment_year" integer not null,
+  "installment_number" integer not null,
+  "total_installments" integer not null,
+  "allocated_quota_amount" numeric not null,
+  "utilized_amount" numeric not null default '0',
+  "available_balance" numeric not null,
+  "unlock_condition_met" tinyint(1) not null default '0',
+  "status" varchar not null default 'locked',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade,
+  foreign key("dossier_id") references "grants_transition50_dossiers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "grants_f24_quota_unique" on "grants_f24_credit_ceilings"(
+  "dossier_id",
+  "installment_number"
+);
+CREATE INDEX "grants_f24_status_idx" on "grants_f24_credit_ceilings"(
+  "tenant_id",
+  "project_id",
+  "status"
+);
+CREATE TABLE "grants_lookup_values"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "kind" varchar not null,
+  "code" varchar not null,
+  "jurisdiction" varchar,
+  "numeric_value" numeric,
+  "currency" varchar,
+  "label_key" varchar not null,
+  "text_value" text,
+  "sort_order" integer not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "grants_lookup_unique" on "grants_lookup_values"(
+  "tenant_id",
+  "kind",
+  "code"
+);
+CREATE TABLE "grants_milestones"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "project_id" varchar not null,
+  "code" varchar not null,
+  "title" varchar not null,
+  "due_date" date,
+  "cash_budget" numeric not null default '0',
+  "in_kind_budget" numeric not null default '0',
+  "status" varchar not null default 'planned',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "grants_ms_code_unique" on "grants_milestones"(
+  "project_id",
+  "code"
+);
+CREATE TABLE "grants_partner_payments"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "project_id" varchar not null,
+  "milestone_id" varchar,
+  "partner_code" varchar not null,
+  "invoice_ref" varchar,
+  "amount" numeric not null,
+  "paid_at" date,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade,
+  foreign key("milestone_id") references "grants_milestones"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "grants_pay_project_idx" on "grants_partner_payments"(
+  "tenant_id",
+  "project_id"
+);
+CREATE TABLE "grants_purchase_order_links"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "project_id" varchar not null,
+  "purchase_order_id" varchar not null,
+  "annotated_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "grants_po_link_unique" on "grants_purchase_order_links"(
+  "tenant_id",
+  "purchase_order_id"
+);
 CREATE TABLE "industrial_cost_centers"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -72715,6 +73617,40 @@ CREATE INDEX "allocation_override_logs_stock_item_id_index" on "allocation_overr
 CREATE INDEX "allocation_override_logs_selected_lot_id_index" on "allocation_override_logs"(
   "selected_lot_id"
 );
+CREATE TABLE "hr_payroll_reconciliations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "year" integer not null,
+  "month" integer not null,
+  "time_period_closing_id" varchar,
+  "status" varchar not null default 'active',
+  "blocking_count" integer not null default '0',
+  "warning_count" integer not null default '0',
+  "override_reason" text,
+  "locked_at" datetime,
+  "locked_by" varchar,
+  "totals" text,
+  "employees" text,
+  "anomalies" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "hr_payroll_recon_period_idx" on "hr_payroll_reconciliations"(
+  "tenant_id",
+  "year",
+  "month",
+  "status"
+);
+CREATE INDEX "hr_payroll_recon_closing_idx" on "hr_payroll_reconciliations"(
+  "tenant_id",
+  "time_period_closing_id"
+);
 CREATE INDEX "sp_doc_req_criticality_idx" on "sp_document_requirements"(
   "tenant_id",
   "criticality"
@@ -73409,6 +74345,35 @@ CREATE INDEX "sp_order_attachment_shares_tenant_id_attachment_id_index" on "sp_o
   "tenant_id",
   "attachment_id"
 );
+CREATE TABLE "hse_safety_appointments"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "employee_id" varchar not null,
+  "role" varchar not null,
+  "valid_from" date not null,
+  "valid_to" date,
+  "appointing_document_reference" varchar,
+  "document_id" varchar,
+  "notes" text,
+  "revoked_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "hse_safety_appointments_tenant_id_employee_id_role_index" on "hse_safety_appointments"(
+  "tenant_id",
+  "employee_id",
+  "role"
+);
+CREATE INDEX "hse_safety_appointments_tenant_id_valid_to_index" on "hse_safety_appointments"(
+  "tenant_id",
+  "valid_to"
+);
 CREATE TABLE "sp_asns"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -73545,6 +74510,225 @@ CREATE INDEX "sp_asn_logistic_unit_lines_tenant_id_logistic_unit_id_index" on "s
 CREATE INDEX "sp_asn_logistic_unit_lines_tenant_id_asn_line_id_index" on "sp_asn_logistic_unit_lines"(
   "tenant_id",
   "asn_line_id"
+);
+CREATE TABLE "hr_time_bank_entries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "user_id" varchar not null,
+  "entry_type" varchar not null,
+  "minutes" integer not null,
+  "effective_date" date not null,
+  "expires_on" date,
+  "source_key" varchar,
+  "capped_minutes" integer not null default '0',
+  "reason" text,
+  "actor_id" varchar,
+  "actor_name" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "hr_time_bank_entries_tenant_id_user_id_effective_date_index" on "hr_time_bank_entries"(
+  "tenant_id",
+  "user_id",
+  "effective_date"
+);
+CREATE INDEX "hr_time_bank_entries_tenant_id_user_id_source_key_index" on "hr_time_bank_entries"(
+  "tenant_id",
+  "user_id",
+  "source_key"
+);
+CREATE TABLE "lm_leave_approval_chains"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "name" varchar not null,
+  "leave_type" varchar not null,
+  "country" varchar,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "lm_chain_type_idx" on "lm_leave_approval_chains"(
+  "tenant_id",
+  "leave_type",
+  "is_active"
+);
+CREATE TABLE "lm_leave_approval_chain_steps"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "chain_id" varchar not null,
+  "step_order" integer not null,
+  "label" varchar,
+  "approver_kind" varchar not null,
+  "approver_role" varchar,
+  "approver_user_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("chain_id") references "lm_leave_approval_chains"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "lm_leave_approval_chain_steps_chain_id_step_order_index" on "lm_leave_approval_chain_steps"(
+  "chain_id",
+  "step_order"
+);
+CREATE TABLE "lm_leave_request_approval_steps"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "leave_request_id" varchar not null,
+  "step_order" integer not null,
+  "label" varchar,
+  "approver_kind" varchar not null,
+  "approver_role" varchar,
+  "approver_user_id" varchar,
+  "decision" varchar not null default 'pending',
+  "decided_by_user_id" varchar,
+  "on_behalf_of_user_id" varchar,
+  "comment" text,
+  "decided_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("leave_request_id") references "lm_leave_requests"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "lm_req_step_order_idx" on "lm_leave_request_approval_steps"(
+  "leave_request_id",
+  "step_order"
+);
+CREATE INDEX "lm_req_step_pending_idx" on "lm_leave_request_approval_steps"(
+  "tenant_id",
+  "decision",
+  "approver_user_id"
+);
+CREATE TABLE "lm_leave_approval_delegations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "delegator_user_id" varchar not null,
+  "delegate_user_id" varchar not null,
+  "valid_from" date not null,
+  "valid_to" date not null,
+  "reason" varchar,
+  "revoked_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "lm_delegation_active_idx" on "lm_leave_approval_delegations"(
+  "tenant_id",
+  "delegate_user_id",
+  "valid_from",
+  "valid_to"
+);
+CREATE INDEX "lm_leave_approval_delegations_tenant_id_delegator_user_id_index" on "lm_leave_approval_delegations"(
+  "tenant_id",
+  "delegator_user_id"
+);
+CREATE TABLE "hr_employee_emergency_contacts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "employee_id" varchar not null,
+  "name" varchar not null,
+  "relationship" varchar,
+  "phone" text,
+  "alternate_phone" text,
+  "email" varchar,
+  "priority" integer not null default '1',
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("employee_id") references "hr_employees"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "hr_emergency_contacts_idx" on "hr_employee_emergency_contacts"(
+  "tenant_id",
+  "employee_id",
+  "priority"
+);
+CREATE TABLE "hr_employee_residence_permits"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "employee_id" varchar not null,
+  "permit_type" varchar not null,
+  "permit_number" text,
+  "issued_on" date,
+  "expires_on" date,
+  "renewal_requested" tinyint(1) not null default '0',
+  "renewal_requested_on" date,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("employee_id") references "hr_employees"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "hr_employee_residence_permits_tenant_id_employee_id_index" on "hr_employee_residence_permits"(
+  "tenant_id",
+  "employee_id"
+);
+CREATE INDEX "hr_employee_residence_permits_tenant_id_expires_on_index" on "hr_employee_residence_permits"(
+  "tenant_id",
+  "expires_on"
+);
+CREATE INDEX "hr_employee_documents_version_group_id_index" on "hr_employee_documents"(
+  "version_group_id"
+);
+CREATE TABLE "hr_deadline_alerts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "subject_type" varchar not null,
+  "subject_id" varchar not null,
+  "threshold_days" integer not null,
+  "alert_date" date not null,
+  "recipients_count" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "hr_deadline_alert_unique" on "hr_deadline_alerts"(
+  "tenant_id",
+  "subject_type",
+  "subject_id",
+  "threshold_days",
+  "alert_date"
 );
 CREATE TABLE "sp_vendor_rating_profiles"(
   "id" varchar not null,
@@ -77134,831 +78318,345 @@ CREATE INDEX "tpc_swiss_installments_tenant_id_index" on "tpc_swiss_installments
   "tenant_id"
 );
 CREATE INDEX "tpc_tax_codes_tenant_id_index" on "tpc_tax_codes"("tenant_id");
-CREATE TABLE "rc_responsibility_centers"(
+CREATE TABLE "portfolio_stamp_rules"(
   "id" varchar not null,
   "tenant_id" varchar,
-  "parent_id" varchar,
   "company_id" varchar,
-  "analytical_cost_center_id" varchar,
-  "code" varchar not null,
-  "name" varchar not null,
-  "description" text,
-  "center_type" varchar not null,
-  "manager_user_id" varchar,
-  "manager_name" varchar,
-  "currency" varchar not null default 'CHF',
-  "invested_capital" numeric not null default '0',
-  "internal_transfer_pricing_rule" varchar not null default 'STANDARD_COST',
-  "internal_markup_pct" numeric not null default '0',
-  "is_active" tinyint(1) not null default '1',
+  "country" varchar not null,
+  "effect_type" varchar not null,
+  "rate_per_mille" numeric not null default '0',
+  "rounding_unit" numeric not null default '100',
+  "min_amount" numeric not null default '0',
   "valid_from" date,
   "valid_to" date,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("company_id") references "companies"("id") on delete set null,
-  foreign key("analytical_cost_center_id") references "analytical_cost_centers"("id") on delete set null,
-  foreign key("parent_id") references "rc_responsibility_centers"("id") on delete set null,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "rc_centers_code_uq" on "rc_responsibility_centers"(
-  "tenant_id",
-  "code"
-);
-CREATE INDEX "rc_centers_type_idx" on "rc_responsibility_centers"(
-  "tenant_id",
-  "center_type"
-);
-CREATE INDEX "rc_centers_parent_idx" on "rc_responsibility_centers"(
-  "tenant_id",
-  "parent_id"
-);
-CREATE TABLE "rc_internal_transfers"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "from_center_id" varchar not null,
-  "to_center_id" varchar not null,
-  "transfer_date" date not null,
-  "description" varchar not null,
-  "quantity" numeric not null default '1',
-  "unit_cost" numeric not null default '0',
-  "pricing_rule" varchar not null,
-  "markup_pct" numeric not null default '0',
-  "standard_cost_amount" numeric not null default '0',
-  "amount" numeric not null default '0',
-  "currency" varchar not null default 'CHF',
-  "reference" varchar,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("from_center_id") references "rc_responsibility_centers"("id") on delete restrict,
-  foreign key("to_center_id") references "rc_responsibility_centers"("id") on delete restrict,
-  primary key("id")
-);
-CREATE INDEX "rc_transfers_date_idx" on "rc_internal_transfers"(
-  "tenant_id",
-  "transfer_date"
-);
-CREATE INDEX "rc_transfers_from_idx" on "rc_internal_transfers"(
-  "from_center_id"
-);
-CREATE INDEX "rc_transfers_to_idx" on "rc_internal_transfers"("to_center_id");
-CREATE TABLE "tp_intercompany_agreements"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "group_id" varchar,
-  "provider_company_id" varchar,
-  "provider_tenant_id" varchar not null,
-  "recipient_company_id" varchar,
-  "recipient_tenant_id" varchar not null,
-  "recipient_contact_id" varchar,
-  "contract_code" varchar not null,
-  "title" varchar not null,
-  "service_category" varchar not null,
-  "tp_method" varchar not null default 'COST_PLUS',
-  "markup_percentage" numeric not null default '5',
-  "allocation_driver" varchar not null default 'HEADCOUNT',
-  "driver_certified_values" text,
-  "benefit_test_description" text,
-  "benefit_test_verified" tinyint(1) not null default '0',
-  "benefit_test_checklist" text,
-  "shared_cost_center_ids" text,
-  "classification_rules" text,
-  "currency" varchar not null default 'CHF',
-  "vat_rate" numeric not null default '0',
-  "jurisdiction_axis" varchar not null default 'CH_IT',
-  "effective_from" date not null,
-  "effective_to" date,
-  "status" varchar not null default 'DRAFT',
-  "contract_attachment_path" varchar,
-  "notes" text,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("group_id") references "gl_consolidation_groups"("id") on delete set null,
-  foreign key("provider_company_id") references "companies"("id") on delete set null,
-  foreign key("provider_tenant_id") references "tenants"("id") on delete restrict,
-  foreign key("recipient_company_id") references "companies"("id") on delete set null,
-  foreign key("recipient_tenant_id") references "tenants"("id") on delete restrict,
-  foreign key("recipient_contact_id") references "contacts"("id") on delete set null,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "tp_agreements_code_uq" on "tp_intercompany_agreements"(
-  "tenant_id",
-  "contract_code"
-);
-CREATE INDEX "tp_agreements_status_idx" on "tp_intercompany_agreements"(
-  "tenant_id",
-  "status"
-);
-CREATE INDEX "tp_agreements_recipient_idx" on "tp_intercompany_agreements"(
-  "tenant_id",
-  "recipient_tenant_id"
-);
-CREATE TABLE "tp_benchmark_corridors"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "service_category" varchar not null,
-  "tp_method" varchar not null,
-  "profit_level_indicator" varchar not null,
-  "fiscal_year" integer not null,
-  "jurisdiction_axis" varchar not null default 'CH_IT',
-  "study_reference" varchar not null,
-  "sample_size" integer not null default '0',
-  "min_value" numeric not null,
-  "q1_value" numeric not null,
-  "median_value" numeric not null,
-  "q3_value" numeric not null,
-  "max_value" numeric not null,
-  "notes" text,
   "is_active" tinyint(1) not null default '1',
+  "legal_reference" varchar,
   "created_by" varchar,
   "updated_by" varchar,
-  "deleted_by" varchar,
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE INDEX "tp_corridors_lookup_idx" on "tp_benchmark_corridors"(
+CREATE INDEX "pfsr_lookup_idx" on "portfolio_stamp_rules"(
   "tenant_id",
-  "fiscal_year",
-  "service_category"
+  "country",
+  "effect_type"
 );
-CREATE TABLE "tp_allocation_runs"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "group_id" varchar,
-  "provider_company_id" varchar,
-  "provider_tenant_id" varchar not null,
-  "run_code" varchar not null,
-  "period_start" date not null,
-  "period_end" date not null,
-  "fiscal_year" integer not null,
-  "period_kind" varchar not null default 'MONTHLY',
-  "run_type" varchar not null default 'REGULAR',
-  "status" varchar not null default 'DRAFT',
-  "agreement_ids" text not null,
-  "total_raw_costs" numeric not null default '0',
-  "excluded_shareholder_costs" numeric not null default '0',
-  "passthrough_costs" numeric not null default '0',
-  "eligible_cost_base" numeric not null default '0',
-  "applied_markup_amount" numeric not null default '0',
-  "total_recharge_amount" numeric not null default '0',
-  "currency" varchar not null default 'CHF',
-  "exchange_rate" numeric not null default '1',
-  "notes" text,
-  "reversal_reason" text,
-  "approved_by" varchar,
-  "approved_at" datetime,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("group_id") references "gl_consolidation_groups"("id") on delete set null,
-  foreign key("provider_company_id") references "companies"("id") on delete set null,
-  foreign key("provider_tenant_id") references "tenants"("id") on delete restrict,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "tp_runs_code_uq" on "tp_allocation_runs"(
-  "tenant_id",
-  "run_code"
-);
-CREATE INDEX "tp_runs_status_idx" on "tp_allocation_runs"(
-  "tenant_id",
-  "status"
-);
-CREATE INDEX "tp_runs_year_idx" on "tp_allocation_runs"(
-  "tenant_id",
-  "fiscal_year"
-);
-CREATE TABLE "tp_allocation_run_lines"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "run_id" varchar not null,
-  "agreement_id" varchar not null,
-  "recipient_tenant_id" varchar not null,
-  "recipient_company_id" varchar,
-  "cost_classification" varchar not null,
-  "original_classification" varchar,
-  "override_note" text,
-  "raw_amount" numeric not null default '0',
-  "driver_share_pct" numeric not null default '0',
-  "allocated_base_amount" numeric not null default '0',
-  "markup_pct" numeric not null default '0',
-  "markup_amount" numeric not null default '0',
-  "total_line_amount" numeric not null default '0',
-  "source_reference_type" varchar,
-  "source_reference_id" varchar,
-  "source_description" varchar,
-  "account_code" varchar,
-  "cost_center_id" varchar,
-  "posting_date" date,
-  "benefit_test_evidence" text,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("run_id") references "tp_allocation_runs"("id") on delete cascade,
-  foreign key("agreement_id") references "tp_intercompany_agreements"("id") on delete restrict,
-  foreign key("recipient_tenant_id") references "tenants"("id") on delete restrict,
-  foreign key("recipient_company_id") references "companies"("id") on delete set null,
-  primary key("id")
-);
-CREATE INDEX "tp_lines_run_idx" on "tp_allocation_run_lines"(
-  "run_id",
-  "agreement_id"
-);
-CREATE INDEX "tp_lines_source_idx" on "tp_allocation_run_lines"(
-  "tenant_id",
-  "source_reference_type",
-  "source_reference_id"
-);
-CREATE TABLE "tp_run_invoices"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "run_id" varchar not null,
-  "agreement_id" varchar not null,
-  "recipient_tenant_id" varchar not null,
-  "active_invoice_id" varchar,
-  "active_invoice_number" varchar,
-  "passive_invoice_id" varchar,
-  "transaction_link_id" varchar,
-  "credit_note_id" varchar,
-  "status" varchar not null default 'PENDING',
-  "net_amount" numeric not null default '0',
-  "currency" varchar not null default 'CHF',
-  "error_message" text,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("run_id") references "tp_allocation_runs"("id") on delete cascade,
-  foreign key("agreement_id") references "tp_intercompany_agreements"("id") on delete restrict,
-  foreign key("recipient_tenant_id") references "tenants"("id") on delete restrict,
-  primary key("id")
-);
-CREATE INDEX "tp_run_invoices_run_idx" on "tp_run_invoices"(
-  "run_id",
-  "agreement_id"
-);
-CREATE TABLE "tp_country_file_dossiers"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "run_id" varchar,
-  "fiscal_year" integer not null,
-  "scope" varchar not null default 'RUN',
-  "status" varchar not null default 'GENERATED',
-  "it_country_file" text not null,
-  "ch_estv_dossier" text not null,
-  "cost_base_reconciliation" text not null,
-  "benefit_test_evidence" text,
-  "checksum" varchar not null,
-  "generated_at" datetime not null,
-  "verified_by" varchar,
-  "verified_at" datetime,
-  "verification_note" text,
-  "locked_at" datetime,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("run_id") references "tp_allocation_runs"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "tp_dossiers_year_idx" on "tp_country_file_dossiers"(
-  "tenant_id",
-  "fiscal_year"
-);
-CREATE INDEX "tp_dossiers_run_idx" on "tp_country_file_dossiers"("run_id");
-CREATE TABLE "fxh_market_rates"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "rate_date" date not null,
-  "base_currency" varchar not null,
-  "quote_currency" varchar not null,
-  "tenor_days" integer not null default '0',
-  "rate" numeric not null,
-  "swap_points" numeric not null default '0',
-  "source" varchar not null,
-  "is_manual" tinyint(1) not null default '0',
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "fxhrate_pair_idx" on "fxh_market_rates"(
-  "tenant_id",
-  "base_currency",
-  "quote_currency",
-  "rate_date"
-);
-CREATE INDEX "fxhrate_date_idx" on "fxh_market_rates"(
-  "rate_date",
-  "tenor_days"
-);
-CREATE TABLE "fxh_estv_safe_harbour_rates"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "fiscal_year" integer not null,
-  "currency" varchar not null,
-  "direction" varchar not null,
-  "category" varchar not null default 'operational',
-  "min_lending_rate" numeric,
-  "max_borrowing_rate" numeric,
-  "circular_reference" varchar,
-  "notes" varchar,
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "fxhestv_rate_uq" on "fxh_estv_safe_harbour_rates"(
-  "tenant_id",
-  "fiscal_year",
-  "currency",
-  "direction",
-  "category"
-);
-CREATE TABLE "fxh_derivative_contracts"(
+CREATE TABLE "portfolio_account_defaults"(
   "id" varchar not null,
   "tenant_id" varchar,
   "company_id" varchar,
-  "contract_code" varchar not null,
-  "bank_counterparty_id" varchar,
-  "bank_counterparty_name" varchar,
-  "instrument_type" varchar not null,
-  "hedge_purpose" varchar not null,
-  "buy_currency" varchar not null,
-  "sell_currency" varchar not null,
-  "notional_amount" numeric not null,
-  "forward_strike_rate" numeric not null,
-  "spot_rate_at_inception" numeric,
-  "swap_points" numeric not null default '0',
-  "option_cap_rate" numeric,
-  "option_floor_rate" numeric,
-  "trade_date" date not null,
-  "value_date" date not null,
-  "maturity_date" date not null,
-  "status" varchar not null default 'draft',
-  "jurisdiction" varchar not null,
-  "reporting_currency" varchar not null,
-  "hedged_item_description" varchar,
-  "hedge_documentation" text,
-  "allocated_notional" numeric not null default '0',
-  "settled_notional" numeric not null default '0',
-  "mark_to_market_fair_value" numeric not null default '0',
-  "carrying_amount" numeric not null default '0',
-  "last_mtm_valuation_date" date,
-  "effective_portion_mtm" numeric not null default '0',
-  "ineffective_portion_mtm" numeric not null default '0',
+  "role" varchar not null,
+  "account_code" varchar not null,
+  "account_name" varchar not null,
+  "account_type" varchar not null,
+  "normal_balance" varchar not null,
+  "is_active" tinyint(1) not null default '1',
   "created_by" varchar,
+  "updated_by" varchar,
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("company_id") references "companies"("id") on delete set null,
   primary key("id")
 );
-CREATE UNIQUE INDEX "fxhctr_code_uq" on "fxh_derivative_contracts"(
+CREATE UNIQUE INDEX "pfad_role_uq" on "portfolio_account_defaults"(
   "tenant_id",
-  "contract_code"
+  "role"
 );
-CREATE INDEX "fxhctr_status_idx" on "fxh_derivative_contracts"(
-  "tenant_id",
-  "status",
-  "maturity_date"
-);
-CREATE TABLE "fxh_contract_allocations"(
+CREATE TABLE "bill_discount_lists"(
   "id" varchar not null,
   "tenant_id" varchar,
-  "contract_id" varchar not null,
-  "item_type" varchar not null,
-  "item_id" varchar not null,
-  "item_reference" varchar,
-  "item_currency" varchar not null,
-  "item_due_date" date,
-  "allocated_amount" numeric not null,
-  "allocated_notional" numeric not null,
-  "locked_rate" numeric not null,
-  "status" varchar not null default 'open',
-  "settled_amount" numeric not null default '0',
-  "settlement_date" date,
-  "settlement_spot_rate" numeric,
-  "hedged_value_reporting" numeric,
-  "unhedged_value_reporting" numeric,
-  "realized_result" numeric,
+  "company_id" varchar,
+  "company_bank_account_id" varchar not null,
+  "batch_number" integer not null,
+  "list_number" varchar not null,
+  "list_type" varchar not null,
+  "status" varchar not null default 'BOZZA',
+  "presentation_date" date not null,
+  "value_date" date,
+  "currency" varchar not null default 'EUR',
+  "effects_count" integer not null default '0',
+  "total_nominal_amount" numeric not null default '0',
+  "advance_percentage" numeric not null default '100',
+  "discount_rate_percentage" numeric not null default '0',
+  "value_days" integer not null default '0',
+  "average_bank_days" numeric not null default '0',
+  "commission_percentage" numeric not null default '0',
+  "commission_fixed_per_effect" numeric not null default '0',
+  "discount_interest_amount" numeric not null default '0',
+  "collection_commission_amount" numeric not null default '0',
+  "bank_exposure_amount" numeric not null default '0',
+  "net_proceeds_amount" numeric not null default '0',
+  "credited_at" date,
+  "closed_at" date,
+  "presentation_journal_entry_id" varchar,
+  "settlement_journal_entry_id" varchar,
+  "notes" text,
   "created_by" varchar,
+  "updated_by" varchar,
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("contract_id") references "fxh_derivative_contracts"("id") on delete cascade,
+  foreign key("company_bank_account_id") references "bank_accounts"("id") on delete restrict,
   primary key("id")
 );
-CREATE INDEX "fxhalloc_contract_idx" on "fxh_contract_allocations"(
-  "contract_id",
+CREATE UNIQUE INDEX "bdl_batch_uq" on "bill_discount_lists"(
+  "tenant_id",
+  "batch_number"
+);
+CREATE INDEX "bdl_type_idx" on "bill_discount_lists"(
+  "tenant_id",
+  "list_type",
   "status"
 );
-CREATE INDEX "fxhalloc_item_idx" on "fxh_contract_allocations"(
+CREATE INDEX "bdl_bank_idx" on "bill_discount_lists"(
   "tenant_id",
-  "item_type",
-  "item_id"
+  "company_bank_account_id"
 );
-CREATE TABLE "fxh_valuations"(
+CREATE TABLE "portfolio_effects"(
   "id" varchar not null,
   "tenant_id" varchar,
-  "contract_id" varchar not null,
-  "valuation_date" date not null,
-  "spot_rate" numeric not null,
-  "forward_rate" numeric not null,
-  "discount_factor" numeric not null,
-  "fair_value_sell_currency" numeric not null,
-  "fair_value" numeric not null,
-  "carrying_amount" numeric not null,
-  "hypothetical_fair_value" numeric not null,
-  "effective_portion" numeric not null,
-  "ineffective_portion" numeric not null,
-  "offset_ratio" numeric,
-  "within_corridor" tinyint(1),
-  "market_observable" tinyint(1) not null default '1',
-  "hierarchy_level" varchar not null,
-  "reporting_currency" varchar not null,
+  "company_id" varchar,
+  "protocol_number" varchar not null,
+  "effect_type" varchar not null,
+  "direction" varchar not null,
+  "status" varchar not null default 'IN_PORTAFOGLIO',
+  "effect_number" varchar not null,
+  "issue_date" date not null,
+  "due_date" date not null,
+  "amount" numeric not null,
+  "currency" varchar not null default 'EUR',
+  "payment_place" varchar,
+  "domicile_bank_name" varchar,
+  "abi" varchar,
+  "cab" varchar,
+  "iban" varchar,
+  "swiss_iid" varchar,
+  "bic" varchar,
+  "customer_id" varchar,
+  "supplier_id" varchar,
+  "drawer_name" varchar,
+  "drawee_name" varchar,
+  "payee_name" varchar,
+  "stamp_rate_per_mille" numeric not null default '0',
+  "stamp_duty_expected" numeric not null default '0',
+  "stamp_duty_declared" numeric,
+  "stamp_duty_status" varchar not null default 'NON_DOVUTO',
+  "value_days" integer not null default '0',
+  "renewed_from_effect_id" varchar,
+  "renewal_interest_amount" numeric not null default '0',
+  "current_list_id" varchar,
+  "endorsed_to_supplier_id" varchar,
+  "endorsed_at" date,
+  "bank_account_id" varchar,
+  "settled_at" date,
+  "registration_journal_entry_id" varchar,
+  "notes" text,
   "created_by" varchar,
+  "updated_by" varchar,
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("contract_id") references "fxh_derivative_contracts"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  foreign key("supplier_id") references "contacts"("id") on delete set null,
+  foreign key("current_list_id") references "bill_discount_lists"("id") on delete set null,
+  foreign key("endorsed_to_supplier_id") references "contacts"("id") on delete set null,
+  foreign key("bank_account_id") references "bank_accounts"("id") on delete set null,
   primary key("id")
 );
-CREATE INDEX "fxhval_contract_idx" on "fxh_valuations"(
+CREATE UNIQUE INDEX "pfe_protocol_uq" on "portfolio_effects"(
   "tenant_id",
-  "contract_id",
-  "valuation_date"
+  "protocol_number"
 );
-CREATE TABLE "fxh_accounting_entries"(
+CREATE INDEX "pfe_status_idx" on "portfolio_effects"("tenant_id", "status");
+CREATE INDEX "pfe_due_idx" on "portfolio_effects"("tenant_id", "due_date");
+CREATE INDEX "pfe_customer_idx" on "portfolio_effects"(
+  "tenant_id",
+  "customer_id"
+);
+CREATE INDEX "pfe_number_idx" on "portfolio_effects"(
+  "tenant_id",
+  "effect_type",
+  "effect_number"
+);
+CREATE INDEX "pfe_renewed_idx" on "portfolio_effects"(
+  "renewed_from_effect_id"
+);
+CREATE TABLE "bill_discount_list_items"(
   "id" varchar not null,
   "tenant_id" varchar,
-  "contract_id" varchar not null,
-  "allocation_id" varchar,
-  "valuation_id" varchar,
+  "company_id" varchar,
+  "bill_discount_list_id" varchar not null,
+  "portfolio_effect_id" varchar not null,
+  "due_date" date not null,
+  "nominal_amount" numeric not null,
+  "exposure_amount" numeric not null default '0',
+  "bank_days" integer not null default '0',
+  "interest_amount" numeric not null default '0',
+  "commission_amount" numeric not null default '0',
+  "net_amount" numeric not null default '0',
+  "status" varchar not null default 'OPEN',
+  "released_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("bill_discount_list_id") references "bill_discount_lists"("id") on delete cascade,
+  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete restrict,
+  primary key("id")
+);
+CREATE INDEX "bdli_list_idx" on "bill_discount_list_items"(
+  "tenant_id",
+  "bill_discount_list_id"
+);
+CREATE INDEX "bdli_effect_idx" on "bill_discount_list_items"(
+  "tenant_id",
+  "portfolio_effect_id"
+);
+CREATE TABLE "portfolio_effect_allocations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "portfolio_effect_id" varchar not null,
+  "kind" varchar not null,
+  "invoice_installment_id" varchar,
+  "invoice_id" varchar,
+  "ap_open_item_id" varchar,
+  "supplier_payment_id" varchar,
+  "amount" numeric not null,
+  "reversed_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete cascade,
+  foreign key("invoice_installment_id") references "invoice_installments"("id") on delete set null,
+  foreign key("invoice_id") references "invoices"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "pfea_effect_idx" on "portfolio_effect_allocations"(
+  "tenant_id",
+  "portfolio_effect_id"
+);
+CREATE INDEX "pfea_installment_idx" on "portfolio_effect_allocations"(
+  "tenant_id",
+  "invoice_installment_id"
+);
+CREATE INDEX "pfea_ap_idx" on "portfolio_effect_allocations"(
+  "tenant_id",
+  "ap_open_item_id"
+);
+CREATE TABLE "portfolio_effect_attachments"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "portfolio_effect_id" varchar not null,
+  "side" varchar not null,
+  "storage_path" varchar not null,
+  "original_name" varchar not null,
+  "mime_type" varchar not null,
+  "size_bytes" integer not null,
+  "sha256" varchar not null,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "pfeat_effect_idx" on "portfolio_effect_attachments"(
+  "tenant_id",
+  "portfolio_effect_id",
+  "side"
+);
+CREATE TABLE "protest_dossiers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "case_number" varchar not null,
+  "portfolio_effect_id" varchar not null,
+  "customer_id" varchar,
+  "kind" varchar not null,
+  "reason_code" varchar,
+  "reason" text,
+  "event_date" date not null,
+  "notary_name" varchar,
+  "nominal_amount" numeric not null,
+  "bank_fees_amount" numeric not null default '0',
+  "protest_fees_amount" numeric not null default '0',
+  "default_interest_amount" numeric not null default '0',
+  "total_recharged_amount" numeric not null default '0',
+  "fees_vat_exempt" tinyint(1) not null default '1',
+  "credit_block_applied" tinyint(1) not null default '0',
+  "recovery_status" varchar not null default 'APERTO',
+  "journal_entry_id" varchar,
+  "reopened_installment_ids" text,
+  "penalty_debit_note_id" varchar,
+  "previous_status" varchar,
+  "closed_at" date,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete restrict,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "prd_case_uq" on "protest_dossiers"(
+  "tenant_id",
+  "case_number"
+);
+CREATE INDEX "prd_recovery_idx" on "protest_dossiers"(
+  "tenant_id",
+  "recovery_status"
+);
+CREATE INDEX "prd_effect_idx" on "protest_dossiers"(
+  "tenant_id",
+  "portfolio_effect_id"
+);
+CREATE TABLE "effect_lifecycle_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "company_id" varchar,
+  "portfolio_effect_id" varchar not null,
   "event_type" varchar not null,
-  "entry_date" date not null,
-  "standard" varchar not null,
-  "jurisdiction" varchar not null,
-  "description" varchar not null,
-  "lines" text not null,
-  "total_amount" numeric not null default '0',
-  "status" varchar not null default 'proposed',
-  "journal_entry_id" varchar,
-  "posted_at" datetime,
+  "from_status" varchar,
+  "to_status" varchar not null,
+  "amount" numeric,
+  "financials" text,
+  "prima_nota_id" varchar,
+  "bill_discount_list_id" varchar,
+  "protest_dossier_id" varchar,
+  "user_id" varchar,
+  "occurred_at" datetime not null,
+  "notes" text,
   "created_by" varchar,
+  "updated_by" varchar,
   "created_at" datetime,
   "updated_at" datetime,
   "deleted_at" datetime,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("contract_id") references "fxh_derivative_contracts"("id") on delete cascade,
+  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete cascade,
   primary key("id")
 );
-CREATE INDEX "fxhentry_contract_idx" on "fxh_accounting_entries"(
+CREATE INDEX "efle_effect_idx" on "effect_lifecycle_events"(
   "tenant_id",
-  "contract_id",
-  "status"
-);
-CREATE TABLE "fxh_account_templates"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "jurisdiction" varchar not null,
-  "role" varchar not null,
-  "statement_reference" varchar not null,
-  "suggested_code" varchar not null,
-  "label_key" varchar not null,
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "fxhtpl_role_uq" on "fxh_account_templates"(
-  "jurisdiction",
-  "role"
-);
-CREATE INDEX "fxhtpl_tenant_idx" on "fxh_account_templates"(
-  "tenant_id",
-  "jurisdiction"
-);
-CREATE TABLE "fxh_account_mappings"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "role" varchar not null,
-  "account_id" varchar not null,
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("account_id") references "chart_of_accounts"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "fxhmap_role_uq" on "fxh_account_mappings"(
-  "tenant_id",
-  "role"
-);
-CREATE TABLE "fxh_securities_holdings"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "company_id" varchar,
-  "custody_bank_account_id" varchar,
-  "isin_code" varchar not null,
-  "security_name" varchar not null,
-  "issuer_name" varchar,
-  "currency" varchar not null,
-  "asset_class" varchar not null,
-  "quantity_nominal" numeric not null default '0',
-  "average_purchase_price" numeric not null default '0',
-  "current_market_price" numeric not null default '0',
-  "price_date" date,
-  "accrued_coupon_rateo" numeric not null default '0',
-  "coupon_rate" numeric,
-  "coupon_frequency" varchar not null default 'none',
-  "purchase_date" date,
-  "maturity_date" date,
-  "unrealized_pnl" numeric not null default '0',
-  "realized_pnl" numeric not null default '0',
-  "income_received" numeric not null default '0',
-  "status" varchar not null default 'open',
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("company_id") references "companies"("id") on delete set null,
-  foreign key("custody_bank_account_id") references "bank_accounts"("id") on delete set null,
-  primary key("id")
-);
-CREATE INDEX "fxhsec_isin_idx" on "fxh_securities_holdings"(
-  "tenant_id",
-  "isin_code"
-);
-CREATE INDEX "fxhsec_class_idx" on "fxh_securities_holdings"(
-  "tenant_id",
-  "asset_class",
-  "status"
-);
-CREATE TABLE "fxh_securities_transactions"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "holding_id" varchar not null,
-  "transaction_type" varchar not null,
-  "trade_date" date not null,
-  "quantity" numeric not null default '0',
-  "price" numeric not null default '0',
-  "gross_amount" numeric not null default '0',
-  "fees" numeric not null default '0',
-  "accrued_interest" numeric not null default '0',
-  "withholding_tax" numeric not null default '0',
-  "net_amount" numeric not null default '0',
-  "realized_pnl" numeric not null default '0',
-  "notes" varchar,
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("holding_id") references "fxh_securities_holdings"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "fxhsectx_holding_idx" on "fxh_securities_transactions"(
-  "tenant_id",
-  "holding_id",
-  "trade_date"
-);
-CREATE TABLE "fxh_cash_pools"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "group_holding_company_id" varchar not null,
-  "pool_code" varchar not null,
-  "pool_name" varchar not null,
-  "currency" varchar not null,
-  "header_master_account_id" varchar not null,
-  "pooling_type" varchar not null,
-  "target_balance_amount" numeric not null default '0',
-  "intercompany_lending_rate_rule" text not null,
-  "intercompany_borrowing_rate_rule" text not null,
-  "day_count_convention" varchar not null default 'act_360',
-  "quarter_liquidation_schedule" text,
-  "safe_harbour_enforcement" varchar not null default 'warn',
-  "status" varchar not null default 'draft',
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("group_holding_company_id") references "companies"("id") on delete cascade,
-  foreign key("header_master_account_id") references "bank_accounts"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "fxhpool_code_uq" on "fxh_cash_pools"(
-  "tenant_id",
-  "pool_code"
-);
-CREATE TABLE "fxh_cash_pool_participants"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "pool_id" varchar not null,
-  "subsidiary_company_id" varchar not null,
-  "subsidiary_bank_account_id" varchar not null,
-  "intercompany_current_account_id" varchar,
-  "jurisdiction" varchar not null,
-  "target_floor" numeric,
-  "target_ceiling" numeric,
-  "is_active" tinyint(1) not null default '1',
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("pool_id") references "fxh_cash_pools"("id") on delete cascade,
-  foreign key("subsidiary_company_id") references "companies"("id") on delete cascade,
-  foreign key("subsidiary_bank_account_id") references "bank_accounts"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "fxhpart_account_uq" on "fxh_cash_pool_participants"(
-  "pool_id",
-  "subsidiary_bank_account_id"
-);
-CREATE INDEX "fxhpart_pool_idx" on "fxh_cash_pool_participants"(
-  "tenant_id",
-  "pool_id"
-);
-CREATE TABLE "fxh_cash_pool_sweeps"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "pool_id" varchar not null,
-  "participant_id" varchar not null,
-  "run_id" varchar not null,
-  "sweep_date" date not null,
-  "status" varchar not null,
-  "direction" varchar not null,
-  "is_virtual" tinyint(1) not null default '0',
-  "balance_before" numeric not null,
-  "transfer_amount" numeric not null,
-  "balance_after" numeric not null,
-  "applied_rate" numeric,
-  "safe_harbour_status" varchar not null default 'not_applicable',
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("pool_id") references "fxh_cash_pools"("id") on delete cascade,
-  foreign key("participant_id") references "fxh_cash_pool_participants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "fxhsweep_pool_idx" on "fxh_cash_pool_sweeps"(
-  "tenant_id",
-  "pool_id",
-  "sweep_date"
-);
-CREATE INDEX "fxhsweep_run_idx" on "fxh_cash_pool_sweeps"("run_id");
-CREATE TABLE "fxh_cash_pool_scalar_entries"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "pool_id" varchar not null,
-  "participant_id" varchar not null,
-  "sweep_id" varchar,
-  "value_date" date not null,
-  "movement_amount" numeric not null,
-  "balance_after" numeric not null,
-  "entry_type" varchar not null default 'sweep',
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("pool_id") references "fxh_cash_pools"("id") on delete cascade,
-  foreign key("participant_id") references "fxh_cash_pool_participants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "fxhscalar_part_idx" on "fxh_cash_pool_scalar_entries"(
-  "tenant_id",
-  "participant_id",
-  "value_date"
-);
-CREATE TABLE "fxh_cash_pool_liquidations"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "pool_id" varchar not null,
-  "fiscal_year" integer not null,
-  "quarter" integer not null,
-  "period_start" date not null,
-  "period_end" date not null,
-  "status" varchar not null,
-  "total_credit_interest" numeric not null default '0',
-  "total_debit_interest" numeric not null default '0',
-  "safe_harbour_breaches" integer not null default '0',
-  "journal_entry_id" varchar,
-  "posted_at" datetime,
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("pool_id") references "fxh_cash_pools"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "fxhliq_period_idx" on "fxh_cash_pool_liquidations"(
-  "tenant_id",
-  "pool_id",
-  "fiscal_year",
-  "quarter"
-);
-CREATE TABLE "fxh_cash_pool_liquidation_lines"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "liquidation_id" varchar not null,
-  "participant_id" varchar not null,
-  "creditor_numbers" numeric not null default '0',
-  "debtor_numbers" numeric not null default '0',
-  "credit_rate" numeric not null default '0',
-  "debit_rate" numeric not null default '0',
-  "credit_interest" numeric not null default '0',
-  "debit_interest" numeric not null default '0',
-  "net_interest" numeric not null default '0',
-  "withholding_tax_amount" numeric not null default '0',
-  "note_type" varchar not null,
-  "note_number" varchar not null,
-  "safe_harbour_status" varchar not null default 'not_applicable',
-  "safe_harbour_detail" text,
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("liquidation_id") references "fxh_cash_pool_liquidations"("id") on delete cascade,
-  foreign key("participant_id") references "fxh_cash_pool_participants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "fxhliqline_liq_idx" on "fxh_cash_pool_liquidation_lines"(
-  "tenant_id",
-  "liquidation_id"
-);
-CREATE TABLE "fxh_compliance_findings"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "subject_type" varchar not null,
-  "subject_id" varchar not null,
-  "rule" varchar not null,
-  "status" varchar not null,
-  "applied_rate" numeric,
-  "reference_rate" numeric,
-  "delta" numeric,
-  "hidden_distribution_base" numeric not null default '0',
-  "withholding_tax_amount" numeric not null default '0',
-  "blocked" tinyint(1) not null default '0',
-  "detail" text,
-  "created_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "fxhfind_subject_idx" on "fxh_compliance_findings"(
-  "tenant_id",
-  "subject_type",
-  "subject_id"
+  "portfolio_effect_id",
+  "occurred_at"
 );
 CREATE TABLE "corporate_policies"(
   "id" varchar not null,
@@ -78623,6 +79321,328 @@ CREATE INDEX "bga_status_idx" on "bank_guarantee_alerts"(
   "status",
   "due_date"
 );
+CREATE TABLE "rc_responsibility_centers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "parent_id" varchar,
+  "company_id" varchar,
+  "analytical_cost_center_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "description" text,
+  "center_type" varchar not null,
+  "manager_user_id" varchar,
+  "manager_name" varchar,
+  "currency" varchar not null default 'CHF',
+  "invested_capital" numeric not null default '0',
+  "internal_transfer_pricing_rule" varchar not null default 'STANDARD_COST',
+  "internal_markup_pct" numeric not null default '0',
+  "is_active" tinyint(1) not null default '1',
+  "valid_from" date,
+  "valid_to" date,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("company_id") references "companies"("id") on delete set null,
+  foreign key("analytical_cost_center_id") references "analytical_cost_centers"("id") on delete set null,
+  foreign key("parent_id") references "rc_responsibility_centers"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "rc_centers_code_uq" on "rc_responsibility_centers"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "rc_centers_type_idx" on "rc_responsibility_centers"(
+  "tenant_id",
+  "center_type"
+);
+CREATE INDEX "rc_centers_parent_idx" on "rc_responsibility_centers"(
+  "tenant_id",
+  "parent_id"
+);
+CREATE TABLE "rc_internal_transfers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "from_center_id" varchar not null,
+  "to_center_id" varchar not null,
+  "transfer_date" date not null,
+  "description" varchar not null,
+  "quantity" numeric not null default '1',
+  "unit_cost" numeric not null default '0',
+  "pricing_rule" varchar not null,
+  "markup_pct" numeric not null default '0',
+  "standard_cost_amount" numeric not null default '0',
+  "amount" numeric not null default '0',
+  "currency" varchar not null default 'CHF',
+  "reference" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("from_center_id") references "rc_responsibility_centers"("id") on delete restrict,
+  foreign key("to_center_id") references "rc_responsibility_centers"("id") on delete restrict,
+  primary key("id")
+);
+CREATE INDEX "rc_transfers_date_idx" on "rc_internal_transfers"(
+  "tenant_id",
+  "transfer_date"
+);
+CREATE INDEX "rc_transfers_from_idx" on "rc_internal_transfers"(
+  "from_center_id"
+);
+CREATE INDEX "rc_transfers_to_idx" on "rc_internal_transfers"("to_center_id");
+CREATE TABLE "tp_intercompany_agreements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "group_id" varchar,
+  "provider_company_id" varchar,
+  "provider_tenant_id" varchar not null,
+  "recipient_company_id" varchar,
+  "recipient_tenant_id" varchar not null,
+  "recipient_contact_id" varchar,
+  "contract_code" varchar not null,
+  "title" varchar not null,
+  "service_category" varchar not null,
+  "tp_method" varchar not null default 'COST_PLUS',
+  "markup_percentage" numeric not null default '5',
+  "allocation_driver" varchar not null default 'HEADCOUNT',
+  "driver_certified_values" text,
+  "benefit_test_description" text,
+  "benefit_test_verified" tinyint(1) not null default '0',
+  "benefit_test_checklist" text,
+  "shared_cost_center_ids" text,
+  "classification_rules" text,
+  "currency" varchar not null default 'CHF',
+  "vat_rate" numeric not null default '0',
+  "jurisdiction_axis" varchar not null default 'CH_IT',
+  "effective_from" date not null,
+  "effective_to" date,
+  "status" varchar not null default 'DRAFT',
+  "contract_attachment_path" varchar,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("group_id") references "gl_consolidation_groups"("id") on delete set null,
+  foreign key("provider_company_id") references "companies"("id") on delete set null,
+  foreign key("provider_tenant_id") references "tenants"("id") on delete restrict,
+  foreign key("recipient_company_id") references "companies"("id") on delete set null,
+  foreign key("recipient_tenant_id") references "tenants"("id") on delete restrict,
+  foreign key("recipient_contact_id") references "contacts"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tp_agreements_code_uq" on "tp_intercompany_agreements"(
+  "tenant_id",
+  "contract_code"
+);
+CREATE INDEX "tp_agreements_status_idx" on "tp_intercompany_agreements"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "tp_agreements_recipient_idx" on "tp_intercompany_agreements"(
+  "tenant_id",
+  "recipient_tenant_id"
+);
+CREATE TABLE "tp_benchmark_corridors"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "service_category" varchar not null,
+  "tp_method" varchar not null,
+  "profit_level_indicator" varchar not null,
+  "fiscal_year" integer not null,
+  "jurisdiction_axis" varchar not null default 'CH_IT',
+  "study_reference" varchar not null,
+  "sample_size" integer not null default '0',
+  "min_value" numeric not null,
+  "q1_value" numeric not null,
+  "median_value" numeric not null,
+  "q3_value" numeric not null,
+  "max_value" numeric not null,
+  "notes" text,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tp_corridors_lookup_idx" on "tp_benchmark_corridors"(
+  "tenant_id",
+  "fiscal_year",
+  "service_category"
+);
+CREATE TABLE "tp_allocation_runs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "group_id" varchar,
+  "provider_company_id" varchar,
+  "provider_tenant_id" varchar not null,
+  "run_code" varchar not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "fiscal_year" integer not null,
+  "period_kind" varchar not null default 'MONTHLY',
+  "run_type" varchar not null default 'REGULAR',
+  "status" varchar not null default 'DRAFT',
+  "agreement_ids" text not null,
+  "total_raw_costs" numeric not null default '0',
+  "excluded_shareholder_costs" numeric not null default '0',
+  "passthrough_costs" numeric not null default '0',
+  "eligible_cost_base" numeric not null default '0',
+  "applied_markup_amount" numeric not null default '0',
+  "total_recharge_amount" numeric not null default '0',
+  "currency" varchar not null default 'CHF',
+  "exchange_rate" numeric not null default '1',
+  "notes" text,
+  "reversal_reason" text,
+  "approved_by" varchar,
+  "approved_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("group_id") references "gl_consolidation_groups"("id") on delete set null,
+  foreign key("provider_company_id") references "companies"("id") on delete set null,
+  foreign key("provider_tenant_id") references "tenants"("id") on delete restrict,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "tp_runs_code_uq" on "tp_allocation_runs"(
+  "tenant_id",
+  "run_code"
+);
+CREATE INDEX "tp_runs_status_idx" on "tp_allocation_runs"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "tp_runs_year_idx" on "tp_allocation_runs"(
+  "tenant_id",
+  "fiscal_year"
+);
+CREATE TABLE "tp_allocation_run_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "run_id" varchar not null,
+  "agreement_id" varchar not null,
+  "recipient_tenant_id" varchar not null,
+  "recipient_company_id" varchar,
+  "cost_classification" varchar not null,
+  "original_classification" varchar,
+  "override_note" text,
+  "raw_amount" numeric not null default '0',
+  "driver_share_pct" numeric not null default '0',
+  "allocated_base_amount" numeric not null default '0',
+  "markup_pct" numeric not null default '0',
+  "markup_amount" numeric not null default '0',
+  "total_line_amount" numeric not null default '0',
+  "source_reference_type" varchar,
+  "source_reference_id" varchar,
+  "source_description" varchar,
+  "account_code" varchar,
+  "cost_center_id" varchar,
+  "posting_date" date,
+  "benefit_test_evidence" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("run_id") references "tp_allocation_runs"("id") on delete cascade,
+  foreign key("agreement_id") references "tp_intercompany_agreements"("id") on delete restrict,
+  foreign key("recipient_tenant_id") references "tenants"("id") on delete restrict,
+  foreign key("recipient_company_id") references "companies"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "tp_lines_run_idx" on "tp_allocation_run_lines"(
+  "run_id",
+  "agreement_id"
+);
+CREATE INDEX "tp_lines_source_idx" on "tp_allocation_run_lines"(
+  "tenant_id",
+  "source_reference_type",
+  "source_reference_id"
+);
+CREATE TABLE "tp_run_invoices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "run_id" varchar not null,
+  "agreement_id" varchar not null,
+  "recipient_tenant_id" varchar not null,
+  "active_invoice_id" varchar,
+  "active_invoice_number" varchar,
+  "passive_invoice_id" varchar,
+  "transaction_link_id" varchar,
+  "credit_note_id" varchar,
+  "status" varchar not null default 'PENDING',
+  "net_amount" numeric not null default '0',
+  "currency" varchar not null default 'CHF',
+  "error_message" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("run_id") references "tp_allocation_runs"("id") on delete cascade,
+  foreign key("agreement_id") references "tp_intercompany_agreements"("id") on delete restrict,
+  foreign key("recipient_tenant_id") references "tenants"("id") on delete restrict,
+  primary key("id")
+);
+CREATE INDEX "tp_run_invoices_run_idx" on "tp_run_invoices"(
+  "run_id",
+  "agreement_id"
+);
+CREATE TABLE "tp_country_file_dossiers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "run_id" varchar,
+  "fiscal_year" integer not null,
+  "scope" varchar not null default 'RUN',
+  "status" varchar not null default 'GENERATED',
+  "it_country_file" text not null,
+  "ch_estv_dossier" text not null,
+  "cost_base_reconciliation" text not null,
+  "benefit_test_evidence" text,
+  "checksum" varchar not null,
+  "generated_at" datetime not null,
+  "verified_by" varchar,
+  "verified_at" datetime,
+  "verification_note" text,
+  "locked_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("run_id") references "tp_allocation_runs"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tp_dossiers_year_idx" on "tp_country_file_dossiers"(
+  "tenant_id",
+  "fiscal_year"
+);
+CREATE INDEX "tp_dossiers_run_idx" on "tp_country_file_dossiers"("run_id");
 CREATE TABLE "financial_plans"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -78868,640 +79888,6 @@ CREATE INDEX "solvency_assessments_scenario_id_code_index" on "solvency_assessme
   "scenario_id",
   "code"
 );
-CREATE TABLE "portfolio_stamp_rules"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "company_id" varchar,
-  "country" varchar not null,
-  "effect_type" varchar not null,
-  "rate_per_mille" numeric not null default '0',
-  "rounding_unit" numeric not null default '100',
-  "min_amount" numeric not null default '0',
-  "valid_from" date,
-  "valid_to" date,
-  "is_active" tinyint(1) not null default '1',
-  "legal_reference" varchar,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "pfsr_lookup_idx" on "portfolio_stamp_rules"(
-  "tenant_id",
-  "country",
-  "effect_type"
-);
-CREATE TABLE "portfolio_account_defaults"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "company_id" varchar,
-  "role" varchar not null,
-  "account_code" varchar not null,
-  "account_name" varchar not null,
-  "account_type" varchar not null,
-  "normal_balance" varchar not null,
-  "is_active" tinyint(1) not null default '1',
-  "created_by" varchar,
-  "updated_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "pfad_role_uq" on "portfolio_account_defaults"(
-  "tenant_id",
-  "role"
-);
-CREATE TABLE "bill_discount_lists"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "company_id" varchar,
-  "company_bank_account_id" varchar not null,
-  "batch_number" integer not null,
-  "list_number" varchar not null,
-  "list_type" varchar not null,
-  "status" varchar not null default 'BOZZA',
-  "presentation_date" date not null,
-  "value_date" date,
-  "currency" varchar not null default 'EUR',
-  "effects_count" integer not null default '0',
-  "total_nominal_amount" numeric not null default '0',
-  "advance_percentage" numeric not null default '100',
-  "discount_rate_percentage" numeric not null default '0',
-  "value_days" integer not null default '0',
-  "average_bank_days" numeric not null default '0',
-  "commission_percentage" numeric not null default '0',
-  "commission_fixed_per_effect" numeric not null default '0',
-  "discount_interest_amount" numeric not null default '0',
-  "collection_commission_amount" numeric not null default '0',
-  "bank_exposure_amount" numeric not null default '0',
-  "net_proceeds_amount" numeric not null default '0',
-  "credited_at" date,
-  "closed_at" date,
-  "presentation_journal_entry_id" varchar,
-  "settlement_journal_entry_id" varchar,
-  "notes" text,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("company_bank_account_id") references "bank_accounts"("id") on delete restrict,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "bdl_batch_uq" on "bill_discount_lists"(
-  "tenant_id",
-  "batch_number"
-);
-CREATE INDEX "bdl_type_idx" on "bill_discount_lists"(
-  "tenant_id",
-  "list_type",
-  "status"
-);
-CREATE INDEX "bdl_bank_idx" on "bill_discount_lists"(
-  "tenant_id",
-  "company_bank_account_id"
-);
-CREATE TABLE "portfolio_effects"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "company_id" varchar,
-  "protocol_number" varchar not null,
-  "effect_type" varchar not null,
-  "direction" varchar not null,
-  "status" varchar not null default 'IN_PORTAFOGLIO',
-  "effect_number" varchar not null,
-  "issue_date" date not null,
-  "due_date" date not null,
-  "amount" numeric not null,
-  "currency" varchar not null default 'EUR',
-  "payment_place" varchar,
-  "domicile_bank_name" varchar,
-  "abi" varchar,
-  "cab" varchar,
-  "iban" varchar,
-  "swiss_iid" varchar,
-  "bic" varchar,
-  "customer_id" varchar,
-  "supplier_id" varchar,
-  "drawer_name" varchar,
-  "drawee_name" varchar,
-  "payee_name" varchar,
-  "stamp_rate_per_mille" numeric not null default '0',
-  "stamp_duty_expected" numeric not null default '0',
-  "stamp_duty_declared" numeric,
-  "stamp_duty_status" varchar not null default 'NON_DOVUTO',
-  "value_days" integer not null default '0',
-  "renewed_from_effect_id" varchar,
-  "renewal_interest_amount" numeric not null default '0',
-  "current_list_id" varchar,
-  "endorsed_to_supplier_id" varchar,
-  "endorsed_at" date,
-  "bank_account_id" varchar,
-  "settled_at" date,
-  "registration_journal_entry_id" varchar,
-  "notes" text,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("customer_id") references "contacts"("id") on delete set null,
-  foreign key("supplier_id") references "contacts"("id") on delete set null,
-  foreign key("current_list_id") references "bill_discount_lists"("id") on delete set null,
-  foreign key("endorsed_to_supplier_id") references "contacts"("id") on delete set null,
-  foreign key("bank_account_id") references "bank_accounts"("id") on delete set null,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "pfe_protocol_uq" on "portfolio_effects"(
-  "tenant_id",
-  "protocol_number"
-);
-CREATE INDEX "pfe_status_idx" on "portfolio_effects"("tenant_id", "status");
-CREATE INDEX "pfe_due_idx" on "portfolio_effects"("tenant_id", "due_date");
-CREATE INDEX "pfe_customer_idx" on "portfolio_effects"(
-  "tenant_id",
-  "customer_id"
-);
-CREATE INDEX "pfe_number_idx" on "portfolio_effects"(
-  "tenant_id",
-  "effect_type",
-  "effect_number"
-);
-CREATE INDEX "pfe_renewed_idx" on "portfolio_effects"(
-  "renewed_from_effect_id"
-);
-CREATE TABLE "bill_discount_list_items"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "company_id" varchar,
-  "bill_discount_list_id" varchar not null,
-  "portfolio_effect_id" varchar not null,
-  "due_date" date not null,
-  "nominal_amount" numeric not null,
-  "exposure_amount" numeric not null default '0',
-  "bank_days" integer not null default '0',
-  "interest_amount" numeric not null default '0',
-  "commission_amount" numeric not null default '0',
-  "net_amount" numeric not null default '0',
-  "status" varchar not null default 'OPEN',
-  "released_at" datetime,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("bill_discount_list_id") references "bill_discount_lists"("id") on delete cascade,
-  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete restrict,
-  primary key("id")
-);
-CREATE INDEX "bdli_list_idx" on "bill_discount_list_items"(
-  "tenant_id",
-  "bill_discount_list_id"
-);
-CREATE INDEX "bdli_effect_idx" on "bill_discount_list_items"(
-  "tenant_id",
-  "portfolio_effect_id"
-);
-CREATE TABLE "portfolio_effect_allocations"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "company_id" varchar,
-  "portfolio_effect_id" varchar not null,
-  "kind" varchar not null,
-  "invoice_installment_id" varchar,
-  "invoice_id" varchar,
-  "ap_open_item_id" varchar,
-  "supplier_payment_id" varchar,
-  "amount" numeric not null,
-  "reversed_at" datetime,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete cascade,
-  foreign key("invoice_installment_id") references "invoice_installments"("id") on delete set null,
-  foreign key("invoice_id") references "invoices"("id") on delete set null,
-  primary key("id")
-);
-CREATE INDEX "pfea_effect_idx" on "portfolio_effect_allocations"(
-  "tenant_id",
-  "portfolio_effect_id"
-);
-CREATE INDEX "pfea_installment_idx" on "portfolio_effect_allocations"(
-  "tenant_id",
-  "invoice_installment_id"
-);
-CREATE INDEX "pfea_ap_idx" on "portfolio_effect_allocations"(
-  "tenant_id",
-  "ap_open_item_id"
-);
-CREATE TABLE "portfolio_effect_attachments"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "company_id" varchar,
-  "portfolio_effect_id" varchar not null,
-  "side" varchar not null,
-  "storage_path" varchar not null,
-  "original_name" varchar not null,
-  "mime_type" varchar not null,
-  "size_bytes" integer not null,
-  "sha256" varchar not null,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "pfeat_effect_idx" on "portfolio_effect_attachments"(
-  "tenant_id",
-  "portfolio_effect_id",
-  "side"
-);
-CREATE TABLE "protest_dossiers"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "company_id" varchar,
-  "case_number" varchar not null,
-  "portfolio_effect_id" varchar not null,
-  "customer_id" varchar,
-  "kind" varchar not null,
-  "reason_code" varchar,
-  "reason" text,
-  "event_date" date not null,
-  "notary_name" varchar,
-  "nominal_amount" numeric not null,
-  "bank_fees_amount" numeric not null default '0',
-  "protest_fees_amount" numeric not null default '0',
-  "default_interest_amount" numeric not null default '0',
-  "total_recharged_amount" numeric not null default '0',
-  "fees_vat_exempt" tinyint(1) not null default '1',
-  "credit_block_applied" tinyint(1) not null default '0',
-  "recovery_status" varchar not null default 'APERTO',
-  "journal_entry_id" varchar,
-  "reopened_installment_ids" text,
-  "penalty_debit_note_id" varchar,
-  "previous_status" varchar,
-  "closed_at" date,
-  "notes" text,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete restrict,
-  foreign key("customer_id") references "contacts"("id") on delete set null,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "prd_case_uq" on "protest_dossiers"(
-  "tenant_id",
-  "case_number"
-);
-CREATE INDEX "prd_recovery_idx" on "protest_dossiers"(
-  "tenant_id",
-  "recovery_status"
-);
-CREATE INDEX "prd_effect_idx" on "protest_dossiers"(
-  "tenant_id",
-  "portfolio_effect_id"
-);
-CREATE TABLE "effect_lifecycle_events"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "company_id" varchar,
-  "portfolio_effect_id" varchar not null,
-  "event_type" varchar not null,
-  "from_status" varchar,
-  "to_status" varchar not null,
-  "amount" numeric,
-  "financials" text,
-  "prima_nota_id" varchar,
-  "bill_discount_list_id" varchar,
-  "protest_dossier_id" varchar,
-  "user_id" varchar,
-  "occurred_at" datetime not null,
-  "notes" text,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("portfolio_effect_id") references "portfolio_effects"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "efle_effect_idx" on "effect_lifecycle_events"(
-  "tenant_id",
-  "portfolio_effect_id",
-  "occurred_at"
-);
-CREATE TABLE "fiscal_rules"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "country" varchar not null,
-  "rule_type" varchar not null,
-  "code" varchar not null,
-  "value_decimal" numeric,
-  "value" text,
-  "valid_from" date not null,
-  "valid_to" date,
-  "is_active" tinyint(1) not null default '1',
-  "legal_reference" varchar,
-  "notes" varchar,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "fiscal_rules_lookup_idx" on "fiscal_rules"(
-  "country",
-  "rule_type",
-  "code",
-  "valid_from"
-);
-CREATE INDEX "fiscal_rules_tenant_idx" on "fiscal_rules"(
-  "tenant_id",
-  "country",
-  "rule_type"
-);
-CREATE INDEX "ebill_settings_tenant_id_index" on "ebill_settings"("tenant_id");
-CREATE INDEX "ebill_transmissions_issuer_setting_id_index" on "ebill_transmissions"(
-  "issuer_setting_id"
-);
-CREATE TABLE "tpc_vst_declarations"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "form_code" varchar not null,
-  "tax_year" integer not null,
-  "benefit_type" varchar not null default 'dividend',
-  "beneficiary_name" varchar,
-  "beneficiary_country" varchar,
-  "resolution_date" date,
-  "due_date" date not null,
-  "gross_amount" numeric not null,
-  "rate_percent" numeric not null,
-  "tax_amount" numeric not null,
-  "net_amount" numeric not null,
-  "payment_deadline" date not null,
-  "status" varchar not null default 'draft',
-  "declared_at" datetime,
-  "paid_on" date,
-  "paid_amount" numeric,
-  "payment_reference" varchar,
-  "form_data" text,
-  "notes" varchar,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "tpc_vst_decl_deadline_idx" on "tpc_vst_declarations"(
-  "tenant_id",
-  "status",
-  "payment_deadline"
-);
-CREATE TABLE "tpc_vst_refund_claims"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "declaration_id" varchar,
-  "claimant_name" varchar,
-  "claim_year" integer not null,
-  "due_date" date not null,
-  "gross_income" numeric not null,
-  "rate_percent" numeric not null,
-  "withheld_amount" numeric not null,
-  "refund_amount" numeric not null,
-  "claim_deadline" date not null,
-  "status" varchar not null default 'draft',
-  "filed_at" datetime,
-  "refunded_on" date,
-  "refunded_amount" numeric,
-  "form_data" text,
-  "notes" varchar,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "tpc_vst_claim_deadline_idx" on "tpc_vst_refund_claims"(
-  "tenant_id",
-  "status",
-  "claim_deadline"
-);
-CREATE INDEX "tpc_vst_refund_claims_declaration_id_index" on "tpc_vst_refund_claims"(
-  "declaration_id"
-);
-CREATE TABLE "preservation_procedure_dossiers"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "version" integer not null,
-  "title" varchar not null,
-  "organisation_description" text not null,
-  "responsibilities" text not null,
-  "process_description" text not null,
-  "technical_description" text not null,
-  "security_measures" text not null,
-  "periodic_check_policy" text not null,
-  "valid_from" date not null,
-  "status" varchar not null default 'draft',
-  "content_sha256" varchar not null,
-  "approved_by" varchar,
-  "approved_at" datetime,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE UNIQUE INDEX "preservation_procedure_dossiers_tenant_id_version_unique" on "preservation_procedure_dossiers"(
-  "tenant_id",
-  "version"
-);
-CREATE INDEX "preservation_procedure_dossiers_tenant_id_status_index" on "preservation_procedure_dossiers"(
-  "tenant_id",
-  "status"
-);
-CREATE TABLE "preservation_periodic_checks"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "preservation_batch_id" varchar not null,
-  "check_type" varchar not null,
-  "passed" tinyint(1) not null,
-  "files_checked" integer not null default '0',
-  "files_failed" integer not null default '0',
-  "details_json" text,
-  "performed_at" datetime not null,
-  "performed_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("preservation_batch_id") references "preservation_batches"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "ppc_batch_type_idx" on "preservation_periodic_checks"(
-  "tenant_id",
-  "preservation_batch_id",
-  "check_type"
-);
-CREATE UNIQUE INDEX "uq_fid_audit_tenant_sequence" on "fiduciary_audit_logs"(
-  "tenant_id",
-  "sequence"
-);
-CREATE TABLE "fiduciary_access_grants"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "invitee_email" varchar not null,
-  "invitee_name" varchar,
-  "role" varchar not null,
-  "access_level" varchar not null default 'read',
-  "scopes" text,
-  "period_from" date,
-  "period_to" date,
-  "expires_at" datetime not null,
-  "token_hash" varchar not null,
-  "invited_by" varchar,
-  "user_id" varchar,
-  "accepted_at" datetime,
-  "revoked_at" datetime,
-  "revoked_by" varchar,
-  "revoke_reason" varchar,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "idx_fid_grant_tenant_email" on "fiduciary_access_grants"(
-  "tenant_id",
-  "invitee_email"
-);
-CREATE INDEX "idx_fid_grant_tenant_user" on "fiduciary_access_grants"(
-  "tenant_id",
-  "user_id"
-);
-CREATE INDEX "fiduciary_access_grants_tenant_id_index" on "fiduciary_access_grants"(
-  "tenant_id"
-);
-CREATE UNIQUE INDEX "fiduciary_access_grants_token_hash_unique" on "fiduciary_access_grants"(
-  "token_hash"
-);
-CREATE INDEX "fiduciary_access_grants_user_id_index" on "fiduciary_access_grants"(
-  "user_id"
-);
-CREATE INDEX "idx_taric_validity" on "customs_taric_codes"(
-  "valid_from",
-  "valid_to"
-);
-CREATE TABLE "customs_bonded_mrn_lot_proposals"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "customs_declaration_id" varchar not null,
-  "customs_declaration_item_id" varchar not null,
-  "trigger" varchar not null,
-  "mrn" varchar not null,
-  "mrn_item_number" integer not null,
-  "product_id" varchar,
-  "taric_hs_code" varchar not null,
-  "country_of_origin" varchar,
-  "preferential_origin" tinyint(1) not null default '0',
-  "suggested_quantity" numeric,
-  "net_weight_kg" numeric not null default '0',
-  "gross_weight_kg" numeric not null default '0',
-  "customs_statistical_value" numeric not null default '0',
-  "duty_rate_percent" numeric,
-  "entry_date" date not null,
-  "suggested_authorization_id" varchar,
-  "status" varchar not null default 'pending',
-  "bonded_mrn_lot_id" varchar,
-  "failure_reason" varchar,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "idx_bonded_proposal_tenant_status" on "customs_bonded_mrn_lot_proposals"(
-  "tenant_id",
-  "status"
-);
-CREATE INDEX "idx_bonded_proposal_tenant_mrn" on "customs_bonded_mrn_lot_proposals"(
-  "tenant_id",
-  "mrn"
-);
-CREATE INDEX "customs_bonded_mrn_lot_proposals_tenant_id_index" on "customs_bonded_mrn_lot_proposals"(
-  "tenant_id"
-);
-CREATE INDEX "customs_bonded_mrn_lot_proposals_customs_declaration_id_index" on "customs_bonded_mrn_lot_proposals"(
-  "customs_declaration_id"
-);
-CREATE UNIQUE INDEX "customs_bonded_mrn_lot_proposals_customs_declaration_item_id_unique" on "customs_bonded_mrn_lot_proposals"(
-  "customs_declaration_item_id"
-);
-CREATE TABLE "intrastat_transmissions"(
-  "id" varchar not null,
-  "tenant_id" varchar,
-  "declaration_id" varchar not null,
-  "channel" varchar not null,
-  "file_name" varchar not null,
-  "content_sha256" varchar not null,
-  "status" varchar not null,
-  "protocol_number" varchar,
-  "detail" varchar,
-  "attempted_at" datetime not null,
-  "attempted_by" varchar,
-  "created_by" varchar,
-  "updated_by" varchar,
-  "deleted_by" varchar,
-  "created_at" datetime,
-  "updated_at" datetime,
-  "deleted_at" datetime,
-  foreign key("tenant_id") references "tenants"("id") on delete cascade,
-  foreign key("declaration_id") references "intrastat_declarations"("id") on delete cascade,
-  primary key("id")
-);
-CREATE INDEX "idx_intrastat_tx_declaration" on "intrastat_transmissions"(
-  "tenant_id",
-  "declaration_id"
-);
-CREATE INDEX "intrastat_transmissions_tenant_id_index" on "intrastat_transmissions"(
-  "tenant_id"
-);
-
 CREATE TABLE "ieam_failure_codes"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -79876,28 +80262,1349 @@ CREATE INDEX "ieam_reg_asset_idx" on "ieam_register_entries"(
   "asset_id",
   "signed_at"
 );
-
-CREATE TABLE "standard_cost_rollup_versions" ("id" varchar not null, "tenant_id" varchar, "code" varchar not null, "name" varchar not null, "fiscal_year" integer not null, "effective_from" date not null, "effective_to" date, "status" varchar not null default 'simulated', "valuation_standard" varchar not null, "currency_code" varchar not null, "notes" text, "root_item_ids" text, "items_count" integer not null default '0', "nodes_count" integer not null default '0', "total_standard_value" numeric not null default '0', "calculated_at" datetime, "frozen_at" datetime, "frozen_by" varchar, "created_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
-CREATE UNIQUE INDEX "scrv_code_uq" on "standard_cost_rollup_versions" ("tenant_id", "code");
-CREATE INDEX "scrv_year_idx" on "standard_cost_rollup_versions" ("tenant_id", "fiscal_year", "status");
-CREATE TABLE "standard_cost_item_breakdowns" ("id" varchar not null, "tenant_id" varchar, "rollup_version_id" varchar not null, "mfg_item_id" varchar not null, "bom_id" varchar, "routing_id" varchar, "low_level" integer not null default '0', "is_manufactured" tinyint(1) not null default '0', "base_quantity" numeric not null default '1', "component_material_cost" numeric not null default '0', "direct_labor_cost" numeric not null default '0', "machine_run_and_setup_cost" numeric not null default '0', "subcontracting_cost" numeric not null default '0', "manufacturing_overhead_surcharge" numeric not null default '0', "co_product_by_product_credit" numeric not null default '0', "total_standard_unit_cost" numeric not null default '0', "excluded_non_production_cost" numeric not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("rollup_version_id") references "standard_cost_rollup_versions"("id") on delete cascade, primary key ("id"));
-CREATE UNIQUE INDEX "scib_item_uq" on "standard_cost_item_breakdowns" ("rollup_version_id", "mfg_item_id");
-CREATE INDEX "scib_tenant_item_idx" on "standard_cost_item_breakdowns" ("tenant_id", "mfg_item_id");
-CREATE TABLE "standard_cost_rollup_nodes" ("id" varchar not null, "tenant_id" varchar, "rollup_version_id" varchar not null, "root_item_id" varchar not null, "parent_node_id" varchar, "node_type" varchar not null default 'item', "level" integer not null default '0', "sequence" integer not null default '0', "item_id" varchar, "bom_id" varchar, "routing_id" varchar, "subcontracting_phase_id" varchar, "cost_center_id" varchar, "label" varchar, "quantity_per_parent" numeric not null default '1', "scrap_factor" numeric not null default '0', "component_material_cost" numeric not null default '0', "direct_labor_cost" numeric not null default '0', "machine_run_and_setup_cost" numeric not null default '0', "subcontracting_cost" numeric not null default '0', "manufacturing_overhead_surcharge" numeric not null default '0', "co_product_by_product_credit" numeric not null default '0', "total_standard_unit_cost" numeric not null default '0', "extended_cost" numeric not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("rollup_version_id") references "standard_cost_rollup_versions"("id") on delete cascade, primary key ("id"));
-CREATE INDEX "scrn_tree_idx" on "standard_cost_rollup_nodes" ("rollup_version_id", "root_item_id", "sequence");
-CREATE INDEX "scrn_item_idx" on "standard_cost_rollup_nodes" ("tenant_id", "item_id");
-CREATE TABLE "production_order_cost_ledgers" ("id" varchar not null, "tenant_id" varchar, "production_order_id" varchar not null, "standard_cost_rollup_version_id" varchar, "valuation_method" varchar not null default 'standard_cost', "status" varchar not null default 'open', "currency_code" varchar not null, "planned_material_cost" numeric not null default '0', "actual_material_cost" numeric not null default '0', "planned_labor_cost" numeric not null default '0', "actual_labor_cost" numeric not null default '0', "planned_machine_cost" numeric not null default '0', "actual_machine_cost" numeric not null default '0', "planned_subcontracting_cost" numeric not null default '0', "actual_subcontracting_cost" numeric not null default '0', "planned_overhead_cost" numeric not null default '0', "applied_overhead_cost" numeric not null default '0', "co_product_allocated_cost" numeric not null default '0', "by_product_scrap_credit" numeric not null default '0', "current_wip_balance" numeric not null default '0', "settled_finished_goods_value" numeric not null default '0', "total_variance_amount" numeric not null default '0', "planned_labor_minutes" numeric not null default '0', "actual_labor_minutes" numeric not null default '0', "planned_machine_minutes" numeric not null default '0', "actual_machine_minutes" numeric not null default '0', "actual_unit_cost" numeric not null default '0', "standard_unit_cost" numeric not null default '0', "target_quantity" numeric not null default '0', "completed_quantity" numeric not null default '0', "scrapped_quantity" numeric not null default '0', "post_to_gl" tinyint(1) not null default '1', "settled_at" datetime, "settled_by" varchar, "settlement_journal_entry_id" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
-CREATE UNIQUE INDEX "pocl_order_uq" on "production_order_cost_ledgers" ("tenant_id", "production_order_id");
-CREATE INDEX "pocl_status_idx" on "production_order_cost_ledgers" ("tenant_id", "status");
-CREATE TABLE "production_cost_ledger_entries" ("id" varchar not null, "tenant_id" varchar, "cost_ledger_id" varchar not null, "production_order_id" varchar not null, "entry_type" varchar not null, "posting_date" date not null, "source_type" varchar, "source_id" varchar, "mfg_item_id" varchar, "work_center_id" varchar, "quantity" numeric not null default '0', "standard_rate" numeric not null default '0', "actual_rate" numeric not null default '0', "standard_amount" numeric not null default '0', "actual_amount" numeric not null default '0', "wip_delta" numeric not null default '0', "wip_balance_after" numeric not null default '0', "journal_entry_id" varchar, "description" varchar, "created_by" varchar, "created_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("cost_ledger_id") references "production_order_cost_ledgers"("id") on delete cascade, primary key ("id"));
-CREATE UNIQUE INDEX "pcle_source_unique" on "production_cost_ledger_entries" ("cost_ledger_id", "entry_type", "source_type", "source_id");
-CREATE INDEX "pcle_order_idx" on "production_cost_ledger_entries" ("tenant_id", "production_order_id", "posting_date");
-CREATE TABLE "production_cost_variance_breakdowns" ("id" varchar not null, "tenant_id" varchar, "cost_ledger_id" varchar not null, "production_order_id" varchar not null, "mfg_item_id" varchar, "work_center_id" varchar, "scope" varchar not null default 'order', "line_reference" varchar, "label" varchar, "department_code" varchar, "settled_on" date not null, "standard_cost_for_output" numeric not null default '0', "actual_cost" numeric not null default '0', "material_usage_variance" numeric not null default '0', "material_price_variance" numeric not null default '0', "scrap_yield_variance" numeric not null default '0', "labor_efficiency_variance" numeric not null default '0', "labor_rate_variance" numeric not null default '0', "machine_efficiency_variance" numeric not null default '0', "machine_rate_variance" numeric not null default '0', "subcontracting_variance" numeric not null default '0', "overhead_absorption_variance" numeric not null default '0', "total_variance" numeric not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("cost_ledger_id") references "production_order_cost_ledgers"("id") on delete cascade, primary key ("id"));
-CREATE INDEX "pcvb_order_idx" on "production_cost_variance_breakdowns" ("tenant_id", "production_order_id", "scope");
-CREATE INDEX "pcvb_settled_idx" on "production_cost_variance_breakdowns" ("tenant_id", "settled_on");
-CREATE TABLE "co_product_cost_allocation_rules" ("id" varchar not null, "tenant_id" varchar, "bom_id" varchar not null, "product_item_id" varchar not null, "product_type" varchar not null, "allocation_method" varchar not null, "output_ratio_qty" numeric not null default '1', "unit_sales_price" numeric not null default '0', "further_processing_cost_unit" numeric not null default '0', "selling_cost_unit" numeric not null default '0', "physical_basis_unit" numeric not null default '0', "fixed_percentage" numeric, "is_active" tinyint(1) not null default '1', "created_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
-CREATE UNIQUE INDEX "cpcr_output_uq" on "co_product_cost_allocation_rules" ("tenant_id", "bom_id", "product_item_id");
-CREATE INDEX "cpcr_bom_idx" on "co_product_cost_allocation_rules" ("tenant_id", "bom_id");
+CREATE TABLE "industrial_machine_iot_gateways"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "work_center_id" varchar,
+  "asset_id" varchar,
+  "name" varchar not null,
+  "code" varchar not null,
+  "protocol_type" varchar not null,
+  "endpoint_url_or_topic" varchar not null,
+  "auth_config_encrypted" text,
+  "node_mappings" text,
+  "micro_stop_threshold_seconds" integer not null default '180',
+  "nominal_cycle_time_seconds" numeric not null default '0',
+  "kwh_unit_cost_rate" numeric not null default '0',
+  "heartbeat_status" varchar not null default 'OFFLINE',
+  "last_heartbeat_at" datetime,
+  "is_active" tinyint(1) not null default '1',
+  "last_machine_status" varchar,
+  "last_sample_at" datetime,
+  "last_good_counter" numeric,
+  "last_scrap_counter" numeric,
+  "last_energy_kwh" numeric,
+  "current_work_order_id" varchar,
+  "current_part_program_code" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "industrial_machine_iot_gateways_tenant_id_code_unique" on "industrial_machine_iot_gateways"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "industrial_machine_iot_gateways_work_center_id_index" on "industrial_machine_iot_gateways"(
+  "work_center_id"
+);
+CREATE TABLE "machine_telemetry_timeseries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "gateway_id" varchar not null,
+  "work_center_id" varchar,
+  "work_order_id" varchar,
+  "shift_id" varchar,
+  "sample_key" varchar,
+  "recorded_at" datetime not null,
+  "machine_status" varchar not null,
+  "good_parts_delta" numeric not null default '0',
+  "scrap_parts_delta" numeric not null default '0',
+  "instant_power_kw" numeric,
+  "cumulative_energy_kwh" numeric,
+  "energy_delta_kwh" numeric not null default '0',
+  "alarm_code" varchar,
+  "raw_payload" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("gateway_id") references "industrial_machine_iot_gateways"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "machine_telemetry_timeseries_gateway_id_sample_key_unique" on "machine_telemetry_timeseries"(
+  "gateway_id",
+  "sample_key"
+);
+CREATE INDEX "machine_telemetry_timeseries_tenant_id_recorded_at_index" on "machine_telemetry_timeseries"(
+  "tenant_id",
+  "recorded_at"
+);
+CREATE INDEX "machine_telemetry_timeseries_gateway_id_recorded_at_index" on "machine_telemetry_timeseries"(
+  "gateway_id",
+  "recorded_at"
+);
+CREATE INDEX "machine_telemetry_timeseries_work_order_id_index" on "machine_telemetry_timeseries"(
+  "work_order_id"
+);
+CREATE INDEX "machine_telemetry_timeseries_recorded_at_index" on "machine_telemetry_timeseries"(
+  "recorded_at"
+);
+CREATE TABLE "machine_stop_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "gateway_id" varchar not null,
+  "work_center_id" varchar,
+  "work_order_id" varchar,
+  "shift_id" varchar,
+  "started_at" datetime not null,
+  "ended_at" datetime,
+  "duration_seconds" integer not null default '0',
+  "is_micro_stop" tinyint(1) not null default '0',
+  "stop_category" varchar not null,
+  "operator_reason_code" varchar,
+  "operator_notes" text,
+  "requires_operator_reason" tinyint(1) not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("gateway_id") references "industrial_machine_iot_gateways"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "machine_stop_events_tenant_id_started_at_index" on "machine_stop_events"(
+  "tenant_id",
+  "started_at"
+);
+CREATE INDEX "machine_stop_events_gateway_id_ended_at_index" on "machine_stop_events"(
+  "gateway_id",
+  "ended_at"
+);
+CREATE INDEX "machine_stop_events_started_at_index" on "machine_stop_events"(
+  "started_at"
+);
+CREATE TABLE "realtime_oee_snapshots"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "gateway_id" varchar not null,
+  "work_center_id" varchar,
+  "work_order_id" varchar,
+  "shift_id" varchar,
+  "period_start" datetime not null,
+  "period_end" datetime not null,
+  "planned_production_seconds" integer not null default '0',
+  "actual_run_seconds" integer not null default '0',
+  "downtime_seconds" integer not null default '0',
+  "micro_stop_seconds" integer not null default '0',
+  "good_parts_count" integer not null default '0',
+  "scrap_parts_count" integer not null default '0',
+  "availability_pct" numeric not null default '0',
+  "performance_pct" numeric not null default '0',
+  "quality_pct" numeric not null default '0',
+  "total_oee_pct" numeric not null default '0',
+  "total_energy_kwh" numeric not null default '0',
+  "energy_kwh_per_produced_unit" numeric not null default '0',
+  "allocated_energy_cost" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("gateway_id") references "industrial_machine_iot_gateways"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "realtime_oee_snapshots_tenant_id_period_start_index" on "realtime_oee_snapshots"(
+  "tenant_id",
+  "period_start"
+);
+CREATE INDEX "realtime_oee_snapshots_gateway_id_period_start_index" on "realtime_oee_snapshots"(
+  "gateway_id",
+  "period_start"
+);
+CREATE TABLE "machine_downlink_dispatches"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "gateway_id" varchar not null,
+  "work_order_id" varchar,
+  "work_order_phase_id" varchar,
+  "dispatched_by_user_id" varchar,
+  "part_program_code" varchar not null,
+  "recipe_parameters" text,
+  "target_quantity" numeric not null default '0',
+  "protocol_used" varchar not null,
+  "command_payload" text,
+  "dispatch_status" varchar not null default 'QUEUED',
+  "machine_ack_payload" text,
+  "dispatched_at" datetime not null,
+  "acknowledged_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("gateway_id") references "industrial_machine_iot_gateways"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "machine_downlink_dispatches_tenant_id_dispatched_at_index" on "machine_downlink_dispatches"(
+  "tenant_id",
+  "dispatched_at"
+);
+CREATE INDEX "machine_downlink_dispatches_gateway_id_dispatch_status_index" on "machine_downlink_dispatches"(
+  "gateway_id",
+  "dispatch_status"
+);
+CREATE INDEX "machine_downlink_dispatches_work_order_id_index" on "machine_downlink_dispatches"(
+  "work_order_id"
+);
+CREATE TABLE "standard_cost_rollup_versions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "fiscal_year" integer not null,
+  "effective_from" date not null,
+  "effective_to" date,
+  "status" varchar not null default 'simulated',
+  "valuation_standard" varchar not null,
+  "currency_code" varchar not null,
+  "notes" text,
+  "root_item_ids" text,
+  "items_count" integer not null default '0',
+  "nodes_count" integer not null default '0',
+  "total_standard_value" numeric not null default '0',
+  "calculated_at" datetime,
+  "frozen_at" datetime,
+  "frozen_by" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "scrv_code_uq" on "standard_cost_rollup_versions"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "scrv_year_idx" on "standard_cost_rollup_versions"(
+  "tenant_id",
+  "fiscal_year",
+  "status"
+);
+CREATE TABLE "standard_cost_item_breakdowns"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "rollup_version_id" varchar not null,
+  "mfg_item_id" varchar not null,
+  "bom_id" varchar,
+  "routing_id" varchar,
+  "low_level" integer not null default '0',
+  "is_manufactured" tinyint(1) not null default '0',
+  "base_quantity" numeric not null default '1',
+  "component_material_cost" numeric not null default '0',
+  "direct_labor_cost" numeric not null default '0',
+  "machine_run_and_setup_cost" numeric not null default '0',
+  "subcontracting_cost" numeric not null default '0',
+  "manufacturing_overhead_surcharge" numeric not null default '0',
+  "co_product_by_product_credit" numeric not null default '0',
+  "total_standard_unit_cost" numeric not null default '0',
+  "excluded_non_production_cost" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("rollup_version_id") references "standard_cost_rollup_versions"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "scib_item_uq" on "standard_cost_item_breakdowns"(
+  "rollup_version_id",
+  "mfg_item_id"
+);
+CREATE INDEX "scib_tenant_item_idx" on "standard_cost_item_breakdowns"(
+  "tenant_id",
+  "mfg_item_id"
+);
+CREATE TABLE "standard_cost_rollup_nodes"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "rollup_version_id" varchar not null,
+  "root_item_id" varchar not null,
+  "parent_node_id" varchar,
+  "node_type" varchar not null default 'item',
+  "level" integer not null default '0',
+  "sequence" integer not null default '0',
+  "item_id" varchar,
+  "bom_id" varchar,
+  "routing_id" varchar,
+  "subcontracting_phase_id" varchar,
+  "cost_center_id" varchar,
+  "label" varchar,
+  "quantity_per_parent" numeric not null default '1',
+  "scrap_factor" numeric not null default '0',
+  "component_material_cost" numeric not null default '0',
+  "direct_labor_cost" numeric not null default '0',
+  "machine_run_and_setup_cost" numeric not null default '0',
+  "subcontracting_cost" numeric not null default '0',
+  "manufacturing_overhead_surcharge" numeric not null default '0',
+  "co_product_by_product_credit" numeric not null default '0',
+  "total_standard_unit_cost" numeric not null default '0',
+  "extended_cost" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("rollup_version_id") references "standard_cost_rollup_versions"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "scrn_tree_idx" on "standard_cost_rollup_nodes"(
+  "rollup_version_id",
+  "root_item_id",
+  "sequence"
+);
+CREATE INDEX "scrn_item_idx" on "standard_cost_rollup_nodes"(
+  "tenant_id",
+  "item_id"
+);
+CREATE TABLE "production_order_cost_ledgers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "production_order_id" varchar not null,
+  "standard_cost_rollup_version_id" varchar,
+  "valuation_method" varchar not null default 'standard_cost',
+  "status" varchar not null default 'open',
+  "currency_code" varchar not null,
+  "planned_material_cost" numeric not null default '0',
+  "actual_material_cost" numeric not null default '0',
+  "planned_labor_cost" numeric not null default '0',
+  "actual_labor_cost" numeric not null default '0',
+  "planned_machine_cost" numeric not null default '0',
+  "actual_machine_cost" numeric not null default '0',
+  "planned_subcontracting_cost" numeric not null default '0',
+  "actual_subcontracting_cost" numeric not null default '0',
+  "planned_overhead_cost" numeric not null default '0',
+  "applied_overhead_cost" numeric not null default '0',
+  "co_product_allocated_cost" numeric not null default '0',
+  "by_product_scrap_credit" numeric not null default '0',
+  "current_wip_balance" numeric not null default '0',
+  "settled_finished_goods_value" numeric not null default '0',
+  "total_variance_amount" numeric not null default '0',
+  "planned_labor_minutes" numeric not null default '0',
+  "actual_labor_minutes" numeric not null default '0',
+  "planned_machine_minutes" numeric not null default '0',
+  "actual_machine_minutes" numeric not null default '0',
+  "actual_unit_cost" numeric not null default '0',
+  "standard_unit_cost" numeric not null default '0',
+  "target_quantity" numeric not null default '0',
+  "completed_quantity" numeric not null default '0',
+  "scrapped_quantity" numeric not null default '0',
+  "post_to_gl" tinyint(1) not null default '1',
+  "settled_at" datetime,
+  "settled_by" varchar,
+  "settlement_journal_entry_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pocl_order_uq" on "production_order_cost_ledgers"(
+  "tenant_id",
+  "production_order_id"
+);
+CREATE INDEX "pocl_status_idx" on "production_order_cost_ledgers"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "production_cost_ledger_entries"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "cost_ledger_id" varchar not null,
+  "production_order_id" varchar not null,
+  "entry_type" varchar not null,
+  "posting_date" date not null,
+  "source_type" varchar,
+  "source_id" varchar,
+  "mfg_item_id" varchar,
+  "work_center_id" varchar,
+  "quantity" numeric not null default '0',
+  "standard_rate" numeric not null default '0',
+  "actual_rate" numeric not null default '0',
+  "standard_amount" numeric not null default '0',
+  "actual_amount" numeric not null default '0',
+  "wip_delta" numeric not null default '0',
+  "wip_balance_after" numeric not null default '0',
+  "journal_entry_id" varchar,
+  "description" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("cost_ledger_id") references "production_order_cost_ledgers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pcle_source_unique" on "production_cost_ledger_entries"(
+  "cost_ledger_id",
+  "entry_type",
+  "source_type",
+  "source_id"
+);
+CREATE INDEX "pcle_order_idx" on "production_cost_ledger_entries"(
+  "tenant_id",
+  "production_order_id",
+  "posting_date"
+);
+CREATE TABLE "production_cost_variance_breakdowns"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "cost_ledger_id" varchar not null,
+  "production_order_id" varchar not null,
+  "mfg_item_id" varchar,
+  "work_center_id" varchar,
+  "scope" varchar not null default 'order',
+  "line_reference" varchar,
+  "label" varchar,
+  "department_code" varchar,
+  "settled_on" date not null,
+  "standard_cost_for_output" numeric not null default '0',
+  "actual_cost" numeric not null default '0',
+  "material_usage_variance" numeric not null default '0',
+  "material_price_variance" numeric not null default '0',
+  "scrap_yield_variance" numeric not null default '0',
+  "labor_efficiency_variance" numeric not null default '0',
+  "labor_rate_variance" numeric not null default '0',
+  "machine_efficiency_variance" numeric not null default '0',
+  "machine_rate_variance" numeric not null default '0',
+  "subcontracting_variance" numeric not null default '0',
+  "overhead_absorption_variance" numeric not null default '0',
+  "total_variance" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("cost_ledger_id") references "production_order_cost_ledgers"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "pcvb_order_idx" on "production_cost_variance_breakdowns"(
+  "tenant_id",
+  "production_order_id",
+  "scope"
+);
+CREATE INDEX "pcvb_settled_idx" on "production_cost_variance_breakdowns"(
+  "tenant_id",
+  "settled_on"
+);
+CREATE TABLE "co_product_cost_allocation_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "bom_id" varchar not null,
+  "product_item_id" varchar not null,
+  "product_type" varchar not null,
+  "allocation_method" varchar not null,
+  "output_ratio_qty" numeric not null default '1',
+  "unit_sales_price" numeric not null default '0',
+  "further_processing_cost_unit" numeric not null default '0',
+  "selling_cost_unit" numeric not null default '0',
+  "physical_basis_unit" numeric not null default '0',
+  "fixed_percentage" numeric,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "cpcr_output_uq" on "co_product_cost_allocation_rules"(
+  "tenant_id",
+  "bom_id",
+  "product_item_id"
+);
+CREATE INDEX "cpcr_bom_idx" on "co_product_cost_allocation_rules"(
+  "tenant_id",
+  "bom_id"
+);
+CREATE TABLE "plm_documents"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mfg_item_id" varchar not null,
+  "revision_id" varchar,
+  "code" varchar not null,
+  "title" varchar not null,
+  "category" varchar not null default 'drawing',
+  "status" varchar not null default 'draft',
+  "description" text,
+  "current_version" integer not null default '0',
+  "created_by" varchar,
+  "decided_by" varchar,
+  "decided_at" datetime,
+  "decision_comment" text,
+  "audit_trail_json" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "plm_documents_tenant_id_code_unique" on "plm_documents"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "plm_documents_tenant_id_mfg_item_id_status_index" on "plm_documents"(
+  "tenant_id",
+  "mfg_item_id",
+  "status"
+);
+CREATE INDEX "plm_documents_tenant_id_index" on "plm_documents"("tenant_id");
+CREATE INDEX "plm_documents_mfg_item_id_index" on "plm_documents"(
+  "mfg_item_id"
+);
+CREATE INDEX "plm_documents_revision_id_index" on "plm_documents"(
+  "revision_id"
+);
+CREATE TABLE "plm_document_versions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "document_id" varchar not null,
+  "version" integer not null,
+  "file_name" varchar not null,
+  "extension" varchar not null,
+  "mime_type" varchar,
+  "size_bytes" integer not null,
+  "checksum_sha256" varchar not null,
+  "storage_disk" varchar not null,
+  "storage_path" varchar not null,
+  "change_note" text,
+  "uploaded_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("document_id") references "plm_documents"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "plm_document_versions_document_id_version_unique" on "plm_document_versions"(
+  "document_id",
+  "version"
+);
+CREATE INDEX "plm_document_versions_tenant_id_checksum_sha256_index" on "plm_document_versions"(
+  "tenant_id",
+  "checksum_sha256"
+);
+CREATE INDEX "plm_document_versions_tenant_id_index" on "plm_document_versions"(
+  "tenant_id"
+);
+CREATE TABLE "cpq_production_handoffs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "instance_id" varchar not null,
+  "production_order_id" varchar not null,
+  "sales_order_id" varchar,
+  "quote_id" varchar,
+  "quantity" numeric not null,
+  "planned_start_date" date not null,
+  "planned_end_date" date not null,
+  "notes" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("instance_id") references "cpq_configured_instances"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "cpq_production_handoffs_tenant_id_instance_id_index" on "cpq_production_handoffs"(
+  "tenant_id",
+  "instance_id"
+);
+CREATE INDEX "cpq_production_handoffs_tenant_id_index" on "cpq_production_handoffs"(
+  "tenant_id"
+);
+CREATE INDEX "cpq_production_handoffs_production_order_id_index" on "cpq_production_handoffs"(
+  "production_order_id"
+);
+CREATE INDEX "cpq_production_handoffs_sales_order_id_index" on "cpq_production_handoffs"(
+  "sales_order_id"
+);
+CREATE INDEX "cpq_production_handoffs_quote_id_index" on "cpq_production_handoffs"(
+  "quote_id"
+);
+CREATE TABLE "fiscal_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "country" varchar not null,
+  "rule_type" varchar not null,
+  "code" varchar not null,
+  "value_decimal" numeric,
+  "value" text,
+  "valid_from" date not null,
+  "valid_to" date,
+  "is_active" tinyint(1) not null default '1',
+  "legal_reference" varchar,
+  "notes" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "fiscal_rules_lookup_idx" on "fiscal_rules"(
+  "country",
+  "rule_type",
+  "code",
+  "valid_from"
+);
+CREATE INDEX "fiscal_rules_tenant_idx" on "fiscal_rules"(
+  "tenant_id",
+  "country",
+  "rule_type"
+);
+CREATE INDEX "ebill_settings_tenant_id_index" on "ebill_settings"("tenant_id");
+CREATE INDEX "ebill_transmissions_issuer_setting_id_index" on "ebill_transmissions"(
+  "issuer_setting_id"
+);
+CREATE TABLE "tpc_vst_declarations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "form_code" varchar not null,
+  "tax_year" integer not null,
+  "benefit_type" varchar not null default 'dividend',
+  "beneficiary_name" varchar,
+  "beneficiary_country" varchar,
+  "resolution_date" date,
+  "due_date" date not null,
+  "gross_amount" numeric not null,
+  "rate_percent" numeric not null,
+  "tax_amount" numeric not null,
+  "net_amount" numeric not null,
+  "payment_deadline" date not null,
+  "status" varchar not null default 'draft',
+  "declared_at" datetime,
+  "paid_on" date,
+  "paid_amount" numeric,
+  "payment_reference" varchar,
+  "form_data" text,
+  "notes" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tpc_vst_decl_deadline_idx" on "tpc_vst_declarations"(
+  "tenant_id",
+  "status",
+  "payment_deadline"
+);
+CREATE TABLE "tpc_vst_refund_claims"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "declaration_id" varchar,
+  "claimant_name" varchar,
+  "claim_year" integer not null,
+  "due_date" date not null,
+  "gross_income" numeric not null,
+  "rate_percent" numeric not null,
+  "withheld_amount" numeric not null,
+  "refund_amount" numeric not null,
+  "claim_deadline" date not null,
+  "status" varchar not null default 'draft',
+  "filed_at" datetime,
+  "refunded_on" date,
+  "refunded_amount" numeric,
+  "form_data" text,
+  "notes" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "tpc_vst_claim_deadline_idx" on "tpc_vst_refund_claims"(
+  "tenant_id",
+  "status",
+  "claim_deadline"
+);
+CREATE INDEX "tpc_vst_refund_claims_declaration_id_index" on "tpc_vst_refund_claims"(
+  "declaration_id"
+);
+CREATE TABLE "preservation_procedure_dossiers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "version" integer not null,
+  "title" varchar not null,
+  "organisation_description" text not null,
+  "responsibilities" text not null,
+  "process_description" text not null,
+  "technical_description" text not null,
+  "security_measures" text not null,
+  "periodic_check_policy" text not null,
+  "valid_from" date not null,
+  "status" varchar not null default 'draft',
+  "content_sha256" varchar not null,
+  "approved_by" varchar,
+  "approved_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "preservation_procedure_dossiers_tenant_id_version_unique" on "preservation_procedure_dossiers"(
+  "tenant_id",
+  "version"
+);
+CREATE INDEX "preservation_procedure_dossiers_tenant_id_status_index" on "preservation_procedure_dossiers"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "preservation_periodic_checks"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "preservation_batch_id" varchar not null,
+  "check_type" varchar not null,
+  "passed" tinyint(1) not null,
+  "files_checked" integer not null default '0',
+  "files_failed" integer not null default '0',
+  "details_json" text,
+  "performed_at" datetime not null,
+  "performed_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("preservation_batch_id") references "preservation_batches"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "ppc_batch_type_idx" on "preservation_periodic_checks"(
+  "tenant_id",
+  "preservation_batch_id",
+  "check_type"
+);
+CREATE UNIQUE INDEX "uq_fid_audit_tenant_sequence" on "fiduciary_audit_logs"(
+  "tenant_id",
+  "sequence"
+);
+CREATE TABLE "fiduciary_access_grants"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "invitee_email" varchar not null,
+  "invitee_name" varchar,
+  "role" varchar not null,
+  "access_level" varchar not null default 'read',
+  "scopes" text,
+  "period_from" date,
+  "period_to" date,
+  "expires_at" datetime not null,
+  "token_hash" varchar not null,
+  "invited_by" varchar,
+  "user_id" varchar,
+  "accepted_at" datetime,
+  "revoked_at" datetime,
+  "revoked_by" varchar,
+  "revoke_reason" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "idx_fid_grant_tenant_email" on "fiduciary_access_grants"(
+  "tenant_id",
+  "invitee_email"
+);
+CREATE INDEX "idx_fid_grant_tenant_user" on "fiduciary_access_grants"(
+  "tenant_id",
+  "user_id"
+);
+CREATE INDEX "fiduciary_access_grants_tenant_id_index" on "fiduciary_access_grants"(
+  "tenant_id"
+);
+CREATE UNIQUE INDEX "fiduciary_access_grants_token_hash_unique" on "fiduciary_access_grants"(
+  "token_hash"
+);
+CREATE INDEX "fiduciary_access_grants_user_id_index" on "fiduciary_access_grants"(
+  "user_id"
+);
+CREATE INDEX "idx_taric_validity" on "customs_taric_codes"(
+  "valid_from",
+  "valid_to"
+);
+CREATE TABLE "customs_bonded_mrn_lot_proposals"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "customs_declaration_id" varchar not null,
+  "customs_declaration_item_id" varchar not null,
+  "trigger" varchar not null,
+  "mrn" varchar not null,
+  "mrn_item_number" integer not null,
+  "product_id" varchar,
+  "taric_hs_code" varchar not null,
+  "country_of_origin" varchar,
+  "preferential_origin" tinyint(1) not null default '0',
+  "suggested_quantity" numeric,
+  "net_weight_kg" numeric not null default '0',
+  "gross_weight_kg" numeric not null default '0',
+  "customs_statistical_value" numeric not null default '0',
+  "duty_rate_percent" numeric,
+  "entry_date" date not null,
+  "suggested_authorization_id" varchar,
+  "status" varchar not null default 'pending',
+  "bonded_mrn_lot_id" varchar,
+  "failure_reason" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "idx_bonded_proposal_tenant_status" on "customs_bonded_mrn_lot_proposals"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "idx_bonded_proposal_tenant_mrn" on "customs_bonded_mrn_lot_proposals"(
+  "tenant_id",
+  "mrn"
+);
+CREATE INDEX "customs_bonded_mrn_lot_proposals_tenant_id_index" on "customs_bonded_mrn_lot_proposals"(
+  "tenant_id"
+);
+CREATE INDEX "customs_bonded_mrn_lot_proposals_customs_declaration_id_index" on "customs_bonded_mrn_lot_proposals"(
+  "customs_declaration_id"
+);
+CREATE UNIQUE INDEX "customs_bonded_mrn_lot_proposals_customs_declaration_item_id_unique" on "customs_bonded_mrn_lot_proposals"(
+  "customs_declaration_item_id"
+);
+CREATE TABLE "intrastat_transmissions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "declaration_id" varchar not null,
+  "channel" varchar not null,
+  "file_name" varchar not null,
+  "content_sha256" varchar not null,
+  "status" varchar not null,
+  "protocol_number" varchar,
+  "detail" varchar,
+  "attempted_at" datetime not null,
+  "attempted_by" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("declaration_id") references "intrastat_declarations"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "idx_intrastat_tx_declaration" on "intrastat_transmissions"(
+  "tenant_id",
+  "declaration_id"
+);
+CREATE INDEX "intrastat_transmissions_tenant_id_index" on "intrastat_transmissions"(
+  "tenant_id"
+);
+CREATE TABLE "cons_perimeters"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "holding_tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "presentation_currency" varchar not null,
+  "accounting_standard" varchar not null,
+  "fiscal_year" integer not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "status" varchar not null default 'draft',
+  "fx_tolerance" numeric not null default '1',
+  "in_transit_tolerance" numeric not null default '50',
+  "executed_at" datetime,
+  "finalized_at" datetime,
+  "finalized_by" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("holding_tenant_id") references "tenants"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "consper_code_uq" on "cons_perimeters"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "consper_status_idx" on "cons_perimeters"("tenant_id", "status");
+CREATE INDEX "consper_year_idx" on "cons_perimeters"(
+  "tenant_id",
+  "fiscal_year"
+);
+CREATE TABLE "cons_subsidiary_nodes"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "perimeter_id" varchar not null,
+  "parent_node_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "company_tenant_id" varchar,
+  "is_external" tinyint(1) not null default '0',
+  "country" varchar not null,
+  "functional_currency" varchar not null,
+  "direct_ownership_pct" numeric not null default '100',
+  "effective_ownership_pct" numeric not null default '100',
+  "nci_pct" numeric not null default '0',
+  "consolidation_method" varchar not null default 'full_100',
+  "acquisition_date" date,
+  "acquisition_cost" numeric not null default '0',
+  "net_equity_at_acquisition" numeric not null default '0',
+  "fair_value_stepup" numeric not null default '0',
+  "goodwill_policy" varchar not null default 'amortize',
+  "goodwill_amortization_years" integer,
+  "tax_rate_pct" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade,
+  foreign key("company_tenant_id") references "tenants"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "consnode_code_uq" on "cons_subsidiary_nodes"(
+  "perimeter_id",
+  "code"
+);
+CREATE INDEX "consnode_parent_idx" on "cons_subsidiary_nodes"(
+  "perimeter_id",
+  "parent_node_id"
+);
+CREATE INDEX "consnode_company_idx" on "cons_subsidiary_nodes"(
+  "company_tenant_id"
+);
+CREATE TABLE "cons_exchange_rates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "perimeter_id" varchar not null,
+  "node_id" varchar,
+  "currency" varchar not null,
+  "rate_type" varchar not null,
+  "rate" numeric not null,
+  "rate_date" date,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "consfx_lookup_idx" on "cons_exchange_rates"(
+  "perimeter_id",
+  "currency",
+  "rate_type"
+);
+CREATE TABLE "cons_account_mappings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "perimeter_id" varchar not null,
+  "node_id" varchar,
+  "source_account_code" varchar not null,
+  "group_account_code" varchar not null,
+  "ic_tag" varchar,
+  "counterparty_node_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "consmap_node_idx" on "cons_account_mappings"(
+  "perimeter_id",
+  "node_id"
+);
+CREATE TABLE "cons_reporting_packages"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "perimeter_id" varchar not null,
+  "node_id" varchar not null,
+  "source" varchar not null,
+  "currency" varchar not null,
+  "file_name" varchar,
+  "lines_count" integer not null default '0',
+  "total_debit" numeric not null default '0',
+  "total_credit" numeric not null default '0',
+  "is_balanced" tinyint(1) not null default '0',
+  "imported_at" datetime not null,
+  "imported_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "conspkg_node_idx" on "cons_reporting_packages"(
+  "perimeter_id",
+  "node_id"
+);
+CREATE TABLE "cons_reporting_package_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "package_id" varchar not null,
+  "line_no" integer not null,
+  "account_code" varchar not null,
+  "account_name" varchar not null,
+  "group_account_code" varchar not null,
+  "nature" varchar not null,
+  "debit" numeric not null default '0',
+  "credit" numeric not null default '0',
+  "balance" numeric not null default '0',
+  "opening_balance" numeric,
+  "counterparty_node_id" varchar,
+  "ic_tag" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("package_id") references "cons_reporting_packages"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "conspkgl_order_idx" on "cons_reporting_package_lines"(
+  "package_id",
+  "line_no"
+);
+CREATE TABLE "cons_currency_translation_runs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "perimeter_id" varchar not null,
+  "node_id" varchar not null,
+  "local_currency" varchar not null,
+  "presentation_currency" varchar not null,
+  "closing_rate" numeric not null,
+  "average_rate" numeric not null,
+  "historical_rate" numeric not null,
+  "opening_rate" numeric,
+  "assets_translated" numeric not null default '0',
+  "liabilities_translated" numeric not null default '0',
+  "equity_translated" numeric not null default '0',
+  "net_income_translated" numeric not null default '0',
+  "net_assets_closing" numeric not null default '0',
+  "cta" numeric not null default '0',
+  "lines" text not null,
+  "opening_lines" text,
+  "executed_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "constr_node_idx" on "cons_currency_translation_runs"(
+  "perimeter_id",
+  "node_id"
+);
+CREATE TABLE "cons_elimination_journals"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "perimeter_id" varchar not null,
+  "number" varchar not null,
+  "phase" varchar not null,
+  "description" varchar not null,
+  "description_key" varchar,
+  "description_params" text,
+  "is_automatic" tinyint(1) not null default '1',
+  "rationale" text,
+  "node_id" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "consjrn_phase_idx" on "cons_elimination_journals"(
+  "perimeter_id",
+  "phase"
+);
+CREATE INDEX "consjrn_number_idx" on "cons_elimination_journals"(
+  "perimeter_id",
+  "number"
+);
+CREATE TABLE "cons_elimination_journal_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "journal_id" varchar not null,
+  "line_no" integer not null,
+  "account_code" varchar not null,
+  "account_name" varchar,
+  "node_id" varchar,
+  "counterparty_node_id" varchar,
+  "debit" numeric not null default '0',
+  "credit" numeric not null default '0',
+  "fx_rate" numeric,
+  "formula" varchar,
+  "source_ref" varchar,
+  "is_variance" tinyint(1) not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("journal_id") references "cons_elimination_journals"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "consjl_order_idx" on "cons_elimination_journal_lines"(
+  "journal_id",
+  "line_no"
+);
+CREATE INDEX "consjl_account_idx" on "cons_elimination_journal_lines"(
+  "account_code"
+);
+CREATE TABLE "cons_goodwill_schedules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "perimeter_id" varchar not null,
+  "node_id" varchar not null,
+  "fiscal_year" integer not null,
+  "kind" varchar not null,
+  "initial_difference" numeric not null default '0',
+  "fair_value_stepup" numeric not null default '0',
+  "opening" numeric not null default '0',
+  "amortization" numeric not null default '0',
+  "impairment" numeric not null default '0',
+  "accumulated_amortization" numeric not null default '0',
+  "net_book_value" numeric not null default '0',
+  "impairment_reason" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "consgw_node_year_idx" on "cons_goodwill_schedules"(
+  "perimeter_id",
+  "node_id",
+  "fiscal_year"
+);
+CREATE TABLE "cons_inventory_profit_eliminations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "perimeter_id" varchar not null,
+  "kind" varchar not null,
+  "source" varchar not null default 'manual',
+  "seller_node_id" varchar not null,
+  "buyer_node_id" varchar not null,
+  "item_reference" varchar not null,
+  "lot_reference" varchar,
+  "original_quantity" numeric not null default '0',
+  "remaining_quantity" numeric not null default '0',
+  "unit_transfer_price" numeric not null default '0',
+  "remaining_value" numeric not null default '0',
+  "seller_carrying_value" numeric,
+  "seller_margin_pct" numeric not null default '0',
+  "useful_life_years" integer,
+  "years_elapsed" numeric,
+  "buyer_tax_rate_pct" numeric not null default '0',
+  "upi_amount" numeric not null default '0',
+  "dta_amount" numeric not null default '0',
+  "depreciation_adjustment" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "consupi_kind_idx" on "cons_inventory_profit_eliminations"(
+  "perimeter_id",
+  "kind"
+);
+CREATE INDEX "consupi_lot_idx" on "cons_inventory_profit_eliminations"(
+  "perimeter_id",
+  "lot_reference"
+);
+CREATE TABLE "cons_audit_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "perimeter_id" varchar not null,
+  "user_id" varchar,
+  "action" varchar not null,
+  "payload" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "consaud_time_idx" on "cons_audit_events"(
+  "perimeter_id",
+  "created_at"
+);
+CREATE TABLE "project_baseline_budgets"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "project_id" varchar not null,
+  "version_number" integer not null default '0',
+  "contracted_revenue_amount" numeric not null default '0',
+  "target_gross_margin_pct" numeric not null default '0',
+  "tolerance_pct" numeric not null default '0',
+  "wip_method" varchar not null default 'poc_cost_to_cost',
+  "status" varchar not null default 'draft',
+  "locked_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pbb_tenant_project_version_unique" on "project_baseline_budgets"(
+  "tenant_id",
+  "project_id",
+  "version_number"
+);
+CREATE INDEX "project_baseline_budgets_tenant_id_index" on "project_baseline_budgets"(
+  "tenant_id"
+);
+CREATE INDEX "project_baseline_budgets_project_id_index" on "project_baseline_budgets"(
+  "project_id"
+);
+CREATE TABLE "project_baseline_wbs_cost_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "baseline_budget_id" varchar not null,
+  "wbs_node_id" varchar not null,
+  "cost_category" varchar not null,
+  "budgeted_qty" numeric not null default '0',
+  "budgeted_unit_cost" numeric not null default '0',
+  "total_baseline_cost" numeric not null default '0',
+  "approved_variations" numeric not null default '0',
+  "revised_budget" numeric not null default '0',
+  "manual_etc_override" numeric,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "pbwcl_budget_wbs_cat_unique" on "project_baseline_wbs_cost_lines"(
+  "tenant_id",
+  "baseline_budget_id",
+  "wbs_node_id",
+  "cost_category"
+);
+CREATE INDEX "project_baseline_wbs_cost_lines_tenant_id_index" on "project_baseline_wbs_cost_lines"(
+  "tenant_id"
+);
+CREATE INDEX "project_baseline_wbs_cost_lines_baseline_budget_id_index" on "project_baseline_wbs_cost_lines"(
+  "baseline_budget_id"
+);
+CREATE INDEX "project_baseline_wbs_cost_lines_wbs_node_id_index" on "project_baseline_wbs_cost_lines"(
+  "wbs_node_id"
+);
+CREATE TABLE "realtime_project_cost_commitments"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "project_id" varchar not null,
+  "wbs_node_id" varchar not null,
+  "cost_category" varchar not null,
+  "committed_uninvoiced_amount" numeric not null default '0',
+  "received_uninvoiced_accrual_amount" numeric not null default '0',
+  "actual_invoiced_or_labor_amount" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "rpcc_tenant_proj_wbs_cat_unique" on "realtime_project_cost_commitments"(
+  "tenant_id",
+  "project_id",
+  "wbs_node_id",
+  "cost_category"
+);
+CREATE INDEX "realtime_project_cost_commitments_tenant_id_index" on "realtime_project_cost_commitments"(
+  "tenant_id"
+);
+CREATE INDEX "realtime_project_cost_commitments_project_id_index" on "realtime_project_cost_commitments"(
+  "project_id"
+);
+CREATE INDEX "realtime_project_cost_commitments_wbs_node_id_index" on "realtime_project_cost_commitments"(
+  "wbs_node_id"
+);
+CREATE TABLE "earned_value_wip_valuations"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "project_id" varchar not null,
+  "as_of_date" date not null,
+  "pv_bcws" numeric not null default '0',
+  "ev_bcwp" numeric not null default '0',
+  "ac_acwp" numeric not null default '0',
+  "cv" numeric not null default '0',
+  "sv" numeric not null default '0',
+  "cpi" numeric not null default '1',
+  "spi" numeric not null default '1',
+  "etc" numeric not null default '0',
+  "eac" numeric not null default '0',
+  "poc_pct" numeric not null default '0',
+  "accrued_wip_asset_amount" numeric not null default '0',
+  "deferred_revenue_liability_amount" numeric not null default '0',
+  "onerous_contract_loss_provision_amount" numeric not null default '0',
+  "standard_applied" varchar not null,
+  "journal_entry_id" varchar,
+  "tax_schedule_payload" text,
+  "cfo_red_alert_triggered" tinyint(1) not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "earned_value_wip_valuations_tenant_id_index" on "earned_value_wip_valuations"(
+  "tenant_id"
+);
+CREATE INDEX "earned_value_wip_valuations_project_id_index" on "earned_value_wip_valuations"(
+  "project_id"
+);
+CREATE INDEX "earned_value_wip_valuations_as_of_date_index" on "earned_value_wip_valuations"(
+  "as_of_date"
+);
+CREATE TABLE "project_po_budget_derogations"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "project_id" varchar not null,
+  "wbs_node_id" varchar not null,
+  "purchase_order_id" varchar not null,
+  "cost_category" varchar not null,
+  "requested_amount" numeric not null,
+  "authorized_budget" numeric not null,
+  "current_exposure" numeric not null,
+  "overrun_amount" numeric not null,
+  "status" varchar not null default 'pending',
+  "decided_by" varchar,
+  "decided_at" datetime,
+  "decision_notes" text,
+  "change_order_id" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "project_po_budget_derogations_tenant_id_index" on "project_po_budget_derogations"(
+  "tenant_id"
+);
+CREATE INDEX "project_po_budget_derogations_project_id_index" on "project_po_budget_derogations"(
+  "project_id"
+);
+CREATE INDEX "project_po_budget_derogations_wbs_node_id_index" on "project_po_budget_derogations"(
+  "wbs_node_id"
+);
+CREATE INDEX "project_po_budget_derogations_purchase_order_id_index" on "project_po_budget_derogations"(
+  "purchase_order_id"
+);
 CREATE TABLE "ip_families"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -80192,65 +81899,7 @@ CREATE INDEX "ippbx_regime_idx" on "ip_patent_box_nexus_ledgers"(
   "fiscal_year",
   "tax_regime"
 );
-CREATE TABLE "cons_perimeters" ("id" varchar not null, "tenant_id" varchar, "holding_tenant_id" varchar, "code" varchar not null, "name" varchar not null, "presentation_currency" varchar not null, "accounting_standard" varchar not null, "fiscal_year" integer not null, "period_start" date not null, "period_end" date not null, "status" varchar not null default 'draft', "fx_tolerance" numeric not null default '1', "in_transit_tolerance" numeric not null default '50', "executed_at" datetime, "finalized_at" datetime, "finalized_by" varchar, "created_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("holding_tenant_id") references "tenants"("id") on delete set null, primary key ("id"));
-CREATE TABLE "cons_subsidiary_nodes" ("id" varchar not null, "tenant_id" varchar, "perimeter_id" varchar not null, "parent_node_id" varchar, "code" varchar not null, "name" varchar not null, "company_tenant_id" varchar, "is_external" tinyint(1) not null default '0', "country" varchar not null, "functional_currency" varchar not null, "direct_ownership_pct" numeric not null default '100', "effective_ownership_pct" numeric not null default '100', "nci_pct" numeric not null default '0', "consolidation_method" varchar not null default 'full_100', "acquisition_date" date, "acquisition_cost" numeric not null default '0', "net_equity_at_acquisition" numeric not null default '0', "fair_value_stepup" numeric not null default '0', "goodwill_policy" varchar not null default 'amortize', "goodwill_amortization_years" integer, "tax_rate_pct" numeric not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade, foreign key("company_tenant_id") references "tenants"("id") on delete set null, primary key ("id"));
-CREATE TABLE "cons_exchange_rates" ("id" varchar not null, "tenant_id" varchar, "perimeter_id" varchar not null, "node_id" varchar, "currency" varchar not null, "rate_type" varchar not null, "rate" numeric not null, "rate_date" date, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "cons_account_mappings" ("id" varchar not null, "tenant_id" varchar, "perimeter_id" varchar not null, "node_id" varchar, "source_account_code" varchar not null, "group_account_code" varchar not null, "ic_tag" varchar, "counterparty_node_id" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "cons_reporting_packages" ("id" varchar not null, "tenant_id" varchar, "perimeter_id" varchar not null, "node_id" varchar not null, "source" varchar not null, "currency" varchar not null, "file_name" varchar, "lines_count" integer not null default '0', "total_debit" numeric not null default '0', "total_credit" numeric not null default '0', "is_balanced" tinyint(1) not null default '0', "imported_at" datetime not null, "imported_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "cons_reporting_package_lines" ("id" varchar not null, "tenant_id" varchar, "package_id" varchar not null, "line_no" integer not null, "account_code" varchar not null, "account_name" varchar not null, "group_account_code" varchar not null, "nature" varchar not null, "debit" numeric not null default '0', "credit" numeric not null default '0', "balance" numeric not null default '0', "opening_balance" numeric, "counterparty_node_id" varchar, "ic_tag" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("package_id") references "cons_reporting_packages"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "cons_currency_translation_runs" ("id" varchar not null, "tenant_id" varchar, "perimeter_id" varchar not null, "node_id" varchar not null, "local_currency" varchar not null, "presentation_currency" varchar not null, "closing_rate" numeric not null, "average_rate" numeric not null, "historical_rate" numeric not null, "opening_rate" numeric, "assets_translated" numeric not null default '0', "liabilities_translated" numeric not null default '0', "equity_translated" numeric not null default '0', "net_income_translated" numeric not null default '0', "net_assets_closing" numeric not null default '0', "cta" numeric not null default '0', "lines" text not null, "opening_lines" text, "executed_at" datetime not null, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "cons_elimination_journals" ("id" varchar not null, "tenant_id" varchar, "perimeter_id" varchar not null, "number" varchar not null, "phase" varchar not null, "description" varchar not null, "description_key" varchar, "description_params" text, "is_automatic" tinyint(1) not null default '1', "rationale" text, "node_id" varchar, "created_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "cons_elimination_journal_lines" ("id" varchar not null, "tenant_id" varchar, "journal_id" varchar not null, "line_no" integer not null, "account_code" varchar not null, "account_name" varchar, "node_id" varchar, "counterparty_node_id" varchar, "debit" numeric not null default '0', "credit" numeric not null default '0', "fx_rate" numeric, "formula" varchar, "source_ref" varchar, "is_variance" tinyint(1) not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("journal_id") references "cons_elimination_journals"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "cons_goodwill_schedules" ("id" varchar not null, "tenant_id" varchar, "perimeter_id" varchar not null, "node_id" varchar not null, "fiscal_year" integer not null, "kind" varchar not null, "initial_difference" numeric not null default '0', "fair_value_stepup" numeric not null default '0', "opening" numeric not null default '0', "amortization" numeric not null default '0', "impairment" numeric not null default '0', "accumulated_amortization" numeric not null default '0', "net_book_value" numeric not null default '0', "impairment_reason" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "cons_inventory_profit_eliminations" ("id" varchar not null, "tenant_id" varchar, "perimeter_id" varchar not null, "kind" varchar not null, "source" varchar not null default 'manual', "seller_node_id" varchar not null, "buyer_node_id" varchar not null, "item_reference" varchar not null, "lot_reference" varchar, "original_quantity" numeric not null default '0', "remaining_quantity" numeric not null default '0', "unit_transfer_price" numeric not null default '0', "remaining_value" numeric not null default '0', "seller_carrying_value" numeric, "seller_margin_pct" numeric not null default '0', "useful_life_years" integer, "years_elapsed" numeric, "buyer_tax_rate_pct" numeric not null default '0', "upi_amount" numeric not null default '0', "dta_amount" numeric not null default '0', "depreciation_adjustment" numeric not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "cons_audit_events" ("id" varchar not null, "tenant_id" varchar, "perimeter_id" varchar not null, "user_id" varchar, "action" varchar not null, "payload" text, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("perimeter_id") references "cons_perimeters"("id") on delete cascade, primary key ("id"));
-CREATE UNIQUE INDEX "consper_code_uq" on "cons_perimeters" ("tenant_id", "code");
-CREATE INDEX "consper_status_idx" on "cons_perimeters" ("tenant_id", "status");
-CREATE INDEX "consper_year_idx" on "cons_perimeters" ("tenant_id", "fiscal_year");
-CREATE UNIQUE INDEX "consnode_code_uq" on "cons_subsidiary_nodes" ("perimeter_id", "code");
-CREATE INDEX "consnode_parent_idx" on "cons_subsidiary_nodes" ("perimeter_id", "parent_node_id");
-CREATE INDEX "consnode_company_idx" on "cons_subsidiary_nodes" ("company_tenant_id");
-CREATE INDEX "consfx_lookup_idx" on "cons_exchange_rates" ("perimeter_id", "currency", "rate_type");
-CREATE INDEX "consmap_node_idx" on "cons_account_mappings" ("perimeter_id", "node_id");
-CREATE INDEX "conspkg_node_idx" on "cons_reporting_packages" ("perimeter_id", "node_id");
-CREATE INDEX "conspkgl_order_idx" on "cons_reporting_package_lines" ("package_id", "line_no");
-CREATE INDEX "constr_node_idx" on "cons_currency_translation_runs" ("perimeter_id", "node_id");
-CREATE INDEX "consjrn_phase_idx" on "cons_elimination_journals" ("perimeter_id", "phase");
-CREATE INDEX "consjrn_number_idx" on "cons_elimination_journals" ("perimeter_id", "number");
-CREATE INDEX "consjl_order_idx" on "cons_elimination_journal_lines" ("journal_id", "line_no");
-CREATE INDEX "consjl_account_idx" on "cons_elimination_journal_lines" ("account_code");
-CREATE INDEX "consgw_node_year_idx" on "cons_goodwill_schedules" ("perimeter_id", "node_id", "fiscal_year");
-CREATE INDEX "consupi_kind_idx" on "cons_inventory_profit_eliminations" ("perimeter_id", "kind");
-CREATE INDEX "consupi_lot_idx" on "cons_inventory_profit_eliminations" ("perimeter_id", "lot_reference");
-CREATE INDEX "consaud_time_idx" on "cons_audit_events" ("perimeter_id", "created_at");
-CREATE TABLE "grants_innovation_projects" ("id" varchar not null, "tenant_id" varchar, "company_id" varchar, "code" varchar not null, "title" varchar not null, "project_type" varchar not null, "cup_code" varchar, "granting_authority" varchar not null, "external_portal_ref" varchar, "statutory_clause_template" text, "start_date" date, "end_date" date, "currency" varchar not null default 'EUR', "total_approved_budget" numeric not null default '0', "approved_grant_amount" numeric not null default '0', "cash_contribution_budget" numeric not null default '0', "in_kind_contribution_budget" numeric not null default '0', "double_dipping_strict_lock" tinyint(1) not null default '1', "status" varchar not null default 'draft', "created_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "grants_transition50_dossiers" ("id" varchar not null, "tenant_id" varchar, "project_id" varchar not null, "fixed_asset_id" varchar, "iot_device_id" varchar, "investment_amount" numeric not null default '0', "pv_investment_amount" numeric not null default '0', "energy_reduction_facility_pct" numeric, "energy_reduction_process_pct" numeric, "energy_savings_tep" numeric, "energy_reduction_tier" varchar not null default 'none', "pv_module_enea_registry_tier" varchar not null default 'none', "pv_bonus_amount" numeric not null default '0', "calculated_tax_credit_rate" numeric not null default '0', "calculated_tax_credit_amount" numeric not null default '0', "gse_ex_ante_protocol" varchar, "gse_ex_ante_date" date, "gse_ex_ante_status" varchar not null default 'not_submitted', "interconnection_date" date, "interconnection_verified" tinyint(1) not null default '0', "gse_ex_post_protocol" varchar, "gse_ex_post_date" date, "gse_ex_post_status" varchar not null default 'not_submitted', "auditor_certification_ref" varchar, "auditor_certification_date" date, "auditor_certified" tinyint(1) not null default '0', "compliance_pillars_state" text, "status" varchar not null default 'draft', "closed_at" datetime, "created_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "grants_invoice_compliance_checks" ("id" varchar not null, "tenant_id" varchar, "project_id" varchar not null, "dossier_id" varchar, "purchase_order_id" varchar, "inbound_invoice_id" varchar, "invoice_number" varchar, "supplier_name" varchar, "expected_cup_code" varchar, "expected_statutory_clause" text, "cup_found" tinyint(1) not null default '0', "clause_found" tinyint(1) not null default '0', "xml_matched_fields" text, "xml_snippet" text, "compliance_status" varchar not null, "regularization_document_type" varchar, "regularization_notes" text, "regularization_draft" text, "resolved_at" datetime, "resolved_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade, foreign key("dossier_id") references "grants_transition50_dossiers"("id") on delete set null, primary key ("id"));
-CREATE TABLE "grants_rd_innosuisse_timesheets" ("id" varchar not null, "tenant_id" varchar, "project_id" varchar not null, "employee_id" varchar not null, "period_year" integer not null, "period_month" integer not null, "contribution_type" varchar not null, "role_category" varchar, "hours_logged" numeric not null, "total_employee_worked_hours_month" numeric not null, "actual_hourly_employer_cost" numeric not null default '0', "cost_breakdown" text, "innosuisse_max_hourly_cap" numeric, "applied_hourly_rate" numeric not null default '0', "total_eligible_cost" numeric not null default '0', "double_dipping_verified" tinyint(1) not null default '0', "researcher_signed_at" datetime, "researcher_signature_hash" varchar, "researcher_signed_by" varchar, "pm_signed_at" datetime, "pm_signature_hash" varchar, "pm_signed_by" varchar, "status" varchar not null default 'draft', "created_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "grants_deferred_income_schedules_oic16" ("id" varchar not null, "tenant_id" varchar, "dossier_id" varchar not null, "fixed_asset_id" varchar not null, "fiscal_year" integer not null, "asset_depreciation_rate_pct" numeric not null default '0', "asset_depreciation_amount" numeric not null default '0', "grant_revenue_recognized_amount" numeric not null default '0', "remaining_deferred_income_balance" numeric not null default '0', "journal_entry_id" varchar, "is_posted" tinyint(1) not null default '0', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("dossier_id") references "grants_transition50_dossiers"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "grants_f24_credit_ceilings" ("id" varchar not null, "tenant_id" varchar, "project_id" varchar not null, "dossier_id" varchar, "tax_code" varchar not null, "installment_year" integer not null, "installment_number" integer not null, "total_installments" integer not null, "allocated_quota_amount" numeric not null, "utilized_amount" numeric not null default '0', "available_balance" numeric not null, "unlock_condition_met" tinyint(1) not null default '0', "status" varchar not null default 'locked', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade, foreign key("dossier_id") references "grants_transition50_dossiers"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "grants_lookup_values" ("id" varchar not null, "tenant_id" varchar, "kind" varchar not null, "code" varchar not null, "jurisdiction" varchar, "numeric_value" numeric, "currency" varchar, "label_key" varchar not null, "text_value" text, "sort_order" integer not null default '0', "is_active" tinyint(1) not null default '1', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "grants_milestones" ("id" varchar not null, "tenant_id" varchar, "project_id" varchar not null, "code" varchar not null, "title" varchar not null, "due_date" date, "cash_budget" numeric not null default '0', "in_kind_budget" numeric not null default '0', "status" varchar not null default 'planned', "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade, primary key ("id"));
-CREATE TABLE "grants_partner_payments" ("id" varchar not null, "tenant_id" varchar, "project_id" varchar not null, "milestone_id" varchar, "partner_code" varchar not null, "invoice_ref" varchar, "amount" numeric not null, "paid_at" date, "created_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade, foreign key("milestone_id") references "grants_milestones"("id") on delete set null, primary key ("id"));
-CREATE TABLE "grants_purchase_order_links" ("id" varchar not null, "tenant_id" varchar, "project_id" varchar not null, "purchase_order_id" varchar not null, "annotated_at" datetime, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("project_id") references "grants_innovation_projects"("id") on delete cascade, primary key ("id"));
-CREATE UNIQUE INDEX "grants_proj_code_unique" on "grants_innovation_projects" ("tenant_id", "code");
-CREATE INDEX "grants_proj_type_idx" on "grants_innovation_projects" ("tenant_id", "project_type", "status");
-CREATE INDEX "grants_innovation_projects_company_id_index" on "grants_innovation_projects" ("company_id");
-CREATE INDEX "grants_dos_project_idx" on "grants_transition50_dossiers" ("tenant_id", "project_id");
-CREATE INDEX "grants_transition50_dossiers_fixed_asset_id_index" on "grants_transition50_dossiers" ("fixed_asset_id");
-CREATE INDEX "grants_inv_status_idx" on "grants_invoice_compliance_checks" ("tenant_id", "project_id", "compliance_status");
-CREATE INDEX "grants_invoice_compliance_checks_purchase_order_id_index" on "grants_invoice_compliance_checks" ("purchase_order_id");
-CREATE INDEX "grants_invoice_compliance_checks_inbound_invoice_id_index" on "grants_invoice_compliance_checks" ("inbound_invoice_id");
-CREATE INDEX "grants_ts_employee_idx" on "grants_rd_innosuisse_timesheets" ("tenant_id", "employee_id", "period_year", "period_month");
-CREATE INDEX "grants_ts_project_idx" on "grants_rd_innosuisse_timesheets" ("tenant_id", "project_id", "period_year", "period_month");
-CREATE UNIQUE INDEX "grants_oic16_year_unique" on "grants_deferred_income_schedules_oic16" ("dossier_id", "fiscal_year");
-CREATE INDEX "grants_deferred_income_schedules_oic16_fixed_asset_id_index" on "grants_deferred_income_schedules_oic16" ("fixed_asset_id");
-CREATE UNIQUE INDEX "grants_f24_quota_unique" on "grants_f24_credit_ceilings" ("dossier_id", "installment_number");
-CREATE INDEX "grants_f24_status_idx" on "grants_f24_credit_ceilings" ("tenant_id", "project_id", "status");
-CREATE UNIQUE INDEX "grants_lookup_unique" on "grants_lookup_values" ("tenant_id", "kind", "code");
-CREATE UNIQUE INDEX "grants_ms_code_unique" on "grants_milestones" ("project_id", "code");
-CREATE INDEX "grants_pay_project_idx" on "grants_partner_payments" ("tenant_id", "project_id");
-CREATE UNIQUE INDEX "grants_po_link_unique" on "grants_purchase_order_links" ("tenant_id", "purchase_order_id");
+
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -80647,208 +82296,219 @@ INSERT INTO migrations VALUES(393,'2027_12_03_000100_add_incoterm_to_invoices_ta
 INSERT INTO migrations VALUES(394,'2027_12_03_000100_complete_tenant_fks_and_enum_checks',1);
 INSERT INTO migrations VALUES(395,'2027_12_03_000100_create_blanket_agreements_and_sales_order_extensions',1);
 INSERT INTO migrations VALUES(396,'2027_12_03_000200_add_foreign_trade_fields_to_orders_contacts_and_tenants',1);
-INSERT INTO migrations VALUES(397,'2027_12_10_000100_create_fpa_documents_and_sdi_configuration_tables',1);
-INSERT INTO migrations VALUES(398,'2027_12_10_000100_extend_analytics_reporting_for_pivot_studio',1);
-INSERT INTO migrations VALUES(399,'2027_12_10_000200_add_simplified_and_vehicle_data_to_invoices',1);
-INSERT INTO migrations VALUES(400,'2027_12_10_100000_create_controlling_tables',1);
-INSERT INTO migrations VALUES(401,'2027_12_11_000100_add_sdi_optional_blocks_to_invoices_and_items',1);
-INSERT INTO migrations VALUES(402,'2027_12_11_000100_create_immutable_audit_trail',1);
-INSERT INTO migrations VALUES(403,'2027_12_12_000100_create_privacy_governance_tables',1);
-INSERT INTO migrations VALUES(404,'2027_12_13_000100_add_blind_indexes_to_contacts',1);
-INSERT INTO migrations VALUES(405,'2027_12_13_000100_add_minimum_contribution_to_enasarco_parameters',1);
-INSERT INTO migrations VALUES(406,'2027_12_13_000100_add_payment_method_to_payment_links',1);
-INSERT INTO migrations VALUES(407,'2027_12_13_000100_add_return_delivery_note_to_esm_rma_orders',1);
-INSERT INTO migrations VALUES(408,'2027_12_13_000100_create_digital_preservation_tables',1);
-INSERT INTO migrations VALUES(409,'2027_12_13_000200_create_offline_audit_entries_table',1);
-INSERT INTO migrations VALUES(410,'2027_12_14_000100_create_ai_forecasting_tables',1);
-INSERT INTO migrations VALUES(411,'2027_12_14_000100_create_copilot_tables',1);
-INSERT INTO migrations VALUES(412,'2027_12_14_000100_create_iam_tables',1);
-INSERT INTO migrations VALUES(413,'2027_12_15_000100_create_academy_tables',1);
-INSERT INTO migrations VALUES(414,'2027_12_15_000100_create_ocr_extraction_tables',1);
-INSERT INTO migrations VALUES(415,'2027_12_16_000100_create_ai_cognitive_tables',1);
-INSERT INTO migrations VALUES(416,'2027_12_16_000100_create_analytics_dss_tables',1);
-INSERT INTO migrations VALUES(417,'2027_12_16_000100_create_kpi_dashboard_tables',1);
-INSERT INTO migrations VALUES(418,'2027_12_17_000100_create_cpq_quote_tables',1);
-INSERT INTO migrations VALUES(419,'2027_12_17_000100_create_data_residency_tables',1);
-INSERT INTO migrations VALUES(420,'2027_12_17_000100_create_hse_tables',1);
-INSERT INTO migrations VALUES(421,'2027_12_17_000100_create_italian_payroll_preprocessing_tables',1);
-INSERT INTO migrations VALUES(422,'2027_12_17_000100_create_shift_planning_tables',1);
-INSERT INTO migrations VALUES(423,'2027_12_17_000100_extend_bom_management',1);
-INSERT INTO migrations VALUES(424,'2027_12_17_000100_extend_warehouse_locations_for_directed_putaway',1);
-INSERT INTO migrations VALUES(425,'2027_12_17_000100_upgrade_procurement_rfq_module_045',1);
-INSERT INTO migrations VALUES(426,'2027_12_17_000200_add_audit_columns_to_mfg_bom_co_products',1);
-INSERT INTO migrations VALUES(427,'2027_12_18_000100_create_hse_incident_photos_table',1);
-INSERT INTO migrations VALUES(428,'2027_12_18_000100_upgrade_purchase_requisitions_module_044',1);
-INSERT INTO migrations VALUES(429,'2027_12_19_000100_add_mes_integration_to_manufacturing',1);
-INSERT INTO migrations VALUES(430,'2027_12_19_000100_add_posting_uuid_to_mfg_operation_confirmations',1);
-INSERT INTO migrations VALUES(431,'2027_12_19_000100_create_mrp_planning_tables',1);
-INSERT INTO migrations VALUES(432,'2027_12_19_000100_extend_manufacturing_production_engineering',1);
-INSERT INTO migrations VALUES(433,'2027_12_19_000200_create_mfg_mes_integration_tables',1);
-INSERT INTO migrations VALUES(434,'2027_12_19_000300_add_mes_profile_to_mfg_machine_centers',1);
-INSERT INTO migrations VALUES(435,'2027_12_20_000100_create_accounting_templates_table',1);
-INSERT INTO migrations VALUES(436,'2027_12_20_000100_create_project_evm_profitability_tables',1);
-INSERT INTO migrations VALUES(437,'2027_12_20_000100_create_purchase_order_confirmation_dropship_tables',1);
-INSERT INTO migrations VALUES(438,'2027_12_20_000100_create_treasury_settlement_tables',1);
-INSERT INTO migrations VALUES(439,'2027_12_20_000200_create_year_end_closing_stages_table',1);
-INSERT INTO migrations VALUES(440,'2027_12_20_000300_add_audit_columns_to_gl_templates_and_closing_stages',1);
-INSERT INTO migrations VALUES(441,'2027_12_21_000100_add_helpdesk_sla_escalation_chains_and_ticket_time_billing',1);
-INSERT INTO migrations VALUES(442,'2027_12_21_000100_create_analytical_accounting_tables',1);
-INSERT INTO migrations VALUES(443,'2027_12_21_000100_create_artisanal_gelato_tables',1);
-INSERT INTO migrations VALUES(444,'2027_12_21_000100_extend_inventory_counting_abc_blind_multilevel',1);
-INSERT INTO migrations VALUES(445,'2027_12_22_000100_add_soft_deletes_to_esm_ticket_escalation_logs',1);
-INSERT INTO migrations VALUES(446,'2027_12_22_000100_create_esm_work_order_photos_table',1);
-INSERT INTO migrations VALUES(447,'2027_12_22_000200_add_billing_type_to_esm_work_orders',1);
-INSERT INTO migrations VALUES(448,'2027_12_22_000200_create_project_wbs_portfolio_tables',1);
-INSERT INTO migrations VALUES(449,'2027_12_23_000100_create_accounts_receivable_credit_tables',1);
-INSERT INTO migrations VALUES(450,'2027_12_23_000100_create_project_billing_contract_tables',1);
-INSERT INTO migrations VALUES(451,'2027_12_23_000100_create_resource_planning_tables',1);
-INSERT INTO migrations VALUES(452,'2027_12_24_000100_complete_audit_and_tenant_columns_on_recent_tables',1);
-INSERT INTO migrations VALUES(453,'2027_12_24_000100_create_italian_vat_compliance_tables',1);
-INSERT INTO migrations VALUES(454,'2027_12_25_000100_create_accounts_payable_tables',1);
-INSERT INTO migrations VALUES(455,'2027_12_25_000100_create_swiss_vat_compliance_tables',1);
-INSERT INTO migrations VALUES(456,'2027_12_26_000100_create_leave_management_mod074_tables',1);
-INSERT INTO migrations VALUES(457,'2027_12_27_000100_add_competence_dates_and_extend_accruals_mod022',1);
-INSERT INTO migrations VALUES(458,'2027_12_28_000100_create_receivable_provision_postings_table',1);
-INSERT INTO migrations VALUES(459,'2027_12_29_000100_link_gelato_ingredients_to_inventory',1);
-INSERT INTO migrations VALUES(460,'2027_12_30_000200_create_mfg_machine_signal_tables',1);
-INSERT INTO migrations VALUES(461,'2027_12_31_000100_complete_audit_and_tenant_columns_on_vat_and_eam_tables',1);
-INSERT INTO migrations VALUES(462,'2027_12_31_000100_create_agent_commissions_mod041_tables',1);
-INSERT INTO migrations VALUES(463,'2027_12_31_000100_create_crm_sales_pipeline_tables',1);
-INSERT INTO migrations VALUES(464,'2027_12_31_000100_create_invoice_matching_mod048_tables',1);
-INSERT INTO migrations VALUES(465,'2027_12_31_000200_add_leading_tenant_indexes_to_accounts_payable_children',1);
-INSERT INTO migrations VALUES(466,'2028_01_02_000100_create_marketing_automation_mod155_tables',1);
-INSERT INTO migrations VALUES(467,'2028_01_03_000100_add_split_payment_to_passive_invoices',1);
-INSERT INTO migrations VALUES(468,'2028_01_04_000100_create_cpq_configurator_mod230_tables',1);
-INSERT INTO migrations VALUES(469,'2028_01_04_000100_create_electronic_signature_tables',1);
-INSERT INTO migrations VALUES(470,'2028_01_04_000100_create_expense_management_mod075_tables',1);
-INSERT INTO migrations VALUES(471,'2028_01_04_000100_create_liquidity_planning_tables',1);
-INSERT INTO migrations VALUES(472,'2028_01_04_000100_enhance_chart_of_accounts_and_mappings_mod011',1);
-INSERT INTO migrations VALUES(473,'2028_01_05_000100_create_debt_collection_mod014_tables',1);
-INSERT INTO migrations VALUES(474,'2028_01_06_000100_create_budgeting_spend_control_mod019_tables',1);
-INSERT INTO migrations VALUES(475,'2028_01_06_000100_create_gdo_trade_terms_mod231_tables',1);
-INSERT INTO migrations VALUES(476,'2028_01_06_000100_create_intercompany_tables',1);
-INSERT INTO migrations VALUES(477,'2028_01_06_000100_create_tender_management_mod169_tables',1);
-INSERT INTO migrations VALUES(478,'2028_01_06_000200_create_passenger_transport_mod176_tables',1);
-INSERT INTO migrations VALUES(479,'2028_01_07_000100_create_industrial_laundry_mod177_tables',1);
-INSERT INTO migrations VALUES(480,'2028_01_07_000100_create_statutory_financials_mod167_tables',1);
-INSERT INTO migrations VALUES(481,'2028_01_07_000200_create_corporate_conventions_mod358_tables',1);
-INSERT INTO migrations VALUES(482,'2028_01_07_000200_create_customer_returns_reverse_logistics_mod232_tables',1);
-INSERT INTO migrations VALUES(483,'2028_01_07_000300_create_van_selling_field_sales_mod233_tables',1);
-INSERT INTO migrations VALUES(484,'2028_01_08_000100_create_customer_satisfaction_mod245_tables',1);
-INSERT INTO migrations VALUES(485,'2028_01_08_000100_create_franchise_network_mod244_tables',1);
-INSERT INTO migrations VALUES(486,'2028_01_09_000100_create_currency_fx_mod003_tables',1);
-INSERT INTO migrations VALUES(487,'2028_01_09_000100_create_product_catalog_mod052_tables',1);
-INSERT INTO migrations VALUES(488,'2028_01_09_000100_create_scheduled_erp_report_tables',1);
-INSERT INTO migrations VALUES(489,'2028_01_09_000100_create_scim_groups_and_provisioning_logs',1);
-INSERT INTO migrations VALUES(490,'2028_01_09_000100_extend_enterprise_audit_ledger_for_forensic_trail',1);
-INSERT INTO migrations VALUES(491,'2028_01_09_000200_add_lockout_backoff_and_breached_password_check',1);
-INSERT INTO migrations VALUES(492,'2028_01_09_000200_create_audit_ledger_forensic_tables',1);
-INSERT INTO migrations VALUES(493,'2028_01_09_000300_add_advanced_mfa_tables',1);
-INSERT INTO migrations VALUES(494,'2028_01_09_000400_add_sms_two_factor_columns',1);
-INSERT INTO migrations VALUES(495,'2028_01_10_000100_create_data_migration_mod104_tables',1);
-INSERT INTO migrations VALUES(496,'2028_01_10_000100_extend_workflow_for_approval_engine_mod006',1);
-INSERT INTO migrations VALUES(497,'2028_01_11_000100_create_fiduciary_portal_mod032_tables',1);
-INSERT INTO migrations VALUES(498,'2028_01_12_000100_add_swiss_iso20022_columns_mod282',1);
-INSERT INTO migrations VALUES(499,'2028_01_12_000100_create_distribution_drp_tables',1);
-INSERT INTO migrations VALUES(500,'2028_01_12_000100_create_subcontracting_mod065_tables',1);
-INSERT INTO migrations VALUES(501,'2028_01_12_000100_create_swiss_ebill_tables',1);
-INSERT INTO migrations VALUES(502,'2028_01_13_000100_create_down_payments_mod203_tables',1);
-INSERT INTO migrations VALUES(503,'2028_01_13_000100_create_foreign_vat_refund_mod227_tables',1);
-INSERT INTO migrations VALUES(504,'2028_01_14_000100_create_green_care_mod126_tables',1);
-INSERT INTO migrations VALUES(505,'2028_01_14_000100_create_observability_mod202_tables',1);
-INSERT INTO migrations VALUES(506,'2028_01_15_000100_create_esterometro_mod027_tables',1);
-INSERT INTO migrations VALUES(507,'2028_01_16_000100_create_bonded_warehouses_mod353_tables',1);
-INSERT INTO migrations VALUES(508,'2028_01_16_000100_create_crisis_monitoring_mod357_tables',1);
-INSERT INTO migrations VALUES(509,'2028_01_16_000100_create_time_travel_mod354_tables',1);
-INSERT INTO migrations VALUES(510,'2028_01_16_000100_create_withholding_recipients_mod356_tables',1);
-INSERT INTO migrations VALUES(511,'2028_01_17_000100_create_adventure_parks_mod299_tables',1);
-INSERT INTO migrations VALUES(512,'2028_01_17_000100_create_beekeeping_mod296_tables',1);
-INSERT INTO migrations VALUES(513,'2028_01_17_000100_create_dairy_cheese_mod298_tables',1);
-INSERT INTO migrations VALUES(514,'2028_01_17_000100_create_olive_mill_mod297_tables',1);
-INSERT INTO migrations VALUES(515,'2028_01_18_000100_create_localization_engine_tables',1);
-INSERT INTO migrations VALUES(516,'2028_01_18_000100_create_ski_school_mod286_tables',1);
-INSERT INTO migrations VALUES(517,'2028_01_19_000100_create_electronics_repair_mod396_tables',1);
-INSERT INTO migrations VALUES(518,'2028_01_19_000100_create_equine_vertical_mod377_tables',1);
-INSERT INTO migrations VALUES(519,'2028_01_19_000100_create_eyewear_mod378_tables',1);
-INSERT INTO migrations VALUES(520,'2028_01_19_000100_create_solar_om_mod397_tables',1);
-INSERT INTO migrations VALUES(521,'2028_01_20_000100_create_cutting_optimizer_mod359_tables',1);
-INSERT INTO migrations VALUES(522,'2028_01_20_000100_create_notary_vertical_mod361_tables',1);
-INSERT INTO migrations VALUES(523,'2028_01_20_000100_create_pool_wellness_mod362_tables',1);
-INSERT INTO migrations VALUES(524,'2028_01_20_000100_create_statistical_surveys_mod360_tables',1);
-INSERT INTO migrations VALUES(525,'2028_01_21_000100_create_wms_wave_picking_mod056_tables',1);
-INSERT INTO migrations VALUES(526,'2028_01_21_000100_enhance_lot_serial_traceability_mod053_tables',1);
-INSERT INTO migrations VALUES(527,'2028_01_22_000100_create_nutrition_practice_mod270_tables',1);
-INSERT INTO migrations VALUES(528,'2028_01_25_000100_create_wms_enterprise_load_units_and_dispatch_tables',1);
-INSERT INTO migrations VALUES(529,'2028_01_26_000100_add_calendar_sector_and_billing_fields_to_project_wbs',1);
-INSERT INTO migrations VALUES(530,'2028_01_26_000100_add_conditional_access_to_tenant_security_policies',1);
-INSERT INTO migrations VALUES(531,'2028_01_26_000100_add_leading_tenant_indexes_to_late_module_tables',1);
-INSERT INTO migrations VALUES(532,'2028_01_26_000100_create_association_nonprofit_mod107_tables',1);
-INSERT INTO migrations VALUES(533,'2028_01_26_000100_create_attendance_tracking_mod072_tables',1);
-INSERT INTO migrations VALUES(534,'2028_01_26_000100_create_collection_remittances_mod146_tables',1);
-INSERT INTO migrations VALUES(535,'2028_01_26_000100_create_dangerous_goods_mod236_tables',1);
-INSERT INTO migrations VALUES(536,'2028_01_26_000100_create_dynamic_multicurrency_pricing_tables',1);
-INSERT INTO migrations VALUES(537,'2028_01_26_000100_create_industrial_cost_accounting_mod148_tables',1);
-INSERT INTO migrations VALUES(538,'2028_01_26_000100_create_outpatient_surgery_clinic_mod309_tables',1);
-INSERT INTO migrations VALUES(539,'2028_01_26_000100_create_pagopa_ebill_hub_tables',1);
-INSERT INTO migrations VALUES(540,'2028_01_26_000100_create_siem_access_logs_mod113_tables',1);
-INSERT INTO migrations VALUES(541,'2028_01_26_000100_create_supplier_catalog_mod205_tables',1);
-INSERT INTO migrations VALUES(542,'2028_01_26_000100_create_university_sis_mod400_tables',1);
-INSERT INTO migrations VALUES(543,'2028_01_26_000100_create_wms_scanning_mod055_tables',1);
-INSERT INTO migrations VALUES(544,'2028_01_26_000200_create_push_approval_requests_table',1);
-INSERT INTO migrations VALUES(545,'2028_01_26_000200_make_tenant_id_nullable_on_late_module_tables',1);
-INSERT INTO migrations VALUES(546,'2028_01_26_000300_complete_audit_columns_on_late_module_tables',1);
-INSERT INTO migrations VALUES(547,'2028_01_27_000100_extend_attendance_tracking_issue10_timbrature',1);
-INSERT INTO migrations VALUES(548,'2028_01_27_000100_widen_withholding_lines_unique_to_reason',1);
-INSERT INTO migrations VALUES(549,'2028_01_28_000100_create_certified_mail_nlp_gateway_mod306_tables',1);
-INSERT INTO migrations VALUES(550,'2028_01_28_000100_create_msp_software_house_mod281_tables',1);
-INSERT INTO migrations VALUES(551,'2028_01_28_000100_create_private_security_vigilance_mod282_tables',1);
-INSERT INTO migrations VALUES(552,'2028_01_29_000100_create_conversational_portal_ai_bot_mod307_tables',1);
-INSERT INTO migrations VALUES(553,'2028_01_30_000100_create_clm_contract_lifecycle_mod098_tables',1);
-INSERT INTO migrations VALUES(554,'2028_01_30_000100_create_mps_tables',1);
-INSERT INTO migrations VALUES(555,'2028_01_30_000100_create_project_weekly_timesheets_timers_and_expense_reports_mod080_tables',1);
-INSERT INTO migrations VALUES(556,'2028_02_01_000100_create_shelf_life_fefo_mod054_tables',1);
-INSERT INTO migrations VALUES(557,'2028_02_01_000101_extend_sp_document_requirements_for_qualification',1);
-INSERT INTO migrations VALUES(558,'2028_02_01_000102_create_sp_compliance_overrides_table',1);
-INSERT INTO migrations VALUES(559,'2028_02_01_000103_create_supplier_portal_users_and_sessions_tables',1);
-INSERT INTO migrations VALUES(560,'2028_02_02_000100_create_consignment_stock_mod186_tables',1);
-INSERT INTO migrations VALUES(561,'2028_02_02_000100_create_packaging_environmental_mod151_tables',1);
-INSERT INTO migrations VALUES(562,'2028_02_02_000100_create_sp_order_change_proposal_tables',1);
-INSERT INTO migrations VALUES(563,'2028_02_02_000200_create_sp_asn_tables',1);
-INSERT INTO migrations VALUES(564,'2028_02_03_000100_create_sp_vendor_rating_tables',1);
-INSERT INTO migrations VALUES(565,'2028_02_04_000100_create_self_billing_tables',1);
-INSERT INTO migrations VALUES(566,'2028_02_05_000100_create_f24_quietanza_and_cbi_sdd_tables',1);
-INSERT INTO migrations VALUES(567,'2028_02_05_000100_create_international_tax_engine_mod184_tables',1);
-INSERT INTO migrations VALUES(568,'2028_02_05_000100_create_tax_payment_compliance_mod165_tables',1);
-INSERT INTO migrations VALUES(569,'2028_02_06_000100_add_public_administration_fields',1);
-INSERT INTO migrations VALUES(570,'2028_02_06_000100_create_multi_branch_mod185_tables',1);
-INSERT INTO migrations VALUES(571,'2028_02_06_000200_create_ipa_registry_and_nso_order_tables',1);
-INSERT INTO migrations VALUES(572,'2028_02_07_000100_create_job_cost_allocation_mod204_tables',1);
-INSERT INTO migrations VALUES(573,'2028_02_07_000100_create_universal_bank_statement_import_mod210_tables',1);
-INSERT INTO migrations VALUES(574,'2028_02_08_000100_create_cmms_issue_202_tables',1);
-INSERT INTO migrations VALUES(575,'2028_02_08_000100_create_quality_inspection_mod066_tables',1);
-INSERT INTO migrations VALUES(576,'2028_02_08_100000_extend_quality_ncr_capa_rca_evidence',1);
-INSERT INTO migrations VALUES(577,'2028_02_09_000100_create_quality_maintenance_mod066_tables',1);
-INSERT INTO migrations VALUES(578,'2028_02_10_000100_make_purchase_receipt_ddt_and_inspection_nullable',1);
-INSERT INTO migrations VALUES(579,'2028_02_11_000100_index_tenant_id_on_child_and_catalog_tables',1);
-INSERT INTO migrations VALUES(580,'2028_02_12_000100_complete_audit_columns_on_late_module_tables',1);
-INSERT INTO migrations VALUES(581,'2028_02_13_000100_create_responsibility_centers_transfer_pricing_mod226_tables',1);
-INSERT INTO migrations VALUES(582,'2028_01_26_000100_create_fx_hedging_treasury_mod166_tables',2);
-INSERT INTO migrations VALUES(583,'2028_02_13_000100_create_corporate_insurance_mod225_tables',2);
-INSERT INTO migrations VALUES(584,'2028_02_13_000100_create_debt_and_leasing_mod147_tables',2);
-INSERT INTO migrations VALUES(585,'2028_02_13_000100_create_strategic_financial_planning_mod228_tables',2);
-INSERT INTO migrations VALUES(586,'2028_02_13_000100_create_bills_portfolio_mod229_tables',2);
-INSERT INTO migrations VALUES(587,'2028_02_14_000100_create_plm_documents_and_cpq_production_handoffs',2);
-INSERT INTO migrations VALUES(588,'2028_01_26_000100_create_frontier_cross_border_tables',2);
-INSERT INTO migrations VALUES(589,'2028_03_05_100100_create_fiscal_engine_rules_table',3);
-INSERT INTO migrations VALUES(590,'2028_03_05_100200_add_multi_issuer_to_swiss_ebill',3);
-INSERT INTO migrations VALUES(591,'2028_03_05_100300_create_tax_payment_verrechnungssteuer_tables',3);
-INSERT INTO migrations VALUES(592,'2028_09_01_000100_add_swiss_gebuev_preservation_structures',3);
-INSERT INTO migrations VALUES(593,'2028_09_01_000200_add_fiduciary_audit_hash_chain_and_access_grants',3);
-INSERT INTO migrations VALUES(594,'2028_09_01_000300_add_validity_and_measures_to_customs_taric_codes',3);
-INSERT INTO migrations VALUES(595,'2028_09_01_000400_create_customs_bonded_mrn_lot_proposals_table',3);
-INSERT INTO migrations VALUES(596,'2028_09_01_000500_create_intrastat_transmissions_table',3);
-INSERT INTO migrations VALUES(597,'2028_02_14_000100_create_manufacturing_costing_mod067_tables',2);
-INSERT INTO migrations VALUES(598,'2028_02_14_000100_create_industrial_eam_mod149_tables',3);
-INSERT INTO migrations VALUES(599,'2028_09_02_000100_create_group_consolidation_mod383_tables',3);
-INSERT INTO migrations VALUES(600,'2028_01_26_000100_create_grants_innovation_mod385_tables',3);
-INSERT INTO migrations VALUES(601,'2028_09_20_000100_create_intellectual_property_mod384_tables',4);
+INSERT INTO migrations VALUES(397,'2027_12_03_100000_extend_notification_center_tables',1);
+INSERT INTO migrations VALUES(398,'2027_12_10_000100_create_fpa_documents_and_sdi_configuration_tables',1);
+INSERT INTO migrations VALUES(399,'2027_12_10_000100_extend_analytics_reporting_for_pivot_studio',1);
+INSERT INTO migrations VALUES(400,'2027_12_10_000200_add_simplified_and_vehicle_data_to_invoices',1);
+INSERT INTO migrations VALUES(401,'2027_12_10_100000_create_controlling_tables',1);
+INSERT INTO migrations VALUES(402,'2027_12_11_000100_add_sdi_optional_blocks_to_invoices_and_items',1);
+INSERT INTO migrations VALUES(403,'2027_12_11_000100_create_immutable_audit_trail',1);
+INSERT INTO migrations VALUES(404,'2027_12_12_000100_create_privacy_governance_tables',1);
+INSERT INTO migrations VALUES(405,'2027_12_13_000100_add_blind_indexes_to_contacts',1);
+INSERT INTO migrations VALUES(406,'2027_12_13_000100_add_minimum_contribution_to_enasarco_parameters',1);
+INSERT INTO migrations VALUES(407,'2027_12_13_000100_add_payment_method_to_payment_links',1);
+INSERT INTO migrations VALUES(408,'2027_12_13_000100_add_return_delivery_note_to_esm_rma_orders',1);
+INSERT INTO migrations VALUES(409,'2027_12_13_000100_create_digital_preservation_tables',1);
+INSERT INTO migrations VALUES(410,'2027_12_13_000200_create_offline_audit_entries_table',1);
+INSERT INTO migrations VALUES(411,'2027_12_14_000100_create_ai_forecasting_tables',1);
+INSERT INTO migrations VALUES(412,'2027_12_14_000100_create_copilot_tables',1);
+INSERT INTO migrations VALUES(413,'2027_12_14_000100_create_iam_tables',1);
+INSERT INTO migrations VALUES(414,'2027_12_15_000100_create_academy_tables',1);
+INSERT INTO migrations VALUES(415,'2027_12_15_000100_create_ocr_extraction_tables',1);
+INSERT INTO migrations VALUES(416,'2027_12_16_000100_create_ai_cognitive_tables',1);
+INSERT INTO migrations VALUES(417,'2027_12_16_000100_create_analytics_dss_tables',1);
+INSERT INTO migrations VALUES(418,'2027_12_16_000100_create_kpi_dashboard_tables',1);
+INSERT INTO migrations VALUES(419,'2027_12_17_000100_create_cpq_quote_tables',1);
+INSERT INTO migrations VALUES(420,'2027_12_17_000100_create_data_residency_tables',1);
+INSERT INTO migrations VALUES(421,'2027_12_17_000100_create_hse_tables',1);
+INSERT INTO migrations VALUES(422,'2027_12_17_000100_create_italian_payroll_preprocessing_tables',1);
+INSERT INTO migrations VALUES(423,'2027_12_17_000100_create_shift_planning_tables',1);
+INSERT INTO migrations VALUES(424,'2027_12_17_000100_extend_bom_management',1);
+INSERT INTO migrations VALUES(425,'2027_12_17_000100_extend_warehouse_locations_for_directed_putaway',1);
+INSERT INTO migrations VALUES(426,'2027_12_17_000100_upgrade_procurement_rfq_module_045',1);
+INSERT INTO migrations VALUES(427,'2027_12_17_000200_add_audit_columns_to_mfg_bom_co_products',1);
+INSERT INTO migrations VALUES(428,'2027_12_18_000100_create_hse_incident_photos_table',1);
+INSERT INTO migrations VALUES(429,'2027_12_18_000100_upgrade_purchase_requisitions_module_044',1);
+INSERT INTO migrations VALUES(430,'2027_12_19_000100_add_mes_integration_to_manufacturing',1);
+INSERT INTO migrations VALUES(431,'2027_12_19_000100_add_posting_uuid_to_mfg_operation_confirmations',1);
+INSERT INTO migrations VALUES(432,'2027_12_19_000100_create_mrp_planning_tables',1);
+INSERT INTO migrations VALUES(433,'2027_12_19_000100_extend_manufacturing_production_engineering',1);
+INSERT INTO migrations VALUES(434,'2027_12_19_000200_create_mfg_mes_integration_tables',1);
+INSERT INTO migrations VALUES(435,'2027_12_19_000300_add_mes_profile_to_mfg_machine_centers',1);
+INSERT INTO migrations VALUES(436,'2027_12_20_000100_create_accounting_templates_table',1);
+INSERT INTO migrations VALUES(437,'2027_12_20_000100_create_project_evm_profitability_tables',1);
+INSERT INTO migrations VALUES(438,'2027_12_20_000100_create_purchase_order_confirmation_dropship_tables',1);
+INSERT INTO migrations VALUES(439,'2027_12_20_000100_create_treasury_settlement_tables',1);
+INSERT INTO migrations VALUES(440,'2027_12_20_000200_create_year_end_closing_stages_table',1);
+INSERT INTO migrations VALUES(441,'2027_12_20_000300_add_audit_columns_to_gl_templates_and_closing_stages',1);
+INSERT INTO migrations VALUES(442,'2027_12_21_000100_add_helpdesk_sla_escalation_chains_and_ticket_time_billing',1);
+INSERT INTO migrations VALUES(443,'2027_12_21_000100_create_analytical_accounting_tables',1);
+INSERT INTO migrations VALUES(444,'2027_12_21_000100_create_artisanal_gelato_tables',1);
+INSERT INTO migrations VALUES(445,'2027_12_21_000100_extend_inventory_counting_abc_blind_multilevel',1);
+INSERT INTO migrations VALUES(446,'2027_12_22_000100_add_soft_deletes_to_esm_ticket_escalation_logs',1);
+INSERT INTO migrations VALUES(447,'2027_12_22_000100_create_esm_work_order_photos_table',1);
+INSERT INTO migrations VALUES(448,'2027_12_22_000200_add_billing_type_to_esm_work_orders',1);
+INSERT INTO migrations VALUES(449,'2027_12_22_000200_create_project_wbs_portfolio_tables',1);
+INSERT INTO migrations VALUES(450,'2027_12_23_000100_create_accounts_receivable_credit_tables',1);
+INSERT INTO migrations VALUES(451,'2027_12_23_000100_create_project_billing_contract_tables',1);
+INSERT INTO migrations VALUES(452,'2027_12_23_000100_create_resource_planning_tables',1);
+INSERT INTO migrations VALUES(453,'2027_12_24_000100_complete_audit_and_tenant_columns_on_recent_tables',1);
+INSERT INTO migrations VALUES(454,'2027_12_24_000100_create_italian_vat_compliance_tables',1);
+INSERT INTO migrations VALUES(455,'2027_12_25_000100_create_accounts_payable_tables',1);
+INSERT INTO migrations VALUES(456,'2027_12_25_000100_create_swiss_vat_compliance_tables',1);
+INSERT INTO migrations VALUES(457,'2027_12_26_000100_create_leave_management_mod074_tables',1);
+INSERT INTO migrations VALUES(458,'2027_12_27_000100_add_competence_dates_and_extend_accruals_mod022',1);
+INSERT INTO migrations VALUES(459,'2027_12_28_000100_create_receivable_provision_postings_table',1);
+INSERT INTO migrations VALUES(460,'2027_12_29_000100_link_gelato_ingredients_to_inventory',1);
+INSERT INTO migrations VALUES(461,'2027_12_30_000200_create_mfg_machine_signal_tables',1);
+INSERT INTO migrations VALUES(462,'2027_12_31_000100_complete_audit_and_tenant_columns_on_vat_and_eam_tables',1);
+INSERT INTO migrations VALUES(463,'2027_12_31_000100_create_agent_commissions_mod041_tables',1);
+INSERT INTO migrations VALUES(464,'2027_12_31_000100_create_crm_sales_pipeline_tables',1);
+INSERT INTO migrations VALUES(465,'2027_12_31_000100_create_invoice_matching_mod048_tables',1);
+INSERT INTO migrations VALUES(466,'2027_12_31_000200_add_leading_tenant_indexes_to_accounts_payable_children',1);
+INSERT INTO migrations VALUES(467,'2028_01_02_000100_create_marketing_automation_mod155_tables',1);
+INSERT INTO migrations VALUES(468,'2028_01_03_000100_add_split_payment_to_passive_invoices',1);
+INSERT INTO migrations VALUES(469,'2028_01_04_000100_create_cpq_configurator_mod230_tables',1);
+INSERT INTO migrations VALUES(470,'2028_01_04_000100_create_electronic_signature_tables',1);
+INSERT INTO migrations VALUES(471,'2028_01_04_000100_create_expense_management_mod075_tables',1);
+INSERT INTO migrations VALUES(472,'2028_01_04_000100_create_liquidity_planning_tables',1);
+INSERT INTO migrations VALUES(473,'2028_01_04_000100_enhance_chart_of_accounts_and_mappings_mod011',1);
+INSERT INTO migrations VALUES(474,'2028_01_05_000100_create_debt_collection_mod014_tables',1);
+INSERT INTO migrations VALUES(475,'2028_01_06_000100_create_budgeting_spend_control_mod019_tables',1);
+INSERT INTO migrations VALUES(476,'2028_01_06_000100_create_gdo_trade_terms_mod231_tables',1);
+INSERT INTO migrations VALUES(477,'2028_01_06_000100_create_intercompany_tables',1);
+INSERT INTO migrations VALUES(478,'2028_01_06_000100_create_tender_management_mod169_tables',1);
+INSERT INTO migrations VALUES(479,'2028_01_06_000200_create_passenger_transport_mod176_tables',1);
+INSERT INTO migrations VALUES(480,'2028_01_07_000100_create_industrial_laundry_mod177_tables',1);
+INSERT INTO migrations VALUES(481,'2028_01_07_000100_create_statutory_financials_mod167_tables',1);
+INSERT INTO migrations VALUES(482,'2028_01_07_000200_create_corporate_conventions_mod358_tables',1);
+INSERT INTO migrations VALUES(483,'2028_01_07_000200_create_customer_returns_reverse_logistics_mod232_tables',1);
+INSERT INTO migrations VALUES(484,'2028_01_07_000300_create_van_selling_field_sales_mod233_tables',1);
+INSERT INTO migrations VALUES(485,'2028_01_08_000100_create_customer_satisfaction_mod245_tables',1);
+INSERT INTO migrations VALUES(486,'2028_01_08_000100_create_franchise_network_mod244_tables',1);
+INSERT INTO migrations VALUES(487,'2028_01_09_000100_create_currency_fx_mod003_tables',1);
+INSERT INTO migrations VALUES(488,'2028_01_09_000100_create_product_catalog_mod052_tables',1);
+INSERT INTO migrations VALUES(489,'2028_01_09_000100_create_scheduled_erp_report_tables',1);
+INSERT INTO migrations VALUES(490,'2028_01_09_000100_create_scim_groups_and_provisioning_logs',1);
+INSERT INTO migrations VALUES(491,'2028_01_09_000100_extend_enterprise_audit_ledger_for_forensic_trail',1);
+INSERT INTO migrations VALUES(492,'2028_01_09_000200_add_lockout_backoff_and_breached_password_check',1);
+INSERT INTO migrations VALUES(493,'2028_01_09_000200_create_audit_ledger_forensic_tables',1);
+INSERT INTO migrations VALUES(494,'2028_01_09_000300_add_advanced_mfa_tables',1);
+INSERT INTO migrations VALUES(495,'2028_01_09_000400_add_sms_two_factor_columns',1);
+INSERT INTO migrations VALUES(496,'2028_01_10_000100_create_data_migration_mod104_tables',1);
+INSERT INTO migrations VALUES(497,'2028_01_10_000100_extend_workflow_for_approval_engine_mod006',1);
+INSERT INTO migrations VALUES(498,'2028_01_11_000100_create_fiduciary_portal_mod032_tables',1);
+INSERT INTO migrations VALUES(499,'2028_01_12_000100_add_swiss_iso20022_columns_mod282',1);
+INSERT INTO migrations VALUES(500,'2028_01_12_000100_create_distribution_drp_tables',1);
+INSERT INTO migrations VALUES(501,'2028_01_12_000100_create_subcontracting_mod065_tables',1);
+INSERT INTO migrations VALUES(502,'2028_01_12_000100_create_swiss_ebill_tables',1);
+INSERT INTO migrations VALUES(503,'2028_01_13_000100_create_down_payments_mod203_tables',1);
+INSERT INTO migrations VALUES(504,'2028_01_13_000100_create_foreign_vat_refund_mod227_tables',1);
+INSERT INTO migrations VALUES(505,'2028_01_14_000100_create_green_care_mod126_tables',1);
+INSERT INTO migrations VALUES(506,'2028_01_14_000100_create_observability_mod202_tables',1);
+INSERT INTO migrations VALUES(507,'2028_01_15_000100_create_esterometro_mod027_tables',1);
+INSERT INTO migrations VALUES(508,'2028_01_16_000100_create_bonded_warehouses_mod353_tables',1);
+INSERT INTO migrations VALUES(509,'2028_01_16_000100_create_crisis_monitoring_mod357_tables',1);
+INSERT INTO migrations VALUES(510,'2028_01_16_000100_create_time_travel_mod354_tables',1);
+INSERT INTO migrations VALUES(511,'2028_01_16_000100_create_withholding_recipients_mod356_tables',1);
+INSERT INTO migrations VALUES(512,'2028_01_17_000100_create_adventure_parks_mod299_tables',1);
+INSERT INTO migrations VALUES(513,'2028_01_17_000100_create_beekeeping_mod296_tables',1);
+INSERT INTO migrations VALUES(514,'2028_01_17_000100_create_dairy_cheese_mod298_tables',1);
+INSERT INTO migrations VALUES(515,'2028_01_17_000100_create_olive_mill_mod297_tables',1);
+INSERT INTO migrations VALUES(516,'2028_01_18_000100_create_localization_engine_tables',1);
+INSERT INTO migrations VALUES(517,'2028_01_18_000100_create_ski_school_mod286_tables',1);
+INSERT INTO migrations VALUES(518,'2028_01_19_000100_create_electronics_repair_mod396_tables',1);
+INSERT INTO migrations VALUES(519,'2028_01_19_000100_create_equine_vertical_mod377_tables',1);
+INSERT INTO migrations VALUES(520,'2028_01_19_000100_create_eyewear_mod378_tables',1);
+INSERT INTO migrations VALUES(521,'2028_01_19_000100_create_solar_om_mod397_tables',1);
+INSERT INTO migrations VALUES(522,'2028_01_20_000100_create_cutting_optimizer_mod359_tables',1);
+INSERT INTO migrations VALUES(523,'2028_01_20_000100_create_notary_vertical_mod361_tables',1);
+INSERT INTO migrations VALUES(524,'2028_01_20_000100_create_pool_wellness_mod362_tables',1);
+INSERT INTO migrations VALUES(525,'2028_01_20_000100_create_statistical_surveys_mod360_tables',1);
+INSERT INTO migrations VALUES(526,'2028_01_21_000100_create_wms_wave_picking_mod056_tables',1);
+INSERT INTO migrations VALUES(527,'2028_01_21_000100_enhance_lot_serial_traceability_mod053_tables',1);
+INSERT INTO migrations VALUES(528,'2028_01_22_000100_create_nutrition_practice_mod270_tables',1);
+INSERT INTO migrations VALUES(529,'2028_01_25_000100_create_wms_enterprise_load_units_and_dispatch_tables',1);
+INSERT INTO migrations VALUES(530,'2028_01_26_000100_add_calendar_sector_and_billing_fields_to_project_wbs',1);
+INSERT INTO migrations VALUES(531,'2028_01_26_000100_add_conditional_access_to_tenant_security_policies',1);
+INSERT INTO migrations VALUES(532,'2028_01_26_000100_add_leading_tenant_indexes_to_late_module_tables',1);
+INSERT INTO migrations VALUES(533,'2028_01_26_000100_create_association_nonprofit_mod107_tables',1);
+INSERT INTO migrations VALUES(534,'2028_01_26_000100_create_attendance_tracking_mod072_tables',1);
+INSERT INTO migrations VALUES(535,'2028_01_26_000100_create_collection_remittances_mod146_tables',1);
+INSERT INTO migrations VALUES(536,'2028_01_26_000100_create_dangerous_goods_mod236_tables',1);
+INSERT INTO migrations VALUES(537,'2028_01_26_000100_create_dynamic_multicurrency_pricing_tables',1);
+INSERT INTO migrations VALUES(538,'2028_01_26_000100_create_frontier_cross_border_tables',1);
+INSERT INTO migrations VALUES(539,'2028_01_26_000100_create_fx_hedging_treasury_mod166_tables',1);
+INSERT INTO migrations VALUES(540,'2028_01_26_000100_create_grants_innovation_mod385_tables',1);
+INSERT INTO migrations VALUES(541,'2028_01_26_000100_create_industrial_cost_accounting_mod148_tables',1);
+INSERT INTO migrations VALUES(542,'2028_01_26_000100_create_outpatient_surgery_clinic_mod309_tables',1);
+INSERT INTO migrations VALUES(543,'2028_01_26_000100_create_pagopa_ebill_hub_tables',1);
+INSERT INTO migrations VALUES(544,'2028_01_26_000100_create_siem_access_logs_mod113_tables',1);
+INSERT INTO migrations VALUES(545,'2028_01_26_000100_create_supplier_catalog_mod205_tables',1);
+INSERT INTO migrations VALUES(546,'2028_01_26_000100_create_university_sis_mod400_tables',1);
+INSERT INTO migrations VALUES(547,'2028_01_26_000100_create_wms_scanning_mod055_tables',1);
+INSERT INTO migrations VALUES(548,'2028_01_26_000200_create_push_approval_requests_table',1);
+INSERT INTO migrations VALUES(549,'2028_01_26_000200_make_tenant_id_nullable_on_late_module_tables',1);
+INSERT INTO migrations VALUES(550,'2028_01_26_000300_complete_audit_columns_on_late_module_tables',1);
+INSERT INTO migrations VALUES(551,'2028_01_27_000100_extend_attendance_tracking_issue10_timbrature',1);
+INSERT INTO migrations VALUES(552,'2028_01_27_000100_widen_withholding_lines_unique_to_reason',1);
+INSERT INTO migrations VALUES(553,'2028_01_28_000100_create_certified_mail_nlp_gateway_mod306_tables',1);
+INSERT INTO migrations VALUES(554,'2028_01_28_000100_create_msp_software_house_mod281_tables',1);
+INSERT INTO migrations VALUES(555,'2028_01_28_000100_create_private_security_vigilance_mod282_tables',1);
+INSERT INTO migrations VALUES(556,'2028_01_29_000100_create_conversational_portal_ai_bot_mod307_tables',1);
+INSERT INTO migrations VALUES(557,'2028_01_30_000100_create_clm_contract_lifecycle_mod098_tables',1);
+INSERT INTO migrations VALUES(558,'2028_01_30_000100_create_mps_tables',1);
+INSERT INTO migrations VALUES(559,'2028_01_30_000100_create_project_weekly_timesheets_timers_and_expense_reports_mod080_tables',1);
+INSERT INTO migrations VALUES(560,'2028_02_01_000100_create_shelf_life_fefo_mod054_tables',1);
+INSERT INTO migrations VALUES(561,'2028_02_01_000101_create_hr_payroll_reconciliations_table',1);
+INSERT INTO migrations VALUES(562,'2028_02_01_000101_extend_sp_document_requirements_for_qualification',1);
+INSERT INTO migrations VALUES(563,'2028_02_01_000102_create_sp_compliance_overrides_table',1);
+INSERT INTO migrations VALUES(564,'2028_02_01_000103_create_supplier_portal_users_and_sessions_tables',1);
+INSERT INTO migrations VALUES(565,'2028_02_02_000100_create_consignment_stock_mod186_tables',1);
+INSERT INTO migrations VALUES(566,'2028_02_02_000100_create_packaging_environmental_mod151_tables',1);
+INSERT INTO migrations VALUES(567,'2028_02_02_000100_create_sp_order_change_proposal_tables',1);
+INSERT INTO migrations VALUES(568,'2028_02_02_000101_create_hse_safety_appointments_table',1);
+INSERT INTO migrations VALUES(569,'2028_02_02_000200_create_sp_asn_tables',1);
+INSERT INTO migrations VALUES(570,'2028_02_02_000201_create_hr_time_bank_tables',1);
+INSERT INTO migrations VALUES(571,'2028_02_02_000301_add_work_location_to_time_records',1);
+INSERT INTO migrations VALUES(572,'2028_02_02_000401_create_lm_leave_approval_chain_tables',1);
+INSERT INTO migrations VALUES(573,'2028_02_02_000501_add_hcm_master_data_to_employees_contracts_and_documents',1);
+INSERT INTO migrations VALUES(574,'2028_02_02_000502_add_qr_iban_to_payroll_employee_profiles',1);
+INSERT INTO migrations VALUES(575,'2028_02_02_000601_create_hr_deadline_alerts_table',1);
+INSERT INTO migrations VALUES(576,'2028_02_03_000100_create_sp_vendor_rating_tables',1);
+INSERT INTO migrations VALUES(577,'2028_02_04_000100_create_self_billing_tables',1);
+INSERT INTO migrations VALUES(578,'2028_02_05_000100_create_f24_quietanza_and_cbi_sdd_tables',1);
+INSERT INTO migrations VALUES(579,'2028_02_05_000100_create_international_tax_engine_mod184_tables',1);
+INSERT INTO migrations VALUES(580,'2028_02_05_000100_create_tax_payment_compliance_mod165_tables',1);
+INSERT INTO migrations VALUES(581,'2028_02_06_000100_add_public_administration_fields',1);
+INSERT INTO migrations VALUES(582,'2028_02_06_000100_create_multi_branch_mod185_tables',1);
+INSERT INTO migrations VALUES(583,'2028_02_06_000200_create_ipa_registry_and_nso_order_tables',1);
+INSERT INTO migrations VALUES(584,'2028_02_07_000100_create_job_cost_allocation_mod204_tables',1);
+INSERT INTO migrations VALUES(585,'2028_02_07_000100_create_universal_bank_statement_import_mod210_tables',1);
+INSERT INTO migrations VALUES(586,'2028_02_08_000100_create_cmms_issue_202_tables',1);
+INSERT INTO migrations VALUES(587,'2028_02_08_000100_create_quality_inspection_mod066_tables',1);
+INSERT INTO migrations VALUES(588,'2028_02_08_100000_extend_quality_ncr_capa_rca_evidence',1);
+INSERT INTO migrations VALUES(589,'2028_02_09_000100_create_quality_maintenance_mod066_tables',1);
+INSERT INTO migrations VALUES(590,'2028_02_10_000100_make_purchase_receipt_ddt_and_inspection_nullable',1);
+INSERT INTO migrations VALUES(591,'2028_02_11_000100_index_tenant_id_on_child_and_catalog_tables',1);
+INSERT INTO migrations VALUES(592,'2028_02_12_000100_complete_audit_columns_on_late_module_tables',2);
+INSERT INTO migrations VALUES(593,'2028_02_13_000100_create_bills_portfolio_mod229_tables',2);
+INSERT INTO migrations VALUES(594,'2028_02_13_000100_create_corporate_insurance_mod225_tables',2);
+INSERT INTO migrations VALUES(595,'2028_02_13_000100_create_debt_and_leasing_mod147_tables',2);
+INSERT INTO migrations VALUES(596,'2028_02_13_000100_create_responsibility_centers_transfer_pricing_mod226_tables',2);
+INSERT INTO migrations VALUES(597,'2028_02_13_000100_create_strategic_financial_planning_mod228_tables',2);
+INSERT INTO migrations VALUES(598,'2028_02_14_000100_create_industrial_eam_mod149_tables',2);
+INSERT INTO migrations VALUES(599,'2028_02_14_000100_create_industrial_iot_mod163_tables',2);
+INSERT INTO migrations VALUES(600,'2028_02_14_000100_create_manufacturing_costing_mod067_tables',2);
+INSERT INTO migrations VALUES(601,'2028_02_14_000100_create_plm_documents_and_cpq_production_handoffs',2);
+INSERT INTO migrations VALUES(602,'2028_03_05_100100_create_fiscal_engine_rules_table',2);
+INSERT INTO migrations VALUES(603,'2028_03_05_100200_add_multi_issuer_to_swiss_ebill',2);
+INSERT INTO migrations VALUES(604,'2028_03_05_100300_create_tax_payment_verrechnungssteuer_tables',2);
+INSERT INTO migrations VALUES(605,'2028_09_01_000100_add_swiss_gebuev_preservation_structures',2);
+INSERT INTO migrations VALUES(606,'2028_09_01_000200_add_fiduciary_audit_hash_chain_and_access_grants',2);
+INSERT INTO migrations VALUES(607,'2028_09_01_000300_add_validity_and_measures_to_customs_taric_codes',2);
+INSERT INTO migrations VALUES(608,'2028_09_01_000400_create_customs_bonded_mrn_lot_proposals_table',2);
+INSERT INTO migrations VALUES(609,'2028_09_01_000500_create_intrastat_transmissions_table',2);
+INSERT INTO migrations VALUES(610,'2028_09_02_000100_create_group_consolidation_mod383_tables',2);
+INSERT INTO migrations VALUES(611,'2028_09_02_000100_create_mod187_project_budgeting_evm_wip_tables',2);
+INSERT INTO migrations VALUES(612,'2028_09_20_000100_create_intellectual_property_mod384_tables',2);

@@ -24,6 +24,15 @@ use Modules\Workflow\Models\WorkflowInstance;
  * @property string|null $level_code
  * @property string|null $superseded_by_contract_id
  * @property string|null $notes
+ * @property int|null $notice_period_value
+ * @property string|null $notice_period_unit
+ * @property int|null $notice_period_employer_value
+ * @property string|null $notice_period_employer_unit
+ * @property int|null $notice_period_employee_value
+ * @property string|null $notice_period_employee_unit
+ * @property string|null $notice_period_basis
+ * @property Carbon|null $notice_end_date
+ * @property int $installments_per_year
  * @property array<string, mixed>|null $terms
  */
 final class EmploymentContract extends BaseEnterpriseModel implements LockableByWorkflowInterface
@@ -44,6 +53,11 @@ final class EmploymentContract extends BaseEnterpriseModel implements LockableBy
             'is_active' => 'boolean',
             'is_locked' => 'boolean',
             'terms' => 'array',
+            'notice_end_date' => 'date',
+            'notice_period_value' => 'integer',
+            'notice_period_employer_value' => 'integer',
+            'notice_period_employee_value' => 'integer',
+            'installments_per_year' => 'integer',
         ];
     }
 

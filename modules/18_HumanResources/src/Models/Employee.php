@@ -21,6 +21,11 @@ use Modules\Workflow\Models\WorkflowInstance;
  * @property Carbon|null $hire_date
  * @property Carbon|null $birth_date
  * @property Carbon|null $termination_date
+ * @property bool|null $is_eu_eea_ch_citizen
+ * @property Carbon|null $status_started_on
+ * @property Carbon|null $status_ends_on
+ * @property string|null $status_reason
+ * @property string|null $status_previous
  * @property Carbon|null $probation_end_date
  * @property Carbon|null $confirmation_date
  * @property array<array-key, string|array<string, mixed>>|null $equipment_assigned
@@ -65,6 +70,9 @@ final class Employee extends BaseEnterpriseModel implements AuditableEntityInter
             'disciplinary_notes' => 'encrypted',
             'emergency_contact_encrypted' => 'encrypted:array',
             'emergency_contact' => 'array',
+            'is_eu_eea_ch_citizen' => 'boolean',
+            'status_started_on' => 'date',
+            'status_ends_on' => 'date',
             'equipment_assigned' => 'array',
             'metadata' => 'array',
         ];
@@ -82,6 +90,22 @@ final class Employee extends BaseEnterpriseModel implements AuditableEntityInter
     public function isLockedByWorkflow(): bool
     {
         return (bool) $this->is_locked;
+    }
+
+    /**
+     * @return HasMany<EmployeeEmergencyContact, $this>
+     */
+    public function emergencyContacts(): HasMany
+    {
+        return $this->hasMany(EmployeeEmergencyContact::class, 'employee_id')->orderBy('priority');
+    }
+
+    /**
+     * @return HasMany<EmployeeResidencePermit, $this>
+     */
+    public function residencePermits(): HasMany
+    {
+        return $this->hasMany(EmployeeResidencePermit::class, 'employee_id')->orderByDesc('expires_on');
     }
 
     public function user(): BelongsTo

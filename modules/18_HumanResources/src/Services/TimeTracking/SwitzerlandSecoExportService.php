@@ -42,6 +42,7 @@ final class SwitzerlandSecoExportService
                 'dr.worked_minutes',
                 'dr.note',
                 'p.is_regular_night_worker',
+                'dr.work_location',
             ])
             ->get();
 
@@ -56,6 +57,7 @@ final class SwitzerlandSecoExportService
             'Arbeitszeit-Min',
             'Nachtarbeit',
             'Bemerkung',
+            'Arbeitsort',
         ]);
 
         foreach ($rows as $row) {
@@ -88,6 +90,7 @@ final class SwitzerlandSecoExportService
                 (string) ((int) $row->worked_minutes),
                 $isNight,
                 $this->escapeCsv((string) ($row->note ?? '')),
+                (string) ($row->work_location ?? ''),
             ]);
         }
 

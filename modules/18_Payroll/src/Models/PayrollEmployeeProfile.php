@@ -46,6 +46,7 @@ final class PayrollEmployeeProfile extends PayrollRecord
             'frontier_continuous_since' => 'date:Y-m-d',
             'frontier_employment_interrupted' => 'boolean',
             'iban' => 'encrypted',
+            'qr_iban' => 'encrypted',
             'street' => 'encrypted',
             'house_number' => 'encrypted',
             'postal_code' => 'encrypted',

@@ -7,6 +7,7 @@ namespace Modules\HumanResources\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Modules\HumanResources\Http\Requests\Concerns\ContractNoticeRules;
 use Modules\HumanResources\Models\EmploymentContract;
 
 /**
@@ -44,6 +45,7 @@ final class UpdateEmploymentContractRequest extends FormRequest
             'level_code' => ['sometimes', 'nullable', 'string', 'max:40'],
             'terms' => ['sometimes', 'nullable', 'array'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            ...ContractNoticeRules::rules(),
         ];
     }
 }
