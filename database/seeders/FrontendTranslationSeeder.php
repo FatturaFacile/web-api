@@ -14,6 +14,7 @@ use Database\Seeders\Translations\AdventureParksFrontendTranslations;
 use Database\Seeders\Translations\AgentCommissionsFrontendTranslations;
 use Database\Seeders\Translations\AiCognitiveFrontendTranslations;
 use Database\Seeders\Translations\AiForecastingFrontendTranslations;
+use Database\Seeders\Translations\AiOrchestratorUiFrontendTranslations;
 use Database\Seeders\Translations\AnalyticalAccountingFrontendTranslations;
 use Database\Seeders\Translations\Area10DashboardFrontendTranslations;
 use Database\Seeders\Translations\ArtisanalGelatoFrontendTranslations;
@@ -461,6 +462,7 @@ class FrontendTranslationSeeder extends Seeder
             + WmsScanningUiFrontendTranslations::all($locale)
             + BulkOperationsCatalogTranslations::all($locale)
             + BulkOperationsUiFrontendTranslations::all($locale)
+            + AiOrchestratorUiFrontendTranslations::all($locale)
             + SolarOmFrontendTranslations::all($locale)
             + TimeTravelFrontendTranslations::all($locale)
             + TimbratureFrontendTranslations::all($locale)

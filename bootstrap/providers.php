@@ -15,6 +15,7 @@ use Modules\AccountsPayable\Providers\AccountsPayableServiceProvider;
 use Modules\AdventureParks\Providers\AdventureParksServiceProvider;
 use Modules\AgentCommissions\Providers\AgentCommissionsServiceProvider;
 use Modules\AiCognitive\Providers\AiCognitiveServiceProvider;
+use Modules\AiOrchestrator\Providers\AiOrchestratorServiceProvider;
 use Modules\AnalyticalAccounting\Providers\AnalyticalAccountingServiceProvider;
 use Modules\Analytics\Providers\AnalyticsServiceProvider;
 use Modules\AnalyticsDss\Providers\AnalyticsDssServiceProvider;
@@ -373,6 +374,7 @@ return [
     GrantsInnovationServiceProvider::class,
     CustomFieldsServiceProvider::class,
     BulkOperationsServiceProvider::class,
+    AiOrchestratorServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

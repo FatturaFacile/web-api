@@ -187,6 +187,7 @@
             "Modules\\PluginMarketplace\\": "modules/109_PluginMarketplace/src/",
             "Modules\\CustomFields\\": "modules/109_CustomFields/src/",
             "Modules\\BulkOperations\\": "modules/110_BulkOperations/src/",
+            "Modules\\AiOrchestrator\\": "modules/95_AiOrchestrator/src/",
             "Modules\\SwissVat\\": "modules/75_SwissVat/src/",
             "Modules\\LeaveManagement\\": "modules/76_LeaveManagement/src/",
             "Modules\\MarketingAutomation\\": "modules/77_MarketingAutomation/src/",
