@@ -50303,6 +50303,7 @@ CREATE TABLE "cpq_configured_instances"(
   "status" varchar not null default 'confirmed',
   "mfg_item_id" varchar,
   "mfg_bom_id" varchar,
+  "mfg_routing_id" varchar,
   "customer_reference" varchar,
   "reuse_count" integer not null default '0',
   "created_by" varchar,
@@ -50329,6 +50330,87 @@ CREATE INDEX "cpq_configured_instances_tenant_id_status_index" on "cpq_configure
   "tenant_id",
   "status"
 );
+CREATE TABLE "plm_documents"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mfg_item_id" varchar not null,
+  "revision_id" varchar,
+  "code" varchar not null,
+  "title" varchar not null,
+  "category" varchar not null default 'drawing',
+  "status" varchar not null default 'draft',
+  "description" text,
+  "current_version" integer not null default '0',
+  "created_by" varchar,
+  "decided_by" varchar,
+  "decided_at" datetime,
+  "decision_comment" text,
+  "audit_trail_json" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "plm_documents_tenant_id_index" on "plm_documents"("tenant_id");
+CREATE INDEX "plm_documents_mfg_item_id_index" on "plm_documents"("mfg_item_id");
+CREATE INDEX "plm_documents_revision_id_index" on "plm_documents"("revision_id");
+CREATE UNIQUE INDEX "plm_documents_tenant_id_code_unique" on "plm_documents"("tenant_id", "code");
+CREATE INDEX "plm_documents_tenant_id_mfg_item_id_status_index" on "plm_documents"("tenant_id", "mfg_item_id", "status");
+CREATE TABLE "plm_document_versions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "document_id" varchar not null,
+  "version" integer not null,
+  "file_name" varchar not null,
+  "extension" varchar not null,
+  "mime_type" varchar,
+  "size_bytes" integer not null,
+  "checksum_sha256" varchar not null,
+  "storage_disk" varchar not null,
+  "storage_path" varchar not null,
+  "change_note" text,
+  "uploaded_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("document_id") references "plm_documents"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "plm_document_versions_tenant_id_index" on "plm_document_versions"("tenant_id");
+CREATE UNIQUE INDEX "plm_document_versions_document_id_version_unique" on "plm_document_versions"("document_id", "version");
+CREATE INDEX "plm_document_versions_tenant_id_checksum_sha256_index" on "plm_document_versions"("tenant_id", "checksum_sha256");
+CREATE TABLE "cpq_production_handoffs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "instance_id" varchar not null,
+  "production_order_id" varchar not null,
+  "sales_order_id" varchar,
+  "quote_id" varchar,
+  "quantity" numeric not null,
+  "planned_start_date" date not null,
+  "planned_end_date" date not null,
+  "notes" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("instance_id") references "cpq_configured_instances"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "cpq_production_handoffs_tenant_id_index" on "cpq_production_handoffs"("tenant_id");
+CREATE INDEX "cpq_production_handoffs_production_order_id_index" on "cpq_production_handoffs"("production_order_id");
+CREATE INDEX "cpq_production_handoffs_sales_order_id_index" on "cpq_production_handoffs"("sales_order_id");
+CREATE INDEX "cpq_production_handoffs_quote_id_index" on "cpq_production_handoffs"("quote_id");
+CREATE INDEX "cpq_production_handoffs_tenant_id_instance_id_index" on "cpq_production_handoffs"("tenant_id", "instance_id");
 CREATE TABLE "signature_provider_configs"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -79582,3 +79664,4 @@ INSERT INTO migrations VALUES(583,'2028_02_13_000100_create_corporate_insurance_
 INSERT INTO migrations VALUES(584,'2028_02_13_000100_create_debt_and_leasing_mod147_tables',2);
 INSERT INTO migrations VALUES(585,'2028_02_13_000100_create_strategic_financial_planning_mod228_tables',2);
 INSERT INTO migrations VALUES(586,'2028_02_13_000100_create_bills_portfolio_mod229_tables',2);
+INSERT INTO migrations VALUES(587,'2028_02_14_000100_create_plm_documents_and_cpq_production_handoffs',2);
