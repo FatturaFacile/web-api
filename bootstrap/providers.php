@@ -125,6 +125,7 @@ use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
 use Modules\OliveMillAndGrainMill\Providers\OliveMillServiceProvider;
+use Modules\CollaborationWorkspace\Providers\CollaborationWorkspaceServiceProvider;
 use Modules\OmnichannelMessaging\Providers\OmnichannelMessagingServiceProvider;
 use Modules\OutpatientSurgeryClinic\Providers\OutpatientSurgeryClinicServiceProvider;
 use Modules\PackagingCompliance\Providers\PackagingComplianceServiceProvider;
@@ -321,6 +322,7 @@ return [
     ObservabilityServiceProvider::class,
     PlatformScalabilityServiceProvider::class,
     OmnichannelMessagingServiceProvider::class,
+    CollaborationWorkspaceServiceProvider::class,
     TimeTravelServiceProvider::class,
     GreenCareServiceProvider::class,
     CrisisMonitoringServiceProvider::class,

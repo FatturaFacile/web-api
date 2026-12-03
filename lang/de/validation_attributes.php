@@ -7473,4 +7473,13 @@ return [
     'phone_e164' => 'Telefonnummer',
     'utility_opt_in' => 'transaktionale Einwilligung',
     'consent_source' => 'Quelle der Einwilligung',
+    'platform' => 'Plattform',
+    'external_calendar_id' => 'Kalender-ID',
+    'external_calendar_name' => 'Kalendername',
+    'sync_direction' => 'Synchronisierungsrichtung',
+    'sync_crm_meetings' => 'CRM-Termine synchronisieren',
+    'sync_field_service_visits' => 'Serviceeinsätze synchronisieren',
+    'sync_approved_leaves' => 'genehmigte Abwesenheiten synchronisieren',
+    'sync_tax_deadlines' => 'Steuerfristen synchronisieren',
+    'default_alerts_channel_id' => 'Kanal für Benachrichtigungen',
 ];

@@ -27,6 +27,9 @@ return [
         // Omnichannel messaging (Mod 143): the inbox, template dispatch and consents for the people who talk to customers; channel accounts and template approval for managers only.
         'omnichannel' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager', 'service_manager', 'technician', 'member']],
         'omnichannel_admin' => ['read' => $managers, 'write' => $managers],
+        // Teams, Slack and Google Workspace (Mod 120): connecting a workspace and reading the delivery log for managers; linking one's own account and calendar for every member.
+        'collaboration_workspace' => ['read' => $managers, 'write' => $managers],
+        'collaboration_personal' => ['read' => $anyMember, 'write' => $anyMember],
         'crm' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
         // Sales managers approve or reject quotes when no approval workflow decides (SalesQuotePolicy::approve).
         'invoicing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
