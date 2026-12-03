@@ -7230,4 +7230,12 @@ return [
     'withheld_amount' => 'tax withheld',
     'claimant_name' => 'claimant name',
     'claim_year' => 'claim year',
+    'valuation_standard' => 'valuation standard',
+    'standard_rate' => 'standard rate',
+    'post_to_gl' => 'General Ledger posting',
+    'unit_sales_price' => 'unit sales price',
+    'further_processing_cost_unit' => 'unit further processing cost',
+    'selling_cost_unit' => 'unit selling cost',
+    'physical_basis_unit' => 'unit physical basis (weight or volume)',
+    'fixed_percentage' => 'fixed percentage',
 ];

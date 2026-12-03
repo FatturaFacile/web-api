@@ -107,6 +107,7 @@ use Modules\LeaveManagement\Providers\LeaveManagementServiceProvider;
 use Modules\LiquidityPlanning\Providers\LiquidityPlanningServiceProvider;
 use Modules\Logistics\Providers\LogisticsServiceProvider;
 use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
+use Modules\ManufacturingCosting\Providers\ManufacturingCostingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
 use Modules\MasterProductionSchedule\Providers\MasterProductionScheduleServiceProvider;
@@ -321,6 +322,7 @@ return [
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
     IndustrialCostAccountingServiceProvider::class,
+    ManufacturingCostingServiceProvider::class,
     CorporateInsuranceServiceProvider::class,
     QualityInspectionServiceProvider::class,
     UniversalBankStatementImporterServiceProvider::class,

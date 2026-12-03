@@ -104,6 +104,7 @@ use Database\Seeders\Translations\LocalizationStatutoryTranslations;
 use Database\Seeders\Translations\LotSerialTraceabilityFrontendTranslations;
 use Database\Seeders\Translations\MainFrontendTranslations;
 use Database\Seeders\Translations\ManufacturingCommandCenterFrontendTranslations;
+use Database\Seeders\Translations\ManufacturingCostingFrontendTranslations;
 use Database\Seeders\Translations\ManufacturingProductionFrontendTranslations;
 use Database\Seeders\Translations\MarketingAutomationFrontendTranslations;
 use Database\Seeders\Translations\MesOperatorBoardFrontendTranslations;
@@ -421,6 +422,7 @@ class FrontendTranslationSeeder extends Seeder
             + LocalizationStatutoryTranslations::all($locale)
             + LotSerialTraceabilityFrontendTranslations::all($locale)
             + IndustrialCostAccountingFrontendTranslations::all($locale)
+            + ManufacturingCostingFrontendTranslations::all($locale)
             + ClmContractsFrontendTranslations::all($locale);
     }
 

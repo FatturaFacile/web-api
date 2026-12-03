@@ -7230,4 +7230,12 @@ return [
     'withheld_amount' => 'imposta trattenuta',
     'claimant_name' => 'nome del richiedente',
     'claim_year' => 'anno della richiesta',
+    'valuation_standard' => 'standard di valutazione',
+    'standard_rate' => 'tariffa standard',
+    'post_to_gl' => 'registrazione in contabilità generale',
+    'unit_sales_price' => 'prezzo di vendita unitario',
+    'further_processing_cost_unit' => 'costo unitario di ulteriore lavorazione',
+    'selling_cost_unit' => 'costo unitario di vendita',
+    'physical_basis_unit' => 'base fisica unitaria (peso o volume)',
+    'fixed_percentage' => 'percentuale fissa',
 ];

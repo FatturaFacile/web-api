@@ -80,6 +80,7 @@ return [
         'notary' => env('FEATURE_MODULE_NOTARY'),
         'nutrition' => env('FEATURE_MODULE_NUTRITION'),
         'industrial_costing' => env('FEATURE_MODULE_INDUSTRIAL_COSTING'),
+        'manufacturing_costing' => env('FEATURE_MODULE_MANUFACTURING_COSTING'),
         'corporate_insurance' => env('FEATURE_MODULE_CORPORATE_INSURANCE'),
         'tax_engine' => env('FEATURE_MODULE_TAX_ENGINE'),
         'certified_mail' => env('FEATURE_MODULE_CERTIFIED_MAIL'),
