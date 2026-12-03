@@ -210,6 +210,8 @@ class DatabaseSeeder extends Seeder
             NutritionReferenceDataSeeder::class,
             SystemPrintTemplatesSeeder::class,
             PrintDesignerTranslationSeeder::class,
+            VoiceAssistantTextSeeder::class,
+            VoiceAssistantDemoSeeder::class,
             IntellectualPropertyDemoSeeder::class,
             TransferPricingReferenceDataSeeder::class,
             QualityInspectionReferenceSeeder::class,
