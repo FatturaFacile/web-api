@@ -27,6 +27,8 @@ use Database\Seeders\Translations\BillsPortfolioFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
+use Database\Seeders\Translations\BulkOperationsCatalogTranslations;
+use Database\Seeders\Translations\BulkOperationsUiFrontendTranslations;
 use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
 use Database\Seeders\Translations\ClmContractsFrontendTranslations;
 use Database\Seeders\Translations\CmmsTranslations;
@@ -445,6 +447,8 @@ class FrontendTranslationSeeder extends Seeder
             + WavePickingUiFrontendTranslations::all($locale)
             + WmsEnterpriseUiFrontendTranslations::all($locale)
             + WmsScanningUiFrontendTranslations::all($locale)
+            + BulkOperationsCatalogTranslations::all($locale)
+            + BulkOperationsUiFrontendTranslations::all($locale)
             + SolarOmFrontendTranslations::all($locale)
             + TimeTravelFrontendTranslations::all($locale)
             + TimbratureFrontendTranslations::all($locale)

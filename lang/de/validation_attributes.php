@@ -7410,4 +7410,12 @@ return [
     'measures' => 'Massnahmen',
     'geographical_area' => 'geografisches Gebiet',
     'legal_base' => 'Rechtsgrundlage',
+    'dedupe_key' => 'Deduplizierungsschlüssel',
+    'dedupe_strategy' => 'Deduplizierungsstrategie',
+    'update_mode' => 'Aktualisierungsmodus',
+    'normalizations' => 'Normalisierungen',
+    'full_dry_run' => 'vollständiger Testlauf',
+    'bom' => 'UTF-8-BOM',
+    'changes' => 'Änderungen',
+    'duplicate_ids' => 'doppelte Datensätze',
 ];

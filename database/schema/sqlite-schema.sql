@@ -82080,6 +82080,20 @@ CREATE INDEX "perf_44918e06c8bd_idx" on "customer_ledger_entries"(
   "entry_date"
 );
 
+CREATE TABLE "bulk_data_quality_rules" ("id" varchar not null, "tenant_id" varchar, "entity_type" varchar not null, "rule_type" varchar not null, "rule_code" varchar not null, "is_enabled" tinyint(1) not null default '1', "severity" varchar not null default 'warning', "config" text, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "bulk_duplicate_reviews" ("id" varchar not null, "tenant_id" varchar, "bulk_operation_id" varchar not null, "entity_type" varchar not null, "row_number" integer not null, "matched_record_id" varchar, "match_key" varchar not null, "payload" text not null, "status" varchar not null default 'pending', "resolved_at" datetime, "resolved_by" varchar, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bulk_operation_id") references "bulk_operations"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "bulk_operation_errors" ("id" varchar not null, "tenant_id" varchar, "bulk_operation_id" varchar not null, "row_number" integer not null, "raw_values" text, "issues" text not null, "created_at" datetime, "updated_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bulk_operation_id") references "bulk_operations"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "bulk_operation_snapshots" ("id" varchar not null, "tenant_id" varchar, "bulk_operation_id" varchar not null, "entity_type" varchar not null, "record_id" varchar not null, "action" varchar not null, "before" text, "after" text, "created_at" datetime, "updated_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("bulk_operation_id") references "bulk_operations"("id") on delete cascade, primary key ("id"));
+CREATE TABLE "bulk_operations" ("id" varchar not null, "tenant_id" varchar, "user_id" varchar, "type" varchar not null, "entity_type" varchar not null, "status" varchar not null default 'pending', "total_rows" integer not null default '0', "processed_rows" integer not null default '0', "success_rows" integer not null default '0', "error_rows" integer not null default '0', "duplicate_rows" integer not null default '0', "file_disk" varchar, "file_path" varchar, "file_name" varchar, "output_path" varchar, "error_report_path" varchar, "failure_reason" text, "metadata" text, "started_at" datetime, "completed_at" datetime, "rolled_back_at" datetime, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
+CREATE UNIQUE INDEX "bulk_dq_rules_unique" on "bulk_data_quality_rules" ("tenant_id", "entity_type", "rule_type", "rule_code");
+CREATE INDEX "bulk_duplicate_reviews_bulk_operation_id_status_index" on "bulk_duplicate_reviews" ("bulk_operation_id", "status");
+CREATE INDEX "bulk_operation_errors_bulk_operation_id_row_number_index" on "bulk_operation_errors" ("bulk_operation_id", "row_number");
+CREATE INDEX "bulk_operation_snapshots_bulk_operation_id_action_index" on "bulk_operation_snapshots" ("bulk_operation_id", "action");
+CREATE INDEX "bulk_operation_snapshots_entity_type_record_id_index" on "bulk_operation_snapshots" ("entity_type", "record_id");
+CREATE INDEX "bulk_operations_tenant_id_created_at_index" on "bulk_operations" ("tenant_id", "created_at");
+CREATE INDEX "bulk_operations_tenant_id_entity_type_index" on "bulk_operations" ("tenant_id", "entity_type");
+CREATE INDEX "bulk_operations_tenant_id_type_status_index" on "bulk_operations" ("tenant_id", "type", "status");
+
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -82695,3 +82709,4 @@ INSERT INTO migrations VALUES(612,'2028_09_20_000100_create_intellectual_propert
 INSERT INTO migrations VALUES(613,'2028_01_26_000100_create_dms_vault_capture_and_confidentiality_tables',2);
 INSERT INTO migrations VALUES(614,'2028_01_26_000100_create_platform_scalability_mod264_tables',3);
 INSERT INTO migrations VALUES(615,'2028_01_26_000200_add_scalability_composite_indexes_mod264',3);
+INSERT INTO migrations VALUES(616,'2028_02_01_000100_create_bulk_operations_tables',3);

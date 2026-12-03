@@ -7410,4 +7410,12 @@ return [
     'measures' => 'measures',
     'geographical_area' => 'geographical area',
     'legal_base' => 'legal base',
+    'dedupe_key' => 'deduplication key',
+    'dedupe_strategy' => 'deduplication strategy',
+    'update_mode' => 'update mode',
+    'normalizations' => 'normalizations',
+    'full_dry_run' => 'full dry-run',
+    'bom' => 'UTF-8 BOM',
+    'changes' => 'changes',
+    'duplicate_ids' => 'duplicate records',
 ];
