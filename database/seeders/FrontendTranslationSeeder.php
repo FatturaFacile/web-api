@@ -120,6 +120,7 @@ use Database\Seeders\Translations\ResourcePlanningFrontendTranslations;
 use Database\Seeders\Translations\RfqFrontendTranslations;
 use Database\Seeders\Translations\SalesBoundedContextBatch1FrontendTranslations;
 use Database\Seeders\Translations\SalesPipelineFrontendTranslations;
+use Database\Seeders\Translations\ScadenzarioDocumentsFrontendTranslations;
 use Database\Seeders\Translations\ScheduledErpReportFrontendTranslations;
 use Database\Seeders\Translations\SecurityCenterFrontendTranslations;
 use Database\Seeders\Translations\ShiftPlanningFrontendTranslations;
@@ -248,6 +249,7 @@ class FrontendTranslationSeeder extends Seeder
             + NumberingSeriesFrontendTranslations::all($locale)
             + CommunicationTemplatesFrontendTranslations::all($locale)
             + F24FrontendTranslations::all($locale)
+            + ScadenzarioDocumentsFrontendTranslations::all($locale)
             + AdventureParksFrontendTranslations::all($locale)
             + DairyCheeseFrontendTranslations::all($locale)
             + BeekeepingFrontendTranslations::all($locale)
