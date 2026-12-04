@@ -6,6 +6,7 @@ namespace Modules\Procurement\Services;
 
 use App\Models\PassiveInvoice;
 use Illuminate\Support\Facades\DB;
+use Modules\Procurement\Contracts\InvoiceHoldGatewayInterface;
 use Modules\Procurement\Enums\InvoiceMatchLineStatus;
 use Modules\Procurement\Enums\InvoiceMatchStatus;
 use Modules\Procurement\Enums\MatchResolutionAction;
@@ -26,6 +27,7 @@ final class InvoiceMatchResolutionService
     public function __construct(
         private readonly InvoiceMatchingService $matching,
         private readonly ProcurementAuditLedgerService $auditLedger,
+        private readonly InvoiceHoldGatewayInterface $holds,
     ) {}
 
     /**
@@ -42,6 +44,8 @@ final class InvoiceMatchResolutionService
 
             $locked->forceFill(['status' => InvoiceMatchStatus::PendingCreditNote])->save();
             PassiveInvoice::query()->whereKey($locked->passive_invoice_id)->lockForUpdate()->first()?->blockForMatch(InvoiceMatchStatus::PendingCreditNote->value);
+            // The credit note request turns the block of the open item into a dispute with the supplier.
+            $this->holds->hold((string) $locked->tenant_id, (string) $locked->passive_invoice_id, true, $reason, $actorId);
 
             $credit = Decimal::of($expectedCredit ?? $locked->variance_amount, 2);
             $this->record($locked, MatchResolutionAction::RequestCreditNote, $from, $locked->status, $actorId, $reason, ['expected_credit_amount' => $credit]);

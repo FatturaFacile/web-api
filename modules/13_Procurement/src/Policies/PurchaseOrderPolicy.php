@@ -115,6 +115,24 @@ final class PurchaseOrderPolicy
             && in_array($order->status, [PurchaseOrderStatus::Approved->value, PurchaseOrderStatus::Sent->value, PurchaseOrderStatus::Confirmed->value], true);
     }
 
+    /**
+     * The VAT scheme of a dropshipment is a tax decision: it is overridden by accounting and procurement managers only.
+     */
+    public function overrideVatScheme(User $user, PurchaseOrder $order): bool
+    {
+        return $this->checkTenant($user, $order)
+            && in_array($user->getRoleInTenant((string) $order->tenant_id), ['owner', 'admin', 'accountant', 'cfo', 'procurement_manager'], true);
+    }
+
+    /**
+     * Approving or rejecting a supplier confirmation that waited for review: the order must still be open.
+     */
+    public function reviewConfirmation(User $user, PurchaseOrder $order): bool
+    {
+        return $this->checkTenant($user, $order)
+            && in_array($order->status, [PurchaseOrderStatus::Approved->value, PurchaseOrderStatus::Sent->value, PurchaseOrderStatus::Confirmed->value, PurchaseOrderStatus::PartiallyReceived->value], true);
+    }
+
     public function remind(User $user, PurchaseOrder $order): bool
     {
         return $this->checkTenant($user, $order)

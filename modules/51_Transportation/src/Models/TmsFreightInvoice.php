@@ -33,7 +33,7 @@ use Illuminate\Support\Carbon;
 final class TmsFreightInvoice extends BaseEnterpriseModel
 {
     /** @var list<string> */
-    public const array AuditStatuses = ['pending', 'matched', 'over_billed', 'under_billed', 'unmatched'];
+    public const array AuditStatuses = ['pending', 'matched', 'over_billed', 'under_billed', 'weight_discrepancy', 'unmatched'];
 
     public const string Pending = 'pending';
 
@@ -42,6 +42,8 @@ final class TmsFreightInvoice extends BaseEnterpriseModel
     public const string OverBilled = 'over_billed';
 
     public const string UnderBilled = 'under_billed';
+
+    public const string WeightDiscrepancy = 'weight_discrepancy';
 
     public const string Unmatched = 'unmatched';
 

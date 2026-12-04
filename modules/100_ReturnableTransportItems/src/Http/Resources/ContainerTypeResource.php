@@ -28,6 +28,7 @@ final class ContainerTypeResource extends JsonResource
             'capacity_liters' => $this->capacity_liters,
             'dimensions_cm' => $this->dimensions_cm,
             'replacement_value' => $this->replacement_value,
+            'deposit_amount' => $this->deposit_amount,
             'currency' => $this->currency,
             'default_free_days' => $this->default_free_days,
             'default_daily_demurrage_rate' => $this->default_daily_demurrage_rate,

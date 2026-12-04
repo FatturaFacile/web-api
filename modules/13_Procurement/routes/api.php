@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Procurement\RfqController;
 use Illuminate\Support\Facades\Route;
 use Modules\Procurement\Http\Controllers\DocumentFlowController;
 use Modules\Procurement\Http\Controllers\FrameworkAgreementController;
+use Modules\Procurement\Http\Controllers\GrIrPeriodClosingController;
 use Modules\Procurement\Http\Controllers\InvoiceApprovalController;
 use Modules\Procurement\Http\Controllers\InvoiceMatchingController;
 use Modules\Procurement\Http\Controllers\InvoiceMatchResolutionController;
@@ -74,6 +75,8 @@ Route::prefix('api/v1/procurement')
         Route::get('dropshipments', [PurchaseOrderFulfilmentController::class, 'dropshipments'])->name('procurement.dropshipments.index');
         Route::post('dropshipments', [PurchaseOrderFulfilmentController::class, 'storeDropship'])->name('procurement.dropshipments.store');
         Route::get('dropshipments/{id}', [PurchaseOrderFulfilmentController::class, 'showDropship'])->whereUuid('id')->name('procurement.dropshipments.show');
+        Route::put('dropshipments/{id}/vat-scheme', [PurchaseOrderFulfilmentController::class, 'overrideVatScheme'])->whereUuid('id')->name('procurement.dropshipments.vat-scheme.override');
+        Route::post('dropshipments/{id}/vat-scheme/recompute', [PurchaseOrderFulfilmentController::class, 'recomputeVatScheme'])->whereUuid('id')->name('procurement.dropshipments.vat-scheme.recompute');
         Route::post('dropshipments/{id}/ddt', [PurchaseOrderFulfilmentController::class, 'issueDdt'])->whereUuid('id')->name('procurement.dropshipments.ddt');
         Route::post('dropshipments/{id}/deliveries', [PurchaseOrderFulfilmentController::class, 'recordDelivery'])->whereUuid('id')->name('procurement.dropshipments.deliveries');
 
@@ -240,6 +243,25 @@ Route::prefix('api/v1/invoice-approvals')
         Route::get('matrices', [InvoiceApprovalController::class, 'matrices'])->name('invoice-approvals.matrices.index');
         Route::post('matrices', [InvoiceApprovalController::class, 'storeMatrix'])->name('invoice-approvals.matrices.store');
         Route::delete('matrices/{id}', [InvoiceApprovalController::class, 'destroyMatrix'])->whereUuid('id')->name('invoice-approvals.matrices.destroy');
+    });
+
+// Mod 048: month-end GR/IR closing (fatture da ricevere): the accounting roles read the closings and close the month.
+Route::prefix('api/v1/procurement')
+    ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:procurement', 'module.access:procurement_period_closing'])
+    ->group(function (): void {
+        Route::get('grir-closings/preview', [GrIrPeriodClosingController::class, 'preview'])->name('procurement.grir-closings.preview');
+        Route::get('grir-closings', [GrIrPeriodClosingController::class, 'index'])->name('procurement.grir-closings.index');
+        Route::post('grir-closings', [GrIrPeriodClosingController::class, 'run'])->name('procurement.grir-closings.run');
+        Route::get('grir-closings/{id}', [GrIrPeriodClosingController::class, 'show'])->whereUuid('id')->name('procurement.grir-closings.show');
+        Route::post('grir-closings/{id}/reverse', [GrIrPeriodClosingController::class, 'reverse'])->whereUuid('id')->name('procurement.grir-closings.reverse');
+    });
+
+// Mod 046: a supplier confirmation beyond the tolerance is approved or rejected by the buyers in charge (procurement_confirmation_review).
+Route::prefix('api/v1/procurement')
+    ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:procurement', 'module.access:procurement_confirmation_review,write'])
+    ->group(function (): void {
+        Route::post('purchase-orders/{id}/confirmations/{confirmationId}/approve', [PurchaseOrderFulfilmentController::class, 'approveConfirmation'])->whereUuid(['id', 'confirmationId'])->name('procurement.orders.confirmations.approve');
+        Route::post('purchase-orders/{id}/confirmations/{confirmationId}/reject', [PurchaseOrderFulfilmentController::class, 'rejectConfirmation'])->whereUuid(['id', 'confirmationId'])->name('procurement.orders.confirmations.reject');
     });
 
 // Mod 048: overriding the payment block of a discrepant invoice is a supervisor / CFO decision (accounts_payable_approval).

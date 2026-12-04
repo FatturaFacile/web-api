@@ -37,6 +37,7 @@ final class StoreProcurementApprovalMatrixRequest extends FormRequest
             'tiers.*.approver_value' => ['required', 'string', 'max:255'],
             'tiers.*.threshold_min' => ['nullable', 'decimal:0,4', 'min:0'],
             'tiers.*.threshold_max' => ['nullable', 'decimal:0,4', 'min:0'],
+            'tiers.*.currency' => ['nullable', 'string', 'size:3', 'alpha'],
         ];
     }
 

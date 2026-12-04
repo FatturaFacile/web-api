@@ -15,6 +15,14 @@ return [
         'comparison_ready' => 'The price comparison is ready.',
         'purchase_orders_created' => 'The draft purchase orders were created.',
         'margins_recalculated' => 'The sale prices were recalculated.',
+        'etim_mapping_saved' => 'The ETIM class mapping was saved.',
+        'etim_mapping_deleted' => 'The ETIM class mapping was deleted.',
+        'etim_mappings_applied' => 'The mappings were applied to the promoted products.',
+        'origin_status_saved' => 'The origin data was saved.',
+        'origin_status_deleted' => 'The origin data was deleted.',
+        'origin_document_saved' => 'The proof of origin was saved.',
+        'origin_document_deleted' => 'The proof of origin was deleted.',
+        'origin_file_missing' => 'No scan is attached to this proof of origin.',
     ],
     'errors' => [
         'file_unreadable' => 'The uploaded price list cannot be read.',
@@ -28,5 +36,24 @@ return [
         'source_not_found' => 'The source document of the material lines was not found.',
         'no_material_lines' => 'Add at least one material line or choose a source document.',
         'exchange_rate_missing' => 'There is no exchange rate for the currency :currency.',
+    ],
+    'origin_document_types' => [
+        'eur1' => 'EUR.1 certificate',
+        'rex_declaration' => 'REX declaration',
+        'approved_exporter' => 'Approved exporter authorisation',
+    ],
+    'notification' => [
+        'origin_expiring' => [
+            'subject' => 'Proof of origin expiring',
+            'body' => 'The :type :number expires on :date (in :days days): after that the preferential duty no longer applies in the landed cost comparison.',
+        ],
+        'origin_expiry_day' => [
+            'subject' => 'Proof of origin expires today',
+            'body' => 'The :type :number expires today (:date).',
+        ],
+        'origin_expired' => [
+            'subject' => 'Proof of origin expired',
+            'body' => 'The :type :number expired on :date: the standard duty applies in the landed cost comparison until a new proof is recorded.',
+        ],
     ],
 ];

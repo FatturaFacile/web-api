@@ -22,7 +22,7 @@ final class GrantOverrideRequest extends FormRequest
     {
         return [
             'actions' => ['required', 'array', 'min:1'],
-            'actions.*' => [Rule::in(['create', 'approve', 'issue'])],
+            'actions.*' => [Rule::in(['create', 'approve', 'issue', 'payment'])],
             'reason' => ['required', 'string', 'min:'.OverrideService::MinReasonLength, 'max:2000'],
             'valid_until' => ['nullable', 'date', 'after_or_equal:today'],
         ];

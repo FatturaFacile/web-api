@@ -3932,6 +3932,7 @@ final class FrenchFrontendTranslations
             'NAV.TOOL_VCARD' => 'Générateur de QR vCard',
             'NAV.TREASURY_OPERATIONS' => 'Opérations de trésorerie',
             'NAV.SUPPLIER_PORTAL' => 'Portail fournisseurs',
+            'NAV.SUPPLIER_PORTAL_BACK_OFFICE' => 'Back-office',            'RES.PAGE.SUPPLIER_BACK_OFFICE' => 'Back-office du portail fournisseurs',            'RES.P.document_requirements' => 'Exigences documentaires',            'RES.P.qualification_assessments' => 'Évaluations de qualification',            'RES.P.supplier_risk' => 'Risque fournisseurs',            'RES.P.bank_changes' => 'Changements bancaires',            'RES.A.new_requirement' => 'Nouvelle exigence',            'RES.A.record_scores' => 'Enregistrer les scores',            'RES.A.risk_detail' => 'Détail du risque',            'RES.A.recalculate_risk' => 'Recalculer le risque',
             'NAV.SUPPLIER_PORTAL_OVERVIEW' => 'Aperçu',
             'NAV.SUPPLIER_PORTAL_ONBOARDINGS' => 'Intégration',
             'NAV.SUPPLIER_PORTAL_DOCUMENTS' => 'Documents et échéances',

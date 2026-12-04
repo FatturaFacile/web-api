@@ -13,6 +13,7 @@ use Modules\Inventory\Models\StockReorderRule;
 use Modules\Inventory\Services\ProductStockItemResolver;
 use Modules\Invoicing\Models\SalesOrder;
 use Modules\Invoicing\Models\SalesOrderItem;
+use Modules\Procurement\Contracts\DemandForecastReaderInterface;
 use Modules\Procurement\Contracts\PurchaseSuggestionHandOffInterface;
 use Modules\Procurement\DTOs\CreatePurchaseOrderDTO;
 use Modules\Procurement\Exceptions\ProcurementRuleViolation;
@@ -38,7 +39,34 @@ final readonly class PurchaseSuggestionService implements PurchaseSuggestionHand
         private ProcurementService $procurement,
         private InventoryReplenishmentServiceInterface $inventory,
         private ProductStockItemResolver $stockItems,
+        private DemandForecastReaderInterface $forecast,
+        private ProcurementSettingsService $settings,
     ) {}
+
+    /**
+     * The nightly run of a company: generates the suggestions and, when the company asked for it, turns the ones that
+     * have a supplier offer into draft purchase orders. Open suggestions are never generated twice.
+     *
+     * @return array{created: int, converted_orders: int}
+     */
+    public function runAutomated(string $tenantId): array
+    {
+        $settings = $this->settings->forTenant($tenantId);
+
+        if (! $settings->auto_generate_purchase_suggestions) {
+            return ['created' => 0, 'converted_orders' => 0];
+        }
+
+        $created = $this->generate($tenantId);
+        $orders = 0;
+
+        if ($settings->auto_convert_suggestions_to_draft_po) {
+            $ids = $created->filter(static fn (PurchaseSuggestion $suggestion): bool => $suggestion->supplier_id !== null)->pluck('id')->map(static fn ($id): string => (string) $id)->values()->all();
+            $orders = $ids === [] ? 0 : $this->convert($tenantId, $ids, null)->count();
+        }
+
+        return ['created' => $created->count(), 'converted_orders' => $orders];
+    }
 
     /**
      * @return list<array{id: string, source: string, source_id: string, quantity: string, supplier_id: string|null, status: string}>
@@ -65,6 +93,9 @@ final readonly class PurchaseSuggestionService implements PurchaseSuggestionHand
         return DB::transaction(function () use ($tenantId): Collection {
             $created = collect();
             $today = now()->toDateString();
+            $settings = $this->settings->forTenant($tenantId);
+            $useForecast = (bool) $settings->use_forecast_demand;
+            $extraCover = (int) $settings->forecast_extra_cover_days;
 
             foreach (StockReorderRule::query()->where('tenant_id', $tenantId)->get() as $rule) {
                 $item = StockItem::query()->find($rule->stock_item_id);
@@ -74,6 +105,13 @@ final readonly class PurchaseSuggestionService implements PurchaseSuggestionHand
                 }
 
                 $position = Decimal::add($this->inventory->availableInWarehouse($item, (string) $rule->warehouse_id), $this->onOrder($tenantId, $item), 4);
+
+                // The demand forecast over the lead time (plus the configured extra cover) is what will leave before the order lands.
+                if ($useForecast) {
+                    $horizon = (int) $rule->lead_time_days + $extraCover;
+                    $demand = $this->forecast->demandBetween($tenantId, (string) $item->id, (string) $rule->warehouse_id, now(), now()->addDays($horizon));
+                    $position = $demand === null ? $position : Decimal::sub($position, $demand, 4);
+                }
 
                 if (Decimal::cmp($position, (string) $rule->reorder_point, 4) > 0) {
                     continue;

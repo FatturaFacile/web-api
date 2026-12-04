@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\DockScheduling\Application\Services;
 
+use App\Support\Adr\AdrLoadGuard;
 use App\Support\Database\TransactionLock;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -14,6 +15,7 @@ use Modules\DockScheduling\Domain\Enums\ReferenceType;
 use Modules\DockScheduling\Exceptions\DockSchedulingException;
 use Modules\DockScheduling\Models\DockAppointment;
 use Modules\DockScheduling\Models\LoadingDock;
+use Modules\Invoicing\Models\SalesDeliveryNoteItem;
 use Modules\Procurement\Models\PurchaseOrder;
 
 /**
@@ -24,13 +26,14 @@ final class AppointmentService
 {
     private const array EditableFields = [
         'direction', 'reference_type', 'reference_id', 'reference_number', 'pallet_count', 'parcel_count', 'cargo_notes', 'requires_cold_chain',
-        'special_equipment_needed', 'carrier_company_name', 'tractor_plate', 'trailer_plate', 'driver_name', 'driver_phone', 'driver_email', 'driver_language',
+        'special_equipment_needed', 'adr_items', 'carrier_company_name', 'tractor_plate', 'trailer_plate', 'driver_name', 'driver_phone', 'driver_email', 'driver_language',
     ];
 
     public function __construct(
         private readonly AvailabilityService $availability,
         private readonly BookingLinkService $links,
         private readonly DockService $docks,
+        private readonly AdrLoadGuard $adr,
     ) {}
 
     /**
@@ -96,6 +99,7 @@ final class AppointmentService
             $appointment->created_by = $userId;
             $appointment->updated_by = $userId;
             $this->resolveReference($appointment);
+            $this->assessAdr($appointment);
 
             $estimate = $this->availability->estimate($dock, (int) $appointment->pallet_count, (int) $appointment->parcel_count);
             $appointment->calculated_duration_minutes = $estimate['duration_minutes'];
@@ -135,6 +139,7 @@ final class AppointmentService
             $appointment->fill($this->fields($data));
             $appointment->updated_by = $userId;
             $this->resolveReference($appointment);
+            $this->assessAdr($appointment);
 
             $dock = $appointment->loading_dock_id !== null ? $this->docks->find((string) $appointment->loading_dock_id) : null;
             $before = (int) $appointment->calculated_duration_minutes;
@@ -231,6 +236,26 @@ final class AppointmentService
         if ($appointment->reference_type === ReferenceType::PurchaseOrder->value && $appointment->reference_id !== null && blank($appointment->reference_number)) {
             $appointment->reference_number = PurchaseOrder::query()->whereKey($appointment->reference_id)->value('order_number');
         }
+    }
+
+    /**
+     * ADR assessment of the cargo (1,000 point rule, mixed loading): the declared dangerous goods items, else the items of the delivery note the
+     * appointment refers to. The flag, the points and the incompatible pairs are stored with the appointment and recomputed on every change.
+     */
+    private function assessAdr(DockAppointment $appointment): void
+    {
+        $items = array_map(
+            static fn (array $item): array => ['product_id' => (string) $item['product_id'], 'quantity' => $item['quantity']],
+            (array) ($appointment->adr_items ?? []),
+        );
+
+        if ($items === [] && $appointment->reference_type === ReferenceType::Ddt->value && $appointment->reference_id !== null) {
+            $items = SalesDeliveryNoteItem::query()->where('delivery_note_id', $appointment->reference_id)->whereNotNull('product_id')->get()
+                ->map(static fn (SalesDeliveryNoteItem $item): array => ['product_id' => (string) $item->product_id, 'quantity' => (float) $item->quantity])
+                ->all();
+        }
+
+        $appointment->forceFill($this->adr->columns($items, 'dock_appointment'));
     }
 
     private function assertEditable(DockAppointment $appointment): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Sdi;
 
+use App\Contracts\Sdi\SdiNotificationHandler;
 use App\Models\EiInboundLog;
 use App\Models\Invoice;
 use App\Models\InvoiceSdiMetadata;
@@ -105,6 +106,14 @@ class ProcessSdiNotification
                 return $this->processStandaloneEnvelope($log, $envelope, $data);
             }
 
+            foreach (app()->tagged(SdiNotificationHandler::TAG) as $handler) {
+                $tenantId = $handler->tenantIdFor($data['uuid']);
+
+                if ($tenantId !== null) {
+                    return $this->processWithHandler($log, $handler, $tenantId, $data);
+                }
+            }
+
             return $this->finishOnce($log, 'ignored', __('sdi.unknown_uuid'));
         }
 
@@ -199,6 +208,33 @@ class ProcessSdiNotification
             $log->forceFill(['tenant_id' => $envelope->tenant_id]);
 
             if (! $this->envelopes->mirrorDocumentEvent($envelope, $data['event_type'], $data['message'] ?? null)) {
+                return $this->finish($log, 'ignored', __('sdi.unsupported_event'));
+            }
+
+            return $this->finish($log, 'processed');
+        }));
+    }
+
+    /**
+     * A transmission of a module that sends its own documents to SDI (the self-billed documents of the supplier portal):
+     * the module applies the receipt through its {@see SdiNotificationHandler}.
+     *
+     * @param  array{provider: string, uuid: string, event_type: string, message?: ?string}  $data
+     */
+    private function processWithHandler(EiInboundLog $log, SdiNotificationHandler $handler, string $tenantId, array $data): EiInboundLog
+    {
+        $tenant = Tenant::find($tenantId);
+
+        return $this->tenantContext->runWithTenant($tenant, fn (): EiInboundLog => DB::transaction(function () use ($log, $handler, $tenantId, $data): EiInboundLog {
+            $log = EiInboundLog::query()->whereKey($log->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($log->processed_at !== null) {
+                return $log;
+            }
+
+            $log->forceFill(['tenant_id' => $tenantId]);
+
+            if (! $handler->apply($data['uuid'], $data['event_type'], $data['message'] ?? null)) {
                 return $this->finish($log, 'ignored', __('sdi.unsupported_event'));
             }
 

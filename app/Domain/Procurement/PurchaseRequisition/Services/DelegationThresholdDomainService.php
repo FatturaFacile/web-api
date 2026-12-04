@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Procurement\PurchaseRequisition\Services;
 
 use App\Domain\Procurement\PurchaseRequisition\ValueObjects\ApprovalTierSpec;
+use App\Domain\Procurement\Rfq\Contracts\ExchangeRateResolverInterface;
 use Modules\Procurement\Support\Decimal;
 
 /**
@@ -12,13 +13,16 @@ use Modules\Procurement\Support\Decimal;
  */
 final class DelegationThresholdDomainService
 {
+    public function __construct(private readonly ?ExchangeRateResolverInterface $exchangeRates = null) {}
+
     /**
-     * Filters and orders approval tiers matching the requisition amount and currency.
+     * Filters and orders approval tiers matching the requisition amount and currency. A tier may state its own currency:
+     * the requisition amount is then converted into it (tenant exchange rates) before the thresholds are compared.
      *
-     * @param  list<array{tier_level?: int, level?: int, approver_type: string, approver_value: string, label?: ?string, threshold_min?: string|int|float|null, threshold_max?: string|int|float|null}>  $rawTiers
+     * @param  list<array{tier_level?: int, level?: int, approver_type: string, approver_value: string, label?: ?string, threshold_min?: string|int|float|null, threshold_max?: string|int|float|null, currency?: ?string}>  $rawTiers
      * @return list<ApprovalTierSpec>
      */
-    public function resolveMatchingTiers(string $amount, string $currency, ?array $rawTiers = null): array
+    public function resolveMatchingTiers(string $amount, string $currency, ?array $rawTiers = null, ?string $tenantId = null): array
     {
         $normalizedAmount = Decimal::of($amount, 4);
         $normalizedCurrency = strtoupper(trim($currency)) !== '' ? strtoupper(trim($currency)) : 'EUR';
@@ -33,11 +37,14 @@ final class DelegationThresholdDomainService
                 ? Decimal::of($tier['threshold_max'], 4)
                 : null;
 
-            if ($min !== null && Decimal::cmp($normalizedAmount, $min, 4) < 0) {
+            $tierCurrency = isset($tier['currency']) && trim((string) $tier['currency']) !== '' ? strtoupper(trim((string) $tier['currency'])) : $normalizedCurrency;
+            $tierAmount = $this->amountInCurrency($normalizedAmount, $normalizedCurrency, $tierCurrency, $tenantId);
+
+            if ($min !== null && Decimal::cmp($tierAmount, $min, 4) < 0) {
                 continue;
             }
 
-            if ($max !== null && Decimal::cmp($normalizedAmount, $max, 4) > 0) {
+            if ($max !== null && Decimal::cmp($tierAmount, $max, 4) > 0) {
                 continue;
             }
 
@@ -52,7 +59,7 @@ final class DelegationThresholdDomainService
                 label: (string) ($tier['label'] ?? ucfirst(str_replace('_', ' ', $approverValue))),
                 thresholdMin: $min,
                 thresholdMax: $max,
-                currency: $normalizedCurrency,
+                currency: $tierCurrency,
             );
         }
 
@@ -74,6 +81,15 @@ final class DelegationThresholdDomainService
         }
 
         return $matched;
+    }
+
+    private function amountInCurrency(string $amount, string $from, string $to, ?string $tenantId): string
+    {
+        if ($from === $to || $this->exchangeRates === null || $tenantId === null || $tenantId === '') {
+            return $amount;
+        }
+
+        return Decimal::mul($amount, $this->exchangeRates->resolveRate($tenantId, $from, $to), 4);
     }
 
     /**

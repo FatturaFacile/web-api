@@ -173,6 +173,7 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'shipped_at', type: 'string', format: 'date-time', nullable: true),
     new OA\Property(property: 'notes', type: 'string', nullable: true),
     new OA\Property(property: 'match_status', type: 'string', enum: ['unmatched', 'partial', 'matched']),
+    new OA\Property(property: 'adr', description: 'ADR check of the goods consolidated for the outbound door (ADR 1.1.3.6 points, ADR 7.5.2 mixed loading)', type: 'object', properties: [new OA\Property(property: 'has_dangerous_goods', type: 'boolean'), new OA\Property(property: 'total_points', type: 'number'), new OA\Property(property: 'threshold', type: 'number'), new OA\Property(property: 'requires_full_adr', type: 'boolean'), new OA\Property(property: 'blocked', type: 'boolean'), new OA\Property(property: 'violations', type: 'array', items: new OA\Items(type: 'object')), new OA\Property(property: 'warnings', type: 'array', items: new OA\Items(type: 'object')), new OA\Property(property: 'checked_at', type: 'string', format: 'date-time', nullable: true)]),
     new OA\Property(property: 'lines', type: 'array', items: new OA\Items(ref: '#/components/schemas/WmsCrossDockLine')),
     new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
     new OA\Property(property: 'updated_at', type: 'string', format: 'date-time'),

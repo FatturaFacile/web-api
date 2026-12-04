@@ -8,6 +8,7 @@ use App\Domain\Procurement\Rfq\Contracts\SupplierRatingResolverInterface;
 use Modules\Procurement\Models\Supplier;
 use Modules\Procurement\Models\SupplierEvaluation;
 use Modules\Procurement\Models\SupplierScorecard;
+use Modules\SupplierMaster\Models\RatingSettings;
 
 /**
  * Resolves a normalized 0..100 rating from Mod 043 Supplier Scorecard / Evaluation / Rating grade.
@@ -46,12 +47,21 @@ final class SupplierScorecardRatingResolver implements SupplierRatingResolverInt
 
         $suppliers = Supplier::query()
             ->whereIn('id', $supplierIds)
-            ->get(['id', 'rating'])
+            ->get(['id', 'rating', 'rating_score'])
             ->keyBy('id');
 
         $ratings = [];
+        $bands = $this->tierBands();
 
         foreach ($supplierIds as $supplierId) {
+            // The score kept on the supplier by the vendor rating (Mod 043) is the single source of truth.
+            $score = $suppliers->get($supplierId)?->rating_score;
+            if ($score !== null) {
+                $ratings[$supplierId] = round(max(0.0, min(100.0, (float) $score)), 2);
+
+                continue;
+            }
+
             /** @var SupplierScorecard|null $scorecard */
             $scorecard = $scorecards->get($supplierId);
             if ($scorecard !== null) {
@@ -73,16 +83,33 @@ final class SupplierScorecardRatingResolver implements SupplierRatingResolverInt
                 continue;
             }
 
-            $grade = strtoupper((string) ($suppliers->get($supplierId)->rating ?? 'B'));
-            $ratings[$supplierId] = match ($grade) {
-                'A+', 'A' => 92.0,
-                'B' => 78.0,
-                'C' => 60.0,
-                'D' => 40.0,
-                default => is_numeric($grade) ? round(max(0.0, min(100.0, (float) $grade)), 2) : 75.0,
+            $grade = strtoupper((string) ($suppliers->get($supplierId)->rating ?? ''));
+            $ratings[$supplierId] = match (true) {
+                $grade === 'A+' || $grade === 'A' => $bands['A'],
+                $grade === 'B' => $bands['B'],
+                $grade === 'C' => $bands['C'],
+                $grade === 'D' => $bands['D'],
+                is_numeric($grade) => round(max(0.0, min(100.0, (float) $grade)), 2),
+                default => 75.0,
             };
         }
 
         return $ratings;
+    }
+
+    /**
+     * Midpoint of the score band of each tier (A, B, C, D) under the tier thresholds of the company (90/75/60 by default),
+     * the stand-in score of a supplier that only has a letter grade.
+     *
+     * @return array{A: float, B: float, C: float, D: float}
+     */
+    private function tierBands(): array
+    {
+        $settings = RatingSettings::query()->first();
+        $a = (float) ($settings->tier_a_threshold ?? 90);
+        $b = (float) ($settings->tier_b_threshold ?? 75);
+        $c = (float) ($settings->tier_c_threshold ?? 60);
+
+        return ['A' => round(($a + 100.0) / 2.0, 2), 'B' => round(($b + $a) / 2.0, 2), 'C' => round(($c + $b) / 2.0, 2), 'D' => round($c / 2.0, 2)];
     }
 }

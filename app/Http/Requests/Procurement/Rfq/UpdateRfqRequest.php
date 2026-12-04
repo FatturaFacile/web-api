@@ -38,6 +38,7 @@ final class UpdateRfqRequest extends FormRequest
             'evaluation_weights.price_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
             'evaluation_weights.lead_time_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
             'evaluation_weights.supplier_rating_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
+            'evaluation_weights.payment_terms_weight' => ['nullable', 'integer', 'min:0', 'max:100'],
             'cost_center_id' => ['nullable', 'uuid', $this->tenantExists('cost_centers')],
             'notes' => ['nullable', 'string', 'max:2000'],
             'supplier_ids' => ['sometimes', 'array', 'min:1'],
@@ -64,10 +65,11 @@ final class UpdateRfqRequest extends FormRequest
             if (is_array($weights)) {
                 $sum = (int) ($weights['price_weight'] ?? 0)
                     + (int) ($weights['lead_time_weight'] ?? 0)
-                    + (int) ($weights['supplier_rating_weight'] ?? 0);
+                    + (int) ($weights['supplier_rating_weight'] ?? 0)
+                    + (int) ($weights['payment_terms_weight'] ?? 0);
 
                 if ($sum !== 100) {
-                    $v->errors()->add('evaluation_weights', 'Evaluation weights must sum to 100.');
+                    $v->errors()->add('evaluation_weights', __('rfq.evaluation_weights.sum'));
                 }
             }
         });

@@ -14,6 +14,7 @@ use App\Domain\Procurement\Rfq\Models\RfqLine;
 use App\Domain\Procurement\Rfq\Models\RfqSupplierInvitation;
 use App\Domain\Procurement\Rfq\Models\SupplierBid;
 use App\Domain\Procurement\Rfq\Models\SupplierBidLine;
+use App\Domain\Procurement\Rfq\Services\BidTotalCostCalculator;
 use App\Infrastructure\Procurement\Rfq\Services\RfqAttachmentStorageService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -32,6 +33,7 @@ final readonly class SubmitExternalSupplierBidHandler
         private RfqAttachmentStorageService $attachmentStorage,
         private RfqScoreSynchronizer $scoreSynchronizer,
         private ProcurementAuditLedgerService $auditLedger,
+        private BidTotalCostCalculator $costCalculator,
     ) {}
 
     public function handle(SubmitExternalSupplierBidCommand $command): SupplierBid
@@ -43,20 +45,20 @@ final readonly class SubmitExternalSupplierBidHandler
             ->firstOrFail();
 
         /** @var RequestForQuotation $rfq */
-        $rfq = $invitation->rfq ?? throw new ProcurementRuleViolation('RFQ record not found for invitation.', 'rfq_id');
+        $rfq = $invitation->rfq ?? throw new ProcurementRuleViolation(__('rfq.errors.rfq_not_found'), 'rfq_id');
 
         $now = CarbonImmutable::now('UTC');
 
         if (! $rfq->statusEnum()->isOpenForBidding()) {
-            throw new ProcurementRuleViolation('This RFQ is no longer open for bidding.', 'status');
+            throw new ProcurementRuleViolation(__('rfq.errors.not_open_for_bidding'), 'status');
         }
 
         if ($now->gt($rfq->effectiveDeadline())) {
-            throw new ProcurementRuleViolation('The submission deadline for this RFQ has passed.', 'submission_deadline');
+            throw new ProcurementRuleViolation(__('rfq.errors.submission_deadline_passed'), 'submission_deadline');
         }
 
         if (! $invitation->statusEnum()->canSubmitBid()) {
-            throw new ProcurementRuleViolation('This supplier invitation is no longer eligible to submit bids.', 'invitation');
+            throw new ProcurementRuleViolation(__('rfq.errors.invitation_not_eligible'), 'invitation');
         }
 
         $isFinalSubmit = $command->action !== 'draft';
@@ -66,7 +68,7 @@ final readonly class SubmitExternalSupplierBidHandler
             ->first();
 
         if (! $isFinalSubmit && $existingBid !== null && $existingBid->statusEnum()->isEvaluatable()) {
-            throw new ProcurementRuleViolation('A submitted bid cannot be reverted to draft; submit a revision instead.', 'action');
+            throw new ProcurementRuleViolation(__('rfq.errors.bid_revert_forbidden'), 'action');
         }
 
         $rfqLinesById = $rfq->lines->keyBy('id');
@@ -76,10 +78,10 @@ final readonly class SubmitExternalSupplierBidHandler
         foreach ($command->lines as $index => $lineInput) {
             $rfqLineId = $lineInput['rfq_line_id'];
             if (! $rfqLinesById->has($rfqLineId)) {
-                throw new ProcurementRuleViolation("Bid line {$index} references a line not belonging to this RFQ.", "lines.{$index}.rfq_line_id");
+                throw new ProcurementRuleViolation(__('rfq.errors.bid_line_foreign', ['index' => $index]), "lines.{$index}.rfq_line_id");
             }
             if (isset($seenLineIds[$rfqLineId])) {
-                throw new ProcurementRuleViolation("Duplicate RFQ line {$rfqLineId} in bid payload.", "lines.{$index}.rfq_line_id");
+                throw new ProcurementRuleViolation(__('rfq.errors.bid_line_duplicate', ['line' => $rfqLineId]), "lines.{$index}.rfq_line_id");
             }
             $seenLineIds[$rfqLineId] = true;
 
@@ -87,13 +89,13 @@ final readonly class SubmitExternalSupplierBidHandler
             if (! $isNoBid) {
                 $nonNoBidCount++;
                 if ($isFinalSubmit && (! isset($lineInput['unit_price']) || Decimal::cmp((string) $lineInput['unit_price'], '0', 4) < 0)) {
-                    throw new ProcurementRuleViolation('A valid non-negative unit price is required for quoted lines.', "lines.{$index}.unit_price");
+                    throw new ProcurementRuleViolation(__('rfq.errors.unit_price_required'), "lines.{$index}.unit_price");
                 }
             }
         }
 
         if ($isFinalSubmit && $nonNoBidCount === 0) {
-            throw new ProcurementRuleViolation('At least one line must be quoted to submit a bid. Use decline if you cannot bid.', 'lines');
+            throw new ProcurementRuleViolation(__('rfq.errors.bid_requires_quoted_line'), 'lines');
         }
 
         $bidId = $existingBid !== null ? (string) $existingBid->id : (string) Str::uuid7();
@@ -114,7 +116,7 @@ final readonly class SubmitExternalSupplierBidHandler
             /** @var RequestForQuotation $lockedRfq */
             $lockedRfq = RequestForQuotation::query()->whereKey($rfq->id)->lockForUpdate()->firstOrFail();
             if (! $lockedRfq->statusEnum()->isOpenForBidding() || CarbonImmutable::now('UTC')->gt($lockedRfq->effectiveDeadline())) {
-                throw new ProcurementRuleViolation('The RFQ bidding window has closed.', 'submission_deadline');
+                throw new ProcurementRuleViolation(__('rfq.errors.bidding_window_closed'), 'submission_deadline');
             }
 
             $currency = strtoupper(trim($command->currencyCode !== '' ? $command->currencyCode : $lockedRfq->effectiveCurrencyCode()));
@@ -143,6 +145,9 @@ final readonly class SubmitExternalSupplierBidHandler
                 'payment_terms_days' => max(0, $command->paymentTermsDays),
                 'incoterms' => $command->incoterms,
                 'shipping_cost' => $shippingCost,
+                'customs_duty_percent' => Decimal::of($command->customsDutyPercent, 4),
+                'insurance_cost' => Decimal::of($command->insuranceCost, 4),
+                'other_landed_charges' => Decimal::of($command->otherLandedCharges, 4),
                 'lead_time_days' => $this->deriveMaxLeadTime($command->lines),
                 'status' => $status,
                 'notes' => $command->generalNotes,
@@ -201,10 +206,21 @@ final readonly class SubmitExternalSupplierBidHandler
                 ]);
             }
 
-            $totalLanded = Decimal::add($totalNet, $shippingCost, 4);
+            $breakdown = $this->costCalculator->calculate(
+                netAmount: $totalNet,
+                shippingCost: $shippingCost,
+                customsDutyPercent: (string) $bid->customs_duty_percent,
+                insuranceCost: (string) $bid->insurance_cost,
+                otherLandedCharges: (string) $bid->other_landed_charges,
+                paymentTermsDays: max(0, $command->paymentTermsDays),
+                annualCostOfCapitalPercent: (string) config('procurement_rfq.cost_of_capital_annual_percent', 0),
+                referencePaymentTermsDays: (int) config('procurement_rfq.reference_payment_terms_days', 0),
+            );
             $bid->update([
                 'total_net_amount' => $totalNet,
-                'total_landed_cost' => $totalLanded,
+                'total_landed_cost' => $breakdown->landedCost,
+                'financing_cost' => $breakdown->financingCost,
+                'total_cost_of_ownership' => $breakdown->totalCostOfOwnership,
                 'total_amount' => Decimal::round($totalNet, 2),
             ]);
 
@@ -226,7 +242,7 @@ final readonly class SubmitExternalSupplierBidHandler
                     'rfq_id' => $lockedRfq->id,
                     'supplier_id' => $invitation->supplier_id,
                     'status' => $bid->status,
-                    'total_landed_cost' => $totalLanded,
+                    'total_landed_cost' => $breakdown->landedCost,
                 ]
             );
 

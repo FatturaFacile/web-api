@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Workflow\Services;
 
+use App\Models\Tenant;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
@@ -110,6 +111,7 @@ final readonly class ApprovalMatrixManager
                     'threshold_min' => $tier['threshold_min'] ?? null,
                     'threshold_max' => $tier['threshold_max'] ?? null,
                     'threshold_min_inclusive' => (bool) ($tier['threshold_min_inclusive'] ?? true),
+                    'currency' => $this->tierCurrency($tier, $tenantId),
                 ]);
             }
 
@@ -188,5 +190,23 @@ final readonly class ApprovalMatrixManager
         $code = $this->registry->resolve($subject) ?? $subject;
 
         return array_values(array_unique([$subject, $code, $this->storedType($code)]));
+    }
+
+    /**
+     * Currency the thresholds of a tier are written in: the one given, else the default currency of the tenant.
+     *
+     * @param  array<string, mixed>  $tier
+     */
+    private function tierCurrency(array $tier, string $tenantId): ?string
+    {
+        $given = isset($tier['currency']) ? strtoupper(trim((string) $tier['currency'])) : '';
+
+        if ($given !== '') {
+            return $given;
+        }
+
+        $default = Tenant::query()->whereKey($tenantId)->value('default_currency');
+
+        return is_string($default) && $default !== '' ? strtoupper($default) : null;
     }
 }

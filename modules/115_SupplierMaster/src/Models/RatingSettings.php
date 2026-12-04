@@ -66,6 +66,7 @@ final class RatingSettings extends BaseEnterpriseModel
         return BlockMode::from((string) match ($stage) {
             'create' => $this->block_mode_create,
             'approve' => $this->block_mode_approve,
+            'payment' => $this->block_mode_payment,
             default => $this->block_mode_issue,
         });
     }

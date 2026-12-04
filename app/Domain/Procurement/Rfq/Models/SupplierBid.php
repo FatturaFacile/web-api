@@ -31,6 +31,11 @@ use Modules\Procurement\Models\Supplier;
  * @property int $payment_terms_days
  * @property string|null $incoterms
  * @property string $shipping_cost
+ * @property string $customs_duty_percent
+ * @property string $insurance_cost
+ * @property string $other_landed_charges
+ * @property string $financing_cost
+ * @property string $total_cost_of_ownership
  * @property int|null $lead_time_days
  * @property string $status
  * @property string $total_amount
@@ -66,6 +71,11 @@ final class SupplierBid extends BaseEnterpriseModel implements AuditableEntityIn
             'exchange_rate_to_rfq' => 'decimal:6',
             'payment_terms_days' => 'integer',
             'shipping_cost' => 'decimal:4',
+            'customs_duty_percent' => 'decimal:4',
+            'insurance_cost' => 'decimal:4',
+            'other_landed_charges' => 'decimal:4',
+            'financing_cost' => 'decimal:4',
+            'total_cost_of_ownership' => 'decimal:4',
             'lead_time_days' => 'integer',
             'total_amount' => 'decimal:2',
             'total_net_amount' => 'decimal:4',

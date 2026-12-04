@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\SupplierPortal\Providers;
 
+use App\Domain\Procurement\Rfq\Contracts\RfqInvitationPortalNotifierInterface;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\SupplierPortal\Console\AlertExpiringSupplierDocumentsCommand;
@@ -19,6 +20,7 @@ use Modules\SupplierPortal\Models\SupplierOnboarding;
 use Modules\SupplierPortal\Models\SupplierProfileChange;
 use Modules\SupplierPortal\Models\SupplierRiskProfile;
 use Modules\SupplierPortal\Policies\SupplierPortalPolicy;
+use Modules\SupplierPortal\Services\RfqInvitationPortalNotifier;
 
 /**
  * Registers the routes, policies and commands of the supplier portal module.
@@ -27,6 +29,8 @@ final class SupplierPortalServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(RfqInvitationPortalNotifierInterface::class, RfqInvitationPortalNotifier::class);
+
         foreach ([QualificationServiceProvider::class, OrderCollaborationServiceProvider::class, VendorRatingServiceProvider::class, SelfBillingServiceProvider::class] as $provider) {
             $this->app->register($provider);
         }

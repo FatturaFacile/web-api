@@ -83,7 +83,7 @@ final class SupplierMagicLinkService
         });
 
         $query = array_filter(['magic' => $issued['token'], 'purpose' => $purpose, 'subject' => $subjectId]);
-        Mail::to((string) $recipient)->send(new SupplierPortalAccessMail(rtrim((string) config('supplier_portal.portal_url'), '/').'?'.http_build_query($query), $issued['token']));
+        Mail::to((string) $recipient)->locale($this->access->localeOf($supplier, $contact))->send(new SupplierPortalAccessMail(rtrim((string) config('supplier_portal.portal_url'), '/').'/magic?'.http_build_query($query), $issued['token']));
 
         $this->ledger->record('SUPPLIER_MAGIC_LINK_ISSUED', $issued['link'], ['supplier_id' => $supplier->id, 'purpose' => $purpose, 'subject_id' => $subjectId]);
 

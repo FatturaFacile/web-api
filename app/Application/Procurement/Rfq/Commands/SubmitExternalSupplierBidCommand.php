@@ -29,5 +29,8 @@ final readonly class SubmitExternalSupplierBidCommand
         public ?UploadedFile $quoteAttachment,
         public string $ipAddress,
         public string $userAgent,
+        public string|int|float $customsDutyPercent = 0,
+        public string|int|float $insuranceCost = 0,
+        public string|int|float $otherLandedCharges = 0,
     ) {}
 }

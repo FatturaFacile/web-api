@@ -36,6 +36,23 @@ use Illuminate\Support\Carbon;
  * @property bool $billing_authorized
  * @property Carbon|null $billing_authorized_at
  * @property string|null $billing_authorization_reference
+ * @property string|null $vat_scheme
+ * @property string $vat_scheme_source
+ * @property string|null $vat_buyer_country
+ * @property string|null $vat_supplier_country
+ * @property string|null $vat_customer_country
+ * @property bool $vat_reverse_charge_purchase
+ * @property bool $vat_reverse_charge_sale
+ * @property bool $vat_import
+ * @property bool $vat_zero_rated_sale
+ * @property bool $vat_requires_foreign_registration
+ * @property list<string>|null $vat_annotation_keys
+ * @property string|null $vat_legal_reference
+ * @property bool $intrastat_required
+ * @property string|null $intrastat_flow
+ * @property string|null $vat_override_reason
+ * @property string|null $vat_overridden_by
+ * @property Carbon|null $vat_overridden_at
  */
 final class PurchaseOrderDropship extends BaseEnterpriseModel
 {
@@ -52,6 +69,14 @@ final class PurchaseOrderDropship extends BaseEnterpriseModel
             'delivered_at' => 'datetime',
             'billing_authorized' => 'boolean',
             'billing_authorized_at' => 'datetime',
+            'vat_reverse_charge_purchase' => 'boolean',
+            'vat_reverse_charge_sale' => 'boolean',
+            'vat_import' => 'boolean',
+            'vat_zero_rated_sale' => 'boolean',
+            'vat_requires_foreign_registration' => 'boolean',
+            'vat_annotation_keys' => 'array',
+            'intrastat_required' => 'boolean',
+            'vat_overridden_at' => 'datetime',
         ];
     }
 

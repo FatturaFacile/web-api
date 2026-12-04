@@ -60,7 +60,7 @@ final readonly class Mod045Mod046ConversionAdapter implements ProcurementConvers
             $costCenterId ??= $line['cost_center_id'];
 
             $rfqLines[] = [
-                'source_requisition_line_id' => $line['requisition_line_id'],
+                'source_requisition_line_id' => count($line['source_requisition_line_ids'] ?? []) > 1 ? null : $line['requisition_line_id'],
                 'internal_sku' => $line['internal_sku'],
                 'custom_item_code' => $line['internal_sku'],
                 'description' => $line['description'],
@@ -149,6 +149,8 @@ final readonly class Mod045Mod046ConversionAdapter implements ProcurementConvers
                 'uom' => $line['unit_of_measure'],
                 'supplier_catalog_id' => $catalogId,
                 'expected_delivery_date' => $line['requested_delivery_date'] ?? $deliveryDate,
+                'cost_center_id' => $line['cost_center_id'],
+                'project_id' => $line['project_id'],
             ];
         }
 

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\SupplierCatalog\Http\Controllers\DiscountMatrixController;
+use Modules\SupplierCatalog\Http\Controllers\EtimMappingController;
 use Modules\SupplierCatalog\Http\Controllers\ImportController;
 use Modules\SupplierCatalog\Http\Controllers\ItemController;
+use Modules\SupplierCatalog\Http\Controllers\OriginDocumentController;
+use Modules\SupplierCatalog\Http\Controllers\OriginStatusController;
 use Modules\SupplierCatalog\Http\Controllers\PriceComparisonController;
 use Modules\SupplierCatalog\Http\Controllers\PriceDiffController;
 
@@ -35,6 +38,26 @@ Route::prefix('api/v1/supplier-catalog')
         Route::get('discount-matrices/{id}', [DiscountMatrixController::class, 'show'])->whereUuid('id')->name('supplier-catalog.discounts.show');
         Route::put('discount-matrices/{id}', [DiscountMatrixController::class, 'update'])->whereUuid('id')->name('supplier-catalog.discounts.update');
         Route::delete('discount-matrices/{id}', [DiscountMatrixController::class, 'destroy'])->whereUuid('id')->name('supplier-catalog.discounts.destroy');
+
+        Route::get('etim-mappings', [EtimMappingController::class, 'index'])->name('supplier-catalog.etim-mappings.index');
+        Route::post('etim-mappings', [EtimMappingController::class, 'store'])->name('supplier-catalog.etim-mappings.store');
+        Route::post('etim-mappings/apply', [EtimMappingController::class, 'apply'])->name('supplier-catalog.etim-mappings.apply');
+        Route::put('etim-mappings/{id}', [EtimMappingController::class, 'update'])->whereUuid('id')->name('supplier-catalog.etim-mappings.update');
+        Route::delete('etim-mappings/{id}', [EtimMappingController::class, 'destroy'])->whereUuid('id')->name('supplier-catalog.etim-mappings.destroy');
+
+        Route::get('origin-statuses', [OriginStatusController::class, 'index'])->name('supplier-catalog.origin-statuses.index');
+        Route::post('origin-statuses', [OriginStatusController::class, 'store'])->name('supplier-catalog.origin-statuses.store');
+        Route::get('origin-statuses/{id}', [OriginStatusController::class, 'show'])->whereUuid('id')->name('supplier-catalog.origin-statuses.show');
+        Route::put('origin-statuses/{id}', [OriginStatusController::class, 'update'])->whereUuid('id')->name('supplier-catalog.origin-statuses.update');
+        Route::delete('origin-statuses/{id}', [OriginStatusController::class, 'destroy'])->whereUuid('id')->name('supplier-catalog.origin-statuses.destroy');
+
+        Route::get('origin-documents', [OriginDocumentController::class, 'index'])->name('supplier-catalog.origin-documents.index');
+        Route::get('origin-documents/expiring', [OriginDocumentController::class, 'expiring'])->name('supplier-catalog.origin-documents.expiring');
+        Route::post('origin-documents', [OriginDocumentController::class, 'store'])->name('supplier-catalog.origin-documents.store');
+        Route::get('origin-documents/{id}', [OriginDocumentController::class, 'show'])->whereUuid('id')->name('supplier-catalog.origin-documents.show');
+        Route::post('origin-documents/{id}', [OriginDocumentController::class, 'update'])->whereUuid('id')->name('supplier-catalog.origin-documents.update');
+        Route::delete('origin-documents/{id}', [OriginDocumentController::class, 'destroy'])->whereUuid('id')->name('supplier-catalog.origin-documents.destroy');
+        Route::get('origin-documents/{id}/file', [OriginDocumentController::class, 'file'])->whereUuid('id')->name('supplier-catalog.origin-documents.file');
 
         Route::post('price-comparison/evaluate', [PriceComparisonController::class, 'evaluate'])->name('supplier-catalog.comparison.evaluate');
         Route::post('price-comparison/create-purchase-orders', [PriceComparisonController::class, 'createPurchaseOrders'])->name('supplier-catalog.comparison.purchase-orders');

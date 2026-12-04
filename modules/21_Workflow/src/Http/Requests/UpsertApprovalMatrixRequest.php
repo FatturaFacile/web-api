@@ -56,6 +56,7 @@ final class UpsertApprovalMatrixRequest extends FormRequest
             'tiers.*.threshold_min' => ['nullable', 'numeric', 'min:0'],
             'tiers.*.threshold_max' => ['nullable', 'numeric', 'min:0'],
             'tiers.*.threshold_min_inclusive' => ['nullable', 'boolean'],
+            'tiers.*.currency' => ['nullable', 'string', 'size:3', 'alpha'],
         ];
     }
 

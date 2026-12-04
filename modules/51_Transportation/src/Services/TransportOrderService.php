@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Transportation\Services;
 
+use App\Support\Adr\AdrLoadGuard;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -21,7 +22,7 @@ final class TransportOrderService extends TransportationCrudService
     /** @var list<string> */
     private const array With = ['carrier:id,code,name', 'trip:id,number,status'];
 
-    public function __construct(private readonly TmsNumbering $numbering, private readonly RateCalculator $rates) {}
+    public function __construct(private readonly TmsNumbering $numbering, private readonly RateCalculator $rates, private readonly AdrLoadGuard $adr) {}
 
     protected function modelClass(): string
     {
@@ -46,6 +47,15 @@ final class TransportOrderService extends TransportationCrudService
 
         if (isset($data['currency'])) {
             $data['currency'] = Str::upper((string) $data['currency']);
+        }
+
+        // The ADR flag, the points and the incompatible pairs follow the declared dangerous goods: recomputed whenever they change.
+        if ($existing === null || array_key_exists('adr_items', $data)) {
+            $items = array_values(array_map(
+                static fn (array $item): array => ['product_id' => (string) $item['product_id'], 'quantity' => $item['quantity']],
+                (array) ($data['adr_items'] ?? []),
+            ));
+            $data = [...$data, ...$this->adr->columns($items, 'transport_order')];
         }
 
         return $data;
@@ -95,7 +105,7 @@ final class TransportOrderService extends TransportationCrudService
             $currency = (string) $locked->currency;
 
             if ($expectedCost === null) {
-                $offer = $this->rates->rate($carrier, (string) $locked->weight_kg, $locked->distance_km !== null ? (string) $locked->distance_km : null, $locked->origin_zone, $locked->destination_zone, $locked->pickup_from ?? now(), $currency);
+                $offer = $this->rates->rateOrder($carrier, $locked, $locked->pickup_from ?? now(), $currency);
 
                 if ($offer === null) {
                     throw ValidationException::withMessages(['carrier_id' => [__('transportation_errors.rate.no_rate', ['carrier' => $carrier->name])]]);

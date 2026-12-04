@@ -70,6 +70,8 @@ final class SelfBillingRun extends BaseEnterpriseModel
     /** SDI states of an issued Italian document. */
     public const string SdiSent = 'SENT';
 
+    public const string SdiUndelivered = 'UNDELIVERED';
+
     public const string SdiDelivered = 'DELIVERED';
 
     public const string SdiAccepted = 'ACCEPTED';
@@ -79,7 +81,7 @@ final class SelfBillingRun extends BaseEnterpriseModel
     public const string SdiFailed = 'FAILED';
 
     /** SDI states after which the document exists for the tax authority and cannot be cancelled here. */
-    public const array SdiLockedStates = [self::SdiSent, self::SdiDelivered, self::SdiAccepted];
+    public const array SdiLockedStates = [self::SdiSent, self::SdiUndelivered, self::SdiDelivered, self::SdiAccepted];
 
     protected $table = 'sp_self_billing_runs';
 

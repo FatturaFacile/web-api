@@ -78,7 +78,7 @@ final class FreightInvoiceService
             $locked->update([...$changes, ...$this->reset()]);
 
             if (! array_key_exists('lines', $data)) {
-                $locked->lines()->update(['expected_amount' => null, 'variance_amount' => null, 'variance_percent' => null, 'audit_status' => TmsFreightInvoiceLine::Pending]);
+                $locked->lines()->update(['expected_amount' => null, 'variance_amount' => null, 'variance_percent' => null, 'expected_weight_kg' => null, 'chargeable_weight_kg' => null, 'weight_variance_kg' => null, 'weight_finding' => null, 'audit_status' => TmsFreightInvoiceLine::Pending]);
             }
 
             return $this->present($locked);
@@ -120,9 +120,10 @@ final class FreightInvoiceService
             foreach ($lines as $line) {
                 $order = $line->transportOrder;
                 $expected = $order === null ? null : $this->expectedAmount($carrier, $order, $locked);
+                $weight = $this->weightAudit($carrier, $order, $line);
 
                 if ($expected === null) {
-                    $line->update(['expected_amount' => null, 'variance_amount' => null, 'variance_percent' => null, 'audit_status' => TmsFreightInvoiceLine::Unmatched]);
+                    $line->update(['expected_amount' => null, 'variance_amount' => null, 'variance_percent' => null, ...$weight, 'audit_status' => TmsFreightInvoiceLine::Unmatched]);
                     $statuses[] = TmsFreightInvoiceLine::Unmatched;
                 } else {
                     $variance = bcsub((string) $line->billed_amount, $expected, 2);
@@ -130,12 +131,12 @@ final class FreightInvoiceService
                         ? (bccomp((string) $line->billed_amount, '0', 2) === 0 ? '0.00' : '100.00')
                         : bcround(bcdiv(bcmul($variance, '100', 8), $expected, 8), 2, RoundingMode::HalfAwayFromZero);
                     $status = match (true) {
-                        bccomp($this->abs($percent), $tolerance, 2) <= 0 => TmsFreightInvoiceLine::Matched,
+                        bccomp($this->abs($percent), $tolerance, 2) <= 0 => $weight['weight_finding'] !== null ? TmsFreightInvoiceLine::WeightDiscrepancy : TmsFreightInvoiceLine::Matched,
                         bccomp($variance, '0', 2) > 0 => TmsFreightInvoiceLine::OverBilled,
                         default => TmsFreightInvoiceLine::UnderBilled,
                     };
 
-                    $line->update(['expected_amount' => $expected, 'variance_amount' => $variance, 'variance_percent' => $percent, 'audit_status' => $status]);
+                    $line->update(['expected_amount' => $expected, 'variance_amount' => $variance, 'variance_percent' => $percent, ...$weight, 'audit_status' => $status]);
                     $statuses[] = $status;
                     $expectedTotal = bcadd($expectedTotal, $expected, 2);
                     $varianceTotal = bcadd($varianceTotal, $variance, 2);
@@ -157,6 +158,7 @@ final class FreightInvoiceService
                 'audit_status' => match (true) {
                     in_array(TmsFreightInvoiceLine::OverBilled, $statuses, true) => TmsFreightInvoice::OverBilled,
                     in_array(TmsFreightInvoiceLine::UnderBilled, $statuses, true) => TmsFreightInvoice::UnderBilled,
+                    in_array(TmsFreightInvoiceLine::WeightDiscrepancy, $statuses, true) => TmsFreightInvoice::WeightDiscrepancy,
                     in_array(TmsFreightInvoiceLine::Unmatched, $statuses, true) => TmsFreightInvoice::Unmatched,
                     default => TmsFreightInvoice::Matched,
                 },
@@ -230,12 +232,42 @@ final class FreightInvoiceService
 
         $date = $order->delivered_at ?? $order->pickup_from ?? $invoice->invoice_date;
 
-        return $this->rates->rate($carrier, (string) $order->weight_kg, $order->distance_km !== null ? (string) $order->distance_km : null, $order->origin_zone, $order->destination_zone, $date, (string) $invoice->currency)['total_amount'] ?? null;
+        return $this->rates->rateOrder($carrier, $order, $date, (string) $invoice->currency)['total_amount'] ?? null;
+    }
+
+    /**
+     * The expected (chargeable) weight of the order for the carrier and the comparison with the weight the line bills: the variance is billed minus
+     * expected, and a variance beyond the weight tolerance of the carrier (percent of the expected weight) is a finding, overweight when the carrier
+     * bills more than it may and underweight when it bills less. A line without a billed weight or without an order has no finding.
+     *
+     * @return array{expected_weight_kg: string|null, chargeable_weight_kg: string|null, weight_variance_kg: string|null, weight_finding: string|null}
+     */
+    private function weightAudit(TmsCarrier $carrier, ?TmsTransportOrder $order, TmsFreightInvoiceLine $line): array
+    {
+        if ($order === null) {
+            return ['expected_weight_kg' => null, 'chargeable_weight_kg' => null, 'weight_variance_kg' => null, 'weight_finding' => null];
+        }
+
+        $chargeable = $this->rates->orderChargeableWeight($carrier, $order);
+
+        if ($line->billed_weight_kg === null) {
+            return ['expected_weight_kg' => $chargeable, 'chargeable_weight_kg' => $chargeable, 'weight_variance_kg' => null, 'weight_finding' => null];
+        }
+
+        $variance = bcsub((string) $line->billed_weight_kg, $chargeable, 3);
+        $allowed = bcdiv(bcmul($chargeable, (string) $carrier->weight_tolerance_percent, 8), '100', 3);
+        $finding = match (true) {
+            bccomp($this->abs($variance), $allowed, 3) <= 0 => null,
+            bccomp($variance, '0', 3) > 0 => TmsFreightInvoiceLine::Overweight,
+            default => TmsFreightInvoiceLine::Underweight,
+        };
+
+        return ['expected_weight_kg' => $chargeable, 'chargeable_weight_kg' => $chargeable, 'weight_variance_kg' => $variance, 'weight_finding' => $finding];
     }
 
     /**
      * @param  array<int, array<string, mixed>>  $lines
-     * @return list<array{transport_order_id: string|null, description: string|null, billed_amount: string}>
+     * @return list<array{transport_order_id: string|null, description: string|null, billed_amount: string, billed_weight_kg: string|null, purchase_order_id: string|null, delivery_note_reference: string|null}>
      */
     private function normalizeLines(string $tenantId, TmsCarrier $carrier, array $lines): array
     {
@@ -252,14 +284,27 @@ final class FreightInvoiceService
                 }
             }
 
-            $normalized[] = ['transport_order_id' => $orderId, 'description' => $line['description'] ?? null, 'billed_amount' => bcadd((string) $line['billed_amount'], '0', 2)];
+            $purchaseOrderId = $line['purchase_order_id'] ?? null;
+
+            if ($purchaseOrderId !== null && ! DB::table('purchase_orders')->where('id', $purchaseOrderId)->where('tenant_id', $tenantId)->exists()) {
+                throw ValidationException::withMessages(["lines.$index.purchase_order_id" => [__('transportation_errors.invoice.purchase_order_unknown')]]);
+            }
+
+            $normalized[] = [
+                'transport_order_id' => $orderId,
+                'description' => $line['description'] ?? null,
+                'billed_amount' => bcadd((string) $line['billed_amount'], '0', 2),
+                'billed_weight_kg' => isset($line['billed_weight_kg']) ? bcadd((string) $line['billed_weight_kg'], '0', 3) : null,
+                'purchase_order_id' => $purchaseOrderId,
+                'delivery_note_reference' => $line['delivery_note_reference'] ?? null,
+            ];
         }
 
         return $normalized;
     }
 
     /**
-     * @param  list<array{transport_order_id: string|null, description: string|null, billed_amount: string}>  $lines
+     * @param  list<array{transport_order_id: string|null, description: string|null, billed_amount: string, billed_weight_kg: string|null, purchase_order_id: string|null, delivery_note_reference: string|null}>  $lines
      */
     private function writeLines(TmsFreightInvoice $invoice, array $lines): void
     {

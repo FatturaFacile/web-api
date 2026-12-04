@@ -6,6 +6,7 @@ return [
     'errors' => [
         'purchase_order_blocked' => "La commande ne peut pas être approuvée ou émise : le fournisseur a des documents de conformité bloquants non valides : :documents. Renouvelez les documents ou demandez une dérogation d'urgence.",
         'payment_blocked' => "Le paiement ne peut pas être autorisé ou exporté : le fournisseur a des documents de conformité bloquants non valides : :documents. Renouvelez les documents ou demandez une dérogation d'urgence.",
+        'payment_blocked_certificates' => 'Le paiement ne peut pas être autorisé ou exporté : le coffre de certificats du fournisseur ne satisfait pas aux exigences de paiement : :documents. Renouvelez les certificats ou demandez une dérogation tracée.',
         'override_reason_required' => "Un motif est requis pour accorder une dérogation d'urgence.",
         'override_expiry_in_past' => "L'échéance de la dérogation doit être dans le futur.",
         'override_expiry_too_far' => 'Une dérogation ne peut pas durer plus de :days jours.',
@@ -28,6 +29,13 @@ return [
         'two_factor_already_enabled' => 'Le second facteur est déjà activé.',
         'two_factor_not_enabled' => "Le second facteur n'est pas activé.",
         'two_factor_code_not_by_email' => "Le second facteur de cet utilisateur est une application d'authentification : utilisez son code.",
+    ],
+    'payment_reasons' => [
+        'certification_missing' => 'certificat manquant',
+        'certification_expired' => 'certificat expiré',
+        'certification_rejected' => 'certificat refusé',
+        'supplier_blacklisted' => 'fournisseur sur liste noire',
+        'supplier_suspended' => 'fournisseur suspendu',
     ],
     'reasons' => [
         'missing' => 'manquant',

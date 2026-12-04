@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\ReturnableTransportItems\Http\Controllers\BillingController;
 use Modules\ReturnableTransportItems\Http\Controllers\CatalogController;
 use Modules\ReturnableTransportItems\Http\Controllers\CustodyController;
+use Modules\ReturnableTransportItems\Http\Controllers\DepositController;
 use Modules\ReturnableTransportItems\Http\Controllers\PickupController;
 use Modules\ReturnableTransportItems\Http\Controllers\PortalController;
 use Modules\ReturnableTransportItems\Http\Controllers\SanitationController;
@@ -27,6 +28,9 @@ Route::prefix('api/v1/rti')
         Route::get('container-types/{id}', [CatalogController::class, 'showType'])->whereUuid('id')->name('rti.container-types.show');
         Route::put('container-types/{id}', [CatalogController::class, 'updateType'])->whereUuid('id')->name('rti.container-types.update');
         Route::delete('container-types/{id}', [CatalogController::class, 'destroyType'])->whereUuid('id')->name('rti.container-types.destroy');
+
+        Route::get('deposits', [DepositController::class, 'index'])->name('rti.deposits.index');
+        Route::get('deposits/balances', [DepositController::class, 'balances'])->name('rti.deposits.balances');
 
         Route::get('rules', [CatalogController::class, 'rules'])->name('rti.rules.index');
         Route::get('rules/resolve', [CatalogController::class, 'resolve'])->name('rti.rules.resolve');

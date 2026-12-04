@@ -10,6 +10,7 @@ return [
         'duvri' => 'DUVRI (Gefährdungsbeurteilung bei Überschneidungen)',
         'suva_attestation' => 'SUVA- / UVG-Bescheinigung',
         'avs_attestation' => 'AHV-Bescheinigung',
+        'betreibungsauszug' => 'Betreibungsregisterauszug',
         'commercial_register_extract' => 'Handelsregisterauszug',
         'iso_9001' => 'ISO 9001',
         'iso_14001' => 'ISO 14001',

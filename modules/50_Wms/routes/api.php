@@ -90,6 +90,7 @@ Route::prefix('api/v1/wms')
         Route::delete('/cross-dock-orders/{id}', [CrossDockController::class, 'destroy'])->name('cross-dock-orders.destroy');
         Route::post('/cross-dock-orders/{id}/receive', [CrossDockController::class, 'receive'])->name('cross-dock-orders.receive');
         Route::post('/cross-dock-orders/{id}/allocate', [CrossDockController::class, 'allocate'])->name('cross-dock-orders.allocate');
+        Route::post('/cross-dock-orders/{id}/adr-check', [CrossDockController::class, 'adrCheck'])->name('cross-dock-orders.adr-check');
         Route::post('/cross-dock-orders/{id}/ship', [CrossDockController::class, 'ship'])->name('cross-dock-orders.ship');
         Route::post('/cross-dock-orders/{id}/cancel', [CrossDockController::class, 'cancel'])->name('cross-dock-orders.cancel');
     });

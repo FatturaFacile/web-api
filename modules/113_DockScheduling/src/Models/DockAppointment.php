@@ -44,6 +44,13 @@ use Modules\Inventory\Models\Warehouse;
  * @property string|null $qr_access_code
  * @property string $status
  * @property string|null $cancellation_reason
+ * @property bool $adr_has_dangerous_goods
+ * @property float $adr_total_points
+ * @property bool $adr_requires_full_adr
+ * @property bool $adr_blocked
+ * @property array<string, mixed>|null $adr_assessment
+ * @property Carbon|null $adr_checked_at
+ * @property list<array{product_id: string, quantity: float|int|string}>|null $adr_items
  * @property string|null $created_by
  * @property string|null $updated_by
  * @property string|null $deleted_by
@@ -67,6 +74,13 @@ final class DockAppointment extends BaseEnterpriseModel
             'requires_cold_chain' => 'boolean',
             'special_equipment_needed' => 'array',
             'token_expires_at' => 'datetime',
+            'adr_has_dangerous_goods' => 'boolean',
+            'adr_total_points' => 'float',
+            'adr_requires_full_adr' => 'boolean',
+            'adr_blocked' => 'boolean',
+            'adr_assessment' => 'array',
+            'adr_checked_at' => 'datetime',
+            'adr_items' => 'array',
         ];
     }
 

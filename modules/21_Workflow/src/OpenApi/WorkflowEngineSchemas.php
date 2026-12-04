@@ -53,6 +53,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'threshold_min', type: 'number', nullable: true),
         new OA\Property(property: 'threshold_max', type: 'number', nullable: true, description: 'Inclusive.'),
         new OA\Property(property: 'threshold_min_inclusive', type: 'boolean', description: 'False reads as "above threshold_min".'),
+        new OA\Property(property: 'currency', type: 'string', nullable: true, description: 'ISO-4217 currency of the thresholds; defaults to the tenant currency and the document amount is converted into it.'),
     ]
 )]
 #[OA\Schema(

@@ -43,18 +43,18 @@ final readonly class ExtendRfqDeadlineHandler
                 ->firstOrFail();
 
             if (! $locked->statusEnum()->canExtendDeadline()) {
-                throw new ProcurementRuleViolation("An RFQ in status {$locked->status} cannot extend its deadline.", 'status');
+                throw new ProcurementRuleViolation(__('rfq.errors.status_cannot_extend', ['status' => $locked->status]), 'status');
             }
 
             $newDeadline = $this->parseDeadline($command->newSubmissionDeadline);
             $now = CarbonImmutable::now('UTC');
 
             if ($newDeadline->lte($now)) {
-                throw new ProcurementRuleViolation('The new submission deadline must be in the future.', 'submission_deadline');
+                throw new ProcurementRuleViolation(__('rfq.errors.new_deadline_not_future'), 'submission_deadline');
             }
 
             if ($newDeadline->lte($locked->effectiveDeadline())) {
-                throw new ProcurementRuleViolation('The new submission deadline must be later than the current deadline.', 'submission_deadline');
+                throw new ProcurementRuleViolation(__('rfq.errors.new_deadline_not_later'), 'submission_deadline');
             }
 
             $previousDeadline = $locked->effectiveDeadline()->toIso8601String();
@@ -121,7 +121,7 @@ final readonly class ExtendRfqDeadlineHandler
                             buyerCompanyName: $buyerCompanyName,
                             supplierName: $notify['supplier_name'],
                             newDeadlineIso: $deadlineIso,
-                            portalUrl: $frontendBase.'/supplier-portal',
+                            portalUrl: $frontendBase.'/supplier-area/rfqs',
                             mailLocale: $notify['locale'],
                         ));
                 }

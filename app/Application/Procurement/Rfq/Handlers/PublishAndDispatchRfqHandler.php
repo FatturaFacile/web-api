@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Procurement\Rfq\Handlers;
 
 use App\Application\Procurement\Rfq\Commands\PublishAndDispatchRfqCommand;
+use App\Domain\Procurement\Rfq\Contracts\RfqInvitationPortalNotifierInterface;
 use App\Domain\Procurement\Rfq\Enums\InvitationStatus;
 use App\Domain\Procurement\Rfq\Enums\RfqStatus;
 use App\Domain\Procurement\Rfq\Models\RequestForQuotation;
@@ -22,7 +23,7 @@ use Modules\Procurement\Services\ProcurementService;
 
 /**
  * Publishes a draft RFQ, generates cryptographically secure 256-bit invitation tokens (storing only SHA-256 hashes),
- * transitions the RFQ to BiddingOpen, and queues supplier invitation emails after commit.
+ * transitions the RFQ to BiddingOpen, and after commit queues the invitation emails and notifies the invited suppliers' portal users in-app.
  */
 final readonly class PublishAndDispatchRfqHandler
 {
@@ -30,6 +31,7 @@ final readonly class PublishAndDispatchRfqHandler
         private ProcurementService $procurement,
         private ProcurementAuditLedgerService $auditLedger,
         private RfqSupplierRecipientResolver $recipientResolver,
+        private RfqInvitationPortalNotifierInterface $portalNotifier,
     ) {}
 
     public function handle(PublishAndDispatchRfqCommand $command): RequestForQuotation
@@ -46,20 +48,20 @@ final readonly class PublishAndDispatchRfqHandler
                 ->firstOrFail();
 
             if (! $locked->statusEnum()->canBePublished()) {
-                throw new ProcurementRuleViolation("An RFQ in status {$locked->status} cannot be published.", 'status');
+                throw new ProcurementRuleViolation(__('rfq.errors.status_not_publishable', ['status' => $locked->status]), 'status');
             }
 
             if ($locked->lines->isEmpty()) {
-                throw new ProcurementRuleViolation('At least one line item is required before publishing an RFQ.', 'lines');
+                throw new ProcurementRuleViolation(__('rfq.errors.publish_lines_required'), 'lines');
             }
 
             if ($locked->invitations->isEmpty()) {
-                throw new ProcurementRuleViolation('At least one qualified supplier must be invited before publishing an RFQ.', 'supplier_ids');
+                throw new ProcurementRuleViolation(__('rfq.errors.publish_suppliers_required'), 'supplier_ids');
             }
 
             $deadline = $locked->effectiveDeadline();
             if ($deadline->lte(CarbonImmutable::now('UTC'))) {
-                throw new ProcurementRuleViolation('The submission deadline must be in the future.', 'submission_deadline');
+                throw new ProcurementRuleViolation(__('rfq.errors.publish_deadline_future'), 'submission_deadline');
             }
 
             $tenant = Tenant::query()->find($locked->tenant_id);
@@ -70,7 +72,7 @@ final readonly class PublishAndDispatchRfqHandler
                 /** @var Supplier|null $supplier */
                 $supplier = $invitation->supplier;
                 if ($supplier === null) {
-                    throw new ProcurementRuleViolation('Invited supplier record is missing.', 'supplier_ids');
+                    throw new ProcurementRuleViolation(__('rfq.errors.invited_supplier_missing'), 'supplier_ids');
                 }
 
                 $this->procurement->assertSupplierCanOrder($supplier);
@@ -120,7 +122,14 @@ final readonly class PublishAndDispatchRfqHandler
         $frontendBase = rtrim((string) config('app.frontend_url', 'https://localhost:4200'), '/');
         $deadlineIso = $rfq->effectiveDeadline()->toIso8601String();
 
-        DB::afterCommit(static function () use ($dispatches, $rfq, $buyerCompanyName, $frontendBase, $deadlineIso): void {
+        $invitedSupplierIds = $rfq->invitations->pluck('supplier_id')->map(static fn (mixed $id): string => (string) $id)->all();
+        $portalNotifier = $this->portalNotifier;
+
+        DB::afterCommit(static function () use ($dispatches, $rfq, $buyerCompanyName, $frontendBase, $deadlineIso, $invitedSupplierIds, $portalNotifier): void {
+            foreach ($invitedSupplierIds as $supplierId) {
+                $portalNotifier->notifyInvited($supplierId, (string) $rfq->id, (string) $rfq->rfq_number, (string) $rfq->title, $buyerCompanyName, $deadlineIso);
+            }
+
             foreach ($dispatches as $dispatch) {
                 $portalUrl = "{$frontendBase}/supplier-bid/{$dispatch['token']}";
                 Mail::to($dispatch['email'])

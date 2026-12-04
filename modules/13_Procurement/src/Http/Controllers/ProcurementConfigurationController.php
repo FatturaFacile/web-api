@@ -123,6 +123,7 @@ final class ProcurementConfigurationController extends Controller
                 new OA\Property(property: 'approver_value', type: 'string'),
                 new OA\Property(property: 'threshold_min', type: 'string', nullable: true),
                 new OA\Property(property: 'threshold_max', type: 'string', nullable: true),
+                new OA\Property(property: 'currency', type: 'string', nullable: true, description: 'ISO-4217 currency of the thresholds (defaults to the tenant currency); the document amount is converted into it.'),
             ])),
         ])),
         tags: ['Procurement Configuration'],
@@ -185,6 +186,13 @@ final class ProcurementConfigurationController extends Controller
             'block_invoice_on_mismatch' => (bool) $settings->block_invoice_on_mismatch,
             'landed_cost_clearing_account_code' => (string) $settings->landed_cost_clearing_account_code,
             'budget_enforcement_policy' => (string) ($settings->budget_enforcement_policy ?? 'warning'),
+            'auto_generate_purchase_suggestions' => (bool) $settings->auto_generate_purchase_suggestions,
+            'auto_convert_suggestions_to_draft_po' => (bool) $settings->auto_convert_suggestions_to_draft_po,
+            'use_forecast_demand' => (bool) $settings->use_forecast_demand,
+            'forecast_extra_cover_days' => (int) $settings->forecast_extra_cover_days,
+            'ncr_penalty_minor' => (int) $settings->ncr_penalty_minor,
+            'ncr_penalty_major' => (int) $settings->ncr_penalty_major,
+            'ncr_penalty_critical' => (int) $settings->ncr_penalty_critical,
         ];
     }
 
@@ -205,6 +213,7 @@ final class ProcurementConfigurationController extends Controller
                 'approver_value' => $tier->approver_value,
                 'threshold_min' => $tier->threshold_min,
                 'threshold_max' => $tier->threshold_max,
+                'currency' => $tier->currency,
             ])->all(),
         ];
     }

@@ -52,6 +52,14 @@ final class RfqSupplierRecipientResolver
     }
 
     /**
+     * The language of the mails to a supplier (supplier metadata, else the country of its contact or company).
+     */
+    public function localeOf(Supplier $supplier, ?Contact $contact = null, ?Tenant $tenant = null): string
+    {
+        return $this->resolveLocale($supplier, $contact, $tenant);
+    }
+
+    /**
      * @param  list<string|null>  $candidates
      */
     private function firstNonEmpty(array $candidates): ?string

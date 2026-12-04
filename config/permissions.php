@@ -343,6 +343,10 @@ return [
         // Corporate crisis monitoring (Mod 357): rolling DSCR, CCII / Art. 2086 c.c. early warning, Art. 725 CO guardrails, Rangrücktritt registry, stress test.
         'crisis_monitoring' => ['read' => $financeReaders, 'write' => $finance, 'grants' => ['read' => ['crisis_monitoring.*'], 'write' => ['crisis_monitoring.*']]],
         'accounts_payable_approval' => ['read' => $financeReaders, 'write' => $managers],
+        // GR/IR month-end closing (Mod 048): the accounting roles and the procurement managers read the closings; the accounting roles and the CFO post and reverse them.
+        'procurement_period_closing' => ['read' => [...$financeReaders, 'procurement_manager', 'cfo'], 'write' => [...$finance, 'cfo'], 'grants' => ['read' => ['procurement_period_closing.*'], 'write' => ['procurement_period_closing.*']]],
+        // Review of supplier order confirmations beyond the tolerance (Mod 046): approving them moves the promised date and price to the order.
+        'procurement_confirmation_review' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'purchasing', 'procurement_manager', 'cfo'], 'grants' => ['read' => ['procurement_confirmation_review.*'], 'write' => ['procurement_confirmation_review.*']]],
         // Swiss VAT compliance (Mod 024): Effective & Saldosteuersatz returns, Bezugsteuer, input tax adjustments, and SuisseTax XML.
         'swiss_vat' => ['read' => $financeReaders, 'write' => $finance, 'grants' => ['read' => ['swiss_vat.*'], 'write' => ['swiss_vat.*']]],
         'ocr_settings' => ['read' => $managers, 'write' => $managers],

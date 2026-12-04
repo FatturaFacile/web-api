@@ -3932,6 +3932,7 @@ final class EnglishFrontendTranslations
             'NAV.TOOL_VCARD' => 'vCard QR Generator',
             'NAV.TREASURY_OPERATIONS' => 'Treasury operations',
             'NAV.SUPPLIER_PORTAL' => 'Supplier Portal',
+            'NAV.SUPPLIER_PORTAL_BACK_OFFICE' => 'Back office',            'RES.PAGE.SUPPLIER_BACK_OFFICE' => 'Supplier portal back office',            'RES.P.document_requirements' => 'Document requirements',            'RES.P.qualification_assessments' => 'Qualification assessments',            'RES.P.supplier_risk' => 'Supplier risk',            'RES.P.bank_changes' => 'Bank changes',            'RES.A.new_requirement' => 'New requirement',            'RES.A.record_scores' => 'Record scores',            'RES.A.risk_detail' => 'Risk detail',            'RES.A.recalculate_risk' => 'Recalculate risk',
             'NAV.SUPPLIER_PORTAL_OVERVIEW' => 'Overview',
             'NAV.SUPPLIER_PORTAL_ONBOARDINGS' => 'Onboarding',
             'NAV.SUPPLIER_PORTAL_DOCUMENTS' => 'Documents & expiry',

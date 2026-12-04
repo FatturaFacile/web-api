@@ -36,7 +36,12 @@ use App\Policies\RfqPolicy;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Modules\MultiEchelonInventory\Contracts\PurchaseDraftGatewayInterface;
+use Modules\Procurement\Console\GeneratePurchaseSuggestionsCommand;
+use Modules\Procurement\Console\GrIrCloseCommand;
+use Modules\Procurement\Contracts\DemandForecastReaderInterface;
 use Modules\Procurement\Contracts\InventoryReceivingBridgeInterface;
+use Modules\Procurement\Contracts\InvoiceHoldGatewayInterface;
 use Modules\Procurement\Contracts\ProcurementServiceInterface;
 use Modules\Procurement\Contracts\PurchaseBudgetCommitmentInterface;
 use Modules\Procurement\Contracts\PurchaseSuggestionHandOffInterface;
@@ -44,6 +49,7 @@ use Modules\Procurement\Contracts\SpendControlInterface;
 use Modules\Procurement\Contracts\SupplierComplianceGateInterface;
 use Modules\Procurement\Contracts\SupplierEligibilityGuardInterface;
 use Modules\Procurement\Contracts\SupplierEvaluationServiceInterface;
+use Modules\Procurement\Contracts\SupplierPaymentEligibilityInterface;
 use Modules\Procurement\Contracts\ThreeWayMatchingServiceInterface;
 use Modules\Procurement\Events\GoodsReceivedEvent;
 use Modules\Procurement\Events\InventoryAdjustmentRequestEvent;
@@ -88,16 +94,20 @@ use Modules\Procurement\Policies\PurchaseReceiptPolicy;
 use Modules\Procurement\Policies\PurchaseRequisitionPolicy;
 use Modules\Procurement\Policies\SupplierContractPolicy;
 use Modules\Procurement\Policies\SupplierPolicy;
+use Modules\Procurement\Services\InventoryOptimizationPurchaseDraftAdapter;
 use Modules\Procurement\Services\InventoryReceivingBridgeService;
+use Modules\Procurement\Services\NullInvoiceHoldGateway;
 use Modules\Procurement\Services\NullSpendControl;
 use Modules\Procurement\Services\NullSupplierComplianceGate;
 use Modules\Procurement\Services\NullSupplierEligibilityGuard;
+use Modules\Procurement\Services\NullSupplierPaymentEligibility;
 use Modules\Procurement\Services\PassiveInvoiceApprovalService;
 use Modules\Procurement\Services\ProcurementAuditLedgerService;
 use Modules\Procurement\Services\ProcurementService;
 use Modules\Procurement\Services\ProcurementSettingsService;
 use Modules\Procurement\Services\PurchaseBudgetCommitmentService;
 use Modules\Procurement\Services\PurchaseSuggestionService;
+use Modules\Procurement\Services\SkuDemandForecastReader;
 use Modules\Procurement\Services\SupplierEvaluationService;
 use Modules\Procurement\Services\ThreeWayMatchingService;
 use Modules\Workflow\Events\WorkflowInstanceCompletedEvent;
@@ -127,6 +137,8 @@ final class ProcurementServiceProvider extends ServiceProvider
         $this->app->bindIf(SupplierComplianceGateInterface::class, NullSupplierComplianceGate::class);
         // The supplier master module (Mod 043) binds the real eligibility guard; without it every supplier is eligible.
         $this->app->bindIf(SupplierEligibilityGuardInterface::class, NullSupplierEligibilityGuard::class);
+        // The same module binds the payment stage of the certificate vault; without it every supplier may be paid.
+        $this->app->bindIf(SupplierPaymentEligibilityInterface::class, NullSupplierPaymentEligibility::class);
 
         $this->app->singleton(PurchaseBudgetCommitmentInterface::class, PurchaseBudgetCommitmentService::class);
         $this->app->singleton(PurchaseBudgetCommitmentService::class);
@@ -134,7 +146,15 @@ final class ProcurementServiceProvider extends ServiceProvider
         $this->app->singleton(InventoryReceivingBridgeInterface::class, InventoryReceivingBridgeService::class);
         $this->app->singleton(InventoryReceivingBridgeService::class);
 
+        // The accounts payable module binds the real hold of the open item of a blocked invoice; without it nothing is held.
+        $this->app->bindIf(InvoiceHoldGatewayInterface::class, NullInvoiceHoldGateway::class);
+
+        // Reorder triggers read the demand forecast through this contract; it answers null when nothing is forecast.
+        $this->app->singleton(DemandForecastReaderInterface::class, SkuDemandForecastReader::class);
+
         $this->app->singleton(PurchaseSuggestionHandOffInterface::class, PurchaseSuggestionService::class);
+        // Mod 235: the "buy" decision of the inventory optimization becomes a draft purchase requisition.
+        $this->app->singleton(PurchaseDraftGatewayInterface::class, InventoryOptimizationPurchaseDraftAdapter::class);
         $this->app->singleton(ProcurementAuditLedgerService::class);
         $this->app->singleton(ProcurementSettingsService::class);
 
@@ -162,6 +182,10 @@ final class ProcurementServiceProvider extends ServiceProvider
     {
         // Load API Routes
         $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([GrIrCloseCommand::class, GeneratePurchaseSuggestionsCommand::class]);
+        }
 
         PassiveInvoice::creating(function (PassiveInvoice $invoice): void {
             $this->app->make(PassiveInvoiceApprovalService::class)->flagNewInvoice($invoice);

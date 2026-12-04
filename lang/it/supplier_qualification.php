@@ -6,6 +6,7 @@ return [
     'errors' => [
         'purchase_order_blocked' => "L'ordine di acquisto non può essere approvato o emesso: il fornitore ha documenti di conformità bloccanti non validi: :documents. Rinnova i documenti o richiedi uno sblocco d'emergenza.",
         'payment_blocked' => 'Il pagamento non può essere autorizzato o esportato: il fornitore ha documenti di conformità bloccanti non validi: :documents. Rinnova i documenti o richiedi uno sblocco d\'emergenza.',
+        'payment_blocked_certificates' => "Il pagamento non può essere autorizzato o esportato: l'archivio certificati del fornitore non soddisfa i requisiti di pagamento: :documents. Rinnovi i certificati o richieda uno sblocco tracciato.",
         'override_reason_required' => "Per concedere uno sblocco d'emergenza serve un motivo.",
         'override_expiry_in_past' => 'La scadenza dello sblocco deve essere nel futuro.',
         'override_expiry_too_far' => 'Uno sblocco non può durare più di :days giorni.',
@@ -28,6 +29,13 @@ return [
         'two_factor_already_enabled' => 'Il secondo fattore è già attivo.',
         'two_factor_not_enabled' => 'Il secondo fattore non è attivo.',
         'two_factor_code_not_by_email' => "Il secondo fattore di questo utente è un'app di autenticazione: usa il suo codice.",
+    ],
+    'payment_reasons' => [
+        'certification_missing' => 'certificato mancante',
+        'certification_expired' => 'certificato scaduto',
+        'certification_rejected' => 'certificato rifiutato',
+        'supplier_blacklisted' => 'fornitore in blacklist',
+        'supplier_suspended' => 'fornitore sospeso',
     ],
     'reasons' => [
         'missing' => 'mancante',

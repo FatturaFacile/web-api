@@ -37,7 +37,7 @@ final readonly class UpdateRfqHandler
             $rfq = RequestForQuotation::query()->whereKey($command->rfqId)->lockForUpdate()->firstOrFail();
 
             if (! $rfq->statusEnum()->canBeEdited()) {
-                throw new ProcurementRuleViolation("An RFQ in status {$rfq->status} cannot be updated.", 'status');
+                throw new ProcurementRuleViolation(__('rfq.errors.status_not_updatable', ['status' => $rfq->status]), 'status');
             }
 
             $updates = [];
@@ -82,7 +82,7 @@ final readonly class UpdateRfqHandler
 
             if ($command->lines !== null) {
                 if ($command->lines === []) {
-                    throw new ProcurementRuleViolation('A request for quotation needs at least one line.', 'lines');
+                    throw new ProcurementRuleViolation(__('rfq.errors.lines_required'), 'lines');
                 }
 
                 $oldLines = $rfq->lines()->get();
@@ -135,7 +135,7 @@ final readonly class UpdateRfqHandler
 
             if ($command->supplierIds !== null) {
                 if ($command->supplierIds === []) {
-                    throw new ProcurementRuleViolation('At least one qualified supplier must be selected.', 'supplier_ids');
+                    throw new ProcurementRuleViolation(__('rfq.errors.suppliers_required'), 'supplier_ids');
                 }
 
                 $desiredIds = array_values(array_unique($command->supplierIds));

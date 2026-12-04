@@ -42,6 +42,7 @@ final class DemurrageBillingService
         private readonly InvoicingServiceInterface $invoicing,
         private readonly RtiDictionary $dictionary,
         private readonly TenantContext $tenants,
+        private readonly DepositLedgerService $deposits,
     ) {}
 
     /**
@@ -333,6 +334,9 @@ final class DemurrageBillingService
                 $types[$line->rti_container_type_id] = true;
             }
 
+            // The deposits that were offset on this billing are free to be offset on the next one.
+            $this->deposits->release((string) $billing->getKey());
+
             $billing->update(['status' => BillingStatus::Cancelled]);
 
             foreach (array_keys($types) as $typeId) {
@@ -357,7 +361,7 @@ final class DemurrageBillingService
 
             $buyout = $billing->billing_type === BillingType::LostAssetBuyout;
             $items = $billing->lines->map(static fn (RtiDemurrageBillingLine $line): array => $buyout
-                ? ['description' => $line->description, 'quantity' => $line->quantity, 'unit_price' => $line->quantity > 0 ? round($line->line_total / $line->quantity, 4) : $line->line_total, 'tax_rate' => $billing->tax_rate]
+                ? ['description' => $line->description, 'quantity' => $line->quantity, 'unit_price' => $line->quantity > 0 ? round($line->line_total / $line->quantity, 4) : $line->line_total, 'tax_rate' => $line->line_total < 0 ? 0.0 : $billing->tax_rate]
                 : ['description' => $line->description, 'quantity' => round($line->quantity * $line->billable_days, 3), 'unit_price' => $line->daily_rate, 'tax_rate' => $billing->tax_rate])->all();
 
             $invoice = $this->invoicing->createInvoice([
@@ -447,6 +451,24 @@ final class DemurrageBillingService
                     'daily_rate' => 0,
                     'line_total' => $line,
                 ]);
+
+                // The deposit collected at the shipment was outside the VAT base; the replacement price is taxed in full, so the deposit kept is deducted
+                // without VAT (the amount to pay is the price with VAT less the deposit already paid).
+                foreach ($this->deposits->unbilledForfeits((string) $movement->getKey()) as $forfeit) {
+                    RtiDemurrageBillingLine::query()->create([
+                        'billing_id' => $billing->getKey(),
+                        'movement_id' => $movement->getKey(),
+                        'rti_serialized_unit_id' => $movement->rti_serialized_unit_id,
+                        'rti_container_type_id' => $movement->rti_container_type_id,
+                        'description' => $this->dictionary->text(app()->getLocale(), 'RTI.DOC.LINE_DEPOSIT_APPLIED', ['type' => $type->name, 'number' => $forfeit->entry_number]),
+                        'days_held' => 0,
+                        'quantity' => $forfeit->quantity,
+                        'daily_rate' => 0,
+                        'line_total' => -$forfeit->amount,
+                    ]);
+                    $total -= $forfeit->amount;
+                    $forfeit->update(['billing_id' => $billing->getKey()]);
+                }
             }
 
             $billing->update(['total_amount' => round($total, 2)]);
@@ -461,8 +483,12 @@ final class DemurrageBillingService
         return $movement->counterparty_type?->value.'|'.$movement->counterparty_id.'|'.$movement->currency;
     }
 
+    /**
+     * The ordinary VAT rate of the billing: the one of the deposit regime of the company when it has one (art. 15 DPR 633/72 for Italy,
+     * art. 18 LIVA for Switzerland, through the DepositVatRegimeResolver contract), the configured rate by currency otherwise.
+     */
     private function taxRate(string $currency): float
     {
-        return (float) config('rti.tax_rate.'.strtoupper($currency), config('rti.tax_rate.default', 22.0));
+        return $this->deposits->ordinaryRate($currency);
     }
 }

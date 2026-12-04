@@ -18,6 +18,10 @@ final readonly class PurchaseOrderMilestoneEvent implements DomainEventInterface
 
     public const string Confirmed = 'procurement.purchase_order.confirmed';
 
+    public const string ConfirmationPendingReview = 'procurement.purchase_order.confirmation_pending_review';
+
+    public const string ConfirmationRejected = 'procurement.purchase_order.confirmation_rejected';
+
     public const string ReminderSent = 'procurement.purchase_order.reminder_sent';
 
     public const string DropshipDelivered = 'procurement.dropship.delivered';

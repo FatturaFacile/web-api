@@ -7,6 +7,7 @@ namespace Modules\SupplierPortal\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Modules\SupplierPortal\Enums\AsnStatus;
 use Modules\SupplierPortal\Exceptions\OrderCollaborationException;
@@ -16,6 +17,7 @@ use Modules\SupplierPortal\Http\Requests\NoPayloadRequest;
 use Modules\SupplierPortal\Http\Resources\AsnReceivingPrefillResource;
 use Modules\SupplierPortal\Http\Resources\AsnResource;
 use Modules\SupplierPortal\Models\Asn;
+use Modules\SupplierPortal\Services\AsnDocumentService;
 use Modules\SupplierPortal\Services\AsnReceivingBridge;
 use Modules\SupplierPortal\Services\AsnService;
 use Modules\SupplierPortal\Support\Sscc;
@@ -32,6 +34,7 @@ final class AsnController extends Controller
     public function __construct(
         private readonly AsnService $asns,
         private readonly AsnReceivingBridge $bridge,
+        private readonly AsnDocumentService $documents,
     ) {}
 
     #[OA\Get(path: '/api/v1/supplier-portal/asns', operationId: 'listSupplierAsns', description: 'Paginated incoming shipping notices (drafts of the suppliers are never listed), newest first. Filters: status, supplier_id, purchase_order_id, ddt (part of the supplier delivery note number), sscc.', summary: 'List incoming shipping notices', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Supplier Portal'], parameters: [
@@ -146,5 +149,42 @@ final class AsnController extends Controller
         $this->bridge->applyPostedReceipt($asn, (string) $request->validated('purchase_receipt_id'));
 
         return new AsnResource($this->asns->forTenant($this->tenantId(), $id));
+    }
+
+    #[OA\Get(path: '/api/v1/supplier-portal/asns/{id}/packing-list', operationId: 'downloadSupplierAsnPackingList', description: 'The packing list of a received shipping notice as a PDF: header, lines and the packed content of every logistic unit.', summary: 'Download the packing list of a shipping notice', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Supplier Portal'], parameters: [new OA\Parameter(ref: '#/components/parameters/SupplierPortalId')], responses: [
+        new OA\Response(response: 200, description: 'PDF document', content: new OA\MediaType(mediaType: 'application/pdf', schema: new OA\Schema(type: 'string', format: 'binary'))),
+        new OA\Response(ref: '#/components/responses/SupplierPortalUnauthenticated', response: 401),
+        new OA\Response(ref: '#/components/responses/SupplierPortalForbidden', response: 403),
+        new OA\Response(ref: '#/components/responses/SupplierPortalNotFound', response: 404),
+    ])]
+    public function packingList(string $id): Response
+    {
+        $asn = $this->asns->forTenant($this->tenantId(), $id);
+        $this->authorize('view', $asn);
+
+        return $this->pdf($this->documents->packingList($asn), $this->documents->packingListFileName($asn));
+    }
+
+    #[OA\Get(path: '/api/v1/supplier-portal/asns/{id}/sscc-labels', operationId: 'downloadSupplierAsnSsccLabels', description: 'The GS1-128 SSCC label sheet of a shipping notice as a PDF (for a pallet that arrives without readable labels). The optional sscc query parameter prints one unit only.', summary: 'Download the SSCC labels of a shipping notice', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Supplier Portal'], parameters: [
+        new OA\Parameter(ref: '#/components/parameters/SupplierPortalId'),
+        new OA\Parameter(name: 'sscc', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+    ], responses: [
+        new OA\Response(response: 200, description: 'PDF document', content: new OA\MediaType(mediaType: 'application/pdf', schema: new OA\Schema(type: 'string', format: 'binary'))),
+        new OA\Response(ref: '#/components/responses/SupplierPortalUnauthenticated', response: 401),
+        new OA\Response(ref: '#/components/responses/SupplierPortalForbidden', response: 403),
+        new OA\Response(ref: '#/components/responses/SupplierPortalNotFound', response: 404),
+    ])]
+    public function ssccLabels(Request $request, string $id): Response
+    {
+        $asn = $this->asns->forTenant($this->tenantId(), $id);
+        $this->authorize('view', $asn);
+        $only = $request->query('sscc') !== null ? [Sscc::normalize((string) $request->query('sscc'))] : null;
+
+        return $this->pdf($this->documents->ssccLabels($asn, $only), $this->documents->labelsFileName($asn));
+    }
+
+    private function pdf(string $content, string $fileName): Response
+    {
+        return response($content, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename="'.$fileName.'"', 'X-Content-Type-Options' => 'nosniff']);
     }
 }

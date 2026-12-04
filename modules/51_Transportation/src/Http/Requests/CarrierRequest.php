@@ -35,6 +35,9 @@ final class CarrierRequest extends TransportationFormRequest
             'currency' => ['sometimes', 'string', 'max:3', 'size:3'],
             'is_active' => ['sometimes', 'boolean'],
             'notes' => ['nullable', 'string', 'max:5000'],
+            'volumetric_kg_per_cbm' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'ldm_weight_kg' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'weight_tolerance_percent' => ['sometimes', 'numeric', 'min:0', 'max:100'],
         ]);
 
         return $rules;

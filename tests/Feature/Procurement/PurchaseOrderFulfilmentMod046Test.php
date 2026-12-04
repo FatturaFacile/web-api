@@ -187,14 +187,22 @@ test('a supplier confirmation records variances, moves the order to confirmed an
     expect($response->json('lines.0.price_variance_percent'))->toBe('2.3392')
         ->and($response->json('lines.0.line_total_variance'))->toBe('12.80');
 
+    // Beyond the tolerance the confirmation waits for a buyer: the order keeps its state and its dates.
+    $response->assertJsonPath('review_status', 'pending');
+    $before = PurchaseOrder::query()->findOrFail($id)->getRawOriginal('delivery_due_date');
+    $order = test()->getJson("/api/v1/procurement/purchase-orders/{$id}")->assertOk();
+    $order->assertJsonPath('status', 'approved')->assertJsonPath('promised_delivery_date', null);
+
+    test()->postJson("/api/v1/procurement/purchase-orders/{$id}/confirmations/{$response->json('id')}/approve", ['apply_price' => false])->assertOk()->assertJsonPath('review_status', 'approved');
+
     $order = test()->getJson("/api/v1/procurement/purchase-orders/{$id}")->assertOk();
     $order->assertJsonPath('status', 'confirmed')
         ->assertJsonPath('supplier_confirmation_number', 'AB-2027-0042')
         ->assertJsonPath('promised_delivery_date', $promised)
         ->assertJsonPath('lines.0.quantity_confirmed', '8.0000');
 
-    // MRP reads the delivery date of the header: it now is the date the supplier promised.
-    expect(PurchaseOrder::query()->findOrFail($id)->getRawOriginal('delivery_due_date'))->toStartWith($promised);
+    // MRP reads the delivery date of the header: once approved it is the date the supplier promised.
+    expect(PurchaseOrder::query()->findOrFail($id)->getRawOriginal('delivery_due_date'))->toStartWith($promised)->not->toBe($before);
 });
 
 test('a confirmation that matches the order has no variance', function (): void {

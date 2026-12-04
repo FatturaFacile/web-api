@@ -39,6 +39,7 @@ final class SaveContainerTypeRequest extends FormRequest
             'capacity_liters' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
             'dimensions_cm' => ['nullable', 'string', 'max:60'],
             'replacement_value' => ['sometimes', 'numeric', 'min:0', 'max:100000000'],
+            'deposit_amount' => ['sometimes', 'numeric', 'min:0', 'max:100000000'],
             'currency' => ['sometimes', 'string', 'size:3', Rule::in(['EUR', 'CHF', 'USD', 'GBP', 'eur', 'chf', 'usd', 'gbp'])],
             'default_free_days' => ['sometimes', 'integer', 'min:0', 'max:3650'],
             'default_daily_demurrage_rate' => ['sometimes', 'numeric', 'min:0', 'max:100000'],

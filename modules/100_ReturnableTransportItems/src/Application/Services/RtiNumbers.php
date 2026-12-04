@@ -20,6 +20,8 @@ final class RtiNumbers
 
     public const string PICKUP = 'RTI-PUR';
 
+    public const string DEPOSIT = 'RTI-DEP';
+
     public function __construct(private readonly TenantContext $tenants) {}
 
     /**

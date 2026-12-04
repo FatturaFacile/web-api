@@ -59,6 +59,7 @@ final class GoodsReceiptResource extends JsonResource
                 'approve_tolerance' => $can('approveTolerance', $this->resource),
                 'reject_tolerance' => $can('rejectTolerance', $this->resource),
                 'resolve_quality' => $can('resolveQuality', $this->resource),
+                'raise_ncr' => $can('raiseNcr', $this->resource),
                 'cancel' => $can('cancel', $this->resource),
                 'download_voucher' => $can('downloadVoucher', $this->resource),
             ],

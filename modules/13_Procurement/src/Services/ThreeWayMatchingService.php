@@ -8,6 +8,7 @@ use App\Models\PassiveInvoice;
 use App\Models\User;
 use Enterprise\EventBus\Services\EventDispatcher;
 use Illuminate\Support\Facades\DB;
+use Modules\Procurement\Contracts\InvoiceHoldGatewayInterface;
 use Modules\Procurement\Contracts\ThreeWayMatchingServiceInterface;
 use Modules\Procurement\DTOs\ExecuteThreeWayMatchDTO;
 use Modules\Procurement\Events\ThreeWayMatchDiscrepancyDetectedEvent;
@@ -36,6 +37,7 @@ final class ThreeWayMatchingService implements ThreeWayMatchingServiceInterface
         private readonly ProcurementAuditLedgerService $auditLedger,
         private readonly EventDispatcher $dispatcher,
         private readonly ProcurementSettingsService $settings,
+        private readonly InvoiceHoldGatewayInterface $holds,
     ) {}
 
     /**
@@ -115,8 +117,10 @@ final class ThreeWayMatchingService implements ThreeWayMatchingServiceInterface
 
             if ($status === 'matched') {
                 $invoice->releaseMatchBlock('matched');
+                $this->holds->release($tenantId, (string) $invoice->id, 'matched', null);
             } elseif ($this->settings->forTenant($tenantId)->block_invoice_on_mismatch) {
                 $invoice->blockForMatch($status);
+                $this->holds->hold($tenantId, (string) $invoice->id, false, $status.' (variance '.$variance.')', null);
             } else {
                 $invoice->update(['match_status' => $status]);
             }
@@ -144,6 +148,7 @@ final class ThreeWayMatchingService implements ThreeWayMatchingServiceInterface
 
             $locked->update(['match_status' => 'override_approved', 'approved_by' => $approver?->id, 'override_at' => now(), 'override_reason' => $reason]);
             PassiveInvoice::query()->whereKey($locked->passive_invoice_id)->lockForUpdate()->first()?->releaseMatchBlock('override_approved');
+            $this->holds->release((string) $locked->tenant_id, (string) $locked->passive_invoice_id, 'override_approved', $approver?->id);
 
             $this->auditLedger->record(action: 'THREE_WAY_MATCH_VARIANCE_APPROVED', model: $locked, payloadBefore: ['match_status' => $log->match_status], payloadAfter: ['match_status' => 'override_approved', 'reason' => $reason]);
             $this->announce($locked, PurchaseOrder::query()->findOrFail($locked->purchase_order_id), true);

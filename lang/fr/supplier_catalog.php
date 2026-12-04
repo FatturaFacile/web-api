@@ -15,6 +15,14 @@ return [
         'comparison_ready' => 'La comparaison de prix est prête.',
         'purchase_orders_created' => 'Les brouillons de commandes d’achat ont été créés.',
         'margins_recalculated' => 'Les prix de vente ont été recalculés.',
+        'etim_mapping_saved' => 'Le mappage de la classe ETIM a été enregistré.',
+        'etim_mapping_deleted' => 'Le mappage de la classe ETIM a été supprimé.',
+        'etim_mappings_applied' => 'Les mappages ont été appliqués aux produits promus.',
+        'origin_status_saved' => 'Les données d’origine ont été enregistrées.',
+        'origin_status_deleted' => 'Les données d’origine ont été supprimées.',
+        'origin_document_saved' => 'La preuve d’origine a été enregistrée.',
+        'origin_document_deleted' => 'La preuve d’origine a été supprimée.',
+        'origin_file_missing' => 'Aucun scan n’est joint à cette preuve d’origine.',
     ],
     'errors' => [
         'file_unreadable' => 'Le tarif téléversé ne peut pas être lu.',
@@ -28,5 +36,24 @@ return [
         'source_not_found' => 'Le document source des lignes de matériel est introuvable.',
         'no_material_lines' => 'Ajoutez au moins une ligne de matériel ou choisissez un document source.',
         'exchange_rate_missing' => 'Il n’existe aucun taux de change pour la devise :currency.',
+    ],
+    'origin_document_types' => [
+        'eur1' => 'Certificat EUR.1',
+        'rex_declaration' => 'Déclaration REX',
+        'approved_exporter' => 'Autorisation d’exportateur agréé',
+    ],
+    'notification' => [
+        'origin_expiring' => [
+            'subject' => 'Preuve d’origine bientôt expirée',
+            'body' => 'Le document :type :number expire le :date (dans :days jours) : ensuite le droit préférentiel ne compte plus dans la comparaison du coût rendu.',
+        ],
+        'origin_expiry_day' => [
+            'subject' => 'Preuve d’origine expirant aujourd’hui',
+            'body' => 'Le document :type :number expire aujourd’hui (:date).',
+        ],
+        'origin_expired' => [
+            'subject' => 'Preuve d’origine expirée',
+            'body' => 'Le document :type :number a expiré le :date : le droit normal s’applique dans la comparaison du coût rendu jusqu’à l’enregistrement d’une nouvelle preuve.',
+        ],
     ],
 ];

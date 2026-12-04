@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Procurement\Contracts\SupplierEligibilityGuardInterface;
+use Modules\Procurement\Contracts\SupplierPaymentEligibilityInterface;
 use Modules\Procurement\Events\GoodsReceivedEvent;
 use Modules\Procurement\Events\InvoiceMatchClearedEvent;
 use Modules\Procurement\Events\PurchaseReturnCreatedEvent;
@@ -17,6 +18,7 @@ use Modules\SupplierMaster\Events\SupplierCertificationChanged;
 use Modules\SupplierMaster\Listeners\RecalculateSupplierRating;
 use Modules\SupplierMaster\Policies\SupplierMasterPolicy;
 use Modules\SupplierMaster\Services\SupplierMasterGuard;
+use Modules\SupplierMaster\Services\SupplierPaymentGuard;
 
 /**
  * Mod 043 — supplier master data (Switzerland / Italy), ESG onboarding, certification vault with expiry alerts, vendor
@@ -27,6 +29,7 @@ final class SupplierMasterServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(SupplierEligibilityGuardInterface::class, SupplierMasterGuard::class);
+        $this->app->bind(SupplierPaymentEligibilityInterface::class, SupplierPaymentGuard::class);
     }
 
     public function boot(): void

@@ -12,6 +12,7 @@ use App\Services\Sales\DocumentTotalsCalculator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Procurement\Contracts\SupplierComplianceGateInterface;
+use Modules\Procurement\Contracts\SupplierEligibilityGuardInterface;
 use Modules\Procurement\Models\PurchaseOrder as ProcurementOrder;
 use Modules\Procurement\Services\ProcurementApprovalService;
 
@@ -45,6 +46,7 @@ class SavePurchaseOrder
             $order->save();
 
             $order->items()->createMany($this->itemRows($items));
+            $this->assertSupplierEligible($order, SupplierEligibilityGuardInterface::StageCreate);
             $this->events->record($order, 'created');
 
             return $order->load(['items', 'supplier']);
@@ -97,10 +99,26 @@ class SavePurchaseOrder
 
         PurchaseOrderStatus::assertTransition($status, PurchaseOrderStatus::Sent);
         app(SupplierComplianceGateInterface::class)->assertCanReceivePurchaseOrder((string) $order->tenant_id, (string) $order->supplier_id);
+        $this->assertSupplierEligible($order, SupplierEligibilityGuardInterface::StageIssue);
         $order->update(['status' => PurchaseOrderStatus::Sent->value]);
         $this->events->record($order, 'confirmed');
 
         return $order;
+    }
+
+    /**
+     * The supplier master gate (Mod 043) as the procurement module applies it: qualification status, mandatory certificates
+     * and vendor rating against the policy of the company, with the audited override.
+     *
+     * @param  SupplierEligibilityGuardInterface::Stage*  $stage
+     */
+    private function assertSupplierEligible(PurchaseOrder $order, string $stage): void
+    {
+        $procurementOrder = ProcurementOrder::query()->find($order->id);
+
+        if ($procurementOrder !== null) {
+            app(SupplierEligibilityGuardInterface::class)->check($procurementOrder, $stage);
+        }
     }
 
     /**

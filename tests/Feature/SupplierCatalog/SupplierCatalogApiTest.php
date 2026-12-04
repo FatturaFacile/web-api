@@ -141,7 +141,6 @@ it('builds the best-buy matrix of two suppliers and creates draft purchase order
     $cheaper = supcatCatalogXml('4600', false);
     supcatUpload($this, $this->supplierB, $cheaper, 'elettro.xml')->assertStatus(202);
 
-    fwrite(STDERR, 'ITEMS '.json_encode(DB::table('external_catalog_items')->get(['supplier_id', 'ean_gtin', 'deleted_at', 'valid_from', 'valid_until', 'availability_status', 'net_price_cached', 'tenant_id'])->all()).PHP_EOL);
     $matrix = $this->postJson('/api/v1/supplier-catalog/price-comparison/evaluate', [
         'lines' => [['key' => 'L1', 'ean_gtin' => '4006381333931', 'quantity' => 10]],
     ])->assertOk();

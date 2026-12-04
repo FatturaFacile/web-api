@@ -20,6 +20,8 @@ use Modules\SupplierCatalog\Models\ExternalCatalogItem;
  */
 final class JitPromotionService
 {
+    public function __construct(private readonly EtimCategoryMappingService $categories) {}
+
     /**
      * @param  array{markup_percent?: int|float|string|null, sale_price?: int|float|string|null}  $options
      * @return array{product: Product, created: bool}
@@ -39,6 +41,15 @@ final class JitPromotionService
 
             $product = $this->existingProduct($item);
             $created = $product === null;
+
+            if ($product !== null && $product->category_id === null) {
+                $category = $this->categories->categoryFor($item->etim_class_code);
+
+                if ($category !== null) {
+                    $product->forceFill(['category_id' => $category])->save();
+                }
+            }
+
             $product ??= $this->create($item, $options);
 
             $item->forceFill(['promoted_product_id' => $product->id])->save();
@@ -90,6 +101,7 @@ final class JitPromotionService
             'tax_rate' => $item->vat_rate ?? (float) (config('supplier_catalog.default_vat_rate')[$item->currency] ?? 22.0),
             'track_inventory' => true,
             'is_active' => true,
+            'category_id' => $this->categories->categoryFor($item->etim_class_code),
             'attributes' => $this->attributes($item),
         ]);
     }

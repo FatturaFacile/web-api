@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Workflow\Services;
 
+use App\Domain\Procurement\Rfq\Contracts\ExchangeRateResolverInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Workflow\Contracts\ApprovalMatrixEvaluatorInterface;
@@ -21,21 +22,23 @@ use Modules\Workflow\Models\ApprovalMatrixRule;
  * Tiers are cumulative: a tier applies to every amount inside its range. The lower bound is inclusive unless the tier
  * says otherwise (`threshold_min_inclusive = false`, e.g. "above 5'000"); the upper bound is always inclusive. Amounts
  * are compared in the functional currency of the company (`amount_functional` of the context when the document is in a
- * foreign currency).
+ * foreign currency). A tier may carry its own currency: the amount of the document is then converted into it with the
+ * tenant exchange rates before it is compared (a CHF tier applied to an EUR requisition), and tiers without a currency
+ * keep the functional comparison.
  */
 final class ApprovalMatrixEvaluatorService implements ApprovalMatrixEvaluatorInterface
 {
     /**
      * Inject the registry that maps subject types to document classes.
      */
-    public function __construct(private readonly ApprovableRegistry $registry) {}
+    public function __construct(private readonly ApprovableRegistry $registry, private readonly ?ExchangeRateResolverInterface $exchangeRates = null) {}
 
     /**
      * {@inheritDoc}
      */
     public function evaluate(ApprovalMatrix $matrix, Model $entity, array $context): array
     {
-        return $this->tiersOfMatrix($matrix, $this->valueResolver($entity, $context), $this->amountOf($entity, $context));
+        return $this->tiersOfMatrix($matrix, $this->valueResolver($entity, $context), $this->matrixAmount((string) $matrix->tenant_id, $entity, $context));
     }
 
     /**
@@ -49,7 +52,7 @@ final class ApprovalMatrixEvaluatorService implements ApprovalMatrixEvaluatorInt
             return null;
         }
 
-        return $this->pick($matrices, $this->valueResolver($entity, $context), $this->amountOf($entity, $context))['tiers'];
+        return $this->pick($matrices, $this->valueResolver($entity, $context), $this->matrixAmount($tenantId, $entity, $context))['tiers'];
     }
 
     /**
@@ -69,9 +72,10 @@ final class ApprovalMatrixEvaluatorService implements ApprovalMatrixEvaluatorInt
             return false;
         }
 
-        $picked = $this->pick($matrices, $this->valueResolver($entity, $context), $this->amountOf($entity, $context));
+        $amount = $this->matrixAmount($tenantId, $entity, $context);
+        $picked = $this->pick($matrices, $this->valueResolver($entity, $context), $amount);
 
-        return $picked['matrix'] !== null && $this->isBelowAutoApproval($picked['matrix'], $this->amountOf($entity, $context));
+        return $picked['matrix'] !== null && $this->isBelowAutoApproval($picked['matrix'], $amount);
     }
 
     /**
@@ -90,7 +94,13 @@ final class ApprovalMatrixEvaluatorService implements ApprovalMatrixEvaluatorInt
         }
 
         $resolver = static fn (string $field): mixed => $attributes[$field] ?? null;
-        $amount = (string) ($attributes['amount_functional'] ?? $attributes['amount'] ?? '0');
+        $functional = (string) ($attributes['amount_functional'] ?? $attributes['amount'] ?? '0');
+        $amount = new MatrixAmount(
+            is_numeric($functional) ? $functional : '0',
+            isset($attributes['amount']) && is_numeric($attributes['amount']) ? (string) $attributes['amount'] : null,
+            isset($attributes['currency']) && $attributes['currency'] !== '' ? (string) $attributes['currency'] : null,
+            $tenantId,
+        );
 
         $picked = $this->pick($matrices, $resolver, $amount);
         $matrix = $picked['matrix'];
@@ -147,7 +157,7 @@ final class ApprovalMatrixEvaluatorService implements ApprovalMatrixEvaluatorInt
      * @param  callable(string): mixed  $value
      * @return array{matrix: ?ApprovalMatrix, tiers: array<int, array{tier_level: int, approver_type: string, approver_value: string, approval_type: string}>, used_default: bool, used_fallback: bool}
      */
-    private function pick(Collection $matrices, callable $value, string $amount): array
+    private function pick(Collection $matrices, callable $value, MatrixAmount $amount): array
     {
         $ordinary = $matrices->where('is_default', false)->values();
         // Stable sort: matrices that name a cost centre are tried before generic ones of the same priority.
@@ -205,7 +215,7 @@ final class ApprovalMatrixEvaluatorService implements ApprovalMatrixEvaluatorInt
      * @param  callable(string): mixed  $value
      * @return array<int, array{tier_level: int, approver_type: string, approver_value: string, approval_type: string}>
      */
-    private function tiersOfMatrix(ApprovalMatrix $matrix, callable $value, string $amount): array
+    private function tiersOfMatrix(ApprovalMatrix $matrix, callable $value, MatrixAmount $amount): array
     {
         if (! $this->matches($matrix, $value)) {
             return [];
@@ -213,15 +223,17 @@ final class ApprovalMatrixEvaluatorService implements ApprovalMatrixEvaluatorInt
 
         $matchingTiers = [];
         foreach ($matrix->tiers as $tier) {
+            $tierAmount = $amount->inTierCurrency($tier->currency, $this->exchangeRates);
+
             if ($tier->threshold_min !== null) {
-                $comparison = bccomp($amount, (string) $tier->threshold_min, 4);
+                $comparison = bccomp($tierAmount, (string) $tier->threshold_min, 4);
 
                 if ($comparison < 0 || ($comparison === 0 && $tier->threshold_min_inclusive === false)) {
                     continue;
                 }
             }
 
-            if ($tier->threshold_max !== null && bccomp($amount, (string) $tier->threshold_max, 4) > 0) {
+            if ($tier->threshold_max !== null && bccomp($tierAmount, (string) $tier->threshold_max, 4) > 0) {
                 continue;
             }
 
@@ -236,9 +248,25 @@ final class ApprovalMatrixEvaluatorService implements ApprovalMatrixEvaluatorInt
         return $matchingTiers;
     }
 
-    private function isBelowAutoApproval(ApprovalMatrix $matrix, string $amount): bool
+    private function isBelowAutoApproval(ApprovalMatrix $matrix, MatrixAmount $amount): bool
     {
-        return $matrix->auto_approve_below !== null && bccomp($amount, (string) $matrix->auto_approve_below, 4) < 0;
+        return $matrix->auto_approve_below !== null && bccomp($amount->functional, (string) $matrix->auto_approve_below, 4) < 0;
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function matrixAmount(string $tenantId, Model $entity, array $context): MatrixAmount
+    {
+        $document = $context['amount'] ?? $entity->getAttribute('total_amount') ?? $entity->getAttribute('amount');
+        $currency = $context['currency'] ?? $entity->getAttribute('currency');
+
+        return new MatrixAmount(
+            $this->amountOf($entity, $context),
+            is_numeric($document) ? (string) $document : null,
+            is_string($currency) && $currency !== '' ? $currency : null,
+            $tenantId,
+        );
     }
 
     /**

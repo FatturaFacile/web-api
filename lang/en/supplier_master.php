@@ -10,6 +10,7 @@ return [
         'duvri' => 'DUVRI (interference risk assessment)',
         'suva_attestation' => 'SUVA / LAINF attestation',
         'avs_attestation' => 'AVS / AHV attestation',
+        'betreibungsauszug' => 'Debt enforcement register extract (Betreibungsauszug)',
         'commercial_register_extract' => 'Commercial register extract',
         'iso_9001' => 'ISO 9001',
         'iso_14001' => 'ISO 14001',

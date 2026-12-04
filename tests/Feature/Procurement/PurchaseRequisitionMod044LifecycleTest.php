@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Contracts\MobilePushGateway;
 use App\Domain\Procurement\PurchaseRequisition\Models\PurchaseRequisition;
 use App\Domain\Procurement\PurchaseRequisition\Models\PurchaseRequisitionApprovalLog;
+use App\Domain\Procurement\Rfq\Models\RequestForQuotation;
 use App\Infrastructure\Procurement\PurchaseRequisition\Mail\RequisitionApprovalRequestedMail;
 use App\Infrastructure\Procurement\PurchaseRequisition\Mail\RequisitionApprovedMail;
 use App\Infrastructure\Procurement\PurchaseRequisition\Mail\RequisitionBudgetBlockedMail;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Modules\Procurement\Models\ProcurementSetting;
+use Modules\Procurement\Models\PurchaseOrder;
 use Modules\Procurement\Models\Supplier;
 
 uses(RefreshDatabase::class);
@@ -836,4 +838,141 @@ test('strict multi-tenant isolation and 4-language (it, de, fr, en) validation a
         ->withHeader('X-Tenant-Id', $fxA['tenant']->id)
         ->getJson("/api/v1/procurement/purchase-requisitions/{$prId}")
         ->assertForbidden();
+});
+
+/**
+ * Creates and approves a CHF requisition with a single line; returns its id and line id.
+ *
+ * @param  array<string, mixed>  $fx
+ * @return array{0: string, 1: string}
+ */
+function mod044ApprovedRequisition(array $fx, string $description, int $quantity, ?string $projectId, string $price = '40.00'): array
+{
+    $created = test()->actingAs($fx['requester'], 'sanctum')
+        ->withHeader('X-Tenant-Id', $fx['tenant']->id)
+        ->postJson('/api/v1/procurement/purchase-requisitions', array_filter([
+            'cost_center_id' => $fx['costCenterId'],
+            'project_id' => $projectId,
+            'currency' => 'CHF',
+            'lines' => [
+                ['item_type' => 'free_text', 'description' => $description, 'quantity' => $quantity, 'unit_of_measure' => 'PCS', 'estimated_unit_price' => $price],
+            ],
+        ], static fn (mixed $value): bool => $value !== null))->assertCreated();
+    $id = (string) $created->json('data.id');
+
+    test()->actingAs($fx['requester'], 'sanctum')->withHeader('X-Tenant-Id', $fx['tenant']->id)->postJson("/api/v1/procurement/purchase-requisitions/{$id}/submit")->assertOk();
+    test()->actingAs($fx['deptManager'], 'sanctum')->withHeader('X-Tenant-Id', $fx['tenant']->id)->postJson("/api/v1/procurement/purchase-requisitions/{$id}/approve", ['channel' => 'web'])->assertOk()->assertJsonPath('data.status', 'approved');
+
+    return [$id, (string) $created->json('data.lines.0.id')];
+}
+
+test('conversion to a PO consolidates matching items, keeps one traceability link per requisition line and a uniform header allocation', function (): void {
+    Mail::fake();
+    $fx = setupMod044Tenant(annualBudget: '200000.00');
+
+    [, $lineA] = mod044ApprovedRequisition($fx, 'Servo Motor 400W', 10, $fx['projectId']);
+    [, $lineB] = mod044ApprovedRequisition($fx, 'Servo Motor 400W', 5, $fx['projectId'], '50.00');
+    [, $lineC] = mod044ApprovedRequisition($fx, 'Servo Cable 5m', 2, $fx['projectId']);
+
+    $response = $this->actingAs($fx['buyer'], 'sanctum')
+        ->withHeader('X-Tenant-Id', $fx['tenant']->id)
+        ->postJson('/api/v1/procurement/purchase-requisitions/convert', [
+            'target_type' => 'po',
+            'supplier_id' => $fx['supplier']->id,
+            'consolidate_matching_items' => true,
+            'items' => [
+                ['requisition_line_id' => $lineA, 'quantity' => 10],
+                ['requisition_line_id' => $lineB, 'quantity' => 5],
+                ['requisition_line_id' => $lineC, 'quantity' => 2],
+            ],
+        ])->assertCreated()->assertJsonCount(3, 'data.links');
+
+    $order = PurchaseOrder::query()->with('lines')->findOrFail((string) $response->json('data.target_document_id'));
+    $lines = $order->lines->sortBy('line_number')->values();
+
+    expect($lines)->toHaveCount(2)
+        ->and((string) $lines[0]->quantity_ordered)->toBe('15.0000')
+        // Weighted average price: (10 * 40 + 5 * 50) / 15 = 43.3333
+        ->and((string) $lines[0]->unit_price)->toBe('43.3333')
+        ->and((string) $lines[0]->cost_center_id)->toBe($fx['costCenterId'])
+        ->and((string) $lines[0]->project_id)->toBe($fx['projectId'])
+        ->and((string) $order->cost_center_id)->toBe($fx['costCenterId'])
+        ->and((string) $order->project_id)->toBe($fx['projectId']);
+
+    $links = collect($response->json('data.links'));
+    expect($links->pluck('target_document_line_id')->unique()->count())->toBe(2)
+        ->and($links->where('purchase_requisition_line_id', $lineA)->first()['target_document_line_id'])
+        ->toBe($links->where('purchase_requisition_line_id', $lineB)->first()['target_document_line_id']);
+});
+
+test('without consolidation each requisition line stays a PO line and a mixed project leaves the PO header project empty', function (): void {
+    Mail::fake();
+    $fx = setupMod044Tenant(annualBudget: '200000.00');
+
+    [, $lineA] = mod044ApprovedRequisition($fx, 'Servo Motor 400W', 10, $fx['projectId']);
+    [, $lineB] = mod044ApprovedRequisition($fx, 'Servo Motor 400W', 5, null);
+
+    $response = $this->actingAs($fx['buyer'], 'sanctum')
+        ->withHeader('X-Tenant-Id', $fx['tenant']->id)
+        ->postJson('/api/v1/procurement/purchase-requisitions/convert', [
+            'target_type' => 'po',
+            'supplier_id' => $fx['supplier']->id,
+            'items' => [
+                ['requisition_line_id' => $lineA, 'quantity' => 10],
+                ['requisition_line_id' => $lineB, 'quantity' => 5],
+            ],
+        ])->assertCreated();
+
+    $order = PurchaseOrder::query()->with('lines')->findOrFail((string) $response->json('data.target_document_id'));
+    $lines = $order->lines->sortBy('line_number')->values();
+
+    expect($lines)->toHaveCount(2)
+        ->and((string) $lines[0]->project_id)->toBe($fx['projectId'])
+        ->and($lines[1]->project_id)->toBeNull()
+        ->and($order->project_id)->toBeNull()
+        ->and((string) $order->cost_center_id)->toBe($fx['costCenterId']);
+
+    // Consolidating keeps the allocations apart: different projects never merge.
+    [, $lineC] = mod044ApprovedRequisition($fx, 'Servo Motor 400W', 3, $fx['projectId']);
+    [, $lineD] = mod044ApprovedRequisition($fx, 'Servo Motor 400W', 4, null);
+
+    $merged = $this->actingAs($fx['buyer'], 'sanctum')
+        ->withHeader('X-Tenant-Id', $fx['tenant']->id)
+        ->postJson('/api/v1/procurement/purchase-requisitions/convert', [
+            'target_type' => 'po',
+            'supplier_id' => $fx['supplier']->id,
+            'consolidate_matching_items' => true,
+            'items' => [
+                ['requisition_line_id' => $lineC, 'quantity' => 3],
+                ['requisition_line_id' => $lineD, 'quantity' => 4],
+            ],
+        ])->assertCreated();
+
+    expect(PurchaseOrder::query()->with('lines')->findOrFail((string) $merged->json('data.target_document_id'))->lines)->toHaveCount(2);
+});
+
+test('conversion to an RFQ consolidates matching items into one RFQ line and links every requisition line to it', function (): void {
+    Mail::fake();
+    $fx = setupMod044Tenant(annualBudget: '200000.00');
+
+    [, $lineA] = mod044ApprovedRequisition($fx, 'Servo Motor 400W', 10, null);
+    [, $lineB] = mod044ApprovedRequisition($fx, 'Servo Motor 400W', 6, null);
+
+    $response = $this->actingAs($fx['buyer'], 'sanctum')
+        ->withHeader('X-Tenant-Id', $fx['tenant']->id)
+        ->postJson('/api/v1/procurement/purchase-requisitions/convert', [
+            'target_type' => 'rfq',
+            'supplier_ids' => [$fx['supplier']->id],
+            'consolidate_matching_items' => true,
+            'items' => [
+                ['requisition_line_id' => $lineA, 'quantity' => 10],
+                ['requisition_line_id' => $lineB, 'quantity' => 6],
+            ],
+        ])->assertCreated()->assertJsonCount(2, 'data.links');
+
+    $rfq = RequestForQuotation::query()->with('lines')->findOrFail((string) $response->json('data.target_document_id'));
+
+    expect($rfq->lines)->toHaveCount(1)
+        ->and((string) $rfq->lines->first()->quantity)->toBe('16.0000')
+        ->and(collect($response->json('data.links'))->pluck('target_document_line_id')->unique()->all())->toBe([(string) $rfq->lines->first()->id]);
 });

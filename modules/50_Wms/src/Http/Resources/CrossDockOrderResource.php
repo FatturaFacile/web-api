@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Wms\Http\Resources;
 
+use App\Support\Adr\AdrAssessment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Wms\Models\WmsCrossDockOrder;
@@ -37,6 +38,7 @@ final class CrossDockOrderResource extends JsonResource
             'warehouse' => $this->whenLoaded('warehouse', fn (): ?array => $this->warehouse !== null ? ['id' => $this->warehouse->id, 'code' => $this->warehouse->code, 'name' => $this->warehouse->name] : null),
             'lines' => CrossDockLineResource::collection($this->whenLoaded('lines')),
             'match_status' => $this->matchStatus(),
+            'adr' => [...AdrAssessment::fromStored($this->adr_assessment)->toArray(), 'checked_at' => $this->adr_checked_at?->toIso8601String()],
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

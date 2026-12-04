@@ -10,11 +10,14 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Procurement\Enums\PurchaseOrderDispatchChannel;
 use Modules\Procurement\Http\Controllers\Concerns\ProcurementControllerHelpers;
+use Modules\Procurement\Http\Requests\ApprovePurchaseOrderConfirmationRequest;
 use Modules\Procurement\Http\Requests\CreateDropshipmentRequest;
 use Modules\Procurement\Http\Requests\DispatchPurchaseOrderRequest;
 use Modules\Procurement\Http\Requests\IssueDropshipmentDdtRequest;
+use Modules\Procurement\Http\Requests\OverrideDropshipmentVatSchemeRequest;
 use Modules\Procurement\Http\Requests\PurchasePricingPreviewRequest;
 use Modules\Procurement\Http\Requests\RecordDropshipmentDeliveryRequest;
+use Modules\Procurement\Http\Requests\RejectPurchaseOrderConfirmationRequest;
 use Modules\Procurement\Http\Requests\StorePurchaseOrderConfirmationRequest;
 use Modules\Procurement\Http\Resources\PurchaseOrderConfirmationResource;
 use Modules\Procurement\Http\Resources\PurchaseOrderDispatchResource;
@@ -22,6 +25,7 @@ use Modules\Procurement\Http\Resources\PurchaseOrderDropshipResource;
 use Modules\Procurement\Http\Resources\PurchaseOrderReminderResource;
 use Modules\Procurement\Http\Resources\PurchaseOrderResource;
 use Modules\Procurement\Models\PurchaseOrder;
+use Modules\Procurement\Models\PurchaseOrderConfirmation;
 use Modules\Procurement\Models\PurchaseOrderDropship;
 use Modules\Procurement\Services\DropshipmentService;
 use Modules\Procurement\Services\OverdueOrderReminderService;
@@ -77,6 +81,27 @@ final class PurchaseOrderFulfilmentController extends Controller
         $this->authorize('view', $order);
 
         return PurchaseOrderConfirmationResource::collection($order->confirmations()->with('lines')->orderByDesc('created_at')->get());
+    }
+
+    #[OA\Post(path: '/api/v1/procurement/purchase-orders/{id}/confirmations/{confirmationId}/approve', operationId: 'procurementOrdersConfirmationsApprove', summary: 'Approve a supplier confirmation waiting for review', description: 'Applies the confirmed quantities and promised dates to the order and, with apply_price, the confirmed prices to its lines. Reserved to the confirmation reviewers.', tags: ['Procurement Fulfilment'], security: [['bearerAuth' => [], 'tenantHeader' => []]], responses: [new OA\Response(response: 200, description: 'Confirmation approved'), new OA\Response(response: 422, description: 'Confirmation not waiting for review')])]
+    public function approveConfirmation(string $id, string $confirmationId, ApprovePurchaseOrderConfirmationRequest $request, SupplierConfirmationService $service): JsonResponse
+    {
+        $order = PurchaseOrder::query()->findOrFail($id);
+        $this->authorize('reviewConfirmation', $order);
+        $confirmation = PurchaseOrderConfirmation::query()->where('purchase_order_id', $order->id)->findOrFail($confirmationId);
+        $validated = $request->validated();
+
+        return response()->json(new PurchaseOrderConfirmationResource($service->approve($confirmation, (bool) ($validated['apply_price'] ?? false), $validated['notes'] ?? null, $this->actorId($request))));
+    }
+
+    #[OA\Post(path: '/api/v1/procurement/purchase-orders/{id}/confirmations/{confirmationId}/reject', operationId: 'procurementOrdersConfirmationsReject', summary: 'Reject a supplier confirmation waiting for review', description: 'The order keeps its dates and prices; the reason is stored and the buyer of the order is notified. Reserved to the confirmation reviewers.', tags: ['Procurement Fulfilment'], security: [['bearerAuth' => [], 'tenantHeader' => []]], responses: [new OA\Response(response: 200, description: 'Confirmation rejected'), new OA\Response(response: 422, description: 'Reason missing or confirmation not waiting for review')])]
+    public function rejectConfirmation(string $id, string $confirmationId, RejectPurchaseOrderConfirmationRequest $request, SupplierConfirmationService $service): JsonResponse
+    {
+        $order = PurchaseOrder::query()->findOrFail($id);
+        $this->authorize('reviewConfirmation', $order);
+        $confirmation = PurchaseOrderConfirmation::query()->where('purchase_order_id', $order->id)->findOrFail($confirmationId);
+
+        return response()->json(new PurchaseOrderConfirmationResource($service->reject($confirmation, (string) $request->validated('reason'), $this->actorId($request))));
     }
 
     #[OA\Get(path: '/api/v1/procurement/purchase-orders/overdue', operationId: 'procurementOrdersOverdue', summary: 'Overdue purchase orders', description: 'Open orders past their promised (else requested) delivery date, with the days late, the late lines and whether the next reminder is due.', tags: ['Procurement Fulfilment'], security: [['bearerAuth' => [], 'tenantHeader' => []]], responses: [new OA\Response(response: 200, description: 'Overdue orders')])]
@@ -202,5 +227,24 @@ final class PurchaseOrderFulfilmentController extends Controller
         $this->authorize('dispatch', PurchaseOrder::query()->findOrFail($dropship->purchase_order_id));
 
         return response()->json(new PurchaseOrderDropshipResource($service->recordDelivery($dropship, $request->validated())));
+    }
+
+    #[OA\Post(path: '/api/v1/procurement/dropshipments/{id}/vat-scheme/recompute', operationId: 'procurementDropshipmentsVatSchemeRecompute', summary: 'Recompute the VAT scheme of a dropshipment', description: 'Determines the treatment again from the countries of buyer, supplier, customer and delivery and discards a manual override.', tags: ['Procurement Fulfilment'], security: [['bearerAuth' => [], 'tenantHeader' => []]], responses: [new OA\Response(response: 200, description: 'Dropshipment with the resolved VAT scheme'), new OA\Response(response: 403, description: 'Not allowed to change the VAT scheme')])]
+    public function recomputeVatScheme(string $id, DropshipmentService $service): JsonResponse
+    {
+        $dropship = PurchaseOrderDropship::query()->findOrFail($id);
+        $this->authorize('overrideVatScheme', PurchaseOrder::query()->findOrFail($dropship->purchase_order_id));
+
+        return response()->json(new PurchaseOrderDropshipResource($service->recomputeVatScheme($dropship)));
+    }
+
+    #[OA\Put(path: '/api/v1/procurement/dropshipments/{id}/vat-scheme', operationId: 'procurementDropshipmentsVatSchemeOverride', summary: 'Override the VAT scheme of a dropshipment', description: 'Forces the scheme chosen by accounting; the reverse charge flags, annotations and Intrastat obligation follow it. Not possible once the invoicing is authorised.', tags: ['Procurement Fulfilment'], security: [['bearerAuth' => [], 'tenantHeader' => []]], responses: [new OA\Response(response: 200, description: 'Dropshipment with the overridden VAT scheme'), new OA\Response(response: 403, description: 'Not allowed to change the VAT scheme'), new OA\Response(response: 422, description: 'Unknown scheme or invoicing already authorised')])]
+    public function overrideVatScheme(string $id, OverrideDropshipmentVatSchemeRequest $request, DropshipmentService $service): JsonResponse
+    {
+        $dropship = PurchaseOrderDropship::query()->findOrFail($id);
+        $this->authorize('overrideVatScheme', PurchaseOrder::query()->findOrFail($dropship->purchase_order_id));
+        $data = $request->validated();
+
+        return response()->json(new PurchaseOrderDropshipResource($service->overrideVatScheme($dropship, $data['vat_scheme'], $data['reason'], $this->actorId($request))));
     }
 }

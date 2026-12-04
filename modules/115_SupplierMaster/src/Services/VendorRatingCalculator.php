@@ -8,6 +8,7 @@ use Illuminate\Support\Carbon;
 use Modules\Procurement\Models\InvoiceMatchLine;
 use Modules\Procurement\Models\PurchaseReceiptLine;
 use Modules\Procurement\Models\Supplier;
+use Modules\Procurement\Services\SupplierNcrPenaltyService;
 use Modules\SupplierMaster\Models\RatingSettings;
 
 /**
@@ -32,6 +33,7 @@ final readonly class VendorRatingCalculator
     public function __construct(
         private CertificationService $certifications,
         private OnboardingService $onboardings,
+        private SupplierNcrPenaltyService $ncr,
     ) {}
 
     /**
@@ -43,6 +45,13 @@ final readonly class VendorRatingCalculator
         $from = $to->copy()->subMonths(max(1, $settings->evaluation_months))->startOfDay();
 
         [$otif, $quality, $receiptLines] = $this->deliveryComponents($supplier, $settings, $from, $to);
+        // Supplier-defect NCRs (Mod 066 / 047) take weighted points off the quality component; the points per severity are configurable.
+        $ncr = $this->ncr->penalty((string) $supplier->tenant_id, (string) $supplier->id, $from->toDateString(), $to->toDateString());
+
+        if ($ncr['count'] > 0) {
+            $quality = round(max(0.0, ($quality ?? 100.0) - $ncr['penalty']), 2);
+        }
+
         [$price, $matchLines] = $this->priceComponent($supplier, $from, $to);
         $compliance = $this->complianceComponent($supplier, $asOf);
 
@@ -63,7 +72,7 @@ final readonly class VendorRatingCalculator
             'components' => $components,
             'weights' => $weights,
             'score' => $weightSum === 0 ? null : round($weighted / $weightSum, 2),
-            'sample' => ['receipt_lines' => $receiptLines, 'invoice_match_lines' => $matchLines],
+            'sample' => ['receipt_lines' => $receiptLines, 'invoice_match_lines' => $matchLines, 'ncr_count' => $ncr['count']],
         ];
     }
 

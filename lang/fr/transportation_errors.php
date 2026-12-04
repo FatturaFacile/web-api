@@ -63,5 +63,15 @@ return [
         'credit_range' => 'Le montant crédité ne peut pas dépasser :limit.',
         'credit_only_when_credited' => 'Un montant crédité n\'est possible qu\'avec la résolution créditée.',
         'order_other_carrier' => 'L\'ordre de transport n\'appartient pas au transporteur de la facture.',
+        'purchase_order_unknown' => "La commande d'achat n'existe pas dans cette entreprise.",
+    ],
+    'zone' => [
+        'in_use' => 'La zone est encore utilisée par une tranche tarifaire : modifiez d\'abord la tranche.',
+        'global_readonly' => 'Une zone de référence globale ne peut pas être modifiée.',
+        'prefix_exists' => 'Le préfixe postal :prefix est déjà attribué à une zone de ce pays.',
+    ],
+    'surcharge' => [
+        'table_other_carrier' => 'Le tarif n\'appartient pas au transporteur du supplément.',
+        'percent_range' => 'Un supplément en pourcentage ne peut pas dépasser 100.',
     ],
 ];
