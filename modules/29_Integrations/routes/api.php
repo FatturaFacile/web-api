@@ -4,8 +4,17 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Integrations\Http\Controllers\ApiKeyController;
+use Modules\Integrations\Http\Controllers\OpenApiSpecController;
 use Modules\Integrations\Http\Controllers\PaymentLinkController;
 use Modules\Integrations\Http\Controllers\PaymentLinkWebhookController;
+
+// The OpenAPI 3.1 specification of the API, for the developer portal of the owners and admins of the tenant.
+Route::prefix('api/v1')
+    ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:integrations'])
+    ->group(function (): void {
+        Route::get('openapi.json', [OpenApiSpecController::class, 'json'])->name('integrations.openapi.json');
+        Route::get('openapi.yaml', [OpenApiSpecController::class, 'yaml'])->name('integrations.openapi.yaml');
+    });
 
 Route::prefix('api/v1/integrations')
     ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:integrations'])

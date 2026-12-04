@@ -20,6 +20,7 @@ final class IntegrationsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../../config/webhooks.php', 'webhooks');
+        $this->mergeConfigFrom(__DIR__.'/../../config/api_keys.php', 'api_keys');
 
     }
 
