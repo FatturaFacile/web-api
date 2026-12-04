@@ -87,7 +87,7 @@ const SCHEDULE_NON_CLEANUPS = [
     'practice:expire-fee-proposals', 'communication:due-campaigns', 'subscriptions:indexation',
     'exports:run-scheduled', 'business-intelligence:run-snapshots', 'marketplace:check-health', 'supplier-portal:alert-expiring-documents',
     'crm:process-automation', 'ebill:poll-pending-statuses', 'esm:loaners:scan-overdue', 'billing:process-recurring', 'audit:archive-worm', 'mfg:mes-shift-instances', 'projects:evm-snapshots',
-    'observability:probe-connectors', 'erepair:unclaimed-reminders',
+    'observability:probe-connectors', 'observability:evaluate-alerts', 'erepair:unclaimed-reminders',
     'budgeting:reconcile-commitments', 'marketing:run-journeys', 'gdo-trade-terms:accrue', 'franchise-network:maintenance', 'franchise-network:royalties', 'franchise-network:benchmark', 'distribution:drp-run',
     'passenger-transport:track-flights', 'returns:scan-overdue-replacements', 'surveys:process-dispatches', 'surveys:enqueue-semi-annual', 'foreign-vat:deadline-alerts', 'esterometro:check-deadlines',
     'vendor-rating:snapshot', 'cmms:evaluate-maintenance-plans', 'cmms:evaluate-spare-part-reorders', 'eam:evaluate-preventive-maintenance',
