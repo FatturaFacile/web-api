@@ -12,6 +12,7 @@ enum SignableType: string
     case Quote = 'quote';
     case PurchaseOrder = 'purchase_order';
     case EmploymentContract = 'employment_contract';
+    case ContractAgreement = 'contract_agreement';
     case Document = 'document';
     case Upload = 'upload';
 

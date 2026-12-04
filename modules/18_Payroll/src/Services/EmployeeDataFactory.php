@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Payroll\Services;
 
 use Modules\HumanResources\Models\Employee;
+use Modules\HumanResources\Models\EmploymentContract;
 use Modules\Payroll\Calculation\EmployeeData;
 use Modules\Payroll\Calculation\PayrollDates;
 use Modules\Payroll\Models\PayrollEmployeeProfile;
@@ -25,7 +26,7 @@ final class EmployeeDataFactory
             gender: $profile->gender ?? self::gender($employee->gender),
             baseAnnualSalary: (string) $employee->base_annual_salary,
             fteRatio: (string) $employee->fte_ratio,
-            salaryInstallmentsPerYear: $profile->salary_installments_per_year ?? 12,
+            salaryInstallmentsPerYear: $this->installments($employee, $profile),
             isFixedTermContract: $profile->is_fixed_term_contract ?? false,
             payType: $profile->pay_type ?? 'monthly',
             hourlyWage: (string) ($profile->hourly_wage ?? '0'),
@@ -59,5 +60,16 @@ final class EmployeeDataFactory
     private static function gender(?string $gender): ?string
     {
         return $gender === null || $gender === '' ? null : strtoupper($gender[0]);
+    }
+
+    /**
+     * The installments of the salary per year: the active employment contract decides when it departs from the usual 12,
+     * otherwise the payroll profile (itself 12 by default).
+     */
+    private function installments(Employee $employee, ?PayrollEmployeeProfile $profile): int
+    {
+        $contract = EmploymentContract::query()->where('employee_id', $employee->id)->where('is_active', true)->value('installments_per_year');
+
+        return $contract !== null && (int) $contract !== 12 ? (int) $contract : ($profile->salary_installments_per_year ?? 12);
     }
 }

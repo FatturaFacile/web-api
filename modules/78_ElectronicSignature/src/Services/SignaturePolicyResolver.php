@@ -51,10 +51,11 @@ final class SignaturePolicyResolver
             $rules[] = ['min_amount' => (string) $rule['min_amount'], 'level' => SignatureLevel::from((string) $rule['level'])];
         }
 
-        $templates = SignatureTemplate::query()->where('document_type', $documentType)->where('is_active', true)->whereNotNull('min_amount')->get();
+        $templates = SignatureTemplate::query()->where('document_type', $documentType)->where('is_active', true)->get();
 
         foreach ($templates as $template) {
-            $rules[] = ['min_amount' => (string) $template->min_amount, 'level' => $template->required_level];
+            // A template without a threshold applies from any amount.
+            $rules[] = ['min_amount' => (string) ($template->min_amount ?? '0'), 'level' => $template->required_level];
         }
 
         return $rules;

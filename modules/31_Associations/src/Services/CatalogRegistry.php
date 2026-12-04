@@ -144,7 +144,7 @@ final class CatalogRegistry
                 'code' => $code(), 'name' => $name,
                 'registry_type_id' => ['sometimes', 'nullable', 'uuid', TenantRules::exists('assoc_registry_types')],
                 'fee_plan_id' => ['sometimes', 'nullable', 'uuid', TenantRules::exists('assoc_fee_plans')],
-                'requires_board_decision' => $flag, 'is_active' => $flag, 'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
+                'requires_board_decision' => $flag, 'has_voting_rights' => $flag, 'is_active' => $flag, 'description' => ['sometimes', 'nullable', 'string', 'max:2000'],
             ],
             'fee-plans' => [
                 'code' => $code(), 'name' => $name, 'frequency' => ['required', Rule::enum(FeeFrequency::class)],

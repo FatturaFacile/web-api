@@ -31,7 +31,11 @@ final class TransmitInvoiceToEbillHandler
      */
     public function handle(TransmitInvoiceToEbillCommand $command): EbillTransmission
     {
-        $setting = $this->settings->current();
+        $setting = $this->settings->forIssuer($command->issuerId);
+
+        if ($command->issuerId !== null && $setting === null) {
+            throw new EbillException('issuer_not_found', 'The eBill issuer does not exist.', 404);
+        }
 
         if ($setting === null || ! $setting->isReadyToTransmit()) {
             throw new EbillException('ebill_disabled', 'Swiss eBill is not enabled for this company.', 422);
@@ -56,12 +60,14 @@ final class TransmitInvoiceToEbillHandler
         // The payload is built (and validated) before anything is stored: an incomplete invoice leaves no transmission behind.
         $payload = $this->builder->build($invoice, $setting, $key);
 
-        $transmission = DB::transaction(function () use ($command, $invoice, $payload, $key): EbillTransmission {
+        $issuerId = (string) $setting->getKey();
+        $transmission = DB::transaction(function () use ($command, $invoice, $payload, $key, $issuerId): EbillTransmission {
             $created = EbillTransmission::query()->create([
                 'tenant_id' => $invoice->tenant_id,
                 'invoice_id' => $invoice->id,
                 'contact_id' => $invoice->contact_id,
                 'supersedes_id' => $command->supersedesId,
+                'issuer_setting_id' => $issuerId,
                 'status' => EbillTransmissionStatus::Draft->value,
                 'channel_type' => $payload->channelType->value,
                 'idempotency_key' => $key,

@@ -30,6 +30,7 @@ class CustomsTaricCodeController extends Controller
             new OA\Parameter(name: 'search', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'level', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['HS6', 'CN8', 'TARIC10'])),
             new OA\Parameter(name: 'is_active', in: 'query', required: false, schema: new OA\Schema(type: 'boolean')),
+            new OA\Parameter(name: 'valid_on', in: 'query', required: false, description: 'Only codes in force on this date', schema: new OA\Schema(type: 'string', format: 'date')),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', minimum: 5, maximum: 100)),
         ],
         responses: [
@@ -50,6 +51,9 @@ class CustomsTaricCodeController extends Controller
         }
         if ($request->has('is_active')) {
             $query->where('is_active', $request->boolean('is_active'));
+        }
+        if (is_string($request->query('valid_on')) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $request->query('valid_on')) === 1) {
+            $query->validOn($request->query('valid_on'));
         }
 
         $records = $query->paginate($perPage);

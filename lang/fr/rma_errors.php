@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'transition' => 'Un retour ne peut pas passer de :from à :to.',
+    'create' => [
+        'customer_mismatch' => 'Le client n\'est pas le client de la vente d\'origine.',
+        'customer_unknown' => 'Le client n\'existe pas.',
+        'source_not_found' => 'Facture, commande ou ticket POS d\'origine introuvable.',
+        'line_not_of_source' => 'La ligne n\'appartient pas à la vente d\'origine.',
+        'quantity_positive' => 'La quantité doit être supérieure à zéro.',
+        'quantity_exceeds' => 'Seuls :available de ":line" peuvent encore être retournés.',
+        'window_expired' => 'Le délai de retour de :days jours est expiré.',
+        'override_not_allowed' => 'Vous n\'êtes pas autorisé à déroger au délai de retour.',
+        'warranty_expired' => 'La garantie de :months mois est expirée.',
+        'lot_unknown' => 'Le lot :lot est inconnu pour ce produit.',
+        'serial_unknown' => 'Le numéro de série :serial est inconnu pour ce produit.',
+        'serial_not_sold_to_customer' => 'Le numéro de série :serial n\'a pas été vendu à ce client avec ce document.',
+        'serial_already_returned' => 'Le numéro de série :serial fait déjà partie d\'un retour ouvert.',
+    ],
+    'approve' => [
+        'line_not_of_rma' => 'La ligne n\'appartient pas à ce retour.',
+        'quantity_exceeds' => 'La quantité approuvée de ":line" dépasse la quantité demandée.',
+        'nothing_approved' => 'Approuvez au moins une ligne ou refusez le retour.',
+    ],
+    'label' => [
+        'carrier_unsupported' => 'Le transporteur :carrier n\'est pas pris en charge.',
+        'not_approved' => 'L\'étiquette de retour ne peut être créée que pour un retour approuvé.',
+        'not_generated' => 'Aucune étiquette de retour n\'a encore été créée.',
+        'title' => 'Étiquette de retour prépayée',
+        'from' => 'De',
+        'to' => 'À',
+        'tracking' => 'Suivi',
+    ],
+    'inspect' => [
+        'line_not_of_rma' => 'La ligne n\'appartient pas à ce retour.',
+        'not_receivable' => 'Un retour au statut :status ne peut être ni reçu ni inspecté.',
+        'received_exceeds' => 'La quantité reçue de ":line" dépasse la quantité approuvée.',
+        'nothing_received' => 'Aucune marchandise reçue.',
+        'disposition_required' => 'Choisissez la destination pour ":line".',
+        'supplier_required' => 'Choisissez le fournisseur pour ":line".',
+    ],
+    'settle' => [
+        'not_inspected' => 'Seul un retour inspecté peut être réglé.',
+        'line_not_of_rma' => 'La ligne n\'appartient pas à ce retour.',
+        'resolution_required' => 'Choisissez la résolution financière pour ":line".',
+        'fee_invalid' => 'Les frais de restockage de ":line" doivent être compris entre 0 et 100 pour cent.',
+        'original_invoice_required' => 'Un avoir nécessite la facture d\'origine : créez le retour depuis la facture.',
+        'pos_sale_required' => 'Ticket POS d\'origine introuvable.',
+        'pos_document_missing' => 'Le ticket POS :receipt n\'a pas de document commercial à annuler.',
+        'pos_line_unmatched' => 'Une ligne retournée ne correspond à aucune ligne du ticket POS.',
+        'iban_required' => 'L\'IBAN du client est obligatoire pour le remboursement bancaire.',
+        'credit_note_note' => 'Avoir pour le retour :rma sur la facture :invoice.',
+        'replacement_note' => 'Remplacement gratuit pour le retour :rma.',
+        'store_credit_note' => 'Avoir magasin pour le retour :rma.',
+        'loyalty_note' => 'Points de fidélité annulés pour le retour :rma.',
+        'refund_reference' => 'Remboursement du retour :rma',
+    ],
+    'fiscal' => [
+        'art26_over_one_year' => 'Plus d\'un an s\'est écoulé depuis la facture :invoice du :date (:days jours) : selon l\'Art. 26 DPR 633/72 la TVA d\'un retour commercial n\'est plus récupérable, l\'avoir est émis hors variation de TVA (nature N2.2).',
+        'ch_mwst_notice' => 'La Gutschrift renvoie à la facture :invoice et réduit la contre-prestation soumise à la TVA (MWST).',
+    ],
+    'stock' => [
+        'restock' => 'Retour :number remis en stock vendable',
+        'quarantine' => 'Retour :number déplacé en quarantaine / réparation',
+        'scrap_in' => 'Retour :number reçu pour mise au rebut',
+        'scrap_out' => 'Retour :number mise au rebut',
+        'supplier' => 'Retour :number reçu pour renvoi au fournisseur',
+    ],
+    'photo' => ['not_found' => 'Photo introuvable.'],
+];

@@ -12,6 +12,7 @@ use App\Services\Crm\ContactHierarchyService;
 use App\Services\Crm\Fiscal\FiscalIdentifiers;
 use Closure;
 use Illuminate\Validation\Rule;
+use Modules\PublicAdministration\Rules\ValidPaCode;
 
 /**
  * Formal fiscal validation (Italy and Switzerland) and hierarchy / address rules shared by contact creation and
@@ -70,7 +71,11 @@ trait ValidatesContactFiscalData
             'uid_number' => ['nullable', 'string', 'max:20', new ValidFiscalIdentifier('ch_uid')],
             'eori_number' => ['nullable', 'string', 'max:17', new ValidFiscalIdentifier('eori')],
             'default_incoterm' => ['nullable', Rule::enum(Incoterm::class)],
-            'sdi_code' => ['nullable', 'string', 'size:7', new ValidFiscalIdentifier('sdi_code')],
+            // 7 characters for a private recipient, 6 (Codice Univoco Ufficio of IPA) for a public administration.
+            'sdi_code' => ['nullable', 'string', 'min:6', 'max:7', new ValidFiscalIdentifier('recipient_code')],
+            'is_public_administration' => ['nullable', 'boolean'],
+            'is_healthcare_entity' => ['nullable', 'boolean'],
+            'nso_endpoint_id' => ['nullable', 'string', 'max:60', new ValidPaCode('nso_endpoint')],
             'pec' => ['nullable', 'email'],
             'parent_id' => ['nullable', 'uuid', $this->parentRule($current)],
             'hierarchy_type' => ['nullable', 'string', Rule::in(['holding', 'subsidiary', 'branch'])],

@@ -71,7 +71,7 @@ final class InTransitService
                     continue;
                 }
 
-                $lineValue = Quantity::value($outstanding, (string) ($line->item?->current_moving_average_cost ?? 0));
+                $lineValue = Quantity::value($outstanding, (string) ($line->item->current_moving_average_cost ?? 0));
                 $units = Quantity::add($units, $outstanding);
                 $value = Quantity::add($value, $lineValue, 2);
 
@@ -97,6 +97,6 @@ final class InTransitService
             }
         }
 
-        return ['lines' => $lines, 'total_units' => $units, 'total_value' => Quantity::of($value, 2)];
+        return ['lines' => $lines, 'total_units' => Quantity::of($units, 4), 'total_value' => Quantity::of($value, 2)];
     }
 }

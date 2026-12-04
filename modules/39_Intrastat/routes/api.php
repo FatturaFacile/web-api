@@ -9,6 +9,7 @@ use Modules\Intrastat\Http\Controllers\DeclarationLineController;
 use Modules\Intrastat\Http\Controllers\ExportController;
 use Modules\Intrastat\Http\Controllers\PeriodicityController;
 use Modules\Intrastat\Http\Controllers\ProductProfileController;
+use Modules\Intrastat\Http\Controllers\TransmissionController;
 
 $uuid = '[0-9a-fA-F-]{36}';
 
@@ -25,6 +26,8 @@ Route::prefix('api/v1/intrastat')
         Route::delete('/declarations/{id}', [DeclarationController::class, 'destroy'])->name('declarations.destroy');
         Route::post('/declarations/{id}/validate', [DeclarationController::class, 'check'])->name('declarations.validate');
         Route::post('/declarations/{id}/submit', [DeclarationController::class, 'submit'])->name('declarations.submit');
+        Route::post('/declarations/{id}/transmit', [TransmissionController::class, 'transmit'])->name('declarations.transmit');
+        Route::get('/declarations/{id}/transmissions', [TransmissionController::class, 'index'])->name('declarations.transmissions');
 
         Route::post('/declarations/{id}/lines', [DeclarationLineController::class, 'store'])->name('lines.store');
         Route::put('/declarations/{id}/lines/{lineId}', [DeclarationLineController::class, 'update'])->name('lines.update');

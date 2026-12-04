@@ -35,7 +35,7 @@ class UpdateLocaleSettingsRequest extends FormRequest
             'number_format' => ['nullable', 'array'],
             // Rule::in, not "in:a,b": the comma is itself one of the separators
             'number_format.decimal_separator' => ['required_with:number_format', 'string', Rule::in(NumberFormat::DECIMAL_SEPARATORS)],
-            'number_format.thousands_separator' => ['present_with:number_format', 'nullable', 'string', Rule::in(NumberFormat::THOUSANDS_SEPARATORS)],
+            'number_format.thousands_separator' => [Rule::when(is_array($this->input('number_format')), ['present']), 'nullable', 'string', Rule::in(NumberFormat::THOUSANDS_SEPARATORS)],
             'date_format' => ['nullable', 'string', Rule::in(DateFormat::PATTERNS)],
         ];
     }

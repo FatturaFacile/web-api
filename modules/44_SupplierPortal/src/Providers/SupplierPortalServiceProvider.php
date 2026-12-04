@@ -9,11 +9,9 @@ use Illuminate\Support\ServiceProvider;
 use Modules\SupplierPortal\Console\AlertExpiringSupplierDocumentsCommand;
 use Modules\SupplierPortal\Models\BankChangeRequest;
 use Modules\SupplierPortal\Models\DocumentRequirement;
-use Modules\SupplierPortal\Models\PurchaseOrderAmendment;
 use Modules\SupplierPortal\Models\QualificationAssessment;
 use Modules\SupplierPortal\Models\QualificationCriterion;
 use Modules\SupplierPortal\Models\SupplierActivityLog;
-use Modules\SupplierPortal\Models\SupplierAsn;
 use Modules\SupplierPortal\Models\SupplierCheck;
 use Modules\SupplierPortal\Models\SupplierDocumentSubmission;
 use Modules\SupplierPortal\Models\SupplierMagicLink;
@@ -27,6 +25,13 @@ use Modules\SupplierPortal\Policies\SupplierPortalPolicy;
  */
 final class SupplierPortalServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        foreach ([QualificationServiceProvider::class, OrderCollaborationServiceProvider::class, VendorRatingServiceProvider::class, SelfBillingServiceProvider::class] as $provider) {
+            $this->app->register($provider);
+        }
+    }
+
     /**
      * Bootstrap the module.
      */
@@ -36,7 +41,7 @@ final class SupplierPortalServiceProvider extends ServiceProvider
             $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
         });
 
-        foreach ([SupplierOnboarding::class, DocumentRequirement::class, SupplierDocumentSubmission::class, QualificationCriterion::class, QualificationAssessment::class, SupplierCheck::class, SupplierRiskProfile::class, BankChangeRequest::class, SupplierMagicLink::class, PurchaseOrderAmendment::class, SupplierAsn::class, SupplierProfileChange::class, SupplierActivityLog::class] as $model) {
+        foreach ([SupplierOnboarding::class, DocumentRequirement::class, SupplierDocumentSubmission::class, QualificationCriterion::class, QualificationAssessment::class, SupplierCheck::class, SupplierRiskProfile::class, BankChangeRequest::class, SupplierMagicLink::class, SupplierProfileChange::class, SupplierActivityLog::class] as $model) {
             Gate::policy($model, SupplierPortalPolicy::class);
         }
 

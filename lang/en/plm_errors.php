@@ -35,4 +35,19 @@ return [
     'diff' => [
         'boms_required' => 'Select two valid revisions or BOMs to compare.',
     ],
+    'document' => [
+        'revision_item_mismatch' => 'The revision belongs to another item.',
+        'code_taken' => 'The document code :code is already used.',
+        'revision_locked' => 'The revision is released or obsolete: documents bound to it are frozen. Create a new revision through a change order.',
+        'in_review' => 'The document is in review: wait for the decision before adding a file.',
+        'approved_cannot_delete' => 'An approved document cannot be deleted: make it obsolete instead.',
+        'not_draft' => 'Only a draft document with at least one file can be submitted.',
+        'not_in_review' => 'The document is not in review.',
+        'not_approved' => 'Only an approved document can be made obsolete.',
+        'obsolete' => 'The document is obsolete and cannot be changed.',
+        'pending_approval' => 'These documents of the revision are not approved yet: :codes.',
+        'checksum_mismatch' => 'The stored file does not match its checksum: it may have been altered.',
+        'extension_not_allowed' => 'The file type ".:extension" is not allowed.',
+        'identical_file' => 'The file is identical to the current version.',
+    ],
 ];

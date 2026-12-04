@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\SwissEbill\Http\Controllers\EbillIssuerController;
 use Modules\SwissEbill\Http\Controllers\EbillSettingsController;
 use Modules\SwissEbill\Http\Controllers\EbillTransmissionController;
 use Modules\SwissEbill\Http\Controllers\EbillWebhookController;
@@ -20,6 +21,15 @@ Route::prefix('api/v1/swiss-ebill')
         Route::put('settings', [EbillSettingsController::class, 'update'])->name('swiss-ebill.settings.update');
         Route::post('settings/test-connection', [EbillSettingsController::class, 'testConnection'])->name('swiss-ebill.settings.test-connection');
         Route::post('settings/rotate-webhook-secret', [EbillSettingsController::class, 'rotateWebhookSecret'])->name('swiss-ebill.settings.rotate-webhook-secret');
+
+        Route::get('issuers', [EbillIssuerController::class, 'index'])->name('swiss-ebill.issuers.index');
+        Route::post('issuers', [EbillIssuerController::class, 'store'])->name('swiss-ebill.issuers.store');
+        Route::get('issuers/{id}', [EbillIssuerController::class, 'show'])->whereUuid('id')->name('swiss-ebill.issuers.show');
+        Route::put('issuers/{id}', [EbillIssuerController::class, 'update'])->whereUuid('id')->name('swiss-ebill.issuers.update');
+        Route::delete('issuers/{id}', [EbillIssuerController::class, 'destroy'])->whereUuid('id')->name('swiss-ebill.issuers.destroy');
+        Route::post('issuers/{id}/make-default', [EbillIssuerController::class, 'makeDefault'])->whereUuid('id')->name('swiss-ebill.issuers.make-default');
+        Route::post('issuers/{id}/test-connection', [EbillIssuerController::class, 'testConnection'])->whereUuid('id')->name('swiss-ebill.issuers.test-connection');
+        Route::post('issuers/{id}/rotate-webhook-secret', [EbillIssuerController::class, 'rotateWebhookSecret'])->whereUuid('id')->name('swiss-ebill.issuers.rotate-webhook-secret');
 
         Route::post('participants/lookup', [ParticipantController::class, 'lookup'])->name('swiss-ebill.participants.lookup');
         Route::post('customers/ebill/bulk-verify', [ParticipantController::class, 'bulkVerify'])->name('swiss-ebill.customers.bulk-verify');

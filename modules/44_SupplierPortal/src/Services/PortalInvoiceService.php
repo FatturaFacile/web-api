@@ -12,7 +12,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Modules\Procurement\Models\PurchaseOrder;
 use Modules\Procurement\Models\Supplier;
-use Modules\SupplierPortal\Models\SupplierAsn;
+use Modules\SupplierPortal\Models\Asn;
 use Modules\SupplierPortal\Models\SupplierInvoiceSubmission;
 use Modules\SupplierPortal\Models\SupplierPortalAttachment;
 
@@ -39,7 +39,7 @@ final readonly class PortalInvoiceService
             throw new BusinessRuleException('The purchase order does not belong to the supplier.');
         }
 
-        if (($data['asn_id'] ?? null) !== null && ! SupplierAsn::query()->where('supplier_id', $supplier->id)->whereKey($data['asn_id'])->exists()) {
+        if (($data['asn_id'] ?? null) !== null && ! Asn::query()->where('supplier_id', $supplier->id)->whereKey($data['asn_id'])->exists()) {
             throw new BusinessRuleException('The shipment notice does not belong to the supplier.');
         }
 

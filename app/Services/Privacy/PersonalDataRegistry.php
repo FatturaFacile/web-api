@@ -14,6 +14,7 @@ use App\Models\Contact;
 use App\Models\ContactAddress;
 use App\Models\ContactPerson;
 use App\Models\DeliveryNote;
+use App\Models\EmailBlacklist;
 use App\Models\EmployeeProfile;
 use App\Models\Invoice;
 use App\Models\InvoiceQrBillData;
@@ -24,8 +25,11 @@ use App\Models\Privacy\PrivacySubjectRequestDsar;
 use App\Models\PurchaseOrder;
 use App\Models\QuoteSignatureRequest;
 use App\Models\SalesOrder;
+use App\Models\ScheduledReportAuditLog;
+use App\Models\ScheduledReportDelivery;
 use App\Models\ServiceReport;
 use App\Models\ServiceReportSignature;
+use App\Models\TrustedDevice;
 use App\Models\User;
 use App\Models\VatValidationLog;
 use App\Models\Vehicle;
@@ -33,10 +37,16 @@ use App\Models\WorkOrder;
 use InvalidArgumentException;
 use Modules\AccountsPayable\Models\ApOpenItem;
 use Modules\AccountsPayable\Models\ApPaymentRunTransfer;
+use Modules\AdventureParks\Models\SafetyWaiver;
+use Modules\AdventureParks\Models\Ticket;
+use Modules\AdventureParks\Models\TicketParticipant;
+use Modules\AgentCommissions\Models\AgentProfile;
 use Modules\Associations\Models\Donor;
 use Modules\Associations\Models\Member;
 use Modules\Associations\Models\PrivacySubject;
 use Modules\Associations\Models\Sponsor;
+use Modules\CertifiedMailNlpGateway\Models\CertifiedMailAccount;
+use Modules\CertifiedMailNlpGateway\Models\CertifiedMessage;
 use Modules\Childcare\Models\Child;
 use Modules\Childcare\Models\ReferencePerson;
 use Modules\Communication\Models\CampaignRecipient;
@@ -44,14 +54,30 @@ use Modules\Communication\Models\CommunicationConversation;
 use Modules\Communication\Models\ConversationMessage;
 use Modules\Contracts\Models\ContractParty;
 use Modules\Contracts\Models\ContractSigner;
+use Modules\ConversationalPortalAiBot\Models\ChatbotMessage;
+use Modules\ConversationalPortalAiBot\Models\CustomerChatSession;
+use Modules\CorporateConventions\Models\ConventionBeneficiaryEnrollment;
+use Modules\CorporateConventions\Models\ConventionOtpChallenge;
+use Modules\CorporateConventions\Models\CorporatePartnerConvention;
 use Modules\CRM\Models\Consent;
 use Modules\CRM\Models\Lead;
 use Modules\CRM\Models\Partner;
 use Modules\DocumentTrust\Models\PreservationAccessLog;
+use Modules\ElectronicSignature\Models\SignatureAuditLog;
+use Modules\ElectronicSignature\Models\SignatureRecipient;
+use Modules\ElectronicsRepair\Models\BuybackRecord;
+use Modules\ElectronicsRepair\Models\DealerAccount;
+use Modules\ElectronicsRepair\Models\RepairTicket;
+use Modules\Esterometro\Models\SelfInvoice;
 use Modules\Events\Models\EventRegistration;
+use Modules\ExpenseManagement\Models\MileageClaim;
+use Modules\FiduciaryPortal\Models\FiduciaryAuditLog;
 use Modules\Fleet\Models\FleetVehicle;
 use Modules\Fleet\Models\FleetVehicleAssignment;
+use Modules\ForeignVatRefund\Models\FiscalRepresentativeMandate;
 use Modules\GeneralLedger\Models\Us1099Recipient;
+use Modules\GreenCare\Models\GreenSpaceSite;
+use Modules\GreenCare\Models\SeasonalMaintenanceContract;
 use Modules\HealthExpenses\Models\HealthExpense;
 use Modules\Hospitality\Models\Reservation;
 use Modules\Hospitality\Models\Stay;
@@ -68,30 +94,48 @@ use Modules\Invoicing\Models\SalesDeliveryNote;
 use Modules\Invoicing\Models\SalesInvoice;
 use Modules\Invoicing\Models\SalesRepresentative;
 use Modules\ItalianVat\Models\CuCertification;
+use Modules\MarketingAutomation\Models\ConsentEvent;
+use Modules\MarketingAutomation\Models\Suppression;
+use Modules\NotaryVertical\Models\DossierParty;
+use Modules\NotaryVertical\Models\EscrowDeposit;
+use Modules\NutritionPractice\Models\NutritionRecord;
+use Modules\OliveMillAndGrainMill\Models\OliveDelivery;
+use Modules\PassengerTransport\Models\PassengerBooking;
 use Modules\Payroll\Models\PayrollEmployeeChild;
 use Modules\Payroll\Models\PayrollEmployeeProfile;
 use Modules\Payroll\Models\Payslip;
+use Modules\PoolWellness\Models\Installation;
 use Modules\Procurement\Models\PurchaseOrderDropship;
 use Modules\Procurement\Models\Supplier;
 use Modules\Procurement\Models\SupplierContact;
 use Modules\Procurement\Models\SupplierQuote;
+use Modules\SalesBoundedContext\Models\SbcCorporateWelfareConvention;
+use Modules\SalesBoundedContext\Models\SbcCustomerDossier;
+use Modules\SalesBoundedContext\Models\SbcOmnichannelLead;
 use Modules\ServiceManagement\Models\CSATSurvey;
 use Modules\ServiceManagement\Models\SerializedEquipmentPassport;
 use Modules\ServiceManagement\Models\ServiceContract;
 use Modules\ServiceManagement\Models\ServiceTechnician;
 use Modules\ServiceManagement\Models\SupportMailboxMessage;
 use Modules\ServiceManagement\Models\TicketMessage;
+use Modules\SkiOutdoorSchool\Models\CourseEnrollment;
+use Modules\SkiOutdoorSchool\Models\Instructor;
+use Modules\SkiOutdoorSchool\Models\SkiLesson;
 use Modules\SupplierPortal\Models\BankChangeRequest;
 use Modules\SupplierPortal\Models\SupplierOnboarding;
 use Modules\TalentLearning\Models\EngagementAnswer;
 use Modules\TalentLearning\Models\EngagementResponse;
+use Modules\Treasury\Models\F24Delegation;
 use Modules\Treasury\Models\OpenBankingConsent;
 use Modules\Treasury\Models\OpenBankingPayment;
 use Modules\Treasury\Models\PagoPaPaymentNotice;
 use Modules\Treasury\Models\PaymentApproval;
 use Modules\Treasury\Models\PaymentLine;
 use Modules\Treasury\Models\RibaReceipt;
+use Modules\VanSalesAndFieldForce\Models\VanWarehouse;
 use Modules\Visitors\Models\Visitor;
+use Modules\WithholdingRecipients\Models\AgentReducedWithholdingCert;
+use Modules\WithholdingRecipients\Models\RecipientProfile;
 use Modules\Workflow\Models\ApprovalDecision;
 use Modules\Workflow\Models\WorkflowAuditEntry;
 use Modules\Workshop\Models\VehicleStockUnit;
@@ -207,6 +251,8 @@ final class PersonalDataRegistry
             'hr_employee_documents' => $link('employee', 'employee_id', $employment, $hr),
             'fleet_fuel_entries' => $link('employee', 'employee_id', $operational, 'Fuel and charging entry of a company vehicle: no personal data beyond the link to the driver.'),
             'fleet_incidents' => $link('employee', 'employee_id', $employment, 'Fine, accident or damage attributed to the driver: kept while the employer may need it for the recovery of the amount, to be confirmed.'),
+            'fleet_pool_bookings' => $link('employee', 'employee_id', $operational, 'Booking of a pool vehicle by an employee: no personal data beyond the link to the driver.'),
+            'fleet_fringe_benefit_results' => $link('employee', 'employee_id', $fiscal, 'Fringe benefit of a company vehicle handed to payroll: payroll voucher.'),
             'hr_attendance_records' => $link('employee', 'employee_id', $employment, 'Working time record: 5 years (ArG art. 46, ArGV 1 art. 73), to be confirmed.'),
             'payroll_salary_certificates' => $link('employee', 'employee_id', $fiscal, 'Salary certificate: payroll voucher, 10 years (CO art. 958f), to be confirmed.'),
             'payroll_inputs' => $link('employee', 'employee_id', $fiscal, 'Payroll input: payroll voucher.'),
@@ -249,6 +295,14 @@ final class PersonalDataRegistry
             'fpa_documents' => 'Electronic invoice envelopes: the recipient PEC is a business mailbox of the customer company, personal data of the parties stays in the contacts and the invoice.',
             'it_f24_payments' => 'F24 payments of the company: the tax code column is the tribute code (codice tributo, e.g. 1040), not the fiscal code of a person.',
             'sdi_configurations' => 'Transmission settings of the company (its own fiscal code and PEC), not data of data subjects.',
+            'tenant_report_settings' => 'Sender e-mail of the reports of the company, not data of data subjects.',
+            'statement_csv_profiles' => 'Import profiles of the company bank statements (its own IBAN), not data of data subjects.',
+            'f24_delegation_lines' => 'The tax code column is the tribute code (codice tributo), not the fiscal code of a person.',
+            'ma_campaigns' => 'Campaign settings of the company (its own sender e-mail and postal address), not data of data subjects.',
+            'dc_enforcement_offices' => 'Contact data of public enforcement offices (institutions), not data subjects.',
+            'frn_stores' => 'Business premises of the franchise stores, not data of data subjects.',
+            'equine_medication_administrations' => 'Veterinary record of an animal: passport_endorsed is a flag, the animal is not a data subject.',
+            'equine_patient_dossiers' => 'Animal patient dossier (birth date and passport of the animal), not data of data subjects.',
         ];
     }
 
@@ -355,7 +409,52 @@ final class PersonalDataRegistry
             new PersonalDataEntry('contract_signers', [ContractSigner::class], 'Signers of contracts', 'contact', ['email'], $fiscal, 'Contract record kept for the limitation period.'),
             new PersonalDataEntry('hosp_stays', [Stay::class], 'Hospitality stays', 'contact', ['guest_email'], $erasable, $operationalNote, [], 'created_at'),
             new PersonalDataEntry('evt_registrations', [EventRegistration::class], 'Event registrations', 'contact', ['attendee_email'], $erasable, $operationalNote, ['contact' => 'contact_id'], 'created_at'),
-            new PersonalDataEntry('users', [User::class], 'User accounts', 'identity', ['name', 'first_name', 'last_name', 'email', 'phone'], $erasable, 'Membership removed per company; the global profile is anonymised only without other memberships and without employment records. Audit trails keep the user id only.', ['user' => 'id'], null, false, ['column' => 'id', 'table' => 'tenant_user', 'parentColumn' => 'user_id']),
+            new PersonalDataEntry('users', [User::class], 'User accounts', 'identity', ['name', 'first_name', 'last_name', 'email', 'phone', 'two_factor_sms_phone'], $erasable, 'Membership removed per company; the global profile is anonymised only without other memberships and without employment records. Audit trails keep the user id only.', ['user' => 'id'], null, false, ['column' => 'id', 'table' => 'tenant_user', 'parentColumn' => 'user_id']),
+            new PersonalDataEntry('email_blacklist', [EmailBlacklist::class], 'E-mail blacklist', 'contact', ['email'], $erasable, $operationalNote),
+            new PersonalDataEntry('scheduled_report_audit_logs', [ScheduledReportAuditLog::class], 'Audit trail of scheduled reports', 'technical', ['recipient_email', 'ip_address'], $evidence, $evidenceNote),
+            new PersonalDataEntry('scheduled_report_deliveries', [ScheduledReportDelivery::class], 'Deliveries of scheduled reports', 'contact', ['recipient_email'], $erasable, $operationalNote),
+            new PersonalDataEntry('trusted_devices', [TrustedDevice::class], 'Trusted devices of second-factor sign-in', 'technical', ['ip_address'], $erasable, $operationalNote, ['user' => 'user_id'], null, false, ['column' => 'user_id', 'table' => 'tenant_user', 'parentColumn' => 'user_id']),
+            new PersonalDataEntry('f24_delegations', [F24Delegation::class], 'F24 delegations', 'identity', ['taxpayer_fiscal_code', 'taxpayer_first_name', 'taxpayer_birth_date', 'taxpayer_birth_place', 'taxpayer_gender'], $fiscal, $commercialNote),
+            new PersonalDataEntry('agc_agent_profiles', [AgentProfile::class], 'Agent profiles (commissions)', 'identity', ['tax_code'], $fiscal, $commercialNote),
+            new PersonalDataEntry('ma_consent_events', [ConsentEvent::class], 'Marketing consent events', 'technical', ['ip_address'], $evidence, $evidenceNote),
+            new PersonalDataEntry('ma_suppressions', [Suppression::class], 'Marketing suppression list', 'contact', ['address'], $evidence, $evidenceNote),
+            new PersonalDataEntry('signature_audit_logs', [SignatureAuditLog::class], 'Audit trail of electronic signatures', 'technical', ['ip_address'], $evidence, $evidenceNote),
+            new PersonalDataEntry('signature_recipients', [SignatureRecipient::class], 'Recipients of signature requests', 'identity', ['full_name', 'email', 'phone'], $evidence, $evidenceNote),
+            new PersonalDataEntry('exm_mileage_claims', [MileageClaim::class], 'Mileage claims', 'location', ['origin_address', 'destination_address'], $fiscal, $commercialNote),
+            new PersonalDataEntry('ptr_fleet_vehicles', [\Modules\PassengerTransport\Models\FleetVehicle::class], 'Passenger transport fleet vehicles', 'identity', ['license_plate'], $erasable, $operationalNote),
+            new PersonalDataEntry('ptr_bookings', [PassengerBooking::class], 'Passenger transport bookings', 'contact', ['lead_passenger_phone', 'pickup_address', 'dropoff_address'], $fiscal, $commercialNote),
+            new PersonalDataEntry('sales_convention_enrollments', [ConventionBeneficiaryEnrollment::class], 'Corporate convention enrolments', 'identity', ['full_name', 'verified_email'], $erasable, $operationalNote),
+            new PersonalDataEntry('sales_convention_otp_challenges', [ConventionOtpChallenge::class], 'One-time code challenges of corporate conventions', 'technical', ['email'], $erasable, $operationalNote),
+            new PersonalDataEntry('sales_partner_conventions', [CorporatePartnerConvention::class], 'Corporate partner conventions', 'contact', ['hr_contact_email', 'hr_contact_phone', 'allowed_email_domains'], $erasable, $operationalNote),
+            new PersonalDataEntry('van_warehouses', [VanWarehouse::class], 'Van warehouses', 'identity', ['license_plate', 'printer_mac_address'], $erasable, $operationalNote),
+            new PersonalDataEntry('sbc_corporate_welfare_conventions', [SbcCorporateWelfareConvention::class], 'Corporate welfare conventions', 'contact', ['corporate_email_domain', 'employee_email'], $erasable, $operationalNote),
+            new PersonalDataEntry('sbc_customer_dossiers', [SbcCustomerDossier::class], 'Customer dossiers', 'identity', ['fiscal_code', 'pec_email', 'qr_iban'], $fiscal, $commercialNote),
+            new PersonalDataEntry('sbc_omnichannel_leads', [SbcOmnichannelLead::class], 'Omnichannel leads', 'contact', ['full_name', 'email', 'phone'], $erasable, $operationalNote),
+            new PersonalDataEntry('fiduciary_audit_logs', [FiduciaryAuditLog::class], 'Audit trail of the fiduciary portal', 'technical', ['ip_address'], $evidence, $evidenceNote),
+            new PersonalDataEntry('fiscal_representative_mandates', [FiscalRepresentativeMandate::class], 'Fiscal representative mandates', 'contact', ['address', 'email', 'phone'], $fiscal, $commercialNote),
+            new PersonalDataEntry('self_invoices', [SelfInvoice::class], 'Self-invoices (Esterometro)', 'identity', ['supplier_fiscal_code', 'supplier_address'], $fiscal, $commercialNote),
+            new PersonalDataEntry('green_space_sites', [GreenSpaceSite::class], 'Green space sites', 'location', ['address'], $erasable, $operationalNote),
+            new PersonalDataEntry('seasonal_maintenance_contracts', [SeasonalMaintenanceContract::class], 'Seasonal maintenance contracts', 'identity', ['condominium_fiscal_code'], $fiscal, $commercialNote),
+            new PersonalDataEntry('fiscal_agent_reduced_withholding_certs', [AgentReducedWithholdingCert::class], 'Reduced withholding certificates of agents', 'identity', ['pec_archive_reference'], $fiscal, $commercialNote),
+            new PersonalDataEntry('fiscal_recipient_profiles', [RecipientProfile::class], 'Withholding recipient profiles', 'identity', ['tax_code', 'birth_date'], $fiscal, $commercialNote),
+            new PersonalDataEntry('adv_safety_waivers', [SafetyWaiver::class], 'Safety waivers of adventure parks', 'identity', ['signer_full_name', 'signer_fiscal_code', 'signer_phone', 'signer_email', 'signer_birth_date', 'ip_address'], $evidence, $evidenceNote),
+            new PersonalDataEntry('adv_tickets', [Ticket::class], 'Adventure park tickets', 'contact', ['contact_email', 'contact_phone'], $fiscal, $commercialNote),
+            new PersonalDataEntry('adv_ticket_participants', [TicketParticipant::class], 'Adventure park ticket participants', 'identity', ['full_name', 'birth_date', 'fiscal_code', 'phone', 'email'], $erasable, $operationalNote),
+            new PersonalDataEntry('mill_deliveries', [OliveDelivery::class], 'Olive mill deliveries', 'contact', ['sms_recipient_phone'], $fiscal, $commercialNote),
+            new PersonalDataEntry('group_course_enrollments', [CourseEnrollment::class], 'Group course enrolments', 'identity', ['birth_date', 'guardian_email', 'emergency_contact_name', 'emergency_contact_phone'], $erasable, $operationalNote),
+            new PersonalDataEntry('ski_instructors', [Instructor::class], 'Ski instructors', 'identity', ['first_name', 'last_name', 'email', 'phone'], $erasable, $operationalNote),
+            new PersonalDataEntry('ski_lessons', [SkiLesson::class], 'Ski lessons', 'contact', ['customer_email', 'customer_phone'], $erasable, $operationalNote),
+            new PersonalDataEntry('erepair_buyback_records', [BuybackRecord::class], 'Device buyback records', 'identity', ['seller_tax_code', 'seller_address'], $fiscal, $commercialNote),
+            new PersonalDataEntry('erepair_b2b_dealer_accounts', [DealerAccount::class], 'Repair dealer accounts', 'contact', ['email', 'phone'], $erasable, $operationalNote),
+            new PersonalDataEntry('erepair_tickets', [RepairTicket::class], 'Repair tickets', 'contact', ['customer_phone', 'customer_email'], $erasable, $operationalNote),
+            new PersonalDataEntry('notary_dossier_parties', [DossierParty::class], 'Parties of notarial dossiers', 'identity', ['fiscal_code'], $evidence, $evidenceNote),
+            new PersonalDataEntry('notary_escrow_deposits', [EscrowDeposit::class], 'Notarial escrow deposits', 'financial', ['beneficiary_iban'], $fiscal, $commercialNote),
+            new PersonalDataEntry('pool_installations', [Installation::class], 'Pool installations', 'location', ['address_line'], $erasable, $operationalNote),
+            new PersonalDataEntry('nutrition_records', [NutritionRecord::class], 'Nutrition practice records', 'identity', ['birth_date'], $erasable, $operationalNote),
+            new PersonalDataEntry('certified_mail_accounts', [CertifiedMailAccount::class], 'Certified mailboxes (PEC, IncaMail, PrivaSphere)', 'contact', ['address'], $erasable, $operationalNote),
+            new PersonalDataEntry('chatbot_sessions', [CustomerChatSession::class], 'Portal chatbot sessions (account and external chat identity)', 'contact', ['external_identity'], $erasable, $operationalNote),
+            new PersonalDataEntry('chatbot_messages', [ChatbotMessage::class], 'Portal chatbot messages', 'contact', ['content', 'sanitized_content'], $erasable, $operationalNote),
+            new PersonalDataEntry('certified_messages', [CertifiedMessage::class], 'Certified messages and legal acts', 'contact', ['from_address'], $evidence, $evidenceNote),
         ];
 
         $entries = [];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\PoolWellness\Application\Services;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 /**
  * Document numbers of the vertical, sequential per company and year: PWC-2027-0001 (contracts), PWV-2027-000001 (visits). The unique index on
@@ -19,7 +20,7 @@ final class NumberGenerator
     public function next(string $model, string $prefix, int $year, int $width, int $count = 1): array
     {
         $stem = $prefix.'-'.$year.'-';
-        $last = $model::query()->withTrashed()->where('number', 'like', $stem.'%')->max('number');
+        $last = $model::query()->withoutGlobalScope(SoftDeletingScope::class)->where('number', 'like', $stem.'%')->max('number');
         $sequence = is_string($last) ? (int) substr($last, strlen($stem)) : 0;
         $numbers = [];
 

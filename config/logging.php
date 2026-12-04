@@ -88,6 +88,17 @@ return [
             'tap' => [JsonLogTap::class],
         ],
 
+        // Same JSON lines in a daily file (storage/logs/observability-YYYY-MM-DD.log): the source of the log explorer of the admin console.
+        // Add it to LOG_STACK (e.g. LOG_STACK=single,observability_file) to make the explorer searchable.
+        'observability_file' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/observability.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => (int) env('LOG_DAILY_DAYS', 7),
+            'replace_placeholders' => true,
+            'tap' => [JsonLogTap::class],
+        ],
+
         'monthly' => [
             'driver' => 'monthly',
             'path' => storage_path('logs/laravel.log'),

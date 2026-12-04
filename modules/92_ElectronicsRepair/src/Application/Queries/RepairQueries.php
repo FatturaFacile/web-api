@@ -32,7 +32,7 @@ final class RepairQueries
 {
     /**
      * @param  Filters  $filters  status, search, dealer_id, express
-     * @return LengthAwarePaginator<int, Model>
+     * @return LengthAwarePaginator<int, RepairTicket>
      */
     public function tickets(array $filters, int $perPage): LengthAwarePaginator
     {
@@ -103,7 +103,7 @@ final class RepairQueries
 
     /**
      * @param  Filters  $filters  device_model, quality_tier, search, low_stock
-     * @return LengthAwarePaginator<int, Model>
+     * @return LengthAwarePaginator<int, PartVariant>
      */
     public function variants(array $filters, int $perPage): LengthAwarePaginator
     {
@@ -118,7 +118,7 @@ final class RepairQueries
 
     /**
      * @param  Filters  $filters  status
-     * @return LengthAwarePaginator<int, Model>
+     * @return LengthAwarePaginator<int, RmaClaim>
      */
     public function claims(array $filters, int $perPage): LengthAwarePaginator
     {
@@ -137,7 +137,7 @@ final class RepairQueries
 
     /**
      * @param  Filters  $filters  search, is_active
-     * @return LengthAwarePaginator<int, Model>
+     * @return LengthAwarePaginator<int, DealerAccount>
      */
     public function dealers(array $filters, int $perPage): LengthAwarePaginator
     {
@@ -149,7 +149,7 @@ final class RepairQueries
 
     /**
      * @param  Filters  $filters  dealer_id, status
-     * @return LengthAwarePaginator<int, Model>
+     * @return LengthAwarePaginator<int, DealerOrder>
      */
     public function dealerOrders(array $filters, int $perPage): LengthAwarePaginator
     {
@@ -161,7 +161,7 @@ final class RepairQueries
 
     /**
      * @param  Filters  $filters  search
-     * @return LengthAwarePaginator<int, Model>
+     * @return LengthAwarePaginator<int, BuybackRecord>
      */
     public function buybacks(array $filters, int $perPage): LengthAwarePaginator
     {
@@ -191,9 +191,11 @@ final class RepairQueries
     }
 
     /**
+     * @template TModel of Model
+     *
      * @param  list<string>  $columns
-     * @param  Builder<Model>  $query
-     * @return Builder<Model>
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
     private function like(Builder $query, array $columns, string $term): Builder
     {

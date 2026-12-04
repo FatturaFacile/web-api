@@ -80,7 +80,9 @@ final class ExternalActionTokenService implements ExternalActionTokenServiceInte
      */
     public function peek(string $rawToken, ?User $signedIn = null, ?string $actionType = null): ApprovalToken
     {
-        $token = ApprovalToken::query()->where('token_hash', hash('sha256', $rawToken))->first();
+        // The token in the link is the credential and selects the tenant: the link is opened before any tenant is active, and a user
+        // of another tenant must be refused as the wrong user (403) rather than see the token as unknown
+        $token = ApprovalToken::withoutGlobalScopes()->where('token_hash', hash('sha256', $rawToken))->first();
 
         if ($token === null) {
             throw ApprovalTokenException::invalid();
@@ -101,7 +103,7 @@ final class ExternalActionTokenService implements ExternalActionTokenServiceInte
         $tokenHash = hash('sha256', $rawToken);
 
         return DB::transaction(function () use ($tokenHash, $actionType, $signedIn, $password, $otp): ApprovalToken {
-            $token = ApprovalToken::where('token_hash', $tokenHash)->lockForUpdate()->first();
+            $token = ApprovalToken::withoutGlobalScopes()->where('token_hash', $tokenHash)->lockForUpdate()->first();
 
             if ($token === null) {
                 throw ApprovalTokenException::invalid();

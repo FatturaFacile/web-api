@@ -12,6 +12,8 @@ final class RequestProfile
 {
     public ?string $traceId = null;
 
+    public ?string $correlationId = null;
+
     public ?string $originType = null;
 
     public ?string $origin = null;

@@ -12,14 +12,23 @@ use App\Services\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
+use Modules\CustomFields\Http\Requests\Concerns\ValidatesCustomFields;
+use Modules\PublicAdministration\Http\Requests\Concerns\ValidatesPublicAdministrationFields;
 
 class StoreInvoiceRequest extends FormRequest
 {
-    use ValidatesCompetenceDates, ValidatesItalianFiscalFields;
+    use ValidatesCompetenceDates, ValidatesItalianFiscalFields, ValidatesPublicAdministrationFields;
+    use ValidatesCustomFields;
 
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->normalizePublicAdministrationInput();
     }
 
     /**
@@ -30,6 +39,7 @@ class StoreInvoiceRequest extends FormRequest
         $tenantId = app(TenantContext::class)->getTenantId();
 
         return [
+            ...$this->customFieldRules(CustomFieldEntity::Invoice),
             'contact_id' => [
                 'required',
                 'uuid',
@@ -76,6 +86,7 @@ class StoreInvoiceRequest extends FormRequest
             'origin_declaration_text' => ['nullable', 'string', 'max:2000'],
             'duty_exemption_eligible' => ['nullable', 'boolean'],
             'incoterm' => ['nullable', Rule::enum(Incoterm::class)],
+            ...$this->publicAdministrationRules($tenantId),
             'incoterm_place' => ['nullable', 'string', 'max:100'],
             'freight_amount' => ['nullable', 'numeric', 'min:0'],
             'insurance_amount' => ['nullable', 'numeric', 'min:0'],
@@ -85,5 +96,13 @@ class StoreInvoiceRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(fn (Validator $v) => $this->validateCompetenceDatePairs($v, 'items'));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return $this->customFieldAttributes(CustomFieldEntity::Invoice);
     }
 }

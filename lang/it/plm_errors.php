@@ -35,4 +35,19 @@ return [
     'diff' => [
         'boms_required' => 'Seleziona due revisioni o distinte valide per il confronto.',
     ],
+    'document' => [
+        'revision_item_mismatch' => 'La revisione appartiene a un altro articolo.',
+        'code_taken' => 'Il codice documento :code è già in uso.',
+        'revision_locked' => 'La revisione è rilasciata o obsoleta: i documenti collegati sono bloccati. Crea una nuova revisione tramite un ordine di modifica.',
+        'in_review' => 'Il documento è in revisione: attendi la decisione prima di aggiungere un file.',
+        'approved_cannot_delete' => 'Un documento approvato non può essere eliminato: rendilo obsoleto.',
+        'not_draft' => 'Solo una bozza con almeno un file può essere inviata.',
+        'not_in_review' => 'Il documento non è in revisione.',
+        'not_approved' => 'Solo un documento approvato può essere reso obsoleto.',
+        'obsolete' => 'Il documento è obsoleto e non può essere modificato.',
+        'pending_approval' => 'Questi documenti della revisione non sono ancora approvati: :codes.',
+        'checksum_mismatch' => 'Il file archiviato non corrisponde al checksum: potrebbe essere stato alterato.',
+        'extension_not_allowed' => 'Il tipo di file ".:extension" non è consentito.',
+        'identical_file' => 'Il file è identico alla versione corrente.',
+    ],
 ];

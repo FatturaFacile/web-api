@@ -2,9 +2,13 @@
 
 declare(strict_types=1);
 
+use App\Models\Tenant;
+use App\Models\User;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
 use Modules\Wms\Enterprise\Models\WmsLoadUnit;
 use Modules\Wms\Picking\Support\Gs1;
 
@@ -34,11 +38,18 @@ test('a load unit gets a valid SSCC-18 with the load unit extension digit and a 
 test('load units are isolated by tenant', function (): void {
     $unit = enterpriseUnit(enterpriseBin());
 
-    wmsInOtherTenant(function (): void {
-        test()->getJson('/api/v1/wms/load-units')->assertOk()->assertJsonCount(0, 'data');
-    });
-
     $this->getJson('/api/v1/wms/load-units?search='.$unit['sscc'])->assertOk()->assertJsonCount(1, 'data');
+
+    // The company is resolved from the signed-in user and the tenant header of each request: sign in to another company.
+    $other = Tenant::create(['name' => 'Altra Logistica', 'legal_name' => 'Altra Logistica SA', 'country' => 'IT', 'default_currency' => 'EUR']);
+    $stranger = User::create(['name' => 'Stranger', 'email' => Str::random(10).'@wms-enterprise.example', 'password' => bcrypt(Str::random(32)), 'locale' => 'en']);
+    $stranger->tenants()->attach($other->id, ['id' => (string) Str::uuid(), 'role' => 'owner']);
+    app(TenantContext::class)->setTenant($other);
+    Sanctum::actingAs($stranger);
+    $this->withHeaders(['X-Tenant-Id' => (string) $other->id]);
+
+    $this->getJson('/api/v1/wms/load-units')->assertOk()->assertJsonCount(0, 'data');
+    $this->getJson('/api/v1/wms/load-units/'.$unit['id'])->assertNotFound();
 });
 
 test('packing needs stock in the bin that is not packed elsewhere, and rolls the weights up', function (): void {
@@ -196,7 +207,7 @@ test('directed putaway keeps the bins that can take the unit and explains the sc
 
     if (in_array($good->id, $ids, true)) {
         $row = collect($response->json('data'))->firstWhere('bin_id', $good->id);
-        expect($row['breakdown']['velocity'])->toBe(30.0);
+        expect($row['breakdown']['velocity'])->toEqual(30.0);
     }
 });
 

@@ -18,6 +18,7 @@ use Enterprise\MultiTenant\Concerns\AllowsGlobalRecords;
  * @property array<string, string>|null $name_translations
  * @property array<string, string>|null $description_translations
  * @property bool $is_active
+ * @property string|null $updated_by
  */
 final class EducationalWorkshop extends BaseEnterpriseModel
 {

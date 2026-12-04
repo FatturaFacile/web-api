@@ -7,6 +7,7 @@ namespace Modules\LeaveManagement\Models;
 use Carbon\CarbonImmutable;
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\HumanResources\Models\Department;
 use Modules\HumanResources\Models\Employee;
 use Modules\Workflow\Contracts\LockableByWorkflowInterface;
@@ -118,6 +119,16 @@ final class LeaveRequest extends BaseEnterpriseModel implements LockableByWorkfl
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'employee_id');
+    }
+
+    /**
+     * The approval steps of a multi-step chain (empty for a single-step request).
+     *
+     * @return HasMany<LeaveRequestApprovalStep, $this>
+     */
+    public function approvalSteps(): HasMany
+    {
+        return $this->hasMany(LeaveRequestApprovalStep::class, 'leave_request_id')->orderBy('step_order');
     }
 
     /**

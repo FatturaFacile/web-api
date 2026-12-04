@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
 use Modules\FiduciaryPortal\Models\FiduciaryEntryNote;
 use Modules\GeneralLedger\Services\JournalNumberSequence;
 use Modules\GeneralLedger\Services\Tax\Decimal;
+use Modules\MultiBranch\Concerns\BelongsToBranch;
 
 /**
  * @property Carbon|null $posting_date
@@ -31,6 +32,7 @@ use Modules\GeneralLedger\Services\Tax\Decimal;
  */
 final class JournalEntry extends BaseEnterpriseModel implements AuditableEntityInterface
 {
+    use BelongsToBranch;
     use BelongsToCompany;
     use HasImmutableAuditTrail;
     use ProtectsPostedJournalEntry;

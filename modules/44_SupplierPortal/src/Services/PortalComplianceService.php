@@ -36,7 +36,7 @@ final readonly class PortalComplianceService
     public function matrix(Supplier $supplier): array
     {
         $onboarding = $this->self->onboardingOf($supplier);
-        $requirements = $this->documents->requirementsFor((string) ($onboarding->country ?? 'IT'));
+        $requirements = $this->documents->requirementsForSupplier((string) $supplier->id, (string) ($onboarding->country ?? 'IT'));
         $latest = SupplierDocumentSubmission::query()
             ->where('supplier_id', $supplier->id)
             ->where('status', '!=', SupplierDocumentSubmission::Superseded)

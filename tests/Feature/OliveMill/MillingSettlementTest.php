@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Models\PassiveInvoice;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Modules\Invoicing\Models\SalesInvoice;
 use Modules\OliveMillAndGrainMill\Models\MillingSettlement;
 use Modules\OliveMillAndGrainMill\Models\SianMovement;
@@ -221,11 +223,14 @@ test('the settlements are listed with the lot and the farmer', function (): void
     $this->getJson(OM_API.'/settlements?settlement_mode=HYBRID_MOLENDA')->assertOk()->assertJsonCount(0, 'data');
 });
 
-test('a read-only member can simulate a settlement but not execute it', function (): void {
+test('a member with the read grant can simulate a settlement but not execute it', function (): void {
     omSetUp($this);
     $cycle = omCompletedCycle($this);
 
-    treasuryActor($this, 'accountant_readonly');
+    // The read-only accountant role is stopped earlier by the tenant middleware on every non-safe method; a simulation is open to a read grant.
+    $member = User::create(['name' => 'grant', 'email' => Str::uuid().'@example.com', 'password' => 'secret123', 'locale' => 'en']);
+    $member->tenants()->attach($this->tenant->id, ['id' => (string) Str::uuid(), 'role' => 'member', 'permissions' => json_encode(['olive_mill.read'])]);
+    treasuryActAs($this, $member);
 
     $this->postJson(OM_API.'/milling-cycles/'.$cycle->id.'/preview-settlement', omHybrid())->assertOk();
     $this->postJson(OM_API.'/milling-cycles/'.$cycle->id.'/settle', omHybrid())->assertForbidden();

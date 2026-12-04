@@ -22,16 +22,16 @@ test('a FIFO discharge for free circulation takes the oldest lots first and make
 
     $response = $this->postJson(BW_DISCHARGE, bwFifoDischarge($authorization, $this, 150))->assertCreated();
 
-    expect($response->json('data.summary.total_quantity'))->toBe(150.0)
+    expect($response->json('data.summary.total_quantity'))->toEqual(150.0)
         ->and($response->json('data.summary.customs_debt_arises'))->toBeTrue()
         ->and($response->json('data.lines.0.mrn_number'))->toBe(bwMrn(1))
-        ->and($response->json('data.lines.0.quantity'))->toBe(100.0)
+        ->and($response->json('data.lines.0.quantity'))->toEqual(100.0)
         ->and($response->json('data.lines.1.mrn_number'))->toBe(bwMrn(2))
-        ->and($response->json('data.lines.1.quantity'))->toBe(50.0)
-        ->and($response->json('data.summary.total_customs_value'))->toBe(2000.0)
-        ->and($response->json('data.summary.total_duty_due'))->toBe(200.0)
-        ->and($response->json('data.summary.total_vat_due'))->toBe(484.0)
-        ->and($response->json('data.summary.total_cgu_released'))->toBe(684.0);
+        ->and($response->json('data.lines.1.quantity'))->toEqual(50.0)
+        ->and($response->json('data.summary.total_customs_value'))->toEqual(2000.0)
+        ->and($response->json('data.summary.total_duty_due'))->toEqual(200.0)
+        ->and($response->json('data.summary.total_vat_due'))->toEqual(484.0)
+        ->and($response->json('data.summary.total_cgu_released'))->toEqual(684.0);
 
     $older->refresh();
     $newer->refresh();
@@ -78,10 +78,10 @@ test('a re-export, an export and a transit extinguish the duty and VAT instead o
     $response = $this->postJson(BW_DISCHARGE, bwFifoDischarge($authorization, $this, 100, ['discharge_type' => $type]))->assertCreated();
 
     expect($response->json('data.summary.customs_debt_arises'))->toBeFalse()
-        ->and($response->json('data.summary.total_duty_due'))->toBe(0.0)
-        ->and($response->json('data.summary.total_duty_extinguished'))->toBe(100.0)
-        ->and($response->json('data.summary.total_vat_extinguished'))->toBe(242.0)
-        ->and($response->json('data.summary.total_cgu_released'))->toBe(342.0)
+        ->and($response->json('data.summary.total_duty_due'))->toEqual(0.0)
+        ->and($response->json('data.summary.total_duty_extinguished'))->toEqual(100.0)
+        ->and($response->json('data.summary.total_vat_extinguished'))->toEqual(242.0)
+        ->and($response->json('data.summary.total_cgu_released'))->toEqual(342.0)
         ->and($authorization->refresh()->cgu_utilized_amount)->toBe('0.00');
 })->with(['EX3_ReExport', 'Passar_Export', 'T1_Transit']);
 
@@ -94,7 +94,7 @@ test('a usual handling creates no customs debt, keeps the guarantee and the MRN 
         'discharge_type' => 'UsualHandling_Annex71_03', 'discharge_mrn_number' => null, 'usual_handling_code' => 'Repacking', 'usual_handling_notes' => 'Retail bags',
     ]);
 
-    $this->postJson(BW_DISCHARGE, $payload)->assertCreated()->assertJsonPath('data.summary.customs_debt_arises', false)->assertJsonPath('data.summary.total_cgu_released', 0.0);
+    $this->postJson(BW_DISCHARGE, $payload)->assertCreated()->assertJsonPath('data.summary.customs_debt_arises', false)->assertJsonPath('data.summary.total_cgu_released', 0);
 
     $lot->refresh();
 
@@ -139,8 +139,8 @@ test('the simulation calculates the plan and writes nothing', function (): void 
     $payload = bwFifoDischarge($authorization, $this, 50, ['discharge_mrn_number' => null]);
     $this->postJson(BW_DISCHARGE.'/simulate', $payload)->assertOk()
         ->assertJsonPath('data.simulated', true)
-        ->assertJsonPath('data.summary.total_duty_due', 50.0)
-        ->assertJsonPath('data.summary.total_vat_due', 121.0)
+        ->assertJsonPath('data.summary.total_duty_due', 50)
+        ->assertJsonPath('data.summary.total_vat_due', 121)
         ->assertJsonPath('data.movement_ids', []);
 
     expect($lot->refresh()->remaining_quantity)->toBe('100.0000')

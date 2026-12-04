@@ -83,3 +83,32 @@ Super-Admin API (`platform.admin`, base `/api/v1/admin/observability`): `GET pro
 (verified handshake, days to expiry) of SDI / Agenzia delle Entrate, Sistema TS, Swissdec ELM, ZEFIX, UID-Register, VIES, SNB, ECB and Six Paynet / eBill. The URLs are in
 `observability.connectors.catalog` (override with `OBSERVABILITY_CONNECTOR_<KEY>_URL`). Status: `maintenance` (set by the administrator) over `outage` (3 failed probes in a row),
 `degraded` (last probe failed, slower than `alert_connector_latency_ms`, 24 h uptime below 95 %, certificate expiring within 7 days) and `operational`.
+
+## 6. Correlation id and structured logs (Issue #261)
+
+Every request carries an `X-Correlation-ID`: the caller's value when it is 8-64 characters of `[A-Za-z0-9._:-]`, otherwise a fresh UUIDv4. It is echoed in the response (also
+errors and anonymous calls), exposed through CORS, stored on the endpoint samples and on the root span (`correlation.id`), copied into the payload of queued jobs
+(`obs_correlation_id`, restored in the worker), sent on outgoing HTTP calls and added to every log line next to `trace_id`, `span_id`, `tenant_id`, `user_id`, `route`,
+`duration_ms` and `memory_mb`. The Angular `correlationIdInterceptor` generates one per API call and remembers the id of the last failed call for the explorer.
+`observability_file` is a daily JSON-lines channel (`storage/logs/observability-YYYY-MM-DD.log`): add it to `LOG_STACK` to make the log explorer searchable.
+
+## 7. Alerting, runbooks, SLO and status page (Issue #261)
+
+`observability:evaluate-alerts` (every minute) stores a snapshot of the cumulative RED/USE counters (`observability_metric_snapshots`), evaluates the rules and refreshes the
+daily uptime rollup. The window of a rule is the difference of two snapshots (counter resets count as "since the reset"); p50/p95/p99 come from the histogram buckets.
+
+- **Rules** (`/api/v1/admin/observability/alert-rules`): metric (`http_p95_ms`, `http_p99_ms`, `http_error_rate`, `queue_depth`, `queue_failure_rate`, `workers_active`,
+  `db_slow_queries`, `db_connection_saturation`, `connectors_down`, `health_check_failures`), operator, threshold, window, severity (`info|warning|critical`), cooldown,
+  consecutive breaches and channels (`email`, `webhook`, `slack`, `teams`; webhooks must be public HTTPS). HTTP metrics can be limited to one tenant (computed from its
+  endpoint samples); every other metric is platform-wide.
+- **Incidents** (`.../incidents`): one open incident per rule (deduplicated by fingerprint), reminder at most once per cooldown, automatic resolution with a notice when the
+  metric recovers; acknowledge, resolve and publish on the status page from the console. Tenant incidents are never public.
+- **Runbooks** (`.../runbooks`): steps, diagnostics, escalation policy and on-call rotation, linked to rules and incidents.
+- **SLO** (`.../slo`): availability and latency SLIs for core API, electronic invoicing (SDI probes), authentication, background workers and database, objectives in
+  `observability.slo.defaults` (editable per component) and the error budget left.
+- **Public status page**: `GET /api/v1/public/status` (no login, 60 requests/minute, cached 60 s) and `/status` in the web app: component status, 90-day uptime bars, SLO
+  standing, published incidents and scheduled maintenance (`.../maintenance-windows`).
+- **Explorer** (`.../explorer`) and **golden signals** (`.../golden-signals`) back the trace/log explorer and the dashboard of the admin console.
+
+Starter rules and a first-response runbook: `php artisan db:seed --class=ObservabilityAlertingDefaultsSeeder`. New Prometheus series: `fatturafacile_cache_operations_total`,
+`fatturafacile_queue_workers_active`, `fatturafacile_process_memory_bytes`, `fatturafacile_alert_incidents_open`.

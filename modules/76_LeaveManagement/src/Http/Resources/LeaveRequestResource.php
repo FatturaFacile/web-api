@@ -55,6 +55,7 @@ final class LeaveRequestResource extends JsonResource
             'approved_at' => $this->approved_at?->toIso8601String(),
             'rejection_reason' => $this->rejection_reason,
             'notes' => $this->notes,
+            'approval_steps' => LeaveApprovalStepResource::collection($this->whenLoaded('approvalSteps')),
         ];
     }
 }

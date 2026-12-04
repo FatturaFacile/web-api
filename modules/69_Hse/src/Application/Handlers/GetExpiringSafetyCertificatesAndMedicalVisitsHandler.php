@@ -10,6 +10,7 @@ use Modules\Hse\Domain\Enums\PpeDeliveryStatus;
 use Modules\Hse\Infrastructure\Models\EmployeeSafetyCertificate;
 use Modules\Hse\Infrastructure\Models\OccupationalMedicalVisit;
 use Modules\Hse\Infrastructure\Models\PpeDistributionRecord;
+use Modules\Hse\Infrastructure\Models\SafetyAppointment;
 
 /**
  * Lists the certificates, the next medical visits and the PPE replacements due within the horizon (or already overdue),
@@ -60,6 +61,19 @@ final class GetExpiringSafetyCertificatesAndMedicalVisitsHandler
 
             if ($due !== null && $due <= $limit) {
                 $items[] = $this->item('ppe', (string) $record->id, (string) $record->employee_id, (string) $record->product_id, $due, $today);
+            }
+        }
+
+        // A safety appointment with an end day expires like a certificate, unless a later appointment of the same role follows it.
+        $appointments = SafetyAppointment::query()->where('tenant_id', $query->tenantId)->whereNull('revoked_at')->get();
+        $latestEnd = $appointments->groupBy(fn (SafetyAppointment $a): string => $a->employee_id.'|'.$a->role->value)
+            ->map(fn ($group): string => (string) $group->max(fn (SafetyAppointment $a): string => $a->valid_to?->toDateString() ?? '9999-12-31'));
+
+        foreach ($appointments as $appointment) {
+            $due = $appointment->valid_to?->toDateString();
+
+            if ($due !== null && $due <= $limit && $latestEnd[$appointment->employee_id.'|'.$appointment->role->value] <= $due) {
+                $items[] = $this->item('appointment', (string) $appointment->id, (string) $appointment->employee_id, 'appointment_'.$appointment->role->value, $due, $today);
             }
         }
 

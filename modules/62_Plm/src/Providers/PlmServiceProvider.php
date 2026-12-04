@@ -12,6 +12,8 @@ use Modules\Plm\Models\PlmAffectedItem;
 use Modules\Plm\Models\PlmCadImportSession;
 use Modules\Plm\Models\PlmChangeApproval;
 use Modules\Plm\Models\PlmChangeOrder;
+use Modules\Plm\Models\PlmDocument;
+use Modules\Plm\Models\PlmDocumentVersion;
 use Modules\Plm\Models\PlmItemRevision;
 use Modules\Plm\Models\PlmTechnicalDossier;
 use Modules\Plm\Policies\PlmPolicy;
@@ -48,6 +50,8 @@ final class PlmServiceProvider extends ServiceProvider
             PlmItemRevision::class,
             PlmCadImportSession::class,
             PlmTechnicalDossier::class,
+            PlmDocument::class,
+            PlmDocumentVersion::class,
         ] as $model) {
             Gate::policy($model, PlmPolicy::class);
         }

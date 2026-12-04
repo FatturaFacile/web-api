@@ -24,9 +24,14 @@ final class PruneObservabilityDataCommand extends Command
         $limit = now()->subDays($days);
         $deleted = 0;
 
-        foreach (['observability_slow_queries' => 'captured_at', 'observability_endpoint_samples' => 'captured_at', 'observability_connector_checks' => 'checked_at'] as $table => $column) {
+        foreach (['observability_slow_queries' => 'captured_at', 'observability_endpoint_samples' => 'captured_at'] as $table => $column) {
             $deleted += DB::table($table)->where($column, '<', $limit)->delete();
         }
+
+        // The snapshots and the connector probes feed the 30-day SLO windows: they are kept at least 35 days whatever the diagnostics retention is.
+        $deleted += DB::table('observability_connector_checks')->where('checked_at', '<', now()->subDays(max(35, $days)))->delete();
+        $deleted += DB::table('observability_metric_snapshots')->where('recorded_at', '<', now()->subDays(max(35, $days)))->delete();
+        $deleted += DB::table('observability_status_daily')->where('day', '<', now()->subDays(400)->toDateString())->delete();
 
         $this->line("{$deleted} rows older than {$days} days deleted");
 

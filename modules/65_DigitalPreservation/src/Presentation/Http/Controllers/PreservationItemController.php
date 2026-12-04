@@ -12,8 +12,11 @@ use Modules\DigitalPreservation\Application\Handlers\GenerateDistributionPackage
 use Modules\DigitalPreservation\Application\Handlers\SearchPreservationItemsHandler;
 use Modules\DigitalPreservation\Application\Handlers\VerifyPreservationIntegrityHandler;
 use Modules\DigitalPreservation\Application\Queries\SearchPreservationItemsQuery;
+use Modules\DigitalPreservation\Domain\Enums\AuditAction;
 use Modules\DigitalPreservation\Domain\Exceptions\PreservationException;
 use Modules\DigitalPreservation\Infrastructure\Models\PreservationBatchItem;
+use Modules\DigitalPreservation\Infrastructure\Services\MerkleInclusionProofService;
+use Modules\DigitalPreservation\Infrastructure\Services\PreservationAuditLogger;
 use Modules\DigitalPreservation\Presentation\Http\Resources\PreservationItemResource;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
@@ -62,5 +65,24 @@ final class PreservationItemController extends PreservationApiController
         }
 
         return response()->download($package['path'], $package['name'], ['Content-Type' => 'application/zip'])->deleteFileAfterSend(true);
+    }
+
+    #[OA\Get(path: '/api/v1/preservation/items/{id}/merkle-proof', operationId: 'getPreservationItemMerkleProof', description: 'Merkle inclusion proof (audit path) of one preserved document against the Merkle root of its sealed batch.', summary: 'Merkle inclusion proof of a document', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Digital Preservation'], parameters: [
+        new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+    ], responses: [
+        new OA\Response(response: 200, description: 'The proof', content: new OA\JsonContent(ref: '#/components/schemas/ApiSuccessResponse')),
+        new OA\Response(response: 422, description: 'Batch not sealed', content: new OA\JsonContent(ref: '#/components/schemas/ApiErrorResponse')),
+    ])]
+    public function merkleProof(string $id, MerkleInclusionProofService $proofs, PreservationAuditLogger $audit): JsonResponse
+    {
+        $item = PreservationBatchItem::findOrFail($id);
+        $this->authorize('view', $item);
+
+        return $this->guarded(function () use ($item, $proofs, $audit): JsonResponse {
+            $proof = $proofs->forItem($item);
+            $audit->record(AuditAction::MerkleProofIssued, null, $item, ['root' => $proof['root_sha256'], 'verified' => $proof['verified']], $item->sha256_hash);
+
+            return $this->successResponse($proof);
+        });
     }
 }

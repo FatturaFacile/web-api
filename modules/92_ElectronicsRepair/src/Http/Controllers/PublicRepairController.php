@@ -7,7 +7,6 @@ namespace Modules\ElectronicsRepair\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Modules\ElectronicsRepair\Application\Handlers\PublicTrackingHandler;
 use Modules\ElectronicsRepair\Application\Handlers\QuoteHandler;

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\GreenCare\Domain\Compliance;
 
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\GreenCare\Domain\Enums\LicenseType;
-use Modules\GreenCare\Models\PhytosanitaryTreatmentLog;
 
 /**
  * Switzerland: products are admitted by the FOAG (UFAG / BLW, number W-xxxx), professional users need the special authorisation for the

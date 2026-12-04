@@ -44,7 +44,7 @@ final class LicenseController extends Controller
     public function store(SaveLicenseRequest $request): JsonResponse
     {
         Gate::authorize('create', OperatorPhytosanitaryLicense::class);
-        $license = OperatorPhytosanitaryLicense::query()->create($this->attributes($request->validated()) + ['tenant_id' => $this->tenantId()]);
+        $license = OperatorPhytosanitaryLicense::query()->create($this->attributes($request->validated()) + ['is_active' => true, 'tenant_id' => $this->tenantId()]);
 
         return $this->createdResponse(new LicenseResource($license->load('operator')), $this->message('license_saved'));
     }

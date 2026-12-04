@@ -21,6 +21,7 @@ use Modules\Inventory\Models\StockItem;
 use Modules\Inventory\Models\StockLot;
 use Modules\Inventory\Models\StockQuant;
 use Modules\Inventory\Models\Warehouse;
+use Modules\Inventory\Services\ExpiredLotQuarantineService;
 use Modules\Inventory\Services\InventoryPermissionChecker;
 use Modules\Inventory\Services\LotRecallService;
 use Modules\Inventory\Services\LotTraceabilityService;
@@ -136,6 +137,17 @@ final class StockLotController extends Controller
             $attributes['expiration_date'] = CarbonImmutable::parse($attributes['manufacturing_date'] ?? $attributes['production_date'] ?? $attributes['received_at'])->addDays($item->shelf_life_days)->toDateString();
         }
 
+        // Mod 054: the removal alert date defaults to the governing date minus the item's alert lead days.
+        if (empty($attributes['removal_alert_date']) && $item->alert_lead_days !== null) {
+            $governing = (string) ($item->expiry_basis === 'best_before_date'
+                ? ($attributes['best_before_date'] ?? $attributes['expiration_date'] ?? '')
+                : ($attributes['expiration_date'] ?? $attributes['best_before_date'] ?? ''));
+
+            if ($governing !== '') {
+                $attributes['removal_alert_date'] = CarbonImmutable::parse($governing)->subDays((int) $item->alert_lead_days)->toDateString();
+            }
+        }
+
         $lot = StockLot::create($attributes);
         $lot->load(['item', 'supplier', 'quants']);
 
@@ -244,6 +256,24 @@ final class StockLotController extends Controller
         return response()->json(new StockLotResource($lot));
     }
 
+    #[OA\Post(
+        path: '/api/v1/inventory/lots/{id}/coa',
+        operationId: 'inventoryLotUploadCoa',
+        summary: 'Upload the certificate of analysis of a lot',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Lots'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(type: 'object')),
+        responses: [
+            new OA\Response(response: 200, description: 'Lot updated'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Upload Certificate of Analysis (CoA) for a lot', tags: ['Inventory'])]
     public function uploadCoa(string $id, UploadLotCoaRequest $request): JsonResponse
     {
@@ -269,6 +299,22 @@ final class StockLotController extends Controller
         return response()->json(new StockLotResource($lot));
     }
 
+    #[OA\Get(
+        path: '/api/v1/inventory/lots/{id}/coa',
+        operationId: 'inventoryLotDownloadCoa',
+        summary: 'Download the certificate of analysis of a lot',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Lots'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Download Certificate of Analysis (CoA) for a lot', tags: ['Inventory'])]
     public function downloadCoa(string $id): StreamedResponse|JsonResponse
     {
@@ -341,6 +387,23 @@ final class StockLotController extends Controller
         return response()->json($request->query('direction') === 'forward' ? $traceability->forward($lot) : $traceability->backward($lot));
     }
 
+    #[OA\Get(
+        path: '/api/v1/inventory/lots/{id}/graph',
+        operationId: 'inventoryLotGraph',
+        summary: 'Genealogy graph of a lot',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Lots'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+            new OA\Parameter(name: 'direction', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Bidirectional genealogy DAG for a lot', tags: ['Inventory'])]
     public function graph(string $id, Request $request, LotTraceabilityService $traceability): JsonResponse
     {
@@ -350,6 +413,23 @@ final class StockLotController extends Controller
         return response()->json($traceability->bidirectionalGraph($lot, $direction));
     }
 
+    #[OA\Get(
+        path: '/api/v1/inventory/traceability/ddt/{deliveryNoteId}/graph',
+        operationId: 'inventoryTraceabilityDdtGraph',
+        summary: 'Genealogy graph starting from a delivery note',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Lots'],
+        parameters: [
+            new OA\Parameter(name: 'deliveryNoteId', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+            new OA\Parameter(name: 'direction', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Bidirectional genealogy DAG starting from a Sales DDT', tags: ['Inventory'])]
     public function ddtGraph(string $deliveryNoteId, Request $request, LotTraceabilityService $traceability): JsonResponse
     {
@@ -362,9 +442,14 @@ final class StockLotController extends Controller
     #[OA\Post(
         path: '/api/v1/inventory/lots/{id}/quarantine',
         summary: 'Quarantine a lot',
-        description: 'Takes the lot out of reservations and picking. Units already reserved stay reserved.',
+        description: 'Takes the lot out of reservations and picking. Units already reserved stay reserved, unless `move_stock` is true: then the unpicked holds are released and the lot\'s stock moves to the quarantine area of its warehouse.',
         tags: ['Inventory Lots'],
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))],
+        requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(properties: [
+            new OA\Property(property: 'reason', type: 'string'),
+            new OA\Property(property: 'compliance_status', type: 'string', enum: ['quarantine', 'blocked']),
+            new OA\Property(property: 'move_stock', type: 'boolean', example: false),
+        ])),
         responses: [
             new OA\Response(response: 200, description: 'Lot quarantined', content: new OA\JsonContent(ref: '#/components/schemas/InventoryLot')),
             new OA\Response(response: 403, description: 'Forbidden'),
@@ -372,7 +457,7 @@ final class StockLotController extends Controller
         ]
     )]
     #[EnterpriseEndpoint(summary: 'Quarantine a lot', tags: ['Inventory'])]
-    public function quarantine(string $id, Request $request, LotRecallService $recall, InventoryPermissionChecker $permissions): JsonResponse
+    public function quarantine(string $id, Request $request, LotRecallService $recall, InventoryPermissionChecker $permissions, ExpiredLotQuarantineService $shelfLife): JsonResponse
     {
         $user = $request->user();
         if ($user !== null && ! $permissions->allowsOrDefaultMember($user, InventoryPermissionChecker::LOTS_BLOCK)) {
@@ -387,11 +472,35 @@ final class StockLotController extends Controller
             cascadeDownstream: $request->boolean('cascade_downstream', false),
             actorId: $user?->id ? (string) $user->id : null,
         );
+
+        // Mod 054: `move_stock` also moves the lot's stock to the quarantine area of its warehouse.
+        if ($request->boolean('move_stock')) {
+            $shelfLife->moveToQuarantine($updated->refresh(), (string) ($request->input('reason') ?: 'Manual quarantine'));
+        }
+
         $updated->load(['item', 'supplier', 'quants']);
 
         return response()->json(new StockLotResource($updated));
     }
 
+    #[OA\Post(
+        path: '/api/v1/inventory/lots/{id}/block',
+        operationId: 'inventoryLotBlock',
+        summary: 'Precautionary block or quarantine of a lot',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Lots'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(type: 'object')),
+        responses: [
+            new OA\Response(response: 200, description: 'Lot blocked'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+            new OA\Response(response: 422, description: 'Validation failed'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: '1-Click global precautionary block or quarantine for a lot', tags: ['Inventory'])]
     public function block(string $id, PrecautionaryBlockRequest $request, LotRecallService $recall, InventoryPermissionChecker $permissions): JsonResponse
     {
@@ -530,6 +639,23 @@ final class StockLotController extends Controller
         ));
     }
 
+    #[OA\Get(
+        path: '/api/v1/inventory/lots/{id}/recall/export',
+        operationId: 'inventoryLotRecallExport',
+        summary: 'Export the recall dossier of a lot',
+        security: [['bearerAuth' => []], ['tenantHeader' => []]],
+        tags: ['Inventory Lots'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+            new OA\Parameter(name: 'format', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+            new OA\Response(response: 403, description: 'Forbidden'),
+            new OA\Response(response: 404, description: 'Not found'),
+        ]
+    )]
     #[EnterpriseEndpoint(summary: 'Export regulatory recall dossier as PDF or CSV', tags: ['Inventory'])]
     public function exportRecall(string $id, Request $request, LotRecallService $recall, InventoryPermissionChecker $permissions): Response|JsonResponse
     {

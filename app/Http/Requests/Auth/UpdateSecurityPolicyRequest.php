@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Requests\Auth;
 
 use App\Models\User;
+use App\Services\Auth\Security\Cidr;
+use App\Services\Auth\Security\CountryCodes;
+use App\Services\Auth\Security\MfaMethods;
 use App\Services\Auth\Sso\ProvisionableRoles;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -46,8 +49,33 @@ class UpdateSecurityPolicyRequest extends FormRequest
             'two_factor.require_for' => ['sometimes', 'string', Rule::in(['none', 'all', 'roles'])],
             'two_factor.roles' => ['sometimes', 'array', 'max:30'],
             'two_factor.roles.*' => ['string', Rule::in(['owner', ...ProvisionableRoles::all()])],
+            'two_factor.allowed_methods' => ['sometimes', 'array', 'max:10'],
+            'two_factor.allowed_methods.*' => ['string', 'distinct', Rule::in(MfaMethods::ALL)],
+            'two_factor.grace_period_hours' => ['sometimes', 'integer', 'min:0', 'max:720'],
+            'session.absolute_timeout_hours' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:720'],
+            'conditional_access' => ['sometimes', 'array'],
+            'conditional_access.allowed_countries' => ['sometimes', 'array', 'max:250'],
+            'conditional_access.allowed_countries.*' => ['string', 'distinct', Rule::in(CountryCodes::ALL)],
+            'conditional_access.allowed_ips' => ['sometimes', 'array', 'max:100'],
+            'conditional_access.allowed_ips.*' => ['string', 'distinct', static function (string $attribute, mixed $value, \Closure $fail): void {
+                if (! is_string($value) || ! Cidr::isValid($value)) {
+                    $fail(__('advanced_auth.errors.invalid_cidr', ['value' => is_scalar($value) ? (string) $value : '']));
+                }
+            }],
             'sso_only' => ['sometimes', 'boolean'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $countries = $this->input('conditional_access.allowed_countries');
+
+        if (is_array($countries)) {
+            $this->merge(['conditional_access' => [
+                ...(array) $this->input('conditional_access'),
+                'allowed_countries' => array_map(static fn (mixed $code): mixed => is_string($code) ? strtoupper(trim($code)) : $code, $countries),
+            ]]);
+        }
     }
 
     /**

@@ -8,11 +8,13 @@ use App\Enums\SalesOrderStatus;
 use App\Models\Product;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Inventory\Contracts\StockReservationServiceInterface;
 use Modules\Inventory\DTOs\StockReservationDTO;
+use Modules\Inventory\Enums\ShelfLifeReferenceDate;
 use Modules\Inventory\Exceptions\StockRuleViolation;
 use Modules\Inventory\Models\StockReservation;
 use Modules\Inventory\Models\Warehouse;
@@ -43,6 +45,7 @@ final readonly class SalesOrderReservationService
         private StockReservationServiceInterface $reservations,
         private StockAllocationPlanner $planner,
         private ProductStockItemResolver $stockItems,
+        private ShelfLifeRuleResolver $shelfLifeRules,
     ) {}
 
     /**
@@ -76,7 +79,16 @@ final readonly class SalesOrderReservationService
                 $reservationId = null;
 
                 if (Quantity::isPositive($need)) {
-                    $available = array_reduce($this->planner->availability($item, $warehouse), static fn (string $sum, array $quant): string => Quantity::add($sum, $quant['quantity_available']), '0');
+                    // The customer's minimum residual shelf life (Mod 054) keeps short-dated lots out of the reservation.
+                    $requirement = $this->shelfLifeRules->resolve($item, (string) $order->contact_id, null);
+                    $referenceDate = match ($requirement->referenceDateType) {
+                        ShelfLifeReferenceDate::OrderDate => CarbonImmutable::parse($order->date ?? now()),
+                        ShelfLifeReferenceDate::DeliveryDate => CarbonImmutable::parse($order->due_date ?? now()),
+                        ShelfLifeReferenceDate::ShipmentDate => CarbonImmutable::today(),
+                    };
+                    $floor = $requirement->source === 'rule' ? $this->shelfLifeRules->expiryFloor($requirement, $item, $referenceDate) : null;
+
+                    $available = array_reduce($this->planner->availability($item, $warehouse, $floor), static fn (string $sum, array $quant): string => Quantity::add($sum, $quant['quantity_available']), '0');
                     $reserved = Quantity::min($need, $available);
 
                     if (Quantity::isPositive($reserved)) {
@@ -88,6 +100,7 @@ final readonly class SalesOrderReservationService
                             quantity: (float) $reserved,
                             expiresAt: $expiry,
                             userId: $userId,
+                            expiryFloor: $floor,
                         ))->id;
                     }
                 }

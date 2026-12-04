@@ -8,84 +8,102 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\Procurement\Models\Supplier;
+use Illuminate\Validation\Rule;
+use Modules\SupplierPortal\Enums\AsnStatus;
+use Modules\SupplierPortal\Http\Controllers\Concerns\InteractsWithPortalSupplier;
+use Modules\SupplierPortal\Http\Requests\AsnCancelRequest;
 use Modules\SupplierPortal\Http\Requests\AsnRequest;
+use Modules\SupplierPortal\Http\Requests\NoPayloadRequest;
 use Modules\SupplierPortal\Http\Resources\AsnResource;
-use Modules\SupplierPortal\Models\SupplierAsn;
-use Modules\SupplierPortal\Services\PortalAsnService;
-use Modules\SupplierPortal\Services\SupplierActivityLogger;
+use Modules\SupplierPortal\Services\AsnService;
 use OpenApi\Attributes as OA;
 
 /**
- * Advance shipping notices of a supplier: create (draft or submitted at once), follow, submit and cancel.
+ * The advance shipping notices of a supplier on its portal: prepare a draft, submit it, cancel it before receiving.
+ * Only the notices of the supplier that the personal token identifies are ever reachable.
  */
 final class PortalAsnController extends Controller
 {
-    public function __construct(private readonly PortalAsnService $asns, private readonly SupplierActivityLogger $activity) {}
+    use InteractsWithPortalSupplier;
 
-    #[OA\Get(path: '/api/v1/supplier-self-service/asns', operationId: 'supplierPortalAsns', description: 'The advance shipping notices of the supplier, newest first.', summary: 'My shipping notices', security: [['supplierToken' => []]], tags: ['Supplier Portal Area'], responses: [
-        new OA\Response(response: 200, description: 'Notices', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', type: 'array', items: new OA\Items(type: 'object'))])),
+    public function __construct(private readonly AsnService $asns) {}
+
+    #[OA\Get(path: '/api/v1/supplier-self-service/asns', operationId: 'supplierPortalAsns', description: 'The shipping notices of the supplier, newest first. Filters: status, purchase_order_id.', summary: 'My shipping notices', security: [['supplierToken' => []]], tags: ['Supplier Portal Area'], parameters: [
+        new OA\Parameter(name: 'status', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['DRAFT', 'SUBMITTED', 'RECEIVING', 'RECEIVED', 'CANCELLED'])),
+        new OA\Parameter(name: 'purchase_order_id', in: 'query', required: false, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        new OA\Parameter(ref: '#/components/parameters/SupplierPortalPerPage'),
+    ], responses: [
+        new OA\Response(response: 200, description: 'Notices', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', type: 'array', items: new OA\Items(ref: '#/components/schemas/SpAsn'))])),
         new OA\Response(ref: '#/components/responses/SupplierPortalUnauthenticated', response: 401),
+        new OA\Response(ref: '#/components/responses/SupplierPortalUnprocessable', response: 422),
     ])]
     public function index(Request $request): AnonymousResourceCollection
     {
-        return AsnResource::collection(SupplierAsn::query()->with('orders')->where('supplier_id', $this->supplier($request)->id)->orderByDesc('created_at')->limit(200)->get());
+        $request->validate([
+            'status' => ['nullable', Rule::in(AsnStatus::values())],
+            'purchase_order_id' => ['nullable', 'uuid'],
+        ]);
+
+        return AsnResource::collection($this->asns->paginateForSupplier(
+            $this->portalSupplier($request),
+            ['status' => $request->query('status'), 'purchase_order_id' => $request->query('purchase_order_id')],
+            $this->perPage($request),
+        ));
     }
 
-    #[OA\Get(path: '/api/v1/supplier-self-service/asns/{id}', operationId: 'supplierPortalAsn', description: 'A shipping notice with its orders and lines (quantity, batch and expiry).', summary: 'My shipping notice', security: [['supplierToken' => []]], tags: ['Supplier Portal Area'], parameters: [new OA\Parameter(ref: '#/components/parameters/SupplierPortalId')], responses: [
-        new OA\Response(response: 200, description: 'Notice', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', type: 'object')])),
+    #[OA\Post(path: '/api/v1/supplier-self-service/asns', operationId: 'supplierPortalCreateAsn', description: 'Creates a draft shipping notice on an open order of the supplier (status sent, confirmed or partially received): supplier delivery note, shipment data, lines against order lines with lot and dates, logistic units with SSCC. The number is assigned automatically. Error codes: ORDER_NOT_RECEIVABLE, ASN_NO_LINES, ASN_LINE_NOT_IN_ORDER, ASN_INVALID_QUANTITY, ASN_QUANTITY_EXCEEDS_OPEN, ASN_LOT_REQUIRED, ASN_EXPIRY_REQUIRED, ASN_EXPIRY_BEFORE_PRODUCTION, ASN_EXPIRY_IN_PAST, ASN_DDT_DUPLICATE, ASN_SSCC_INVALID, ASN_SSCC_DUPLICATE, ASN_UNIT_LINE_UNKNOWN, ASN_UNIT_QUANTITY_EXCEEDS_LINE.', summary: 'Create a shipping notice', security: [['supplierToken' => []]], requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/SpAsnRequest')), tags: ['Supplier Portal Area'], responses: [
+        new OA\Response(response: 201, description: 'Draft created', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/SpAsn')])),
+        new OA\Response(ref: '#/components/responses/SupplierPortalUnauthenticated', response: 401),
+        new OA\Response(ref: '#/components/responses/SupplierPortalNotFound', response: 404),
+        new OA\Response(ref: '#/components/responses/SupplierPortalUnprocessable', response: 422),
+    ])]
+    public function store(AsnRequest $request): JsonResponse
+    {
+        $asn = $this->asns->create($this->portalSupplier($request), $request->validated(), $this->portalUserId($request));
+
+        return (new AsnResource($asn))->response()->setStatusCode(201);
+    }
+
+    #[OA\Get(path: '/api/v1/supplier-self-service/asns/{id}', operationId: 'supplierPortalAsn', description: 'A shipping notice of the supplier with lines and logistic units.', summary: 'My shipping notice', security: [['supplierToken' => []]], tags: ['Supplier Portal Area'], parameters: [new OA\Parameter(ref: '#/components/parameters/SupplierPortalId')], responses: [
+        new OA\Response(response: 200, description: 'Notice', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/SpAsn')])),
         new OA\Response(ref: '#/components/responses/SupplierPortalUnauthenticated', response: 401),
         new OA\Response(ref: '#/components/responses/SupplierPortalNotFound', response: 404),
     ])]
     public function show(Request $request, string $id): AsnResource
     {
-        return new AsnResource(SupplierAsn::query()->with(['orders', 'lines'])->where('supplier_id', $this->supplier($request)->id)->findOrFail($id));
+        return new AsnResource($this->asns->ownAsn($this->portalSupplier($request), $id));
     }
 
-    #[OA\Post(path: '/api/v1/supplier-self-service/asns', operationId: 'supplierPortalCreateAsn', description: 'Announces a shipment against one or more confirmed purchase orders: carrier, waybill, tracking, arrival date, packages, weights and dimensions and, per line, the shipped quantity with batch and expiry. With submit=true it is registered at once as expected inbound goods for the warehouse. The shipped quantity cannot exceed what is still open on the order. Multipart when a delivery note is attached.', summary: 'Create a shipping notice', security: [['supplierToken' => []]], requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(type: 'object')), tags: ['Supplier Portal Area'], responses: [
-        new OA\Response(response: 201, description: 'Notice created', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', type: 'object')])),
-        new OA\Response(ref: '#/components/responses/SupplierPortalUnauthenticated', response: 401),
-        new OA\Response(ref: '#/components/responses/SupplierPortalUnprocessable', response: 422),
-    ])]
-    public function store(AsnRequest $request): JsonResponse
-    {
-        $submit = (bool) $request->validated('submit');
-        $asn = $this->asns->create($this->supplier($request), $request->validated(), $submit, $request->file('delivery_note'));
-        $this->activity->supplier($request, $submit ? 'asn_submitted' : 'asn_drafted', 'asn', (string) $asn->id, [], ['asn_number' => $asn->asn_number, 'status' => $asn->status, 'orders' => $asn->orders->count(), 'lines' => $asn->lines->count()]);
-
-        return (new AsnResource($asn))->response()->setStatusCode(201);
-    }
-
-    #[OA\Post(path: '/api/v1/supplier-self-service/asns/{id}/submit', operationId: 'supplierPortalSubmitAsn', description: 'Submits a draft: it becomes expected inbound goods the warehouse can receive against.', summary: 'Submit a shipping notice', security: [['supplierToken' => []]], tags: ['Supplier Portal Area'], parameters: [new OA\Parameter(ref: '#/components/parameters/SupplierPortalId')], responses: [
-        new OA\Response(response: 200, description: 'Submitted', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', type: 'object')])),
+    #[OA\Put(path: '/api/v1/supplier-self-service/asns/{id}', operationId: 'supplierPortalUpdateAsn', description: 'Replaces the content of a draft shipping notice (the order cannot change). Only a draft can be edited. Same checks and error codes as the creation, plus ASN_NOT_EDITABLE.', summary: 'Edit a draft shipping notice', security: [['supplierToken' => []]], requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/SpAsnRequest')), tags: ['Supplier Portal Area'], parameters: [new OA\Parameter(ref: '#/components/parameters/SupplierPortalId')], responses: [
+        new OA\Response(response: 200, description: 'Draft updated', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/SpAsn')])),
         new OA\Response(ref: '#/components/responses/SupplierPortalUnauthenticated', response: 401),
         new OA\Response(ref: '#/components/responses/SupplierPortalNotFound', response: 404),
         new OA\Response(ref: '#/components/responses/SupplierPortalUnprocessable', response: 422),
     ])]
-    public function submit(Request $request, string $id): AsnResource
+    public function update(AsnRequest $request, string $id): AsnResource
     {
-        $asn = $this->asns->submit($this->supplier($request), $id);
-        $this->activity->supplier($request, 'asn_submitted', 'asn', (string) $asn->id, ['status' => SupplierAsn::Draft], ['status' => $asn->status]);
-
-        return new AsnResource($asn);
+        return new AsnResource($this->asns->update($this->portalSupplier($request), $id, $request->validated()));
     }
 
-    #[OA\Post(path: '/api/v1/supplier-self-service/asns/{id}/cancel', operationId: 'supplierPortalCancelAsn', description: 'Withdraws a notice before the goods are received.', summary: 'Cancel a shipping notice', security: [['supplierToken' => []]], tags: ['Supplier Portal Area'], parameters: [new OA\Parameter(ref: '#/components/parameters/SupplierPortalId')], responses: [
-        new OA\Response(response: 200, description: 'Cancelled', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', type: 'object')])),
+    #[OA\Post(path: '/api/v1/supplier-self-service/asns/{id}/submit', operationId: 'supplierPortalSubmitAsn', description: 'Sends the draft to the buyer and the warehouse after checking it again against the order as it is now. Error codes: ASN_NOT_SUBMITTABLE, ASN_NO_LINES and the quantity, lot and expiry codes of the creation.', summary: 'Submit a shipping notice', security: [['supplierToken' => []]], tags: ['Supplier Portal Area'], parameters: [new OA\Parameter(ref: '#/components/parameters/SupplierPortalId')], responses: [
+        new OA\Response(response: 200, description: 'Submitted', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/SpAsn')])),
         new OA\Response(ref: '#/components/responses/SupplierPortalUnauthenticated', response: 401),
         new OA\Response(ref: '#/components/responses/SupplierPortalNotFound', response: 404),
         new OA\Response(ref: '#/components/responses/SupplierPortalUnprocessable', response: 422),
     ])]
-    public function cancel(Request $request, string $id): AsnResource
+    public function submit(NoPayloadRequest $request, string $id): AsnResource
     {
-        $asn = $this->asns->cancel($this->supplier($request), $id);
-        $this->activity->supplier($request, 'asn_cancelled', 'asn', (string) $asn->id, [], ['status' => $asn->status]);
-
-        return new AsnResource($asn);
+        return new AsnResource($this->asns->submit($this->portalSupplier($request), $id));
     }
 
-    private function supplier(Request $request): Supplier
+    #[OA\Post(path: '/api/v1/supplier-self-service/asns/{id}/cancel', operationId: 'supplierPortalCancelAsn', description: 'Cancels a draft or submitted notice (not once the warehouse started receiving). The SSCC codes of its logistic units become reusable. Error code: ASN_NOT_CANCELLABLE.', summary: 'Cancel a shipping notice', security: [['supplierToken' => []]], requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(properties: [new OA\Property(property: 'reason', type: 'string', nullable: true)])), tags: ['Supplier Portal Area'], parameters: [new OA\Parameter(ref: '#/components/parameters/SupplierPortalId')], responses: [
+        new OA\Response(response: 200, description: 'Cancelled', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/SpAsn')])),
+        new OA\Response(ref: '#/components/responses/SupplierPortalUnauthenticated', response: 401),
+        new OA\Response(ref: '#/components/responses/SupplierPortalNotFound', response: 404),
+        new OA\Response(ref: '#/components/responses/SupplierPortalUnprocessable', response: 422),
+    ])]
+    public function cancel(AsnCancelRequest $request, string $id): AsnResource
     {
-        return $request->attributes->get('portalSupplier');
+        return new AsnResource($this->asns->cancel($this->portalSupplier($request), $id, $request->validated('reason')));
     }
 }

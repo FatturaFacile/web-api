@@ -79,12 +79,9 @@ final class SelfInvoiceGeneratorService
         $integrationDate = isset($options['integration_date'])
             ? Carbon::parse((string) $options['integration_date'])
             : Carbon::today();
-        $receiptDate = $passiveInvoice->received_at !== null
-            ? Carbon::parse($passiveInvoice->received_at)
-            : ($passiveInvoice->invoice_date !== null ? Carbon::parse($passiveInvoice->invoice_date) : $integrationDate);
-        $operationDate = $passiveInvoice->invoice_date !== null
-            ? Carbon::parse($passiveInvoice->invoice_date)
-            : $receiptDate;
+        // Passive invoices carry a single document date: it is both the operation date and the receipt date.
+        $operationDate = $passiveInvoice->date;
+        $receiptDate = $operationDate;
 
         $currency = strtoupper(trim((string) ($passiveInvoice->currency ?: 'EUR')));
         $fx = $this->resolveExchangeRate(
@@ -101,7 +98,7 @@ final class SelfInvoiceGeneratorService
         if ($passiveInvoice->lines->isNotEmpty()) {
             foreach ($passiveInvoice->lines as $index => $line) {
                 $qty = max(0.0001, (float) ($line->quantity ?? 1));
-                $taxableOrig = round((float) ($line->net_amount ?? $line->total_amount ?? 0), 2);
+                $taxableOrig = round((float) $line->line_total, 2);
                 $unitPriceOrig = (float) ($line->unit_price ?? ($taxableOrig / $qty));
                 $vatRate = $vatRateOverride ?? $classification['default_vat_rate'];
                 $deductibility = $deductibilityOverride ?? $classification['default_deductibility_percent'];
@@ -122,7 +119,7 @@ final class SelfInvoiceGeneratorService
                 ];
             }
         } else {
-            $taxableOrig = round((float) ($passiveInvoice->net_amount ?? 0), 2);
+            $taxableOrig = round((float) $passiveInvoice->total_net, 2);
             $vatRate = $vatRateOverride ?? $classification['default_vat_rate'];
             $deductibility = $deductibilityOverride ?? $classification['default_deductibility_percent'];
             $linesPayload[] = [
@@ -141,6 +138,7 @@ final class SelfInvoiceGeneratorService
         }
 
         $supplier = $passiveInvoice->supplier;
+        $address = $supplier?->addresses()->orderByDesc('is_default')->first();
 
         return $this->persistSelfInvoice(
             tenantId: $tenantId,
@@ -159,22 +157,22 @@ final class SelfInvoiceGeneratorService
                 'regularization_trigger' => $regularizationTrigger,
                 'supplier_country_code' => $classification['supplier_country_code'],
                 'supplier_region' => $classification['supplier_region'],
-                'supplier_name' => (string) ($supplier?->name ?? 'Fornitore Estero'),
+                'supplier_name' => (string) ($supplier?->company_name ?: (trim((string) $supplier?->first_name.' '.(string) $supplier?->last_name) ?: 'Fornitore Estero')),
                 'supplier_vat_number' => $supplier?->vat_number,
-                'supplier_fiscal_code' => $supplier?->tax_id,
+                'supplier_fiscal_code' => $supplier?->fiscal_code,
                 'supplier_address' => [
-                    'street' => $supplier?->address,
-                    'postal_code' => $supplier?->postal_code,
-                    'city' => $supplier?->city,
-                    'province' => $supplier?->province,
+                    'street' => $address?->street,
+                    'postal_code' => $address?->postal_code,
+                    'city' => $address?->city,
+                    'province' => $address?->state_canton,
                 ],
                 'original_invoice_number' => $passiveInvoice->invoice_number,
-                'original_invoice_date' => $passiveInvoice->invoice_date,
-                'original_sdi_identifier' => $passiveInvoice->sdi_identificativo,
+                'original_invoice_date' => $passiveInvoice->date,
+                'original_sdi_identifier' => $passiveInvoice->sdi_file_name,
                 'original_currency' => $currency,
-                'original_net_amount' => (float) ($passiveInvoice->net_amount ?? 0),
-                'original_vat_amount' => (float) ($passiveInvoice->vat_amount ?? 0),
-                'original_gross_amount' => (float) ($passiveInvoice->total_amount ?? 0),
+                'original_net_amount' => (float) $passiveInvoice->total_net,
+                'original_vat_amount' => (float) $passiveInvoice->total_tax,
+                'original_gross_amount' => (float) $passiveInvoice->total_amount,
                 'exchange_rate' => $fx['rate'],
                 'exchange_rate_date' => $fx['date'],
                 'exchange_rate_source' => $fx['source'],
@@ -194,7 +192,13 @@ final class SelfInvoiceGeneratorService
     public function createManual(string $tenantId, ?string $actorUserId, array $data): SelfInvoice
     {
         $docType = SelfInvoiceDocumentType::from((string) $data['document_type']);
-        $country = strtoupper(trim((string) ($data['supplier_country_code'] ?? 'IT')));
+        $sameParty = $docType->isSameParty();
+        $country = $sameParty ? 'IT' : strtoupper(trim((string) ($data['supplier_country_code'] ?? 'IT')));
+        if ($sameParty) {
+            $data['supplier_name'] = (string) (Tenant::query()->whereKey($tenantId)->value('name') ?? '');
+            $data['supplier_vat_number'] = null;
+            $data['supplier_fiscal_code'] = null;
+        }
         $nature = isset($data['transaction_nature'])
             ? TransactionNature::from((string) $data['transaction_nature'])
             : $docType->defaultTransactionNature();
@@ -243,7 +247,8 @@ final class SelfInvoiceGeneratorService
                 'source_vat_nature' => $line['source_vat_nature'] ?? null,
                 'vat_rate' => $vatRate,
                 'vat_nature' => $vatRate === 0.0 ? ($line['vat_nature'] ?? 'N2.2') : null,
-                'deductibility_percent' => (float) ($line['deductibility_percent'] ?? $classification['default_deductibility_percent']),
+                // The VAT of a splafonamento or of a self-consumption is never deductible.
+                'deductibility_percent' => $sameParty ? 0.0 : (float) ($line['deductibility_percent'] ?? $classification['default_deductibility_percent']),
                 'cost_account_id' => $line['cost_account_id'] ?? null,
                 'normative_reference' => $line['normative_reference'] ?? $classification['legal_reference'],
             ];
@@ -433,8 +438,8 @@ final class SelfInvoiceGeneratorService
                 ->max('sequential_number');
             $nextSeq = $maxSeq + 1;
 
-            $prefix = $settings?->numbering_prefix ?? 'AF-';
-            $padding = $settings?->numbering_padding ?? 5;
+            $prefix = $settings->numbering_prefix ?? 'AF-';
+            $padding = $settings->numbering_padding ?? 5;
             $docNumber = $prefix.$fiscalYear.'-'.str_pad((string) $nextSeq, $padding, '0', STR_PAD_LEFT);
 
             $taxableEurTotal = 0.0;
@@ -484,7 +489,7 @@ final class SelfInvoiceGeneratorService
                 'document_number' => $docNumber,
                 'fiscal_year' => $fiscalYear,
                 'sequential_number' => $nextSeq,
-                'sectional_code' => $settings?->sales_vat_section_code ?? 'VEN-AUT',
+                'sectional_code' => $settings->sales_vat_section_code ?? 'VEN-AUT',
                 'integration_date' => $attributes['integration_date']->toDateString(),
                 'operation_date' => $attributes['operation_date']?->toDateString(),
                 'receipt_date' => $attributes['receipt_date']?->toDateString(),
@@ -539,11 +544,18 @@ final class SelfInvoiceGeneratorService
         });
 
         if ($tenant !== null) {
-            $xml = $this->xmlBuilder->build($selfInvoice->fresh('lines') ?? $selfInvoice, $tenant);
-            $selfInvoice->forceFill([
-                'xml_content' => $xml,
-                'xml_sha256' => hash('sha256', $xml),
-            ])->save();
+            try {
+                $xml = $this->xmlBuilder->build($selfInvoice->fresh('lines') ?? $selfInvoice, $tenant);
+                $selfInvoice->forceFill([
+                    'xml_content' => $xml,
+                    'xml_sha256' => hash('sha256', $xml),
+                ])->save();
+            } catch (EsterometroException $e) {
+                // A draft may be saved with incomplete master data: validation (validateAndBuildXml) fails with the same error.
+                if ($validateAndReconcile) {
+                    throw $e;
+                }
+            }
         }
 
         if ($validateAndReconcile) {

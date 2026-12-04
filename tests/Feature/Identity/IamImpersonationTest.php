@@ -122,7 +122,7 @@ test('the profile sessions paths list and revoke the own accesses', function ():
 });
 
 test('every IAM route is decided by a permission key, except the ones of the own account', function (): void {
-    $own = ['api.v1.iam.passkeys.index', 'api.v1.iam.passkeys.options', 'api.v1.iam.passkeys.store', 'api.v1.iam.passkeys.destroy',
+    $own = ['api.v1.iam.passkeys.index', 'api.v1.iam.passkeys.options', 'api.v1.iam.passkeys.store', 'api.v1.iam.passkeys.rename', 'api.v1.iam.passkeys.destroy',
         'api.v1.iam.2fa.totp.enable', 'api.v1.iam.2fa.totp.confirm', 'api.v1.iam.2fa.totp.disable',
         'api.v1.iam.profile.sessions.index', 'api.v1.iam.profile.sessions.destroy', 'api.v1.iam.profile.permissions'];
 

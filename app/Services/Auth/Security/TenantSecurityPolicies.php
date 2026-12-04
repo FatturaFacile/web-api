@@ -9,6 +9,7 @@ use App\Models\TenantSecurityPolicy;
 use App\Models\User;
 use App\Services\Auth\Sso\SsoConnection;
 use App\Services\Auth\TwoFactorAuthentication;
+use Illuminate\Support\Carbon;
 use Modules\Platform\Identity\Domain\Enums\SystemRole;
 use Modules\Platform\Identity\Domain\Services\MfaRequirementResolver;
 
@@ -53,6 +54,11 @@ final class TenantSecurityPolicies
             lockoutBackoff: (bool) ($row->lockout_backoff ?? false),
             lockoutMaxMinutes: max(1, (int) ($row->lockout_max_minutes ?? 1440)),
             passwordCheckBreached: (bool) config('auth.registration.password.check_breached') || ($row !== null && $row->password_check_breached),
+            allowedMfaMethods: array_map('strval', $row->allowed_mfa_methods ?? []),
+            mfaGracePeriodHours: (int) ($row->mfa_grace_period_hours ?? 0),
+            sessionAbsoluteTimeoutHours: $row?->session_absolute_timeout_hours,
+            allowedCountriesIso: array_map('strval', $row->allowed_countries_iso ?? []),
+            allowedIpCidrs: array_map('strval', $row->allowed_ip_cidrs ?? []),
         );
     }
 
@@ -142,14 +148,54 @@ final class TenantSecurityPolicies
             'session' => [
                 'idle_timeout_minutes' => $policy->sessionIdleTimeoutMinutes,
                 'max_concurrent_sessions' => $policy->maxConcurrentSessions,
+                'absolute_timeout_hours' => $policy->sessionAbsoluteTimeoutHours,
             ],
             'two_factor' => [
                 'require_for' => $this->twoFactorMode($tenant),
                 'roles' => $policy->twoFactorRoles,
+                'allowed_methods' => $policy->allowedMfaMethods,
+                'grace_period_hours' => $policy->mfaGracePeriodHours,
+            ],
+            'conditional_access' => [
+                'allowed_countries' => $policy->allowedCountriesIso,
+                'allowed_ips' => $policy->allowedIpCidrs,
             ],
             'sso_only' => $policy->ssoOnly,
             'sso_ready' => $connection !== null && $connection->ready,
         ];
+    }
+
+    /**
+     * Whether the tenant lets its members use this second factor method (an empty list allows every method). Recovery
+     * codes and the trusted-device token are never restricted: they are the way back in.
+     */
+    public function methodAllowed(Tenant|string|null $tenant, string $method): bool
+    {
+        if (in_array($method, [TwoFactorAuthentication::METHOD_RECOVERY_CODE, TwoFactorAuthentication::METHOD_TRUSTED_DEVICE], true)) {
+            return true;
+        }
+
+        $allowed = $this->forTenant($tenant)->allowedMfaMethods;
+
+        return $allowed === [] || in_array($method, $allowed, true);
+    }
+
+    /**
+     * The moment the grace period of the member ends: the day the member joined the tenant plus the grace hours of the
+     * policy. Null when the policy grants no grace. Existing members count from their membership, so a policy that
+     * starts requiring two factors with a grace of 0 applies at once.
+     */
+    public function graceEndsAt(User $user, Tenant $tenant): ?Carbon
+    {
+        $hours = $this->forTenant($tenant)->mfaGracePeriodHours;
+
+        if ($hours <= 0) {
+            return null;
+        }
+
+        $joined = $user->tenants()->where('tenants.id', $tenant->id)->first()?->pivot->getAttribute('created_at') ?? $user->created_at;
+
+        return $joined === null ? null : Carbon::parse($joined)->addHours($hours);
     }
 
     /**

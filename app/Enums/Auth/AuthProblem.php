@@ -35,6 +35,8 @@ enum AuthProblem: string
     case TwoFactorEmailThrottled = 'urn:fatturafacile:problem:two-factor-email-throttled';
     case TrustedDeviceNotFound = 'urn:fatturafacile:problem:trusted-device-not-found';
     case SmsDeliveryFailed = 'urn:fatturafacile:problem:sms-delivery-failed';
+    case ConditionalAccessDenied = 'urn:fatturafacile:problem:conditional-access-denied';
+    case TwoFactorMethodNotAllowed = 'urn:fatturafacile:problem:two-factor-method-not-allowed';
 
     /** Machine-readable `code` member that clients (web, desktop, mobile) switch on for a 403. */
     public function code(): ?string
@@ -44,6 +46,8 @@ enum AuthProblem: string
             self::CompanyAccessRevoked => 'company_access_revoked',
             self::TwoFactorSetupRequired => 'mfa_required',
             self::MfaCannotBeDisabled => 'mfa_cannot_be_disabled',
+            self::ConditionalAccessDenied => 'conditional_access_denied',
+            self::TwoFactorMethodNotAllowed => 'mfa_method_not_allowed',
             default => null,
         };
     }

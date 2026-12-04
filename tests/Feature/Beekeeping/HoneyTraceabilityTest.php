@@ -46,7 +46,7 @@ it('opens an extraction batch with an automatic HACCP lot code and the yield per
 
     $batch = beeBatch($this, [$first, $second], ['tank_code' => 'MAT-1']);
 
-    expect($batch['lot_code'])->toBe('HNY-2026-ACA-001')->and($batch['extracted_kg'])->toBe('100.00')->and($batch['hives_harvested'])->toBe(2)->and($batch['yield_per_hive_kg'])->toBe(50.0)->and($batch['botanical_origin'])->toBe('acacia');
+    expect($batch['lot_code'])->toBe('HNY-2026-ACA-001')->and($batch['extracted_kg'])->toBe('100.00')->and($batch['hives_harvested'])->toBe(2)->and($batch['yield_per_hive_kg'])->toEqual(50)->and($batch['botanical_origin'])->toBe('acacia');
 
     $this->getJson(BEE_API.'/intakes?pending=1')->assertJsonCount(0, 'data');
 
@@ -103,7 +103,7 @@ it('jars the honey with a lot code per run, the TMC and the origin country', fun
 
     Event::assertDispatched(JarringRunRecorded::class);
     $this->postJson(BEE_API."/batches/{$batch['id']}/jarring", ['jarred_on' => '2026-06-10', 'jar_format_g' => 1000, 'jars_count' => 10])->assertCreated()->assertJsonPath('data.jar_lot_code', $batch['lot_code'].'-1000-02');
-    $this->getJson(BEE_API."/batches/{$batch['id']}")->assertOk()->assertJsonPath('data.jarred_kg', 30.0);
+    $this->getJson(BEE_API."/batches/{$batch['id']}")->assertOk()->assertJsonPath('data.jarred_kg', 30);
 
     $label = $this->get(BEE_API."/documents/jarring-runs/{$run['id']}/label?locale=it");
     $label->assertOk()->assertHeader('Content-Type', 'application/pdf');

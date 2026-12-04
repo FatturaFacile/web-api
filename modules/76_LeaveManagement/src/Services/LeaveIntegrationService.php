@@ -29,7 +29,7 @@ final readonly class LeaveIntegrationService implements LeaveAvailabilityPortInt
 
         $statuses = $approvedOnly
             ? [LeaveRequestStatus::APPROVED->value]
-            : [LeaveRequestStatus::APPROVED->value, LeaveRequestStatus::PENDING_APPROVAL->value];
+            : LeaveRequestStatus::activeValues();
 
         $requests = LeaveRequest::query()
             ->where('tenant_id', $tenantId)

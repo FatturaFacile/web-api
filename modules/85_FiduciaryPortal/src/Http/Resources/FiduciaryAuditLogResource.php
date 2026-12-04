@@ -31,6 +31,9 @@ final class FiduciaryAuditLogResource extends JsonResource
             'summary' => (string) $this->summary,
             'metadata' => $this->metadata_json,
             'ip_address' => $this->ip_address,
+            'sequence' => $this->sequence,
+            'prev_hash' => $this->prev_hash,
+            'hash' => $this->hash,
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

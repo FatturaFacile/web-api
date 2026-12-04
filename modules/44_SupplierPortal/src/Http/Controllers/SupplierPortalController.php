@@ -23,7 +23,6 @@ use Modules\SupplierPortal\Models\DocumentRequirement;
 use Modules\SupplierPortal\Models\SupplierDocumentSubmission;
 use Modules\SupplierPortal\Models\SupplierOnboarding;
 use Modules\SupplierPortal\Services\BankChangeService;
-use Modules\SupplierPortal\Services\PortalOrderService;
 use Modules\SupplierPortal\Services\SupplierActivityLogger;
 use Modules\SupplierPortal\Services\SupplierDocumentService;
 use Modules\SupplierPortal\Services\SupplierOnboardingService;
@@ -43,7 +42,6 @@ final class SupplierPortalController extends Controller
         private readonly SupplierDocumentService $documents,
         private readonly BankChangeService $bankChanges,
         private readonly PortalTokenService $tokens,
-        private readonly PortalOrderService $orders,
         private readonly SupplierActivityLogger $activity,
     ) {}
 
@@ -66,12 +64,15 @@ final class SupplierPortalController extends Controller
                 'registration' => $onboarding->registration,
                 'can_edit' => $onboarding->statusEnum()->acceptsSupplierInput(),
             ],
-            'requirements' => $onboarding === null ? [] : $this->documents->requirementsFor((string) $onboarding->country)->map(static fn (DocumentRequirement $requirement): array => [
+            'requirements' => $onboarding === null ? [] : $this->documents->requirementsForSupplier((string) $supplier->id, (string) $onboarding->country)->map(static fn (DocumentRequirement $requirement): array => [
                 'id' => (string) $requirement->id,
                 'code' => (string) $requirement->code,
                 'name' => (string) $requirement->name,
                 'is_mandatory' => (bool) $requirement->is_mandatory,
                 'requires_expiry' => (bool) $requirement->requires_expiry,
+                'criticality' => (string) $requirement->criticality,
+                'name_key' => $requirement->name_key,
+                'legal_reference' => $requirement->legal_reference,
                 'submission' => $latest->has($requirement->id) ? (new DocumentSubmissionResource($latest->get($requirement->id)))->resolve() : null,
             ])->values()->all(),
         ]]);
@@ -136,7 +137,6 @@ final class SupplierPortalController extends Controller
             'id' => (string) $order->id,
             'order_number' => (string) $order->order_number,
             'status' => (string) $order->status,
-            'confirmation_state' => $this->orders->confirmationState($order),
             'date' => $order->date?->toDateString(),
             'expected_delivery_date' => $order->expected_delivery_date?->toDateString(),
             'currency' => (string) $order->currency,
@@ -165,7 +165,6 @@ final class SupplierPortalController extends Controller
             'total_tax' => $order->total_tax,
             'total_gross' => $order->total_gross,
             'payment_terms_code' => $order->payment_terms_code,
-            'confirmation_state' => $this->orders->confirmationState($order),
             'supplier_confirmation_number' => $order->supplier_confirmation_number,
             'lines' => $this->self->orderLines($order)->map(static fn (PurchaseOrderLine $line): array => [
                 'id' => (string) $line->id,

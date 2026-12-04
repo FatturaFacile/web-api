@@ -5,16 +5,23 @@ declare(strict_types=1);
 namespace Modules\SupplierPortal\Http\Middleware;
 
 use App\Http\Responses\ApiResponse;
+use App\Models\Tenant;
 use App\Services\Tenancy\TenantContext;
 use Closure;
 use Illuminate\Http\Request;
+use Modules\SupplierPortal\Services\PortalAuthService;
 use Modules\SupplierPortal\Services\SupplierPortalAccessService;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 /**
- * Supplier portal endpoints: the personal token in the X-Supplier-Token header identifies the supplier and the tenant. It
- * travels in a header so that it stays out of URLs and access logs.
+ * Supplier portal endpoints. Two ways in, both resolving the same request attributes:
+ *  - the personal token of the invitation mail in the X-Supplier-Token header (legacy link), or
+ *  - the bearer session token (Authorization: Bearer ...) of a passwordless login.
+ * Both set `portalSupplier` (the Supplier of the portal) and make the tenant of the token the active company;
+ * a bearer session also sets `portalUser` (the SupplierPortalUser) and `portalSession`; a legacy token leaves them null.
+ * Tokens travel in headers so that they stay out of URLs and access logs. A suspended user, a suspended supplier, an
+ * expired or revoked session are all refused with 401.
  */
 final class AuthenticateSupplierPortal
 {
@@ -23,6 +30,7 @@ final class AuthenticateSupplierPortal
     public function __construct(
         private readonly TenantContext $tenantContext,
         private readonly SupplierPortalAccessService $access,
+        private readonly PortalAuthService $sessions,
     ) {}
 
     /**
@@ -30,26 +38,49 @@ final class AuthenticateSupplierPortal
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $token = (string) $request->header('X-Supplier-Token');
+        $legacy = (string) $request->header('X-Supplier-Token');
+        $bearer = (string) $request->bearerToken();
 
-        if ($token === '') {
-            return $this->problemDetailsResponse(title: 'Unauthenticated', detail: 'The X-Supplier-Token header is required.', status: Response::HTTP_UNAUTHORIZED);
+        if ($legacy === '' && $bearer === '') {
+            return $this->refuse(__('supplier_qualification.errors.portal_credentials_required'), 'portal_credentials_required');
         }
 
         $previous = $this->tenantContext->isExplicit() ? $this->tenantContext->getTenant() : null;
 
         try {
-            try {
-                $resolved = $this->access->resolve($token);
-                $request->attributes->set('portalSupplier', $resolved['supplier']);
-                $request->attributes->set('portalAccess', $resolved['access']);
-            } catch (HttpExceptionInterface) {
-                return $this->problemDetailsResponse(title: 'Unauthenticated', detail: 'The supplier token is not valid or has expired.', status: Response::HTTP_UNAUTHORIZED);
+            if ($legacy !== '') {
+                try {
+                    $request->attributes->set('portalSupplier', $this->access->supplierFor($legacy));
+                } catch (HttpExceptionInterface) {
+                    return $this->refuse(__('supplier_qualification.errors.portal_token_invalid'), 'portal_token_invalid');
+                }
+
+                $request->attributes->set('portalUser', null);
+                $request->attributes->set('portalSession', null);
+
+                return $next($request);
             }
+
+            $resolved = $this->sessions->resolveSession($bearer);
+            $tenant = $resolved === null ? null : Tenant::query()->find($resolved['user']->tenant_id);
+
+            if ($resolved === null || $tenant === null) {
+                return $this->refuse(__('supplier_qualification.errors.portal_session_invalid'), 'portal_session_invalid');
+            }
+
+            $this->tenantContext->setTenant($tenant);
+            $request->attributes->set('portalSupplier', $resolved['supplier']);
+            $request->attributes->set('portalUser', $resolved['user']);
+            $request->attributes->set('portalSession', $resolved['session']);
 
             return $next($request);
         } finally {
             $previous === null ? $this->tenantContext->clear() : $this->tenantContext->setTenant($previous);
         }
+    }
+
+    private function refuse(string $detail, string $code): Response
+    {
+        return $this->problemDetailsResponse(title: 'Unauthenticated', detail: $detail, status: Response::HTTP_UNAUTHORIZED, invalidParams: [['code' => $code, 'params' => []]]);
     }
 }

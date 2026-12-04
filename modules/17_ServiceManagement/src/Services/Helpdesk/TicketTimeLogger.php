@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\ServiceManagement\Services\Helpdesk;
 
 use Illuminate\Support\Facades\DB;
+use Modules\ServiceManagement\Contracts\ExternalTimeCoverageInterface;
 use Modules\ServiceManagement\Contracts\TicketServiceInterface;
 use Modules\ServiceManagement\Events\TicketTimeBillable;
 use Modules\ServiceManagement\Exceptions\HelpdeskRuleViolation;
@@ -38,6 +39,7 @@ final readonly class TicketTimeLogger
         private TicketServiceInterface $tickets,
         private HourBankService $hourBank,
         private TicketActivityLog $activityLog,
+        private ?ExternalTimeCoverageInterface $externalCoverage = null,
     ) {}
 
     public function log(Ticket $ticket, int $minutes, ?string $technicianId = null, ?string $description = null, bool $billable = true, ?string $actorUserId = null, ?string $idempotencyKey = null): TicketTimeEntry
@@ -63,9 +65,15 @@ final readonly class TicketTimeLogger
             $entry = $this->tickets->logTime($ticket->id, $hours, $technicianId, $description, $billable, null, $actorUserId);
 
             $deducted = '0.00';
-            $contract = $billable ? $this->coveringContract($ticket) : null;
+            $external = $billable
+                ? $this->externalCoverage?->cover($ticket, (string) $entry->id, $minutes, now(), $technicianId, $description, $actorUserId)
+                : null;
+            // A prepaid arrangement outside the service contracts (MSP hours, Mod 281) that covers the ticket takes the time with its own rules.
+            $contract = $billable && $external === null ? $this->coveringContract($ticket) : null;
 
-            if ($contract !== null) {
+            if ($external !== null) {
+                $deducted = $external['covered_hours'];
+            } elseif ($contract !== null) {
                 $deducted = $this->deduct($contract, $entry, $hours, $actorUserId);
             }
 

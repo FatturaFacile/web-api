@@ -32,4 +32,18 @@ return [
     'ocr' => [
         'unsupported' => 'Aucun moteur OCR ne prend en charge ce format.',
     ],
+    'quota' => [
+        'exceeded' => 'Le coffre de cette entreprise est plein : :required octets ne tiennent pas dans le quota de :quota octets (:used octets utilisés).',
+    ],
+    'version' => [
+        'already_current' => 'Cette version est déjà le contenu actuel du document.',
+        'restored_comment' => 'Restaurée depuis la version :version.',
+        'locked' => 'Cette version porte une signature électronique et est verrouillée.',
+    ],
+    'capture' => [
+        'default_title' => 'Reçu :date',
+    ],
+    'dossier' => [
+        'record_not_found' => 'L\'enregistrement de ce dossier n\'existe pas.',
+    ],
 ];

@@ -6,7 +6,7 @@ use Illuminate\Http\UploadedFile;
 
 require_once __DIR__.'/DairyCheeseSupport.php';
 
-beforeEach(fn () => dcSetUp($this));
+beforeEach(fn () => dairyCheeseSetUp($this));
 
 it('converts the liters to kg with the density and defaults to 1.032', function (): void {
     $breeder = dcBreeder($this);

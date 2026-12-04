@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\SupplierPortal\Http\Controllers\ActivityLogController;
-use Modules\SupplierPortal\Http\Controllers\AmendmentReviewController;
-use Modules\SupplierPortal\Http\Controllers\AsnInboundController;
 use Modules\SupplierPortal\Http\Controllers\BankChangeController;
 use Modules\SupplierPortal\Http\Controllers\DocumentController;
 use Modules\SupplierPortal\Http\Controllers\MagicLinkController;
 use Modules\SupplierPortal\Http\Controllers\OnboardingController;
-use Modules\SupplierPortal\Http\Controllers\PortalAsnController;
 use Modules\SupplierPortal\Http\Controllers\PortalInvoiceController;
-use Modules\SupplierPortal\Http\Controllers\PortalOrderController;
 use Modules\SupplierPortal\Http\Controllers\PortalRfqController;
 use Modules\SupplierPortal\Http\Controllers\PortalSessionController;
 use Modules\SupplierPortal\Http\Controllers\ProfileChangeReviewController;
@@ -88,15 +84,6 @@ Route::prefix('api/v1/supplier-portal')
         Route::post('/magic-links', [MagicLinkController::class, 'store'])->name('magic-links.store');
         Route::post('/magic-links/{id}/revoke', [MagicLinkController::class, 'revoke'])->name('magic-links.revoke');
 
-        Route::get('/po-amendments', [AmendmentReviewController::class, 'index'])->name('po-amendments.index');
-        Route::get('/po-amendments/{id}', [AmendmentReviewController::class, 'show'])->name('po-amendments.show');
-        Route::post('/po-amendments/{id}/approve', [AmendmentReviewController::class, 'approve'])->name('po-amendments.approve');
-        Route::post('/po-amendments/{id}/reject', [AmendmentReviewController::class, 'reject'])->name('po-amendments.reject');
-
-        Route::get('/asns', [AsnInboundController::class, 'index'])->name('asns.index');
-        Route::get('/asns/{id}', [AsnInboundController::class, 'show'])->name('asns.show');
-        Route::post('/asns/{id}/receive', [AsnInboundController::class, 'receive'])->name('asns.receive');
-
         Route::get('/profile-changes', [ProfileChangeReviewController::class, 'index'])->name('profile-changes.index');
         Route::post('/profile-changes/{id}/approve', [ProfileChangeReviewController::class, 'approve'])->name('profile-changes.approve');
         Route::post('/profile-changes/{id}/reject', [ProfileChangeReviewController::class, 'reject'])->name('profile-changes.reject');
@@ -133,17 +120,6 @@ Route::prefix('api/v1/supplier-self-service')
         Route::post('/profile-changes', [PortalSessionController::class, 'requestProfileChange'])->name('profile-changes.store');
         Route::get('/activity', [PortalSessionController::class, 'activity'])->name('activity');
         Route::post('/logout', [PortalSessionController::class, 'logout'])->name('logout');
-
-        Route::post('/purchase-orders/{id}/accept', [PortalOrderController::class, 'accept'])->name('purchase-orders.accept');
-        Route::get('/purchase-orders/{id}/amendments', [PortalOrderController::class, 'amendments'])->name('purchase-orders.amendments.index');
-        Route::post('/purchase-orders/{id}/amendments', [PortalOrderController::class, 'requestAmendment'])->name('purchase-orders.amendments.store');
-        Route::post('/amendments/{id}/withdraw', [PortalOrderController::class, 'withdraw'])->name('amendments.withdraw');
-
-        Route::get('/asns', [PortalAsnController::class, 'index'])->name('asns.index');
-        Route::post('/asns', [PortalAsnController::class, 'store'])->name('asns.store');
-        Route::get('/asns/{id}', [PortalAsnController::class, 'show'])->name('asns.show');
-        Route::post('/asns/{id}/submit', [PortalAsnController::class, 'submit'])->name('asns.submit');
-        Route::post('/asns/{id}/cancel', [PortalAsnController::class, 'cancel'])->name('asns.cancel');
 
         Route::post('/invoices', [PortalInvoiceController::class, 'store'])->name('invoices.store');
         Route::get('/invoices/{id}', [PortalInvoiceController::class, 'show'])->name('invoices.show');

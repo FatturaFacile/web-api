@@ -8,6 +8,10 @@ use Modules\Associations\Enums\FeeFrequency;
 
 /**
  * A price list entry: amount per period, or for the whole package of lessons when lessons_included is set.
+ *
+ * @property string $id
+ * @property string $amount
+ * @property FeeFrequency $frequency
  */
 final class FeePlan extends AssociationRecord
 {

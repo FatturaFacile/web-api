@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\ItalianVat\Providers;
 
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Modules\GeneralLedger\Events\PassiveInvoicePostedEvent;
+use Modules\Invoicing\Events\InvoicePostedEvent;
 use Modules\ItalianVat\Contracts\LipeSignatureVerifier;
+use Modules\ItalianVat\Events\PlafondExceeded;
+use Modules\ItalianVat\Listeners\NotifyPlafondExceededListener;
+use Modules\ItalianVat\Listeners\RecordDocumentInVatRegistersListener;
 use Modules\ItalianVat\Services\OpenSslLipeSignatureVerifier;
 
 /**
@@ -21,6 +27,9 @@ final class ItalianVatServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Event::listen(PlafondExceeded::class, NotifyPlafondExceededListener::class);
+        Event::listen(InvoicePostedEvent::class, [RecordDocumentInVatRegistersListener::class, 'handleSales']);
+        Event::listen(PassiveInvoicePostedEvent::class, [RecordDocumentInVatRegistersListener::class, 'handlePurchase']);
         $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
         $this->loadViewsFrom(__DIR__.'/../../resources/views', 'italian-vat');
     }

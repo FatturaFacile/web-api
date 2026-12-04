@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Modules\CustomFields\Concerns\HasCustomFields;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
 use Modules\Invoicing\Models\DeclarationOfIntent;
 use Modules\Platform\Localization\Infrastructure\Eloquent\FreezesDocumentLocale;
 
@@ -34,6 +36,7 @@ class Invoice extends Model implements AuditableEntityInterface
 {
     use BelongsToTenant, HasFactory, HasFiscalAmounts, HasUuids, ProtectsIssuedInvoice, SoftDeletes;
     use FreezesDocumentLocale;
+    use HasCustomFields;
     use HasImmutableAuditTrail;
 
     protected bool $auditTrackReads = true;
@@ -55,6 +58,14 @@ class Invoice extends Model implements AuditableEntityInterface
         'payment_status',
         'jurisdiction',
         'split_payment',
+        'pa_cig',
+        'pa_cup',
+        'pa_cig_exemption_reason',
+        'pa_split_payment_exemption',
+        'pa_reference_block',
+        'pa_reference_id',
+        'pa_reference_date',
+        'nso_order_id',
         'reverse_charge',
         'sdi_simplified',
         'sdi_vehicle',
@@ -148,6 +159,7 @@ class Invoice extends Model implements AuditableEntityInterface
             'rounding_amount' => 'decimal:2',
             'ebill_last_event_at' => 'datetime',
             'split_payment' => 'boolean',
+            'pa_reference_date' => 'date',
             'sdi_excluded' => 'boolean',
             'reverse_charge' => 'boolean',
             'sdi_simplified' => 'boolean',
@@ -292,5 +304,10 @@ class Invoice extends Model implements AuditableEntityInterface
     public function sdiUuidLinks(): HasMany
     {
         return $this->hasMany(SdiUuidLink::class);
+    }
+
+    public function customFieldEntity(): CustomFieldEntity
+    {
+        return CustomFieldEntity::Invoice;
     }
 }

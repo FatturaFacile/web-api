@@ -38,6 +38,13 @@ final class CapaResource extends JsonResource
             'effectiveness_result' => $this->effectiveness_result,
             'effectiveness_notes' => $this->effectiveness_notes,
             'is_overdue' => $this->isOverdue(),
+            'root_cause_analysis_id' => $this->root_cause_analysis_id,
+            'follow_up_of_id' => $this->follow_up_of_id,
+            'implementation_notes' => $this->implementation_notes,
+            'verification_criteria' => $this->verification_criteria,
+            'verification_delay_days' => $this->verification_delay_days,
+            'is_verification_overdue' => $this->isVerificationOverdue(),
+            'evidence' => EvidenceResource::collection($this->whenLoaded('evidence')),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

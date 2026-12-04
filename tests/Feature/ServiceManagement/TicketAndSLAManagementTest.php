@@ -165,3 +165,16 @@ test('SLA breach scan detects overdue tickets, updates breach status, and fires 
         'aggregate_id' => $overdueTicket->id,
     ]);
 });
+
+test('the support plan of the service contract selects its premium SLA before the priority policy', function () {
+    $plan = SupportPlan::factory()->create(['tenant_id' => $this->tenant->id]);
+    $contract = ServiceContract::factory()->create(['tenant_id' => $this->tenant->id, 'support_plan_id' => $plan->id]);
+
+    SLAPolicy::factory()->create(['tenant_id' => $this->tenant->id, 'priority' => 'high', 'support_plan_id' => null, 'is_active' => true, 'response_time_minutes' => 600, 'resolution_time_minutes' => 2400]);
+    SLAPolicy::factory()->create(['tenant_id' => $this->tenant->id, 'priority' => 'high', 'support_plan_id' => $plan->id, 'is_active' => true, 'response_time_minutes' => 15, 'resolution_time_minutes' => 120]);
+
+    $premium = Carbon\Carbon::parse($this->slaService->calculateDueDate(null, 'high', 'response', $contract->id));
+    $generic = Carbon\Carbon::parse($this->slaService->calculateDueDate(null, 'high', 'response'));
+
+    expect($premium->lessThan($generic))->toBeTrue();
+});

@@ -184,7 +184,7 @@ it('drops the signature when the file is generated again, and blocks the transmi
     $this->postJson("/api/v1/italian-vat/lipe/{$id}/signature", ['signature' => base64_encode($signature), 'certificate' => $certificate])->assertOk();
 
     // A posted settlement is immutable through the model: the difference is introduced behind it, like a ledger that moved.
-    DB::table('vat_settlements')->where('tenant_id', $this->tenant->id)->where('period_from', '2025-01-01')->update(['payable_amount' => '999.00']);
+    DB::table('vat_settlements')->where('tenant_id', $this->tenant->id)->whereDate('period_from', '2025-01-01')->update(['payable_amount' => '999.00']);
 
     $this->postJson("/api/v1/italian-vat/lipe/{$id}/reconcile")->assertOk()->assertJsonPath('data.reconciliation_status', 'unbalanced');
     $this->postJson("/api/v1/italian-vat/lipe/{$id}/ready")->assertUnprocessable()->assertJsonPath('invalid_params.0.params.problems', 'reconciliation');

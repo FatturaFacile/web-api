@@ -7,8 +7,10 @@ namespace Modules\SupplierPortal\Services;
 use App\Enums\PurchaseOrderStatus;
 use Modules\Procurement\Models\PurchaseOrder;
 use Modules\Procurement\Models\Supplier;
-use Modules\SupplierPortal\Models\PurchaseOrderAmendment;
-use Modules\SupplierPortal\Models\SupplierAsn;
+use Modules\SupplierPortal\Enums\AsnStatus;
+use Modules\SupplierPortal\Enums\ProposalStatus;
+use Modules\SupplierPortal\Models\Asn;
+use Modules\SupplierPortal\Models\OrderChangeProposal;
 
 /**
  * The numbers on the home page of the portal: requests waiting for a quote, orders waiting for confirmation, shipments on
@@ -19,7 +21,7 @@ final readonly class PortalDashboardService
     public function __construct(private SupplierSelfService $self, private PortalComplianceService $compliance) {}
 
     /**
-     * @return array{open_rfqs: int, orders_to_confirm: int, amendments_pending: int, asns_in_transit: int, compliance: array{expiring: int, expired: int, missing: int, pending_verification: int}, invoices: array{total: int, by_processing_status: array<string, int>, by_payment_status: array<string, int>}}
+     * @return array{open_rfqs: int, orders_to_confirm: int, change_proposals_pending: int, asns_in_transit: int, compliance: array{expiring: int, expired: int, missing: int, pending_verification: int}, invoices: array{total: int, by_processing_status: array<string, int>, by_payment_status: array<string, int>}}
      */
     public function summary(Supplier $supplier): array
     {
@@ -30,10 +32,10 @@ final readonly class PortalDashboardService
             'orders_to_confirm' => PurchaseOrder::query()
                 ->where('supplier_id', $supplier->id)
                 ->whereIn('status', [PurchaseOrderStatus::Sent->value, PurchaseOrderStatus::Approved->value])
-                ->whereNotIn('id', PurchaseOrderAmendment::query()->where('status', PurchaseOrderAmendment::Pending)->select('purchase_order_id'))
+                ->whereNotIn('id', OrderChangeProposal::query()->where('status', ProposalStatus::Pending->value)->select('purchase_order_id'))
                 ->count(),
-            'amendments_pending' => PurchaseOrderAmendment::query()->where('supplier_id', $supplier->id)->where('status', PurchaseOrderAmendment::Pending)->count(),
-            'asns_in_transit' => SupplierAsn::query()->where('supplier_id', $supplier->id)->where('status', SupplierAsn::Submitted)->count(),
+            'change_proposals_pending' => OrderChangeProposal::query()->where('supplier_id', $supplier->id)->where('status', ProposalStatus::Pending->value)->count(),
+            'asns_in_transit' => Asn::query()->where('supplier_id', $supplier->id)->whereIn('status', [AsnStatus::Submitted->value, AsnStatus::Receiving->value])->count(),
             'compliance' => $this->compliance->counters($supplier),
             'invoices' => [
                 'total' => $invoices->count(),

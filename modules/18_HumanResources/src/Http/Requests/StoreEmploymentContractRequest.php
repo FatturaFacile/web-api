@@ -7,6 +7,7 @@ namespace Modules\HumanResources\Http\Requests;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\HumanResources\Http\Requests\Concerns\ContractNoticeRules;
 
 /**
  * A new contract of an employee. The collective agreement and its level are references to the payroll agreement tables
@@ -28,6 +29,7 @@ final class StoreEmploymentContractRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...ContractNoticeRules::rules(),
             'contract_number' => ['sometimes', 'string', 'max:60', Rule::unique('hr_employment_contracts', 'contract_number')->where('tenant_id', app(TenantContext::class)->getTenantId())],
             'contract_type' => ['required', Rule::in(['permanent', 'fixed_term', 'apprenticeship', 'contractor', 'internship', 'seasonal'])],
             'employment_type' => ['sometimes', Rule::in(['full_time', 'part_time', 'contractor', 'apprentice', 'seasonal'])],

@@ -75,7 +75,7 @@ final readonly class GetProjectPortfolioQuery
             $query->whereIn('status', array_filter(array_map('trim', explode(',', (string) $filters['status']))));
         }
 
-        foreach (['project_type', 'billing_method', 'contact_id', 'project_manager_user_id', 'portfolio_id', 'health_status'] as $column) {
+        foreach (['project_type', 'sector_type', 'billing_method', 'contact_id', 'project_manager_user_id', 'portfolio_id', 'health_status'] as $column) {
             if (! empty($filters[$column])) {
                 $query->where($column, $filters[$column]);
             }

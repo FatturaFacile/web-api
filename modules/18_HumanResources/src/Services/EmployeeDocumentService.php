@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Privacy\StatutoryRetentionCatalogue;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -23,6 +24,9 @@ use Modules\HumanResources\Models\EmployeeDocument;
  */
 final class EmployeeDocumentService
 {
+    /** Document types whose file is versioned: a new file supersedes the former one, which stays for good. */
+    public const array VERSIONED_TYPES = ['contract', 'amendment', 'payslip'];
+
     /**
      * Store an uploaded document of an employee. The file is written before the transaction and removed if it fails.
      *
@@ -32,9 +36,15 @@ final class EmployeeDocumentService
     {
         $disk = self::disk();
         $path = (string) $file->storeAs("tenants/{$employee->tenant_id}/hr/employees/{$employee->id}", Str::uuid().'.'.($file->guessExtension() ?: 'bin'), $disk);
+        $documentId = (string) Str::uuid7();
 
         try {
             return DB::transaction(fn (): EmployeeDocument => EmployeeDocument::create([
+                'id' => $documentId,
+                'version_group_id' => $documentId,
+                'version' => 1,
+                'is_current' => true,
+                'checksum_sha256' => self::checksum($file),
                 'tenant_id' => $employee->tenant_id,
                 'employee_id' => $employee->id,
                 'document_type' => $values['document_type'],
@@ -60,6 +70,85 @@ final class EmployeeDocumentService
     }
 
     /**
+     * Upload a new version of a contract, amendment or payslip: the former version stays (file and row) and is marked as
+     * superseded, the history is never rewritten.
+     *
+     * @param  array<string, mixed>  $values  optional title, issue_date, expiry_date of the new version
+     */
+    public function addVersion(EmployeeDocument $current, UploadedFile $file, array $values, User $actor): EmployeeDocument
+    {
+        if (! in_array($current->document_type, self::VERSIONED_TYPES, true)) {
+            throw new HumanResourcesException(__('hcm_master_data.document.not_versioned_type'));
+        }
+
+        $disk = self::disk();
+        $path = (string) $file->storeAs("tenants/{$current->tenant_id}/hr/employees/{$current->employee_id}", Str::uuid().'.'.($file->guessExtension() ?: 'bin'), $disk);
+
+        try {
+            return DB::transaction(function () use ($current, $file, $values, $actor, $path): EmployeeDocument {
+                $locked = EmployeeDocument::query()->whereKey($current->id)->lockForUpdate()->firstOrFail();
+
+                if (! $locked->is_current) {
+                    throw new HumanResourcesException(__('hcm_master_data.document.not_latest_version'));
+                }
+
+                $version = EmployeeDocument::create([
+                    'tenant_id' => $locked->tenant_id,
+                    'employee_id' => $locked->employee_id,
+                    'document_type' => $locked->document_type,
+                    'title' => $values['title'] ?? $locked->title,
+                    'file_path' => $path,
+                    'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
+                    'mime_type' => $file->getMimeType(),
+                    'size_bytes' => $file->getSize(),
+                    'issue_date' => $values['issue_date'] ?? null,
+                    'expiry_date' => $values['expiry_date'] ?? $locked->expiry_date?->toDateString(),
+                    'retention_until' => $locked->retention_until?->toDateString(),
+                    'contains_health_data' => $locked->contains_health_data,
+                    'is_confidential' => $locked->is_confidential,
+                    'visible_to_employee' => $locked->visible_to_employee,
+                    'status' => 'valid',
+                    'uploaded_by' => $actor->id,
+                    'version' => $locked->version + 1,
+                    'version_group_id' => $locked->version_group_id ?? $locked->id,
+                    'supersedes_id' => $locked->id,
+                    'is_current' => true,
+                    'checksum_sha256' => self::checksum($file),
+                ]);
+
+                $locked->forceFill(['is_current' => false, 'version_group_id' => $locked->version_group_id ?? $locked->id])->save();
+
+                return $version;
+            });
+        } catch (\Throwable $exception) {
+            Storage::disk($disk)->delete($path);
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * Every version of the document, oldest first.
+     *
+     * @return Collection<int, EmployeeDocument>
+     */
+    public function versions(EmployeeDocument $document): Collection
+    {
+        $group = $document->version_group_id ?? $document->id;
+
+        return EmployeeDocument::query()->where('employee_id', $document->employee_id)
+            ->where(fn ($query) => $query->where('version_group_id', $group)->orWhere('id', $group))
+            ->orderBy('version')->get();
+    }
+
+    private static function checksum(UploadedFile $file): ?string
+    {
+        $hash = hash_file('sha256', (string) $file->getRealPath());
+
+        return $hash === false ? null : $hash;
+    }
+
+    /**
      * The stored content of a document.
      */
     public function content(EmployeeDocument $document): string
@@ -79,6 +168,10 @@ final class EmployeeDocumentService
      */
     public function delete(EmployeeDocument $document): void
     {
+        if (in_array($document->document_type, self::VERSIONED_TYPES, true) && ($document->version > 1 || ! $document->is_current)) {
+            throw new HumanResourcesException(__('hcm_master_data.document.history_immutable'));
+        }
+
         DB::transaction(static fn () => EmployeeDocument::query()->whereKey($document->id)->lockForUpdate()->firstOrFail()->delete());
     }
 

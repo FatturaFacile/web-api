@@ -106,7 +106,7 @@ class IdentifyTenant
             )->header('Retry-After', '60');
         }
 
-        if ($user !== null && ! $request->isMethodSafe() && ! $request->routeIs('auth.*') && $this->isReadOnlyMember($user, $tenant)) {
+        if ($user !== null && ! $request->isMethodSafe() && ! $request->routeIs('auth.*', ...config('permissions.read_only_safe_routes', [])) && $this->isReadOnlyMember($user, $tenant)) {
             return $this->problemDetailsResponse(
                 title: 'Read-Only Access',
                 detail: 'Your role in this organization can read data but cannot change it.',

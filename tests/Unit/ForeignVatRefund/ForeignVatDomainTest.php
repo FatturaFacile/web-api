@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Database\Seeders\Translations\ForeignVatRefundFrontendTranslations;
+use Illuminate\Support\Arr;
 use Modules\ForeignVatRefund\Domain\Enums\ClaimStatus;
 use Modules\ForeignVatRefund\Domain\Support\ExpenseCategoryGuesser;
 use Modules\ForeignVatRefund\Domain\Support\Jurisdictions;
@@ -83,7 +84,7 @@ it('has every translation in the four locales and the same placeholders', functi
 
 it('keeps the four backend language files aligned', function (): void {
     $keys = static function (string $locale): array {
-        $keys = array_keys(array_dot(require base_path("lang/{$locale}/foreign_vat_refund.php")));
+        $keys = array_keys(Arr::dot(require base_path("lang/{$locale}/foreign_vat_refund.php")));
         sort($keys);
 
         return $keys;

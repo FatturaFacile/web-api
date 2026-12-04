@@ -20,7 +20,7 @@ use Modules\CustomerSatisfaction\Models\SurveyTemplate;
  * Two companies, an accountant (module writer) signed in on the first one, a customer with an email address and a phone, and a
  * message gateway that records what would be sent instead of mailing it.
  */
-function csSetUp(object $test, string $role = 'accountant'): void
+function csatSetUp(object $test, string $role = 'accountant'): void
 {
     $suffix = Str::upper(Str::random(5));
     $test->tenant = Tenant::create(['name' => 'Hotel Service '.$suffix, 'legal_name' => 'Hotel Service '.$suffix.' SA', 'country' => 'CH', 'default_currency' => 'CHF']);
@@ -107,7 +107,7 @@ function csTemplate(array $overrides = []): SurveyTemplate
  *
  * @param  array<string, mixed>  $overrides
  */
-function csDispatch(SurveyTemplate $template, Contact $customer, array $overrides = []): SurveyDispatch
+function csatDispatch(SurveyTemplate $template, Contact $customer, array $overrides = []): SurveyDispatch
 {
     return SurveyDispatch::query()->create(array_merge([
         'survey_template_id' => $template->id,
@@ -134,7 +134,7 @@ function csDispatch(SurveyTemplate $template, Contact $customer, array $override
 function csResponse(SurveyTemplate $template, Contact $customer, int $score, array $overrides = [], int $daysAgo = 5): SurveyResponse
 {
     $type = SurveyType::from($overrides['survey_type'] ?? $template->survey_type->value);
-    $dispatch = csDispatch($template, $customer, ['status' => 'responded', 'responded_at' => now()->subDays($daysAgo)]);
+    $dispatch = csatDispatch($template, $customer, ['status' => 'responded', 'responded_at' => now()->subDays($daysAgo)]);
 
     return SurveyResponse::query()->create(array_merge([
         'survey_dispatch_id' => $dispatch->id,

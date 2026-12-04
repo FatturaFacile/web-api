@@ -6,14 +6,20 @@ namespace Modules\Observability\Providers;
 
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Modules\Observability\Connectors\StreamTlsCertificateInspector;
 use Modules\Observability\Connectors\TlsCertificateInspector;
+use Modules\Observability\Console\EvaluateAlertsCommand;
 use Modules\Observability\Console\ProbeConnectorsCommand;
 use Modules\Observability\Console\PruneObservabilityDataCommand;
+use Modules\Observability\Correlation\CorrelationContext;
+use Modules\Observability\Metrics\CacheStatsCollector;
 use Modules\Observability\Metrics\MetricsRegistry;
+use Modules\Observability\Metrics\WorkerHeartbeat;
 use Modules\Observability\Privacy\PiiScrubber;
 use Modules\Observability\Privacy\SqlSanitizer;
 use Modules\Observability\Profiler\QueryProfiler;
@@ -66,6 +72,7 @@ final class ObservabilityServiceProvider extends ServiceProvider
 
         // Per request / job state: scoped, so a long-lived worker (queue, Octane) starts every unit of work clean.
         $this->app->scoped(Tracer::class, fn ($app): Tracer => new Tracer($app->make(SpanExporter::class), $app->make(PiiScrubber::class), (float) config('observability.tracing.sampler_ratio', 1.0)));
+        $this->app->scoped(CorrelationContext::class);
         $this->app->scoped(RequestProfile::class);
         $this->app->scoped(QueryProfiler::class);
     }
@@ -75,7 +82,7 @@ final class ObservabilityServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ProbeConnectorsCommand::class, PruneObservabilityDataCommand::class]);
+            $this->commands([ProbeConnectorsCommand::class, PruneObservabilityDataCommand::class, EvaluateAlertsCommand::class]);
         }
 
         if (! config('observability.enabled', true)) {
@@ -85,6 +92,12 @@ final class ObservabilityServiceProvider extends ServiceProvider
         DB::listen(function (QueryExecuted $query): void {
             $this->app->make(QueryProfiler::class)->handle($query);
         });
+
+        $cacheStats = new CacheStatsCollector;
+        $cacheStats->register();
+        (new WorkerHeartbeat)->register();
+        Event::listen(JobProcessed::class, fn () => $cacheStats->flush($this->app->make(MetricsRegistry::class)));
+        $this->app->terminating(fn () => $cacheStats->flush($this->app->make(MetricsRegistry::class)));
 
         $hooks = new TracingHooks;
         $hooks->registerQueue();
