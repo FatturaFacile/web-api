@@ -8,6 +8,7 @@ use Enterprise\EventBus\Services\EventDispatcher;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Invoicing\Models\SalesInvoice;
+use Modules\Projects\Events\ProjectRetentionPostingReadyEvent;
 use Modules\Projects\Events\ProjectRetentionReleasedEvent;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\ProjectBillingContract;
@@ -69,7 +70,7 @@ final readonly class ProjectRetentionService
             return null;
         }
 
-        return ProjectRetentionLedgerEntry::create([
+        $entry = ProjectRetentionLedgerEntry::create([
             'tenant_id' => $project->tenant_id,
             'company_id' => $project->company_id,
             'project_id' => $project->id,
@@ -80,6 +81,9 @@ final readonly class ProjectRetentionService
             'reason' => "Milestone {$milestone->name}",
             'created_by' => $actorUserId,
         ]);
+        $this->postMovement($project, $entry, ProjectRetentionPostingReadyEvent::WITHHELD);
+
+        return $entry;
     }
 
     /**
@@ -124,6 +128,7 @@ final readonly class ProjectRetentionService
                 'created_by' => $actorUserId,
             ]);
 
+            $this->postMovement($project, $entry, ProjectRetentionPostingReadyEvent::RELEASED);
             $remaining = Money::amount(Money::sub($held, $release));
             $this->audit->record($project, $actorUserId, 'retention_released', "Retention released {$release}, {$remaining} still held", [], ['released' => $release, 'remaining' => $remaining], $entry);
 
@@ -141,6 +146,22 @@ final readonly class ProjectRetentionService
         });
     }
 
+    /**
+     * Asks the ledger to move the amount between the trade receivable and the retention receivable.
+     */
+    private function postMovement(Project $project, ProjectRetentionLedgerEntry $entry, string $movement): void
+    {
+        $this->dispatcher->publishAndDispatch(new ProjectRetentionPostingReadyEvent(
+            retentionEntryId: (string) $entry->id,
+            projectId: (string) $project->id,
+            movement: $movement,
+            amount: (string) $entry->amount,
+            entryDate: substr((string) $entry->entry_date, 0, 10),
+            tenantId: (string) $project->tenant_id,
+            companyId: (string) ($project->company_id ?? $project->tenant_id),
+            occurredAt: substr((string) $entry->entry_date, 0, 10),
+        ));
+    }
     /**
      * @throws ConflictHttpException
      */

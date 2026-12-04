@@ -257,6 +257,10 @@ test('SAL: incremental certificates recoup the advance, withhold the retention a
     $this->postJson("/api/v1/projects/{$project->id}/sal-certificates/{$first['id']}/cancel", [])->assertConflict();
     expect(billingNum($this->getJson("/api/v1/projects/{$project->id}/retention")->json('data.balance')))->toBe(1500.0);
 
+    // The retention moves from the trade receivable to the retention receivable in the ledger.
+    $retentionEntry = JournalEntry::withoutGlobalScopes()->where('source_document_type', 'project_retention')->firstOrFail();
+    expect(billingNum($retentionEntry->lines()->withoutGlobalScopes()->sum('debit_amount')))->toBe(1500.0)->and(billingNum($retentionEntry->lines()->withoutGlobalScopes()->sum('credit_amount')))->toBe(1500.0);
+
     $second = $this->postJson("/api/v1/projects/{$project->id}/sal-certificates", ['period_start_date' => now()->toDateString(), 'period_end_date' => now()->toDateString(), 'cumulative_completion_percent' => 60])->assertCreated()->json('data');
     expect($second['sal_number'])->toBe(2)
         ->and(billingNum($second['previous_completion_percent']))->toBe(30.0)
@@ -356,6 +360,10 @@ test('retention release on warranty expiry and on a completed milestone', functi
     billingContract($this, $warranty, ['billing_model' => 'sal_progress', 'retention_guarantee_percent' => 5, 'retention_release_rule' => 'on_warranty_expiry', 'retention_release_date' => now()->addYear()->toDateString()]);
     billingInvoicedSal($this, $warranty, 20);
     $this->postJson("/api/v1/projects/{$warranty->id}/retention/release", [])->assertConflict();
+    // The release is posted on its own date: the fiscal year of the warranty expiry must be open.
+    $year = now()->addYear()->year;
+    $fiscalYear = Modules\GeneralLedger\Models\FiscalYear::create(['tenant_id' => $warranty->tenant_id, 'year_code' => 'FY'.$year, 'start_date' => $year.'-01-01', 'end_date' => $year.'-12-31', 'status' => 'open']);
+    Modules\GeneralLedger\Models\FiscalPeriod::create(['tenant_id' => $warranty->tenant_id, 'fiscal_year_id' => $fiscalYear->id, 'period_number' => 1, 'period_name' => (string) $year, 'start_date' => $year.'-01-01', 'end_date' => $year.'-12-31', 'status' => 'open']);
     $this->postJson("/api/v1/projects/{$warranty->id}/retention/release", ['release_date' => now()->addYear()->toDateString()])->assertCreated();
 
     $milestoned = projectsProject($this);

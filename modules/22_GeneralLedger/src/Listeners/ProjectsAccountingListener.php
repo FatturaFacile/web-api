@@ -9,6 +9,7 @@ use Modules\GeneralLedger\Contracts\DoubleEntryPostingServiceInterface;
 use Modules\GeneralLedger\Models\ChartOfAccount;
 use Modules\GeneralLedger\Models\JournalEntry;
 use Modules\GeneralLedger\Services\FiscalPeriodResolver;
+use Modules\GeneralLedger\Services\LedgerAccountResolver;
 use Modules\GeneralLedger\Services\Tax\Decimal;
 use Modules\GeneralLedger\Services\Tax\LedgerAmount;
 use Modules\GeneralLedger\Services\Tax\TenantAccountingCurrency;
@@ -19,6 +20,7 @@ use Modules\Projects\Events\ProjectExpensePostingReadyEvent;
 use Modules\Projects\Events\ProjectLabourCostReadyEvent;
 use Modules\Projects\Events\ProjectMaterialCostReadyEvent;
 use Modules\Projects\Events\ProjectOnerousProvisionReadyEvent;
+use Modules\Projects\Events\ProjectRetentionPostingReadyEvent;
 use Modules\Projects\Events\ProjectRevenueReadyEvent;
 use Modules\Projects\Events\ProjectRevenueRecognitionReadyEvent;
 use Modules\Projects\Events\ProjectWipReadyEvent;
@@ -300,6 +302,41 @@ final class ProjectsAccountingListener
             'lines' => [
                 ['account_id' => $expense->id, 'project_id' => $event->projectId, 'debit_amount' => $accrual ? $value : '0', 'credit_amount' => $accrual ? '0' : $value, 'description' => 'Onerous contract provision'],
                 ['account_id' => $fund->id, 'project_id' => $event->projectId, 'debit_amount' => $accrual ? '0' : $value, 'credit_amount' => $accrual ? $value : '0', 'description' => 'Onerous contracts fund'],
+            ],
+        ]);
+    }
+    /**
+     * Guarantee retention: the amount withheld moves from the trade receivable to the retention receivable, its release moves it back. Once per retention
+     * ledger entry.
+     */
+    public function handleRetentionPostingReady(ProjectRetentionPostingReadyEvent $event): void
+    {
+        $amount = $this->decimal($event->amount);
+
+        if (! Decimal::isPositive($amount) || $this->alreadyPosted($event->tenantId, 'project_retention', $event->retentionEntryId)) {
+            return;
+        }
+
+        $postingDate = $this->periods->dateOfEvent($event);
+        $period = $this->periods->forDate($event->tenantId, $postingDate);
+        $retention = $this->resolveAccount($event->tenantId, $event->retentionAccountCode, 'Crediti per ritenute a garanzia (Retention Receivable)', 'asset', 'debit');
+        $receivable = app(LedgerAccountResolver::class)->receivables($event->tenantId);
+        $withheld = $event->movement === ProjectRetentionPostingReadyEvent::WITHHELD;
+
+        $this->postingService->createAndPost([
+            'tenant_id' => $event->tenantId,
+            'company_id' => $event->companyId,
+            'fiscal_period_id' => $period->id,
+            'posting_date' => $postingDate,
+            'document_date' => $postingDate,
+            'entry_number' => 'PRJ-RET-'.strtoupper(Str::random(6)),
+            'source_document_type' => 'project_retention',
+            'source_document_id' => $event->retentionEntryId,
+            'journal_type' => 'standard',
+            'description' => $withheld ? 'Guarantee retention withheld on a project invoice' : 'Guarantee retention released to the customer receivable',
+            'lines' => [
+                ['account_id' => $retention->id, 'project_id' => $event->projectId, 'debit_amount' => $withheld ? $amount : '0', 'credit_amount' => $withheld ? '0' : $amount, 'description' => 'Retention receivable'],
+                ['account_id' => $receivable->id, 'project_id' => $event->projectId, 'debit_amount' => $withheld ? '0' : $amount, 'credit_amount' => $withheld ? $amount : '0', 'description' => 'Trade receivables'],
             ],
         ]);
     }
