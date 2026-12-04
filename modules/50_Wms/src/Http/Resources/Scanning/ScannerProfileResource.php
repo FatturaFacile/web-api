@@ -30,6 +30,7 @@ final class ScannerProfileResource extends JsonResource
             'symbologies' => $this->symbologies ?? [],
             'feedback_rules' => $this->feedback_rules ?? (object) [],
             'wedge' => $this->wedge ?? (object) [],
+            'conflict_policy' => $this->conflict_policy,
             'is_default' => $this->is_default,
             'is_active' => $this->is_active,
             'devices_count' => $this->whenCounted('devices'),

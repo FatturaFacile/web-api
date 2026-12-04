@@ -34,6 +34,15 @@ return [
         'scale_not_bridge' => 'Only a station with a serial bridge scale accepts pushed readings.',
         'item_unknown' => 'No item matches this barcode.',
         'packaging_unknown' => 'The packaging type is not known.',
+        'cartonization_nothing_to_pack' => 'There is nothing left to pack for this order.',
+        'cartonization_too_large' => 'The order has too many units to be cartonized automatically (maximum :max): pack it by hand or split it.',
+        'cartonization_no_cartons' => 'No carton type with dimensions is available: define the carton types first.',
+        'carton_max_below_tare' => 'The maximum weight must be higher than the tare of the carton.',
+        'dimensions_incomplete' => 'Length, width and height must all be given, or none.',
+        'pallet_nothing_to_build' => 'There are no closed parcels to put on a pallet.',
+        'pallet_not_built' => 'This pallet is not built any more.',
+        'pallet_already_moving' => 'The pallet cannot be dissolved: its load unit is :status.',
+        'pallet_container_invalid' => 'The container type is not a pallet with a standard footprint.',
         'weight_source_invalid' => 'The weight source is not valid.',
         'weight_required' => 'A weight above zero is required.',
         'parcel_empty' => 'The parcel is empty.',
@@ -51,6 +60,10 @@ return [
         'over_packed' => 'Only :available of :sku is left to pack.',
         'session_closed' => 'The packing session is closed.',
         'station_in_use' => 'The station has an open packing session.',
+    ],
+
+    'pallet' => [
+        'unit_note' => 'Consolidated pallet: :parcels parcels of :orders orders to :destination.',
     ],
 
     'strategy' => [

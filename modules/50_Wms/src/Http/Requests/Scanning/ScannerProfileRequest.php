@@ -6,6 +6,7 @@ namespace Modules\Wms\Http\Requests\Scanning;
 
 use Illuminate\Validation\Rule;
 use Modules\Wms\Http\Requests\WmsFormRequest;
+use Modules\Wms\Scanning\Enums\ConflictPolicy;
 use Modules\Wms\Scanning\Enums\ScannerDriver;
 use Modules\Wms\Scanning\Services\ScannerProvisioningBuilder;
 
@@ -50,6 +51,7 @@ final class ScannerProfileRequest extends WmsFormRequest
             'wedge.suffix' => ['nullable', 'string', 'max:10'],
             'wedge.inter_char_ms' => ['nullable', 'integer', 'between:5,500'],
             'wedge.min_length' => ['nullable', 'integer', 'between:1,50'],
+            'conflict_policy' => ['nullable', 'string', Rule::in(ConflictPolicy::values())],
             'is_default' => ['boolean'],
             'is_active' => ['boolean'],
         ]);

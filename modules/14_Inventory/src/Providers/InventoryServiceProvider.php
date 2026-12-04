@@ -9,11 +9,14 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Inventory\Console\BackfillInventoryCostLayersCommand;
+use Modules\Inventory\Console\CloseInventoryPeriodCommand;
+use Modules\Inventory\Console\RunDueCycleCountsCommand;
 use Modules\Inventory\Contracts\BarcodeScannerServiceInterface;
 use Modules\Inventory\Contracts\DoubleEntryMovementServiceInterface;
 use Modules\Inventory\Contracts\InventoryCostingServiceInterface;
 use Modules\Inventory\Contracts\InventoryCountServiceInterface;
 use Modules\Inventory\Contracts\InventoryReplenishmentServiceInterface;
+use Modules\Inventory\Contracts\KitExplosionResolver;
 use Modules\Inventory\Contracts\LandedCostAllocationServiceInterface;
 use Modules\Inventory\Contracts\StockReservationServiceInterface;
 use Modules\Inventory\Contracts\StockValuationServiceInterface;
@@ -48,6 +51,7 @@ use Modules\Inventory\Listeners\CheckReorderRulesListener;
 use Modules\Inventory\Listeners\DispatchOutboxOnInventoryEventListener;
 use Modules\Inventory\Listeners\ProcurementGoodsReceivedListener;
 use Modules\Inventory\Listeners\ProcurementIntegrationListener;
+use Modules\Inventory\Listeners\ReserveStockOnSalesOrderApprovedListener;
 use Modules\Inventory\Listeners\SendSafetyDataSheetsOnDeliveryListener;
 use Modules\Inventory\Listeners\SettleStockShortfallsListener;
 use Modules\Inventory\Listeners\UpdateSerialLifecycleListener;
@@ -55,6 +59,7 @@ use Modules\Inventory\Listeners\WorkflowApprovalInventoryListener;
 use Modules\Inventory\Models\InventoryAdjustment;
 use Modules\Inventory\Models\InventoryBookExport;
 use Modules\Inventory\Models\InventoryCountSession;
+use Modules\Inventory\Models\InventoryPeriodClosing;
 use Modules\Inventory\Models\LandedCostDocument;
 use Modules\Inventory\Models\StockItem;
 use Modules\Inventory\Models\StockMovement;
@@ -64,6 +69,7 @@ use Modules\Inventory\Policies\InventoryAdjustmentPolicy;
 use Modules\Inventory\Policies\InventoryBookPolicy;
 use Modules\Inventory\Policies\InventoryCountSessionPolicy;
 use Modules\Inventory\Policies\InventoryManagers;
+use Modules\Inventory\Policies\InventoryPeriodClosingPolicy;
 use Modules\Inventory\Policies\LandedCostDocumentPolicy;
 use Modules\Inventory\Policies\StockItemPolicy;
 use Modules\Inventory\Policies\StockMovementPolicy;
@@ -82,7 +88,9 @@ use Modules\Inventory\Services\OutboundIssuePreference;
 use Modules\Inventory\Services\StockReservationService;
 use Modules\Inventory\Services\StockValuationService;
 use Modules\Inventory\Support\AnyTransferRoute;
+use Modules\Inventory\Support\PassThroughKitExplosionResolver;
 use Modules\Invoicing\Events\DeliveryNoteIssuedEvent;
+use Modules\Invoicing\Events\SalesOrderApprovedEvent;
 use Modules\Procurement\Events\GoodsReceivedEvent;
 use Modules\Procurement\Events\InventoryAdjustmentRequestEvent;
 use Modules\Procurement\Events\InventoryReceiptRequestedEvent;
@@ -97,6 +105,8 @@ final class InventoryServiceProvider extends ServiceProvider
     {
         // The logistics module replaces this default with the route rules of its transfer purposes.
         $this->app->bindIf(TransferRouteValidator::class, AnyTransferRoute::class);
+        // The product catalog module replaces this default with the phantom kit explosion of its bill of materials.
+        $this->app->bindIf(KitExplosionResolver::class, PassThroughKitExplosionResolver::class);
 
         $this->app->singleton(DoubleEntryMovementServiceInterface::class, DoubleEntryMovementService::class);
         $this->app->singleton(DoubleEntryMovementService::class);
@@ -152,9 +162,11 @@ final class InventoryServiceProvider extends ServiceProvider
         Gate::define('inventory.valuation.view', fn (User $user): bool => $this->app->make(InventoryPermissionChecker::class)->isMember($user));
         Gate::define(InventoryPermissionChecker::VALUATION_MANAGE, fn (User $user): bool => $this->app->make(InventoryPermissionChecker::class)->allows($user, InventoryPermissionChecker::VALUATION_MANAGE));
         Gate::define(InventoryPermissionChecker::BOOK_EXPORT, fn (User $user): bool => $this->app->make(InventoryPermissionChecker::class)->allows($user, InventoryPermissionChecker::BOOK_EXPORT));
+        // Monthly inventory closing: closing freezes the valuation, reopening lifts the backdating block (audited).
+        Gate::policy(InventoryPeriodClosing::class, InventoryPeriodClosingPolicy::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([BackfillInventoryCostLayersCommand::class]);
+            $this->commands([BackfillInventoryCostLayersCommand::class, RunDueCycleCountsCommand::class, CloseInventoryPeriodCommand::class]);
         }
 
         // Register Outbox Relaying for Domain Events
@@ -199,6 +211,8 @@ final class InventoryServiceProvider extends ServiceProvider
         Event::listen(LotExpiredEvent::class, BlockAvailabilityOnLotExpiredListener::class);
         Event::listen(SerialAssignedEvent::class, UpdateSerialLifecycleListener::class);
         Event::listen(DeliveryNoteIssuedEvent::class, SendSafetyDataSheetsOnDeliveryListener::class);
+        // Queued after commit: an approved sales order holds its stock (FEFO / FIFO) without ever affecting the approval.
+        Event::listen(SalesOrderApprovedEvent::class, ReserveStockOnSalesOrderApprovedListener::class);
 
         // Workflow Engine V2 Approvals
         Event::listen(WorkflowInstanceCompletedEvent::class, [WorkflowApprovalInventoryListener::class, 'handleCompleted']);

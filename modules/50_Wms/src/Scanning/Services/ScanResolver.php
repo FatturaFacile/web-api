@@ -14,6 +14,7 @@ use Modules\Inventory\Models\WarehouseBin;
 use Modules\Inventory\Services\StockAllocationPlanner;
 use Modules\Inventory\Support\Quantity;
 use Modules\Wms\Enterprise\Models\WmsLoadUnit;
+use Modules\Wms\Scanning\Gs1\AicCode;
 use Modules\Wms\Scanning\Gs1\DecodedScan;
 
 /**
@@ -115,17 +116,26 @@ final class ScanResolver
     private function findItem(DecodedScan $scan, array &$matchedBy): ?StockItem
     {
         $gtin = $scan->attribute('gtin') ?? $scan->attribute('content_gtin');
+        $aic = $scan->attribute('aic');
 
-        if ($gtin !== null) {
-            $codes = self::gtinVariants($gtin);
+        if ($gtin !== null || $aic !== null) {
+            // An Italian pharmaceutical code is stored as its nine digits, with the Code 39 "A", or as one of its GTINs.
+            $aicCodes = $aic !== null ? AicCode::variants($aic) : [];
+            $codes = array_values(array_unique([...($gtin !== null ? self::gtinVariants($gtin) : []), ...$aicCodes]));
             $productIds = Product::query()->whereIn('barcode', $codes)->pluck('id');
             $item = StockItem::query()
-                ->where(static fn ($query) => $query->whereIn('barcode_ean13', $codes)->orWhereIn('barcode_custom', $codes)->orWhereIn('product_id', $productIds))
+                ->where(static function ($query) use ($codes, $productIds, $aicCodes): void {
+                    $query->whereIn('barcode_ean13', $codes)->orWhereIn('barcode_custom', $codes)->orWhereIn('product_id', $productIds);
+
+                    if ($aicCodes !== []) {
+                        $query->orWhereIn('sku', $aicCodes);
+                    }
+                })
                 ->orderBy('sku')
                 ->first();
 
             if ($item !== null) {
-                $matchedBy[] = 'gtin';
+                $matchedBy[] = $aic !== null ? 'aic' : 'gtin';
 
                 return $item;
             }

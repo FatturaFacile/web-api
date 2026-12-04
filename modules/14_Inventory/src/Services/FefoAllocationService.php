@@ -27,7 +27,7 @@ final class FefoAllocationService
 {
     public function __construct(
         private readonly FefoFifoAllocationEngine $engine,
-        private readonly ProductStockItemResolver $stockItems,
+        private readonly KitStockExpander $kits,
         private readonly SalesOrderReservationService $orderReservations,
         private readonly PickRouteOptimizer $route,
         private readonly DocumentNumberingService $numbering,
@@ -74,7 +74,13 @@ final class FefoAllocationService
                     $this->freePending($pickList);
                 }
             } else {
-                $requests = array_map(static fn (array $row): array => ['stock_item_id' => (string) $row['stock_item_id'], 'quantity' => Decimal::of($row['quantity'])], $input['items'] ?? []);
+                $requests = [];
+
+                foreach ($input['items'] ?? [] as $row) {
+                    foreach ($this->kits->forStockItem(StockItem::query()->findOrFail($row['stock_item_id']), Decimal::of($row['quantity'])) as $leg) {
+                        $requests[] = ['stock_item_id' => (string) $leg['stock_item']->id, 'quantity' => Decimal::of($leg['quantity'])];
+                    }
+                }
             }
 
             $results = [];
@@ -134,14 +140,19 @@ final class FefoAllocationService
         foreach ($order->items as $orderItem) {
             $product = $orderItem->product_id === null ? null : Product::query()->find($orderItem->product_id);
 
-            if ($product === null || ! $product->track_inventory) {
+            if ($product === null) {
                 continue;
             }
 
             $open = Decimal::max('0', Decimal::sub((string) $orderItem->quantity, (string) $orderItem->quantity_delivered));
 
-            if (Decimal::isPositive($open)) {
-                $requests[] = ['stock_item_id' => (string) $this->stockItems->resolve($product)->id, 'quantity' => $open];
+            if (! Decimal::isPositive($open)) {
+                continue;
+            }
+
+            // A phantom kit line is allocated through its components.
+            foreach ($this->kits->forProduct($product, $open) as $leg) {
+                $requests[] = ['stock_item_id' => (string) $leg['stock_item']->id, 'quantity' => Decimal::of($leg['quantity'])];
             }
         }
 

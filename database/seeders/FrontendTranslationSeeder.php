@@ -31,6 +31,7 @@ use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
 use Database\Seeders\Translations\BulkOperationsCatalogTranslations;
 use Database\Seeders\Translations\BulkOperationsUiFrontendTranslations;
+use Database\Seeders\Translations\CarrierConnectionsFrontendTranslations;
 use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
 use Database\Seeders\Translations\ClmContractsFrontendTranslations;
 use Database\Seeders\Translations\CmmsTranslations;
@@ -51,6 +52,7 @@ use Database\Seeders\Translations\CustomerReturnsReverseLogisticsFrontendTransla
 use Database\Seeders\Translations\CustomerSatisfactionFrontendTranslations;
 use Database\Seeders\Translations\CustomFieldsCatalogTranslations;
 use Database\Seeders\Translations\CustomFieldsUiFrontendTranslations;
+use Database\Seeders\Translations\CustomsOriginCertificatesFrontendTranslations;
 use Database\Seeders\Translations\CuttingOptimizerTranslations;
 use Database\Seeders\Translations\DairyCheeseFrontendTranslations;
 use Database\Seeders\Translations\DataMigrationFrontendTranslations;
@@ -113,6 +115,7 @@ use Database\Seeders\Translations\IndustrialLaundryFrontendTranslations;
 use Database\Seeders\Translations\IntellectualPropertyFrontendTranslations;
 use Database\Seeders\Translations\IntercompanyFrontendTranslations;
 use Database\Seeders\Translations\InventoryCountingFrontendTranslations;
+use Database\Seeders\Translations\InventoryPeriodClosingUiFrontendTranslations;
 use Database\Seeders\Translations\InvoiceMatchingFrontendTranslations;
 use Database\Seeders\Translations\ItalianFrontendTranslations;
 use Database\Seeders\Translations\ItalianPayrollFrontendTranslations;
@@ -237,7 +240,9 @@ use Database\Seeders\Translations\VoiceAssistantUiFrontendTranslations;
 use Database\Seeders\Translations\WavePickingUiFrontendTranslations;
 use Database\Seeders\Translations\WithholdingRecipientsFrontendTranslations;
 use Database\Seeders\Translations\WmsEnterpriseUiFrontendTranslations;
+use Database\Seeders\Translations\WmsLogisticsUiFrontendTranslations;
 use Database\Seeders\Translations\WmsScanningUiFrontendTranslations;
+use Database\Seeders\Translations\WmsVlmFrontendTranslations;
 use Database\Seeders\Translations\WorkflowApprovalFrontendTranslations;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
@@ -485,7 +490,10 @@ class FrontendTranslationSeeder extends Seeder
             + WavePickingUiFrontendTranslations::all($locale)
             + SandboxProvisioningFrontendTranslations::all($locale)
             + WmsEnterpriseUiFrontendTranslations::all($locale)
+            + WmsLogisticsUiFrontendTranslations::all($locale)
             + MultiEchelonInventoryUiFrontendTranslations::all($locale)
+            + InventoryPeriodClosingUiFrontendTranslations::all($locale)
+            + CarrierConnectionsFrontendTranslations::all($locale)
             + PrintDesignerCatalogFrontendTranslations::all($locale)
             + PrintDesignerUiFrontendTranslations::all($locale)
             + WmsScanningUiFrontendTranslations::all($locale)
@@ -504,6 +512,8 @@ class FrontendTranslationSeeder extends Seeder
             + GroupConsolidationUiFrontendTranslations::all($locale)
             + ClmContractsFrontendTranslations::all($locale)
             + FleetFiscalFrontendTranslations::all($locale)
+            + WmsVlmFrontendTranslations::all($locale)
+            + CustomsOriginCertificatesFrontendTranslations::all($locale)
             + I18nCustomizerFrontendTranslations::all($locale);
     }
 

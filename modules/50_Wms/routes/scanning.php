@@ -9,6 +9,7 @@ use Modules\Wms\Http\Controllers\Scanning\ScanLookupController;
 use Modules\Wms\Http\Controllers\Scanning\ScannerDeviceController;
 use Modules\Wms\Http\Controllers\Scanning\ScannerProfileController;
 use Modules\Wms\Http\Controllers\Scanning\ScanSyncController;
+use Modules\Wms\Http\Controllers\Scanning\ScanSyncSettingController;
 use Modules\Wms\Http\Controllers\Scanning\ScanWorkflowController;
 use Modules\Wms\Scanning\Enums\ScanWorkflow;
 
@@ -42,6 +43,8 @@ Route::prefix('api/v1/wms')
         Route::get('/sync/logs', [ScanSyncController::class, 'index'])->name('sync.logs');
         Route::get('/sync/conflicts', [ScanSyncController::class, 'conflicts'])->name('sync.conflicts');
         Route::post('/sync/conflicts/{id}/resolve', [ScanSyncController::class, 'resolve'])->name('sync.conflicts.resolve');
+        Route::get('/sync/settings', [ScanSyncSettingController::class, 'show'])->name('sync.settings.show');
+        Route::put('/sync/settings', [ScanSyncSettingController::class, 'update'])->name('sync.settings.update');
 
         Route::get('/devices', [ScannerDeviceController::class, 'index'])->name('devices.index');
         Route::post('/devices/register', [ScannerDeviceController::class, 'register'])->name('devices.register');

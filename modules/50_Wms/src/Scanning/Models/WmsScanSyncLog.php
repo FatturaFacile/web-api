@@ -31,6 +31,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $resolved_at
  * @property string|null $resolution
  * @property string|null $resolution_note
+ * @property string|null $subject_key What the event writes to (pick line, count of a bin, order...), to find a competing write.
+ * @property string|null $auto_resolution_policy The conflict policy that closed the event without a supervisor.
  */
 final class WmsScanSyncLog extends BaseEnterpriseModel
 {

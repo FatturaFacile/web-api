@@ -4,30 +4,36 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Actions;
 
+use App\Models\SalesOrderItem;
 use App\Services\Sales\DocumentNumberingService;
 use Illuminate\Support\Facades\DB;
 use Modules\Inventory\Exceptions\StockRuleViolation;
 use Modules\Inventory\Models\StockItem;
 use Modules\Inventory\Models\StockPickLine;
 use Modules\Inventory\Models\StockPickList;
+use Modules\Inventory\Models\StockReservation;
 use Modules\Inventory\Models\StockReservationAllocation;
 use Modules\Inventory\Models\Warehouse;
 use Modules\Inventory\Models\WarehouseBin;
+use Modules\Inventory\Services\KitStockExpander;
 use Modules\Inventory\Services\PickRouteOptimizer;
+use Modules\Inventory\Services\SalesOrderReservationService;
 use Modules\Inventory\Services\StockAllocationPlanner;
 use Modules\Inventory\Support\Decimal;
 
 /**
  * Builds a pick list: each request takes its quants in FEFO or FIFO order and holds them, or follows the allocations of
  * an existing reservation, then the stops are put in walking order. What the warehouse cannot cover is listed in
- * `shortages`, not invented as a line.
+ * `shortages`, not invented as a line. A phantom kit is picked as its components (quantities multiplied, nested kits
+ * included); every component line keeps the kit in `kit_product_id` for traceability.
  */
 final readonly class GeneratePickListAction
 {
     public function __construct(
         private StockAllocationPlanner $planner,
         private PickRouteOptimizer $route,
-        private DocumentNumberingService $numbering
+        private DocumentNumberingService $numbering,
+        private KitStockExpander $kits
     ) {}
 
     /**
@@ -55,20 +61,27 @@ final readonly class GeneratePickListAction
                     continue;
                 }
 
-                $requested = bcadd((string) ($request['quantity'] ?? '0'), '0', 4);
-                $quants = $this->planner->lockEligibleQuants($item, $warehouse, $request['lot_id'] ?? null);
-                ['shares' => $shares, 'short' => $short] = $this->planner->take($quants, $requested);
+                $kitProductId = null;
 
-                foreach ($shares as $share) {
-                    $quant = $share['quant'];
-                    $quant->quantity_reserved = bcadd((string) $quant->quantity_reserved, $share['quantity'], 4);
-                    $quant->save();
+                // A phantom kit has no stock of its own: the list asks for its components, the kit stays on the line as trace.
+                foreach ($this->kits->forStockItem($item, bcadd((string) ($request['quantity'] ?? '0'), '0', 4)) as $leg) {
+                    $legItem = $leg['stock_item'];
+                    $kitProductId = $leg['via_kits'] === [] ? null : (string) $item->product_id;
+                    $requested = bcadd($leg['quantity'], '0', 4);
+                    $quants = $this->planner->lockEligibleQuants($legItem, $warehouse, $leg['via_kits'] === [] ? ($request['lot_id'] ?? null) : null);
+                    ['shares' => $shares, 'short' => $short] = $this->planner->take($quants, $requested);
 
-                    $stops[] = $this->stop($item, $quant->warehouse_bin_id, $quant->lot_id, $share['quantity']);
-                }
+                    foreach ($shares as $share) {
+                        $quant = $share['quant'];
+                        $quant->quantity_reserved = bcadd((string) $quant->quantity_reserved, $share['quantity'], 4);
+                        $quant->save();
 
-                if (Decimal::isPositive($short)) {
-                    $shortages[] = ['stock_item_id' => $item->id, 'requested' => $requested, 'short' => bcadd($short, '0', 4)];
+                        $stops[] = $this->stop($legItem, $quant->warehouse_bin_id, $quant->lot_id, $share['quantity'], null, $kitProductId);
+                    }
+
+                    if (Decimal::isPositive($short)) {
+                        $shortages[] = ['stock_item_id' => $legItem->id, 'requested' => $requested, 'short' => bcadd($short, '0', 4)] + ($kitProductId === null ? [] : ['kit_product_id' => $kitProductId]);
+                    }
                 }
             }
 
@@ -119,15 +132,33 @@ final readonly class GeneratePickListAction
             throw new StockRuleViolation("Reservation [{$reservationId}] has nothing active to pick for item [{$item->sku}].");
         }
 
+        $kitProductId = $this->kitOfReservation($item, $reservationId);
+
         return $allocations
-            ->map(fn (StockReservationAllocation $allocation): array => $this->stop($item, $allocation->warehouse_bin_id, $allocation->lot_id, (string) $allocation->quantity, $reservationId))
+            ->map(fn (StockReservationAllocation $allocation): array => $this->stop($item, $allocation->warehouse_bin_id, $allocation->lot_id, (string) $allocation->quantity, $reservationId, $kitProductId))
             ->all();
+    }
+
+    /**
+     * The kit a reservation of a sales order line was made for, when the item is one of its components.
+     */
+    private function kitOfReservation(StockItem $item, string $reservationId): ?string
+    {
+        $reservation = StockReservation::query()->find($reservationId);
+
+        if ($reservation === null || $reservation->reserved_for_type !== SalesOrderReservationService::RESERVED_FOR || $item->product_id === null) {
+            return null;
+        }
+
+        $lineProductId = SalesOrderItem::query()->whereKey($reservation->reserved_for_id)->value('product_id');
+
+        return $lineProductId !== null && (string) $lineProductId !== (string) $item->product_id ? (string) $lineProductId : null;
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function stop(StockItem $item, string $binId, ?string $lotId, string $quantity, ?string $reservationId = null): array
+    private function stop(StockItem $item, string $binId, ?string $lotId, string $quantity, ?string $reservationId = null, ?string $kitProductId = null): array
     {
         return [
             'stock_item_id' => $item->id,
@@ -135,6 +166,7 @@ final readonly class GeneratePickListAction
             'lot_id' => $lotId,
             'quantity_to_pick' => bcadd($quantity, '0', 4),
             'stock_reservation_id' => $reservationId,
+            'kit_product_id' => $kitProductId,
         ];
     }
 }

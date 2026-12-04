@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use Modules\Wms\Enterprise\Enums\ContainerType;
 use Modules\Wms\Http\Requests\WmsFormRequest;
 use Modules\Wms\Picking\Enums\ShortReason;
+use Modules\Wms\Scanning\Workflows\TransferWorkflow;
 
 /**
  * Shared payload of the verification and the posting of one scan of a guided flow. The keys a flow needs (order, pick line,
@@ -50,6 +51,15 @@ abstract class ScanWorkflowRequest extends WmsFormRequest
             'context.serial_number' => ['nullable', 'string', 'max:60'],
             'context.delivery_note_ref' => ['nullable', 'string', 'max:80'],
             'context.blind' => ['nullable', 'boolean'],
+            'context.leg' => ['nullable', Rule::in(TransferWorkflow::LEGS)],
+            'context.transfer_order_id' => ['nullable', 'uuid', $this->ownRow('transfer_orders')],
+            'context.final' => ['nullable', 'boolean'],
+            'context.damaged_qty' => ['nullable', 'numeric', 'min:0'],
+            'context.lines' => ['nullable', 'array', 'max:500'],
+            'context.lines.*.stock_item_id' => ['required_with:context.lines', 'uuid'],
+            'context.lines.*.lot_id' => ['nullable', 'uuid'],
+            'context.lines.*.quantity' => ['nullable', 'numeric', 'min:0'],
+            'context.lines.*.damaged_qty' => ['nullable', 'numeric', 'min:0'],
         ];
     }
 

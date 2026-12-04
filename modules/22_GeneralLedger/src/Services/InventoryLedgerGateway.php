@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Modules\GeneralLedger\Services;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Modules\GeneralLedger\Models\ChartOfAccount;
 use Modules\GeneralLedger\Models\FiscalPeriod;
 use Modules\GeneralLedger\Models\FiscalYear;
 use Modules\GeneralLedger\Models\JournalEntry;
 use Modules\GeneralLedger\Models\JournalLine;
+use Modules\GeneralLedger\Services\Tax\TenantAccountingCurrency;
 use Modules\Inventory\Contracts\InventoryLedgerGatewayInterface;
 
 /**
@@ -20,6 +22,24 @@ use Modules\Inventory\Contracts\InventoryLedgerGatewayInterface;
 final class InventoryLedgerGateway implements InventoryLedgerGatewayInterface
 {
     public const string DEFAULT_INVENTORY_ACCOUNT_CODE = '1200';
+
+    public function ensureAccount(string $tenantId, string $code, string $name, string $type, string $normalBalance): string
+    {
+        $account = ChartOfAccount::query()->firstOrCreate(
+            ['tenant_id' => $tenantId, 'account_code' => $code],
+            [
+                'id' => (string) Str::uuid7(),
+                'name' => $name,
+                'account_class' => $type,
+                'account_type' => $type,
+                'normal_balance' => $normalBalance,
+                'currency' => TenantAccountingCurrency::of($tenantId),
+                'is_active' => true,
+            ]
+        );
+
+        return (string) $account->id;
+    }
 
     public function resolvePostingPeriod(string $tenantId, ?string $companyId, string $date): ?array
     {

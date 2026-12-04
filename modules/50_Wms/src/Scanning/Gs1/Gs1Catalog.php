@@ -16,6 +16,9 @@ final class Gs1Catalog
     /** Roles of the company-internal AIs (90-99) in the warehouse. */
     public const array INTERNAL_ROLES = ['90' => 'internal_sku', '91' => 'location', '92' => 'internal_sku', '93' => 'location'];
 
+    /** GS1 Italy prefix of the pharmaceutical GTINs: EAN-13 "380" + AIC, GTIN-14 "0380" + AIC (AI 01 of the pack DataMatrix). */
+    public const string PHARMA_GTIN_PREFIX = '380';
+
     /**
      * kind: numeric | alnum | date | measure. length: exact digits for a fixed AI; max: longest value of a variable AI.
      *

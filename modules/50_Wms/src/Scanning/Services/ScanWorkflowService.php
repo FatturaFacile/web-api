@@ -16,6 +16,7 @@ use Modules\Wms\Scanning\Workflows\PackingWorkflow;
 use Modules\Wms\Scanning\Workflows\PickingWorkflow;
 use Modules\Wms\Scanning\Workflows\PutawayWorkflow;
 use Modules\Wms\Scanning\Workflows\ReceivingWorkflow;
+use Modules\Wms\Scanning\Workflows\TransferWorkflow;
 
 /**
  * Entry point of the scanning commands and queries: decode a code, resolve it to records, verify one scan of a guided flow
@@ -30,6 +31,7 @@ final class ScanWorkflowService
         'picking' => PickingWorkflow::class,
         'packing' => PackingWorkflow::class,
         'inventory_count' => InventoryCountWorkflow::class,
+        'transfer' => TransferWorkflow::class,
     ];
 
     public function __construct(

@@ -106,7 +106,7 @@ test('a refused scan carries its feedback', function (): void {
 
 test('the enumerations list their values', function (): void {
     expect(ScannerDriver::values())->toBe(['zebra_datawedge', 'honeywell_mobility', 'datalogic_sdk', 'uhf_rfid_reader', 'mobile_camera', 'keyboard_wedge'])
-        ->and(ScanWorkflow::guided())->toBe(['receiving', 'putaway', 'picking', 'packing', 'inventory_count'])
+        ->and(ScanWorkflow::guided())->toBe(['receiving', 'putaway', 'picking', 'packing', 'inventory_count', 'transfer'])
         ->and(ScannerDriver::UhfRfidReader->isRfid())->toBeTrue()
         ->and(FeedbackSignal::Warning->hapticPattern())->toBe([150, 80, 150]);
 });

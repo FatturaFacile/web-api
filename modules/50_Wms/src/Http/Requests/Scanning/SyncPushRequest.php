@@ -9,6 +9,7 @@ use Modules\Wms\Enterprise\Enums\ContainerType;
 use Modules\Wms\Http\Requests\WmsFormRequest;
 use Modules\Wms\Picking\Enums\ShortReason;
 use Modules\Wms\Scanning\Enums\ScanWorkflow;
+use Modules\Wms\Scanning\Workflows\TransferWorkflow;
 
 /**
  * The queue of a terminal: scan events scanned while offline, each with its client uuid, device, sequence number and the UTC time
@@ -56,6 +57,15 @@ final class SyncPushRequest extends WmsFormRequest
             'events.*.payload.delivery_note_ref' => ['nullable', 'string', 'max:80'],
             'events.*.payload.mode' => ['nullable', Rule::in(['add', 'set'])],
             'events.*.payload.blind' => ['nullable', 'boolean'],
+            'events.*.payload.leg' => ['nullable', Rule::in(TransferWorkflow::LEGS)],
+            'events.*.payload.transfer_order_id' => ['nullable', 'uuid'],
+            'events.*.payload.final' => ['nullable', 'boolean'],
+            'events.*.payload.damaged_qty' => ['nullable', 'numeric', 'min:0'],
+            'events.*.payload.lines' => ['nullable', 'array', 'max:500'],
+            'events.*.payload.lines.*.stock_item_id' => ['required_with:events.*.payload.lines', 'uuid'],
+            'events.*.payload.lines.*.lot_id' => ['nullable', 'uuid'],
+            'events.*.payload.lines.*.quantity' => ['nullable', 'numeric', 'min:0'],
+            'events.*.payload.lines.*.damaged_qty' => ['nullable', 'numeric', 'min:0'],
             'events.*.payload.scans' => ['nullable', 'array', 'max:2000'],
             'events.*.payload.scans.*.scan' => ['required_with:events.*.payload.scans', 'string', 'max:1000'],
             'events.*.payload.scans.*.quantity' => ['nullable', 'numeric', 'min:0'],

@@ -439,6 +439,7 @@ final class WaveConsolidationService
                     'sales_order_id' => $line['sales_order_id'],
                     'sales_order_item_id' => $line['sales_order_item_id'],
                     'product_id' => $line['product_id'],
+                    'kit_product_id' => $line['kit_product_id'] ?? null,
                     'stock_item_id' => $line['stock_item_id'],
                     'lot_id' => $line['lot_id'],
                     'source_location_id' => $line['bin_id'],

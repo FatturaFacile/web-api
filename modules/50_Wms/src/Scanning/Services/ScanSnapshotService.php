@@ -11,6 +11,8 @@ use Modules\Inventory\Models\InventoryCountSession;
 use Modules\Inventory\Models\StockItem;
 use Modules\Inventory\Models\StockPickLine;
 use Modules\Inventory\Models\WarehouseBin;
+use Modules\Wms\Contracts\TransferScanGateway;
+use Modules\Wms\Scanning\Gs1\AicCode;
 use Modules\Wms\Scanning\Gs1\Gs1Catalog;
 use Modules\Wms\Scanning\Models\WmsScannerDevice;
 
@@ -20,6 +22,11 @@ use Modules\Wms\Scanning\Models\WmsScannerDevice;
  */
 final class ScanSnapshotService
 {
+    public function __construct(
+        private readonly TransferScanGateway $transfers,
+        private readonly ScanConflictPolicyService $policies,
+    ) {}
+
     /**
      * @param  array{warehouse_id?: ?string, since?: ?string, device_uid?: ?string, limit?: int, offset?: int}  $filters
      * @return array<string, mixed>
@@ -82,10 +89,16 @@ final class ScanSnapshotService
                 'group_separator_ascii' => 29,
                 'internal_roles' => Gs1Catalog::INTERNAL_ROLES,
                 'application_identifiers' => collect(Gs1Catalog::all())->map(static fn (array $definition, string $ai): array => ['ai' => $ai] + $definition)->values()->all(),
+                // Italian pharmaceutical code: Code 39 "A" + 9 digits, GTIN "380" + AIC + check (EAN-13) or "0380" + AIC + check (GTIN-14).
+                'pharma_aic' => ['length' => AicCode::LENGTH, 'code39_prefix' => 'A', 'gtin13_prefix' => Gs1Catalog::PHARMA_GTIN_PREFIX, 'gtin14_prefix' => '0'.Gs1Catalog::PHARMA_GTIN_PREFIX],
+            ],
+            'sync' => [
+                'conflict_policy' => (isset($filters['device_uid']) ? $this->policies->forDevice($tenantId, (string) $filters['device_uid']) : $this->policies->forTenant($tenantId))->value,
             ],
             'tasks' => [
                 'pick_lines' => $this->pickLines($warehouseId),
                 'count_sessions' => $this->countSessions($warehouseId),
+                'transfer_orders' => $this->transfers->openOrders($warehouseId),
             ],
             'device' => $device !== null ? [
                 'id' => (string) $device->id,

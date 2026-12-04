@@ -26777,6 +26777,7 @@ CREATE TABLE "stock_pick_lines"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "kit_product_id" varchar,
   foreign key("destination_bin_id") references "warehouse_bins"("id") on delete set null on update no action,
   foreign key("lot_id") references "stock_lots"("id") on delete set null on update no action,
   foreign key("warehouse_bin_id") references "warehouse_bins"("id") on delete restrict on update no action,
@@ -64800,6 +64801,7 @@ CREATE TABLE "picking_task_lines"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "kit_product_id" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("picking_task_id") references "picking_tasks"("id") on delete cascade,
   foreign key("picking_wave_id") references "picking_waves"("id") on delete cascade,
@@ -71627,6 +71629,7 @@ CREATE TABLE "wms_scanner_profiles"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "conflict_policy" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
@@ -71755,6 +71758,8 @@ CREATE TABLE "wms_scan_sync_logs"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "subject_key" varchar,
+  "auto_resolution_policy" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("device_id") references "wms_scanner_devices"("id") on delete set null,
   primary key("id")
@@ -71862,7 +71867,11 @@ CREATE TABLE "esg_social_governance_snapshots"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE INDEX "esg_sg_snapshots_period_idx" on "esg_social_governance_snapshots"("tenant_id", "reporting_period_id", "snapshot_date");
+CREATE INDEX "esg_sg_snapshots_period_idx" on "esg_social_governance_snapshots"(
+  "tenant_id",
+  "reporting_period_id",
+  "snapshot_date"
+);
 CREATE TABLE "esg_disclosure_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -71887,7 +71896,11 @@ CREATE TABLE "esg_disclosure_reports"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE INDEX "esg_reports_period_idx" on "esg_disclosure_reports"("tenant_id", "reporting_period_id", "generated_at");
+CREATE INDEX "esg_reports_period_idx" on "esg_disclosure_reports"(
+  "tenant_id",
+  "reporting_period_id",
+  "generated_at"
+);
 CREATE INDEX "perf_754ab854ea61_idx" on "invoices"(
   "tenant_id",
   "status",
@@ -85361,7 +85374,6 @@ CREATE UNIQUE INDEX "grqc_scope_uq" on "goods_receiving_qc_rules"(
   "scope_type",
   "scope_id"
 );
-
 CREATE TABLE "rti_container_types"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -85791,6 +85803,646 @@ CREATE INDEX "rti_portal_counterparty_idx" on "rti_portal_links"(
   "counterparty_type",
   "counterparty_id"
 );
+CREATE TABLE "inventory_optimization_policies"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar,
+  "abc_criterion" varchar not null default 'revenue',
+  "abc_a_pct" numeric not null default '80',
+  "abc_b_pct" numeric not null default '15',
+  "abc_c_pct" numeric not null default '5',
+  "lookback_months" integer not null default '12',
+  "xyz_x_max_cv" numeric not null default '0.5',
+  "xyz_y_max_cv" numeric not null default '1',
+  "intermittent_zero_ratio" numeric not null default '0.6',
+  "croston_alpha" numeric not null default '0.2',
+  "service_levels" text not null,
+  "excess_stock_days" integer not null default '60',
+  "ordering_cost" numeric not null default '50',
+  "holding_cost_rate_pct" numeric not null default '20',
+  "review_period_days" integer not null default '30',
+  "default_lead_time_days" integer not null default '14',
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "iop_active_ix" on "inventory_optimization_policies"(
+  "tenant_id",
+  "is_active"
+);
+CREATE UNIQUE INDEX "iop_scope_uq" on "inventory_optimization_policies"(
+  "tenant_id",
+  "warehouse_id"
+);
+CREATE TABLE "abc_xyz_classifications"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "period_year" integer not null,
+  "period_month" integer not null,
+  "stock_item_id" varchar not null,
+  "warehouse_id" varchar,
+  "abc_class" varchar not null,
+  "xyz_class" varchar not null,
+  "combined_quadrant" varchar not null,
+  "metric_value" numeric not null default '0',
+  "cumulative_share_pct" numeric not null default '0',
+  "mean_demand" numeric not null default '0',
+  "std_dev_demand" numeric not null default '0',
+  "coefficient_of_variation" numeric not null default '0',
+  "is_intermittent_croston" tinyint(1) not null default '0',
+  "croston_demand_rate" numeric,
+  "target_service_level_pct" numeric not null default '95',
+  "z_score" numeric not null default '0',
+  "stock_value" numeric not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("stock_item_id") references "stock_items"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "axc_period_item_uq" on "abc_xyz_classifications"(
+  "tenant_id",
+  "period_year",
+  "period_month",
+  "stock_item_id",
+  "warehouse_id"
+);
+CREATE INDEX "axc_quadrant_ix" on "abc_xyz_classifications"(
+  "tenant_id",
+  "period_year",
+  "period_month",
+  "combined_quadrant"
+);
+CREATE INDEX "axc_warehouse_ix" on "abc_xyz_classifications"(
+  "tenant_id",
+  "warehouse_id",
+  "period_year",
+  "period_month"
+);
+CREATE TABLE "seasonal_indices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "stock_item_id" varchar not null,
+  "category_id" varchar,
+  "warehouse_id" varchar,
+  "month" integer not null,
+  "seasonality_index" numeric not null default '1',
+  "historical_avg_demand" numeric not null default '0',
+  "de_seasonalized_demand" numeric not null default '0',
+  "is_default" tinyint(1) not null default '1',
+  "calculated_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("stock_item_id") references "stock_items"("id") on delete cascade,
+  foreign key("category_id") references "stock_item_categories"("id") on delete set null,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "si_item_month_uq" on "seasonal_indices"(
+  "tenant_id",
+  "stock_item_id",
+  "warehouse_id",
+  "month"
+);
+CREATE INDEX "si_warehouse_ix" on "seasonal_indices"(
+  "tenant_id",
+  "warehouse_id",
+  "month"
+);
+CREATE TABLE "safety_stock_calculations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "stock_item_id" varchar not null,
+  "warehouse_id" varchar not null,
+  "calculation_date" date not null,
+  "combined_quadrant" varchar,
+  "avg_daily_demand" numeric not null default '0',
+  "seasonal_daily_demand" numeric not null default '0',
+  "demand_std_dev" numeric not null default '0',
+  "avg_lead_time_days" numeric not null default '0',
+  "lead_time_std_dev_days" numeric not null default '0',
+  "lead_time_source" varchar not null default 'policy',
+  "lead_time_sample_size" integer not null default '0',
+  "target_service_level_pct" numeric not null default '95',
+  "z_score" numeric not null default '0',
+  "safety_stock_qty" numeric not null default '0',
+  "reorder_point_qty" numeric not null default '0',
+  "economic_order_quantity" numeric not null default '0',
+  "annual_demand" numeric not null default '0',
+  "ordering_cost" numeric not null default '0',
+  "unit_holding_cost" numeric not null default '0',
+  "unit_cost" numeric not null default '0',
+  "current_stock_qty" numeric not null default '0',
+  "available_stock_qty" numeric not null default '0',
+  "needed_qty" numeric not null default '0',
+  "suggested_po_qty" numeric not null default '0',
+  "suggested_action" varchar not null default 'OK',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("stock_item_id") references "stock_items"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "ssc_action_ix" on "safety_stock_calculations"(
+  "tenant_id",
+  "suggested_action"
+);
+CREATE UNIQUE INDEX "ssc_item_wh_date_uq" on "safety_stock_calculations"(
+  "tenant_id",
+  "stock_item_id",
+  "warehouse_id",
+  "calculation_date"
+);
+CREATE INDEX "ssc_quadrant_ix" on "safety_stock_calculations"(
+  "tenant_id",
+  "combined_quadrant"
+);
+CREATE INDEX "ssc_warehouse_ix" on "safety_stock_calculations"(
+  "tenant_id",
+  "warehouse_id",
+  "calculation_date"
+);
+CREATE TABLE "inter_branch_transfer_suggestions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "stock_item_id" varchar not null,
+  "source_warehouse_id" varchar not null,
+  "destination_warehouse_id" varchar not null,
+  "suggested_qty" numeric not null,
+  "source_available_qty" numeric not null default '0',
+  "source_excess_qty" numeric not null default '0',
+  "destination_current_qty" numeric not null default '0',
+  "destination_rop" numeric not null default '0',
+  "estimated_transfer_cost" numeric not null default '0',
+  "estimated_po_savings" numeric not null default '0',
+  "status" varchar not null default 'PENDING',
+  "generated_transfer_order_id" varchar,
+  "approved_by" varchar,
+  "approved_at" datetime,
+  "rejected_by" varchar,
+  "rejected_at" datetime,
+  "rejection_reason" varchar,
+  "calculation_date" date not null,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("stock_item_id") references "stock_items"("id") on delete cascade,
+  foreign key("source_warehouse_id") references "warehouses"("id") on delete cascade,
+  foreign key("destination_warehouse_id") references "warehouses"("id") on delete cascade,
+  foreign key("generated_transfer_order_id") references "transfer_orders"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "ibts_item_dest_ix" on "inter_branch_transfer_suggestions"(
+  "tenant_id",
+  "stock_item_id",
+  "destination_warehouse_id",
+  "status"
+);
+CREATE INDEX "ibts_source_ix" on "inter_branch_transfer_suggestions"(
+  "tenant_id",
+  "source_warehouse_id"
+);
+CREATE INDEX "ibts_status_ix" on "inter_branch_transfer_suggestions"(
+  "tenant_id",
+  "status",
+  "calculation_date"
+);
+CREATE TABLE "wms_scan_sync_settings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "conflict_policy" varchar not null default 'manual',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "wms_scan_sync_settings_tenant_id_unique" on "wms_scan_sync_settings"(
+  "tenant_id"
+);
+CREATE INDEX "wms_scan_sync_logs_tenant_id_subject_key_index" on "wms_scan_sync_logs"(
+  "tenant_id",
+  "subject_key"
+);
+CREATE TABLE "wms_carton_types"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "length_cm" numeric not null,
+  "width_cm" numeric not null,
+  "height_cm" numeric not null,
+  "tare_weight_kg" numeric not null default '0',
+  "max_weight_kg" numeric,
+  "unit_cost" numeric,
+  "is_active" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "wms_carton_types_tenant_id_code_index" on "wms_carton_types"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "wms_carton_types_tenant_id_is_active_index" on "wms_carton_types"(
+  "tenant_id",
+  "is_active"
+);
+CREATE TABLE "wms_item_logistics_profiles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "stock_item_id" varchar not null,
+  "length_cm" numeric,
+  "width_cm" numeric,
+  "height_cm" numeric,
+  "is_stackable" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("stock_item_id") references "stock_items"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "wms_item_logistics_profiles_tenant_id_stock_item_id_index" on "wms_item_logistics_profiles"(
+  "tenant_id",
+  "stock_item_id"
+);
+CREATE TABLE "wms_pallet_builds"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar not null,
+  "load_unit_id" varchar not null,
+  "destination_key" varchar not null,
+  "destination_country" varchar,
+  "destination_postal_code" varchar,
+  "carrier" varchar,
+  "parcels_count" integer not null default '0',
+  "orders_count" integer not null default '0',
+  "parcels_weight_kg" numeric not null default '0',
+  "gross_weight_kg" numeric not null default '0',
+  "volume_m3" numeric not null default '0',
+  "stack_height_cm" numeric not null default '0',
+  "status" varchar not null default 'built',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "wms_pallet_builds_tenant_id_warehouse_id_status_index" on "wms_pallet_builds"(
+  "tenant_id",
+  "warehouse_id",
+  "status"
+);
+CREATE INDEX "wms_pallet_builds_tenant_id_load_unit_id_index" on "wms_pallet_builds"(
+  "tenant_id",
+  "load_unit_id"
+);
+CREATE INDEX "wms_pallet_builds_tenant_id_destination_key_index" on "wms_pallet_builds"(
+  "tenant_id",
+  "destination_key"
+);
+CREATE TABLE "wms_pallet_build_parcels"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pallet_build_id" varchar not null,
+  "shipment_parcel_id" varchar not null,
+  "sales_order_id" varchar not null,
+  "layer_number" integer not null default '1',
+  "position" integer not null default '1',
+  "weight_kg" numeric not null default '0',
+  "volume_m3" numeric not null default '0',
+  "is_stackable" tinyint(1) not null default '1',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pallet_build_id") references "wms_pallet_builds"("id") on delete cascade,
+  foreign key("shipment_parcel_id") references "shipment_parcels"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "wms_pallet_build_parcels_tenant_id_pallet_build_id_index" on "wms_pallet_build_parcels"(
+  "tenant_id",
+  "pallet_build_id"
+);
+CREATE INDEX "wms_pallet_build_parcels_tenant_id_shipment_parcel_id_index" on "wms_pallet_build_parcels"(
+  "tenant_id",
+  "shipment_parcel_id"
+);
+CREATE INDEX "wms_pallet_build_parcels_tenant_id_sales_order_id_index" on "wms_pallet_build_parcels"(
+  "tenant_id",
+  "sales_order_id"
+);
+CREATE TABLE "wms_vlm_devices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "warehouse_id" varchar not null,
+  "warehouse_zone_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "vendor" varchar not null,
+  "endpoint_url" varchar,
+  "auth_token" text,
+  "callback_secret" text,
+  "status" varchar not null default 'offline',
+  "is_active" tinyint(1) not null default '1',
+  "settings" text,
+  "last_seen_at" datetime,
+  "last_error" text,
+  "notes" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("warehouse_id") references "warehouses"("id") on delete cascade,
+  foreign key("warehouse_zone_id") references "warehouse_zones"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "wms_vlm_devices_tenant_id_warehouse_id_code_index" on "wms_vlm_devices"(
+  "tenant_id",
+  "warehouse_id",
+  "code"
+);
+CREATE INDEX "wms_vlm_devices_tenant_id_warehouse_zone_id_is_active_index" on "wms_vlm_devices"(
+  "tenant_id",
+  "warehouse_zone_id",
+  "is_active"
+);
+CREATE TABLE "wms_vlm_requests"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "vlm_device_id" varchar not null,
+  "correlation_id" varchar not null,
+  "request_type" varchar not null,
+  "status" varchar not null default 'queued',
+  "tray_code" varchar not null,
+  "bay" integer not null default '1',
+  "position_code" varchar,
+  "stock_item_id" varchar,
+  "lot_id" varchar,
+  "quantity" numeric,
+  "quantity_confirmed" numeric,
+  "picking_task_id" varchar,
+  "picking_task_line_id" varchar,
+  "external_reference" varchar,
+  "payload" text,
+  "response" text,
+  "attempts" integer not null default '0',
+  "error_message" text,
+  "requested_by" varchar,
+  "dispatched_at" datetime,
+  "completed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("vlm_device_id") references "wms_vlm_devices"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "wms_vlm_requests_correlation_id_unique" on "wms_vlm_requests"(
+  "correlation_id"
+);
+CREATE INDEX "wms_vlm_requests_tenant_id_vlm_device_id_status_index" on "wms_vlm_requests"(
+  "tenant_id",
+  "vlm_device_id",
+  "status"
+);
+CREATE INDEX "wms_vlm_requests_tenant_id_picking_task_id_index" on "wms_vlm_requests"(
+  "tenant_id",
+  "picking_task_id"
+);
+CREATE INDEX "wms_vlm_requests_tenant_id_picking_task_line_id_status_index" on "wms_vlm_requests"(
+  "tenant_id",
+  "picking_task_line_id",
+  "status"
+);
+CREATE TABLE "customs_origin_certificates"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "certificate_type" varchar not null,
+  "certificate_number" varchar not null,
+  "status" varchar not null default 'issued',
+  "invoice_id" varchar,
+  "declaration_id" varchar,
+  "free_trade_agreement_id" varchar,
+  "agreement_code" varchar,
+  "exporter_name" varchar not null,
+  "exporter_address" text,
+  "exporter_country" varchar not null,
+  "exporter_identifier" varchar,
+  "consignee_name" varchar not null,
+  "consignee_address" text,
+  "consignee_country" varchar not null,
+  "origin_country" varchar not null,
+  "destination_country" varchar not null,
+  "transport_details" text,
+  "remarks" text,
+  "invoice_number" varchar,
+  "invoice_date" date,
+  "currency" varchar,
+  "issuing_authority" varchar not null,
+  "issuing_place" varchar,
+  "issued_on" date not null,
+  "valid_from" date not null,
+  "valid_until" date not null,
+  "evaluation" text,
+  "cancelled_at" datetime,
+  "cancellation_reason" text,
+  "replaces_id" varchar,
+  "replaced_by_id" varchar,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "customs_origin_cert_number_unique" on "customs_origin_certificates"(
+  "tenant_id",
+  "certificate_number"
+);
+CREATE INDEX "customs_origin_cert_status_idx" on "customs_origin_certificates"(
+  "tenant_id",
+  "status",
+  "valid_until"
+);
+CREATE INDEX "customs_origin_cert_invoice_idx" on "customs_origin_certificates"(
+  "tenant_id",
+  "invoice_id",
+  "certificate_type"
+);
+CREATE INDEX "customs_origin_certificates_tenant_id_index" on "customs_origin_certificates"(
+  "tenant_id"
+);
+CREATE INDEX "customs_origin_certificates_invoice_id_index" on "customs_origin_certificates"(
+  "invoice_id"
+);
+CREATE INDEX "customs_origin_certificates_declaration_id_index" on "customs_origin_certificates"(
+  "declaration_id"
+);
+CREATE INDEX "customs_origin_certificates_replaces_id_index" on "customs_origin_certificates"(
+  "replaces_id"
+);
+CREATE INDEX "customs_origin_certificates_replaced_by_id_index" on "customs_origin_certificates"(
+  "replaced_by_id"
+);
+CREATE TABLE "customs_origin_certificate_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "certificate_id" varchar not null,
+  "line_number" integer not null,
+  "invoice_item_id" varchar,
+  "description" text not null,
+  "hs_code" varchar not null,
+  "origin_criterion" varchar not null,
+  "origin_criterion_detail" varchar,
+  "country_of_origin" varchar,
+  "quantity" numeric not null default '0',
+  "unit" varchar,
+  "gross_weight_kg" numeric,
+  "value" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("certificate_id") references "customs_origin_certificates"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "customs_origin_cert_line_idx" on "customs_origin_certificate_lines"(
+  "tenant_id",
+  "certificate_id",
+  "line_number"
+);
+CREATE INDEX "customs_origin_certificate_lines_tenant_id_index" on "customs_origin_certificate_lines"(
+  "tenant_id"
+);
+CREATE TABLE "inventory_period_closings"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "company_id" varchar,
+  "warehouse_id" varchar not null,
+  "period" varchar not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "status" varchar not null default 'closed',
+  "accounting_standard" varchar not null default 'generic',
+  "items_count" integer not null default '0',
+  "total_quantity" numeric not null default '0',
+  "total_valuation" numeric not null default '0',
+  "gl_inventory_balance" numeric,
+  "gl_adjustment" numeric not null default '0',
+  "journal_entry_id" varchar,
+  "version" integer not null default '1',
+  "closed_by" varchar,
+  "closed_at" datetime,
+  "reopened_by" varchar,
+  "reopened_at" datetime,
+  "reopen_reason" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uq_inv_period_closing" on "inventory_period_closings"(
+  "tenant_id",
+  "warehouse_id",
+  "period"
+);
+CREATE INDEX "idx_inv_period_closing_guard" on "inventory_period_closings"(
+  "tenant_id",
+  "warehouse_id",
+  "status",
+  "period_end"
+);
+CREATE INDEX "inventory_period_closings_tenant_id_index" on "inventory_period_closings"(
+  "tenant_id"
+);
+CREATE INDEX "inventory_period_closings_company_id_index" on "inventory_period_closings"(
+  "company_id"
+);
+CREATE TABLE "inventory_period_closing_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "inventory_period_closing_id" varchar not null,
+  "stock_item_id" varchar not null,
+  "snapshot_id" varchar,
+  "valuation_method" varchar not null,
+  "quantity_on_hand" numeric not null default '0',
+  "unit_cost" numeric not null default '0',
+  "total_valuation" numeric not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uq_inv_closing_line_item" on "inventory_period_closing_lines"(
+  "inventory_period_closing_id",
+  "stock_item_id"
+);
+CREATE INDEX "inventory_period_closing_lines_tenant_id_index" on "inventory_period_closing_lines"(
+  "tenant_id"
+);
+CREATE INDEX "inventory_period_closing_lines_inventory_period_closing_id_index" on "inventory_period_closing_lines"(
+  "inventory_period_closing_id"
+);
+CREATE TABLE "sales_order_auto_reservations"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "sales_order_id" varchar not null,
+  "warehouse_id" varchar,
+  "status" varchar not null default 'pending',
+  "reserved_lines" integer not null default '0',
+  "short_lines" integer not null default '0',
+  "short_quantity" numeric not null default '0',
+  "lines" text,
+  "failure_reason" text,
+  "event_id" varchar,
+  "attempts" integer not null default '0',
+  "processed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "uq_so_auto_reservation_order" on "sales_order_auto_reservations"(
+  "tenant_id",
+  "sales_order_id"
+);
+CREATE INDEX "idx_so_auto_reservation_status" on "sales_order_auto_reservations"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "sales_order_auto_reservations_tenant_id_index" on "sales_order_auto_reservations"(
+  "tenant_id"
+);
+
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -86430,22 +87082,10 @@ INSERT INTO migrations VALUES(636,'2028_11_15_000100_create_collaboration_worksp
 INSERT INTO migrations VALUES(637,'2028_11_20_000100_create_dock_scheduling_mod237_tables',1);
 INSERT INTO migrations VALUES(638,'2028_11_20_000100_create_goods_receiving_mod047_tables',1);
 INSERT INTO migrations VALUES(639,'2028_12_01_000100_create_returnable_transport_items_mod234_tables',1);
-CREATE TABLE "inventory_optimization_policies" ("id" varchar not null, "tenant_id" varchar, "warehouse_id" varchar, "abc_criterion" varchar not null default 'revenue', "abc_a_pct" numeric not null default '80', "abc_b_pct" numeric not null default '15', "abc_c_pct" numeric not null default '5', "lookback_months" integer not null default '12', "xyz_x_max_cv" numeric not null default '0.5', "xyz_y_max_cv" numeric not null default '1', "intermittent_zero_ratio" numeric not null default '0.6', "croston_alpha" numeric not null default '0.2', "service_levels" text not null, "excess_stock_days" integer not null default '60', "ordering_cost" numeric not null default '50', "holding_cost_rate_pct" numeric not null default '20', "review_period_days" integer not null default '30', "default_lead_time_days" integer not null default '14', "is_active" tinyint(1) not null default '1', "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("warehouse_id") references "warehouses"("id") on delete cascade, primary key ("id"));
-CREATE INDEX "iop_active_ix" on "inventory_optimization_policies" ("tenant_id", "is_active");
-CREATE UNIQUE INDEX "iop_scope_uq" on "inventory_optimization_policies" ("tenant_id", "warehouse_id");
-CREATE TABLE "abc_xyz_classifications" ("id" varchar not null, "tenant_id" varchar, "period_year" integer not null, "period_month" integer not null, "stock_item_id" varchar not null, "warehouse_id" varchar, "abc_class" varchar not null, "xyz_class" varchar not null, "combined_quadrant" varchar not null, "metric_value" numeric not null default '0', "cumulative_share_pct" numeric not null default '0', "mean_demand" numeric not null default '0', "std_dev_demand" numeric not null default '0', "coefficient_of_variation" numeric not null default '0', "is_intermittent_croston" tinyint(1) not null default '0', "croston_demand_rate" numeric, "target_service_level_pct" numeric not null default '95', "z_score" numeric not null default '0', "stock_value" numeric not null default '0', "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("stock_item_id") references "stock_items"("id") on delete cascade, foreign key("warehouse_id") references "warehouses"("id") on delete cascade, primary key ("id"));
-CREATE UNIQUE INDEX "axc_period_item_uq" on "abc_xyz_classifications" ("tenant_id", "period_year", "period_month", "stock_item_id", "warehouse_id");
-CREATE INDEX "axc_quadrant_ix" on "abc_xyz_classifications" ("tenant_id", "period_year", "period_month", "combined_quadrant");
-CREATE INDEX "axc_warehouse_ix" on "abc_xyz_classifications" ("tenant_id", "warehouse_id", "period_year", "period_month");
-CREATE TABLE "seasonal_indices" ("id" varchar not null, "tenant_id" varchar, "stock_item_id" varchar not null, "category_id" varchar, "warehouse_id" varchar, "month" integer not null, "seasonality_index" numeric not null default '1', "historical_avg_demand" numeric not null default '0', "de_seasonalized_demand" numeric not null default '0', "is_default" tinyint(1) not null default '1', "calculated_at" datetime, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("stock_item_id") references "stock_items"("id") on delete cascade, foreign key("category_id") references "stock_item_categories"("id") on delete set null, foreign key("warehouse_id") references "warehouses"("id") on delete cascade, primary key ("id"));
-CREATE UNIQUE INDEX "si_item_month_uq" on "seasonal_indices" ("tenant_id", "stock_item_id", "warehouse_id", "month");
-CREATE INDEX "si_warehouse_ix" on "seasonal_indices" ("tenant_id", "warehouse_id", "month");
-CREATE TABLE "safety_stock_calculations" ("id" varchar not null, "tenant_id" varchar, "stock_item_id" varchar not null, "warehouse_id" varchar not null, "calculation_date" date not null, "combined_quadrant" varchar, "avg_daily_demand" numeric not null default '0', "seasonal_daily_demand" numeric not null default '0', "demand_std_dev" numeric not null default '0', "avg_lead_time_days" numeric not null default '0', "lead_time_std_dev_days" numeric not null default '0', "lead_time_source" varchar not null default 'policy', "lead_time_sample_size" integer not null default '0', "target_service_level_pct" numeric not null default '95', "z_score" numeric not null default '0', "safety_stock_qty" numeric not null default '0', "reorder_point_qty" numeric not null default '0', "economic_order_quantity" numeric not null default '0', "annual_demand" numeric not null default '0', "ordering_cost" numeric not null default '0', "unit_holding_cost" numeric not null default '0', "unit_cost" numeric not null default '0', "current_stock_qty" numeric not null default '0', "available_stock_qty" numeric not null default '0', "needed_qty" numeric not null default '0', "suggested_po_qty" numeric not null default '0', "suggested_action" varchar not null default 'OK', "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("stock_item_id") references "stock_items"("id") on delete cascade, foreign key("warehouse_id") references "warehouses"("id") on delete cascade, primary key ("id"));
-CREATE INDEX "ssc_action_ix" on "safety_stock_calculations" ("tenant_id", "suggested_action");
-CREATE UNIQUE INDEX "ssc_item_wh_date_uq" on "safety_stock_calculations" ("tenant_id", "stock_item_id", "warehouse_id", "calculation_date");
-CREATE INDEX "ssc_quadrant_ix" on "safety_stock_calculations" ("tenant_id", "combined_quadrant");
-CREATE INDEX "ssc_warehouse_ix" on "safety_stock_calculations" ("tenant_id", "warehouse_id", "calculation_date");
-CREATE TABLE "inter_branch_transfer_suggestions" ("id" varchar not null, "tenant_id" varchar, "stock_item_id" varchar not null, "source_warehouse_id" varchar not null, "destination_warehouse_id" varchar not null, "suggested_qty" numeric not null, "source_available_qty" numeric not null default '0', "source_excess_qty" numeric not null default '0', "destination_current_qty" numeric not null default '0', "destination_rop" numeric not null default '0', "estimated_transfer_cost" numeric not null default '0', "estimated_po_savings" numeric not null default '0', "status" varchar not null default 'PENDING', "generated_transfer_order_id" varchar, "approved_by" varchar, "approved_at" datetime, "rejected_by" varchar, "rejected_at" datetime, "rejection_reason" varchar, "calculation_date" date not null, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("stock_item_id") references "stock_items"("id") on delete cascade, foreign key("source_warehouse_id") references "warehouses"("id") on delete cascade, foreign key("destination_warehouse_id") references "warehouses"("id") on delete cascade, foreign key("generated_transfer_order_id") references "transfer_orders"("id") on delete set null, primary key ("id"));
-CREATE INDEX "ibts_item_dest_ix" on "inter_branch_transfer_suggestions" ("tenant_id", "stock_item_id", "destination_warehouse_id", "status");
-CREATE INDEX "ibts_source_ix" on "inter_branch_transfer_suggestions" ("tenant_id", "source_warehouse_id");
-CREATE INDEX "ibts_status_ix" on "inter_branch_transfer_suggestions" ("tenant_id", "status", "calculation_date");
+INSERT INTO migrations VALUES(640,'2028_11_25_000100_create_multi_echelon_inventory_mod235_tables',2);
+INSERT INTO migrations VALUES(641,'2028_12_05_000100_add_kit_traceability_to_pick_lines',2);
+INSERT INTO migrations VALUES(642,'2028_12_05_000100_add_wms_scan_conflict_policies',2);
+INSERT INTO migrations VALUES(643,'2028_12_05_000100_create_wms_cartonization_and_pallet_consolidation_tables',2);
+INSERT INTO migrations VALUES(644,'2028_12_05_000100_create_wms_vlm_tables',2);
+INSERT INTO migrations VALUES(645,'2028_12_05_000200_create_customs_origin_certificates_tables',2);
+INSERT INTO migrations VALUES(646,'2028_12_05_000200_create_inventory_period_closing_and_auto_reservation_tables',2);

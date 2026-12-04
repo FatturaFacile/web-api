@@ -40,6 +40,7 @@ final class ScanSyncLogResource extends JsonResource
             'resolved_at' => $this->resolved_at?->toIso8601String(),
             'resolution' => $this->resolution,
             'resolution_note' => $this->resolution_note,
+            'auto_resolution_policy' => $this->auto_resolution_policy,
         ];
     }
 }

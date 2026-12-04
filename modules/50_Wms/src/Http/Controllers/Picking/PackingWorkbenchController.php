@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Modules\Wms\Http\Controllers\Concerns\InteractsWithWms;
+use Modules\Wms\Http\Requests\Picking\PackingCartonizeRequest;
 use Modules\Wms\Http\Requests\Picking\PackingCloseRequest;
 use Modules\Wms\Http\Requests\Picking\PackingParcelRequest;
 use Modules\Wms\Http\Requests\Picking\PackingScanRequest;
@@ -105,6 +106,25 @@ final class PackingWorkbenchController extends Controller
         $parcel = $this->packing->addParcel($session, $request->validated('packaging_type_code'));
 
         return (new ShipmentParcelResource($parcel->load('items')))->response()->setStatusCode(Response::HTTP_CREATED);
+    }
+
+    #[OA\Post(path: '/api/v1/wms/packing/sessions/{id}/cartonize', operationId: 'cartonizePackingSession', description: 'Automatic cartonization of what is left to pack (best fit decreasing over the carton types, from item dimensions and weights). By default a preview of the proposed parcels with their fill and weight; with apply=true the parcels are opened with that content (replace_open=true packs the content of the open parcels again). Items that fit no carton are listed as unpackable.', summary: 'Auto-cartonize a packing session', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['WMS Packing'], parameters: [new OA\Parameter(ref: '#/components/parameters/WmsId')], responses: [
+        new OA\Response(response: 200, description: 'Proposed or created parcels'),
+        new OA\Response(ref: '#/components/responses/WmsHubNotFound', response: 404),
+        new OA\Response(ref: '#/components/responses/WmsHubUnprocessable', response: 422),
+    ])]
+    public function cartonize(PackingCartonizeRequest $request, string $id): JsonResponse
+    {
+        $session = PackingSession::query()->findOrFail($id);
+        $this->authorize('update', $session);
+        $data = $request->validated();
+        $result = $this->packing->cartonize($session, (bool) ($data['apply'] ?? false), (bool) ($data['replace_open'] ?? false), $data['carton_codes'] ?? null);
+
+        return response()->json(['data' => [
+            'applied' => $result['applied'],
+            'plan' => $result['plan'],
+            'parcels' => array_map(static fn (ShipmentParcel $parcel): array => (new ShipmentParcelResource($parcel->load('items')))->toArray($request), $result['parcels']),
+        ]]);
     }
 
     #[OA\Put(path: '/api/v1/wms/packing/parcels/{id}', operationId: 'updatePackingParcel', description: 'Sets the packaging, dimensions and content of an open parcel; the theoretical weight follows the content.', summary: 'Update a parcel', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['WMS Packing'], parameters: [new OA\Parameter(ref: '#/components/parameters/WmsId')], responses: [

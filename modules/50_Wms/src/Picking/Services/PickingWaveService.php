@@ -161,6 +161,7 @@ final class PickingWaveService
                         'sales_order_id' => $line['sales_order_id'],
                         'sales_order_item_id' => $line['sales_order_item_id'],
                         'product_id' => $line['product_id'],
+                        'kit_product_id' => $line['kit_product_id'] ?? null,
                         'stock_item_id' => $line['stock_item_id'],
                         'lot_id' => $line['lot_id'],
                         'source_location_id' => $line['bin_id'],
@@ -327,13 +328,14 @@ final class PickingWaveService
     }
 
     /**
-     * @return array{sales_order_item_id: string, product_id: string, stock_item_id: string, bin_id: string, lot_id: string|null, quantity: string}
+     * @return array{sales_order_item_id: string, product_id: string, kit_product_id: string|null, stock_item_id: string, bin_id: string, lot_id: string|null, quantity: string}
      */
     private function supplyRow(string $itemId, PickingTaskLine $line, string $quantity): array
     {
         return [
             'sales_order_item_id' => $itemId,
             'product_id' => (string) $line->product_id,
+            'kit_product_id' => $line->kit_product_id !== null ? (string) $line->kit_product_id : null,
             'stock_item_id' => (string) $line->stock_item_id,
             'bin_id' => (string) $line->source_location_id,
             'lot_id' => $line->lot_id !== null ? (string) $line->lot_id : null,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Wms\Picking\Services;
 
 use App\Exceptions\BusinessRuleException;
+use App\Models\Product;
 use App\Models\SalesOrder;
 use App\Services\Sales\DocumentNumberingService;
 use Illuminate\Support\Carbon;
@@ -20,6 +21,7 @@ use Modules\Inventory\Models\StockReservation;
 use Modules\Inventory\Models\StockReservationAllocation;
 use Modules\Inventory\Models\Warehouse;
 use Modules\Inventory\Services\InventoryAdjustmentPoster;
+use Modules\Inventory\Services\KitStockExpander;
 use Modules\Inventory\Services\PickWaveService;
 use Modules\Inventory\Services\SalesOrderReservationService;
 use Modules\Inventory\Services\StockAllocationPlanner;
@@ -45,6 +47,7 @@ final readonly class InventoryPickingStockGateway implements PickingStockGateway
         private InventoryAdjustmentPoster $adjustments,
         private DocumentNumberingService $numbering,
         private WarehouseDefaultBinResolver $defaultBins,
+        private KitStockExpander $kits,
     ) {}
 
     public function reserve(string $salesOrderId, string $warehouseId, ?string $userId): array
@@ -78,44 +81,52 @@ final readonly class InventoryPickingStockGateway implements PickingStockGateway
         $shortages = [];
 
         foreach ($order->items as $item) {
-            if ($item->product_id === null) {
-                continue;
-            }
+            $product = $item->product_id !== null ? Product::query()->find($item->product_id) : null;
 
-            $stockItem = StockItem::query()->where('product_id', $item->product_id)->first();
-
-            if ($stockItem === null) {
+            if ($product === null) {
                 continue;
             }
 
             $open = Quantity::max('0', Quantity::sub((string) $item->quantity, (string) $item->quantity_delivered));
-            $need = $open;
 
-            foreach ($held as $row) {
-                if ($row['sales_order_item_id'] === (string) $item->id) {
-                    $supply[] = $row;
-                    $need = Quantity::max('0', Quantity::sub($need, $row['quantity']));
-                }
+            // A phantom kit line is counted through its components (the same explosion the reservation applies).
+            try {
+                $legs = $this->kits->forProduct($product, $open);
+            } catch (StockRuleViolation $violation) {
+                throw new BusinessRuleException($violation->getMessage());
             }
 
-            foreach ($this->planner->availability($stockItem, $warehouse) as $quant) {
-                if (! Quantity::isPositive($need)) {
-                    break;
+            foreach ($legs as $leg) {
+                $stockItem = $leg['stock_item'];
+                $kitProductId = (string) $leg['product']->id !== (string) $product->id ? (string) $product->id : null;
+                $need = $leg['quantity'];
+
+                foreach ($held as $row) {
+                    if ($row['sales_order_item_id'] === (string) $item->id && $row['stock_item_id'] === (string) $stockItem->id) {
+                        $supply[] = $row;
+                        $need = Quantity::max('0', Quantity::sub($need, $row['quantity']));
+                    }
                 }
 
-                $key = $stockItem->id.'|'.$quant['warehouse_bin_id'].'|'.($quant['lot_id'] ?? '');
-                $free = Quantity::max('0', Quantity::sub($quant['quantity_available'], $taken[$key] ?? '0'));
-                $take = Quantity::min($free, $need);
+                foreach ($this->planner->availability($stockItem, $warehouse) as $quant) {
+                    if (! Quantity::isPositive($need)) {
+                        break;
+                    }
 
-                if (Quantity::isPositive($take)) {
-                    $taken[$key] = Quantity::add($taken[$key] ?? '0', $take);
-                    $need = Quantity::sub($need, $take);
-                    $supply[] = ['sales_order_item_id' => (string) $item->id, 'product_id' => (string) $item->product_id, 'stock_item_id' => (string) $stockItem->id, 'bin_id' => $quant['warehouse_bin_id'], 'lot_id' => $quant['lot_id'], 'quantity' => $take];
+                    $key = $stockItem->id.'|'.$quant['warehouse_bin_id'].'|'.($quant['lot_id'] ?? '');
+                    $free = Quantity::max('0', Quantity::sub($quant['quantity_available'], $taken[$key] ?? '0'));
+                    $take = Quantity::min($free, $need);
+
+                    if (Quantity::isPositive($take)) {
+                        $taken[$key] = Quantity::add($taken[$key] ?? '0', $take);
+                        $need = Quantity::sub($need, $take);
+                        $supply[] = ['sales_order_item_id' => (string) $item->id, 'product_id' => (string) $leg['product']->id, 'kit_product_id' => $kitProductId, 'stock_item_id' => (string) $stockItem->id, 'bin_id' => $quant['warehouse_bin_id'], 'lot_id' => $quant['lot_id'], 'quantity' => $take];
+                    }
                 }
-            }
 
-            if (Quantity::isPositive($need)) {
-                $shortages[] = ['sales_order_item_id' => (string) $item->id, 'stock_item_id' => (string) $stockItem->id, 'short' => $need];
+                if (Quantity::isPositive($need)) {
+                    $shortages[] = ['sales_order_item_id' => (string) $item->id, 'stock_item_id' => (string) $stockItem->id, 'short' => $need];
+                }
             }
         }
 
@@ -231,10 +242,16 @@ final readonly class InventoryPickingStockGateway implements PickingStockGateway
                 continue;
             }
 
+            // The reservation of a kit line holds a component: the row names the component product and the kit it came from.
+            $stockProductId = StockItem::query()->whereKey($reservation->stock_item_id)->value('product_id');
+            $productId = $stockProductId !== null ? (string) $stockProductId : (string) $item->product_id;
+            $kitProductId = $productId !== (string) $item->product_id ? (string) $item->product_id : null;
+
             foreach (StockReservationAllocation::query()->where('stock_reservation_id', $reservation->id)->orderBy('id')->get() as $allocation) {
                 $rows[] = [
                     'sales_order_item_id' => (string) $item->id,
-                    'product_id' => (string) $item->product_id,
+                    'product_id' => $productId,
+                    'kit_product_id' => $kitProductId,
                     'stock_item_id' => (string) $reservation->stock_item_id,
                     'bin_id' => (string) $allocation->warehouse_bin_id,
                     'lot_id' => $allocation->lot_id !== null ? (string) $allocation->lot_id : null,
