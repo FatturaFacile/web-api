@@ -254,6 +254,7 @@ class DatabaseSeeder extends Seeder
             CustomFieldsDictionarySeeder::class,
             CustomFieldsPrintTemplateSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
+            SandboxProvisioningReferenceSeeder::class,
             IndustrialCostDriverSeeder::class,
             ClmClauseTemplateSeeder::class,
             PagoPaEbillHubDemoSeeder::class,

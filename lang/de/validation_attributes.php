@@ -7505,4 +7505,8 @@ return [
     'required_rbac_permission' => 'erforderliche Berechtigung',
     'query' => 'Frage',
     'entity_types' => 'Datensatztypen',
+    'blueprint_code' => 'Demo-Profil',
+    'mask_pii_on_clone' => 'Personendaten maskieren',
+    'ttl_hours' => 'Lebensdauer in Stunden',
+    'token_mode' => 'Token-Modus',
 ];

@@ -222,6 +222,7 @@ use Database\Seeders\Translations\UniversitySisUiFrontendTranslations;
 use Database\Seeders\Translations\VanSellingFieldSalesFrontendTranslations;
 use Database\Seeders\Translations\VendorRatingFrontendTranslations;
 use Database\Seeders\Translations\VoiceAssistantUiFrontendTranslations;
+use Database\Seeders\Translations\SandboxProvisioningFrontendTranslations;
 use Database\Seeders\Translations\WavePickingUiFrontendTranslations;
 use Database\Seeders\Translations\WithholdingRecipientsFrontendTranslations;
 use Database\Seeders\Translations\WmsEnterpriseUiFrontendTranslations;
@@ -464,6 +465,7 @@ class FrontendTranslationSeeder extends Seeder
             + QualityMaintenanceUiFrontendTranslations::all($locale)
             + SupplierCatalogFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)
+            + SandboxProvisioningFrontendTranslations::all($locale)
             + WmsEnterpriseUiFrontendTranslations::all($locale)
             + PrintDesignerCatalogFrontendTranslations::all($locale)
             + PrintDesignerUiFrontendTranslations::all($locale)

@@ -369,3 +369,6 @@ Schedule::command('scalability:prune-tasks')->hourly()->withoutOverlapping()->on
 // Teams, Slack and Google Workspace (Mod 120, Issue #366): the delta sync of the Outlook / Google calendars of the users and the expiry of the approval cards nobody actioned.
 Schedule::command('collaboration:sync-calendars')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('collaboration:expire-cards')->hourly()->withoutOverlapping()->onOneServer();
+// Tenant sandbox and demo provisioning (Mod 105, Issue #351): hourly purge of the expired sandboxes and demos, weekly refresh of the template snapshots.
+Schedule::command('sandbox:purge-expired')->hourly()->withoutOverlapping()->onOneServer();
+Schedule::command('sandbox:build-snapshots --stale=7')->weeklyOn(0, '03:15')->withoutOverlapping()->onOneServer();

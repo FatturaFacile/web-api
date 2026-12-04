@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\PlatformScalability\Providers;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Modules\PlatformScalability\Console\BenchmarkCommand;
 use Modules\PlatformScalability\Console\PruneTasksCommand;
@@ -62,12 +64,28 @@ final class PlatformScalabilityServiceProvider extends ServiceProvider
 
         foreach ((array) config('scalability.cache.invalidate_on', []) as $model => $groups) {
             if (class_exists($model)) {
-                $model::observe(new CacheInvalidationObserver($this->app->make(TenantCache::class), array_values((array) $groups)));
+                $this->watch($model, new CacheInvalidationObserver($this->app->make(TenantCache::class), array_values((array) $groups)));
             }
         }
 
         if ($this->app->runningInConsole()) {
             $this->commands([BenchmarkCommand::class, PruneTasksCommand::class, SeedVolumeCommand::class, StatelessAuditCommand::class]);
+        }
+    }
+
+    /**
+     * Hooks an observer instance to the model events. Model::observe() with an instance registers only its class name, which the container would then have to
+     * build without the cache groups the instance carries (and fail on the first write); the instance itself is bound here, and each notification runs after
+     * the surrounding transaction commits (at once when there is none), so a rolled back write never invalidates.
+     *
+     * @param  class-string<Model>  $model
+     */
+    private function watch(string $model, CacheInvalidationObserver $observer): void
+    {
+        foreach (['saved', 'deleted', 'restored', 'forceDeleted'] as $event) {
+            Event::listen('eloquent.'.$event.': '.$model, static function (Model $changed) use ($observer, $event): void {
+                DB::afterCommit(static fn () => $observer->{$event}($changed));
+            });
         }
     }
 }

@@ -68,6 +68,7 @@ const SCHEDULE_CLEANUPS = [
     'document-trust:verify-preservation' => 'verification only, disposal is manual',
     'Enterprise\EventBus\Jobs\MaintainOutboxLifecycleJob' => 'outbox archive copies (open question)',
     'marketing:refresh-segments' => 'recomputed audience membership of the marketing segments (derived data, no statutory record; consents and suppressions stay)',
+    'sandbox:purge-expired' => 'sandbox and demo environments past their expiry: fictitious or masked copies, no statutory record (a production tenant is never touched, see SandboxEnvironment::validateNotProduction)',
     'observability:prune' => 'diagnostics only (slow queries, endpoint samples, connector probes): technical data, no business or statutory record',
 ];
 
@@ -88,6 +89,7 @@ const SCHEDULE_NON_CLEANUPS = [
     'exports:run-scheduled', 'business-intelligence:run-snapshots', 'marketplace:check-health', 'supplier-portal:alert-expiring-documents',
     'crm:process-automation', 'ebill:poll-pending-statuses', 'esm:loaners:scan-overdue', 'billing:process-recurring', 'audit:archive-worm', 'mfg:mes-shift-instances', 'projects:evm-snapshots',
     'observability:probe-connectors', 'observability:evaluate-alerts', 'erepair:unclaimed-reminders',
+    'observability:probe-connectors', 'erepair:unclaimed-reminders', 'sandbox:build-snapshots',
     'budgeting:reconcile-commitments', 'marketing:run-journeys', 'gdo-trade-terms:accrue', 'franchise-network:maintenance', 'franchise-network:royalties', 'franchise-network:benchmark', 'distribution:drp-run',
     'passenger-transport:track-flights', 'returns:scan-overdue-replacements', 'surveys:process-dispatches', 'surveys:enqueue-semi-annual', 'foreign-vat:deadline-alerts', 'esterometro:check-deadlines',
     'vendor-rating:snapshot', 'cmms:evaluate-maintenance-plans', 'cmms:evaluate-spare-part-reorders', 'eam:evaluate-preventive-maintenance',

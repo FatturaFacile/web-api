@@ -101,6 +101,8 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/public/sign',
         'api/v1/public/signatures',
         'api/v1/lookups',
+        // Public demo launcher of the login page (Mod 105): anonymous by design, throttled per IP address; the access token returned by the launch is the credential of the environment, see SandboxProvisioning\DemoLaunchTest.
+        'api/v1/demo',
         'api/v1/webhooks',
         'api/v1/portal',
         // Machine feed: authenticated by a tenant API key instead of Sanctum, see Compliance\ApiKeyAndReportingTest.

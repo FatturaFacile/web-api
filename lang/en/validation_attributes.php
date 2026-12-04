@@ -7505,4 +7505,8 @@ return [
     'required_rbac_permission' => 'required permission',
     'query' => 'question',
     'entity_types' => 'record types',
+    'blueprint_code' => 'demo profile',
+    'mask_pii_on_clone' => 'mask personal data',
+    'ttl_hours' => 'lifetime in hours',
+    'token_mode' => 'token mode',
 ];

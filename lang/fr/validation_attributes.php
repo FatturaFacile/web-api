@@ -7505,4 +7505,8 @@ return [
     'required_rbac_permission' => 'permission requise',
     'query' => 'question',
     'entity_types' => 'types d’enregistrement',
+    'blueprint_code' => 'profil de démo',
+    'mask_pii_on_clone' => 'masquer les données personnelles',
+    'ttl_hours' => 'durée de vie en heures',
+    'token_mode' => 'mode jeton',
 ];

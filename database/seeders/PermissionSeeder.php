@@ -94,6 +94,8 @@ class PermissionSeeder extends GlobalDataSeeder
             ['code' => 'bulk_operations.view', 'label_it' => 'Consultazione import/export massivi e qualità dati (Mod 104)', 'label_en' => 'View bulk import/export and data quality (Mod 104)'],
             ['code' => 'bulk_operations.manage', 'label_it' => 'Esecuzione import/export massivi e aggiornamenti massivi (Mod 104)', 'label_en' => 'Run bulk imports, exports and bulk updates (Mod 104)'],
             ['code' => 'bulk_operations.rollback', 'label_it' => 'Rollback operazioni massive (Mod 104)', 'label_en' => 'Roll back bulk operations (Mod 104)'],
+            ['code' => 'sandbox_admin.view', 'label_it' => 'Consultazione sandbox di collaudo (Mod 105)', 'label_en' => 'View staging sandboxes (Mod 105)'],
+            ['code' => 'sandbox_admin.manage', 'label_it' => 'Creazione, reset ed eliminazione sandbox di collaudo (Mod 105)', 'label_en' => 'Create, reset and delete staging sandboxes (Mod 105)'],
             ['code' => 'data_migration.view', 'label_it' => 'Consultazione Migrazione Dati Guidata (Mod 104)', 'label_en' => 'View Guided Data Migration (Mod 104)'],
             ['code' => 'data_migration.manage', 'label_it' => 'Esecuzione Migrazione Dati Guidata (Mod 104)', 'label_en' => 'Manage & Execute Guided Data Migration (Mod 104)'],
             ['code' => 'data_migration.rollback', 'label_it' => 'Rollback Atomico Migrazione Dati (Mod 104)', 'label_en' => 'Rollback Data Migration Batches (Mod 104)'],

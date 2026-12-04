@@ -54,6 +54,10 @@ return [
             'write' => ['owner', 'admin', 'warehouse', 'production', 'technician', 'member'],
             'grants' => ['read' => ['voice-assistant.pick-by-voice'], 'write' => ['voice-assistant.pick-by-voice']],
         ],
+        // Tenant sandbox and demo provisioning (Mod 105): inside a sandbox every member may switch persona, read the sink-hole log and reset the data (a persona with a
+        // narrow role must be able to switch back); the sandbox endpoints refuse a tenant that is not a sandbox. Cloning the production tenant into a staging sandbox is for managers only.
+        'sandbox_demo' => ['read' => $anyMember, 'write' => $anyMember],
+        'sandbox_admin' => ['read' => $managers, 'write' => $managers],
         'crm' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
         // Sales managers approve or reject quotes when no approval workflow decides (SalesQuotePolicy::approve).
         'invoicing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],

@@ -61,6 +61,10 @@ function unscopedModelsWithTenantColumn(): array
         'Enterprise\EventBus\Models\TransactionalInbox' => 'Infrastructure inbox processed by the relay without a request tenant.',
         'Enterprise\EventBus\Models\TransactionalOutbox' => 'Infrastructure outbox processed by the relay without a request tenant.',
         'Enterprise\EventBus\Models\TransactionalOutboxArchive' => 'Infrastructure archive of the outbox.',
+        'Modules\SandboxProvisioning\Models\DemoSeedBlueprint' => 'Shared reference data of the demo launcher (tenant_id stays null); the public catalog reads it without a tenant.',
+        'Modules\SandboxProvisioning\Models\DemoUiContent' => 'Shared localized texts of the demo screens (tenant_id stays null); the public catalog reads them without a tenant.',
+        'Modules\SandboxProvisioning\Models\SandboxEnvironment' => 'A sandbox is looked up from the request of a tenant that is not its own (the public launcher, the production administrator, the hourly purge); every query filters explicitly.',
+        'Modules\SandboxProvisioning\Models\SandboxOutboundSinkholeLog' => 'Written by the sink-hole from queued and console contexts and read by the production administrator of the source tenant; every query filters tenant_id explicitly.',
         'Enterprise\FeatureFlags\Models\FeatureFlag' => 'Flags are resolved by key with an explicit tenant/user/global lookup in FeatureManager.',
     ];
 }

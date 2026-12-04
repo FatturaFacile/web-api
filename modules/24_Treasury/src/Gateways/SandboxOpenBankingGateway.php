@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Treasury\Gateways;
 
+use App\Contracts\Sandbox\SandboxGuard;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Modules\Treasury\Contracts\OpenBankingGateway;
@@ -23,7 +24,8 @@ final class SandboxOpenBankingGateway implements OpenBankingGateway
 
     public function isAvailable(): bool
     {
-        return ! app()->isProduction();
+        // The tenants of a sandbox or demo environment (Mod 105) use the simulator in every environment: they must never reach a bank.
+        return ! app()->isProduction() || app(SandboxGuard::class)->isActive();
     }
 
     public function requestConsent(string $iban): array
