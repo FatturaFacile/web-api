@@ -105,6 +105,7 @@ use Modules\Platform\Identity\Providers\IdentityServiceProvider;
 use Modules\Platform\Providers\PlatformServiceProvider;
 use Modules\Plm\Providers\PlmServiceProvider;
 use Modules\PoolWellness\Providers\PoolWellnessServiceProvider;
+use Modules\PosTerminal\Providers\PosTerminalServiceProvider;
 use Modules\PracticeManagement\Providers\PracticeManagementServiceProvider;
 use Modules\Pricing\Providers\PricingServiceProvider;
 use Modules\Procurement\Providers\ProcurementServiceProvider;
@@ -290,4 +291,5 @@ return [
     CpqConfiguratorServiceProvider::class,
     VanSalesAndFieldForceServiceProvider::class,
     SalesBoundedContextServiceProvider::class,
+    PosTerminalServiceProvider::class,
 ];

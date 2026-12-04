@@ -13,6 +13,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
+ * @property string $status
+ * @property string|null $notes
+ * @property string|null $journal_entry_id
  * @property Carbon $opened_at
  * @property Carbon|null $closed_at
  */
@@ -32,6 +35,10 @@ class PosSession extends Model
         'status',
         'expected_cash',
         'cash_difference',
+        'notes',
+        'closing_started_at',
+        'journal_entry_id',
+        'client_offline_uuid',
     ];
 
     protected function casts(): array
@@ -39,6 +46,7 @@ class PosSession extends Model
         return [
             'cash_difference' => 'decimal:2',
             'closed_at' => 'datetime',
+            'closing_started_at' => 'datetime',
             'closing_cash' => 'decimal:2',
             'expected_cash' => 'decimal:2',
             'opened_at' => 'datetime',

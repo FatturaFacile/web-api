@@ -680,6 +680,16 @@ return [
                 'write' => ['nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
             ],
         ],
+        // Omnichannel POS terminal (Mod 085): terminals, cashier sessions, checkout with split payments, offline order sync, X and blind Z reports. Cashiers
+        // are sales users; finance and operations managers manage the terminals and read the reports.
+        'pos_terminal' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales'],
+            'write' => [...$finance, 'operations_manager', 'sales'],
+            'grants' => [
+                'read' => ['pos_terminal.read', 'pos_terminal.write', 'pos_terminal.*'],
+                'write' => ['pos_terminal.write', 'pos_terminal.*'],
+            ],
+        ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
         // Finance and operations managers write; HR and members only read.
         'statistical_surveys' => [

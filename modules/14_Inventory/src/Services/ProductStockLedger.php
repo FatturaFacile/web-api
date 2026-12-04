@@ -70,7 +70,7 @@ final readonly class ProductStockLedger
      * not available to orders is never taken: bins of quarantine or transit zones and quarantined lots stay untouched.
      * Returns the movement that took the largest share, the one the caller reports.
      *
-     * @param  array{movement_type: string, app_type: string, reference_type?: ?string, reference_id?: ?string, unit_cost?: ?float, notes?: ?string, executed_at?: ?string}  $context
+     * @param  array{movement_type: string, app_type: string, reference_type?: ?string, reference_id?: ?string, unit_cost?: ?float, notes?: ?string, executed_at?: ?string, preferred_lot_id?: ?string}  $context
      */
     public function issue(Product $product, string $warehouseId, float $quantity, array $context): StockMovement
     {
@@ -96,6 +96,8 @@ final readonly class ProductStockLedger
                 ->lockForUpdate()
                 ->get()
                 ->sortBy(static fn (StockQuant $quant): array => [
+                    // The lot chosen by the caller (the till scanned a lot or a serial number) is taken first.
+                    isset($context['preferred_lot_id']) && $quant->lot_id === $context['preferred_lot_id'] ? 0 : 1,
                     $preferred[(string) $quant->warehouse_bin_id] ?? PHP_INT_MAX,
                     $quant->warehouse_bin_id === $defaultBin->id ? 0 : 1,
                     $quant->lot_id === null ? 0 : 1,

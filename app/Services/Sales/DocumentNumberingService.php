@@ -37,6 +37,8 @@ class DocumentNumberingService
         'workshop_estimate' => 'EST-',
         'workshop_warranty_claim' => 'WAR-',
         'pos_receipt' => 'REC-',
+        'pos_order' => 'POS-',
+        'pos_z_report' => 'ZRP-',
         'purchase_order' => 'PO-',
         'goods_receipt' => 'GR-',
         'purchase_requisition' => 'PR-',
