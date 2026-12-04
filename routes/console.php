@@ -390,3 +390,6 @@ Schedule::command('collaboration:expire-cards')->hourly()->withoutOverlapping()-
 // Tenant sandbox and demo provisioning (Mod 105, Issue #351): hourly purge of the expired sandboxes and demos, weekly refresh of the template snapshots.
 Schedule::command('sandbox:purge-expired')->hourly()->withoutOverlapping()->onOneServer();
 Schedule::command('sandbox:build-snapshots --stale=7')->weeklyOn(0, '03:15')->withoutOverlapping()->onOneServer();
+
+// Workshop and tire shop (Mod 124, Issue #370): daily seasonal tire and inspection reminders (60, 30 and 15 days; once per window).
+Schedule::command('workshop-tire-shop:run-campaigns')->dailyAt('07:30')->withoutOverlapping()->onOneServer();
