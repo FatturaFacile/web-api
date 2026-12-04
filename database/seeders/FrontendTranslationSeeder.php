@@ -90,6 +90,7 @@ use Database\Seeders\Translations\GdoTradeTermsFrontendTranslations;
 use Database\Seeders\Translations\GeneralLedgerLocalizationFrontendTranslations;
 use Database\Seeders\Translations\GeneralLedgerPrimaNotaFrontendTranslations;
 use Database\Seeders\Translations\GermanFrontendTranslations;
+use Database\Seeders\Translations\GoodsReceivingUiFrontendTranslations;
 use Database\Seeders\Translations\GrantsCatalogTranslations;
 use Database\Seeders\Translations\GrantsUiFrontendTranslations;
 use Database\Seeders\Translations\GreenCareFrontendTranslations;
@@ -141,11 +142,11 @@ use Database\Seeders\Translations\MspUiFrontendTranslations;
 use Database\Seeders\Translations\MultiBranchTranslations;
 use Database\Seeders\Translations\MultiCurrencyPricingCatalogTranslations;
 use Database\Seeders\Translations\MultiCurrencyPricingUiFrontendTranslations;
+use Database\Seeders\Translations\MultiEchelonInventoryUiFrontendTranslations;
 use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
-use Database\Seeders\Translations\GoodsReceivingUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityOperationsTranslations;
@@ -207,10 +208,10 @@ use Database\Seeders\Translations\StrategicFinancialPlanningFrontendTranslations
 use Database\Seeders\Translations\SubcontractingFrontendTranslations;
 use Database\Seeders\Translations\SupplierAreaFrontendTranslations;
 use Database\Seeders\Translations\SupplierCatalogFrontendTranslations;
+use Database\Seeders\Translations\SupplierMasterFrontendTranslations;
 use Database\Seeders\Translations\SupplierOrderCollaborationFrontendTranslations;
 use Database\Seeders\Translations\SupplierPortalSelfServiceFrontendTranslations;
 use Database\Seeders\Translations\SupplierQualificationFrontendTranslations;
-use Database\Seeders\Translations\SupplierMasterFrontendTranslations;
 use Database\Seeders\Translations\SupplierRebatesFrontendTranslations;
 use Database\Seeders\Translations\SurgeryClinicCatalogTranslations;
 use Database\Seeders\Translations\SurgeryClinicUiFrontendTranslations;
@@ -482,6 +483,7 @@ class FrontendTranslationSeeder extends Seeder
             + WavePickingUiFrontendTranslations::all($locale)
             + SandboxProvisioningFrontendTranslations::all($locale)
             + WmsEnterpriseUiFrontendTranslations::all($locale)
+            + MultiEchelonInventoryUiFrontendTranslations::all($locale)
             + PrintDesignerCatalogFrontendTranslations::all($locale)
             + PrintDesignerUiFrontendTranslations::all($locale)
             + WmsScanningUiFrontendTranslations::all($locale)

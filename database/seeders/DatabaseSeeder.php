@@ -264,6 +264,7 @@ class DatabaseSeeder extends Seeder
             ClmClauseTemplateSeeder::class,
             PagoPaEbillHubDemoSeeder::class,
             SupplierMasterReferenceSeeder::class,
+            MultiEchelonInventoryOptimizationSeeder::class,
         ]);
     }
 }

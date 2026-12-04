@@ -55,6 +55,7 @@ use Modules\Manufacturing\Jobs\ProcessManufacturingForecastJob;
 use Modules\Manufacturing\Jobs\ProcessMrpRunJob;
 use Modules\MarketingAutomation\Jobs\EvaluateRfmSegmentsJob;
 use Modules\MarketingAutomation\Jobs\RunMarketingJourneysJob;
+use Modules\MultiEchelonInventory\Jobs\OptimizeMultiEchelonInventoryJob;
 use Modules\Platform\Jobs\EvaluateNotificationAlertRulesJob;
 use Modules\PracticeManagement\Jobs\ExpireFeeProposalsJob;
 use Modules\Procurement\Jobs\CheckExpiringSupplierContractsJob;
@@ -295,6 +296,9 @@ $completenessTenantJob('subscriptions:revenue-recognition', static fn (Tenant $t
 $completenessTenantJob('inventory:expire-lots', static fn (Tenant $tenant): object => new ExpireStockLotsJob($tenant->id))->dailyAt('00:45');
 $completenessTenantJob('inventory:quarantine-expired-lots', static fn (Tenant $tenant): object => new QuarantineExpiredLotsJob($tenant->id))->dailyAt('01:00');
 $completenessTenantJob('inventory:expiring-lot-alerts', static fn (Tenant $tenant): object => new CheckExpiringLotsAlertJob($tenant->id))->dailyAt('07:30');
+// Mod 235 multi-echelon inventory optimization: ABC x XYZ, seasonal indices, safety stock / ROP / EOQ and the transfer vs. buy suggestions,
+// recalculated on the first day of each month for every active company (inventory:optimize-multi-echelon runs the same engine by hand).
+$completenessTenantJob('inventory:optimize-multi-echelon', static fn (Tenant $tenant): object => new OptimizeMultiEchelonInventoryJob($tenant->id))->monthlyOn((int) config('multi_echelon_inventory.schedule_day_of_month', 1), '03:40');
 // Mod 155 Marketing Automation: hourly RFM audience refresh and the five-minute journey step runner.
 $completenessTenantJob('marketing:refresh-segments', static fn (Tenant $tenant): object => new EvaluateRfmSegmentsJob($tenant->id))->hourly();
 $completenessTenantJob('marketing:run-journeys', static fn (Tenant $tenant): object => new RunMarketingJourneysJob($tenant->id))->everyFiveMinutes();
