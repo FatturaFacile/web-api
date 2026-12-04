@@ -82533,6 +82533,20 @@ CREATE INDEX "omni_consent_contact_ix" on "omni_contact_consents"(
   "tenant_id",
   "contact_id"
 );
+CREATE TABLE "demo_seed_blueprints" ("id" varchar not null, "tenant_id" varchar, "code" varchar not null, "environment_type" varchar not null, "country_code" varchar not null, "default_locale" varchar not null, "chart_of_accounts_template" varchar not null, "sample_catalog_count" integer not null default '0', "historical_months_to_generate" integer not null default '12', "localized_titles" text not null, "localized_descriptions" text not null, "persona_definitions" text not null, "company_profile" text not null, "holding_members" text, "is_active" tinyint(1) not null default '1', "sort_order" integer not null default '0', "template_tenant_id" varchar, "template_built_at" datetime, "template_build_ms" integer, "template_report" text, "created_at" datetime, "updated_at" datetime, primary key ("id"));
+CREATE TABLE "demo_ui_contents" ("id" varchar not null, "tenant_id" varchar, "content_group" varchar not null, "content_key" varchar not null, "locale" varchar not null, "text" text not null, "created_at" datetime, "updated_at" datetime, primary key ("id"));
+CREATE TABLE "sandbox_environments" ("id" varchar not null, "tenant_id" varchar, "source_production_tenant_id" varchar, "sandbox_tenant_id" varchar not null, "environment_type" varchar not null, "seed_profile_code" varchar not null, "mask_pii_on_clone" tinyint(1) not null default '0', "expires_at" datetime, "status" varchar not null default 'provisioning', "progress_percent" integer not null default '0', "progress_step" varchar, "provisioning_duration_ms" integer not null default '0', "access_token_hash" varchar, "created_by_user_id" varchar, "locale" varchar not null default 'it', "failure_reason" text, "metadata" text, "purged_at" datetime, "created_at" datetime, "updated_at" datetime, primary key ("id"));
+CREATE TABLE "sandbox_outbound_sinkhole_logs" ("id" varchar not null, "tenant_id" varchar, "sandbox_environment_id" varchar, "channel" varchar not null, "destination" varchar, "subject" varchar, "payload" text, "payload_hash" varchar, "status" varchar not null default 'intercepted', "occurred_at" datetime not null, "created_at" datetime, "updated_at" datetime, primary key ("id"));
+CREATE INDEX "demo_bp_tenant_active_ix" on "demo_seed_blueprints" ("tenant_id", "is_active");
+CREATE UNIQUE INDEX "demo_seed_blueprints_code_unique" on "demo_seed_blueprints" ("code");
+CREATE UNIQUE INDEX "demo_ui_key_locale_uq" on "demo_ui_contents" ("content_key", "locale");
+CREATE INDEX "demo_ui_tenant_group_ix" on "demo_ui_contents" ("tenant_id", "content_group");
+CREATE INDEX "sbx_env_sandbox_tenant_ix" on "sandbox_environments" ("sandbox_tenant_id");
+CREATE INDEX "sbx_env_status_expiry_ix" on "sandbox_environments" ("status", "expires_at");
+CREATE INDEX "sbx_env_tenant_status_ix" on "sandbox_environments" ("tenant_id", "status");
+CREATE INDEX "sbx_sink_env_ix" on "sandbox_outbound_sinkhole_logs" ("sandbox_environment_id");
+CREATE INDEX "sbx_sink_tenant_channel_ix" on "sandbox_outbound_sinkhole_logs" ("tenant_id", "channel");
+CREATE INDEX "sbx_sink_tenant_time_ix" on "sandbox_outbound_sinkhole_logs" ("tenant_id", "occurred_at");
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -83152,3 +83166,4 @@ INSERT INTO migrations VALUES(616,'2028_02_01_000100_create_bulk_operations_tabl
 INSERT INTO migrations VALUES(617,'2028_10_01_000100_create_print_designer_mod142_tables',4);
 INSERT INTO migrations VALUES(618,'2028_09_25_000100_create_plugin_marketplace_mod106_tables',4);
 INSERT INTO migrations VALUES(619,'2028_10_01_000100_create_omnichannel_messaging_mod143_tables',4);
+INSERT INTO migrations VALUES(620,'2028_10_02_000100_create_sandbox_provisioning_mod105_tables',4);

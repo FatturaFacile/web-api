@@ -364,3 +364,7 @@ Schedule::command('eam:evaluate-preventive-maintenance')->dailyAt('05:15')->with
 
 // Platform scalability (Mod 264): expired background tasks and their files, tasks abandoned by a killed worker.
 Schedule::command('scalability:prune-tasks')->hourly()->withoutOverlapping()->onOneServer();
+
+// Tenant sandbox and demo provisioning (Mod 105, Issue #351): hourly purge of the expired sandboxes and demos, weekly refresh of the template snapshots.
+Schedule::command('sandbox:purge-expired')->hourly()->withoutOverlapping()->onOneServer();
+Schedule::command('sandbox:build-snapshots --stale=7')->weeklyOn(0, '03:15')->withoutOverlapping()->onOneServer();

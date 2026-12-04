@@ -27,6 +27,10 @@ return [
         // Omnichannel messaging (Mod 143): the inbox, template dispatch and consents for the people who talk to customers; channel accounts and template approval for managers only.
         'omnichannel' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager', 'service_manager', 'technician', 'member']],
         'omnichannel_admin' => ['read' => $managers, 'write' => $managers],
+        // Tenant sandbox and demo provisioning (Mod 105): inside a sandbox every member may switch persona, read the sink-hole log and reset the data (a persona with a
+        // narrow role must be able to switch back); the sandbox endpoints refuse a tenant that is not a sandbox. Cloning the production tenant into a staging sandbox is for managers only.
+        'sandbox_demo' => ['read' => $anyMember, 'write' => $anyMember],
+        'sandbox_admin' => ['read' => $managers, 'write' => $managers],
         'crm' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
         // Sales managers approve or reject quotes when no approval workflow decides (SalesQuotePolicy::approve).
         'invoicing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],

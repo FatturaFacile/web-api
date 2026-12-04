@@ -129,6 +129,7 @@
             "Modules\\Observability\\": "modules/88_Observability/src/",
             "Modules\\PlatformScalability\\": "modules/110_PlatformScalability/src/",
             "Modules\\OmnichannelMessaging\\": "modules/111_OmnichannelMessaging/src/",
+            "Modules\\SandboxProvisioning\\": "modules/112_SandboxProvisioning/src/",
             "Modules\\TimeTravel\\": "modules/89_TimeTravel/src/",
             "Modules\\GreenCare\\": "modules/88_GreenCare/src/",
             "Modules\\CrisisMonitoring\\": "modules/89_CrisisMonitoring/src/",

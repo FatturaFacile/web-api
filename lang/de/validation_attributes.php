@@ -7473,4 +7473,8 @@ return [
     'phone_e164' => 'Telefonnummer',
     'utility_opt_in' => 'transaktionale Einwilligung',
     'consent_source' => 'Quelle der Einwilligung',
+    'blueprint_code' => 'Demo-Profil',
+    'mask_pii_on_clone' => 'Personendaten maskieren',
+    'ttl_hours' => 'Lebensdauer in Stunden',
+    'token_mode' => 'Token-Modus',
 ];
