@@ -39,7 +39,7 @@ final class F24CalendarController extends Controller
 
         $deadlines = array_map(static function (array $deadline) use ($delegations, $today): array {
             $matching = $delegations->get($deadline['due_date'], collect());
-            $settled = $matching->isNotEmpty() && $matching->every(static fn (F24Delegation $d): bool => $d->status === F24Delegation::PAID);
+            $settled = $matching->isNotEmpty() && $matching->every(static fn (F24Delegation $d): bool => in_array($d->status, [F24Delegation::PAID, F24Delegation::SETTLED], true));
 
             return [
                 ...$deadline,

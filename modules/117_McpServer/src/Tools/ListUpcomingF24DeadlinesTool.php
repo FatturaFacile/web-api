@@ -40,7 +40,7 @@ final class ListUpcomingF24DeadlinesTool extends AbstractTool
     {
         $today = now()->startOfDay();
         $query = F24Delegation::query()
-            ->where('status', '!=', F24Delegation::PAID)
+            ->whereNotIn('status', [F24Delegation::PAID, F24Delegation::SETTLED])
             ->whereDate('payment_date', '<=', $today->copy()->addDays((int) ($arguments['days_ahead'] ?? 60)))
             ->orderBy('payment_date');
 
