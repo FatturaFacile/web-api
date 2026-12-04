@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Modules\ElectronicSignature\Console\SyncTrustListsCommand;
 use Modules\ElectronicSignature\Contracts\SmsGateway;
 use Modules\ElectronicSignature\Events\SignatureEnvelopeCompleted;
 use Modules\ElectronicSignature\Events\SignatureEnvelopeDeclined;
@@ -40,6 +41,10 @@ final class ElectronicSignatureServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([SyncTrustListsCommand::class]);
+        }
 
         Gate::define('signatures.view', [ElectronicSignaturePolicy::class, 'viewAny']);
         Gate::define('signatures.send', [ElectronicSignaturePolicy::class, 'send']);

@@ -5664,6 +5664,17 @@ CREATE TABLE "contacts"(
   "ebill_channel_type" varchar,
   "ebill_verified_at" datetime,
   "ebill_opt_in_preferred" tinyint(1) not null default '1',
+  "registry_source" varchar,
+  "rea_number_province" varchar,
+  "share_capital" numeric,
+  "legal_form" varchar,
+  "vat_active_status" varchar,
+  "registry_last_verified_at" datetime,
+  "normalized_legal_name" varchar,
+  "phonetic_code" varchar,
+  "normalized_phone" varchar,
+  "email_domain" varchar,
+  "merged_into_partner_id" varchar,
   "is_public_administration" tinyint(1) not null default '0',
   "is_healthcare_entity" tinyint(1) not null default '0',
   "ipa_office_name" varchar,
@@ -50683,6 +50694,9 @@ CREATE TABLE "signature_recipients"(
   "signed_at" datetime,
   "declined_at" datetime,
   "decline_reason" text,
+  "biometric_payload" text,
+  "biometric_document_sha256" varchar,
+  "biometric_captured_at" datetime,
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
@@ -84105,6 +84119,91 @@ CREATE INDEX "collab_ident_external_ix" on "collaboration_user_identities"(
   "external_user_id"
 );
 
+CREATE INDEX "contacts_mdm_name_idx" on "contacts"("tenant_id", "normalized_legal_name");
+CREATE INDEX "contacts_mdm_phonetic_idx" on "contacts"("tenant_id", "phonetic_code");
+CREATE INDEX "contacts_mdm_vat_idx" on "contacts"("tenant_id", "vat_number");
+CREATE INDEX "contacts_mdm_uid_idx" on "contacts"("tenant_id", "uid_number");
+CREATE INDEX "contacts_mdm_phone_idx" on "contacts"("tenant_id", "normalized_phone");
+CREATE INDEX "contacts_mdm_merged_idx" on "contacts"("tenant_id", "merged_into_partner_id");
+CREATE TABLE "master_data_deduplication_candidates"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "existing_partner_id" varchar not null,
+  "other_partner_id" varchar,
+  "incoming_partner_payload" text not null,
+  "similarity_score_percentage" numeric not null,
+  "match_reasons" text not null,
+  "source" varchar not null default 'batch_scan',
+  "resolution_action" varchar not null default 'Pending',
+  "resolved_by_user_id" varchar,
+  "resolved_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE INDEX "mdm_cand_tenant_state_score_idx" on "master_data_deduplication_candidates"("tenant_id", "resolution_action", "similarity_score_percentage");
+CREATE INDEX "mdm_cand_tenant_existing_idx" on "master_data_deduplication_candidates"("tenant_id", "existing_partner_id");
+CREATE INDEX "mdm_cand_tenant_other_idx" on "master_data_deduplication_candidates"("tenant_id", "other_partner_id");
+CREATE TABLE "partner_merge_audit_records"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "survivor_partner_id" varchar not null,
+  "absorbed_partner_id" varchar not null,
+  "absorbed_partner_snapshot" text not null,
+  "field_resolution_map" text not null,
+  "reassigned_invoices_count" integer not null default '0',
+  "reassigned_orders_count" integer not null default '0',
+  "reassigned_ledger_entries_count" integer not null default '0',
+  "reassigned_relations_summary" text not null,
+  "executed_by_user_id" varchar,
+  "created_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE INDEX "mdm_audit_tenant_survivor_idx" on "partner_merge_audit_records"("tenant_id", "survivor_partner_id");
+CREATE INDEX "mdm_audit_tenant_absorbed_idx" on "partner_merge_audit_records"("tenant_id", "absorbed_partner_id");
+CREATE INDEX "mdm_audit_tenant_created_idx" on "partner_merge_audit_records"("tenant_id", "created_at");
+CREATE TABLE "signature_trust_anchors"(
+  "id" varchar not null,
+  "source" varchar not null,
+  "country" varchar,
+  "service_name" varchar,
+  "service_type" varchar,
+  "qualified" tinyint(1) not null default '0',
+  "subject_dn" text not null,
+  "subject_key_id" varchar,
+  "fingerprint_sha256" varchar not null,
+  "certificate_pem" text not null,
+  "valid_from" datetime,
+  "valid_to" datetime,
+  "synced_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sig_trust_anchor_uq" on "signature_trust_anchors"(
+  "source",
+  "fingerprint_sha256"
+);
+CREATE INDEX "sig_trust_anchor_ski_idx" on "signature_trust_anchors"(
+  "subject_key_id"
+);
+CREATE TABLE "signature_trust_list_syncs"(
+  "id" varchar not null,
+  "source" varchar not null,
+  "status" varchar not null,
+  "anchors_count" integer not null default '0',
+  "error" varchar,
+  "synced_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "sig_trust_sync_idx" on "signature_trust_list_syncs"(
+  "source",
+  "synced_at"
+);
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -84736,7 +84835,7 @@ INSERT INTO migrations VALUES(628,'2028_10_05_000100_create_rma_engine_mod089_ta
 INSERT INTO migrations VALUES(629,'2028_11_15_000100_create_collaboration_workspace_mod120_tables',1);
 INSERT INTO migrations VALUES(630,'2028_10_02_000100_add_project_manager_to_grants_projects',2);
 INSERT INTO migrations VALUES(631,'2028_01_26_000100_extend_esg_cockpit_mod100_tables',2);
-INSERT INTO migrations VALUES(632,'2028_11_20_000100_create_goods_receiving_mod047_tables',2);
+INSERT INTO migrations VALUES(634,'2028_11_20_000100_create_goods_receiving_mod047_tables',2);
 CREATE TABLE "esg_social_governance_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -84799,6 +84898,29 @@ CREATE TABLE "esg_disclosure_reports"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
+CREATE TABLE "dock_scheduling_settings" ("id" varchar not null, "tenant_id" varchar, "grace_period_minutes" integer not null default '90', "late_arrival_tolerance_minutes" integer not null default '15', "booking_link_ttl_hours" integer not null default '72', "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, primary key ("id"));
+CREATE UNIQUE INDEX "dss_tenant_uq" on "dock_scheduling_settings" ("tenant_id");
+CREATE TABLE "loading_docks" ("id" varchar not null, "tenant_id" varchar, "warehouse_id" varchar not null, "code" varchar not null, "name" varchar not null, "dock_type" varchar not null, "hourly_capacity_pallets" integer not null default '30', "max_vehicle_length_m" numeric, "required_equipment" text, "operating_hours" text, "slot_calculation_rules" text, "is_active" tinyint(1) not null default '1', "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("warehouse_id") references "warehouses"("id") on delete cascade, primary key ("id"));
+CREATE UNIQUE INDEX "ld_code_uq" on "loading_docks" ("tenant_id", "warehouse_id", "code");
+CREATE INDEX "ld_wh_active_ix" on "loading_docks" ("tenant_id", "warehouse_id", "is_active");
+CREATE TABLE "dock_appointments" ("id" varchar not null, "tenant_id" varchar, "warehouse_id" varchar not null, "loading_dock_id" varchar, "booking_reference" varchar not null, "direction" varchar not null default 'inbound', "appointment_date" date, "scheduled_start_at" datetime, "scheduled_end_at" datetime, "calculated_duration_minutes" integer not null default '0', "reference_type" varchar not null default 'manual', "reference_id" varchar, "reference_number" varchar, "pallet_count" integer not null default '0', "parcel_count" integer not null default '0', "cargo_notes" text, "requires_cold_chain" tinyint(1) not null default '0', "special_equipment_needed" text, "carrier_company_name" varchar, "tractor_plate" varchar, "trailer_plate" varchar, "driver_name" varchar, "driver_phone" varchar, "driver_email" varchar, "driver_language" varchar not null default 'en', "booking_token" varchar, "token_expires_at" datetime, "qr_access_code" varchar, "status" varchar not null default 'pending_carrier', "cancellation_reason" text, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("warehouse_id") references "warehouses"("id") on delete cascade, foreign key("loading_dock_id") references "loading_docks"("id") on delete set null, primary key ("id"));
+CREATE INDEX "da_day_status_ix" on "dock_appointments" ("tenant_id", "appointment_date", "status");
+CREATE INDEX "da_dock_start_ix" on "dock_appointments" ("loading_dock_id", "scheduled_start_at");
+CREATE INDEX "da_reference_ix" on "dock_appointments" ("reference_type", "reference_id");
+CREATE UNIQUE INDEX "da_reference_uq" on "dock_appointments" ("booking_reference");
+CREATE UNIQUE INDEX "da_token_uq" on "dock_appointments" ("booking_token");
+CREATE UNIQUE INDEX "da_qr_uq" on "dock_appointments" ("qr_access_code");
+CREATE TABLE "yard_movements" ("id" varchar not null, "tenant_id" varchar, "dock_appointment_id" varchar not null, "assigned_waiting_bay" varchar, "assigned_dock_id" varchar, "safety_rules_accepted_at" datetime, "safety_signature_data" text, "ppe_verified" text, "kiosk_locale" varchar, "gate_check_in_at" datetime, "called_to_dock_at" datetime, "dock_arrived_at" datetime, "gate_exit_at" datetime, "notification_log" text, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("dock_appointment_id") references "dock_appointments"("id") on delete cascade, foreign key("assigned_dock_id") references "loading_docks"("id") on delete set null, primary key ("id"));
+CREATE UNIQUE INDEX "ym_appointment_uq" on "yard_movements" ("dock_appointment_id");
+CREATE INDEX "ym_checkin_ix" on "yard_movements" ("tenant_id", "gate_check_in_at");
+CREATE TABLE "dwell_time_logs" ("id" varchar not null, "tenant_id" varchar, "dock_appointment_id" varchar not null, "certificate_number" varchar, "scheduled_window_start" datetime, "scheduled_window_end" datetime, "actual_arrival_at" datetime, "carrier_delay_minutes" integer not null default '0', "is_carrier_out_of_window" tinyint(1) not null default '0', "total_yard_dwell_minutes" integer not null default '0', "waiting_before_dock_minutes" integer not null default '0', "active_operation_minutes" integer not null default '0', "grace_period_minutes" integer not null default '90', "excess_dwell_minutes" integer not null default '0', "liability_classification" varchar not null default 'within_grace_period', "force_majeure_reason" text, "is_closed" tinyint(1) not null default '0', "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("dock_appointment_id") references "dock_appointments"("id") on delete cascade, primary key ("id"));
+CREATE UNIQUE INDEX "dtl_appointment_uq" on "dwell_time_logs" ("dock_appointment_id");
+CREATE INDEX "dtl_liability_ix" on "dwell_time_logs" ("tenant_id", "liability_classification");
+CREATE INDEX "dtl_arrival_ix" on "dwell_time_logs" ("tenant_id", "actual_arrival_at");
+CREATE TABLE "dwell_time_milestones" ("id" varchar not null, "tenant_id" varchar, "dock_appointment_id" varchar not null, "sequence" integer not null, "milestone" varchar not null, "occurred_at" datetime not null, "previous_hash" varchar, "hash" varchar not null, "context" text, "recorded_by" varchar, "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("dock_appointment_id") references "dock_appointments"("id") on delete cascade, primary key ("id"));
+CREATE UNIQUE INDEX "dtm_sequence_uq" on "dwell_time_milestones" ("dock_appointment_id", "sequence");
+CREATE UNIQUE INDEX "dtm_milestone_uq" on "dwell_time_milestones" ("dock_appointment_id", "milestone");
+CREATE INDEX "dtm_tenant_ix" on "dwell_time_milestones" ("tenant_id");
 CREATE INDEX "esg_reports_period_idx" on "esg_disclosure_reports"(
 CREATE TABLE "goods_receiving_lines"(
   "id" varchar not null,
@@ -84969,3 +85091,5 @@ CREATE INDEX "grt_serial_idx" on "goods_receiving_tracking"(
 CREATE INDEX "grts_scope_idx" on "goods_receiving_tolerance_settings"(
   "tenant_id", "scope_type", "scope_id"
 );
+INSERT INTO migrations VALUES(632,'2028_01_26_000100_create_master_data_management_mod145_tables',2);
+INSERT INTO migrations VALUES(633,'2028_01_26_000100_extend_electronic_signature_trust_and_graphometric_tables',2);

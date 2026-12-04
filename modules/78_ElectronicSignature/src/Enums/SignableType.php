@@ -14,6 +14,7 @@ enum SignableType: string
     case EmploymentContract = 'employment_contract';
     case ContractAgreement = 'contract_agreement';
     case Document = 'document';
+    case GdprConsent = 'gdpr_consent';
     case Upload = 'upload';
 
     /**

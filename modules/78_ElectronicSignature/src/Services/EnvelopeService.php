@@ -81,6 +81,14 @@ final class EnvelopeService
         }
 
         $recipients = $this->normaliseRecipients((array) $data['recipients'], $level, $routing, $document->format);
+
+        // A signature written on a tablet is captured and sealed by the built-in engine, which keeps the biometric evidence.
+        foreach ($recipients as $recipient) {
+            if ($recipient['auth_method'] === AuthMethod::GraphometricTablet && $config->provider !== ProviderType::Native) {
+                throw new SignatureException('graphometric_requires_native');
+            }
+        }
+
         $content = $document->format === 'pades' ? $this->pdf->stamp($document->pdf) : $document->pdf;
 
         if (strlen($content) > (int) config('electronic_signature.max_document_bytes')) {

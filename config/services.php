@@ -76,4 +76,25 @@ return [
         'timeout' => (int) env('ZEFIX_TIMEOUT', 8),
     ],
 
+    // Federal Statistical Office UID-Register web service (SOAP, public services): address, legal form and VAT status by UID.
+    'uid_bfs' => [
+        'endpoint' => env('UID_BFS_ENDPOINT', 'https://www.uid-wse.admin.ch/V5.0/PublicServices.svc'),
+        'timeout' => (int) env('UID_BFS_TIMEOUT', 8),
+    ],
+
+    // Italian Registro Imprese / InfoCamere / INI-PEC provider (OpenAPI company data). Without a token only VIES is queried for Italy.
+    'registro_imprese' => [
+        'base_url' => env('REGISTRO_IMPRESE_BASE_URL', 'https://company.openapi.com'),
+        'pec_base_url' => env('REGISTRO_IMPRESE_PEC_BASE_URL', 'https://pec.openapi.com'),
+        'token' => env('REGISTRO_IMPRESE_TOKEN'),
+        'timeout' => (int) env('REGISTRO_IMPRESE_TIMEOUT', 10),
+        // Paths relative to the base URLs; {key} is the Partita IVA or the Codice Fiscale.
+        'paths' => [
+            'company' => env('REGISTRO_IMPRESE_PATH_COMPANY', '/IT-advanced/{key}'),
+            'search' => env('REGISTRO_IMPRESE_PATH_SEARCH', '/IT-search'),
+            'sdi' => env('REGISTRO_IMPRESE_PATH_SDI', '/IT-sdi/{key}'),
+            'pec' => env('REGISTRO_IMPRESE_PATH_PEC', '/IT-pec/{key}'),
+        ],
+    ],
+
 ];

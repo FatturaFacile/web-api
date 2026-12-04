@@ -65,6 +65,7 @@ use Modules\DebtAndLeasing\Providers\DebtAndLeasingServiceProvider;
 use Modules\DebtCollection\Providers\DebtCollectionServiceProvider;
 use Modules\DigitalPreservation\Providers\DigitalPreservationServiceProvider;
 use Modules\Distribution\Providers\DistributionServiceProvider;
+use Modules\DockScheduling\Providers\DockSchedulingServiceProvider;
 use Modules\Documents\Providers\DocumentsServiceProvider;
 use Modules\DocumentTrust\Providers\DocumentTrustServiceProvider;
 use Modules\DownPayments\Providers\DownPaymentsServiceProvider;
@@ -121,6 +122,7 @@ use Modules\ManufacturingCosting\Providers\ManufacturingCostingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
 use Modules\MasterProductionSchedule\Providers\MasterProductionScheduleServiceProvider;
+use Modules\MasterDataManagement\Providers\MasterDataManagementServiceProvider;
 use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
 use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
@@ -329,6 +331,7 @@ return [
     PlatformScalabilityServiceProvider::class,
     OmnichannelMessagingServiceProvider::class,
     RmaEngineServiceProvider::class,
+    DockSchedulingServiceProvider::class,
     CollaborationWorkspaceServiceProvider::class,
     SandboxProvisioningServiceProvider::class,
     TimeTravelServiceProvider::class,
@@ -385,6 +388,7 @@ return [
     CustomFieldsServiceProvider::class,
     BulkOperationsServiceProvider::class,
     AiOrchestratorServiceProvider::class,
+    MasterDataManagementServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

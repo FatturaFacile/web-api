@@ -10,9 +10,12 @@ use Modules\ElectronicSignature\Enums\Jurisdiction;
 use Modules\ElectronicSignature\Enums\ProviderType;
 use Modules\ElectronicSignature\Enums\SignatureLevel;
 use Modules\ElectronicSignature\Exceptions\SignatureException;
+use Modules\ElectronicSignature\Gateways\ArubaSignatureProvider;
+use Modules\ElectronicSignature\Gateways\DeepSignSignatureProvider;
 use Modules\ElectronicSignature\Gateways\InfoCertSignatureProvider;
 use Modules\ElectronicSignature\Gateways\NamirialSignatureProvider;
 use Modules\ElectronicSignature\Gateways\NativeSignatureProvider;
+use Modules\ElectronicSignature\Gateways\SkribbleSignatureProvider;
 use Modules\ElectronicSignature\Gateways\SwisscomSignatureProvider;
 use Modules\ElectronicSignature\Models\SignatureProviderConfig;
 
@@ -30,6 +33,9 @@ final class ProviderRegistry
             ProviderType::Swisscom => SwisscomSignatureProvider::class,
             ProviderType::InfoCert => InfoCertSignatureProvider::class,
             ProviderType::Namirial => NamirialSignatureProvider::class,
+            ProviderType::Skribble => SkribbleSignatureProvider::class,
+            ProviderType::DeepSign => DeepSignSignatureProvider::class,
+            ProviderType::Aruba => ArubaSignatureProvider::class,
         });
     }
 
@@ -48,7 +54,7 @@ final class ProviderRegistry
             foreach (Jurisdiction::cases() as $jurisdiction) {
                 $capabilities[$type->value][$jurisdiction->value] = array_values(array_map(
                     static fn (SignatureLevel $level): string => $level->value,
-                    array_filter(SignatureLevel::cases(), static fn (SignatureLevel $level): bool => $provider->supports($level, $jurisdiction)),
+                    array_filter(SignatureLevel::cases(), static fn (SignatureLevel $level): bool => self::issues($provider, $level, $jurisdiction)),
                 ));
             }
         }
@@ -81,7 +87,7 @@ final class ProviderRegistry
             return $candidates->first();
         }
 
-        if ($this->provider(ProviderType::Native)->supports($level, $jurisdiction)) {
+        if (self::issues($this->provider(ProviderType::Native), $level, $jurisdiction)) {
             return $this->nativeConfig();
         }
 
@@ -90,7 +96,21 @@ final class ProviderRegistry
 
     public function canIssue(SignatureProviderConfig $config, SignatureLevel $level, Jurisdiction $jurisdiction): bool
     {
-        return $config->jurisdiction->covers($jurisdiction) && $this->provider($config->provider)->supports($level, $jurisdiction);
+        return $config->jurisdiction->covers($jurisdiction) && self::issues($this->provider($config->provider), $level, $jurisdiction);
+    }
+
+    /**
+     * Whether the provider issues the tier under the jurisdiction; a dual (ZertES + eIDAS) signature needs both frameworks.
+     */
+    private static function issues(ElectronicSignatureProvider $provider, SignatureLevel $level, Jurisdiction $jurisdiction): bool
+    {
+        foreach ($jurisdiction->components() as $component) {
+            if (! $provider->supports($level, $component)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

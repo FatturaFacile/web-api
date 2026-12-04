@@ -13,6 +13,9 @@ enum ProviderType: string
     case Swisscom = 'swisscom';
     case InfoCert = 'infocert';
     case Namirial = 'namirial';
+    case Skribble = 'skribble';
+    case DeepSign = 'deepsign';
+    case Aruba = 'aruba';
 
     /**
      * Whether a recipient signs with a hash signature on the PDF the platform keeps (the provider only sees the digest), so
@@ -20,7 +23,7 @@ enum ProviderType: string
      */
     public function signsHashes(): bool
     {
-        return $this === self::Swisscom || $this === self::InfoCert;
+        return in_array($this, [self::Swisscom, self::InfoCert, self::Skribble, self::DeepSign, self::Aruba], true);
     }
 
     /**

@@ -997,6 +997,16 @@ return [
                 'write' => ['custom_fields.write', 'custom_fields.*'],
             ],
         ],
+        // Master Data Management (Mod 145): registry lookup, duplicate detection, merge and deduplication queue. Everyone who maintains the partner
+        // registry reads and checks duplicates; merging rewrites accounting references, so only finance and sales managers write.
+        'mdm' => [
+            'read' => [...$financeReaders, 'sales', 'sales_manager', 'procurement_manager', 'operations_manager', 'member'],
+            'write' => [...$finance, 'sales', 'sales_manager', 'procurement_manager'],
+            'grants' => [
+                'read' => ['mdm.read', 'mdm.write', 'mdm.*'],
+                'write' => ['mdm.write', 'mdm.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],
@@ -1304,6 +1314,16 @@ return [
         'credit-management' => [
             'read' => [...$financeReaders, 'sales', 'sales_manager'],
             'write' => [...$finance, 'sales_manager'],
+        ],
+        // Dock scheduling and yard management (Mod 237): carrier appointments, gate kiosk, yard board and the dwell time / demurrage audit. Every member
+        // reads; warehouse, procurement and logistics staff operate; DockSchedulingPolicy reserves the dock configuration to managers.
+        'dock_scheduling' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin', 'accountant', 'manager', 'operator', 'production', 'warehouse', 'technician', 'procurement_manager', 'purchasing', 'member'],
+            'grants' => [
+                'read' => ['dock_scheduling.read', 'dock_scheduling.write', 'dock_scheduling.manage', 'dock_scheduling.*'],
+                'write' => ['dock_scheduling.write', 'dock_scheduling.manage', 'dock_scheduling.*'],
+            ],
         ],
         // Advanced warehouse management (RF tasks, slotting, cross-docking, docks, waves): every member reads; owners,
         // administrators, accountants and warehouse, production and procurement staff run the floor. Read-only roles never write.
