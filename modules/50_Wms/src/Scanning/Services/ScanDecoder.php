@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Wms\Scanning\Services;
 
 use Modules\Wms\Picking\Support\Gs1;
+use Modules\Wms\Scanning\Gs1\AicCode;
 use Modules\Wms\Scanning\Gs1\DecodedScan;
 use Modules\Wms\Scanning\Gs1\EpcDecoder;
 use Modules\Wms\Scanning\Gs1\Gs1Catalog;
@@ -14,6 +15,8 @@ use Modules\Wms\Scanning\Gs1\Gs1Parser;
  * Turns the raw string a scanner delivered into a {@see DecodedScan}, without touching the database: the symbology
  * identifier (]C1, ]d2, ]Q3, ]e0...) and keyboard suffixes are stripped, then the code is read as an RFID EPC, a GS1 element
  * string, an EAN/UPC/GTIN-14, an SSCC, a GS1 Digital Link URL, a QR JSON payload or a plain internal code (SKU, bin, LPN).
+ * The Italian pharmaceutical code (AIC) is recognised in its three forms: Code 39 "A" + 9 digits (kind `aic`), and the GTIN
+ * "380..." / "0380..." of an EAN-13 or of a GS1 DataMatrix, which gains the `aic` attribute.
  */
 final class ScanDecoder
 {
@@ -48,6 +51,12 @@ final class ScanDecoder
             }
         }
 
+        $pharma = $this->pharmaCode($raw, $text, $identifier, $symbology);
+
+        if ($pharma !== null) {
+            return $pharma;
+        }
+
         $gs1Carrier = in_array($symbology, self::GS1_SYMBOLOGIES, true);
 
         if ($gs1Carrier || $this->looksLikeGs1($text)) {
@@ -79,8 +88,14 @@ final class ScanDecoder
             if ($kind !== null) {
                 $valid = Gs1::checkDigit(substr($text, 0, -1)) === (int) substr($text, -1);
                 $key = $kind === 'sscc' ? 'sscc' : 'gtin';
+                $attributes = [$key => $text];
+                $aic = $valid && $key === 'gtin' ? AicCode::fromGtin($text) : null;
 
-                return $this->result($raw, $text, $identifier, $symbology === 'unknown' ? $kind : $symbology, $kind, false, [], [$key => $text], null, [], $valid ? [] : ['check_digit']);
+                if ($aic !== null) {
+                    $attributes['aic'] = $aic;
+                }
+
+                return $this->result($raw, $text, $identifier, $symbology === 'unknown' ? $kind : $symbology, $kind, false, [], $attributes, null, [], $valid ? [] : ['check_digit']);
             }
         }
 
@@ -142,7 +157,39 @@ final class ScanDecoder
             $attributes[$role ?? $element['key']] ??= $element['value'];
         }
 
+        $aic = $this->parser->pharmaAic($elements);
+
+        if ($aic !== null) {
+            $attributes['aic'] = $aic;
+        }
+
         return $attributes;
+    }
+
+    /**
+     * The Code 39 form of the Italian pharmaceutical code, "A" + nine digits (the bollino). With a valid check character it is an
+     * `aic` code carrying the AIC and its GTIN-14; with a wrong one it is refused when the scanner said Code 39 (a misread
+     * bollino), and left to the plain code reading otherwise (an internal code that happens to start with "A").
+     */
+    private function pharmaCode(string $raw, string $text, ?string $identifier, string $symbology): ?DecodedScan
+    {
+        $aic = AicCode::fromCode39($text);
+
+        if ($aic === null) {
+            return null;
+        }
+
+        $symbology = $symbology === 'unknown' ? 'code39' : $symbology;
+
+        if (AicCode::isValid($aic)) {
+            return $this->result($raw, $text, $identifier, $symbology, 'aic', false, [], ['aic' => $aic, 'gtin' => AicCode::toGtin14($aic)], null, [], []);
+        }
+
+        if ($symbology === 'code39' && $identifier !== null) {
+            return $this->result($raw, $text, $identifier, $symbology, 'aic', false, [], [], null, ['check_digit:aic'], []);
+        }
+
+        return null;
     }
 
     private function url(string $raw, string $text, ?string $identifier, string $symbology): DecodedScan

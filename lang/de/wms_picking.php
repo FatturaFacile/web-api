@@ -34,6 +34,15 @@ return [
         'scale_not_bridge' => 'Nur eine Station mit serieller Brückenwaage nimmt gesendete Messwerte an.',
         'item_unknown' => 'Kein Artikel passt zu diesem Barcode.',
         'packaging_unknown' => 'Die Verpackungsart ist unbekannt.',
+        'cartonization_nothing_to_pack' => 'Für diese Bestellung ist nichts mehr zu verpacken.',
+        'cartonization_too_large' => 'Die Bestellung hat zu viele Einheiten für die automatische Kartonwahl (höchstens :max): von Hand verpacken oder teilen.',
+        'cartonization_no_cartons' => 'Es ist keine Kartonart mit Abmessungen verfügbar: Kartonarten zuerst anlegen.',
+        'carton_max_below_tare' => 'Das Höchstgewicht muss über dem Leergewicht des Kartons liegen.',
+        'dimensions_incomplete' => 'Länge, Breite und Höhe müssen alle angegeben werden, oder keine.',
+        'pallet_nothing_to_build' => 'Es gibt keine geschlossenen Packstücke, die auf eine Palette gehören.',
+        'pallet_not_built' => 'Diese Palette ist nicht mehr aufgebaut.',
+        'pallet_already_moving' => 'Die Palette kann nicht aufgelöst werden: Ihre Ladeeinheit ist :status.',
+        'pallet_container_invalid' => 'Die Behälterart ist keine Palette mit Standardgrundfläche.',
         'weight_source_invalid' => 'Die Gewichtsquelle ist ungültig.',
         'weight_required' => 'Ein Gewicht über null ist erforderlich.',
         'parcel_empty' => 'Das Packstück ist leer.',
@@ -51,6 +60,10 @@ return [
         'over_packed' => 'Von :sku sind nur noch :available zu verpacken.',
         'session_closed' => 'Die Packsitzung ist abgeschlossen.',
         'station_in_use' => 'Die Station hat eine offene Packsitzung.',
+    ],
+
+    'pallet' => [
+        'unit_note' => 'Konsolidierte Palette: :parcels Packstücke von :orders Bestellungen nach :destination.',
     ],
 
     'strategy' => [

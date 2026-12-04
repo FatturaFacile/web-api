@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property list<string>|null $symbologies
  * @property array<string, mixed>|null $feedback_rules
  * @property array<string, mixed>|null $wedge
+ * @property string|null $conflict_policy Offline conflict policy of the devices on this profile; null follows the company setting.
  * @property bool $is_default
  * @property bool $is_active
  */

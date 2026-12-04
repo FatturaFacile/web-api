@@ -17,6 +17,8 @@ use Modules\Wms\Picking\Support\PickingBinCatalog;
  *  - batch: identical (item, lot, bin) lines of several orders become one stop with allocations for the put-wall;
  *  - cluster: one route like the wave, every stop carrying the cart compartment of its order;
  *  - zone: the stops are split by warehouse zone into sequential tasks, each routed on its own.
+ * The supply rows are already exploded by the stock gateway (a phantom kit appears as its components, each row naming
+ * its `kit_product_id`); the plan carries that trace to its lines.
  * The walking distance of the whole plan is compared with picking order by order (the baseline).
  */
 final readonly class PickPlanBuilder
@@ -24,7 +26,7 @@ final readonly class PickPlanBuilder
     public function __construct(private SerpentineRoutingService $routing) {}
 
     /**
-     * @param  list<array{sales_order_id: string, sequence: int, supply: list<array{sales_order_item_id: string, product_id: string, stock_item_id: string, bin_id: string, lot_id: string|null, quantity: string}>}>  $orders
+     * @param  list<array{sales_order_id: string, sequence: int, supply: list<array{sales_order_item_id: string, product_id: string, stock_item_id: string, bin_id: string, lot_id: string|null, quantity: string, kit_product_id?: string|null}>}>  $orders
      * @param  array<string, string>  $slotByOrder  sales order id => cart slot id (cluster)
      * @return array{tasks: list<array{zone_id: string|null, zone_code: string|null, handoff_sequence: int, distance: float, lines: list<array<string, mixed>>}>, total_distance: float, baseline_distance: float, saved_percent: float, total_lines: int, total_units: string}
      */
@@ -142,6 +144,7 @@ final readonly class PickPlanBuilder
                 'bin_id' => $row['bin_id'],
                 'lot_id' => $row['lot_id'],
                 'quantity' => $row['quantity'],
+                'kit_product_id' => $row['kit_product_id'] ?? null,
                 'target_cart_slot_id' => $slot,
                 'allocations' => [],
             ];
@@ -172,9 +175,14 @@ final readonly class PickPlanBuilder
                 'bin_id' => $row['bin_id'],
                 'lot_id' => $row['lot_id'],
                 'quantity' => '0',
+                'kit_product_id' => $row['kit_product_id'] ?? null,
                 'target_cart_slot_id' => null,
                 'allocations' => [],
             ];
+            // A consolidated stop serves several order lines: it names a kit only when they all come from the same one.
+            if (($lines[$key]['kit_product_id'] ?? null) !== ($row['kit_product_id'] ?? null)) {
+                $lines[$key]['kit_product_id'] = null;
+            }
             $lines[$key]['quantity'] = Quantity::add($lines[$key]['quantity'], $row['quantity']);
             $lines[$key]['allocations'][] = [
                 'sales_order_id' => $row['order_id'],

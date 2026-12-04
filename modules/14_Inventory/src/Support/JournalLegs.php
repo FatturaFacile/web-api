@@ -17,6 +17,8 @@ final class JournalLegs
 
     public const string ROLE_PPV = 'ppv';
 
+    public const string ROLE_VARIANCE = 'variance';
+
     public const string ROLE_LANDED_COST_CLEARING = 'landed_cost_clearing';
 
     /** @var array<string, array{role: string, account_id: string|null, net: string, description: string}> */

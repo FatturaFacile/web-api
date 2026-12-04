@@ -136,14 +136,21 @@ final readonly class CycleCountPlanService
      *
      * @return int the number of sessions opened
      */
-    public function runDue(string $userId): int
+    public function runDue(?string $userId = null): int
     {
         $today = $this->clock->today()->toDateString();
         $opened = 0;
 
         foreach (CycleCountPlan::query()->where('is_active', true)->where(static fn ($due) => $due->whereNull('next_run_on')->orWhereDate('next_run_on', '<=', $today))->orderBy('id')->get() as $plan) {
+            // Scheduled runs (no acting user) are opened on behalf of the plan's owner.
+            $actor = $userId ?? ($plan->created_by !== null ? (string) $plan->created_by : null);
+
+            if ($actor === null || $actor === '') {
+                continue;
+            }
+
             try {
-                $this->run($plan, $userId);
+                $this->run($plan, $actor);
                 $opened++;
             } catch (StockRuleViolation) {
                 continue;

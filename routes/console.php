@@ -167,6 +167,9 @@ Schedule::command('business-intelligence:run-snapshots')->dailyAt('01:40')->with
 // Marketplace: health of the enabled connector installations.
 Schedule::command('marketplace:check-health')->everySixHours()->withoutOverlapping()->onOneServer();
 Schedule::command('invoices:send-reminders')->dailyAt('08:00')->withoutOverlapping()->onOneServer();
+Schedule::command('inventory:run-due-cycle-counts')->dailyAt('05:10')->withoutOverlapping()->onOneServer();
+// Monthly inventory closing of the month just ended (valuation freeze + ledger reconciliation, backdating blocked).
+Schedule::command('inventory:close-period')->monthlyOn(1, '02:30')->withoutOverlapping()->onOneServer();
 Schedule::command('sales:expire-quotes')->dailyAt('00:30')->withoutOverlapping()->onOneServer();
 Schedule::command('supplier-portal:alert-expiring-documents')->dailyAt('05:50')->withoutOverlapping()->onOneServer();
 Schedule::command('auth:prune-unverified-users')->dailyAt('04:00')->withoutOverlapping()->onOneServer();

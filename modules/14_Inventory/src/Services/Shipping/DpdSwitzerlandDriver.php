@@ -7,12 +7,14 @@ namespace Modules\Inventory\Services\Shipping;
 use App\Exceptions\UnsafeOutboundUrlException;
 use App\Services\Security\OutboundUrlGuard;
 use Carbon\CarbonImmutable;
+use GuzzleHttp\Psr7\Response as Psr7Response;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Modules\Inventory\Contracts\ShippingCarrierDriver;
+use Modules\Inventory\Contracts\TestsCarrierConnection;
 use Modules\Inventory\DTOs\CarrierBooking;
 use Modules\Inventory\DTOs\CarrierTrackingEvent;
 use Modules\Inventory\Exceptions\CarrierException;
@@ -28,7 +30,7 @@ use Modules\Inventory\Models\ShippingCarrier;
  * optionally `service_code` and `base_url`, for the staging host. `contract_number` is DPD's invoicing number. Domestic
  * shipments only: an international one needs customs data the shipment does not carry.
  */
-final class DpdSwitzerlandDriver implements ShippingCarrierDriver
+final class DpdSwitzerlandDriver implements ShippingCarrierDriver, TestsCarrierConnection
 {
     private const string PRODUCTION_URL = 'https://label-print-shipments.dpd.ch';
 
@@ -97,6 +99,14 @@ final class DpdSwitzerlandDriver implements ShippingCarrierDriver
             labelContent: $label,
             carrierReference: $created['tracingId'] ?? $response->json('tracingId'),
         );
+    }
+
+    /**
+     * A login is all the API offers to prove the credentials.
+     */
+    public function testConnection(ShippingCarrier $carrier): void
+    {
+        $this->send($carrier, static fn (string $token): Response => new Response(new Psr7Response(204)));
     }
 
     public function track(ShippingCarrier $carrier, Shipment $shipment): array

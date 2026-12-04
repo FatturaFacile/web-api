@@ -38,6 +38,23 @@ final class Gs1Parser
     }
 
     /**
+     * The Italian pharmaceutical code (AIC) a GTIN element names: a valid GTIN-14 "0380" + AIC + check digit, or null for any
+     * other GTIN. A DataMatrix of a medicine pack carries it as AI 01.
+     *
+     * @param  list<array{ai: string, key: string, kind: string, raw: string, value: string, unit: ?string, valid: bool, error: ?string}>  $elements
+     */
+    public function pharmaAic(array $elements): ?string
+    {
+        foreach ($elements as $element) {
+            if ($element['valid'] && $element['ai'] === '01' && ($aic = AicCode::fromGtin($element['value'])) !== null) {
+                return $aic;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @return array{elements: list<array{ai: string, key: string, kind: string, raw: string, value: string, unit: ?string, valid: bool, error: ?string}>, errors: list<string>}
      */
     private function parseBracketed(string $text): array

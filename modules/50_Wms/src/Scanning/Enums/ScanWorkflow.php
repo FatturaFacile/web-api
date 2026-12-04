@@ -15,6 +15,7 @@ enum ScanWorkflow: string
     case Picking = 'picking';
     case Packing = 'packing';
     case InventoryCount = 'inventory_count';
+    case Transfer = 'transfer';
 
     /**
      * @return list<string>

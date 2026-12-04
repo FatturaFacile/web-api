@@ -16,4 +16,11 @@ declare(strict_types=1);
 
 return [
     'adjustment_approval_threshold' => (string) env('INVENTORY_ADJUSTMENT_APPROVAL_THRESHOLD', '500.00'),
+
+    /*
+    | auto_reserve_on_approval: an approved sales order reserves its stock in the primary warehouse (FEFO / FIFO per
+    | item, honouring the customer's minimum shelf life) as soon as the approval is committed. What the warehouse cannot
+    | cover is recorded as a shortfall of the order; the approval itself is never affected.
+    */
+    'auto_reserve_on_approval' => (bool) env('INVENTORY_AUTO_RESERVE_ON_APPROVAL', true),
 ];

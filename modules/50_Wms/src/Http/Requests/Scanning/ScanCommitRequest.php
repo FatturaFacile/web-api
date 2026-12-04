@@ -16,6 +16,8 @@ final class ScanCommitRequest extends ScanWorkflowRequest
     {
         return [
             ...$this->sharedRules(),
+            // A transfer shipment or receipt confirms the lines scanned so far: no scan of its own.
+            'scan' => ['required_unless:context.leg,ship,receive', 'nullable', 'string', 'max:1000'],
             'device_uid' => ['required', 'string', 'max:80'],
             'client_event_uuid' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9._:-]+$/'],
             'sequence_number' => ['nullable', 'integer', 'min:0'],

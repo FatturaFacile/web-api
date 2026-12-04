@@ -32,7 +32,8 @@ final class InventoryRevaluationService
 {
     public function __construct(
         private readonly InventoryCostingServiceInterface $costing,
-        private readonly InventoryLedgerGatewayInterface $ledger
+        private readonly InventoryLedgerGatewayInterface $ledger,
+        private readonly InventoryPeriodClosingGuard $closings
     ) {}
 
     /**
@@ -41,6 +42,9 @@ final class InventoryRevaluationService
      */
     public function resolvePostingDate(string $tenantId, ?string $companyId, string $date, string $field = 'document_date'): string
     {
+        // A valuation change cannot be dated inside a closed inventory period (the closing froze that valuation).
+        $this->closings->assertTenantOpen($tenantId, $date, 'valuation change');
+
         $period = $this->ledger->resolvePostingPeriod($tenantId, $companyId, $date);
         if ($period === null) {
             throw ValidationException::withMessages([

@@ -40,6 +40,8 @@ final class PackingWorkbenchService
     public function __construct(
         private readonly PickingShipmentGateway $shipments,
         private readonly PickingDocumentRenderer $documents,
+        private readonly PackagingCatalog $packaging,
+        private readonly CartonizationService $cartonization,
     ) {}
 
     /**
@@ -112,7 +114,7 @@ final class PackingWorkbenchService
             ],
             'wave_order' => $waveOrder,
             'lines' => array_values($lines),
-            'packaging_types' => array_map(static fn (string $code, array $type): array => ['code' => $code] + $type, array_keys((array) config('wms_picking.packaging')), array_values((array) config('wms_picking.packaging'))),
+            'packaging_types' => array_values(array_map(static fn (array $type): array => ['code' => $type['code'], 'name' => $type['name'], 'tare_kg' => $type['tare_kg'], 'length_cm' => (float) $type['length_cm'], 'width_cm' => (float) $type['width_cm'], 'height_cm' => (float) $type['height_cm'], 'max_weight_kg' => $type['max_weight_kg'], 'source' => $type['source']], $this->packaging->all((string) $session->tenant_id))),
             'next_order' => $next,
         ];
     }
@@ -167,12 +169,13 @@ final class PackingWorkbenchService
     {
         return DB::transaction(function () use ($session, $packagingType): ShipmentParcel {
             $locked = $this->lockOpen($session);
-            $type = $packagingType !== null ? (array) config('wms_picking.packaging.'.$packagingType) : [];
+            $type = $packagingType !== null ? $this->packaging->find((string) $locked->tenant_id, $packagingType) : [];
 
-            if ($packagingType !== null && $type === []) {
+            if ($packagingType !== null && $type === null) {
                 throw new BusinessRuleException(__('wms_picking.errors.packaging_unknown'));
             }
 
+            $type ??= [];
             $number = (int) ShipmentParcel::withTrashed()->where('packing_session_id', $locked->id)->max('parcel_number') + 1;
 
             return ShipmentParcel::create([
@@ -192,6 +195,62 @@ final class PackingWorkbenchService
     }
 
     /**
+     * Automatic cartonization of what is left to pack: proposes the parcels (carton type and content of each) and, when
+     * asked, opens them with that content. With `$replaceOpen` the open parcels are first taken apart, so their content is
+     * packed again; closed parcels are never touched.
+     *
+     * @param  list<string>|null  $cartonCodes  Restricts the carton types of the proposal.
+     * @return array{plan: array<string, mixed>, parcels: list<ShipmentParcel>, applied: bool}
+     */
+    public function cartonize(PackingSession $session, bool $apply, bool $replaceOpen = false, ?array $cartonCodes = null): array
+    {
+        return DB::transaction(function () use ($session, $apply, $replaceOpen, $cartonCodes): array {
+            $locked = $this->lockOpen($session);
+            $freed = $replaceOpen ? $this->openParcelQuantities($locked) : [];
+            $lines = array_map(static function (array $line) use ($freed): array {
+                $line['remaining'] = Quantity::min(Quantity::add($line['remaining'], $freed[$line['sales_order_line_id']] ?? '0'), $line['picked']);
+
+                return $line;
+            }, array_values($this->lines($locked)));
+
+            $plan = $this->cartonization->propose((string) $locked->tenant_id, $lines, $cartonCodes);
+
+            if (! $apply) {
+                return ['plan' => $plan, 'parcels' => [], 'applied' => false];
+            }
+
+            if ($replaceOpen) {
+                foreach (ShipmentParcel::query()->where('packing_session_id', $locked->id)->where('status', ShipmentParcel::Open)->get() as $open) {
+                    ShipmentParcelItem::query()->where('shipment_parcel_id', $open->id)->forceDelete();
+                    $open->forceDelete();
+                }
+            }
+
+            $parcels = [];
+
+            foreach ($plan['parcels'] as $proposed) {
+                $parcel = $this->addParcel($locked, (string) $proposed['carton_code']);
+                $parcels[] = $this->updateParcel($parcel, ['items' => array_map(static fn (array $item): array => ['sales_order_line_id' => $item['sales_order_line_id'], 'quantity' => $item['quantity']], $proposed['items'])]);
+            }
+
+            return ['plan' => $plan, 'parcels' => $parcels, 'applied' => true];
+        });
+    }
+
+    /**
+     * Units of each order line that sit in the open parcels of the session.
+     *
+     * @return array<string, string>
+     */
+    private function openParcelQuantities(PackingSession $session): array
+    {
+        return ShipmentParcelItem::query()
+            ->whereIn('shipment_parcel_id', ShipmentParcel::query()->where('packing_session_id', $session->id)->where('status', ShipmentParcel::Open)->select('id'))
+            ->selectRaw('sales_order_line_id, SUM(quantity) as packed')->groupBy('sales_order_line_id')->pluck('packed', 'sales_order_line_id')
+            ->map(static fn (mixed $packed): string => Quantity::of((string) $packed))->all();
+    }
+
+    /**
      * Sets the packaging, the dimensions and the content of an open parcel.
      *
      * @param  array{packaging_type_code?: string|null, length_cm?: string|float|null, width_cm?: string|float|null, height_cm?: string|float|null, items?: list<array{sales_order_line_id: string, quantity: string|float|int, lot_id?: string|null}>}  $data
@@ -205,12 +264,13 @@ final class PackingWorkbenchService
             if (array_key_exists('packaging_type_code', $data)) {
                 $code = $data['packaging_type_code'];
 
-                if ($code !== null && (array) config('wms_picking.packaging.'.$code) === []) {
+                $type = $code !== null ? $this->packaging->find((string) $locked->tenant_id, (string) $code) : [];
+
+                if ($type === null) {
                     throw new BusinessRuleException(__('wms_picking.errors.packaging_unknown'));
                 }
 
                 $locked->packaging_type_code = $code;
-                $type = $code !== null ? (array) config('wms_picking.packaging.'.$code) : [];
 
                 foreach (['length_cm', 'width_cm', 'height_cm'] as $dimension) {
                     if (! array_key_exists($dimension, $data)) {
@@ -698,7 +758,8 @@ final class PackingWorkbenchService
     {
         $session = PackingSession::query()->findOrFail($parcel->packing_session_id);
         $lines = $this->lines($session);
-        $weight = Quantity::of((string) config('wms_picking.packaging.'.$parcel->packaging_type_code.'.tare_kg', 0), 3);
+        $type = $parcel->packaging_type_code !== null ? $this->packaging->find((string) $parcel->tenant_id, (string) $parcel->packaging_type_code) : null;
+        $weight = Quantity::of((string) ($type['tare_kg'] ?? 0), 3);
 
         foreach (ShipmentParcelItem::query()->where('shipment_parcel_id', $parcel->id)->get() as $item) {
             $unit = $lines[(string) $item->sales_order_line_id]['unit_weight_kg'] ?? '0';

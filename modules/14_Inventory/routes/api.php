@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Inventory\Http\Controllers\BarcodeController;
+use Modules\Inventory\Http\Controllers\CarrierIntegrationController;
 use Modules\Inventory\Http\Controllers\CountingSetupController;
 use Modules\Inventory\Http\Controllers\CountWorkflowController;
 use Modules\Inventory\Http\Controllers\CustomerPortalStockController;
@@ -14,6 +15,7 @@ use Modules\Inventory\Http\Controllers\InventoryAdjustmentController;
 use Modules\Inventory\Http\Controllers\InventoryBookController;
 use Modules\Inventory\Http\Controllers\InventoryCostLayerController;
 use Modules\Inventory\Http\Controllers\InventoryCountController;
+use Modules\Inventory\Http\Controllers\InventoryPeriodClosingController;
 use Modules\Inventory\Http\Controllers\InventoryValuationConfigController;
 use Modules\Inventory\Http\Controllers\LandedCostDocumentController;
 use Modules\Inventory\Http\Controllers\LocationTopologyController;
@@ -24,6 +26,7 @@ use Modules\Inventory\Http\Controllers\PutawayController;
 use Modules\Inventory\Http\Controllers\RepairOrderController;
 use Modules\Inventory\Http\Controllers\ReplenishmentController;
 use Modules\Inventory\Http\Controllers\SafetyDataSheetController;
+use Modules\Inventory\Http\Controllers\SalesOrderAutoReservationController;
 use Modules\Inventory\Http\Controllers\ShelfLifeController;
 use Modules\Inventory\Http\Controllers\ShippingController;
 use Modules\Inventory\Http\Controllers\StockItemController;
@@ -108,6 +111,11 @@ Route::prefix('api/v1/inventory')
         Route::get('shipments/{id}/label', [ShippingController::class, 'label'])->name('inventory.shipments.label');
         Route::post('shipments/{id}/tracking', [ShippingController::class, 'addTrackingEvent'])->name('inventory.shipments.tracking');
         Route::post('shipments/{id}/refresh', [ShippingController::class, 'refresh'])->name('inventory.shipments.refresh');
+        Route::get('carrier-drivers', [CarrierIntegrationController::class, 'drivers'])->name('inventory.carrier-drivers.index');
+        Route::put('carriers/{id}', [CarrierIntegrationController::class, 'update'])->name('inventory.carriers.update');
+        Route::post('carriers/{id}/test-connection', [CarrierIntegrationController::class, 'testConnection'])->name('inventory.carriers.test-connection');
+        Route::post('carriers/{id}/rates', [CarrierIntegrationController::class, 'rates'])->name('inventory.carriers.rates');
+        Route::post('shipments/{id}/cancel', [CarrierIntegrationController::class, 'cancel'])->name('inventory.shipments.cancel');
 
         // 8e. Safety Data Sheets
         Route::get('safety-sheets', [SafetyDataSheetController::class, 'index'])->name('inventory.safety-sheets.index');
@@ -295,6 +303,15 @@ Route::prefix('api/v1/inventory')
         Route::get('book/exports', [InventoryBookController::class, 'indexExports'])->name('inventory.book.exports.index');
         Route::post('book/exports', [InventoryBookController::class, 'storeExport'])->name('inventory.book.exports.store');
         Route::get('book/exports/{id}/download', [InventoryBookController::class, 'downloadExport'])->name('inventory.book.exports.download');
+
+        // 20. Monthly inventory closing (valuation freeze, ledger reconciliation, backdating block, audited reopening)
+        Route::get('period-closings', [InventoryPeriodClosingController::class, 'index'])->name('inventory.period-closings.index');
+        Route::post('period-closings', [InventoryPeriodClosingController::class, 'store'])->name('inventory.period-closings.store');
+        Route::get('period-closings/{id}', [InventoryPeriodClosingController::class, 'show'])->name('inventory.period-closings.show');
+        Route::post('period-closings/{id}/reopen', [InventoryPeriodClosingController::class, 'reopen'])->name('inventory.period-closings.reopen');
+
+        // 21. What the automatic reservation of approved sales orders did (shortfalls of orders waiting for stock)
+        Route::get('sales-order-auto-reservations', [SalesOrderAutoReservationController::class, 'index'])->name('inventory.sales-order-auto-reservations.index');
     });
 
 Route::prefix('api/v1/invoicing')

@@ -15,6 +15,7 @@ use Modules\Customs\Models\CustomsDocumentType;
 use Modules\Customs\Models\CustomsDossier;
 use Modules\Customs\Models\CustomsImportBill;
 use Modules\Customs\Models\CustomsLedgerPosting;
+use Modules\Customs\Models\CustomsOriginCertificate;
 use Modules\Customs\Models\CustomsPackagingType;
 use Modules\Customs\Models\CustomsQuote;
 use Modules\Customs\Models\CustomsRetrievalRun;
@@ -47,7 +48,7 @@ final class CustomsServiceProvider extends ServiceProvider
             CustomsTariffNumber::class, CustomsStatisticalKey::class, CustomsPackagingType::class, CustomsCountry::class,
             CustomsDocumentType::class, CustomsSettings::class, CustomsDeclaration::class, CustomsImportBill::class, CustomsAssessmentDecision::class,
             CustomsRetrievalRun::class, CustomsLedgerPosting::class, CustomsTariffGrid::class, CustomsServiceDiscount::class,
-            CustomsConsolidation::class, CustomsDossier::class, CustomsQuote::class, CustomsShipmentRequest::class,
+            CustomsConsolidation::class, CustomsDossier::class, CustomsQuote::class, CustomsShipmentRequest::class, CustomsOriginCertificate::class,
         ] as $model) {
             Gate::policy($model, CustomsPolicy::class);
         }

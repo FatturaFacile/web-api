@@ -42,6 +42,8 @@ final class WmsScanningUiFrontendTranslations
             self::playground(),
             self::conflicts(),
             self::resolution(),
+            self::transfer(),
+            self::conflictPolicies(),
         );
     }
 
@@ -749,6 +751,91 @@ final class WmsScanningUiFrontendTranslations
             'WMSSCAN.UI.res.onHand' => ['Giacenza', 'On hand', 'Bestand', 'En stock'],
             'WMSSCAN.UI.res.reserved' => ['Impegnato', 'Reserved', 'Reserviert', 'Réservé'],
             'WMSSCAN.UI.res.available' => ['Disponibile', 'Available', 'Verfügbar', 'Disponible'],
+        ];
+    }
+
+    /**
+     * The transfer flow of the terminal: move between bins, ship an approved transfer order, receive one in transit (epic 153).
+     *
+     * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
+     */
+    private static function transfer(): array
+    {
+        return [
+            'WMSSCAN.V.workflow_transfer' => ['Trasferimento', 'Transfer', 'Umlagerung', 'Transfert'],
+            'WMSSCAN.V.leg_move' => ['Sposta', 'Move', 'Verschieben', 'Déplacer'],
+            'WMSSCAN.V.leg_ship' => ['Spedisci', 'Ship', 'Versenden', 'Expédier'],
+            'WMSSCAN.V.leg_receive' => ['Ricevi', 'Receive', 'Empfangen', 'Réceptionner'],
+            'WMSSCAN.V.transfer_approved' => ['Approvato', 'Approved', 'Genehmigt', 'Approuvé'],
+            'WMSSCAN.V.transfer_in_transit' => ['In transito', 'In transit', 'Unterwegs', 'En transit'],
+            'WMSSCAN.V.transfer_partially_received' => ['Ricevuto in parte', 'Partially received', 'Teilweise empfangen', 'Partiellement réceptionné'],
+            'WMSSCAN.V.next_source' => ['scansiona l’ubicazione di origine', 'scan the source bin', 'Quellplatz scannen', 'scanner l’emplacement source'],
+            'WMSSCAN.V.match_aic' => ['Codice AIC', 'AIC code', 'AIC-Code', 'Code AIC'],
+            'WMSSCAN.UI.xfer.legKind' => ['Cosa fare con il trasferimento', 'What to do with the transfer', 'Was mit der Umlagerung geschehen soll', 'Que faire du transfert'],
+            'WMSSCAN.UI.xfer.prompt_order' => ['Scansiona l’ordine di trasferimento', 'Scan the transfer order', 'Umlagerungsauftrag scannen', 'Scannez l’ordre de transfert'],
+            'WMSSCAN.UI.xfer.prompt_source' => ['Scansiona l’ubicazione di origine', 'Scan the source bin', 'Quelllagerplatz scannen', 'Scannez l’emplacement source'],
+            'WMSSCAN.UI.xfer.prompt_item' => ['Scansiona l’articolo (o tocca una riga)', 'Scan the item (or tap a line)', 'Artikel scannen (oder Zeile antippen)', 'Scannez l’article (ou touchez une ligne)'],
+            'WMSSCAN.UI.xfer.prompt_destination' => ['Scansiona l’ubicazione di destinazione', 'Scan the destination bin', 'Ziellagerplatz scannen', 'Scannez l’emplacement de destination'],
+            'WMSSCAN.UI.xfer.order' => ['Ordine di trasferimento', 'Transfer order', 'Umlagerungsauftrag', 'Ordre de transfert'],
+            'WMSSCAN.UI.xfer.status' => ['Stato', 'Status', 'Status', 'Statut'],
+            'WMSSCAN.UI.xfer.sourceBin' => ['Ubicazione di origine', 'Source bin', 'Quelllagerplatz', 'Emplacement source'],
+            'WMSSCAN.UI.xfer.destinationBin' => ['Ubicazione di destinazione', 'Destination bin', 'Ziellagerplatz', 'Emplacement de destination'],
+            'WMSSCAN.UI.xfer.moveItem' => ['Articolo da spostare', 'Item to move', 'Zu verschiebender Artikel', 'Article à déplacer'],
+            'WMSSCAN.UI.xfer.changeBin' => ['Cambia ubicazione di origine', 'Change the source bin', 'Quelllagerplatz ändern', 'Changer l’emplacement source'],
+            'WMSSCAN.UI.xfer.damaged' => ['Unità danneggiate', 'Damaged units', 'Beschädigte Einheiten', 'Unités endommagées'],
+            'WMSSCAN.UI.xfer.linesTitle' => ['Righe dell’ordine', 'Order lines', 'Auftragspositionen', 'Lignes de l’ordre'],
+            'WMSSCAN.UI.xfer.open' => ['Da fare', 'Open', 'Offen', 'Ouvert'],
+            'WMSSCAN.UI.xfer.scanned' => ['Letto', 'Scanned', 'Gescannt', 'Scanné'],
+            'WMSSCAN.UI.xfer.addOpen' => ['Prendi tutto il residuo', 'Take all that is open', 'Gesamten Rest übernehmen', 'Prendre tout le reste'],
+            'WMSSCAN.UI.xfer.override' => ['Spedisci anche se mancano righe (autorizzazione)', 'Ship even if lines are missing (override)', 'Auch bei fehlenden Positionen versenden (Freigabe)', 'Expédier même s’il manque des lignes (dérogation)'],
+            'WMSSCAN.UI.xfer.final' => ['Ricevimento finale: ciò che manca è una differenza', 'Final receipt: whatever is missing is a shortage', 'Endgültiger Empfang: Fehlendes ist eine Fehlmenge', 'Réception finale : ce qui manque est un manquant'],
+            'WMSSCAN.UI.xfer.confirmShip' => ['Conferma la spedizione', 'Confirm the shipment', 'Versand bestätigen', 'Confirmer l’expédition'],
+            'WMSSCAN.UI.xfer.confirmReceive' => ['Conferma il ricevimento', 'Confirm the receipt', 'Empfang bestätigen', 'Confirmer la réception'],
+            'WMSSCAN.UI.xfer.log' => ['Ultimi trasferimenti', 'Latest transfers', 'Letzte Umlagerungen', 'Derniers transferts'],
+            'WMSSCAN.UI.xfer.orderUnknownOffline' => ['Offline: questo ordine non è nei dati scaricati o non è adatto a questa operazione.', 'Offline: this order is not in the downloaded data or does not suit this operation.', 'Offline: Dieser Auftrag ist nicht in den geladenen Daten oder passt nicht zu diesem Vorgang.', 'Hors ligne : cet ordre n’est pas dans les données téléchargées ou ne convient pas à cette opération.'],
+            'WMSSCAN.UI.xfer.needsOnlineItems' => ['Offline gli articoli non si riconoscono: usa “Prendi tutto il residuo” sulle righe.', 'Items cannot be recognised offline: use “Take all that is open” on the lines.', 'Offline werden Artikel nicht erkannt: „Gesamten Rest übernehmen“ bei den Positionen verwenden.', 'Hors ligne les articles ne sont pas reconnus : utilisez « Prendre tout le reste » sur les lignes.'],
+            'WMSSCAN.ERR.transfer_leg_invalid' => ['Operazione di trasferimento non valida', 'Invalid transfer operation', 'Ungültiger Umlagerungsvorgang', 'Opération de transfert invalide'],
+            'WMSSCAN.ERR.transfer_order_required' => ['Ordine di trasferimento mancante', 'Transfer order missing', 'Umlagerungsauftrag fehlt', 'Ordre de transfert manquant'],
+            'WMSSCAN.ERR.transfer_order_not_found' => ['Ordine di trasferimento non trovato', 'Transfer order not found', 'Umlagerungsauftrag nicht gefunden', 'Ordre de transfert introuvable'],
+            'WMSSCAN.ERR.transfer_not_shippable' => ['Trasferimento non spedibile', 'Transfer cannot be shipped', 'Umlagerung nicht versendbar', 'Transfert non expédiable'],
+            'WMSSCAN.ERR.transfer_not_receivable' => ['Trasferimento non ricevibile', 'Transfer cannot be received', 'Umlagerung nicht empfangbar', 'Transfert non réceptionnable'],
+            'WMSSCAN.ERR.transfer_wrong_source_warehouse' => ['Ubicazione fuori dal magazzino di origine', 'Bin outside the source warehouse', 'Lagerplatz ausserhalb des Quelllagers', 'Emplacement hors de l’entrepôt source'],
+            'WMSSCAN.ERR.transfer_wrong_item' => ['Articolo non presente nel trasferimento', 'Item not in the transfer', 'Artikel nicht in der Umlagerung', 'Article absent du transfert'],
+            'WMSSCAN.ERR.transfer_over_quantity' => ['Quantità oltre le righe del trasferimento', 'Quantity above the transfer lines', 'Menge über den Umlagerungspositionen', 'Quantité au-dessus des lignes du transfert'],
+            'WMSSCAN.ERR.transfer_incomplete' => ['Righe del trasferimento non completate', 'Transfer lines not complete', 'Umlagerungspositionen nicht vollständig', 'Lignes du transfert incomplètes'],
+            'WMSSCAN.ERR.transfer_lines_required' => ['Nessun articolo letto per il trasferimento', 'No item scanned for the transfer', 'Kein Artikel für die Umlagerung gescannt', 'Aucun article scanné pour le transfert'],
+            'WMSSCAN.ERR.transfer_not_transit_bin' => ['Non è l’ubicazione di transito di destinazione', 'Not the destination in-transit bin', 'Nicht der Transitplatz des Ziels', 'Pas l’emplacement de transit de destination'],
+            'WMSSCAN.ERR.transfer_wrong_destination' => ['Ubicazione di destinazione non idonea', 'Destination bin not suitable', 'Ziellagerplatz nicht geeignet', 'Emplacement de destination inadapté'],
+            'WMSSCAN.ERR.transfer_discrepancy' => ['Ricevuto con differenza', 'Received with a discrepancy', 'Mit Abweichung empfangen', 'Réceptionné avec un écart'],
+            'WMSSCAN.ERR.stale_count' => ['Conteggio superato da un altro terminale', 'Count out of date: another terminal counted later', 'Zählung veraltet: ein anderes Terminal hat später gezählt', 'Comptage dépassé : un autre terminal a compté plus tard'],
+        ];
+    }
+
+    /**
+     * The conflict policy of the offline sync (epic 153): the choices, the settings control and what the sync log shows.
+     *
+     * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
+     */
+    private static function conflictPolicies(): array
+    {
+        return [
+            'WMSSCAN.V.action_auto' => ['Automatica (politica)', 'Automatic (policy)', 'Automatisch (Richtlinie)', 'Automatique (politique)'],
+            'WMSSCAN.V.policy_manual' => ['Decide il supervisore', 'Supervisor decides', 'Vorgesetzter entscheidet', 'Le superviseur décide'],
+            'WMSSCAN.V.policy_server_wins' => ['Vince il server', 'Server wins', 'Server gewinnt', 'Le serveur gagne'],
+            'WMSSCAN.V.policy_last_write_wins' => ['Vince l’ultima scrittura', 'Last write wins', 'Letzter Schreibvorgang gewinnt', 'La dernière écriture gagne'],
+            'WMSSCAN.V.policy_merge_quantities' => ['Unisci le quantità', 'Merge quantities', 'Mengen zusammenführen', 'Fusionner les quantités'],
+            'WMSSCAN.V.policy_hint_manual' => ['Ogni evento rifiutato resta in conflitto finché un supervisore lo risolve.', 'Every refused event stays a conflict until a supervisor resolves it.', 'Jedes abgelehnte Ereignis bleibt ein Konflikt, bis ein Vorgesetzter es löst.', 'Chaque événement refusé reste un conflit jusqu’à ce qu’un superviseur le résolve.'],
+            'WMSSCAN.V.policy_hint_server_wins' => ['Lo stato del server resta com’è: l’evento offline rifiutato viene scartato.', 'The server state stays as it is: the refused offline event is dropped.', 'Der Serverstand bleibt, wie er ist: Das abgelehnte Offline-Ereignis wird verworfen.', 'L’état du serveur reste tel quel : l’événement hors ligne refusé est abandonné.'],
+            'WMSSCAN.V.policy_hint_last_write_wins' => ['Conta l’orario della lettura sul terminale: se un altro dispositivo ha scritto dopo, l’evento viene scartato; altrimenti viene applicato di nuovo con le deroghe consentite.', 'The time of the scan on the terminal counts: if another device wrote later the event is dropped; otherwise it is applied again with the overrides allowed.', 'Es zählt die Zeit des Scans am Terminal: Hat ein anderes Gerät später geschrieben, wird das Ereignis verworfen; sonst wird es mit erlaubten Ausnahmen erneut angewendet.', 'L’heure du scan sur le terminal compte : si un autre appareil a écrit plus tard l’événement est abandonné ; sinon il est appliqué de nouveau avec les dérogations autorisées.'],
+            'WMSSCAN.V.policy_hint_merge_quantities' => ['Per i conteggi: le quantità rifiutate vengono sommate al conteggio attuale invece di sostituirlo. Gli altri flussi restano al supervisore.', 'For counts: the refused quantities are added to the current count instead of replacing it. Other flows stay with the supervisor.', 'Bei Zählungen: Die abgelehnten Mengen werden zur aktuellen Zählung addiert statt sie zu ersetzen. Andere Abläufe bleiben beim Vorgesetzten.', 'Pour les comptages : les quantités refusées sont ajoutées au comptage actuel au lieu de le remplacer. Les autres flux restent au superviseur.'],
+            'WMSSCAN.UI.conf.policyTitle' => ['Risoluzione automatica dei conflitti', 'Automatic conflict resolution', 'Automatische Konfliktlösung', 'Résolution automatique des conflits'],
+            'WMSSCAN.UI.conf.policyHelp' => ['Vale per tutti i terminali, salvo i profili dei lettori che hanno una politica propria. Ogni decisione automatica resta nel registro di sincronizzazione.', 'It applies to every terminal, except scanner profiles that have a policy of their own. Every automatic decision stays in the synchronisation log.', 'Gilt für alle Terminals, ausser Scanner-Profilen mit eigener Richtlinie. Jede automatische Entscheidung bleibt im Synchronisierungsprotokoll.', 'Elle s’applique à tous les terminaux, sauf aux profils de lecteurs qui ont leur propre politique. Chaque décision automatique reste dans le journal de synchronisation.'],
+            'WMSSCAN.UI.conf.policy' => ['Politica dei conflitti', 'Conflict policy', 'Konfliktrichtlinie', 'Politique de conflit'],
+            'WMSSCAN.UI.conf.policySaved' => ['Politica dei conflitti salvata.', 'Conflict policy saved.', 'Konfliktrichtlinie gespeichert.', 'Politique de conflit enregistrée.'],
+            'WMSSCAN.UI.prof.conflictPolicy' => ['Politica dei conflitti del profilo', 'Conflict policy of the profile', 'Konfliktrichtlinie des Profils', 'Politique de conflit du profil'],
+            'WMSSCAN.UI.prof.policyInherit' => ['Segue l’impostazione generale', 'Follows the general setting', 'Folgt der allgemeinen Einstellung', 'Suit le réglage général'],
+            'WMSSCAN.UI.set.lastSyncAuto' => ['Chiusi in automatico dalla politica', 'Closed automatically by the policy', 'Automatisch durch die Richtlinie geschlossen', 'Clos automatiquement par la politique'],
+            'WMSSCAN.UI.set.policy' => ['Politica dei conflitti', 'Conflict policy', 'Konfliktrichtlinie', 'Politique de conflit'],
         ];
     }
 }

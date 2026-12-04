@@ -93,6 +93,8 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         // i18n customizer bundles (Mod 131): public like the dictionary, the tenant and the metadata mode need a signed-in member, see Localization\CustomizerBundleTest.
         'api/v1/i18n/bundles',
         // MES Core integration (issue #184): a service caller authenticated by an HMAC signature bound to the tenants of its key (VerifyMesSignature), see Manufacturing\MesSignatureTest.
+        // Vertical lift module gateway callbacks (Mod 055/156 WMS): authenticated by an HMAC signature of the raw body bound to the device callback secret, see Wms\VlmIntegrationTest.
+        'api/v1/wms/vlm/callbacks',
         'api/v1/manufacturing/mes-sync',
         'api/v1/manufacturing/mes-feedback',
         'api/v1/manufacturing/mes-events',
