@@ -33147,9 +33147,6 @@ CREATE TABLE "esg_emission_factors"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
-  "source_database" varchar,
-  "market_based_kg_co2e_per_unit" numeric,
-  "source_reference_url" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
@@ -33185,13 +33182,6 @@ CREATE TABLE "esg_reporting_periods"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
-  "legal_entity_id" varchar,
-  "year" integer,
-  "standard" varchar not null default 'EFRAG_VSME',
-  "verified_by" varchar,
-  "verified_at" datetime,
-  "published_at" datetime,
-  "notes" text,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
@@ -33231,16 +33221,6 @@ CREATE TABLE "esg_activity_records"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
-  "reporting_period_id" varchar,
-  "calculation_method" varchar,
-  "origin" varchar not null default 'manual',
-  "source_document_number" varchar,
-  "source_document_date" date,
-  "market_based_co2e_kg" numeric,
-  "is_verified" tinyint(1) not null default '0',
-  "verified_by" varchar,
-  "verified_at" datetime,
-  "audit_trail_metadata" text,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
