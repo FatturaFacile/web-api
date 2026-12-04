@@ -107,6 +107,7 @@ Schedule::command('observability:evaluate-alerts')->everyMinute()->withoutOverla
 Schedule::command('observability:prune')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
 // Movements of the open banking consents (PSD2 / SIX bLink) imported as bank statements (idempotent).
 Schedule::command('treasury:open-banking-sync')->dailyAt('06:15')->withoutOverlapping()->onOneServer();
+Schedule::command('debt-collection:poll-pec-receipts')->hourly()->withoutOverlapping()->onOneServer();
 
 // Multi-currency engine (Mod 003): the ECB and SNB rates after the ECB publication (around 16:00 CET), the ESTV monthly averages for
 // Swiss VAT, and the reversal of the posted FX revaluations on the first day of the next period.
