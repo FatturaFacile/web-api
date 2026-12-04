@@ -21,6 +21,7 @@ use Modules\AnalyticalAccounting\Providers\AnalyticalAccountingServiceProvider;
 use Modules\Analytics\Providers\AnalyticsServiceProvider;
 use Modules\AnalyticsDss\Providers\AnalyticsDssServiceProvider;
 use Modules\ArtisanalGelato\Providers\ArtisanalGelatoServiceProvider;
+use Modules\ArubaEInvoicing\Providers\ArubaEInvoicingServiceProvider;
 use Modules\AssetManagement\Providers\AssetManagementServiceProvider;
 use Modules\Assistant\Providers\AssistantServiceProvider;
 use Modules\Associations\Providers\AssociationsServiceProvider;
@@ -401,6 +402,7 @@ return [
     MultiEchelonInventoryServiceProvider::class,
     FiscalPrintersServiceProvider::class,
     OpenApiInvoiceServiceProvider::class,
+    ArubaEInvoicingServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

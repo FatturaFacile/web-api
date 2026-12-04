@@ -201,6 +201,7 @@
             "Modules\\MultiEchelonInventory\\": "modules/116_MultiEchelonInventory/src/",
             "Modules\\FiscalPrinters\\": "modules/120_FiscalPrinters/src/",
             "Modules\\OpenApiInvoice\\": "modules/125_OpenApiInvoice/src/",
+            "Modules\\ArubaEInvoicing\\": "modules/120_ArubaEInvoicing/src/",
             "Modules\\SwissVat\\": "modules/75_SwissVat/src/",
             "Modules\\LeaveManagement\\": "modules/76_LeaveManagement/src/",
             "Modules\\MarketingAutomation\\": "modules/77_MarketingAutomation/src/",

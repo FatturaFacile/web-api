@@ -19,6 +19,7 @@ use Database\Seeders\Translations\AiOrchestratorUiFrontendTranslations;
 use Database\Seeders\Translations\AnalyticalAccountingFrontendTranslations;
 use Database\Seeders\Translations\Area10DashboardFrontendTranslations;
 use Database\Seeders\Translations\ArtisanalGelatoFrontendTranslations;
+use Database\Seeders\Translations\ArubaUiFrontendTranslations;
 use Database\Seeders\Translations\AttendanceFrontendTranslations;
 use Database\Seeders\Translations\AuditLedgerFrontendTranslations;
 use Database\Seeders\Translations\AuditTrailFrontendTranslations;
@@ -499,6 +500,7 @@ class FrontendTranslationSeeder extends Seeder
             + PluginMarketplaceFrontendTranslations::all($locale)
             + CustomFieldsCatalogTranslations::all($locale)
             + CustomFieldsUiFrontendTranslations::all($locale)
+            + ArubaUiFrontendTranslations::all($locale)
             + StatisticalSurveysCatalogTranslations::all($locale)
             + StatisticalSurveysUiFrontendTranslations::all($locale)
             + QualityMaintenanceCatalogTranslations::all($locale)

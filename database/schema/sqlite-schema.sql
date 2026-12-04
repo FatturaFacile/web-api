@@ -86653,7 +86653,6 @@ CREATE INDEX "idx_so_auto_reservation_status" on "sales_order_auto_reservations"
 CREATE INDEX "sales_order_auto_reservations_tenant_id_index" on "sales_order_auto_reservations"(
   "tenant_id"
 );
-
 CREATE TABLE "fiscal_printer_devices"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -86679,7 +86678,7 @@ CREATE TABLE "fiscal_printer_devices"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("store_warehouse_id") references "warehouses"("id") on delete set null,
   foreign key("pos_terminal_id") references "pos_terminals"("id") on delete set null,
-  primary key ("id")
+  primary key("id")
 );
 CREATE INDEX "fpd_tenant_country_status" on "fiscal_printer_devices"(
   "tenant_id",
@@ -86728,7 +86727,7 @@ CREATE TABLE "fiscal_receipt_emissions"(
   foreign key("pos_order_id") references "pos_sales"("id") on delete set null,
   foreign key("fiscal_device_id") references "fiscal_printer_devices"("id") on delete cascade,
   foreign key("original_emission_id") references "fiscal_receipt_emissions"("id") on delete set null,
-  primary key ("id")
+  primary key("id")
 );
 CREATE INDEX "fre_tenant_device_emitted" on "fiscal_receipt_emissions"(
   "tenant_id",
@@ -86774,7 +86773,7 @@ CREATE TABLE "daily_corrispettivi_closures"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("fiscal_device_id") references "fiscal_printer_devices"("id") on delete cascade,
   foreign key("closed_by_user_id") references "users"("id") on delete set null,
-  primary key ("id")
+  primary key("id")
 );
 CREATE UNIQUE INDEX "dcc_device_day_unique" on "daily_corrispettivi_closures"(
   "tenant_id",
@@ -86812,7 +86811,7 @@ CREATE TABLE "payment_terminal_transactions"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   foreign key("pos_order_id") references "pos_sales"("id") on delete set null,
   foreign key("fiscal_device_id") references "fiscal_printer_devices"("id") on delete cascade,
-  primary key ("id")
+  primary key("id")
 );
 CREATE UNIQUE INDEX "ptt_provider_reference_unique" on "payment_terminal_transactions"(
   "provider",
@@ -86848,8 +86847,12 @@ CREATE TABLE "oai_settings"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE UNIQUE INDEX "oai_settings_tenant_id_unique" on "oai_settings"("tenant_id");
-CREATE UNIQUE INDEX "oai_settings_webhook_slug_unique" on "oai_settings"("webhook_slug");
+CREATE UNIQUE INDEX "oai_settings_tenant_id_unique" on "oai_settings"(
+  "tenant_id"
+);
+CREATE UNIQUE INDEX "oai_settings_webhook_slug_unique" on "oai_settings"(
+  "webhook_slug"
+);
 CREATE TABLE "oai_company_configurations"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -86874,8 +86877,15 @@ CREATE TABLE "oai_company_configurations"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE UNIQUE INDEX "oai_company_configurations_tenant_id_country_fiscal_id_unique" on "oai_company_configurations"("tenant_id", "country", "fiscal_id");
-CREATE INDEX "oai_company_configurations_tenant_id_country_index" on "oai_company_configurations"("tenant_id", "country");
+CREATE UNIQUE INDEX "oai_company_configurations_tenant_id_country_fiscal_id_unique" on "oai_company_configurations"(
+  "tenant_id",
+  "country",
+  "fiscal_id"
+);
+CREATE INDEX "oai_company_configurations_tenant_id_country_index" on "oai_company_configurations"(
+  "tenant_id",
+  "country"
+);
 CREATE TABLE "oai_invoices"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -86912,10 +86922,24 @@ CREATE TABLE "oai_invoices"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE UNIQUE INDEX "oai_invoices_tenant_id_country_remote_id_unique" on "oai_invoices"("tenant_id", "country", "remote_id");
-CREATE INDEX "oai_invoices_tenant_id_country_state_index" on "oai_invoices"("tenant_id", "country", "state");
-CREATE INDEX "oai_invoices_tenant_id_document_number_index" on "oai_invoices"("tenant_id", "document_number");
-CREATE INDEX "oai_invoices_tenant_id_local_invoice_id_index" on "oai_invoices"("tenant_id", "local_invoice_id");
+CREATE UNIQUE INDEX "oai_invoices_tenant_id_country_remote_id_unique" on "oai_invoices"(
+  "tenant_id",
+  "country",
+  "remote_id"
+);
+CREATE INDEX "oai_invoices_tenant_id_country_state_index" on "oai_invoices"(
+  "tenant_id",
+  "country",
+  "state"
+);
+CREATE INDEX "oai_invoices_tenant_id_document_number_index" on "oai_invoices"(
+  "tenant_id",
+  "document_number"
+);
+CREATE INDEX "oai_invoices_tenant_id_local_invoice_id_index" on "oai_invoices"(
+  "tenant_id",
+  "local_invoice_id"
+);
 CREATE TABLE "oai_invoice_events"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -86933,7 +86957,11 @@ CREATE TABLE "oai_invoice_events"(
   foreign key("invoice_id") references "oai_invoices"("id") on delete cascade,
   primary key("id")
 );
-CREATE INDEX "oai_invoice_events_tenant_id_invoice_id_occurred_at_index" on "oai_invoice_events"("tenant_id", "invoice_id", "occurred_at");
+CREATE INDEX "oai_invoice_events_tenant_id_invoice_id_occurred_at_index" on "oai_invoice_events"(
+  "tenant_id",
+  "invoice_id",
+  "occurred_at"
+);
 CREATE TABLE "oai_receipts"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -86964,9 +86992,20 @@ CREATE TABLE "oai_receipts"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE UNIQUE INDEX "oai_receipts_tenant_id_kind_remote_id_unique" on "oai_receipts"("tenant_id", "kind", "remote_id");
-CREATE INDEX "oai_receipts_tenant_id_kind_status_index" on "oai_receipts"("tenant_id", "kind", "status");
-CREATE INDEX "oai_receipts_tenant_id_parent_receipt_id_index" on "oai_receipts"("tenant_id", "parent_receipt_id");
+CREATE UNIQUE INDEX "oai_receipts_tenant_id_kind_remote_id_unique" on "oai_receipts"(
+  "tenant_id",
+  "kind",
+  "remote_id"
+);
+CREATE INDEX "oai_receipts_tenant_id_kind_status_index" on "oai_receipts"(
+  "tenant_id",
+  "kind",
+  "status"
+);
+CREATE INDEX "oai_receipts_tenant_id_parent_receipt_id_index" on "oai_receipts"(
+  "tenant_id",
+  "parent_receipt_id"
+);
 CREATE TABLE "oai_cashiers"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -86981,7 +87020,10 @@ CREATE TABLE "oai_cashiers"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE UNIQUE INDEX "oai_cashiers_tenant_id_remote_id_unique" on "oai_cashiers"("tenant_id", "remote_id");
+CREATE UNIQUE INDEX "oai_cashiers_tenant_id_remote_id_unique" on "oai_cashiers"(
+  "tenant_id",
+  "remote_id"
+);
 CREATE TABLE "oai_store_events"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -86999,8 +87041,15 @@ CREATE TABLE "oai_store_events"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE INDEX "oai_store_events_tenant_id_store_id_occurred_at_index" on "oai_store_events"("tenant_id", "store_id", "occurred_at");
-CREATE UNIQUE INDEX "oai_store_events_tenant_id_remote_id_unique" on "oai_store_events"("tenant_id", "remote_id");
+CREATE INDEX "oai_store_events_tenant_id_store_id_occurred_at_index" on "oai_store_events"(
+  "tenant_id",
+  "store_id",
+  "occurred_at"
+);
+CREATE UNIQUE INDEX "oai_store_events_tenant_id_remote_id_unique" on "oai_store_events"(
+  "tenant_id",
+  "remote_id"
+);
 CREATE TABLE "oai_ereports"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -87021,8 +87070,16 @@ CREATE TABLE "oai_ereports"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE UNIQUE INDEX "oai_ereports_tenant_id_kind_remote_id_unique" on "oai_ereports"("tenant_id", "kind", "remote_id");
-CREATE INDEX "oai_ereports_tenant_id_kind_state_index" on "oai_ereports"("tenant_id", "kind", "state");
+CREATE UNIQUE INDEX "oai_ereports_tenant_id_kind_remote_id_unique" on "oai_ereports"(
+  "tenant_id",
+  "kind",
+  "remote_id"
+);
+CREATE INDEX "oai_ereports_tenant_id_kind_state_index" on "oai_ereports"(
+  "tenant_id",
+  "kind",
+  "state"
+);
 CREATE TABLE "oai_webhook_events"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -87042,9 +87099,18 @@ CREATE TABLE "oai_webhook_events"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE UNIQUE INDEX "oai_webhook_events_tenant_id_dedup_key_unique" on "oai_webhook_events"("tenant_id", "dedup_key");
-CREATE INDEX "oai_webhook_events_tenant_id_status_index" on "oai_webhook_events"("tenant_id", "status");
-CREATE INDEX "oai_webhook_events_tenant_id_event_index" on "oai_webhook_events"("tenant_id", "event");
+CREATE UNIQUE INDEX "oai_webhook_events_tenant_id_dedup_key_unique" on "oai_webhook_events"(
+  "tenant_id",
+  "dedup_key"
+);
+CREATE INDEX "oai_webhook_events_tenant_id_status_index" on "oai_webhook_events"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "oai_webhook_events_tenant_id_event_index" on "oai_webhook_events"(
+  "tenant_id",
+  "event"
+);
 CREATE TABLE "oai_api_logs"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -87064,8 +87130,293 @@ CREATE TABLE "oai_api_logs"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE INDEX "oai_api_logs_tenant_id_created_at_index" on "oai_api_logs"("tenant_id", "created_at");
-CREATE INDEX "oai_api_logs_tenant_id_success_index" on "oai_api_logs"("tenant_id", "success");
+CREATE INDEX "oai_api_logs_tenant_id_created_at_index" on "oai_api_logs"(
+  "tenant_id",
+  "created_at"
+);
+CREATE INDEX "oai_api_logs_tenant_id_success_index" on "oai_api_logs"(
+  "tenant_id",
+  "success"
+);
+CREATE TABLE "aruba_configurations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "environment" varchar not null default 'demo',
+  "username" text,
+  "password" text,
+  "access_token" text,
+  "refresh_token" text,
+  "access_token_expires_at" datetime,
+  "refresh_token_expires_at" datetime,
+  "codice_destinatario" varchar not null default 'KRRH6B9',
+  "webhook_secret" text,
+  "webhook_secret_hash" varchar,
+  "sender_vat_code" varchar,
+  "sender_country_code" varchar not null default 'IT',
+  "auto_sign" tinyint(1) not null default '1',
+  "enabled" tinyint(1) not null default '1',
+  "tier" integer not null default '0',
+  "hourly_limit" integer not null default '60',
+  "hourly_used" integer not null default '0',
+  "hourly_window_started_at" datetime,
+  "annual_limit" integer not null default '10000',
+  "used_space_kb" integer,
+  "max_space_kb" integer,
+  "user_info" text,
+  "last_signin_at" datetime,
+  "last_connection_test_at" datetime,
+  "last_sync_out_at" datetime,
+  "last_sync_in_at" datetime,
+  "last_multicedenti_sync_at" datetime,
+  "last_usage_update_at" datetime,
+  "last_error" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "aruba_cfg_tenant_uq" on "aruba_configurations"(
+  "tenant_id"
+);
+CREATE INDEX "aruba_cfg_secret_idx" on "aruba_configurations"(
+  "webhook_secret_hash"
+);
+CREATE TABLE "aruba_multicedenti"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "aruba_id" varchar not null,
+  "country_code" varchar,
+  "vat_code" varchar,
+  "description" varchar,
+  "status" varchar,
+  "used_space_kb" integer,
+  "aruba_created_at" datetime,
+  "report" text,
+  "synced_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "aruba_mc_uq" on "aruba_multicedenti"(
+  "tenant_id",
+  "aruba_id"
+);
+CREATE INDEX "aruba_mc_vat_idx" on "aruba_multicedenti"(
+  "tenant_id",
+  "vat_code"
+);
+CREATE TABLE "aruba_transmissions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "direction" varchar not null,
+  "aruba_id" varchar,
+  "filename" varchar not null,
+  "sdi_id" varchar,
+  "status_code" integer,
+  "status" varchar not null default 'processing',
+  "status_description" varchar,
+  "doc_type" varchar,
+  "invoice_type" varchar,
+  "sender_description" varchar,
+  "sender_vat_code" varchar,
+  "sender_fiscal_code" varchar,
+  "receiver_description" varchar,
+  "receiver_vat_code" varchar,
+  "receiver_fiscal_code" varchar,
+  "invoice_number" varchar,
+  "invoice_date" date,
+  "total_document" numeric,
+  "signed" tinyint(1) not null default '0',
+  "pdd_available" tinyint(1) not null default '0',
+  "source" varchar not null default 'sync',
+  "sync_error_code" varchar,
+  "sync_error_description" varchar,
+  "async_errors" text,
+  "invoice_id" varchar,
+  "passive_invoice_id" varchar,
+  "xml_path" varchar,
+  "zip_path" varchar,
+  "pdd_path" varchar,
+  "aruba_created_at" datetime,
+  "aruba_updated_at" datetime,
+  "imported_at" datetime,
+  "last_synced_at" datetime,
+  "payload" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "aruba_tx_file_uq" on "aruba_transmissions"(
+  "tenant_id",
+  "direction",
+  "filename"
+);
+CREATE INDEX "aruba_tx_status_idx" on "aruba_transmissions"(
+  "tenant_id",
+  "direction",
+  "status"
+);
+CREATE INDEX "aruba_tx_sdi_idx" on "aruba_transmissions"(
+  "tenant_id",
+  "sdi_id"
+);
+CREATE INDEX "aruba_tx_invoice_idx" on "aruba_transmissions"(
+  "tenant_id",
+  "invoice_id"
+);
+CREATE TABLE "aruba_notifications"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "aruba_transmission_id" varchar,
+  "direction" varchar not null,
+  "notify_type" varchar not null,
+  "filename" varchar not null,
+  "invoice_filename" varchar,
+  "sdi_id" varchar,
+  "result" varchar,
+  "outcome_code" varchar,
+  "notified_at" datetime,
+  "xml_content" text,
+  "payload" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("aruba_transmission_id") references "aruba_transmissions"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "aruba_nt_file_uq" on "aruba_notifications"(
+  "tenant_id",
+  "direction",
+  "filename"
+);
+CREATE INDEX "aruba_nt_tx_idx" on "aruba_notifications"(
+  "tenant_id",
+  "aruba_transmission_id"
+);
+CREATE TABLE "aruba_financial_communications"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "comunication_type" varchar not null,
+  "request_id" varchar,
+  "file_name" varchar,
+  "file_id" varchar,
+  "status" varchar not null default 'pending',
+  "result" varchar,
+  "notify_result" varchar,
+  "elaborated_result" varchar,
+  "receipt_at" datetime,
+  "pdd_available" tinyint(1) not null default '0',
+  "pdd_path" varchar,
+  "error" varchar,
+  "source_path" varchar,
+  "submitted_at" datetime,
+  "last_checked_at" datetime,
+  "payload" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "aruba_fc_req_uq" on "aruba_financial_communications"(
+  "tenant_id",
+  "request_id"
+);
+CREATE INDEX "aruba_fc_status_idx" on "aruba_financial_communications"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "aruba_esiti_committente"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "aruba_transmission_id" varchar,
+  "filename" varchar not null,
+  "sdi_id" varchar not null,
+  "esito" varchar not null,
+  "numero" varchar,
+  "anno" integer,
+  "posizione" integer,
+  "descrizione" varchar,
+  "message_id" varchar,
+  "esito_filename" varchar,
+  "status" varchar not null default 'submitted',
+  "error_code" varchar,
+  "error_description" varchar,
+  "submitted_at" datetime,
+  "last_checked_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("aruba_transmission_id") references "aruba_transmissions"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "aruba_ec_file_idx" on "aruba_esiti_committente"(
+  "tenant_id",
+  "filename"
+);
+CREATE INDEX "aruba_ec_status_idx" on "aruba_esiti_committente"(
+  "tenant_id",
+  "status"
+);
+CREATE TABLE "aruba_downloads"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "direction" varchar not null,
+  "invoice_ids" text not null,
+  "types" text not null,
+  "job_id" varchar,
+  "status" varchar not null default 'requested',
+  "storage_path" varchar,
+  "error" varchar,
+  "requested_at" datetime,
+  "completed_at" datetime,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "aruba_dl_status_idx" on "aruba_downloads"("tenant_id", "status");
+CREATE TABLE "aruba_webhook_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "endpoint" varchar not null,
+  "idempotency_key" varchar not null,
+  "aruba_username" varchar,
+  "headers" text,
+  "payload" text,
+  "source_ip" varchar,
+  "signature_valid" tinyint(1) not null default '0',
+  "state" varchar not null default 'received',
+  "error" text,
+  "processed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "aruba_wh_idem_uq" on "aruba_webhook_logs"(
+  "endpoint",
+  "idempotency_key"
+);
+CREATE INDEX "aruba_wh_state_idx" on "aruba_webhook_logs"(
+  "tenant_id",
+  "state"
+);
+
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -87716,3 +88067,4 @@ INSERT INTO migrations VALUES(647,'2028_12_05_000200_create_customs_origin_certi
 INSERT INTO migrations VALUES(648,'2028_12_05_000200_create_inventory_period_closing_and_auto_reservation_tables',2);
 INSERT INTO migrations VALUES(649,'2028_01_26_000100_create_fiscal_printers_mod086_tables',2);
 INSERT INTO migrations VALUES(650,'2028_01_26_000100_create_openapi_invoice_integration_tables',2);
+INSERT INTO migrations VALUES(651,'2028_01_26_000100_create_aruba_einvoicing_tables',3);
