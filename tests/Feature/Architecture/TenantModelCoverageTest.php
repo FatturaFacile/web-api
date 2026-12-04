@@ -38,6 +38,7 @@ function unscopedModelsWithTenantColumn(): array
         'Modules\Platform\Models\NotificationDigestItem' => 'Per-user omnichannel notification data, addressed to a central user account and read by user id.',
         'Modules\Platform\Models\NotificationPreference' => 'Per-user notification channel preferences, addressed to a central user account and read by user id.',
         'Modules\Platform\Models\NotificationSetting' => 'Per-user omnichannel notification data, addressed to a central user account and read by user id.',
+        'Modules\Platform\Localization\Customizer\Infrastructure\Eloquent\VerticalTerminologyPreset' => 'Global catalog of vertical terminology presets, shared by every tenant; read by explicit queries.',
         'App\Models\CustomsTaricCode' => 'Global catalog of HS / CN / TARIC codes, shared by every tenant.',
         'App\Models\FreeTradeAgreement' => 'Global catalog of free trade agreements, shared by every tenant.',
         'App\Models\PasswordResetToken' => 'Central authentication data, keyed by e-mail.',

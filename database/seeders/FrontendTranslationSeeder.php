@@ -51,6 +51,7 @@ use Database\Seeders\Translations\ExpenseManagementFrontendTranslations;
 use Database\Seeders\Translations\EyewearFrontendTranslations;
 use Database\Seeders\Translations\FiduciaryPortalFrontendTranslations;
 use Database\Seeders\Translations\FieldServiceManagementFrontendTranslations;
+use Database\Seeders\Translations\FiscalProtectionRules;
 use Database\Seeders\Translations\FixedAssetsFrontendTranslations;
 use Database\Seeders\Translations\ForeignVatRefundFrontendTranslations;
 use Database\Seeders\Translations\FranchiseNetworkFrontendTranslations;
@@ -64,6 +65,7 @@ use Database\Seeders\Translations\GreenCareFrontendTranslations;
 use Database\Seeders\Translations\HelpdeskSlaFrontendTranslations;
 use Database\Seeders\Translations\HrAtsFrontendTranslations;
 use Database\Seeders\Translations\HseFrontendTranslations;
+use Database\Seeders\Translations\I18nCustomizerFrontendTranslations;
 use Database\Seeders\Translations\IdentityFrontendTranslations;
 use Database\Seeders\Translations\IndustrialLaundryFrontendTranslations;
 use Database\Seeders\Translations\IntercompanyFrontendTranslations;
@@ -300,7 +302,8 @@ class FrontendTranslationSeeder extends Seeder
             + TimeTravelFrontendTranslations::all($locale)
             + LocalizationFrontendTranslations::all($locale)
             + LocalizationStatutoryTranslations::all($locale)
-            + LotSerialTraceabilityFrontendTranslations::all($locale);
+            + LotSerialTraceabilityFrontendTranslations::all($locale)
+            + I18nCustomizerFrontendTranslations::all($locale);
     }
 
     /**
@@ -347,6 +350,9 @@ class FrontendTranslationSeeder extends Seeder
                 }
             }
         });
+
+        // The rows above were replaced: the fiscal protection of the statutory texts is stamped on them again (i18n customizer)
+        FiscalProtectionRules::apply();
 
         foreach (array_keys($locales) as $locale) {
             Cache::forget("translations_global_{$locale}");
