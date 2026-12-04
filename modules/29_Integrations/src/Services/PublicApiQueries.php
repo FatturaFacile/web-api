@@ -113,7 +113,7 @@ final class PublicApiQueries
     {
         $today = now()->startOfDay();
         $query = F24Delegation::query()
-            ->where('status', '!=', F24Delegation::PAID)
+            ->whereNotIn('status', [F24Delegation::PAID, F24Delegation::SETTLED])
             ->whereDate('payment_date', '<=', $today->copy()->addDays($daysAhead))
             ->orderBy('payment_date');
 

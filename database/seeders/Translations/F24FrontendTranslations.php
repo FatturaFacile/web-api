@@ -47,6 +47,9 @@ final class F24FrontendTranslations
             'F24.STATUS.validated' => ['Validata', 'Validated', 'Validiert', 'Validée'],
             'F24.STATUS.generated' => ['File generato', 'File generated', 'Datei erzeugt', 'Fichier généré'],
             'F24.STATUS.paid' => ['Pagata', 'Paid', 'Bezahlt', 'Payée'],
+            'F24.STATUS.submitted' => ['Trasmessa', 'Submitted', 'Übermittelt', 'Transmise'],
+            'F24.STATUS.settled' => ['Regolata', 'Settled', 'Beglichen', 'Réglée'],
+            'F24.STATUS.rejected' => ['Scartata', 'Rejected', 'Abgelehnt', 'Rejetée'],
 
             'F24.VALIDATE' => ['Valida', 'Validate', 'Validieren', 'Valider'],
             'F24.GENERATE' => ['Genera il file', 'Generate file', 'Datei erzeugen', 'Générer le fichier'],

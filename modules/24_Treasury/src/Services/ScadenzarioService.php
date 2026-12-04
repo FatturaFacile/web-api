@@ -99,7 +99,7 @@ final readonly class ScadenzarioService
     {
         $delegations = F24Delegation::query()
             ->whereBetween('payment_date', [$from->toDateString(), $to->toDateString()])
-            ->where('status', '!=', F24Delegation::PAID)
+            ->whereNotIn('status', [F24Delegation::PAID, F24Delegation::SETTLED])
             ->get();
         $entries = $delegations->map(static fn (F24Delegation $d): array => [
             'source' => 'f24_delegation', 'id' => (string) $d->id, 'direction' => 'out', 'due_date' => $d->payment_date->toDateString(),
