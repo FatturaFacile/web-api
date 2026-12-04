@@ -210,6 +210,7 @@ use Database\Seeders\Translations\SupplierCatalogFrontendTranslations;
 use Database\Seeders\Translations\SupplierOrderCollaborationFrontendTranslations;
 use Database\Seeders\Translations\SupplierPortalSelfServiceFrontendTranslations;
 use Database\Seeders\Translations\SupplierQualificationFrontendTranslations;
+use Database\Seeders\Translations\SupplierMasterFrontendTranslations;
 use Database\Seeders\Translations\SupplierRebatesFrontendTranslations;
 use Database\Seeders\Translations\SurgeryClinicCatalogTranslations;
 use Database\Seeders\Translations\SurgeryClinicUiFrontendTranslations;
@@ -393,6 +394,7 @@ class FrontendTranslationSeeder extends Seeder
             + DmsDossierFrontendTranslations::all($locale)
             + ElectronicSignatureNotificationTranslations::all($locale)
             + SrmFrontendTranslations::all($locale)
+            + SupplierMasterFrontendTranslations::all($locale)
             + TreasuryBankingFrontendTranslations::all($locale)
             + TreasuryF24CbiSddFrontendTranslations::all($locale)
             + TreasuryIsoReconciliationFrontendTranslations::all($locale)

@@ -263,6 +263,7 @@ class DatabaseSeeder extends Seeder
             IndustrialCostDriverSeeder::class,
             ClmClauseTemplateSeeder::class,
             PagoPaEbillHubDemoSeeder::class,
+            SupplierMasterReferenceSeeder::class,
         ]);
     }
 }

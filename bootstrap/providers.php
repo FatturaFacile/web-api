@@ -178,6 +178,7 @@ use Modules\StrategicFinancialPlanning\Providers\StrategicFinancialPlanningServi
 use Modules\Subcontracting\Providers\SubcontractingServiceProvider;
 use Modules\SubscriptionBilling\Providers\SubscriptionBillingServiceProvider;
 use Modules\SupplierCatalog\Providers\SupplierCatalogServiceProvider;
+use Modules\SupplierMaster\Providers\SupplierMasterServiceProvider;
 use Modules\SupplierPortal\Providers\SupplierPortalServiceProvider;
 use Modules\Sustainability\Providers\SustainabilityServiceProvider;
 use Modules\SwissEbill\Providers\SwissEbillServiceProvider;
@@ -389,6 +390,7 @@ return [
     BulkOperationsServiceProvider::class,
     AiOrchestratorServiceProvider::class,
     MasterDataManagementServiceProvider::class,
+    SupplierMasterServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

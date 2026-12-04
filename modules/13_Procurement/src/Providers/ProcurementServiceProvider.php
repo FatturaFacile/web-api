@@ -42,6 +42,7 @@ use Modules\Procurement\Contracts\PurchaseBudgetCommitmentInterface;
 use Modules\Procurement\Contracts\PurchaseSuggestionHandOffInterface;
 use Modules\Procurement\Contracts\SpendControlInterface;
 use Modules\Procurement\Contracts\SupplierComplianceGateInterface;
+use Modules\Procurement\Contracts\SupplierEligibilityGuardInterface;
 use Modules\Procurement\Contracts\SupplierEvaluationServiceInterface;
 use Modules\Procurement\Contracts\ThreeWayMatchingServiceInterface;
 use Modules\Procurement\Events\GoodsReceivedEvent;
@@ -90,6 +91,7 @@ use Modules\Procurement\Policies\SupplierPolicy;
 use Modules\Procurement\Services\InventoryReceivingBridgeService;
 use Modules\Procurement\Services\NullSpendControl;
 use Modules\Procurement\Services\NullSupplierComplianceGate;
+use Modules\Procurement\Services\NullSupplierEligibilityGuard;
 use Modules\Procurement\Services\PassiveInvoiceApprovalService;
 use Modules\Procurement\Services\ProcurementAuditLedgerService;
 use Modules\Procurement\Services\ProcurementService;
@@ -123,6 +125,8 @@ final class ProcurementServiceProvider extends ServiceProvider
 
         // The supplier portal module binds the real compliance gate (blocking documents of the supplier dossier).
         $this->app->bindIf(SupplierComplianceGateInterface::class, NullSupplierComplianceGate::class);
+        // The supplier master module (Mod 043) binds the real eligibility guard; without it every supplier is eligible.
+        $this->app->bindIf(SupplierEligibilityGuardInterface::class, NullSupplierEligibilityGuard::class);
 
         $this->app->singleton(PurchaseBudgetCommitmentInterface::class, PurchaseBudgetCommitmentService::class);
         $this->app->singleton(PurchaseBudgetCommitmentService::class);

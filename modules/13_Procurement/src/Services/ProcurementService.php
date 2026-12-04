@@ -21,6 +21,7 @@ use Modules\Procurement\Contracts\InventoryReceivingBridgeInterface;
 use Modules\Procurement\Contracts\ProcurementServiceInterface;
 use Modules\Procurement\Contracts\PurchaseBudgetCommitmentInterface;
 use Modules\Procurement\Contracts\SpendControlInterface;
+use Modules\Procurement\Contracts\SupplierEligibilityGuardInterface;
 use Modules\Procurement\DTOs\CreatePurchaseOrderDTO;
 use Modules\Procurement\DTOs\CreatePurchaseRequisitionDTO;
 use Modules\Procurement\DTOs\CreateSupplierDTO;
@@ -341,6 +342,7 @@ final class ProcurementService implements ProcurementServiceInterface
             $totals = $this->writeOrderLines($order, $supplier, $contract, $dto->lines);
 
             $this->spendControl()->check($order->refresh(), SpendControlInterface::StageCreate);
+            app(SupplierEligibilityGuardInterface::class)->check($order, SupplierEligibilityGuardInterface::StageCreate);
 
             $this->auditLedger->record(action: 'PURCHASE_ORDER_CREATED', model: $order, payloadBefore: null, payloadAfter: ['po_number' => $number, 'total' => $totals['gross']]);
 

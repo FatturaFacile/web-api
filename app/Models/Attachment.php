@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Modules\Cmms\Models\CmmsAsset;
 use Modules\Cmms\Models\CmmsWorkOrder;
+use Modules\Procurement\Models\SupplierDocument;
+use Modules\SupplierMaster\Models\Onboarding;
 
 class Attachment extends Model
 {
@@ -36,6 +38,8 @@ class Attachment extends Model
         'expense' => Expense::class,
         'cmms_asset' => CmmsAsset::class,
         'cmms_work_order' => CmmsWorkOrder::class,
+        'supplier_document' => SupplierDocument::class,
+        'supplier_onboarding' => Onboarding::class,
     ];
 
     /**
