@@ -62,6 +62,13 @@ final class WebhookEndpointController extends Controller
                 'algorithm' => 'HMAC-SHA256, key = the signing secret of the endpoint, hex encoded',
                 'tolerance_seconds' => config('webhooks.signature_tolerance_seconds'),
                 'other_headers' => ['X-FF-Webhook-Id' => 'idempotency key of the delivery', 'X-FF-Webhook-Event' => 'event type', 'X-FF-Webhook-Version' => 'payload version'],
+                'plain_signature' => [
+                    'header' => 'X-Webhook-Signature',
+                    'format' => 'sha256=<hex hmac-sha256>[,sha256=<hex>]',
+                    'signed_string' => '<raw request body>',
+                    'algorithm' => 'HMAC-SHA256, key = the signing secret of the endpoint, hex encoded',
+                    'other_headers' => ['X-Webhook-Event' => 'event type', 'X-Webhook-Delivery-Id' => 'id of the delivery in the delivery log', 'X-Webhook-Timestamp' => 'unix timestamp of the attempt (not covered by this signature)'],
+                ],
             ],
             'events' => $events,
         ], 'Webhook events retrieved');
