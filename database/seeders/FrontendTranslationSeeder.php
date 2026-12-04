@@ -93,6 +93,7 @@ use Database\Seeders\Translations\MobileFrontendTranslations;
 use Database\Seeders\Translations\MrpPlanningFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
+use Database\Seeders\Translations\NumberingSeriesFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
 use Database\Seeders\Translations\NutritionUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
@@ -242,6 +243,7 @@ class FrontendTranslationSeeder extends Seeder
             + McpServerFrontendTranslations::all($locale)
             + DeveloperPortalFrontendTranslations::all($locale)
             + WebhooksUiFrontendTranslations::all($locale)
+            + NumberingSeriesFrontendTranslations::all($locale)
             + AdventureParksFrontendTranslations::all($locale)
             + DairyCheeseFrontendTranslations::all($locale)
             + BeekeepingFrontendTranslations::all($locale)
