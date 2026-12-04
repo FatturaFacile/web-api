@@ -100,6 +100,7 @@ return [
         'packaging_compliance' => env('FEATURE_MODULE_PACKAGING_COMPLIANCE'),
         'consignment_stock' => env('FEATURE_MODULE_CONSIGNMENT_STOCK'),
         'rti' => env('FEATURE_MODULE_RTI'),
+        'workshop_tire_shop' => env('FEATURE_MODULE_WORKSHOP_TIRE_SHOP'),
         'cmms' => env('FEATURE_MODULE_CMMS'),
         'quality_maintenance' => env('FEATURE_MODULE_QUALITY_MAINTENANCE'),
         'multi_branch' => env('FEATURE_MODULE_MULTI_BRANCH'),

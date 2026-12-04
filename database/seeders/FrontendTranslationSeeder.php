@@ -255,6 +255,8 @@ use Database\Seeders\Translations\WmsLogisticsUiFrontendTranslations;
 use Database\Seeders\Translations\WmsScanningUiFrontendTranslations;
 use Database\Seeders\Translations\WmsVlmFrontendTranslations;
 use Database\Seeders\Translations\WorkflowApprovalFrontendTranslations;
+use Database\Seeders\Translations\WorkshopTireShopCatalogTranslations;
+use Database\Seeders\Translations\WorkshopTireShopUiFrontendTranslations;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -536,7 +538,9 @@ class FrontendTranslationSeeder extends Seeder
             + FleetFiscalFrontendTranslations::all($locale)
             + WmsVlmFrontendTranslations::all($locale)
             + CustomsOriginCertificatesFrontendTranslations::all($locale)
-            + I18nCustomizerFrontendTranslations::all($locale);
+            + I18nCustomizerFrontendTranslations::all($locale)
+            + WorkshopTireShopCatalogTranslations::all($locale)
+            + WorkshopTireShopUiFrontendTranslations::all($locale);
     }
 
     /**
