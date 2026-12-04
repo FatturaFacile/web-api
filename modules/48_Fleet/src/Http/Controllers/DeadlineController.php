@@ -12,6 +12,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Modules\Fleet\Http\Controllers\Concerns\InteractsWithFleet;
+use Modules\Fleet\Http\Requests\CompleteDeadlineRequest;
 use Modules\Fleet\Http\Requests\DeadlineRequest;
 use Modules\Fleet\Http\Requests\RenewDeadlineRequest;
 use Modules\Fleet\Http\Resources\DeadlineResource;
@@ -114,6 +115,21 @@ final class DeadlineController extends Controller
         $this->authorize('update', $deadline);
 
         return (new DeadlineResource($this->deadlines->renew($deadline, $request->validated())->load('vehicle:id,license_plate')))->response()->setStatusCode(Response::HTTP_OK);
+    }
+
+    #[OA\Post(path: '/api/v1/fleet/deadlines/{id}/complete', operationId: 'completeFleetDeadline', description: 'Close an open deadline as completed without opening a successor (the vehicle left the fleet or the contract ended).', summary: 'Complete a compliance deadline', security: [['bearerAuth' => [], 'tenantHeader' => []]], requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(properties: [new OA\Property(property: 'notes', type: 'string', nullable: true)])), tags: ['Fleet'], parameters: [new OA\Parameter(ref: '#/components/parameters/FleetId')], responses: [
+        new OA\Response(response: 200, description: 'Deadline completed', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/FleetDeadline')])),
+        new OA\Response(ref: '#/components/responses/FleetUnauthenticated', response: 401),
+        new OA\Response(ref: '#/components/responses/FleetForbidden', response: 403),
+        new OA\Response(ref: '#/components/responses/FleetNotFound', response: 404),
+        new OA\Response(ref: '#/components/responses/FleetUnprocessable', response: 422),
+    ])]
+    public function complete(CompleteDeadlineRequest $request, string $id): DeadlineResource
+    {
+        $deadline = FleetDeadline::query()->findOrFail($id);
+        $this->authorize('update', $deadline);
+
+        return new DeadlineResource($this->deadlines->complete($deadline, $request->validated())->load('vehicle:id,license_plate'));
     }
 
     #[OA\Delete(path: '/api/v1/fleet/deadlines/{id}', operationId: 'deleteFleetDeadline', description: 'Delete a compliance deadline (soft delete).', summary: 'Delete a compliance deadline', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Fleet'], parameters: [new OA\Parameter(ref: '#/components/parameters/FleetId')], responses: [

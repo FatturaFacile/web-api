@@ -207,6 +207,8 @@ final class PersonalDataRegistry
             'hr_employee_documents' => $link('employee', 'employee_id', $employment, $hr),
             'fleet_fuel_entries' => $link('employee', 'employee_id', $operational, 'Fuel and charging entry of a company vehicle: no personal data beyond the link to the driver.'),
             'fleet_incidents' => $link('employee', 'employee_id', $employment, 'Fine, accident or damage attributed to the driver: kept while the employer may need it for the recovery of the amount, to be confirmed.'),
+            'fleet_pool_bookings' => $link('employee', 'employee_id', $operational, 'Booking of a pool vehicle by an employee: no personal data beyond the link to the driver.'),
+            'fleet_fringe_benefit_results' => $link('employee', 'employee_id', $fiscal, 'Fringe benefit of a company vehicle handed to payroll: payroll voucher.'),
             'hr_attendance_records' => $link('employee', 'employee_id', $employment, 'Working time record: 5 years (ArG art. 46, ArGV 1 art. 73), to be confirmed.'),
             'payroll_salary_certificates' => $link('employee', 'employee_id', $fiscal, 'Salary certificate: payroll voucher, 10 years (CO art. 958f), to be confirmed.'),
             'payroll_inputs' => $link('employee', 'employee_id', $fiscal, 'Payroll input: payroll voucher.'),

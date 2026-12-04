@@ -52,6 +52,7 @@ use Database\Seeders\Translations\EyewearFrontendTranslations;
 use Database\Seeders\Translations\FiduciaryPortalFrontendTranslations;
 use Database\Seeders\Translations\FieldServiceManagementFrontendTranslations;
 use Database\Seeders\Translations\FixedAssetsFrontendTranslations;
+use Database\Seeders\Translations\FleetFiscalFrontendTranslations;
 use Database\Seeders\Translations\ForeignVatRefundFrontendTranslations;
 use Database\Seeders\Translations\FranchiseNetworkFrontendTranslations;
 use Database\Seeders\Translations\FrenchFrontendTranslations;
@@ -300,7 +301,8 @@ class FrontendTranslationSeeder extends Seeder
             + TimeTravelFrontendTranslations::all($locale)
             + LocalizationFrontendTranslations::all($locale)
             + LocalizationStatutoryTranslations::all($locale)
-            + LotSerialTraceabilityFrontendTranslations::all($locale);
+            + LotSerialTraceabilityFrontendTranslations::all($locale)
+            + FleetFiscalFrontendTranslations::all($locale);
     }
 
     /**
