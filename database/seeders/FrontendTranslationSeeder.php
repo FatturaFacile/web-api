@@ -96,6 +96,7 @@ use Database\Seeders\Translations\NutritionUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
+use Database\Seeders\Translations\OpenApiInvoiceFrontendTranslations;
 use Database\Seeders\Translations\PassengerTransportFrontendTranslations;
 use Database\Seeders\Translations\PayablesFrontendTranslations;
 use Database\Seeders\Translations\PlmFrontendTranslations;
@@ -280,6 +281,7 @@ class FrontendTranslationSeeder extends Seeder
             + TenderManagementFrontendTranslations::all($locale)
             + EsterometroFrontendTranslations::all($locale)
             + ObservabilityFrontendTranslations::all($locale)
+            + OpenApiInvoiceFrontendTranslations::all($locale)
             + SkiSchoolFrontendTranslations::all($locale)
             + EyewearFrontendTranslations::all($locale)
             + ElectronicsRepairFrontendTranslations::all($locale)

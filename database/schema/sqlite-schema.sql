@@ -64188,6 +64188,245 @@ CREATE INDEX "nutbd_ts_idx" on "nutrition_billing_documents"(
   "transmission_status"
 );
 
+CREATE TABLE "oai_settings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "is_enabled" tinyint(1) not null default '0',
+  "environment" varchar not null default 'sandbox',
+  "api_token" text,
+  "webhook_slug" varchar not null,
+  "webhook_secret" text,
+  "timeout_seconds" integer not null default '30',
+  "auto_sync_invoices" tinyint(1) not null default '1',
+  "enabled_countries" text,
+  "connection_status" varchar not null default 'unknown',
+  "last_connection_tested_at" datetime,
+  "last_connection_latency_ms" integer,
+  "last_connection_message" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "oai_settings_tenant_id_unique" on "oai_settings"("tenant_id");
+CREATE UNIQUE INDEX "oai_settings_webhook_slug_unique" on "oai_settings"("webhook_slug");
+CREATE TABLE "oai_company_configurations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "country" varchar not null,
+  "fiscal_id" varchar not null,
+  "remote_id" varchar,
+  "vat_id" varchar,
+  "name" varchar not null,
+  "email" varchar not null,
+  "active" tinyint(1) not null default '1',
+  "flags" text,
+  "address" text,
+  "stores" text,
+  "api_configurations" text,
+  "receipts_tax_code" varchar,
+  "annuaire" text,
+  "webhooks_registered_at" datetime,
+  "last_synced_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "oai_company_configurations_tenant_id_country_fiscal_id_unique" on "oai_company_configurations"("tenant_id", "country", "fiscal_id");
+CREATE INDEX "oai_company_configurations_tenant_id_country_index" on "oai_company_configurations"("tenant_id", "country");
+CREATE TABLE "oai_invoices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "country" varchar not null,
+  "remote_id" varchar,
+  "direction" varchar not null default 'outgoing',
+  "state" varchar not null default 'QUEUED',
+  "external_status" varchar,
+  "fiscal_id" varchar,
+  "document_type" varchar,
+  "document_number" varchar,
+  "issue_date" date,
+  "currency" varchar not null default 'EUR',
+  "total_amount_excluding_tax" numeric,
+  "total_tax_amount" numeric,
+  "total_amount_including_tax" numeric,
+  "transmission_id" varchar,
+  "sender" text,
+  "recipient" text,
+  "details" text,
+  "attachments" text,
+  "request_payload" text,
+  "xml_payload" text,
+  "local_invoice_id" varchar,
+  "simulated" tinyint(1) not null default '0',
+  "attempts" integer not null default '0',
+  "error_code" varchar,
+  "error_message" text,
+  "transmitted_at" datetime,
+  "last_synced_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "oai_invoices_tenant_id_country_remote_id_unique" on "oai_invoices"("tenant_id", "country", "remote_id");
+CREATE INDEX "oai_invoices_tenant_id_country_state_index" on "oai_invoices"("tenant_id", "country", "state");
+CREATE INDEX "oai_invoices_tenant_id_document_number_index" on "oai_invoices"("tenant_id", "document_number");
+CREATE INDEX "oai_invoices_tenant_id_local_invoice_id_index" on "oai_invoices"("tenant_id", "local_invoice_id");
+CREATE TABLE "oai_invoice_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "invoice_id" varchar not null,
+  "source" varchar not null,
+  "state" varchar,
+  "external_status" varchar,
+  "message" text,
+  "payload" text,
+  "occurred_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("invoice_id") references "oai_invoices"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "oai_invoice_events_tenant_id_invoice_id_occurred_at_index" on "oai_invoice_events"("tenant_id", "invoice_id", "occurred_at");
+CREATE TABLE "oai_receipts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "kind" varchar not null,
+  "remote_id" varchar,
+  "fiscal_id" varchar,
+  "type" varchar not null default 'sale',
+  "status" varchar not null default 'new',
+  "document_number" varchar,
+  "document_date" datetime,
+  "total_amount" numeric,
+  "parent_receipt_id" varchar,
+  "store_id" varchar,
+  "cr_id" varchar,
+  "cashier_id" varchar,
+  "is_voidable" tinyint(1) not null default '0',
+  "is_returnable" tinyint(1) not null default '0',
+  "items" text,
+  "request_payload" text,
+  "payload" text,
+  "error_code" varchar,
+  "error_message" text,
+  "queued_window_notice_at" datetime,
+  "last_synced_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "oai_receipts_tenant_id_kind_remote_id_unique" on "oai_receipts"("tenant_id", "kind", "remote_id");
+CREATE INDEX "oai_receipts_tenant_id_kind_status_index" on "oai_receipts"("tenant_id", "kind", "status");
+CREATE INDEX "oai_receipts_tenant_id_parent_receipt_id_index" on "oai_receipts"("tenant_id", "parent_receipt_id");
+CREATE TABLE "oai_cashiers"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "remote_id" varchar not null,
+  "fiscal_id" varchar,
+  "name" varchar not null,
+  "email" varchar not null,
+  "status" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "oai_cashiers_tenant_id_remote_id_unique" on "oai_cashiers"("tenant_id", "remote_id");
+CREATE TABLE "oai_store_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "remote_id" varchar,
+  "fiscal_id" varchar,
+  "store_id" varchar not null,
+  "pem_serial" varchar,
+  "action" varchar not null,
+  "request_data" text,
+  "response" text,
+  "occurred_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "oai_store_events_tenant_id_store_id_occurred_at_index" on "oai_store_events"("tenant_id", "store_id", "occurred_at");
+CREATE UNIQUE INDEX "oai_store_events_tenant_id_remote_id_unique" on "oai_store_events"("tenant_id", "remote_id");
+CREATE TABLE "oai_ereports"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "kind" varchar not null,
+  "remote_id" varchar,
+  "fiscal_id" varchar,
+  "type_code" varchar,
+  "document_id" varchar,
+  "state" varchar,
+  "request_payload" text,
+  "payload" text,
+  "error_code" varchar,
+  "error_message" text,
+  "last_synced_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "oai_ereports_tenant_id_kind_remote_id_unique" on "oai_ereports"("tenant_id", "kind", "remote_id");
+CREATE INDEX "oai_ereports_tenant_id_kind_state_index" on "oai_ereports"("tenant_id", "kind", "state");
+CREATE TABLE "oai_webhook_events"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "dedup_key" varchar not null,
+  "event" varchar not null,
+  "resource" varchar,
+  "remote_id" varchar,
+  "status" varchar not null default 'received',
+  "attempts" integer not null default '0',
+  "payload" text,
+  "error_message" text,
+  "received_at" datetime not null,
+  "processed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "oai_webhook_events_tenant_id_dedup_key_unique" on "oai_webhook_events"("tenant_id", "dedup_key");
+CREATE INDEX "oai_webhook_events_tenant_id_status_index" on "oai_webhook_events"("tenant_id", "status");
+CREATE INDEX "oai_webhook_events_tenant_id_event_index" on "oai_webhook_events"("tenant_id", "event");
+CREATE TABLE "oai_api_logs"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "method" varchar not null,
+  "path" varchar not null,
+  "environment" varchar not null,
+  "status_code" integer,
+  "success" tinyint(1) not null default '0',
+  "attempts" integer not null default '1',
+  "duration_ms" integer not null default '0',
+  "request_summary" text,
+  "response_summary" text,
+  "error_message" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "oai_api_logs_tenant_id_created_at_index" on "oai_api_logs"("tenant_id", "created_at");
+CREATE INDEX "oai_api_logs_tenant_id_success_index" on "oai_api_logs"("tenant_id", "success");
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -64708,3 +64947,4 @@ INSERT INTO migrations VALUES(517,'2028_01_21_000100_create_wms_wave_picking_mod
 INSERT INTO migrations VALUES(518,'2028_01_21_000100_enhance_lot_serial_traceability_mod053_tables',2);
 INSERT INTO migrations VALUES(519,'2028_01_25_000100_create_wms_enterprise_load_units_and_dispatch_tables',3);
 INSERT INTO migrations VALUES(520,'2028_01_22_000100_create_nutrition_practice_mod270_tables',3);
+INSERT INTO migrations VALUES(521,'2028_01_26_000100_create_openapi_invoice_integration_tables',3);

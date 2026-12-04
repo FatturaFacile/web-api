@@ -76,4 +76,10 @@ return [
         'timeout' => (int) env('ZEFIX_TIMEOUT', 8),
     ],
 
+    // OpenAPI.com Invoice: the bearer token is stored per company; these are the system defaults (see config/openapi_invoice.php).
+    'openapi_invoice' => [
+        'environment' => env('OPENAPI_INVOICE_ENVIRONMENT', 'sandbox'),
+        'base_url' => env('OPENAPI_INVOICE_BASE_URL', 'https://invoice.openapi.com'),
+        'sandbox_base_url' => env('OPENAPI_INVOICE_SANDBOX_BASE_URL', 'https://test.invoice.openapi.com'),
+    ],
 ];

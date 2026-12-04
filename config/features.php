@@ -67,6 +67,7 @@ return [
         'passenger_transport' => env('FEATURE_MODULE_PASSENGER_TRANSPORT'),
         'customer_satisfaction' => env('FEATURE_MODULE_CUSTOMER_SATISFACTION'),
         'swiss_ebill' => env('FEATURE_MODULE_SWISS_EBILL'),
+        'openapi_invoice' => env('FEATURE_MODULE_OPENAPI_INVOICE'),
         'foreign_vat_refund' => env('FEATURE_MODULE_FOREIGN_VAT_REFUND'),
         'bonded_warehouses' => env('FEATURE_MODULE_BONDED_WAREHOUSES'),
         'olive_mill' => env('FEATURE_MODULE_OLIVE_MILL'),
