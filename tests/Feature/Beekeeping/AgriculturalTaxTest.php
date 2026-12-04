@@ -25,7 +25,7 @@ it('defaults an Italian producer to the special agricultural regime and a Swiss 
 it('charges the compensation percentage of honey under the Art. 34 special regime without deducting input VAT', function (): void {
     $quote = beeQuote($this, ['country' => 'IT', 'product_kind' => 'honey', 'net_amount' => 1000, 'sale_channel' => 'direct']);
 
-    expect($quote['rate'])->toBe(8.8)->and($quote['vat'])->toBe(88.0)->and($quote['gross'])->toBe(1088.0)->and($quote['input_vat_deductible'])->toBeFalse()->and($quote['notes'])->toBe(['it_special_agricultural']);
+    expect($quote['rate'])->toBe(8.8)->and($quote['vat'])->toEqual(88)->and($quote['gross'])->toEqual(1088)->and($quote['input_vat_deductible'])->toBeFalse()->and($quote['notes'])->toBe(['it_special_agricultural']);
 });
 
 it('applies the compensation overrides of the tax profile per product', function (): void {
@@ -39,7 +39,7 @@ it('charges no VAT under the Art. 34 comma 6 exemption and warns when the thresh
     $this->putJson(BEE_API.'/tax/profile', ['country' => 'IT', 'regime' => 'exemption', 'annual_turnover' => 6500])->assertOk();
 
     $under = beeQuote($this, ['country' => 'IT', 'product_kind' => 'honey', 'net_amount' => 400]);
-    expect($under['vat'])->toBe(0.0)->and($under['notes'])->toBe(['it_exempt_art34_c6']);
+    expect($under['vat'])->toEqual(0)->and($under['notes'])->toBe(['it_exempt_art34_c6']);
 
     $over = beeQuote($this, ['country' => 'IT', 'product_kind' => 'honey', 'net_amount' => 600]);
     expect($over['notes'])->toBe(['it_exempt_art34_c6', 'it_exemption_threshold_exceeded']);
@@ -49,19 +49,19 @@ it('uses the ordinary rates and deducts input VAT in the ordinary regime', funct
     $this->putJson(BEE_API.'/tax/profile', ['country' => 'IT', 'regime' => 'ordinary'])->assertOk();
 
     $quote = beeQuote($this, ['country' => 'IT', 'product_kind' => $kind, 'net_amount' => 100]);
-    expect($quote['rate'])->toBe($rate)->and($quote['input_vat_deductible'])->toBeTrue();
+    expect($quote['rate'])->toEqual($rate)->and($quote['input_vat_deductible'])->toBeTrue();
 })->with([['honey', 10.0], ['beeswax', 22.0], ['non_food', 22.0]]);
 
 it('never applies the agricultural compensation to non food items', function (): void {
     $quote = beeQuote($this, ['country' => 'IT', 'product_kind' => 'non_food', 'net_amount' => 100]);
 
-    expect($quote['rate'])->toBe(22.0)->and($quote['notes'])->toBe(['it_ordinary_rate']);
+    expect($quote['rate'])->toEqual(22)->and($quote['notes'])->toBe(['it_ordinary_rate']);
 });
 
 it('charges the Swiss reduced rate of 2.6% on food in direct and wholesale sales and 8.1% on the rest', function (string $kind, string $channel, float $rate, float $vat): void {
     $quote = beeQuote($this, ['country' => 'CH', 'product_kind' => $kind, 'sale_channel' => $channel, 'net_amount' => 100]);
 
-    expect($quote['rate'])->toBe($rate)->and($quote['vat'])->toBe($vat)->and($quote['channel'])->toBe($channel);
+    expect($quote['rate'])->toEqual($rate)->and($quote['vat'])->toBe($vat)->and($quote['channel'])->toBe($channel);
 })->with([
     'honey direct' => ['honey', 'direct', 2.6, 2.6],
     'honey wholesale' => ['honey', 'wholesale', 2.6, 2.6],

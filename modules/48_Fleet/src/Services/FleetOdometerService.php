@@ -6,7 +6,9 @@ namespace Modules\Fleet\Services;
 
 use Carbon\CarbonInterface;
 use Illuminate\Validation\ValidationException;
+use Modules\Fleet\Models\FleetExpenseLog;
 use Modules\Fleet\Models\FleetFuelEntry;
+use Modules\Fleet\Models\FleetPoolBooking;
 use Modules\Fleet\Models\FleetServiceRecord;
 use Modules\Fleet\Models\FleetVehicle;
 use Modules\Fleet\Models\FleetVehicleAssignment;
@@ -74,6 +76,26 @@ final class FleetOdometerService
         foreach (FleetFuelEntry::query()->where('vehicle_id', $vehicle->id)->get(['id', 'entry_date', 'odometer_km']) as $entry) {
             if (! $skip(FleetFuelEntry::class, $entry->id)) {
                 $readings[] = ['date' => $entry->entry_date, 'km' => $entry->odometer_km];
+            }
+        }
+
+        foreach (FleetExpenseLog::query()->where('vehicle_id', $vehicle->id)->whereNotNull('odometer_km')->get(['id', 'transaction_date', 'odometer_km']) as $expense) {
+            if (! $skip(FleetExpenseLog::class, $expense->id)) {
+                $readings[] = ['date' => $expense->transaction_date, 'km' => (int) $expense->odometer_km];
+            }
+        }
+
+        foreach (FleetPoolBooking::query()->where('vehicle_id', $vehicle->id)->where('status', '!=', 'cancelled')->get(['id', 'started_at', 'completed_at', 'start_odometer_km', 'end_odometer_km']) as $booking) {
+            if ($skip(FleetPoolBooking::class, $booking->id)) {
+                continue;
+            }
+
+            if ($booking->start_odometer_km !== null) {
+                $readings[] = ['date' => $booking->started_at?->copy()->startOfDay() ?? now()->startOfDay(), 'km' => $booking->start_odometer_km];
+            }
+
+            if ($booking->end_odometer_km !== null) {
+                $readings[] = ['date' => $booking->completed_at?->copy()->startOfDay() ?? now()->startOfDay(), 'km' => $booking->end_odometer_km];
             }
         }
 

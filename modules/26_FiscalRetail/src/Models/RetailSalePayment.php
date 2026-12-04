@@ -30,7 +30,10 @@ final class RetailSalePayment extends Model
     }
 
     /** Methods accepted at the till; return_credit is the value of goods given back in an exchange. */
-    public const array Methods = ['cash', 'card', 'voucher', 'bank_transfer', 'mobile', 'other'];
+    public const array Methods = ['cash', 'card', 'voucher', 'gift_card', 'store_credit', 'bank_transfer', 'mobile', 'other'];
+
+    /** Prepaid methods: with a code as reference they spend the balance of a gift card. */
+    public const array PrepaidMethods = ['voucher', 'gift_card', 'store_credit'];
 
     public const string ReturnCredit = 'return_credit';
 }

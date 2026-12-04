@@ -70,6 +70,8 @@ Route::prefix('api/v1/cpq-configurator')
 
             Route::get('/instances', [ConfigurationController::class, 'index'])->name('instances.index');
             Route::get('/instances/{id}', [ConfigurationController::class, 'show'])->name('instances.show');
+            Route::get('/instances/{id}/production-orders', [ConfigurationController::class, 'handOffs'])->name('instances.production-orders.index');
+            Route::post('/instances/{id}/production-orders', [ConfigurationController::class, 'handOff'])->name('instances.production-orders.store');
             Route::get('/instances/{id}/proposal', [ConfigurationController::class, 'instanceProposal'])->name('instances.proposal');
             Route::get('/instances/{id}/proposal/pdf', [ConfigurationController::class, 'instanceProposalPdf'])->name('instances.proposal-pdf');
         });

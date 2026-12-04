@@ -8,6 +8,8 @@ use App\Models\Tenant;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Support\Str;
 use Modules\FiscalRetail\Models\CommercialDocument;
+use Modules\FiscalRetail\Models\RetailGiftCard;
+use Modules\FiscalRetail\Services\GiftCardService;
 use Modules\PosTerminal\Models\PosOrder;
 use Tests\Support\PosTerminalScenario;
 
@@ -45,7 +47,7 @@ it('completes a cash sale, gives change, deducts stock and is idempotent', funct
 
 it('settles a split payment with card, gift card and loyalty points', function (): void {
     $customer = $this->posCustomer();
-    LoyaltyCard::create(['contact_id' => $customer->id, 'card_number' => 'GIFT-1', 'type' => 'voucher', 'balance' => '20.00', 'currency' => 'EUR', 'status' => 'active']);
+    app(GiftCardService::class)->issue('gift_card', '20.00', null, null, 'GIFT-1');
     $loyalty = LoyaltyCard::create(['contact_id' => $customer->id, 'card_number' => 'LOY-1', 'type' => 'loyalty', 'balance' => '500', 'currency' => 'EUR', 'status' => 'active']);
 
     $order = $this->postJson('/api/v1/pos-terminal/orders/complete', $this->posOrder($this->session, [$this->posLine($this->widget, '5')], [
@@ -56,13 +58,13 @@ it('settles a split payment with card, gift card and loyalty points', function (
 
     expect($order['total_gross'])->toBe('61.00')
         ->and(collect($order['payments'])->pluck('tender_type')->all())->toBe(['gift_card', 'loyalty_points', 'card_eft']);
-    expect((string) LoyaltyCard::query()->where('card_number', 'GIFT-1')->value('balance'))->toBe('0.00');
+    expect((string) RetailGiftCard::query()->where('code', 'GIFT-1')->value('balance'))->toBe('0.00');
     // Redeemed 500, then earned the points of the 36.00 paid by card.
     expect((float) $loyalty->refresh()->balance)->toBe(36.0);
 });
 
 it('refuses a gift card without enough balance and short payments', function (): void {
-    LoyaltyCard::create(['card_number' => 'GIFT-2', 'type' => 'voucher', 'balance' => '5.00', 'currency' => 'EUR', 'status' => 'active']);
+    app(GiftCardService::class)->issue('voucher', '5.00', null, null, 'GIFT-2');
 
     $this->postJson('/api/v1/pos-terminal/orders/complete', $this->posOrder($this->session, [$this->posLine($this->widget)], [['tender_type' => 'gift_card', 'amount' => '12.20', 'gift_card_code' => 'GIFT-2']]))
         ->assertUnprocessable()->assertJsonPath('code', 'gift_card_balance');

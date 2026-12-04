@@ -15,6 +15,7 @@ use Modules\OliveMillAndGrainMill\Domain\Enums\SianStatus;
 use Modules\OliveMillAndGrainMill\Domain\Exceptions\OliveMillException;
 use Modules\OliveMillAndGrainMill\Domain\Services\SianComplianceService;
 use Modules\OliveMillAndGrainMill\Domain\Services\SianFileBuilder;
+use Modules\OliveMillAndGrainMill\Domain\ValueObjects\SianCuaaIdentifier;
 use Modules\OliveMillAndGrainMill\Events\SianOperationsTransmitted;
 use Modules\OliveMillAndGrainMill\Models\SianMovement;
 
@@ -177,6 +178,8 @@ final class TransmitSianHandler
     {
         $tenant = Tenant::query()->find($this->tenantContext->getTenantId());
 
-        return (string) ($tenant?->vat_number ?: $tenant?->fiscal_code ?: '');
+        $raw = (string) ($tenant?->vat_number ?: $tenant?->fiscal_code ?: '');
+
+        return SianCuaaIdentifier::isValid($raw) ? SianCuaaIdentifier::fromString($raw)->value : $raw;
     }
 }

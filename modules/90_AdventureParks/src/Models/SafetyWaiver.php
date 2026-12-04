@@ -57,7 +57,7 @@ final class SafetyWaiver extends BaseEnterpriseModel
 
     public function completeBriefing(string $instructorId, CarbonInterface $at): void
     {
-        $this->briefing_completed_at = $at;
+        $this->briefing_completed_at = Carbon::instance($at);
         $this->briefing_instructor_id = $instructorId;
     }
 }

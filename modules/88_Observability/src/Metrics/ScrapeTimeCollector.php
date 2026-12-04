@@ -18,7 +18,28 @@ final class ScrapeTimeCollector
     public function collect(): void
     {
         $this->queues();
+        $this->workers();
+        $this->alerts();
         $this->postgres();
+    }
+
+    private function workers(): void
+    {
+        $this->registry->setGauge(MetricCatalog::QUEUE_WORKERS, (float) (new WorkerHeartbeat)->active());
+        $this->registry->setGauge(MetricCatalog::PROCESS_MEMORY, (float) memory_get_peak_usage(true));
+    }
+
+    private function alerts(): void
+    {
+        try {
+            $counts = DB::table('observability_alert_incidents')->whereIn('status', ['open', 'acknowledged'])->selectRaw('severity, COUNT(*) AS total')->groupBy('severity')->pluck('total', 'severity');
+
+            foreach (['info', 'warning', 'critical'] as $severity) {
+                $this->registry->setGauge(MetricCatalog::ALERT_INCIDENTS, (float) ($counts[$severity] ?? 0), ['severity' => $severity]);
+            }
+        } catch (Throwable) {
+            // the alerting tables are optional for a scrape
+        }
     }
 
     private function queues(): void

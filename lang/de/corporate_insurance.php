@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Corporate insurance and claims (Mod 225): API messages and domain error texts. The texts of the client live in the translation seeders.
+ *
+ * @return array<string, array<string, string>>
+ */
+return [
+    'messages' => [
+        'listed' => 'Liste geladen.',
+        'loaded' => 'Daten geladen.',
+        'policy_saved' => 'Police gespeichert.',
+        'policy_deleted' => 'Police gelöscht.',
+        'assets_attached' => 'Güter der Police zugeordnet.',
+        'asset_detached' => 'Gut gelöst.',
+        'schedule_generated' => 'Abgrenzungsplan erzeugt.',
+        'deferrals_posted' => 'Abgrenzungen gebucht.',
+        'extracted' => 'Zertifizierte Daten extrahiert.',
+        'adjustment_saved' => 'Regulierung gespeichert.',
+        'adjustment_deleted' => 'Regulierung gelöscht.',
+        'adjustment_certified' => 'Regulierung zertifiziert.',
+        'adjustment_submitted' => 'Regulierung beim Versicherer eingereicht.',
+        'adjustment_settled' => 'Regulierung fakturiert und beglichen.',
+        'accrual_posted' => 'Abgrenzung gebucht.',
+        'claim_saved' => 'Dossier gespeichert.',
+        'claim_deleted' => 'Dossier gelöscht.',
+        'claim_appraised' => 'Gutachten erfasst.',
+        'claim_approved' => 'Dossier genehmigt und Forderung gebucht.',
+        'claim_rejected' => 'Dossier abgelehnt.',
+        'indemnity_settled' => 'Entschädigungseingang erfasst.',
+        'cost_saved' => 'Kosten erfasst.',
+        'cost_deleted' => 'Kosten gelöscht.',
+        'attachment_saved' => 'Dokument hochgeladen.',
+        'attachment_deleted' => 'Dokument gelöscht.',
+    ],
+    'errors' => [
+        'policy_not_found' => 'Police nicht gefunden.',
+        'policy_closed' => 'Die Police ist abgelaufen oder gekündigt und kann nicht geändert werden.',
+        'policy_period_invalid' => 'Das Ablaufdatum muss nach dem Beginn liegen.',
+        'policy_has_claims' => 'Die Police hat Schäden und kann nicht gelöscht werden.',
+        'policy_has_postings' => 'Die Police hat Buchungen und kann nicht gelöscht werden.',
+        'asset_not_found' => 'Gut nicht gefunden.',
+        'asset_already_covered' => 'Das Gut :asset ist von dieser Police im selben Zeitraum bereits gedeckt.',
+        'cover_not_found' => 'Verknüpfung nicht gefunden.',
+        'schedule_exists' => 'Der Abgrenzungsplan existiert bereits: neu erstellen, solange kein Monat gebucht ist.',
+        'deferral_already_posted' => 'Der Plan hat gebuchte Monate und kann nicht neu erstellt werden.',
+        'premium_missing' => 'Die Police hat keine zu verteilende Prämie.',
+        'fiscal_period' => 'Keine offene Buchungsperiode für das Datum: :detail',
+        'adjustment_not_found' => 'Regulierung nicht gefunden.',
+        'adjustment_exists' => 'Für das Jahr :year besteht bereits eine Regulierung.',
+        'adjustment_not_draft' => 'Die Regulierung ist kein Entwurf mehr.',
+        'adjustment_not_certified' => 'Die Regulierung muss zertifiziert sein.',
+        'adjustment_not_submitted' => 'Die Regulierung muss beim Versicherer eingereicht sein.',
+        'accrual_already_posted' => 'Die Abgrenzung ist bereits gebucht.',
+        'adjustment_without_delta' => 'Es gibt keinen zu buchenden Ausgleich.',
+        'policy_not_adjustable' => 'Die Police ist nicht regulierbar oder Basis und Satz fehlen.',
+        'override_unknown_component' => 'Unbekannte Komponente: :component.',
+        'override_notes_required' => 'Geben Sie den Grund der manuellen Anpassungen an.',
+        'claim_not_found' => 'Dossier nicht gefunden.',
+        'claim_outside_cover' => 'Das Ereignisdatum liegt ausserhalb der Policendauer.',
+        'claim_closed' => 'Das Dossier ist abgeschlossen, abgelehnt oder zu weit fortgeschritten.',
+        'claim_not_deletable' => 'Nur ein offenes Dossier ohne Kosten kann gelöscht werden.',
+        'claim_not_appraised' => 'Das Dossier muss in Begutachtung sein, um genehmigt zu werden.',
+        'appraisal_missing' => 'Das Gutachten des Regulierers fehlt.',
+        'claim_not_approved' => 'Das Dossier muss vor dem Erfassen eines Eingangs genehmigt sein.',
+        'settlement_exceeds_expected' => 'Der Eingang übersteigt die noch ausstehende Entschädigung (:outstanding).',
+        'cost_not_found' => 'Kosten nicht gefunden.',
+        'cost_not_removable' => 'Die Kosten sind gebucht und können nicht entfernt werden.',
+        'attachment_not_found' => 'Dokument nicht gefunden.',
+    ],
+];

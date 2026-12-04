@@ -291,8 +291,8 @@ final readonly class HelpdeskTicketService
                 'assigned_technician_id' => $source->assigned_technician_id,
                 'tags' => $source->tags,
                 'split_from_ticket_id' => $source->id,
-                'response_due_at' => $this->slaService->calculateDueDate(is_string($policyId) ? $policyId : null, (string) $source->priority, 'response'),
-                'resolution_due_at' => $this->slaService->calculateDueDate(is_string($policyId) ? $policyId : null, (string) $source->priority, 'resolution'),
+                'response_due_at' => $this->slaService->calculateDueDate(is_string($policyId) ? $policyId : null, (string) $source->priority, 'response', $source->service_contract_id),
+                'resolution_due_at' => $this->slaService->calculateDueDate(is_string($policyId) ? $policyId : null, (string) $source->priority, 'resolution', $source->service_contract_id),
                 'status_changed_at' => now(),
                 'metadata' => array_intersect_key($metadata, array_flip(['contact_email', 'contact_phone', 'contact_name', 'sla_policy_id', 'mailbox_id'])),
             ]);

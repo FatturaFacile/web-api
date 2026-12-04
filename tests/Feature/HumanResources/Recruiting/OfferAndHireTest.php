@@ -227,3 +227,37 @@ test('publishing requires every published language to be translated', function (
     useTenant($tenant);
     expect(JobOpening::query()->findOrFail($id)->location_site)->toBe('Bellinzona');
 });
+
+test('one-click hire starts the onboarding checklist from the onboarding template of the company', function () {
+    [$tenant] = recruiterOfNewTenant();
+    $opening = publishedOpening($tenant, ['openings_count' => 2]);
+    $application = CandidateApplication::factory()->create([
+        'tenant_id' => $tenant->id,
+        'job_opening_id' => $opening->id,
+        'stage' => 'manager_interview',
+    ]);
+    $headers = ['X-Tenant-Id' => $tenant->id];
+
+    useTenant($tenant);
+    OnboardingTemplate::create([
+        'name' => 'Standard',
+        'kind' => OnboardingTemplate::KindOnboarding,
+        'tasks' => [['title' => 'Badge', 'due_after_days' => 0], ['title' => 'Safety course', 'due_after_days' => 7]],
+    ]);
+
+    $this->withHeaders($headers)->postJson("/api/v1/hr/recruiting/applications/{$application->id}/offer", [
+        'proposed_salary' => 84000,
+        'currency' => 'CHF',
+        'start_date' => now()->addMonth()->toDateString(),
+        'weekly_hours' => 40,
+        'probation_months' => 3,
+    ])->assertCreated();
+    $offerId = JobOffer::query()->where('application_id', $application->id)->value('id');
+    $this->withHeaders($headers)->postJson("/api/v1/hr/recruiting/offers/{$offerId}/mark-signed")->assertOk();
+
+    $hire = $this->withHeaders($headers)->postJson("/api/v1/hr/recruiting/applications/{$application->id}/hire");
+
+    $hire->assertCreated()->assertJsonPath('data.onboarding.status', 'started');
+    useTenant($tenant);
+    expect(OnboardingTask::query()->where('onboarding_checklist_id', $hire->json('data.onboarding.checklist_id'))->count())->toBe(2);
+});

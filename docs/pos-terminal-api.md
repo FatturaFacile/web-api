@@ -83,3 +83,9 @@ CH rounding: when `terminal.jurisdiction = CH` the cash part is rounded to 0.05 
 * `POST /customers/quick` (online quick create): same fields as `new_customer` → customer snapshot row (as in `customers[]` of the snapshot).
 * `POST /gift-cards/lookup` `{ code }` → `{ code, balance, currency, status, expires_at }` (404 if unknown).
 * `POST /loyalty/lookup` `{ customer_id }` → `{ card_number, points, point_value, currency_value }`.
+
+## Integration notes
+
+* Terminal columns: `warehouse_id`, `default_price_list_id` (column `price_list_id`) and `allow_offline_mode` (column `offline_enabled`) are the till configuration columns of the omnichannel POS migration; the API keeps the contract names.
+* Gift cards, vouchers and store credit are the retail gift cards of the fiscal retail module (`retail_gift_cards`, redeemed through `GiftCardService` with its ledger); loyalty points are the balance of the loyalty card (`loyalty_cards`, type `loyalty`) of the customer.
+* The catalog snapshot always returns the full document (the `since` filter is not implemented).

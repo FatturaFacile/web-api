@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Plm\Http\Controllers\ChangeOrderController;
+use Modules\Plm\Http\Controllers\DocumentController;
 use Modules\Plm\Http\Controllers\PlmEngineeringController;
 use Modules\Plm\Http\Controllers\RevisionController;
 
@@ -43,6 +44,18 @@ Route::prefix('api/v1/plm')
         Route::get('/revisions/{id}/compliance', [PlmEngineeringController::class, 'getCompliance'])->name('revisions.compliance.show');
         Route::post('/revisions/{id}/compliance', [PlmEngineeringController::class, 'updateCompliance'])->name('revisions.compliance.update');
         Route::get('/revisions/{id}/viewer-manifest', [PlmEngineeringController::class, 'viewerManifest'])->name('revisions.viewer-manifest');
+
+        Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
+        Route::post('/documents', [DocumentController::class, 'store'])->name('documents.store');
+        Route::get('/documents-compare', [DocumentController::class, 'compare'])->name('documents.compare');
+        Route::get('/documents/{id}', [DocumentController::class, 'show'])->name('documents.show');
+        Route::put('/documents/{id}', [DocumentController::class, 'update'])->name('documents.update');
+        Route::delete('/documents/{id}', [DocumentController::class, 'destroy'])->name('documents.destroy');
+        Route::post('/documents/{id}/versions', [DocumentController::class, 'storeVersion'])->name('documents.versions.store');
+        Route::get('/documents/{id}/versions/{version}/download', [DocumentController::class, 'download'])->whereNumber('version')->name('documents.versions.download');
+        Route::post('/documents/{id}/submit', [DocumentController::class, 'submit'])->name('documents.submit');
+        Route::post('/documents/{id}/decide', [DocumentController::class, 'decide'])->name('documents.decide');
+        Route::post('/documents/{id}/obsolete', [DocumentController::class, 'obsolete'])->name('documents.obsolete');
 
         Route::get('/cad-imports', [PlmEngineeringController::class, 'listCadImports'])->name('cad-imports.index');
         Route::post('/cad-imports', [PlmEngineeringController::class, 'importCad'])->name('cad-imports.store');

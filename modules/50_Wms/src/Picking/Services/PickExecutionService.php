@@ -18,6 +18,7 @@ use Modules\Wms\Models\PickingTaskLineAllocation;
 use Modules\Wms\Models\PickingWave;
 use Modules\Wms\Picking\Contracts\PickingStockGateway;
 use Modules\Wms\Picking\Enums\ShortReason;
+use Modules\Wms\Vlm\Services\VlmPickDispatcher;
 
 /**
  * Pick execution on the floor: scan validation (bin, item or lot, cart compartment), confirmation of a stop, and the
@@ -33,12 +34,23 @@ final class PickExecutionService
     public function __construct(
         private readonly PickingStockGateway $stock,
         private readonly WaveProgressService $progress,
+        private readonly VlmPickDispatcher $vlm,
     ) {}
 
     /**
      * Takes the task for the operator (or confirms it is theirs) and starts the wave on its first pick task.
      */
     public function start(PickingTask $task, string $userId): PickingTask
+    {
+        $started = $this->claimAndStart($task, $userId);
+
+        // The stops in a vertical lift zone are sent to the lift once the transaction is closed (no HTTP call inside it).
+        $this->vlm->dispatchTask($started, $userId);
+
+        return $started;
+    }
+
+    private function claimAndStart(PickingTask $task, string $userId): PickingTask
     {
         return DB::transaction(function () use ($task, $userId): PickingTask {
             /** @var PickingTask $locked */

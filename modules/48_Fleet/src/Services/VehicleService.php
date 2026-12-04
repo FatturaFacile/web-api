@@ -15,7 +15,7 @@ use Modules\Fleet\Models\FleetVehicle;
  */
 final readonly class VehicleService
 {
-    private const array Fields = ['license_plate', 'vin', 'make', 'model', 'model_year', 'vehicle_type', 'fuel_type', 'status', 'ownership', 'acquired_on', 'contract_ends_on', 'purchase_value', 'currency', 'asset_id', 'notes'];
+    private const array Fields = ['license_plate', 'vin', 'make', 'model', 'model_year', 'vehicle_type', 'fuel_type', 'status', 'ownership', 'acquired_on', 'contract_ends_on', 'purchase_value', 'currency', 'asset_id', 'notes', 'legal_entity_id', 'fiscal_jurisdiction', 'registration_date', 'powertrain_type', 'co2_emissions_g_per_km', 'aci_annual_tariff_per_km', 'acquisition_type', 'purchase_or_catalog_price_gross', 'purchase_price_net_vat', 'contract_start_date', 'contract_start_odometer_km', 'contract_mileage_limit_km', 'cost_center_id', 'usage_classification', 'employee_monthly_withholding_gross'];
 
     public function __construct(private FleetOdometerService $odometer) {}
 

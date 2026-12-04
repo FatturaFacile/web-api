@@ -6,6 +6,7 @@ namespace Modules\SwissEbill\Application\Commands;
 
 use Illuminate\Support\Str;
 use Modules\SwissEbill\Domain\Enums\EbillConnectionStatus;
+use Modules\SwissEbill\Domain\Exceptions\EbillException;
 use Modules\SwissEbill\Domain\Repositories\EbillSettingRepositoryInterface;
 use Modules\SwissEbill\Domain\Support\BillerIdValidator;
 use Modules\SwissEbill\Models\EbillSetting;
@@ -14,7 +15,7 @@ final class SaveEbillSettingsHandler
 {
     private const array PLAIN = [
         'ebill_enabled', 'provider', 'channel_protocol', 'api_base_url', 'client_id', 'webhook_auth_mode', 'webhook_mtls_fingerprint',
-        'auto_send_on_invoice_issue', 'attach_courtesy_pdf', 'default_ebinterface_version',
+        'auto_send_on_invoice_issue', 'attach_courtesy_pdf', 'default_ebinterface_version', 'issuer_name',
     ];
 
     private const array SECRETS = ['client_secret', 'signing_certificate_pem', 'private_key_pem', 'webhook_secret'];
@@ -26,9 +27,30 @@ final class SaveEbillSettingsHandler
 
     public function __construct(private readonly EbillSettingRepositoryInterface $settings) {}
 
+    /**
+     * Saves the settings of the issuer named in the command, or of the default issuer (created on first use).
+     *
+     * @throws EbillException issuer_not_found
+     */
     public function handle(SaveEbillSettingsCommand $command): EbillSetting
     {
-        $setting = $this->settings->currentOrCreate();
+        $setting = $command->issuerId === null
+            ? $this->settings->currentOrCreate()
+            : ($this->settings->forIssuer($command->issuerId) ?? throw new EbillException('issuer_not_found', 'The eBill issuer does not exist.', 404));
+
+        return $this->apply($setting, $command);
+    }
+
+    /**
+     * Adds another issuer to the company (the first issuer of a company is its default one).
+     */
+    public function create(SaveEbillSettingsCommand $command): EbillSetting
+    {
+        return $this->apply($this->settings->createIssuer([]), $command);
+    }
+
+    private function apply(EbillSetting $setting, SaveEbillSettingsCommand $command): EbillSetting
+    {
         $values = $command->values;
         $connectionChanged = false;
 

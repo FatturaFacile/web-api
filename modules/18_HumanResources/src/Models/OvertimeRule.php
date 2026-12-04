@@ -33,6 +33,8 @@ final class OvertimeRule extends BaseEnterpriseModel
             'valid_from' => 'date:Y-m-d',
             'valid_to' => 'date:Y-m-d',
             'is_active' => 'boolean',
+            'time_bank_eligible' => 'boolean',
+            'time_bank_credit_percent' => 'decimal:2',
         ];
     }
 

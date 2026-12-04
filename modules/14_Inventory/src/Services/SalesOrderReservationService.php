@@ -8,12 +8,15 @@ use App\Enums\SalesOrderStatus;
 use App\Models\Product;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Inventory\Contracts\StockReservationServiceInterface;
 use Modules\Inventory\DTOs\StockReservationDTO;
+use Modules\Inventory\Enums\ShelfLifeReferenceDate;
 use Modules\Inventory\Exceptions\StockRuleViolation;
+use Modules\Inventory\Models\StockItem;
 use Modules\Inventory\Models\StockReservation;
 use Modules\Inventory\Models\Warehouse;
 use Modules\Inventory\Support\Quantity;
@@ -42,13 +45,14 @@ final readonly class SalesOrderReservationService
     public function __construct(
         private StockReservationServiceInterface $reservations,
         private StockAllocationPlanner $planner,
-        private ProductStockItemResolver $stockItems,
+        private KitStockExpander $kits,
+        private ShelfLifeRuleResolver $shelfLifeRules,
     ) {}
 
     /**
-     * @return list<array{sales_order_item_id: string, product_id: string, stock_item_id: string, open: string, already_reserved: string, reserved: string, short: string, reservation_id: ?string}>
+     * @return list<array{sales_order_item_id: string, product_id: string, stock_item_id: string, open: string, already_reserved: string, reserved: string, short: string, reservation_id: ?string, kit_product_id: ?string, via_kits: list<string>}>
      *
-     * @throws StockRuleViolation when the order status does not allow reservations
+     * @throws StockRuleViolation when the order status does not allow reservations or a kit cannot be exploded
      */
     public function reserve(SalesOrder $order, Warehouse $warehouse, ?string $userId, ?string $expiresAt = null): array
     {
@@ -64,48 +68,76 @@ final readonly class SalesOrderReservationService
             foreach ($order->items()->lockForUpdate()->get() as $orderItem) {
                 $product = $orderItem->product_id !== null ? Product::query()->find($orderItem->product_id) : null;
 
-                if ($product === null || ! $product->track_inventory) {
+                if ($product === null) {
                     continue;
                 }
 
-                $item = $this->stockItems->resolve($product);
                 $open = Quantity::max('0', Quantity::sub((string) $orderItem->quantity, (string) $orderItem->quantity_delivered));
-                $already = $this->holding($orderItem);
-                $need = Quantity::max('0', Quantity::sub($open, $already));
-                $reserved = '0';
-                $reservationId = null;
 
-                if (Quantity::isPositive($need)) {
-                    $available = array_reduce($this->planner->availability($item, $warehouse), static fn (string $sum, array $quant): string => Quantity::add($sum, $quant['quantity_available']), '0');
-                    $reserved = Quantity::min($need, $available);
-
-                    if (Quantity::isPositive($reserved)) {
-                        $reservationId = (string) $this->reservations->allocate(new StockReservationDTO(
-                            stockItemId: (string) $item->id,
-                            warehouseId: (string) $warehouse->id,
-                            reservedForType: self::RESERVED_FOR,
-                            reservedForId: (string) $orderItem->id,
-                            quantity: (float) $reserved,
-                            expiresAt: $expiry,
-                            userId: $userId,
-                        ))->id;
-                    }
+                // A phantom kit line reserves its components (the kit line stays the owner of the reservations), anything else itself.
+                foreach ($this->kits->forProduct($product, $open) as $leg) {
+                    $lines[] = $this->reserveLeg($order, $orderItem, $product, $leg, $warehouse, $userId, $expiry);
                 }
-
-                $lines[] = [
-                    'sales_order_item_id' => (string) $orderItem->id,
-                    'product_id' => (string) $product->id,
-                    'stock_item_id' => (string) $item->id,
-                    'open' => $open,
-                    'already_reserved' => $already,
-                    'reserved' => Quantity::of($reserved),
-                    'short' => Quantity::sub($need, $reserved),
-                    'reservation_id' => $reservationId,
-                ];
             }
 
             return $lines;
         });
+    }
+
+    /**
+     * Reserves one stocked leg (the line's own product, or one component of its kit).
+     *
+     * @param  array{product: Product, stock_item: StockItem, quantity: string, via_kits: list<string>}  $leg
+     * @return array{sales_order_item_id: string, product_id: string, stock_item_id: string, open: string, already_reserved: string, reserved: string, short: string, reservation_id: ?string, kit_product_id: ?string, via_kits: list<string>}
+     */
+    private function reserveLeg(SalesOrder $order, SalesOrderItem $orderItem, Product $lineProduct, array $leg, Warehouse $warehouse, ?string $userId, ?string $expiry): array
+    {
+        $item = $leg['stock_item'];
+        $open = $leg['quantity'];
+        $already = $this->holding($orderItem, (string) $item->id);
+        $need = Quantity::max('0', Quantity::sub($open, $already));
+        $reserved = '0';
+        $reservationId = null;
+
+        if (Quantity::isPositive($need)) {
+            // The customer's minimum residual shelf life (Mod 054) keeps short-dated lots out of the reservation.
+            $requirement = $this->shelfLifeRules->resolve($item, (string) $order->contact_id, null);
+            $referenceDate = match ($requirement->referenceDateType) {
+                ShelfLifeReferenceDate::OrderDate => CarbonImmutable::parse($order->date ?? now()),
+                ShelfLifeReferenceDate::DeliveryDate => CarbonImmutable::parse($order->due_date ?? now()),
+                ShelfLifeReferenceDate::ShipmentDate => CarbonImmutable::today(),
+            };
+            $floor = $requirement->source === 'rule' ? $this->shelfLifeRules->expiryFloor($requirement, $item, $referenceDate) : null;
+
+            $available = array_reduce($this->planner->availability($item, $warehouse, $floor), static fn (string $sum, array $quant): string => Quantity::add($sum, $quant['quantity_available']), '0');
+            $reserved = Quantity::min($need, $available);
+
+            if (Quantity::isPositive($reserved)) {
+                $reservationId = (string) $this->reservations->allocate(new StockReservationDTO(
+                    stockItemId: (string) $item->id,
+                    warehouseId: (string) $warehouse->id,
+                    reservedForType: self::RESERVED_FOR,
+                    reservedForId: (string) $orderItem->id,
+                    quantity: (float) $reserved,
+                    expiresAt: $expiry,
+                    userId: $userId,
+                    expiryFloor: $floor,
+                ))->id;
+            }
+        }
+
+        return [
+            'sales_order_item_id' => (string) $orderItem->id,
+            'product_id' => (string) $leg['product']->id,
+            'stock_item_id' => (string) $item->id,
+            'open' => $open,
+            'already_reserved' => $already,
+            'reserved' => Quantity::of($reserved),
+            'short' => Quantity::sub($need, $reserved),
+            'reservation_id' => $reservationId,
+            'kit_product_id' => (string) $leg['product']->id !== (string) $lineProduct->id ? (string) $lineProduct->id : null,
+            'via_kits' => $leg['via_kits'],
+        ];
     }
 
     /**
@@ -154,11 +186,12 @@ final readonly class SalesOrderReservationService
             || SalesOrderStatus::allows((string) $order->status, SalesOrderStatus::Shipped);
     }
 
-    private function holding(SalesOrderItem $orderItem): string
+    private function holding(SalesOrderItem $orderItem, string $stockItemId): string
     {
         return Quantity::of((string) StockReservation::query()
             ->where('reserved_for_type', self::RESERVED_FOR)
             ->where('reserved_for_id', $orderItem->id)
+            ->where('stock_item_id', $stockItemId)
             ->whereIn('status', self::HOLDING_STATUSES)
             ->sum('quantity_reserved'));
     }

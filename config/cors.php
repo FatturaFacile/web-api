@@ -29,7 +29,7 @@ return [
 
     'allowed_headers' => ['*'],
 
-    'exposed_headers' => ['ETag', 'Idempotent-Replayed', 'X-Trace-Id', 'traceresponse'],
+    'exposed_headers' => ['ETag', 'Idempotent-Replayed', 'X-Trace-Id', 'X-Correlation-ID', 'traceresponse'],
 
     'max_age' => 0,
 

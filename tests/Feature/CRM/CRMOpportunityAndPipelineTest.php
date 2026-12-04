@@ -19,6 +19,7 @@ use Modules\CRM\Models\Opportunity;
 use Modules\CRM\Models\OpportunityStage;
 use Modules\Invoicing\Models\SalesQuote;
 use Modules\Projects\Models\Project;
+use Modules\Projects\Models\ProjectWbsNode;
 
 uses(RefreshDatabase::class);
 
@@ -271,6 +272,46 @@ test('convertToProject creates Project in Module 15 and links project_id', funct
         ->where('aggregate_id', (string) $opp->id)
         ->first();
     expect($outbox)->not->toBeNull();
+});
+
+test('convertToProject seeds one billable work package per selected quote line', function (): void {
+    $opp = Opportunity::create([
+        'id' => (string) Str::uuid7(),
+        'tenant_id' => (string) $this->tenant->id,
+        'account_id' => (string) $this->account->id,
+        'contact_id' => (string) $this->contact->id,
+        'stage_id' => (string) $this->stageWon->id,
+        'opportunity_number' => 'OPP-PRJ-002',
+        'name' => 'Line seeded project',
+        'amount' => 3000.00,
+        'expected_revenue' => 3000.00,
+        'currency' => 'CHF',
+        'probability' => 100.00,
+        'expected_close_date' => date('Y-m-d', strtotime('+60 days')),
+        'status' => 'won',
+    ]);
+
+    $quote = $this->opportunityService->requestQuote($opp, (string) $this->user->id);
+    $quote->items()->delete();
+    foreach ([['Design', 1000.00, true], ['Build', 2000.00, true], ['Optional extra', 500.00, false]] as [$description, $total, $selected]) {
+        $quote->items()->create([
+            'id' => (string) Str::uuid7(),
+            'tenant_id' => (string) $this->tenant->id,
+            'description' => $description,
+            'quantity' => 1,
+            'unit_price' => $total,
+            'line_total' => $total,
+            'is_selected' => $selected,
+        ]);
+    }
+
+    $result = $this->opportunityService->convertToProject($opp->fresh(), (string) $this->user->id);
+
+    $nodes = ProjectWbsNode::query()->where('project_id', $result['project_id'])->orderBy('sort_order')->get();
+    expect($nodes)->toHaveCount(2)
+        ->and($nodes->pluck('title')->all())->toBe(['Design', 'Build'])
+        ->and((float) $nodes->sum('planned_revenue'))->toBe(3000.0)
+        ->and(Project::find($result['project_id'])->currency)->toBe('CHF');
 });
 
 test('identifies workflow requirement for high value opportunity and large discount', function (): void {

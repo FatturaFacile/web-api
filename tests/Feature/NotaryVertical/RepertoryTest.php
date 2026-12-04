@@ -87,7 +87,7 @@ test('the entry carries the repertory fee, the archive tax of 10 percent and the
         ->and($entry->archive_tax)->toBe('157.50')
         ->and($entry->cassa_contribution)->toBe('63.00')
         ->and($entry->declared_value)->toBe('250000.00')
-        ->and($entry->legal_nature->value)->toBe('real_estate_conveyance');
+        ->and($entry->legal_nature)->toBe('real_estate_conveyance');
 });
 
 test('the register is filtered by series, year and text', function (): void {
@@ -125,7 +125,7 @@ test('the monthly archive return totals the fees, the archive tax and the Cassa 
     $this->postJson(NT_API.'/archive-returns', ['notary_code' => 'NOT-001', 'year' => 2027, 'month' => 1])->assertCreated()->assertJsonPath('data.id', $id);
     $this->getJson(NT_API.'/archive-returns?year=2027')->assertOk()->assertJsonCount(1, 'data');
 
-    $csv = $this->get(NT_API.'/archive-returns/'.$id.'/export')->assertOk()->assertHeader('Content-Type', 'text/csv; charset=UTF-8')->streamedContent();
+    $csv = $this->get(NT_API.'/archive-returns/'.$id.'/export')->assertOk()->assertHeader('Content-Type', 'text/csv; charset=UTF-8')->getContent();
     expect($csv)->toContain('series,repertory_number')
         ->and($csv)->toContain('TOTAL')
         ->and(substr_count($csv, "\n"))->toBeGreaterThanOrEqual(5);

@@ -82,7 +82,7 @@ final class StopController extends Controller
     {
         $stop = CrewRouteStop::query()->findOrFail($id);
         Gate::authorize('view', $stop);
-        $photos = array_values(($type === 'before' ? $stop->before_photos : $stop->after_photos) ?? []);
+        $photos = ($type === 'before' ? $stop->before_photos : $stop->after_photos) ?? [];
         $path = $photos[$index] ?? null;
 
         if ($path === null) {

@@ -8,6 +8,9 @@ use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Enterprise\MultiTenant\Concerns\AllowsGlobalRecords;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property array<string, mixed>|null $credentials encrypted per-tenant connection settings (never serialized)
+ */
 final class ShippingCarrier extends BaseEnterpriseModel
 {
     use AllowsGlobalRecords;

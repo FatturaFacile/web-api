@@ -8,6 +8,8 @@ use App\Http\Requests\Concerns\CustomsOriginRules;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
+use Modules\CustomFields\Http\Requests\Concerns\ValidatesCustomFields;
 
 /**
  * Update of a product: only the fields sent change. `min_stock` may be set to null to stop monitoring the product.
@@ -15,6 +17,7 @@ use Illuminate\Validation\Rule;
 class UpdateProductRequest extends FormRequest
 {
     use CustomsOriginRules;
+    use ValidatesCustomFields;
 
     public function authorize(): bool
     {
@@ -27,6 +30,7 @@ class UpdateProductRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...$this->customFieldRules(CustomFieldEntity::Product),
             ...$this->customsOriginRules(),
             'sku' => ['sometimes', 'string', 'max:50', Rule::unique('products', 'sku')->where('tenant_id', app(TenantContext::class)->getTenantId())->ignore($this->route('id'))],
             'barcode' => ['nullable', 'string', 'max:50'],
@@ -41,5 +45,13 @@ class UpdateProductRequest extends FormRequest
             'is_active' => ['sometimes', 'boolean'],
             'min_stock' => ['nullable', 'numeric', 'min:0'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return $this->customFieldAttributes(CustomFieldEntity::Product);
     }
 }

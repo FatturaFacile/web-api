@@ -34,6 +34,15 @@ return [
         'scale_not_bridge' => 'Seul un poste avec balance à pont série accepte des lectures poussées.',
         'item_unknown' => 'Aucun article ne correspond à ce code-barres.',
         'packaging_unknown' => 'Le type d’emballage n’est pas connu.',
+        'cartonization_nothing_to_pack' => 'Il ne reste rien à emballer pour cette commande.',
+        'cartonization_too_large' => 'La commande compte trop d’unités pour le cartonnage automatique (maximum :max) : emballez-la à la main ou scindez-la.',
+        'cartonization_no_cartons' => 'Aucun type de carton avec dimensions n’est disponible : définissez d’abord les types de carton.',
+        'carton_max_below_tare' => 'Le poids maximal doit être supérieur à la tare du carton.',
+        'dimensions_incomplete' => 'La longueur, la largeur et la hauteur doivent toutes être indiquées, ou aucune.',
+        'pallet_nothing_to_build' => 'Il n’y a aucun colis fermé à mettre sur une palette.',
+        'pallet_not_built' => 'Cette palette n’est plus constituée.',
+        'pallet_already_moving' => 'La palette ne peut pas être défaite : son unité de charge est :status.',
+        'pallet_container_invalid' => 'Le type de conteneur n’est pas une palette à emprise standard.',
         'weight_source_invalid' => 'L’origine du poids n’est pas valide.',
         'weight_required' => 'Un poids supérieur à zéro est requis.',
         'parcel_empty' => 'Le colis est vide.',
@@ -51,6 +60,10 @@ return [
         'over_packed' => 'Il ne reste que :available de :sku à emballer.',
         'session_closed' => 'La session d’emballage est clôturée.',
         'station_in_use' => 'Le poste a une session d’emballage ouverte.',
+    ],
+
+    'pallet' => [
+        'unit_note' => 'Palette consolidée : :parcels colis de :orders commandes vers :destination.',
     ],
 
     'strategy' => [

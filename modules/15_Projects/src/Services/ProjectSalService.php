@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Projects\Services;
 
+use Enterprise\EventBus\Services\EventDispatcher;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use Modules\Invoicing\Contracts\InvoicingServiceInterface;
 use Modules\Invoicing\Models\SalesInvoice;
+use Modules\Projects\Events\ProjectRetentionPostingReadyEvent;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\ProjectBillingContract;
 use Modules\Projects\Models\ProjectBillingEvent;
@@ -39,6 +41,7 @@ final readonly class ProjectSalService
         private InvoicingServiceInterface $invoicing,
         private ProjectFiscalBillingStrategyResolver $strategies,
         private ProjectAuditTrail $audit,
+        private EventDispatcher $dispatcher,
     ) {}
 
     /**
@@ -198,7 +201,7 @@ final readonly class ProjectSalService
             ]);
 
             if (Money::isPositive($sal->guarantee_retention_withheld)) {
-                ProjectRetentionLedgerEntry::create([
+                $retention = ProjectRetentionLedgerEntry::create([
                     'tenant_id' => $project->tenant_id,
                     'company_id' => $project->company_id,
                     'project_id' => $project->id,
@@ -211,6 +214,16 @@ final readonly class ProjectSalService
                     'billing_event_id' => $event->id,
                     'created_by' => $actorUserId,
                 ]);
+                $this->dispatcher->publishAndDispatch(new ProjectRetentionPostingReadyEvent(
+                    retentionEntryId: (string) $retention->id,
+                    projectId: (string) $project->id,
+                    movement: ProjectRetentionPostingReadyEvent::WITHHELD,
+                    amount: (string) $retention->amount,
+                    entryDate: $sal->period_end_date->toDateString(),
+                    tenantId: (string) $project->tenant_id,
+                    companyId: (string) ($project->company_id ?? $project->tenant_id),
+                    occurredAt: $sal->period_end_date->toDateString(),
+                ));
             }
 
             if ($sal->is_final) {

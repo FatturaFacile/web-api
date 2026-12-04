@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Treasury\Services;
 
+use App\Contracts\Sandbox\SandboxGuard;
 use App\Models\PassiveInvoice;
 use Illuminate\Validation\ValidationException;
 use Modules\Treasury\Contracts\OpenBankingGateway;
 use Modules\Treasury\Exceptions\OpenBankingUnavailableException;
 use Modules\Treasury\Gateways\BlinkOpenBankingGateway;
+use Modules\Treasury\Gateways\FabrickOpenBankingGateway;
 use Modules\Treasury\Gateways\LocalOpenBankingGateway;
 use Modules\Treasury\Gateways\Psd2OpenBankingGateway;
 use Modules\Treasury\Gateways\RefusingOpenBankingGateway;
@@ -23,11 +25,19 @@ final readonly class OpenBankingService
 
     public function gateway(): OpenBankingGateway
     {
+        // A sandbox or demo tenant never reaches a bank, whatever driver is configured: the sandbox gateway simulates the answers (Mod 105).
+        if (app(SandboxGuard::class)->isActive()) {
+            app(SandboxGuard::class)->capture('banking', 'open-banking', 'gateway call', ['driver' => (string) config('open_banking.driver')]);
+
+            return new SandboxOpenBankingGateway;
+        }
+
         return match ((string) config('open_banking.driver')) {
             'local' => new LocalOpenBankingGateway,
             'sandbox' => new SandboxOpenBankingGateway,
             'psd2' => new Psd2OpenBankingGateway,
             'blink' => new BlinkOpenBankingGateway,
+            'fabrick' => new FabrickOpenBankingGateway,
             default => new RefusingOpenBankingGateway,
         };
     }

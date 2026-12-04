@@ -419,6 +419,7 @@ final class CustomsAndPemOriginSeeder extends Seeder
                 ],
                 'supplementary_unit' => 'p/st',
                 'duty_rate_notes' => 'Full 10-digit TARIC code; subject to VAT/duty assessment based on customs value.',
+                'duty_rate_percent' => '0.0000',
             ],
             [
                 'code' => '7318159590',
@@ -432,6 +433,8 @@ final class CustomsAndPemOriginSeeder extends Seeder
                 ],
                 'supplementary_unit' => null,
                 'duty_rate_notes' => 'Watch for potential EU anti-dumping duties on fasteners of non-preferential extra-PEM origin.',
+                'duty_rate_percent' => '3.7000',
+                'measures' => [['type' => 'anti_dumping_watch', 'geographical_area' => 'ERGA OMNES', 'rate_percent' => null, 'legal_base' => 'verify against the current TARIC measures']],
             ],
         ];
 
@@ -445,6 +448,12 @@ final class CustomsAndPemOriginSeeder extends Seeder
                     'description' => json_encode($item['description'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
                     'supplementary_unit' => $item['supplementary_unit'],
                     'duty_rate_notes' => $item['duty_rate_notes'],
+                    // Structured reference duty (third-country conventional rate); verify against the current TARIC before declaring.
+                    'duty_rate_percent' => $item['duty_rate_percent'] ?? null,
+                    'measures_json' => isset($item['measures']) ? json_encode($item['measures'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : null,
+                    'valid_from' => null, // no catalogue entry carries a validity window yet
+                    'valid_to' => null,
+                    'source' => 'seed',
                     'is_active' => true,
                     'updated_at' => $now,
                 ]

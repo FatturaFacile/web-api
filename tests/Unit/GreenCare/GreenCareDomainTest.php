@@ -151,10 +151,10 @@ test('a contract is due when the passages of the elapsed season are not done yet
     $planner = new DueInterventionPlanner;
     $week = Carbon::parse('2026-05-04');
 
-    // Five weeks of 26 gone: ceil(16 * 34 / 183) = 3 passages expected by the end of the week.
+    // 40 of the 183 days of the season are gone at the end of the week: ceil(16 * 40 / 183) = 4 passages expected.
     expect($planner->isDue(gcUnsavedContract(['completed_passages_count' => 0]), $week, 0))->toBeTrue()
-        ->and($planner->isDue(gcUnsavedContract(['completed_passages_count' => 2]), $week, 0))->toBeTrue()
-        ->and($planner->isDue(gcUnsavedContract(['completed_passages_count' => 3]), $week, 0))->toBeFalse()
+        ->and($planner->isDue(gcUnsavedContract(['completed_passages_count' => 3]), $week, 0))->toBeTrue()
+        ->and($planner->isDue(gcUnsavedContract(['completed_passages_count' => 4]), $week, 0))->toBeFalse()
         ->and($planner->isDue(gcUnsavedContract(['completed_passages_count' => 2]), $week, 1))->toBeFalse();
 });
 

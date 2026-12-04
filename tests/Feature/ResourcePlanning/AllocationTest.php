@@ -248,3 +248,42 @@ it('does not see the allocations of another tenant', function (): void {
     expect($this->getJson('/api/v1/resource-planning/allocations')->assertOk()->json('data'))->toBe([]);
     rpAllocate($this, $employee, RP_CLEAN_WEEK, '2027-02-12', 4, ['crm_opportunity_id' => rpOpportunity($other)])->assertUnprocessable();
 });
+
+it('compares the planned hours of an allocation with the hours on the timesheets of the employee', function (): void {
+    [$tenant, $employee] = rpPlanner($this);
+    $user = rpUser($tenant, 'employee');
+    DB::table('hr_employees')->where('id', $employee)->update(['user_id' => $user->id]);
+    rpActAs($tenant, rpUser($tenant));
+    $project = rpProject($tenant);
+    $node = rpWbsNode($tenant, $project);
+
+    // Monday to Friday, 6 hours a day: 30 planned hours.
+    $id = rpAllocate($this, $employee, RP_CLEAN_WEEK, '2027-02-12', 6, ['booking_type' => 'HardCommitted', 'project_id' => $project, 'wbs_node_id' => $node])
+        ->assertCreated()->json('data.allocation.id');
+
+    $sheet = static fn (string $date, float $hours, array $extra = []) => DB::table('project_timesheets')->insert(array_merge([
+        'id' => (string) Str::uuid(), 'tenant_id' => $tenant->id, 'project_id' => $project, 'project_task_id' => $node, 'user_id' => $user->id, 'work_date' => $date,
+        'hours_worked' => $hours, 'overtime_hours' => 0, 'is_billable' => true, 'cost_rate' => 50, 'charge_rate' => 90, 'total_cost' => $hours * 50, 'total_charge' => $hours * 90,
+        'status' => 'approved', 'approval_status' => 'Approved', 'created_at' => now(), 'updated_at' => now(),
+    ], $extra));
+    $sheet('2027-02-08', 6);
+    $sheet('2027-02-09', 5, ['is_billable' => false, 'overtime_hours' => 1, 'status' => 'submitted', 'approval_status' => 'Pending']);
+    $sheet('2027-02-10', 8, ['status' => 'rejected', 'approval_status' => 'Rejected']);
+    $sheet('2027-02-22', 4);
+
+    $this->travelTo('2027-02-10 09:00:00');
+    $data = $this->getJson('/api/v1/resource-planning/allocations/'.$id.'/actuals')->assertOk()->json('data');
+
+    expect($data['planned_hours'])->toEqual(30)
+        ->and($data['actual_hours'])->toEqual(12)
+        ->and($data['actual_billable_hours'])->toEqual(6)
+        ->and($data['actual_approved_hours'])->toEqual(6)
+        ->and($data['variance_hours'])->toEqual(-18)
+        ->and($data['remaining_hours'])->toEqual(18)
+        ->and($data['consumed_percent'])->toEqual(40)
+        ->and($data['expected_hours_to_date'])->toEqual(18)
+        ->and($data['behind_schedule'])->toBeTrue()
+        ->and($data['over_budget'])->toBeFalse();
+
+    $this->getJson('/api/v1/resource-planning/allocations/'.Str::uuid().'/actuals')->assertNotFound();
+});

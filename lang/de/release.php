@@ -22,7 +22,7 @@ return [
         'backup_disk' => 'Der Backup-Datenträger ist konfiguriert (:disk)',
         'storage' => 'Die Storage-Verzeichnisse sind beschreibbar',
         'database' => 'Die Datenbank ist erreichbar und migriert',
-        'docs' => 'Die OpenAPI-Spezifikation ist erzeugt (docs/api/openapi.json)',
+        'docs' => 'Die OpenAPI-Spezifikation ist erzeugt (storage/api-docs/api-docs.json)',
         'config_cache' => 'Die Konfiguration ist im Cache (php artisan config:cache)',
         'route_cache' => 'Die Routen sind im Cache (php artisan route:cache)',
     ],

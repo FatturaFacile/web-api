@@ -7,18 +7,23 @@ namespace Modules\SDI\Services;
 use App\Models\Invoice;
 use App\Services\ItalianSdi\FatturaPaBuilderService;
 use Illuminate\Validation\ValidationException;
+use Modules\PublicAdministration\Application\Services\PaInvoiceGuard;
+use Modules\PublicAdministration\Application\Services\PaInvoiceValidator;
 use Modules\SDI\Enums\SdiChannel;
 use Modules\SDI\Enums\TipoDocumento;
 
 /**
  * Fiscal checks a file must pass before it is built: the XML builder has no placeholders, so master data is checked on
- * every channel. The checks that depend on how the file leaves the application apply to the real channels only.
+ * every channel. The checks that depend on how the file leaves the application apply to the real channels only. An invoice to a public
+ * administration also answers the rules of the PA module (IPA office, CIG / CUP traceability, split payment, NSO reference).
  */
 final class SdiPreflight
 {
     public function __construct(
         private readonly SdiGatewayManager $gateways,
         private readonly FatturaPaBuilderService $builder,
+        private readonly PaInvoiceGuard $publicAdministration,
+        private readonly PaInvoiceValidator $publicAdministrationMessages,
     ) {}
 
     /**
@@ -37,8 +42,10 @@ final class SdiPreflight
             $errors = [...$errors, ...$this->pecErrors($invoice)];
         }
 
-        if ($errors !== []) {
-            throw ValidationException::withMessages(['invoice' => $errors]);
+        $publicAdministration = $this->publicAdministrationMessages->messages($this->publicAdministration->issues($invoice));
+
+        if ($errors !== [] || $publicAdministration !== []) {
+            throw ValidationException::withMessages([...($errors !== [] ? ['invoice' => $errors] : []), ...$publicAdministration]);
         }
     }
 

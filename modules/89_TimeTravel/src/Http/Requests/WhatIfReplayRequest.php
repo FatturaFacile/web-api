@@ -40,7 +40,7 @@ final class WhatIfReplayRequest extends FormRequest
         return new BiTemporalCoordinate(Instant::fromInput((string) $this->validated('valid_at')), Instant::fromInput((string) $this->validated('known_at')));
     }
 
-    public function method(): ValuationMethod
+    public function valuationMethod(): ValuationMethod
     {
         return ValuationMethod::from((string) $this->validated('valuation_method'));
     }

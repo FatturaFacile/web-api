@@ -20,6 +20,7 @@ use Modules\AccountsPayable\Models\ApPaymentRunItem;
 use Modules\AccountsPayable\Models\ApPaymentRunOffset;
 use Modules\AccountsPayable\Models\ApPaymentRunTransfer;
 use Modules\GeneralLedger\Services\Tax\Decimal;
+use Modules\Procurement\Contracts\SupplierComplianceGateInterface;
 use Modules\Treasury\Models\BankAccount;
 use Modules\Treasury\Models\PaymentLine;
 use Modules\Treasury\Models\PaymentProposal;
@@ -665,6 +666,12 @@ final class PaymentRunService
 
         if ($held->isNotEmpty()) {
             throw AccountsPayableException::conflict('run_contains_held_items', ['documents' => $held->pluck('document_number')->implode(', ')]);
+        }
+
+        $gate = app(SupplierComplianceGateInterface::class);
+
+        foreach ($items->pluck('supplier_id')->filter()->unique() as $supplierId) {
+            $gate->assertCanBePaid((string) $run->tenant_id, (string) $supplierId);
         }
 
         $notApproved = $items->filter(fn (ApOpenItem $item): bool => $item->passive_invoice_id !== null && PassiveInvoice::query()->whereKey($item->passive_invoice_id)->first()?->isPaymentBlocked() === true);

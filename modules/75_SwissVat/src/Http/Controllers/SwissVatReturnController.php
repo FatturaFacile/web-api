@@ -23,6 +23,7 @@ use Modules\SwissVat\Http\Requests\EmptySwissVatActionRequest;
 use Modules\SwissVat\Http\Resources\SwissVatReturnResource;
 use Modules\SwissVat\Http\Resources\SwissVatXmlExportResource;
 use Modules\SwissVat\Services\SwissVatConfigService;
+use Modules\SwissVat\Services\SwissVatDeclarationFlowService;
 use Modules\SwissVat\Services\SwissVatReturnWorkflowService;
 use OpenApi\Attributes as OA;
 
@@ -75,6 +76,12 @@ final class SwissVatReturnController extends Controller
     public function show(string $id): JsonResponse
     {
         return $this->successResponse(new SwissVatReturnResource($this->workflow->find($this->tenantId(), $id)));
+    }
+
+    #[OA\Get(path: '/api/v1/swiss-vat/returns/{id}/flow', operationId: 'getSwissVatReturnFlow', summary: 'Status of the declaration flow: prepare, validate, finalize, export', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Swiss VAT'], parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))], responses: [new OA\Response(response: 200, description: 'Steps with their status, the current step and the next action')])]
+    public function flow(string $id, SwissVatDeclarationFlowService $flow): JsonResponse
+    {
+        return $this->successResponse($flow->status($this->tenantId(), $id));
     }
 
     #[OA\Get(path: '/api/v1/swiss-vat/returns/{id}/reconciliation', operationId: 'getSwissVatReturnReconciliation', summary: 'Get AFC box reconciliation & quadratura report', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Swiss VAT'], parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))], responses: [new OA\Response(response: 200, description: 'AFC box schedule and quadratura report')])]

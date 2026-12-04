@@ -20,7 +20,9 @@ final class WebhookDocumentation
         .'5) Reject the delivery when |now - t| is greater than 300 seconds (replay protection). '
         .'6) Deduplicate on the X-FF-Webhook-Id header (idempotency key): it is the same on every retry and manual redelivery of a delivery. '
         .'Example (PHP): $ok = hash_equals(hash_hmac("sha256", $t.".".$rawBody, $secret), $v1) && abs(time() - $t) <= 300; '
-        .'Example (Node): crypto.timingSafeEqual(Buffer.from(crypto.createHmac("sha256", secret).update(t + "." + rawBody).digest("hex")), Buffer.from(v1)).';
+        .'Example (Node): crypto.timingSafeEqual(Buffer.from(crypto.createHmac("sha256", secret).update(t + "." + rawBody).digest("hex")), Buffer.from(v1)). '
+        .'SIMPLER ALTERNATIVE. Every delivery also carries X-Webhook-Signature: sha256=<hex>[,sha256=<hex>], the HMAC-SHA256 of the raw body alone (same secret, hex encoded), with X-Webhook-Event, X-Webhook-Delivery-Id and X-Webhook-Timestamp. '
+        .'It has no replay protection of its own: prefer X-FF-Webhook-Signature where you can.';
 
     public const string RetryPolicy = 'RETRIES. A delivery succeeds on any 2xx answer within 10 seconds. Any other outcome (no answer, timeout, 4xx, 5xx, a redirect: redirects are never followed) is retried with exponential backoff (30 s, 1 min, 2 min, ... capped at 6 hours) up to 8 attempts; then the delivery is a dead letter (status "dead"), kept in the log and redeliverable by hand. '
         .'After 20 consecutive failed attempts without a success the endpoint is disabled and the owners and admins of the tenant are notified. Deliveries are rate limited per tenant (300 a minute): a delivery over the limit is postponed, not lost. '

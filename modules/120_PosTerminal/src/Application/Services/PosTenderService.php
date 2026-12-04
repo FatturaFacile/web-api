@@ -7,20 +7,20 @@ namespace Modules\PosTerminal\Application\Services;
 use App\Actions\Loyalty\ApplyLoyaltyTransaction;
 use App\Models\LoyaltyCard;
 use Illuminate\Validation\ValidationException;
+use Modules\FiscalRetail\Models\RetailGiftCard;
+use Modules\FiscalRetail\Services\GiftCardService;
 use Modules\PosTerminal\Domain\Enums\TenderType;
 use Modules\PosTerminal\Domain\Exceptions\PosException;
 use Modules\PosTerminal\Domain\Services\PosMoney;
 
 /**
- * Gift cards and loyalty points (Mod 088 cards): validation before the payment is accepted, redemption when the order is stored and the points
- * earned by the sale. A gift card is a loyalty card of type voucher or prepaid (balance in currency); loyalty points are the balance of the
- * loyalty card of the customer (1 point = the point value of the terminal).
+ * Gift cards and loyalty points: validation before the payment is accepted, redemption when the order is stored and the points earned by the
+ * sale. Gift cards, vouchers and store credit are the retail gift cards of the fiscal retail module (balance in currency, redeemed through its
+ * GiftCardService and ledger); loyalty points are the balance of the loyalty card of the customer (1 point = the point value of the terminal).
  */
 final readonly class PosTenderService
 {
-    public const array GIFT_CARD_TYPES = ['voucher', 'prepaid'];
-
-    public function __construct(private ApplyLoyaltyTransaction $cards) {}
+    public function __construct(private ApplyLoyaltyTransaction $cards, private GiftCardService $giftCards) {}
 
     /**
      * @return array{code: string, balance: string, currency: string, status: string, expires_at: ?string}
@@ -30,7 +30,7 @@ final readonly class PosTenderService
         $card = $this->giftCard($code);
 
         return [
-            'code' => (string) $card->card_number,
+            'code' => (string) $card->code,
             'balance' => PosMoney::norm((string) $card->getRawOriginal('balance')),
             'currency' => (string) $card->currency,
             'status' => (string) $card->status,
@@ -102,7 +102,7 @@ final readonly class PosTenderService
      *
      * @param  list<array{tender_type: TenderType, amount: string, gift_card_code: ?string, loyalty_points_redeemed: ?string, unverified?: bool}>  $payments
      */
-    public function redeem(array $payments, ?string $customerId, string $orderNumber): void
+    public function redeem(array $payments, ?string $customerId, string $orderNumber, string $orderId, ?string $userId): void
     {
         foreach ($payments as $payment) {
             if ($payment['unverified'] ?? false) {
@@ -111,7 +111,7 @@ final readonly class PosTenderService
 
             try {
                 if ($payment['tender_type'] === TenderType::GIFT_CARD) {
-                    $this->cards->execute($this->giftCard((string) $payment['gift_card_code']), ['type' => 'redeem', 'amount' => $payment['amount'], 'description' => __('pos_terminal.notes.redeem', ['number' => $orderNumber])]);
+                    $this->giftCards->redeem((string) $payment['gift_card_code'], $payment['amount'], $orderId, $userId);
                 }
 
                 if ($payment['tender_type'] === TenderType::LOYALTY_POINTS && $customerId !== null) {
@@ -145,15 +145,15 @@ final readonly class PosTenderService
         return $points;
     }
 
-    private function giftCard(string $code): LoyaltyCard
+    private function giftCard(string $code): RetailGiftCard
     {
-        $card = LoyaltyCard::query()->where('card_number', $code)->whereIn('type', self::GIFT_CARD_TYPES)->first();
-
-        if (! $card instanceof LoyaltyCard) {
+        try {
+            $card = $this->giftCards->find($code);
+        } catch (ValidationException) {
             throw PosException::because('gift_card_not_found', ['code' => $code], 404);
         }
 
-        if ($card->status !== 'active' || ($card->expires_at !== null && $card->expires_at->lt(today()))) {
+        if ($card->status !== 'active' || ($card->expires_at !== null && $card->expires_at->isPast())) {
             throw PosException::because('gift_card_inactive', ['code' => $code]);
         }
 

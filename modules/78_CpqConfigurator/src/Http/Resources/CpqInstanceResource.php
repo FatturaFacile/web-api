@@ -39,6 +39,7 @@ final class CpqInstanceResource extends JsonResource
             'status' => $this->status,
             'mfg_item_id' => $this->mfg_item_id,
             'mfg_bom_id' => $this->mfg_bom_id,
+            'mfg_routing_id' => $this->mfg_routing_id,
             'customer_reference' => $this->customer_reference,
             'reuse_count' => $this->reuse_count,
             'confirmed_at' => $this->confirmed_at?->toIso8601String(),

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Inventory\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Rules\PublicHttpUrl;
 use Enterprise\OpenApi\Attributes\EnterpriseEndpoint;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,6 +12,9 @@ use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Modules\Inventory\DTOs\CarrierTrackingEvent;
 use Modules\Inventory\Http\Requests\BookShipmentRequest;
+use Modules\Inventory\Http\Requests\StoreShippingCarrierRequest;
+use Modules\Inventory\Http\Resources\ShipmentResource;
+use Modules\Inventory\Http\Resources\ShippingCarrierResource;
 use Modules\Inventory\Models\Shipment;
 use Modules\Inventory\Models\ShippingCarrier;
 use Modules\Inventory\Services\Shipping\ShippingManager;
@@ -33,7 +35,7 @@ final class ShippingController extends Controller
     #[EnterpriseEndpoint(summary: 'List carriers', tags: ['Inventory'])]
     public function carriers(): JsonResponse
     {
-        return response()->json(['data' => ShippingCarrier::query()->orderBy('code')->get()]);
+        return response()->json(['data' => ShippingCarrierResource::collection(ShippingCarrier::query()->orderBy('code')->get())->resolve()]);
     }
 
     #[OA\Post(
@@ -46,7 +48,7 @@ final class ShippingController extends Controller
             properties: [
                 new OA\Property(property: 'code', type: 'string', example: 'OWN'),
                 new OA\Property(property: 'name', type: 'string', example: 'Own vans'),
-                new OA\Property(property: 'driver', type: 'string', enum: ['local', 'dpd_ch']),
+                new OA\Property(property: 'driver', type: 'string', enum: ['local', 'dpd_ch', 'swiss_post', 'dhl', 'ups', 'fedex', 'brt', 'gls', 'sda']),
                 new OA\Property(property: 'contract_number', type: 'string'),
                 new OA\Property(property: 'credentials', type: 'object', description: 'Stored encrypted and never returned'),
                 new OA\Property(property: 'tracking_url_template', type: 'string', example: 'https://carrier.example/track/{tracking_number}'),
@@ -58,30 +60,11 @@ final class ShippingController extends Controller
         ]
     )]
     #[EnterpriseEndpoint(summary: 'Create a carrier', tags: ['Inventory'])]
-    public function storeCarrier(Request $request): JsonResponse
+    public function storeCarrier(StoreShippingCarrierRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'code' => ['required', 'string', 'max:50'],
-            'name' => ['required', 'string', 'max:150'],
-            'driver' => ['required', 'string', Rule::in(ShippingManager::driverNames())],
-            'contract_number' => ['nullable', 'string', 'max:100'],
-            // DPD accepts only the keys it reads; `base_url` (its staging host) must be a public https address for any driver.
-            'credentials' => ['nullable', $request->input('driver') === 'dpd_ch' ? 'array:username,password,sender,service_code,base_url' : 'array'],
-            'credentials.username' => ['nullable', 'string', 'max:255'],
-            'credentials.password' => ['nullable', 'string', 'max:255'],
-            'credentials.service_code' => ['nullable', 'string', 'max:20', 'alpha_dash'],
-            'credentials.base_url' => ['nullable', 'string', 'max:255', new PublicHttpUrl(['https'], __('The carrier base URL must be a public https address.'))],
-            'credentials.sender' => ['nullable', 'array:name,street,zip_code,city,country_code,phone,email'],
-            'credentials.sender.*' => ['nullable', 'string', 'max:255'],
-            'tracking_url_template' => ['nullable', 'string', 'max:255'],
-        ]);
+        $carrier = ShippingCarrier::create($request->carrierData());
 
-        // The nested rules only check known keys: the credentials are stored as sent (DPD is limited to its keys above).
-        if ($request->has('credentials')) {
-            $validated['credentials'] = $request->input('credentials');
-        }
-
-        return response()->json(ShippingCarrier::create($validated), 201);
+        return response()->json((new ShippingCarrierResource($carrier))->resolve(), 201);
     }
 
     #[OA\Post(
@@ -137,7 +120,7 @@ final class ShippingController extends Controller
         tags: ['Inventory Shipping'],
         parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))],
         responses: [
-            new OA\Response(response: 200, description: 'The label in the format of the carrier: HTML for `local`, PDF for `dpd_ch`', content: [new OA\MediaType(mediaType: 'text/html', schema: new OA\Schema(type: 'string', description: 'HTML page of the label (carrier driver local)')), new OA\MediaType(mediaType: 'application/pdf', schema: new OA\Schema(type: 'string', format: 'binary', description: 'PDF of the label (carrier driver dpd_ch)'))]),
+            new OA\Response(response: 200, description: 'The label in the format of the carrier: HTML for `local`, PDF or PNG or ZPL text for the others', content: [new OA\MediaType(mediaType: 'text/html', schema: new OA\Schema(type: 'string', description: 'HTML page of the label (carrier driver local)')), new OA\MediaType(mediaType: 'application/pdf', schema: new OA\Schema(type: 'string', format: 'binary', description: 'PDF of the label (carrier driver dpd_ch)'))]),
             new OA\Response(response: 404, description: 'Shipment not found'),
         ]
     )]
@@ -146,8 +129,14 @@ final class ShippingController extends Controller
     {
         $shipment = Shipment::findOrFail($id);
 
-        if ($shipment->label_format === 'pdf') {
-            return response((string) base64_decode((string) $shipment->label_content, true), 200, ['Content-Type' => 'application/pdf']);
+        $binary = ['pdf' => 'application/pdf', 'png' => 'image/png'];
+
+        if (isset($binary[(string) $shipment->label_format])) {
+            return response((string) base64_decode((string) $shipment->label_content, true), 200, ['Content-Type' => $binary[$shipment->label_format]]);
+        }
+
+        if ($shipment->label_format === 'zpl') {
+            return response((string) $shipment->label_content, 200, ['Content-Type' => 'text/plain; charset=UTF-8', 'Content-Disposition' => 'inline; filename="label-'.$shipment->shipment_number.'.zpl"']);
         }
 
         return response((string) $shipment->label_content, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
@@ -215,29 +204,6 @@ final class ShippingController extends Controller
      */
     private function present(Shipment $shipment): array
     {
-        $template = $shipment->carrier?->tracking_url_template;
-
-        return [
-            'id' => $shipment->id,
-            'shipment_number' => $shipment->shipment_number,
-            'shipping_carrier_id' => $shipment->shipping_carrier_id,
-            'stock_packing_list_id' => $shipment->stock_packing_list_id,
-            'delivery_note_id' => $shipment->delivery_note_id,
-            'status' => $shipment->status,
-            'tracking_number' => $shipment->tracking_number,
-            'tracking_url' => $template !== null ? str_replace('{tracking_number}', rawurlencode((string) $shipment->tracking_number), $template) : null,
-            'recipient' => $shipment->recipient,
-            'packages_count' => $shipment->packages_count,
-            'gross_weight_kg' => $shipment->gross_weight_kg,
-            'label_format' => $shipment->label_format,
-            'delivered_at' => $shipment->delivered_at?->toIso8601String(),
-            'tracking_events' => $shipment->trackingEvents->map(static fn ($event): array => [
-                'status' => $event->status,
-                'description' => $event->description,
-                'location' => $event->location,
-                'occurred_at' => $event->occurred_at?->toIso8601String(),
-                'source' => $event->source,
-            ])->all(),
-        ];
+        return (new ShipmentResource($shipment))->resolve();
     }
 }

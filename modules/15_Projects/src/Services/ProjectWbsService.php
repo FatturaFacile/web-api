@@ -29,6 +29,7 @@ final readonly class ProjectWbsService
     private const array NodeFields = [
         'title', 'node_type', 'status', 'required_role', 'planned_hours', 'actual_hours', 'planned_cost', 'actual_cost',
         'planned_revenue', 'start_date', 'end_date', 'percent_complete',
+        'assigned_user_id', 'cost_center_code', 'deliverable_notes', 'is_billable_milestone', 'billing_amount', 'billing_percent',
     ];
 
     public function __construct(
@@ -230,7 +231,7 @@ final readonly class ProjectWbsService
                 'lag_days' => (int) ($attributes['lag_days'] ?? 0),
             ]);
 
-            $this->schedule->recalculate($locked);
+            $this->schedule->recalculate($locked, (bool) $locked->auto_schedule);
             $this->audit->record($locked, $actorUserId, 'wbs_dependency_created', 'WBS dependency created', [], ['dependency_id' => $dependency->id, 'type' => $dependency->dependency_type, 'lag_days' => $dependency->lag_days], $dependency);
 
             return $dependency->refresh();
@@ -254,7 +255,7 @@ final readonly class ProjectWbsService
                 'lag_days' => isset($attributes['lag_days']) ? (int) $attributes['lag_days'] : null,
             ], static fn (mixed $value): bool => $value !== null));
 
-            $this->schedule->recalculate($locked);
+            $this->schedule->recalculate($locked, (bool) $locked->auto_schedule);
             $this->audit->record($locked, $actorUserId, 'wbs_dependency_updated', 'WBS dependency updated', $before, $current->only(['dependency_type', 'lag_days']), $current);
 
             return $current->refresh();
@@ -269,7 +270,7 @@ final readonly class ProjectWbsService
 
             $current->forceDelete();
 
-            $this->schedule->recalculate($locked);
+            $this->schedule->recalculate($locked, (bool) $locked->auto_schedule);
             $this->audit->record($locked, $actorUserId, 'wbs_dependency_deleted', 'WBS dependency deleted', ['dependency_id' => $current->id], [], $current);
         });
     }
@@ -280,7 +281,7 @@ final readonly class ProjectWbsService
     public function refresh(Project $project): void
     {
         $this->reindex($project);
-        $this->schedule->recalculate($project);
+        $this->schedule->recalculate($project, (bool) $project->auto_schedule);
     }
 
     /**

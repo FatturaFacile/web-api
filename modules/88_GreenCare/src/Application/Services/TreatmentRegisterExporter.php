@@ -7,7 +7,7 @@ namespace Modules\GreenCare\Application\Services;
 use App\Models\Tenant;
 use App\Services\Tenancy\TenantContext;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\GreenCare\Domain\Compliance\ComplianceStrategyResolver;
 use Modules\GreenCare\Models\GreenSpaceSite;
 use Modules\GreenCare\Models\PhytosanitaryTreatmentLog;

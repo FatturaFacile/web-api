@@ -10,6 +10,7 @@ use App\Models\SalesOrder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Modules\Inventory\Contracts\ShipmentReleaseGuard;
 use Modules\Inventory\Exceptions\StockRuleViolation;
 use Modules\Inventory\Models\StockItem;
 use Modules\Inventory\Models\StockPackingList;
@@ -43,6 +44,10 @@ final readonly class ShipmentConfirmationService
      */
     public function confirm(StockPickList $list): DeliveryNote
     {
+        foreach (app()->tagged(ShipmentReleaseGuard::class) as $guard) {
+            $guard->assertCanShip($list);
+        }
+
         return DB::transaction(function () use ($list): DeliveryNote {
             /** @var StockPickList $locked */
             $locked = StockPickList::query()->whereKey($list->id)->lockForUpdate()->firstOrFail();

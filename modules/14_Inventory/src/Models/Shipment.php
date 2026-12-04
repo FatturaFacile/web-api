@@ -16,6 +16,12 @@ final class Shipment extends BaseEnterpriseModel
 {
     protected $table = 'shipments';
 
+    /** Label format asked for this booking (`pdf` or `zpl`); not stored, drivers fall back to their configured default. */
+    public ?string $requestedLabelFormat = null;
+
+    /** Carrier service chosen for this booking or quote (e.g. a rate `service_code`); not stored. */
+    public ?string $requestedServiceCode = null;
+
     /** @var list<string> */
     protected $hidden = ['label_content'];
 

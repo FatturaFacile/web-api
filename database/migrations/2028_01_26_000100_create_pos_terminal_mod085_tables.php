@@ -44,7 +44,7 @@ return new class extends Migration
         });
 
         Schema::table('pos_terminals', function (Blueprint $table): void {
-            $table->dropColumn(['legal_entity_id', 'warehouse_id', 'default_price_list_id', 'fiscal_device_id', 'allow_offline_mode', 'jurisdiction', 'settings_json']);
+            $table->dropColumn(['legal_entity_id', 'fiscal_device_id', 'jurisdiction', 'settings_json']);
         });
     }
 
@@ -54,23 +54,22 @@ return new class extends Migration
         $table->foreignUuid('tenant_id')->nullable()->constrained('tenants')->cascadeOnDelete();
     }
 
+    /**
+     * The till configuration (warehouse, price list, offline mode) already exists on `pos_terminals` (omnichannel POS migration): only what that
+     * migration does not have is added here.
+     */
     private function terminals(): void
     {
-        if (Schema::hasColumn('pos_terminals', 'warehouse_id')) {
+        if (Schema::hasColumn('pos_terminals', 'jurisdiction')) {
             return;
         }
 
         Schema::table('pos_terminals', function (Blueprint $table): void {
             $table->uuid('legal_entity_id')->nullable();
-            $table->uuid('warehouse_id')->nullable();
-            $table->uuid('default_price_list_id')->nullable();
             $table->uuid('fiscal_device_id')->nullable();
-            $table->boolean('allow_offline_mode')->default(true);
             $table->string('jurisdiction', 2)->default('IT');
             // Shortcuts, receipt layout, rounding rules, loyalty point value, cash denominations.
             $table->json('settings_json')->nullable();
-
-            $table->index('warehouse_id', 'posterm_warehouse_idx');
         });
     }
 

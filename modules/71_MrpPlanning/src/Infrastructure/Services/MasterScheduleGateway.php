@@ -12,9 +12,10 @@ use Modules\MrpPlanning\Domain\Enums\DemandSourceType;
 use Modules\MrpPlanning\Domain\ValueObjects\DemandLine;
 
 /**
- * Reads the Mod 062 master production schedule from `mps_lines` (id, tenant_id, mfg_item_id, due_date, quantity).
- * Mod 062 is not part of this workspace yet: while the table does not exist the schedule is empty, so a run plans on
- * sales orders and safety stock alone. The adapter is the single place to change when Mod 062 lands.
+ * Reads the master production schedule of Mod 062 from `mps_lines` (id, tenant_id, mfg_item_id, due_date, quantity): the
+ * receipts the planner confirmed and released to MRP (module `97_MasterProductionSchedule`). Deleted lines and lines
+ * without quantity are ignored; while the table does not exist the schedule is empty and a run plans on sales orders and
+ * safety stock alone.
  */
 final class MasterScheduleGateway implements MasterScheduleGatewayInterface
 {
@@ -24,7 +25,7 @@ final class MasterScheduleGateway implements MasterScheduleGatewayInterface
             return [];
         }
 
-        $rows = DB::table('mps_lines')->where('tenant_id', $tenantId)
+        $rows = DB::table('mps_lines')->where('tenant_id', $tenantId)->whereNull('deleted_at')->where('quantity', '>', 0)
             ->whereDate('due_date', '>=', $from->toDateString())->whereDate('due_date', '<=', $to->toDateString())
             ->get(['id', 'mfg_item_id', 'due_date', 'quantity']);
 

@@ -66,6 +66,8 @@ class QuoteController extends Controller
             $query->where('status', $request->query('status'));
         }
 
+        $query->filterByCustomFields($request->query());
+
         $perPage = min(100, max(5, (int) $request->query('per_page', 15)));
         $quotes = $query->gridPaginate($perPage);
 

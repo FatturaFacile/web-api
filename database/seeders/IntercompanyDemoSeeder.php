@@ -61,10 +61,15 @@ final class IntercompanyDemoSeeder extends Seeder
             );
 
             foreach (['closing' => '1.04000000', 'average' => '1.02500000', 'historical' => '1.00000000'] as $type => $rate) {
-                PeriodRate::withoutGlobalScopes()->updateOrCreate(
-                    ['tenant_id' => $holding->id, 'group_currency' => 'CHF', 'currency' => 'EUR', 'rate_type' => $type, 'period_end' => '2027-12-31'],
-                    ['group_id' => $group->id, 'rate' => $rate, 'note' => 'Demo rate'],
-                );
+                // The period end is matched by day: SQLite keeps the cast date as a datetime string, which a plain equality never finds again.
+                $periodRate = PeriodRate::withoutGlobalScopes()
+                    ->where('tenant_id', $holding->id)
+                    ->where('group_currency', 'CHF')
+                    ->where('currency', 'EUR')
+                    ->where('rate_type', $type)
+                    ->whereDate('period_end', '2027-12-31')
+                    ->first() ?? new PeriodRate(['tenant_id' => $holding->id, 'group_currency' => 'CHF', 'currency' => 'EUR', 'rate_type' => $type, 'period_end' => '2027-12-31']);
+                $periodRate->fill(['group_id' => $group->id, 'rate' => $rate, 'note' => 'Demo rate'])->save();
             }
         });
     }

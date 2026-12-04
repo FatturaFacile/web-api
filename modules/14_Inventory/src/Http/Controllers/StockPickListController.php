@@ -15,6 +15,7 @@ use Modules\Inventory\Http\Resources\StockPickListResource;
 use Modules\Inventory\Models\StockPickLine;
 use Modules\Inventory\Models\StockPickList;
 use Modules\Inventory\Services\PickConfirmationService;
+use Modules\Inventory\Services\PickShelfLifeService;
 use OpenApi\Attributes as OA;
 
 #[OA\Tag(name: 'Inventory Pick Lists', description: 'Warehouse picking lists, route sequencing, and order fulfillment')]
@@ -115,7 +116,7 @@ final class StockPickListController extends Controller
     #[EnterpriseEndpoint(summary: 'Get a pick list', tags: ['Inventory'])]
     public function show(string $id): JsonResponse
     {
-        return response()->json(new StockPickListResource(StockPickList::with(['warehouse', 'lines'])->findOrFail($id)));
+        return response()->json(new StockPickListResource(StockPickList::with(['warehouse', 'lines.item', 'lines.bin', 'lines.lot'])->findOrFail($id)));
     }
 
     #[OA\Get(
@@ -179,10 +180,10 @@ final class StockPickListController extends Controller
         ]
     )]
     #[EnterpriseEndpoint(summary: 'Confirm a pick line', tags: ['Inventory'])]
-    public function confirmLine(string $id, string $lineId, ConfirmPickLineRequest $request, PickConfirmationService $picking): JsonResponse
+    public function confirmLine(string $id, string $lineId, ConfirmPickLineRequest $request, PickShelfLifeService $picking): JsonResponse
     {
         $line = StockPickLine::query()->where('stock_pick_list_id', $id)->findOrFail($lineId);
-        $picked = $picking->confirm($line, (string) $request->input('quantity'), (string) auth()->id(), $request->input('destination_bin_id'));
+        $picked = $picking->confirm($line, (string) $request->input('quantity'), $request->user(), $request->input('destination_bin_id'), null, null, $request->ip());
 
         return response()->json($picked->fresh());
     }

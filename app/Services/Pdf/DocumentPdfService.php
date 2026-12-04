@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Pdf;
 
+use App\Contracts\DeliveryNoteAnnexProvider;
 use App\Contracts\PdfGenerator;
 use App\Exceptions\QrBillGenerationException;
 use App\Models\Contact;
@@ -28,7 +29,12 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Localizable;
 use InvalidArgumentException;
+use Modules\CustomFields\Application\Print\PrintTemplateResolver;
+use Modules\CustomFields\Application\Print\TemplatedDocumentRenderer;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
+use Modules\DynamicMultiCurrencyPricing\Application\Services\QuoteFxClauseResolver;
 use Modules\SDI\Enums\RegimeFiscale;
+use Throwable;
 
 /**
  * Turns sales documents into PDFs: normalises each document type into view data, renders it through the
@@ -60,6 +66,26 @@ class DocumentPdfService
         } finally {
             app()->setLocale($previous);
         }
+    }
+
+    /**
+     * Normalised view data of an invoice, quote or delivery note (the variables the print templates read), without rendering anything.
+     *
+     * @param  array{hide_prices?: bool, locale?: ?string, show_technical_details?: bool}  $options
+     * @return array<string, mixed>
+     */
+    public function normalisedData(Model $document, array $options = []): array
+    {
+        return $this->withLocale($options['locale'] ?? $this->documentLanguage($document), function () use ($document, $options): array {
+            $this->loadDatabaseTranslations($document->getAttribute('tenant_id') !== null ? (string) $document->getAttribute('tenant_id') : null);
+
+            return match (true) {
+                $document instanceof Invoice => $this->invoice($document)[1],
+                $document instanceof Quote => $this->quote($document, $options)[1],
+                $document instanceof DeliveryNote => $this->deliveryNote($document, $options)[1],
+                default => throw new InvalidArgumentException('Unsupported document class: '.$document::class),
+            };
+        });
     }
 
     /**
@@ -111,10 +137,10 @@ class DocumentPdfService
                 default => throw new InvalidArgumentException('Unsupported document class: '.$document::class),
             };
 
-            return new RenderedPdf(
-                $this->generator->render($view, $data),
-                Str::studly($type).'-'.trim((string) preg_replace('/[^A-Za-z0-9._-]+/', '-', $number), '-').'.pdf'
-            );
+            $filename = Str::studly($type).'-'.trim((string) preg_replace('/[^A-Za-z0-9._-]+/', '-', $number), '-').'.pdf';
+            $designed = $this->renderWithPrintTemplate($document, $data);
+
+            return new RenderedPdf($designed ?? $this->generator->render($view, $data), $filename);
         });
 
         if ($tenant !== null && $tenantContext->getTenantId() !== $tenant->id) {
@@ -122,6 +148,37 @@ class DocumentPdfService
         }
 
         return $renderCallback();
+    }
+
+    /**
+     * PDF of the print template of the document (Mod 010: the one saved on the document or the default of the company), or null to keep the standard
+     * layout: no template, an unsupported document type or an engine failure (logged) all fall back to the Blade view.
+     *
+     * @param  array<string, mixed>  $data  normalised document data
+     */
+    private function renderWithPrintTemplate(Model $document, array $data): ?string
+    {
+        $entity = match (true) {
+            $document instanceof Invoice => CustomFieldEntity::Invoice,
+            $document instanceof Quote => CustomFieldEntity::Quote,
+            $document instanceof DeliveryNote => CustomFieldEntity::DeliveryNote,
+            default => null,
+        };
+
+        if ($entity === null) {
+            return null;
+        }
+
+        try {
+            $language = strtolower(substr(app()->getLocale(), 0, 2));
+            $template = app(PrintTemplateResolver::class)->forDocument($document, $entity->value, $language);
+
+            return $template === null ? null : app(TemplatedDocumentRenderer::class)->pdfForDocument($template, $document, $entity, $data, $language);
+        } catch (Throwable $exception) {
+            Log::warning('Print template rendering failed, the standard layout is used.', ['document' => $document->getKey(), 'error' => $exception->getMessage()]);
+
+            return null;
+        }
     }
 
     /**
@@ -234,6 +291,8 @@ class DocumentPdfService
                 'image' => $quote->signature_data !== null ? $this->dataUri(PngSignature::decode($quote->signature_data)) : null,
             ],
             'cpq' => $this->quoteCpq($quote, $options),
+            // Contractual FX price-revision clause of a quote in a pegged foreign currency (Issue #455).
+            'fx_clause' => app(QuoteFxClauseResolver::class)->forDocument($quote),
         ]), 'quote', $quote->quote_number];
     }
 
@@ -304,6 +363,7 @@ class DocumentPdfService
             ],
             'sender_override' => $this->senderOverride($note),
             'jurisdiction' => $note->tenant?->country === 'CH' ? 'CH' : 'IT',
+            'adr' => app()->bound(DeliveryNoteAnnexProvider::class) ? app(DeliveryNoteAnnexProvider::class)->annexFor((string) $note->id, $options['locale'] ?? null) : null,
         ]), 'delivery_note', $note->ddt_number];
     }
 

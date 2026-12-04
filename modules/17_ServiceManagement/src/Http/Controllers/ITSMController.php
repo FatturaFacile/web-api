@@ -9,6 +9,7 @@ use App\Services\Tenancy\TenantContext;
 use App\Support\Http\RequestedPerPage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Modules\ServiceManagement\Contracts\IncidentManagementServiceInterface;
 use Modules\ServiceManagement\Contracts\ProblemAndChangeServiceInterface;
 use Modules\ServiceManagement\DTOs\CreateChangeRequestDTO;
@@ -264,6 +265,12 @@ final class ITSMController extends Controller
     )]
     public function approveChange(ChangeRequest $change, Request $request): JsonResponse
     {
+        Gate::authorize('approve', $change);
+
+        if (in_array($change->status, ['rejected', 'cancelled', 'implemented'], true)) {
+            return response()->json(['message' => __('itsm.change_not_approvable')], 422);
+        }
+
         $approved = $this->itsmService->approveChangeRequest(
             $change->id,
             $request->user()?->id ?? 'system',
@@ -271,7 +278,7 @@ final class ITSMController extends Controller
         );
 
         return response()->json([
-            'message' => 'Change request approved successfully',
+            'message' => __('itsm.change_approved'),
             'data' => new ChangeRequestResource($approved),
         ]);
     }

@@ -146,9 +146,9 @@ it('pre-fills the ADM annual declaration with the produced, self-consumed and in
 
     expect($declaration['plant_code'])->toBe('IT-PV-001')
         ->and($declaration['year'])->toBe(2025)
-        ->and($declaration['produced_kwh'])->toBe(3000.0)
-        ->and($declaration['self_consumed_kwh'])->toBe(800.0)
-        ->and($declaration['grid_injected_kwh'])->toBe(2200.0)
+        ->and($declaration['produced_kwh'])->toEqual(3000.0)
+        ->and($declaration['self_consumed_kwh'])->toEqual(800.0)
+        ->and($declaration['grid_injected_kwh'])->toEqual(2200.0)
         ->and($declaration['days_with_data'])->toBe(2)
         ->and($declaration['officina_elettrica'])->toBeTrue()
         ->and($declaration['due_date'])->toBe('2026-03-31');

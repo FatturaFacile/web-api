@@ -54,7 +54,7 @@ function resolveRouteUri(RouteDefinition $route): string
 {
     return preg_replace_callback('/\{([a-zA-Z_]+)\??\}/', function (array $parameter) use ($route): string {
         $constraint = $route->wheres[$parameter[1]] ?? null;
-        $candidates = [(string) Str::uuid(), '2026', 'sample', 'LETTERING', ...explode('|', (string) $constraint)];
+        $candidates = [(string) Str::uuid(), '2026', 'sample', 'LETTERING', str_replace('-', '', (string) Str::uuid()), ...explode('|', (string) $constraint)];
 
         return $constraint === null ? $candidates[0] : (collect($candidates)->first(fn (string $value): bool => $value !== '' && preg_match("#^(?:{$constraint})$#", $value) === 1) ?? $candidates[0]);
     }, $route->uri());
@@ -85,10 +85,16 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         // Report download links: authenticated by the signature of the URL (signed, expiring), see Analytics\ScheduledExportsAndSnapshotsTest.
         'api/v1/report-downloads',
         'api/v1/system/bootstrap-support',
+        // Client error reports of a user who is not signed in yet (Mod 113): component-restricted, redacted, size capped and throttled, see SiemAccessLogs\TelemetryIngestionTest.
+        'api/v1/telemetry/errors/public',
         'api/v1/translations',
         // i18n dictionary (Mod 002): public like the translations above, the tenant counts only for a signed-in member, see Localization\DictionaryEndpointTest.
         'api/v1/i18n/dictionary',
+        // i18n customizer bundles (Mod 131): public like the dictionary, the tenant and the metadata mode need a signed-in member, see Localization\CustomizerBundleTest.
+        'api/v1/i18n/bundles',
         // MES Core integration (issue #184): a service caller authenticated by an HMAC signature bound to the tenants of its key (VerifyMesSignature), see Manufacturing\MesSignatureTest.
+        // Vertical lift module gateway callbacks (Mod 055/156 WMS): authenticated by an HMAC signature of the raw body bound to the device callback secret, see Wms\VlmIntegrationTest.
+        'api/v1/wms/vlm/callbacks',
         'api/v1/manufacturing/mes-sync',
         'api/v1/manufacturing/mes-feedback',
         'api/v1/manufacturing/mes-events',
@@ -99,6 +105,8 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/public/sign',
         'api/v1/public/signatures',
         'api/v1/lookups',
+        // Public demo launcher of the login page (Mod 105): anonymous by design, throttled per IP address; the access token returned by the launch is the credential of the environment, see SandboxProvisioning\DemoLaunchTest.
+        'api/v1/demo',
         'api/v1/webhooks',
         'api/v1/portal',
         // Machine feed: authenticated by a tenant API key instead of Sanctum, see Compliance\ApiKeyAndReportingTest.
@@ -110,10 +118,15 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/association-area',
         'api/v1/association-access/verify',
         'api/v1/association-payments/callback',
+        // Payment terminal gateways (Mod 086): the body is signed with the webhook secret of the device (HMAC-SHA256 in X-Signature, checked against the raw body), throttled by IP, see FiscalPrinters\PaymentTerminalTest.
+        'api/v1/fiscal-printer-callbacks',
         // Family portal of the kindergartens: authenticated by the personal token of a guardian, see Verticals\ChildcareTest.
         'api/v1/childcare-family',
         // Reception tablets: authenticated by the per-kiosk hashed secret, which selects the tenant, see Visitors\VisitorManagementTest.
         'api/v1/visitor-kiosk',
+        // Attendance kiosks and hardware badge terminals (Mod 072): authenticated by the hashed per-site terminal token (X-Terminal-Token), which selects the tenant, throttled by IP, see AttendanceTracking\TerminalTest.
+        'api/v1/attendance/terminals',
+        'api/v1/attendance/kiosk',
         // Public booking portal of the ski schools (Mod 286): the slug of the school selects the company and only while the portal is switched on, throttled by IP, see SkiSchoolPublicBookingTest.
         'api/v1/ski-school/public',
         // Public tracking page and quote approval of the repair shops (Mod 396): the unguessable ticket / quote token selects the company, throttled by IP, see ElectronicsRepair QuoteAndPublicPagesTest.
@@ -131,6 +144,12 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/public/quote-signatures',
         'api/v1/public/careers',
         'api/v1/public/rma',
+        // Statement portal of customers and carriers for returnable transport items (Mod 234): the token of the e-mailed link (stored hashed) is the credential and selects the company; throttled by IP, see ReturnableTransportItemsPortalTest.
+        'api/v1/public/rti-portal',
+        // Carrier self-booking portal and gate kiosk of the docks (Mod 237): the unguessable token of the link (stored hashed), the signed QR code or booking reference + plate is the credential and selects the tenant; throttled by IP, see DockScheduling\PublicPortalAndKioskTest.
+        'api/v1/public/dock-booking',
+        'api/v1/public/dock-kiosk',
+        'api/v1/public/dock-scheduling',
         // Corporate convention landing page (Mod 358): the slug of the convention selects the company, the unguessable wallet pass id is the credential of a pass; throttled by IP.
         'api/v1/public/conventions',
         // Gelato QR allergen book (Mod 398): authenticated by the signature of the URL (signed), which also covers the tenant id.
@@ -144,8 +163,22 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/manufacturing/edge/gateway-messages',
         // Supplier portal: authenticated by the personal X-Supplier-Token header (AuthenticateSupplierPortal), which selects the tenant.
         'api/v1/supplier-self-service',
+        // Portal chatbot (Mod 307): the public widget is authenticated by the public key of the channel (it selects the company) and the access token of the session, the invoice links by the signature of the URL, the Telegram / WhatsApp webhooks by the provider secret or signature; throttled.
+        'api/v1/chatbot',
         // Telegram bot webhook: the secret in the URL is compared with hash_equals and unknown/unset secrets get 404.
         'api/v1/platform/telegram/webhook',
+        // Marketing automation (Mod 155): the unguessable token of the e-mail selects the company (open pixel, click redirect, one-click unsubscribe); provider webhooks carry the provider event payload; throttled by IP.
+        'api/v1/marketing/t',
+        'api/v1/marketing/u',
+        'api/v1/marketing/webhooks',
+        // Customer satisfaction surveys (Mod 245): the unguessable survey token is the credential and selects the company; throttled by IP.
+        'api/v1/public/surveys',
+        // Pre-login helpers: the password rules shown at sign-up and the second factor challenges of a half-open sign-in (the challenge token is the credential), throttled.
+        'api/v1/auth/password-policy',
+        'api/v1/auth/two-factor/challenge',
+        // Scheduled ERP report mails: the UUID of the delivery or preference in the mail link is the credential (open pixel, click redirect, one-click unsubscribe), throttled by IP.
+        'api/v1/reports/unsubscribe',
+        'api/v1/reports/track',
         // Pre-login flows: invitation tokens, mobile PKCE (runs the regular login), liveness probe, user-scoped channel authorization (auth:sanctum, own channel only).
         'api/v1/auth/invitations',
         'api/v1/mobile/auth/pkce',

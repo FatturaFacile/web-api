@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Translations;
 
-/**
- * UI strings of the project portfolio, WBS tree, Gantt (CPM, baselines) and Kanban board (Mod 078). Each entry is
- * [it, en, de, fr]; the Italian text serves it-CH and it-IT, the German text de-CH and the French text fr-CH.
- * Placeholders are written {name}. CUP, CIG, SAL and WBS stay untranslated (legal and domain acronyms).
- */
 final class ProjectPortfolioFrontendTranslations
 {
     /**
@@ -17,6 +12,53 @@ final class ProjectPortfolioFrontendTranslations
     public static function definitions(): array
     {
         return [
+            'projects.menu.portfolio' => ['Portafoglio Progetti', 'Project Portfolio', 'Projektportfolio', 'Portefeuille de Projets'],
+            'projects.title' => ['Portafoglio Progetti e WBS', 'Project Portfolio & WBS', 'Projektportfolio & PSP', 'Portefeuille de Projets & OTP'],
+            'projects.kpi.total' => ['Progetti Totali', 'Total Projects', 'Projekte Gesamt', 'Projets Totaux'],
+            'projects.kpi.active' => ['Progetti Attivi', 'Active Projects', 'Aktive Projekte', 'Projets Actifs'],
+            'projects.kpi.plannedRevenue' => ['Ricavi Pianificati', 'Planned Revenue', 'Geplanter Umsatz', 'Revenus Planifiés'],
+            'projects.kpi.avgProgress' => ['Avanzamento Medio', 'Average Progress', 'Durchschn. Fortschritt', 'Avancement Moyen'],
+            'projects.actions.create' => ['Nuovo Progetto', 'New Project', 'Neues Projekt', 'Nouveau Projet'],
+            'projects.actions.createFromTemplate' => ['Da Template', 'From Template', 'Aus Vorlage', 'Depuis Modèle'],
+            'projects.actions.saveBaseline' => ['Salva Baseline', 'Save Baseline', 'Baseline Speichern', 'Enregistrer Baseline'],
+            'projects.actions.saveAsTemplate' => ['Salva come Template', 'Save as Template', 'Als Vorlage Speichern', 'Enregistrer comme Modèle'],
+            'projects.actions.recalculateCpm' => ['Ricalcola CPM', 'Recalculate CPM', 'CPM Neu Berechnen', 'Recalculer CPM'],
+            'projects.actions.addPhase' => ['Aggiungi Fase', 'Add Phase', 'Phase Hinzufügen', 'Ajouter Phase'],
+            'projects.actions.addChild' => ['Aggiungi Attività', 'Add Task', 'Aufgabe Hinzufügen', 'Ajouter Tâche'],
+            'projects.actions.addMilestone' => ['Aggiungi Milestone', 'Add Milestone', 'Meilenstein Hinzufügen', 'Ajouter Jalon'],
+            'projects.actions.indent' => ['Rientra', 'Indent', 'Einrücken', 'Indenter'],
+            'projects.actions.outdent' => ['Sporgi', 'Outdent', 'Ausrücken', 'Désindenter'],
+            'projects.fields.code' => ['Codice Progetto', 'Project Code', 'Projektcode', 'Code Projet'],
+            'projects.fields.name' => ['Nome Progetto', 'Project Name', 'Projektname', 'Nom du Projet'],
+            'projects.fields.type' => ['Tipo Progetto', 'Project Type', 'Projekttyp', 'Type de Projet'],
+            'projects.fields.billingModel' => ['Modello Fatturazione', 'Billing Model', 'Abrechnungsmodell', 'Modèle de Facturation'],
+            'projects.fields.status' => ['Stato', 'Status', 'Status', 'Statut'],
+            'projects.fields.startDate' => ['Data Inizio', 'Start Date', 'Startdatum', 'Date de Début'],
+            'projects.fields.targetEndDate' => ['Data Fine Prevista', 'Target End Date', 'Geplantes Enddatum', 'Date de Fin Prévue'],
+            'projects.fields.cup' => ['Codice CUP', 'CUP Code', 'CUP-Code', 'Code CUP'],
+            'projects.fields.cig' => ['Codice CIG', 'CIG Code', 'CIG-Code', 'Code CIG'],
+            'projects.fields.progress' => ['Avanzamento', 'Progress', 'Fortschritt', 'Avancement'],
+            'projects.status.Planning' => ['Pianificazione', 'Planning', 'Planung', 'Planification'],
+            'projects.status.Active' => ['Attivo', 'Active', 'Aktiv', 'Actif'],
+            'projects.status.OnHold' => ['In Sospeso', 'On Hold', 'Pausiert', 'En Attente'],
+            'projects.status.Completed' => ['Completato', 'Completed', 'Abgeschlossen', 'Terminé'],
+            'projects.status.Cancelled' => ['Annullato', 'Cancelled', 'Abgebrochen', 'Annulé'],
+            'projects.wbs.code' => ['WBS', 'WBS', 'PSP', 'OTP'],
+            'projects.wbs.title' => ['Attività / Nodo', 'Task / Node', 'Aufgabe / Knoten', 'Tâche / Nœud'],
+            'projects.wbs.duration' => ['Durata (gg)', 'Duration (d)', 'Dauer (T)', 'Durée (j)'],
+            'projects.wbs.float' => ['Scorrimento', 'Float', 'Puffer', 'Marge'],
+            'projects.wbs.criticalOnly' => ['Solo Percorso Critico', 'Critical Path Only', 'Nur Kritischer Pfad', 'Chemin Critique Uniquement'],
+            'projects.tabs.gantt' => ['WBS & Gantt', 'WBS & Gantt', 'PSP & Gantt', 'OTP & Gantt'],
+            'projects.tabs.baseline' => ['Varianza Baseline', 'Baseline Variance', 'Baseline-Abweichung', 'Écart de Référence'],
+            'projects.tabs.kanban' => ['Bacheca Kanban', 'Kanban Board', 'Kanban-Board', 'Tableau Kanban'],
+            'projects.kanban.todo' => ['Da Fare', 'To Do', 'Zu Erledigen', 'À Faire'],
+            'projects.kanban.in_progress' => ['In Corso', 'In Progress', 'In Bearbeitung', 'En Cours'],
+            'projects.kanban.review' => ['In Revisione', 'In Review', 'In Prüfung', 'En Révision'],
+            'projects.kanban.done' => ['Completato', 'Done', 'Erledigt', 'Terminé'],
+            'projects.zoom.day' => ['Giorno', 'Day', 'Tag', 'Jour'],
+            'projects.zoom.week' => ['Settimana', 'Week', 'Woche', 'Semaine'],
+            'projects.zoom.month' => ['Mese', 'Month', 'Monat', 'Mois'],
+            'projects.zoom.quarter' => ['Trimestre', 'Quarter', 'Quartal', 'Trimestre'],
             // Navigation and page titles
             'PORTFOLIO.NAV' => ['Portafoglio progetti', 'Project portfolio', 'Projektportfolio', 'Portefeuille de projets'],
             'PORTFOLIO.WBS_NAV' => ['WBS e Gantt', 'WBS and Gantt', 'WBS und Gantt', 'WBS et Gantt'],
@@ -148,6 +190,56 @@ final class ProjectPortfolioFrontendTranslations
             'PORTFOLIO.ZOOM_OUT' => ['Scala ridotta', 'Zoom out', 'Verkleinert', 'Zoom arrière'],
             'PORTFOLIO.ZOOM_NORMAL' => ['Scala normale', 'Normal zoom', 'Normale Ansicht', 'Zoom normal'],
             'PORTFOLIO.ZOOM_IN' => ['Scala ingrandita', 'Zoom in', 'Vergrössert', 'Zoom avant'],
+            'PORTFOLIO.ZOOM_DAY' => ['Giorno', 'Day', 'Tag', 'Jour'],
+            'PORTFOLIO.ZOOM_WEEK' => ['Settimana', 'Week', 'Woche', 'Semaine'],
+            'PORTFOLIO.ZOOM_MONTH' => ['Mese', 'Month', 'Monat', 'Mois'],
+            'PORTFOLIO.ZOOM_QUARTER' => ['Trimestre', 'Quarter', 'Quartal', 'Trimestre'],
+
+            // Sector, calendar and scheduling
+            'PORTFOLIO.F_SECTOR' => ['Settore', 'Sector', 'Branche', 'Secteur'],
+            'PORTFOLIO.SECTOR_ALL' => ['Tutti i settori', 'All sectors', 'Alle Branchen', 'Tous les secteurs'],
+            'PORTFOLIO.SECTOR_EPC' => ['EPC (ingegneria e costruzione)', 'EPC (engineering and construction)', 'EPC (Engineering und Bau)', 'EPC (ingénierie et construction)'],
+            'PORTFOLIO.SECTOR_SOFTWARE' => ['Software house', 'Software house', 'Softwarehaus', 'Éditeur de logiciels'],
+            'PORTFOLIO.SECTOR_PROFESSIONAL_FIRM' => ['Studio professionale', 'Professional firm', 'Beratungs- und Kanzleibetrieb', 'Cabinet professionnel'],
+            'PORTFOLIO.SECTOR_SHIPBUILDING_CONSTRUCTION' => ['Cantieristica', 'Shipbuilding and construction', 'Schiffbau und Bauwesen', 'Construction navale et bâtiment'],
+            'PORTFOLIO.SECTOR_GENERAL' => ['Generico', 'General', 'Allgemein', 'Général'],
+            'PORTFOLIO.F_WORKING_DAYS' => ['Giorni lavorativi', 'Working days', 'Arbeitstage', 'Jours ouvrés'],
+            'PORTFOLIO.F_AUTO_SCHEDULE' => ['Pianificazione automatica', 'Auto-schedule', 'Automatische Terminplanung', 'Planification automatique'],
+            'PORTFOLIO.AUTO_SCHEDULE_HINT' => ['Sposta le attività successive quando una dipendenza cambia', 'Moves successor tasks when a dependency changes', 'Verschiebt Nachfolger, wenn sich eine Abhängigkeit ändert', 'Déplace les tâches suivantes lorsqu’une dépendance change'],
+            'PORTFOLIO.DAY_MON' => ['Lunedì', 'Monday', 'Montag', 'Lundi'],
+            'PORTFOLIO.DAY_TUE' => ['Martedì', 'Tuesday', 'Dienstag', 'Mardi'],
+            'PORTFOLIO.DAY_WED' => ['Mercoledì', 'Wednesday', 'Mittwoch', 'Mercredi'],
+            'PORTFOLIO.DAY_THU' => ['Giovedì', 'Thursday', 'Donnerstag', 'Jeudi'],
+            'PORTFOLIO.DAY_FRI' => ['Venerdì', 'Friday', 'Freitag', 'Vendredi'],
+            'PORTFOLIO.DAY_SAT' => ['Sabato', 'Saturday', 'Samstag', 'Samedi'],
+            'PORTFOLIO.DAY_SUN' => ['Domenica', 'Sunday', 'Sonntag', 'Dimanche'],
+
+            // Node details and billable milestones
+            'PORTFOLIO.F_COST_CENTER_CODE' => ['Codice centro di costo', 'Cost center code', 'Kostenstellencode', 'Code du centre de coûts'],
+            'PORTFOLIO.F_DELIVERABLE_NOTES' => ['Note sul deliverable', 'Deliverable notes', 'Notizen zum Liefergegenstand', 'Notes sur le livrable'],
+            'PORTFOLIO.F_BILLABLE_MILESTONE' => ['Milestone fatturabile', 'Billable milestone', 'Fakturierbarer Meilenstein', 'Jalon facturable'],
+            'PORTFOLIO.F_BILLING_AMOUNT' => ['Importo da fatturare', 'Billing amount', 'Fakturierungsbetrag', 'Montant à facturer'],
+            'PORTFOLIO.F_BILLING_PERCENT' => ['Percentuale da fatturare', 'Billing percentage', 'Fakturierungsprozentsatz', 'Pourcentage à facturer'],
+
+            // Workspace tabs
+            'PORTFOLIO.TAB_WBS' => ['WBS e Gantt', 'WBS and Gantt', 'WBS und Gantt', 'WBS et Gantt'],
+            'PORTFOLIO.TAB_DEPENDENCIES' => ['Dipendenze e percorso critico', 'Dependencies and critical path', 'Abhängigkeiten und kritischer Pfad', 'Dépendances et chemin critique'],
+            'PORTFOLIO.TAB_FINANCIAL' => ['Monitoraggio economico-finanziario', 'Financial monitoring', 'Finanzielle Überwachung', 'Suivi économique et financier'],
+            'PORTFOLIO.TAB_BASELINES' => ['Baseline e storico', 'Baselines and history', 'Baselines und Verlauf', 'Baselines et historique'],
+            'PORTFOLIO.CRITICAL_PATH' => ['Percorso critico', 'Critical path', 'Kritischer Pfad', 'Chemin critique'],
+            'PORTFOLIO.NO_CRITICAL_PATH' => ['Nessuna attività sul percorso critico', 'No task on the critical path', 'Keine Aufgabe auf dem kritischen Pfad', 'Aucune tâche sur le chemin critique'],
+            'PORTFOLIO.COL_EARLY_START' => ['Inizio al più presto', 'Early start', 'Frühester Beginn', 'Début au plus tôt'],
+            'PORTFOLIO.COL_EARLY_FINISH' => ['Fine al più presto', 'Early finish', 'Frühestes Ende', 'Fin au plus tôt'],
+            'PORTFOLIO.COL_LATE_START' => ['Inizio al più tardi', 'Late start', 'Spätester Beginn', 'Début au plus tard'],
+            'PORTFOLIO.COL_LATE_FINISH' => ['Fine al più tardi', 'Late finish', 'Spätestes Ende', 'Fin au plus tard'],
+            'PORTFOLIO.COL_TOTAL_FLOAT' => ['Margine totale (gg)', 'Total float (days)', 'Gesamtpuffer (Tage)', 'Marge totale (jours)'],
+            'PORTFOLIO.COL_FREE_FLOAT' => ['Margine libero (gg)', 'Free float (days)', 'Freier Puffer (Tage)', 'Marge libre (jours)'],
+            'PORTFOLIO.FINANCIAL_HINT' => ['Valore maturato, indici di costo e di tempo e stima a finire del progetto', 'Earned value, cost and schedule indices and the estimate at completion of the project', 'Earned Value, Kosten- und Terminindizes sowie die Prognose bei Abschluss des Projekts', 'Valeur acquise, indices de coût et de délai et estimation à l’achèvement du projet'],
+            'PORTFOLIO.OPEN_FINANCIAL' => ['Apri il cruscotto EVM', 'Open the EVM dashboard', 'EVM-Dashboard öffnen', 'Ouvrir le tableau de bord EVM'],
+            'PORTFOLIO.COL_BASELINE_NUMBER' => ['N.', 'No.', 'Nr.', 'N°'],
+            'PORTFOLIO.COL_CAPTURED_AT' => ['Acquisita il', 'Captured on', 'Erfasst am', 'Capturée le'],
+            'PORTFOLIO.ACTIVATE_BASELINE' => ['Confronta nel Gantt', 'Compare on the Gantt', 'Im Gantt vergleichen', 'Comparer dans le Gantt'],
+            'PORTFOLIO.ACTIVE_BASELINE' => ['In confronto', 'In comparison', 'Im Vergleich', 'En comparaison'],
             'PORTFOLIO.COL_HOURS' => ['Ore', 'Hours', 'Stunden', 'Heures'],
             'PORTFOLIO.COL_COST' => ['Costo', 'Cost', 'Kosten', 'Coût'],
 
@@ -200,11 +292,12 @@ final class ProjectPortfolioFrontendTranslations
     {
         $index = match ($locale) {
             'it' => 0,
+            'en' => 1,
             'de' => 2,
             'fr' => 3,
             default => 1,
         };
 
-        return array_map(static fn (array $values): string => $values[$index], self::definitions());
+        return array_map(static fn (array $texts): string => $texts[$index], self::definitions());
     }
 }

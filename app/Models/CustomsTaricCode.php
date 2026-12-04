@@ -27,6 +27,15 @@ class CustomsTaricCode extends Model
         'supplementary_unit',
         'duty_rate_notes',
         'is_active',
+        'valid_from',
+        'valid_to',
+        'duty_rate_percent',
+        'duty_specific_amount',
+        'duty_specific_currency',
+        'duty_specific_unit',
+        'measures_json',
+        'source',
+        'imported_at',
     ];
 
     protected function casts(): array
@@ -35,7 +44,25 @@ class CustomsTaricCode extends Model
             'level' => TaricCodeLevel::class,
             'description' => 'array',
             'is_active' => 'boolean',
+            'valid_from' => 'date',
+            'valid_to' => 'date',
+            'duty_rate_percent' => 'decimal:4',
+            'duty_specific_amount' => 'decimal:4',
+            'measures_json' => 'array',
+            'imported_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Codes in force on a date: an open start or end means no limit on that side.
+     *
+     * @param  Builder<CustomsTaricCode>  $query
+     * @return Builder<CustomsTaricCode>
+     */
+    public function scopeValidOn(Builder $query, string $date): Builder
+    {
+        return $query->where(fn (Builder $q) => $q->whereNull('valid_from')->orWhereDate('valid_from', '<=', $date))
+            ->where(fn (Builder $q) => $q->whereNull('valid_to')->orWhereDate('valid_to', '>=', $date));
     }
 
     /**

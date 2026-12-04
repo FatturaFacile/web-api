@@ -15,7 +15,7 @@ require_once __DIR__.'/CustomerSatisfactionSupport.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function (): void {
-    csSetUp($this);
+    csatSetUp($this);
     $this->accountManager = csUser($this->tenant, 'sales_manager');
     $this->supportLead = csUser($this->tenant, 'support_manager');
     $this->account = Account::query()->create([
@@ -34,7 +34,7 @@ beforeEach(function (): void {
 function csClick(object $test, string $type, int $score): string
 {
     $template = csTemplate(['code' => strtoupper($type).'-'.Str::upper(Str::random(5)), 'survey_type' => $type]);
-    $dispatch = csDispatch($template, $test->customer);
+    $dispatch = csatDispatch($template, $test->customer);
     $test->getJson('/api/v1/public/surveys/'.$dispatch->dispatch_token.'/rate/'.$score)->assertOk();
 
     return $dispatch->id;
@@ -80,7 +80,7 @@ it('opens cases for CSAT 2 or less and CES 5 or more, and for nothing better', f
 
 it('honours the detractor threshold of the template', function (): void {
     $template = csTemplate(['code' => 'NPS-STRICT', 'detractor_threshold' => 8]);
-    $dispatch = csDispatch($template, $this->customer);
+    $dispatch = csatDispatch($template, $this->customer);
 
     $this->getJson('/api/v1/public/surveys/'.$dispatch->dispatch_token.'/rate/8')->assertOk();
 
@@ -154,7 +154,7 @@ it('still opens the case when the customer has no CRM account', function (): voi
 
 it('opens one case per answer, however often the link is clicked', function (): void {
     $template = csTemplate(['code' => 'NPS-ONCE']);
-    $dispatch = csDispatch($template, $this->customer);
+    $dispatch = csatDispatch($template, $this->customer);
 
     foreach ([1, 1, 2] as $score) {
         $this->getJson('/api/v1/public/surveys/'.$dispatch->dispatch_token.'/rate/'.$score)->assertOk();

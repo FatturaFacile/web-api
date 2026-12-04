@@ -8,8 +8,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Validation\Rule;
 use Modules\Quality\Http\Controllers\Concerns\InteractsWithQuality;
+use Modules\Quality\Http\Requests\CapaRequest;
+use Modules\Quality\Http\Requests\CapaVerificationRequest;
 use Modules\Quality\Http\Resources\CapaResource;
 use Modules\Quality\Models\QmsCapaAction;
 use Modules\Quality\Services\CapaService;
@@ -41,11 +42,19 @@ final class CapaController extends Controller
 
         return CapaResource::collection(
             QmsCapaAction::query()
+                ->with('evidence')
                 ->where('tenant_id', $this->tenantId())
                 ->when($request->filled('status'), static fn ($query) => $query->where('status', (string) $request->query('status')))
                 ->when($request->filled('nonconformity_id'), static fn ($query) => $query->where('nonconformity_id', (string) $request->query('nonconformity_id')))
                 ->when($request->filled('owner_id'), static fn ($query) => $query->where('owner_id', (string) $request->query('owner_id')))
+                ->when($request->filled('type'), static fn ($query) => $query->where('type', (string) $request->query('type')))
                 ->when($request->boolean('overdue'), static fn ($query) => $query->whereIn('status', QmsCapaAction::OpenStatuses)->whereDate('due_date', '<', now()->toDateString()))
+                ->when($request->boolean('pending_verification'), static fn ($query) => $query->where('status', 'completed'))
+                ->when($request->boolean('verification_overdue'), static fn ($query) => $query->where('status', 'completed')->whereNotNull('effectiveness_check_due_date')->whereDate('effectiveness_check_due_date', '<', now()->toDateString()))
+                ->when($request->filled('q'), static function ($query) use ($request): void {
+                    $term = '%'.mb_strtolower(trim((string) $request->query('q'))).'%';
+                    $query->where(static fn ($inner) => $inner->whereRaw('LOWER(number) LIKE ?', [$term])->orWhereRaw('LOWER(title) LIKE ?', [$term]));
+                })
                 ->orderBy('due_date')
                 ->orderBy('number')
                 ->gridPaginate($this->perPage())
@@ -59,20 +68,11 @@ final class CapaController extends Controller
         new OA\Response(ref: '#/components/responses/QualityNotFound', response: 404),
         new OA\Response(ref: '#/components/responses/QualityUnprocessable', response: 422),
     ])]
-    public function store(Request $request): JsonResponse
+    public function store(CapaRequest $request): JsonResponse
     {
         $this->authorize('create', QmsCapaAction::class);
-        $validated = $request->validate([
-            'nonconformity_id' => ['nullable', 'uuid'],
-            'type' => ['nullable', Rule::in(QmsCapaAction::Types)],
-            'title' => ['required', 'string', 'max:190'],
-            'description' => ['nullable', 'string', 'max:4000'],
-            'owner_id' => ['required', 'uuid', Rule::exists('tenant_user', 'user_id')->where('tenant_id', $this->tenantId())],
-            'due_date' => ['required', 'date'],
-            'effectiveness_check_due_date' => ['nullable', 'date', 'after_or_equal:due_date'],
-        ]);
 
-        return (new CapaResource($this->capa->create($this->tenantId(), $validated)))->response()->setStatusCode(201);
+        return (new CapaResource($this->capa->create($this->tenantId(), $request->validated(), $this->userId())))->response()->setStatusCode(201);
     }
 
     #[OA\Get(path: '/api/v1/quality/capa-actions/{id}', operationId: 'showQmsCapaAction', description: 'A corrective or preventive action.', summary: 'Show a CAPA action', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Quality'], parameters: [new OA\Parameter(ref: '#/components/parameters/QualityId')], responses: [
@@ -96,19 +96,12 @@ final class CapaController extends Controller
         new OA\Response(ref: '#/components/responses/QualityNotFound', response: 404),
         new OA\Response(ref: '#/components/responses/QualityUnprocessable', response: 422),
     ])]
-    public function update(Request $request, string $id): CapaResource
+    public function update(CapaRequest $request, string $id): CapaResource
     {
         $action = $this->find($id);
         $this->authorize('update', $action);
-        $validated = $request->validate([
-            'title' => ['sometimes', 'string', 'max:190'],
-            'description' => ['sometimes', 'nullable', 'string', 'max:4000'],
-            'owner_id' => ['sometimes', 'uuid', Rule::exists('tenant_user', 'user_id')->where('tenant_id', $this->tenantId())],
-            'due_date' => ['sometimes', 'date'],
-            'effectiveness_check_due_date' => ['sometimes', 'nullable', 'date'],
-        ]);
 
-        return new CapaResource($this->capa->update($action, $validated));
+        return new CapaResource($this->capa->update($action, $request->validated()));
     }
 
     #[OA\Post(path: '/api/v1/quality/capa-actions/{id}/start', operationId: 'startQmsCapaAction', description: 'Marks an open action as in progress.', summary: 'Start a CAPA action', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Quality'], parameters: [new OA\Parameter(ref: '#/components/parameters/QualityId')], responses: [
@@ -123,7 +116,7 @@ final class CapaController extends Controller
         $action = $this->find($id);
         $this->authorize('update', $action);
 
-        return new CapaResource($this->capa->start($action));
+        return new CapaResource($this->capa->start($action, $this->userId()));
     }
 
     #[OA\Post(path: '/api/v1/quality/capa-actions/{id}/complete', operationId: 'completeQmsCapaAction', description: 'Records that the action was carried out. It is not finished until its effectiveness is verified.', summary: 'Complete a CAPA action', security: [['bearerAuth' => [], 'tenantHeader' => []]], requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(ref: '#/components/schemas/QmsCapaCompleteRequest')), tags: ['Quality'], parameters: [new OA\Parameter(ref: '#/components/parameters/QualityId')], responses: [
@@ -137,9 +130,12 @@ final class CapaController extends Controller
     {
         $action = $this->find($id);
         $this->authorize('update', $action);
-        $validated = $request->validate(['effectiveness_check_due_date' => ['nullable', 'date']]);
+        $validated = $request->validate([
+            'effectiveness_check_due_date' => ['nullable', 'date'],
+            'implementation_notes' => ['nullable', 'string', 'max:4000'],
+        ]);
 
-        return new CapaResource($this->capa->complete($action, $this->userId(), $validated['effectiveness_check_due_date'] ?? null));
+        return new CapaResource($this->capa->complete($action, $this->userId(), $validated['effectiveness_check_due_date'] ?? null, $validated['implementation_notes'] ?? null));
     }
 
     #[OA\Post(path: '/api/v1/quality/capa-actions/{id}/verify-effectiveness', operationId: 'verifyQmsCapaEffectiveness', description: 'Records the effectiveness check of a completed action: effective makes it verified, not_effective makes it ineffective (it blocks the closure of the non-conformity until a follow-up action is verified or this one is cancelled).', summary: 'Verify the effectiveness of a CAPA action', security: [['bearerAuth' => [], 'tenantHeader' => []]], requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/QmsCapaVerifyRequest')), tags: ['Quality'], parameters: [new OA\Parameter(ref: '#/components/parameters/QualityId')], responses: [
@@ -149,16 +145,29 @@ final class CapaController extends Controller
         new OA\Response(ref: '#/components/responses/QualityNotFound', response: 404),
         new OA\Response(ref: '#/components/responses/QualityUnprocessable', response: 422),
     ])]
-    public function verifyEffectiveness(Request $request, string $id): CapaResource
+    public function verifyEffectiveness(CapaVerificationRequest $request, string $id): CapaResource
     {
         $action = $this->find($id);
         $this->authorize('update', $action);
-        $validated = $request->validate([
-            'result' => ['required', Rule::in(['effective', 'not_effective'])],
-            'notes' => ['nullable', 'string', 'max:4000'],
-        ]);
+        $validated = $request->validated();
 
-        return new CapaResource($this->capa->verifyEffectiveness($action, $validated['result'], $validated['notes'] ?? null, $this->userId()));
+        return new CapaResource($this->capa->verifyEffectiveness($action, $validated['result'], $validated['notes'] ?? null, $this->userId(), (bool) ($validated['raise_follow_up'] ?? false), $validated['follow_up_due_date'] ?? null));
+    }
+
+    #[OA\Post(path: '/api/v1/quality/capa-actions/{id}/schedule-verification', operationId: 'scheduleQmsCapaVerification', description: 'Plans the delayed effectiveness check: a date or a delay in days (30 / 60 / 90 or custom) from the completion, with the verification criteria and KPIs.', summary: 'Schedule the effectiveness verification', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Quality'], parameters: [new OA\Parameter(ref: '#/components/parameters/QualityId')], responses: [
+        new OA\Response(response: 200, description: 'Verification scheduled', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/QmsCapaAction')])),
+        new OA\Response(ref: '#/components/responses/QualityUnauthenticated', response: 401),
+        new OA\Response(ref: '#/components/responses/QualityForbidden', response: 403),
+        new OA\Response(ref: '#/components/responses/QualityNotFound', response: 404),
+        new OA\Response(ref: '#/components/responses/QualityUnprocessable', response: 422),
+    ])]
+    public function scheduleVerification(CapaVerificationRequest $request, string $id): CapaResource
+    {
+        $action = $this->find($id);
+        $this->authorize('update', $action);
+        $validated = $request->validated();
+
+        return new CapaResource($this->capa->scheduleVerification($action, $validated['effectiveness_check_due_date'] ?? null, isset($validated['verification_delay_days']) ? (int) $validated['verification_delay_days'] : null, $validated['verification_criteria'] ?? null, $this->userId()));
     }
 
     #[OA\Post(path: '/api/v1/quality/capa-actions/{id}/cancel', operationId: 'cancelQmsCapaAction', description: 'Cancels an action that is no longer needed.', summary: 'Cancel a CAPA action', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Quality'], parameters: [new OA\Parameter(ref: '#/components/parameters/QualityId')], responses: [
@@ -173,7 +182,7 @@ final class CapaController extends Controller
         $action = $this->find($id);
         $this->authorize('update', $action);
 
-        return new CapaResource($this->capa->cancel($action));
+        return new CapaResource($this->capa->cancel($action, $this->userId()));
     }
 
     private function find(string $id): QmsCapaAction

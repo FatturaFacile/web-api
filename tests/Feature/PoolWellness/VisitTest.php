@@ -76,7 +76,7 @@ test('completing a visit logs the water, deducts the van stock in kilograms, sta
         ->and($response->json('data.billable_lines.0.invoice_channel'))->toBe('FATTURAPA')
         // 1.4 kg at the 6.50 EUR sale price per kg = 9.10 EUR net
         ->and($response->json('data.billable_lines.0.total_net'))->toBe(9.1)
-        ->and($response->json('data.billable_lines.0.vat_rate'))->toBe(22.0)
+        ->and($response->json('data.billable_lines.0.vat_rate'))->toBe(22)
         ->and($van->deductions)->toHaveCount(1)
         ->and($van->deductions[0]['quantity'])->toBe(1.4)
         ->and($van->deductions[0]['warehouse'])->toBe((string) $warehouse->id)
@@ -120,7 +120,7 @@ test('a Swiss customer is billed through the QR-Bill channel', function (): void
 
     expect($response->json('data.billable_lines.0.invoice_channel'))->toBe('QR_BILL')
         ->and($response->json('data.billable_lines.0.vat_rate'))->toBe(8.1)
-        ->and($response->json('data.billable_lines.0.total_net'))->toBe(24.0);
+        ->and($response->json('data.billable_lines.0.total_net'))->toBe(24);
 });
 
 test('stock cannot be deducted without choosing the van warehouse', function (): void {

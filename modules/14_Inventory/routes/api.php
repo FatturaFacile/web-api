@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Inventory\Http\Controllers\BarcodeController;
+use Modules\Inventory\Http\Controllers\CarrierIntegrationController;
 use Modules\Inventory\Http\Controllers\CountingSetupController;
 use Modules\Inventory\Http\Controllers\CountWorkflowController;
 use Modules\Inventory\Http\Controllers\CustomerPortalStockController;
+use Modules\Inventory\Http\Controllers\CustomerShelfLifeRuleController;
 use Modules\Inventory\Http\Controllers\CycleCountController;
+use Modules\Inventory\Http\Controllers\FefoPickingController;
 use Modules\Inventory\Http\Controllers\InventoryAdjustmentController;
 use Modules\Inventory\Http\Controllers\InventoryBookController;
 use Modules\Inventory\Http\Controllers\InventoryCostLayerController;
 use Modules\Inventory\Http\Controllers\InventoryCountController;
+use Modules\Inventory\Http\Controllers\InventoryPeriodClosingController;
 use Modules\Inventory\Http\Controllers\InventoryValuationConfigController;
 use Modules\Inventory\Http\Controllers\LandedCostDocumentController;
 use Modules\Inventory\Http\Controllers\LocationTopologyController;
@@ -22,6 +26,8 @@ use Modules\Inventory\Http\Controllers\PutawayController;
 use Modules\Inventory\Http\Controllers\RepairOrderController;
 use Modules\Inventory\Http\Controllers\ReplenishmentController;
 use Modules\Inventory\Http\Controllers\SafetyDataSheetController;
+use Modules\Inventory\Http\Controllers\SalesOrderAutoReservationController;
+use Modules\Inventory\Http\Controllers\ShelfLifeController;
 use Modules\Inventory\Http\Controllers\ShippingController;
 use Modules\Inventory\Http\Controllers\StockItemController;
 use Modules\Inventory\Http\Controllers\StockLabelController;
@@ -105,6 +111,11 @@ Route::prefix('api/v1/inventory')
         Route::get('shipments/{id}/label', [ShippingController::class, 'label'])->name('inventory.shipments.label');
         Route::post('shipments/{id}/tracking', [ShippingController::class, 'addTrackingEvent'])->name('inventory.shipments.tracking');
         Route::post('shipments/{id}/refresh', [ShippingController::class, 'refresh'])->name('inventory.shipments.refresh');
+        Route::get('carrier-drivers', [CarrierIntegrationController::class, 'drivers'])->name('inventory.carrier-drivers.index');
+        Route::put('carriers/{id}', [CarrierIntegrationController::class, 'update'])->name('inventory.carriers.update');
+        Route::post('carriers/{id}/test-connection', [CarrierIntegrationController::class, 'testConnection'])->name('inventory.carriers.test-connection');
+        Route::post('carriers/{id}/rates', [CarrierIntegrationController::class, 'rates'])->name('inventory.carriers.rates');
+        Route::post('shipments/{id}/cancel', [CarrierIntegrationController::class, 'cancel'])->name('inventory.shipments.cancel');
 
         // 8e. Safety Data Sheets
         Route::get('safety-sheets', [SafetyDataSheetController::class, 'index'])->name('inventory.safety-sheets.index');
@@ -170,6 +181,11 @@ Route::prefix('api/v1/inventory')
         Route::post('lots/{id}/release', [StockLotController::class, 'release'])->name('inventory.lots.release');
         Route::get('lots/{id}/recall/export', [StockLotController::class, 'exportRecall'])->name('inventory.lots.recall.export');
         Route::get('availability', [StockLotController::class, 'availability'])->name('inventory.availability');
+
+        // 9c-bis. Shelf-life dashboard, FEFO override audit trail and the expired-lot sweep (Mod 054)
+        Route::get('shelf-life/dashboard', [ShelfLifeController::class, 'dashboard'])->name('inventory.shelf-life.dashboard');
+        Route::get('shelf-life/override-logs', [ShelfLifeController::class, 'overrideLogs'])->name('inventory.shelf-life.override-logs');
+        Route::post('shelf-life/run-quarantine-check', [ShelfLifeController::class, 'runQuarantineCheck'])->name('inventory.shelf-life.run-quarantine-check');
 
         // 9d. Serial Numbers: Registry, Warranty, Compliance Block & Genealogy (Mod 053)
         Route::get('serials', [StockSerialController::class, 'index'])->name('inventory.serials.index');
@@ -287,6 +303,15 @@ Route::prefix('api/v1/inventory')
         Route::get('book/exports', [InventoryBookController::class, 'indexExports'])->name('inventory.book.exports.index');
         Route::post('book/exports', [InventoryBookController::class, 'storeExport'])->name('inventory.book.exports.store');
         Route::get('book/exports/{id}/download', [InventoryBookController::class, 'downloadExport'])->name('inventory.book.exports.download');
+
+        // 20. Monthly inventory closing (valuation freeze, ledger reconciliation, backdating block, audited reopening)
+        Route::get('period-closings', [InventoryPeriodClosingController::class, 'index'])->name('inventory.period-closings.index');
+        Route::post('period-closings', [InventoryPeriodClosingController::class, 'store'])->name('inventory.period-closings.store');
+        Route::get('period-closings/{id}', [InventoryPeriodClosingController::class, 'show'])->name('inventory.period-closings.show');
+        Route::post('period-closings/{id}/reopen', [InventoryPeriodClosingController::class, 'reopen'])->name('inventory.period-closings.reopen');
+
+        // 21. What the automatic reservation of approved sales orders did (shortfalls of orders waiting for stock)
+        Route::get('sales-order-auto-reservations', [SalesOrderAutoReservationController::class, 'index'])->name('inventory.sales-order-auto-reservations.index');
     });
 
 Route::prefix('api/v1/invoicing')
@@ -300,6 +325,20 @@ Route::prefix('api/v1/invoicing')
     });
 
 // The customer portal is public: the magic link in the path is the credential.
+// Mod 054: customer / channel minimum residual shelf-life agreements and FEFO / FIFO picking.
+Route::prefix('api/v1/sales')
+    ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:inventory'])
+    ->group(function (): void {
+        Route::apiResource('shelf-life-rules', CustomerShelfLifeRuleController::class)->parameters(['shelf-life-rules' => 'id'])->names('sales.shelf-life-rules');
+    });
+
+Route::prefix('api/v1/warehouse/picking')
+    ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:inventory'])
+    ->group(function (): void {
+        Route::post('allocate-fefo', [FefoPickingController::class, 'allocate'])->name('warehouse.picking.allocate-fefo');
+        Route::post('{pickList}/lines/{line}/confirm', [FefoPickingController::class, 'confirmLine'])->name('warehouse.picking.lines.confirm');
+    });
+
 Route::prefix('api/v1/portal')
     ->middleware(['api', 'throttle:60,1'])
     ->group(function (): void {

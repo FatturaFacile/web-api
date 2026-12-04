@@ -234,5 +234,9 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'pending_recommendations', type: 'integer'),
     new OA\Property(property: 'open_waves', type: 'integer'),
     new OA\Property(property: 'open_cross_docks', type: 'integer'),
+    new OA\Property(property: 'stock_alerts', description: 'Low stock against the reorder rules, lots expiring within the horizon and quarantined stock, each with its total and the first rows', type: 'object', properties: [new OA\Property(property: 'totals', type: 'object'), new OA\Property(property: 'low_stock', type: 'array', items: new OA\Items(type: 'object')), new OA\Property(property: 'expiring_lots', type: 'array', items: new OA\Items(type: 'object')), new OA\Property(property: 'quarantined', type: 'array', items: new OA\Items(type: 'object'))]),
+    new OA\Property(property: 'inbound_queue', description: 'Expected advance shipping notices, open goods receipts and goods in transit', type: 'object', properties: [new OA\Property(property: 'totals', type: 'object'), new OA\Property(property: 'asns', type: 'array', items: new OA\Items(type: 'object')), new OA\Property(property: 'receipts', type: 'array', items: new OA\Items(type: 'object')), new OA\Property(property: 'in_transit', type: 'array', items: new OA\Items(type: 'object'))]),
+    new OA\Property(property: 'outbound_queue', description: 'Orders waiting to be waved, picked, packed and shipped', type: 'object', properties: [new OA\Property(property: 'totals', type: 'object'), new OA\Property(property: 'orders', type: 'array', items: new OA\Items(type: 'object'))]),
+    new OA\Property(property: 'dock_bays', description: 'Live status of the dock doors: free, occupied or blocked', type: 'object', properties: [new OA\Property(property: 'totals', type: 'object'), new OA\Property(property: 'doors', type: 'array', items: new OA\Items(type: 'object'))]),
 ])]
 final class WmsOpenApi {}

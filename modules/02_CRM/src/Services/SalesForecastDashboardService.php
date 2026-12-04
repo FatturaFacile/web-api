@@ -31,7 +31,7 @@ final readonly class SalesForecastDashboardService
         $year = (int) ($filters['year'] ?? Carbon::now()->year);
         $ownerId = $filters['owner_user_id'] ?? null;
 
-        [$periodStart, $periodEnd] = $this->period($year, $filters['quarter'] ?? null, $filters['month'] ?? null);
+        [$periodStart, $periodEnd] = $this->period($year, isset($filters['quarter']) ? (int) $filters['quarter'] : null, isset($filters['month']) ? (int) $filters['month'] : null);
         $yearStart = Carbon::create($year, 1, 1)->startOfDay();
         $yearEnd = Carbon::create($year, 12, 31)->endOfDay();
 

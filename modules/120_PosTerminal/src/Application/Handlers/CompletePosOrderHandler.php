@@ -91,7 +91,7 @@ final readonly class CompletePosOrderHandler
         $number = $existing->order_number ?? $this->numbering->next('pos_order')['number'];
 
         $order = $this->store($existing, $input, $prepared, $uuid, $number, $settled, $command->userId);
-        $this->tenders->redeem($settled['lines'], $customerId, $number);
+        $this->tenders->redeem($settled['lines'], $customerId, $number, (string) $order->id, $command->userId);
         $this->stock->issue($order, $warehouse, $customerId);
 
         $paidInMoney = array_reduce(

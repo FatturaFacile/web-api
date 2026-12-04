@@ -87,6 +87,14 @@ final class PosTerminalController extends Controller
      */
     private function attributes(array $validated): array
     {
+        // The API names (default_price_list_id, allow_offline_mode) map to the columns of the till configuration.
+        foreach (['default_price_list_id' => 'price_list_id', 'allow_offline_mode' => 'offline_enabled'] as $api => $column) {
+            if (array_key_exists($api, $validated)) {
+                $validated[$column] = $validated[$api];
+                unset($validated[$api]);
+            }
+        }
+
         if (array_key_exists('settings', $validated)) {
             $validated['settings_json'] = $validated['settings'];
             unset($validated['settings']);

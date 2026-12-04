@@ -12,10 +12,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property string|null $warehouse_id
- * @property string|null $default_price_list_id
+ * @property string|null $price_list_id
  * @property string|null $legal_entity_id
  * @property string|null $fiscal_device_id
- * @property bool $allow_offline_mode
+ * @property bool $offline_enabled
  * @property string|null $jurisdiction
  * @property array<string, mixed>|null $settings_json
  */
@@ -30,11 +30,17 @@ class PosTerminal extends Model
         'hardware_serial',
         'rt_serial_number',
         'is_active',
-        'legal_entity_id',
+        'channel',
+        'branch_name',
         'warehouse_id',
-        'default_price_list_id',
+        'price_list_id',
+        'fiscal_printer_model',
+        'payment_terminal_provider',
+        'payment_methods',
+        'offline_enabled',
+        'receipt_prefix',
+        'legal_entity_id',
         'fiscal_device_id',
-        'allow_offline_mode',
         'jurisdiction',
         'settings_json',
     ];
@@ -43,7 +49,8 @@ class PosTerminal extends Model
     {
         return [
             'is_active' => 'boolean',
-            'allow_offline_mode' => 'boolean',
+            'offline_enabled' => 'boolean',
+            'payment_methods' => 'array',
             'settings_json' => 'array',
         ];
     }

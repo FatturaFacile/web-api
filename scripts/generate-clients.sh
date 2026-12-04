@@ -5,7 +5,8 @@
 #   - Dart (dio) client and models for Flutter   -> clients/flutter/erp_client
 #
 # Usage:  scripts/generate-clients.sh [--refresh] [angular|flutter|all]
-#   --refresh    regenerate docs/api/openapi.* first (php artisan docs:export)
+#   --refresh    regenerate docs/api/openapi.* even if present (php artisan docs:export); they are git-ignored and
+#                exported automatically when missing
 #
 # Requirements: Node.js 18+ (npx downloads @openapitools/openapi-generator-cli) and a Java 11+ runtime, which the
 # generator needs. Pin the generator version with OPENAPI_GENERATOR_VERSION if you need reproducible output.
@@ -30,9 +31,9 @@ if [[ "$REFRESH" -eq 1 ]]; then
     php -d memory_limit=6G artisan docs:export
 fi
 
+# docs/api/openapi.* is generated and git-ignored: export it when it is missing.
 if [[ ! -f "$SPEC" ]]; then
-    echo "Missing $SPEC: run 'php -d memory_limit=6G artisan docs:export' first." >&2
-    exit 1
+    php -d memory_limit=6G artisan docs:export
 fi
 
 GENERATOR="npx --yes @openapitools/openapi-generator-cli"

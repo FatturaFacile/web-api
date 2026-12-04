@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'document_type' => [
+        'durc' => 'DURC (documento unico di regolarità contributiva)',
+        'rc_insurance' => 'Polizza di responsabilità civile',
+        'visura_camerale' => 'Visura camerale',
+        'duvri' => 'DUVRI (valutazione dei rischi da interferenze)',
+        'suva_attestation' => 'Attestazione SUVA / LAINF',
+        'avs_attestation' => 'Attestazione AVS / AHV',
+        'commercial_register_extract' => 'Estratto del registro di commercio',
+        'iso_9001' => 'ISO 9001',
+        'iso_14001' => 'ISO 14001',
+        'iso_45001' => 'ISO 45001',
+        'custom' => 'Altra certificazione',
+    ],
+    'supplier_type' => [
+        'goods' => 'Beni',
+        'services' => 'Servizi',
+        'professional_withholding' => 'Professionista (ritenuta d\'acconto)',
+        'transporter' => 'Trasportatore',
+    ],
+    'master_status' => [
+        'draft' => 'Bozza',
+        'pending_review' => 'In revisione',
+        'qualified' => 'Qualificato',
+        'suspended' => 'Sospeso',
+        'blacklisted' => 'In lista nera',
+    ],
+    'certification_state' => [
+        'valid' => 'Valido',
+        'expiring_soon' => 'In scadenza',
+        'expired' => 'Scaduto',
+        'pending_verification' => 'In attesa di verifica',
+        'missing' => 'Mancante',
+    ],
+    'notification' => [
+        'expiring' => [
+            'subject' => ':document di :supplier scade tra :days giorni',
+            'body' => 'La certificazione ":document" del fornitore :supplier scade il :date (tra :days giorni). Rinnovala per evitare il blocco degli ordini di acquisto.',
+        ],
+        'expires_today' => [
+            'subject' => ':document di :supplier scade oggi',
+            'body' => 'La certificazione ":document" del fornitore :supplier scade oggi (:date). Gli ordini di acquisto potrebbero essere bloccati da domani.',
+        ],
+        'expired' => [
+            'subject' => ':document di :supplier è scaduto',
+            'body' => 'La certificazione ":document" del fornitore :supplier è scaduta il :date. Rinnovala per rimuovere il blocco degli ordini di acquisto.',
+        ],
+    ],
+    'export' => [
+        'title' => 'Anagrafica fornitori e audit di conformità',
+        'generated_at' => 'Generato il',
+        'generated_by' => 'Generato da',
+        'filters' => 'Filtri applicati',
+        'company' => 'Società',
+        'code' => 'Codice',
+        'company_name' => 'Ragione sociale',
+        'country' => 'Paese',
+        'supplier_type' => 'Tipo',
+        'status' => 'Stato',
+        'uid' => 'UID',
+        'vat_number' => 'Numero IVA',
+        'partita_iva' => 'P.IVA',
+        'codice_fiscale' => 'CF',
+        'iban' => 'IBAN',
+        'qr_iban' => 'QR-IBAN',
+        'sdi_code' => 'Codice SDI',
+        'regime_fiscale' => 'Regime fiscale',
+        'split_payment' => 'Scissione dei pagamenti',
+        'withholding' => 'Ritenuta d\'acconto',
+        'rating_score' => 'Punteggio rating',
+        'rating_tier' => 'Fascia rating',
+        'po_blocked' => 'OdA bloccato',
+        'rating_history' => 'Storico rating',
+        'certifications' => 'Certificazioni',
+        'date' => 'Data',
+        'yes' => 'Sì',
+        'no' => 'No',
+    ],
+];

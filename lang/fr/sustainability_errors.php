@@ -15,6 +15,7 @@ return [
     'period' => [
         'overlap' => 'La période chevauche la période de reporting :name.',
         'closed' => 'La période de reporting :name est clôturée.',
+        'not_recalculable' => 'La période de reporting :name est :status : le recalcul automatique n\'est possible que dans une période ouverte.',
         'status_expected' => 'La période de reporting est :status : attendu :expected.',
     ],
     'activity' => [
@@ -48,5 +49,17 @@ return [
         'not_scope3' => 'Le type d\'activité :type n\'appartient pas au Scope 3.',
         'category_mismatch' => 'Le type d\'activité :type n\'appartient pas à la catégorie Scope 3 :category.',
         'status_expected' => 'La demande est :status : attendu :expected.',
+    ],
+    'entry' => [
+        'verified_locked' => 'Une écriture vérifiée ne peut pas être modifiée : supprimer d\'abord la vérification.',
+        'outside_period' => 'La date est en dehors de la période de reporting :name.',
+    ],
+    'utility_bill' => [
+        'unsupported_unit' => 'L\'unité :unit n\'est pas valable pour le type d\'énergie :energy.',
+        'outside_period' => 'La fin de la période de facturation est en dehors de la période de reporting :name.',
+        'verified' => 'La facture a déjà été importée et son écriture est vérifiée : supprimer d\'abord la vérification.',
+    ],
+    'report' => [
+        'unsupported' => 'Norme ou format de rapport non pris en charge.',
     ],
 ];

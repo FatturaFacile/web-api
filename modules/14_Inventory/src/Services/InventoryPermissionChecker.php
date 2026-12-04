@@ -20,6 +20,10 @@ final class InventoryPermissionChecker
 
     public const string BOOK_EXPORT = 'inventory.book.export';
 
+    public const string PERIOD_CLOSE = 'inventory.period.close';
+
+    public const string PERIOD_REOPEN = 'inventory.period.reopen';
+
     public const string LOTS_MANAGE = 'inventory.lots.manage';
 
     public const string LOTS_TRACEABILITY = 'inventory.lots.traceability';

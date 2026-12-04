@@ -58,7 +58,7 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'items', type: 'array', items: new OA\Items(ref: '#/components/schemas/RetailTicketItem')),
 ])]
 #[OA\Schema(schema: 'RetailPayment', required: ['method', 'amount'], properties: [
-    new OA\Property(property: 'method', type: 'string', enum: ['cash', 'card', 'voucher', 'bank_transfer', 'mobile', 'other']),
+    new OA\Property(property: 'method', type: 'string', enum: ['cash', 'card', 'voucher', 'gift_card', 'store_credit', 'bank_transfer', 'mobile', 'other']),
     new OA\Property(property: 'amount', type: 'number', description: 'Cash may exceed what is due: the excess is the change'),
     new OA\Property(property: 'reference', type: 'string', nullable: true),
 ])]
@@ -143,7 +143,7 @@ use OpenApi\Attributes as OA;
     new OA\Property(property: 'pos_session_id', type: 'string', format: 'uuid'),
     new OA\Property(property: 'exchange_sale_id', type: 'string', format: 'uuid', nullable: true),
     new OA\Property(property: 'commercial_document_id', type: 'string', format: 'uuid', nullable: true),
-    new OA\Property(property: 'refund_method', type: 'string', enum: ['cash', 'card', 'other']),
+    new OA\Property(property: 'refund_method', type: 'string', enum: ['cash', 'card', 'store_credit', 'other']),
     new OA\Property(property: 'total_net', type: 'string'),
     new OA\Property(property: 'total_tax', type: 'string'),
     new OA\Property(property: 'total_gross', type: 'string'),
@@ -158,7 +158,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'pos_sale_item_id', type: 'string', format: 'uuid'),
         new OA\Property(property: 'quantity', type: 'number'),
     ])),
-    new OA\Property(property: 'refund_method', type: 'string', enum: ['cash', 'card', 'other']),
+    new OA\Property(property: 'refund_method', type: 'string', enum: ['cash', 'card', 'store_credit', 'other']),
     new OA\Property(property: 'reason', type: 'string', nullable: true),
     new OA\Property(property: 'exchange', type: 'object', nullable: true, properties: [
         new OA\Property(property: 'items', type: 'array', items: new OA\Items(ref: '#/components/schemas/RetailTicketItem')),
@@ -167,7 +167,7 @@ use OpenApi\Attributes as OA;
 ])]
 #[OA\Schema(schema: 'RetailSaleRefundRequest', required: ['pos_session_id', 'refund_method'], properties: [
     new OA\Property(property: 'pos_session_id', type: 'string', format: 'uuid', description: 'Open session that settles the refund'),
-    new OA\Property(property: 'refund_method', type: 'string', enum: ['cash', 'card', 'other']),
+    new OA\Property(property: 'refund_method', type: 'string', enum: ['cash', 'card', 'store_credit', 'other']),
     new OA\Property(property: 'reason', type: 'string', nullable: true),
 ])]
 #[OA\Schema(schema: 'RetailSessionTotals', properties: [

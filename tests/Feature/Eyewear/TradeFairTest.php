@@ -65,7 +65,7 @@ test('the preview splits every line between ready stock and the next lot and mea
         ->and($lines[$setup['havana']['id']]['production_quantity'])->toBe(4)
         ->and($lines[$setup['havana']['id']]['eta'])->toBe('2027-04-10')
         ->and($preview['total_quantity'])->toBe(12)
-        ->and($preview['total_amount'])->toBe(1400.0)
+        ->and($preview['total_amount'])->toEqual(1400)
         ->and($preview['distinct_models'])->toBe(1);
     $pop = collect($preview['pop'])->keyBy('code');
     expect($pop['COUVETTE_STANDARD']['earned'])->toBeTrue()

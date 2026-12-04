@@ -34,7 +34,8 @@ use Modules\Inventory\Support\Quantity;
  * The one writer of stock: every quantity change of a quant goes through a double-entry movement from a source bin to
  * a destination bin (either side may be virtual: a supplier, a customer, production, scrap). Quants change under row
  * locks and never go below zero; the movement is recorded with its valuation, an audit entry and a domain event. A
- * movement touching a bin frozen by a physical count is refused (InventoryFreezeGuard).
+ * movement touching a bin frozen by a physical count is refused (InventoryFreezeGuard), and so is one dated inside a
+ * closed inventory period of its warehouse (InventoryPeriodClosingGuard).
  *
  * Quantities and values are computed as decimal strings (bcmath): the float of the DTO is converted once, at entry.
  */
@@ -54,6 +55,7 @@ final class DoubleEntryMovementService implements DoubleEntryMovementServiceInte
         private readonly EventDispatcher $dispatcher,
         private readonly AuditLedgerInterface $auditLedger,
         private readonly InventoryFreezeGuard $freezeGuard,
+        private readonly InventoryPeriodClosingGuard $closingGuard,
         private readonly InventoryCostingServiceInterface $costing
     ) {}
 
@@ -85,6 +87,12 @@ final class DoubleEntryMovementService implements DoubleEntryMovementServiceInte
             }
 
             $this->freezeGuard->assertMovable(array_values(array_filter([$sourceBin, $destBin])), $dto->originDocumentType, $dto->originDocumentId);
+
+            // A closed inventory period of the warehouse refuses movements dated inside it (backdated receipts, issues, adjustments).
+            $warehouseId = $sourceBin?->rack?->aisle?->zone?->warehouse_id ?? $destBin?->rack?->aisle?->zone?->warehouse_id;
+            if ($warehouseId !== null) {
+                $this->closingGuard->assertWarehouseOpen((string) $item->tenant_id, (string) $warehouseId, $dto->executedAt ?? Carbon::now());
+            }
 
             // Mod 053: Compliance status guard on outbound/internal lot & serial movements
             $complianceGuard = app(ComplianceStatusGuard::class);
@@ -142,7 +150,6 @@ final class DoubleEntryMovementService implements DoubleEntryMovementServiceInte
             $totalValuation = Quantity::value($quantity, $unitCost);
 
             $movementId = (string) Str::uuid7();
-            $warehouseId = $sourceBin?->rack?->aisle?->zone?->warehouse_id ?? $destBin?->rack?->aisle?->zone?->warehouse_id;
             $isReceiptOrigin = $dto->originDocumentType !== null
                 && in_array(strtolower($dto->originDocumentType), self::RECEIPT_ORIGIN_TYPES, true);
 

@@ -34,6 +34,15 @@ return [
         'scale_not_bridge' => 'Solo una postazione con bilancia a ponte seriale accetta letture inviate.',
         'item_unknown' => 'Nessun articolo corrisponde a questo codice a barre.',
         'packaging_unknown' => 'Il tipo di imballo non è noto.',
+        'cartonization_nothing_to_pack' => 'Non resta nulla da imballare per questo ordine.',
+        'cartonization_too_large' => 'L’ordine ha troppe unità per la cartonizzazione automatica (massimo :max): imballalo a mano o dividilo.',
+        'cartonization_no_cartons' => 'Nessun tipo di cartone con dimensioni è disponibile: definisci prima i tipi di cartone.',
+        'carton_max_below_tare' => 'Il peso massimo deve essere superiore alla tara del cartone.',
+        'dimensions_incomplete' => 'Lunghezza, larghezza e altezza vanno indicate tutte, oppure nessuna.',
+        'pallet_nothing_to_build' => 'Non ci sono colli chiusi da mettere su un bancale.',
+        'pallet_not_built' => 'Questo bancale non è più costruito.',
+        'pallet_already_moving' => 'Il bancale non può essere sciolto: la sua unità di carico è :status.',
+        'pallet_container_invalid' => 'Il tipo di contenitore non è un bancale con ingombro standard.',
         'weight_source_invalid' => 'L’origine del peso non è valida.',
         'weight_required' => 'È richiesto un peso maggiore di zero.',
         'parcel_empty' => 'Il collo è vuoto.',
@@ -51,6 +60,10 @@ return [
         'over_packed' => 'Restano da imballare solo :available di :sku.',
         'session_closed' => 'La sessione di imballo è chiusa.',
         'station_in_use' => 'La postazione ha una sessione di imballo aperta.',
+    ],
+
+    'pallet' => [
+        'unit_note' => 'Bancale consolidato: :parcels colli di :orders ordini verso :destination.',
     ],
 
     'strategy' => [

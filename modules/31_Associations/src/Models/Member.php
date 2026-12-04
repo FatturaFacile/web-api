@@ -7,6 +7,7 @@ namespace Modules\Associations\Models;
 use App\Models\Contact;
 use App\Services\Tenancy\TenantContext;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Associations\Enums\MembershipStatus;
@@ -22,6 +23,11 @@ use Modules\Associations\Support\BlindIndex;
  * @property ?string $tenant_id
  * @property string $contact_id
  * @property ?string $family_id
+ * @property ?bool $voting_rights
+ * @property bool $is_household_head
+ * @property ?CarbonImmutable $joined_on
+ * @property-read ?Family $family
+ * @property-read Collection<int, Membership> $memberships
  * @property MemberStatus $status
  * @property ?string $birth_date
  * @property ?string $tax_code
@@ -48,6 +54,8 @@ final class Member extends AssociationRecord
     {
         return [
             'status' => MemberStatus::class,
+            'voting_rights' => 'boolean',
+            'is_household_head' => 'boolean',
             'joined_on' => 'date',
             'left_on' => 'date',
             'birth_date' => 'encrypted',

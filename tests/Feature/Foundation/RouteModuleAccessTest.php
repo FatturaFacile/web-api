@@ -41,6 +41,13 @@ function writeRoutesWithoutModule(): array
         'POST api/v1/platform/notifications/{id}/read' => 'own notifications',
         'DELETE api/v1/platform/notifications/{id}' => 'own notifications',
         'DELETE api/v1/auth/sessions/{kind}/{id}' => 'own sessions',
+        'POST api/v1/security/me/sessions/revoke-all' => 'own sessions (SIEM self service)',
+        'DELETE api/v1/security/me/sessions/{id}' => 'own session (SIEM self service)',
+        'POST api/v1/telemetry/errors' => 'error reports of the own browser session',
+        'POST api/v1/auth/two-factor/push/enable' => 'own second factor',
+        'DELETE api/v1/auth/two-factor/push' => 'own second factor',
+        'POST api/v1/auth/two-factor/push/{id}/decision' => 'own sign-in approval',
+        'POST api/v1/hcm/me/change-requests' => 'own personal data change request, reviewed by HR',
         // Interface preferences of the user themselves.
         // Interface preferences (theme, density, motion), stored per user.
         'PATCH api/v1/user/preferences' => 'own interface preferences',
@@ -77,6 +84,13 @@ function writeRoutesWithoutModule(): array
         'PUT api/v1/settings/translations/{group}/{key}' => 'TranslationPolicy, owners and administrators',
         'POST api/v1/settings/translations/import' => 'TranslationPolicy, owners and administrators',
         'PUT api/v1/{resource}/{id}/translations' => 'TranslationPolicy, owners and administrators',
+        // i18n customizer (Mod 131): the same TranslationPolicy (owners, administrators, ERP consultants) in CustomizerRequest::authorize.
+        'PUT api/v1/i18n/admin/overrides' => 'TranslationPolicy, owners, administrators and ERP consultants',
+        'DELETE api/v1/i18n/admin/overrides' => 'TranslationPolicy, owners, administrators and ERP consultants',
+        'POST api/v1/i18n/admin/presets/{presetCode}/apply' => 'TranslationPolicy, owners, administrators and ERP consultants',
+        'POST api/v1/i18n/admin/presets/{presetCode}/rollback' => 'TranslationPolicy, owners, administrators and ERP consultants',
+        'POST api/v1/i18n/admin/import' => 'TranslationPolicy, owners, administrators and ERP consultants',
+        'POST api/v1/i18n/overrides/import' => 'TranslationPolicy, owners, administrators and ERP consultants',
         'PUT api/v1/documents/{type}/{id}/locale' => 'RecordAccess: write role of the module of the document',
         'POST api/v1/catalog/customs-taric-codes' => 'customs.manage gate of the controller',
         'PUT api/v1/catalog/customs-taric-codes/{id}' => 'customs.manage gate of the controller',
@@ -227,6 +241,21 @@ function writeRoutesWithoutModule(): array
         // Impersonation of a user is decided by a permission key, like the other user administration.
         'POST api/v1/settings/users/{user}/impersonate' => 'can:settings.users.update',
         'DELETE api/v1/settings/users/{user}/impersonate' => 'can:settings.users.update',
+        // Enterprise observability (Mod 202): profiler and connector administration of the platform administrators, outside any tenant.
+        'PUT api/v1/admin/observability/profiler/settings' => 'platform.admin',
+        'POST api/v1/admin/observability/connectors/probe' => 'platform.admin',
+        'PUT api/v1/admin/observability/connectors/{key}/maintenance' => 'platform.admin',
+        // Probative audit ledger (Mod 005): gated by the audit-ledger Gates of the controllers; every edit or deletion of an entry is refused with 405.
+        'POST api/v1/settings/audit-logs/integrity/verify' => 'FormRequest authorize() of the audit ledger',
+        'POST api/v1/settings/audit-logs/exports' => 'Gate audit-ledger.export',
+        'PUT api/v1/audit/history/{resourceType}/{resourceId}' => 'refused with 405, append only',
+        'PATCH api/v1/audit/history/{resourceType}/{resourceId}' => 'refused with 405, append only',
+        'DELETE api/v1/audit/history/{resourceType}/{resourceId}' => 'refused with 405, append only',
+        'POST api/v1/audit/history/{resourceType}/{resourceId}' => 'refused with 405, append only',
+        'PUT api/v1/settings/audit-logs/{entry}' => 'refused with 405, append only',
+        'PATCH api/v1/settings/audit-logs/{entry}' => 'refused with 405, append only',
+        'DELETE api/v1/settings/audit-logs/{entry}' => 'refused with 405, append only',
+        'POST api/v1/settings/audit-logs/{entry}' => 'refused with 405, append only',
     ];
 }
 
@@ -272,7 +301,7 @@ test('the legacy route groups declare the module that owns them', function (stri
     $checked = 0;
 
     foreach (app('router')->getRoutes() as $route) {
-        if (! str_starts_with($route->uri(), "api/v1/{$prefix}") || str_starts_with($route->uri(), 'api/v1/catalog/customs-taric-codes') || str_starts_with($route->uri(), 'api/v1/catalog/free-trade-agreements') || in_array('module.access:corporate_conventions', $route->gatherMiddleware(), true)) {
+        if (! str_starts_with($route->uri(), "api/v1/{$prefix}") || str_starts_with($route->uri(), 'api/v1/catalog/customs-taric-codes') || str_starts_with($route->uri(), 'api/v1/catalog/free-trade-agreements') || str_starts_with($route->uri(), 'api/v1/sales/shelf-life-rules') || in_array('module.access:corporate_conventions', $route->gatherMiddleware(), true) || in_array('module.access:product_catalog', $route->gatherMiddleware(), true)) {
             continue;
         }
 

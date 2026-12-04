@@ -116,7 +116,7 @@ final class ScheduledErpReportFrontendTranslations
             'SCHEDULED_REPORT.CUSTOM_CRON_HINT' => match ($base) {
                 'it' => 'Esempio: 0 7 * * 1-5 (lun-ven alle 07:00 nel fuso orario del tenant).',
                 'de' => 'Beispiel: 0 7 * * 1-5 (Mo-Fr um 07:00 Uhr in der Mandanten-Zeitzone).',
-                'fr' => 'Exemple : 0 7 * * 1-5 (lun-ven à 07h00 dans le fuseau horaire du locataire).',
+                'fr' => 'Exemple : 0 7 * * 1-5 (lun-ven à 07:00 dans le fuseau horaire du locataire).',
                 default => 'Example: 0 7 * * 1-5 (Mon-Fri at 07:00 in the tenant timezone).',
             },
             'SCHEDULED_REPORT.LANGUAGE_LABEL' => match ($base) {

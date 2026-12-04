@@ -20,4 +20,7 @@ enum AuditAction: string
     case IntegrityVerified = 'integrity_verified';
     case IntegrityAlert = 'integrity_alert';
     case DeletionBlocked = 'deletion_blocked';
+    case DossierApproved = 'dossier_approved';
+    case PeriodicCheckRun = 'periodic_check_run';
+    case MerkleProofIssued = 'merkle_proof_issued';
 }

@@ -24,6 +24,9 @@ class SalesOrderItem extends Model
         'discount_percentage',
         'line_total',
         'quantity_delivered',
+        'pa_cig',
+        'pa_cup',
+        'nso_order_line_id',
     ];
 
     protected function casts(): array

@@ -56,10 +56,13 @@ final class ArchiveSignedDocument
 
             $existing = $envelope->signableKind() === SignableType::Document && $envelope->signable_id !== null ? DmsDocument::query()->find($envelope->signable_id) : null;
 
+            // The signed file is locked for good: it can be read and restored from, never changed or deleted.
+            $lock = ['source' => 'signature', 'is_locked' => true, 'signature_envelope_id' => (string) $envelope->id];
+
             if ($existing instanceof DmsDocument) {
-                $this->library->addVersion($existing, $signed, $comment, $user);
+                $this->library->addVersion($existing, $signed, $comment, $user, $lock);
             } else {
-                $this->library->create(['title' => $envelope->title, 'document_type' => 'signed_document', 'metadata' => $metadata], $signed, $comment, true, [], $user);
+                $this->library->create(['title' => $envelope->title, 'document_type' => 'signed_document', 'metadata' => $metadata], $signed, $comment, true, [], $user, $lock);
             }
 
             $this->library->create(['title' => $envelope->title.' — '.$this->texts->text('signatures.archive.certificate', $envelope->locale, [], $envelope->tenant_id), 'document_type' => 'signature_certificate', 'metadata' => $metadata], $dossier, $comment, true, [], $user);

@@ -25,7 +25,7 @@ final readonly class WorkflowApprovalLeaveListener
             ->where('workflow_instance_id', $event->instanceId)
             ->first();
 
-        if ($leaveRequest !== null && $leaveRequest->status === LeaveRequestStatus::PENDING_APPROVAL->value) {
+        if ($leaveRequest !== null && in_array($leaveRequest->status, LeaveRequestStatus::pendingValues(), true)) {
             $leaveRequest->update(['is_locked' => false]);
             $this->workflowService->approve($leaveRequest, null);
         }
@@ -37,7 +37,7 @@ final readonly class WorkflowApprovalLeaveListener
             ->where('workflow_instance_id', $event->instanceId)
             ->first();
 
-        if ($leaveRequest !== null && $leaveRequest->status === LeaveRequestStatus::PENDING_APPROVAL->value) {
+        if ($leaveRequest !== null && in_array($leaveRequest->status, LeaveRequestStatus::pendingValues(), true)) {
             $leaveRequest->update(['is_locked' => false]);
             $this->workflowService->reject($leaveRequest, 'Rejected via Workflow Engine (Mod 006)', null);
         }

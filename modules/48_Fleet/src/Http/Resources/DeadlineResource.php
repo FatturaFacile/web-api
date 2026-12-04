@@ -37,9 +37,33 @@ final class DeadlineResource extends JsonResource
             'currency' => $this->currency,
             'status' => $this->status,
             'renewed_at' => $this->renewed_at?->toIso8601String(),
+            'completed_at' => $this->completed_at?->toIso8601String(),
+            'alert_stage' => $this->alert_stage,
+            'last_alerted_at' => $this->last_alerted_at?->toIso8601String(),
+            'compliance_status' => $this->complianceStatus(),
+            'contract_mileage_limit_km' => $this->contract_mileage_limit_km,
             'notes' => $this->notes,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
+    }
+
+    /**
+     * The state of the deadline in the alert cycle: pending until the first alert (60 days), then the last alert sent (60, 30, 7 days or
+     * overdue), or completed once it is renewed or closed.
+     */
+    private function complianceStatus(): string
+    {
+        if ($this->status !== FleetDeadline::Open) {
+            return 'completed';
+        }
+
+        return match ($this->alert_stage) {
+            '60' => 'alert_60_sent',
+            '30' => 'alert_30_sent',
+            '7' => 'alert_7_sent',
+            'overdue' => 'overdue',
+            default => DeadlineService::daysToExpiry($this->resource) < 0 ? 'overdue' : 'pending',
+        };
     }
 }

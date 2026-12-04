@@ -33,6 +33,9 @@ use Modules\ElectronicSignature\Enums\RecipientStatus;
  * @property string|null $external_id
  * @property string|null $prepared_path
  * @property string|null $signature_data
+ * @property string|null $biometric_payload
+ * @property string|null $biometric_document_sha256
+ * @property Carbon|null $biometric_captured_at
  * @property string|null $signature_method
  * @property string|null $certificate_serial
  * @property string|null $certificate_subject
@@ -50,7 +53,7 @@ final class SignatureRecipient extends BaseEnterpriseModel
     /**
      * @var list<string>
      */
-    protected $hidden = ['access_token_hash', 'access_token', 'otp_hash', 'identity_metadata', 'prepared_path', 'signature_data'];
+    protected $hidden = ['access_token_hash', 'access_token', 'otp_hash', 'identity_metadata', 'prepared_path', 'signature_data', 'biometric_payload'];
 
     protected function casts(): array
     {
@@ -68,6 +71,7 @@ final class SignatureRecipient extends BaseEnterpriseModel
             'notified_at' => 'datetime',
             'viewed_at' => 'datetime',
             'consent_at' => 'datetime',
+            'biometric_captured_at' => 'datetime',
             'signed_at' => 'datetime',
             'declined_at' => 'datetime',
         ];

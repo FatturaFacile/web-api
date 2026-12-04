@@ -90,4 +90,27 @@ return [
             'ebill' => ['country' => 'CH', 'group' => 'payments', 'url' => env('OBSERVABILITY_CONNECTOR_EBILL_URL', 'https://www.six-group.com/en/products-services/banking-services/paynet.html'), 'expected' => [200, 301, 302]],
         ],
     ],
+
+    // Service Level Objectives per core component (overridable at runtime through the SLO API): availability %, latency target in ms and the
+    // share of requests that must meet it, evaluated over a rolling window of days.
+    'slo' => [
+        'defaults' => [
+            'core_api' => ['availability_target' => 99.9, 'latency_target_ms' => 500, 'latency_compliance_target' => 95.0, 'window_days' => 30],
+            'electronic_invoicing' => ['availability_target' => 99.5, 'latency_target_ms' => 3000, 'latency_compliance_target' => 90.0, 'window_days' => 30],
+            'authentication' => ['availability_target' => 99.95, 'latency_target_ms' => 400, 'latency_compliance_target' => 95.0, 'window_days' => 30],
+            'background_workers' => ['availability_target' => 99.0, 'latency_target_ms' => 5000, 'latency_compliance_target' => 90.0, 'window_days' => 30],
+            'database' => ['availability_target' => 99.95, 'latency_target_ms' => 100, 'latency_compliance_target' => 95.0, 'window_days' => 30],
+        ],
+    ],
+
+    // Public, unauthenticated status page (rate limited, cached).
+    'status_page' => [
+        'cache_seconds' => (int) env('OBSERVABILITY_STATUS_PAGE_CACHE', 60),
+    ],
+
+    // Trace and log explorer: the structured log file the explorer reads and how much of its tail it scans.
+    'explorer' => [
+        'log_path' => env('OBSERVABILITY_LOG_PATH'),
+        'log_tail_bytes' => (int) env('OBSERVABILITY_LOG_TAIL_BYTES', 5_242_880),
+    ],
 ];

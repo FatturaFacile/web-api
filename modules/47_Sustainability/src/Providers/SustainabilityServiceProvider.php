@@ -7,6 +7,7 @@ namespace Modules\Sustainability\Providers;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\Sustainability\Models\EsgActivityRecord;
+use Modules\Sustainability\Models\EsgDisclosureReport;
 use Modules\Sustainability\Models\EsgEmissionFactor;
 use Modules\Sustainability\Models\EsgEsrsDatapoint;
 use Modules\Sustainability\Models\EsgEsrsDatapointValue;
@@ -15,14 +16,39 @@ use Modules\Sustainability\Models\EsgKpiValue;
 use Modules\Sustainability\Models\EsgMaterialityAssessment;
 use Modules\Sustainability\Models\EsgReductionTarget;
 use Modules\Sustainability\Models\EsgReportingPeriod;
+use Modules\Sustainability\Models\EsgSocialGovernanceSnapshot;
 use Modules\Sustainability\Models\EsgSupplierDataRequest;
 use Modules\Sustainability\Policies\SustainabilityPolicy;
+use Modules\Sustainability\Services\Extraction\EmployeeCommutingExtractor;
+use Modules\Sustainability\Services\Extraction\FacilityMeterExtractor;
+use Modules\Sustainability\Services\Extraction\FleetFuelExtractor;
+use Modules\Sustainability\Services\Extraction\PurchaseSpendExtractor;
+use Modules\Sustainability\Services\Extraction\ShipmentFreightExtractor;
+use Modules\Sustainability\Services\Extraction\TravelExtractor;
+use Modules\Sustainability\Services\PeriodEmissionsSyncService;
 
 /**
  * Registers the routes and the policy of the Sustainability (ESG and carbon accounting) module.
  */
 final class SustainabilityServiceProvider extends ServiceProvider
 {
+    /**
+     * The emission source adapters are tagged so the automatic calculation reads whichever ERP areas the company runs.
+     */
+    public function register(): void
+    {
+        $this->app->tag([
+            FleetFuelExtractor::class,
+            FacilityMeterExtractor::class,
+            TravelExtractor::class,
+            ShipmentFreightExtractor::class,
+            PurchaseSpendExtractor::class,
+            EmployeeCommutingExtractor::class,
+        ], 'sustainability.extractors');
+
+        $this->app->when(PeriodEmissionsSyncService::class)->needs('$extractors')->giveTagged('sustainability.extractors');
+    }
+
     /**
      * Bootstrap the module.
      */
@@ -43,6 +69,8 @@ final class SustainabilityServiceProvider extends ServiceProvider
             EsgEsrsDatapoint::class,
             EsgEsrsDatapointValue::class,
             EsgSupplierDataRequest::class,
+            EsgSocialGovernanceSnapshot::class,
+            EsgDisclosureReport::class,
         ] as $model) {
             Gate::policy($model, SustainabilityPolicy::class);
         }

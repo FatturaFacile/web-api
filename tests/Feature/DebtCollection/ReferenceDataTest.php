@@ -6,6 +6,7 @@ use Database\Seeders\DebtCollectionReferenceSeeder;
 use Database\Seeders\Translations\DebtCollectionFrontendTranslations;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Modules\DebtCollection\Models\InterestRate;
 use Modules\DebtCollection\Models\Template;
 
@@ -87,6 +88,15 @@ it('is idempotent', function (): void {
     (new DebtCollectionReferenceSeeder)->run();
 
     expect(Template::query()->count())->toBe($templates)->and(InterestRate::query()->count())->toBe($rates);
+});
+
+it('stores the rate periods as bare dates so a re-run finds them again', function (): void {
+    (new DebtCollectionReferenceSeeder)->run();
+
+    $stored = DB::table('dc_interest_rates')->whereNull('tenant_id')->pluck('effective_from');
+
+    expect($stored->every(static fn (string $date): bool => strlen($date) === 10))->toBeTrue()
+        ->and($stored->count())->toBe($stored->unique()->count());
 });
 
 it('translates every interface text of the module in all four languages', function (): void {

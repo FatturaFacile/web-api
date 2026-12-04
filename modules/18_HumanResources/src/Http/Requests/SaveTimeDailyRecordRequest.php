@@ -7,6 +7,8 @@ namespace Modules\HumanResources\Http\Requests;
 use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Modules\HumanResources\Enums\WorkLocation;
 use Modules\HumanResources\Services\TimeTracking\SwissWorkingTimeRules;
 
 final class SaveTimeDailyRecordRequest extends FormRequest
@@ -39,6 +41,8 @@ final class SaveTimeDailyRecordRequest extends FormRequest
                 }
             }],
             'note' => ['nullable', 'string', 'max:1000'],
+            'work_location' => ['nullable', Rule::enum(WorkLocation::class)],
+            'work_location_note' => ['nullable', 'string', 'max:255'],
             'reason' => ['nullable', 'string', 'min:3', 'max:1000'],
         ];
     }

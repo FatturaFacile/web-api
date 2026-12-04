@@ -114,6 +114,8 @@ test('an expired or inactive delegation is not part of the chain', function (): 
 
 test('delegations of another tenant never take part in the chain', function (): void {
     $other = Tenant::create(['id' => (string) Str::uuid7(), 'name' => 'Other AG', 'legal_name' => 'Other AG', 'status' => 'active']);
+    // An explicit tenant context wins over the tenant_id of the attributes, so the foreign delegation is created from the context of its tenant
+    app(TenantContext::class)->setTenant($other);
     WorkflowDelegation::withoutGlobalScopes()->create([
         'id' => (string) Str::uuid7(),
         'tenant_id' => $other->id,
@@ -124,6 +126,7 @@ test('delegations of another tenant never take part in the chain', function (): 
         'ends_at' => now()->addDay(),
         'is_active' => true,
     ]);
+    app(TenantContext::class)->setTenant($this->tenant);
 
     expect(($this->standIn)('a'))->toBe('a');
 });

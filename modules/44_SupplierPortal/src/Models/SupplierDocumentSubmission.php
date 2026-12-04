@@ -8,6 +8,7 @@ use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Modules\Procurement\Models\Supplier;
+use Modules\SupplierPortal\Enums\VerificationStatus;
 
 /**
  * A document sent by or for a supplier against a requirement. Once accepted it is mirrored in the qualification
@@ -33,6 +34,10 @@ use Modules\Procurement\Models\Supplier;
  * @property Carbon|null $reviewed_at
  * @property string|null $rejection_reason
  * @property string|null $notes
+ * @property Carbon|null $expired_at
+ * @property string|null $reviewer_notes
+ * @property string|null $file_sha256
+ * @property string|null $superseded_by_id
  * @property DocumentRequirement|null $requirement
  * @property Supplier|null $supplier
  */
@@ -46,7 +51,9 @@ final class SupplierDocumentSubmission extends BaseEnterpriseModel
 
     public const string Superseded = 'superseded';
 
-    public const array Statuses = [self::Submitted, self::Accepted, self::Rejected, self::Superseded];
+    public const string Expired = 'expired';
+
+    public const array Statuses = [self::Submitted, self::Accepted, self::Rejected, self::Superseded, self::Expired];
 
     protected $table = 'sp_document_submissions';
 
@@ -56,6 +63,7 @@ final class SupplierDocumentSubmission extends BaseEnterpriseModel
             'issued_at' => 'date',
             'expires_at' => 'date',
             'reviewed_at' => 'datetime',
+            'expired_at' => 'datetime',
             'file_size' => 'integer',
         ];
     }
@@ -63,6 +71,37 @@ final class SupplierDocumentSubmission extends BaseEnterpriseModel
     public function isExpired(?string $onDate = null): bool
     {
         return $this->expires_at !== null && $this->expires_at->toDateString() < ($onDate ?? now()->toDateString());
+    }
+
+    /**
+     * The status the dossier shows: an accepted document past its expiry date is already EXPIRED, even before the daily
+     * scan stores the transition.
+     */
+    public function verificationStatus(?string $onDate = null): VerificationStatus
+    {
+        return match ((string) $this->status) {
+            self::Submitted => VerificationStatus::PendingReview,
+            self::Accepted => $this->isExpired($onDate) ? VerificationStatus::Expired : VerificationStatus::Approved,
+            self::Rejected => VerificationStatus::Rejected,
+            self::Expired => VerificationStatus::Expired,
+            default => VerificationStatus::Superseded,
+        };
+    }
+
+    /**
+     * Whole days from today to the expiry date (negative once expired), null without an expiry date.
+     */
+    public function daysToExpiry(): ?int
+    {
+        return $this->expires_at === null ? null : (int) now()->startOfDay()->diffInDays($this->expires_at->copy()->startOfDay(), false);
+    }
+
+    /**
+     * Whether the document counts as a valid approved document today.
+     */
+    public function isValidApproved(?string $onDate = null): bool
+    {
+        return (string) $this->status === self::Accepted && ! $this->isExpired($onDate);
     }
 
     /**

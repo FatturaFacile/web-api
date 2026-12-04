@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 return [
     'messages' => [
+        'push_enabled' => 'Push-Freigabe auf diesem Gerät aktiviert.',
+        'push_disabled' => 'Push-Freigabe deaktiviert.',
+        'push_pending' => 'Anmeldungen, die auf Freigabe warten.',
+        'push_answered' => 'Antwort gespeichert.',
+        'push_requested' => 'Wir haben eine Benachrichtigung an Ihr Telefon gesendet: Wählen Sie die hier angezeigte Zahl.',
+        'push_status' => 'Status der Anfrage.',
         'challenge_required' => 'Geben Sie den Code Ihrer Authenticator-App ein, um die Anmeldung abzuschliessen.',
         'setup_started' => 'Scannen Sie den QR-Code mit Ihrer Authenticator-App und bestätigen Sie mit dem ersten Code.',
         'enabled' => 'Zwei-Faktor-Authentifizierung aktiviert. Bewahren Sie die Wiederherstellungscodes sicher auf.',
@@ -22,6 +28,12 @@ return [
         'sms_disabled' => 'Bestätigung per SMS-Code deaktiviert.',
     ],
     'errors' => [
+        'push_device_unknown_title' => 'Gerät nicht gefunden',
+        'push_device_unknown_detail' => 'Das Gerät ist nicht registriert, wurde widerrufen oder kann keine Push-Benachrichtigungen empfangen.',
+        'push_request_unknown_title' => 'Ungültige Anfrage',
+        'push_request_unknown_detail' => 'Die Anfrage ist abgelaufen oder wurde bereits beantwortet.',
+        'push_wrong_number_title' => 'Falsche Zahl',
+        'push_wrong_number_detail' => 'Die gewählte Zahl stimmt nicht mit der auf dem Anmeldebildschirm angezeigten überein.',
         'challenge_invalid_title' => 'Anmeldung abgelaufen',
         'challenge_invalid_detail' => 'Die Überprüfung ist abgelaufen oder ungültig. Melden Sie sich erneut mit E-Mail und Passwort an.',
         'code_invalid_title' => 'Ungültiger Code',
@@ -75,5 +87,9 @@ return [
             'validity' => 'Der Code ist :minutes Minuten gültig und kann nur einmal verwendet werden.',
             'security' => 'Wenn Sie sich nicht anmelden oder Ihre Sicherheitseinstellungen nicht ändern wollten, ignorieren Sie diese E-Mail und ändern Sie Ihr Passwort.',
         ],
+    ],
+    'push' => [
+        'title' => 'Anmeldung freigeben',
+        'body' => 'Jemand versucht, sich bei Ihrem Konto anzumelden. Öffnen Sie die App, um zu genehmigen oder abzulehnen.',
     ],
 ];

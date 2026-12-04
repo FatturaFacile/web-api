@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\CustomFields\Concerns\HasCustomFields;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
 
 /**
  * @property CustomsOriginType|null $origin_type
@@ -22,6 +24,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Product extends Model
 {
     use BelongsToTenant, HasFactory, HasTranslations, HasUuids, SoftDeletes;
+    use HasCustomFields;
 
     /**
      * @return HasMany<ProductTranslation, $this>
@@ -219,5 +222,10 @@ class Product extends Model
     public function discontinuesOnZeroStock(): bool
     {
         return (bool) (((array) $this->getAttribute('attributes'))[self::DISCONTINUE_FLAG] ?? false);
+    }
+
+    public function customFieldEntity(): CustomFieldEntity
+    {
+        return CustomFieldEntity::Product;
     }
 }

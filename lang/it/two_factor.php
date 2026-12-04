@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 return [
     'messages' => [
+        'push_enabled' => 'Approvazione push attivata su questo dispositivo.',
+        'push_disabled' => 'Approvazione push disattivata.',
+        'push_pending' => 'Richieste di accesso in attesa.',
+        'push_answered' => 'Risposta registrata.',
+        'push_requested' => 'Abbiamo inviato una notifica al tuo telefono: scegli il numero mostrato qui.',
+        'push_status' => 'Stato della richiesta.',
         'challenge_required' => 'Inserisci il codice dell\'app di autenticazione per completare l\'accesso.',
         'setup_started' => 'Scansiona il codice QR con l\'app di autenticazione e conferma con il primo codice.',
         'enabled' => 'Autenticazione a due fattori attivata. Conserva i codici di recupero in un luogo sicuro.',
@@ -22,6 +28,12 @@ return [
         'sms_disabled' => 'Verifica con codice via SMS disattivata.',
     ],
     'errors' => [
+        'push_device_unknown_title' => 'Dispositivo non trovato',
+        'push_device_unknown_detail' => 'Il dispositivo non è registrato, è stato revocato o non riceve notifiche push.',
+        'push_request_unknown_title' => 'Richiesta non valida',
+        'push_request_unknown_detail' => 'La richiesta è scaduta o ha già ricevuto una risposta.',
+        'push_wrong_number_title' => 'Numero errato',
+        'push_wrong_number_detail' => 'Il numero scelto non corrisponde a quello mostrato sullo schermo di accesso.',
         'challenge_invalid_title' => 'Accesso scaduto',
         'challenge_invalid_detail' => 'La verifica è scaduta o non è valida. Accedi di nuovo con email e password.',
         'code_invalid_title' => 'Codice non valido',
@@ -75,5 +87,9 @@ return [
             'validity' => 'Il codice è valido per :minutes minuti e può essere usato una sola volta.',
             'security' => 'Se non hai tentato di accedere né modificato le impostazioni di sicurezza, ignora questa email e cambia la password.',
         ],
+    ],
+    'push' => [
+        'title' => 'Approva l\'accesso',
+        'body' => 'Qualcuno sta cercando di accedere al tuo account. Apri l\'app per approvare o rifiutare.',
     ],
 ];

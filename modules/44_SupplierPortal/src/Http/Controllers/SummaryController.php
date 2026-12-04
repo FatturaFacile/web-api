@@ -38,7 +38,7 @@ final class SummaryController extends Controller
         return response()->json(['data' => [
             'onboardings_by_status' => collect(OnboardingStatus::values())->mapWithKeys(static fn (string $status): array => [$status => (int) ($onboardings[$status] ?? 0)]),
             'documents_to_review' => SupplierDocumentSubmission::query()->where('tenant_id', $tenantId)->where('status', SupplierDocumentSubmission::Submitted)->count(),
-            'documents_expiring' => SupplierDocumentSubmission::query()->where('tenant_id', $tenantId)->where('status', SupplierDocumentSubmission::Accepted)->whereNotNull('expires_at')->whereDate('expires_at', '<=', now()->addDays(30)->toDateString())->count(),
+            'documents_expiring' => SupplierDocumentSubmission::query()->where('tenant_id', $tenantId)->whereIn('status', [SupplierDocumentSubmission::Accepted, SupplierDocumentSubmission::Expired])->whereNotNull('expires_at')->whereDate('expires_at', '<=', now()->addDays(30)->toDateString())->count(),
             'bank_changes_pending' => BankChangeRequest::query()->where('tenant_id', $tenantId)->where('status', BankChangeRequest::Pending)->count(),
             'suppliers_by_risk' => collect(RiskLevel::values())->mapWithKeys(static fn (string $level): array => [$level => (int) ($risk[$level] ?? 0)]),
         ]]);

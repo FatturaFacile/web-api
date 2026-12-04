@@ -69,6 +69,11 @@ final readonly class InstrumentService
         if ($data['result'] === 'pass' && $instrument->tolerance !== null && isset($data['as_found_error']) && abs((float) $data['as_found_error']) > (float) $instrument->tolerance) {
             throw ValidationException::withMessages(['result' => [__('quality_errors.instrument.error_exceeds_tolerance')]]);
         }
+        // Guard band (ISO/IEC 17025 7.8.6): a pass needs the as-found error plus the expanded uncertainty inside the tolerance.
+        if ($data['result'] === 'pass' && ($data['decision_rule'] ?? null) === 'guard_band' && $instrument->tolerance !== null && isset($data['as_found_error'], $data['expanded_uncertainty'])
+            && abs((float) $data['as_found_error']) + (float) $data['expanded_uncertainty'] > (float) $instrument->tolerance) {
+            throw ValidationException::withMessages(['result' => [__('quality_errors.instrument.guard_band_exceeded')]]);
+        }
 
         return DB::transaction(function () use ($instrument, $data, $calibratedOn, $nextDue, $actorId): QmsCalibration {
             $calibration = QmsCalibration::create([
@@ -80,6 +85,11 @@ final readonly class InstrumentService
                 'as_found_error' => $data['as_found_error'] ?? null,
                 'as_left_error' => $data['as_left_error'] ?? null,
                 'laboratory' => $data['laboratory'] ?? null,
+                'expanded_uncertainty' => $data['expanded_uncertainty'] ?? null,
+                'coverage_factor' => $data['coverage_factor'] ?? null,
+                'reference_standard' => $data['reference_standard'] ?? null,
+                'traceability_reference' => $data['traceability_reference'] ?? null,
+                'decision_rule' => $data['decision_rule'] ?? null,
                 'certificate_number' => $data['certificate_number'] ?? null,
                 'certificate_document_id' => $data['certificate_document_id'] ?? null,
                 'performed_by' => $actorId,

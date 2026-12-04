@@ -14,6 +14,7 @@ use Modules\Platform\Localization\Application\Queries\ExportTranslationsHandler;
 use Modules\Platform\Localization\Application\Queries\ExportTranslationsQuery;
 use Modules\Platform\Localization\Application\Queries\ListTranslationsHandler;
 use Modules\Platform\Localization\Application\Queries\ListTranslationsQuery;
+use Modules\Platform\Localization\Customizer\Domain\Contracts\ITranslationProtectionStrategy;
 use Modules\Platform\Localization\Domain\Exceptions\LockedTranslationException;
 use Modules\Platform\Localization\Domain\ValueObjects\Locale;
 use Modules\Platform\Localization\Http\Requests\ExportTranslationsRequest;
@@ -102,6 +103,17 @@ final class TranslationAdminController extends Controller
     {
         $key = $request->translationKey();
         $locale = Locale::from((string) $request->validated('locale'));
+
+        // The same fiscal protection as the customizer: a statutory text is immutable, a fiscal label needs an acknowledgement.
+        $protection = app(ITranslationProtectionStrategy::class)->decide($key->value());
+
+        if ($protection->blocks()) {
+            return $this->problem(403, __('localization.locked.title'), __('localization.locked.detail', ['key' => $key->value()]), ['key' => $key->value()]);
+        }
+
+        if ($protection->needsAcknowledgement() && ! $request->boolean('acknowledge_fiscal_warning')) {
+            return $this->problem(422, __('i18n_customizer.errors.rejected_title'), __('i18n_customizer.errors.fiscal_acknowledgement_required', ['key' => $key->value()]), ['key' => $key->value(), 'reason' => 'fiscal_acknowledgement_required']);
+        }
 
         try {
             $handler(new UpsertTranslationCommand($this->tenantId(), $locale, $key, (string) $request->validated('value')));

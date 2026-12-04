@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\FiscalRetail\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\PosTerminal;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -103,7 +104,8 @@ final class PromotionController extends Controller
     public function preview(TicketItemsRequest $request, TicketService $tickets): JsonResponse
     {
         $this->authorize('viewAny', RetailPromotion::class);
-        $quote = $tickets->quote($request->validated('items'));
+        $terminal = $request->validated('pos_terminal_id') !== null ? PosTerminal::query()->find($request->validated('pos_terminal_id')) : null;
+        $quote = $tickets->quote($request->validated('items'), $terminal?->price_list_id !== null ? (string) $terminal->price_list_id : null);
 
         return response()->json(['data' => [
             'items' => $quote['items'],

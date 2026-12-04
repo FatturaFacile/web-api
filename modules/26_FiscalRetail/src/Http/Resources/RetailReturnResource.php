@@ -36,6 +36,7 @@ final class RetailReturnResource extends JsonResource
             'credit_applied' => $this->credit_applied,
             'cash_refunded' => $this->cash_refunded,
             'other_refunded' => $this->other_refunded,
+            'store_credit_code' => $this->store_credit_code,
             'lines' => $this->whenLoaded('lines', fn () => $this->lines->map(static fn (RetailReturnLine $line): array => [
                 'id' => $line->id,
                 'pos_sale_item_id' => $line->pos_sale_item_id,

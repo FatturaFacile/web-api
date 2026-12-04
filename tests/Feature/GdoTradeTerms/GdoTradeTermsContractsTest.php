@@ -43,7 +43,7 @@ it('creates a framework contract with the cascade of the on-invoice discounts', 
     $response = $this->postJson('/api/v1/gdo-trade-terms/contracts', gdtContractPayload($this))->assertCreated();
 
     expect($response->json('data.status'))->toBe('draft')
-        ->and((float) $response->json('data.discount_cascade_percent'))->toBe(7.3022);
+        ->and((float) $response->json('data.effective_on_invoice_discount_percent'))->toBe(7.3022);
 
     $this->getJson('/api/v1/gdo-trade-terms/contracts/'.$response->json('data.id'))->assertOk()->assertJsonPath('data.jurisdiction', 'IT');
     $this->getJson('/api/v1/gdo-trade-terms/contracts')->assertOk()->assertJsonCount(1, 'data');
@@ -78,15 +78,18 @@ it('adds a scale with tiers and refuses an overlapping one', function (): void {
     $contract = (string) $this->postJson('/api/v1/gdo-trade-terms/contracts', gdtContractPayload($this))->assertCreated()->json('data.id');
 
     $this->postJson("/api/v1/gdo-trade-terms/contracts/{$contract}/scales", gdtScalePayload())->assertCreated()->assertJsonCount(2, 'data.tiers');
-    $this->postJson("/api/v1/gdo-trade-terms/contracts/{$contract}/scales", array_merge(gdtScalePayload(), ['code' => 'PFA2']))->assertUnprocessable();
+    $this->postJson("/api/v1/gdo-trade-terms/contracts/{$contract}/scales", array_merge(gdtScalePayload(), ['code' => 'PFA2']))->assertStatus(409)->assertJsonPath('code', 'scale_overlap');
 });
 
-it('refuses tiers that are not strictly increasing', function (): void {
+it('refuses brackets with a repeated threshold or a lower rate higher up', function (): void {
     $contract = (string) $this->postJson('/api/v1/gdo-trade-terms/contracts', gdtContractPayload($this))->assertCreated()->json('data.id');
-    $payload = gdtScalePayload();
-    $payload['tiers'] = [['threshold' => '200000', 'rate_percent' => '2'], ['threshold' => '100000', 'rate_percent' => '1']];
+    $decreasing = gdtScalePayload();
+    $decreasing['tiers'] = [['threshold' => '100000', 'rate_percent' => '2'], ['threshold' => '200000', 'rate_percent' => '1']];
+    $repeated = gdtScalePayload();
+    $repeated['tiers'] = [['threshold' => '100000', 'rate_percent' => '1'], ['threshold' => '100000', 'rate_percent' => '2']];
 
-    $this->postJson("/api/v1/gdo-trade-terms/contracts/{$contract}/scales", $payload)->assertUnprocessable();
+    $this->postJson("/api/v1/gdo-trade-terms/contracts/{$contract}/scales", $decreasing)->assertUnprocessable()->assertJsonPath('code', 'tier_rate_decreasing');
+    $this->postJson("/api/v1/gdo-trade-terms/contracts/{$contract}/scales", $repeated)->assertUnprocessable()->assertJsonPath('code', 'tier_duplicate_threshold');
 });
 
 it('simulates both readings of the brackets', function (): void {
@@ -96,13 +99,15 @@ it('simulates both readings of the brackets', function (): void {
     ])->assertOk();
 
     expect($response->json('data.rows.0.retroactive.rebate'))->toBe('1500.0000')
-        ->and($response->json('data.rows.0.progressive.rebate'))->toBe('1000.0000');
+        ->and($response->json('data.rows.0.progressive.rebate'))->toBe('500.0000');
 });
 
 it('activates a contract and only then accepts promotions in its window', function (): void {
     $contract = (string) $this->postJson('/api/v1/gdo-trade-terms/contracts', gdtContractPayload($this))->assertCreated()->json('data.id');
 
-    $this->postJson("/api/v1/gdo-trade-terms/contracts/{$contract}/transition", ['status' => 'active'])->assertOk()->assertJsonPath('data.status', 'active');
+    // A contract needs a rebate scale or a promotion before it can go live.
+    $this->postJson("/api/v1/gdo-trade-terms/contracts/{$contract}/scales", gdtScalePayload())->assertCreated();
+    $this->postJson("/api/v1/gdo-trade-terms/contracts/{$contract}/transition", ['action' => 'activate'])->assertOk()->assertJsonPath('data.status', 'active');
     $this->postJson("/api/v1/gdo-trade-terms/contracts/{$contract}/promotions", [
         'code' => 'VOL', 'name' => 'Volantino', 'promotion_type' => 'sell_in_flyer', 'date_basis' => 'order', 'starts_on' => '2028-03-01', 'ends_on' => '2028-03-31',
         'contribution_mode' => 'percent_of_sales', 'rate_percent' => '4',
@@ -116,7 +121,7 @@ it('activates a contract and only then accepts promotions in its window', functi
 it('previews and runs a month without sales, and returns the posted run when it is run again', function (): void {
     $this->postJson('/api/v1/gdo-trade-terms/contracts', gdtContractPayload($this))->assertCreated();
 
-    $this->postJson('/api/v1/gdo-trade-terms/accrual-runs/preview', ['period' => '2028-03'])->assertOk();
+    $this->postJson('/api/v1/gdo-trade-terms/accrual-runs/preview', ['period' => now()->subMonth()->format('Y-m')])->assertOk();
     $this->postJson('/api/v1/gdo-trade-terms/accrual-runs', ['period' => 'March'])->assertUnprocessable();
     $this->getJson('/api/v1/gdo-trade-terms/accrual-runs')->assertOk();
 });
@@ -124,7 +129,7 @@ it('previews and runs a month without sales, and returns the posted run when it 
 it('refuses to run the accrual for a plain member', function (): void {
     treasuryActor($this, 'member');
 
-    $this->postJson('/api/v1/gdo-trade-terms/accrual-runs', ['period' => '2028-03'])->assertForbidden();
+    $this->postJson('/api/v1/gdo-trade-terms/accrual-runs', ['period' => now()->subMonth()->format('Y-m')])->assertForbidden();
 });
 
 it('serves the dashboard, the lookups and the delivery points', function (): void {

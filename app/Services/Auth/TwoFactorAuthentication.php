@@ -44,6 +44,8 @@ final class TwoFactorAuthentication
 
     public const METHOD_SMS = 'sms';
 
+    public const METHOD_PUSH = 'push';
+
     public function __construct(private readonly Totp $totp, private readonly SecondFactorCodes $codes) {}
 
     /**
@@ -53,7 +55,7 @@ final class TwoFactorAuthentication
      */
     public function isEnabled(User $user): bool
     {
-        return $this->hasTotp($user) || $this->hasEmail($user) || $this->hasSms($user) || $this->hasWebAuthn($user);
+        return $this->hasTotp($user) || $this->hasEmail($user) || $this->hasSms($user) || $this->hasWebAuthn($user) || $this->hasPush($user);
     }
 
     public function hasSms(User $user): bool
@@ -66,14 +68,15 @@ final class TwoFactorAuthentication
      * counts as one factor however many credentials the user holds; removing a single credential is checked by the
      * caller against the credential count.
      *
-     * @param  self::METHOD_TOTP|self::METHOD_EMAIL|self::METHOD_SMS|self::METHOD_WEBAUTHN  $except
+     * @param  self::METHOD_TOTP|self::METHOD_EMAIL|self::METHOD_SMS|self::METHOD_WEBAUTHN|self::METHOD_PUSH  $except
      */
     public function otherFactorsExist(User $user, string $except): bool
     {
         return ($except !== self::METHOD_TOTP && $this->hasTotp($user))
             || ($except !== self::METHOD_EMAIL && $this->hasEmail($user))
             || ($except !== self::METHOD_SMS && $this->hasSms($user))
-            || ($except !== self::METHOD_WEBAUTHN && $this->hasWebAuthn($user));
+            || ($except !== self::METHOD_WEBAUTHN && $this->hasWebAuthn($user))
+            || ($except !== self::METHOD_PUSH && $this->hasPush($user));
     }
 
     /**
@@ -130,6 +133,11 @@ final class TwoFactorAuthentication
         return $user->two_factor_email_confirmed_at !== null;
     }
 
+    public function hasPush(User $user): bool
+    {
+        return app(PushApprovals::class)->isEnabled($user);
+    }
+
     public function hasWebAuthn(User $user): bool
     {
         return app(PasskeyService::class)->hasCredentials($user);
@@ -163,6 +171,10 @@ final class TwoFactorAuthentication
 
         if ($this->hasWebAuthn($user)) {
             $methods[] = self::METHOD_WEBAUTHN;
+        }
+
+        if ($this->hasPush($user)) {
+            $methods[] = self::METHOD_PUSH;
         }
 
         if ($this->remainingRecoveryCodes($user) > 0) {
@@ -281,6 +293,7 @@ final class TwoFactorAuthentication
         ])->save();
 
         $this->codes->forget($user);
+        app(PushApprovals::class)->disable($user);
         app(TrustedDevices::class)->revokeAll($user);
     }
 

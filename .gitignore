@@ -67,3 +67,8 @@ plm[0-9]*.json
 
 /certs/localhost.crt
 /certs/localhost.key
+
+# Generated API documentation: produced by `php artisan docs:export` (docs-api.yml publishes it as a release asset)
+/docs/api/openapi.json
+/docs/api/openapi.yaml
+/docs/api/postman_collection.json

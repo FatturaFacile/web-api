@@ -4,7 +4,6 @@ use App\Http\Middleware\ProtectApiDocumentation;
 use App\OpenApi\Processors\DocumentRequestContext;
 use L5Swagger\CustomBuilderInterface;
 use L5Swagger\CustomGeneratorInterface;
-use L5Swagger\Generator;
 use OpenApi\Processors\CleanUnmerged;
 use OpenApi\scan;
 
@@ -157,7 +156,7 @@ return [
             /*
              * Allows to generate specs either for OpenAPI 3.0.0 or OpenAPI 3.1.0.
              */
-            'open_api_spec_version' => env('L5_SWAGGER_OPEN_API_SPEC_VERSION', Generator::OPEN_API_DEFAULT_SPEC_VERSION),
+            'open_api_spec_version' => env('L5_SWAGGER_OPEN_API_SPEC_VERSION', '3.1.0'),
         ],
 
         /*

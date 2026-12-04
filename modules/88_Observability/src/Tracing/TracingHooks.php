@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use Modules\Observability\Correlation\CorrelationContext;
 use Modules\Observability\Metrics\MetricCatalog;
 use Modules\Observability\Metrics\MetricsRegistry;
 use Modules\Observability\Profiler\QueryProfiler;
@@ -26,6 +27,7 @@ use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Throwable;
 use WeakMap;
+use WeakReference;
 
 /**
  * Wires the trace context through the asynchronous boundaries of the application: queued jobs (and with them queued listeners and domain events)
@@ -39,13 +41,15 @@ final class TracingHooks
 
     private static ?Span $commandSpan = null;
 
-    private static bool $payloadHookRegistered = false;
+    /** The application whose boot registered the payload hook (the hook is static state of the queue component). */
+    private static ?WeakReference $payloadHookApplication = null;
 
     public function registerQueue(): void
     {
-        // The payload hook is static state of the queue component and resolves everything lazily: one registration per process is enough.
-        if (! self::$payloadHookRegistered) {
-            self::$payloadHookRegistered = true;
+        // The hook resolves everything lazily: one registration per application is enough, and a new application (the queue component forgets
+        // its hooks between test cases) registers it again.
+        if (self::$payloadHookApplication?->get() !== app()) {
+            self::$payloadHookApplication = WeakReference::create(app());
             $this->registerPayloadHook();
         }
 
@@ -76,6 +80,8 @@ final class TracingHooks
                 if ($tenantId !== null) {
                     $extra['obs_tenant_id'] = $tenantId;
                 }
+
+                $extra['obs_correlation_id'] = app(CorrelationContext::class)->ensure();
             } catch (Throwable) {
                 // The job is queued without correlation.
             }
@@ -111,6 +117,7 @@ final class TracingHooks
                 ]);
                 $context = $span->context();
                 $request = $request->withHeader('traceparent', $context->toTraceparent());
+                $request = $request->withHeader(CorrelationContext::HEADER, app(CorrelationContext::class)->ensure());
 
                 if ($context->traceState !== null) {
                     $request = $request->withHeader('tracestate', $context->traceState);
@@ -151,6 +158,7 @@ final class TracingHooks
 
             try {
                 self::$commandSpan = app(Tracer::class)->startSpan('artisan '.$name, SpanKind::Internal, ['process.command' => $name]);
+                self::$commandSpan->setAttribute('correlation.id', app(CorrelationContext::class)->adopt(null));
                 $profile = app(RequestProfile::class);
                 $profile->traceId = self::$commandSpan->traceId;
                 $profile->originType = 'console';
@@ -217,6 +225,10 @@ final class TracingHooks
                 'job.name' => $name,
                 'job.attempts' => $event->job->attempts(),
             ], $parent);
+
+            $correlation = app(CorrelationContext::class);
+            $correlation->set(is_string($payload['obs_correlation_id'] ?? null) ? $payload['obs_correlation_id'] : '');
+            $span->setAttribute('correlation.id', $correlation->current());
 
             $tenant = is_string($payload['obs_tenant_id'] ?? null) ? $payload['obs_tenant_id'] : null;
             $span->setAttribute('tenant.id', $tenant);

@@ -6,6 +6,7 @@ namespace Modules\GreenCare\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -107,9 +108,9 @@ final class WasteSlipController extends Controller
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder<GreenWasteSlip>
+     * @return Builder<GreenWasteSlip>
      */
-    private function filtered(): \Illuminate\Database\Eloquent\Builder
+    private function filtered(): Builder
     {
         return GreenWasteSlip::query()
             ->when(request()->query('from') !== null, static fn ($query) => $query->whereDate('disposal_date', '>=', (string) request()->query('from')))

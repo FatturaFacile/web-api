@@ -35,7 +35,7 @@ final readonly class PosOrderBuilder
             throw PosException::because('order_without_lines');
         }
 
-        $priceListId = $input['price_list_id'] ?? $customer->price_list_id ?? $terminal->default_price_list_id;
+        $priceListId = $input['price_list_id'] ?? $customer->price_list_id ?? $terminal->price_list_id;
         $products = Product::query()->whereIn('id', array_filter(array_column($rawLines, 'product_id')))->get()->keyBy('id');
         $vatCodes = VatCode::query()->whereIn('id', array_filter(array_column($rawLines, 'vat_rate_id')))->get()->keyBy('id');
         $date = now();

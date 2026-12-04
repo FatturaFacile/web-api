@@ -10,9 +10,12 @@ use Modules\Associations\Http\Controllers\BookingController;
 use Modules\Associations\Http\Controllers\CatalogController;
 use Modules\Associations\Http\Controllers\CertificateController;
 use Modules\Associations\Http\Controllers\CourseController;
+use Modules\Associations\Http\Controllers\DonorCertificateController;
 use Modules\Associations\Http\Controllers\EnrolmentAdminController;
 use Modules\Associations\Http\Controllers\EventController;
+use Modules\Associations\Http\Controllers\FeeCampaignController;
 use Modules\Associations\Http\Controllers\FeeController;
+use Modules\Associations\Http\Controllers\FundProjectController;
 use Modules\Associations\Http\Controllers\FundraisingController;
 use Modules\Associations\Http\Controllers\GuardianController;
 use Modules\Associations\Http\Controllers\LegalBookController;
@@ -24,6 +27,8 @@ use Modules\Associations\Http\Controllers\MemberDocumentController;
 use Modules\Associations\Http\Controllers\MembershipController;
 use Modules\Associations\Http\Controllers\MinutesController;
 use Modules\Associations\Http\Controllers\NetworkController;
+use Modules\Associations\Http\Controllers\NonProfitController;
+use Modules\Associations\Http\Controllers\NonProfitStatementController;
 use Modules\Associations\Http\Controllers\PaymentCallbackController;
 use Modules\Associations\Http\Controllers\PrivacyController;
 use Modules\Associations\Http\Controllers\PublicEnrolmentController;
@@ -276,6 +281,39 @@ Route::prefix('api/v1/associations')
         Route::get('/five-per-mille/{id}/csv', [FundraisingController::class, 'fivePerMilleCsv'])->name('five-per-mille.csv');
         Route::post('/sponsor-contracts/{id}/document', [FundraisingController::class, 'attachContract'])->name('sponsor-contracts.document.store');
         Route::get('/sponsor-contracts/{id}/document', [FundraisingController::class, 'downloadContract'])->name('sponsor-contracts.document');
+
+        // Non-profit area: dashboard, member directory, restricted funds, annual fee campaigns, donor certificates and FER 21 accounts
+        Route::prefix('nonprofit')->name('nonprofit.')->group(function (): void {
+            Route::get('/dashboard', [NonProfitController::class, 'dashboard'])->name('dashboard');
+            Route::post('/defaults', [NonProfitController::class, 'applyDefaults'])->name('defaults');
+            Route::get('/member-directory', [NonProfitController::class, 'directory'])->name('member-directory');
+            Route::put('/members/{id}/household', [NonProfitController::class, 'household'])->name('members.household');
+            Route::get('/funds', [FundProjectController::class, 'index'])->name('funds.index');
+            Route::post('/funds', [FundProjectController::class, 'store'])->name('funds.store');
+            Route::put('/funds/{id}', [FundProjectController::class, 'update'])->name('funds.update');
+            Route::get('/fund-balances', [FundProjectController::class, 'balances'])->name('funds.balances');
+            Route::get('/funds/{id}/movements', [FundProjectController::class, 'movements'])->name('funds.movements.index');
+            Route::post('/funds/{id}/movements', [FundProjectController::class, 'recordMovement'])->name('funds.movements.store');
+            Route::get('/fee-campaigns', [FeeCampaignController::class, 'index'])->name('fee-campaigns.index');
+            Route::post('/fee-campaigns/preview', [FeeCampaignController::class, 'preview'])->name('fee-campaigns.preview');
+            Route::post('/fee-campaigns', [FeeCampaignController::class, 'store'])->name('fee-campaigns.store');
+            Route::get('/fee-campaigns/{id}', [FeeCampaignController::class, 'show'])->name('fee-campaigns.show');
+            Route::get('/fee-campaigns/{id}/items', [FeeCampaignController::class, 'items'])->name('fee-campaigns.items');
+            Route::post('/fee-campaigns/{id}/start', [FeeCampaignController::class, 'start'])->name('fee-campaigns.start');
+            Route::post('/fee-campaigns/{id}/retry', [FeeCampaignController::class, 'retry'])->name('fee-campaigns.retry');
+            Route::get('/fee-campaigns/{id}/notices', [FeeCampaignController::class, 'notices'])->name('fee-campaigns.notices');
+            Route::get('/fee-campaigns/{id}/items/{item}/notice', [FeeCampaignController::class, 'notice'])->where('item', '[0-9a-fA-F-]{36}')->name('fee-campaigns.notice');
+            Route::get('/donation-slip', [FeeCampaignController::class, 'donationSlip'])->name('donation-slip');
+            Route::get('/certificates', [DonorCertificateController::class, 'index'])->name('certificates.index');
+            Route::get('/certificates/preview', [DonorCertificateController::class, 'preview'])->name('certificates.preview');
+            Route::post('/certificates', [DonorCertificateController::class, 'generate'])->name('certificates.store');
+            Route::get('/certificates/{id}/pdf', [DonorCertificateController::class, 'printCertificate'])->name('certificates.pdf');
+            Route::post('/certificates/{id}/cancel', [DonorCertificateController::class, 'cancel'])->name('certificates.cancel');
+            Route::get('/ade-donations/{year}', [DonorCertificateController::class, 'ade'])->where('year', '[0-9]{4}')->name('ade-donations');
+            Route::get('/statements/{year}/fer21', [NonProfitStatementController::class, 'show'])->where('year', '[0-9]{4}')->name('statements.fer21');
+            Route::get('/statements/{year}/fer21/csv', [NonProfitStatementController::class, 'csv'])->where('year', '[0-9]{4}')->name('statements.fer21.csv');
+            Route::get('/statements/{year}/fer21/pdf', [NonProfitStatementController::class, 'printStatement'])->where('year', '[0-9]{4}')->name('statements.fer21.pdf');
+        });
 
         // Third-sector statements
         Route::get('/statements/schemes', [StatementController::class, 'schemes'])->name('statements.schemes');

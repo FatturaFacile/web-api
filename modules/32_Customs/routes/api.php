@@ -12,6 +12,7 @@ use Modules\Customs\Http\Controllers\DeclarationController;
 use Modules\Customs\Http\Controllers\DossierController;
 use Modules\Customs\Http\Controllers\ImportBillController;
 use Modules\Customs\Http\Controllers\MasterDataController;
+use Modules\Customs\Http\Controllers\OriginCertificateController;
 use Modules\Customs\Http\Controllers\QuoteController;
 use Modules\Customs\Http\Controllers\ShipmentRequestController;
 use Modules\Customs\Http\Controllers\TariffGridController;
@@ -54,6 +55,15 @@ Route::prefix('api/v1/customs')
         Route::get('/declarations/{id}/export-proof', [TradeComplianceController::class, 'exportProof'])->name('declarations.export-proof');
         Route::post('/declarations/{id}/transit-discharge', [TradeComplianceController::class, 'dischargeTransit'])->name('declarations.transit-discharge');
         Route::get('/trade-compliance/dashboard', [TradeComplianceController::class, 'dashboard'])->name('trade-compliance.dashboard');
+
+        // Preferential origin certificates (EUR.1, EUR-MED, A.TR)
+        Route::get('/origin-certificates', [OriginCertificateController::class, 'index'])->name('origin-certificates.index');
+        Route::get('/origin-certificates/eligibility', [OriginCertificateController::class, 'eligibility'])->name('origin-certificates.eligibility');
+        Route::post('/origin-certificates', [OriginCertificateController::class, 'store'])->name('origin-certificates.store');
+        Route::get('/origin-certificates/{id}', [OriginCertificateController::class, 'show'])->name('origin-certificates.show');
+        Route::post('/origin-certificates/{id}/cancel', [OriginCertificateController::class, 'cancel'])->name('origin-certificates.cancel');
+        Route::post('/origin-certificates/{id}/replace', [OriginCertificateController::class, 'replace'])->name('origin-certificates.replace');
+        Route::get('/origin-certificates/{id}/pdf', [OriginCertificateController::class, 'pdf'])->name('origin-certificates.pdf');
 
         // Import customs bills
         Route::get('/import-bills', [ImportBillController::class, 'index'])->name('import-bills.index');

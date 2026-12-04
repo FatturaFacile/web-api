@@ -22,6 +22,9 @@ final class TicketRequest extends TicketItemsRequest
 
         return [
             'pos_session_id' => ['required', 'uuid', Rule::exists('pos_sessions', 'id')->where(fn ($query) => $query->where('tenant_id', $tenantId)->orWhereNull('tenant_id'))],
+            'client_uuid' => ['nullable', 'uuid'],
+            'offline_receipt_number' => ['nullable', 'string', 'max:50'],
+            'offline_created_at' => ['nullable', 'date'],
             'contact_id' => ['nullable', 'uuid', Rule::exists('contacts', 'id')->where(fn ($query) => $query->where('tenant_id', $tenantId)->orWhereNull('tenant_id'))],
             ...$this->itemRules('items'),
             ...$this->paymentRules('payments'),

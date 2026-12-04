@@ -17,18 +17,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Modules\CustomFields\Concerns\HasCustomFields;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
 
 /**
  * @property Carbon|null $fiscal_verified_at
+ * @property Carbon|null $ipa_verified_at
  * @property string|null $ebill_recipient_id
  * @property string $ebill_status
  * @property string|null $ebill_channel_type
  * @property Carbon|null $ebill_verified_at
  * @property bool $ebill_opt_in_preferred
+ * @property Carbon|null $registry_last_verified_at
+ * @property string|null $merged_into_partner_id
  */
 class Contact extends Model implements AuditableEntityInterface
 {
     use BelongsToTenant, HasFactory, HasUuids, SoftDeletes;
+    use HasCustomFields;
     use HasEncryptedFields;
     use HasImmutableAuditTrail;
 
@@ -61,6 +67,13 @@ class Contact extends Model implements AuditableEntityInterface
         'default_incoterm',
         'sdi_code',
         'pec',
+        'is_public_administration',
+        'is_healthcare_entity',
+        'ipa_office_name',
+        'ipa_administration_name',
+        'ipa_status',
+        'ipa_verified_at',
+        'nso_endpoint_id',
         'iban',
         'qr_iban',
         'payment_terms_days',
@@ -78,6 +91,13 @@ class Contact extends Model implements AuditableEntityInterface
         'ebill_channel_type',
         'ebill_verified_at',
         'ebill_opt_in_preferred',
+        'registry_source',
+        'rea_number_province',
+        'share_capital',
+        'legal_form',
+        'vat_active_status',
+        'registry_last_verified_at',
+        'merged_into_partner_id',
     ];
 
     /**
@@ -94,12 +114,17 @@ class Contact extends Model implements AuditableEntityInterface
     protected function casts(): array
     {
         return [
+            'is_public_administration' => 'boolean',
+            'is_healthcare_entity' => 'boolean',
+            'ipa_verified_at' => 'datetime',
             'iban' => EncryptedField::class,
             'qr_iban' => EncryptedField::class,
             'processing_restricted_at' => 'datetime',
             'anonymized_at' => 'datetime',
             'fiscal_verified_at' => 'datetime',
             'ebill_verified_at' => 'datetime',
+            'registry_last_verified_at' => 'datetime',
+            'share_capital' => 'decimal:2',
             'ebill_opt_in_preferred' => 'boolean',
             'portal_consent_at' => 'datetime',
         ];
@@ -219,5 +244,10 @@ class Contact extends Model implements AuditableEntityInterface
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    public function customFieldEntity(): CustomFieldEntity
+    {
+        return CustomFieldEntity::Customer;
     }
 }

@@ -33,6 +33,8 @@ final class AssignmentResource extends JsonResource
             'end_odometer_km' => $this->end_odometer_km,
             'is_open' => $this->ends_on === null,
             'notes' => $this->notes,
+            'usage_classification' => $this->usage_classification,
+            'employee_monthly_withholding_gross' => $this->employee_monthly_withholding_gross,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

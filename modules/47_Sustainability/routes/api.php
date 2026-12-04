@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\Sustainability\Http\Controllers\ActivityRecordController;
+use Modules\Sustainability\Http\Controllers\CockpitController;
+use Modules\Sustainability\Http\Controllers\DisclosureReportController;
+use Modules\Sustainability\Http\Controllers\EmissionEntryController;
 use Modules\Sustainability\Http\Controllers\EmissionFactorController;
 use Modules\Sustainability\Http\Controllers\EsrsController;
 use Modules\Sustainability\Http\Controllers\InventoryController;
@@ -12,6 +15,7 @@ use Modules\Sustainability\Http\Controllers\MaterialityController;
 use Modules\Sustainability\Http\Controllers\ReductionTargetController;
 use Modules\Sustainability\Http\Controllers\ReportingPeriodController;
 use Modules\Sustainability\Http\Controllers\Scope3Controller;
+use Modules\Sustainability\Http\Controllers\SocialGovernanceController;
 use Modules\Sustainability\Http\Controllers\SupplierDataRequestController;
 
 $uuid = '[0-9a-fA-F-]{36}';
@@ -33,6 +37,7 @@ Route::prefix('api/v1/sustainability')
         Route::get('/factors', [EmissionFactorController::class, 'index'])->name('factors.index');
         Route::post('/factors', [EmissionFactorController::class, 'store'])->name('factors.store');
         Route::post('/factors/install-examples', [EmissionFactorController::class, 'installExamples'])->name('factors.install-examples');
+        Route::post('/factors/install-library', [EmissionFactorController::class, 'installLibrary'])->name('factors.install-library');
         Route::get('/factors/{id}', [EmissionFactorController::class, 'show'])->name('factors.show');
         Route::put('/factors/{id}', [EmissionFactorController::class, 'update'])->name('factors.update');
         Route::post('/factors/{id}/new-version', [EmissionFactorController::class, 'newVersion'])->name('factors.new-version');
@@ -44,6 +49,27 @@ Route::prefix('api/v1/sustainability')
         Route::put('/periods/{id}', [ReportingPeriodController::class, 'update'])->name('periods.update');
         Route::post('/periods/{id}/close', [ReportingPeriodController::class, 'close'])->name('periods.close');
         Route::post('/periods/{id}/reopen', [ReportingPeriodController::class, 'reopen'])->name('periods.reopen');
+
+        Route::get('/periods/{id}/footprint', [CockpitController::class, 'footprint'])->name('periods.footprint');
+        Route::post('/periods/{id}/auto-calculate', [CockpitController::class, 'autoCalculate'])->name('periods.auto-calculate');
+        Route::post('/periods/{id}/utility-bills', [CockpitController::class, 'importUtilityBill'])->name('periods.utility-bills');
+        Route::post('/periods/{id}/verify', [CockpitController::class, 'verify'])->name('periods.verify');
+        Route::post('/periods/{id}/publish', [CockpitController::class, 'publish'])->name('periods.publish');
+
+        Route::get('/periods/{id}/emission-entries', [EmissionEntryController::class, 'index'])->name('emission-entries.index');
+        Route::post('/periods/{id}/emission-entries', [EmissionEntryController::class, 'store'])->name('emission-entries.store');
+        Route::get('/emission-entries/{id}', [EmissionEntryController::class, 'show'])->name('emission-entries.show');
+        Route::put('/emission-entries/{id}', [EmissionEntryController::class, 'update'])->name('emission-entries.update');
+        Route::post('/emission-entries/{id}/verify', [EmissionEntryController::class, 'verify'])->name('emission-entries.verify');
+        Route::post('/emission-entries/{id}/unverify', [EmissionEntryController::class, 'unverify'])->name('emission-entries.unverify');
+
+        Route::get('/periods/{id}/social-governance', [SocialGovernanceController::class, 'show'])->name('periods.social-governance');
+        Route::post('/periods/{id}/social-governance/sync', [SocialGovernanceController::class, 'sync'])->name('periods.social-governance.sync');
+        Route::post('/periods/{id}/social-governance/override', [SocialGovernanceController::class, 'override'])->name('periods.social-governance.override');
+
+        Route::get('/periods/{id}/reports', [DisclosureReportController::class, 'index'])->name('periods.reports.index');
+        Route::post('/periods/{id}/reports', [DisclosureReportController::class, 'store'])->name('periods.reports.store');
+        Route::get('/reports/{id}/download', [DisclosureReportController::class, 'download'])->name('reports.download');
 
         Route::get('/activity-records', [ActivityRecordController::class, 'index'])->name('activity-records.index');
         Route::post('/activity-records', [ActivityRecordController::class, 'store'])->name('activity-records.store');

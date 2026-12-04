@@ -113,7 +113,7 @@ final readonly class GetPosProductCatalogSnapshotHandler
      */
     private function priceLists(PosTerminal $terminal): array
     {
-        $ids = array_filter([$terminal->default_price_list_id, ...Contact::query()->whereNotNull('price_list_id')->distinct()->pluck('price_list_id')->all()]);
+        $ids = array_filter([$terminal->price_list_id, ...Contact::query()->whereNotNull('price_list_id')->distinct()->pluck('price_list_id')->all()]);
         $lists = PriceList::query()
             ->where('is_active', true)
             ->where(static fn ($query) => $query->where('is_default', true)->orWhereIn('id', $ids))

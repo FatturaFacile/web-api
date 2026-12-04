@@ -19,6 +19,48 @@ final class WebhookSigner
     public const string SignatureHeader = 'X-FF-Webhook-Signature';
 
     /**
+     * Companion header with the plain body signature most receivers already know ("sha256=<hex>" over the raw body, as
+     * GitHub does): HMAC-SHA256 of the raw body keyed with the signing secret. It carries no timestamp, so it does not
+     * protect against replays: receivers that need that use X-FF-Webhook-Signature, or check X-Webhook-Timestamp
+     * (which is the "t" of the signed header and therefore not covered by this signature).
+     */
+    public const string PlainSignatureHeader = 'X-Webhook-Signature';
+
+    /**
+     * "sha256=<hex>" for every valid secret, comma separated: while a rotated secret overlaps the receiver accepts the
+     * request when any of them matches.
+     *
+     * @param  list<string>  $secrets
+     */
+    public function plainHeader(string $body, array $secrets): string
+    {
+        return implode(',', array_map(static fn (string $secret): string => 'sha256='.self::plainSignature($body, $secret), $secrets));
+    }
+
+    public static function plainSignature(string $body, string $secret): string
+    {
+        return hash_hmac('sha256', $body, $secret);
+    }
+
+    /**
+     * Reference verification of X-Webhook-Signature (constant-time comparison against every "sha256=" element).
+     */
+    public static function verifyPlain(string $header, string $body, string $secret): bool
+    {
+        $expected = self::plainSignature($body, $secret);
+
+        foreach (explode(',', $header) as $element) {
+            $element = trim($element);
+
+            if (str_starts_with($element, 'sha256=') && hash_equals($expected, substr($element, 7))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * @param  list<string>  $secrets
      */
     public function header(int $timestamp, string $body, array $secrets): string

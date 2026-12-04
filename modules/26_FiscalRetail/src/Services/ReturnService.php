@@ -32,6 +32,7 @@ final class ReturnService
         private readonly StockService $stock,
         private readonly IssueCommercialDocument $documents,
         private readonly TicketService $tickets,
+        private readonly GiftCardService $giftCards,
         private readonly RetailNumbers $numbers,
     ) {}
 
@@ -100,6 +101,11 @@ final class ReturnService
 
             if ($document !== null) {
                 $return->update(['commercial_document_id' => $document->id]);
+            }
+
+            if ($data['refund_method'] === 'store_credit' && bccomp($payout, '0', 2) > 0) {
+                $card = $this->giftCards->issue('store_credit', $payout, $sale->contact_id, null, null, $userId, null, (string) $return->id);
+                $return->update(['store_credit_code' => $card->code]);
             }
 
             return $return->load('lines');

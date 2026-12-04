@@ -24,6 +24,7 @@ use Modules\Inventory\Models\WarehouseBin;
  * @property string|null $product_id
  * @property string|null $stock_item_id
  * @property string|null $variant_id
+ * @property string|null $kit_product_id
  * @property string|null $lot_id
  * @property string|null $serial_number
  * @property string|null $source_location_id

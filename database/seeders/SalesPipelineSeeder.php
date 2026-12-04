@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\Tenant;
+use App\Services\Tenancy\TenantContext;
 use Illuminate\Database\Seeder;
 use Modules\CRM\Services\SalesPipelineService;
 
@@ -18,8 +19,11 @@ final class SalesPipelineSeeder extends Seeder
     {
         $service = app(SalesPipelineService::class);
 
+        // Each tenant is installed in its own context: the tenant scope would otherwise hide its rows from the idempotency checks.
+        $context = app(TenantContext::class);
+
         foreach (Tenant::query()->get() as $tenant) {
-            $service->installCatalog((string) $tenant->id);
+            $context->runWithTenant($tenant, static fn (): array => $service->installCatalog((string) $tenant->id));
         }
     }
 }

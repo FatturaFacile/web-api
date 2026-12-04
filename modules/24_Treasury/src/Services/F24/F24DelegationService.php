@@ -22,6 +22,7 @@ final readonly class F24DelegationService
     public function __construct(
         private F24DelegationValidator $validator,
         private F24TelematicFileBuilder $builder,
+        private F24ComplianceChecker $compliance,
         private TenantContext $tenantContext,
     ) {}
 
@@ -77,10 +78,10 @@ final readonly class F24DelegationService
      *
      * @return array{delegation: F24Delegation, issues: list<array{path: string, code: string, params: array<string, string|int>}>}
      */
-    public function validate(F24Delegation $delegation, ?CarbonImmutable $today = null): array
+    public function validate(F24Delegation $delegation, ?CarbonImmutable $today = null, bool $telematic = false): array
     {
         $delegation->loadMissing('lines');
-        $issues = $this->issues($delegation, $today);
+        $issues = $this->issues($delegation, $today, $telematic);
 
         if ($delegation->status === F24Delegation::DRAFT || $delegation->status === F24Delegation::VALIDATED) {
             $delegation->update($issues === []
@@ -141,13 +142,15 @@ final readonly class F24DelegationService
     /**
      * @return list<array{path: string, code: string, params: array<string, string|int>}>
      */
-    private function issues(F24Delegation $delegation, ?CarbonImmutable $today): array
+    public function issues(F24Delegation $delegation, ?CarbonImmutable $today, bool $telematic = false): array
     {
-        return $this->validator->check([
+        $issues = $this->validator->check([
             'taxpayer_fiscal_code' => (string) $delegation->taxpayer_fiscal_code,
             'taxpayer_name' => (string) $delegation->taxpayer_name,
             'payment_date' => $delegation->payment_date->toDateString(),
         ], $delegation->lines, $today);
+
+        return $telematic ? [...$issues, ...$this->compliance->check($delegation, $delegation->lines, true)] : $issues;
     }
 
     /**
@@ -175,6 +178,7 @@ final readonly class F24DelegationService
 
         return [
             'bank_account_id' => $data['bank_account_id'] ?? null,
+            'has_compliance_visto' => (bool) ($data['has_compliance_visto'] ?? false),
             'taxpayer_fiscal_code' => strtoupper(trim((string) $data['taxpayer_fiscal_code'])),
             'taxpayer_name' => trim((string) $data['taxpayer_name']),
             'taxpayer_first_name' => $data['taxpayer_first_name'] ?? null,
@@ -210,6 +214,12 @@ final readonly class F24DelegationService
                 'debit_amount' => bcadd((string) ($line['debit_amount'] ?? '0'), '0', 2),
                 'credit_amount' => bcadd((string) ($line['credit_amount'] ?? '0'), '0', 2),
                 'position' => $position,
+                'line_kind' => (string) ($line['line_kind'] ?? F24DelegationLine::KIND_TAX),
+                'source_type' => $line['source_type'] ?? null,
+                'source_id' => $line['source_id'] ?? null,
+                'reference_period_to' => $line['reference_period_to'] ?? null,
+                'imu_flags' => $line['imu_flags'] ?? null,
+                'description' => $line['description'] ?? null,
             ]);
         }
     }

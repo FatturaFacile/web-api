@@ -20,6 +20,15 @@ interface InventoryLedgerGatewayInterface
      */
     public function resolvePostingPeriod(string $tenantId, ?string $companyId, string $date): ?array;
 
+    /**
+     * The id of the tenant's chart account with $code, created with the given class when the chart does not have it yet
+     * (the same on-demand behaviour as the inventory journals of the General Ledger).
+     *
+     * @param  string  $type  asset|liability|equity|revenue|expense|cogs
+     * @param  string  $normalBalance  debit|credit
+     */
+    public function ensureAccount(string $tenantId, string $code, string $name, string $type, string $normalBalance): string;
+
     public function findJournalEntryId(string $tenantId, string $sourceDocumentType, string $sourceDocumentId): ?string;
 
     /**

@@ -33,7 +33,8 @@ return [
         'BOX-M' => ['tare_kg' => 0.30, 'length_cm' => 40, 'width_cm' => 30, 'height_cm' => 20],
         'BOX-L' => ['tare_kg' => 0.55, 'length_cm' => 60, 'width_cm' => 40, 'height_cm' => 40],
         'ENVELOPE' => ['tare_kg' => 0.05, 'length_cm' => 35, 'width_cm' => 25, 'height_cm' => 3],
-        'PALLET' => ['tare_kg' => 25.0, 'length_cm' => 120, 'width_cm' => 80, 'height_cm' => 150],
+        // Pallets are built by the pallet consolidation, never proposed by the cartonization.
+        'PALLET' => ['tare_kg' => 25.0, 'length_cm' => 120, 'width_cm' => 80, 'height_cm' => 150, 'cartonizable' => false],
     ],
 
     // Company prefix of the SSCC-18 serial shipping container codes (GS1), when the company has none of its own.

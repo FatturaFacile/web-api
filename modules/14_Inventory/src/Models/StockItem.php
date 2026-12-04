@@ -25,6 +25,8 @@ final class StockItem extends BaseEnterpriseModel
             'pallet_tare_kg' => 'decimal:3',
             'shelf_life_days' => 'integer',
             'min_remaining_shelf_life_days' => 'integer',
+            'default_min_residual_percent' => 'decimal:2',
+            'alert_lead_days' => 'integer',
             'units_per_carton' => 'integer',
             'cartons_per_pallet' => 'integer',
             'is_active' => 'boolean',

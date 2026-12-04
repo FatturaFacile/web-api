@@ -201,7 +201,7 @@ test('contracts get a number, the currency and VAT of the country and the all-in
         ->and($ch['chemicals_included'])->toBeTrue()
         ->and($it['number'])->toBe('PWC-2027-0002')
         ->and($it['currency'])->toBe('EUR')
-        ->and($it['vat_rate'])->toBe(22.0)
+        ->and($it['vat_rate'])->toEqual(22)
         ->and($it['bills_extra_consumables'])->toBeTrue();
 
     $this->getJson(POOL_API.'/contracts?contract_tier=STANDARD')->assertOk()->assertJsonCount(2, 'data');

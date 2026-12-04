@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\ReturnableTransportItems\Domain\Enums;
+
+use Modules\ReturnableTransportItems\Domain\Enums\Concerns\HasValues;
+
+enum BillingCycle: string
+{
+    use HasValues;
+
+    case Monthly = 'monthly';
+    case OnReturn = 'on_return';
+}
