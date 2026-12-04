@@ -19,6 +19,7 @@ Route::prefix('api/v1')
 Route::prefix('api/v1/integrations')
     ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:integrations'])
     ->group(function (): void {
+        Route::get('api-key-scopes', [ApiKeyController::class, 'scopes'])->name('integrations.api-keys.scopes');
         Route::get('api-keys', [ApiKeyController::class, 'index'])->name('integrations.api-keys.index');
         Route::post('api-keys', [ApiKeyController::class, 'store'])->name('integrations.api-keys.store');
         Route::post('api-keys/{id}/rotate', [ApiKeyController::class, 'rotate'])->whereUuid('id')->name('integrations.api-keys.rotate');

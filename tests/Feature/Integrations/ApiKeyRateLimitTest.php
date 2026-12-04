@@ -77,3 +77,16 @@ test('invalid or revoked keys are rejected before they consume any quota', funct
     $key->forceFill(['revoked_at' => now()])->save();
     feed($token)->assertUnauthorized();
 });
+
+test('the scopes endpoint tells the developer portal which scopes exist and what limits apply', function (): void {
+    config(['api_keys.rate_limit_per_minute' => 90, 'api_keys.tenant_rate_limit_per_minute' => 450]);
+    actingAsMember($this->tenant);
+
+    $this->getJson('/api/v1/integrations/api-key-scopes')->assertOk()
+        ->assertJsonPath('data.scopes', ['reporting.read'])
+        ->assertJsonPath('data.rate_limit_per_minute', 90)
+        ->assertJsonPath('data.tenant_rate_limit_per_minute', 450);
+
+    actingAsMember($this->tenant, 'sales');
+    $this->getJson('/api/v1/integrations/api-key-scopes')->assertForbidden();
+});
