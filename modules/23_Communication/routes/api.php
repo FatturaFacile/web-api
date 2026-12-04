@@ -10,6 +10,7 @@ use Modules\Communication\Http\Controllers\ConversationController;
 use Modules\Communication\Http\Controllers\InboundEmailWebhookController;
 use Modules\Communication\Http\Controllers\MessageController;
 use Modules\Communication\Http\Controllers\TemplateController;
+use Modules\Communication\Http\Controllers\TemplatePreviewController;
 
 Route::prefix('api/v1/communication')
     ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:communication'])
@@ -19,6 +20,9 @@ Route::prefix('api/v1/communication')
         Route::get('deliveries', [CommunicationController::class, 'deliveries'])->name('communication.deliveries');
         Route::get('deliveries/{id}', [CommunicationController::class, 'showDelivery'])->whereUuid('id')->name('communication.deliveries.show');
 
+        Route::get('templates/placeholders', [TemplatePreviewController::class, 'placeholders'])->name('communication.templates.placeholders');
+        Route::post('templates/live-preview', [TemplatePreviewController::class, 'livePreview'])->name('communication.templates.live-preview');
+        Route::post('templates/letter-pdf', [TemplatePreviewController::class, 'letterPdf'])->name('communication.templates.letter-pdf');
         Route::get('templates', [TemplateController::class, 'index'])->name('communication.templates.index');
         Route::post('templates', [TemplateController::class, 'store'])->name('communication.templates.store');
         Route::get('templates/{id}', [TemplateController::class, 'show'])->whereUuid('id')->name('communication.templates.show');

@@ -64,6 +64,38 @@ final class TemplateRenderer
     }
 
     /**
+     * Fills in a subject and body for a live preview: a placeholder without a variable stays as written and is reported,
+     * so a template being typed never fails to render. Values follow the rules of {@see render()}.
+     *
+     * @param  array<string, scalar|null>  $variables
+     * @return array{subject: ?string, body: string, placeholders: list<string>, unresolved: list<string>}
+     */
+    public function renderLenient(?string $subject, string $body, array $variables): array
+    {
+        $names = array_values(array_unique([...$this->placeholders((string) $subject), ...$this->placeholders($body)]));
+        $fill = static fn (string $text, bool $singleLine): string => (string) preg_replace_callback(
+            self::Placeholder,
+            static function (array $match) use ($variables, $singleLine): string {
+                if (! array_key_exists($match[1], $variables)) {
+                    return $match[0];
+                }
+
+                $value = mb_substr((string) $variables[$match[1]], 0, self::MaxValueLength);
+
+                return $singleLine ? trim((string) preg_replace('/[\r\n]+/', ' ', $value)) : $value;
+            },
+            $text
+        );
+
+        return [
+            'subject' => $subject === null ? null : $fill($subject, true),
+            'body' => $fill($body, false),
+            'placeholders' => $names,
+            'unresolved' => array_values(array_filter($names, static fn (string $name): bool => ! array_key_exists($name, $variables))),
+        ];
+    }
+
+    /**
      * The subject and body of a template with the variables filled in.
      *
      * @param  array<string, scalar|null>  $variables

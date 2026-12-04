@@ -18,6 +18,8 @@ return [
     'template' => [
         'not_found' => 'No active template for this code and channel.',
         'missing_variables' => 'Missing variables: :variables.',
+        'unknown_document_type' => 'Choose invoice or quote as the document type.',
+        'stray_braces' => 'Placeholders are written {{ name }}, with a lower-case name; no other braces are allowed.',
     ],
     'webhook' => [
         'unknown_channel' => 'No inbound email channel found.',
