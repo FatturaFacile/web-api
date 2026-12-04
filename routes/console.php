@@ -249,6 +249,8 @@ $forEachTenant('contracts:deadlines', static fn (Tenant $tenant): object => new 
 $forEachTenant('contracts:expire-signature-requests', static fn (Tenant $tenant): object => new ExpireSignatureRequestsJob($tenant->id))->dailyAt('04:55');
 // Electronic signatures: reminders before the expiry, expiry of overdue envelopes, pending provider signatures.
 $forEachTenant('signatures:lifecycle', static fn (): object => new ProcessSignatureLifecycleJob)->everyFifteenMinutes();
+// The trusted lists (EU List of Trusted Lists, Swiss ZertES) are shared by every company: one refresh a day.
+Schedule::command('signatures:sync-trust-lists')->dailyAt('02:20')->withoutOverlapping()->onOneServer();
 $forEachTenant('workspace:sync', static fn (Tenant $tenant): object => new SyncWorkspaceConnectionsJob($tenant->id))->hourly();
 $forEachTenant('visitors:purge', static fn (Tenant $tenant): object => new PurgeExpiredVisitorsJob($tenant->id))->dailyAt('03:50');
 $forEachTenant('facility:release-no-shows', static fn (Tenant $tenant): object => new ReleaseNoShowBookingsJob($tenant->id))->everyFiveMinutes();

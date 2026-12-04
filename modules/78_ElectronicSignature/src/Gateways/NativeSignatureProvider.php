@@ -79,7 +79,7 @@ final class NativeSignatureProvider implements ElectronicSignatureProvider
     public function startChallenge(SignatureEnvelope $envelope, SignatureRecipient $recipient, SignatureProviderConfig $config): ChallengeResult
     {
         return match ($recipient->auth_method) {
-            AuthMethod::EmailLink => new ChallengeResult(ChallengeResult::None),
+            AuthMethod::EmailLink, AuthMethod::GraphometricTablet => new ChallengeResult(ChallengeResult::None),
             AuthMethod::SmsOtp => $this->sendCode($envelope, $recipient, $config),
             default => throw new SignatureException('auth_method_not_supported'),
         };
@@ -89,7 +89,7 @@ final class NativeSignatureProvider implements ElectronicSignatureProvider
     {
         if ($recipient->auth_method === AuthMethod::SmsOtp) {
             $this->checkCode($recipient, (string) $input->otp);
-        } elseif ($recipient->auth_method !== AuthMethod::EmailLink) {
+        } elseif (! in_array($recipient->auth_method, [AuthMethod::EmailLink, AuthMethod::GraphometricTablet], true)) {
             throw new SignatureException('auth_method_not_supported');
         }
 

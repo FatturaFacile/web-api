@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
 use Modules\ElectronicSignature\Http\Controllers\EnvelopeController;
+use Modules\ElectronicSignature\Http\Controllers\GraphometricSignatureController;
 use Modules\ElectronicSignature\Http\Controllers\LookupController;
 use Modules\ElectronicSignature\Http\Controllers\ProviderConfigController;
 use Modules\ElectronicSignature\Http\Controllers\PublicSigningController;
 use Modules\ElectronicSignature\Http\Controllers\PublicVerificationController;
+use Modules\ElectronicSignature\Http\Controllers\SignatureValidatorController;
 use Modules\ElectronicSignature\Http\Controllers\SignatureWebhookController;
 use Modules\ElectronicSignature\Http\Controllers\TemplateController;
 
@@ -36,6 +38,10 @@ Route::prefix('api/v1/signatures')
         Route::put('templates/{id}', [TemplateController::class, 'update'])->whereUuid('id')->name('signatures.templates.update');
         Route::delete('templates/{id}', [TemplateController::class, 'destroy'])->whereUuid('id')->name('signatures.templates.destroy');
 
+        Route::post('validator', [SignatureValidatorController::class, 'validateFile'])->name('signatures.validator');
+        Route::get('trust-lists', [SignatureValidatorController::class, 'trustLists'])->name('signatures.trust-lists.index');
+        Route::post('trust-lists/sync', [SignatureValidatorController::class, 'syncTrustLists'])->name('signatures.trust-lists.sync');
+
         Route::get('preview', [EnvelopeController::class, 'preview'])->name('signatures.preview');
         Route::get('envelopes', [EnvelopeController::class, 'index'])->name('signatures.envelopes.index');
         Route::post('envelopes', [EnvelopeController::class, 'store'])->name('signatures.envelopes.store');
@@ -44,6 +50,7 @@ Route::prefix('api/v1/signatures')
         Route::post('envelopes/{id}/send', [EnvelopeController::class, 'send'])->whereUuid('id')->name('signatures.envelopes.send');
         Route::post('envelopes/{id}/remind', [EnvelopeController::class, 'remind'])->whereUuid('id')->name('signatures.envelopes.remind');
         Route::post('envelopes/{id}/void', [EnvelopeController::class, 'void'])->whereUuid('id')->name('signatures.envelopes.void');
+        Route::post('envelopes/{id}/recipients/{recipientId}/graphometric', [GraphometricSignatureController::class, 'store'])->whereUuid(['id', 'recipientId'])->name('signatures.envelopes.graphometric');
         Route::get('envelopes/{id}/download/{kind}', [EnvelopeController::class, 'download'])->whereUuid('id')->whereIn('kind', ['original', 'signed', 'certificate'])->name('signatures.envelopes.download');
     });
 

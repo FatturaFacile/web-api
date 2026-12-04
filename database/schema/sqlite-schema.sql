@@ -50694,6 +50694,9 @@ CREATE TABLE "signature_recipients"(
   "signed_at" datetime,
   "declined_at" datetime,
   "decline_reason" text,
+  "biometric_payload" text,
+  "biometric_document_sha256" varchar,
+  "biometric_captured_at" datetime,
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
@@ -84161,6 +84164,46 @@ CREATE TABLE "partner_merge_audit_records"(
 CREATE INDEX "mdm_audit_tenant_survivor_idx" on "partner_merge_audit_records"("tenant_id", "survivor_partner_id");
 CREATE INDEX "mdm_audit_tenant_absorbed_idx" on "partner_merge_audit_records"("tenant_id", "absorbed_partner_id");
 CREATE INDEX "mdm_audit_tenant_created_idx" on "partner_merge_audit_records"("tenant_id", "created_at");
+CREATE TABLE "signature_trust_anchors"(
+  "id" varchar not null,
+  "source" varchar not null,
+  "country" varchar,
+  "service_name" varchar,
+  "service_type" varchar,
+  "qualified" tinyint(1) not null default '0',
+  "subject_dn" text not null,
+  "subject_key_id" varchar,
+  "fingerprint_sha256" varchar not null,
+  "certificate_pem" text not null,
+  "valid_from" datetime,
+  "valid_to" datetime,
+  "synced_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "sig_trust_anchor_uq" on "signature_trust_anchors"(
+  "source",
+  "fingerprint_sha256"
+);
+CREATE INDEX "sig_trust_anchor_ski_idx" on "signature_trust_anchors"(
+  "subject_key_id"
+);
+CREATE TABLE "signature_trust_list_syncs"(
+  "id" varchar not null,
+  "source" varchar not null,
+  "status" varchar not null,
+  "anchors_count" integer not null default '0',
+  "error" varchar,
+  "synced_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  primary key("id")
+);
+CREATE INDEX "sig_trust_sync_idx" on "signature_trust_list_syncs"(
+  "source",
+  "synced_at"
+);
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -84856,3 +84899,4 @@ CREATE TABLE "esg_disclosure_reports"(
 );
 CREATE INDEX "esg_reports_period_idx" on "esg_disclosure_reports"(
 INSERT INTO migrations VALUES(632,'2028_01_26_000100_create_master_data_management_mod145_tables',2);
+INSERT INTO migrations VALUES(633,'2028_01_26_000100_extend_electronic_signature_trust_and_graphometric_tables',2);
