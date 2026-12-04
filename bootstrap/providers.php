@@ -126,6 +126,7 @@ use Modules\MasterProductionSchedule\Providers\MasterProductionScheduleServicePr
 use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
 use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
+use Modules\MultiEchelonInventory\Providers\MultiEchelonInventoryServiceProvider;
 use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
 use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
@@ -393,6 +394,7 @@ return [
     AiOrchestratorServiceProvider::class,
     MasterDataManagementServiceProvider::class,
     SupplierMasterServiceProvider::class,
+    MultiEchelonInventoryServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

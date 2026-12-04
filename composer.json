@@ -197,6 +197,7 @@
             "Modules\\AiOrchestrator\\": "modules/95_AiOrchestrator/src/",
             "Modules\\MasterDataManagement\\": "modules/114_MasterDataManagement/src/",
             "Modules\\SupplierMaster\\": "modules/115_SupplierMaster/src/",
+            "Modules\\MultiEchelonInventory\\": "modules/116_MultiEchelonInventory/src/",
             "Modules\\SwissVat\\": "modules/75_SwissVat/src/",
             "Modules\\LeaveManagement\\": "modules/76_LeaveManagement/src/",
             "Modules\\MarketingAutomation\\": "modules/77_MarketingAutomation/src/",

@@ -142,6 +142,7 @@ use Database\Seeders\Translations\MspUiFrontendTranslations;
 use Database\Seeders\Translations\MultiBranchTranslations;
 use Database\Seeders\Translations\MultiCurrencyPricingCatalogTranslations;
 use Database\Seeders\Translations\MultiCurrencyPricingUiFrontendTranslations;
+use Database\Seeders\Translations\MultiEchelonInventoryUiFrontendTranslations;
 use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
@@ -484,6 +485,7 @@ class FrontendTranslationSeeder extends Seeder
             + WavePickingUiFrontendTranslations::all($locale)
             + SandboxProvisioningFrontendTranslations::all($locale)
             + WmsEnterpriseUiFrontendTranslations::all($locale)
+            + MultiEchelonInventoryUiFrontendTranslations::all($locale)
             + PrintDesignerCatalogFrontendTranslations::all($locale)
             + PrintDesignerUiFrontendTranslations::all($locale)
             + WmsScanningUiFrontendTranslations::all($locale)

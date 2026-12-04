@@ -451,8 +451,8 @@ final class CustomsAndPemOriginSeeder extends Seeder
                     // Structured reference duty (third-country conventional rate); verify against the current TARIC before declaring.
                     'duty_rate_percent' => $item['duty_rate_percent'] ?? null,
                     'measures_json' => isset($item['measures']) ? json_encode($item['measures'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : null,
-                    'valid_from' => $item['valid_from'] ?? null,
-                    'valid_to' => $item['valid_to'] ?? null,
+                    'valid_from' => null, // no catalogue entry carries a validity window yet
+                    'valid_to' => null,
                     'source' => 'seed',
                     'is_active' => true,
                     'updated_at' => $now,
