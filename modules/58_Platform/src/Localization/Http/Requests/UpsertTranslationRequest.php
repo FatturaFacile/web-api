@@ -33,6 +33,7 @@ class UpsertTranslationRequest extends FormRequest
         return [
             'locale' => ['required', 'string', 'in:'.implode(',', $this->localeCodes())],
             'value' => ['required', 'string', 'max:5000'],
+            'acknowledge_fiscal_warning' => ['sometimes', 'boolean'],
             'key' => ['required', 'string', 'max:255', static function (string $attribute, mixed $value, Closure $fail): void {
                 if (! is_string($value) || ! TranslationKey::isValid($value)) {
                     $fail(__('localization.validation.key_format'));

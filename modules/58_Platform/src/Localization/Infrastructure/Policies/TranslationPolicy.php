@@ -12,7 +12,7 @@ use App\Models\User;
  */
 final class TranslationPolicy
 {
-    private const array WRITER_ROLES = ['owner', 'admin'];
+    private const array WRITER_ROLES = ['owner', 'admin', 'erp_consultant'];
 
     public function viewAny(User $user, string $tenantId): bool
     {

@@ -84,6 +84,13 @@ function writeRoutesWithoutModule(): array
         'PUT api/v1/settings/translations/{group}/{key}' => 'TranslationPolicy, owners and administrators',
         'POST api/v1/settings/translations/import' => 'TranslationPolicy, owners and administrators',
         'PUT api/v1/{resource}/{id}/translations' => 'TranslationPolicy, owners and administrators',
+        // i18n customizer (Mod 131): the same TranslationPolicy (owners, administrators, ERP consultants) in CustomizerRequest::authorize.
+        'PUT api/v1/i18n/admin/overrides' => 'TranslationPolicy, owners, administrators and ERP consultants',
+        'DELETE api/v1/i18n/admin/overrides' => 'TranslationPolicy, owners, administrators and ERP consultants',
+        'POST api/v1/i18n/admin/presets/{presetCode}/apply' => 'TranslationPolicy, owners, administrators and ERP consultants',
+        'POST api/v1/i18n/admin/presets/{presetCode}/rollback' => 'TranslationPolicy, owners, administrators and ERP consultants',
+        'POST api/v1/i18n/admin/import' => 'TranslationPolicy, owners, administrators and ERP consultants',
+        'POST api/v1/i18n/overrides/import' => 'TranslationPolicy, owners, administrators and ERP consultants',
         'PUT api/v1/documents/{type}/{id}/locale' => 'RecordAccess: write role of the module of the document',
         'POST api/v1/catalog/customs-taric-codes' => 'customs.manage gate of the controller',
         'PUT api/v1/catalog/customs-taric-codes/{id}' => 'customs.manage gate of the controller',
