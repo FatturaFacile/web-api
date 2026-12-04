@@ -11,9 +11,12 @@ use Modules\SupplierPortal\Models\BankChangeRequest;
 use Modules\SupplierPortal\Models\DocumentRequirement;
 use Modules\SupplierPortal\Models\QualificationAssessment;
 use Modules\SupplierPortal\Models\QualificationCriterion;
+use Modules\SupplierPortal\Models\SupplierActivityLog;
 use Modules\SupplierPortal\Models\SupplierCheck;
 use Modules\SupplierPortal\Models\SupplierDocumentSubmission;
+use Modules\SupplierPortal\Models\SupplierMagicLink;
 use Modules\SupplierPortal\Models\SupplierOnboarding;
+use Modules\SupplierPortal\Models\SupplierProfileChange;
 use Modules\SupplierPortal\Models\SupplierRiskProfile;
 use Modules\SupplierPortal\Policies\SupplierPortalPolicy;
 
@@ -38,7 +41,7 @@ final class SupplierPortalServiceProvider extends ServiceProvider
             $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
         });
 
-        foreach ([SupplierOnboarding::class, DocumentRequirement::class, SupplierDocumentSubmission::class, QualificationCriterion::class, QualificationAssessment::class, SupplierCheck::class, SupplierRiskProfile::class, BankChangeRequest::class] as $model) {
+        foreach ([SupplierOnboarding::class, DocumentRequirement::class, SupplierDocumentSubmission::class, QualificationCriterion::class, QualificationAssessment::class, SupplierCheck::class, SupplierRiskProfile::class, BankChangeRequest::class, SupplierMagicLink::class, SupplierProfileChange::class, SupplierActivityLog::class] as $model) {
             Gate::policy($model, SupplierPortalPolicy::class);
         }
 
