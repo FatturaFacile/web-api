@@ -68073,6 +68073,7 @@ CREATE TABLE "grants_innovation_projects"(
   "in_kind_contribution_budget" numeric not null default '0',
   "double_dipping_strict_lock" tinyint(1) not null default '1',
   "status" varchar not null default 'draft',
+  "project_manager_user_id" varchar,
   "created_by" varchar,
   "created_at" datetime,
   "updated_at" datetime,
@@ -84732,3 +84733,4 @@ INSERT INTO migrations VALUES(626,'2028_10_02_000100_create_sandbox_provisioning
 INSERT INTO migrations VALUES(627,'2028_10_02_000100_create_voice_assistants_mod121_tables',1);
 INSERT INTO migrations VALUES(628,'2028_10_05_000100_create_rma_engine_mod089_tables',1);
 INSERT INTO migrations VALUES(629,'2028_11_15_000100_create_collaboration_workspace_mod120_tables',1);
+INSERT INTO migrations VALUES(630,'2028_10_02_000100_add_project_manager_to_grants_projects',2);

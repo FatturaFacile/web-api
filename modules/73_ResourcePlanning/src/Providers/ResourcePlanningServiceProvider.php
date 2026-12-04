@@ -11,12 +11,14 @@ use Modules\ResourcePlanning\Domain\Contracts\LeavePort;
 use Modules\ResourcePlanning\Domain\Contracts\OpportunityPort;
 use Modules\ResourcePlanning\Domain\Contracts\ProjectPort;
 use Modules\ResourcePlanning\Domain\Contracts\ResourceDirectoryPort;
+use Modules\ResourcePlanning\Domain\Contracts\TimesheetActualsPort;
 use Modules\ResourcePlanning\Domain\Services\CapacityCalculator;
 use Modules\ResourcePlanning\Infrastructure\Adapters\CompositeHolidayAdapter;
 use Modules\ResourcePlanning\Infrastructure\Adapters\CrmOpportunityAdapter;
 use Modules\ResourcePlanning\Infrastructure\Adapters\HrLeaveAdapter;
 use Modules\ResourcePlanning\Infrastructure\Adapters\HrResourceDirectoryAdapter;
 use Modules\ResourcePlanning\Infrastructure\Adapters\ProjectsAdapter;
+use Modules\ResourcePlanning\Infrastructure\Adapters\ProjectTimesheetsAdapter;
 use Modules\ResourcePlanning\Infrastructure\Adapters\SafetyCertificateAdapter;
 
 /**
@@ -33,6 +35,7 @@ final class ResourcePlanningServiceProvider extends ServiceProvider
         $this->app->bind(CertificatePort::class, SafetyCertificateAdapter::class);
         $this->app->bind(ProjectPort::class, ProjectsAdapter::class);
         $this->app->bind(OpportunityPort::class, CrmOpportunityAdapter::class);
+        $this->app->bind(TimesheetActualsPort::class, ProjectTimesheetsAdapter::class);
 
         // A new calculator for every consumer: it caches the holidays of a location and a year, which depend on the tenant and
         // on the local holidays it records, so the cache must not outlive a request.

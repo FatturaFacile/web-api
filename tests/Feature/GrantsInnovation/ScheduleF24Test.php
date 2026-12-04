@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Modules\GeneralLedger\Models\JournalEntry;
 
 require_once __DIR__.'/GrantsSupport.php';
 
@@ -96,6 +97,10 @@ test('an unlocked quota is compensated up to its balance and only from its year'
 
     $first = $this->postJson(GR_API.'/f24-ceilings/'.$quotas[0]['id'].'/utilize', ['amount' => 70000])->assertOk()->json('data');
     expect($first['status'])->toBe('exhausted')->and($first['available_balance'])->toEqual(0)->and($first['utilized_amount'])->toEqual(70000);
+
+    // Every compensation moves the tax credit against the F24 payable in the ledger.
+    $entry = JournalEntry::withoutGlobalScopes()->where('source_document_type', 'grants_f24_compensation')->where('source_document_id', $quotas[0]['id'])->firstOrFail();
+    expect($entry->lines()->withoutGlobalScopes()->sum('debit_amount'))->toEqual(70000)->and($entry->lines()->withoutGlobalScopes()->sum('credit_amount'))->toEqual(70000);
 
     $second = $this->postJson(GR_API.'/f24-ceilings/'.$quotas[1]['id'].'/utilize', ['amount' => 30000])->assertOk()->json('data');
     expect($second['status'])->toBe('partially_used')->and($second['available_balance'])->toEqual(40000);
@@ -201,4 +206,31 @@ test('a closed dossier is not synchronised', function (): void {
     $this->postJson(GR_API.'/dossiers/'.$set['dossier']['id'].'/close')->assertOk();
 
     $this->postJson(GR_API.'/dossiers/'.$set['dossier']['id'].'/sync', [])->assertUnprocessable()->assertJsonPath('code', 'dossier_closed');
+});
+
+test('the OIC 16 entries are posted to the ledger once: recognition of the credit and the release of the years that have ended', function (): void {
+    grSetUp($this);
+    $set = grScheduled($this);
+    $path = GR_API.'/dossiers/'.$set['dossier']['id'];
+
+    $this->postJson($path.'/post-accounting', [])->assertUnprocessable()->assertJsonPath('code', 'not_synchronised');
+
+    $this->travelTo('2028-06-01 10:00:00');
+    $this->postJson($path.'/sync', ['first_quota_year' => 2027])->assertOk();
+    $deferred = $this->getJson($path.'/deferred-income')->assertOk()->json('data');
+    $due = array_values(array_filter($deferred, static fn (array $row): bool => $row['fiscal_year'] <= 2027 && $row['grant_revenue_recognized_amount'] > 0));
+
+    $result = $this->postJson($path.'/post-accounting', [])->assertOk()->json('data');
+    expect($result['recognition_entry_id'])->not->toBeNull()->and($result['released_years'])->toBe(array_column($due, 'fiscal_year'));
+
+    $recognition = JournalEntry::withoutGlobalScopes()->findOrFail($result['recognition_entry_id']);
+    expect($recognition->lines()->withoutGlobalScopes()->sum('debit_amount'))->toEqual(350000);
+
+    $released = JournalEntry::withoutGlobalScopes()->where('source_document_type', 'grants_deferred_release')->get();
+    expect($released)->toHaveCount(count($due));
+
+    // Posting again changes nothing.
+    $again = $this->postJson($path.'/post-accounting', [])->assertOk()->json('data');
+    expect($again['released_years'])->toBe([])->and($again['recognition_entry_id'])->toBe($result['recognition_entry_id'])
+        ->and(JournalEntry::withoutGlobalScopes()->where('source_document_type', 'grants_deferred_release')->count())->toBe(count($due));
 });

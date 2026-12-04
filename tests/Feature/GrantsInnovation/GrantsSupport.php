@@ -3,10 +3,13 @@
 declare(strict_types=1);
 
 use App\Models\Tenant;
+use App\Models\User;
 use Database\Seeders\GrantsDictionarySeeder;
 use Database\Seeders\GrantsReferenceDataSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Modules\GeneralLedger\Models\FiscalPeriod;
+use Modules\GeneralLedger\Models\FiscalYear;
 
 require_once __DIR__.'/../Treasury/TreasurySupport.php';
 
@@ -32,6 +35,7 @@ function grSetUp(object $test, string $role = 'accountant'): void
     (new GrantsDictionarySeeder)->run();
     (new GrantsReferenceDataSeeder)->run();
     $test->actor = treasuryActor($test, $role);
+    grOpenFiscalYears($test->tenant, 2026, 2033);
 }
 
 /**
@@ -172,4 +176,43 @@ function grTimesheetPayload(string $projectId, string $employeeId, array $overri
         'project_id' => $projectId, 'employee_id' => $employeeId, 'period_year' => 2027, 'period_month' => 1, 'contribution_type' => 'RD_IT', 'hours_logged' => 100,
         'worked_hours' => 160, 'gross_salary' => 3000, 'social_contributions' => 900,
     ], $overrides);
+}
+
+/**
+ * An employee of the test tenant linked to a user account (the identity allowed to sign the employee's timesheets as researcher).
+ */
+function grEmployeeFor(object $test, User $user): string
+{
+    $id = (string) Str::uuid();
+    DB::table('hr_employees')->insert([
+        'id' => $id, 'tenant_id' => $test->tenant->id, 'user_id' => $user->id, 'employee_number' => 'E-'.strtoupper(substr($id, 0, 6)),
+        'first_name' => 'Ada', 'last_name' => 'Rossi', 'full_name' => 'Ada Rossi', 'work_email' => $id.'@example.com', 'hire_date' => '2020-01-01',
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+
+    return $id;
+}
+
+/**
+ * Signs in a second user of the tenant (the technical / project manager) and returns it.
+ */
+function grActAsManager(object $test): User
+{
+    return treasuryActor($test, 'accountant');
+}
+
+/**
+ * The ledger needs an open period around the date of every posting: one open fiscal year per calendar year.
+ */
+function grOpenFiscalYears(Tenant $tenant, int $from, int $to): void
+{
+    for ($year = $from; $year <= $to; $year++) {
+        $fiscalYear = FiscalYear::create([
+            'tenant_id' => $tenant->id, 'year_code' => 'FY'.$year, 'start_date' => $year.'-01-01', 'end_date' => $year.'-12-31', 'status' => 'open',
+        ]);
+        FiscalPeriod::create([
+            'tenant_id' => $tenant->id, 'fiscal_year_id' => $fiscalYear->id, 'period_number' => 1, 'period_name' => (string) $year,
+            'start_date' => $year.'-01-01', 'end_date' => $year.'-12-31', 'status' => 'open',
+        ]);
+    }
 }

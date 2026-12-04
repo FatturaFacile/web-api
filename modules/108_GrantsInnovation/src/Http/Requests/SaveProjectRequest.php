@@ -41,6 +41,7 @@ final class SaveProjectRequest extends FormRequest
             'cash_contribution_budget' => ['nullable', 'numeric', 'min:0'],
             'in_kind_contribution_budget' => ['nullable', 'numeric', 'min:0'],
             'double_dipping_strict_lock' => ['nullable', 'boolean'],
+            'project_manager_user_id' => ['nullable', 'uuid', Rule::exists('users', 'id')],
             'status' => ['sometimes', Rule::enum(ProjectStatus::class)],
         ];
     }

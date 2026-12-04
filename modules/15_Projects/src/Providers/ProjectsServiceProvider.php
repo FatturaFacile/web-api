@@ -49,12 +49,14 @@ use Modules\Projects\Events\ProjectMarginCalculatedEvent;
 use Modules\Projects\Events\ProjectMaterialConsumedEvent;
 use Modules\Projects\Events\ProjectMaterialCostReadyEvent;
 use Modules\Projects\Events\ProjectMilestoneCompletedEvent;
+use Modules\Projects\Events\ProjectOnerousProvisionReadyEvent;
 use Modules\Projects\Events\ProjectPausedEvent;
 use Modules\Projects\Events\ProjectPaymentForecastEvent;
 use Modules\Projects\Events\ProjectPhaseCompletedEvent;
 use Modules\Projects\Events\ProjectReceivableReadyEvent;
 use Modules\Projects\Events\ProjectResumedEvent;
 use Modules\Projects\Events\ProjectRetainerLowBalanceEvent;
+use Modules\Projects\Events\ProjectRetentionPostingReadyEvent;
 use Modules\Projects\Events\ProjectRetentionReleasedEvent;
 use Modules\Projects\Events\ProjectRevenueReadyEvent;
 use Modules\Projects\Events\ProjectRevenueRecognitionReadyEvent;
@@ -177,6 +179,8 @@ final class ProjectsServiceProvider extends ServiceProvider
             ProjectRiskDetectedEvent::class,
             ProjectForecastUpdatedEvent::class,
             ProjectRevenueRecognitionReadyEvent::class,
+            ProjectOnerousProvisionReadyEvent::class,
+            ProjectRetentionPostingReadyEvent::class,
             ProjectExpensePostingReadyEvent::class,
             ProjectLabourCostReadyEvent::class,
             ProjectMaterialCostReadyEvent::class,

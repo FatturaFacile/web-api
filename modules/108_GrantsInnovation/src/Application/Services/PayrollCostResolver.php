@@ -58,4 +58,18 @@ final class PayrollCostResolver
 
         return round((float) $hours, 2);
     }
+
+    /**
+     * The user account linked to the employee (the only identity allowed to sign the employee's timesheets as researcher).
+     */
+    public function employeeUserId(string $employeeId): ?string
+    {
+        if (! Schema::hasTable('hr_employees') || ! Schema::hasColumn('hr_employees', 'user_id')) {
+            return null;
+        }
+
+        $userId = DB::table('hr_employees')->where('tenant_id', $this->tenantContext->getTenantId())->where('id', $employeeId)->value('user_id');
+
+        return $userId === null ? null : (string) $userId;
+    }
 }

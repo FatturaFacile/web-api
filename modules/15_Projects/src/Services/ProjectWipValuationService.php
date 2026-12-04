@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Projects\Services;
 
+use Enterprise\EventBus\Services\EventDispatcher;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\GeneralLedger\Models\JournalEntry;
 use Modules\Projects\DTOs\RevenueRecognitionDTO;
+use Modules\Projects\Events\ProjectOnerousProvisionReadyEvent;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\ProjectBillingContract;
 use Modules\Projects\Models\ProjectMilestone;
@@ -38,6 +40,7 @@ final readonly class ProjectWipValuationService
     public function __construct(
         private ProjectRevenueRecognitionService $recognition,
         private ProjectFiscalBillingStrategyResolver $strategies,
+        private EventDispatcher $dispatcher,
     ) {}
 
     /**
@@ -85,6 +88,8 @@ final readonly class ProjectWipValuationService
             'status' => BillingStatuses::WipPosted,
             'run_by' => $actorUserId,
         ]));
+
+        $this->provision($project, $run);
 
         return ['run' => $run, 'replayed' => false];
     }
@@ -166,6 +171,31 @@ final readonly class ProjectWipValuationService
         }
 
         return Money::round(Money::mul(Money::min(Money::div($done, $contractValue) ?? '0', 1), 100), 4);
+    }
+
+    /**
+     * Posts the change of the expected-loss provision against the previous run of the project: accrual when the loss grows, release when it shrinks.
+     */
+    private function provision(Project $project, ProjectWipValuationRun $run): void
+    {
+        $previous = ProjectWipValuationRun::query()->where('project_id', $project->id)->whereKeyNot($run->id)->whereDate('period_end_date', '<', $run->period_end_date)
+            ->orderByDesc('period_end_date')->first();
+        $delta = Money::sub((string) $run->expected_loss_provision, (string) ($previous->expected_loss_provision ?? '0'));
+
+        if (Money::isZero(Money::round($delta, 2))) {
+            return;
+        }
+
+        $this->dispatcher->publishAndDispatch(new ProjectOnerousProvisionReadyEvent(
+            valuationRunId: (string) $run->id,
+            projectId: (string) $project->id,
+            provisionDelta: Money::round($delta, 2),
+            cumulativeProvision: Money::round((string) $run->expected_loss_provision, 2),
+            accountingPeriod: substr((string) $run->period_end_date, 0, 10),
+            tenantId: (string) $project->tenant_id,
+            companyId: (string) ($project->company_id ?? $project->tenant_id),
+            occurredAt: substr((string) $run->period_end_date, 0, 10),
+        ));
     }
 
     private function journalEntryId(Project $project, string $recognitionId): ?string

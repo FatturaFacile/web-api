@@ -22,7 +22,7 @@ final class ProjectService
 {
     private const array FIELDS = [
         'company_id', 'code', 'title', 'project_type', 'cup_code', 'granting_authority', 'external_portal_ref', 'statutory_clause_template', 'start_date', 'end_date', 'currency',
-        'total_approved_budget', 'approved_grant_amount', 'cash_contribution_budget', 'in_kind_contribution_budget', 'double_dipping_strict_lock', 'status',
+        'total_approved_budget', 'approved_grant_amount', 'cash_contribution_budget', 'in_kind_contribution_budget', 'double_dipping_strict_lock', 'status', 'project_manager_user_id',
     ];
 
     public function __construct(private readonly ReferenceData $reference) {}
@@ -69,7 +69,7 @@ final class ProjectService
             throw GrantsDomainException::because('project_code_taken', ['code' => (string) $data['code']]);
         }
 
-        return InnovationProject::query()->create(Arr::only($data, self::FIELDS) + ['status' => ProjectStatus::Draft->value, 'created_by' => $userId]);
+        return InnovationProject::query()->create(Arr::only($data, self::FIELDS) + ['status' => ProjectStatus::Draft->value, 'created_by' => $userId])->refresh();
     }
 
     /**

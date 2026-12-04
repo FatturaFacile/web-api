@@ -4,6 +4,18 @@ declare(strict_types=1);
 
 return [
     'ui' => [
+        'van_stock_title' => 'On-board stock',
+        'van_stock_empty' => 'No goods on board this van.',
+        'van_stock_sku' => 'SKU',
+        'van_stock_description' => 'Description',
+        'van_stock_lot' => 'Lot',
+        'van_stock_expiry' => 'Expiry',
+        'van_stock_unit' => 'UoM',
+        'van_stock_qty' => 'Qty on board',
+        'van_stock_value' => 'Value',
+        'van_stock_total' => 'Total on board',
+        'van_stock_expiring' => 'Expiring (30 days)',
+        'van_stock_empties' => 'Empties on board',
         'page_title' => 'Van Selling & Offline Field Sales',
         'page_subtitle' => 'Mobile van warehouses by license plate, Global Load DDT (DPR 472/1996), dedicated fiscal sectionals, GS1-128, Bluetooth ESC/POS & ZPL printing, and End-of-Day Settlement',
         'tab_vans' => 'Vans & Sectionals',

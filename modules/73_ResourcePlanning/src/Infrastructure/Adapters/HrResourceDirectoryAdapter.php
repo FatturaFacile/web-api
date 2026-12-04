@@ -113,6 +113,13 @@ final class HrResourceDirectoryAdapter implements ResourceDirectoryPort
         return Employee::query()->whereIn('id', $employeeIds)->pluck('full_name', 'id')->map(static fn ($name): string => (string) $name)->all();
     }
 
+    public function userIdOf(string $employeeId): ?string
+    {
+        $userId = Employee::query()->whereKey($employeeId)->value('user_id');
+
+        return $userId === null ? null : (string) $userId;
+    }
+
     /**
      * @return list<int>
      */

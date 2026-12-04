@@ -4,6 +4,18 @@ declare(strict_types=1);
 
 return [
     'ui' => [
+        'van_stock_title' => 'Scorta a bordo',
+        'van_stock_empty' => 'Nessuna merce a bordo di questo furgone.',
+        'van_stock_sku' => 'Codice',
+        'van_stock_description' => 'Descrizione',
+        'van_stock_lot' => 'Lotto',
+        'van_stock_expiry' => 'Scadenza',
+        'van_stock_unit' => 'U.M.',
+        'van_stock_qty' => 'Q.tà a bordo',
+        'van_stock_value' => 'Valore',
+        'van_stock_total' => 'Totale a bordo',
+        'van_stock_expiring' => 'In scadenza (30 gg)',
+        'van_stock_empties' => 'Vuoti a bordo',
         'page_title' => 'Tentata Vendita su Furgone & Field Sales Offline',
         'page_subtitle' => 'Magazzino viaggiante per targa, DDT Globale di Carico (DPR 472/1996), sezionali dedicati, GS1-128, stampa Bluetooth ESC/POS & ZPL e Quadratura Fine Giro',
         'tab_vans' => 'Furgoni & Sezionali',

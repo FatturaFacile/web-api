@@ -6,6 +6,8 @@ use App\Services\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Modules\GeneralLedger\Models\FiscalPeriod;
+use Modules\GeneralLedger\Models\FiscalYear;
 use Modules\GeneralLedger\Models\JournalEntry;
 use Modules\Invoicing\Models\SalesInvoice;
 use Modules\Projects\Models\Project;
@@ -257,6 +259,10 @@ test('SAL: incremental certificates recoup the advance, withhold the retention a
     $this->postJson("/api/v1/projects/{$project->id}/sal-certificates/{$first['id']}/cancel", [])->assertConflict();
     expect(billingNum($this->getJson("/api/v1/projects/{$project->id}/retention")->json('data.balance')))->toBe(1500.0);
 
+    // The retention moves from the trade receivable to the retention receivable in the ledger.
+    $retentionEntry = JournalEntry::withoutGlobalScopes()->where('source_document_type', 'project_retention')->firstOrFail();
+    expect(billingNum($retentionEntry->lines()->withoutGlobalScopes()->sum('debit_amount')))->toBe(1500.0)->and(billingNum($retentionEntry->lines()->withoutGlobalScopes()->sum('credit_amount')))->toBe(1500.0);
+
     $second = $this->postJson("/api/v1/projects/{$project->id}/sal-certificates", ['period_start_date' => now()->toDateString(), 'period_end_date' => now()->toDateString(), 'cumulative_completion_percent' => 60])->assertCreated()->json('data');
     expect($second['sal_number'])->toBe(2)
         ->and(billingNum($second['previous_completion_percent']))->toBe(30.0)
@@ -356,6 +362,10 @@ test('retention release on warranty expiry and on a completed milestone', functi
     billingContract($this, $warranty, ['billing_model' => 'sal_progress', 'retention_guarantee_percent' => 5, 'retention_release_rule' => 'on_warranty_expiry', 'retention_release_date' => now()->addYear()->toDateString()]);
     billingInvoicedSal($this, $warranty, 20);
     $this->postJson("/api/v1/projects/{$warranty->id}/retention/release", [])->assertConflict();
+    // The release is posted on its own date: the fiscal year of the warranty expiry must be open.
+    $year = now()->addYear()->year;
+    $fiscalYear = FiscalYear::create(['tenant_id' => $warranty->tenant_id, 'year_code' => 'FY'.$year, 'start_date' => $year.'-01-01', 'end_date' => $year.'-12-31', 'status' => 'open']);
+    FiscalPeriod::create(['tenant_id' => $warranty->tenant_id, 'fiscal_year_id' => $fiscalYear->id, 'period_number' => 1, 'period_name' => (string) $year, 'start_date' => $year.'-01-01', 'end_date' => $year.'-12-31', 'status' => 'open']);
     $this->postJson("/api/v1/projects/{$warranty->id}/retention/release", ['release_date' => now()->addYear()->toDateString()])->assertCreated();
 
     $milestoned = projectsProject($this);
@@ -498,4 +508,23 @@ test('Switzerland: the retention withheld on a SAL invoice is what the QR-bill l
 
     expect(billingNum($retention->withheldOn($partial['sales_invoice_id'])))->toBe(5000.0)
         ->and(billingNum($retention->withheldOn((string) Str::uuid())))->toBe(0.0);
+});
+
+test('the expected loss of an onerous contract is provisioned in the ledger and the change of the next run is posted once', function (): void {
+    $project = projectsProject($this, ['revenue_recognition_method' => 'percentage_of_completion', 'contract_value' => '100000.00']);
+    ProjectBudget::factory()->create(['tenant_id' => $this->tenant->id, 'project_id' => $project->id, 'status' => 'approved', 'total_cost_budget' => '150000.00', 'total_revenue_budget' => '100000.00']);
+    projectsActAs($this, $this->manager);
+    $this->postJson("/api/v1/projects/{$project->id}/costs", ['cost_category' => 'material', 'cost_source_type' => 'manual_document', 'cost_source_id' => (string) Str::uuid(), 'quantity' => 1, 'unit_cost' => 30000, 'incurred_date' => now()->toDateString()])->assertCreated();
+
+    $first = $this->postJson("/api/v1/projects/{$project->id}/wip-valuations", ['period_end_date' => now()->toDateString()])->assertOk()->json('data.runs.0');
+    $provision = billingNum($first['expected_loss_provision']);
+    expect($provision)->toBeGreaterThan(0.0);
+
+    $entry = JournalEntry::withoutGlobalScopes()->where('source_document_type', 'onerous_contract_provision')->where('source_document_id', $first['id'])->firstOrFail();
+    expect(billingNum($entry->lines()->withoutGlobalScopes()->sum('debit_amount')))->toBe($provision)
+        ->and(billingNum($entry->lines()->withoutGlobalScopes()->sum('credit_amount')))->toBe($provision);
+
+    // A replay posts nothing again.
+    $this->postJson("/api/v1/projects/{$project->id}/wip-valuations", ['period_end_date' => now()->toDateString()])->assertOk();
+    expect(JournalEntry::withoutGlobalScopes()->where('source_document_type', 'onerous_contract_provision')->count())->toBe(1);
 });

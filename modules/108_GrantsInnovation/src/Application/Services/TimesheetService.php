@@ -26,6 +26,7 @@ final class TimesheetService
         private readonly ProjectService $projects,
         private readonly RdHourlyCost $cost,
         private readonly SignatureHasher $hasher,
+        private readonly PayrollCostResolver $payroll,
     ) {}
 
     /**
@@ -70,7 +71,7 @@ final class TimesheetService
     /**
      * Dual sign-off: the researcher signs the submitted sheet, then the project manager; the second signature completes it.
      *
-     * @throws GrantsDomainException timesheet_not_submitted, researcher_signature_required, already_signed, double_dipping_exceeded
+     * @throws GrantsDomainException timesheet_not_submitted, researcher_signature_required, already_signed, signer_not_employee, signer_not_project_manager, four_eyes_violation, double_dipping_exceeded
      */
     public function sign(string $id, string $role, string $userId): RdInnosuisseTimesheet
     {
@@ -92,6 +93,8 @@ final class TimesheetService
             if (($role === self::ROLE_RESEARCHER && $sheet->researcher_signed_at !== null) || ($role === self::ROLE_PM && $sheet->pm_signed_at !== null)) {
                 throw GrantsDomainException::because('already_signed');
             }
+
+            $this->assertSignerIdentity($sheet, $role, $userId);
 
             // Signing is blocked when the month is over-booked by the other projects of the employee.
             $this->assertWithinAttendance($sheet);
@@ -194,6 +197,33 @@ final class TimesheetService
                 'pm_signed' => $sheet->pm_signed_at !== null,
             ];
         })->all();
+    }
+
+    /**
+     * Binds the signature to an identity: the researcher signature must come from the user linked to the employee of the sheet; the manager signature
+     * from the project manager named on the project (when set), never from the employee and never from the user who signed as researcher.
+     */
+    private function assertSignerIdentity(RdInnosuisseTimesheet $sheet, string $role, string $userId): void
+    {
+        $employeeUser = $this->payroll->employeeUserId((string) $sheet->employee_id);
+
+        if ($role === self::ROLE_RESEARCHER) {
+            if ($employeeUser === null || $employeeUser !== $userId) {
+                throw GrantsDomainException::because('signer_not_employee', [], 403);
+            }
+
+            return;
+        }
+
+        if ($userId === $employeeUser || $userId === (string) $sheet->researcher_signed_by) {
+            throw GrantsDomainException::because('four_eyes_violation', [], 403);
+        }
+
+        $manager = $this->projects->find((string) $sheet->project_id)->project_manager_user_id;
+
+        if ($manager !== null && $manager !== $userId) {
+            throw GrantsDomainException::because('signer_not_project_manager', [], 403);
+        }
     }
 
     private function assertWithinAttendance(RdInnosuisseTimesheet $sheet): void
