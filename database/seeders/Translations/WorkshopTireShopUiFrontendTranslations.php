@@ -95,6 +95,8 @@ final class WorkshopTireShopUiFrontendTranslations extends WorkshopTireShopTrans
             ['customer', 'Cliente', 'Customer', 'Kunde', 'Client'], ['indicative', 'Valori indicativi: verificare con la tariffa ufficiale in vigore prima di fatturare.', 'Indicative values: verify them with the official tariff in force before invoicing.', 'Richtwerte: vor der Fakturierung mit dem gültigen offiziellen Tarif prüfen.', 'Valeurs indicatives : à vérifier avec le tarif officiel en vigueur avant de facturer.'],
             ['mockData', 'Dati dimostrativi del connettore integrato, non dati reali del registro.', 'Demo data of the built-in connector, not real registry data.', 'Demodaten des integrierten Connectors, keine echten Registerdaten.', 'Données de démonstration du connecteur intégré, pas de vraies données du registre.'],
             ['source', 'Fonte', 'Source', 'Quelle', 'Source'], ['fromCache', 'Dalla cache locale', 'From the local cache', 'Aus dem lokalen Cache', 'Depuis le cache local'], ['page', 'Pagina {page} di {pages}', 'Page {page} of {pages}', 'Seite {page} von {pages}', 'Page {page} sur {pages}'],
+            ['previous', 'Precedente', 'Previous', 'Zurück', 'Précédent'], ['next', 'Successivo', 'Next', 'Weiter', 'Suivant'], ['today', 'Oggi', 'Today', 'Heute', 'Aujourd’hui'],
+            ['error', 'Operazione non riuscita. Riprova.', 'The operation failed. Try again.', 'Der Vorgang ist fehlgeschlagen. Bitte erneut versuchen.', 'L’opération a échoué. Réessayez.'],
         ]);
     }
 
@@ -221,6 +223,7 @@ final class WorkshopTireShopUiFrontendTranslations extends WorkshopTireShopTrans
                 ['intake', 'Accettazione', 'Intake', 'Annahme', 'Réception'], ['mileage', 'Chilometri all\'ingresso', 'Mileage at intake', 'Kilometerstand bei Annahme', 'Kilométrage à la réception'], ['fuel', 'Livello carburante (%)', 'Fuel level (%)', 'Tankinhalt (%)', 'Niveau de carburant (%)'],
                 ['courtesyCar', 'Auto di cortesia', 'Courtesy car', 'Ersatzfahrzeug', 'Véhicule de remplacement'], ['timeLogs', 'Ore dei tecnici', 'Technician time logs', 'Zeiterfassung der Techniker', 'Temps des techniciens'],
                 ['technician', 'Tecnico', 'Technician', 'Techniker', 'Technicien'], ['startedAt', 'Dalle', 'From', 'Von', 'De'], ['endedAt', 'Alle', 'To', 'Bis', 'À'], ['linkedDeposit', 'Gomme in deposito collegate', 'Linked stored tires', 'Verknüpfte eingelagerte Reifen', 'Pneus stockés liés'],
+                ['timerStart', 'Avvia il cronometro', 'Start timer', 'Zeiterfassung starten', 'Démarrer le chronomètre'], ['timerStop', 'Ferma il cronometro', 'Stop timer', 'Zeiterfassung stoppen', 'Arrêter le chronomètre'],
                 ['notes', 'Note', 'Notes', 'Notizen', 'Notes'], ['transitionDone', 'Stato aggiornato.', 'Status updated.', 'Status aktualisiert.', 'Statut mis à jour.'], ['warnNotPrepared', 'Le gomme in deposito non sono ancora pronte per il ponte.', 'The stored tires are not prepared for the bay yet.', 'Die eingelagerten Reifen sind noch nicht für die Hebebühne bereit.', 'Les pneus stockés ne sont pas encore prêts pour le pont.'],
             ]),
             self::section('workshopTireShop.damage', [

@@ -162,6 +162,10 @@ All keys exist in `it`, `de`, `fr`, `en` (zero overlap with the other seeders). 
 | `workshopTireShop.general.source` | Source |
 | `workshopTireShop.general.fromCache` | From the local cache |
 | `workshopTireShop.general.page` | Page {page} of {pages} |
+| `workshopTireShop.general.previous` | Previous |
+| `workshopTireShop.general.next` | Next |
+| `workshopTireShop.general.today` | Today |
+| `workshopTireShop.general.error` | The operation failed. Try again. |
 | `workshopTireShop.dashboard.title` | Workshop and tire shop dashboard |
 | `workshopTireShop.dashboard.vehicles` | Vehicles in the registry |
 | `workshopTireShop.dashboard.inspectionsDue` | Inspections in the next 30 days |
@@ -304,6 +308,8 @@ All keys exist in `it`, `de`, `fr`, `en` (zero overlap with the other seeders). 
 | `workshopTireShop.order.linkedDeposit` | Linked stored tires |
 | `workshopTireShop.order.notes` | Notes |
 | `workshopTireShop.order.transitionDone` | Status updated. |
+| `workshopTireShop.order.timerStart` | Start timer |
+| `workshopTireShop.order.timerStop` | Stop timer |
 | `workshopTireShop.order.warnNotPrepared` | The stored tires are not prepared for the bay yet. |
 | `workshopTireShop.damage.title` | Walk-around damage check |
 | `workshopTireShop.damage.hint` | Tap the outline to mark a damage. |
