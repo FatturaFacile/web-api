@@ -31,6 +31,23 @@ use Illuminate\Support\Carbon;
  * @property string $currency
  * @property string|null $asset_id
  * @property string|null $notes
+ * @property string|null $legal_entity_id
+ * @property string $fiscal_jurisdiction
+ * @property Carbon|null $registration_date
+ * @property Carbon|null $assignment_date
+ * @property string $powertrain_type
+ * @property int|null $co2_emissions_g_per_km
+ * @property string|null $aci_annual_tariff_per_km
+ * @property string $acquisition_type
+ * @property string|null $purchase_or_catalog_price_gross
+ * @property string|null $purchase_price_net_vat
+ * @property Carbon|null $contract_start_date
+ * @property int|null $contract_start_odometer_km
+ * @property int|null $contract_mileage_limit_km
+ * @property string $usage_classification
+ * @property string $employee_monthly_withholding_gross
+ * @property string|null $cost_center_id
+ * @property string|null $lease_cap_alert_stage
  */
 final class FleetVehicle extends BaseEnterpriseModel
 {
@@ -42,8 +59,11 @@ final class FleetVehicle extends BaseEnterpriseModel
 
     public const string Disposed = 'disposed';
 
+    /** Vehicle of the pool: it is booked by the employees instead of being assigned to one driver. */
+    public const string Pool = 'pool';
+
     /** @var list<string> */
-    public const array Statuses = [self::Active, self::Maintenance, self::Sold, self::Disposed];
+    public const array Statuses = [self::Active, self::Maintenance, self::Pool, self::Sold, self::Disposed];
 
     /** @var list<string> */
     public const array Types = ['car', 'van', 'truck', 'motorcycle', 'bus', 'trailer', 'other'];
@@ -65,6 +85,16 @@ final class FleetVehicle extends BaseEnterpriseModel
             'acquired_on' => 'date',
             'contract_ends_on' => 'date',
             'purchase_value' => 'decimal:2',
+            'registration_date' => 'date',
+            'assignment_date' => 'date',
+            'co2_emissions_g_per_km' => 'integer',
+            'aci_annual_tariff_per_km' => 'decimal:4',
+            'purchase_or_catalog_price_gross' => 'decimal:2',
+            'purchase_price_net_vat' => 'decimal:2',
+            'contract_start_date' => 'date',
+            'contract_start_odometer_km' => 'integer',
+            'contract_mileage_limit_km' => 'integer',
+            'employee_monthly_withholding_gross' => 'decimal:2',
         ];
     }
 

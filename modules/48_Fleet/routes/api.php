@@ -6,10 +6,16 @@ use Illuminate\Support\Facades\Route;
 use Modules\Fleet\Http\Controllers\AssignmentController;
 use Modules\Fleet\Http\Controllers\DashboardController;
 use Modules\Fleet\Http\Controllers\DeadlineController;
+use Modules\Fleet\Http\Controllers\ExpenseController;
+use Modules\Fleet\Http\Controllers\FiscalController;
+use Modules\Fleet\Http\Controllers\FleetAnalyticsController;
+use Modules\Fleet\Http\Controllers\FringeBenefitController;
 use Modules\Fleet\Http\Controllers\FuelEntryController;
 use Modules\Fleet\Http\Controllers\IncidentController;
+use Modules\Fleet\Http\Controllers\PoolBookingController;
 use Modules\Fleet\Http\Controllers\ScheduledServiceController;
 use Modules\Fleet\Http\Controllers\ServiceRecordController;
+use Modules\Fleet\Http\Controllers\VehicleAssignCommandController;
 use Modules\Fleet\Http\Controllers\VehicleController;
 
 $uuid = '[0-9a-fA-F-]{36}';
@@ -31,6 +37,36 @@ Route::prefix('api/v1/fleet')
         Route::put('/vehicles/{id}', [VehicleController::class, 'update'])->name('vehicles.update');
         Route::delete('/vehicles/{id}', [VehicleController::class, 'destroy'])->name('vehicles.destroy');
         Route::get('/vehicles/{id}/costs', [VehicleController::class, 'costs'])->name('vehicles.costs');
+
+        Route::post('/vehicles/{id}/assign', [VehicleAssignCommandController::class, 'assign'])->name('vehicles.assign');
+
+        Route::post('/fiscal/preview', [FiscalController::class, 'preview'])->name('fiscal.preview');
+        Route::get('/aci-tariffs', [FiscalController::class, 'tariffs'])->name('aci-tariffs.index');
+        Route::post('/aci-tariffs', [FiscalController::class, 'storeTariff'])->name('aci-tariffs.store');
+        Route::delete('/aci-tariffs/{id}', [FiscalController::class, 'destroyTariff'])->name('aci-tariffs.destroy');
+
+        Route::get('/analytics/cost-per-km', [FleetAnalyticsController::class, 'costPerKm'])->name('analytics.cost-per-km');
+        Route::get('/compliance/upcoming', [FleetAnalyticsController::class, 'upcoming'])->name('compliance.upcoming');
+
+        Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::post('/expenses/import', [ExpenseController::class, 'import'])->name('expenses.import');
+        Route::get('/expenses/{id}', [ExpenseController::class, 'show'])->name('expenses.show');
+        Route::put('/expenses/{id}', [ExpenseController::class, 'update'])->name('expenses.update');
+        Route::post('/expenses/{id}/link-invoice', [ExpenseController::class, 'linkInvoice'])->name('expenses.link-invoice');
+        Route::delete('/expenses/{id}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+        Route::get('/import-batches', [ExpenseController::class, 'batches'])->name('import-batches.index');
+
+        Route::get('/fringe-benefits', [FringeBenefitController::class, 'index'])->name('fringe-benefits.index');
+        Route::post('/fringe-benefits/calculate', [FringeBenefitController::class, 'calculate'])->name('fringe-benefits.calculate');
+        Route::post('/fringe-benefits/swiss-vat', [FringeBenefitController::class, 'registerSwissVat'])->name('fringe-benefits.swiss-vat');
+
+        Route::get('/pool-bookings', [PoolBookingController::class, 'index'])->name('pool-bookings.index');
+        Route::get('/pool-bookings/availability', [PoolBookingController::class, 'availability'])->name('pool-bookings.availability');
+        Route::post('/pool-bookings', [PoolBookingController::class, 'store'])->name('pool-bookings.store');
+        Route::post('/pool-bookings/{id}/start', [PoolBookingController::class, 'start'])->name('pool-bookings.start');
+        Route::post('/pool-bookings/{id}/complete', [PoolBookingController::class, 'complete'])->name('pool-bookings.complete');
+        Route::post('/pool-bookings/{id}/cancel', [PoolBookingController::class, 'cancel'])->name('pool-bookings.cancel');
 
         Route::get('/assignments', [AssignmentController::class, 'index'])->name('assignments.index');
         Route::post('/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
@@ -62,6 +98,7 @@ Route::prefix('api/v1/fleet')
         Route::get('/deadlines/{id}', [DeadlineController::class, 'show'])->name('deadlines.show');
         Route::put('/deadlines/{id}', [DeadlineController::class, 'update'])->name('deadlines.update');
         Route::post('/deadlines/{id}/renew', [DeadlineController::class, 'renew'])->name('deadlines.renew');
+        Route::post('/deadlines/{id}/complete', [DeadlineController::class, 'complete'])->name('deadlines.complete');
         Route::delete('/deadlines/{id}', [DeadlineController::class, 'destroy'])->name('deadlines.destroy');
 
         Route::get('/incidents', [IncidentController::class, 'index'])->name('incidents.index');

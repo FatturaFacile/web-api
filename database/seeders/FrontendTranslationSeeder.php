@@ -13,8 +13,8 @@ use Database\Seeders\Translations\AdvancedAuthMfaFrontendTranslations;
 use Database\Seeders\Translations\AdventureParksFrontendTranslations;
 use Database\Seeders\Translations\AgentCommissionsFrontendTranslations;
 use Database\Seeders\Translations\AiCognitiveFrontendTranslations;
-use Database\Seeders\Translations\AiGovernanceFrontendTranslations;
 use Database\Seeders\Translations\AiForecastingFrontendTranslations;
+use Database\Seeders\Translations\AiGovernanceFrontendTranslations;
 use Database\Seeders\Translations\AiOrchestratorUiFrontendTranslations;
 use Database\Seeders\Translations\AnalyticalAccountingFrontendTranslations;
 use Database\Seeders\Translations\Area10DashboardFrontendTranslations;
@@ -48,7 +48,6 @@ use Database\Seeders\Translations\CrisisMonitoringTranslations;
 use Database\Seeders\Translations\CurrencyFxFrontendTranslations;
 use Database\Seeders\Translations\Customer360FrontendTranslations;
 use Database\Seeders\Translations\CustomerReturnsReverseLogisticsFrontendTranslations;
-use Database\Seeders\Translations\RmaEngineFrontendTranslations;
 use Database\Seeders\Translations\CustomerSatisfactionFrontendTranslations;
 use Database\Seeders\Translations\CustomFieldsCatalogTranslations;
 use Database\Seeders\Translations\CustomFieldsUiFrontendTranslations;
@@ -78,6 +77,7 @@ use Database\Seeders\Translations\FiduciaryPortalFrontendTranslations;
 use Database\Seeders\Translations\FieldServiceManagementFrontendTranslations;
 use Database\Seeders\Translations\FiscalEngineFrontendTranslations;
 use Database\Seeders\Translations\FixedAssetsFrontendTranslations;
+use Database\Seeders\Translations\FleetFiscalFrontendTranslations;
 use Database\Seeders\Translations\ForeignVatRefundFrontendTranslations;
 use Database\Seeders\Translations\FranchiseNetworkFrontendTranslations;
 use Database\Seeders\Translations\FrenchFrontendTranslations;
@@ -182,8 +182,10 @@ use Database\Seeders\Translations\ReceivablesFrontendTranslations;
 use Database\Seeders\Translations\ReleaseAuditFrontendTranslations;
 use Database\Seeders\Translations\ResourcePlanningFrontendTranslations;
 use Database\Seeders\Translations\RfqFrontendTranslations;
+use Database\Seeders\Translations\RmaEngineFrontendTranslations;
 use Database\Seeders\Translations\SalesBoundedContextBatch1FrontendTranslations;
 use Database\Seeders\Translations\SalesPipelineFrontendTranslations;
+use Database\Seeders\Translations\SandboxProvisioningFrontendTranslations;
 use Database\Seeders\Translations\ScheduledErpReportFrontendTranslations;
 use Database\Seeders\Translations\SecurityCenterFrontendTranslations;
 use Database\Seeders\Translations\SelfBillingFrontendTranslations;
@@ -222,7 +224,6 @@ use Database\Seeders\Translations\UniversitySisUiFrontendTranslations;
 use Database\Seeders\Translations\VanSellingFieldSalesFrontendTranslations;
 use Database\Seeders\Translations\VendorRatingFrontendTranslations;
 use Database\Seeders\Translations\VoiceAssistantUiFrontendTranslations;
-use Database\Seeders\Translations\SandboxProvisioningFrontendTranslations;
 use Database\Seeders\Translations\WavePickingUiFrontendTranslations;
 use Database\Seeders\Translations\WithholdingRecipientsFrontendTranslations;
 use Database\Seeders\Translations\WmsEnterpriseUiFrontendTranslations;
@@ -483,7 +484,8 @@ class FrontendTranslationSeeder extends Seeder
             + ManufacturingCostingFrontendTranslations::all($locale)
             + GroupConsolidationCatalogTranslations::all($locale)
             + GroupConsolidationUiFrontendTranslations::all($locale)
-            + ClmContractsFrontendTranslations::all($locale);
+            + ClmContractsFrontendTranslations::all($locale)
+            + FleetFiscalFrontendTranslations::all($locale);
     }
 
     /**

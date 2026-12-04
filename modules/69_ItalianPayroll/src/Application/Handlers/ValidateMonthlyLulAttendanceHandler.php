@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\ItalianPayroll\Application\Handlers;
 
 use Illuminate\Support\Facades\DB;
+use Modules\Fleet\Services\FleetFringeFeed;
 use Modules\ItalianPayroll\Application\Commands\ValidateMonthlyLulAttendanceCommand;
 use Modules\ItalianPayroll\Domain\Enums\PeriodStatus;
 use Modules\ItalianPayroll\Domain\Exceptions\ItalianPayrollException;
@@ -18,7 +19,7 @@ use Modules\ItalianPayroll\Infrastructure\Services\AttendanceAggregator;
  */
 final class ValidateMonthlyLulAttendanceHandler
 {
-    public function __construct(private readonly AttendanceAggregator $aggregator) {}
+    public function __construct(private readonly AttendanceAggregator $aggregator, private readonly FleetFringeFeed $fleetFringe) {}
 
     /**
      * @return array{period_id: string, status: string, validated: bool, line_count: int, errors: list<array<string, string>>, warnings: list<array<string, string>>}
@@ -32,7 +33,9 @@ final class ValidateMonthlyLulAttendanceHandler
                 throw new ItalianPayrollException("Il periodo {$period->month}/{$period->year} è già {$period->status->value}.");
             }
 
-            $result = $this->aggregator->aggregate($period, $command->fringeBenefits);
+            // The fringe benefit of the company vehicles (Mod 110) joins the amounts of the month; an amount given by the caller wins.
+            $fringe = [...$this->fleetFringe->forPeriod((string) $period->tenant_id, (int) $period->year, (int) $period->month, $period->legal_entity_id !== null ? (string) $period->legal_entity_id : null), ...$command->fringeBenefits];
+            $result = $this->aggregator->aggregate($period, $fringe);
 
             LulAttendanceExportRecord::query()->where('payroll_period_id', $period->id)->get()->each->delete();
 
@@ -42,6 +45,10 @@ final class ValidateMonthlyLulAttendanceHandler
 
             $period->validation_report_json = ['errors' => $result['errors'], 'warnings' => $result['warnings'], 'checked_at' => now()->toIso8601String()];
             $validated = $result['errors'] === [];
+
+            if ($validated) {
+                $this->fleetFringe->markSynced((string) $period->tenant_id, (int) $period->year, (int) $period->month, $period->legal_entity_id !== null ? (string) $period->legal_entity_id : null);
+            }
 
             if ($validated) {
                 $period->advanceTo(PeriodStatus::Validated, $command->actorId);

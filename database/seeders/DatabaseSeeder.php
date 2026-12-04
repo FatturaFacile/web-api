@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
             AgentCommissionsReferenceSeeder::class,
             EnasarcoReferenceSeeder::class,
             ForeignVatRefundReferenceSeeder::class,
+            FleetReferenceSeeder::class,
             DebtCollectionReferenceSeeder::class,
             DebtAndLeasingReferenceSeeder::class,
             ExpenseManagementReferenceSeeder::class,

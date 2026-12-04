@@ -15,7 +15,7 @@ use Modules\Fleet\Models\FleetDeadline;
  */
 final readonly class DeadlineService
 {
-    private const array Fields = ['deadline_type', 'provider', 'reference', 'expires_on', 'cost', 'currency', 'notes'];
+    private const array Fields = ['deadline_type', 'provider', 'reference', 'expires_on', 'cost', 'currency', 'notes', 'contract_mileage_limit_km'];
 
     /**
      * @param  array<string, mixed>  $data
@@ -72,6 +72,26 @@ final readonly class DeadlineService
                 'status' => FleetDeadline::Open,
                 'notes' => $data['notes'] ?? null,
             ])->refresh();
+        });
+    }
+
+    /**
+     * Closes an open deadline as completed without opening a successor (the vehicle left the fleet, the contract ended).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function complete(FleetDeadline $deadline, array $data): FleetDeadline
+    {
+        return DB::transaction(function () use ($deadline, $data): FleetDeadline {
+            $locked = FleetDeadline::query()->whereKey($deadline->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status !== FleetDeadline::Open) {
+                throw ValidationException::withMessages(['status' => [__('fleet_errors.deadline.not_open')]]);
+            }
+
+            $locked->update(['status' => FleetDeadline::Completed, 'completed_at' => now(), 'notes' => $data['notes'] ?? $locked->notes]);
+
+            return $locked->refresh();
         });
     }
 

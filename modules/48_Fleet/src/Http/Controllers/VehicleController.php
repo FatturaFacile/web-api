@@ -10,6 +10,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
+use Modules\Fleet\Fiscal\Enums\FiscalJurisdiction;
+use Modules\Fleet\Fiscal\Enums\PowertrainType;
+use Modules\Fleet\Fiscal\Enums\UsageClassification;
 use Modules\Fleet\Http\Controllers\Concerns\InteractsWithFleet;
 use Modules\Fleet\Http\Requests\VehicleRequest;
 use Modules\Fleet\Http\Resources\VehicleResource;
@@ -40,6 +43,9 @@ final class VehicleController extends Controller
             'vehicle_type' => ['nullable', Rule::in(FleetVehicle::Types)],
             'fuel_type' => ['nullable', Rule::in(FleetVehicle::FuelTypes)],
             'ownership' => ['nullable', Rule::in(FleetVehicle::Ownerships)],
+            'powertrain_type' => ['nullable', Rule::in(PowertrainType::values())],
+            'usage_classification' => ['nullable', Rule::in(UsageClassification::values())],
+            'fiscal_jurisdiction' => ['nullable', Rule::in(FiscalJurisdiction::values())],
             'search' => ['nullable', 'string', 'max:100'],
         ]);
 
@@ -51,6 +57,9 @@ final class VehicleController extends Controller
                 ->when(isset($filters['vehicle_type']), static fn ($query) => $query->where('vehicle_type', $filters['vehicle_type']))
                 ->when(isset($filters['fuel_type']), static fn ($query) => $query->where('fuel_type', $filters['fuel_type']))
                 ->when(isset($filters['ownership']), static fn ($query) => $query->where('ownership', $filters['ownership']))
+                ->when(isset($filters['powertrain_type']), static fn ($query) => $query->where('powertrain_type', $filters['powertrain_type']))
+                ->when(isset($filters['usage_classification']), static fn ($query) => $query->where('usage_classification', $filters['usage_classification']))
+                ->when(isset($filters['fiscal_jurisdiction']), static fn ($query) => $query->where('fiscal_jurisdiction', $filters['fiscal_jurisdiction']))
                 ->when(isset($filters['search']), static function ($query) use ($filters): void {
                     $term = '%'.mb_strtolower(str_replace(['!', '%', '_'], ['!!', '!%', '!_'], (string) $filters['search'])).'%';
                     $query->where(static fn ($inner) => $inner

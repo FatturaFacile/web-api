@@ -124,6 +124,9 @@ Schedule::command('liquidity:evaluate-alerts')->dailyAt('06:30')->withoutOverlap
 Schedule::command('crisis-monitoring:compute')->dailyAt('06:45')->withoutOverlapping()->onOneServer();
 // Olive oil mills (Mod 297): the hopper SMS reminder of the slots that start within the lead time.
 Schedule::command('olive-mill:send-reminders')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+// Fleet (Mod 110): alerts of the compliance deadlines at 60 / 30 / 7 days and when overdue, and of the lease mileage caps (each stage once).
+Schedule::command('fleet:evaluate-deadlines')->dailyAt('07:30')->withoutOverlapping()->onOneServer();
+
 // Nutrition practice (Mod 270): the WhatsApp / e-mail reminder of the follow-up visits that approach (a visit date is reminded once).
 Schedule::command('nutrition:send-followup-reminders')->dailyAt('08:30')->withoutOverlapping()->onOneServer();
 Schedule::command('ip:check-statutory-deadlines')->dailyAt('06:45')->withoutOverlapping()->onOneServer();
