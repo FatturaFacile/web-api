@@ -102,7 +102,7 @@ final class MasterDataController extends Controller
                 $this->userId(),
             ));
 
-            $partners = $queries->partnerSummaries($this->tenantId(), collect($records)->flatMap(fn (PartnerMergeAuditRecord $r): array => [$r->survivor_partner_id, $r->absorbed_partner_id]));
+            $partners = $queries->partnerSummaries($this->tenantId(), collect($records)->flatMap(fn (PartnerMergeAuditRecord $r): array => [$r->survivor_partner_id, $r->absorbed_partner_id])->all());
 
             return $this->successResponse(
                 array_map(static fn (PartnerMergeAuditRecord $record): MergeAuditResource => (new MergeAuditResource($record))->withPartners($partners), $records),
@@ -118,7 +118,7 @@ final class MasterDataController extends Controller
 
         $page = $queries->candidates($this->tenantId(), request()->query(), $this->perPage());
         $items = collect($page->items());
-        $partners = $queries->partnerSummaries($this->tenantId(), $items->flatMap(fn (MasterDataDeduplicationCandidate $c): array => [$c->existing_partner_id, $c->other_partner_id]));
+        $partners = $queries->partnerSummaries($this->tenantId(), $items->flatMap(fn (MasterDataDeduplicationCandidate $c): array => [$c->existing_partner_id, $c->other_partner_id])->all());
 
         return $this->successResponse(
             $items->map(fn (MasterDataDeduplicationCandidate $candidate): DuplicateCandidateResource => (new DuplicateCandidateResource($candidate))->withPartners($partners))->all(),
@@ -143,7 +143,7 @@ final class MasterDataController extends Controller
                 (array) $request->validated('field_resolutions', []),
             ));
 
-            $partners = $queries->partnerSummaries($this->tenantId(), collect([$candidate->existing_partner_id, $candidate->other_partner_id]));
+            $partners = $queries->partnerSummaries($this->tenantId(), [$candidate->existing_partner_id, $candidate->other_partner_id]);
 
             return $this->successResponse((new DuplicateCandidateResource($candidate))->withPartners($partners), __('mdm.messages.candidate_resolved'));
         });
@@ -168,7 +168,7 @@ final class MasterDataController extends Controller
 
         $page = $queries->mergeAudits($this->tenantId(), request()->query(), $this->perPage());
         $items = collect($page->items());
-        $partners = $queries->partnerSummaries($this->tenantId(), $items->flatMap(fn (PartnerMergeAuditRecord $r): array => [$r->survivor_partner_id, $r->absorbed_partner_id]));
+        $partners = $queries->partnerSummaries($this->tenantId(), $items->flatMap(fn (PartnerMergeAuditRecord $r): array => [$r->survivor_partner_id, $r->absorbed_partner_id])->all());
 
         return $this->successResponse(
             $items->map(fn (PartnerMergeAuditRecord $record): MergeAuditResource => (new MergeAuditResource($record))->withPartners($partners))->all(),

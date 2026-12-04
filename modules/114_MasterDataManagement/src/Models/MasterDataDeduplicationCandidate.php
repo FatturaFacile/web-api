@@ -25,6 +25,7 @@ use Modules\MasterDataManagement\Domain\Enums\ResolutionAction;
  * @property ResolutionAction $resolution_action
  * @property string|null $resolved_by_user_id
  * @property Carbon|null $resolved_at
+ * @property Carbon|null $created_at
  */
 final class MasterDataDeduplicationCandidate extends Model
 {

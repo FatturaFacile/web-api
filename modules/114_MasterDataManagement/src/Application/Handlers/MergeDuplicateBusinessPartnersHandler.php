@@ -12,7 +12,9 @@ use Illuminate\Support\Str;
 use Modules\MasterDataManagement\Application\Commands\MergeDuplicateBusinessPartnersCommand;
 use Modules\MasterDataManagement\Application\Services\PartnerRelationReassigner;
 use Modules\MasterDataManagement\Application\Services\PartnerSummary;
+use Modules\MasterDataManagement\Domain\Enums\ResolutionAction;
 use Modules\MasterDataManagement\Domain\Exceptions\MasterDataException;
+use Modules\MasterDataManagement\Models\MasterDataDeduplicationCandidate;
 use Modules\MasterDataManagement\Models\PartnerMergeAuditRecord;
 
 /**
@@ -126,6 +128,8 @@ final class MergeDuplicateBusinessPartnersHandler
             $survivor->fill($updates)->save();
         }
 
+        $this->closeCandidates($command, $absorbedIds);
+
         $this->auditLedger->record(
             action: 'PARTNERS_MERGED',
             model: $survivor,
@@ -135,6 +139,33 @@ final class MergeDuplicateBusinessPartnersHandler
         );
 
         return $records;
+    }
+
+    /**
+     * The review queue follows the merge, whichever screen started it: the pending candidates between the merged partners are marked Merge, the other
+     * pending candidates of an absorbed partner (which no longer exists) are discarded.
+     *
+     * @param  list<string>  $absorbedIds
+     */
+    private function closeCandidates(MergeDuplicateBusinessPartnersCommand $command, array $absorbedIds): void
+    {
+        $merged = [$command->survivorPartnerId, ...$absorbedIds];
+        $executedBy = $command->executedByUserId !== null && Str::isUuid($command->executedByUserId) ? $command->executedByUserId : null;
+        $pending = MasterDataDeduplicationCandidate::query()
+            ->where('tenant_id', $command->tenantId)
+            ->where('resolution_action', ResolutionAction::Pending->value)
+            ->where(fn ($query) => $query->whereIn('existing_partner_id', $absorbedIds)->orWhereIn('other_partner_id', $absorbedIds))
+            ->get();
+
+        foreach ($pending as $candidate) {
+            $between = in_array($candidate->existing_partner_id, $merged, true) && in_array($candidate->other_partner_id, $merged, true);
+
+            $candidate->update([
+                'resolution_action' => ($between ? ResolutionAction::Merge : ResolutionAction::Discard)->value,
+                'resolved_by_user_id' => $executedBy,
+                'resolved_at' => now(),
+            ]);
+        }
     }
 
     /**
@@ -226,7 +257,7 @@ final class MergeDuplicateBusinessPartnersHandler
         unset($data['iban_bidx'], $data['qr_iban_bidx']);
 
         foreach (['iban', 'qr_iban'] as $field) {
-            if (isset($data[$field]) && is_string($data[$field]) && $data[$field] !== '') {
+            if (isset($data[$field]) && is_string($data[$field])) {
                 $data[$field] = PartnerSummary::mask($data[$field]);
             }
         }

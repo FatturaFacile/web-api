@@ -6,7 +6,6 @@ namespace Modules\MasterDataManagement\Application\Queries;
 
 use App\Models\Contact;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 use Modules\MasterDataManagement\Application\Services\PartnerRelationReassigner;
 use Modules\MasterDataManagement\Application\Services\PartnerSummary;
 use Modules\MasterDataManagement\Domain\Enums\ResolutionAction;
@@ -43,12 +42,12 @@ final class MasterDataReadQueries
     /**
      * The partners (also soft deleted ones: an absorbed partner stays readable for the audit) of a page of candidates or audit records, summarised, by id.
      *
-     * @param  Collection<int, string|null>  $ids
+     * @param  list<string|null>  $ids
      * @return array<string, array<string, mixed>>
      */
-    public function partnerSummaries(string $tenantId, Collection $ids): array
+    public function partnerSummaries(string $tenantId, array $ids): array
     {
-        $unique = $ids->filter()->unique()->values();
+        $unique = collect($ids)->filter()->unique()->values();
         if ($unique->isEmpty()) {
             return [];
         }

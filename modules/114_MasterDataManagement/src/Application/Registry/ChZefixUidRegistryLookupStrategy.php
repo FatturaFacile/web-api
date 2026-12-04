@@ -86,7 +86,7 @@ final class ChZefixUidRegistryLookupStrategy implements OfficialBusinessRegistry
         $results = [];
 
         $firms = RegistryResponses::json($responses['zefix'] ?? null);
-        $list = $firms === null ? [] : (array) ($firms['list'] ?? (array_is_list($firms) ? $firms : []));
+        $list = $firms === null ? [] : (array) ($firms['list'] ?? array_filter($firms, 'is_array'));
         foreach ($list as $firm) {
             if (is_array($firm) && ($result = $this->fromZefixFirm($firm, $query)) !== null) {
                 $results[] = $result;

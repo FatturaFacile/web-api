@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\MasterDataManagement\Application\Services\PartnerRelationReassigner;
+use Modules\MasterDataManagement\Models\MasterDataDeduplicationCandidate;
 use Modules\MasterDataManagement\Models\PartnerMergeAuditRecord;
 
 require_once __DIR__.'/MdmSupport.php';
@@ -184,4 +185,24 @@ test('children of an absorbed partner in the corporate hierarchy follow the surv
     $this->postJson(MDM_API.'/merge', ['survivor_partner_id' => $survivor->id, 'absorbed_partner_ids' => [$absorbed->id]])->assertOk();
 
     expect(Contact::query()->findOrFail($child->id)->parent_id)->toBe($survivor->id);
+});
+
+test('a direct merge closes the review queue: the pair is marked Merge and the other candidates of the absorbed partner are discarded', function (): void {
+    $survivor = mdmPartner(['company_name' => 'Alfa']);
+    $absorbed = mdmPartner(['company_name' => 'Alfa Srl']);
+    $other = mdmPartner(['company_name' => 'Alfa Spa']);
+    $row = fn (Contact $left, Contact $right) => MasterDataDeduplicationCandidate::create([
+        'tenant_id' => $this->tenant->id, 'existing_partner_id' => $left->id, 'other_partner_id' => $right->id, 'incoming_partner_payload' => [],
+        'similarity_score_percentage' => 90, 'match_reasons' => ['FuzzyNameTrigram'], 'source' => 'batch_scan', 'resolution_action' => 'Pending',
+    ]);
+    $pair = $row($survivor, $absorbed);
+    $sibling = $row($absorbed, $other);
+    $untouched = $row($survivor, $other);
+
+    $this->postJson(MDM_API.'/merge', ['survivor_partner_id' => $survivor->id, 'absorbed_partner_ids' => [$absorbed->id]])->assertOk();
+
+    expect($pair->refresh()->resolution_action->value)->toBe('Merge')
+        ->and($pair->resolved_by_user_id)->toBe($this->actor->id)
+        ->and($sibling->refresh()->resolution_action->value)->toBe('Discard')
+        ->and($untouched->refresh()->resolution_action->value)->toBe('Pending');
 });

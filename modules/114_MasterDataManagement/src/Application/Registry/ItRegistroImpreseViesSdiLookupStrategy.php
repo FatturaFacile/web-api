@@ -39,7 +39,6 @@ final class ItRegistroImpreseViesSdiLookupStrategy implements OfficialBusinessRe
             RegistryQueryType::Vat => $this->viesSupports($query) || ($query->country === 'IT' && $this->provider->isConfigured()),
             RegistryQueryType::TaxCode => $query->scope !== RegistryScope::EuVies && $this->provider->isConfigured(),
             RegistryQueryType::CompanyName => $query->scope !== RegistryScope::EuVies && $this->provider->isConfigured() && ($query->country === null || $query->country === 'IT'),
-            default => false,
         };
     }
 

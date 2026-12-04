@@ -40,6 +40,13 @@ class StoreContactRequest extends FormRequest
             'document_language' => ['nullable', 'string', 'in:it,en,de,fr'],
             'iban' => ['nullable', 'string', 'max:34'],
             'qr_iban' => ['nullable', 'string', 'max:34'],
+            // Certified registry metadata (Mod 145): written when the form was filled from an official registry.
+            'registry_source' => ['nullable', 'string', 'in:SwissZefixUidBfs,ItalianBusinessRegisterCciaa,EuViesVat'],
+            'rea_number_province' => ['nullable', 'string', 'max:40'],
+            'share_capital' => ['nullable', 'numeric', 'min:0'],
+            'legal_form' => ['nullable', 'string', 'in:SA_AG,Sagl_GmbH,SRL,SPA,DittaIndividuale,Other'],
+            'vat_active_status' => ['nullable', 'string', 'in:Active,Inactive,Liquidation,Ceased,Unknown'],
+            'registry_last_verified_at' => ['nullable', 'date'],
             'payment_terms_days' => ['nullable', 'integer', 'min:0'],
             'address' => ['nullable', 'array'],
             'address.street' => ['required_with:address', 'string'],

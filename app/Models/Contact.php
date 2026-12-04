@@ -25,6 +25,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $ebill_channel_type
  * @property Carbon|null $ebill_verified_at
  * @property bool $ebill_opt_in_preferred
+ * @property Carbon|null $registry_last_verified_at
+ * @property string|null $merged_into_partner_id
  */
 class Contact extends Model implements AuditableEntityInterface
 {
