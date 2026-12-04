@@ -118,6 +118,8 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/association-area',
         'api/v1/association-access/verify',
         'api/v1/association-payments/callback',
+        // Payment terminal gateways (Mod 086): the body is signed with the webhook secret of the device (HMAC-SHA256 in X-Signature, checked against the raw body), throttled by IP, see FiscalPrinters\PaymentTerminalTest.
+        'api/v1/fiscal-printer-callbacks',
         // Family portal of the kindergartens: authenticated by the personal token of a guardian, see Verticals\ChildcareTest.
         'api/v1/childcare-family',
         // Reception tablets: authenticated by the per-kiosk hashed secret, which selects the tenant, see Visitors\VisitorManagementTest.

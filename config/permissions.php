@@ -813,6 +813,14 @@ return [
             'grants' => [
                 'read' => ['ai.orchestrator.invoke', 'ai.orchestrator.*'],
                 'write' => ['ai.orchestrator.configure', 'ai.orchestrator.*'],
+        // Fiscal printers and CH/IT receipt compliance (Mod 086): finance reads the devices, receipts and closures; finance and sales (the till) emit,
+        // void and return receipts, take terminal payments and close the fiscal day.
+        'fiscal_printers' => [
+            'read' => [...$financeReaders, 'sales', 'sales_manager'],
+            'write' => [...$finance, 'sales', 'sales_manager'],
+            'grants' => [
+                'read' => ['fiscal_printers.read', 'fiscal_printers.write', 'fiscal_printers.*'],
+                'write' => ['fiscal_printers.write', 'fiscal_printers.*'],
             ],
         ],
         // Nutrition practice (Mod 270): patient records, anthropometry/BIA, meal plans, care packages and healthcare billing. Practitioners (finance and

@@ -120,6 +120,7 @@ use Modules\Logistics\Providers\LogisticsServiceProvider;
 use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
 use Modules\ManufacturingCosting\Providers\ManufacturingCostingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
+use Modules\FiscalPrinters\Providers\FiscalPrintersServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
 use Modules\McpServer\Providers\McpServerServiceProvider;
 use Modules\MasterDataManagement\Providers\MasterDataManagementServiceProvider;
@@ -397,6 +398,7 @@ return [
     MasterDataManagementServiceProvider::class,
     SupplierMasterServiceProvider::class,
     MultiEchelonInventoryServiceProvider::class,
+    FiscalPrintersServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

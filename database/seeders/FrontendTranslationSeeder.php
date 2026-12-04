@@ -83,6 +83,7 @@ use Database\Seeders\Translations\FiduciaryPortalFrontendTranslations;
 use Database\Seeders\Translations\FieldServiceManagementFrontendTranslations;
 use Database\Seeders\Translations\FiscalEngineFrontendTranslations;
 use Database\Seeders\Translations\FiscalProtectionRules;
+use Database\Seeders\Translations\FiscalPrintersUiFrontendTranslations;
 use Database\Seeders\Translations\FixedAssetsFrontendTranslations;
 use Database\Seeders\Translations\FleetFiscalFrontendTranslations;
 use Database\Seeders\Translations\ForeignVatRefundFrontendTranslations;
@@ -407,6 +408,7 @@ class FrontendTranslationSeeder extends Seeder
             + GreenCareFrontendTranslations::all($locale)
             + SubcontractingFrontendTranslations::all($locale)
             + DownPaymentsFrontendTranslations::all($locale)
+            + FiscalPrintersUiFrontendTranslations::all($locale)
             + FranchiseNetworkFrontendTranslations::all($locale)
             + CorporateConventionsFrontendTranslations::all($locale)
             + CurrencyFxFrontendTranslations::all($locale)

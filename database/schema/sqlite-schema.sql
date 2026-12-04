@@ -86654,6 +86654,179 @@ CREATE INDEX "sales_order_auto_reservations_tenant_id_index" on "sales_order_aut
   "tenant_id"
 );
 
+CREATE TABLE "fiscal_printer_devices"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "store_warehouse_id" varchar,
+  "pos_terminal_id" varchar,
+  "name" varchar not null,
+  "country_code" varchar not null,
+  "driver_protocol" varchar not null,
+  "matricola_rt" varchar,
+  "ip_address_or_serial_port" varchar,
+  "port" integer,
+  "timeout_ms" integer not null default '5000',
+  "uid_mwst" varchar,
+  "vat_department_mapping_json" text,
+  "payment_terminal_config_json" text,
+  "driver_config_encrypted" text,
+  "status" varchar not null default 'Offline',
+  "last_ping_at" datetime,
+  "last_z_closure_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("store_warehouse_id") references "warehouses"("id") on delete set null,
+  foreign key("pos_terminal_id") references "pos_terminals"("id") on delete set null,
+  primary key ("id")
+);
+CREATE INDEX "fpd_tenant_country_status" on "fiscal_printer_devices"(
+  "tenant_id",
+  "country_code",
+  "status"
+);
+CREATE INDEX "fpd_tenant_store" on "fiscal_printer_devices"(
+  "tenant_id",
+  "store_warehouse_id"
+);
+CREATE INDEX "fpd_tenant_terminal" on "fiscal_printer_devices"(
+  "tenant_id",
+  "pos_terminal_id"
+);
+CREATE TABLE "fiscal_receipt_emissions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pos_order_id" varchar,
+  "fiscal_device_id" varchar not null,
+  "document_type" varchar not null,
+  "z_closure_number" integer,
+  "receipt_progressive_number" integer,
+  "lottery_code" varchar,
+  "customer_tax_id_for_invoice" varchar,
+  "original_emission_id" varchar,
+  "original_matricola_rt" varchar,
+  "original_emission_date" date,
+  "original_z_closure_number" integer,
+  "original_receipt_number" integer,
+  "cash_amount" numeric not null default '0',
+  "electronic_amount" numeric not null default '0',
+  "cash_rounding_delta" numeric not null default '0',
+  "total_amount" numeric not null default '0',
+  "vat_breakdown_json" text,
+  "lines_json" text,
+  "void_reason" varchar,
+  "issued_by_user_id" varchar,
+  "raw_request_payload" text,
+  "raw_device_response" text,
+  "transmission_status" varchar not null default 'Pending',
+  "emitted_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pos_order_id") references "pos_sales"("id") on delete set null,
+  foreign key("fiscal_device_id") references "fiscal_printer_devices"("id") on delete cascade,
+  foreign key("original_emission_id") references "fiscal_receipt_emissions"("id") on delete set null,
+  primary key ("id")
+);
+CREATE INDEX "fre_tenant_device_emitted" on "fiscal_receipt_emissions"(
+  "tenant_id",
+  "fiscal_device_id",
+  "emitted_at"
+);
+CREATE INDEX "fre_tenant_order" on "fiscal_receipt_emissions"(
+  "tenant_id",
+  "pos_order_id"
+);
+CREATE INDEX "fre_tenant_original" on "fiscal_receipt_emissions"(
+  "tenant_id",
+  "original_emission_id"
+);
+CREATE INDEX "fre_tenant_type" on "fiscal_receipt_emissions"(
+  "tenant_id",
+  "document_type"
+);
+CREATE TABLE "daily_corrispettivi_closures"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "fiscal_device_id" varchar not null,
+  "closure_date" date not null,
+  "z_report_number" integer not null,
+  "receipts_count" integer not null default '0',
+  "voids_count" integer not null default '0',
+  "returns_count" integer not null default '0',
+  "total_cash" numeric not null default '0',
+  "total_electronic_payment" numeric not null default '0',
+  "total_amount" numeric not null default '0',
+  "total_vat_breakdown_json" text,
+  "raw_z_xml_payload" text,
+  "ade_transmission_id" varchar,
+  "transmission_status" varchar not null default 'Pending',
+  "rejection_reason" varchar,
+  "corrispettivi_register_entry_id" varchar,
+  "journal_entry_id" varchar,
+  "closed_by_user_id" varchar,
+  "closed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("fiscal_device_id") references "fiscal_printer_devices"("id") on delete cascade,
+  foreign key("closed_by_user_id") references "users"("id") on delete set null,
+  primary key ("id")
+);
+CREATE UNIQUE INDEX "dcc_device_day_unique" on "daily_corrispettivi_closures"(
+  "tenant_id",
+  "fiscal_device_id",
+  "closure_date"
+);
+CREATE INDEX "dcc_tenant_date" on "daily_corrispettivi_closures"(
+  "tenant_id",
+  "closure_date"
+);
+CREATE INDEX "dcc_tenant_status" on "daily_corrispettivi_closures"(
+  "tenant_id",
+  "transmission_status"
+);
+CREATE TABLE "payment_terminal_transactions"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pos_order_id" varchar,
+  "fiscal_device_id" varchar not null,
+  "provider" varchar not null,
+  "amount" numeric not null,
+  "currency" varchar not null default 'CHF',
+  "status" varchar not null default 'Initiated',
+  "terminal_reference_id" varchar,
+  "authorization_code" varchar,
+  "masked_pan" varchar,
+  "card_brand" varchar,
+  "qr_payload" text,
+  "raw_request" text,
+  "raw_response" text,
+  "completed_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pos_order_id") references "pos_sales"("id") on delete set null,
+  foreign key("fiscal_device_id") references "fiscal_printer_devices"("id") on delete cascade,
+  primary key ("id")
+);
+CREATE UNIQUE INDEX "ptt_provider_reference_unique" on "payment_terminal_transactions"(
+  "provider",
+  "terminal_reference_id"
+);
+CREATE INDEX "ptt_tenant_device_status" on "payment_terminal_transactions"(
+  "tenant_id",
+  "fiscal_device_id",
+  "status"
+);
+CREATE INDEX "ptt_tenant_order" on "payment_terminal_transactions"(
+  "tenant_id",
+  "pos_order_id"
+);
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -87302,3 +87475,4 @@ INSERT INTO migrations VALUES(645,'2028_12_05_000100_create_wms_cartonization_an
 INSERT INTO migrations VALUES(646,'2028_12_05_000100_create_wms_vlm_tables',2);
 INSERT INTO migrations VALUES(647,'2028_12_05_000200_create_customs_origin_certificates_tables',2);
 INSERT INTO migrations VALUES(648,'2028_12_05_000200_create_inventory_period_closing_and_auto_reservation_tables',2);
+INSERT INTO migrations VALUES(649,'2028_01_26_000100_create_fiscal_printers_mod086_tables',2);
