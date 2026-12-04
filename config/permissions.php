@@ -61,6 +61,8 @@ return [
         'crm' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
         // Sales managers approve or reject quotes when no approval workflow decides (SalesQuotePolicy::approve).
         'invoicing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
+        // Numbering series (sezionali) of the sales documents: a wrong prefix or number breaks the legal progressive numbering.
+        'invoicing_settings' => ['read' => $anyMember, 'write' => $finance],
         'subscriptions' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales']],
         'projects' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'project_manager', 'technician', 'member']],
         'assets' => ['read' => $anyMember, 'write' => $finance],
@@ -382,6 +384,8 @@ return [
             'grants' => ['write' => ['forecasting.apply_wms', 'forecasting.*']],
         ],
         'integrations' => ['read' => $managers, 'write' => $managers],
+        // MCP server (AI clients such as Claude Desktop, Claude Code, Cursor): connections, tokens and the tool-call audit log are for owners and admins.
+        'mcp_server' => ['read' => $managers, 'write' => $managers],
         'payment_links' => ['read' => $financeReaders, 'write' => ['owner', 'admin', 'accountant', 'sales']],
         // Personal data of members, minors included: closed to ordinary members. The accountant writes fees and payments
         // only, which the module checks by capability. Instructors, guardians and members use the member area.
@@ -1423,7 +1427,26 @@ return [
     'read_only_safe_routes' => ['olive-mill.settlements.preview', 'crisis-monitoring.stress-test'],
 
     /*
-    | What an API key may be granted, as "<module>.<read|write>". The key takes the place of the role in the module check.
+    | What an API key may be granted, as "<module>.<read|write>" (checked by module.access) or "<resource>:<read|write>"
+    | (checked by api.scope on the public API under /api/v1/public). The key takes the place of the role in the check.
     */
-    'api_key_scopes' => ['reporting.read'],
+    'api_key_scopes' => [
+        'reporting.read',
+        'invoices:read',
+        'invoices:write',
+        'clients:read',
+        'f24:read',
+        'templates:read',
+    ],
+
+    /*
+    | The module whose role rules bound each resource scope: a key can never be given a scope on a module its creator
+    | cannot read (or write, for a :write scope).
+    */
+    'api_key_scope_modules' => [
+        'invoices' => 'invoicing',
+        'clients' => 'crm',
+        'f24' => 'treasury',
+        'templates' => 'communication',
+    ],
 ];

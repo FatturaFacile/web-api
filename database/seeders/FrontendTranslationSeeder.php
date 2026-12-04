@@ -29,6 +29,7 @@ use Database\Seeders\Translations\BillsPortfolioFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
+use Database\Seeders\Translations\CommunicationTemplatesFrontendTranslations;
 use Database\Seeders\Translations\BulkOperationsCatalogTranslations;
 use Database\Seeders\Translations\BulkOperationsUiFrontendTranslations;
 use Database\Seeders\Translations\CertifiedMailFrontendTranslations;
@@ -57,6 +58,7 @@ use Database\Seeders\Translations\DataMigrationFrontendTranslations;
 use Database\Seeders\Translations\DataSovereigntyFrontendTranslations;
 use Database\Seeders\Translations\DebtAndLeasingFrontendTranslations;
 use Database\Seeders\Translations\DebtCollectionFrontendTranslations;
+use Database\Seeders\Translations\DeveloperPortalFrontendTranslations;
 use Database\Seeders\Translations\DistributionFrontendTranslations;
 use Database\Seeders\Translations\DmsDossierFrontendTranslations;
 use Database\Seeders\Translations\DockSchedulingTranslations;
@@ -74,6 +76,7 @@ use Database\Seeders\Translations\EsterometroFrontendTranslations;
 use Database\Seeders\Translations\ExecutiveDssFrontendTranslations;
 use Database\Seeders\Translations\ExpenseManagementFrontendTranslations;
 use Database\Seeders\Translations\EyewearFrontendTranslations;
+use Database\Seeders\Translations\F24FrontendTranslations;
 use Database\Seeders\Translations\FiduciaryPortalFrontendTranslations;
 use Database\Seeders\Translations\FieldServiceManagementFrontendTranslations;
 use Database\Seeders\Translations\FiscalEngineFrontendTranslations;
@@ -132,6 +135,7 @@ use Database\Seeders\Translations\ManufacturingCommandCenterFrontendTranslations
 use Database\Seeders\Translations\ManufacturingCostingFrontendTranslations;
 use Database\Seeders\Translations\ManufacturingProductionFrontendTranslations;
 use Database\Seeders\Translations\MarketingAutomationFrontendTranslations;
+use Database\Seeders\Translations\McpServerFrontendTranslations;
 use Database\Seeders\Translations\MasterDataManagementFrontendTranslations;
 use Database\Seeders\Translations\MesOperatorBoardFrontendTranslations;
 use Database\Seeders\Translations\MobileFeatureTranslations;
@@ -146,6 +150,7 @@ use Database\Seeders\Translations\MultiEchelonInventoryUiFrontendTranslations;
 use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
+use Database\Seeders\Translations\NumberingSeriesFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
 use Database\Seeders\Translations\NutritionUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
@@ -192,6 +197,7 @@ use Database\Seeders\Translations\RmaEngineFrontendTranslations;
 use Database\Seeders\Translations\RtiTranslations;
 use Database\Seeders\Translations\SalesBoundedContextBatch1FrontendTranslations;
 use Database\Seeders\Translations\SalesPipelineFrontendTranslations;
+use Database\Seeders\Translations\ScadenzarioDocumentsFrontendTranslations;
 use Database\Seeders\Translations\SandboxProvisioningFrontendTranslations;
 use Database\Seeders\Translations\ScheduledErpReportFrontendTranslations;
 use Database\Seeders\Translations\SecurityCenterFrontendTranslations;
@@ -235,6 +241,7 @@ use Database\Seeders\Translations\VanSellingFieldSalesFrontendTranslations;
 use Database\Seeders\Translations\VendorRatingFrontendTranslations;
 use Database\Seeders\Translations\VoiceAssistantUiFrontendTranslations;
 use Database\Seeders\Translations\WavePickingUiFrontendTranslations;
+use Database\Seeders\Translations\WebhooksUiFrontendTranslations;
 use Database\Seeders\Translations\WithholdingRecipientsFrontendTranslations;
 use Database\Seeders\Translations\WmsEnterpriseUiFrontendTranslations;
 use Database\Seeders\Translations\WmsScanningUiFrontendTranslations;
@@ -365,6 +372,13 @@ class FrontendTranslationSeeder extends Seeder
             + DebtAndLeasingFrontendTranslations::all($locale)
             + StrategicFinancialPlanningFrontendTranslations::all($locale)
             + WithholdingRecipientsFrontendTranslations::all($locale)
+            + McpServerFrontendTranslations::all($locale)
+            + DeveloperPortalFrontendTranslations::all($locale)
+            + WebhooksUiFrontendTranslations::all($locale)
+            + NumberingSeriesFrontendTranslations::all($locale)
+            + CommunicationTemplatesFrontendTranslations::all($locale)
+            + F24FrontendTranslations::all($locale)
+            + ScadenzarioDocumentsFrontendTranslations::all($locale)
             + IntellectualPropertyFrontendTranslations::all($locale)
             + CertifiedMailFrontendTranslations::all($locale)
             + PortalChatbotFrontendTranslations::all($locale)

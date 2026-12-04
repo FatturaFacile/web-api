@@ -7,7 +7,6 @@ namespace Modules\Communication\Services;
 use App\Models\Invoice;
 use App\Models\Quote;
 use App\Services\Pdf\DocumentPdfService;
-use App\Services\Tenancy\TenantContext;
 use Illuminate\Validation\ValidationException;
 use Modules\Communication\Contracts\DeliveryDriver;
 use Modules\Communication\Drivers\LocalDriver;
@@ -31,7 +30,7 @@ final readonly class DocumentSender
         private DocumentPdfService $pdf,
         private MessageDispatcher $dispatcher,
         private TemplateRenderer $templates,
-        private TenantContext $tenantContext,
+        private DocumentPlaceholderResolver $placeholders,
     ) {}
 
     /**
@@ -69,12 +68,7 @@ final readonly class DocumentSender
         $number = (string) ($documentType === 'invoice' ? $document->invoice_number : $document->quote_number);
         $templateCode = "document.{$documentType}";
         $template = $this->templates->resolve($templateCode, $channel, $locale);
-        $rendered = $template === null ? null : $this->templates->render($template, [
-            'number' => $number,
-            'note' => (string) $note,
-            'contact_name' => (string) ($document->contact?->company_name ?: trim($document->contact?->first_name.' '.$document->contact?->last_name)),
-            'company_name' => (string) $this->tenantContext->getTenant()?->name,
-        ]);
+        $rendered = $template === null ? null : $this->templates->render($template, $this->placeholders->fromModel($document, $documentType, $note));
 
         $subject = $rendered['subject'] ?? __('sales.delivery_subject', ['number' => $number]);
         $body = $rendered['body'] ?? trim($subject."\n\n".(string) $note);

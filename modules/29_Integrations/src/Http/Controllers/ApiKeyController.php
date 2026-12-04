@@ -16,6 +16,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\Integrations\Models\ApiKey;
+use Modules\Integrations\Support\ApiKeyScope;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -34,9 +35,22 @@ final class ApiKeyController extends Controller
         return $this->successResponse($keys->items(), 'API keys retrieved', meta: ['current_page' => $keys->currentPage(), 'last_page' => $keys->lastPage(), 'per_page' => $keys->perPage(), 'total' => $keys->total()]);
     }
 
+    #[OA\Get(path: '/api/v1/integrations/api-key-scopes', operationId: 'listApiKeyScopes', description: 'The scopes an API key can be given and the request limits that apply to the keys.', summary: 'API key scopes and limits', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Integrations'], responses: [
+        new OA\Response(response: 200, description: 'Scopes and limits', content: new OA\JsonContent(ref: '#/components/schemas/ApiSuccessResponse')),
+        new OA\Response(response: 403, description: 'Only owners and admins', content: new OA\JsonContent(ref: '#/components/schemas/ApiErrorResponse')),
+    ])]
+    public function scopes(): JsonResponse
+    {
+        return $this->successResponse([
+            'scopes' => array_values((array) config('permissions.api_key_scopes', [])),
+            'rate_limit_per_minute' => (int) config('api_keys.rate_limit_per_minute'),
+            'tenant_rate_limit_per_minute' => (int) config('api_keys.tenant_rate_limit_per_minute'),
+        ], 'API key scopes retrieved');
+    }
+
     #[OA\Post(path: '/api/v1/integrations/api-keys', operationId: 'createApiKey', description: 'Creates a key. The token is returned only by this call: it is stored as a hash.', summary: 'Create API key', security: [['bearerAuth' => [], 'tenantHeader' => []]], requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(required: ['name', 'scopes'], properties: [
         new OA\Property(property: 'name', type: 'string', maxLength: 100),
-        new OA\Property(property: 'scopes', type: 'array', items: new OA\Items(type: 'string', enum: ['reporting.read'])),
+        new OA\Property(property: 'scopes', type: 'array', items: new OA\Items(type: 'string', enum: ['reporting.read', 'invoices:read', 'invoices:write', 'clients:read', 'f24:read', 'templates:read'])),
         new OA\Property(property: 'expires_at', type: 'string', format: 'date-time', nullable: true),
     ])), tags: ['Integrations'], responses: [
         new OA\Response(response: 201, description: 'Key created, with its token', content: new OA\JsonContent(ref: '#/components/schemas/ApiSuccessResponse')),
@@ -52,9 +66,9 @@ final class ApiKeyController extends Controller
                 Rule::in(config('permissions.api_key_scopes', [])),
                 // A key can never do more than the person who creates it.
                 function (string $attribute, mixed $scope, Closure $fail) use ($request, $moduleAccess, $tenantContext): void {
-                    [$module, $access] = array_pad(explode('.', (string) $scope, 2), 2, '');
+                    $resolved = ApiKeyScope::resolve($scope);
 
-                    if (! in_array($access, ['read', 'write'], true) || config("permissions.modules.{$module}") === null || ! $moduleAccess->allows($request->user(), $tenantContext->getTenantId(), $module, $access)) {
+                    if ($resolved === null || ! $moduleAccess->allows($request->user(), $tenantContext->getTenantId(), $resolved['module'], $resolved['access'])) {
                         $fail(__('validation.in', ['attribute' => $attribute]));
                     }
                 },
@@ -90,9 +104,9 @@ final class ApiKeyController extends Controller
         }
 
         foreach ($old->getAttribute('scopes') ?? [] as $scope) {
-            [$module, $access] = array_pad(explode('.', (string) $scope, 2), 2, '');
+            $resolved = ApiKeyScope::resolve((string) $scope);
 
-            if (! in_array($access, ['read', 'write'], true) || config("permissions.modules.{$module}") === null || ! $moduleAccess->allows($request->user(), $tenantContext->getTenantId(), $module, $access)) {
+            if ($resolved === null || ! $moduleAccess->allows($request->user(), $tenantContext->getTenantId(), $resolved['module'], $resolved['access'])) {
                 throw ValidationException::withMessages(['scopes' => __('sales.api_key_scope_not_held', ['scope' => $scope])]);
             }
         }

@@ -121,6 +121,7 @@ use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
 use Modules\ManufacturingCosting\Providers\ManufacturingCostingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
+use Modules\McpServer\Providers\McpServerServiceProvider;
 use Modules\MasterDataManagement\Providers\MasterDataManagementServiceProvider;
 use Modules\MasterProductionSchedule\Providers\MasterProductionScheduleServiceProvider;
 use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
@@ -349,6 +350,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    McpServerServiceProvider::class,
     GoodsReceivingServiceProvider::class,
     AiGovernanceServiceProvider::class,
     PrintDesignerServiceProvider::class,

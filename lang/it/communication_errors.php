@@ -18,6 +18,8 @@ return [
     'template' => [
         'not_found' => 'Nessun modello attivo per questo codice e canale.',
         'missing_variables' => 'Variabili mancanti: :variables.',
+        'unknown_document_type' => 'Scegli fattura o preventivo come tipo di documento.',
+        'stray_braces' => 'I segnaposto si scrivono {{ nome }}, con nome minuscolo; non sono ammesse altre parentesi graffe.',
     ],
     'webhook' => [
         'unknown_channel' => 'Nessun canale email in ingresso trovato.',

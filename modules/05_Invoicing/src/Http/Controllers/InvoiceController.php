@@ -36,6 +36,7 @@ final class InvoiceController extends Controller
             new OA\Parameter(name: 'payment_status', in: 'query', required: false, description: 'Filter by payment status', schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'contact_id', in: 'query', required: false, description: 'Filter by contact', schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'invoice_type', in: 'query', required: false, description: 'Filter by invoice type', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'document_kind', in: 'query', required: false, description: 'proforma, credit_note or self_invoice (TD16-TD23 and TD27-TD29: documents that record VAT without opening a receivable)', schema: new OA\Schema(type: 'string', enum: ['proforma', 'credit_note', 'self_invoice'])),
             new OA\Parameter(name: 'per_page', in: 'query', required: false, description: 'Number of items per page', schema: new OA\Schema(type: 'integer', default: 25)),
             new OA\Parameter(name: 'page', in: 'query', required: false, description: 'Page number', schema: new OA\Schema(type: 'integer', default: 1)),
         ],
@@ -61,6 +62,13 @@ final class InvoiceController extends Controller
         if ($request->has('invoice_type')) {
             $query->where('invoice_type', (string) $request->query('invoice_type'));
         }
+
+        match ($request->query('document_kind')) {
+            'proforma' => $query->where('invoice_type', 'proforma'),
+            'credit_note' => $query->where(static fn ($q) => $q->where('invoice_type', 'credit_note')->orWhere('document_type', 'TD04')),
+            'self_invoice' => $query->whereIn('document_type', ['TD16', 'TD17', 'TD18', 'TD19', 'TD20', 'TD21', 'TD22', 'TD23', 'TD27', 'TD28', 'TD29']),
+            default => $query,
+        };
 
         $invoices = $query->orderBy('created_at', 'desc')->gridPaginate((int) $request->query('per_page', 25));
 

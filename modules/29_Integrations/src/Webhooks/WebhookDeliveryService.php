@@ -263,6 +263,11 @@ final class WebhookDeliveryService
                 'X-FF-Webhook-Event' => (string) $delivery->event_name,
                 'X-FF-Webhook-Version' => (string) $delivery->payload_version,
                 WebhookSigner::SignatureHeader => $this->signer->header($timestamp, $body, $endpoint->signingSecrets()),
+                // Generic names next to the X-FF-* ones, which stay for the receivers already built on them.
+                WebhookSigner::PlainSignatureHeader => $this->signer->plainHeader($body, $endpoint->signingSecrets()),
+                'X-Webhook-Timestamp' => (string) $timestamp,
+                'X-Webhook-Event' => (string) $delivery->event_name,
+                'X-Webhook-Delivery-Id' => (string) $delivery->id,
             ])
                 ->withBody($body, 'application/json')
                 ->connectTimeout((int) config('webhooks.connect_timeout_seconds'))

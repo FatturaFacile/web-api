@@ -85362,6 +85362,66 @@ CREATE UNIQUE INDEX "grqc_scope_uq" on "goods_receiving_qc_rules"(
   "scope_id"
 );
 
+CREATE TABLE "mcp_connections"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "name" varchar not null,
+  "client_type" varchar not null default 'custom',
+  "token_prefix" varchar not null,
+  "token_hash" varchar not null,
+  "scopes" text not null,
+  "allowed_tools" text not null,
+  "client_info" text,
+  "protocol_version" varchar,
+  "expires_at" datetime,
+  "last_connected_at" datetime,
+  "revoked_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE INDEX "mcp_connections_tenant_id_revoked_at_index" on "mcp_connections"(
+  "tenant_id",
+  "revoked_at"
+);
+CREATE UNIQUE INDEX "mcp_connections_token_hash_unique" on "mcp_connections"(
+  "token_hash"
+);
+CREATE TABLE "mcp_tool_calls"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mcp_connection_id" varchar not null,
+  "rpc_method" varchar not null,
+  "tool_name" varchar,
+  "arguments" text,
+  "status" varchar not null,
+  "error_code" integer,
+  "error_message" varchar,
+  "duration_ms" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  foreign key("mcp_connection_id") references "mcp_connections"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE INDEX "mcp_tool_calls_tenant_id_created_at_index" on "mcp_tool_calls"(
+  "tenant_id",
+  "created_at"
+);
+CREATE INDEX "mcp_tool_calls_mcp_connection_id_created_at_index" on "mcp_tool_calls"(
+  "mcp_connection_id",
+  "created_at"
+);
+
 CREATE TABLE "rti_container_types"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -86430,6 +86490,7 @@ INSERT INTO migrations VALUES(636,'2028_11_15_000100_create_collaboration_worksp
 INSERT INTO migrations VALUES(637,'2028_11_20_000100_create_dock_scheduling_mod237_tables',1);
 INSERT INTO migrations VALUES(638,'2028_11_20_000100_create_goods_receiving_mod047_tables',1);
 INSERT INTO migrations VALUES(639,'2028_12_01_000100_create_returnable_transport_items_mod234_tables',1);
+INSERT INTO migrations VALUES(640,'2028_01_26_000100_create_mcp_server_tables',1);
 CREATE TABLE "inventory_optimization_policies" ("id" varchar not null, "tenant_id" varchar, "warehouse_id" varchar, "abc_criterion" varchar not null default 'revenue', "abc_a_pct" numeric not null default '80', "abc_b_pct" numeric not null default '15', "abc_c_pct" numeric not null default '5', "lookback_months" integer not null default '12', "xyz_x_max_cv" numeric not null default '0.5', "xyz_y_max_cv" numeric not null default '1', "intermittent_zero_ratio" numeric not null default '0.6', "croston_alpha" numeric not null default '0.2', "service_levels" text not null, "excess_stock_days" integer not null default '60', "ordering_cost" numeric not null default '50', "holding_cost_rate_pct" numeric not null default '20', "review_period_days" integer not null default '30', "default_lead_time_days" integer not null default '14', "is_active" tinyint(1) not null default '1', "created_by" varchar, "updated_by" varchar, "deleted_by" varchar, "created_at" datetime, "updated_at" datetime, "deleted_at" datetime, foreign key("tenant_id") references "tenants"("id") on delete cascade, foreign key("warehouse_id") references "warehouses"("id") on delete cascade, primary key ("id"));
 CREATE INDEX "iop_active_ix" on "inventory_optimization_policies" ("tenant_id", "is_active");
 CREATE UNIQUE INDEX "iop_scope_uq" on "inventory_optimization_policies" ("tenant_id", "warehouse_id");

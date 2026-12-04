@@ -149,6 +149,7 @@
             "Modules\\PoolWellness\\": "modules/93_PoolWellness/src/",
             "Modules\\NotaryVertical\\": "modules/93_NotaryVertical/src/",
             "Modules\\NutritionPractice\\": "modules/94_NutritionPractice/src/",
+            "Modules\\McpServer\\": "modules/117_McpServer/src/",
             "Modules\\GoodsReceiving\\": "modules/268_GoodsReceiving/src/",
             "Modules\\AiGovernance\\":"modules/112_AiGovernance/src/",
             "Modules\\PrintDesigner\\": "modules/111_PrintDesigner/src/",

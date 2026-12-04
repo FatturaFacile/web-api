@@ -18,6 +18,8 @@ return [
     'template' => [
         'not_found' => 'Aucun modèle actif pour ce code et ce canal.',
         'missing_variables' => 'Variables manquantes : :variables.',
+        'unknown_document_type' => 'Choisissez facture ou devis comme type de document.',
+        'stray_braces' => 'Les variables s’écrivent {{ nom }}, avec un nom en minuscules ; aucune autre accolade n’est admise.',
     ],
     'webhook' => [
         'unknown_channel' => 'Aucun canal e-mail entrant trouvé.',

@@ -18,6 +18,8 @@ return [
     'template' => [
         'not_found' => 'Keine aktive Vorlage für diesen Code und Kanal.',
         'missing_variables' => 'Fehlende Variablen: :variables.',
+        'unknown_document_type' => 'Wählen Sie Rechnung oder Offerte als Dokumenttyp.',
+        'stray_braces' => 'Platzhalter werden {{ name }} geschrieben, mit kleingeschriebenem Namen; andere geschweifte Klammern sind nicht erlaubt.',
     ],
     'webhook' => [
         'unknown_channel' => 'Kein eingehender E-Mail-Kanal gefunden.',
