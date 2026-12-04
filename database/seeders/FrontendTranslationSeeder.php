@@ -135,6 +135,7 @@ use Database\Seeders\Translations\TreasuryIsoReconciliationFrontendTranslations;
 use Database\Seeders\Translations\VanSellingFieldSalesFrontendTranslations;
 use Database\Seeders\Translations\WavePickingUiFrontendTranslations;
 use Database\Seeders\Translations\WithholdingRecipientsFrontendTranslations;
+use Database\Seeders\Translations\McpServerFrontendTranslations;
 use Database\Seeders\Translations\WmsEnterpriseUiFrontendTranslations;
 use Database\Seeders\Translations\WorkflowApprovalFrontendTranslations;
 use Illuminate\Database\Seeder;
@@ -236,6 +237,7 @@ class FrontendTranslationSeeder extends Seeder
             + AcademyFrontendTranslations::all($locale)
             + AgentCommissionsFrontendTranslations::all($locale)
             + WithholdingRecipientsFrontendTranslations::all($locale)
+            + McpServerFrontendTranslations::all($locale)
             + AdventureParksFrontendTranslations::all($locale)
             + DairyCheeseFrontendTranslations::all($locale)
             + BeekeepingFrontendTranslations::all($locale)

@@ -64188,6 +64188,66 @@ CREATE INDEX "nutbd_ts_idx" on "nutrition_billing_documents"(
   "transmission_status"
 );
 
+CREATE TABLE "mcp_connections"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "name" varchar not null,
+  "client_type" varchar not null default 'custom',
+  "token_prefix" varchar not null,
+  "token_hash" varchar not null,
+  "scopes" text not null,
+  "allowed_tools" text not null,
+  "client_info" text,
+  "protocol_version" varchar,
+  "expires_at" datetime,
+  "last_connected_at" datetime,
+  "revoked_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE INDEX "mcp_connections_tenant_id_revoked_at_index" on "mcp_connections"(
+  "tenant_id",
+  "revoked_at"
+);
+CREATE UNIQUE INDEX "mcp_connections_token_hash_unique" on "mcp_connections"(
+  "token_hash"
+);
+CREATE TABLE "mcp_tool_calls"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "mcp_connection_id" varchar not null,
+  "rpc_method" varchar not null,
+  "tool_name" varchar,
+  "arguments" text,
+  "status" varchar not null,
+  "error_code" integer,
+  "error_message" varchar,
+  "duration_ms" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  foreign key("mcp_connection_id") references "mcp_connections"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE INDEX "mcp_tool_calls_tenant_id_created_at_index" on "mcp_tool_calls"(
+  "tenant_id",
+  "created_at"
+);
+CREATE INDEX "mcp_tool_calls_mcp_connection_id_created_at_index" on "mcp_tool_calls"(
+  "mcp_connection_id",
+  "created_at"
+);
+
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -64708,3 +64768,4 @@ INSERT INTO migrations VALUES(517,'2028_01_21_000100_create_wms_wave_picking_mod
 INSERT INTO migrations VALUES(518,'2028_01_21_000100_enhance_lot_serial_traceability_mod053_tables',2);
 INSERT INTO migrations VALUES(519,'2028_01_25_000100_create_wms_enterprise_load_units_and_dispatch_tables',3);
 INSERT INTO migrations VALUES(520,'2028_01_22_000100_create_nutrition_practice_mod270_tables',3);
+INSERT INTO migrations VALUES(521,'2028_01_26_000100_create_mcp_server_tables',4);

@@ -331,6 +331,8 @@ return [
             'grants' => ['write' => ['forecasting.apply_wms', 'forecasting.*']],
         ],
         'integrations' => ['read' => $managers, 'write' => $managers],
+        // MCP server (AI clients such as Claude Desktop, Claude Code, Cursor): connections, tokens and the tool-call audit log are for owners and admins.
+        'mcp_server' => ['read' => $managers, 'write' => $managers],
         'payment_links' => ['read' => $financeReaders, 'write' => ['owner', 'admin', 'accountant', 'sales']],
         // Personal data of members, minors included: closed to ordinary members. The accountant writes fees and payments
         // only, which the module checks by capability. Instructors, guardians and members use the member area.
