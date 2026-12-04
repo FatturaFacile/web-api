@@ -4,6 +4,18 @@ declare(strict_types=1);
 
 return [
     'ui' => [
+        'van_stock_title' => 'Stock à bord',
+        'van_stock_empty' => 'Aucune marchandise à bord de ce véhicule.',
+        'van_stock_sku' => 'Code',
+        'van_stock_description' => 'Description',
+        'van_stock_lot' => 'Lot',
+        'van_stock_expiry' => 'Péremption',
+        'van_stock_unit' => 'U.M.',
+        'van_stock_qty' => 'Qté à bord',
+        'van_stock_value' => 'Valeur',
+        'van_stock_total' => 'Total à bord',
+        'van_stock_expiring' => 'Bientôt périmé (30 j)',
+        'van_stock_empties' => 'Vides à bord',
         'page_title' => 'Vente Ambulante (Van Selling) & Prise de Commandes Terrain Offline',
         'page_subtitle' => 'Dépôt mobile par plaque d\'immatriculation, BL Global de Chargement (DPR 472/1996), souches dédiées, GS1-128, impression Bluetooth ESC/POS & ZPL et Clôture Journalière',
         'tab_vans' => 'Camions & Souches',

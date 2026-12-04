@@ -4,6 +4,18 @@ declare(strict_types=1);
 
 return [
     'ui' => [
+        'van_stock_title' => 'Bordbestand',
+        'van_stock_empty' => 'Keine Ware an Bord dieses Fahrzeugs.',
+        'van_stock_sku' => 'Artikelnr.',
+        'van_stock_description' => 'Beschreibung',
+        'van_stock_lot' => 'Charge',
+        'van_stock_expiry' => 'Verfall',
+        'van_stock_unit' => 'ME',
+        'van_stock_qty' => 'Menge an Bord',
+        'van_stock_value' => 'Wert',
+        'van_stock_total' => 'Gesamt an Bord',
+        'van_stock_expiring' => 'Verfällt bald (30 Tage)',
+        'van_stock_empties' => 'Leergut an Bord',
         'page_title' => 'Fahrender Verkauf (Van Selling) & Offline-Aussendienst',
         'page_subtitle' => 'Mobiles Fahrzeuglager nach Kennzeichen, Globaler Ladelieferschein (DPR 472/1996), eigene Nummernkreise, GS1-128, Bluetooth ESC/POS & ZPL Druck und Tagesabschluss',
         'tab_vans' => 'Fahrzeuge & Nummernkreise',
