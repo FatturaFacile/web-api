@@ -34,8 +34,7 @@ final readonly class ConvertWorkOrderToInvoiceHandler
         private WorkOrderInvoiceGateway $invoicing,
         private CompanyContext $company,
         private Clock $clock,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{preview: bool, already_invoiced: bool, order: WorkOrder, invoice: array{id: string, number: string|null}|null, currency: string, jurisdiction: string, lines: list<array<string, mixed>>, totals: array{net: string, vat: string, gross: string}}

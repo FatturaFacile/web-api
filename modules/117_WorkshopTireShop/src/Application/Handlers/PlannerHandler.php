@@ -19,9 +19,7 @@ use Modules\WorkshopTireShop\Models\WorkOrder;
  */
 final readonly class PlannerHandler
 {
-    public function __construct(private WorkshopBayGateway $bays, private CompanyContext $company, private TireReadinessService $readiness)
-    {
-    }
+    public function __construct(private WorkshopBayGateway $bays, private CompanyContext $company, private TireReadinessService $readiness) {}
 
     /**
      * @return array{from: string, to: string, bays: list<array<string, mixed>>, unscheduled: list<array<string, mixed>>}
@@ -42,14 +40,14 @@ final readonly class PlannerHandler
 
         foreach ($this->bays->bays() as $bay) {
             $profile = $profiles->get($bay['id']);
-            $type = $profile?->bay_type ?? BayType::MECHANIC;
+            $type = $profile->bay_type ?? BayType::MECHANIC;
 
             if ($query->bayType !== null && $type->value !== $query->bayType) {
                 continue;
             }
 
             $bays[] = $bay + [
-                'bay_type' => $type->value, 'capacity' => (int) ($profile?->capacity ?? 1), 'color' => $profile?->color, 'sort_order' => (int) ($profile?->sort_order ?? 0),
+                'bay_type' => $type->value, 'capacity' => (int) ($profile->capacity ?? 1), 'color' => $profile?->color, 'sort_order' => (int) ($profile->sort_order ?? 0),
                 'bookings' => ($orders->get($bay['id']) ?? collect())->map(fn (WorkOrder $order): array => $this->booking($order))->values()->all(),
             ];
         }
@@ -71,7 +69,7 @@ final readonly class PlannerHandler
         return [
             'id' => (string) $order->id, 'order_number' => $order->order_number, 'status' => $order->status->value, 'service_kind' => $order->service_kind->value,
             'scheduled_start' => $order->scheduled_start?->toIso8601String(), 'scheduled_end' => $order->scheduled_end?->toIso8601String(),
-            'license_plate' => (string) $order->vehicle?->license_plate, 'vehicle_label' => trim(($order->vehicle?->make ?? '').' '.($order->vehicle?->model ?? '')),
+            'license_plate' => (string) $order->vehicle?->license_plate, 'vehicle_label' => trim(($order->vehicle->make ?? '').' '.($order->vehicle->model ?? '')),
             'customer_name' => $this->company->customerName($order->customer), 'courtesy_car_vehicle_id' => $order->courtesy_car_vehicle_id,
             'tire_readiness' => $order->service_kind === BayType::TIRE_CHANGE ? $this->readiness->describe($this->readiness->depositFor($order)) : null,
         ];

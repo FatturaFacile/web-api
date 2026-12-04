@@ -17,6 +17,5 @@ final readonly class TriggerSeasonalTireAndInspectionCampaignCommand
         public bool $dryRun = false,
         public ?CarbonImmutable $today = null,
         public ?string $userId = null,
-    ) {
-    }
+    ) {}
 }

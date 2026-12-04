@@ -15,9 +15,7 @@ use Modules\WorkshopTireShop\Models\BayProfile;
  */
 final readonly class BayService
 {
-    public function __construct(private WorkshopBayGateway $bays)
-    {
-    }
+    public function __construct(private WorkshopBayGateway $bays) {}
 
     /**
      * @return list<array{id: string, code: string, name: string, is_active: bool, bay_type: string, capacity: int, color: string|null, sort_order: int}>
@@ -90,8 +88,8 @@ final readonly class BayService
     private function row(array $bay, ?BayProfile $profile): array
     {
         return $bay + [
-            'bay_type' => ($profile?->bay_type ?? BayType::MECHANIC)->value, 'capacity' => (int) ($profile?->capacity ?? 1),
-            'color' => $profile?->color, 'sort_order' => (int) ($profile?->sort_order ?? 0),
+            'bay_type' => ($profile->bay_type ?? BayType::MECHANIC)->value, 'capacity' => (int) ($profile->capacity ?? 1),
+            'color' => $profile?->color, 'sort_order' => (int) ($profile->sort_order ?? 0),
         ];
     }
 }

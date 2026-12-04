@@ -19,8 +19,7 @@ final readonly class ConnectorRegistry
         private TecDocConnector $tecdoc,
         private EurotaxConnector $eurotax,
         private DatConnector $dat,
-    ) {
-    }
+    ) {}
 
     /**
      * @return list<VehicleRegistryConnector>

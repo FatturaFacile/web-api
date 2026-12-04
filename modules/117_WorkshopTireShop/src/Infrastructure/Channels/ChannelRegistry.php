@@ -17,9 +17,7 @@ final class ChannelRegistry
     /** @var array<string, CampaignChannelAdapter> */
     private array $custom = [];
 
-    public function __construct(private readonly MessageDispatcher $dispatcher)
-    {
-    }
+    public function __construct(private readonly MessageDispatcher $dispatcher) {}
 
     public function extend(CampaignChannelAdapter $adapter): void
     {

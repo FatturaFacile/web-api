@@ -17,9 +17,7 @@ use Modules\WorkshopTireShop\Domain\ValueObjects\CampaignMessage;
  */
 final readonly class CommunicationChannelAdapter implements CampaignChannelAdapter
 {
-    public function __construct(private MessageDispatcher $dispatcher, private CampaignChannel $channel)
-    {
-    }
+    public function __construct(private MessageDispatcher $dispatcher, private CampaignChannel $channel) {}
 
     public function channel(): CampaignChannel
     {

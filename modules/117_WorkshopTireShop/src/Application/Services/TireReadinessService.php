@@ -17,9 +17,7 @@ use Modules\WorkshopTireShop\Models\WorkOrder;
  */
 final readonly class TireReadinessService
 {
-    public function __construct(private RequestTirePickingHandler $picking)
-    {
-    }
+    public function __construct(private RequestTirePickingHandler $picking) {}
 
     /**
      * The set of the work order: the linked one, otherwise the latest set of the vehicle that is still in the warehouse.

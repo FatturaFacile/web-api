@@ -11,7 +11,5 @@ use Carbon\CarbonImmutable;
  */
 final readonly class PlannerQuery
 {
-    public function __construct(public CarbonImmutable $from, public CarbonImmutable $to, public ?string $bayType = null)
-    {
-    }
+    public function __construct(public CarbonImmutable $from, public CarbonImmutable $to, public ?string $bayType = null) {}
 }

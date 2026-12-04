@@ -19,9 +19,7 @@ use Modules\WorkshopTireShop\Models\TireDeposit;
  */
 final class TireDepositService
 {
-    public function __construct(private readonly Clock $clock)
-    {
-    }
+    public function __construct(private readonly Clock $clock) {}
 
     /**
      * @param  array<string, mixed>  $filters  q (plate, deposit code, brand, size), status, season_type, vehicle_id, customer_id, active (1 = in the warehouse)

@@ -28,8 +28,7 @@ final readonly class VehicleSpec
         public array $approvedTireSizes,
         public string $source,
         public bool $isMock = false,
-    ) {
-    }
+    ) {}
 
     /**
      * @param  list<string>  $sizes

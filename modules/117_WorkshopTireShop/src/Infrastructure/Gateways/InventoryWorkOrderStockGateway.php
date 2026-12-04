@@ -18,9 +18,7 @@ use Modules\WorkshopTireShop\Models\WorkOrder;
  */
 final readonly class InventoryWorkOrderStockGateway implements WorkOrderStockGateway
 {
-    public function __construct(private WorkshopStockGateway $reservations, private StockService $stock)
-    {
-    }
+    public function __construct(private WorkshopStockGateway $reservations, private StockService $stock) {}
 
     public function isTracked(string $productId): bool
     {

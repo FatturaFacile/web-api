@@ -17,6 +17,5 @@ final readonly class BookingSlotsQuery
         public ?int $durationMinutes = null,
         public ?string $vehicleId = null,
         public ?string $plate = null,
-    ) {
-    }
+    ) {}
 }

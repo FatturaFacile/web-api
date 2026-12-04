@@ -12,14 +12,12 @@ use Modules\WorkshopTireShop\Domain\Contracts\WorkOrderInvoiceGateway;
  */
 final readonly class InvoicingEngineGateway implements WorkOrderInvoiceGateway
 {
-    public function __construct(private InvoicingServiceInterface $invoicing)
-    {
-    }
+    public function __construct(private InvoicingServiceInterface $invoicing) {}
 
     public function createInvoice(array $header, array $items): array
     {
         $invoice = $this->invoicing->createInvoice($header + ['skip_environmental_lines' => true], $items);
 
-        return ['id' => (string) $invoice->id, 'number' => $invoice->invoice_number !== null ? (string) $invoice->invoice_number : null];
+        return ['id' => (string) $invoice->id, 'number' => $invoice->invoice_number];
     }
 }

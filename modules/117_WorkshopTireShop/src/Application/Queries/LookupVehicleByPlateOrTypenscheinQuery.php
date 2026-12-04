@@ -12,7 +12,5 @@ final readonly class LookupVehicleByPlateOrTypenscheinQuery
     /**
      * @param  string|null  $type  plate, vin or type_approval; detected from the value when null
      */
-    public function __construct(public string $query, public ?string $type = null, public bool $refresh = false)
-    {
-    }
+    public function __construct(public string $query, public ?string $type = null, public bool $refresh = false) {}
 }

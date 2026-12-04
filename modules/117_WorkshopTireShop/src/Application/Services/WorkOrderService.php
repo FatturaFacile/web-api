@@ -30,8 +30,7 @@ final class WorkOrderService
         private readonly WorkOrderStockGateway $stock,
         private readonly CompanyContext $company,
         private readonly TireReadinessService $readiness,
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<string, mixed>  $filters  q (order number, plate), status, vehicle_id, customer_id, bay_id, from, to (scheduled window)

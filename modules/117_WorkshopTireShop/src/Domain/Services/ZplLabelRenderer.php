@@ -16,9 +16,7 @@ use Modules\WorkshopTireShop\Domain\ValueObjects\LabelData;
  */
 final readonly class ZplLabelRenderer
 {
-    public function __construct(private int $widthMm = 100, private int $heightMm = 50, private int $dotsPerMm = 8)
-    {
-    }
+    public function __construct(private int $widthMm = 100, private int $heightMm = 50, private int $dotsPerMm = 8) {}
 
     /**
      * The four labels in the order FL, FR, RL, RR.

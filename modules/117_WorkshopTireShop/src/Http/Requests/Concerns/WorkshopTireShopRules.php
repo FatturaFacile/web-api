@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\WorkshopTireShop\Http\Requests\Concerns;
 
 use App\Services\Tenancy\TenantContext;
-use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 
 /**
  * Validation helpers of the workshop and tire shop requests: a referenced record must belong to the active company (a record of another company is

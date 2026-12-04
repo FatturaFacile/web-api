@@ -29,8 +29,7 @@ final readonly class CheckInTireSetToHotelCommand
         public ?string $customerId,
         public ?string $userId,
         public string $locale,
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data  validated request

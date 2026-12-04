@@ -27,8 +27,7 @@ final readonly class LookupVehicleByPlateOrTypenscheinHandler
         private RegulatoryStrategyResolver $resolver,
         private CompanyContext $company,
         private Clock $clock,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{found: bool, key: array{type: string, value: string}, from_cache: bool, source: string|null, vehicle: array<string, mixed>|null, existing_vehicle_id: string|null, type_approval: array<string, mixed>|null}

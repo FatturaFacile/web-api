@@ -9,7 +9,5 @@ namespace Modules\WorkshopTireShop\Application\Commands;
  */
 final readonly class CheckOutTireSetFromHotelCommand
 {
-    public function __construct(public string $depositId, public ?string $notes = null, public ?string $userId = null)
-    {
-    }
+    public function __construct(public string $depositId, public ?string $notes = null, public ?string $userId = null) {}
 }

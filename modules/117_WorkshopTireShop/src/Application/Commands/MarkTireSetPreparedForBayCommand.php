@@ -9,7 +9,5 @@ namespace Modules\WorkshopTireShop\Application\Commands;
  */
 final readonly class MarkTireSetPreparedForBayCommand
 {
-    public function __construct(public string $depositId, public ?string $userId = null)
-    {
-    }
+    public function __construct(public string $depositId, public ?string $userId = null) {}
 }

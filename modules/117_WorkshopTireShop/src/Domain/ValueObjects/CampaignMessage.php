@@ -16,6 +16,5 @@ final readonly class CampaignMessage
         public string $locale,
         public string $documentId,
         public string $tenantId,
-    ) {
-    }
+    ) {}
 }

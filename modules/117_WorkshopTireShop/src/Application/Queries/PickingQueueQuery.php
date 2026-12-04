@@ -9,7 +9,5 @@ namespace Modules\WorkshopTireShop\Application\Queries;
  */
 final readonly class PickingQueueQuery
 {
-    public function __construct(public ?string $status = null)
-    {
-    }
+    public function __construct(public ?string $status = null) {}
 }

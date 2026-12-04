@@ -14,9 +14,7 @@ use Illuminate\Support\Str;
  */
 final readonly class SequenceGenerator
 {
-    public function __construct(private TenantContext $tenant)
-    {
-    }
+    public function __construct(private TenantContext $tenant) {}
 
     /**
      * The next number of the sequence. Must be called inside the transaction that uses the number.

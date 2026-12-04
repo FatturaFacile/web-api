@@ -68,7 +68,7 @@ final class WorkshopTireShopDemoSeeder extends Seeder
 
         $checkIn = app(CheckInTireSetToHotelHandler::class);
         $checkIn->handle(new CheckInTireSetToHotelCommand((string) $golf->id, 'winter', '205/55 R16 91H', 'Continental', 'WinterContact TS 870', '2223', ['fl' => 6.5, 'fr' => 6.4, 'rl' => 5.8, 'rr' => 3.9], true, 'alloy', 'Light curb marks on the rear left rim.', null, null, null, null, null, 'it'));
-        $checkIn->handle(new CheckInTireSetToHotelCommand((string) $panda->id, 'summer', '175/65 R14 82T', 'Michelin', 'Energy Saver', '1021', ['fl' => 3.2, 'fr' => 3.1, 'rl' => 1.5, 'rr' => 1.6], false, 'none', null, null, null, null, null, 'it'));
+        $checkIn->handle(new CheckInTireSetToHotelCommand((string) $panda->id, 'summer', '175/65 R14 82T', 'Michelin', 'Energy Saver', '1021', ['fl' => 3.2, 'fr' => 3.1, 'rl' => 1.5, 'rr' => 1.6], false, 'none', null, null, null, null, null, null, 'it'));
 
         $bay = BayProfile::query()->where('bay_type', 'tire_change')->first();
         app(CreateOrUpdateWorkshopWorkOrderHandler::class)->handle(new CreateOrUpdateWorkshopWorkOrderCommand(null, [

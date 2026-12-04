@@ -16,6 +16,5 @@ final readonly class ConvertWorkOrderToInvoiceCommand
         public ?string $invoiceDate = null,
         public ?string $userId = null,
         public ?string $locale = null,
-    ) {
-    }
+    ) {}
 }

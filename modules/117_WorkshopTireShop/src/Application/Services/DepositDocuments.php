@@ -16,9 +16,7 @@ use Modules\WorkshopTireShop\Models\TireDeposit;
  */
 final class DepositDocuments
 {
-    public function __construct(private readonly CompanyContext $company)
-    {
-    }
+    public function __construct(private readonly CompanyContext $company) {}
 
     /**
      * @param  list<array<string, mixed>>  $stored  warnings of the deposit (code, severity, position_code, depth_mm, threshold_mm)

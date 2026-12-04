@@ -21,13 +21,13 @@ final class CampaignSettingsService
 
         return [
             'enabled' => (bool) ($row->enabled ?? false),
-            'inspection_windows' => $this->windows($row?->inspection_windows_json ?? $defaults['inspection_windows']),
-            'season_windows' => $this->windows($row?->season_windows_json ?? $defaults['season_windows']),
+            'inspection_windows' => $this->windows($row->inspection_windows_json ?? $defaults['inspection_windows']),
+            'season_windows' => $this->windows($row->season_windows_json ?? $defaults['season_windows']),
             'season_switch' => [
                 'summer_from' => (string) ($row?->season_switch_json['summer_from'] ?? $defaults['season_switch']['summer_from']),
                 'winter_from' => (string) ($row?->season_switch_json['winter_from'] ?? $defaults['season_switch']['winter_from']),
             ],
-            'channels' => array_values(array_map('strval', $row?->channels_json ?? $defaults['channels'])),
+            'channels' => array_values(array_map('strval', $row->channels_json ?? $defaults['channels'])),
             'template_codes' => [
                 'inspection' => (string) ($row?->template_codes_json['inspection'] ?? 'default'),
                 'season' => (string) ($row?->template_codes_json['season'] ?? 'default'),

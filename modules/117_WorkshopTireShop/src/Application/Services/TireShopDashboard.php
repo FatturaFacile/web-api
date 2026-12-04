@@ -17,9 +17,7 @@ use Modules\WorkshopTireShop\Models\WorkOrder;
  */
 final readonly class TireShopDashboard
 {
-    public function __construct(private Clock $clock)
-    {
-    }
+    public function __construct(private Clock $clock) {}
 
     /**
      * @return array<string, mixed>

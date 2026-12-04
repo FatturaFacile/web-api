@@ -28,8 +28,7 @@ abstract class AbstractRegulatoryStrategy implements VehicleRegulatoryStrategy
         protected readonly RegulatoryTariffRepository $tariffs,
         protected readonly array $inspection,
         protected readonly array $vatRates,
-    ) {
-    }
+    ) {}
 
     public function inspectionDue(VehicleFacts $facts): ?CarbonImmutable
     {

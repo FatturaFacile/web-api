@@ -17,9 +17,7 @@ use Modules\WorkshopTireShop\Models\TireDeposit;
  */
 final readonly class WarehouseMapHandler
 {
-    public function __construct(private TireBinGateway $bins, private CompanyContext $company)
-    {
-    }
+    public function __construct(private TireBinGateway $bins, private CompanyContext $company) {}
 
     /**
      * @return array{zones: list<array<string, mixed>>, totals: array<string, int|float>, unassigned_deposits: list<array<string, mixed>>, matched_deposit_ids: list<string>}

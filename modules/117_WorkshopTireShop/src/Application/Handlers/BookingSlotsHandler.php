@@ -26,8 +26,7 @@ final readonly class BookingSlotsHandler
         private WorkOrderScheduling $scheduling,
         private TireReadinessService $readiness,
         private Clock $clock,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{date: string, bay_type: string, duration_minutes: int, slots: list<array<string, mixed>>, tire_readiness: array<string, mixed>|null}
@@ -47,7 +46,7 @@ final readonly class BookingSlotsHandler
         foreach ($this->bays->bays() as $bay) {
             $profile = BayProfile::query()->where('bay_id', $bay['id'])->first();
 
-            if ($bay['is_active'] && ($profile?->bay_type ?? BayType::MECHANIC) === $type) {
+            if ($bay['is_active'] && ($profile->bay_type ?? BayType::MECHANIC) === $type) {
                 $candidates[] = $bay;
             }
         }
@@ -65,7 +64,7 @@ final readonly class BookingSlotsHandler
             foreach ($candidates as $bay) {
                 $profile = BayProfile::query()->where('bay_id', $bay['id'])->first();
 
-                if ($this->scheduling->occupancy($bay['id'], $start, $end, null) < max(1, (int) ($profile?->capacity ?? 1))) {
+                if ($this->scheduling->occupancy($bay['id'], $start, $end, null) < max(1, (int) ($profile->capacity ?? 1))) {
                     $free[] = ['id' => $bay['id'], 'code' => $bay['code'], 'name' => $bay['name']];
                 }
             }

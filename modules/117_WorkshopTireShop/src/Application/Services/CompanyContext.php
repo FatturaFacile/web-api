@@ -19,9 +19,7 @@ final class CompanyContext
     /** @var array<string, string> country by company id (a process can serve several companies) */
     private array $countries = [];
 
-    public function __construct(private readonly TenantContext $tenant)
-    {
-    }
+    public function __construct(private readonly TenantContext $tenant) {}
 
     public function tenantId(): string
     {
@@ -49,7 +47,7 @@ final class CompanyContext
      */
     public function countryOf(?Contact $customer): string
     {
-        $country = strtoupper((string) ($customer?->country ?? ''));
+        $country = strtoupper((string) ($customer->country ?? ''));
 
         return in_array($country, CountryCode::values(), true) ? $country : $this->country();
     }

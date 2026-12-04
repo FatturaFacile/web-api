@@ -21,9 +21,7 @@ final readonly class InspectionSchedule
     /**
      * @param  list<int>  $thenYears
      */
-    public function __construct(private int $firstYears, private array $thenYears)
-    {
-    }
+    public function __construct(private int $firstYears, private array $thenYears) {}
 
     /**
      * The first date of the chain that is not before the reference date.

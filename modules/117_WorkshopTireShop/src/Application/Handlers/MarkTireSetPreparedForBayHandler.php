@@ -15,9 +15,7 @@ use Modules\WorkshopTireShop\Models\TireDeposit;
  */
 final readonly class MarkTireSetPreparedForBayHandler
 {
-    public function __construct(private TireDepositService $deposits)
-    {
-    }
+    public function __construct(private TireDepositService $deposits) {}
 
     public function handle(MarkTireSetPreparedForBayCommand $command): TireDeposit
     {

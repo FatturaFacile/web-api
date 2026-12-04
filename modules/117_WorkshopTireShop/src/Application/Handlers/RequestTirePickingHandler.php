@@ -17,9 +17,7 @@ use Modules\WorkshopTireShop\Models\WorkOrder;
  */
 final readonly class RequestTirePickingHandler
 {
-    public function __construct(private TireDepositService $deposits)
-    {
-    }
+    public function __construct(private TireDepositService $deposits) {}
 
     public function handle(RequestTirePickingCommand $command): TireDeposit
     {

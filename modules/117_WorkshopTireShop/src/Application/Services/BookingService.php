@@ -25,8 +25,7 @@ final readonly class BookingService
         private CreateOrUpdateWorkshopWorkOrderHandler $handler,
         private WorkOrderScheduling $scheduling,
         private BookingLinkSigner $signer,
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<string, mixed>  $data  vehicle_id or plate, bay_type, start, duration_minutes, bay_id, notes, courtesy_car_vehicle_id, link_token
@@ -43,7 +42,7 @@ final readonly class BookingService
         if (isset($data['bay_id'])) {
             $profile = BayProfile::query()->where('bay_id', (string) $data['bay_id'])->first();
 
-            if (($profile?->bay_type ?? BayType::MECHANIC) !== $type) {
+            if (($profile->bay_type ?? BayType::MECHANIC) !== $type) {
                 throw WorkshopTireShopException::because('bay_type_mismatch');
             }
 

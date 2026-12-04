@@ -22,9 +22,7 @@ final readonly class ProvisioningService
         'TIRE' => [BayType::TIRE_CHANGE, '#059669', 2],
     ];
 
-    public function __construct(private WorkshopBayGateway $bays, private TireBinGateway $bins, private CompanyContext $company)
-    {
-    }
+    public function __construct(private WorkshopBayGateway $bays, private TireBinGateway $bins, private CompanyContext $company) {}
 
     /**
      * @return array{bays_created: int, bins_created: int}

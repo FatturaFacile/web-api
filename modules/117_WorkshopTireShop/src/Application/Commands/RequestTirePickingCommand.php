@@ -16,6 +16,5 @@ final readonly class RequestTirePickingCommand
         public ?string $workOrderId = null,
         public ?CarbonImmutable $dueAt = null,
         public ?string $userId = null,
-    ) {
-    }
+    ) {}
 }

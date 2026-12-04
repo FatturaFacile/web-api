@@ -13,7 +13,5 @@ final readonly class CreateOrUpdateWorkshopWorkOrderCommand
     /**
      * @param  array<string, mixed>  $data  validated request
      */
-    public function __construct(public ?string $workOrderId, public array $data, public ?string $userId = null)
-    {
-    }
+    public function __construct(public ?string $workOrderId, public array $data, public ?string $userId = null) {}
 }

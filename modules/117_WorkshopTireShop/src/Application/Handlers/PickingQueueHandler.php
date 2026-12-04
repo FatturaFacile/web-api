@@ -18,9 +18,7 @@ use Modules\WorkshopTireShop\Models\WorkOrder;
  */
 final readonly class PickingQueueHandler
 {
-    public function __construct(private WorkshopBayGateway $bays, private CompanyContext $company, private Clock $clock)
-    {
-    }
+    public function __construct(private WorkshopBayGateway $bays, private CompanyContext $company, private Clock $clock) {}
 
     /**
      * @return list<array<string, mixed>>
@@ -47,7 +45,7 @@ final readonly class PickingQueueHandler
                 ->orderBy('scheduled_start')
                 ->first();
 
-            $appointment = $order?->scheduled_start ?? $deposit->picking_due_at;
+            $appointment = $order->scheduled_start ?? $deposit->picking_due_at;
 
             $rows[] = [
                 'deposit_id' => (string) $deposit->id, 'deposit_code' => $deposit->deposit_code, 'status' => $deposit->status->value, 'season_type' => $deposit->season_type->value,

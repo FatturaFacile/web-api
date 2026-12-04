@@ -16,9 +16,7 @@ use Modules\WorkshopTireShop\Domain\ValueObjects\TreadAlert;
  */
 final readonly class TreadDepthEvaluator
 {
-    public function __construct(private float $legalMinimumMm = 1.6, private float $winterRecommendedMm = 4.0)
-    {
-    }
+    public function __construct(private float $legalMinimumMm = 1.6, private float $winterRecommendedMm = 4.0) {}
 
     /**
      * @param  array<string, float|int|string|null>  $depthsByPosition  keyed by the wheel position value (fl, fr, rl, rr)

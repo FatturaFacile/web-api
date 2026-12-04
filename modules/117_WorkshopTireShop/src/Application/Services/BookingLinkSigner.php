@@ -14,9 +14,7 @@ use Modules\WorkshopTireShop\Domain\ValueObjects\LookupKey;
  */
 final readonly class BookingLinkSigner
 {
-    public function __construct(private CompanyContext $company, private Clock $clock)
-    {
-    }
+    public function __construct(private CompanyContext $company, private Clock $clock) {}
 
     public function link(string $plate, ?string $baseUrl = null): string
     {

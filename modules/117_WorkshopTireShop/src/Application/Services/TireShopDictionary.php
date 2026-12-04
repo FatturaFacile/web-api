@@ -19,9 +19,7 @@ final class TireShopDictionary
     /** @var array<string, array<string, string>> texts loaded in this request, by company and language */
     private array $loaded = [];
 
-    public function __construct(private readonly TenantContext $tenantContext)
-    {
-    }
+    public function __construct(private readonly TenantContext $tenantContext) {}
 
     /**
      * Supported language of a locale tag ("de-CH" becomes "de"); English when unknown.

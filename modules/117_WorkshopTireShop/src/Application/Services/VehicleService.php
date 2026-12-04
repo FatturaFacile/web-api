@@ -33,8 +33,7 @@ final class VehicleService
         private readonly RegulatoryStrategyResolver $resolver,
         private readonly CompanyContext $company,
         private readonly Clock $clock,
-    ) {
-    }
+    ) {}
 
     /**
      * @param  array<string, mixed>  $filters  q, customer_id, country_code, vehicle_class, inspection_due_before, inspection_due_within_days
@@ -204,13 +203,13 @@ final class VehicleService
         $vehicle->next_inspection_rule = $strategy->inspectionRuleCode($vehicle->vehicle_class);
 
         if ($explicitDate !== null && $explicitDate !== '') {
-            $vehicle->next_inspection_due_date = CarbonImmutable::parse((string) $explicitDate)->toDateString();
+            $vehicle->next_inspection_due_date = CarbonImmutable::parse((string) $explicitDate)->startOfDay();
 
             return;
         }
 
         $due = $strategy->inspectionDue($this->facts($vehicle));
-        $vehicle->next_inspection_due_date = $due?->toDateString();
+        $vehicle->next_inspection_due_date = $due;
     }
 
     /**
@@ -229,7 +228,7 @@ final class VehicleService
             $attributes['vin_number'] = $attributes['vin_number'] === '' ? null : LookupKey::normalize((string) $attributes['vin_number']);
         }
 
-        $plate = (string) ($attributes['license_plate'] ?? $existing?->license_plate ?? '');
+        $plate = (string) ($attributes['license_plate'] ?? $existing->license_plate ?? '');
         $attributes['country_code'] ??= $existing?->country_code->value ?? $this->plateCountry($plate);
         $attributes['vehicle_class'] ??= $existing?->vehicle_class->value ?? VehicleClass::PASSENGER->value;
 

@@ -19,9 +19,7 @@ use Modules\WorkshopTireShop\Models\WorkOrder;
  */
 final readonly class WorkOrderScheduling
 {
-    public function __construct(private WorkshopBayGateway $bays)
-    {
-    }
+    public function __construct(private WorkshopBayGateway $bays) {}
 
     /**
      * @throws WorkshopTireShopException bay_not_found, bay_inactive, bay_overlap
@@ -89,11 +87,11 @@ final readonly class WorkOrderScheduling
         foreach ($this->bays->bays() as $bay) {
             $profile = BayProfile::query()->where('bay_id', $bay['id'])->first();
 
-            if (! $bay['is_active'] || ($profile?->bay_type ?? BayType::MECHANIC) !== $type) {
+            if (! $bay['is_active'] || ($profile->bay_type ?? BayType::MECHANIC) !== $type) {
                 continue;
             }
 
-            if ($this->occupancy($bay['id'], $start, $end, null) < max(1, (int) ($profile?->capacity ?? 1))) {
+            if ($this->occupancy($bay['id'], $start, $end, null) < max(1, (int) ($profile->capacity ?? 1))) {
                 return $bay;
             }
         }
@@ -129,6 +127,6 @@ final readonly class WorkOrderScheduling
             $query->lockForUpdate();
         }
 
-        return max(1, (int) ($query->first()?->capacity ?? 1));
+        return max(1, (int) ($query->first()->capacity ?? 1));
     }
 }

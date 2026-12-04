@@ -79,7 +79,7 @@ final class MockVehicleCatalog
     private static function byPlate(LookupKey $key): ?VehicleSpec
     {
         if (isset(self::KNOWN_PLATES[$key->value])) {
-            return self::known($key->value, self::KNOWN_PLATES[$key->value], $key->country?->value ?? 'CH');
+            return self::known($key->value, self::KNOWN_PLATES[$key->value], $key->country->value ?? 'CH');
         }
 
         if ($key->country === null) {

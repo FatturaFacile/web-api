@@ -21,8 +21,7 @@ final readonly class BinSlot
         public bool $isLocked = false,
         public ?float $x = null,
         public ?float $y = null,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<string, mixed>

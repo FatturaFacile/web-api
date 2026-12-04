@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\WorkshopTireShop\Domain\Strategies;
 
+use LogicException;
 use Modules\WorkshopTireShop\Domain\Contracts\VehicleRegulatoryStrategy;
 use Modules\WorkshopTireShop\Domain\Enums\CountryCode;
 
@@ -36,7 +37,8 @@ final class RegulatoryStrategyResolver
             }
         }
 
-        return $this->byCountry[$this->defaultCountry->value] ?? reset($this->byCountry);
+        return $this->byCountry[$this->defaultCountry->value]
+            ?? ($this->byCountry === [] ? throw new LogicException('No regulatory strategy is registered.') : array_values($this->byCountry)[0]);
     }
 
     public function forInspection(?string $vehicleCountry, ?string $companyCountry = null): VehicleRegulatoryStrategy

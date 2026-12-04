@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\WorkshopTireShop\Infrastructure\Gateways;
 
 use App\Services\Inventory\StockService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Inventory\Models\Warehouse;
 use Modules\Inventory\Models\WarehouseBin;
@@ -25,9 +26,7 @@ final readonly class InventoryBinGateway implements TireBinGateway
     /** Bin types a tire set can be put away in. */
     private const array StorageBinTypes = ['storage', 'bulk', 'picking'];
 
-    public function __construct(private LocationTopologyService $topology, private StockService $stock)
-    {
-    }
+    public function __construct(private LocationTopologyService $topology, private StockService $stock) {}
 
     public function bins(): array
     {
@@ -104,9 +103,9 @@ final readonly class InventoryBinGateway implements TireBinGateway
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder<WarehouseBin>
+     * @return Builder<WarehouseBin>
      */
-    private function query(): \Illuminate\Database\Eloquent\Builder
+    private function query(): Builder
     {
         return WarehouseBin::query()->with('rack.aisle.zone')->whereIn('bin_type', self::StorageBinTypes);
     }
@@ -121,7 +120,7 @@ final readonly class InventoryBinGateway implements TireBinGateway
 
         usort($slots, static fn (BinSlot $a, BinSlot $b): int => [$a->zoneCode, $a->aisleCode, $a->rackCode, $a->shelfCode, $a->code] <=> [$b->zoneCode, $b->aisleCode, $b->rackCode, $b->shelfCode, $b->code]);
 
-        return array_values($slots);
+        return $slots;
     }
 
     private function slot(WarehouseBin $bin): BinSlot

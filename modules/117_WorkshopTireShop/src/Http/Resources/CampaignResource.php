@@ -12,7 +12,7 @@ use Modules\WorkshopTireShop\Models\CampaignRun;
 /**
  * A campaign run or one dispatch of a run.
  *
- * @mixin CampaignRun|CampaignDispatch
+ * @property CampaignRun|CampaignDispatch $resource
  */
 final class CampaignResource extends JsonResource
 {
@@ -21,19 +21,21 @@ final class CampaignResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        if ($this->resource instanceof CampaignDispatch) {
+        $item = $this->resource;
+
+        if ($item instanceof CampaignDispatch) {
             return [
-                'id' => $this->id, 'campaign_run_id' => $this->campaign_run_id, 'vehicle_id' => $this->vehicle_id, 'deposit_id' => $this->deposit_id,
-                'customer_id' => $this->customer_id, 'kind' => $this->kind->value, 'window_days' => $this->window_days, 'period' => $this->period,
-                'channel' => $this->channel?->value, 'status' => $this->status->value, 'sent_at' => $this->sent_at?->toIso8601String(),
-                'booking_link' => $this->booking_link, 'error' => $this->error,
+                'id' => $item->id, 'campaign_run_id' => $item->campaign_run_id, 'vehicle_id' => $item->vehicle_id, 'deposit_id' => $item->deposit_id,
+                'customer_id' => $item->customer_id, 'kind' => $item->kind->value, 'window_days' => $item->window_days, 'period' => $item->period,
+                'channel' => $item->channel?->value, 'status' => $item->status->value, 'sent_at' => $item->sent_at?->toIso8601String(),
+                'booking_link' => $item->booking_link, 'error' => $item->error,
             ];
         }
 
         return [
-            'id' => $this->id, 'run_date' => $this->run_date->toDateString(), 'trigger' => $this->trigger, 'dry_run' => $this->dry_run,
-            'candidates_count' => $this->candidates_count, 'dispatched_count' => $this->dispatched_count, 'skipped_count' => $this->skipped_count,
-            'failed_count' => $this->failed_count, 'started_at' => $this->started_at->toIso8601String(), 'finished_at' => $this->finished_at?->toIso8601String(),
+            'id' => $item->id, 'run_date' => $item->run_date->toDateString(), 'trigger' => $item->trigger, 'dry_run' => $item->dry_run,
+            'candidates_count' => $item->candidates_count, 'dispatched_count' => $item->dispatched_count, 'skipped_count' => $item->skipped_count,
+            'failed_count' => $item->failed_count, 'started_at' => $item->started_at->toIso8601String(), 'finished_at' => $item->finished_at?->toIso8601String(),
         ];
     }
 }

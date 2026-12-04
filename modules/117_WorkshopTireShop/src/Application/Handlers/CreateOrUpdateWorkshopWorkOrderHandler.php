@@ -37,8 +37,7 @@ final readonly class CreateOrUpdateWorkshopWorkOrderHandler
         private CompanyContext $company,
         private SequenceGenerator $sequence,
         private Clock $clock,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{order: WorkOrder, tire_readiness: array<string, mixed>, warnings: list<array<string, mixed>>}
@@ -81,7 +80,7 @@ final readonly class CreateOrUpdateWorkshopWorkOrderHandler
                 'vehicle_id' => (string) $vehicle->id,
                 'customer_id' => $customerId,
                 'bay_id' => $bayId,
-                'service_kind' => $data['service_kind'] ?? $order->service_kind?->value ?? BayType::MECHANIC->value,
+                'service_kind' => $data['service_kind'] ?? $order->service_kind->value,
                 'scheduled_start' => $start,
                 'scheduled_end' => $end,
                 'courtesy_car_vehicle_id' => $courtesyId,

@@ -9,7 +9,5 @@ namespace Modules\WorkshopTireShop\Application\Queries;
  */
 final readonly class WarehouseMapQuery
 {
-    public function __construct(public ?string $search = null, public ?string $customerId = null, public ?string $seasonType = null)
-    {
-    }
+    public function __construct(public ?string $search = null, public ?string $customerId = null, public ?string $seasonType = null) {}
 }

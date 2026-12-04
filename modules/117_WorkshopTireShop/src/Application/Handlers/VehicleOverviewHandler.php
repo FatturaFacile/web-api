@@ -32,8 +32,7 @@ final readonly class VehicleOverviewHandler
         private RegulatoryStrategyResolver $resolver,
         private CompanyContext $company,
         private Clock $clock,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{vehicle: Vehicle, inspection: array<string, mixed>, active_deposits: Collection<int, TireDeposit>, open_work_orders: Collection<int, WorkOrder>, service_history: Collection<int, ServiceHistoryEntry>}

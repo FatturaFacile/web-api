@@ -16,9 +16,7 @@ use Modules\WorkshopTireShop\Models\TireDeposit;
  */
 final readonly class CheckOutTireSetFromHotelHandler
 {
-    public function __construct(private TireDepositService $deposits)
-    {
-    }
+    public function __construct(private TireDepositService $deposits) {}
 
     public function handle(CheckOutTireSetFromHotelCommand $command): TireDeposit
     {

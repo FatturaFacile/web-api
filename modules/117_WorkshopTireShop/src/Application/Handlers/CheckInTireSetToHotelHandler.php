@@ -36,8 +36,7 @@ final readonly class CheckInTireSetToHotelHandler
         private SequenceGenerator $sequence,
         private DepositDocuments $documents,
         private Clock $clock,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{deposit: TireDeposit, warnings: list<array<string, mixed>>, labels: list<array{position: string, position_code: string, zpl: string}>, receipt_html: string}

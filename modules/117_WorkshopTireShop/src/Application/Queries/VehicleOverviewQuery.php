@@ -10,7 +10,5 @@ namespace Modules\WorkshopTireShop\Application\Queries;
  */
 final readonly class VehicleOverviewQuery
 {
-    public function __construct(public string $vehicleId, public int $historyLimit = 25)
-    {
-    }
+    public function __construct(public string $vehicleId, public int $historyLimit = 25) {}
 }

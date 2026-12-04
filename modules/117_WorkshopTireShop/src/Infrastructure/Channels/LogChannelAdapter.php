@@ -14,9 +14,7 @@ use Modules\WorkshopTireShop\Domain\ValueObjects\CampaignMessage;
  */
 final readonly class LogChannelAdapter implements CampaignChannelAdapter
 {
-    public function __construct(private CampaignChannel $channel)
-    {
-    }
+    public function __construct(private CampaignChannel $channel) {}
 
     public function channel(): CampaignChannel
     {

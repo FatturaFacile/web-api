@@ -12,9 +12,7 @@ use Modules\WorkshopTireShop\Domain\Enums\LookupKeyType;
  */
 final readonly class LookupKey
 {
-    private function __construct(public LookupKeyType $type, public string $value, public ?CountryCode $country = null)
-    {
-    }
+    private function __construct(public LookupKeyType $type, public string $value, public ?CountryCode $country = null) {}
 
     /**
      * @param  LookupKeyType|null  $type  when null the kind is detected from the value

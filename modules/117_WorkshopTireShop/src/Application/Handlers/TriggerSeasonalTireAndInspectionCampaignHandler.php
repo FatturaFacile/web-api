@@ -45,8 +45,7 @@ final readonly class TriggerSeasonalTireAndInspectionCampaignHandler
         private CampaignMessageComposer $composer,
         private CompanyContext $company,
         private Clock $clock,
-    ) {
-    }
+    ) {}
 
     /**
      * @return array{run: CampaignRun|null, disabled: bool, candidates: list<array<string, mixed>>, counts: array{candidates: int, dispatched: int, skipped: int, failed: int}}
