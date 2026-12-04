@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Projects\Services;
 
+use Enterprise\EventBus\Services\EventDispatcher;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\GeneralLedger\Models\JournalEntry;
 use Modules\Projects\DTOs\RevenueRecognitionDTO;
-use Enterprise\EventBus\Services\EventDispatcher;
 use Modules\Projects\Events\ProjectOnerousProvisionReadyEvent;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\ProjectBillingContract;
@@ -197,6 +197,7 @@ final readonly class ProjectWipValuationService
             occurredAt: substr((string) $run->period_end_date, 0, 10),
         ));
     }
+
     private function journalEntryId(Project $project, string $recognitionId): ?string
     {
         $id = JournalEntry::withoutGlobalScopes()

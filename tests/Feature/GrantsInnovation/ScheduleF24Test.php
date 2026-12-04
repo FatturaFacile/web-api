@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Modules\GeneralLedger\Models\JournalEntry;
 
 require_once __DIR__.'/GrantsSupport.php';
 
@@ -98,7 +99,7 @@ test('an unlocked quota is compensated up to its balance and only from its year'
     expect($first['status'])->toBe('exhausted')->and($first['available_balance'])->toEqual(0)->and($first['utilized_amount'])->toEqual(70000);
 
     // Every compensation moves the tax credit against the F24 payable in the ledger.
-    $entry = Modules\GeneralLedger\Models\JournalEntry::withoutGlobalScopes()->where('source_document_type', 'grants_f24_compensation')->where('source_document_id', $quotas[0]['id'])->firstOrFail();
+    $entry = JournalEntry::withoutGlobalScopes()->where('source_document_type', 'grants_f24_compensation')->where('source_document_id', $quotas[0]['id'])->firstOrFail();
     expect($entry->lines()->withoutGlobalScopes()->sum('debit_amount'))->toEqual(70000)->and($entry->lines()->withoutGlobalScopes()->sum('credit_amount'))->toEqual(70000);
 
     $second = $this->postJson(GR_API.'/f24-ceilings/'.$quotas[1]['id'].'/utilize', ['amount' => 30000])->assertOk()->json('data');
@@ -222,14 +223,14 @@ test('the OIC 16 entries are posted to the ledger once: recognition of the credi
     $result = $this->postJson($path.'/post-accounting', [])->assertOk()->json('data');
     expect($result['recognition_entry_id'])->not->toBeNull()->and($result['released_years'])->toBe(array_column($due, 'fiscal_year'));
 
-    $recognition = Modules\GeneralLedger\Models\JournalEntry::withoutGlobalScopes()->findOrFail($result['recognition_entry_id']);
+    $recognition = JournalEntry::withoutGlobalScopes()->findOrFail($result['recognition_entry_id']);
     expect($recognition->lines()->withoutGlobalScopes()->sum('debit_amount'))->toEqual(350000);
 
-    $released = Modules\GeneralLedger\Models\JournalEntry::withoutGlobalScopes()->where('source_document_type', 'grants_deferred_release')->get();
+    $released = JournalEntry::withoutGlobalScopes()->where('source_document_type', 'grants_deferred_release')->get();
     expect($released)->toHaveCount(count($due));
 
     // Posting again changes nothing.
     $again = $this->postJson($path.'/post-accounting', [])->assertOk()->json('data');
     expect($again['released_years'])->toBe([])->and($again['recognition_entry_id'])->toBe($result['recognition_entry_id'])
-        ->and(Modules\GeneralLedger\Models\JournalEntry::withoutGlobalScopes()->where('source_document_type', 'grants_deferred_release')->count())->toBe(count($due));
+        ->and(JournalEntry::withoutGlobalScopes()->where('source_document_type', 'grants_deferred_release')->count())->toBe(count($due));
 });

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\GrantsInnovation\Application\Services;
 
 use Modules\GrantsInnovation\Domain\Exceptions\GrantsDomainException;
-use Modules\GrantsInnovation\Models\InnovationProject;
 use Modules\GrantsInnovation\Models\Milestone;
 use Modules\GrantsInnovation\Models\PartnerPayment;
 use Modules\GrantsInnovation\Models\RdInnosuisseTimesheet;

@@ -225,6 +225,7 @@ final class TimesheetService
             throw GrantsDomainException::because('signer_not_project_manager', [], 403);
         }
     }
+
     private function assertWithinAttendance(RdInnosuisseTimesheet $sheet): void
     {
         $others = (float) RdInnosuisseTimesheet::query()->where('employee_id', $sheet->employee_id)->where('period_year', $sheet->period_year)

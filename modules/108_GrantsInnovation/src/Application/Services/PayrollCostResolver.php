@@ -58,6 +58,7 @@ final class PayrollCostResolver
 
         return round((float) $hours, 2);
     }
+
     /**
      * The user account linked to the employee (the only identity allowed to sign the employee's timesheets as researcher).
      */

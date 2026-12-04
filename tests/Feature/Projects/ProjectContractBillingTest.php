@@ -6,6 +6,8 @@ use App\Services\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Modules\GeneralLedger\Models\FiscalPeriod;
+use Modules\GeneralLedger\Models\FiscalYear;
 use Modules\GeneralLedger\Models\JournalEntry;
 use Modules\Invoicing\Models\SalesInvoice;
 use Modules\Projects\Models\Project;
@@ -362,8 +364,8 @@ test('retention release on warranty expiry and on a completed milestone', functi
     $this->postJson("/api/v1/projects/{$warranty->id}/retention/release", [])->assertConflict();
     // The release is posted on its own date: the fiscal year of the warranty expiry must be open.
     $year = now()->addYear()->year;
-    $fiscalYear = Modules\GeneralLedger\Models\FiscalYear::create(['tenant_id' => $warranty->tenant_id, 'year_code' => 'FY'.$year, 'start_date' => $year.'-01-01', 'end_date' => $year.'-12-31', 'status' => 'open']);
-    Modules\GeneralLedger\Models\FiscalPeriod::create(['tenant_id' => $warranty->tenant_id, 'fiscal_year_id' => $fiscalYear->id, 'period_number' => 1, 'period_name' => (string) $year, 'start_date' => $year.'-01-01', 'end_date' => $year.'-12-31', 'status' => 'open']);
+    $fiscalYear = FiscalYear::create(['tenant_id' => $warranty->tenant_id, 'year_code' => 'FY'.$year, 'start_date' => $year.'-01-01', 'end_date' => $year.'-12-31', 'status' => 'open']);
+    FiscalPeriod::create(['tenant_id' => $warranty->tenant_id, 'fiscal_year_id' => $fiscalYear->id, 'period_number' => 1, 'period_name' => (string) $year, 'start_date' => $year.'-01-01', 'end_date' => $year.'-12-31', 'status' => 'open']);
     $this->postJson("/api/v1/projects/{$warranty->id}/retention/release", ['release_date' => now()->addYear()->toDateString()])->assertCreated();
 
     $milestoned = projectsProject($this);

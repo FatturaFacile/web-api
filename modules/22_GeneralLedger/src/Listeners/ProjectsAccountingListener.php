@@ -305,6 +305,7 @@ final class ProjectsAccountingListener
             ],
         ]);
     }
+
     /**
      * Guarantee retention: the amount withheld moves from the trade receivable to the retention receivable, its release moves it back. Once per retention
      * ledger entry.
@@ -340,6 +341,7 @@ final class ProjectsAccountingListener
             ],
         ]);
     }
+
     /**
      * Cost by nature of an approved out-of-pocket project expense against the reimbursement payable, once per expense.
      */

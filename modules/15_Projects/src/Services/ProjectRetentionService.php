@@ -162,6 +162,7 @@ final readonly class ProjectRetentionService
             occurredAt: substr((string) $entry->entry_date, 0, 10),
         ));
     }
+
     /**
      * @throws ConflictHttpException
      */

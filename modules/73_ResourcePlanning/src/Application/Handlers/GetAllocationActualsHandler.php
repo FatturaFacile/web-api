@@ -57,7 +57,7 @@ final class GetAllocationActualsHandler
             'remaining_hours' => round(max($planned - $actual['total'], 0.0), 2),
             'consumed_percent' => $planned > 0 ? round($actual['total'] / $planned * 100, 2) : 0.0,
             'expected_hours_to_date' => $expected,
-            'behind_schedule' => $actual['total'] + 0.005 < $expected,
+            'behind_schedule' => $expected > $actual['total'] + 0.005,
             'over_budget' => $actual['total'] > $planned + 0.005,
             'as_of' => $today->toDateString(),
         ];
