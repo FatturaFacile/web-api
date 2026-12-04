@@ -148,6 +148,8 @@ use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
 use Database\Seeders\Translations\NutritionUiFrontendTranslations;
+use Database\Seeders\Translations\WorkshopTireShopCatalogTranslations;
+use Database\Seeders\Translations\WorkshopTireShopUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityOperationsTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
@@ -504,7 +506,9 @@ class FrontendTranslationSeeder extends Seeder
             + GroupConsolidationUiFrontendTranslations::all($locale)
             + ClmContractsFrontendTranslations::all($locale)
             + FleetFiscalFrontendTranslations::all($locale)
-            + I18nCustomizerFrontendTranslations::all($locale);
+            + I18nCustomizerFrontendTranslations::all($locale)
+            + WorkshopTireShopCatalogTranslations::all($locale)
+            + WorkshopTireShopUiFrontendTranslations::all($locale);
     }
 
     /**

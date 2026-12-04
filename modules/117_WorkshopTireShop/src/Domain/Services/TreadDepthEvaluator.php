@@ -35,7 +35,7 @@ final readonly class TreadDepthEvaluator
                 continue;
             }
 
-            $depth = round((float) $reading, 1);
+            $depth = (float) $reading;
 
             if ($depth < $this->legalMinimumMm) {
                 $alerts[] = new TreadAlert($position, TreadAlert::BELOW_LEGAL_MINIMUM, AlertSeverity::DANGER, $depth, $this->legalMinimumMm);
