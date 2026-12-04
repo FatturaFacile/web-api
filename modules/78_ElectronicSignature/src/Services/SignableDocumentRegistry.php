@@ -9,6 +9,7 @@ use Modules\ElectronicSignature\Contracts\SignableDocumentSource;
 use Modules\ElectronicSignature\Enums\SignableType;
 use Modules\ElectronicSignature\Sources\DocumentSignableSource;
 use Modules\ElectronicSignature\Sources\EmploymentContractSignableSource;
+use Modules\ElectronicSignature\Sources\GdprConsentSignableSource;
 use Modules\ElectronicSignature\Sources\PurchaseOrderSignableSource;
 use Modules\ElectronicSignature\Sources\QuoteSignableSource;
 use Modules\ElectronicSignature\Sources\UploadSignableSource;
@@ -27,6 +28,7 @@ final class SignableDocumentRegistry
             SignableType::PurchaseOrder => PurchaseOrderSignableSource::class,
             SignableType::EmploymentContract => EmploymentContractSignableSource::class,
             SignableType::Document => DocumentSignableSource::class,
+            SignableType::GdprConsent => GdprConsentSignableSource::class,
             SignableType::Upload => UploadSignableSource::class,
         });
     }

@@ -13,6 +13,7 @@ enum SignableType: string
     case PurchaseOrder = 'purchase_order';
     case EmploymentContract = 'employment_contract';
     case Document = 'document';
+    case GdprConsent = 'gdpr_consent';
     case Upload = 'upload';
 
     /**

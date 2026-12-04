@@ -22,6 +22,9 @@ final class SaveProviderConfigRequest extends FormRequest
         'swisscom' => ['claimed_identity', 'claimed_identity_qes', 'client_certificate', 'client_key', 'client_key_password', 'distinguished_name_suffix', 'webhook_secret'],
         'infocert' => ['client_id', 'client_secret', 'signer_alias', 'webhook_secret'],
         'namirial' => ['api_key', 'webhook_secret'],
+        'skribble' => ['username', 'api_key'],
+        'deepsign' => ['client_id', 'client_secret'],
+        'aruba' => ['client_id', 'client_secret', 'signer_alias'],
     ];
 
     public function authorize(): bool

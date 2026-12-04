@@ -14,6 +14,8 @@ enum AuthMethod: string
     case MobileApp = 'mobile_app';
     case SpidCie = 'spid_cie';
     case SwissId = 'swiss_id';
+    case VideoId = 'video_id';
+    case GraphometricTablet = 'graphometric_tablet';
 
     /**
      * Whether the platform itself sends and checks a one-time code.
@@ -28,7 +30,7 @@ enum AuthMethod: string
      */
     public function isProviderManaged(): bool
     {
-        return in_array($this, [self::MobileApp, self::SpidCie, self::SwissId], true);
+        return in_array($this, [self::MobileApp, self::SpidCie, self::SwissId, self::VideoId], true);
     }
 
     /**
