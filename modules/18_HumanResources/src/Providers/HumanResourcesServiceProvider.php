@@ -81,7 +81,7 @@ use Modules\HumanResources\Services\LaravelMailCandidateEmailSender;
 use Modules\HumanResources\Services\LeaveAndTimeService;
 use Modules\HumanResources\Services\ManualAcceptanceSignatureProvider;
 use Modules\HumanResources\Services\NaiveTextCvParser;
-use Modules\HumanResources\Services\NullOnboardingStarter;
+use Modules\HumanResources\Services\TemplateOnboardingStarter;
 use Modules\HumanResources\Services\OrganizationManagementService;
 use Modules\HumanResources\Services\PerformanceManagementService;
 use Modules\HumanResources\Services\PrivateDiskCandidateDocumentStorage;
@@ -118,7 +118,7 @@ final class HumanResourcesServiceProvider extends ServiceProvider
         $this->app->singleton(RecruitmentServiceInterface::class, RecruitmentService::class);
         $this->app->singleton(CandidateDocumentStorageInterface::class, PrivateDiskCandidateDocumentStorage::class);
         $this->app->singleton(CandidateEmailSenderInterface::class, LaravelMailCandidateEmailSender::class);
-        $this->app->singleton(OnboardingStarterInterface::class, NullOnboardingStarter::class);
+        $this->app->singleton(OnboardingStarterInterface::class, TemplateOnboardingStarter::class);
 
         // HCM dashboard and payroll reconciliation: leave and expiry data of other modules come through these seams
         $this->app->singleton(PendingLeaveSourceInterface::class, LeaveManagementPendingLeaveSource::class);
