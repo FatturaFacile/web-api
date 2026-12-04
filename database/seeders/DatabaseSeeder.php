@@ -195,6 +195,7 @@ class DatabaseSeeder extends Seeder
             NutritionVerticalDictionarySeeder::class,
             NutritionReferenceDataSeeder::class,
             StatisticalSurveysReferenceSeeder::class,
+            SupplierMasterReferenceSeeder::class,
         ]);
     }
 }

@@ -8,6 +8,7 @@ use App\Enums\PurchaseOrderStatus;
 use Enterprise\EventBus\Services\EventDispatcher;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Modules\Procurement\Contracts\SupplierEligibilityGuardInterface;
 use Modules\Procurement\Enums\PurchaseOrderDispatchChannel;
 use Modules\Procurement\Events\PurchaseOrderMilestoneEvent;
 use Modules\Procurement\Exceptions\ProcurementRuleViolation;
@@ -37,6 +38,8 @@ final readonly class PurchaseOrderDispatchService
         if (! in_array($status, [PurchaseOrderStatus::Approved->value, PurchaseOrderStatus::Sent->value, PurchaseOrderStatus::Confirmed->value, PurchaseOrderStatus::PartiallyReceived->value], true)) {
             throw new ProcurementRuleViolation("An order in status {$status} cannot be sent to the supplier.", 'status');
         }
+
+        app(SupplierEligibilityGuardInterface::class)->check($order, SupplierEligibilityGuardInterface::StageIssue);
 
         if ($channel !== PurchaseOrderDispatchChannel::Pdf && ($recipient === null || trim($recipient) === '')) {
             throw new ProcurementRuleViolation('A recipient (email address or network identifier) is required for this channel.', 'recipient');
