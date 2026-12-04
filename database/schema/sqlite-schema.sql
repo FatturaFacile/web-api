@@ -33147,20 +33147,23 @@ CREATE TABLE "esg_emission_factors"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "source_database" varchar,
+  "market_based_kg_co2e_per_unit" numeric,
+  "source_reference_url" varchar,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
 CREATE UNIQUE INDEX "esg_emission_factors_tenant_id_code_version_unique" on "esg_emission_factors"(
+CREATE INDEX "esg_emission_factors_tenant_id_activity_type_region_index" on "esg_emission_factors"(
+CREATE INDEX "esg_emission_factors_tenant_id_is_active_index" on "esg_emission_factors"(
   "tenant_id",
   "code",
   "version"
 );
-CREATE INDEX "esg_emission_factors_tenant_id_activity_type_region_index" on "esg_emission_factors"(
   "tenant_id",
   "activity_type",
   "region"
 );
-CREATE INDEX "esg_emission_factors_tenant_id_is_active_index" on "esg_emission_factors"(
   "tenant_id",
   "is_active"
 );
@@ -33182,14 +33185,21 @@ CREATE TABLE "esg_reporting_periods"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "legal_entity_id" varchar,
+  "year" integer,
+  "standard" varchar not null default 'EFRAG_VSME',
+  "verified_by" varchar,
+  "verified_at" datetime,
+  "published_at" datetime,
+  "notes" text,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
 CREATE INDEX "esg_reporting_periods_tenant_id_starts_on_index" on "esg_reporting_periods"(
+CREATE INDEX "esg_reporting_periods_tenant_id_status_index" on "esg_reporting_periods"(
   "tenant_id",
   "starts_on"
 );
-CREATE INDEX "esg_reporting_periods_tenant_id_status_index" on "esg_reporting_periods"(
   "tenant_id",
   "status"
 );
@@ -33221,23 +33231,34 @@ CREATE TABLE "esg_activity_records"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "reporting_period_id" varchar,
+  "calculation_method" varchar,
+  "origin" varchar not null default 'manual',
+  "source_document_number" varchar,
+  "source_document_date" date,
+  "market_based_co2e_kg" numeric,
+  "is_verified" tinyint(1) not null default '0',
+  "verified_by" varchar,
+  "verified_at" datetime,
+  "audit_trail_metadata" text,
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
 CREATE INDEX "esg_activity_records_tenant_id_activity_date_index" on "esg_activity_records"(
+CREATE INDEX "esg_activity_records_tenant_id_scope_category_index" on "esg_activity_records"(
+CREATE INDEX "esg_activity_records_tenant_id_emission_factor_id_index" on "esg_activity_records"(
+CREATE INDEX "esg_activity_records_tenant_id_source_type_source_id_index" on "esg_activity_records"(
+CREATE INDEX "esg_activity_period_origin_idx" on "esg_activity_records"(
   "tenant_id",
   "activity_date"
 );
-CREATE INDEX "esg_activity_records_tenant_id_scope_category_index" on "esg_activity_records"(
   "tenant_id",
   "scope",
   "category"
 );
-CREATE INDEX "esg_activity_records_tenant_id_emission_factor_id_index" on "esg_activity_records"(
   "tenant_id",
   "emission_factor_id"
 );
-CREATE INDEX "esg_activity_records_tenant_id_source_type_source_id_index" on "esg_activity_records"(
   "tenant_id",
   "source_type",
   "source_id"
@@ -84734,3 +84755,67 @@ INSERT INTO migrations VALUES(627,'2028_10_02_000100_create_voice_assistants_mod
 INSERT INTO migrations VALUES(628,'2028_10_05_000100_create_rma_engine_mod089_tables',1);
 INSERT INTO migrations VALUES(629,'2028_11_15_000100_create_collaboration_workspace_mod120_tables',1);
 INSERT INTO migrations VALUES(630,'2028_10_02_000100_add_project_manager_to_grants_projects',2);
+INSERT INTO migrations VALUES(631,'2028_01_26_000100_extend_esg_cockpit_mod100_tables',2);
+CREATE TABLE "esg_social_governance_snapshots"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "reporting_period_id" varchar not null,
+  "snapshot_date" date not null,
+  "headcount" integer not null default '0',
+  "fte" numeric not null default '0',
+  "female_count" integer not null default '0',
+  "male_count" integer not null default '0',
+  "other_gender_count" integer not null default '0',
+  "gender_pay_gap_unadjusted_percent" numeric,
+  "gender_pay_gap_adjusted_percent" numeric,
+  "turnover_rate_percent" numeric,
+  "training_hours_per_employee" numeric,
+  "recordable_injuries" integer not null default '0',
+  "hours_worked" numeric not null default '0',
+  "lost_days" integer not null default '0',
+  "ltifr" numeric,
+  "severity_rate" numeric,
+  "model_231_compliance_score" numeric,
+  "whistleblowing_audit_status" varchar not null default 'not_available',
+  "board_female_percent" numeric,
+  "source_summary" text,
+  "is_manual_override" tinyint(1) not null default '0',
+  "override_reason" text,
+  "synced_by" varchar,
+  "verified_at" datetime,
+  "verified_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "esg_sg_snapshots_period_idx" on "esg_social_governance_snapshots"(
+CREATE TABLE "esg_disclosure_reports"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "reporting_period_id" varchar not null,
+  "standard" varchar not null,
+  "format" varchar not null,
+  "locale" varchar not null default 'en',
+  "disk" varchar not null,
+  "file_path" varchar not null,
+  "file_name" varchar not null,
+  "size_bytes" integer not null default '0',
+  "checksum_sha256" varchar not null,
+  "generated_by" varchar,
+  "generated_at" datetime not null,
+  "payload_snapshot" text,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "esg_reports_period_idx" on "esg_disclosure_reports"(

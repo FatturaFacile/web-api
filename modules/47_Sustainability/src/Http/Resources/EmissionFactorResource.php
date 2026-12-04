@@ -36,6 +36,9 @@ final class EmissionFactorResource extends JsonResource
             'is_example' => $this->is_example,
             'is_active' => $this->is_active,
             'notes' => $this->notes,
+            'source_database' => $this->source_database,
+            'market_based_kg_co2e_per_unit' => $this->market_based_kg_co2e_per_unit,
+            'source_reference_url' => $this->source_reference_url,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

@@ -15,6 +15,7 @@ return [
     'period' => [
         'overlap' => 'The period overlaps the reporting period :name.',
         'closed' => 'The reporting period :name is closed.',
+        'not_recalculable' => 'The reporting period :name is :status: automatic recalculation is only possible in an open period.',
         'status_expected' => 'The reporting period is :status: expected :expected.',
     ],
     'activity' => [
@@ -48,5 +49,17 @@ return [
         'not_scope3' => 'The activity type :type is not a Scope 3 activity.',
         'category_mismatch' => 'The activity type :type does not belong to Scope 3 category :category.',
         'status_expected' => 'The request is :status: expected :expected.',
+    ],
+    'entry' => [
+        'verified_locked' => 'A verified entry cannot change: remove the verification first.',
+        'outside_period' => 'The date is outside the reporting period :name.',
+    ],
+    'utility_bill' => [
+        'unsupported_unit' => 'The unit :unit is not valid for the energy type :energy.',
+        'outside_period' => 'The end of the billing period is outside the reporting period :name.',
+        'verified' => 'The bill was already imported and its entry is verified: remove the verification first.',
+    ],
+    'report' => [
+        'unsupported' => 'Unsupported report standard or format.',
     ],
 ];

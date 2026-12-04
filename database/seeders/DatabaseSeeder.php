@@ -196,6 +196,7 @@ class DatabaseSeeder extends Seeder
             FiduciaryPortalLocalizationSeeder::class,
             EsterometroClassificationRuleSeeder::class,
             CrisisMonitoringReferenceSeeder::class,
+            EmissionFactorLibrarySeeder::class,
             AdventureParksDataSeeder::class,
             SkiSchoolReferenceSeeder::class,
             EyewearReferenceSeeder::class,

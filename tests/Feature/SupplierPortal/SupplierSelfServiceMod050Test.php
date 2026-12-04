@@ -108,6 +108,10 @@ test('a buyer sends a scoped single-use magic link that is exchanged for a sessi
 
     s50Portal($session['token'])->getJson("/api/v1/supplier-self-service/purchase-orders/{$order}")->assertOk();
 
+    // the area of the portal sends the session as a bearer
+    test()->flushHeaders();
+    $this->withToken($session['token'])->getJson('/api/v1/supplier-self-service/dashboard')->assertOk();
+
     // single use
     test()->flushHeaders();
     $this->postJson('/api/v1/supplier-self-service/auth/exchange', ['token' => $token])->assertStatus(410);

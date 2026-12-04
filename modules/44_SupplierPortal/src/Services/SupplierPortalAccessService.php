@@ -56,6 +56,14 @@ final class SupplierPortalAccessService
     }
 
     /**
+     * Whether the string is the personal token of a supplier (invitation link or magic link session).
+     */
+    public function isPersonalToken(string $token): bool
+    {
+        return PortalAccessToken::withoutGlobalScopes()->where('token_hash', hash('sha256', trim($token)))->where('token_type', self::TokenType)->exists();
+    }
+
+    /**
      * Resolves a token into the supplier it was issued for; the tenant of the token becomes the active one.
      */
     public function supplierFor(string $token): Supplier
