@@ -78,6 +78,13 @@ class Contact extends Model implements AuditableEntityInterface
         'ebill_channel_type',
         'ebill_verified_at',
         'ebill_opt_in_preferred',
+        'registry_source',
+        'rea_number_province',
+        'share_capital',
+        'legal_form',
+        'vat_active_status',
+        'registry_last_verified_at',
+        'merged_into_partner_id',
     ];
 
     /**
@@ -100,6 +107,8 @@ class Contact extends Model implements AuditableEntityInterface
             'anonymized_at' => 'datetime',
             'fiscal_verified_at' => 'datetime',
             'ebill_verified_at' => 'datetime',
+            'registry_last_verified_at' => 'datetime',
+            'share_capital' => 'decimal:2',
             'ebill_opt_in_preferred' => 'boolean',
             'portal_consent_at' => 'datetime',
         ];

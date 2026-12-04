@@ -672,6 +672,16 @@ return [
                 'write' => ['nutrition.write', 'nutrition.*'],
             ],
         ],
+        // Master Data Management (Mod 145): registry lookup, duplicate detection, merge and deduplication queue. Everyone who maintains the partner
+        // registry reads and checks duplicates; merging rewrites accounting references, so only finance and sales managers write.
+        'mdm' => [
+            'read' => [...$financeReaders, 'sales', 'sales_manager', 'procurement_manager', 'operations_manager', 'member'],
+            'write' => [...$finance, 'sales', 'sales_manager', 'procurement_manager'],
+            'grants' => [
+                'read' => ['mdm.read', 'mdm.write', 'mdm.*'],
+                'write' => ['mdm.write', 'mdm.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],
