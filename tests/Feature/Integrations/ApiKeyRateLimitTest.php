@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\Tenant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Modules\Integrations\Models\ApiKey;
 
 require_once __DIR__.'/../Compliance/ComplianceHelpers.php';
@@ -30,7 +31,7 @@ function apiKeyFor(Tenant $tenant): array
     return ['key' => $key, 'token' => $token];
 }
 
-function feed(string $token): Illuminate\Testing\TestResponse
+function feed(string $token): TestResponse
 {
     return test()->getJson('/api/v1/reporting/feed/contacts', ['Authorization' => 'Bearer '.$token]);
 }

@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Modules\Invoicing\Models\SalesInvoice;
 use Modules\McpServer\Models\McpConnection;
 use Modules\McpServer\Models\McpToolCall;
@@ -32,7 +33,7 @@ function mcpConnectionFor(Tenant $tenant, array $scopes = ['read'], ?array $tool
 /**
  * @param  array<string, mixed>  $message
  */
-function mcpCall(string $token, array $message): Illuminate\Testing\TestResponse
+function mcpCall(string $token, array $message): TestResponse
 {
     return test()->postJson('/api/mcp', ['jsonrpc' => '2.0', 'id' => 1, ...$message], ['Authorization' => 'Bearer '.$token]);
 }
@@ -40,7 +41,7 @@ function mcpCall(string $token, array $message): Illuminate\Testing\TestResponse
 /**
  * @param  array<string, mixed>  $arguments
  */
-function mcpTool(string $token, string $name, array $arguments = []): Illuminate\Testing\TestResponse
+function mcpTool(string $token, string $name, array $arguments = []): TestResponse
 {
     return mcpCall($token, ['method' => 'tools/call', 'params' => ['name' => $name, 'arguments' => $arguments]]);
 }

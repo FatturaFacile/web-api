@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * An AI client (Claude Desktop, Claude Code, Cursor, custom agent) allowed to call the MCP endpoint of one tenant.
@@ -26,9 +27,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property list<string> $allowed_tools
  * @property array<string, mixed>|null $client_info
  * @property string|null $protocol_version
- * @property \Illuminate\Support\Carbon|null $expires_at
- * @property \Illuminate\Support\Carbon|null $last_connected_at
- * @property \Illuminate\Support\Carbon|null $revoked_at
+ * @property Carbon|null $expires_at
+ * @property Carbon|null $last_connected_at
+ * @property Carbon|null $revoked_at
  * @property string|null $created_by
  */
 class McpConnection extends Model

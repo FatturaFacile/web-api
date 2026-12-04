@@ -4,7 +4,6 @@ use App\Http\Middleware\ProtectApiDocumentation;
 use App\OpenApi\Processors\DocumentRequestContext;
 use L5Swagger\CustomBuilderInterface;
 use L5Swagger\CustomGeneratorInterface;
-use L5Swagger\Generator;
 use OpenApi\Processors\CleanUnmerged;
 use OpenApi\scan;
 
