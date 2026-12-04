@@ -34,7 +34,6 @@ final class ConsPerimeter extends BaseEnterpriseModel
         ];
     }
 
-
     /** @return HasMany<ConsSubsidiaryNode, $this> */
     public function nodes(): HasMany
     {

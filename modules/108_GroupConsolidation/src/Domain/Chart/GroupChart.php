@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\GroupConsolidation\Domain\Chart;
 
-use Modules\GroupConsolidation\Domain\Enums\AccountNature;
 use Modules\GroupConsolidation\Domain\Enums\AccountingStandard;
+use Modules\GroupConsolidation\Domain\Enums\AccountNature;
 use Modules\GroupConsolidation\Domain\Enums\Section;
 
 /**

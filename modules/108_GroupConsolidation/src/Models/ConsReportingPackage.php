@@ -30,7 +30,6 @@ final class ConsReportingPackage extends BaseEnterpriseModel
         ];
     }
 
-
     /** @return HasMany<ConsReportingPackageLine, $this> */
     public function lines(): HasMany
     {

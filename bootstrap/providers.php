@@ -149,6 +149,7 @@ use Modules\PlatformScalability\Providers\PlatformScalabilityServiceProvider;
 use Modules\Plm\Providers\PlmServiceProvider;
 use Modules\PluginMarketplace\Providers\PluginMarketplaceServiceProvider;
 use Modules\PoolWellness\Providers\PoolWellnessServiceProvider;
+use Modules\PosTerminal\Providers\PosTerminalServiceProvider;
 use Modules\PracticeManagement\Providers\PracticeManagementServiceProvider;
 use Modules\Pricing\Providers\PricingServiceProvider;
 use Modules\PrintDesigner\Providers\PrintDesignerServiceProvider;
@@ -414,6 +415,7 @@ return [
     CpqConfiguratorServiceProvider::class,
     VanSalesAndFieldForceServiceProvider::class,
     SalesBoundedContextServiceProvider::class,
+    PosTerminalServiceProvider::class,
     ScrapMetalTradingServiceProvider::class,
     MultiCountryTaxEngineServiceProvider::class,
     PrivateSchoolManagementServiceProvider::class,

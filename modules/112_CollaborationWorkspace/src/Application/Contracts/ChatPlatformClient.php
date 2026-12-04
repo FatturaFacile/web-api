@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\CollaborationWorkspace\Application\Contracts;
 
 use Modules\CollaborationWorkspace\Application\Dto\ChatMessageRef;
+use Modules\CollaborationWorkspace\Application\Exceptions\ChatPlatformException;
 use Modules\CollaborationWorkspace\Domain\Enums\PlatformType;
 use Modules\CollaborationWorkspace\Models\CollaborationWorkspaceIntegration;
 
@@ -21,7 +22,7 @@ interface ChatPlatformClient
      *
      * @param  array<string, mixed>  $payload
      *
-     * @throws \Modules\CollaborationWorkspace\Application\Exceptions\ChatPlatformException
+     * @throws ChatPlatformException
      */
     public function sendDirect(CollaborationWorkspaceIntegration $integration, string $externalUserId, array $payload): ChatMessageRef;
 
@@ -30,7 +31,7 @@ interface ChatPlatformClient
      *
      * @param  array<string, mixed>  $payload
      *
-     * @throws \Modules\CollaborationWorkspace\Application\Exceptions\ChatPlatformException
+     * @throws ChatPlatformException
      */
     public function update(CollaborationWorkspaceIntegration $integration, string $channelId, string $messageId, array $payload): void;
 
@@ -40,7 +41,7 @@ interface ChatPlatformClient
      * @param  array<string, mixed>  $payload
      * @param  array<string, string|null>  $context
      *
-     * @throws \Modules\CollaborationWorkspace\Application\Exceptions\ChatPlatformException
+     * @throws ChatPlatformException
      */
     public function reply(CollaborationWorkspaceIntegration $integration, string $channelId, array $payload, array $context = []): void;
 

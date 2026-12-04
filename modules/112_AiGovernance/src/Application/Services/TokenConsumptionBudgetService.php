@@ -43,7 +43,7 @@ final class TokenConsumptionBudgetService
             }
 
             $usage = $this->usage($budget, $period);
-            $projectedOver = $budget->monthly_token_limit !== null && $usage['tokens'] + $projectedTokens > $budget->monthly_token_limit;
+            $projectedOver = $budget->monthly_token_limit !== null && $budget->monthly_token_limit < $usage['tokens'] + $projectedTokens;
 
             if ($usage['percent'] >= 100.0 || $projectedOver) {
                 throw new TokenBudgetExceededException((string) $budget->getKey(), $budget->level());

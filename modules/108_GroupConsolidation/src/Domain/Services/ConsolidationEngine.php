@@ -9,6 +9,7 @@ use Modules\GroupConsolidation\Domain\Data\JournalDraft;
 use Modules\GroupConsolidation\Domain\Data\NodeInfo;
 use Modules\GroupConsolidation\Domain\Data\Rates;
 use Modules\GroupConsolidation\Domain\Data\TrialBalanceLine;
+use Modules\GroupConsolidation\Domain\Enums\LotKind;
 use Modules\GroupConsolidation\Domain\Enums\ReconStatus;
 use Modules\GroupConsolidation\Domain\Support\Dec;
 
@@ -29,7 +30,7 @@ final class ConsolidationEngine
      * @param  array<string, NodeInfo>  $nodes
      * @param  array<string, list<TrialBalanceLine>>  $packages  Trial balance lines by node
      * @param  array<string, Rates>  $rates  Rates by node
-     * @param  list<array{id: string, kind: \Modules\GroupConsolidation\Domain\Enums\LotKind, seller_id: string, buyer_id: string, item_reference: string, remaining_value: string, seller_margin_pct: string|null, seller_carrying_value: string|null, useful_life_years: int|null, years_elapsed: string|null, buyer_tax_rate_pct: string}>  $lots
+     * @param  list<array{id: string, kind: LotKind, seller_id: string, buyer_id: string, item_reference: string, remaining_value: string, seller_margin_pct: string|null, seller_carrying_value: string|null, useful_life_years: int|null, years_elapsed: string|null, buyer_tax_rate_pct: string}>  $lots
      * @param  array<string, array<int, string>>  $impairments
      */
     public function run(

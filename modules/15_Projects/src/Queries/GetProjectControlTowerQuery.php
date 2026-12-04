@@ -35,7 +35,7 @@ final class GetProjectControlTowerQuery
             ->where('tenant_id', $tenantId)
             ->where('project_id', $projectId)
             ->get()
-            ->keyBy(fn (RealtimeProjectCostCommitment $c): string => $c->wbs_node_id . ':' . $c->cost_category->value);
+            ->keyBy(fn (RealtimeProjectCostCommitment $c): string => $c->wbs_node_id.':'.$c->cost_category->value);
 
         $wbsRows = [];
         $totalBaseline = 0.0;
@@ -47,7 +47,7 @@ final class GetProjectControlTowerQuery
         $totalEtc = 0.0;
 
         foreach ($lines as $line) {
-            $key = $line->wbs_node_id . ':' . $line->cost_category->value;
+            $key = $line->wbs_node_id.':'.$line->cost_category->value;
             /** @var RealtimeProjectCostCommitment|null $c */
             $c = $commitments->get($key);
 

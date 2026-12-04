@@ -8,7 +8,6 @@ use App\Services\Tenancy\TenantContext;
 use Illuminate\Support\Facades\Log;
 use Modules\CollaborationWorkspace\Application\Commands\HandleCopilotChatQueryCommand;
 use Modules\CollaborationWorkspace\Application\Contracts\CopilotGateway;
-use Modules\CollaborationWorkspace\Application\Dto\CopilotAnswer;
 use Modules\CollaborationWorkspace\Application\Services\ChatActorResolver;
 use Modules\CollaborationWorkspace\Application\Services\ChatPlatforms;
 use Modules\CollaborationWorkspace\Application\Services\CollaborationDictionary;

@@ -8,9 +8,12 @@ use Enterprise\MultiTenant\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * A gift card, voucher or store credit: a prepaid balance redeemed as a payment method at the till.
+ *
+ * @property Carbon|null $expires_at
  */
 final class RetailGiftCard extends Model
 {

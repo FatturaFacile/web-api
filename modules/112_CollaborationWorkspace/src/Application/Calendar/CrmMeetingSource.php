@@ -7,6 +7,7 @@ namespace Modules\CollaborationWorkspace\Application\Calendar;
 use App\Models\Appointment;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\CollaborationWorkspace\Application\Contracts\ErpCalendarEventSource;
 use Modules\CollaborationWorkspace\Application\Dto\ErpCalendarItem;
 use Modules\CollaborationWorkspace\Application\Services\CollaborationDictionary;
@@ -78,9 +79,9 @@ final class CrmMeetingSource implements ErpCalendarEventSource
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Builder<Appointment>
+     * @return Builder<Appointment>
      */
-    private function mine(User $user): \Illuminate\Database\Eloquent\Builder
+    private function mine(User $user): Builder
     {
         return Appointment::query()->where(fn ($query) => $query
             ->whereHas('attendees', fn ($attendees) => $attendees->where('user_id', $user->id))

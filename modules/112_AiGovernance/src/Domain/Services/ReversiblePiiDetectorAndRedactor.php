@@ -16,7 +16,7 @@ use Modules\AiGovernance\Domain\Enums\PiiEntityType;
  */
 final class ReversiblePiiDetectorAndRedactor
 {
-    private const string NAME_CHARS = "\\p{L}\\p{N}";
+    private const string NAME_CHARS = '\\p{L}\\p{N}';
 
     private const string SALUTATIONS = 'Sig\\.ra|Sig\\.na|Sig\\.|Sigg\\.|Dott\\.ssa|Dott\\.|Dr\\.|Avv\\.|Ing\\.|Prof\\.|Herr|Frau|Monsieur|Madame|Mme|Mr\\.?|Mrs\\.?|Ms\\.?';
 

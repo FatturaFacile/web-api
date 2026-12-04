@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\CollaborationWorkspace\Models;
 
+use Carbon\CarbonInterface;
 use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\CollaborationWorkspace\Domain\Enums\ErpEntityType;
@@ -20,7 +21,7 @@ use Modules\CollaborationWorkspace\Domain\Enums\ErpEntityType;
  * @property string $external_event_id
  * @property string|null $external_etag
  * @property string $last_synced_hash content hash of the last published version; "dirty" after an edit the ERP overrides, "deleted:" + hash after the user deleted the event
- * @property \Carbon\CarbonInterface|null $event_ends_at end of the published event, to tell a vanished record from one that left the sync window
+ * @property CarbonInterface|null $event_ends_at end of the published event, to tell a vanished record from one that left the sync window
  */
 final class CalendarSyncedEventMapping extends BaseEnterpriseModel
 {

@@ -81,7 +81,6 @@ use Modules\HumanResources\Services\LaravelMailCandidateEmailSender;
 use Modules\HumanResources\Services\LeaveAndTimeService;
 use Modules\HumanResources\Services\ManualAcceptanceSignatureProvider;
 use Modules\HumanResources\Services\NaiveTextCvParser;
-use Modules\HumanResources\Services\TemplateOnboardingStarter;
 use Modules\HumanResources\Services\OrganizationManagementService;
 use Modules\HumanResources\Services\PerformanceManagementService;
 use Modules\HumanResources\Services\PrivateDiskCandidateDocumentStorage;
@@ -89,6 +88,7 @@ use Modules\HumanResources\Services\ProjectIntegration\HrAttendanceHoursProvider
 use Modules\HumanResources\Services\ProjectIntegration\HrEmployeeCostRateProvider;
 use Modules\HumanResources\Services\ProjectIntegration\HrLineManagerResolver;
 use Modules\HumanResources\Services\RecruitmentService;
+use Modules\HumanResources\Services\TemplateOnboardingStarter;
 use Modules\HumanResources\Services\TrainingAndCertificationService;
 use Modules\Projects\Contracts\AttendanceHoursProviderInterface;
 use Modules\Projects\Contracts\EmployeeCostRateProviderInterface;

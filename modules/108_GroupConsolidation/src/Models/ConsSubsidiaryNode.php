@@ -38,7 +38,6 @@ final class ConsSubsidiaryNode extends BaseEnterpriseModel
         ];
     }
 
-
     /** @return BelongsTo<ConsPerimeter, $this> */
     public function perimeter(): BelongsTo
     {

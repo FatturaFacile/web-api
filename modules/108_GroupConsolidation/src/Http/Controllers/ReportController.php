@@ -150,7 +150,6 @@ final class ReportController extends Controller
     {
         Gate::authorize('view', $guard->find($id));
 
-
         return $this->successResponse($queries->cell($id, (string) $request->validated('account_code'), (string) $request->validated('column')), $this->message('loaded'));
     }
 

@@ -23,8 +23,11 @@ final class NotificationEventDefinition extends Model
     use HasUuids;
 
     public const PRIORITY_LOW = 'low';
+
     public const PRIORITY_NORMAL = 'normal';
+
     public const PRIORITY_HIGH = 'high';
+
     public const PRIORITY_CRITICAL = 'critical';
 
     protected $table = 'notification_event_definitions';

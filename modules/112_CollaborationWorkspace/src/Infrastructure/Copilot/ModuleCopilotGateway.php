@@ -6,10 +6,10 @@ namespace Modules\CollaborationWorkspace\Infrastructure\Copilot;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Modules\Copilot\Commands\SendCopilotPromptCommand;
-use Modules\Copilot\DTOs\PromptContext;
 use Modules\CollaborationWorkspace\Application\Contracts\CopilotGateway;
 use Modules\CollaborationWorkspace\Application\Dto\CopilotAnswer;
+use Modules\Copilot\Commands\SendCopilotPromptCommand;
+use Modules\Copilot\DTOs\PromptContext;
 use Throwable;
 
 /**

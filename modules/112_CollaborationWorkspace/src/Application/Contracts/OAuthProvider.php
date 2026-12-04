@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\CollaborationWorkspace\Application\Contracts;
 
 use Modules\CollaborationWorkspace\Application\Dto\OAuthResult;
+use Modules\CollaborationWorkspace\Application\Exceptions\ChatPlatformException;
 use Modules\CollaborationWorkspace\Domain\Enums\OAuthPurpose;
 use Modules\CollaborationWorkspace\Domain\Enums\PlatformType;
 
@@ -20,7 +21,7 @@ interface OAuthProvider
     /**
      * Exchanges the authorisation code; the identity of the person comes from the verified id_token.
      *
-     * @throws \Modules\CollaborationWorkspace\Application\Exceptions\ChatPlatformException
+     * @throws ChatPlatformException
      */
     public function exchange(OAuthPurpose $purpose, string $code, string $redirectUri, string $nonce): OAuthResult;
 }

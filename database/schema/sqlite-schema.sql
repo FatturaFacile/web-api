@@ -5120,6 +5120,9 @@ CREATE TABLE "commercial_documents"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "customer_id" varchar,
+  "customer_fiscal_code" varchar,
+  "customer_vat_number" varchar,
   foreign key("related_document_id") references "commercial_documents"("id") on delete set null on update no action,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   foreign key("pos_sale_id") references "pos_sales"("id") on delete set null on update no action,
@@ -20349,6 +20352,10 @@ CREATE TABLE "pos_sessions"(
   "created_by" varchar,
   "updated_by" varchar,
   "deleted_by" varchar,
+  "notes" text,
+  "closing_started_at" datetime,
+  "journal_entry_id" varchar,
+  "client_offline_uuid" varchar,
   foreign key("user_id") references "users"("id") on delete cascade on update no action,
   foreign key("pos_terminal_id") references "pos_terminals"("id") on delete cascade on update no action,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
@@ -20379,6 +20386,10 @@ CREATE TABLE "pos_terminals"(
   "payment_methods" text,
   "offline_enabled" tinyint(1) not null default '1',
   "receipt_prefix" varchar,
+  "legal_entity_id" varchar,
+  "fiscal_device_id" varchar,
+  "jurisdiction" varchar not null default 'IT',
+  "settings_json" text,
   foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
   primary key("id")
 );
@@ -87416,6 +87427,151 @@ CREATE INDEX "aruba_wh_state_idx" on "aruba_webhook_logs"(
   "tenant_id",
   "state"
 );
+CREATE INDEX "possess_terminal_status_idx" on "pos_sessions"(
+  "pos_terminal_id",
+  "status"
+);
+CREATE TABLE "pos_orders"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pos_session_id" varchar not null,
+  "order_number" varchar,
+  "client_offline_uuid" varchar not null,
+  "customer_id" varchar,
+  "price_list_id" varchar,
+  "subtotal_net" numeric not null default '0',
+  "total_vat" numeric not null default '0',
+  "total_gross" numeric not null default '0',
+  "cash_rounding_adjustment" numeric not null default '0',
+  "change_given" numeric not null default '0',
+  "status" varchar not null default 'draft',
+  "document_type" varchar not null default 'receipt',
+  "linked_invoice_id" varchar,
+  "commercial_document_id" varchar,
+  "issued_at" datetime,
+  "note" varchar,
+  "table_label" varchar,
+  "sync_conflict" tinyint(1) not null default '0',
+  "conflict_details" text,
+  "created_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pos_session_id") references "pos_sessions"("id") on delete cascade,
+  foreign key("customer_id") references "contacts"("id") on delete set null,
+  foreign key("price_list_id") references "price_lists"("id") on delete set null,
+  foreign key("linked_invoice_id") references "invoices"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "posord_client_uuid_uq" on "pos_orders"(
+  "tenant_id",
+  "client_offline_uuid"
+);
+CREATE INDEX "posord_session_status_idx" on "pos_orders"(
+  "pos_session_id",
+  "status"
+);
+CREATE INDEX "posord_number_idx" on "pos_orders"("tenant_id", "order_number");
+CREATE TABLE "pos_order_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pos_order_id" varchar not null,
+  "product_id" varchar,
+  "variant_id" varchar,
+  "lot_or_serial_id" varchar,
+  "description" varchar not null,
+  "barcode_scanned" varchar,
+  "quantity" numeric not null,
+  "unit_price_net" numeric not null,
+  "discount_percent" numeric not null default '0',
+  "vat_rate_id" varchar,
+  "vat_rate" numeric not null default '0',
+  "net_amount" numeric not null default '0',
+  "vat_amount" numeric not null default '0',
+  "line_total_gross" numeric not null default '0',
+  "position" integer not null default '0',
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pos_order_id") references "pos_orders"("id") on delete cascade,
+  foreign key("product_id") references "products"("id") on delete set null,
+  primary key("id")
+);
+CREATE INDEX "posline_order_idx" on "pos_order_lines"("pos_order_id");
+CREATE INDEX "posline_product_idx" on "pos_order_lines"("product_id");
+CREATE TABLE "pos_payment_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pos_order_id" varchar not null,
+  "tender_type" varchar not null,
+  "amount" numeric not null,
+  "cash_tendered" numeric,
+  "change_given" numeric,
+  "terminal_transaction_ref" varchar,
+  "gift_card_code" varchar,
+  "loyalty_points_redeemed" numeric,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pos_order_id") references "pos_orders"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "pospay_order_tender_idx" on "pos_payment_lines"(
+  "pos_order_id",
+  "tender_type"
+);
+CREATE TABLE "pos_cash_movements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pos_session_id" varchar not null,
+  "client_offline_uuid" varchar not null,
+  "user_id" varchar,
+  "type" varchar not null,
+  "amount" numeric not null,
+  "reason" varchar,
+  "reference" varchar,
+  "occurred_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pos_session_id") references "pos_sessions"("id") on delete cascade,
+  foreign key("user_id") references "users"("id") on delete set null,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "poscash_client_uuid_uq" on "pos_cash_movements"(
+  "tenant_id",
+  "client_offline_uuid"
+);
+CREATE INDEX "poscash_session_type_idx" on "pos_cash_movements"(
+  "pos_session_id",
+  "type"
+);
+CREATE TABLE "pos_z_reports"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "pos_session_id" varchar not null,
+  "pos_terminal_id" varchar not null,
+  "report_number" varchar not null,
+  "payload" text not null,
+  "journal_entry_id" varchar,
+  "generated_by" varchar,
+  "generated_at" datetime not null,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("pos_session_id") references "pos_sessions"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "poszrep_session_uq" on "pos_z_reports"("pos_session_id");
+CREATE INDEX "poszrep_terminal_idx" on "pos_z_reports"(
+  "tenant_id",
+  "pos_terminal_id"
+);
 
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
@@ -88068,3 +88224,4 @@ INSERT INTO migrations VALUES(648,'2028_12_05_000200_create_inventory_period_clo
 INSERT INTO migrations VALUES(649,'2028_01_26_000100_create_fiscal_printers_mod086_tables',2);
 INSERT INTO migrations VALUES(650,'2028_01_26_000100_create_openapi_invoice_integration_tables',2);
 INSERT INTO migrations VALUES(651,'2028_01_26_000100_create_aruba_einvoicing_tables',3);
+INSERT INTO migrations VALUES(652,'2028_01_26_000100_create_pos_terminal_mod085_tables',4);

@@ -65,7 +65,7 @@ final class AiAuditLog extends Model
 
     protected static function booted(): void
     {
-        static::updating(static function (self $log): void {
+        self::updating(static function (self $log): void {
             if (array_diff(array_keys($log->getDirty()), self::REVIEW_COLUMNS) !== []) {
                 throw new ImmutableAuditLogException;
             }
@@ -75,7 +75,7 @@ final class AiAuditLog extends Model
                 throw new ImmutableAuditLogException;
             }
         });
-        static::deleting(static function (): never {
+        self::deleting(static function (): never {
             throw new ImmutableAuditLogException;
         });
     }

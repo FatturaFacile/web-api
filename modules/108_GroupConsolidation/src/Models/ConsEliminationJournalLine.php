@@ -28,7 +28,6 @@ final class ConsEliminationJournalLine extends BaseEnterpriseModel
         ];
     }
 
-
     /** @return BelongsTo<ConsEliminationJournal, $this> */
     public function journal(): BelongsTo
     {

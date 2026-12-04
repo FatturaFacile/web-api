@@ -31,11 +31,17 @@ final class NotificationDelivery extends Model
     use HasUuids;
 
     public const QUEUED = 'queued';
+
     public const SENT = 'sent';
+
     public const DELIVERED = 'delivered';
+
     public const OPENED = 'opened';
+
     public const FAILED = 'failed';
+
     public const RETRYING = 'retrying';
+
     public const SKIPPED_BY_PREFERENCE = 'skipped_by_preference';
 
     protected $table = 'notification_deliveries';

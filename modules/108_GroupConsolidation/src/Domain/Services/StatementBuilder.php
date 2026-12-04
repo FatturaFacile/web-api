@@ -252,7 +252,7 @@ final class StatementBuilder
             $sum = Dec::zero();
 
             foreach ($codes as $code) {
-            $code = (string) $code;
+                $code = (string) $code;
                 $sum = Dec::add($sum, Dec::neg($balances[$code] ?? '0'));
             }
 

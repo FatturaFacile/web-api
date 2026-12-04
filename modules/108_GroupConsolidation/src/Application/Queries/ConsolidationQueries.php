@@ -28,7 +28,6 @@ use Modules\GroupConsolidation\Domain\Services\ConsolidationEngine;
 use Modules\GroupConsolidation\Domain\Support\Dec;
 use Modules\GroupConsolidation\Models\ConsAuditEvent;
 use Modules\GroupConsolidation\Models\ConsGoodwillSchedule;
-use Modules\GroupConsolidation\Models\ConsPerimeter;
 use Modules\GroupConsolidation\Models\ConsSubsidiaryNode;
 
 /**

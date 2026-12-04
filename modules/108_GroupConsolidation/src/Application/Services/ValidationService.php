@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\GroupConsolidation\Application\Services;
 
+use Modules\GroupConsolidation\Domain\Data\NodeInfo;
 use Modules\GroupConsolidation\Domain\Enums\ConsolidationMethod;
 use Modules\GroupConsolidation\Domain\Enums\GoodwillPolicy;
 use Modules\GroupConsolidation\Domain\Enums\ReconStatus;
@@ -179,7 +180,7 @@ final readonly class ValidationService
     }
 
     /**
-     * @param  array<string, \Modules\GroupConsolidation\Domain\Data\NodeInfo>  $infos
+     * @param  array<string, NodeInfo>  $infos
      * @param  callable(string, Severity, bool, ?string, array<string, scalar>): void  $add
      */
     private function lotChecks(ConsPerimeter $perimeter, array $infos, callable $add): void

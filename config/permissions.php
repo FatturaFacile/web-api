@@ -1039,6 +1039,16 @@ return [
                 'write' => ['nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
             ],
         ],
+        // Omnichannel POS terminal (Mod 085): terminals, cashier sessions, checkout with split payments, offline order sync, X and blind Z reports. Cashiers
+        // are sales users; finance and operations managers manage the terminals and read the reports.
+        'pos_terminal' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales'],
+            'write' => [...$finance, 'operations_manager', 'sales'],
+            'grants' => [
+                'read' => ['pos_terminal.read', 'pos_terminal.write', 'pos_terminal.*'],
+                'write' => ['pos_terminal.write', 'pos_terminal.*'],
+            ],
+        ],
         // Private security and vigilance (Mod 282): the module "private_security_vigilance" opens the reads (view); every area of writes has its own module so a
         // role can be granted one area only: guards (manage_guards), licenses (manage_licenses), shifts (schedule_shifts), field operations (guard terminals),
         // dispatch (dispatch_alarms) and billing (bill_contracts). The guards on the street are members: they scan, trigger the man-down and close interventions.

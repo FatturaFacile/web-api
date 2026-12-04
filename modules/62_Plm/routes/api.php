@@ -57,7 +57,7 @@ Route::prefix('api/v1/plm')
         Route::post('/documents/{id}/decide', [DocumentController::class, 'decide'])->name('documents.decide');
         Route::post('/documents/{id}/obsolete', [DocumentController::class, 'obsolete'])->name('documents.obsolete');
 
-        Route::get('/cad-imports',[PlmEngineeringController::class, 'listCadImports'])->name('cad-imports.index');
+        Route::get('/cad-imports', [PlmEngineeringController::class, 'listCadImports'])->name('cad-imports.index');
         Route::post('/cad-imports', [PlmEngineeringController::class, 'importCad'])->name('cad-imports.store');
         Route::get('/cad-imports/{id}', [PlmEngineeringController::class, 'showCadImport'])->name('cad-imports.show');
         Route::post('/cad-imports/{id}/commit', [PlmEngineeringController::class, 'commitCadImport'])->name('cad-imports.commit');

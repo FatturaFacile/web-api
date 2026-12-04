@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\SandboxProvisioning\Seeding\Domains;
 
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Modules\SandboxProvisioning\Seeding\Contracts\DemoDomainSeeder;
 use Modules\SandboxProvisioning\Seeding\DemoSeedContext;
@@ -70,7 +69,6 @@ final class ProjectsDemoSeeder implements DemoDomainSeeder
             $cig = $isPa || $isSal ? self::cig($customer['id']) : null;
             $cup = $isPa || $isSal ? self::cup($customer['id']) : null;
             $timeAndMaterials = $ch && $i === 0;
-
 
             $number = sprintf('%s-%d-%03d', $ch ? 'PRJ' : 'COM', (int) $context->anchorDate->format('Y'), $n);
             $name = $ch

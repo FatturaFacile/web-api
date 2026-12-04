@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\GroupConsolidation\Application\Services;
 
+use Illuminate\Database\Eloquent\Collection;
 use Modules\GroupConsolidation\Domain\Data\Rates;
 use Modules\GroupConsolidation\Domain\Data\TranslatedLine;
 use Modules\GroupConsolidation\Domain\Data\TranslationResult;
@@ -63,9 +64,9 @@ final class StoredState
     /**
      * Journals with their lines.
      *
-     * @return \Illuminate\Database\Eloquent\Collection<int, ConsEliminationJournal>
+     * @return Collection<int, ConsEliminationJournal>
      */
-    public function journals(ConsPerimeter $perimeter, ?string $phase = null): \Illuminate\Database\Eloquent\Collection
+    public function journals(ConsPerimeter $perimeter, ?string $phase = null): Collection
     {
         return ConsEliminationJournal::query()
             ->where('perimeter_id', $perimeter->id)

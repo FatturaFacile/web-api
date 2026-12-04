@@ -9,7 +9,6 @@ use App\Services\Tenancy\TenantContext;
 use Modules\CollectionRemittances\Application\Commands\GenerateCollectionRemittanceFileCommand;
 use Modules\CollectionRemittances\Domain\Data\RemittanceLine;
 use Modules\CollectionRemittances\Domain\Enums\AccountingMode;
-use Modules\CollectionRemittances\Domain\Enums\BatchType;
 use Modules\CollectionRemittances\Domain\Enums\TrafficLight;
 use Modules\CollectionRemittances\Domain\Exceptions\CollectionException;
 use Modules\CollectionRemittances\Domain\Services\AdvanceCalculator as Calc;
@@ -17,6 +16,7 @@ use Modules\CollectionRemittances\Domain\Strategies\BankingCollectionStrategyRes
 use Modules\CollectionRemittances\Models\BankCreditLine;
 use Modules\CollectionRemittances\Models\DirectDebitMandate;
 use Modules\Invoicing\Models\InvoiceInstallment;
+use Modules\Invoicing\Models\SalesInvoice;
 use Modules\Treasury\Models\BankAccount;
 
 /**
@@ -87,7 +87,7 @@ final class RemittancePlanner
 
         foreach ($command->installmentIds as $installmentId) {
             $sequence++;
-            /** @var array{installment: InvoiceInstallment, invoice: \Modules\Invoicing\Models\SalesInvoice, open_amount: string} $row */
+            /** @var array{installment: InvoiceInstallment, invoice: SalesInvoice, open_amount: string} $row */
             $row = $open->get($installmentId);
 
             if ($row['invoice']->currency !== $currency) {

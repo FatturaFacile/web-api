@@ -56,7 +56,7 @@ class StockService
      * columns (product, type, reference). Its quantity is unsigned like every module movement: the direction is given
      * by the source and destination bins, and `signed_quantity` gives the app's signed view of it.
      */
-    public function record(string $productId, string $type, float $quantity, ?Model $reference = null, ?Warehouse $warehouse = null, float $unitCost = 0.0, ?string $notes = null): ?StockMovement
+    public function record(string $productId, string $type, float $quantity, ?Model $reference = null, ?Warehouse $warehouse = null, float $unitCost = 0.0, ?string $notes = null, ?string $preferredLotId = null): ?StockMovement
     {
         $warehouse ??= $this->defaultWarehouse();
 
@@ -76,6 +76,7 @@ class StockService
             'reference_id' => $reference?->getKey() !== null ? (string) $reference->getKey() : null,
             'unit_cost' => $unitCost,
             'notes' => $notes,
+            'preferred_lot_id' => $preferredLotId,
         ];
 
         $moduleMovement = DB::transaction(fn () => $inbound
@@ -163,7 +164,9 @@ class StockService
 
             $cost = (float) ($line->getAttribute('unit_cost') ?? $tracked[$line->product_id]);
 
-            if ($this->record($line->product_id, $type, (float) $line->quantity, $reference, $warehouse, $cost) !== null) {
+            $preferredLot = $line->getAttribute('preferred_lot_id');
+
+            if ($this->record($line->product_id, $type, (float) $line->quantity, $reference, $warehouse, $cost, null, is_string($preferredLot) ? $preferredLot : null) !== null) {
                 $count++;
             }
         }

@@ -49,10 +49,10 @@ final class AiTokenLedger extends Model
 
     protected static function booted(): void
     {
-        static::updating(static function (): never {
+        self::updating(static function (): never {
             throw new ImmutableAuditLogException;
         });
-        static::deleting(static function (): never {
+        self::deleting(static function (): never {
             throw new ImmutableAuditLogException;
         });
     }

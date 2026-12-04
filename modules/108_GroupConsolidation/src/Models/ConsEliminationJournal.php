@@ -27,7 +27,6 @@ final class ConsEliminationJournal extends BaseEnterpriseModel
         ];
     }
 
-
     /** @return HasMany<ConsEliminationJournalLine, $this> */
     public function lines(): HasMany
     {

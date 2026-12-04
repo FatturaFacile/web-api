@@ -13,6 +13,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property string $code
+ * @property string|null $country_iso
+ * @property string $rate
+ * @property string|null $tax_rate_percent
+ * @property string|null $nature
+ */
 class VatCode extends Model
 {
     use AllowsGlobalRecords, Auditable, BelongsToTenant, HasFactory, HasTranslations, HasUuids;

@@ -508,6 +508,7 @@ final class SalesDemoSeeder implements DemoDomainSeeder
                 'is_active' => true,
             ],
         ];
+
         return ['rows' => $rows, 'ids' => [$rows[0]['id'], $rows[1]['id']]];
     }
 
