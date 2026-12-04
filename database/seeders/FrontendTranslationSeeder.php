@@ -128,6 +128,7 @@ use Database\Seeders\Translations\ManufacturingCommandCenterFrontendTranslations
 use Database\Seeders\Translations\ManufacturingCostingFrontendTranslations;
 use Database\Seeders\Translations\ManufacturingProductionFrontendTranslations;
 use Database\Seeders\Translations\MarketingAutomationFrontendTranslations;
+use Database\Seeders\Translations\MasterDataManagementFrontendTranslations;
 use Database\Seeders\Translations\MesOperatorBoardFrontendTranslations;
 use Database\Seeders\Translations\MobileFeatureTranslations;
 use Database\Seeders\Translations\MobileFrontendTranslations;
@@ -469,6 +470,7 @@ class FrontendTranslationSeeder extends Seeder
             + QualityMaintenanceCatalogTranslations::all($locale)
             + QualityMaintenanceUiFrontendTranslations::all($locale)
             + SupplierCatalogFrontendTranslations::all($locale)
+            + MasterDataManagementFrontendTranslations::all($locale)
             + WavePickingUiFrontendTranslations::all($locale)
             + SandboxProvisioningFrontendTranslations::all($locale)
             + WmsEnterpriseUiFrontendTranslations::all($locale)

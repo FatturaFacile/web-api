@@ -5664,6 +5664,17 @@ CREATE TABLE "contacts"(
   "ebill_channel_type" varchar,
   "ebill_verified_at" datetime,
   "ebill_opt_in_preferred" tinyint(1) not null default '1',
+  "registry_source" varchar,
+  "rea_number_province" varchar,
+  "share_capital" numeric,
+  "legal_form" varchar,
+  "vat_active_status" varchar,
+  "registry_last_verified_at" datetime,
+  "normalized_legal_name" varchar,
+  "phonetic_code" varchar,
+  "normalized_phone" varchar,
+  "email_domain" varchar,
+  "merged_into_partner_id" varchar,
   "is_public_administration" tinyint(1) not null default '0',
   "is_healthcare_entity" tinyint(1) not null default '0',
   "ipa_office_name" varchar,
@@ -84105,6 +84116,51 @@ CREATE INDEX "collab_ident_external_ix" on "collaboration_user_identities"(
   "external_user_id"
 );
 
+CREATE INDEX "contacts_mdm_name_idx" on "contacts"("tenant_id", "normalized_legal_name");
+CREATE INDEX "contacts_mdm_phonetic_idx" on "contacts"("tenant_id", "phonetic_code");
+CREATE INDEX "contacts_mdm_vat_idx" on "contacts"("tenant_id", "vat_number");
+CREATE INDEX "contacts_mdm_uid_idx" on "contacts"("tenant_id", "uid_number");
+CREATE INDEX "contacts_mdm_phone_idx" on "contacts"("tenant_id", "normalized_phone");
+CREATE INDEX "contacts_mdm_merged_idx" on "contacts"("tenant_id", "merged_into_partner_id");
+CREATE TABLE "master_data_deduplication_candidates"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "existing_partner_id" varchar not null,
+  "other_partner_id" varchar,
+  "incoming_partner_payload" text not null,
+  "similarity_score_percentage" numeric not null,
+  "match_reasons" text not null,
+  "source" varchar not null default 'batch_scan',
+  "resolution_action" varchar not null default 'Pending',
+  "resolved_by_user_id" varchar,
+  "resolved_at" datetime,
+  "created_at" datetime,
+  "updated_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE INDEX "mdm_cand_tenant_state_score_idx" on "master_data_deduplication_candidates"("tenant_id", "resolution_action", "similarity_score_percentage");
+CREATE INDEX "mdm_cand_tenant_existing_idx" on "master_data_deduplication_candidates"("tenant_id", "existing_partner_id");
+CREATE INDEX "mdm_cand_tenant_other_idx" on "master_data_deduplication_candidates"("tenant_id", "other_partner_id");
+CREATE TABLE "partner_merge_audit_records"(
+  "id" varchar not null,
+  "tenant_id" varchar not null,
+  "survivor_partner_id" varchar not null,
+  "absorbed_partner_id" varchar not null,
+  "absorbed_partner_snapshot" text not null,
+  "field_resolution_map" text not null,
+  "reassigned_invoices_count" integer not null default '0',
+  "reassigned_orders_count" integer not null default '0',
+  "reassigned_ledger_entries_count" integer not null default '0',
+  "reassigned_relations_summary" text not null,
+  "executed_by_user_id" varchar,
+  "created_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade on update no action,
+  primary key("id")
+);
+CREATE INDEX "mdm_audit_tenant_survivor_idx" on "partner_merge_audit_records"("tenant_id", "survivor_partner_id");
+CREATE INDEX "mdm_audit_tenant_absorbed_idx" on "partner_merge_audit_records"("tenant_id", "absorbed_partner_id");
+CREATE INDEX "mdm_audit_tenant_created_idx" on "partner_merge_audit_records"("tenant_id", "created_at");
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -84799,3 +84855,4 @@ CREATE TABLE "esg_disclosure_reports"(
   primary key("id")
 );
 CREATE INDEX "esg_reports_period_idx" on "esg_disclosure_reports"(
+INSERT INTO migrations VALUES(632,'2028_01_26_000100_create_master_data_management_mod145_tables',2);

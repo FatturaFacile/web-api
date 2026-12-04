@@ -107,6 +107,7 @@ return [
         'grants' => env('FEATURE_MODULE_GRANTS'),
         'plugins' => env('FEATURE_MODULE_PLUGINS'),
         'custom_fields' => env('FEATURE_MODULE_CUSTOM_FIELDS'),
+        'mdm' => env('FEATURE_MODULE_MDM'),
         'cutting' => env('FEATURE_MODULE_CUTTING'),
         'supplier_catalog' => env('FEATURE_MODULE_SUPPLIER_CATALOG'),
         'solar_om' => env('FEATURE_MODULE_SOLAR_OM'),
