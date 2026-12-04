@@ -203,6 +203,7 @@ use Database\Seeders\Translations\SubcontractingFrontendTranslations;
 use Database\Seeders\Translations\SupplierAreaFrontendTranslations;
 use Database\Seeders\Translations\SupplierCatalogFrontendTranslations;
 use Database\Seeders\Translations\SupplierOrderCollaborationFrontendTranslations;
+use Database\Seeders\Translations\SupplierPortalSelfServiceFrontendTranslations;
 use Database\Seeders\Translations\SupplierQualificationFrontendTranslations;
 use Database\Seeders\Translations\SupplierRebatesFrontendTranslations;
 use Database\Seeders\Translations\SustainabilityCockpitFrontendTranslations;
@@ -328,6 +329,7 @@ class FrontendTranslationSeeder extends Seeder
             + VendorRatingFrontendTranslations::all($locale)
             + SelfBillingFrontendTranslations::all($locale)
             + SupplierAreaFrontendTranslations::all($locale)
+            + SupplierPortalSelfServiceFrontendTranslations::all($locale)
             + ItalianVatFrontendTranslations::all($locale)
             + ItalianVatWorkbenchFrontendTranslations::all($locale)
             + AccountsPayableFrontendTranslations::all($locale)
