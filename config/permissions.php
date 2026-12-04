@@ -627,6 +627,16 @@ return [
                 'write' => ['pagopa_ebill.write', 'pagopa_ebill.*'],
             ],
         ],
+        // OpenAPI.com Invoice (invoice.openapi.com): SDI / EU e-invoicing, Italian receipts and e-receipts, stores and cashiers, callbacks and API logs.
+        // Finance configures and transmits; sales roles read the delivery state of their invoices.
+        'openapi_invoice' => [
+            'read' => [...$financeReaders, 'sales', 'sales_manager'],
+            'write' => [...$finance, 'sales_manager'],
+            'grants' => [
+                'read' => ['openapi_invoice.read', 'openapi_invoice.write', 'openapi_invoice.*'],
+                'write' => ['openapi_invoice.write', 'openapi_invoice.*'],
+            ],
+        ],
         // Subcontracting (Mod 065): conto lavoro passivo/attivo, stock at subcontractors and the Art. 53 DPR 633/72 register. Production,
         // procurement and operations plan, dispatch and receive; finance reads and exports the register. SubcontractingPolicy
         // adds the fine-grained subcontracting.* permissions (view, create, dispatch, receive, ledger.export).
@@ -813,6 +823,8 @@ return [
             'grants' => [
                 'read' => ['ai.orchestrator.invoke', 'ai.orchestrator.*'],
                 'write' => ['ai.orchestrator.configure', 'ai.orchestrator.*'],
+            ],
+        ],
         // Fiscal printers and CH/IT receipt compliance (Mod 086): finance reads the devices, receipts and closures; finance and sales (the till) emit,
         // void and return receipts, take terminal payments and close the fiscal day.
         'fiscal_printers' => [

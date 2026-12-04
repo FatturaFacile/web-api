@@ -106,6 +106,8 @@ Schedule::command('subscriptions:process')->dailyAt('02:00')->withoutOverlapping
 Schedule::command('observability:probe-connectors')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
 Schedule::command('observability:evaluate-alerts')->everyMinute()->withoutOverlapping()->onOneServer();
 Schedule::command('observability:prune')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
+
+Schedule::command('openapi-invoice:sync')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
 // Movements of the open banking consents (PSD2 / SIX bLink) imported as bank statements (idempotent).
 Schedule::command('treasury:open-banking-sync')->dailyAt('06:15')->withoutOverlapping()->onOneServer();
 Schedule::command('debt-collection:poll-pec-receipts')->hourly()->withoutOverlapping()->onOneServer();

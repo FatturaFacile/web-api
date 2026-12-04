@@ -29,7 +29,6 @@ use Database\Seeders\Translations\BillsPortfolioFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
-use Database\Seeders\Translations\CommunicationTemplatesFrontendTranslations;
 use Database\Seeders\Translations\BulkOperationsCatalogTranslations;
 use Database\Seeders\Translations\BulkOperationsUiFrontendTranslations;
 use Database\Seeders\Translations\CarrierConnectionsFrontendTranslations;
@@ -39,6 +38,7 @@ use Database\Seeders\Translations\CmmsTranslations;
 use Database\Seeders\Translations\CollaborationWorkspaceTranslations;
 use Database\Seeders\Translations\CollaborationWorkspaceUiFrontendTranslations;
 use Database\Seeders\Translations\CollectionRemittancesFrontendTranslations;
+use Database\Seeders\Translations\CommunicationTemplatesFrontendTranslations;
 use Database\Seeders\Translations\ConsignmentStockTranslations;
 use Database\Seeders\Translations\CopilotFrontendTranslations;
 use Database\Seeders\Translations\CorporateConventionsFrontendTranslations;
@@ -82,8 +82,8 @@ use Database\Seeders\Translations\F24FrontendTranslations;
 use Database\Seeders\Translations\FiduciaryPortalFrontendTranslations;
 use Database\Seeders\Translations\FieldServiceManagementFrontendTranslations;
 use Database\Seeders\Translations\FiscalEngineFrontendTranslations;
-use Database\Seeders\Translations\FiscalProtectionRules;
 use Database\Seeders\Translations\FiscalPrintersUiFrontendTranslations;
+use Database\Seeders\Translations\FiscalProtectionRules;
 use Database\Seeders\Translations\FixedAssetsFrontendTranslations;
 use Database\Seeders\Translations\FleetFiscalFrontendTranslations;
 use Database\Seeders\Translations\ForeignVatRefundFrontendTranslations;
@@ -139,8 +139,8 @@ use Database\Seeders\Translations\ManufacturingCommandCenterFrontendTranslations
 use Database\Seeders\Translations\ManufacturingCostingFrontendTranslations;
 use Database\Seeders\Translations\ManufacturingProductionFrontendTranslations;
 use Database\Seeders\Translations\MarketingAutomationFrontendTranslations;
-use Database\Seeders\Translations\McpServerFrontendTranslations;
 use Database\Seeders\Translations\MasterDataManagementFrontendTranslations;
+use Database\Seeders\Translations\McpServerFrontendTranslations;
 use Database\Seeders\Translations\MesOperatorBoardFrontendTranslations;
 use Database\Seeders\Translations\MobileFeatureTranslations;
 use Database\Seeders\Translations\MobileFrontendTranslations;
@@ -162,6 +162,7 @@ use Database\Seeders\Translations\ObservabilityOperationsTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
 use Database\Seeders\Translations\OmnichannelUiFrontendTranslations;
+use Database\Seeders\Translations\OpenApiInvoiceFrontendTranslations;
 use Database\Seeders\Translations\PackagingComplianceTranslations;
 use Database\Seeders\Translations\PackagingComplianceUiFrontendTranslations;
 use Database\Seeders\Translations\PagoPaEbillHubCatalogTranslations;
@@ -201,8 +202,8 @@ use Database\Seeders\Translations\RmaEngineFrontendTranslations;
 use Database\Seeders\Translations\RtiTranslations;
 use Database\Seeders\Translations\SalesBoundedContextBatch1FrontendTranslations;
 use Database\Seeders\Translations\SalesPipelineFrontendTranslations;
-use Database\Seeders\Translations\ScadenzarioDocumentsFrontendTranslations;
 use Database\Seeders\Translations\SandboxProvisioningFrontendTranslations;
+use Database\Seeders\Translations\ScadenzarioDocumentsFrontendTranslations;
 use Database\Seeders\Translations\ScheduledErpReportFrontendTranslations;
 use Database\Seeders\Translations\SecurityCenterFrontendTranslations;
 use Database\Seeders\Translations\SelfBillingFrontendTranslations;
@@ -441,6 +442,7 @@ class FrontendTranslationSeeder extends Seeder
             + EsterometroFrontendTranslations::all($locale)
             + ObservabilityFrontendTranslations::all($locale)
             + ObservabilityOperationsTranslations::all($locale)
+            + OpenApiInvoiceFrontendTranslations::all($locale)
             + SkiSchoolFrontendTranslations::all($locale)
             + EyewearFrontendTranslations::all($locale)
             + ElectronicsRepairFrontendTranslations::all($locale)

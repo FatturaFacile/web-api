@@ -81,6 +81,7 @@ use Modules\EyewearManufacturing\Providers\EyewearManufacturingServiceProvider;
 use Modules\Facility\Providers\FacilityServiceProvider;
 use Modules\FiduciaryPortal\Providers\FiduciaryPortalServiceProvider;
 use Modules\FiscalEngine\Providers\FiscalEngineServiceProvider;
+use Modules\FiscalPrinters\Providers\FiscalPrintersServiceProvider;
 use Modules\FiscalRetail\Providers\FiscalRetailServiceProvider;
 use Modules\Fleet\Providers\FleetServiceProvider;
 use Modules\Forecasting\Providers\ForecastingServiceProvider;
@@ -120,11 +121,10 @@ use Modules\Logistics\Providers\LogisticsServiceProvider;
 use Modules\Manufacturing\Providers\ManufacturingServiceProvider;
 use Modules\ManufacturingCosting\Providers\ManufacturingCostingServiceProvider;
 use Modules\MarketingAutomation\Providers\MarketingAutomationServiceProvider;
-use Modules\FiscalPrinters\Providers\FiscalPrintersServiceProvider;
 use Modules\Marketplace\Providers\MarketplaceServiceProvider;
-use Modules\McpServer\Providers\McpServerServiceProvider;
 use Modules\MasterDataManagement\Providers\MasterDataManagementServiceProvider;
 use Modules\MasterProductionSchedule\Providers\MasterProductionScheduleServiceProvider;
+use Modules\McpServer\Providers\McpServerServiceProvider;
 use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
 use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
@@ -135,6 +135,7 @@ use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
 use Modules\OliveMillAndGrainMill\Providers\OliveMillServiceProvider;
 use Modules\OmnichannelMessaging\Providers\OmnichannelMessagingServiceProvider;
+use Modules\OpenApiInvoice\Providers\OpenApiInvoiceServiceProvider;
 use Modules\OutpatientSurgeryClinic\Providers\OutpatientSurgeryClinicServiceProvider;
 use Modules\PackagingCompliance\Providers\PackagingComplianceServiceProvider;
 use Modules\PagoPaEbillHub\Providers\PagoPaEbillHubServiceProvider;
@@ -399,6 +400,7 @@ return [
     SupplierMasterServiceProvider::class,
     MultiEchelonInventoryServiceProvider::class,
     FiscalPrintersServiceProvider::class,
+    OpenApiInvoiceServiceProvider::class,
     CuttingOptimizerServiceProvider::class,
     SupplierCatalogServiceProvider::class,
     SolarOmServiceProvider::class,

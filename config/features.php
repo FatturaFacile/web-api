@@ -69,6 +69,7 @@ return [
         'customer_satisfaction' => env('FEATURE_MODULE_CUSTOMER_SATISFACTION'),
         'debt_and_leasing' => env('FEATURE_MODULE_DEBT_AND_LEASING'),
         'swiss_ebill' => env('FEATURE_MODULE_SWISS_EBILL'),
+        'openapi_invoice' => env('FEATURE_MODULE_OPENAPI_INVOICE'),
         'foreign_vat_refund' => env('FEATURE_MODULE_FOREIGN_VAT_REFUND'),
         'bonded_warehouses' => env('FEATURE_MODULE_BONDED_WAREHOUSES'),
         'olive_mill' => env('FEATURE_MODULE_OLIVE_MILL'),
