@@ -51,6 +51,7 @@ use Database\Seeders\Translations\EsterometroFrontendTranslations;
 use Database\Seeders\Translations\ExecutiveDssFrontendTranslations;
 use Database\Seeders\Translations\ExpenseManagementFrontendTranslations;
 use Database\Seeders\Translations\EyewearFrontendTranslations;
+use Database\Seeders\Translations\F24FrontendTranslations;
 use Database\Seeders\Translations\FiduciaryPortalFrontendTranslations;
 use Database\Seeders\Translations\FieldServiceManagementFrontendTranslations;
 use Database\Seeders\Translations\FixedAssetsFrontendTranslations;
@@ -246,6 +247,7 @@ class FrontendTranslationSeeder extends Seeder
             + WebhooksUiFrontendTranslations::all($locale)
             + NumberingSeriesFrontendTranslations::all($locale)
             + CommunicationTemplatesFrontendTranslations::all($locale)
+            + F24FrontendTranslations::all($locale)
             + AdventureParksFrontendTranslations::all($locale)
             + DairyCheeseFrontendTranslations::all($locale)
             + BeekeepingFrontendTranslations::all($locale)
