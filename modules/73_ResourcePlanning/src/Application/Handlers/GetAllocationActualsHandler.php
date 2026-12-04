@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\ResourcePlanning\Application\Handlers;
 
-use BackedEnum;
 use Carbon\CarbonImmutable;
 use Modules\ResourcePlanning\Domain\Contracts\TimesheetActualsPort;
 use Modules\ResourcePlanning\Domain\Exceptions\ResourceNotFoundException;
@@ -46,7 +45,7 @@ final class GetAllocationActualsHandler
             'employee_id' => (string) $allocation->employee_id,
             'project_id' => $allocation->project_id,
             'wbs_node_id' => $allocation->wbs_node_id,
-            'booking_type' => $allocation->booking_type instanceof BackedEnum ? $allocation->booking_type->value : (string) $allocation->booking_type,
+            'booking_type' => $allocation->booking_type->value,
             'start_date' => $start->toDateString(),
             'end_date' => $end->toDateString(),
             'planned_hours' => round($planned, 2),
