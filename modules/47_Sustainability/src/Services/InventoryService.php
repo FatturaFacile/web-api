@@ -52,6 +52,16 @@ final class InventoryService
     }
 
     /**
+     * Scope totals of one period (location-based), for trend series.
+     *
+     * @return array<string, string>
+     */
+    public function totalsFor(EsgReportingPeriod $period): array
+    {
+        return $this->totalsOf($this->aggregate((string) $period->tenant_id, $period->starts_on->toDateString(), $period->ends_on->toDateString()));
+    }
+
+    /**
      * Emissions of one calendar year for a target scope (scope_1, scope_2, scope_3 or total), in kg CO2e.
      */
     public function emissionsOfYear(string $tenantId, int $year, string $scope): string

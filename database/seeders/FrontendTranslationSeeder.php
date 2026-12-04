@@ -205,6 +205,7 @@ use Database\Seeders\Translations\SupplierCatalogFrontendTranslations;
 use Database\Seeders\Translations\SupplierOrderCollaborationFrontendTranslations;
 use Database\Seeders\Translations\SupplierQualificationFrontendTranslations;
 use Database\Seeders\Translations\SupplierRebatesFrontendTranslations;
+use Database\Seeders\Translations\SustainabilityCockpitFrontendTranslations;
 use Database\Seeders\Translations\SurgeryClinicCatalogTranslations;
 use Database\Seeders\Translations\SurgeryClinicUiFrontendTranslations;
 use Database\Seeders\Translations\SwissQrBillSlipFrontendTranslations;
@@ -392,6 +393,7 @@ class FrontendTranslationSeeder extends Seeder
             + LiquidityPlanningTranslations::all($locale)
             + CrisisMonitoringFrontendTranslations::all($locale)
             + CrisisMonitoringTranslations::all($locale)
+            + SustainabilityCockpitFrontendTranslations::all($locale)
             + CustomerReturnsReverseLogisticsFrontendTranslations::all($locale)
             + RmaEngineFrontendTranslations::all($locale)
             + DistributionFrontendTranslations::all($locale)

@@ -49,20 +49,16 @@ final class AuthenticateSupplierPortal
 
         try {
             if ($legacy !== '') {
-                try {
-                    $request->attributes->set('portalSupplier', $this->access->supplierFor($legacy));
-                } catch (HttpExceptionInterface) {
-                    return $this->refuse(__('supplier_qualification.errors.portal_token_invalid'), 'portal_token_invalid');
-                }
-
-                $request->attributes->set('portalUser', null);
-                $request->attributes->set('portalSession', null);
-
-                return $next($request);
+                return $this->legacySession($request, $next, $legacy);
             }
 
             $resolved = $this->sessions->resolveSession($bearer);
             $tenant = $resolved === null ? null : Tenant::query()->find($resolved['user']->tenant_id);
+
+            // A session obtained by exchanging a magic link is a personal token: the portal sends it as a bearer too.
+            if ($resolved === null && $this->access->isPersonalToken($bearer)) {
+                return $this->legacySession($request, $next, $bearer);
+            }
 
             if ($resolved === null || $tenant === null) {
                 return $this->refuse(__('supplier_qualification.errors.portal_session_invalid'), 'portal_session_invalid');
@@ -77,6 +73,27 @@ final class AuthenticateSupplierPortal
         } finally {
             $previous === null ? $this->tenantContext->clear() : $this->tenantContext->setTenant($previous);
         }
+    }
+
+    /**
+     * Personal token of the supplier (invitation mail or magic link session): no portal user, the token is the identity.
+     *
+     * @param  Closure(Request): (Response)  $next
+     */
+    private function legacySession(Request $request, Closure $next, string $token): Response
+    {
+        try {
+            $resolved = $this->access->resolve($token);
+        } catch (HttpExceptionInterface) {
+            return $this->refuse(__('supplier_qualification.errors.portal_token_invalid'), 'portal_token_invalid');
+        }
+
+        $request->attributes->set('portalSupplier', $resolved['supplier']);
+        $request->attributes->set('portalAccess', $resolved['access']);
+        $request->attributes->set('portalUser', null);
+        $request->attributes->set('portalSession', null);
+
+        return $next($request);
     }
 
     private function refuse(string $detail, string $code): Response

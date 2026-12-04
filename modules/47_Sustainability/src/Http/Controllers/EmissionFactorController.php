@@ -17,6 +17,7 @@ use Modules\Sustainability\Http\Resources\EmissionFactorResource;
 use Modules\Sustainability\Models\EsgEmissionFactor;
 use Modules\Sustainability\Services\EmissionFactorService;
 use Modules\Sustainability\Support\ActivityCatalog;
+use Modules\Sustainability\Support\OfficialFactorLibrary;
 use OpenApi\Attributes as OA;
 
 /**
@@ -42,10 +43,18 @@ final class EmissionFactorController extends Controller
             'is_active' => ['nullable', 'boolean'],
             'search' => ['nullable', 'string', 'max:100'],
             'latest_only' => ['nullable', 'boolean'],
+            'source_database' => ['nullable', Rule::in(OfficialFactorLibrary::Databases)],
+            'scope' => ['nullable', Rule::in([1, 2, 3])],
+            'unit' => ['nullable', 'string', 'max:10'],
+            'source_year' => ['nullable', 'integer', 'min:1990', 'max:2100'],
         ]);
 
         $query = EsgEmissionFactor::query()
             ->where('tenant_id', $this->tenantId())
+            ->when(isset($filters['source_database']), static fn ($query) => $query->where('source_database', $filters['source_database']))
+            ->when(isset($filters['scope']), static fn ($query) => $query->where('scope', (int) $filters['scope']))
+            ->when(isset($filters['unit']), static fn ($query) => $query->where('unit', $filters['unit']))
+            ->when(isset($filters['source_year']), static fn ($query) => $query->where('source_year', (int) $filters['source_year']))
             ->when(isset($filters['activity_type']), static fn ($query) => $query->where('activity_type', $filters['activity_type']))
             ->when(isset($filters['region']), static fn ($query) => $query->where('region', $filters['region']))
             ->when(isset($filters['is_active']), static fn ($query) => $query->where('is_active', (bool) $filters['is_active']))
@@ -140,5 +149,17 @@ final class EmissionFactorController extends Controller
         $this->authorize('create', EsgEmissionFactor::class);
 
         return response()->json(['created' => $this->factors->installExamples($this->tenantId())]);
+    }
+
+    #[OA\Post(path: '/api/v1/sustainability/factors/install-library', operationId: 'installEsgOfficialFactorLibrary', description: 'Install the reference factors of BAFU/FOEN (CH), ISPRA (IT), DEFRA and Ecoinvent for the company, idempotent by code. Scope 2 factors carry the market-based residual mix.', summary: 'Install the official factor library', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Sustainability'], responses: [
+        new OA\Response(response: 200, description: 'Number of factors created', content: new OA\JsonContent(properties: [new OA\Property(property: 'created', type: 'integer')])),
+        new OA\Response(ref: '#/components/responses/SustainabilityUnauthenticated', response: 401),
+        new OA\Response(ref: '#/components/responses/SustainabilityForbidden', response: 403),
+    ])]
+    public function installLibrary(): JsonResponse
+    {
+        $this->authorize('create', EsgEmissionFactor::class);
+
+        return response()->json(['created' => $this->factors->installOfficialLibrary($this->tenantId())]);
     }
 }
