@@ -143,6 +143,7 @@ use Database\Seeders\Translations\NonProfitUiFrontendTranslations;
 use Database\Seeders\Translations\NotaryCatalogTranslations;
 use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
+use Database\Seeders\Translations\GoodsReceivingUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityOperationsTranslations;
@@ -431,6 +432,7 @@ class FrontendTranslationSeeder extends Seeder
             + MultiCurrencyPricingCatalogTranslations::all($locale)
             + MultiCurrencyPricingUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
+            + GoodsReceivingUiFrontendTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
             + AiGovernanceFrontendTranslations::all($locale)
             + FrontierCrossBorderFrontendTranslations::all($locale)

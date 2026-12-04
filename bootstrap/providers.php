@@ -89,6 +89,7 @@ use Modules\FranchiseNetwork\Providers\FranchiseNetworkServiceProvider;
 use Modules\FxHedgingTreasury\Providers\FxHedgingTreasuryServiceProvider;
 use Modules\GdoTradeTerms\Providers\GdoTradeTermsServiceProvider;
 use Modules\GeneralLedger\Providers\GeneralLedgerServiceProvider;
+use Modules\GoodsReceiving\Providers\GoodsReceivingServiceProvider;
 use Modules\Governance\Providers\GovernanceServiceProvider;
 use Modules\GrantsInnovation\Providers\GrantsInnovationServiceProvider;
 use Modules\GreenCare\Providers\GreenCareServiceProvider;
@@ -345,6 +346,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    GoodsReceivingServiceProvider::class,
     AiGovernanceServiceProvider::class,
     PrintDesignerServiceProvider::class,
     VoiceAssistantsServiceProvider::class,
