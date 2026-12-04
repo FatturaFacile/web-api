@@ -1121,6 +1121,15 @@ return [
                 'write' => ['consignment_stock.write', 'consignment_stock.*'],
             ],
         ],
+        // Returnable transport items (Mod 234): RTI containers, demurrage and sanitation cycles. Operations, sales and finance write; members read.
+        'rti' => [
+            'read' => [...$financeReaders, 'operations_manager', 'warehouse_manager', 'sales', 'member'],
+            'write' => [...$finance, 'operations_manager', 'warehouse_manager', 'sales'],
+            'grants' => [
+                'read' => ['rti.read', 'rti.write', 'rti.*'],
+                'write' => ['rti.write', 'rti.*'],
+            ],
+        ],
         // CMMS (Issue #202): asset registry, preventive plans, work orders, spare parts. Every member reads; operations, service and the technicians write.
         'cmms' => [
             'read' => $anyMember,
