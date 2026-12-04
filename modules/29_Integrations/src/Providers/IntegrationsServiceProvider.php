@@ -12,6 +12,7 @@ use Illuminate\Support\ServiceProvider;
 use Modules\Integrations\Console\DispatchOverdueWebhooksCommand;
 use Modules\Integrations\Console\PruneWebhookDeliveriesCommand;
 use Modules\Integrations\Http\Middleware\AuthenticateApiKey;
+use Modules\Integrations\Http\Middleware\RequireApiKeyScope;
 use Modules\Integrations\Listeners\DeliverWebhooksOnDomainEventListener;
 use Modules\Integrations\Webhooks\WebhookEventCatalog;
 
@@ -27,8 +28,10 @@ final class IntegrationsServiceProvider extends ServiceProvider
     public function boot(Router $router): void
     {
         $router->aliasMiddleware('api.key', AuthenticateApiKey::class);
+        $router->aliasMiddleware('api.scope', RequireApiKeyScope::class);
 
         $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
+        $this->loadRoutesFrom(__DIR__.'/../../routes/public_api.php');
         $this->loadRoutesFrom(__DIR__.'/../../routes/webhooks.php');
 
         if ($this->app->runningInConsole()) {

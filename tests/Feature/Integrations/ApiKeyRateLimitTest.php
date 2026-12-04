@@ -84,7 +84,7 @@ test('the scopes endpoint tells the developer portal which scopes exist and what
     actingAsMember($this->tenant);
 
     $this->getJson('/api/v1/integrations/api-key-scopes')->assertOk()
-        ->assertJsonPath('data.scopes', ['reporting.read'])
+        ->assertJsonPath('data.scopes', ['reporting.read', 'invoices:read', 'invoices:write', 'clients:read', 'f24:read', 'templates:read'])
         ->assertJsonPath('data.rate_limit_per_minute', 90)
         ->assertJsonPath('data.tenant_rate_limit_per_minute', 450);
 

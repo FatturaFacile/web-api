@@ -852,7 +852,26 @@ return [
     'read_only_roles' => ['accountant_readonly'],
 
     /*
-    | What an API key may be granted, as "<module>.<read|write>". The key takes the place of the role in the module check.
+    | What an API key may be granted, as "<module>.<read|write>" (checked by module.access) or "<resource>:<read|write>"
+    | (checked by api.scope on the public API under /api/v1/public). The key takes the place of the role in the check.
     */
-    'api_key_scopes' => ['reporting.read'],
+    'api_key_scopes' => [
+        'reporting.read',
+        'invoices:read',
+        'invoices:write',
+        'clients:read',
+        'f24:read',
+        'templates:read',
+    ],
+
+    /*
+    | The module whose role rules bound each resource scope: a key can never be given a scope on a module its creator
+    | cannot read (or write, for a :write scope).
+    */
+    'api_key_scope_modules' => [
+        'invoices' => 'invoicing',
+        'clients' => 'crm',
+        'f24' => 'treasury',
+        'templates' => 'communication',
+    ],
 ];

@@ -16,6 +16,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\Integrations\Models\ApiKey;
+use Modules\Integrations\Support\ApiKeyScope;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -49,7 +50,7 @@ final class ApiKeyController extends Controller
 
     #[OA\Post(path: '/api/v1/integrations/api-keys', operationId: 'createApiKey', description: 'Creates a key. The token is returned only by this call: it is stored as a hash.', summary: 'Create API key', security: [['bearerAuth' => [], 'tenantHeader' => []]], requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(required: ['name', 'scopes'], properties: [
         new OA\Property(property: 'name', type: 'string', maxLength: 100),
-        new OA\Property(property: 'scopes', type: 'array', items: new OA\Items(type: 'string', enum: ['reporting.read'])),
+        new OA\Property(property: 'scopes', type: 'array', items: new OA\Items(type: 'string', enum: ['reporting.read', 'invoices:read', 'invoices:write', 'clients:read', 'f24:read', 'templates:read'])),
         new OA\Property(property: 'expires_at', type: 'string', format: 'date-time', nullable: true),
     ])), tags: ['Integrations'], responses: [
         new OA\Response(response: 201, description: 'Key created, with its token', content: new OA\JsonContent(ref: '#/components/schemas/ApiSuccessResponse')),
@@ -65,9 +66,9 @@ final class ApiKeyController extends Controller
                 Rule::in(config('permissions.api_key_scopes', [])),
                 // A key can never do more than the person who creates it.
                 function (string $attribute, mixed $scope, Closure $fail) use ($request, $moduleAccess, $tenantContext): void {
-                    [$module, $access] = array_pad(explode('.', (string) $scope, 2), 2, '');
+                    $resolved = ApiKeyScope::resolve($scope);
 
-                    if (! in_array($access, ['read', 'write'], true) || config("permissions.modules.{$module}") === null || ! $moduleAccess->allows($request->user(), $tenantContext->getTenantId(), $module, $access)) {
+                    if ($resolved === null || ! $moduleAccess->allows($request->user(), $tenantContext->getTenantId(), $resolved['module'], $resolved['access'])) {
                         $fail(__('validation.in', ['attribute' => $attribute]));
                     }
                 },
@@ -103,9 +104,9 @@ final class ApiKeyController extends Controller
         }
 
         foreach ($old->getAttribute('scopes') ?? [] as $scope) {
-            [$module, $access] = array_pad(explode('.', (string) $scope, 2), 2, '');
+            $resolved = ApiKeyScope::resolve((string) $scope);
 
-            if (! in_array($access, ['read', 'write'], true) || config("permissions.modules.{$module}") === null || ! $moduleAccess->allows($request->user(), $tenantContext->getTenantId(), $module, $access)) {
+            if ($resolved === null || ! $moduleAccess->allows($request->user(), $tenantContext->getTenantId(), $resolved['module'], $resolved['access'])) {
                 throw ValidationException::withMessages(['scopes' => __('sales.api_key_scope_not_held', ['scope' => $scope])]);
             }
         }
