@@ -30,11 +30,19 @@ class PosSale extends Model
         'card_amount',
         'status',
         'refunded_at',
+        'client_uuid',
+        'offline_receipt_number',
+        'offline_created_at',
+        'synced_at',
+        'channel',
+        'invoice_id',
     ];
 
     protected function casts(): array
     {
         return [
+            'offline_created_at' => 'datetime',
+            'synced_at' => 'datetime',
             'card_amount' => 'decimal:2',
             'cash_amount' => 'decimal:2',
             'refunded_at' => 'datetime',

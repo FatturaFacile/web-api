@@ -8,8 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Models\PosSale;
 use App\Models\PosSession;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Validation\ValidationException;
 use Modules\FiscalRetail\Http\Requests\TicketRequest;
 use Modules\FiscalRetail\Http\Resources\TicketResource;
+use Modules\FiscalRetail\Services\OfflineSaleSyncService;
 use Modules\FiscalRetail\Services\ReturnService;
 use Modules\FiscalRetail\Services\TicketService;
 use OpenApi\Attributes as OA;
@@ -24,11 +26,29 @@ final class TicketController extends Controller
         new OA\Response(response: 403, description: 'Forbidden', content: new OA\JsonContent(ref: '#/components/schemas/ApiErrorResponse')),
         new OA\Response(response: 422, description: 'Validation error: closed session, payments that do not cover the total', content: new OA\JsonContent(ref: '#/components/schemas/ApiErrorResponse')),
     ])]
-    public function store(TicketRequest $request, TicketService $tickets): JsonResponse
+    public function store(TicketRequest $request, TicketService $tickets, OfflineSaleSyncService $sync): JsonResponse
     {
         $this->authorize('create', PosSale::class);
         $validated = $request->validated();
         $session = PosSession::query()->findOrFail($validated['pos_session_id']);
+
+        if (isset($validated['client_uuid'])) {
+            // Idempotent: the same client_uuid sent again returns the sale already registered. An online till
+            // is told at once that its session is closed (only the offline queue keeps a conflict).
+            if ($session->status !== 'open' && ! PosSale::query()->where('client_uuid', $validated['client_uuid'])->exists()) {
+                throw ValidationException::withMessages(['pos_session_id' => __('pos.session_closed')]);
+            }
+
+            $outcome = $sync->ingest($validated);
+
+            if ($outcome['sale_id'] === null) {
+                throw ValidationException::withMessages(['client_uuid' => (string) ($outcome['reason'] ?? __('pos.session_closed'))]);
+            }
+
+            $sale = PosSale::query()->findOrFail($outcome['sale_id']);
+
+            return (new TicketResource($sale->load('items')))->response()->setStatusCode($outcome['status'] === 'created' ? 201 : 200);
+        }
 
         $sale = $tickets->create($session, $validated);
 

@@ -7,6 +7,7 @@ namespace Modules\FiscalRetail\Http\Requests;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\FiscalRetail\Models\RetailSalePayment;
 
 /**
  * Lines of a ticket to price and discount (promotion preview): price and VAT default to the product master data.
@@ -23,7 +24,12 @@ class TicketItemsRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->itemRules('items');
+        $tenantId = app(TenantContext::class)->getTenantId();
+
+        return [
+            'pos_terminal_id' => ['nullable', 'uuid', Rule::exists('pos_terminals', 'id')->where(fn ($query) => $query->where('tenant_id', $tenantId)->orWhereNull('tenant_id'))],
+            ...$this->itemRules('items'),
+        ];
     }
 
     /**
@@ -50,9 +56,9 @@ class TicketItemsRequest extends FormRequest
     {
         return [
             $prefix => ['nullable', 'array', 'max:10'],
-            "{$prefix}.*.method" => ['required', Rule::in(['cash', 'card', 'voucher', 'bank_transfer', 'mobile', 'other'])],
+            "{$prefix}.*.method" => ['required', Rule::in(RetailSalePayment::Methods)],
             "{$prefix}.*.amount" => ['required', 'numeric', 'gt:0'],
-            "{$prefix}.*.reference" => ['nullable', 'string', 'max:120'],
+            "{$prefix}.*.reference" => ['nullable', 'string', 'max:120', "required_if:{$prefix}.*.method,gift_card,store_credit"],
         ];
     }
 }

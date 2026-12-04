@@ -23,14 +23,14 @@ final class RetailReturn extends Model
 
     protected $table = 'retail_returns';
 
-    protected $fillable = ['tenant_id', 'pos_sale_id', 'pos_session_id', 'exchange_sale_id', 'commercial_document_id', 'number', 'reason', 'refund_method', 'total_net', 'total_tax', 'total_gross', 'credit_applied', 'cash_refunded', 'other_refunded', 'user_id'];
+    protected $fillable = ['tenant_id', 'pos_sale_id', 'pos_session_id', 'exchange_sale_id', 'commercial_document_id', 'number', 'reason', 'refund_method', 'total_net', 'total_tax', 'total_gross', 'credit_applied', 'cash_refunded', 'other_refunded', 'store_credit_code', 'user_id'];
 
     protected function casts(): array
     {
         return ['total_net' => 'decimal:2', 'total_tax' => 'decimal:2', 'total_gross' => 'decimal:2', 'credit_applied' => 'decimal:2', 'cash_refunded' => 'decimal:2', 'other_refunded' => 'decimal:2'];
     }
 
-    public const array RefundMethods = ['cash', 'card', 'other'];
+    public const array RefundMethods = ['cash', 'card', 'store_credit', 'other'];
 
     /**
      * @return HasMany<RetailReturnLine, $this>
