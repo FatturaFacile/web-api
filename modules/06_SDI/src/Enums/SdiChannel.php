@@ -13,6 +13,7 @@ enum SdiChannel: string
     case Openapi = 'openapi';
     case Acube = 'acube';
     case Invoicetronic = 'invoicetronic';
+    case Aruba = 'aruba';
     case Manual = 'manual';
     case Local = 'local';
 
@@ -29,6 +30,6 @@ enum SdiChannel: string
      */
     public function isApiProvider(): bool
     {
-        return in_array($this, [self::Openapi, self::Acube, self::Invoicetronic], true);
+        return in_array($this, [self::Openapi, self::Acube, self::Invoicetronic, self::Aruba], true);
     }
 }

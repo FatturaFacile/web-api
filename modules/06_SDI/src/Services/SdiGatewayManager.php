@@ -9,6 +9,7 @@ use App\Models\Tenant;
 use Modules\SDI\Contracts\SdiGateway;
 use Modules\SDI\Enums\SdiChannel;
 use Modules\SDI\Gateways\AcubeGateway;
+use Modules\SDI\Gateways\ArubaGateway;
 use Modules\SDI\Gateways\InvoicetronicGateway;
 use Modules\SDI\Gateways\LocalGateway;
 use Modules\SDI\Gateways\ManualGateway;
@@ -41,6 +42,7 @@ final class SdiGatewayManager
             SdiChannel::Openapi => OpenapiGateway::class,
             SdiChannel::Acube => AcubeGateway::class,
             SdiChannel::Invoicetronic => InvoicetronicGateway::class,
+            SdiChannel::Aruba => ArubaGateway::class,
             SdiChannel::Manual => ManualGateway::class,
             SdiChannel::Local => LocalGateway::class,
         });
