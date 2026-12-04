@@ -21,6 +21,7 @@ use Database\Seeders\Translations\BeekeepingFrontendTranslations;
 use Database\Seeders\Translations\BomManagementFrontendTranslations;
 use Database\Seeders\Translations\BondedWarehousesFrontendTranslations;
 use Database\Seeders\Translations\BudgetingSpendControlFrontendTranslations;
+use Database\Seeders\Translations\CommunicationTemplatesFrontendTranslations;
 use Database\Seeders\Translations\CopilotFrontendTranslations;
 use Database\Seeders\Translations\CorporateConventionsFrontendTranslations;
 use Database\Seeders\Translations\CpqConfiguratorFrontendTranslations;
@@ -244,6 +245,7 @@ class FrontendTranslationSeeder extends Seeder
             + DeveloperPortalFrontendTranslations::all($locale)
             + WebhooksUiFrontendTranslations::all($locale)
             + NumberingSeriesFrontendTranslations::all($locale)
+            + CommunicationTemplatesFrontendTranslations::all($locale)
             + AdventureParksFrontendTranslations::all($locale)
             + DairyCheeseFrontendTranslations::all($locale)
             + BeekeepingFrontendTranslations::all($locale)
