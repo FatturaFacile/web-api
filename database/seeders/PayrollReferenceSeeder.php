@@ -23,6 +23,36 @@ class PayrollReferenceSeeder extends Seeder
         $this->annualParameters();
         $this->familyAllowanceRates();
         $this->legalParameters();
+        $this->frontierMunicipalities();
+    }
+
+    /**
+     * Generic municipalities of the 20 km border zone. Only the ones whose ISTAT code is certain are seeded; the company
+     * adds the others (or imports the official list), and `verified` stays false until it was compared with that list.
+     */
+    public function frontierMunicipalities(): void
+    {
+        $now = now();
+
+        foreach ([
+            ['istat_code' => '013075', 'name' => 'Como', 'province' => 'CO', 'distance_km' => '5.0'],
+            ['istat_code' => '012133', 'name' => 'Varese', 'province' => 'VA', 'distance_km' => '12.0'],
+        ] as $row) {
+            if (DB::table('payroll_frontier_municipalities')->whereNull('tenant_id')->where('istat_code', $row['istat_code'])->exists()) {
+                continue;
+            }
+
+            DB::table('payroll_frontier_municipalities')->insert([
+                'id' => (string) Str::uuid7(),
+                'tenant_id' => null,
+                ...$row,
+                'in_border_zone' => true,
+                'verified' => false,
+                'source' => 'Esempio: confrontare con l\'elenco ufficiale dei comuni di frontiera (accordo IT-CH, art. 2 lett. b).',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+        }
     }
 
     /**
@@ -157,6 +187,24 @@ class PayrollReferenceSeeder extends Seeder
                     'collection_commission_percent' => ['paper' => '1', 'electronic' => '2'],
                     'annual_statement_due' => '01-31',
                     'closing_period_by_canton' => ['TI' => 'quarterly'],
+                ],
+            ],
+            [
+                'topic' => 'frontier_tax_it',
+                'year' => 2024,
+                'source' => 'Legge 13 giugno 2023 n. 83 (ratifica dell\'accordo IT-CH del 23.12.2020): franchigia di 10.000 euro e credito art. 165 TUIR senza la riduzione proporzionale del comma 10; scaglioni IRPEF art. 11 TUIR come dalla legge di bilancio 2024; soglia del 25 % del Protocollo sul telelavoro transfrontaliero. Il cambio medio CHF/EUR è indicativo: va sostituito con la media annua ufficiale.',
+                'parameters' => [
+                    'franchigia_eur' => '10000',
+                    'swiss_share_percent' => '80',
+                    'irpef_brackets' => [
+                        ['upto' => '28000', 'rate' => '23'],
+                        ['upto' => '50000', 'rate' => '35'],
+                        ['upto' => null, 'rate' => '43'],
+                    ],
+                    'telework_warning_percent' => '20',
+                    'telework_critical_percent' => '23',
+                    'telework_breach_percent' => '25',
+                    'chf_eur_average_rate' => '1.0498',
                 ],
             ],
         ];

@@ -169,7 +169,7 @@ test('provider failures become an unavailable exception instead of an empty resu
 });
 
 test('the drivers are selected by configuration and the sandbox never runs in production', function (): void {
-    foreach (['sandbox' => 'sandbox', 'psd2' => 'psd2', 'blink' => 'blink', 'local' => 'local', 'refused' => 'refused', 'unknown' => 'refused'] as $driver => $name) {
+    foreach (['sandbox' => 'sandbox', 'psd2' => 'psd2', 'blink' => 'blink', 'fabrick' => 'fabrick', 'local' => 'local', 'refused' => 'refused', 'unknown' => 'refused'] as $driver => $name) {
         config(['open_banking.driver' => $driver]);
 
         expect(app(OpenBankingService::class)->gateway()->name())->toBe($name);

@@ -13,9 +13,10 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Documents\Exceptions\DuplicateDocumentException;
+use Modules\Documents\Exceptions\StorageQuotaExceededException;
+use Modules\Documents\Models\DmsBlob;
 use Modules\Documents\Models\DmsDocument;
 use Modules\Documents\Models\DmsDocumentLink;
 use Modules\Documents\Models\DmsDocumentVersion;
@@ -37,15 +38,19 @@ final readonly class DocumentLibrary
         private TenantContext $tenantContext,
         private AuditLedgerInterface $auditLedger,
         private DocumentLinkRegistry $links,
+        private DocumentVault $vault,
+        private DocumentOcrPipeline $ocr,
     ) {}
 
     /**
      * @param  array<string, mixed>  $attributes
      * @param  list<string>  $tagIds
+     * @param  array<string, mixed>  $versionOptions  source, capture_metadata, is_locked, signature_envelope_id, restored_from_version
      *
      * @throws DuplicateDocumentException when the same file is already stored and duplicates were not allowed
+     * @throws StorageQuotaExceededException when the vault of the tenant is full
      */
-    public function create(array $attributes, UploadedFile $file, ?string $comment, bool $allowDuplicate, array $tagIds, User $user): DmsDocument
+    public function create(array $attributes, UploadedFile $file, ?string $comment, bool $allowDuplicate, array $tagIds, User $user, array $versionOptions = []): DmsDocument
     {
         $hash = (string) hash_file('sha256', (string) $file->getRealPath());
 
@@ -53,34 +58,43 @@ final readonly class DocumentLibrary
             $this->assertNotDuplicate($hash);
         }
 
-        $stored = $this->store($file);
+        $blob = $this->vault->put($file, $hash);
+        $stored = ['disk' => $blob->disk, 'path' => $blob->path, 'blob_id' => (string) $blob->id];
 
         try {
-            return DB::transaction(function () use ($attributes, $file, $stored, $hash, $comment, $tagIds, $user): DmsDocument {
+            $document = DB::transaction(function () use ($attributes, $file, $stored, $hash, $comment, $tagIds, $user, $versionOptions): DmsDocument {
                 $document = DmsDocument::create([
                     ...$attributes,
+                    'source' => $versionOptions['source'] ?? $attributes['source'] ?? 'web',
                     'status' => 'active',
                     'created_by' => $user->id,
                 ]);
 
                 $this->applyRetention($document);
-                $this->addVersionRow($document, $stored, $file->getClientOriginalName(), (string) $file->getMimeType(), (int) $file->getSize(), $hash, $comment, $user);
+                $this->addVersionRow($document, $stored, $file->getClientOriginalName(), (string) $file->getMimeType(), (int) $file->getSize(), $hash, $comment, $user, $versionOptions);
                 $document->tags()->sync($this->withTenant($tagIds));
                 $this->refreshSearchText($document);
 
                 return $document;
             });
         } catch (\Throwable $exception) {
-            Storage::disk($stored['disk'])->delete($stored['path']);
+            $this->vault->release($stored['blob_id'], $stored['disk'], $stored['path']);
 
             throw $exception;
         }
+
+        $this->queueOcr($document, $user);
+
+        return $document;
     }
 
     /**
+     * @param  array<string, mixed>  $versionOptions  source, capture_metadata, is_locked, signature_envelope_id, restored_from_version
+     *
      * @throws DuplicateDocumentException when the file equals the current version of the document
+     * @throws StorageQuotaExceededException when the vault of the tenant is full
      */
-    public function addVersion(DmsDocument $document, UploadedFile $file, ?string $comment, User $user): DmsDocumentVersion
+    public function addVersion(DmsDocument $document, UploadedFile $file, ?string $comment, User $user, array $versionOptions = []): DmsDocumentVersion
     {
         $this->assertNotOnHold($document);
         $this->assertNotCheckedOutByOther($document, $user);
@@ -91,24 +105,166 @@ final readonly class DocumentLibrary
             throw new DuplicateDocumentException((string) $document->id, $hash);
         }
 
-        $stored = $this->store($file);
+        $blob = $this->vault->put($file, $hash);
+        $stored = ['disk' => $blob->disk, 'path' => $blob->path, 'blob_id' => (string) $blob->id];
 
         try {
-            return DB::transaction(function () use ($document, $stored, $file, $hash, $comment, $user): DmsDocumentVersion {
+            $version = DB::transaction(function () use ($document, $stored, $file, $hash, $comment, $user, $versionOptions): DmsDocumentVersion {
                 $locked = DmsDocument::query()->lockForUpdate()->findOrFail($document->id);
                 $this->assertNotOnHold($locked);
                 $this->assertNotCheckedOutByOther($locked, $user);
-                $version = $this->addVersionRow($locked, $stored, $file->getClientOriginalName(), (string) $file->getMimeType(), (int) $file->getSize(), $hash, $comment, $user);
+                $version = $this->addVersionRow($locked, $stored, $file->getClientOriginalName(), (string) $file->getMimeType(), (int) $file->getSize(), $hash, $comment, $user, $versionOptions);
                 $this->refreshSearchText($locked);
                 $this->audit('DOCUMENT_VERSION_ADDED', $locked, ['version_number' => $version->version_number, 'sha256' => $hash, 'original_name' => $version->original_name]);
 
                 return $version;
             });
         } catch (\Throwable $exception) {
-            Storage::disk($stored['disk'])->delete($stored['path']);
+            $this->vault->release($stored['blob_id'], $stored['disk'], $stored['path']);
 
             throw $exception;
         }
+
+        $this->queueOcr($document->refresh(), $user);
+
+        return $version;
+    }
+
+    /**
+     * Rolls a document back to an older version without rewriting history: the old file becomes a new head version that
+     * shares the bytes of the old one (the blob only gains a reference), and the audit trail records the restore.
+     *
+     * @throws ConflictHttpException when the version already is the current content or the document is frozen
+     */
+    public function restoreVersion(DmsDocument $document, DmsDocumentVersion $source, ?string $comment, User $user): DmsDocumentVersion
+    {
+        $this->assertNotOnHold($document);
+        $this->assertNotCheckedOutByOther($document, $user);
+        $current = $document->versions()->first();
+
+        if ($current !== null && $current->sha256 === $source->sha256) {
+            throw new ConflictHttpException(__('documents_errors.version.already_current'));
+        }
+
+        $blob = $source->blob_id !== null ? DmsBlob::query()->find($source->blob_id) : null;
+
+        if ($blob !== null) {
+            $blob = $this->vault->retain($blob);
+            $stored = ['disk' => $blob->disk, 'path' => $blob->path, 'blob_id' => (string) $blob->id];
+        } else {
+            $stored = $this->copyLegacyFile($source);
+        }
+
+        try {
+            $version = DB::transaction(function () use ($document, $source, $stored, $comment, $user): DmsDocumentVersion {
+                $locked = DmsDocument::query()->lockForUpdate()->findOrFail($document->id);
+                $this->assertNotOnHold($locked);
+                $this->assertNotCheckedOutByOther($locked, $user);
+                $note = $comment ?? __('documents_errors.version.restored_comment', ['version' => $source->version_number]);
+                $version = $this->addVersionRow($locked, $stored, (string) $source->original_name, (string) $source->mime_type, (int) $source->size, (string) $source->sha256, $note, $user, [
+                    'source' => 'restore',
+                    'restored_from_version' => (int) $source->version_number,
+                ]);
+                $this->refreshSearchText($locked);
+                $this->audit('DOCUMENT_VERSION_RESTORED', $locked, ['restored_from' => $source->version_number, 'new_version' => $version->version_number, 'sha256' => $source->sha256]);
+
+                return $version;
+            });
+        } catch (\Throwable $exception) {
+            $this->vault->release($stored['blob_id'], $stored['disk'], $stored['path']);
+
+            throw $exception;
+        }
+
+        $this->queueOcr($document->refresh(), $user);
+
+        return $version;
+    }
+
+    /**
+     * What differs between two versions of a document.
+     *
+     * @return array{from: array<string, mixed>, to: array<string, mixed>, changes: array<string, array{from: mixed, to: mixed}>, identical_content: bool, size_delta: int}
+     */
+    public function compareVersions(DmsDocumentVersion $from, DmsDocumentVersion $to): array
+    {
+        $describe = static fn (DmsDocumentVersion $version): array => [
+            'version_number' => (int) $version->version_number,
+            'original_name' => $version->original_name,
+            'mime_type' => $version->mime_type,
+            'size' => (int) $version->size,
+            'sha256' => $version->sha256,
+            'comment' => $version->comment,
+            'uploaded_by' => $version->uploaded_by,
+            'created_at' => $version->created_at?->toIso8601String(),
+        ];
+        $left = $describe($from);
+        $right = $describe($to);
+        $changes = [];
+
+        foreach (['original_name', 'mime_type', 'size', 'sha256', 'uploaded_by'] as $field) {
+            if ($left[$field] !== $right[$field]) {
+                $changes[$field] = ['from' => $left[$field], 'to' => $right[$field]];
+            }
+        }
+
+        return [
+            'from' => $left,
+            'to' => $right,
+            'changes' => $changes,
+            'identical_content' => $left['sha256'] === $right['sha256'],
+            'size_delta' => $right['size'] - $left['size'],
+        ];
+    }
+
+    /**
+     * Queues OCR for the new head version of a document when the pipeline is on and an engine can read the format.
+     */
+    private function queueOcr(DmsDocument $document, User $user): void
+    {
+        if (! (bool) config('dms.ocr.auto_queue', true)) {
+            return;
+        }
+
+        $version = $document->versions()->first();
+
+        if ($version === null || ! $this->ocr->canRead((string) $version->mime_type)) {
+            return;
+        }
+
+        try {
+            $this->ocr->queueVersion($document, $version, $user);
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+    }
+
+    /**
+     * Copies a file that is not in the vault (attachment reference or pre-vault upload) into it for a restored version.
+     *
+     * @return array{disk: string, path: string, blob_id: string}
+     *
+     * @throws ValidationException when the stored file is gone
+     */
+    private function copyLegacyFile(DmsDocumentVersion $source): array
+    {
+        $disk = Storage::disk((string) $source->disk);
+        $content = $disk->exists((string) $source->path) ? $disk->get((string) $source->path) : null;
+
+        if ($content === null) {
+            throw ValidationException::withMessages(['version_id' => __('documents_errors.attachment.file_missing')]);
+        }
+
+        $temporary = (string) tempnam(sys_get_temp_dir(), 'dmsrst');
+        file_put_contents($temporary, $content);
+
+        try {
+            $blob = $this->vault->put(new UploadedFile($temporary, (string) $source->original_name, (string) $source->mime_type, null, true), (string) $source->sha256);
+        } finally {
+            @unlink($temporary);
+        }
+
+        return ['disk' => $blob->disk, 'path' => $blob->path, 'blob_id' => (string) $blob->id];
     }
 
     /**
@@ -425,21 +581,10 @@ final readonly class DocumentLibrary
     }
 
     /**
-     * @return array{disk: string, path: string}
+     * @param  array{disk: string, path: string, blob_id?: string|null}  $stored
+     * @param  array<string, mixed>  $options  source, capture_metadata, is_locked, signature_envelope_id, restored_from_version
      */
-    private function store(UploadedFile $file): array
-    {
-        $disk = (string) config('filesystems.private_disk', config('filesystems.default', 'local'));
-        $directory = "tenants/{$this->tenantContext->getTenantId()}/dms";
-        $name = Str::uuid().'.'.($file->guessExtension() ?: 'bin');
-
-        return ['disk' => $disk, 'path' => (string) $file->storeAs($directory, $name, $disk)];
-    }
-
-    /**
-     * @param  array{disk: string, path: string}  $stored
-     */
-    private function addVersionRow(DmsDocument $document, array $stored, string $name, string $mime, int $size, string $hash, ?string $comment, User $user): DmsDocumentVersion
+    private function addVersionRow(DmsDocument $document, array $stored, string $name, string $mime, int $size, string $hash, ?string $comment, User $user, array $options = []): DmsDocumentVersion
     {
         $number = $document->current_version + 1;
         $version = DmsDocumentVersion::create([
@@ -454,6 +599,12 @@ final readonly class DocumentLibrary
             'sha256' => $hash,
             'comment' => $comment,
             'uploaded_by' => $user->id,
+            'blob_id' => $stored['blob_id'] ?? null,
+            'source' => $options['source'] ?? 'web',
+            'capture_metadata' => $options['capture_metadata'] ?? null,
+            'is_locked' => (bool) ($options['is_locked'] ?? false),
+            'signature_envelope_id' => $options['signature_envelope_id'] ?? null,
+            'restored_from_version' => $options['restored_from_version'] ?? null,
         ]);
 
         $document->update(['current_version' => $number]);

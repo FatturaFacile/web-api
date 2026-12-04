@@ -53,6 +53,12 @@ use Modules\SwissEbill\Domain\Exceptions\InvalidTransitionException;
  * @property string|null $xml_sha256
  * @property string|null $pdf_sha256
  * @property int|null $pdf_size_bytes
+ * @property string|null $issuer_setting_id Issuer setting (biller) the invoice was sent with; null for the default issuer
+ * @property string|null $biller_profile_id Biller of the multi-company hub (Mod 351); null for the single biller of Mod 283
+ * @property string|null $fallback_method
+ * @property Carbon|null $fallback_executed_at
+ * @property string|null $fallback_reference
+ * @property Carbon|null $viewed_at
  */
 final class EbillTransmission extends BaseEnterpriseModel
 {
@@ -82,6 +88,8 @@ final class EbillTransmission extends BaseEnterpriseModel
             'settled_amount' => 'decimal:2',
             'amount_discrepancy' => 'decimal:2',
             'cancelled_at' => 'datetime',
+            'fallback_executed_at' => 'datetime',
+            'viewed_at' => 'datetime',
             'invoice_amount' => 'decimal:2',
             'pdf_size_bytes' => 'integer',
         ];

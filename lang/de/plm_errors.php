@@ -35,4 +35,19 @@ return [
     'diff' => [
         'boms_required' => 'Wählen Sie zwei gültige Revisionen oder Stücklisten zum Vergleich.',
     ],
+    'document' => [
+        'revision_item_mismatch' => 'Die Revision gehört zu einem anderen Artikel.',
+        'code_taken' => 'Der Dokumentcode :code wird bereits verwendet.',
+        'revision_locked' => 'Die Revision ist freigegeben oder obsolet: verknüpfte Dokumente sind gesperrt. Erstellen Sie eine neue Revision über einen Änderungsauftrag.',
+        'in_review' => 'Das Dokument ist in Prüfung: warten Sie die Entscheidung ab, bevor Sie eine Datei hinzufügen.',
+        'approved_cannot_delete' => 'Ein genehmigtes Dokument kann nicht gelöscht werden: setzen Sie es auf obsolet.',
+        'not_draft' => 'Nur ein Entwurf mit mindestens einer Datei kann eingereicht werden.',
+        'not_in_review' => 'Das Dokument ist nicht in Prüfung.',
+        'not_approved' => 'Nur ein genehmigtes Dokument kann obsolet gesetzt werden.',
+        'obsolete' => 'Das Dokument ist obsolet und kann nicht geändert werden.',
+        'pending_approval' => 'Diese Dokumente der Revision sind noch nicht genehmigt: :codes.',
+        'checksum_mismatch' => 'Die gespeicherte Datei stimmt nicht mit ihrer Prüfsumme überein: sie wurde möglicherweise verändert.',
+        'extension_not_allowed' => 'Der Dateityp ".:extension" ist nicht erlaubt.',
+        'identical_file' => 'Die Datei ist identisch mit der aktuellen Version.',
+    ],
 ];

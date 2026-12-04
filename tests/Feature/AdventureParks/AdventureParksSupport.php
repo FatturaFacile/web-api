@@ -13,7 +13,7 @@ const AP_API = '/api/v1/adventure-parks';
  * Two Italian companies with an accountant signed in on the first one. The clock stands on Monday 15 June 2026. The global
  * reference data (waiver text and workshop catalogue) is seeded.
  */
-function apSetUp(object $test): void
+function adventureParksSetUp(object $test): void
 {
     $test->travelTo('2026-06-15 09:00:00');
     billingSetUp($test);

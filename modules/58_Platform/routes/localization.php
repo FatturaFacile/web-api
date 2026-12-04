@@ -51,6 +51,7 @@ Route::prefix('api/v1')
             ->name('documents.locale.update');
         Route::get('sales/invoices/{id}/italian-translation-print', [DocumentLocaleController::class, 'italianTranslation'])
             ->where('id', $segment)
+            ->middleware('module.access:invoicing')
             ->name('invoices.italian-translation-print');
 
         Route::get('{resource}/{id}/translations', [ResourceTranslationController::class, 'show'])

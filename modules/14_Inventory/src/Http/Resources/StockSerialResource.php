@@ -57,10 +57,10 @@ final class StockSerialResource extends JsonResource
             'item_name' => $this->whenLoaded('item', fn (): ?string => $this->item?->name),
             'lot_number' => $this->whenLoaded('lot', fn (): ?string => $this->lot?->lot_number),
             'warehouse_name' => $this->whenLoaded('warehouse', fn (): ?string => $this->warehouse?->name),
-            'bin_code' => $this->whenLoaded('bin', fn (): ?string => $this->bin?->code ?? $this->bin?->barcode),
-            'customer_name' => $this->whenLoaded('customer', fn (): ?string => $this->customer?->business_name ?? $this->customer?->name),
+            'bin_code' => $this->whenLoaded('bin', fn (): ?string => $this->bin->code ?? $this->bin?->barcode),
+            'customer_name' => $this->whenLoaded('customer', fn (): ?string => $this->customer->company_name ?: (trim($this->customer->first_name.' '.$this->customer->last_name) ?: null)),
             'ddt_number' => $this->whenLoaded('salesDdt', fn (): ?string => $this->salesDdt?->ddt_number),
-            'invoice_number' => $this->whenLoaded('invoice', fn (): ?string => $this->invoice?->invoice_number ?? null),
+            'invoice_number' => $this->whenLoaded('invoice', fn (): ?string => $this->invoice->invoice_number ?? null),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

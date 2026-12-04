@@ -295,6 +295,7 @@ final class StatisticalSurveysCatalogTranslations
             'avg_headcount_apprentices' => ['Apprendisti (media)', 'Apprentices (average)', 'Lernende (Durchschnitt)', 'Apprentis (moyenne)'],
             'gross_wages_total' => ['Retribuzioni lorde', 'Gross wages', 'Bruttolöhne', 'Salaires bruts'],
             'social_contributions_total' => ['Contributi sociali a carico del datore di lavoro', 'Employer social contributions', 'Sozialabgaben der Arbeitgeberin', 'Cotisations sociales patronales'],
+            'social_charges_total' => ['Oneri sociali a carico del datore di lavoro', 'Employer social charges', 'Sozialabgaben der Arbeitgeberin (Total)', 'Charges sociales patronales'],
             'tfr_accrual' => ['Accantonamento TFR', 'TFR accrual', 'TFR-Rückstellung', 'Provision TFR'],
             'local_units_total' => ['Unità locali attive', 'Active local units', 'Aktive Betriebsstätten', 'Unités locales actives'],
             'occupied_start' => ['Posizioni occupate a inizio trimestre', 'Occupied positions at quarter start', 'Besetzte Stellen zu Quartalsbeginn', 'Postes occupés en début de trimestre'],

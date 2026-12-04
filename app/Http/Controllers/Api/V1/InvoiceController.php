@@ -134,6 +134,7 @@ class InvoiceController extends Controller
         }
 
         $perPage = min(100, max(5, (int) $request->query('per_page', 15)));
+        $query->filterByCustomFields($request->query());
         $invoices = $query->gridPaginate($perPage);
 
         return $this->successResponse(

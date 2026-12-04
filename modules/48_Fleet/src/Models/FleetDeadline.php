@@ -23,6 +23,10 @@ use Illuminate\Support\Carbon;
  * @property string $status
  * @property Carbon|null $renewed_at
  * @property string|null $notes
+ * @property string|null $alert_stage
+ * @property Carbon|null $last_alerted_at
+ * @property int|null $contract_mileage_limit_km
+ * @property Carbon|null $completed_at
  */
 final class FleetDeadline extends BaseEnterpriseModel
 {
@@ -30,11 +34,17 @@ final class FleetDeadline extends BaseEnterpriseModel
 
     public const string Renewed = 'renewed';
 
-    /** @var list<string> */
-    public const array Statuses = [self::Open, self::Renewed];
+    /** Closed without a successor (the vehicle left the fleet, the contract ended). */
+    public const string Completed = 'completed';
+
+    /** Alert stages in escalation order: a deadline is alerted once at each stage. */
+    public const array AlertStages = ['60', '30', '7', 'overdue'];
 
     /** @var list<string> */
-    public const array Types = ['road_tax', 'insurance', 'inspection', 'other'];
+    public const array Statuses = [self::Open, self::Renewed, self::Completed];
+
+    /** @var list<string> */
+    public const array Types = ['road_tax', 'insurance', 'inspection', 'tire_swap', 'service_maintenance', 'lease_expiration', 'other'];
 
     protected $table = 'fleet_deadlines';
 
@@ -44,6 +54,9 @@ final class FleetDeadline extends BaseEnterpriseModel
             'expires_on' => 'date',
             'cost' => 'decimal:2',
             'renewed_at' => 'datetime',
+            'last_alerted_at' => 'datetime',
+            'completed_at' => 'datetime',
+            'contract_mileage_limit_km' => 'integer',
         ];
     }
 

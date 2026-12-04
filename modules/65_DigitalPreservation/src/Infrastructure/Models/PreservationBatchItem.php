@@ -8,8 +8,11 @@ use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Modules\DigitalPreservation\Domain\Exceptions\PreservationImmutableException;
+use Modules\DigitalPreservation\Infrastructure\Support\ModelMutationPermit;
+use Modules\DigitalPreservation\Infrastructure\Support\ProtectedRecordBuilder;
 
 /**
  * One preserved file of a batch. Immutable as soon as the batch is no longer a draft, and not deletable before its
@@ -65,6 +68,18 @@ class PreservationBatchItem extends Model
                 throw new PreservationImmutableException('A preserved item cannot be deleted before its retention date.');
             }
         });
+
+        static::updating(static fn (self $item) => ModelMutationPermit::allow((string) $item->getKey()));
+        static::deleting(static fn (self $item) => ModelMutationPermit::allow((string) $item->getKey()));
+    }
+
+    /**
+     * @param  Builder  $query
+     * @return ProtectedRecordBuilder<static>
+     */
+    public function newEloquentBuilder($query): ProtectedRecordBuilder
+    {
+        return new ProtectedRecordBuilder($query);
     }
 
     private static function batchIsFrozen(self $item): bool

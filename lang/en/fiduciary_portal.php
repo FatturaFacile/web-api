@@ -13,4 +13,7 @@ return [
     'note_created' => 'Anchored entry note saved.',
     'note_updated' => 'Note status updated.',
     'export_generated' => 'Studio accounting export generated.',
+    'grant_invited' => 'Access invitation created. Share the one-time token with the accountant.',
+    'grant_revoked' => 'Access grant revoked.',
+    'grant_accepted' => 'Invitation accepted.',
 ];

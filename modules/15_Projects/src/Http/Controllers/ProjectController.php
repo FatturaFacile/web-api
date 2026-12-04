@@ -121,6 +121,12 @@ final class ProjectController extends Controller
             sdiReferenceBlock: $data['sdi_reference_block'] ?? 'contract',
         ), $tenantId);
 
+        $scheduling = array_intersect_key($data, array_flip(['sector_type', 'working_days_mask', 'non_working_dates', 'auto_schedule', 'target_margin_percent']));
+
+        if ($scheduling !== []) {
+            $project->update($scheduling);
+        }
+
         return response()->json(['message' => 'Project created', 'data' => new ProjectResource($project)], 201);
     }
 

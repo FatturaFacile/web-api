@@ -15,6 +15,7 @@ use Modules\ResourcePlanning\Application\Commands\RebalanceResourceOverloadComma
 use Modules\ResourcePlanning\Application\Handlers\AllocateResourceToProjectHandler;
 use Modules\ResourcePlanning\Application\Handlers\ConvertSoftToHardBookingHandler;
 use Modules\ResourcePlanning\Application\Handlers\DeleteAllocationHandler;
+use Modules\ResourcePlanning\Application\Handlers\GetAllocationActualsHandler;
 use Modules\ResourcePlanning\Application\Handlers\RebalanceResourceOverloadHandler;
 use Modules\ResourcePlanning\Application\Services\AllocationPresenter;
 use Modules\ResourcePlanning\Domain\Enums\BookingType;
@@ -75,6 +76,12 @@ final class AllocationController extends Controller
             (bool) ($data['allow_overload'] ?? true),
             array_values($data['required_skill_ids'] ?? []),
         ))), 'Resource allocated', Response::HTTP_CREATED));
+    }
+
+    #[OA\Get(path: '/api/v1/resource-planning/allocations/{id}/actuals', operationId: 'getResourceAllocationActuals', summary: 'Planned against actual hours of an allocation', description: 'The hours booked on the allocation against the hours the timesheets of the employee recorded on its project and WBS node inside its dates: variance, remaining, pace.', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Resource Planning'], parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))], responses: [new OA\Response(response: 200, description: 'Planned and actual hours'), new OA\Response(response: 404, description: 'Unknown allocation')])]
+    public function actuals(string $id, GetAllocationActualsHandler $handler): JsonResponse
+    {
+        return $this->guarded(fn (): JsonResponse => $this->successResponse($handler->handle($id), 'Allocation actuals'));
     }
 
     #[OA\Post(path: '/api/v1/resource-planning/allocations/{id}/convert-to-hard', operationId: 'convertAllocationToHard', summary: 'Commit a tentative booking', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Resource Planning'], parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid'))], responses: [new OA\Response(response: 200, description: 'The committed allocation'), new OA\Response(response: 422, description: 'Rule violation')])]

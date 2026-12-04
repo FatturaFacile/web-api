@@ -304,6 +304,44 @@ final class PdfSignatureService
     }
 
     /**
+     * The signature containers of a PDF with the bytes each covers, for validators that do their own checks (certificate
+     * chains, time stamps): the DER of the CMS in `/Contents`, the signed ByteRange content, the `/SubFilter` (a document
+     * time stamp is `ETSI.RFC3161`) and whether the signed ranges reach the end of the file.
+     *
+     * @return list<array{cms: string, content: string, sub_filter: string, covers_whole_document: bool, signing_time: string|null}>
+     */
+    public function signatureContainers(string $pdf): array
+    {
+        $containers = [];
+        $total = strlen($pdf);
+        preg_match_all('#/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]#', $pdf, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+
+        foreach ($matches as $match) {
+            $from = (int) $match[1][0];
+            $length1 = (int) $match[2][0];
+            $from2 = (int) $match[3][0];
+            $length2 = (int) $match[4][0];
+
+            if ($from !== 0 || $length1 <= 0 || $from2 <= $length1 || $from2 + $length2 > $total) {
+                $containers[] = ['cms' => '', 'content' => '', 'sub_filter' => 'unknown', 'covers_whole_document' => false, 'signing_time' => null];
+
+                continue;
+            }
+
+            $dictionary = substr($pdf, max(0, $match[0][1] - 200), 400).substr($pdf, $from2, 600);
+            $containers[] = [
+                'cms' => $this->derFromHex(trim(substr($pdf, $length1, $from2 - $length1), "<> \r\n")),
+                'content' => substr($pdf, 0, $length1).substr($pdf, $from2, $length2),
+                'sub_filter' => preg_match('#/SubFilter\s*/([A-Za-z0-9.\-_]+)#', $dictionary, $sub) === 1 ? $sub[1] : 'unknown',
+                'covers_whole_document' => $from2 + $length2 === $total,
+                'signing_time' => $this->signingTime($dictionary),
+            ];
+        }
+
+        return $containers;
+    }
+
+    /**
      * Parses an ASN.1 DER blob out of the hex of a /Contents hole (zero padded at the end).
      */
     private function derFromHex(string $hex): string

@@ -4,10 +4,27 @@ declare(strict_types=1);
 
 namespace Modules\Esterometro\Exceptions;
 
+use Illuminate\Http\JsonResponse;
 use RuntimeException;
 
 final class EsterometroException extends RuntimeException
 {
+    /**
+     * A domain error answers with its own HTTP status (404, 409, 422, 502) as a problem document, not as a server error.
+     */
+    public function render(): JsonResponse
+    {
+        $status = $this->getCode() >= 400 && $this->getCode() <= 599 ? (int) $this->getCode() : 422;
+
+        return response()->json([
+            'type' => 'about:blank',
+            'title' => 'Esterometro',
+            'status' => $status,
+            'detail' => $this->getMessage(),
+            'message' => $this->getMessage(),
+        ], $status, ['Content-Type' => 'application/problem+json']);
+    }
+
     public static function notFound(string $id): self
     {
         return new self(__('esterometro.errors.not_found', ['id' => $id]), 404);

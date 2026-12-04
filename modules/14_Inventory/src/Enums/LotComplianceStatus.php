@@ -10,11 +10,12 @@ enum LotComplianceStatus: string
     case Quarantine = 'quarantine';
     case Blocked = 'blocked';
     case Expired = 'expired';
+    case Recalled = 'recalled';
 
     public function isRestricted(): bool
     {
         return match ($this) {
-            self::Quarantine, self::Blocked, self::Expired => true,
+            self::Quarantine, self::Blocked, self::Expired, self::Recalled => true,
             self::Released => false,
         };
     }
@@ -28,6 +29,7 @@ enum LotComplianceStatus: string
             self::Quarantine->value,
             self::Blocked->value,
             self::Expired->value,
+            self::Recalled->value,
         ];
     }
 

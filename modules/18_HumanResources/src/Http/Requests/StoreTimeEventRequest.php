@@ -6,6 +6,7 @@ namespace Modules\HumanResources\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\HumanResources\Enums\WorkLocation;
 use Modules\HumanResources\Services\TimeTracking\TimeEventType;
 use Modules\HumanResources\Services\TimeTracking\TimeRecordSource;
 
@@ -30,6 +31,8 @@ final class StoreTimeEventRequest extends FormRequest
             'source' => ['nullable', Rule::enum(TimeRecordSource::class)],
             'occurred_at' => ['bail', 'nullable', 'date', CorrectTimeEventRequest::notInTheFuture()],
             'note' => ['nullable', 'string', 'max:1000'],
+            'work_location' => ['nullable', Rule::enum(WorkLocation::class)],
+            'work_location_note' => ['nullable', 'string', 'max:255'],
             'gps_lat' => ['nullable', 'numeric', 'between:-90,90'],
             'gps_lng' => ['nullable', 'numeric', 'between:-180,180'],
             'gps_accuracy_meters' => ['nullable', 'numeric', 'min:0'],

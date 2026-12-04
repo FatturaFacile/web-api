@@ -110,6 +110,10 @@ final class DocumentController extends Controller
     )]
     public function store(StoreDocumentRequest $request): JsonResponse
     {
+        if ($request->has('is_confidential')) {
+            $this->access->assertCanClassify($request->user());
+        }
+
         $attributes = collect($request->validated())->except(['file', 'comment', 'allow_duplicate', 'tag_ids'])->all();
 
         try {
@@ -220,6 +224,11 @@ final class DocumentController extends Controller
     public function update(UpdateDocumentRequest $request, string $id): JsonResponse
     {
         $document = $this->access->findVisible($id, $request->user());
+
+        if ($request->has('is_confidential')) {
+            $this->access->assertCanClassify($request->user());
+        }
+
         $attributes = collect($request->validated())->except('tag_ids')->all();
         $document = $this->library->update($document, $attributes, $request->validated('tag_ids'), $request->user());
 
@@ -393,7 +402,8 @@ final class DocumentController extends Controller
                 ->whereRaw("LOWER(dms_documents.title) LIKE ? ESCAPE '!'", [$needle])
                 ->orWhereRaw("LOWER(COALESCE(dms_documents.description, '')) LIKE ? ESCAPE '!'", [$needle])
                 ->orWhereRaw("LOWER(COALESCE(dms_documents.document_type, '')) LIKE ? ESCAPE '!'", [$needle])
-                ->orWhereRaw("LOWER(COALESCE(dms_documents.search_text, '')) LIKE ? ESCAPE '!'", [$needle]));
+                ->orWhereRaw("LOWER(COALESCE(dms_documents.search_text, '')) LIKE ? ESCAPE '!'", [$needle])
+                ->orWhereRaw("LOWER(COALESCE(dms_documents.ocr_text, '')) LIKE ? ESCAPE '!'", [$needle]));
         }
 
         return $query;

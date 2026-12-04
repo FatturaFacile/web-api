@@ -21,6 +21,8 @@ final class TimeClockEventResource extends JsonResource
             'event_type' => $this->event_type->value,
             'source' => $this->source->value,
             'note' => $this->note,
+            'work_location' => $this->work_location?->value,
+            'work_location_note' => $this->work_location_note,
             'created_by' => $this->created_by,
             'deleted_at' => $this->deleted_at?->toIso8601String(),
             'deleted_by' => $this->deleted_by,

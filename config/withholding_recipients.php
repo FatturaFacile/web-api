@@ -25,6 +25,9 @@ return [
         'base_percent' => '50',
         'reduced_base_percent' => '20',
         'enasarco' => [
+            // Years the reference figures below cover: seeded in enasarco_parameters and the fallback of
+            // EnasarcoService when the table has no row (the latest year not after the requested one applies).
+            'years' => [2024, 2025, 2026, 2027],
             'agent_rate' => '8.75',
             'company_rate' => '8.75',
             'ceiling' => ['mono' => '46000', 'pluri' => '28000'],

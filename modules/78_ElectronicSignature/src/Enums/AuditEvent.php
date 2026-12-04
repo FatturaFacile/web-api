@@ -21,6 +21,7 @@ enum AuditEvent: string
     case ReminderSent = 'reminder_sent';
     case ProviderCallback = 'provider_callback';
     case TimestampApplied = 'timestamp_applied';
+    case GraphometricCaptured = 'graphometric_captured';
     case TimestampUnavailable = 'timestamp_unavailable';
     case EnvelopeSealed = 'envelope_sealed';
     case EnvelopeCompleted = 'envelope_completed';

@@ -39,6 +39,7 @@ class DocumentNumberingService
         'pos_receipt' => 'REC-',
         'purchase_order' => 'PO-',
         'goods_receipt' => 'GR-',
+        'goods_receiving' => 'EM-',
         'purchase_requisition' => 'PR-',
         'purchase_return' => 'RTV-',
         'rfq' => 'RFQ-',

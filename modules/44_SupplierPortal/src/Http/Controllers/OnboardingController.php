@@ -105,7 +105,7 @@ final class OnboardingController extends Controller
             ->groupBy('requirement_id')
             ->map(static fn ($group) => $group->first());
 
-        $requirements = $this->documents->requirementsFor((string) $onboarding->country)->map(static fn ($requirement): array => [
+        $requirements = $this->documents->requirementsForSupplier((string) $onboarding->supplier_id, (string) $onboarding->country)->map(static fn ($requirement): array => [
             ...(new DocumentRequirementResource($requirement))->resolve(),
             'submission' => $latest->has($requirement->id) ? (new DocumentSubmissionResource($latest->get($requirement->id)))->resolve() : null,
         ]);

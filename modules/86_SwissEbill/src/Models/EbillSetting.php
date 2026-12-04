@@ -24,6 +24,8 @@ use Modules\SwissEbill\Domain\Enums\EbillProvider;
  * @property string|null $signing_certificate_pem
  * @property string|null $private_key_pem
  * @property string|null $webhook_secret
+ * @property string|null $issuer_name Label of the issuer (several issuers per company)
+ * @property bool $is_default The issuer used when a transmission names none
  * @property string $webhook_slug
  * @property string $webhook_auth_mode
  * @property string|null $webhook_mtls_fingerprint
@@ -61,6 +63,7 @@ final class EbillSetting extends BaseEnterpriseModel
     {
         return [
             'ebill_enabled' => 'boolean',
+            'is_default' => 'boolean',
             'provider' => EbillProvider::class,
             'channel_protocol' => EbillProtocol::class,
             'client_secret' => 'encrypted',

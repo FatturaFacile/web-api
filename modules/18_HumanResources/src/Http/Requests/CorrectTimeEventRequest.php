@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\HumanResources\Enums\WorkLocation;
 use Modules\HumanResources\Services\TimeTracking\SwissWorkingTimeRules;
 use Modules\HumanResources\Services\TimeTracking\TimeEventType;
 use Modules\HumanResources\Services\TimeTracking\TimeRecordSource;
@@ -29,6 +30,8 @@ final class CorrectTimeEventRequest extends FormRequest
             'event_type' => ['sometimes', 'required', Rule::enum(TimeEventType::class)],
             'source' => ['sometimes', 'required', Rule::enum(TimeRecordSource::class)],
             'note' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'work_location' => ['sometimes', 'nullable', Rule::enum(WorkLocation::class)],
+            'work_location_note' => ['sometimes', 'nullable', 'string', 'max:255'],
             'reason' => ['required', 'string', 'min:3', 'max:1000'],
         ];
     }

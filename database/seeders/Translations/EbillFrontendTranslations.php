@@ -108,6 +108,7 @@ final class EbillFrontendTranslations
             'swissEbill.lookupType.participant_id' => ['ID partecipante eBill', 'eBill participant ID', 'eBill-Teilnehmer-ID', 'ID de participant eBill'],
 
             // Timeline events and sources
+            'swissEbill.event.draft' => ['Bozza creata', 'Draft created', 'Entwurf erstellt', 'Brouillon créé'],
             'swissEbill.event.prepared' => ['Payload SIX preparato e validato', 'SIX payload prepared and validated', 'SIX-Payload vorbereitet und validiert', 'Charge SIX préparée et validée'],
             'swissEbill.event.queued' => ['Messa in coda per la trasmissione', 'Queued for transmission', 'Zur Übermittlung eingereiht', 'Mise en file pour transmission'],
             'swissEbill.event.transmitted' => ['Accettata dal gateway', 'Accepted by the gateway', 'Vom Gateway angenommen', 'Acceptée par la passerelle'],

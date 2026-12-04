@@ -3,9 +3,15 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\SupplierPortal\Http\Controllers\ActivityLogController;
 use Modules\SupplierPortal\Http\Controllers\BankChangeController;
 use Modules\SupplierPortal\Http\Controllers\DocumentController;
+use Modules\SupplierPortal\Http\Controllers\MagicLinkController;
 use Modules\SupplierPortal\Http\Controllers\OnboardingController;
+use Modules\SupplierPortal\Http\Controllers\PortalInvoiceController;
+use Modules\SupplierPortal\Http\Controllers\PortalRfqController;
+use Modules\SupplierPortal\Http\Controllers\PortalSessionController;
+use Modules\SupplierPortal\Http\Controllers\ProfileChangeReviewController;
 use Modules\SupplierPortal\Http\Controllers\QualificationController;
 use Modules\SupplierPortal\Http\Controllers\RfqResponseController;
 use Modules\SupplierPortal\Http\Controllers\RiskController;
@@ -73,6 +79,16 @@ Route::prefix('api/v1/supplier-portal')
 
         Route::get('/rfq-responses', [RfqResponseController::class, 'index'])->name('rfq-responses.index');
         Route::get('/rfq-responses/{rfqId}/comparison', [RfqResponseController::class, 'comparison'])->name('rfq-responses.comparison');
+
+        Route::get('/magic-links', [MagicLinkController::class, 'index'])->name('magic-links.index');
+        Route::post('/magic-links', [MagicLinkController::class, 'store'])->name('magic-links.store');
+        Route::post('/magic-links/{id}/revoke', [MagicLinkController::class, 'revoke'])->name('magic-links.revoke');
+
+        Route::get('/profile-changes', [ProfileChangeReviewController::class, 'index'])->name('profile-changes.index');
+        Route::post('/profile-changes/{id}/approve', [ProfileChangeReviewController::class, 'approve'])->name('profile-changes.approve');
+        Route::post('/profile-changes/{id}/reject', [ProfileChangeReviewController::class, 'reject'])->name('profile-changes.reject');
+
+        Route::get('/activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
     });
 
 /*
@@ -96,4 +112,29 @@ Route::prefix('api/v1/supplier-self-service')
         Route::get('/invoices', [SupplierPortalController::class, 'invoices'])->name('invoices.index');
         Route::get('/bank-changes', [SupplierPortalController::class, 'bankChanges'])->name('bank-changes.index');
         Route::post('/bank-changes', [SupplierPortalController::class, 'requestBankChange'])->name('bank-changes.store');
+
+        Route::get('/dashboard', [PortalSessionController::class, 'dashboard'])->name('dashboard');
+        Route::get('/compliance', [PortalSessionController::class, 'compliance'])->name('compliance');
+        Route::get('/profile', [PortalSessionController::class, 'profile'])->name('profile');
+        Route::get('/profile-changes', [PortalSessionController::class, 'profileChanges'])->name('profile-changes.index');
+        Route::post('/profile-changes', [PortalSessionController::class, 'requestProfileChange'])->name('profile-changes.store');
+        Route::get('/activity', [PortalSessionController::class, 'activity'])->name('activity');
+        Route::post('/logout', [PortalSessionController::class, 'logout'])->name('logout');
+
+        Route::post('/invoices', [PortalInvoiceController::class, 'store'])->name('invoices.store');
+        Route::get('/invoices/{id}', [PortalInvoiceController::class, 'show'])->name('invoices.show');
+
+        Route::get('/rfqs/{id}/attachments', [PortalRfqController::class, 'attachments'])->name('rfqs.attachments');
+        Route::get('/rfqs/{id}/attachments/{attachmentId}/download', [PortalRfqController::class, 'download'])->whereUuid('attachmentId')->name('rfqs.attachments.download');
+        Route::post('/rfqs/{id}/bid', [PortalRfqController::class, 'bid'])->name('rfqs.bid');
+    });
+
+/*
+| Magic link exchange: the single-use link is the credential, so there is no token header; strictly throttled.
+*/
+Route::prefix('api/v1/supplier-self-service')
+    ->middleware(['api', 'locale', 'throttle:10,1'])
+    ->name('api.v1.supplier-self-service.')
+    ->group(function (): void {
+        Route::post('/auth/exchange', [PortalSessionController::class, 'exchange'])->name('auth.exchange');
     });

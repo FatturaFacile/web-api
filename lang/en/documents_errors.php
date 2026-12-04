@@ -32,4 +32,18 @@ return [
     'ocr' => [
         'unsupported' => 'No OCR engine supports this format.',
     ],
+    'quota' => [
+        'exceeded' => 'The vault of this company is full: :required bytes do not fit in the quota of :quota bytes (:used bytes used).',
+    ],
+    'version' => [
+        'already_current' => 'This version is already the current content of the document.',
+        'restored_comment' => 'Restored from version :version.',
+        'locked' => 'This version carries an electronic signature and is locked.',
+    ],
+    'capture' => [
+        'default_title' => 'Receipt :date',
+    ],
+    'dossier' => [
+        'record_not_found' => 'The record of this dossier does not exist.',
+    ],
 ];

@@ -115,11 +115,13 @@ final class StockTraceabilityLink extends BaseEnterpriseModel
     }
 
     /**
+     * Procurement is referenced by name only: Inventory never imports Procurement classes.
+     *
      * @return BelongsTo<PurchaseOrder, $this>
      */
     public function purchaseOrder(): BelongsTo
     {
-        return $this->belongsTo(PurchaseOrder::class, 'purchase_order_id');
+        return $this->belongsTo('Modules\Procurement\Models\PurchaseOrder', 'purchase_order_id');
     }
 
     /**
@@ -127,7 +129,7 @@ final class StockTraceabilityLink extends BaseEnterpriseModel
      */
     public function goodsReceipt(): BelongsTo
     {
-        return $this->belongsTo(PurchaseReceipt::class, 'goods_receipt_id');
+        return $this->belongsTo('Modules\Procurement\Models\PurchaseReceipt', 'goods_receipt_id');
     }
 
     /**

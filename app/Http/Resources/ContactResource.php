@@ -9,6 +9,8 @@ use App\Models\User;
 use App\Services\Security\PiiMasker;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\CustomFields\Application\Services\CustomFieldPresenter;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
 
 /**
  * @mixin Contact
@@ -40,6 +42,7 @@ class ContactResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            ...app(CustomFieldPresenter::class)->present(CustomFieldEntity::Customer, $this->resource),
             'id' => $this->id,
             'tenant_id' => $this->tenant_id,
             'type' => $this->type,
@@ -57,6 +60,13 @@ class ContactResource extends JsonResource
             'default_incoterm' => $this->default_incoterm,
             'sdi_code' => $this->sdi_code,
             'pec' => $this->pec,
+            'is_public_administration' => (bool) $this->is_public_administration,
+            'is_healthcare_entity' => (bool) $this->is_healthcare_entity,
+            'ipa_office_name' => $this->ipa_office_name,
+            'ipa_administration_name' => $this->ipa_administration_name,
+            'ipa_status' => $this->ipa_status,
+            'ipa_verified_at' => $this->ipa_verified_at?->toIso8601String(),
+            'nso_endpoint_id' => $this->nso_endpoint_id,
             'document_language' => $this->document_language,
             'iban' => $this->maskedFor($request, $this->iban),
             'qr_iban' => $this->maskedFor($request, $this->qr_iban),
@@ -70,6 +80,12 @@ class ContactResource extends JsonResource
             'ebill_opt_in_preferred' => (bool) $this->ebill_opt_in_preferred,
             'fiscal_verified_at' => $this->fiscal_verified_at?->toISOString(),
             'fiscal_verification_source' => $this->fiscal_verification_source,
+            'registry_source' => $this->registry_source,
+            'rea_number_province' => $this->rea_number_province,
+            'share_capital' => $this->share_capital,
+            'legal_form' => $this->legal_form,
+            'vat_active_status' => $this->vat_active_status,
+            'registry_last_verified_at' => $this->registry_last_verified_at?->toISOString(),
             'addresses' => ContactAddressResource::collection($this->whenLoaded('addresses')),
             'persons' => ContactPersonResource::collection($this->whenLoaded('persons')),
             'created_at' => $this->created_at?->toISOString(),

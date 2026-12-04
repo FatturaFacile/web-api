@@ -22,6 +22,42 @@ $contractManagers = ['owner', 'admin', 'accountant', 'sales_manager', 'procureme
 
 return [
     'modules' => [
+        // Task center, paged datasets and plan limits (Mod 264): every member; the module of each dataset decides what is readable or importable.
+        'platform_scale' => ['read' => $anyMember, 'write' => $anyMember],
+        // Omnichannel messaging (Mod 143): the inbox, template dispatch and consents for the people who talk to customers; channel accounts and template approval for managers only.
+        'omnichannel' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager', 'service_manager', 'technician', 'member']],
+        // Enterprise RMA engine (Mod 089): every member reads the workbench; customer service, warehouse and sales write; approval, settlement and policies are reserved by the policy to managers.
+        'rma_engine' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager', 'warehouse', 'service_manager', 'technician', 'member']],
+        'omnichannel_admin' => ['read' => $managers, 'write' => $managers],
+        // Teams, Slack and Google Workspace (Mod 120): connecting a workspace and reading the delivery log for managers; linking one's own account and calendar for every member.
+        'collaboration_workspace' => ['read' => $managers, 'write' => $managers],
+        'collaboration_personal' => ['read' => $anyMember, 'write' => $anyMember],
+        // Hands-free voice assistants (Mod 121): every member links and uses their own surfaces (voice-assistant.view / voice-assistant.manage-own); the company wide
+        // links and logs are for administrators (voice-assistant.admin); the executive briefing and the pick-by-voice loop have a module of their own, on top of the module they work on.
+        'voice_assistant' => [
+            'read' => $anyMember,
+            'write' => $anyMember,
+            'grants' => ['read' => ['voice-assistant.view'], 'write' => ['voice-assistant.manage-own']],
+        ],
+        'voice_assistant_admin' => [
+            'read' => $managers,
+            'write' => $managers,
+            'grants' => ['read' => ['voice-assistant.admin'], 'write' => ['voice-assistant.admin']],
+        ],
+        'voice_executive_briefing' => [
+            'read' => $finance,
+            'write' => $finance,
+            'grants' => ['read' => ['voice-assistant.executive-briefing'], 'write' => ['voice-assistant.executive-briefing']],
+        ],
+        'voice_pick_by_voice' => [
+            'read' => ['owner', 'admin', 'warehouse', 'production', 'technician', 'member'],
+            'write' => ['owner', 'admin', 'warehouse', 'production', 'technician', 'member'],
+            'grants' => ['read' => ['voice-assistant.pick-by-voice'], 'write' => ['voice-assistant.pick-by-voice']],
+        ],
+        // Tenant sandbox and demo provisioning (Mod 105): inside a sandbox every member may switch persona, read the sink-hole log and reset the data (a persona with a
+        // narrow role must be able to switch back); the sandbox endpoints refuse a tenant that is not a sandbox. Cloning the production tenant into a staging sandbox is for managers only.
+        'sandbox_demo' => ['read' => $anyMember, 'write' => $anyMember],
+        'sandbox_admin' => ['read' => $managers, 'write' => $managers],
         'crm' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
         // Sales managers approve or reject quotes when no approval workflow decides (SalesQuotePolicy::approve).
         'invoicing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
@@ -35,6 +71,8 @@ return [
         'construction' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'project_manager', 'technician', 'member']],
         'professionals' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'project_manager', 'member']],
         'manufacturing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'production', 'technician', 'member']],
+        // Industrial IoT connector (Mod 163): CNC / PLC gateways, telemetry, Andon board, OEE, energy and Industria 4.0 / EnAW evidence.
+        'industrial_iot' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'production', 'technician', 'member']],
         'treasury' => ['read' => $financeReaders, 'write' => $finance],
         // Bi-temporal time travel and audit engine (Mod 354): finance and auditors read the books at any (valid, known) coordinate and the
         // integrity certificate; finance runs the what-if replays and materializes the checkpoints.
@@ -151,7 +189,7 @@ return [
         // DBMilch.ch / SIAN declarations and recalls to owners, administrators and quality managers.
         'dairy_cheese' => [
             'read' => ['owner', 'admin', 'accountant', 'accountant_readonly', 'production', 'warehouse', 'quality', 'technician', 'member'],
-            'write' => ['owner', 'admin', 'production', 'warehouse', 'quality', 'technician'],
+            'write' => ['owner', 'admin', 'accountant', 'production', 'warehouse', 'quality', 'technician'],
             'grants' => [
                 'read' => ['dairy_cheese.read', 'dairy_cheese.write', 'dairy_cheese.settle', 'dairy_cheese.regulatory', 'dairy_cheese.*'],
                 'write' => ['dairy_cheese.write', 'dairy_cheese.settle', 'dairy_cheese.regulatory', 'dairy_cheese.*'],
@@ -214,7 +252,7 @@ return [
         // AI Inbox and OCR extraction (Mod 092). ocr_inbox: the finance team reviews and confirms extracted documents;
         // ocr_capture: every member may send a receipt photo from the app; ocr_settings: owners and admins choose the OCR engine.
         'ocr_inbox' => [
-            'read' => [...$financeReaders, 'purchasing', 'procurement_manager'],
+            'read' => [...$financeReaders, 'purchasing', 'procurement_manager', 'quality'],
             'write' => $finance,
             'grants' => ['read' => ['ocr_inbox.view', 'ocr_inbox.*'], 'write' => ['ocr_inbox.review', 'ocr_inbox.*']],
         ],
@@ -254,7 +292,7 @@ return [
         // Technical-commercial product configurator (Mod 230): every member reads and configures with live pricing; sales staff confirm
         // configurations and print proposals. Models, rules, mappings and formulas are reserved by the policy to owners, administrators,
         // sales managers and members granted cpq_configurator.manage; industrial cost and margin to cpq_configurator.costs.
-        'cpq_configurator' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
+        'cpq_configurator' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager', 'production']],
         // The definition of models, rules, mappings and formulas of the configurator: the policy asks for owners, administrators, sales managers and cpq_configurator.manage.
         'cpq_configurator_admin' => ['read' => ['owner', 'admin', 'sales_manager'], 'write' => ['owner', 'admin', 'sales_manager']],
         // Data residency, sovereignty and BYOK/HYOK (Mod 381). sovereignty_policy (sovereignty.policy.read / .manage): owners and
@@ -279,6 +317,15 @@ return [
         // publish the showcase; any member reads recipes, the showcase and the allergen book.
         'artisanal_gelato' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'production', 'technician', 'member']],
         'shift_planning_self' => ['read' => $anyMember, 'write' => $anyMember],
+        // Attendance and time tracking (Mod 072). attendance: the personnel office (owners, administrators, HR) reads the time of every employee, decides the
+        // correction requests, closes the month for payroll, manages the geofence sites, the kiosk tokens and the profiles, and exports the SECO / LUL audit;
+        // attendance_self: every employee clocks, reads the own timesheet and time bank and files correction requests.
+        'attendance' => [
+            'read' => ['owner', 'admin', 'hr'],
+            'write' => ['owner', 'admin', 'hr'],
+            'grants' => ['read' => ['attendance.*', 'attendance.write'], 'write' => ['attendance.*', 'attendance.write']],
+        ],
+        'attendance_self' => ['read' => $anyMember, 'write' => $anyMember],
         // Resource planning and capacity saturation (Mod 079): project managers, HR and production book resources, convert tentative
         // bookings, rebalance overloads and manage the skill matrix; every member reads capacity, the skill matrix and utilization.
         'resource_planning' => [
@@ -314,6 +361,10 @@ return [
         // production orders, so only the roles that commit materials and capacity do it.
         'mrp_planning' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'production', 'technician', 'purchasing', 'procurement_manager']],
         'mrp_release' => ['read' => ['owner', 'admin', 'production', 'purchasing', 'procurement_manager'], 'write' => ['owner', 'admin', 'production', 'purchasing', 'procurement_manager']],
+        // Master Production Schedule (Mod 062). mps_planning: every member reads horizons, matrix and RCCP; production planners and admins import demand,
+        // recalculate and edit cells outside the frozen zone. mps_release: releasing the plan to MRP and the management override inside the frozen zone.
+        'mps_planning' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'production', 'technician', 'purchasing', 'procurement_manager']],
+        'mps_release' => ['read' => ['owner', 'admin', 'production', 'purchasing', 'procurement_manager'], 'write' => ['owner', 'admin', 'production', 'purchasing', 'procurement_manager']],
         'hse_medical' => ['read' => ['owner', 'admin', 'hr', 'hse', 'medico'], 'write' => ['owner', 'admin', 'hr', 'hse', 'medico']],
         'hse_clinical' => ['read' => ['medico'], 'write' => ['medico'], 'grants' => ['read' => ['hse.clinical.read'], 'write' => ['hse.clinical.write']]],
         // AI Services & Cognitive Automation Layer (Mod 093). ai_copilot (ai.copilot.use): every member asks the copilot and drafts
@@ -401,10 +452,12 @@ return [
         ],
         // Supplier onboarding, qualification and bank detail changes: purchasing and finance staff only. Approving a
         // bank detail change is reserved by the policy to owners, administrators, accountants and members granted
-        // supplier_portal.bank_approve; the requester never approves their own request.
+        // supplier_portal.bank_approve; the requester never approves their own request. Quality managers review the
+        // compliance dossier of the suppliers. Emergency overrides of the compliance block (supplier_portal.compliance_override)
+        // are reserved by the policy to owners, administrators and procurement managers.
         'supplier_portal' => [
-            'read' => [...$financeReaders, 'purchasing', 'procurement_manager'],
-            'write' => [...$finance, 'purchasing', 'procurement_manager'],
+            'read' => [...$financeReaders, 'purchasing', 'procurement_manager', 'quality'],
+            'write' => [...$finance, 'purchasing', 'procurement_manager', 'quality'],
         ],
         // Lease accounting (IFRS 16, OIC, Swiss GAAP FER): right-of-use assets and lease liabilities are ledger data,
         // so the module is for finance only; the read-only accountant reads it and never writes.
@@ -466,6 +519,10 @@ return [
         'platform' => ['read' => $managers, 'write' => $managers],
         // Marketplace (connectors holding credentials of external systems): only owners and administrators manage them.
         'marketplace' => ['read' => $managers, 'write' => $managers],
+        // Plugin framework (Mod 106): only owners and administrators browse, install, configure and monitor plugins (they run code next to company data
+        // and hold secrets of external systems); every member reads the declarative widgets the installed plugins render in the UI slots.
+        'plugins' => ['read' => $managers, 'write' => $managers],
+        'plugin_slots' => ['read' => $anyMember, 'write' => $managers],
         // Event management (events, sessions, tickets, registrations, check-in): every member reads; owners,
         // administrators, accountants, sales and service staff keep them.
         'events' => [
@@ -559,6 +616,17 @@ return [
                 'write' => ['swiss_ebill.write', 'swiss_ebill.*'],
             ],
         ],
+        // PagoPA & eBill hub (Mod 351): pagoPA debt positions with IUV payment notices, RT receipts, FDR reporting flows and the three-way bank reconciliation
+        // (Italy), and the multi-biller Swiss eBill hub with recipient discovery and QR-bill fallback (Switzerland). Finance and operations managers write;
+        // sales roles read the collection state of their invoices.
+        'pagopa_ebill' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'sales_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['pagopa_ebill.read', 'pagopa_ebill.write', 'pagopa_ebill.*'],
+                'write' => ['pagopa_ebill.write', 'pagopa_ebill.*'],
+            ],
+        ],
         // Subcontracting (Mod 065): conto lavoro passivo/attivo, stock at subcontractors and the Art. 53 DPR 633/72 register. Production,
         // procurement and operations plan, dispatch and receive; finance reads and exports the register. SubcontractingPolicy
         // adds the fine-grained subcontracting.* permissions (view, create, dispatch, receive, ledger.export).
@@ -590,6 +658,17 @@ return [
             'grants' => [
                 'read' => ['olive_mill.read', 'olive_mill.write', 'olive_mill.*'],
                 'write' => ['olive_mill.write', 'olive_mill.*'],
+            ],
+        ],
+        // Private schools (Mod 312): academic setup, enrolments and tuition, class register, report cards and the ministerial exports. The roles of a
+        // school (teacher, school administrator, family) are specific to it, so the module opens to every member and the policies of the module
+        // (ClassRegisterPolicy, EnrollmentContractPolicy, ReportCardPolicy, TuitionInstallmentPolicy) decide what each role may do.
+        'private_school' => [
+            'read' => $anyMember,
+            'write' => $anyMember,
+            'grants' => [
+                'read' => ['private_school.read', 'private_school.write', 'private_school.*'],
+                'write' => ['private_school.write', 'private_school.*'],
             ],
         ],
         // Ski and snowboard schools, alpine guides and outdoor centres (Mod 286): instructor roster, planning board, group courses, packages and payouts.
@@ -626,6 +705,16 @@ return [
         ],
         // 1D / 2D cutting stock and nesting optimizer (Mod 359): jobs, demand, stock profiles, WMS reusable remnants, solving and shop-floor execution.
         // Finance and operations managers plan; production roles (technician, member) execute the cuts.
+        // Universal supplier catalogue (Mod 205): price list import, virtual ETIM catalogue, multi-supplier comparison, price diff alerts and margin protection.
+        // Buyers and finance write; any member reads the catalogue (estimators search it while quoting).
+        'supplier_catalog' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin', 'accountant', 'purchasing', 'procurement_manager', 'department_manager', 'division_director', 'cfo', 'ceo', 'sales_manager', 'member'],
+            'grants' => [
+                'read' => ['supplier_catalog.read', 'supplier_catalog.write', 'supplier_catalog.*'],
+                'write' => ['supplier_catalog.write', 'supplier_catalog.*'],
+            ],
+        ],
         'cutting' => [
             'read' => [...$financeReaders, 'operations_manager', 'sales', 'service_manager', 'technician', 'member'],
             'write' => [...$finance, 'operations_manager', 'service_manager', 'technician', 'member'],
@@ -665,6 +754,67 @@ return [
                 'write' => ['notary.write', 'notary.*'],
             ],
         ],
+        // AI governance and PII gateway (Mod 208): owners and administrators, or a member (the DPO) granted ai_governance.* permissions on the membership.
+        // AiGovernancePolicy then asks the exact ability (view, manage_policies, manage_budgets, review_hitl, manage_opt_outs). `ai_governance_self` is the
+        // self service of every member: the own opt-out, the status of a subject and the option lists.
+        'ai_governance' => [
+            'read' => $managers,
+            'write' => $managers,
+            'grants' => [
+                'read' => ['ai_governance.view', 'ai_governance.manage_policies', 'ai_governance.manage_budgets', 'ai_governance.review_hitl', 'ai_governance.manage_opt_outs', 'ai_governance.*'],
+                'write' => ['ai_governance.manage_policies', 'ai_governance.manage_budgets', 'ai_governance.review_hitl', 'ai_governance.manage_opt_outs', 'ai_governance.*'],
+            ],
+        ],
+        'ai_governance_self' => ['read' => $anyMember, 'write' => $anyMember],
+        // International tax rules engine (Mod 184): time-versioned VAT / MWST rates, the cross-border decision matrix, EU OSS / IOSS returns and the Swiss
+        // mail-order regime. Finance roles read and write; the reference rates and rules (tenant_id null) are read-only for every company.
+        'tax_engine' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => $finance,
+            'grants' => [
+                'read' => ['tax_engine.read', 'tax_engine.write', 'tax_engine.*'],
+                'write' => ['tax_engine.write', 'tax_engine.*'],
+            ],
+        ],
+        // Dynamic multi-currency price lists (Issue #455): rounding profiles, pegged price lists, FX corridors and the guided repricing. Finance and
+        // sales roles read; owners, administrators, accountants and sales managers write. Unlocking a margin alert is further limited by the policy to
+        // owners, administrators, sales managers and the members granted `approve-margin-override`.
+        'fx_pricing' => [
+            'read' => [...$financeReaders, 'sales', 'sales_manager', 'procurement_manager'],
+            'write' => [...$finance, 'sales_manager'],
+            'grants' => [
+                'read' => ['fx_pricing.read', 'fx_pricing.write', 'fx_pricing.*'],
+                'write' => ['fx_pricing.write', 'fx_pricing.*'],
+            ],
+        ],
+        // Margin protection of quotes and sales orders: whoever writes quotes and orders evaluates their margin (the check stores the alerts).
+        'fx_pricing_guard' => [
+            'read' => [...$financeReaders, 'sales', 'sales_manager', 'procurement_manager'],
+            'write' => [...$finance, 'sales', 'sales_manager'],
+            'grants' => [
+                'read' => ['fx_pricing_guard.read', 'fx_pricing_guard.write', 'fx_pricing_guard.*', 'approve-margin-override'],
+                'write' => ['fx_pricing_guard.write', 'fx_pricing_guard.*', 'approve-margin-override'],
+            ],
+        ],
+        // AI orchestrator (Mod 119): the routing, residency, budget and keys of the AI models are administered by owners and admins (write), read by
+        // finance (the cost report). The business roles call the models and search the indexed records; a plain member needs the grant
+        // ai.orchestrator.invoke. The budget cap of the company bounds what the calls can cost.
+        'ai_orchestrator' => [
+            'read' => [...$financeReaders],
+            'write' => $managers,
+            'grants' => [
+                'read' => ['ai.orchestrator.view', 'ai.orchestrator.configure', 'ai.orchestrator.*'],
+                'write' => ['ai.orchestrator.configure', 'ai.orchestrator.*'],
+            ],
+        ],
+        'ai_orchestrator_invoke' => [
+            'read' => [...$managers, 'accountant', 'sales', 'sales_manager', 'operations_manager', 'procurement_manager', 'service_manager', 'project_manager', 'production'],
+            'write' => $managers,
+            'grants' => [
+                'read' => ['ai.orchestrator.invoke', 'ai.orchestrator.*'],
+                'write' => ['ai.orchestrator.configure', 'ai.orchestrator.*'],
+            ],
+        ],
         // Nutrition practice (Mod 270): patient records, anthropometry/BIA, meal plans, care packages and healthcare billing. Practitioners (finance and
         // operations roles) read and write every record; a patient (role member) only reaches the patient app endpoints (`nutrition_patient`), limited by the
         // policy to the record linked to the own user.
@@ -676,12 +826,411 @@ return [
                 'write' => ['nutrition.write', 'nutrition.*'],
             ],
         ],
+        // Print engine and visual document designer (Mod 142): finance, sales and operations roles read the templates; finance and operations roles design them
+        // (layout, protected regulatory zones, letterheads, rollback). The system templates are read-only for everyone.
+        'print_designer' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['print_designer.read', 'print_designer.write', 'print_designer.*'],
+                'write' => ['print_designer.write', 'print_designer.*'],
+            ],
+        ],
+        // Certified mail gateway (Mod 306): PEC / REM and IncaMail / PrivaSphere mailboxes, the acts with their peremptory deadlines, replies and the hand-over to
+        // the digital preservation. Finance and operations roles read and write; the `certified_mail.manage` grant also receives the 24 hour escalations.
+        'certified_mail' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['certified_mail.read', 'certified_mail.write', 'certified_mail.manage', 'certified_mail.*'],
+                'write' => ['certified_mail.write', 'certified_mail.manage', 'certified_mail.*'],
+            ],
+        ],
+        // Conversational portal AI bot (Mod 307): channel configuration, the knowledge base and the live handoff desk of the customer care operators.
+        'portal_chatbot' => [
+            'read' => [...$financeReaders, 'operations_manager', 'service_manager', 'sales', 'technician'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'technician'],
+            'grants' => [
+                'read' => ['portal_chatbot.read', 'portal_chatbot.write', 'portal_chatbot.manage', 'portal_chatbot.*'],
+                'write' => ['portal_chatbot.write', 'portal_chatbot.manage', 'portal_chatbot.*'],
+            ],
+        ],
+        // Software house, system integrator and MSP operations (Mod 281): prepaid-hours contracts and their ledger, SLA matrices and timers, cloud subscriptions
+        // with pro-rata and distributor reconciliation, the customer CMDB and the executive KPIs. Finance and operations managers write; technicians link the
+        // assets to the tickets they work.
+        'msp' => [
+            'read' => [...$financeReaders, 'operations_manager', 'service_manager', 'sales', 'technician'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'technician'],
+            'grants' => [
+                'read' => ['msp.read', 'msp.write', 'msp.*'],
+                'write' => ['msp.write', 'msp.*'],
+            ],
+        ],
+        // SIEM, active sessions and technical logs (Mod 113): tenant owners and administrators; a CISO or a DPO is granted `siem.read` (read-only: the
+        // dashboard, the access log, the technical errors, the personal data journal) or `siem.write` (also ends sessions and generates the inspection
+        // packages) in the permissions of the tenant_user pivot. Every member lists and ends the own sessions (/security/me/sessions, no module).
+        'siem' => [
+            'read' => $managers,
+            'write' => $managers,
+            'grants' => [
+                'read' => ['siem.read', 'siem.write', 'siem.*'],
+                'write' => ['siem.write', 'siem.*'],
+            ],
+        ],
+        // Responsibility center accounting (Mod 226): cost / revenue / profit / investment centers, internal transfers, ROCE and ROI. Finance roles work the
+        // module; the read-only roles consult it. Single users can be granted responsibility_centers.view / .manage on the membership.
+        'responsibility_centers' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['responsibility_centers.view', 'responsibility_centers.manage', 'responsibility_centers.*'],
+                'write' => ['responsibility_centers.manage', 'responsibility_centers.*'],
+            ],
+        ],
+        // OECD transfer pricing and CH-IT intercompany management fees (Mod 226): agreements, benchmark corridors, cost plus runs, corridor monitor and the
+        // country file / benefit test dossier. Finance roles work the module; approving a run (TransferPricingPolicy::approve) needs owner / admin or
+        // tp_runs.approve, exporting the country file tp_country_file.export or write access.
+        'transfer_pricing' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['transfer_pricing.read', 'intercompany_agreements.manage', 'tp_runs.execute', 'tp_runs.approve', 'tp_benchmarks.manage', 'tp_country_file.export', 'transfer_pricing.*'],
+                'write' => ['intercompany_agreements.manage', 'tp_runs.execute', 'tp_runs.approve', 'tp_benchmarks.manage', 'transfer_pricing.*'],
+            ],
+        ],
+        // Collection remittances (Mod 146): Ri.Ba. CBI, SEPA SDD / LSV+ / BDD, SBF invoice advance and factoring, direct debit mandates, bank credit lines
+        // and unpaid returns. Finance roles work the whole module; the read-only roles consult it.
+        'collection_remittances' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['collection_remittances.read', 'collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
+                'write' => ['collection_remittances.write', 'collection_remittances.*', 'treasury.*'],
+            ],
+        ],
+        // Bills of exchange and checks portfolio (Mod 229): vault, endorsement, renewal, bank presentation lists, castelletto, unpaid returns and protests.
+        // Finance roles work the whole module; the read-only roles consult it.
+        'bills_portfolio' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['bills_portfolio.read', 'bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
+                'write' => ['bills_portfolio.write', 'bills_portfolio.*', 'treasury.*'],
+            ],
+        ],
+        // Corporate insurance and claims (Mod 225): policy register, insured assets, premium competence plan, year-end premium adjustment and claim
+        // dossiers. Finance roles work the whole module; the read-only roles consult it.
+        'corporate_insurance' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['corporate_insurance.read', 'corporate_insurance.write', 'corporate_insurance.*'],
+                'write' => ['corporate_insurance.write', 'corporate_insurance.*'],
+            ],
+        ],
+        // Debt, leasing and bank guarantees (Mod 147): loans and mortgages, leases (OIC 12 / IFRS 16 / FER 13), guarantees and the net financial position.
+        'debt_and_leasing' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['debt_and_leasing.read', 'debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+                'write' => ['debt_and_leasing.write', 'debt_and_leasing.*', 'treasury.*'],
+            ],
+        ],
+        // Strategic financial planning (Mod 228): multi-year three statement plans, scenarios, stress tests and covenant / Art. 2086 c.c. / Art. 725 CO monitoring.
+        // Finance roles work the whole module; the read-only roles consult it.
+        'strategic_financial_planning' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['strategic_financial_planning.read', 'strategic_financial_planning.write', 'strategic_financial_planning.*', 'treasury.*'],
+                'write' => ['strategic_financial_planning.write', 'strategic_financial_planning.*', 'treasury.*'],
+            ],
+        ],
+        // Advanced industrial cost accounting (Mod 148): controllers and finance run the BAB allocation, the ABC costing and the inventory valuation;
+        // production and operations managers read the results and maintain the drivers.
+        'industrial_costing' => [
+            'read' => [...$financeReaders, 'operations_manager', 'production'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['industrial_costing.read', 'industrial_costing.write', 'industrial_costing.*'],
+                'write' => ['industrial_costing.write', 'industrial_costing.*'],
+            ],
+        ],
+        // Manufacturing costing (Mod 067): standard cost rollups, WIP ledgers, settlement and production variance analysis. Finance and operations
+        // read and maintain; freezing a rollup version (manufacturing.costing.freeze) and settling an order (manufacturing.costing.settle) are reserved by
+        // the policy to owners, administrators, accountants and members granted those permissions.
+        'manufacturing_costing' => [
+            'read' => [...$financeReaders, 'operations_manager', 'production'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['manufacturing.costing.view', 'manufacturing.costing.manage', 'manufacturing_costing.read', 'manufacturing_costing.write', 'manufacturing_costing.*'],
+                'write' => ['manufacturing.costing.manage', 'manufacturing_costing.write', 'manufacturing_costing.*'],
+                'freeze' => ['manufacturing.costing.freeze', 'manufacturing_costing.*'],
+                'settle' => ['manufacturing.costing.settle', 'manufacturing_costing.*'],
+            ],
+        ],
+        // Group consolidation (Mod 383): ownership tree, reporting packages, translation, intercompany eliminations and consolidated statements of the group.
+        // Finance reads and maintains it; finalizing a perimeter (group_consolidation.finalize) is reserved by the policy to owners, administrators,
+        // accountants and members granted that permission. Reading the ledger of a member company also requires the ledger read access on that company.
+        'group_consolidation' => [
+            'read' => [...$financeReaders],
+            'write' => [...$finance],
+            'grants' => [
+                'read' => ['group_consolidation.read', 'group_consolidation.write', 'group_consolidation.*'],
+                'write' => ['group_consolidation.write', 'group_consolidation.*'],
+                'finalize' => ['group_consolidation.finalize', 'group_consolidation.*'],
+            ],
+        ],
+        // Grants, R&D tax credits, Transizione 5.0 and Innosuisse (Mod 385): finance and operations managers write; finance readers read.
+        'grants' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['grants.read', 'grants.write', 'grants.*'],
+                'write' => ['grants.write', 'grants.*'],
+            ],
+        ],
+        // Custom fields, form builder and print/PDF template designer (Mod 010, Issue #254): every member reads the definitions and templates (forms and
+        // prints need them); owners and administrators write them.
+        'custom_fields' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin'],
+            'grants' => [
+                'read' => ['custom_fields.read', 'custom_fields.write', 'custom_fields.*'],
+                'write' => ['custom_fields.write', 'custom_fields.*'],
+            ],
+        ],
+        // Master Data Management (Mod 145): registry lookup, duplicate detection, merge and deduplication queue. Everyone who maintains the partner
+        // registry reads and checks duplicates; merging rewrites accounting references, so only finance and sales managers write.
+        'mdm' => [
+            'read' => [...$financeReaders, 'sales', 'sales_manager', 'procurement_manager', 'operations_manager', 'member'],
+            'write' => [...$finance, 'sales', 'sales_manager', 'procurement_manager'],
+            'grants' => [
+                'read' => ['mdm.read', 'mdm.write', 'mdm.*'],
+                'write' => ['mdm.write', 'mdm.*'],
+            ],
+        ],
         'nutrition_patient' => [
             'read' => [...$financeReaders, 'operations_manager', 'member'],
             'write' => [...$finance, 'operations_manager', 'member'],
             'grants' => [
                 'read' => ['nutrition_patient.read', 'nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
                 'write' => ['nutrition_patient.write', 'nutrition_patient.*', 'nutrition.*'],
+            ],
+        ],
+        // Private security and vigilance (Mod 282): the module "private_security_vigilance" opens the reads (view); every area of writes has its own module so a
+        // role can be granted one area only: guards (manage_guards), licenses (manage_licenses), shifts (schedule_shifts), field operations (guard terminals),
+        // dispatch (dispatch_alarms) and billing (bill_contracts). The guards on the street are members: they scan, trigger the man-down and close interventions.
+        'private_security_vigilance' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.read', 'private_security_vigilance.view', 'private_security_vigilance.write', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.write', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_guards' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'hr'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.manage_guards', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_licenses' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'hr'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.manage_licenses', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_shifts' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.schedule_shifts', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_field' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'member'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.field', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_dispatch' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr', 'service_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'service_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.dispatch_alarms', 'private_security_vigilance.*'],
+            ],
+        ],
+        'private_security_billing' => [
+            'read' => [...$financeReaders, 'operations_manager', 'service_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['private_security_vigilance.view', 'private_security_vigilance.*'],
+                'write' => ['private_security_vigilance.bill_contracts', 'private_security_vigilance.*'],
+            ],
+        ],
+        // Outpatient surgery clinic (Mod 309): operating block booking, WHO checklist, implants, narcotics, claims and fee splits. Finance and operations roles
+        // work the whole clinic; a doctor (role member) only reaches the doctor portal (`surgery_clinic_doctor`), limited by the policy to the own staff record.
+        'surgery_clinic' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['surgery_clinic.read', 'surgery_clinic.write', 'surgery_clinic.*'],
+                'write' => ['surgery_clinic.write', 'surgery_clinic.*'],
+            ],
+        ],
+        'surgery_clinic_doctor' => [
+            'read' => [...$financeReaders, 'operations_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'member'],
+            'grants' => [
+                'read' => ['surgery_clinic_doctor.read', 'surgery_clinic_doctor.write', 'surgery_clinic_doctor.*', 'surgery_clinic.*'],
+                'write' => ['surgery_clinic_doctor.write', 'surgery_clinic_doctor.*', 'surgery_clinic.*'],
+            ],
+        ],
+        // University and higher education student information system (Mod 400): degree programs, careers, study plans, tuition, exam sessions and graduation.
+        // The registrar office (finance and operations roles) writes everything; teachers (permission `university_sis.teacher`) grade the sessions of the own
+        // courses; students (role member) only reach the student endpoints (`university_sis_student`), limited by the access gate to the own career.
+        'university_sis' => [
+            'read' => [...$financeReaders, 'operations_manager'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['university_sis.read', 'university_sis.write', 'university_sis.teacher', 'university_sis.registrar', 'university_sis.*'],
+                'write' => ['university_sis.write', 'university_sis.teacher', 'university_sis.registrar', 'university_sis.*'],
+            ],
+        ],
+        'university_sis_student' => [
+            'read' => [...$financeReaders, 'operations_manager', 'member'],
+            'write' => [...$finance, 'operations_manager', 'member'],
+            'grants' => [
+                'read' => ['university_sis_student.read', 'university_sis_student.write', 'university_sis_student.*', 'university_sis.teacher', 'university_sis.*'],
+                'write' => ['university_sis_student.write', 'university_sis_student.*', 'university_sis.teacher', 'university_sis.*'],
+            ],
+        ],
+        // Consignment stock (Mod 186): conto deposito / call-off stock, goods on approval and loan for use with the 365 day statutory deadline and the register of
+        // Art. 50 co. 5-bis DL 331/1993. Finance, operations and sales write; members read.
+        'consignment_stock' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'member'],
+            'write' => [...$finance, 'operations_manager', 'sales'],
+            'grants' => [
+                'read' => ['consignment_stock.read', 'consignment_stock.write', 'consignment_stock.*'],
+                'write' => ['consignment_stock.write', 'consignment_stock.*'],
+            ],
+        ],
+        // Returnable transport items (Mod 234): RTI containers, demurrage and sanitation cycles. Operations, sales and finance write; members read.
+        'rti' => [
+            'read' => [...$financeReaders, 'operations_manager', 'warehouse_manager', 'sales', 'member'],
+            'write' => [...$finance, 'operations_manager', 'warehouse_manager', 'sales'],
+            'grants' => [
+                'read' => ['rti.read', 'rti.write', 'rti.*'],
+                'write' => ['rti.write', 'rti.*'],
+            ],
+        ],
+        // CMMS (Issue #202): asset registry, preventive plans, work orders, spare parts. Every member reads; operations, service and the technicians write.
+        'cmms' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin', 'operations_manager', 'service_manager', 'technician'],
+            'grants' => [
+                'read' => ['cmms.read', 'cmms.write', 'cmms.*'],
+                'write' => ['cmms.write', 'cmms.*'],
+            ],
+        ],
+        // Industrial EAM / CMMS (Mod 149, issue #395): asset hierarchy, preventive plans, breakdown dispatch, work orders with LOTO, MRO critical spares and the
+        // statutory safety register (SUVA / EKAS, D.Lgs. 81/08). Every member reads; operations, service and the technicians write.
+        'industrial_eam' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin', 'operations_manager', 'service_manager', 'technician', 'production'],
+            'grants' => [
+                'read' => ['industrial_eam.read', 'industrial_eam.write', 'industrial_eam.*'],
+                'write' => ['industrial_eam.write', 'industrial_eam.*'],
+            ],
+        ],
+        // Multi-branch (Mod 185): branches / local units, sectional sequences, geographic price lists and separate VAT activities (Art. 36 DPR 633/72). Every member
+        // reads (the branch selector needs the list of the branches); owners, admins and accountants write, the assignment of the users included.
+        'multi_branch' => [
+            'read' => $anyMember,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['multi_branch.read', 'multi_branch.write', 'multi_branch.*'],
+                'write' => ['multi_branch.write', 'multi_branch.*'],
+            ],
+        ],
+        // Job cost allocation and three level full costing (Mod 204): overhead pools, allocation keys, indirect hours reconciliation and consolidation of the
+        // monthly runs. Finance (controllers, CFO) writes; project managers and members read.
+        'job_cost_allocation' => [
+            'read' => [...$financeReaders, 'project_manager', 'operations_manager', 'member'],
+            'write' => [...$finance],
+            'grants' => [
+                'read' => ['job_cost_allocation.read', 'job_cost_allocation.write', 'job_cost_allocation.*'],
+                'write' => ['job_cost_allocation.write', 'job_cost_allocation.*'],
+            ],
+        ],
+        // Tax payment compliance (Mod 165): F24 delegations, credit offsets, ravvedimento operoso and Swiss tax installments. Finance writes; operations and members read.
+        'tax_payments' => [
+            'read' => [...$financeReaders, 'operations_manager', 'member'],
+            'write' => [...$finance],
+            'grants' => [
+                'read' => ['tax_payments.read', 'tax_payments.write', 'tax_payments.*'],
+                'write' => ['tax_payments.write', 'tax_payments.*'],
+            ],
+        ],
+        // Shared fiscal engine (Mod 107): country strategies, effective-dated rule table and the preventive XML schema pipeline. Finance writes company rules; operations and members read.
+        'fiscal_engine' => [
+            'read' => [...$financeReaders, 'operations_manager', 'member'],
+            'write' => [...$finance],
+            'grants' => [
+                'read' => ['fiscal_engine.read', 'fiscal_engine.write', 'fiscal_engine.*'],
+                'write' => ['fiscal_engine.write', 'fiscal_engine.*'],
+            ],
+        ],
+        // Dangerous goods (Mod 236): ADR / SDR / RID classification, the 1,000 point rule, mixed loading, UFI / OPChim data and the tracked SDS dispatch.
+        // Finance and operations managers write; sales and members read the compliance panels.
+        'dangerous_goods' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'member'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['dangerous_goods.read', 'dangerous_goods.write', 'dangerous_goods.*'],
+                'write' => ['dangerous_goods.write', 'dangerous_goods.*'],
+            ],
+        ],
+        // Packaging, returnable containers and environmental contributions (Mod 151): CONAI (IT) and SWICO / SENS / INOBAT / VetroSwiss (CH) contributions, deposits
+        // and periodic declarations. Finance and operations managers write; sales and members read the panels.
+        'packaging_compliance' => [
+            'read' => [...$financeReaders, 'operations_manager', 'sales', 'member'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['packaging_compliance.read', 'packaging_compliance.write', 'packaging_compliance.*'],
+                'write' => ['packaging_compliance.write', 'packaging_compliance.*'],
+            ],
+        ],
+        // Integrated QMS + CMMS (Mod 066, issue #199): inspection plans, inspections, NCR details, 8D reports, plant asset profiles, maintenance plans,
+        // condition monitoring and maintenance work orders. Every member reads; plant, quality and service staff write. Signing off an 8D closure and
+        // overriding an inspection disposition are reserved by the policy to owners, administrators and members granted quality_maintenance.approve.
+        'quality_maintenance' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin', 'production', 'technician', 'service_manager', 'operations_manager', 'member'],
+            'grants' => [
+                'read' => ['quality_maintenance.read', 'quality_maintenance.write', 'quality_maintenance.*'],
+                'write' => ['quality_maintenance.write', 'quality_maintenance.*'],
+                'approve' => ['quality_maintenance.approve', 'quality_maintenance.*'],
+            ],
+        ],
+        // Intellectual property, royalties and Patent Box (Mod 384): IP portfolio, annuities, employee inventor awards, licensing agreements, royalty statements
+        // and the CH / IT Patent Box ledgers. Finance and operations managers write; HR and the other readers of finance only read.
+        'intellectual_property' => [
+            'read' => [...$financeReaders, 'operations_manager', 'hr'],
+            'write' => [...$finance, 'operations_manager'],
+            'grants' => [
+                'read' => ['intellectual_property.read', 'intellectual_property.write', 'intellectual_property.*'],
+                'write' => ['intellectual_property.write', 'intellectual_property.*'],
             ],
         ],
         // Official statistical surveys UST/BFS and ISTAT (Mod 360): obligations, compilation from the ledgers, plausibility cockpit, overrides, export and receipts.
@@ -779,6 +1328,16 @@ return [
             'read' => [...$financeReaders, 'sales', 'sales_manager'],
             'write' => [...$finance, 'sales_manager'],
         ],
+        // Dock scheduling and yard management (Mod 237): carrier appointments, gate kiosk, yard board and the dwell time / demurrage audit. Every member
+        // reads; warehouse, procurement and logistics staff operate; DockSchedulingPolicy reserves the dock configuration to managers.
+        'dock_scheduling' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin', 'accountant', 'manager', 'operator', 'production', 'warehouse', 'technician', 'procurement_manager', 'purchasing', 'member'],
+            'grants' => [
+                'read' => ['dock_scheduling.read', 'dock_scheduling.write', 'dock_scheduling.manage', 'dock_scheduling.*'],
+                'write' => ['dock_scheduling.write', 'dock_scheduling.manage', 'dock_scheduling.*'],
+            ],
+        ],
         // Advanced warehouse management (RF tasks, slotting, cross-docking, docks, waves): every member reads; owners,
         // administrators, accountants and warehouse, production and procurement staff run the floor. Read-only roles never write.
         'wms' => [
@@ -826,6 +1385,15 @@ return [
                 'write' => ['sales_bc.manage', 'sales_bc.approve_margin', 'sales_bc.*'],
             ],
         ],
+        // Bulk import/export, data quality and reversible bulk updates (Mod 104, Issue #279).
+        'bulk_operations' => [
+            'read' => $financeReaders,
+            'write' => $finance,
+            'grants' => [
+                'read' => ['bulk_operations.read', 'bulk_operations.view', 'bulk_operations.write', 'bulk_operations.manage', 'bulk_operations.rollback', 'bulk_operations.*'],
+                'write' => ['bulk_operations.write', 'bulk_operations.manage', 'bulk_operations.rollback', 'bulk_operations.*'],
+            ],
+        ],
         // Guided Data Migration & Import/Export Wizard (Mod 104, Issue #253).
         'data_migration' => [
             'read' => $financeReaders,
@@ -852,6 +1420,11 @@ return [
     | routes of routes/api.php do not all declare a module, so leaving a role out of the write lists is not enough.
     */
     'read_only_roles' => ['accountant_readonly'],
+
+    /*
+    | Named POST routes that only simulate (they save nothing), so a read-only member may call them.
+    */
+    'read_only_safe_routes' => ['olive-mill.settlements.preview', 'crisis-monitoring.stress-test'],
 
     /*
     | What an API key may be granted, as "<module>.<read|write>" (checked by module.access) or "<resource>:<read|write>"

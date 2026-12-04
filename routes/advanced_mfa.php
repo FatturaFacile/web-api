@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\TrustedDeviceController;
 use App\Http\Controllers\Api\V1\TwoFactorChallengeController;
 use App\Http\Controllers\Api\V1\TwoFactorEmailController;
+use App\Http\Controllers\Api\V1\TwoFactorPushController;
 use App\Http\Controllers\Api\V1\TwoFactorSmsController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,8 @@ Route::prefix('auth/two-factor/challenge')->middleware(['locale', 'throttle:two-
     Route::post('/email', [TwoFactorChallengeController::class, 'sendEmail'])->name('email');
     Route::post('/sms', [TwoFactorChallengeController::class, 'sendSms'])->name('sms');
     Route::post('/webauthn/options', [TwoFactorChallengeController::class, 'webauthnOptions'])->name('webauthn.options');
+    Route::post('/push', [TwoFactorPushController::class, 'challenge'])->name('push');
+    Route::post('/push/status', [TwoFactorPushController::class, 'status'])->withoutMiddleware('throttle:two-factor-challenge')->middleware('throttle:90,1')->name('push.status');
 });
 
 Route::middleware(['auth:sanctum', 'mobile.device', 'tenant', 'locale'])->prefix('auth/two-factor')->name('auth.two-factor.')->group(function (): void {
@@ -36,6 +39,11 @@ Route::middleware(['auth:sanctum', 'mobile.device', 'tenant', 'locale'])->prefix
     Route::post('/sms/confirm', [TwoFactorSmsController::class, 'confirm'])->middleware('throttle:6,1')->name('sms.confirm');
     Route::post('/sms/send', [TwoFactorSmsController::class, 'send'])->middleware('throttle:6,1')->name('sms.send');
     Route::delete('/sms', [TwoFactorSmsController::class, 'destroy'])->middleware('throttle:6,1')->name('sms.destroy');
+
+    Route::post('/push/enable', [TwoFactorPushController::class, 'enable'])->middleware('throttle:6,1')->name('push.enable');
+    Route::delete('/push', [TwoFactorPushController::class, 'disable'])->middleware('throttle:6,1')->name('push.destroy');
+    Route::get('/push/pending', [TwoFactorPushController::class, 'pending'])->middleware('throttle:60,1')->name('push.pending');
+    Route::post('/push/{id}/decision', [TwoFactorPushController::class, 'decide'])->whereUuid('id')->middleware('throttle:20,1')->name('push.decision');
 
     Route::get('/trusted-devices', [TrustedDeviceController::class, 'index'])->name('trusted-devices.index');
     Route::delete('/trusted-devices', [TrustedDeviceController::class, 'destroyAll'])->name('trusted-devices.destroy-all');

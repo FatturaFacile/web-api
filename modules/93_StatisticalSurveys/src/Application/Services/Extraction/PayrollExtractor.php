@@ -179,11 +179,12 @@ final class PayrollExtractor extends AbstractExtractor
             [$min, $max] = (array) config('statistical_surveys.bands.'.$band, [null, null]);
 
             if ($min !== null) {
-                $query->whereRaw(self::FTE.' >= ?', [(float) $min]);
+                // The bound is inlined (a float from the configuration): a bound parameter reaches SQLite as text, which sorts after every number.
+                $query->whereRaw(self::FTE.' >= '.sprintf('%.4F', (float) $min));
             }
 
             if ($max !== null) {
-                $query->whereRaw(self::FTE.' < ?', [(float) $max]);
+                $query->whereRaw(self::FTE.' < '.sprintf('%.4F', (float) $max));
             }
         }
 

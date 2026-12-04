@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\Procurement\Contracts\SpendControlInterface;
+use Modules\Procurement\Contracts\SupplierComplianceGateInterface;
+use Modules\Procurement\Contracts\SupplierEligibilityGuardInterface;
 use Modules\Procurement\Enums\PurchaseRequisitionStatus;
 use Modules\Procurement\Events\PurchaseOrderApprovedEvent;
 use Modules\Procurement\Events\PurchaseRequisitionApprovedEvent;
@@ -284,6 +286,9 @@ final readonly class ProcurementApprovalService
         app(SpendControlInterface::class)->check($document, SpendControlInterface::StageApprove);
 
         if ($document instanceof PurchaseOrder) {
+            app(SupplierComplianceGateInterface::class)->assertCanReceivePurchaseOrder((string) $document->tenant_id, (string) $document->supplier_id);
+            app(SupplierEligibilityGuardInterface::class)->check($document, SupplierEligibilityGuardInterface::StageApprove);
+
             $document->update(['status' => PurchaseOrderStatus::Approved->value, 'is_locked' => false, 'approved_at' => now(), 'approved_by' => $approverId]);
 
             $this->dispatcher->publishAndDispatch(new PurchaseOrderApprovedEvent(

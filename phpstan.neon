@@ -23,8 +23,12 @@ parameters:
 
     tmpDir: storage/framework/cache/phpstan
 
+    # Every worker loads the whole framework and the baseline, so RAM grows with the worker count: 4 workers keep a
+    # 16 GB runner clear of the kernel OOM killer. Memory itself is set by --memory-limit (-1 locally, 12G in CI).
     parallel:
-        maximumNumberOfProcesses: 12
+        maximumNumberOfProcesses: 4
+        jobSize: 20
+        processTimeout: 600.0
 
     ignoreErrors:
         -

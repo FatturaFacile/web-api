@@ -50,6 +50,7 @@ return [
         'retired' => 'The instrument is retired.',
         'due_before_calibration' => 'The next due date must be after the calibration date.',
         'error_exceeds_tolerance' => 'The as-found error exceeds the tolerance: record the result as out_of_tolerance.',
+        'guard_band_exceeded' => 'The as-found error plus the expanded uncertainty exceeds the tolerance (guard band): the result cannot be a pass.',
         'nonconformity_title' => 'Instrument :code out of tolerance',
         'nonconformity_description' => 'Calibration of :code on :date was out of tolerance: review the results measured since the previous calibration.',
     ],

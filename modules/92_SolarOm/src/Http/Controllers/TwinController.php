@@ -7,6 +7,7 @@ namespace Modules\SolarOm\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
+use Modules\SolarOm\Application\Handlers\RegisterModulesHandler;
 use Modules\SolarOm\Application\Queries\PlantQueries;
 use Modules\SolarOm\Http\Controllers\Concerns\ResolvesSolarOmContext;
 use Modules\SolarOm\Http\Requests\SaveElementRequest;

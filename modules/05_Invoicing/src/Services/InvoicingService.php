@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Invoicing\Services;
 
+use App\Contracts\DocumentEnvironmentalLineContributor;
 use App\Enums\DeliveryNoteStatus;
 use App\Enums\InvoiceStatus;
 use App\Enums\SalesOrderStatus;
@@ -142,6 +143,16 @@ final class InvoicingService implements InvoicingServiceInterface
             $items = [...$items, ...$this->chargeLines($data, $items, $tenantId)];
         }
 
+        $environmental = $this->environmentalLines($data, $items, $tenantId, $invoiceType);
+
+        if ($environmental['items'] !== []) {
+            $items = [...$items, ...$environmental['items']];
+        }
+
+        if ($environmental['notes'] !== null) {
+            $data['notes'] = trim(($data['notes'] ?? '')."\n".$environmental['notes']);
+        }
+
         $computed = $this->totals->calculateDecimal($items);
         [$invoiceNumber, $fiscalYear, $sequential] = $this->draftNumber($data, $invoiceType, $tenantId);
         $statedRate = isset($data['exchange_rate']) && $data['exchange_rate'] !== '' ? DocumentTotalsCalculator::decimal($data['exchange_rate']) : null;
@@ -226,7 +237,13 @@ final class InvoicingService implements InvoicingServiceInterface
                 'made_in_label' => $item['made_in_label'] ?? null,
                 'competence_start_date' => $item['competence_start_date'] ?? null,
                 'competence_end_date' => $item['competence_end_date'] ?? null,
+                'natura' => $item['natura'] ?? null,
+                'environmental_line' => $item['environmental_line'] ?? null,
             ]);
+        }
+
+        if ($environmental['bookings'] !== []) {
+            $this->environmentalContributor()?->book($actualInvoiceId, $environmental['bookings']);
         }
 
         if ($invoiceType !== 'proforma' && $invoiceType !== 'credit_note') {
@@ -826,6 +843,38 @@ final class InvoicingService implements InvoicingServiceInterface
         }
 
         return $this->charges->linesFor($items, (string) ($data['date'] ?? $this->today($tenantId)->toDateString()), (string) ($data['currency'] ?? 'EUR'), $tenantId);
+    }
+
+    /**
+     * The environmental lines (packaging contributions, returnable container deposits) of a new draft, supplied by the packaging module when it is
+     * enabled for the company. A proforma, a credit note and a document that asks to skip them get none.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array{items: list<array<string, mixed>>, notes: string|null, bookings: list<array<string, mixed>>}
+     */
+    private function environmentalLines(array $data, array $items, string $tenantId, string $invoiceType): array
+    {
+        $none = ['items' => [], 'notes' => null, 'bookings' => []];
+        $contributor = $this->environmentalContributor();
+
+        if ($contributor === null || ! empty($data['skip_environmental_lines']) || in_array($invoiceType, ['proforma', 'credit_note'], true)) {
+            return $none;
+        }
+
+        return $contributor->linesFor([
+            'tenant_id' => $tenantId,
+            'contact_id' => (string) $data['contact_id'],
+            'date' => (string) ($data['date'] ?? $this->today($tenantId)->toDateString()),
+            'currency' => strtoupper((string) ($data['currency'] ?? 'EUR')),
+            'invoice_type' => $invoiceType,
+            'delivery_note_id' => $data['delivery_note_id'] ?? null,
+        ], $items);
+    }
+
+    private function environmentalContributor(): ?DocumentEnvironmentalLineContributor
+    {
+        return app()->bound(DocumentEnvironmentalLineContributor::class) ? app(DocumentEnvironmentalLineContributor::class) : null;
     }
 
     /**

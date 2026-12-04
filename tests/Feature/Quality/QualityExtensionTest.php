@@ -248,3 +248,27 @@ it('lets read-only members read but not change quality records', function (): vo
     $this->postJson('/api/v1/quality/complaints', ['customer_name' => 'Delta', 'description' => 'x'])->assertForbidden();
     $this->postJson('/api/v1/quality/instruments', ['code' => 'Z', 'name' => 'z', 'calibration_interval_days' => 30])->assertForbidden();
 });
+
+it('records ISO 17025 measurement uncertainty and applies the guard band decision rule', function (): void {
+    $instrument = $this->postJson('/api/v1/quality/instruments', [
+        'code' => 'CAL-U17025', 'name' => 'Caliper', 'tolerance' => 0.05, 'calibration_interval_days' => 365,
+    ])->assertCreated()->json('data');
+    $path = "/api/v1/quality/instruments/{$instrument['id']}/calibrations";
+
+    // The coverage factor is mandatory with an uncertainty.
+    $this->postJson($path, ['calibrated_on' => '2027-02-01', 'result' => 'pass', 'as_found_error' => 0.01, 'expanded_uncertainty' => 0.02])
+        ->assertStatus(422)->assertJsonValidationErrors('coverage_factor');
+
+    // 0.04 + 0.02 > 0.05: a pass is refused under the guard band rule.
+    $this->postJson($path, ['calibrated_on' => '2027-02-01', 'result' => 'pass', 'as_found_error' => 0.04, 'expanded_uncertainty' => 0.02, 'coverage_factor' => 2, 'decision_rule' => 'guard_band'])
+        ->assertStatus(422)->assertJsonValidationErrors('result');
+
+    // The same figures are accepted under simple acceptance and the certificate data is returned.
+    $this->postJson($path, [
+        'calibrated_on' => '2027-02-01', 'result' => 'pass', 'as_found_error' => 0.04, 'expanded_uncertainty' => 0.02, 'coverage_factor' => 2,
+        'decision_rule' => 'simple_acceptance', 'reference_standard' => 'Gauge block set GB-12', 'traceability_reference' => 'METAS 2026-0451',
+    ])->assertCreated()
+        ->assertJsonPath('data.coverage_factor', '2.000')
+        ->assertJsonPath('data.decision_rule', 'simple_acceptance')
+        ->assertJsonPath('data.reference_standard', 'Gauge block set GB-12');
+});

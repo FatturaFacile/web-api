@@ -26,6 +26,11 @@ final class CalibrationRequest extends QualityFormRequest
             'laboratory' => ['nullable', 'string', 'max:160'],
             'certificate_number' => ['nullable', 'string', 'max:80'],
             'certificate_document_id' => ['nullable', 'uuid', $this->ownRow('dms_documents')],
+            'expanded_uncertainty' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+            'coverage_factor' => ['nullable', 'numeric', 'min:1', 'max:10', 'required_with:expanded_uncertainty'],
+            'reference_standard' => ['nullable', 'string', 'max:160'],
+            'traceability_reference' => ['nullable', 'string', 'max:160'],
+            'decision_rule' => ['nullable', Rule::in(QmsCalibration::DecisionRules)],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }

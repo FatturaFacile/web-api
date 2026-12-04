@@ -39,12 +39,17 @@ final class SelfInvoiceXmlValidator
 
         $xpath = new DOMXPath($dom);
         $tipoDocumento = trim((string) $xpath->evaluate('string(//*[local-name()="TipoDocumento"])'));
-        if (! in_array($tipoDocumento, SelfInvoiceDocumentType::values(), true)) {
-            $errors[] = "TipoDocumento '{$tipoDocumento}' is not a supported self-invoice type (TD16-TD28).";
+        $type = SelfInvoiceDocumentType::tryFrom($tipoDocumento);
+        if ($type === null) {
+            $errors[] = "TipoDocumento '{$tipoDocumento}' is not a supported self-invoice type.";
         }
 
         $soggettoEmittente = trim((string) $xpath->evaluate('string(//*[local-name()="SoggettoEmittente"])'));
-        if ($soggettoEmittente !== 'CC') {
+        if ($type?->isSameParty() === true) {
+            if ($soggettoEmittente !== '') {
+                $errors[] = 'SoggettoEmittente must be omitted on same-party self-invoices (TD21, TD27).';
+            }
+        } elseif ($soggettoEmittente !== 'CC') {
             $errors[] = "SoggettoEmittente must be 'CC' for buyer-issued integration/self-invoices.";
         }
 
@@ -59,10 +64,9 @@ final class SelfInvoiceXmlValidator
         }
 
         $congruity = $this->congruityValidator->validate($xml, $tenantId);
-        if (! $congruity->isValid()) {
-            foreach ($congruity->errors() as $err) {
-                $errors[] = $err->message;
-            }
+        foreach ($congruity->errors as $issue) {
+            // Issues carry a stable code (official SDI code where one exists) and the XML path, not rendered text.
+            $errors[] = $issue['path'] !== '' ? $issue['code'].' ('.$issue['path'].')' : $issue['code'];
         }
 
         return [

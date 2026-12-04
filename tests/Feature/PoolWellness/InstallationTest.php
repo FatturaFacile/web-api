@@ -14,8 +14,8 @@ test('an installation is registered with its technical specs and the turnover ti
     $this->postJson(POOL_API.'/installations', poolInstallationPayload(['volume_cubic_meters' => 60, 'pump_flow_rate_m3h' => 12, 'spa_features' => ['SAUNA', 'WHIRLPOOL']]))
         ->assertCreated()
         ->assertJsonPath('data.code', 'PI-00001')
-        ->assertJsonPath('data.volume_cubic_meters', 60.0)
-        ->assertJsonPath('data.turnover_hours', 5.0)
+        ->assertJsonPath('data.volume_cubic_meters', 60)
+        ->assertJsonPath('data.turnover_hours', 5)
         ->assertJsonPath('data.standard_profile', 'NONE_PRIVATE')
         ->assertJsonPath('data.spa_features', ['SAUNA', 'WHIRLPOOL']);
 

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  FatturaFacile LUL attendance summary, version 1.0.
+
+  Export `lul_xml` of the monthly payroll reconciliation (GET /api/v1/hr/payroll-reconciliation/{year}/{month}/export).
+  It is a company format, NOT an official schema of the Italian Libro Unico del Lavoro: it carries, per employee, the payable
+  hours of a locked month that a payroll consultant or a payroll application loads into the LUL. Every figure is a decimal
+  number of hours with the exact minutes in the `minutes` attribute. Worked time splits into Ordinary and Overtime
+  (Ordinary + Overtime = Worked); Night and SundayHoliday classify worked time and are not added to it.
+  Payable = Worked + Credited (minutes credited by paid absences); Balance = Payable - Target.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:fatturafacile:hr:lul-attendance:1.0"
+           xmlns="urn:fatturafacile:hr:lul-attendance:1.0"
+           elementFormDefault="qualified">
+
+  <xs:complexType name="HoursFigure">
+    <xs:simpleContent>
+      <xs:extension base="xs:decimal">
+        <xs:attribute name="minutes" type="xs:integer" use="required"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="OvertimeTier">
+    <xs:simpleContent>
+      <xs:extension base="xs:decimal">
+        <xs:attribute name="minutes" type="xs:integer" use="required"/>
+        <xs:attribute name="ruleCode" type="xs:string" use="optional"/>
+        <xs:attribute name="wageTypeCode" type="xs:string" use="optional"/>
+        <xs:attribute name="premiumPercent" type="xs:decimal" use="optional"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="PayableHoursType">
+    <xs:sequence>
+      <xs:element name="Worked" type="HoursFigure"/>
+      <xs:element name="Ordinary" type="HoursFigure"/>
+      <xs:element name="Overtime" type="HoursFigure"/>
+      <xs:element name="Night" type="HoursFigure"/>
+      <xs:element name="SundayHoliday" type="HoursFigure"/>
+      <xs:element name="PaidLeave" type="HoursFigure"/>
+      <xs:element name="UnpaidLeave" type="HoursFigure"/>
+      <xs:element name="Sick" type="HoursFigure"/>
+      <xs:element name="Accident" type="HoursFigure"/>
+      <xs:element name="Credited" type="HoursFigure"/>
+      <xs:element name="Payable" type="HoursFigure"/>
+      <xs:element name="Target" type="HoursFigure"/>
+      <xs:element name="FteTarget" type="HoursFigure"/>
+      <xs:element name="Balance" type="HoursFigure"/>
+      <xs:element name="OvertimeTiers" minOccurs="0">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Tier" type="OvertimeTier" minOccurs="0" maxOccurs="unbounded"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="LulAttendance">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Period">
+          <xs:complexType>
+            <xs:attribute name="year" type="xs:integer" use="required"/>
+            <xs:attribute name="month" type="xs:integer" use="required"/>
+            <xs:attribute name="from" type="xs:date" use="required"/>
+            <xs:attribute name="to" type="xs:date" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Company">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Name" type="xs:string"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Reconciliation">
+          <xs:complexType>
+            <xs:attribute name="lockedAt" type="xs:dateTime" use="required"/>
+            <xs:attribute name="blockingAnomalies" type="xs:nonNegativeInteger" use="required"/>
+            <xs:attribute name="warningAnomalies" type="xs:nonNegativeInteger" use="required"/>
+            <xs:attribute name="overridden" type="xs:boolean" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Employees">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Employee" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="FullName" type="xs:string"/>
+                    <xs:element name="FteRatio" type="xs:decimal"/>
+                    <xs:element name="PayableHours" type="PayableHoursType"/>
+                  </xs:sequence>
+                  <xs:attribute name="id" type="xs:string" use="required"/>
+                  <xs:attribute name="number" type="xs:string" use="optional"/>
+                  <xs:attribute name="jurisdiction" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="CH"/>
+                        <xs:enumeration value="IT"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Totals" type="PayableHoursType"/>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:string" use="required" fixed="1.0"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

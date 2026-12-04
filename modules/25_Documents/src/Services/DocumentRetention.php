@@ -7,7 +7,6 @@ namespace Modules\Documents\Services;
 use App\Services\Privacy\StatutoryRetentionCatalogue;
 use Enterprise\AuditLedger\Contracts\AuditLedgerInterface;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Modules\Documents\Enums\RetentionAction;
 use Modules\Documents\Models\DmsDocument;
 use Modules\Documents\Models\DmsDocumentVersion;
@@ -24,7 +23,7 @@ final readonly class DocumentRetention
     /**
      * Inject the collaborators.
      */
-    public function __construct(private AuditLedgerInterface $auditLedger) {}
+    public function __construct(private AuditLedgerInterface $auditLedger, private DocumentVault $vault) {}
 
     /**
      * Message refusing a purge policy shorter than the statutory period of the document type, or null when the policy
@@ -123,17 +122,19 @@ final readonly class DocumentRetention
             }
 
             $versions = DmsDocumentVersion::withoutGlobalScopes()->where('document_id', $locked->id)->whereNull('deleted_at')->get();
-            $owned = $versions->whereNull('attachment_id')->map(static fn (DmsDocumentVersion $version): array => ['disk' => $version->disk, 'path' => $version->path])->all();
+            $owned = $versions->whereNull('attachment_id')->map(static fn (DmsDocumentVersion $version): array => ['disk' => $version->disk, 'path' => $version->path, 'blob_id' => $version->blob_id])->values()->all();
 
-            $versions->each(static fn (DmsDocumentVersion $version): ?bool => $version->delete());
+            // The retention period has ended: even a signed (locked) version leaves with its document.
+            DmsDocumentVersion::withoutEvents(static fn () => $versions->each(static fn (DmsDocumentVersion $version): ?bool => $version->delete()));
             $locked->delete();
             $this->auditLedger->record('document_retention_deleted', $locked, null, ['retention_until' => $locked->retention_until?->toDateString()], 'MODULE_25_DOCUMENTS');
 
             return $owned;
         });
 
+        // A blob shared with another version stays: its last reference removes the file.
         foreach ($files as $file) {
-            Storage::disk($file['disk'])->delete($file['path']);
+            $this->vault->release($file['blob_id'] !== null ? (string) $file['blob_id'] : null, $file['disk'], $file['path']);
         }
     }
 }

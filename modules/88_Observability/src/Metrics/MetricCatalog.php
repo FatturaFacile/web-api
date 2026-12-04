@@ -50,6 +50,14 @@ final class MetricCatalog
 
     public const string PG_DEADLOCKS = 'fatturafacile_pg_deadlocks';
 
+    public const string CACHE_OPERATIONS = 'fatturafacile_cache_operations_total';
+
+    public const string QUEUE_WORKERS = 'fatturafacile_queue_workers_active';
+
+    public const string PROCESS_MEMORY = 'fatturafacile_process_memory_bytes';
+
+    public const string ALERT_INCIDENTS = 'fatturafacile_alert_incidents_open';
+
     /** Channels of the fiscal transmission counter. */
     public const array FISCAL_CHANNELS = ['SDI', 'PEPPOL', 'RT', 'EBILL', 'ELM'];
 
@@ -87,6 +95,10 @@ final class MetricCatalog
             self::PG_DATABASE_SIZE => ['type' => MetricType::Gauge, 'help' => 'Size of the database in bytes.', 'labels' => []],
             self::PG_MAX_CONNECTIONS => ['type' => MetricType::Gauge, 'help' => 'PostgreSQL max_connections.', 'labels' => []],
             self::PG_DEADLOCKS => ['type' => MetricType::Gauge, 'help' => 'Deadlocks detected since the statistics reset.', 'labels' => []],
+            self::CACHE_OPERATIONS => ['type' => MetricType::Counter, 'help' => 'Cache reads by result (hit or miss).', 'labels' => ['result']],
+            self::QUEUE_WORKERS => ['type' => MetricType::Gauge, 'help' => 'Queue workers that polled a queue in the last two minutes (read at scrape time).', 'labels' => []],
+            self::PROCESS_MEMORY => ['type' => MetricType::Gauge, 'help' => 'Peak memory of the scraping PHP process in bytes.', 'labels' => []],
+            self::ALERT_INCIDENTS => ['type' => MetricType::Gauge, 'help' => 'Open alert incidents by severity (read at scrape time).', 'labels' => ['severity']],
             default => ['type' => MetricType::Counter, 'help' => $name, 'labels' => []],
         };
     }

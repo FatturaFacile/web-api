@@ -29,6 +29,7 @@ use Modules\Inventory\Models\StockSerialNumber;
 use Modules\Inventory\Models\StockTraceabilityLink;
 use Modules\Inventory\Services\ComplianceStatusGuard;
 use Modules\Invoicing\Contracts\DeliveryFulfillmentServiceInterface;
+use Modules\Invoicing\Events\DeliveryNoteDispatching;
 use Modules\Invoicing\Events\DeliveryNoteIssuedEvent;
 use Modules\Invoicing\Events\GoodsDispatchedEvent;
 use Modules\Invoicing\Models\SalesDeliveryNote;
@@ -301,6 +302,9 @@ final class DeliveryFulfillmentService implements DeliveryFulfillmentServiceInte
 
             $this->assertCreditAllowsIssue($locked);
 
+            // Listeners may veto the dispatch (dangerous goods: forbidden mixed loading).
+            event(new DeliveryNoteDispatching($locked));
+
             DeliveryNoteStatus::assertTransition($locked->status, DeliveryNoteStatus::Issued);
             $locked->load('items');
             $tenantId = (string) $locked->tenant_id;
@@ -400,9 +404,9 @@ final class DeliveryFulfillmentService implements DeliveryFulfillmentServiceInte
                         'tenant_id' => $tenantId,
                         'company_id' => $locked->company_id ?? null,
                         'event_type' => TraceabilityEventType::Outbound->value,
-                        'parent_lot_id' => $lot?->id ?? $serial?->lot_id,
+                        'parent_lot_id' => $lot->id ?? $serial?->lot_id,
                         'parent_serial_id' => $serial?->id,
-                        'stock_item_id' => $lot?->stock_item_id ?? $serial?->stock_item_id,
+                        'stock_item_id' => $lot->stock_item_id ?? $serial?->stock_item_id,
                         'quantity' => (float) $ddtItem->quantity,
                         'uom' => 'PCE',
                         'source_warehouse_id' => $warehouse !== null ? (string) $warehouse->getKey() : null,

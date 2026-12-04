@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Esterometro\Services;
 
-use App\Models\Company;
 use Illuminate\Support\Facades\DB;
+use Modules\CorporateGroup\Models\Company;
 use Modules\Esterometro\Exceptions\EsterometroException;
 use Modules\Esterometro\Models\SelfInvoice;
 use Modules\Esterometro\Models\SelfInvoiceSdiLog;
@@ -49,15 +49,19 @@ final class SelfInvoiceVatReconciliationService
             $this->vatSections->ensureDefaults($tenantId);
             $sections = $this->vatSections->list($tenantId);
 
-            $salesCode = $settings?->sales_vat_section_code ?? 'VEN-AUT';
-            $purchaseCode = $settings?->purchase_vat_section_code ?? 'ACQ-RC';
+            $salesCode = $settings->sales_vat_section_code ?? 'VEN-AUT';
+            $purchaseCode = $settings->purchase_vat_section_code ?? 'ACQ-RC';
 
             $salesSection = $sections->firstWhere('code', $salesCode)
                 ?? $sections->firstWhere('register_type', VatSectionService::SALES);
             $purchaseSection = $sections->firstWhere('code', $purchaseCode)
                 ?? $sections->firstWhere('register_type', VatSectionService::PURCHASES);
 
-            if ($salesSection === null || $purchaseSection === null) {
+            $type = $selfInvoice->document_type;
+            $needsSales = $type->postsSalesRegisterEntry();
+            $needsPurchase = $type->postsPurchaseRegisterEntry();
+
+            if (($needsSales && $salesSection === null) || ($needsPurchase && $purchaseSection === null)) {
                 throw EsterometroException::vatReconciliationFailed('Required VEN-AUT / ACQ-RC VAT sections are missing.');
             }
 
@@ -66,7 +70,7 @@ final class SelfInvoiceVatReconciliationService
             $deductionPct = $this->resolveEffectiveDeductibility($selfInvoice);
             $entryDate = $selfInvoice->integration_date->toDateString();
 
-            $salesEntry = $this->vatRegister->record($tenantId, $actorUserId, [
+            $salesEntry = ! $needsSales ? null : $this->vatRegister->record($tenantId, $actorUserId, [
                 'section_id' => $salesSection->id,
                 'entry_date' => $entryDate,
                 'document_date' => $entryDate,
@@ -87,7 +91,7 @@ final class SelfInvoiceVatReconciliationService
                 'notes' => "Esterometro {$selfInvoice->document_type->value} output VAT",
             ]);
 
-            $purchaseEntry = $this->vatRegister->record($tenantId, $actorUserId, [
+            $purchaseEntry = ! $needsPurchase ? null : $this->vatRegister->record($tenantId, $actorUserId, [
                 'section_id' => $purchaseSection->id,
                 'entry_date' => $entryDate,
                 'document_date' => $selfInvoice->original_invoice_date?->toDateString() ?? $entryDate,
@@ -111,8 +115,8 @@ final class SelfInvoiceVatReconciliationService
             $journalEntryId = $this->postNeutralJournalIfConfigured($selfInvoice, $tenantId, $actorUserId, $settings);
 
             $selfInvoice->forceFill([
-                'sales_vat_entry_id' => $salesEntry->id,
-                'purchase_vat_entry_id' => $purchaseEntry->id,
+                'sales_vat_entry_id' => $salesEntry?->id,
+                'purchase_vat_entry_id' => $purchaseEntry?->id,
                 'journal_entry_id' => $journalEntryId,
                 'is_vat_reconciled' => true,
             ])->save();
@@ -124,8 +128,8 @@ final class SelfInvoiceVatReconciliationService
                 'from_status' => $selfInvoice->status->value,
                 'to_status' => $selfInvoice->status->value,
                 'raw_payload' => json_encode([
-                    'sales_vat_entry_id' => $salesEntry->id,
-                    'purchase_vat_entry_id' => $purchaseEntry->id,
+                    'sales_vat_entry_id' => $salesEntry?->id,
+                    'purchase_vat_entry_id' => $purchaseEntry?->id,
                     'journal_entry_id' => $journalEntryId,
                 ], JSON_THROW_ON_ERROR),
                 'created_by' => $actorUserId,
@@ -145,6 +149,11 @@ final class SelfInvoiceVatReconciliationService
             return null;
         }
 
+        // TD20 charges no output VAT in the periodic settlement (the tax is paid with the F24), so there is nothing to neutralize.
+        if (! $selfInvoice->document_type->postsSalesRegisterEntry()) {
+            return null;
+        }
+
         $vatAmount = round((float) $selfInvoice->vat_amount_eur, 2);
         if ($vatAmount <= 0.0) {
             return null;
@@ -157,10 +166,8 @@ final class SelfInvoiceVatReconciliationService
             }
 
             $postingDate = $selfInvoice->integration_date->toDateString();
+            // Throws when no open period contains the date: the neutral posting is then skipped (see the catch below).
             $period = $this->periodResolver->forDate($tenantId, $postingDate);
-            if ($period === null) {
-                return null;
-            }
 
             $outputVatAccount = $this->accountResolver->account($tenantId, PostingAccountRole::OutputVat);
             $inputVatAccount = $this->accountResolver->account($tenantId, PostingAccountRole::InputVat);
@@ -183,7 +190,7 @@ final class SelfInvoiceVatReconciliationService
                 ];
             }
             if ($nonDeductible > 0.0) {
-                $nonDedAccountId = $settings?->non_deductible_account_id ?? $expenseAccount?->id ?? $inputVatAccount->id;
+                $nonDedAccountId = $settings->non_deductible_account_id ?? $expenseAccount->id ?? $inputVatAccount->id;
                 $lines[] = [
                     'account_id' => $nonDedAccountId,
                     'debit' => $nonDeductible,

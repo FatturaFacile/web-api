@@ -325,7 +325,7 @@ test('the loss analysis breaks lost deals down by reason and winning competitor'
 
 test('pipelines, stages and board data never leak across tenants', function (): void {
     $other = Tenant::create(['name' => 'Other', 'legal_name' => 'Other SA']);
-    $foreign = Pipeline::create(['id' => (string) Str::uuid7(), 'tenant_id' => $other->id, 'code' => 'default', 'name' => 'Foreign', 'is_default' => true]);
+    $foreign = app(TenantContext::class)->runWithTenant($other, static fn (): Pipeline => Pipeline::create(['id' => (string) Str::uuid7(), 'tenant_id' => $other->id, 'code' => 'default', 'name' => 'Foreign', 'is_default' => true]));
 
     $this->getJson('/api/v1/crm/pipelines/'.$foreign->id)->assertNotFound();
     $this->getJson('/api/v1/crm/pipelines/'.$foreign->id.'/board')->assertNotFound();
@@ -335,7 +335,7 @@ test('pipelines, stages and board data never leak across tenants', function (): 
 
 test('legacy stages and deals without a pipeline are adopted by the default pipeline', function (): void {
     $legacy = Tenant::create(['name' => 'Legacy', 'legal_name' => 'Legacy SA']);
-    $stage = OpportunityStage::create(['id' => (string) Str::uuid7(), 'tenant_id' => $legacy->id, 'code' => 'discovery', 'name' => 'Discovery', 'sequence' => 10, 'default_probability' => 10]);
+    $stage = app(TenantContext::class)->runWithTenant($legacy, static fn (): OpportunityStage => OpportunityStage::create(['id' => (string) Str::uuid7(), 'tenant_id' => $legacy->id, 'code' => 'discovery', 'name' => 'Discovery', 'sequence' => 10, 'default_probability' => 10]));
 
     app(TenantContext::class)->setTenant($legacy);
     $this->user->tenants()->attach($legacy->id, ['id' => (string) Str::uuid(), 'role' => 'sales_manager']);

@@ -15,6 +15,7 @@ return [
     'period' => [
         'overlap' => 'Il periodo si sovrappone al periodo di rendicontazione :name.',
         'closed' => 'Il periodo di rendicontazione :name è chiuso.',
+        'not_recalculable' => 'Il periodo di rendicontazione :name è :status: il ricalcolo automatico è possibile solo in un periodo aperto.',
         'status_expected' => 'Il periodo di rendicontazione è :status: atteso :expected.',
     ],
     'activity' => [
@@ -48,5 +49,17 @@ return [
         'not_scope3' => 'Il tipo di attività :type non appartiene allo Scope 3.',
         'category_mismatch' => 'Il tipo di attività :type non appartiene alla categoria Scope 3 :category.',
         'status_expected' => 'La richiesta e\' :status: atteso :expected.',
+    ],
+    'entry' => [
+        'verified_locked' => 'Una voce verificata non può essere modificata: rimuovere prima la verifica.',
+        'outside_period' => 'La data non rientra nel periodo di rendicontazione :name.',
+    ],
+    'utility_bill' => [
+        'unsupported_unit' => 'L\'unità :unit non è valida per l\'energia :energy.',
+        'outside_period' => 'La fine del periodo di fatturazione non rientra nel periodo di rendicontazione :name.',
+        'verified' => 'La bolletta è già stata importata e la sua voce è verificata: rimuovere prima la verifica.',
+    ],
+    'report' => [
+        'unsupported' => 'Standard o formato del rapporto non supportato.',
     ],
 ];

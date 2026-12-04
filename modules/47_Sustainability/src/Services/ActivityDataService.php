@@ -10,6 +10,7 @@ use Modules\Sustainability\Models\EsgActivityRecord;
 use Modules\Sustainability\Models\EsgEmissionFactor;
 use Modules\Sustainability\Support\ActivityCatalog;
 use Modules\Sustainability\Support\Decimal;
+use Modules\Sustainability\Support\GhgCategory;
 
 /**
  * Activity data capture. CO2e (kg) = quantity x factor, computed with exact decimals, and the factor (code, version,
@@ -20,6 +21,7 @@ final readonly class ActivityDataService
     public function __construct(
         private EmissionFactorService $factors,
         private ReportingPeriodService $periods,
+        private GhgCalculationService $ghg,
     ) {}
 
     /**
@@ -42,6 +44,7 @@ final readonly class ActivityDataService
                 'source_id' => $data['source_id'] ?? null,
                 'notes' => $data['notes'] ?? null,
                 'recorded_by' => $actorId,
+                ...$this->cockpitAttributes($tenantId, $factor, $data),
             ]);
 
             return $record;
@@ -92,7 +95,16 @@ final readonly class ActivityDataService
                 $factor = isset($data['emission_factor_id'])
                     ? $this->factorFor($tenantId, [...$data, 'activity_type' => $record->activity_type, 'unit' => $data['unit'] ?? $record->unit])
                     : EsgEmissionFactor::query()->where('tenant_id', $tenantId)->findOrFail($record->emission_factor_id);
-                $changes += $this->frozenValues($factor, (string) ($data['quantity'] ?? $record->quantity), (string) ($data['unit'] ?? $record->unit));
+                $quantity = (string) ($data['quantity'] ?? $record->quantity);
+                $changes += $this->frozenValues($factor, $quantity, (string) ($data['unit'] ?? $record->unit));
+                $metadata = $record->audit_trail_metadata ?? [];
+                $result = $this->engine($factor, $quantity, ['renewable_certificate' => $metadata['renewable_certificate'] ?? false, 'market_factor' => $metadata['market_factor'] ?? null]);
+                $changes['market_based_co2e_kg'] = $result['market_based_co2e_kg'];
+                $changes['audit_trail_metadata'] = [...$metadata, 'formula' => $result['formula']];
+            }
+
+            if (array_key_exists('calculation_method', $data)) {
+                $changes['calculation_method'] = $data['calculation_method'];
             }
 
             $record->update($changes);
@@ -154,6 +166,52 @@ final readonly class ActivityDataService
             'factor_source' => $factor->source,
             'co2e_kg' => Decimal::round(Decimal::mul($quantity, $factor->kg_co2e_per_unit), 4),
         ];
+    }
+
+    /**
+     * Attributes of the ESG cockpit: reporting period link, calculation method, origin, source document, Scope 2
+     * market-based result and the audit trail with the formula breakdown, all computed by the GHG calculation engine.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function cockpitAttributes(string $tenantId, EsgEmissionFactor $factor, array $data): array
+    {
+        $result = $this->engine($factor, (string) $data['quantity'], $data);
+        $method = (string) ($data['calculation_method'] ?? GhgCategory::defaultMethod($factor->activity_type, $factor->unit));
+
+        return [
+            'reporting_period_id' => $data['reporting_period_id'] ?? $this->periods->periodOn($tenantId, (string) $data['activity_date'])?->id,
+            'calculation_method' => $method,
+            'origin' => $data['origin'] ?? EsgActivityRecord::OriginManual,
+            'source_document_number' => $data['source_document_number'] ?? null,
+            'source_document_date' => $data['source_document_date'] ?? null,
+            'market_based_co2e_kg' => $result['market_based_co2e_kg'],
+            'is_verified' => false,
+            'audit_trail_metadata' => [
+                ...(is_array($data['audit_trail_metadata'] ?? null) ? $data['audit_trail_metadata'] : []),
+                'formula' => $result['formula'],
+                'renewable_certificate' => (bool) ($data['renewable_certificate'] ?? false),
+                'market_factor' => isset($data['market_factor']) ? (string) $data['market_factor'] : null,
+            ],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $options  renewable_certificate and market_factor of the entry
+     * @return array{co2e_kg: string, market_based_co2e_kg: string|null, formula: array<string, string>}
+     */
+    private function engine(EsgEmissionFactor $factor, string $quantity, array $options): array
+    {
+        return $this->ghg->calculate(
+            $quantity,
+            $factor->kg_co2e_per_unit,
+            $factor->unit,
+            $factor->scope,
+            $factor->market_based_kg_co2e_per_unit,
+            ! empty($options['renewable_certificate']),
+            isset($options['market_factor']) && $options['market_factor'] !== '' ? (string) $options['market_factor'] : null,
+        );
     }
 
     private function assertUnlocked(string $tenantId, string $date): void

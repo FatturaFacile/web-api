@@ -25,6 +25,7 @@ Route::prefix('api/v1/swiss-vat')->middleware(['api', 'auth:sanctum', 'tenant', 
         Route::get('adjustments', [InputTaxAdjustmentController::class, 'index'])->name('swiss-vat.adjustments.index');
         Route::get('returns', [SwissVatReturnController::class, 'index'])->name('swiss-vat.returns.index');
         Route::get('returns/{id}', [SwissVatReturnController::class, 'show'])->whereUuid('id')->name('swiss-vat.returns.show');
+        Route::get('returns/{id}/flow', [SwissVatReturnController::class, 'flow'])->whereUuid('id')->name('swiss-vat.returns.flow');
         Route::get('returns/{id}/reconciliation', [SwissVatReturnController::class, 'reconciliation'])->whereUuid('id')->name('swiss-vat.returns.reconciliation');
         Route::get('returns/{id}/exports', [SwissVatReturnController::class, 'exports'])->whereUuid('id')->name('swiss-vat.returns.exports');
         Route::get('exports/{id}/download', [SwissVatReturnController::class, 'downloadExport'])->whereUuid('id')->name('swiss-vat.exports.download');

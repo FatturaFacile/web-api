@@ -30,6 +30,24 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $file_hash
  * @property CarbonInterface|null $validated_at
  * @property CarbonInterface|null $generated_at
+ * @property bool $has_compliance_visto
+ * @property string|null $export_format
+ * @property string|null $entratel_file_name
+ * @property string|null $entratel_content
+ * @property string|null $entratel_hash
+ * @property CarbonInterface|null $exported_at
+ * @property CarbonInterface|null $submitted_at
+ * @property string|null $submission_reference
+ * @property CarbonInterface|null $settled_at
+ * @property CarbonInterface|null $rejected_at
+ * @property string|null $rejection_reason
+ * @property CarbonInterface|null $quietanza_date
+ * @property string|null $quietanza_protocol
+ * @property string|null $quietanza_bank_reference
+ * @property string|null $quietanza_file_name
+ * @property string|null $quietanza_file_path
+ * @property string|null $settlement_journal_id
+ * @property string|null $compensation_journal_id
  * @property string|null $created_by
  */
 final class F24Delegation extends BaseEnterpriseModel
@@ -42,12 +60,23 @@ final class F24Delegation extends BaseEnterpriseModel
 
     public const PAID = 'paid';
 
+    /** Workflow of the electronic filing: exported (`generated`) -> submitted -> settled (quietanza) or rejected. */
+    public const SUBMITTED = 'submitted';
+
+    public const SETTLED = 'settled';
+
+    public const REJECTED = 'rejected';
+
+    public const FORMAT_CBI = 'cbi';
+
+    public const FORMAT_ENTRATEL = 'entratel';
+
     protected $table = 'f24_delegations';
 
     /**
      * @var list<string>
      */
-    protected $hidden = ['file_content'];
+    protected $hidden = ['file_content', 'entratel_content'];
 
     protected function casts(): array
     {
@@ -59,6 +88,12 @@ final class F24Delegation extends BaseEnterpriseModel
             'total_payable' => 'decimal:2',
             'validated_at' => 'datetime',
             'generated_at' => 'datetime',
+            'has_compliance_visto' => 'boolean',
+            'exported_at' => 'datetime',
+            'submitted_at' => 'datetime',
+            'settled_at' => 'datetime',
+            'rejected_at' => 'datetime',
+            'quietanza_date' => 'date',
         ];
     }
 

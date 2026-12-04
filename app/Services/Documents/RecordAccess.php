@@ -21,6 +21,8 @@ use Enterprise\MultiTenant\Services\ModuleAccessGate;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use Modules\Procurement\Models\SupplierDocument;
+use Modules\SupplierMaster\Models\Onboarding;
 
 /**
  * Access to a record reached through a shared endpoint (attachments, document emails and PDFs), which cannot declare a
@@ -42,6 +44,8 @@ final class RecordAccess
         Appointment::class => 'service',
         PurchaseOrder::class => 'procurement',
         PassiveInvoice::class => 'procurement',
+        SupplierDocument::class => 'procurement',
+        Onboarding::class => 'procurement',
     ];
 
     public function __construct(

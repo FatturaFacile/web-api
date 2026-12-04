@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Modules\FiduciaryPortal\Http\Controllers\FiduciaryAccessGrantController;
 use Modules\FiduciaryPortal\Http\Controllers\FiduciaryDossierController;
 use Modules\FiduciaryPortal\Http\Controllers\FiduciaryEntryNoteController;
 use Modules\FiduciaryPortal\Http\Controllers\FiduciaryExportController;
@@ -10,17 +11,30 @@ use Modules\FiduciaryPortal\Http\Controllers\FiduciaryJournalController;
 use Modules\FiduciaryPortal\Http\Controllers\FiduciaryPeriodLockController;
 use Modules\FiduciaryPortal\Http\Controllers\FiduciaryTranscodingController;
 use Modules\FiduciaryPortal\Http\Controllers\FiduciaryWorkspaceController;
+use Modules\FiduciaryPortal\Http\Middleware\EnforceFiduciaryAccessGrant;
 
 /*
 |--------------------------------------------------------------------------
 | External Accountant & Fiduciary Portal (Mod 032 / Issue #336)
 |--------------------------------------------------------------------------
 */
+// An invited accountant is not a member of the client yet: accepting is the one call outside the tenant and module middleware.
 Route::prefix('api/v1/fiduciary-portal')
-    ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:fiduciary_portal'])
+    ->middleware(['api', 'auth:sanctum', 'locale'])
+    ->group(function (): void {
+        Route::post('access-grants/accept', [FiduciaryAccessGrantController::class, 'accept'])->name('fiduciary-portal.access-grants.accept');
+    });
+
+Route::prefix('api/v1/fiduciary-portal')
+    ->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:fiduciary_portal', EnforceFiduciaryAccessGrant::class])
     ->group(function (): void {
         Route::get('overview', [FiduciaryWorkspaceController::class, 'overview'])->name('fiduciary-portal.overview');
         Route::get('audit-logs', [FiduciaryWorkspaceController::class, 'auditLogs'])->name('fiduciary-portal.audit-logs');
+        Route::get('audit-chain/verify', [FiduciaryAccessGrantController::class, 'verifyAuditChain'])->name('fiduciary-portal.audit-chain.verify');
+
+        Route::get('access-grants', [FiduciaryAccessGrantController::class, 'index'])->name('fiduciary-portal.access-grants.index');
+        Route::post('access-grants', [FiduciaryAccessGrantController::class, 'store'])->name('fiduciary-portal.access-grants.store');
+        Route::post('access-grants/{id}/revoke', [FiduciaryAccessGrantController::class, 'revoke'])->whereUuid('id')->name('fiduciary-portal.access-grants.revoke');
 
         Route::get('journals', [FiduciaryJournalController::class, 'index'])->name('fiduciary-portal.journals.index');
         Route::post('journals/verify', [FiduciaryJournalController::class, 'verify'])->name('fiduciary-portal.journals.verify');

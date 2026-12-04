@@ -10,6 +10,7 @@ use Modules\Treasury\Http\Controllers\CashPositionController;
 use Modules\Treasury\Http\Controllers\CashRegisterController;
 use Modules\Treasury\Http\Controllers\F24CalendarController;
 use Modules\Treasury\Http\Controllers\F24DelegationController;
+use Modules\Treasury\Http\Controllers\F24FlowController;
 use Modules\Treasury\Http\Controllers\FxRiskController;
 use Modules\Treasury\Http\Controllers\LiquidityController;
 use Modules\Treasury\Http\Controllers\LiquidityForecastController;
@@ -23,6 +24,8 @@ use Modules\Treasury\Http\Controllers\ReceivableCollectionController;
 use Modules\Treasury\Http\Controllers\RibaController;
 use Modules\Treasury\Http\Controllers\RibaPortfolioController;
 use Modules\Treasury\Http\Controllers\ScadenzarioController;
+use Modules\Treasury\Http\Controllers\SddCollectionController;
+use Modules\Treasury\Http\Controllers\SddMandateController;
 use Modules\Treasury\Http\Controllers\SmartReconciliationController;
 use Modules\Treasury\Http\Controllers\StatementImportController;
 use Modules\Treasury\Http\Controllers\TreasuryBalanceController;
@@ -135,6 +138,52 @@ Route::prefix('api/v1/treasury')
         Route::post('f24/delegations/{id}/generate', [F24DelegationController::class, 'generate'])->whereUuid('id')->name('treasury.f24.generate');
         Route::get('f24/delegations/{id}/download', [F24DelegationController::class, 'download'])->whereUuid('id')->name('treasury.f24.download');
         Route::post('f24/delegations/{id}/mark-paid', [F24DelegationController::class, 'markPaid'])->whereUuid('id')->name('treasury.f24.mark-paid');
+
+        // Electronic F24: prefill, ravvedimento, Entratel export, submission, quietanza, credit register
+        Route::get('f24/prefill', [F24FlowController::class, 'prefillMonth'])->name('treasury.f24.prefill');
+        Route::post('f24/ravvedimento', [F24FlowController::class, 'ravvedimento'])->name('treasury.f24.ravvedimento');
+        Route::get('f24/tax-credits', [F24FlowController::class, 'taxCredits'])->name('treasury.f24.tax-credits.index');
+        Route::put('f24/tax-credits', [F24FlowController::class, 'saveCredit'])->name('treasury.f24.tax-credits.save');
+        Route::post('f24/delegations/{id}/export-entratel', [F24FlowController::class, 'exportEntratel'])->whereUuid('id')->name('treasury.f24.export-entratel');
+        Route::post('f24/delegations/{id}/submit', [F24FlowController::class, 'submit'])->whereUuid('id')->name('treasury.f24.submit');
+        Route::post('f24/delegations/{id}/quietanza', [F24FlowController::class, 'quietanza'])->whereUuid('id')->name('treasury.f24.quietanza');
+        Route::get('f24/delegations/{id}/quietanza/download', [F24FlowController::class, 'downloadQuietanza'])->whereUuid('id')->name('treasury.f24.quietanza.download');
+        Route::post('f24/delegations/{id}/reject', [F24FlowController::class, 'reject'])->whereUuid('id')->name('treasury.f24.reject');
+        Route::post('f24/delegations/{id}/reopen', [F24FlowController::class, 'reopen'])->whereUuid('id')->name('treasury.f24.reopen');
+
+        // CBI SEPA Direct Debit: mandates and consent log, SEDA alignment, pre-notifications, collection batches, returns
+        Route::get('sdd/mandates', [SddMandateController::class, 'index'])->name('treasury.sdd.mandates.index');
+        Route::post('sdd/mandates', [SddMandateController::class, 'store'])->name('treasury.sdd.mandates.store');
+        Route::post('sdd/mandates/expire', [SddMandateController::class, 'expire'])->name('treasury.sdd.mandates.expire');
+        Route::get('sdd/mandates/{id}', [SddMandateController::class, 'show'])->whereUuid('id')->name('treasury.sdd.mandates.show');
+        Route::put('sdd/mandates/{id}', [SddMandateController::class, 'update'])->whereUuid('id')->name('treasury.sdd.mandates.update');
+        Route::post('sdd/mandates/{id}/suspend', [SddMandateController::class, 'suspend'])->whereUuid('id')->name('treasury.sdd.mandates.suspend');
+        Route::post('sdd/mandates/{id}/reactivate', [SddMandateController::class, 'reactivate'])->whereUuid('id')->name('treasury.sdd.mandates.reactivate');
+        Route::post('sdd/mandates/{id}/revoke', [SddMandateController::class, 'revoke'])->whereUuid('id')->name('treasury.sdd.mandates.revoke');
+        Route::post('sdd/mandates/{id}/document', [SddMandateController::class, 'attachDocument'])->whereUuid('id')->name('treasury.sdd.mandates.document.store');
+        Route::get('sdd/mandates/{id}/document', [SddMandateController::class, 'document'])->whereUuid('id')->name('treasury.sdd.mandates.document.show');
+        Route::post('sdd/mandates/{id}/seda', [SddMandateController::class, 'requestSeda'])->whereUuid('id')->name('treasury.sdd.mandates.seda');
+        Route::get('sdd/seda-messages', [SddMandateController::class, 'sedaMessages'])->name('treasury.sdd.seda-messages.index');
+        Route::get('sdd/seda-messages/{id}/download', [SddMandateController::class, 'downloadSeda'])->whereUuid('id')->name('treasury.sdd.seda-messages.download');
+        Route::post('sdd/seda-responses', [SddMandateController::class, 'importSedaResponse'])->name('treasury.sdd.seda-responses');
+        Route::get('sdd/candidates', [SddCollectionController::class, 'candidates'])->name('treasury.sdd.candidates');
+        Route::get('sdd/prenotifications', [SddCollectionController::class, 'prenotifications'])->name('treasury.sdd.prenotifications.index');
+        Route::post('sdd/prenotifications', [SddCollectionController::class, 'notify'])->name('treasury.sdd.prenotifications.store');
+        Route::post('sdd/prenotifications/generate', [SddCollectionController::class, 'generateNotifications'])->name('treasury.sdd.prenotifications.generate');
+        Route::get('sdd/batches', [SddCollectionController::class, 'listBatches'])->name('treasury.sdd.batches.index');
+        Route::post('sdd/batches', [SddCollectionController::class, 'storeBatch'])->name('treasury.sdd.batches.store');
+        Route::get('sdd/batches/{id}', [SddCollectionController::class, 'showBatch'])->whereUuid('id')->name('treasury.sdd.batches.show');
+        Route::post('sdd/batches/{id}/export', [SddCollectionController::class, 'exportBatch'])->whereUuid('id')->name('treasury.sdd.batches.export');
+        Route::get('sdd/batches/{id}/download', [SddCollectionController::class, 'downloadBatch'])->whereUuid('id')->name('treasury.sdd.batches.download');
+        Route::post('sdd/batches/{id}/submit', [SddCollectionController::class, 'submitBatch'])->whereUuid('id')->name('treasury.sdd.batches.submit');
+        Route::post('sdd/batches/{id}/cancel', [SddCollectionController::class, 'cancelBatch'])->whereUuid('id')->name('treasury.sdd.batches.cancel');
+        Route::post('sdd/batches/{id}/settle', [SddCollectionController::class, 'settleBatch'])->whereUuid('id')->name('treasury.sdd.batches.settle');
+        Route::get('sdd/returns', [SddCollectionController::class, 'listReturns'])->name('treasury.sdd.returns.index');
+        Route::post('sdd/returns/import', [SddCollectionController::class, 'importReturns'])->name('treasury.sdd.returns.import');
+        Route::post('sdd/returns', [SddCollectionController::class, 'storeReturn'])->name('treasury.sdd.returns.store');
+
+        // Open supplier invoices that can enter a CBI credit transfer batch (not held by another active batch or proposal)
+        Route::get('payment-flows/payables', [PaymentFlowController::class, 'payables'])->name('treasury.payment-flows.payables');
 
         // Statement imports (camt.053 / camt.054 / CBI / CSV) and saved CSV mappings
         Route::post('statement-imports', [StatementImportController::class, 'import'])->name('treasury.statement-imports.store');

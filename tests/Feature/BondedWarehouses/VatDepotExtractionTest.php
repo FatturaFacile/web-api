@@ -127,11 +127,11 @@ test('the preview calculates the base, the VAT and the document without writing'
     $depot = bwVatDepot($this);
 
     $this->postJson(BW_API.'/vat-register/extraction/preview', bwExtraction($this, $depot, ['movement_type' => 'Extraction_TD23', 'f24_payment_reference' => 'F24-1', 'f24_payment_date' => '2027-07-04']))->assertOk()
-        ->assertJsonPath('data.total_taxable_extraction_base', 1200.0)
-        ->assertJsonPath('data.vat_amount', 264.0)
-        ->assertJsonPath('data.total_with_vat', 1464.0)
+        ->assertJsonPath('data.total_taxable_extraction_base', 1200)
+        ->assertJsonPath('data.vat_amount', 264)
+        ->assertJsonPath('data.total_with_vat', 1464)
         ->assertJsonPath('data.sdi_document_type', 'TD23')
-        ->assertJsonPath('data.available_quantity', 100.0)
+        ->assertJsonPath('data.available_quantity', 100)
         ->assertJsonPath('data.sufficient_stock', true)
         ->assertJsonPath('data.requires_f24', true);
 

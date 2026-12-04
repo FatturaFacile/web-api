@@ -45,6 +45,8 @@ final class TimeRecordingProfile extends BaseEnterpriseModel
             'reference_period_months' => 'integer',
             'ordinary_weekly_hours' => 'decimal:2',
             'geolocation_enabled' => 'boolean',
+            'time_bank_cap_minutes' => 'integer',
+            'time_bank_expiry_months' => 'integer',
             'privacy_notice_acknowledged_at' => 'datetime',
         ];
     }

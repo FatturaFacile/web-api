@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\SwissVat\Services;
 
 use Carbon\CarbonImmutable;
+use Modules\SwissVat\Domain\Enums\SwissVatDeclarationForm;
 use Modules\SwissVat\Domain\Enums\SwissVatExemptionType;
 use Modules\SwissVat\Domain\Enums\SwissVatMethod;
 
@@ -108,6 +109,7 @@ final class SwissVatCalculatorService
         ];
 
         $sssBuckets = [];
+        $sssNormalized = [];
 
         foreach ($input['sales_lines'] ?? [] as $line) {
             $sign = ! empty($line['is_credit_note']) ? '-1' : '1';
@@ -206,7 +208,6 @@ final class SwissVatCalculatorService
                 return SwissVatDecimal::compare($b, $a);
             });
 
-            $sssNormalized = [];
             foreach ($sssBuckets as $rate => $bucket) {
                 $boxCode = $idx === 0 ? $sss1Box : $sss2Box;
                 $taxRounded = SwissVatDecimal::round2($bucket['tax']);
@@ -335,6 +336,7 @@ final class SwissVatCalculatorService
             '910' => SwissVatDecimal::round2($box910),
             'sss_rates' => $isSss ? array_values($sssNormalized) : [],
             'epoch' => $periodTo->toDateString() >= SwissVatRateCatalogService::CURRENT_EPOCH_START ? '2024+' : '2018-2023',
+            'form' => SwissVatDeclarationForm::resolve($method, $isSss && (count($sssNormalized) > 1 || $sssSecondary !== null))->value,
         ];
 
         return [

@@ -23,6 +23,8 @@ use Modules\HumanResources\Models\Employee;
  * @property int $start_odometer_km
  * @property int|null $end_odometer_km
  * @property string|null $notes
+ * @property string|null $usage_classification
+ * @property string $employee_monthly_withholding_gross
  */
 final class FleetVehicleAssignment extends BaseEnterpriseModel
 {
@@ -35,6 +37,7 @@ final class FleetVehicleAssignment extends BaseEnterpriseModel
             'ends_on' => 'date',
             'start_odometer_km' => 'integer',
             'end_odometer_km' => 'integer',
+            'employee_monthly_withholding_gross' => 'decimal:2',
         ];
     }
 

@@ -15,5 +15,6 @@ final readonly class TransmitInvoiceToEbillCommand
         public ?string $userId = null,
         public ?string $supersedesId = null,
         public string $source = 'user',
+        public ?string $issuerId = null,
     ) {}
 }

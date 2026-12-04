@@ -15,6 +15,7 @@ use Modules\SupplierPortal\Http\Controllers\Concerns\InteractsWithSupplierPortal
 use Modules\SupplierPortal\Http\Requests\AcceptDocumentRequest;
 use Modules\SupplierPortal\Http\Requests\DocumentRequirementRequest;
 use Modules\SupplierPortal\Http\Requests\RejectDocumentRequest;
+use Modules\SupplierPortal\Http\Requests\SeedDefaultRequirementsRequest;
 use Modules\SupplierPortal\Http\Requests\SubmitDocumentRequest;
 use Modules\SupplierPortal\Http\Resources\DocumentRequirementResource;
 use Modules\SupplierPortal\Http\Resources\DocumentSubmissionResource;
@@ -67,6 +68,7 @@ final class DocumentController extends Controller
     {
         $this->authorize('create', DocumentRequirement::class);
         $requirement = DocumentRequirement::create([...$request->validated(), 'tenant_id' => $this->tenantId()]);
+        $this->documents->announceRequirementChange($this->tenantId());
 
         return (new DocumentRequirementResource($requirement->refresh()))->response()->setStatusCode(201);
     }
@@ -83,26 +85,27 @@ final class DocumentController extends Controller
         $requirement = DocumentRequirement::query()->where('tenant_id', $this->tenantId())->findOrFail($id);
         $this->authorize('update', $requirement);
         $requirement->update($request->validated());
+        $this->documents->announceRequirementChange($this->tenantId());
 
         return new DocumentRequirementResource($requirement->refresh());
     }
 
-    #[OA\Post(path: '/api/v1/supplier-portal/document-requirements/seed-defaults', operationId: 'seedSupplierDocumentRequirements', description: 'Creates the standard requirements the company does not have yet: DURC, visura camerale and anti-mafia certificate for Italy; Swiss UID extract, Handelsregister extract and social insurance for Switzerland; liability insurance and ISO 9001, 14001, 45001 certificates for every country. Existing codes are left alone.', summary: 'Create the default document types', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Supplier Portal'], responses: [
-        new OA\Response(response: 200, description: 'Requirements created', content: new OA\JsonContent(properties: [new OA\Property(property: 'created', type: 'integer')])),
+    #[OA\Post(path: '/api/v1/supplier-portal/document-requirements/seed-defaults', operationId: 'seedSupplierDocumentRequirements', description: 'Creates the standard compliance templates the company does not have yet (Italy: DURC, visura camerale, anti-mafia, DVR/POS, SOA, F24 withholding for contract work, RCT/RCO policy; Switzerland: UID, Handelsregister, Betreibungsauszug, AVS/AI/IPG, SUVA/LAINF, LPP, posting declaration, professional liability, social insurance; every country: liability insurance and ISO 9001, 14001, 45001) with criticality, legal reference, issuing authority and alert steps. Existing codes keep the choices of the company; only their missing metadata is filled, unless apply_criticality is true, which aligns criticality, mandatory flag and alert steps with the catalogue.', summary: 'Create the default document types', security: [['bearerAuth' => [], 'tenantHeader' => []]], requestBody: new OA\RequestBody(required: false, content: new OA\JsonContent(properties: [new OA\Property(property: 'apply_criticality', type: 'boolean')])), tags: ['Supplier Portal'], responses: [
+        new OA\Response(response: 200, description: 'Requirements created and updated', content: new OA\JsonContent(properties: [new OA\Property(property: 'created', type: 'integer'), new OA\Property(property: 'updated', type: 'integer')])),
         new OA\Response(ref: '#/components/responses/SupplierPortalUnauthenticated', response: 401),
         new OA\Response(ref: '#/components/responses/SupplierPortalForbidden', response: 403),
     ])]
-    public function seedDefaults(): JsonResponse
+    public function seedDefaults(SeedDefaultRequirementsRequest $request): JsonResponse
     {
         $this->authorize('create', DocumentRequirement::class);
 
-        return response()->json(['created' => $this->documents->seedDefaults($this->tenantId())]);
+        return response()->json($this->documents->seedDefaultsDetailed($this->tenantId(), $request->boolean('apply_criticality')));
     }
 
     #[OA\Get(path: '/api/v1/supplier-portal/documents', operationId: 'listSupplierDocuments', description: 'Paginated documents of the suppliers. Filters: supplier_id, requirement_id, status, expiring_within_days (accepted documents expiring within the days, expired ones included, soonest first).', summary: 'List supplier documents', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Supplier Portal'], parameters: [
         new OA\Parameter(name: 'supplier_id', in: 'query', required: false, schema: new OA\Schema(type: 'string', format: 'uuid')),
         new OA\Parameter(name: 'requirement_id', in: 'query', required: false, schema: new OA\Schema(type: 'string', format: 'uuid')),
-        new OA\Parameter(name: 'status', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['submitted', 'accepted', 'rejected', 'superseded'])),
+        new OA\Parameter(name: 'status', in: 'query', required: false, schema: new OA\Schema(type: 'string', enum: ['submitted', 'accepted', 'rejected', 'superseded', 'expired'])),
         new OA\Parameter(name: 'expiring_within_days', in: 'query', required: false, schema: new OA\Schema(type: 'integer', maximum: 3650)),
         new OA\Parameter(ref: '#/components/parameters/SupplierPortalPerPage'),
     ], responses: [
@@ -127,7 +130,7 @@ final class DocumentController extends Controller
                 ->when($request->filled('supplier_id'), static fn ($query) => $query->where('supplier_id', (string) $request->query('supplier_id')))
                 ->when($request->filled('requirement_id'), static fn ($query) => $query->where('requirement_id', (string) $request->query('requirement_id')))
                 ->when($request->filled('status'), static fn ($query) => $query->where('status', (string) $request->query('status')))
-                ->when($expiring, static fn ($query) => $query->where('status', SupplierDocumentSubmission::Accepted)->whereNotNull('expires_at')->whereDate('expires_at', '<=', now()->addDays((int) $request->query('expiring_within_days'))->toDateString())->orderBy('expires_at'))
+                ->when($expiring, static fn ($query) => $query->whereIn('status', [SupplierDocumentSubmission::Accepted, SupplierDocumentSubmission::Expired])->whereNotNull('expires_at')->whereDate('expires_at', '<=', now()->addDays((int) $request->query('expiring_within_days'))->toDateString())->orderBy('expires_at'))
                 ->when(! $expiring, static fn ($query) => $query->orderByDesc('created_at'))
                 ->gridPaginate($this->perPage())
         );
@@ -178,7 +181,7 @@ final class DocumentController extends Controller
         $submission = $this->find($id);
         $this->authorize('update', $submission);
 
-        return new DocumentSubmissionResource($this->documents->reject($submission, (string) $request->validated('reason'), $this->userId())->load(['requirement', 'supplier']));
+        return new DocumentSubmissionResource($this->documents->reject($submission, (string) $request->validated('reason'), $this->userId(), $request->validated('reviewer_notes'))->load(['requirement', 'supplier']));
     }
 
     #[OA\Get(path: '/api/v1/supplier-portal/documents/{id}/download', operationId: 'downloadSupplierDocument', description: 'Downloads the file of a document as an attachment (safe type headers, no sniffing).', summary: 'Download a supplier document', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['Supplier Portal'], parameters: [new OA\Parameter(ref: '#/components/parameters/SupplierPortalId')], responses: [

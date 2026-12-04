@@ -6,9 +6,14 @@ use Illuminate\Support\Facades\Route;
 use Modules\FiscalRetail\Http\Controllers\CashMovementController;
 use Modules\FiscalRetail\Http\Controllers\CommercialDocumentController;
 use Modules\FiscalRetail\Http\Controllers\CorrispettiviController;
+use Modules\FiscalRetail\Http\Controllers\GiftCardController;
+use Modules\FiscalRetail\Http\Controllers\OmnichannelController;
+use Modules\FiscalRetail\Http\Controllers\PosInvoiceController;
 use Modules\FiscalRetail\Http\Controllers\PromotionController;
 use Modules\FiscalRetail\Http\Controllers\ReturnController;
 use Modules\FiscalRetail\Http\Controllers\SessionReportController;
+use Modules\FiscalRetail\Http\Controllers\SyncController;
+use Modules\FiscalRetail\Http\Controllers\TerminalController;
 use Modules\FiscalRetail\Http\Controllers\TicketController;
 
 Route::prefix('api/v1/fiscal-retail')
@@ -44,7 +49,34 @@ Route::prefix('api/v1/fiscal-retail')
             Route::post('sales/{id}/refund', [ReturnController::class, 'refundSale'])->name('fiscal-retail.pos.sales.refund');
             Route::get('returns', [ReturnController::class, 'index'])->name('fiscal-retail.pos.returns.index');
             Route::get('returns/{id}', [ReturnController::class, 'show'])->name('fiscal-retail.pos.returns.show');
+
+            Route::get('terminals', [TerminalController::class, 'index'])->name('fiscal-retail.pos.terminals.index');
+            Route::post('terminals', [TerminalController::class, 'store'])->name('fiscal-retail.pos.terminals.store');
+            Route::get('terminals/{id}', [TerminalController::class, 'show'])->name('fiscal-retail.pos.terminals.show');
+            Route::put('terminals/{id}', [TerminalController::class, 'update'])->name('fiscal-retail.pos.terminals.update');
+            Route::delete('terminals/{id}', [TerminalController::class, 'destroy'])->name('fiscal-retail.pos.terminals.destroy');
+
+            Route::post('sync/sales', [SyncController::class, 'sales'])->name('fiscal-retail.pos.sync.sales');
+            Route::get('sync/conflicts', [SyncController::class, 'conflicts'])->name('fiscal-retail.pos.sync.conflicts');
+            Route::post('sync/conflicts/{id}/resolve', [SyncController::class, 'resolve'])->name('fiscal-retail.pos.sync.conflicts.resolve');
+
+            Route::get('gift-cards', [GiftCardController::class, 'index'])->name('fiscal-retail.pos.gift-cards.index');
+            Route::post('gift-cards', [GiftCardController::class, 'store'])->name('fiscal-retail.pos.gift-cards.store');
+            Route::get('gift-cards/lookup/{code}', [GiftCardController::class, 'lookup'])->name('fiscal-retail.pos.gift-cards.lookup');
+            Route::post('gift-cards/{id}/cancel', [GiftCardController::class, 'cancel'])->name('fiscal-retail.pos.gift-cards.cancel');
+
+            Route::post('sales/{id}/invoice', [PosInvoiceController::class, 'store'])->name('fiscal-retail.pos.sales.invoice');
         });
 
         Route::get('corrispettivi/register', [CorrispettiviController::class, 'register'])->name('fiscal-retail.corrispettivi.register');
+
+        Route::prefix('omnichannel')->group(function (): void {
+            Route::get('catalog', [OmnichannelController::class, 'catalog'])->name('fiscal-retail.omnichannel.catalog');
+            Route::get('stock', [OmnichannelController::class, 'stock'])->name('fiscal-retail.omnichannel.stock');
+            Route::get('overview', [OmnichannelController::class, 'overview'])->name('fiscal-retail.omnichannel.overview');
+            Route::get('events', [OmnichannelController::class, 'events'])->name('fiscal-retail.omnichannel.events');
+            Route::post('reservations', [OmnichannelController::class, 'reserve'])->name('fiscal-retail.omnichannel.reservations.store');
+            Route::post('reservations/{reference}/commit', [OmnichannelController::class, 'commit'])->name('fiscal-retail.omnichannel.reservations.commit');
+            Route::post('reservations/{reference}/release', [OmnichannelController::class, 'release'])->name('fiscal-retail.omnichannel.reservations.release');
+        });
     });

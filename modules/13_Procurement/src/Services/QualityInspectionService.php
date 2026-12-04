@@ -31,7 +31,9 @@ final readonly class QualityInspectionService
     /**
      * Records the outcome of the inspection of receipt lines.
      *
-     * @param  list<array{purchase_receipt_line_id: string, quantity_released: numeric-string|float|int, notes?: ?string}>  $results
+     * `target_bin_id` releases the quantity into that bin (a downgraded or secondary location) instead of the receiving bin.
+     *
+     * @param  list<array{purchase_receipt_line_id: string, quantity_released: numeric-string|float|int, notes?: ?string, target_bin_id?: ?string}>  $results
      *
      * @throws ProcurementRuleViolation when the receipt needs no inspection, a line was already inspected or a quantity is out of range
      */
@@ -64,7 +66,7 @@ final readonly class QualityInspectionService
                     throw new ProcurementRuleViolation('Result '.($index + 1).": between 0 and {$inQuarantine} can be released.", "results.{$index}.quantity_released");
                 }
 
-                $this->release($line, $warehouse, $released);
+                $this->release($line, $warehouse, $released, isset($result['target_bin_id']) ? (string) $result['target_bin_id'] : null);
 
                 $status = match (true) {
                     Decimal::cmp($released, $inQuarantine, 4) === 0 => 'passed',
@@ -94,7 +96,7 @@ final readonly class QualityInspectionService
     /**
      * Moves the released quantity of a stocked line from quarantine to the receiving bin.
      */
-    private function release(PurchaseReceiptLine $line, ?Warehouse $warehouse, string $released): void
+    private function release(PurchaseReceiptLine $line, ?Warehouse $warehouse, string $released, ?string $targetBinId = null): void
     {
         if (! Decimal::isPositive($released) || $line->warehouse_bin_id === null || $warehouse === null) {
             return;
@@ -113,7 +115,7 @@ final readonly class QualityInspectionService
         $this->stock->releaseFromQuarantine(
             $item,
             WarehouseBin::query()->findOrFail($line->warehouse_bin_id),
-            $this->stock->receivingBin($warehouse),
+            $targetBinId !== null ? WarehouseBin::query()->findOrFail($targetBinId) : $this->stock->receivingBin($warehouse),
             $released,
             $lotId !== null ? (string) $lotId : null,
             (string) $line->purchase_receipt_id,

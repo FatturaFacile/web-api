@@ -155,7 +155,8 @@ final class SplitBillingConsolidationService
             ->where('convention_id', $convention->id)
             ->where('billing_status', SplitBillingStatus::PendingConsolidation->value)
             ->where('employer_subsidy_amount', '>', 0)
-            ->whereBetween('transaction_date', [$from->toDateString(), $to->toDateString()])
+            ->whereDate('transaction_date', '>=', $from->toDateString())
+            ->whereDate('transaction_date', '<=', $to->toDateString())
             ->orderBy('transaction_date')->orderBy('created_at')
             ->when($lock, fn (Builder $query) => $query->lockForUpdate())
             ->get();

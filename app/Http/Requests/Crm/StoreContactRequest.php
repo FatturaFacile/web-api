@@ -7,10 +7,13 @@ namespace App\Http\Requests\Crm;
 use App\Http\Requests\Concerns\ValidatesContactFiscalData;
 use App\Models\Contact;
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\CustomFields\Domain\Enums\CustomFieldEntity;
+use Modules\CustomFields\Http\Requests\Concerns\ValidatesCustomFields;
 
 class StoreContactRequest extends FormRequest
 {
     use ValidatesContactFiscalData;
+    use ValidatesCustomFields;
 
     public function authorize(): bool
     {
@@ -28,6 +31,7 @@ class StoreContactRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...$this->customFieldRules(CustomFieldEntity::Customer),
             ...$this->fiscalRules((string) $this->input('country', 'IT')),
             'type' => ['required', 'string', 'in:client,customer,supplier,both,lead'],
             'country' => ['required', 'string', 'regex:/^[A-Z]{2}$/'],
@@ -40,6 +44,13 @@ class StoreContactRequest extends FormRequest
             'document_language' => ['nullable', 'string', 'in:it,en,de,fr'],
             'iban' => ['nullable', 'string', 'max:34'],
             'qr_iban' => ['nullable', 'string', 'max:34'],
+            // Certified registry metadata (Mod 145): written when the form was filled from an official registry.
+            'registry_source' => ['nullable', 'string', 'in:SwissZefixUidBfs,ItalianBusinessRegisterCciaa,EuViesVat'],
+            'rea_number_province' => ['nullable', 'string', 'max:40'],
+            'share_capital' => ['nullable', 'numeric', 'min:0'],
+            'legal_form' => ['nullable', 'string', 'in:SA_AG,Sagl_GmbH,SRL,SPA,DittaIndividuale,Other'],
+            'vat_active_status' => ['nullable', 'string', 'in:Active,Inactive,Liquidation,Ceased,Unknown'],
+            'registry_last_verified_at' => ['nullable', 'date'],
             'payment_terms_days' => ['nullable', 'integer', 'min:0'],
             'address' => ['nullable', 'array'],
             'address.street' => ['required_with:address', 'string'],
@@ -49,5 +60,13 @@ class StoreContactRequest extends FormRequest
             'address.state_canton' => ['nullable', 'string'],
             'address.country' => ['required_with:address', 'string', 'size:2'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return $this->customFieldAttributes(CustomFieldEntity::Customer);
     }
 }

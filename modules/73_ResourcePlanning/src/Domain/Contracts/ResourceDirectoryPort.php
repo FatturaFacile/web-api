@@ -27,4 +27,9 @@ interface ResourceDirectoryPort
      * @return array<string, string> full name by employee id
      */
     public function names(array $employeeIds): array;
+
+    /**
+     * The user account linked to the employee (the identity the timesheets are booked with).
+     */
+    public function userIdOf(string $employeeId): ?string;
 }

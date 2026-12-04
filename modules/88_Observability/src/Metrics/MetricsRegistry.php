@@ -120,7 +120,7 @@ final class MetricsRegistry
                     'labels' => $entry['labels'],
                     'value' => 0.0,
                     'buckets' => $buckets,
-                    'sum' => (int) $this->store->get($base.':s', 0) / self::SCALE,
+                    'sum' => (int) $this->store->get($base.':s', 0) / (float) self::SCALE,
                     'count' => (int) $this->store->get($base.':c', 0),
                 ];
 
@@ -130,7 +130,7 @@ final class MetricsRegistry
             $raw = $this->store->get($base, 0);
             $metrics[$entry['name']]['series'][] = [
                 'labels' => $entry['labels'],
-                'value' => $type === MetricType::Counter ? ((int) $raw) / self::SCALE : (float) $raw,
+                'value' => $type === MetricType::Counter ? ((int) $raw) / (float) self::SCALE : (float) $raw,
             ];
         }
 

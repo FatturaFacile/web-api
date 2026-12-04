@@ -168,15 +168,23 @@ final readonly class SupplierSelfService
                 'total_amount' => (string) $invoice->total_amount,
                 'total_paid' => (string) ($invoice->total_paid ?? '0.00'),
                 'currency' => (string) ($invoice->currency ?? 'EUR'),
-                'processing_status' => match (true) {
-                    $invoice->approval_status === PassiveInvoice::MatchBlockedStatus => 'on_hold',
-                    $invoice->approval_status === 'rejected' => 'rejected',
-                    $invoice->approval_status === 'approved' => 'approved',
-                    in_array($invoice->approval_status, ['pending', 'in_approval'], true) => 'in_approval',
-                    default => 'received',
-                },
+                'processing_status' => self::processingStatus($invoice),
                 'payment_status' => $invoice->payment_status,
             ]);
+    }
+
+    /**
+     * What the supplier sees of the approval of an invoice: received, in approval, approved, on hold or rejected.
+     */
+    public static function processingStatus(PassiveInvoice $invoice): string
+    {
+        return match (true) {
+            $invoice->approval_status === PassiveInvoice::MatchBlockedStatus => 'on_hold',
+            $invoice->approval_status === 'rejected' => 'rejected',
+            $invoice->approval_status === 'approved' => 'approved',
+            in_array($invoice->approval_status, ['pending', 'in_approval'], true) => 'in_approval',
+            default => 'received',
+        };
     }
 
     /**

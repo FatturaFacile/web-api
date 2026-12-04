@@ -23,6 +23,7 @@ final class BondedWarehousesFrontendTranslations
     {
         return array_merge(
             self::navigation(),
+            self::proposals(),
             self::enumerations(),
             self::errors(),
             self::fields(),
@@ -51,6 +52,32 @@ final class BondedWarehousesFrontendTranslations
             'PAGE_TITLE.BONDED_WAREHOUSES_VAT_REGISTER' => ['Depositi fiscali IVA (Art. 50-bis) e autofatture TD22/TD23', 'IVA warehouses (Art. 50-bis) and TD22/TD23 self-invoices', 'IVA-Lager (Art. 50-bis) und Eigenrechnungen TD22/TD23', 'Entrepôts IVA (art. 50-bis) et autofactures TD22/TD23'],
             'PAGE_TITLE.BONDED_WAREHOUSES_AEO' => ['Cruscotto AEO — AEOC/AEOS', 'AEO console — AEOC/AEOS', 'AEO-Konsole — AEOC/AEOS', 'Console AEO — AEOC/AEOS'],
             'PAGE_TITLE.BONDED_WAREHOUSES_AUTHORIZATIONS' => ['Autorizzazioni ADM / UDSC dei depositi', 'ADM / UDSC warehouse authorizations', 'Lagerbewilligungen ADM / BAZG', 'Autorisations d’entrepôt ADM / OFDF'],
+        ];
+    }
+
+    /**
+     * MRN lot proposals created from accepted customs import declarations.
+     *
+     * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
+     */
+    private static function proposals(): array
+    {
+        return [
+            'bondedWarehouses.proposals.title' => ['Proposte di lotto MRN da dichiarazioni doganali', 'MRN lot proposals from customs declarations', 'MRN-Los-Vorschläge aus Zollanmeldungen', 'Propositions de lot MRN issues des déclarations en douane'],
+            'bondedWarehouses.proposals.subtitle' => ['Le dichiarazioni di importazione accettate dalla dogana generano una proposta per ogni voce: confermala in un deposito o respingila.', 'Import declarations accepted by customs create one proposal per item: confirm it into a warehouse or reject it.', 'Von der Zollbehörde angenommene Einfuhranmeldungen erzeugen je Position einen Vorschlag: in einem Lager bestätigen oder ablehnen.', 'Les déclarations d’importation acceptées par la douane créent une proposition par article : confirmez-la dans un entrepôt ou rejetez-la.'],
+            'bondedWarehouses.proposals.confirm' => ['Conferma in deposito', 'Confirm into warehouse', 'Im Lager bestätigen', 'Confirmer en entrepôt'],
+            'bondedWarehouses.proposals.reject' => ['Respingi proposta', 'Reject proposal', 'Vorschlag ablehnen', 'Rejeter la proposition'],
+            'bondedWarehouses.proposals.suggestedQuantity' => ['Quantità suggerita', 'Suggested quantity', 'Vorgeschlagene Menge', 'Quantité suggérée'],
+            'bondedWarehouses.proposals.trigger' => ['Origine', 'Source', 'Ursprung', 'Origine'],
+            'bondedWarehouses.proposals.trigger.declaration_accepted' => ['Dichiarazione accettata', 'Declaration accepted', 'Anmeldung angenommen', 'Déclaration acceptée'],
+            'bondedWarehouses.proposals.trigger.assessment_decision' => ['Decisione di tassazione (eVV)', 'Assessment decision (eVV)', 'Veranlagungsverfügung (eVV)', 'Décision de taxation (eVV)'],
+            'bondedWarehouses.proposals.status.pending' => ['In attesa', 'Pending', 'Ausstehend', 'En attente'],
+            'bondedWarehouses.proposals.status.registered' => ['Registrata', 'Registered', 'Erfasst', 'Enregistrée'],
+            'bondedWarehouses.proposals.status.rejected' => ['Respinta', 'Rejected', 'Abgelehnt', 'Rejetée'],
+            'bondedWarehouses.error.mrn_proposal_not_found' => ['Proposta di lotto MRN non trovata.', 'MRN lot proposal not found.', 'MRN-Los-Vorschlag nicht gefunden.', 'Proposition de lot MRN introuvable.'],
+            'bondedWarehouses.error.mrn_proposal_not_pending' => ['Questa proposta è già stata confermata o respinta.', 'This proposal was already confirmed or rejected.', 'Dieser Vorschlag wurde bereits bestätigt oder abgelehnt.', 'Cette proposition a déjà été confirmée ou rejetée.'],
+            'bondedWarehouses.error.mrn_proposal_quantity_required' => ['Indica la quantità che entra in deposito.', 'Enter the quantity entering the warehouse.', 'Geben Sie die ins Lager eingehende Menge an.', 'Indiquez la quantité entrant en entrepôt.'],
+            'bondedWarehouses.error.mrn_proposal_product_required' => ['Scegli il prodotto del lotto.', 'Choose the product of the lot.', 'Wählen Sie das Produkt des Loses.', 'Choisissez le produit du lot.'],
         ];
     }
 

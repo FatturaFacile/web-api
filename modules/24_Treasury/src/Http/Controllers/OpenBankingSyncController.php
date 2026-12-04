@@ -31,7 +31,7 @@ final class OpenBankingSyncController extends Controller
     #[OA\Get(
         path: '/api/v1/treasury/open-banking/status',
         operationId: 'getTreasuryOpenBankingStatus',
-        description: 'The configured provider driver (refused, local, sandbox, psd2, blink) and whether it can be used.',
+        description: 'The configured provider driver (refused, local, sandbox, psd2, blink, fabrick) and whether it can be used.',
         summary: 'Open banking provider status',
         security: [['bearerAuth' => [], 'tenantHeader' => []]],
         tags: ['Treasury Open Banking'],

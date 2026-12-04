@@ -85,7 +85,8 @@ it('enrols an employee from the hashed list once and issues a pass with a QR pay
         ->and(Str::isUuid($first->json('data.wallet_pass_id')))->toBeTrue();
 
     $this->postJson('/api/v1/sales/corporate-conventions/enrollments/verify', ['identifier' => 'MAT-001', 'convention_id' => $convention['id'], 'full_name' => 'Altro Utente'])
-        ->assertStatus(409);
+        ->assertOk()
+        ->assertJsonPath('data.id', $first->json('data.id'));
     $this->postJson('/api/v1/sales/corporate-conventions/enrollments/verify', ['identifier' => 'NOT-LISTED', 'convention_id' => $convention['id'], 'full_name' => 'Ignoto'])
         ->assertStatus(422);
 });

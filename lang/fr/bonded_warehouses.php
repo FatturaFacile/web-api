@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     'messages' => [
+        'mrn_proposal_rejected' => 'La proposition de lot MRN a été rejetée.',
         'listed' => 'Liste récupérée avec succès.',
         'loaded' => 'Données récupérées avec succès.',
         'authorization_saved' => 'L’autorisation d’entrepôt a été enregistrée.',
@@ -18,6 +19,10 @@ return [
     ],
 
     'errors' => [
+        'mrn_proposal_not_found' => 'Proposition de lot MRN introuvable.',
+        'mrn_proposal_not_pending' => 'Cette proposition a déjà été confirmée ou rejetée.',
+        'mrn_proposal_quantity_required' => 'Indiquez la quantité entrant en entrepôt.',
+        'mrn_proposal_product_required' => 'Choisissez le produit du lot.',
         'record_immutable' => 'Cet enregistrement fait partie de la piste d’audit et ne peut être ni modifié ni supprimé.',
         'authorization_not_found' => 'Autorisation d’entrepôt introuvable.',
         'authorization_inactive' => 'L’autorisation :code n’est pas active ou n’est pas valable à la date de l’opération.',

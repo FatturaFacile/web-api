@@ -48,7 +48,7 @@ final class EmployeeDocumentController extends Controller
     {
         $employee = Employee::query()->findOrFail($id);
 
-        return EmployeeDocumentResource::collection(EmployeeDocument::query()->where('employee_id', $employee->id)->orderByDesc('created_at')->gridPaginate(RequestedPerPage::resolve(25)));
+        return EmployeeDocumentResource::collection(EmployeeDocument::query()->where('employee_id', $employee->id)->where('is_current', true)->orderByDesc('created_at')->gridPaginate(RequestedPerPage::resolve(25)));
     }
 
     /**

@@ -30,7 +30,7 @@ final class NetworkService
         $roles = [];
 
         foreach ($warehouses as $warehouse) {
-            $roles[(string) $warehouse->id] = $profiles->get($warehouse->id)?->role ?? $this->derivedRole($warehouse);
+            $roles[(string) $warehouse->id] = $profiles->get($warehouse->id)->role ?? $this->derivedRole($warehouse);
         }
 
         return $roles;

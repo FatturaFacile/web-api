@@ -40,6 +40,9 @@ class InvoiceItem extends Model
         'withholding_applies',
         'fund_applies',
         'sdi_data',
+        'pa_cig',
+        'pa_cup',
+        'nso_order_line_id',
         'competence_start_date',
         'competence_end_date',
     ];

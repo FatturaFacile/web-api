@@ -19,6 +19,7 @@ final class DeadlineRequest extends FleetFormRequest
     {
         $rules = $this->forMethod([
             'deadline_type' => ['required', Rule::in(FleetDeadline::Types)],
+            'contract_mileage_limit_km' => ['nullable', 'integer', 'min:0', 'max:9999999'],
             'provider' => ['nullable', 'string', 'max:160'],
             'reference' => ['nullable', 'string', 'max:80'],
             'expires_on' => ['required', 'date_format:Y-m-d'],

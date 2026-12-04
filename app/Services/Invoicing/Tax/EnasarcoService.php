@@ -7,7 +7,10 @@ namespace App\Services\Invoicing\Tax;
 use App\Exceptions\FiscalRuleException;
 use App\Models\EnasarcoAnnualLimit;
 use App\Models\Invoice;
+use App\Services\Tenancy\TenantContext;
 use App\Support\Money;
+use Modules\GeneralLedger\Models\EnasarcoParameter;
+use Modules\GeneralLedger\Services\Tax\Decimal;
 
 /**
  * ENASARCO figures for an agent (the tenant) towards one principal (the invoiced contact) in a calendar year:
@@ -15,36 +18,84 @@ use App\Support\Money;
  */
 class EnasarcoService
 {
+    public function __construct(private readonly TenantContext $tenantContext) {}
+
     /**
-     * Rate, annual minimum and commission ceiling of a year: tenant row, then shared row, then config.
+     * Rate, annual minimum and commission ceiling of a year, for the mandate type of the agent (the tenant setting
+     * `enasarco_agent_type` when not given, multi-mandate otherwise: the lower ceiling and minimum).
+     *
+     * Order: an explicit tenant override of the year (`enasarco_annual_limits`), then the parameters table
+     * (`enasarco_parameters`, tenant row before generic, latest year not after the one asked), then a generic override of
+     * the year, then the reference configuration (latest configured year not after the one asked). A year after the last
+     * configured one keeps its figures; a year before the first one is rejected.
      *
      * @return array{rate: string, annual_minimum: string, annual_maximum_commission: string}
      *
-     * @throws FiscalRuleException when the year has no configured rate
+     * @throws FiscalRuleException when no figure exists for the year or any earlier one
      */
-    public function limitsFor(int $year): array
+    public function limitsFor(int $year, ?string $agentType = null): array
     {
         $rows = EnasarcoAnnualLimit::query()->where('year', $year)->get();
-        $row = $rows->first(fn (EnasarcoAnnualLimit $limit): bool => $limit->tenant_id !== null) ?? $rows->first();
+        $tenantRow = $rows->first(fn (EnasarcoAnnualLimit $limit): bool => $limit->tenant_id !== null);
 
-        if ($row !== null) {
+        if ($tenantRow !== null) {
+            return $this->fromLimit($tenantRow);
+        }
+
+        $tenant = $this->tenantContext->getTenant();
+        $agentType ??= (string) ($tenant?->settings['enasarco_agent_type'] ?? 'multi_mandate');
+
+        $parameter = $this->tenantContext->getTenantId() !== null
+            ? EnasarcoParameter::latestNotAfter((string) $this->tenantContext->getTenantId(), $year, $agentType)
+            : null;
+
+        if ($parameter !== null) {
             return [
-                'rate' => (string) $row->rate,
-                'annual_minimum' => (string) $row->annual_minimum,
-                'annual_maximum_commission' => (string) $row->annual_maximum_commission,
+                // The withheld share of the invoice: the agent part of the total contribution rate.
+                'rate' => Decimal::round2(Decimal::div(Decimal::mul((string) $parameter->rate_percent, (string) $parameter->agent_share_percent), '100')),
+                'annual_minimum' => (string) $parameter->minimum_contribution,
+                'annual_maximum_commission' => (string) $parameter->annual_ceiling,
             ];
         }
 
-        $configured = config("italian_tax.enasarco.years.{$year}");
+        $shared = $rows->first();
 
-        if (! is_array($configured) || ! isset($configured['rate'], $configured['annual_maximum_commission'])) {
+        if ($shared !== null) {
+            return $this->fromLimit($shared);
+        }
+
+        return $this->fromConfiguration($year, $agentType);
+    }
+
+    /**
+     * @return array{rate: string, annual_minimum: string, annual_maximum_commission: string}
+     */
+    private function fromLimit(EnasarcoAnnualLimit $row): array
+    {
+        return [
+            'rate' => (string) $row->rate,
+            'annual_minimum' => (string) $row->annual_minimum,
+            'annual_maximum_commission' => (string) $row->annual_maximum_commission,
+        ];
+    }
+
+    /**
+     * @return array{rate: string, annual_minimum: string, annual_maximum_commission: string}
+     */
+    private function fromConfiguration(int $year, string $agentType): array
+    {
+        $reference = (array) config('withholding_recipients.agent.enasarco');
+        $years = array_filter(array_map('intval', (array) ($reference['years'] ?? [])), fn (int $configured): bool => $configured <= $year);
+        $key = $agentType === 'single_mandate' ? 'mono' : 'pluri';
+
+        if ($years === [] || ! isset($reference['agent_rate'], $reference['ceiling'][$key], $reference['annual_minimum'][$key])) {
             throw new FiscalRuleException('enasarco_rate_not_configured', 'enasarco', ['year' => $year]);
         }
 
         return [
-            'rate' => (string) $configured['rate'],
-            'annual_minimum' => (string) ($configured['annual_minimum'] ?? '0.00'),
-            'annual_maximum_commission' => (string) $configured['annual_maximum_commission'],
+            'rate' => Decimal::round2((string) $reference['agent_rate']),
+            'annual_minimum' => Decimal::round2((string) $reference['annual_minimum'][$key]),
+            'annual_maximum_commission' => Decimal::round2((string) $reference['ceiling'][$key]),
         ];
     }
 

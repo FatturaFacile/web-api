@@ -23,6 +23,7 @@ final readonly class PreservationConnectorManager
             PreservationProvider::InfoCert => InfoCertConnector::class,
             PreservationProvider::Namirial => NamirialConnector::class,
             PreservationProvider::Zucchetti => ZucchettiConnector::class,
+            PreservationProvider::SwissConservator => SwissConservatorConnector::class,
         });
     }
 }

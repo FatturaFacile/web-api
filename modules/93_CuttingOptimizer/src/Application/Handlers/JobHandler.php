@@ -8,6 +8,7 @@ use App\Models\Quote;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Support\Facades\DB;
 use Modules\CuttingOptimizer\Application\Services\JobResetter;
+use Modules\CuttingOptimizer\Domain\Enums\GrainDirection;
 use Modules\CuttingOptimizer\Domain\Enums\JobStatus;
 use Modules\CuttingOptimizer\Domain\Enums\OptimizationType;
 use Modules\CuttingOptimizer\Domain\Enums\SourceType;
@@ -215,7 +216,7 @@ final class JobHandler
         return DemandItem::query()->create([
             'job_id' => $job->id, 'source_type' => $data['source_type'] ?? SourceType::STANDALONE->value, 'source_id' => $data['source_id'] ?? null,
             'allocated_quantity' => 0,
-        ] + array_intersect_key($data, array_flip(self::ITEM_FIELDS)));
+        ] + array_intersect_key($data, array_flip(self::ITEM_FIELDS)) + ['left_angle_deg' => 90, 'right_angle_deg' => 90, 'grain_direction' => GrainDirection::NONE->value]);
     }
 
     private function open(string $id): OptimizationJob

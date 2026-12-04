@@ -106,7 +106,8 @@ test('procurement accounting listener uses dynamic commitment amount instead of 
 test('european central bank provider returns valid currency pairs and has no built-in fallback', function (): void {
     $feed = '<?xml version="1.0" encoding="UTF-8"?><gesmes:Envelope xmlns:gesmes="http://www.gesmes.org/xml/2002-08-01" xmlns="http://www.ecb.int/vocabulary/2002-08-01/eurofxref"><Cube><Cube time="2026-11-24"><Cube currency="USD" rate="1.0560"/><Cube currency="CHF" rate="0.9412"/></Cube></Cube></gesmes:Envelope>';
     Sleep::fake();
-    Http::fake(['*ecb.europa.eu*' => Http::response($feed, 200)]);
+    // The first request gets the feed, every later one (retries included) a server error: the first matching stub of a fake wins, so a second fake() could not replace it.
+    Http::fake(['*ecb.europa.eu*' => Http::sequence()->push($feed, 200)->whenEmpty(Http::response('', 500))]);
 
     $rates = (new EuropeanCentralBankProvider)->getRates();
 
@@ -114,8 +115,6 @@ test('european central bank provider returns valid currency pairs and has no bui
         ['source' => 'EUR', 'target' => 'USD', 'rate' => '1.056000'],
         ['source' => 'EUR', 'target' => 'CHF', 'rate' => '0.941200'],
     ]);
-
-    Http::fake(['*ecb.europa.eu*' => Http::response('', 500)]);
 
     expect(fn () => (new EuropeanCentralBankProvider)->getRates())->toThrow(RateProviderException::class);
 });

@@ -11,6 +11,7 @@ use Modules\Sustainability\Models\EsgActivityRecord;
 use Modules\Sustainability\Models\EsgEmissionFactor;
 use Modules\Sustainability\Support\ActivityCatalog;
 use Modules\Sustainability\Support\Decimal;
+use Modules\Sustainability\Support\OfficialFactorLibrary;
 
 /**
  * The emission factor library. The scope and the reporting category come from the activity type. A factor that activity
@@ -183,6 +184,48 @@ final readonly class EmissionFactorService
                 'source_year' => $year,
                 'is_example' => true,
                 'is_active' => true,
+            ]);
+            $created++;
+        }
+
+        return $created;
+    }
+
+    /**
+     * Installs the reference factors of BAFU/FOEN, ISPRA, DEFRA and Ecoinvent (idempotent by code). A factor the company
+     * already versioned or replaced is never touched.
+     *
+     * @return int number of factors created
+     */
+    public function installOfficialLibrary(string $tenantId): int
+    {
+        $existing = EsgEmissionFactor::query()->where('tenant_id', $tenantId)->pluck('code')->flip();
+        $created = 0;
+
+        foreach (OfficialFactorLibrary::entries() as $entry) {
+            if ($existing->has($entry['code'])) {
+                continue;
+            }
+
+            EsgEmissionFactor::create([
+                'tenant_id' => $tenantId,
+                'code' => $entry['code'],
+                'version' => 1,
+                'name' => $entry['name'],
+                'activity_type' => $entry['type'],
+                'unit' => $entry['unit'],
+                'scope' => ActivityCatalog::scopeOf($entry['type']),
+                'category' => ActivityCatalog::categoryOf($entry['type']),
+                'kg_co2e_per_unit' => $entry['value'],
+                'market_based_kg_co2e_per_unit' => $entry['market'],
+                'region' => $entry['region'],
+                'source' => $entry['source'],
+                'source_database' => $entry['database'],
+                'source_reference_url' => $entry['url'],
+                'source_year' => $entry['year'],
+                'is_example' => false,
+                'is_active' => true,
+                'notes' => OfficialFactorLibrary::note(),
             ]);
             $created++;
         }

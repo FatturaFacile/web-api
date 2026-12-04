@@ -21,6 +21,7 @@ use Modules\Procurement\Contracts\InventoryReceivingBridgeInterface;
 use Modules\Procurement\Contracts\ProcurementServiceInterface;
 use Modules\Procurement\Contracts\PurchaseBudgetCommitmentInterface;
 use Modules\Procurement\Contracts\SpendControlInterface;
+use Modules\Procurement\Contracts\SupplierEligibilityGuardInterface;
 use Modules\Procurement\DTOs\CreatePurchaseOrderDTO;
 use Modules\Procurement\DTOs\CreatePurchaseRequisitionDTO;
 use Modules\Procurement\DTOs\CreateSupplierDTO;
@@ -341,6 +342,7 @@ final class ProcurementService implements ProcurementServiceInterface
             $totals = $this->writeOrderLines($order, $supplier, $contract, $dto->lines);
 
             $this->spendControl()->check($order->refresh(), SpendControlInterface::StageCreate);
+            app(SupplierEligibilityGuardInterface::class)->check($order, SupplierEligibilityGuardInterface::StageCreate);
 
             $this->auditLedger->record(action: 'PURCHASE_ORDER_CREATED', model: $order, payloadBefore: null, payloadAfter: ['po_number' => $number, 'total' => $totals['gross']]);
 
@@ -557,7 +559,7 @@ final class ProcurementService implements ProcurementServiceInterface
                 $ordered = Decimal::sub((string) $orderLine->quantity_ordered, (string) $orderLine->quantity_cancelled, 4);
                 $newReceived = Decimal::add((string) $orderLine->quantity_received, $accepted, 4);
 
-                if (Decimal::cmp($newReceived, Decimal::plusPercent($ordered, $overTolerance, 4), 4) > 0) {
+                if (! $dto->overToleranceApproved && Decimal::cmp($newReceived, Decimal::plusPercent($ordered, $overTolerance, 4), 4) > 0) {
                     throw new ProcurementRuleViolation("Line {$orderLine->line_number}: the received quantity exceeds the ordered quantity beyond the {$overTolerance}% tolerance.", "lines.{$index}.quantity_accepted");
                 }
 
@@ -586,7 +588,7 @@ final class ProcurementService implements ProcurementServiceInterface
                 $orderLine->update([
                     'quantity_received' => $newReceived,
                     'quantity_base_received' => $this->pricing->toBase($newReceived, (string) $orderLine->uom_conversion_factor),
-                    'is_closed' => Decimal::cmp($newReceived, $closeAt, 4) >= 0,
+                    'is_closed' => ($line['close_line'] ?? false) === true || Decimal::cmp($newReceived, $closeAt, 4) >= 0,
                 ]);
 
                 $eventLines[] = [

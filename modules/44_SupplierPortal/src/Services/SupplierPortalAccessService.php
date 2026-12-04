@@ -56,13 +56,33 @@ final class SupplierPortalAccessService
     }
 
     /**
+     * Whether the string is the personal token of a supplier (invitation link or magic link session).
+     */
+    public function isPersonalToken(string $token): bool
+    {
+        return PortalAccessToken::withoutGlobalScopes()->where('token_hash', hash('sha256', trim($token)))->where('token_type', self::TokenType)->exists();
+    }
+
+    /**
      * Resolves a token into the supplier it was issued for; the tenant of the token becomes the active one.
      */
     public function supplierFor(string $token): Supplier
     {
+        return $this->resolve($token)['supplier'];
+    }
+
+    /**
+     * Resolves a token into the supplier and the access it belongs to (the access carries the audit identity).
+     *
+     * @return array{supplier: Supplier, access: PortalAccessToken}
+     */
+    public function resolve(string $token): array
+    {
         $access = $this->tokens->resolveToken($token, self::TokenType);
 
-        return Supplier::query()->where('tenant_id', $access->tenant_id)->where(static fn ($query) => $query->where('contact_id', $access->contact_id)->orWhere('id', $access->contact_id))->first()
+        $supplier = Supplier::query()->where('tenant_id', $access->tenant_id)->where(static fn ($query) => $query->where('contact_id', $access->contact_id)->orWhere('id', $access->contact_id))->first()
             ?? abort(404, 'Invalid or expired portal link.');
+
+        return ['supplier' => $supplier, 'access' => $access];
     }
 }
