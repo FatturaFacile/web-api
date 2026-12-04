@@ -130,6 +130,7 @@
             "Modules\\PlatformScalability\\": "modules/110_PlatformScalability/src/",
             "Modules\\OmnichannelMessaging\\": "modules/111_OmnichannelMessaging/src/",
             "Modules\\RmaEngine\\": "modules/112_RmaEngine/src/",
+            "Modules\\DockScheduling\\": "modules/113_DockScheduling/src/",
             "Modules\\CollaborationWorkspace\\": "modules/112_CollaborationWorkspace/src/",
             "Modules\\SandboxProvisioning\\": "modules/112_SandboxProvisioning/src/",
             "Modules\\TimeTravel\\": "modules/89_TimeTravel/src/",
