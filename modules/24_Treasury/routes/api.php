@@ -22,6 +22,7 @@ use Modules\Treasury\Http\Controllers\PaymentProposalController;
 use Modules\Treasury\Http\Controllers\ReceivableCollectionController;
 use Modules\Treasury\Http\Controllers\RibaController;
 use Modules\Treasury\Http\Controllers\RibaPortfolioController;
+use Modules\Treasury\Http\Controllers\ScadenzarioController;
 use Modules\Treasury\Http\Controllers\SmartReconciliationController;
 use Modules\Treasury\Http\Controllers\StatementImportController;
 use Modules\Treasury\Http\Controllers\TreasuryBalanceController;
@@ -118,6 +119,8 @@ Route::prefix('api/v1/treasury')
         Route::get('payment-flows', [PaymentFlowController::class, 'index'])->name('treasury.payment-flows.index');
         Route::post('payment-flows/preview', [PaymentFlowController::class, 'preview'])->name('treasury.payment-flows.preview');
         Route::post('payment-flows/batches', [PaymentFlowController::class, 'storeBatch'])->name('treasury.payment-flows.batches');
+
+        Route::get('scadenzario', [ScadenzarioController::class, 'index'])->name('treasury.scadenzario');
 
         // Modello F24 telematico
         Route::get('f24/deadlines', [F24CalendarController::class, 'deadlines'])->name('treasury.f24.deadlines');
