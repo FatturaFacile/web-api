@@ -57,6 +57,7 @@ use Modules\Projects\Events\ProjectResumedEvent;
 use Modules\Projects\Events\ProjectRetainerLowBalanceEvent;
 use Modules\Projects\Events\ProjectRetentionReleasedEvent;
 use Modules\Projects\Events\ProjectRevenueReadyEvent;
+use Modules\Projects\Events\ProjectOnerousProvisionReadyEvent;
 use Modules\Projects\Events\ProjectRevenueRecognitionReadyEvent;
 use Modules\Projects\Events\ProjectRevenueRecognizedEvent;
 use Modules\Projects\Events\ProjectRiskDetectedEvent;
@@ -177,6 +178,7 @@ final class ProjectsServiceProvider extends ServiceProvider
             ProjectRiskDetectedEvent::class,
             ProjectForecastUpdatedEvent::class,
             ProjectRevenueRecognitionReadyEvent::class,
+            ProjectOnerousProvisionReadyEvent::class,
             ProjectExpensePostingReadyEvent::class,
             ProjectLabourCostReadyEvent::class,
             ProjectMaterialCostReadyEvent::class,

@@ -87,6 +87,7 @@ use Modules\Projects\Events\ProjectExpensePostingReadyEvent;
 use Modules\Projects\Events\ProjectLabourCostReadyEvent;
 use Modules\Projects\Events\ProjectMaterialCostReadyEvent;
 use Modules\Projects\Events\ProjectRevenueReadyEvent;
+use Modules\Projects\Events\ProjectOnerousProvisionReadyEvent;
 use Modules\Projects\Events\ProjectRevenueRecognitionReadyEvent;
 use Modules\Projects\Events\ProjectWipReadyEvent;
 use Modules\Treasury\Events\CollectionReceivedEvent;
@@ -186,6 +187,7 @@ final class GeneralLedgerServiceProvider extends ServiceProvider
         Event::listen(ProjectAccrualReadyEvent::class, [ProjectsAccountingListener::class, 'handleAccrualReady']);
         Event::listen(ProjectClosureReadyEvent::class, [ProjectsAccountingListener::class, 'handleClosureReady']);
         Event::listen(ProjectRevenueRecognitionReadyEvent::class, [ProjectsAccountingListener::class, 'handleRevenueRecognitionReady']);
+        Event::listen(ProjectOnerousProvisionReadyEvent::class, [ProjectsAccountingListener::class, 'handleOnerousProvisionReady']);
         Event::listen(ProjectExpensePostingReadyEvent::class, [ProjectsAccountingListener::class, 'handleExpensePostingReady']);
         Event::listen(ProjectLabourCostReadyEvent::class, [ProjectsAccountingListener::class, 'handleLabourCostReady']);
         Event::listen(ProjectMaterialCostReadyEvent::class, [ProjectsAccountingListener::class, 'handleMaterialCostReady']);

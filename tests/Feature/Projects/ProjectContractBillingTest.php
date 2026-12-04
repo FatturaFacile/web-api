@@ -499,3 +499,22 @@ test('Switzerland: the retention withheld on a SAL invoice is what the QR-bill l
     expect(billingNum($retention->withheldOn($partial['sales_invoice_id'])))->toBe(5000.0)
         ->and(billingNum($retention->withheldOn((string) Str::uuid())))->toBe(0.0);
 });
+
+test('the expected loss of an onerous contract is provisioned in the ledger and the change of the next run is posted once', function (): void {
+    $project = projectsProject($this, ['revenue_recognition_method' => 'percentage_of_completion', 'contract_value' => '100000.00']);
+    ProjectBudget::factory()->create(['tenant_id' => $this->tenant->id, 'project_id' => $project->id, 'status' => 'approved', 'total_cost_budget' => '150000.00', 'total_revenue_budget' => '100000.00']);
+    projectsActAs($this, $this->manager);
+    $this->postJson("/api/v1/projects/{$project->id}/costs", ['cost_category' => 'material', 'cost_source_type' => 'manual_document', 'cost_source_id' => (string) Str::uuid(), 'quantity' => 1, 'unit_cost' => 30000, 'incurred_date' => now()->toDateString()])->assertCreated();
+
+    $first = $this->postJson("/api/v1/projects/{$project->id}/wip-valuations", ['period_end_date' => now()->toDateString()])->assertOk()->json('data.runs.0');
+    $provision = billingNum($first['expected_loss_provision']);
+    expect($provision)->toBeGreaterThan(0.0);
+
+    $entry = JournalEntry::withoutGlobalScopes()->where('source_document_type', 'onerous_contract_provision')->where('source_document_id', $first['id'])->firstOrFail();
+    expect(billingNum($entry->lines()->withoutGlobalScopes()->sum('debit_amount')))->toBe($provision)
+        ->and(billingNum($entry->lines()->withoutGlobalScopes()->sum('credit_amount')))->toBe($provision);
+
+    // A replay posts nothing again.
+    $this->postJson("/api/v1/projects/{$project->id}/wip-valuations", ['period_end_date' => now()->toDateString()])->assertOk();
+    expect(JournalEntry::withoutGlobalScopes()->where('source_document_type', 'onerous_contract_provision')->count())->toBe(1);
+});

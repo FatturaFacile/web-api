@@ -18,6 +18,7 @@ use Modules\Projects\Events\ProjectCostReadyEvent;
 use Modules\Projects\Events\ProjectExpensePostingReadyEvent;
 use Modules\Projects\Events\ProjectLabourCostReadyEvent;
 use Modules\Projects\Events\ProjectMaterialCostReadyEvent;
+use Modules\Projects\Events\ProjectOnerousProvisionReadyEvent;
 use Modules\Projects\Events\ProjectRevenueReadyEvent;
 use Modules\Projects\Events\ProjectRevenueRecognitionReadyEvent;
 use Modules\Projects\Events\ProjectWipReadyEvent;
@@ -266,6 +267,42 @@ final class ProjectsAccountingListener
         ]);
     }
 
+    /**
+     * Provision of the expected loss of an onerous contract: accrual (debit expense, credit fund) or release (the reverse) for the change against the previous
+     * valuation run, once per run.
+     */
+    public function handleOnerousProvisionReady(ProjectOnerousProvisionReadyEvent $event): void
+    {
+        $amount = $this->decimal($event->provisionDelta);
+
+        if (Decimal::isZero($amount) || $this->alreadyPosted($event->tenantId, 'onerous_contract_provision', $event->valuationRunId)) {
+            return;
+        }
+
+        $postingDate = $this->periods->dateOfEvent($event);
+        $period = $this->periods->forDate($event->tenantId, $postingDate);
+        $expense = $this->resolveAccount($event->tenantId, $event->expenseAccountCode, 'Accantonamento per contratti onerosi (Onerous Contract Provision Expense)', 'expense', 'debit');
+        $fund = $this->resolveAccount($event->tenantId, $event->fundAccountCode, 'Fondo contratti onerosi (Onerous Contracts Provision)', 'liability', 'credit');
+        $value = Decimal::abs($amount);
+        $accrual = Decimal::isPositive($amount);
+
+        $this->postingService->createAndPost([
+            'tenant_id' => $event->tenantId,
+            'company_id' => $event->companyId,
+            'fiscal_period_id' => $period->id,
+            'posting_date' => $postingDate,
+            'document_date' => $postingDate,
+            'entry_number' => 'PRJ-ONER-'.strtoupper(Str::random(6)),
+            'source_document_type' => 'onerous_contract_provision',
+            'source_document_id' => $event->valuationRunId,
+            'journal_type' => 'adjusting',
+            'description' => $accrual ? 'Provision for the expected loss of an onerous project contract' : 'Release of the provision for an onerous project contract',
+            'lines' => [
+                ['account_id' => $expense->id, 'project_id' => $event->projectId, 'debit_amount' => $accrual ? $value : '0', 'credit_amount' => $accrual ? '0' : $value, 'description' => 'Onerous contract provision'],
+                ['account_id' => $fund->id, 'project_id' => $event->projectId, 'debit_amount' => $accrual ? '0' : $value, 'credit_amount' => $accrual ? $value : '0', 'description' => 'Onerous contracts fund'],
+            ],
+        ]);
+    }
     /**
      * Cost by nature of an approved out-of-pocket project expense against the reimbursement payable, once per expense.
      */
