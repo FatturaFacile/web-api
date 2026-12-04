@@ -19,12 +19,47 @@ final class RtiUiTranslations
     {
         return array_merge(
             self::navigation(),
+            self::depositsAndEpal(),
             self::screens(),
             self::columns(),
             self::forms(),
             self::actions(),
             self::values(),
         );
+    }
+
+    /**
+     * Deposits view, EPAL pallet categories and the deposit field of the container type (Mod 234 gap-fill).
+     *
+     * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
+     */
+    private static function depositsAndEpal(): array
+    {
+        return [
+            'NAV.RTI_DEPOSITS' => ['Cauzioni', 'Deposits', 'Pfand', 'Consignes'],
+            'PAGE_TITLE.RTI_DEPOSITS' => ['Cauzioni dei contenitori', 'Container deposits', 'Behälterpfand', 'Consignes des contenants'],
+            'RTI.UI.deposits_hint' => ['Cauzioni addebitate alla spedizione, rimborsate al rientro o trattenute in caso di smarrimento, con il regime IVA dell’azienda (art. 15 DPR 633/72 natura N1 in Italia, art. 18 LIVA in Svizzera).', 'Deposits charged at the shipment, refunded at the return or kept when the containers are lost, with the VAT regime of the company (art. 15 DPR 633/72 nature N1 in Italy, art. 18 LIVA in Switzerland).', 'Bei Versand berechnetes, bei Rückgabe erstattetes oder bei Verlust einbehaltenes Pfand, mit dem MwSt-Regime des Unternehmens (Art. 15 DPR 633/72 Natur N1 in Italien, Art. 18 MWSTG in der Schweiz).', 'Consignes facturées à l’expédition, remboursées au retour ou conservées en cas de perte, avec le régime de TVA de l’entreprise (art. 15 DPR 633/72 nature N1 en Italie, art. 18 LTVA en Suisse).'],
+            'RTI.UI.deposit_balances' => ['Cauzioni in essere per cliente', 'Deposits held per customer', 'Gehaltenes Pfand pro Kunde', 'Consignes détenues par client'],
+            'RTI.UI.deposit_ledger' => ['Registro delle cauzioni', 'Deposit ledger', 'Pfandjournal', 'Registre des consignes'],
+            'RTI.UI.deposit_charged' => ['Addebitata', 'Charged', 'Berechnet', 'Facturée'],
+            'RTI.UI.deposit_refunded' => ['Rimborsata', 'Refunded', 'Erstattet', 'Remboursée'],
+            'RTI.UI.deposit_forfeited' => ['Trattenuta', 'Forfeited', 'Einbehalten', 'Conservée'],
+            'RTI.UI.deposit_held' => ['In essere', 'Held', 'Gehalten', 'Détenue'],
+            'RTI.UI.deposit_entry_type' => ['Tipo di movimento', 'Entry type', 'Buchungsart', 'Type d’écriture'],
+            'RTI.UI.deposit_entry_number' => ['Numero', 'Number', 'Nummer', 'Numéro'],
+            'RTI.UI.deposit_date' => ['Data', 'Date', 'Datum', 'Date'],
+            'RTI.UI.deposit_amount' => ['Importo', 'Amount', 'Betrag', 'Montant'],
+            'RTI.UI.deposit_vat' => ['IVA / natura', 'VAT / nature', 'MwSt / Natur', 'TVA / nature'],
+            'RTI.UI.col_deposit_amount' => ['Cauzione per pezzo', 'Deposit per piece', 'Pfand pro Stück', 'Consigne par pièce'],
+            'RTI.V.DEPOSIT_ENTRY.charge' => ['Addebito', 'Charge', 'Berechnung', 'Facturation'],
+            'RTI.V.DEPOSIT_ENTRY.refund' => ['Rimborso', 'Refund', 'Erstattung', 'Remboursement'],
+            'RTI.V.DEPOSIT_ENTRY.forfeit' => ['Trattenuta', 'Forfeit', 'Einbehalt', 'Conservation'],
+            'RTI.V.CATEGORY.epal_eur1' => ['Pallet EPAL EUR 1', 'EPAL EUR 1 pallet', 'EPAL-Palette EUR 1', 'Palette EPAL EUR 1'],
+            'RTI.V.CATEGORY.epal_eur2' => ['Pallet EPAL EUR 2', 'EPAL EUR 2 pallet', 'EPAL-Palette EUR 2', 'Palette EPAL EUR 2'],
+            'RTI.V.CATEGORY.epal_eur3' => ['Pallet EPAL EUR 3', 'EPAL EUR 3 pallet', 'EPAL-Palette EUR 3', 'Palette EPAL EUR 3'],
+            'RTI.V.CATEGORY.epal_eur6' => ['Pallet EPAL EUR 6', 'EPAL EUR 6 pallet', 'EPAL-Palette EUR 6', 'Palette EPAL EUR 6'],
+            'RTI.V.CATEGORY.stillage' => ['Cavalletto in acciaio', 'Steel stillage', 'Stahlgestell', 'Support en acier'],
+        ];
     }
 
     /**

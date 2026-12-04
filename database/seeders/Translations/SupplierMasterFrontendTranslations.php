@@ -121,6 +121,7 @@ final class SupplierMasterFrontendTranslations
             'supplier_master.settings.modeCreate' => ['Modalità alla creazione', 'Mode at creation', 'Modus bei der Erstellung', 'Mode à la création'],
             'supplier_master.settings.modeApprove' => ['Modalità all\'approvazione', 'Mode at approval', 'Modus bei der Genehmigung', "Mode à l'approbation"],
             'supplier_master.settings.modeIssue' => ['Modalità all\'emissione', 'Mode at issue', 'Modus bei der Ausgabe', "Mode à l'émission"],
+            'supplier_master.settings.modePayment' => ['Modalità al pagamento (certificati)', 'Mode at payment (certificates)', 'Modus bei der Zahlung (Zertifikate)', 'Mode au paiement (certificats)'],
             'supplier_master.settings.blockOnCertifications' => ['Blocca per certificati mancanti o scaduti', 'Block on missing or expired certificates', 'Sperren bei fehlenden oder abgelaufenen Zertifikaten', 'Bloquer en cas de certificats manquants ou expirés'],
             'supplier_master.settings.blockOnRating' => ['Blocca per rating sotto il minimo', 'Block on rating below the minimum', 'Sperren bei Rating unter dem Minimum', 'Bloquer en cas de notation sous le minimum'],
             'supplier_master.settings.blockOnStatus' => ['Blocca fornitori sospesi o in blacklist', 'Block suspended or blacklisted suppliers', 'Gesperrte oder auf der Blacklist stehende Lieferanten sperren', 'Bloquer les fournisseurs suspendus ou sur liste noire'],
@@ -425,6 +426,7 @@ final class SupplierMasterFrontendTranslations
             'supplier_master.stage.create' => ['Creazione', 'Create', 'Erstellung', 'Création'],
             'supplier_master.stage.approve' => ['Approvazione', 'Approve', 'Genehmigung', 'Approbation'],
             'supplier_master.stage.issue' => ['Emissione', 'Issue', 'Ausgabe', 'Émission'],
+            'supplier_master.stage.payment' => ['Pagamento', 'Payment', 'Zahlung', 'Paiement'],
 
             'supplier_master.avs.registered' => ['Registrato', 'Registered', 'Registriert', 'Enregistré'],
             'supplier_master.avs.not_registered' => ['Non registrato', 'Not registered', 'Nicht registriert', 'Non enregistré'],
@@ -456,6 +458,7 @@ final class SupplierMasterFrontendTranslations
             'supplier_master.docType.duvri' => ['DUVRI - Rischi da interferenze', 'DUVRI - Interference risk assessment', 'DUVRI - Bewertung der Schnittstellenrisiken', 'DUVRI - Évaluation des risques d\'interférence'],
             'supplier_master.docType.suva_attestation' => ['Attestato SUVA', 'SUVA attestation', 'SUVA-Bescheinigung', 'Attestation SUVA'],
             'supplier_master.docType.avs_attestation' => ['Attestato AVS/AHV', 'AVS/AHV attestation', 'AHV-Bescheinigung', 'Attestation AVS'],
+            'supplier_master.docType.betreibungsauszug' => ['Estratto esecuzioni (Betreibungsauszug)', 'Debt enforcement extract (Betreibungsauszug)', 'Betreibungsregisterauszug', 'Extrait du registre des poursuites'],
             'supplier_master.docType.commercial_register_extract' => ['Estratto del registro di commercio', 'Commercial register extract', 'Handelsregisterauszug', 'Extrait du registre du commerce'],
             'supplier_master.docType.iso_9001' => ['ISO 9001 - Qualità', 'ISO 9001 - Quality', 'ISO 9001 - Qualität', 'ISO 9001 - Qualité'],
             'supplier_master.docType.iso_14001' => ['ISO 14001 - Ambiente', 'ISO 14001 - Environment', 'ISO 14001 - Umwelt', 'ISO 14001 - Environnement'],

@@ -6,6 +6,7 @@ namespace App\Application\Procurement\Rfq\Handlers;
 
 use App\Application\Procurement\Rfq\Commands\CreateRfqCommand;
 use App\Application\Procurement\Rfq\Commands\CreateRfqFromRequisitionsCommand;
+use App\Domain\Procurement\PurchaseRequisition\Services\MatchingLineConsolidator;
 use App\Domain\Procurement\Rfq\Contracts\RequisitionSourcingAdapterInterface;
 use App\Domain\Procurement\Rfq\Models\RequestForQuotation;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,7 @@ final readonly class CreateRfqFromRequisitionsHandler
     public function __construct(
         private RequisitionSourcingAdapterInterface $requisitions,
         private CreateRfqHandler $createHandler,
+        private MatchingLineConsolidator $consolidator,
     ) {}
 
     public function handle(CreateRfqFromRequisitionsCommand $command): RequestForQuotation
@@ -32,7 +34,7 @@ final readonly class CreateRfqFromRequisitionsHandler
             );
 
             if ($prLines === []) {
-                throw new ProcurementRuleViolation('Selected requisitions have no open unquoted lines remaining.', 'purchase_requisition_ids');
+                throw new ProcurementRuleViolation(__('rfq.errors.no_open_requisition_lines'), 'purchase_requisition_ids');
             }
 
             $currency = $command->currencyCode !== null && trim($command->currencyCode) !== ''
@@ -47,59 +49,37 @@ final readonly class CreateRfqFromRequisitionsHandler
             $extraConsolidatedLocks = [];
 
             if ($command->consolidateMatchingItems) {
-                /** @var array<string, array{source_requisition_line_id: string, extra_lines: array<string, string>, internal_sku: ?string, description: string, quantity: string, uom: string, target_unit_price: ?string, requested_delivery_date: ?string, specs: list<string>}> $grouped */
-                $grouped = [];
+                $groups = $this->consolidator->group(array_map(static fn (array $prLine): array => [
+                    'sku' => $prLine['internal_sku'],
+                    'description' => $prLine['description'],
+                    'uom' => $prLine['uom'],
+                    'quantity' => $prLine['remaining_quantity'],
+                    'date' => $prLine['required_by_date'],
+                    'reference' => "PR {$prLine['requisition_number']}",
+                ], $prLines));
 
-                foreach ($prLines as $prLine) {
-                    $key = strtolower(trim((string) ($prLine['internal_sku'] ?? ''))).'|'.strtolower(trim($prLine['description'])).'|'.strtoupper(trim($prLine['uom']));
-                    $qty = $prLine['remaining_quantity'];
-                    $target = Decimal::cmp($prLine['estimated_unit_price'], '0', 4) > 0 ? $prLine['estimated_unit_price'] : null;
+                foreach ($groups as $group) {
+                    $primary = $prLines[$group['members'][0]];
+                    $isConsolidated = count($group['members']) > 1;
+                    $references = array_values(array_unique($group['references']));
 
-                    if (! isset($grouped[$key])) {
-                        $grouped[$key] = [
-                            'source_requisition_line_id' => $prLine['id'],
-                            'extra_lines' => [],
-                            'internal_sku' => $prLine['internal_sku'],
-                            'description' => $prLine['description'],
-                            'quantity' => $qty,
-                            'uom' => $prLine['uom'],
-                            'target_unit_price' => $target,
-                            'requested_delivery_date' => $prLine['required_by_date'],
-                            'specs' => ["PR {$prLine['requisition_number']}"],
-                        ];
-                    } else {
-                        $grouped[$key]['quantity'] = Decimal::add($grouped[$key]['quantity'], $qty, 4);
-                        $grouped[$key]['extra_lines'][$prLine['id']] = $qty;
-                        $grouped[$key]['specs'][] = "PR {$prLine['requisition_number']}";
-                        if ($prLine['required_by_date'] !== null && ($grouped[$key]['requested_delivery_date'] === null || $prLine['required_by_date'] < $grouped[$key]['requested_delivery_date'])) {
-                            $grouped[$key]['requested_delivery_date'] = $prLine['required_by_date'];
+                    if ($isConsolidated) {
+                        foreach ($group['members'] as $memberIndex) {
+                            $extraConsolidatedLocks[$prLines[$memberIndex]['id']] = $prLines[$memberIndex]['remaining_quantity'];
                         }
-                    }
-                }
-
-                foreach ($grouped as $item) {
-                    foreach ($item['extra_lines'] as $extraLineId => $extraQty) {
-                        $extraConsolidatedLocks[$extraLineId] = $extraQty;
                     }
 
                     $rfqLines[] = [
-                        'source_requisition_line_id' => $item['extra_lines'] === [] ? $item['source_requisition_line_id'] : null,
-                        'internal_sku' => $item['internal_sku'],
-                        'custom_item_code' => $item['internal_sku'],
-                        'description' => $item['description'],
-                        'technical_specifications' => count($item['specs']) > 1 ? 'Consolidated from: '.implode(', ', array_unique($item['specs'])) : null,
-                        'quantity' => $item['quantity'],
-                        'uom' => $item['uom'],
-                        'target_unit_price' => $item['target_unit_price'],
-                        'requested_delivery_date' => $item['requested_delivery_date'],
+                        'source_requisition_line_id' => $isConsolidated ? null : $primary['id'],
+                        'internal_sku' => $primary['internal_sku'],
+                        'custom_item_code' => $primary['internal_sku'],
+                        'description' => $primary['description'],
+                        'technical_specifications' => $isConsolidated ? 'Consolidated from: '.implode(', ', $references) : null,
+                        'quantity' => $group['quantity'],
+                        'uom' => $primary['uom'],
+                        'target_unit_price' => Decimal::cmp($primary['estimated_unit_price'], '0', 4) > 0 ? $primary['estimated_unit_price'] : null,
+                        'requested_delivery_date' => $group['earliest_date'],
                     ];
-
-                    if ($item['extra_lines'] !== []) {
-                        // Lock primary line too when consolidated
-                        $primaryId = $item['source_requisition_line_id'];
-                        $primaryQty = collect($prLines)->firstWhere('id', $primaryId)['remaining_quantity'] ?? '0.0000';
-                        $extraConsolidatedLocks[$primaryId] = $primaryQty;
-                    }
                 }
             } else {
                 foreach ($prLines as $prLine) {

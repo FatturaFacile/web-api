@@ -32,6 +32,7 @@ final class RatingSettingsResource extends JsonResource
             'block_mode_create' => $settings->block_mode_create,
             'block_mode_approve' => $settings->block_mode_approve,
             'block_mode_issue' => $settings->block_mode_issue,
+            'block_mode_payment' => $settings->block_mode_payment,
             'block_on_certifications' => $settings->block_on_certifications,
             'block_on_rating' => $settings->block_on_rating,
             'block_on_status' => $settings->block_on_status,

@@ -11,11 +11,14 @@ use Modules\Transportation\Models\TmsFreightInvoice;
 use Modules\Transportation\Models\TmsFreightInvoiceLine;
 use Modules\Transportation\Models\TmsQuote;
 use Modules\Transportation\Models\TmsTariffBand;
+use Modules\Transportation\Models\TmsTariffSurcharge;
 use Modules\Transportation\Models\TmsTariffTable;
 use Modules\Transportation\Models\TmsTrackingEvent;
 use Modules\Transportation\Models\TmsTransportOrder;
 use Modules\Transportation\Models\TmsTrip;
 use Modules\Transportation\Models\TmsTripStop;
+use Modules\Transportation\Models\TmsZone;
+use Modules\Transportation\Models\TmsZonePrefix;
 use Modules\Transportation\Policies\TransportationPolicy;
 
 /**
@@ -43,6 +46,9 @@ final class TransportationServiceProvider extends ServiceProvider
             TmsTrackingEvent::class,
             TmsFreightInvoice::class,
             TmsFreightInvoiceLine::class,
+            TmsTariffSurcharge::class,
+            TmsZone::class,
+            TmsZonePrefix::class,
         ] as $model) {
             Gate::policy($model, TransportationPolicy::class);
         }

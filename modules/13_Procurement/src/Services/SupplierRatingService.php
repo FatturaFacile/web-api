@@ -33,10 +33,10 @@ final readonly class SupplierRatingService
     /** @var list<string> */
     public const array SortFields = ['score', 'name', 'on_time_delivery_rate', 'quality_acceptance_rate', 'price_competitiveness_score', 'invoice_accuracy_rate', 'rfq_responsiveness_rate'];
 
-    public function __construct(private SupplierPerformanceService $performance) {}
+    public function __construct(private SupplierPerformanceService $performance, private SupplierNcrPenaltyService $ncr) {}
 
     /**
-     * @return array{supplier_id: string, supplier_name: string, qualification_status: string, period: array{from: string, to: string}, components: array<string, ?string>, weights: array<string, int>, score: ?string, tier: ?string, sample: array{receipt_lines: int, order_lines: int, matched_invoices: int, blocked_invoices: int, rfq_invitations: int, rfq_responses: int}}
+     * @return array{supplier_id: string, supplier_name: string, qualification_status: string, period: array{from: string, to: string}, components: array<string, ?string>, weights: array<string, int>, score: ?string, tier: ?string, sample: array{receipt_lines: int, ncr_count: int, ncr_penalty: float, order_lines: int, matched_invoices: int, blocked_invoices: int, rfq_invitations: int, rfq_responses: int}}
      */
     public function rate(Supplier $supplier, string $from, string $to): array
     {
@@ -44,9 +44,17 @@ final readonly class SupplierRatingService
         $invoices = $this->invoiceAccuracy((string) $supplier->tenant_id, (string) $supplier->id, $from, $to);
         $rfq = $this->rfqResponsiveness((string) $supplier->tenant_id, (string) $supplier->id, $from, $to);
 
+        // Non-Conformity Reports of the supplier (Mod 047) take weighted points off the quality component.
+        $ncr = $this->ncr->penalty((string) $supplier->tenant_id, (string) $supplier->id, $from, $to);
+        $quality = $metrics['quality_acceptance_rate'];
+
+        if ($ncr['count'] > 0) {
+            $quality = Decimal::max('0', Decimal::sub($quality ?? '100', Decimal::of((string) $ncr['penalty'], 2), 2), 2);
+        }
+
         $components = [
             'on_time_delivery_rate' => $metrics['on_time_delivery_rate'],
-            'quality_acceptance_rate' => $metrics['quality_acceptance_rate'],
+            'quality_acceptance_rate' => $quality,
             'price_competitiveness_score' => $metrics['price_competitiveness_score'],
             'invoice_accuracy_rate' => $invoices['rate'],
             'rfq_responsiveness_rate' => $rfq['rate'],
@@ -65,6 +73,8 @@ final readonly class SupplierRatingService
             'tier' => $score === null ? null : self::tier($score),
             'sample' => [
                 'receipt_lines' => $metrics['receipt_lines'],
+                'ncr_count' => $ncr['count'],
+                'ncr_penalty' => $ncr['penalty'],
                 'order_lines' => $metrics['order_lines'],
                 'matched_invoices' => $invoices['total'],
                 'blocked_invoices' => $invoices['blocked'],

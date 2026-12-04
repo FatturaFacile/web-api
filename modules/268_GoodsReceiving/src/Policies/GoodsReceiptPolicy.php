@@ -81,6 +81,11 @@ final class GoodsReceiptPolicy
         return $this->view($user, $receipt) && $receipt->status === ReceiptStatus::InQualityInspection;
     }
 
+    public function raiseNcr(User $user, GoodsReceipt $receipt): bool
+    {
+        return $this->view($user, $receipt) && in_array($receipt->status, [ReceiptStatus::InQualityInspection, ReceiptStatus::Posted], true);
+    }
+
     public function downloadVoucher(User $user, GoodsReceipt $receipt): bool
     {
         return $this->view($user, $receipt) && in_array($receipt->status, [ReceiptStatus::Posted, ReceiptStatus::InQualityInspection], true);

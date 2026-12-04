@@ -40,6 +40,7 @@ Route::prefix('api/v1/goods-receipts')
         Route::post('{id}/reject-tolerance', [GoodsReceiptController::class, 'rejectTolerance'])->whereUuid('id')->name('goods-receiving.reject-tolerance');
         Route::post('{id}/cancel', [GoodsReceiptController::class, 'cancel'])->whereUuid('id')->name('goods-receiving.cancel');
         Route::post('{id}/lines/{lineId}/quality-resolution', [GoodsReceiptController::class, 'resolveQuality'])->whereUuid(['id', 'lineId'])->name('goods-receiving.quality-resolution');
+        Route::post('{id}/lines/{lineId}/ncr', [GoodsReceiptController::class, 'raiseNcr'])->whereUuid(['id', 'lineId'])->name('goods-receiving.raise-ncr');
         Route::get('{id}/voucher', [GoodsReceiptController::class, 'voucher'])->whereUuid('id')->name('goods-receiving.voucher');
         Route::get('{id}/voucher-pdf', [GoodsReceiptController::class, 'voucherPdf'])->whereUuid('id')->name('goods-receiving.voucher-pdf');
     });

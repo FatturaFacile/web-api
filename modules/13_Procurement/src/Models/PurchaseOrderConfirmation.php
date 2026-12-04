@@ -8,6 +8,7 @@ use Enterprise\Foundation\Models\BaseEnterpriseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Modules\Procurement\Enums\ConfirmationReviewStatus;
 
 /**
  * A supplier order confirmation recorded against a purchase order, with the totals of its variances.
@@ -23,6 +24,14 @@ use Illuminate\Support\Carbon;
  * @property string $price_variance_total
  * @property string $quantity_variance_total
  * @property string|null $notes
+ * @property ConfirmationReviewStatus $review_status
+ * @property Carbon|null $promised_delivery_date
+ * @property bool $price_applied
+ * @property Carbon|null $applied_at
+ * @property string|null $reviewed_by
+ * @property Carbon|null $reviewed_at
+ * @property string|null $review_notes
+ * @property string|null $rejection_reason
  */
 final class PurchaseOrderConfirmation extends BaseEnterpriseModel
 {
@@ -39,6 +48,11 @@ final class PurchaseOrderConfirmation extends BaseEnterpriseModel
             'requires_review' => 'boolean',
             'price_variance_total' => 'decimal:2',
             'quantity_variance_total' => 'decimal:4',
+            'review_status' => ConfirmationReviewStatus::class,
+            'promised_delivery_date' => 'date',
+            'price_applied' => 'boolean',
+            'applied_at' => 'datetime',
+            'reviewed_at' => 'datetime',
         ];
     }
 

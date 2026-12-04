@@ -36,6 +36,7 @@ final class UpdateRatingSettingsRequest extends FormRequest
             'block_mode_create' => ['required', $mode],
             'block_mode_approve' => ['required', $mode],
             'block_mode_issue' => ['required', $mode],
+            'block_mode_payment' => ['sometimes', $mode],
             'block_on_certifications' => ['required', 'boolean'],
             'block_on_rating' => ['required', 'boolean'],
             'block_on_status' => ['required', 'boolean'],

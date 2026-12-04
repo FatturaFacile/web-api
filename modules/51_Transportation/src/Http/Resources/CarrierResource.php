@@ -29,6 +29,9 @@ final class CarrierResource extends JsonResource
             'currency' => $this->currency,
             'is_active' => $this->is_active,
             'notes' => $this->notes,
+            'volumetric_kg_per_cbm' => $this->volumetric_kg_per_cbm,
+            'ldm_weight_kg' => $this->ldm_weight_kg,
+            'weight_tolerance_percent' => $this->weight_tolerance_percent,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

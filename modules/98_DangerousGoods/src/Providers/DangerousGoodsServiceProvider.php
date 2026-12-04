@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\DangerousGoods\Providers;
 
+use App\Contracts\AdrLoadAssessor;
 use App\Contracts\DeliveryNoteAnnexProvider;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Modules\DangerousGoods\Application\Services\AdrDictionary;
+use Modules\DangerousGoods\Application\Services\AdrLoadAssessmentAdapter;
 use Modules\DangerousGoods\Application\Services\DeliveryNoteAdrAnnex;
 use Modules\DangerousGoods\Domain\Services\Adr1000PointsCalculator;
 use Modules\DangerousGoods\Domain\Services\TunnelCodeResolver;
@@ -41,6 +43,7 @@ final class DangerousGoodsServiceProvider extends ServiceProvider
         $this->app->singleton(TunnelCodeResolver::class, static fn (): TunnelCodeResolver => new TunnelCodeResolver((array) config('dangerous_goods.tunnel_hierarchy')));
         $this->app->singleton(Adr1000PointsCalculator::class, static fn (): Adr1000PointsCalculator => Adr1000PointsCalculator::fromConfig((array) config('dangerous_goods')));
         $this->app->bind(DeliveryNoteAnnexProvider::class, DeliveryNoteAdrAnnex::class);
+        $this->app->bind(AdrLoadAssessor::class, AdrLoadAssessmentAdapter::class);
     }
 
     public function boot(): void

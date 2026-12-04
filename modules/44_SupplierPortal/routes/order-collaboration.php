@@ -31,6 +31,8 @@ Route::prefix('api/v1/supplier-portal')
 
         Route::get('/asns', [AsnController::class, 'index'])->name('asns.index');
         Route::get('/asns/{id}', [AsnController::class, 'show'])->name('asns.show');
+        Route::get('/asns/{id}/packing-list', [AsnController::class, 'packingList'])->name('asns.packing-list');
+        Route::get('/asns/{id}/sscc-labels', [AsnController::class, 'ssccLabels'])->name('asns.sscc-labels');
 
         Route::get('/purchase-orders/{id}/attachments', [OrderAttachmentController::class, 'index'])->name('order-attachments.index');
         Route::post('/purchase-orders/{id}/attachments', [OrderAttachmentController::class, 'store'])->name('order-attachments.store');
@@ -76,6 +78,8 @@ Route::prefix('api/v1/supplier-self-service')
         Route::get('/asns', [PortalAsnController::class, 'index'])->name('asns.index');
         Route::post('/asns', [PortalAsnController::class, 'store'])->name('asns.store');
         Route::get('/asns/{id}', [PortalAsnController::class, 'show'])->name('asns.show');
+        Route::get('/asns/{id}/packing-list', [PortalAsnController::class, 'packingList'])->name('asns.packing-list');
+        Route::get('/asns/{id}/sscc-labels', [PortalAsnController::class, 'ssccLabels'])->name('asns.sscc-labels');
         Route::put('/asns/{id}', [PortalAsnController::class, 'update'])->name('asns.update');
         Route::post('/asns/{id}/submit', [PortalAsnController::class, 'submit'])->name('asns.submit');
         Route::post('/asns/{id}/cancel', [PortalAsnController::class, 'cancel'])->name('asns.cancel');

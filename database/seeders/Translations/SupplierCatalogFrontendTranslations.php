@@ -23,6 +23,7 @@ final class SupplierCatalogFrontendTranslations
     {
         return array_merge(
             self::navigation(),
+            self::originAndEtim(),
             self::values(),
             self::general(),
             self::catalog(),
@@ -57,6 +58,87 @@ final class SupplierCatalogFrontendTranslations
         }
 
         return $resolved;
+    }
+
+    /**
+     * ETIM class mapping, preferential origin, proofs of origin and the landed cost comparison (Mod 205 gap-fill).
+     *
+     * @return array<string, array{0: string, 1: string, 2: string, 3: string}>
+     */
+    private static function originAndEtim(): array
+    {
+        return [
+            'NAV.SUPCAT_ETIM_MAPPINGS' => ['Mappatura ETIM', 'ETIM mapping', 'ETIM-Zuordnung', 'Mappage ETIM'],
+            'NAV.SUPCAT_ORIGIN' => ['Origine preferenziale', 'Preferential origin', 'Präferenzursprung', 'Origine préférentielle'],
+            'PAGE_TITLE.SUPCAT_ETIM_MAPPINGS' => ['Mappatura classi ETIM e categorie', 'ETIM class to category mapping', 'Zuordnung der ETIM-Klassen zu Kategorien', 'Mappage des classes ETIM et des catégories'],
+            'PAGE_TITLE.SUPCAT_ORIGIN' => ['Origine preferenziale e prove di origine', 'Preferential origin and proofs of origin', 'Präferenzursprung und Ursprungsnachweise', 'Origine préférentielle et preuves d’origine'],
+            'SUPCAT.V.lowest_landed_cost' => ['Costo reso minimo (dazi inclusi)', 'Lowest landed cost (duty included)', 'Niedrigste Einstandskosten (inkl. Zoll)', 'Coût rendu minimal (droits inclus)'],
+            'SUPCAT.V.none' => ['Nessuna', 'None', 'Keiner', 'Aucun'],
+            'SUPCAT.V.claimed' => ['Dichiarata', 'Claimed', 'Erklärt', 'Déclarée'],
+            'SUPCAT.V.certified' => ['Certificata', 'Certified', 'Bescheinigt', 'Certifiée'],
+            'SUPCAT.V.eur1' => ['Certificato EUR.1', 'EUR.1 certificate', 'EUR.1-Bescheinigung', 'Certificat EUR.1'],
+            'SUPCAT.V.rex_declaration' => ['Dichiarazione REX', 'REX declaration', 'REX-Erklärung', 'Déclaration REX'],
+            'SUPCAT.V.approved_exporter' => ['Esportatore autorizzato', 'Approved exporter', 'Ermächtigter Ausführer', 'Exportateur agréé'],
+            'SUPCAT.V.validity_valid' => ['Valida', 'Valid', 'Gültig', 'Valide'],
+            'SUPCAT.V.validity_expiring' => ['In scadenza', 'Expiring', 'Läuft ab', 'Bientôt expirée'],
+            'SUPCAT.V.validity_expired' => ['Scaduta', 'Expired', 'Abgelaufen', 'Expirée'],
+            'SUPCAT.V.validity_revoked' => ['Revocata', 'Revoked', 'Widerrufen', 'Révoquée'],
+            'SUPCAT.UI.comparison.landed_total' => ['Costo reso (dazi inclusi)', 'Landed cost (duty included)', 'Einstandskosten (inkl. Zoll)', 'Coût rendu (droits inclus)'],
+            'SUPCAT.UI.comparison.duty' => ['Dazio {rate} %', 'Duty {rate} %', 'Zoll {rate} %', 'Droit {rate} %'],
+            'SUPCAT.UI.comparison.duty_free' => ['Esente da dazio (origine preferenziale)', 'Duty free (preferential origin)', 'Zollfrei (Präferenzursprung)', 'Franc de droits (origine préférentielle)'],
+            'SUPCAT.UI.comparison.origin_warning' => ['Prova di origine mancante o scaduta: dazio ordinario', 'Proof of origin missing or expired: standard duty', 'Ursprungsnachweis fehlt oder abgelaufen: normaler Zoll', 'Preuve d’origine manquante ou expirée : droit normal'],
+            'SUPCAT.UI.comparison.best_landed' => ['Miglior costo reso', 'Best landed cost', 'Beste Einstandskosten', 'Meilleur coût rendu'],
+            'SUPCAT.UI.etim.subtitle' => ['Associa le classi ETIM dei listini alle categorie prodotto: gli articoli promossi a prodotto vengono classificati di conseguenza.', 'Link the ETIM classes of the price lists to product categories: promoted articles are filed accordingly.', 'Ordnen Sie die ETIM-Klassen der Preislisten den Produktkategorien zu: übernommene Artikel werden entsprechend eingeordnet.', 'Associez les classes ETIM des tarifs aux catégories de produits : les articles promus sont classés en conséquence.'],
+            'SUPCAT.UI.etim.new' => ['Nuova mappatura', 'New mapping', 'Neue Zuordnung', 'Nouveau mappage'],
+            'SUPCAT.UI.etim.apply' => ['Applica ai prodotti esistenti', 'Apply to existing products', 'Auf bestehende Produkte anwenden', 'Appliquer aux produits existants'],
+            'SUPCAT.UI.etim.apply_confirm' => ['Classificare i prodotti già promossi che non hanno categoria?', 'File the already promoted products that have no category?', 'Bereits übernommene Produkte ohne Kategorie einordnen?', 'Classer les produits déjà promus sans catégorie ?'],
+            'SUPCAT.UI.etim.applied' => ['Prodotti classificati: {count}.', 'Products filed: {count}.', 'Eingeordnete Produkte: {count}.', 'Produits classés : {count}.'],
+            'SUPCAT.UI.etim.search' => ['Cerca classe ETIM', 'Search ETIM class', 'ETIM-Klasse suchen', 'Rechercher une classe ETIM'],
+            'SUPCAT.UI.etim.class_code' => ['Classe ETIM', 'ETIM class', 'ETIM-Klasse', 'Classe ETIM'],
+            'SUPCAT.UI.etim.version' => ['Versione', 'Version', 'Version', 'Version'],
+            'SUPCAT.UI.etim.category' => ['Categoria prodotto', 'Product category', 'Produktkategorie', 'Catégorie de produit'],
+            'SUPCAT.UI.etim.active' => ['Attiva', 'Active', 'Aktiv', 'Active'],
+            'SUPCAT.UI.etim.yes' => ['Sì', 'Yes', 'Ja', 'Oui'],
+            'SUPCAT.UI.etim.no' => ['No', 'No', 'Nein', 'Non'],
+            'SUPCAT.UI.etim.delete_confirm' => ['Eliminare la mappatura?', 'Delete the mapping?', 'Zuordnung löschen?', 'Supprimer le mappage ?'],
+            'SUPCAT.UI.etim.saved' => ['Mappatura salvata.', 'Mapping saved.', 'Zuordnung gespeichert.', 'Mappage enregistré.'],
+            'SUPCAT.UI.etim.deleted' => ['Mappatura eliminata.', 'Mapping deleted.', 'Zuordnung gelöscht.', 'Mappage supprimé.'],
+            'SUPCAT.UI.origin.subtitle' => ['Origine, stato preferenziale e dazi degli articoli dei fornitori, con certificati EUR.1 e dichiarazioni REX: alimentano il confronto del costo reso.', 'Origin, preferential status and duties of the supplier articles, with EUR.1 certificates and REX declarations: they feed the landed cost comparison.', 'Ursprung, Präferenzstatus und Zölle der Lieferantenartikel mit EUR.1-Bescheinigungen und REX-Erklärungen: Sie speisen den Vergleich der Einstandskosten.', 'Origine, statut préférentiel et droits des articles des fournisseurs, avec certificats EUR.1 et déclarations REX : ils alimentent la comparaison du coût rendu.'],
+            'SUPCAT.UI.origin.supplier' => ['Fornitore', 'Supplier', 'Lieferant', 'Fournisseur'],
+            'SUPCAT.UI.origin.choose_supplier' => ['Tutti i fornitori', 'All suppliers', 'Alle Lieferanten', 'Tous les fournisseurs'],
+            'SUPCAT.UI.origin.tab_statuses' => ['Origine e dazi', 'Origin and duties', 'Ursprung und Zölle', 'Origine et droits'],
+            'SUPCAT.UI.origin.tab_documents' => ['Prove di origine', 'Proofs of origin', 'Ursprungsnachweise', 'Preuves d’origine'],
+            'SUPCAT.UI.origin.new_status' => ['Nuova origine', 'New origin record', 'Neuer Ursprungseintrag', 'Nouvelle origine'],
+            'SUPCAT.UI.origin.country' => ['Paese di origine', 'Origin country', 'Ursprungsland', 'Pays d’origine'],
+            'SUPCAT.UI.origin.status' => ['Stato preferenziale', 'Preferential status', 'Präferenzstatus', 'Statut préférentiel'],
+            'SUPCAT.UI.origin.agreement' => ['Accordo', 'Agreement', 'Abkommen', 'Accord'],
+            'SUPCAT.UI.origin.hs_code' => ['Codice SA/NC', 'HS/CN code', 'HS-/KN-Code', 'Code SH/NC'],
+            'SUPCAT.UI.origin.duty' => ['Dazio ordinario %', 'Standard duty %', 'Normaler Zoll %', 'Droit normal %'],
+            'SUPCAT.UI.origin.preferential_duty' => ['Dazio preferenziale %', 'Preferential duty %', 'Präferenzzoll %', 'Droit préférentiel %'],
+            'SUPCAT.UI.origin.scope' => ['Ambito', 'Scope', 'Geltungsbereich', 'Portée'],
+            'SUPCAT.UI.origin.scope_supplier' => ['Fornitore', 'Supplier', 'Lieferant', 'Fournisseur'],
+            'SUPCAT.UI.origin.scope_item' => ['Articolo', 'Article', 'Artikel', 'Article'],
+            'SUPCAT.UI.origin.item_id' => ['ID articolo (facoltativo)', 'Article ID (optional)', 'Artikel-ID (optional)', 'ID de l’article (facultatif)'],
+            'SUPCAT.UI.origin.delete_confirm' => ['Eliminare i dati di origine?', 'Delete the origin data?', 'Ursprungsdaten löschen?', 'Supprimer les données d’origine ?'],
+            'SUPCAT.UI.origin.saved' => ['Dati di origine salvati.', 'Origin data saved.', 'Ursprungsdaten gespeichert.', 'Données d’origine enregistrées.'],
+            'SUPCAT.UI.origin.deleted' => ['Dati di origine eliminati.', 'Origin data deleted.', 'Ursprungsdaten gelöscht.', 'Données d’origine supprimées.'],
+            'SUPCAT.UI.origin.new_document' => ['Nuova prova di origine', 'New proof of origin', 'Neuer Ursprungsnachweis', 'Nouvelle preuve d’origine'],
+            'SUPCAT.UI.origin.show_expiring' => ['Solo in scadenza (30 giorni)', 'Expiring only (30 days)', 'Nur ablaufende (30 Tage)', 'Seulement celles qui expirent (30 jours)'],
+            'SUPCAT.UI.origin.show_all' => ['Mostra tutte', 'Show all', 'Alle anzeigen', 'Tout afficher'],
+            'SUPCAT.UI.origin.document_type' => ['Tipo di documento', 'Document type', 'Dokumenttyp', 'Type de document'],
+            'SUPCAT.UI.origin.number' => ['Numero', 'Number', 'Nummer', 'Numéro'],
+            'SUPCAT.UI.origin.issue_date' => ['Data di rilascio', 'Issue date', 'Ausstellungsdatum', 'Date de délivrance'],
+            'SUPCAT.UI.origin.valid_until' => ['Valida fino al', 'Valid until', 'Gültig bis', 'Valide jusqu’au'],
+            'SUPCAT.UI.origin.issuing_authority' => ['Dogana emittente', 'Issuing customs office', 'Ausstellende Zollstelle', 'Bureau de douane émetteur'],
+            'SUPCAT.UI.origin.items' => ['Articoli coperti', 'Covered articles', 'Abgedeckte Artikel', 'Articles couverts'],
+            'SUPCAT.UI.origin.items_hint' => ['ID degli articoli; vuoto = tutti gli articoli del fornitore', 'Article IDs; empty = every article of the supplier', 'Artikel-IDs; leer = alle Artikel des Lieferanten', 'ID des articles ; vide = tous les articles du fournisseur'],
+            'SUPCAT.UI.origin.attachment' => ['Allegato (PDF o immagine)', 'Attachment (PDF or image)', 'Anhang (PDF oder Bild)', 'Pièce jointe (PDF ou image)'],
+            'SUPCAT.UI.origin.validity' => ['Validità', 'Validity', 'Gültigkeit', 'Validité'],
+            'SUPCAT.UI.origin.download' => ['Scarica', 'Download', 'Herunterladen', 'Télécharger'],
+            'SUPCAT.UI.origin.delete_document_confirm' => ['Eliminare la prova di origine e il suo allegato?', 'Delete the proof of origin and its attachment?', 'Ursprungsnachweis und Anhang löschen?', 'Supprimer la preuve d’origine et sa pièce jointe ?'],
+            'SUPCAT.UI.origin.document_saved' => ['Prova di origine salvata.', 'Proof of origin saved.', 'Ursprungsnachweis gespeichert.', 'Preuve d’origine enregistrée.'],
+            'SUPCAT.UI.origin.document_deleted' => ['Prova di origine eliminata.', 'Proof of origin deleted.', 'Ursprungsnachweis gelöscht.', 'Preuve d’origine supprimée.'],
+        ];
     }
 
     /**

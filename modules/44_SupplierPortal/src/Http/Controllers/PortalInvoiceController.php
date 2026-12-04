@@ -34,7 +34,7 @@ final class PortalInvoiceController extends Controller
         return response()->json(['data' => $this->invoices->detail($supplier, (string) $invoice->id)], 201);
     }
 
-    #[OA\Get(path: '/api/v1/supplier-self-service/invoices/{id}', operationId: 'supplierPortalInvoice', description: 'One invoice with the timeline received, approval, approved for payment and paid, and its payments with value date and payment reference.', summary: 'My invoice with its timeline', security: [['supplierToken' => []]], tags: ['Supplier Portal Area'], parameters: [new OA\Parameter(ref: '#/components/parameters/SupplierPortalId')], responses: [
+    #[OA\Get(path: '/api/v1/supplier-self-service/invoices/{id}', operationId: 'supplierPortalInvoice', description: 'One invoice with the timeline received, approval, approved for payment and paid, its payments with value date and payment reference and, when it is tied to an order, the read only three-way matching view (result and totals of the match, quantities ordered, received and invoiced per order line with discrepancy flags).', summary: 'My invoice with its timeline', security: [['supplierToken' => []]], tags: ['Supplier Portal Area'], parameters: [new OA\Parameter(ref: '#/components/parameters/SupplierPortalId')], responses: [
         new OA\Response(response: 200, description: 'Invoice', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', type: 'object')])),
         new OA\Response(ref: '#/components/responses/SupplierPortalUnauthenticated', response: 401),
         new OA\Response(ref: '#/components/responses/SupplierPortalNotFound', response: 404),

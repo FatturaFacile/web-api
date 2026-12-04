@@ -6,6 +6,7 @@ return [
     'errors' => [
         'purchase_order_blocked' => 'Die Bestellung kann nicht freigegeben oder versendet werden: Der Lieferant hat blockierende Compliance-Dokumente, die nicht gültig sind: :documents. Erneuern Sie die Dokumente oder beantragen Sie eine Notfallfreigabe.',
         'payment_blocked' => 'Die Zahlung kann nicht autorisiert oder exportiert werden: Der Lieferant hat blockierende Compliance-Dokumente, die nicht gültig sind: :documents. Erneuern Sie die Dokumente oder beantragen Sie eine Notfallfreigabe.',
+        'payment_blocked_certificates' => 'Die Zahlung kann nicht autorisiert oder exportiert werden: Das Zertifikatsarchiv des Lieferanten erfüllt die Zahlungsanforderungen nicht: :documents. Erneuern Sie die Zertifikate oder beantragen Sie eine protokollierte Freigabe.',
         'override_reason_required' => 'Für eine Notfallfreigabe ist eine Begründung erforderlich.',
         'override_expiry_in_past' => 'Das Ablaufdatum der Freigabe muss in der Zukunft liegen.',
         'override_expiry_too_far' => 'Eine Freigabe darf höchstens :days Tage dauern.',
@@ -28,6 +29,13 @@ return [
         'two_factor_already_enabled' => 'Der zweite Faktor ist bereits aktiviert.',
         'two_factor_not_enabled' => 'Der zweite Faktor ist nicht aktiviert.',
         'two_factor_code_not_by_email' => 'Der zweite Faktor dieses Benutzers ist eine Authenticator-App: Verwenden Sie deren Code.',
+    ],
+    'payment_reasons' => [
+        'certification_missing' => 'Zertifikat fehlt',
+        'certification_expired' => 'Zertifikat abgelaufen',
+        'certification_rejected' => 'Zertifikat abgelehnt',
+        'supplier_blacklisted' => 'Lieferant auf der Sperrliste',
+        'supplier_suspended' => 'Lieferant gesperrt',
     ],
     'reasons' => [
         'missing' => 'fehlt',

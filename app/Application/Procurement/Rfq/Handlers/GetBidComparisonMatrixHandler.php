@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\Procurement\Rfq\Handlers;
 
 use App\Application\Procurement\Rfq\Queries\GetBidComparisonMatrixQuery;
+use App\Application\Procurement\Rfq\Services\BidScoringInputFactory;
 use App\Domain\Procurement\Rfq\Contracts\SupplierRatingResolverInterface;
 use App\Domain\Procurement\Rfq\Models\RequestForQuotation;
 use App\Domain\Procurement\Rfq\Models\RfqLine;
@@ -12,8 +13,6 @@ use App\Domain\Procurement\Rfq\Models\RfqSupplierInvitation;
 use App\Domain\Procurement\Rfq\Models\SupplierBid;
 use App\Domain\Procurement\Rfq\Models\SupplierBidLine;
 use App\Domain\Procurement\Rfq\Services\BidScoringDomainService;
-use App\Domain\Procurement\Rfq\ValueObjects\BidHeaderInput;
-use App\Domain\Procurement\Rfq\ValueObjects\BidLineInput;
 use App\Domain\Procurement\Rfq\ValueObjects\BidScoreResult;
 use App\Domain\Procurement\Rfq\ValueObjects\LineScoreResult;
 use Modules\Procurement\Support\Decimal;
@@ -27,6 +26,7 @@ final readonly class GetBidComparisonMatrixHandler
     public function __construct(
         private BidScoringDomainService $scoring,
         private SupplierRatingResolverInterface $ratingResolver,
+        private BidScoringInputFactory $inputFactory,
     ) {}
 
     /**
@@ -60,32 +60,9 @@ final readonly class GetBidComparisonMatrixHandler
 
         $rfqLineIds = $rfq->lines->pluck('id')->map(static fn (mixed $id): string => (string) $id)->values()->all();
         $inputs = [];
-
         foreach ($evaluatableBids as $bid) {
             /** @var SupplierBid $bid */
-            $lineInputs = [];
-            foreach ($bid->lines as $line) {
-                /** @var SupplierBidLine $line */
-                $lineInputs[] = new BidLineInput(
-                    bidLineId: (string) $line->id,
-                    rfqLineId: (string) $line->rfq_line_id,
-                    isNoBid: (bool) $line->is_no_bid,
-                    quotedQuantity: (string) $line->quantity,
-                    unitPrice: (string) $line->unit_price,
-                    discountPercent: (string) ($line->discount_percent ?? '0.00'),
-                    leadTimeDays: max(0, (int) ($line->lead_time_days ?? $bid->lead_time_days ?? 0)),
-                );
-            }
-
-            $inputs[] = new BidHeaderInput(
-                bidId: (string) $bid->id,
-                supplierId: (string) $bid->supplier_id,
-                currencyCode: (string) $bid->currency,
-                exchangeRateToRfq: (string) ($bid->exchange_rate_to_rfq > 0 ? $bid->exchange_rate_to_rfq : '1.000000'),
-                shippingCost: (string) ($bid->shipping_cost ?? '0.0000'),
-                supplierRatingScore: $ratings[(string) $bid->supplier_id] ?? 75.0,
-                lines: $lineInputs,
-            );
+            $inputs[] = $this->inputFactory->fromBid($bid, $ratings[(string) $bid->supplier_id] ?? 75.0);
         }
 
         $scoringResult = $this->scoring->score($rfqLineIds, $inputs, $rfq->weights());
@@ -109,11 +86,19 @@ final readonly class GetBidComparisonMatrixHandler
                     'payment_terms_days' => (int) $bid->payment_terms_days,
                     'incoterms' => $bid->incoterms,
                     'shipping_cost' => (string) $bid->shipping_cost,
+                    'customs_duty_percent' => (string) $bid->customs_duty_percent,
+                    'insurance_cost' => (string) $bid->insurance_cost,
+                    'other_landed_charges' => (string) $bid->other_landed_charges,
                     'valid_until' => $bid->valid_until?->toDateString(),
                     'general_notes' => $bid->notes,
                     'total_net_amount' => $scoreResult->totalNetAmount,
                     'total_landed_cost' => $scoreResult->totalLandedCost,
                     'normalized_landed_cost' => $scoreResult->normalizedLandedCost,
+                    'financing_cost' => $scoreResult->costBreakdown?->financingCost,
+                    'total_cost_of_ownership' => $scoreResult->costBreakdown?->totalCostOfOwnership,
+                    'normalized_total_cost_of_ownership' => $scoreResult->normalizedTotalCostOfOwnership,
+                    'payment_terms_score' => $scoreResult->paymentTermsScore,
+                    'cost_breakdown' => $scoreResult->costBreakdown?->toArray(),
                     'weighted_overall_score' => $scoreResult->weightedOverallScore,
                     'quoted_line_count' => $scoreResult->quotedLineCount,
                     'covers_all_lines' => $scoreResult->coversAllLines,
@@ -126,7 +111,7 @@ final readonly class GetBidComparisonMatrixHandler
             ->sort(static function (array $a, array $b): int {
                 $scoreCmp = Decimal::cmp($b['weighted_overall_score'], $a['weighted_overall_score'], 2);
 
-                return $scoreCmp !== 0 ? $scoreCmp : Decimal::cmp($a['normalized_landed_cost'], $b['normalized_landed_cost'], 4);
+                return $scoreCmp !== 0 ? $scoreCmp : Decimal::cmp($a['normalized_total_cost_of_ownership'], $b['normalized_total_cost_of_ownership'], 4);
             })
             ->values()
             ->all();
@@ -316,6 +301,14 @@ final readonly class GetBidComparisonMatrixHandler
                 'total_net_amount' => null,
                 'total_landed_cost' => null,
                 'normalized_landed_cost' => null,
+                'customs_duty_percent' => null,
+                'insurance_cost' => null,
+                'other_landed_charges' => null,
+                'financing_cost' => null,
+                'total_cost_of_ownership' => null,
+                'normalized_total_cost_of_ownership' => null,
+                'payment_terms_score' => null,
+                'cost_breakdown' => null,
                 'weighted_overall_score' => null,
                 'quoted_line_count' => $bid !== null ? $bid->lines->where('is_no_bid', false)->count() : 0,
                 'covers_all_lines' => false,

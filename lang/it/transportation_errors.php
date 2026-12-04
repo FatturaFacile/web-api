@@ -63,5 +63,15 @@ return [
         'credit_range' => 'L\'importo accreditato non può superare :limit.',
         'credit_only_when_credited' => 'Un importo accreditato è ammesso solo con la risoluzione accreditata.',
         'order_other_carrier' => 'L\'ordine di trasporto non appartiene al vettore della fattura.',
+        'purchase_order_unknown' => "L'ordine di acquisto non esiste in questa azienda.",
+    ],
+    'zone' => [
+        'in_use' => 'La zona è ancora usata da una fascia tariffaria: modifica prima la fascia.',
+        'global_readonly' => 'Una zona di riferimento globale non può essere modificata.',
+        'prefix_exists' => 'Il prefisso postale :prefix è già assegnato a una zona di questo paese.',
+    ],
+    'surcharge' => [
+        'table_other_carrier' => 'La tabella tariffaria non appartiene al vettore del supplemento.',
+        'percent_range' => 'Un supplemento in percentuale non può superare 100.',
     ],
 ];

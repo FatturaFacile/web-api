@@ -35,11 +35,11 @@ final readonly class DeclineRfqInvitationHandler
             $rfq = RequestForQuotation::query()->whereKey($invitation->rfq_id)->lockForUpdate()->firstOrFail();
 
             if (! $rfq->statusEnum()->isOpenForBidding()) {
-                throw new ProcurementRuleViolation('This RFQ can no longer be declined.', 'status');
+                throw new ProcurementRuleViolation(__('rfq.errors.decline_rfq_closed'), 'status');
             }
 
             if (! $invitation->statusEnum()->canDecline()) {
-                throw new ProcurementRuleViolation('This invitation can no longer be declined.', 'invitation');
+                throw new ProcurementRuleViolation(__('rfq.errors.decline_invitation_closed'), 'invitation');
             }
 
             $now = CarbonImmutable::now('UTC');

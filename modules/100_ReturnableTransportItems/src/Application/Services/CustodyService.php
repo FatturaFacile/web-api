@@ -41,6 +41,7 @@ final class CustodyService
         private readonly UnitLifecycle $lifecycle,
         private readonly FifoMatcher $fifo,
         private readonly DemurrageMath $math,
+        private readonly DepositLedgerService $deposits,
     ) {}
 
     /**
@@ -69,6 +70,7 @@ final class CustodyService
             }
 
             $this->refreshBalances($counterparty, $counterpartyId, array_keys($touched));
+            $this->deposits->chargeDispatched($movements, $userId);
 
             return $movements;
         });
@@ -104,6 +106,8 @@ final class CustodyService
                 [$counterpartyType, $counterpartyId] = explode('|', $key);
                 $this->refreshBalances(CounterpartyType::from($counterpartyType), $counterpartyId, array_keys($types));
             }
+
+            $this->deposits->refundReturned($movements, $userId);
 
             return $movements;
         });
@@ -160,6 +164,8 @@ final class CustodyService
                 [$counterpartyType, $counterpartyId] = explode('|', $key);
                 $this->refreshBalances(CounterpartyType::from($counterpartyType), $counterpartyId, array_keys($types));
             }
+
+            $this->deposits->forfeitLost($movements, $userId);
 
             return $movements;
         });

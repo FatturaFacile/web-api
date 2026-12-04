@@ -86,6 +86,7 @@ final class RatingController extends Controller
             'create' => $this->eligibility->evaluate($supplier, 'create'),
             'approve' => $this->eligibility->evaluate($supplier, 'approve'),
             'issue' => $this->eligibility->evaluate($supplier, 'issue'),
+            'payment' => $this->eligibility->evaluate($supplier, 'payment'),
         ]]);
     }
 

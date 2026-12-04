@@ -27,6 +27,9 @@ final class FreightInvoiceRequest extends TransportationFormRequest
             'lines.*.transport_order_id' => ['nullable', 'uuid', $this->ownRow('tms_transport_orders')],
             'lines.*.description' => ['nullable', 'string', 'max:255'],
             'lines.*.billed_amount' => ['required', 'numeric', 'min:0', 'max:9999999999'],
+            'lines.*.billed_weight_kg' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
+            'lines.*.purchase_order_id' => ['nullable', 'uuid', $this->ownRow('purchase_orders')],
+            'lines.*.delivery_note_reference' => ['nullable', 'string', 'max:60'],
         ];
 
         return $this->isMethod('POST')

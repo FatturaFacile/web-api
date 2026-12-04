@@ -63,5 +63,15 @@ return [
         'credit_range' => 'Der gutgeschriebene Betrag darf :limit nicht ueberschreiten.',
         'credit_only_when_credited' => 'Ein gutgeschriebener Betrag gehoert nur zur Loesung Gutschrift.',
         'order_other_carrier' => 'Der Transportauftrag gehoert nicht zum Frachtfuehrer der Rechnung.',
+        'purchase_order_unknown' => 'Die Bestellung existiert in dieser Firma nicht.',
+    ],
+    'zone' => [
+        'in_use' => 'Die Zone wird noch von einer Tarifstufe verwendet: zuerst die Stufe aendern.',
+        'global_readonly' => 'Eine globale Referenzzone kann nicht geaendert werden.',
+        'prefix_exists' => 'Das Postleitzahl-Praefix :prefix ist bereits einer Zone dieses Landes zugeordnet.',
+    ],
+    'surcharge' => [
+        'table_other_carrier' => 'Die Tariftabelle gehoert nicht zum Frachtfuehrer des Zuschlags.',
+        'percent_range' => 'Ein prozentualer Zuschlag darf 100 nicht ueberschreiten.',
     ],
 ];

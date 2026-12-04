@@ -146,6 +146,11 @@ it('links an appointment to a purchase order and fills its document number', fun
         ->json('data');
 
     expect($data['booking_link']['token'])->not->toBe('');
+
+    // The order route sets the reference itself: the Angular booking action does not send it.
+    $this->postJson(DOCK_API.'/purchase-orders/'.$order->id.'/appointment', ['warehouse_id' => $this->warehouse->id, 'pallet_count' => 2])->assertCreated()
+        ->assertJsonPath('data.reference_type', 'purchase_order')
+        ->assertJsonPath('data.reference_number', 'PO-2026-0042');
     $this->postJson(DOCK_API.'/purchase-orders/'.fake()->uuid().'/appointment', ['warehouse_id' => $this->warehouse->id, 'reference_type' => 'purchase_order', 'pallet_count' => 1])->assertNotFound();
 });
 

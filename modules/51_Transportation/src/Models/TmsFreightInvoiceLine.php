@@ -20,11 +20,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $variance_amount
  * @property string|null $variance_percent
  * @property string $audit_status
+ * @property string|null $billed_weight_kg
+ * @property string|null $expected_weight_kg
+ * @property string|null $chargeable_weight_kg
+ * @property string|null $weight_variance_kg
+ * @property string|null $weight_finding
+ * @property string|null $purchase_order_id
+ * @property string|null $delivery_note_reference
  */
 final class TmsFreightInvoiceLine extends BaseEnterpriseModel
 {
     /** @var list<string> */
-    public const array AuditStatuses = ['pending', 'matched', 'over_billed', 'under_billed', 'unmatched'];
+    public const array AuditStatuses = ['pending', 'matched', 'over_billed', 'under_billed', 'weight_discrepancy', 'unmatched'];
 
     public const string Pending = 'pending';
 
@@ -34,7 +41,14 @@ final class TmsFreightInvoiceLine extends BaseEnterpriseModel
 
     public const string UnderBilled = 'under_billed';
 
+    public const string WeightDiscrepancy = 'weight_discrepancy';
+
     public const string Unmatched = 'unmatched';
+
+    /** Weight findings: the billed weight is above or below the expected chargeable weight beyond the tolerance of the carrier. */
+    public const string Overweight = 'overweight';
+
+    public const string Underweight = 'underweight';
 
     protected $table = 'tms_freight_invoice_lines';
 
@@ -45,6 +59,10 @@ final class TmsFreightInvoiceLine extends BaseEnterpriseModel
             'expected_amount' => 'decimal:2',
             'variance_amount' => 'decimal:2',
             'variance_percent' => 'decimal:2',
+            'billed_weight_kg' => 'decimal:3',
+            'expected_weight_kg' => 'decimal:3',
+            'chargeable_weight_kg' => 'decimal:3',
+            'weight_variance_kg' => 'decimal:3',
         ];
     }
 

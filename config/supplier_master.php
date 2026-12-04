@@ -21,13 +21,31 @@ return [
             'optional' => ['visura_camerale', 'duvri'],
         ],
         'CH' => [
-            'required' => ['suva_attestation', 'rc_insurance'],
+            'required' => ['suva_attestation', 'rc_insurance', 'betreibungsauszug'],
             'optional' => ['avs_attestation', 'commercial_register_extract'],
         ],
         'international' => [
             'required' => [],
             'optional' => ['iso_9001', 'iso_14001', 'iso_45001', 'custom'],
         ],
+    ],
+
+    /*
+     * Months a document of the type stays valid when the issue date is known but the expiry date is not entered
+     * (the Swiss debt enforcement register extract, Betreibungsauszug / Estratto Esecuzioni, is accepted for 3 months).
+     */
+    'default_validity_months' => [
+        'betreibungsauszug' => 3,
+    ],
+
+    /*
+     * Optional types a tenant can promote to required for the purchase order gate (ISO management system certificates are
+     * optional by default); switch them on per environment or in the tenant configuration.
+     */
+    'tenant_mandatory_types' => [
+        'iso_9001' => (bool) env('SUPPLIER_MASTER_ISO_9001_MANDATORY', false),
+        'iso_14001' => (bool) env('SUPPLIER_MASTER_ISO_14001_MANDATORY', false),
+        'iso_45001' => (bool) env('SUPPLIER_MASTER_ISO_45001_MANDATORY', false),
     ],
 
     /*

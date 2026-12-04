@@ -40,6 +40,13 @@ use Illuminate\Support\Carbon;
  * @property string|null $trip_id
  * @property Carbon|null $delivered_at
  * @property string|null $notes
+ * @property bool $adr_has_dangerous_goods
+ * @property float $adr_total_points
+ * @property bool $adr_requires_full_adr
+ * @property bool $adr_blocked
+ * @property array<string, mixed>|null $adr_assessment
+ * @property Carbon|null $adr_checked_at
+ * @property list<array{product_id: string, quantity: float|int|string}>|null $adr_items
  */
 final class TmsTransportOrder extends BaseEnterpriseModel
 {
@@ -74,6 +81,15 @@ final class TmsTransportOrder extends BaseEnterpriseModel
             'expected_cost' => 'decimal:2',
             'actual_cost' => 'decimal:2',
             'delivered_at' => 'datetime',
+            'adr_has_dangerous_goods' => 'boolean',
+            'adr_total_points' => 'float',
+            'adr_requires_full_adr' => 'boolean',
+            'adr_blocked' => 'boolean',
+            'adr_assessment' => 'array',
+            'adr_checked_at' => 'datetime',
+            'adr_items' => 'array',
+            'loading_meters' => 'decimal:2',
+            'surcharge_types' => 'array',
         ];
     }
 

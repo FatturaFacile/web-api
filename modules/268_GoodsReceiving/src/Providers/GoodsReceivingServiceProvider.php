@@ -6,8 +6,10 @@ namespace Modules\GoodsReceiving\Providers;
 
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Modules\GoodsReceiving\Contracts\NonConformanceRaiserInterface;
 use Modules\GoodsReceiving\Models\GoodsReceipt;
 use Modules\GoodsReceiving\Policies\GoodsReceiptPolicy;
+use Modules\GoodsReceiving\Services\QualityNcrRaiser;
 
 /**
  * Mod 047 — goods receipt and incoming quality control against a purchase order: rapid PO lookup, partial receipts, delivery tolerances with buyer
@@ -16,6 +18,11 @@ use Modules\GoodsReceiving\Policies\GoodsReceiptPolicy;
  */
 final class GoodsReceivingServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->singleton(NonConformanceRaiserInterface::class, QualityNcrRaiser::class);
+    }
+
     public function boot(): void
     {
         $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');

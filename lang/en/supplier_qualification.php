@@ -6,6 +6,7 @@ return [
     'errors' => [
         'purchase_order_blocked' => 'The purchase order cannot be approved or issued: the supplier has blocking compliance documents that are not valid: :documents. Renew the documents or request an emergency override.',
         'payment_blocked' => 'The payment cannot be authorized or exported: the supplier has blocking compliance documents that are not valid: :documents. Renew the documents or request an emergency override.',
+        'payment_blocked_certificates' => 'The payment cannot be authorized or exported: the certificate vault of the supplier does not meet the payment requirements: :documents. Renew the certificates or request an audited override.',
         'override_reason_required' => 'A reason is required to grant an emergency override.',
         'override_expiry_in_past' => 'The expiry of the override must be in the future.',
         'override_expiry_too_far' => 'An override cannot last more than :days days.',
@@ -28,6 +29,13 @@ return [
         'two_factor_already_enabled' => 'The second factor is already enabled.',
         'two_factor_not_enabled' => 'The second factor is not enabled.',
         'two_factor_code_not_by_email' => 'The second factor of this user is an authenticator app: use its code.',
+    ],
+    'payment_reasons' => [
+        'certification_missing' => 'certificate missing',
+        'certification_expired' => 'certificate expired',
+        'certification_rejected' => 'certificate rejected',
+        'supplier_blacklisted' => 'supplier blacklisted',
+        'supplier_suspended' => 'supplier suspended',
     ],
     'reasons' => [
         'missing' => 'missing',

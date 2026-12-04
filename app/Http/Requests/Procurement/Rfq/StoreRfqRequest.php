@@ -39,6 +39,7 @@ final class StoreRfqRequest extends FormRequest
             'evaluation_weights.price_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
             'evaluation_weights.lead_time_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
             'evaluation_weights.supplier_rating_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
+            'evaluation_weights.payment_terms_weight' => ['nullable', 'integer', 'min:0', 'max:100'],
             'purchase_requisition_id' => ['nullable', 'uuid', $this->tenantOwns('purchase_requisitions')],
             'cost_center_id' => ['nullable', 'uuid', $this->tenantExists('cost_centers')],
             'notes' => ['nullable', 'string', 'max:2000'],

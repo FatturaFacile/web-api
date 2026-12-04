@@ -438,6 +438,8 @@ final class ProcurementService implements ProcurementServiceInterface
                 'discount_percent_effective' => $this->pricing->effectivePercent($cascade),
                 'sales_order_line_id' => $line['sales_order_line_id'] ?? null,
                 'source_line_id' => $line['source_line_id'] ?? null,
+                'cost_center_id' => $line['cost_center_id'] ?? null,
+                'project_id' => $line['project_id'] ?? null,
                 'unit_price' => $price,
                 'list_unit_price' => $listPrice !== null ? Decimal::of($listPrice, 4) : null,
                 'unit_weight' => isset($line['unit_weight']) ? Decimal::of($line['unit_weight'], 4) : null,

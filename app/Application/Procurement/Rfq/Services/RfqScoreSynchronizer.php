@@ -9,8 +9,6 @@ use App\Domain\Procurement\Rfq\Models\RequestForQuotation;
 use App\Domain\Procurement\Rfq\Models\SupplierBid;
 use App\Domain\Procurement\Rfq\Models\SupplierBidLine;
 use App\Domain\Procurement\Rfq\Services\BidScoringDomainService;
-use App\Domain\Procurement\Rfq\ValueObjects\BidHeaderInput;
-use App\Domain\Procurement\Rfq\ValueObjects\BidLineInput;
 use App\Domain\Procurement\Rfq\ValueObjects\ScoringMatrixResult;
 use Modules\Procurement\Support\Decimal;
 
@@ -22,6 +20,7 @@ final readonly class RfqScoreSynchronizer
     public function __construct(
         private BidScoringDomainService $scoring,
         private SupplierRatingResolverInterface $ratingResolver,
+        private BidScoringInputFactory $inputFactory,
     ) {}
 
     public function synchronize(RequestForQuotation $rfq): ScoringMatrixResult
@@ -43,29 +42,7 @@ final readonly class RfqScoreSynchronizer
         $inputs = [];
         foreach ($evaluatableBids as $bid) {
             /** @var SupplierBid $bid */
-            $lineInputs = [];
-            foreach ($bid->lines as $line) {
-                /** @var SupplierBidLine $line */
-                $lineInputs[] = new BidLineInput(
-                    bidLineId: (string) $line->id,
-                    rfqLineId: (string) $line->rfq_line_id,
-                    isNoBid: (bool) $line->is_no_bid,
-                    quotedQuantity: (string) $line->quantity,
-                    unitPrice: (string) $line->unit_price,
-                    discountPercent: (string) ($line->discount_percent ?? '0.00'),
-                    leadTimeDays: max(0, (int) ($line->lead_time_days ?? $bid->lead_time_days ?? 0)),
-                );
-            }
-
-            $inputs[] = new BidHeaderInput(
-                bidId: (string) $bid->id,
-                supplierId: (string) $bid->supplier_id,
-                currencyCode: (string) $bid->currency,
-                exchangeRateToRfq: (string) ($bid->exchange_rate_to_rfq > 0 ? $bid->exchange_rate_to_rfq : '1.000000'),
-                shippingCost: (string) ($bid->shipping_cost ?? '0.0000'),
-                supplierRatingScore: $ratings[(string) $bid->supplier_id] ?? 75.0,
-                lines: $lineInputs,
-            );
+            $inputs[] = $this->inputFactory->fromBid($bid, $ratings[(string) $bid->supplier_id] ?? 75.0);
         }
 
         $matrix = $this->scoring->score($rfqLineIds, $inputs, $rfq->weights());
@@ -80,6 +57,8 @@ final readonly class RfqScoreSynchronizer
             $bid->update([
                 'total_net_amount' => $bidResult->totalNetAmount,
                 'total_landed_cost' => $bidResult->totalLandedCost,
+                'financing_cost' => $bidResult->costBreakdown->financingCost ?? '0.0000',
+                'total_cost_of_ownership' => $bidResult->costBreakdown->totalCostOfOwnership ?? $bidResult->totalLandedCost,
                 'total_amount' => Decimal::round($bidResult->totalNetAmount, 2),
                 'weighted_overall_score' => $bidResult->weightedOverallScore,
             ]);

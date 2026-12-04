@@ -40,7 +40,7 @@ final class Mod044RequisitionAdapter implements RequisitionSourcingAdapterInterf
             $requisition = $requisitions->get($reqId);
 
             if ($requisition === null) {
-                throw new ProcurementRuleViolation("Purchase requisition {$reqId} was not found in this tenant.", 'purchase_requisition_ids');
+                throw new ProcurementRuleViolation(__('rfq.errors.requisition_not_found', ['id' => $reqId]), 'purchase_requisition_ids');
             }
 
             if (! in_array((string) $requisition->status, [
@@ -48,7 +48,7 @@ final class Mod044RequisitionAdapter implements RequisitionSourcingAdapterInterf
                 PurchaseRequisitionStatus::Sourcing->value,
                 RequisitionStatus::PartiallyConverted->value,
             ], true)) {
-                throw new ProcurementRuleViolation("Purchase requisition {$requisition->requisition_number} must be approved before creating an RFQ.", 'purchase_requisition_ids');
+                throw new ProcurementRuleViolation(__('rfq.errors.requisition_not_approved', ['number' => $requisition->requisition_number]), 'purchase_requisition_ids');
             }
         }
 
@@ -75,7 +75,7 @@ final class Mod044RequisitionAdapter implements RequisitionSourcingAdapterInterf
 
                 if (Decimal::cmp($remaining, '0', 4) <= 0) {
                     if ($lineFilter !== null) {
-                        throw new ProcurementRuleViolation("Requisition line {$line->description} has no remaining unquoted quantity.", 'line_ids');
+                        throw new ProcurementRuleViolation(__('rfq.errors.requisition_line_exhausted', ['line' => $line->description]), 'line_ids');
                     }
 
                     continue;
@@ -104,7 +104,7 @@ final class Mod044RequisitionAdapter implements RequisitionSourcingAdapterInterf
             $foundIds = array_column($result, 'id');
             foreach (array_keys($lineFilter) as $expectedId) {
                 if (! in_array($expectedId, $foundIds, true)) {
-                    throw new ProcurementRuleViolation("Requisition line {$expectedId} does not belong to the selected approved requisitions.", 'line_ids');
+                    throw new ProcurementRuleViolation(__('rfq.errors.requisition_line_foreign', ['id' => $expectedId]), 'line_ids');
                 }
             }
         }
@@ -134,7 +134,7 @@ final class Mod044RequisitionAdapter implements RequisitionSourcingAdapterInterf
             $line = $lines->get($lineId);
 
             if ($line === null) {
-                throw new ProcurementRuleViolation("Source requisition line {$lineId} was not found.", 'lines');
+                throw new ProcurementRuleViolation(__('rfq.errors.source_line_not_found', ['id' => $lineId]), 'lines');
             }
 
             $qty = Decimal::of($qtyToLock, 4);
@@ -143,7 +143,7 @@ final class Mod044RequisitionAdapter implements RequisitionSourcingAdapterInterf
             $newQuoted = Decimal::add($alreadyQuoted, $qty, 4);
 
             if (Decimal::cmp($newQuoted, $requested, 4) > 0) {
-                throw new ProcurementRuleViolation("Quoted quantity exceeds remaining unquoted quantity for requisition line '{$line->description}'.", 'lines');
+                throw new ProcurementRuleViolation(__('rfq.errors.quantity_exceeds_remaining', ['line' => $line->description]), 'lines');
             }
 
             $line->update([

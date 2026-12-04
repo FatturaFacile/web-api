@@ -26,4 +26,10 @@ return [
 
     // Largest number of competing supplier offers read per material line of the comparison.
     'max_offers_per_line' => 100,
+
+    // Proofs of origin (EUR.1, REX, approved exporter): days before the end of validity at which the staff is alerted, the roles
+    // that receive the alert and the largest attachment in kilobytes.
+    'origin_alert_days' => [30, 15, 7, 0],
+    'origin_alert_roles' => ['owner', 'admin', 'purchasing', 'procurement_manager'],
+    'origin_max_attachment_kb' => 10240,
 ];

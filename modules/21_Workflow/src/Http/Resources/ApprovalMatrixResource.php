@@ -54,6 +54,7 @@ final class ApprovalMatrixResource extends JsonResource
                 'threshold_min' => $tier->threshold_min,
                 'threshold_max' => $tier->threshold_max,
                 'threshold_min_inclusive' => (bool) $tier->threshold_min_inclusive,
+                'currency' => $tier->currency,
             ])->values()->all()),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

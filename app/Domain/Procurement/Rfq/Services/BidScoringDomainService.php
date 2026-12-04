@@ -17,6 +17,13 @@ use Modules\Procurement\Support\Decimal;
  */
 final class BidScoringDomainService
 {
+    private readonly BidTotalCostCalculator $costCalculator;
+
+    public function __construct(?BidTotalCostCalculator $costCalculator = null)
+    {
+        $this->costCalculator = $costCalculator ?? new BidTotalCostCalculator;
+    }
+
     /**
      * @param  list<string>  $rfqLineIds
      * @param  list<BidHeaderInput>  $bids
@@ -33,6 +40,7 @@ final class BidScoringDomainService
         $preparedBids = [];
         $minUnitPriceByLine = [];
         $minLeadTimeByLine = [];
+        $maxPaymentTermsDays = 0;
 
         foreach ($bids as $bid) {
             $exchangeRate = Decimal::of($bid->exchangeRateToRfq, 6);
@@ -41,7 +49,6 @@ final class BidScoringDomainService
             }
 
             $shippingCost = Decimal::of($bid->shippingCost, 4);
-            $normalizedShipping = Decimal::mul($shippingCost, $exchangeRate, 4);
             $totalNet = '0.0000';
             $normalizedTotalNet = '0.0000';
             $preparedLines = [];
@@ -97,8 +104,20 @@ final class BidScoringDomainService
                 }
             }
 
-            $totalLandedCost = Decimal::add($totalNet, $shippingCost, 4);
-            $normalizedLandedCost = Decimal::add($normalizedTotalNet, $normalizedShipping, 4);
+            $breakdown = $this->costCalculator->calculate(
+                netAmount: $totalNet,
+                shippingCost: $shippingCost,
+                customsDutyPercent: $bid->customsDutyPercent,
+                insuranceCost: $bid->insuranceCost,
+                otherLandedCharges: $bid->otherLandedCharges,
+                paymentTermsDays: $bid->paymentTermsDays,
+                annualCostOfCapitalPercent: $bid->costOfCapitalAnnualPercent,
+                referencePaymentTermsDays: $bid->referencePaymentTermsDays,
+            );
+            $totalLandedCost = $breakdown->landedCost;
+            $normalizedLandedCost = Decimal::mul($breakdown->landedCost, $exchangeRate, 4);
+            $normalizedTco = Decimal::mul($breakdown->totalCostOfOwnership, $exchangeRate, 4);
+            $maxPaymentTermsDays = max($maxPaymentTermsDays, max(0, $bid->paymentTermsDays));
             $coversAllLines = $quotedLineCount === $totalRfqLineCount;
 
             $preparedBids[$bid->bidId] = [
@@ -106,6 +125,8 @@ final class BidScoringDomainService
                 'total_net_amount' => $totalNet,
                 'total_landed_cost' => $totalLandedCost,
                 'normalized_landed_cost' => $normalizedLandedCost,
+                'cost_breakdown' => $breakdown,
+                'normalized_tco' => $normalizedTco,
                 'quoted_line_count' => $quotedLineCount,
                 'covers_all_lines' => $coversAllLines,
                 'lines' => $preparedLines,
@@ -119,6 +140,7 @@ final class BidScoringDomainService
             /** @var BidHeaderInput $bid */
             $bid = $bidData['bid'];
             $ratingScore = $this->clampRating($bid->supplierRatingScore);
+            $paymentScore = $this->computePaymentTermsScore($maxPaymentTermsDays, $bid->paymentTermsDays);
 
             foreach ($bidData['lines'] as $rfqLineId => $lineData) {
                 $line = $lineData['line'];
@@ -140,7 +162,7 @@ final class BidScoringDomainService
                 $minLeadTime = $minLeadTimeByLine[$rfqLineId] ?? 0;
                 $leadTimeScore = $this->computeLeadTimeScore($minLeadTime, $lineData['lead_time_days']);
 
-                $lineWeightedScore = $this->combineWeightedScore($priceScore, $leadTimeScore, $ratingScore, $weights);
+                $lineWeightedScore = $this->combineWeightedScore($priceScore, $leadTimeScore, $ratingScore, $paymentScore, $weights);
 
                 $intermediateLineScores[$bidId][$rfqLineId] = [
                     'price_score' => $priceScore,
@@ -155,11 +177,11 @@ final class BidScoringDomainService
             }
         }
 
-        // Minimum normalized landed cost among full-coverage bids (fallback to any bid with >= 1 quoted line)
+        // Minimum normalized total cost of ownership among full-coverage bids
         $minFullLandedCost = null;
         foreach ($preparedBids as $bidData) {
             if ($bidData['covers_all_lines']) {
-                $landed = $bidData['normalized_landed_cost'];
+                $landed = $bidData['normalized_tco'];
                 if ($minFullLandedCost === null || Decimal::cmp($landed, $minFullLandedCost, 4) < 0) {
                     $minFullLandedCost = $landed;
                 }
@@ -180,6 +202,7 @@ final class BidScoringDomainService
             /** @var BidHeaderInput $bid */
             $bid = $bidData['bid'];
             $ratingScore = $this->clampRating($bid->supplierRatingScore);
+            $paymentScore = $this->computePaymentTermsScore($maxPaymentTermsDays, $bid->paymentTermsDays);
             $lineResults = [];
             $sumLinePriceScore = '0.00';
             $sumLineLeadTimeScore = '0.00';
@@ -229,11 +252,11 @@ final class BidScoringDomainService
                 $weightedOverallScore = '0.00';
             } else {
                 $overallPriceScore = $bidData['covers_all_lines'] && $minFullLandedCost !== null
-                    ? $this->computePriceScore($minFullLandedCost, $bidData['normalized_landed_cost'])
+                    ? $this->computePriceScore($minFullLandedCost, $bidData['normalized_tco'])
                     : Decimal::div($sumLinePriceScore, (string) $totalRfqLineCount, 2);
 
                 $overallLeadTimeScore = Decimal::div($sumLineLeadTimeScore, (string) $totalRfqLineCount, 2);
-                $weightedOverallScore = $this->combineWeightedScore($overallPriceScore, $overallLeadTimeScore, $ratingScore, $weights);
+                $weightedOverallScore = $this->combineWeightedScore($overallPriceScore, $overallLeadTimeScore, $ratingScore, $paymentScore, $weights);
             }
 
             $bidResults[$bidId] = new BidScoreResult(
@@ -246,10 +269,13 @@ final class BidScoringDomainService
                 quotedLineCount: $bidData['quoted_line_count'],
                 coversAllLines: $bidData['covers_all_lines'],
                 linesByRfqLineId: $lineResults,
+                costBreakdown: $bidData['cost_breakdown'],
+                normalizedTotalCostOfOwnership: $bidData['normalized_tco'],
+                paymentTermsScore: $paymentScore,
             );
 
             if ($bidData['quoted_line_count'] > 0) {
-                $landed = $bidData['normalized_landed_cost'];
+                $landed = $bidData['normalized_tco'];
 
                 if ($bidData['covers_all_lines']) {
                     if ($lowestFullCostValue === null || Decimal::cmp($landed, $lowestFullCostValue, 4) < 0) {
@@ -259,7 +285,7 @@ final class BidScoringDomainService
 
                     if ($highestFullScoreValue === null
                         || Decimal::cmp($weightedOverallScore, $highestFullScoreValue, 2) > 0
-                        || (Decimal::cmp($weightedOverallScore, $highestFullScoreValue, 2) === 0 && Decimal::cmp($landed, $bidResults[$highestFullScoreBidId]->normalizedLandedCost, 4) < 0)) {
+                        || (Decimal::cmp($weightedOverallScore, $highestFullScoreValue, 2) === 0 && Decimal::cmp($landed, $bidResults[$highestFullScoreBidId]->normalizedTotalCostOfOwnership, 4) < 0)) {
                         $highestFullScoreValue = $weightedOverallScore;
                         $highestFullScoreBidId = $bidId;
                     }
@@ -317,6 +343,20 @@ final class BidScoringDomainService
         return Decimal::cmp($score, '100.00', 2) > 0 ? '100.00' : $score;
     }
 
+    /**
+     * Longer payment terms score higher, relative to the longest term offered (all-zero terms tie at 100).
+     */
+    private function computePaymentTermsScore(int $maxDays, int $supplierDays): string
+    {
+        if ($maxDays <= 0) {
+            return '100.00';
+        }
+
+        $score = Decimal::div(bcmul((string) max(0, $supplierDays), '100', 8), (string) $maxDays, 2);
+
+        return Decimal::cmp($score, '100.00', 2) > 0 ? '100.00' : $score;
+    }
+
     private function clampRating(float $rating): string
     {
         $clamped = max(0.0, min(100.0, $rating));
@@ -328,12 +368,14 @@ final class BidScoringDomainService
         string $priceScore,
         string $leadTimeScore,
         string $ratingScore,
+        string $paymentTermsScore,
         EvaluationWeights $weights,
     ): string {
         $pPart = bcmul($priceScore, (string) $weights->priceWeight, 6);
         $lPart = bcmul($leadTimeScore, (string) $weights->leadTimeWeight, 6);
         $rPart = bcmul($ratingScore, (string) $weights->supplierRatingWeight, 6);
-        $sum = bcadd(bcadd($pPart, $lPart, 6), $rPart, 6);
+        $tPart = bcmul($paymentTermsScore, (string) $weights->paymentTermsWeight, 6);
+        $sum = bcadd(bcadd(bcadd($pPart, $lPart, 6), $rPart, 6), $tPart, 6);
 
         return Decimal::div($sum, '100', 2);
     }

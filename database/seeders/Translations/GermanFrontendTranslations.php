@@ -3932,6 +3932,7 @@ final class GermanFrontendTranslations
             'NAV.TOOL_VCARD' => 'vCard-QR-Generator',
             'NAV.TREASURY_OPERATIONS' => 'Treasury-Vorgänge',
             'NAV.SUPPLIER_PORTAL' => 'Lieferantenportal',
+            'NAV.SUPPLIER_PORTAL_BACK_OFFICE' => 'Backoffice',            'RES.PAGE.SUPPLIER_BACK_OFFICE' => 'Backoffice des Lieferantenportals',            'RES.P.document_requirements' => 'Dokumentenanforderungen',            'RES.P.qualification_assessments' => 'Qualifizierungsbewertungen',            'RES.P.supplier_risk' => 'Lieferantenrisiko',            'RES.P.bank_changes' => 'Bankänderungen',            'RES.A.new_requirement' => 'Neue Anforderung',            'RES.A.record_scores' => 'Punktzahlen erfassen',            'RES.A.risk_detail' => 'Risikodetails',            'RES.A.recalculate_risk' => 'Risiko neu berechnen',
             'NAV.SUPPLIER_PORTAL_OVERVIEW' => 'Übersicht',
             'NAV.SUPPLIER_PORTAL_ONBOARDINGS' => 'Onboarding',
             'NAV.SUPPLIER_PORTAL_DOCUMENTS' => 'Dokumente & Ablauf',

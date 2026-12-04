@@ -24,5 +24,6 @@ final readonly class ConvertRequisitionsToProcurementCommand
         public ?string $expectedDeliveryDate,
         public ?string $notes,
         public array $items,
+        public bool $consolidateMatchingItems = false,
     ) {}
 }

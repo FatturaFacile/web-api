@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\SupplierPortal\Services;
 
 use App\Exceptions\BusinessRuleException;
+use App\Infrastructure\Procurement\Rfq\Services\RfqSupplierRecipientResolver;
 use App\Models\Contact;
 use App\Models\PortalAccessToken;
 use App\Services\Portal\PortalTokenService;
@@ -22,7 +23,7 @@ final class SupplierPortalAccessService
 {
     public const string TokenType = 'supplier_portal';
 
-    public function __construct(private readonly PortalTokenService $tokens, private readonly SupplierPortalLedger $ledger) {}
+    public function __construct(private readonly PortalTokenService $tokens, private readonly SupplierPortalLedger $ledger, private readonly RfqSupplierRecipientResolver $locales) {}
 
     /**
      * The contact a supplier logs in with: its own contact, or the contact that shares its id.
@@ -32,6 +33,14 @@ final class SupplierPortalAccessService
         $contact = $supplier->contact_id !== null ? Contact::query()->find($supplier->contact_id) : null;
 
         return $contact ?? Contact::query()->find($supplier->id) ?? throw new BusinessRuleException('The supplier has no contact to send the portal link to.');
+    }
+
+    /**
+     * The language of the mails to a supplier: the one on the supplier record or its contact, else the one of the country.
+     */
+    public function localeOf(Supplier $supplier, Contact $contact): string
+    {
+        return $this->locales->localeOf($supplier, $contact);
     }
 
     /**
@@ -50,7 +59,7 @@ final class SupplierPortalAccessService
         PortalAccessToken::query()->where('contact_id', $contact->id)->where('token_type', self::TokenType)->whereNull('revoked_at')->update(['revoked_at' => now()]);
         $issued = $this->tokens->createToken($contact, self::TokenType, $supplier, CarbonImmutable::now()->addDays((int) config('supplier_portal.token_days')));
 
-        Mail::to((string) $recipient)->send(new SupplierPortalAccessMail(rtrim((string) config('supplier_portal.portal_url'), '/').'?token='.$issued['token'], $issued['token']));
+        Mail::to((string) $recipient)->locale($this->localeOf($supplier, $contact))->send(new SupplierPortalAccessMail(rtrim((string) config('supplier_portal.portal_url'), '/').'/login?token='.$issued['token'], $issued['token']));
 
         $this->ledger->record('SUPPLIER_PORTAL_ACCESS_ISSUED', $onboarding, ['supplier_id' => $supplier->id]);
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Contracts\AdrLoadAssessor;
 use App\Contracts\ExchangeRateProviderInterface;
 use App\Contracts\Fiscal\VatValidationServiceInterface;
 use App\Contracts\FiscalPrinterGateway;
@@ -59,6 +60,7 @@ use App\Services\SwissQrBill\SwissQrBillParserService;
 use App\Services\SwissQrBill\SwissQrBillService;
 use App\Services\Tenancy\DocumentQuotaService;
 use App\Services\Tenancy\TenantContext;
+use App\Support\Adr\NullAdrLoadAssessor;
 use App\Support\Auditing\AuditStamper;
 use App\Support\Database\SafeDropPostgresConnection;
 use App\Support\Http\GridQuery;
@@ -103,6 +105,7 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->singleton(TenantContext::class, fn () => new TenantContext);
         $this->app->bind(ExchangeRateProviderInterface::class, EuropeanCentralBankProvider::class);
+        $this->app->bindIf(AdrLoadAssessor::class, NullAdrLoadAssessor::class);
         $this->app->bind(VatValidationServiceInterface::class, ViesVatValidationService::class);
         $this->app->bind(SdiProvider::class, TenantSdiProvider::class);
         $this->app->bind(FiscalPrinterGateway::class, LocalFiscalPrinterGateway::class);

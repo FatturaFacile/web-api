@@ -86,7 +86,7 @@ final readonly class Mod006ApprovalWorkflowAdapter implements ApprovalWorkflowGa
             return $specs;
         }
 
-        $tiers = $this->thresholdService->resolveMatchingTiers($amount, $currency);
+        $tiers = $this->thresholdService->resolveMatchingTiers($amount, $currency, null, $tenantId);
 
         return array_map(function (ApprovalTierSpec $tier) use ($requisition, $tenantId): ApprovalTierSpec {
             if ($tier->level === 1 && $tier->approverType === 'role' && $tier->approverValue === 'department_manager') {

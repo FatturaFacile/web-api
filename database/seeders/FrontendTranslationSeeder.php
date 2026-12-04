@@ -7,6 +7,7 @@ namespace Database\Seeders;
 use Database\Seeders\Translations\AcademyFrontendTranslations;
 use Database\Seeders\Translations\AccountsPayableFrontendTranslations;
 use Database\Seeders\Translations\AccrualsDeferralsFrontendTranslations;
+use Database\Seeders\Translations\AdrLoadFrontendTranslations;
 use Database\Seeders\Translations\AdrReachSdsTranslations;
 use Database\Seeders\Translations\AdvancedAuthEnterpriseFrontendTranslations;
 use Database\Seeders\Translations\AdvancedAuthMfaFrontendTranslations;
@@ -89,6 +90,7 @@ use Database\Seeders\Translations\FixedAssetsFrontendTranslations;
 use Database\Seeders\Translations\FleetFiscalFrontendTranslations;
 use Database\Seeders\Translations\ForeignVatRefundFrontendTranslations;
 use Database\Seeders\Translations\FranchiseNetworkFrontendTranslations;
+use Database\Seeders\Translations\FreightAuditFrontendTranslations;
 use Database\Seeders\Translations\FrenchFrontendTranslations;
 use Database\Seeders\Translations\FrontierCrossBorderFrontendTranslations;
 use Database\Seeders\Translations\FxHedgingTreasuryFrontendTranslations;
@@ -182,6 +184,7 @@ use Database\Seeders\Translations\PrintDesignerCatalogFrontendTranslations;
 use Database\Seeders\Translations\PrintDesignerUiFrontendTranslations;
 use Database\Seeders\Translations\PrivacyGovernanceFrontendTranslations;
 use Database\Seeders\Translations\PrivateSecurityVigilanceTranslations;
+use Database\Seeders\Translations\ProcurementClosingReviewFrontendTranslations;
 use Database\Seeders\Translations\ProductCatalogFrontendTranslations;
 use Database\Seeders\Translations\ProjectBillingFrontendTranslations;
 use Database\Seeders\Translations\ProjectControlTowerFrontendTranslations;
@@ -191,6 +194,7 @@ use Database\Seeders\Translations\ProjectTimesheetsFrontendTranslations;
 use Database\Seeders\Translations\ProposalPortalFrontendTranslations;
 use Database\Seeders\Translations\PublicAdministrationTranslations;
 use Database\Seeders\Translations\PurchaseRequisitionFrontendTranslations;
+use Database\Seeders\Translations\PurchasingConsortiumFrontendTranslations;
 use Database\Seeders\Translations\QualityInspectionFrontendTranslations;
 use Database\Seeders\Translations\QualityInspectionUiFrontendTranslations;
 use Database\Seeders\Translations\QualityMaintenanceCatalogTranslations;
@@ -214,6 +218,7 @@ use Database\Seeders\Translations\ShiftPlanningFrontendTranslations;
 use Database\Seeders\Translations\SiemAccessLogsFrontendTranslations;
 use Database\Seeders\Translations\SkiSchoolFrontendTranslations;
 use Database\Seeders\Translations\SolarOmFrontendTranslations;
+use Database\Seeders\Translations\SrmDropshipVatAndNcrFrontendTranslations;
 use Database\Seeders\Translations\SrmFrontendTranslations;
 use Database\Seeders\Translations\StatisticalSurveysCatalogTranslations;
 use Database\Seeders\Translations\StatisticalSurveysUiFrontendTranslations;
@@ -360,6 +365,7 @@ class FrontendTranslationSeeder extends Seeder
             + ItalianVatWorkbenchFrontendTranslations::all($locale)
             + AccountsPayableFrontendTranslations::all($locale)
             + InvoiceMatchingFrontendTranslations::all($locale)
+            + ProcurementClosingReviewFrontendTranslations::all($locale)
             + PayablesFrontendTranslations::all($locale)
             + ProjectPortfolioFrontendTranslations::all($locale)
             + SwissQrBillSlipFrontendTranslations::all($locale)
@@ -403,6 +409,7 @@ class FrontendTranslationSeeder extends Seeder
             + IndustrialLaundryFrontendTranslations::all($locale)
             + StatutoryFinancialsFrontendTranslations::all($locale)
             + PassengerTransportFrontendTranslations::all($locale)
+            + FreightAuditFrontendTranslations::all($locale)
             + QualityNcrFrontendTranslations::all($locale)
             + CustomerSatisfactionFrontendTranslations::all($locale)
             + EbillFrontendTranslations::all($locale)
@@ -466,6 +473,7 @@ class FrontendTranslationSeeder extends Seeder
             + MultiCurrencyPricingUiFrontendTranslations::all($locale)
             + NutritionCatalogTranslations::all($locale)
             + GoodsReceivingUiFrontendTranslations::all($locale)
+            + SrmDropshipVatAndNcrFrontendTranslations::all($locale)
             + NutritionUiFrontendTranslations::all($locale)
             + AiGovernanceFrontendTranslations::all($locale)
             + FrontierCrossBorderFrontendTranslations::all($locale)
@@ -518,9 +526,11 @@ class FrontendTranslationSeeder extends Seeder
             + MultiEchelonInventoryUiFrontendTranslations::all($locale)
             + InventoryPeriodClosingUiFrontendTranslations::all($locale)
             + CarrierConnectionsFrontendTranslations::all($locale)
+            + PurchasingConsortiumFrontendTranslations::all($locale)
             + PrintDesignerCatalogFrontendTranslations::all($locale)
             + PrintDesignerUiFrontendTranslations::all($locale)
             + WmsScanningUiFrontendTranslations::all($locale)
+            + AdrLoadFrontendTranslations::all($locale)
             + BulkOperationsCatalogTranslations::all($locale)
             + BulkOperationsUiFrontendTranslations::all($locale)
             + AiOrchestratorUiFrontendTranslations::all($locale)

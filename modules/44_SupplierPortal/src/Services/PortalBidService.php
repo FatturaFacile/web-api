@@ -25,7 +25,7 @@ final readonly class PortalBidService
     public function __construct(private SubmitExternalSupplierBidHandler $handler) {}
 
     /**
-     * @param  array{action?: ?string, supplier_quote_reference?: ?string, currency_code?: ?string, exchange_rate_to_rfq?: numeric-string|float|int|null, payment_terms_days?: ?int, incoterms?: ?string, shipping_cost?: numeric-string|float|int|null, valid_until?: ?string, general_notes?: ?string, lines: list<array<string, mixed>>}  $data
+     * @param  array{action?: ?string, supplier_quote_reference?: ?string, currency_code?: ?string, exchange_rate_to_rfq?: numeric-string|float|int|null, payment_terms_days?: ?int, incoterms?: ?string, shipping_cost?: numeric-string|float|int|null, customs_duty_percent?: numeric-string|float|int|null, insurance_cost?: numeric-string|float|int|null, other_landed_charges?: numeric-string|float|int|null, valid_until?: ?string, general_notes?: ?string, lines: list<array<string, mixed>>}  $data
      */
     public function submit(Supplier $supplier, string $rfqId, array $data, ?UploadedFile $attachment, string $ip, string $userAgent): SupplierBid
     {
@@ -42,7 +42,7 @@ final readonly class PortalBidService
             'promised_delivery_date' => $line['promised_delivery_date'] ?? null,
             'supplier_notes' => $line['supplier_notes'] ?? null,
             'tax_rate' => $line['tax_rate'] ?? '22.00',
-        ], array_values($data['lines']));
+        ], $data['lines']);
 
         $bid = $this->handler->handle(new SubmitExternalSupplierBidCommand(
             invitationId: (string) $invitation->id,
@@ -53,6 +53,9 @@ final readonly class PortalBidService
             paymentTermsDays: (int) ($data['payment_terms_days'] ?? 30),
             incoterms: $data['incoterms'] ?? null,
             shippingCost: $data['shipping_cost'] ?? 0,
+            customsDutyPercent: $data['customs_duty_percent'] ?? 0,
+            insuranceCost: $data['insurance_cost'] ?? 0,
+            otherLandedCharges: $data['other_landed_charges'] ?? 0,
             validUntil: $data['valid_until'] ?? null,
             generalNotes: $data['general_notes'] ?? null,
             lines: $lines,

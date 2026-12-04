@@ -20,6 +20,7 @@ final class PriceComparisonService
         private readonly OfferFinder $finder,
         private readonly CurrencyRates $rates,
         private readonly BestBuyEngine $engine,
+        private readonly OriginDutyResolver $duties,
     ) {}
 
     /**
@@ -48,7 +49,7 @@ final class PriceComparisonService
                 'quantity' => $material['quantity'],
                 'max_lead_time_days' => $material['max_lead_time_days'],
                 'description' => $material['description'],
-                'offers' => $found['offers'],
+                'offers' => $this->duties->enrich($tenantId, $found['offers']),
             ];
         }
 

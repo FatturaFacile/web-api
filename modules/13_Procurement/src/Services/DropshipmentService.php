@@ -10,6 +10,8 @@ use Enterprise\EventBus\Services\EventDispatcher;
 use Illuminate\Support\Facades\DB;
 use Modules\Invoicing\Models\SalesOrder;
 use Modules\Procurement\DTOs\CreatePurchaseOrderDTO;
+use Modules\Procurement\DTOs\DropshipVatResolution;
+use Modules\Procurement\Enums\DropshipVatScheme;
 use Modules\Procurement\Events\PurchaseOrderMilestoneEvent;
 use Modules\Procurement\Exceptions\ProcurementRuleViolation;
 use Modules\Procurement\Models\PurchaseOrder;
@@ -37,6 +39,7 @@ final readonly class DropshipmentService
         private ProcurementNumberingService $numbering,
         private ProcurementAuditLedgerService $auditLedger,
         private EventDispatcher $dispatcher,
+        private DropshipVatSchemeResolver $vatResolver,
     ) {}
 
     /**
@@ -125,12 +128,92 @@ final readonly class DropshipmentService
                 'recipient_phone' => $address['phone'] ?? null,
                 'recipient_email' => $address['email'] ?? null,
                 'delivery_notes' => $address['delivery_notes'] ?? null,
+                ...$this->resolveVat($order, (string) (data_get($salesOrder, 'customer.country', '')), $address['country_code'])->toAttributes(),
+                'vat_scheme_source' => 'auto',
             ]);
 
-            $this->auditLedger->record(action: 'DROPSHIPMENT_ORDER_CREATED', model: $order, payloadBefore: null, payloadAfter: ['sales_order_id' => $salesOrder->id, 'recipient' => $address['name']]);
+            $this->auditLedger->record(action: 'DROPSHIPMENT_ORDER_CREATED', model: $order, payloadBefore: null, payloadAfter: ['sales_order_id' => $salesOrder->id, 'recipient' => $address['name'], 'vat_scheme' => $dropship->vat_scheme]);
 
             return $dropship;
         });
+    }
+
+    /**
+     * Recomputes the VAT scheme from the current countries of buyer, supplier, customer and delivery, discarding any
+     * manual override.
+     */
+    public function recomputeVatScheme(PurchaseOrderDropship $dropship): PurchaseOrderDropship
+    {
+        return DB::transaction(function () use ($dropship): PurchaseOrderDropship {
+            $locked = PurchaseOrderDropship::query()->whereKey($dropship->id)->lockForUpdate()->firstOrFail();
+            $order = PurchaseOrder::query()->with('supplier.contact')->findOrFail($locked->purchase_order_id);
+            $salesOrder = $locked->sales_order_id !== null ? SalesOrder::query()->with('customer')->find($locked->sales_order_id) : null;
+            $before = $locked->vat_scheme;
+
+            $resolution = $this->resolveVat($order, (string) (data_get($salesOrder, 'customer.country', '')), $locked->recipient_country_code);
+            $locked->forceFill([
+                ...$resolution->toAttributes(),
+                'vat_scheme_source' => 'auto',
+                'vat_override_reason' => null,
+                'vat_overridden_by' => null,
+                'vat_overridden_at' => null,
+            ])->save();
+
+            $this->auditLedger->record(action: 'DROPSHIPMENT_VAT_SCHEME_RECOMPUTED', model: $order, payloadBefore: ['vat_scheme' => $before], payloadAfter: ['vat_scheme' => $locked->vat_scheme]);
+
+            return $locked;
+        });
+    }
+
+    /**
+     * Forces a VAT scheme chosen by an accountant. The flags of the scheme are derived from the countries as if the
+     * scheme had been resolved, so reverse charge, annotations and Intrastat stay consistent with it.
+     *
+     * @throws ProcurementRuleViolation when the scheme is unknown or the dropshipment already authorised the invoicing
+     */
+    public function overrideVatScheme(PurchaseOrderDropship $dropship, string $scheme, string $reason, ?string $actorId = null): PurchaseOrderDropship
+    {
+        $target = DropshipVatScheme::tryFrom($scheme) ?? throw new ProcurementRuleViolation('Unknown VAT scheme.', 'vat_scheme');
+
+        return DB::transaction(function () use ($dropship, $target, $reason, $actorId): PurchaseOrderDropship {
+            $locked = PurchaseOrderDropship::query()->whereKey($dropship->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->billing_authorized) {
+                throw new ProcurementRuleViolation('The invoicing of this dropshipment is already authorised: the VAT scheme can no longer be changed.', 'vat_scheme');
+            }
+
+            $order = PurchaseOrder::query()->with('supplier.contact')->findOrFail($locked->purchase_order_id);
+            $before = $locked->vat_scheme;
+            $salesOrder = $locked->sales_order_id !== null ? SalesOrder::query()->with('customer')->find($locked->sales_order_id) : null;
+            $countries = $this->resolveVat($order, (string) (data_get($salesOrder, 'customer.country', '')), $locked->recipient_country_code);
+            $attributes = $this->vatResolver->forScheme($target, $countries->buyerCountry, $countries->supplierCountry, $countries->customerCountry, $countries->deliveryCountry)->toAttributes();
+
+            $locked->forceFill([
+                ...$attributes,
+                'vat_scheme_source' => 'manual',
+                'vat_override_reason' => $reason,
+                'vat_overridden_by' => $actorId,
+                'vat_overridden_at' => now(),
+            ])->save();
+
+            $this->auditLedger->record(action: 'DROPSHIPMENT_VAT_SCHEME_OVERRIDDEN', model: $order, payloadBefore: ['vat_scheme' => $before], payloadAfter: ['vat_scheme' => $target->value, 'reason' => $reason]);
+
+            return $locked;
+        });
+    }
+
+    /**
+     * Countries involved: our company (buyer), the supplier (its contact, else the buyer country) and the customer
+     * (else the delivery country).
+     */
+    private function resolveVat(PurchaseOrder $order, string $customerCountry, string $deliveryCountry): DropshipVatResolution
+    {
+        $order->loadMissing('supplier.contact');
+        $buyer = (string) (Tenant::query()->whereKey($order->tenant_id)->value('country') ?? '');
+        $buyer = $buyer !== '' ? $buyer : 'IT';
+        $supplier = (string) (data_get($order, 'supplier.contact.country') ?? data_get($order, 'supplier.metadata.country', ''));
+
+        return $this->vatResolver->resolve($buyer, $supplier !== '' ? $supplier : $buyer, $customerCountry !== '' ? $customerCountry : $deliveryCountry, $deliveryCountry);
     }
 
     /**

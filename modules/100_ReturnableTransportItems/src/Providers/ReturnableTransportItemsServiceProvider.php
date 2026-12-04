@@ -13,12 +13,15 @@ use Modules\ReturnableTransportItems\Application\Services\RtiDictionary;
 use Modules\ReturnableTransportItems\Console\CalculateMonthlyDemurrageCommand;
 use Modules\ReturnableTransportItems\Console\RefreshComplianceCommand;
 use Modules\ReturnableTransportItems\Console\SendCustodyStatementsCommand;
+use Modules\ReturnableTransportItems\Contracts\DepositVatRegimeResolver;
 use Modules\ReturnableTransportItems\Domain\Exceptions\RtiRuleViolation;
+use Modules\ReturnableTransportItems\Infrastructure\NullDepositVatRegimeResolver;
 use Modules\ReturnableTransportItems\Models\RtiContainerType;
 use Modules\ReturnableTransportItems\Models\RtiCustodyBalance;
 use Modules\ReturnableTransportItems\Models\RtiCustodyMovement;
 use Modules\ReturnableTransportItems\Models\RtiDemurrageBilling;
 use Modules\ReturnableTransportItems\Models\RtiDemurrageRule;
+use Modules\ReturnableTransportItems\Models\RtiDepositEntry;
 use Modules\ReturnableTransportItems\Models\RtiPickupRequest;
 use Modules\ReturnableTransportItems\Models\RtiSanitationCycle;
 use Modules\ReturnableTransportItems\Models\RtiSerializedUnit;
@@ -34,6 +37,8 @@ final class ReturnableTransportItemsServiceProvider extends ServiceProvider
     {
         $this->app->singleton(RtiDictionary::class);
         $this->app->singleton(DemurrageTermsService::class);
+        // The packaging compliance module supplies the real regime; without it deposits carry no regime.
+        $this->app->bindIf(DepositVatRegimeResolver::class, NullDepositVatRegimeResolver::class);
     }
 
     public function boot(): void
@@ -41,7 +46,7 @@ final class ReturnableTransportItemsServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../../routes/api.php');
         $this->loadViewsFrom(__DIR__.'/../../resources/views', 'rti');
 
-        foreach ([RtiContainerType::class, RtiSerializedUnit::class, RtiCustodyMovement::class, RtiCustodyBalance::class, RtiDemurrageRule::class, RtiSanitationCycle::class, RtiDemurrageBilling::class, RtiPickupRequest::class] as $model) {
+        foreach ([RtiContainerType::class, RtiSerializedUnit::class, RtiCustodyMovement::class, RtiCustodyBalance::class, RtiDemurrageRule::class, RtiSanitationCycle::class, RtiDemurrageBilling::class, RtiPickupRequest::class, RtiDepositEntry::class] as $model) {
             Gate::policy($model, RtiPolicy::class);
         }
 

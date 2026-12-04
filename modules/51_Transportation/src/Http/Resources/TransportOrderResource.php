@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Transportation\Http\Resources;
 
+use App\Support\Adr\AdrAssessment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Transportation\Models\TmsTransportOrder;
@@ -39,9 +40,17 @@ final class TransportOrderResource extends JsonResource
             'delivery_to' => $this->delivery_to?->toIso8601String(),
             'weight_kg' => $this->weight_kg,
             'volume_cbm' => $this->volume_cbm,
+            'loading_meters' => $this->loading_meters,
+            'origin_country' => $this->origin_country,
+            'origin_postcode' => $this->origin_postcode,
+            'destination_country' => $this->destination_country,
+            'destination_postcode' => $this->destination_postcode,
+            'surcharge_types' => (array) ($this->surcharge_types ?? []),
             'pallets' => $this->pallets,
             'distance_km' => $this->distance_km,
             'goods_description' => $this->goods_description,
+            'adr_items' => (array) ($this->adr_items ?? []),
+            'adr' => [...AdrAssessment::fromStored($this->adr_assessment)->toArray(), 'checked_at' => $this->adr_checked_at?->toIso8601String()],
             'carrier_id' => $this->carrier_id,
             'currency' => $this->currency,
             'expected_cost' => $this->expected_cost,

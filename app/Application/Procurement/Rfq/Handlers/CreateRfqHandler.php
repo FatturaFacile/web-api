@@ -65,7 +65,7 @@ final readonly class CreateRfqHandler
             }
 
             if ($lines === []) {
-                throw new ProcurementRuleViolation('A request for quotation needs at least one line.', 'lines');
+                throw new ProcurementRuleViolation(__('rfq.errors.lines_required'), 'lines');
             }
 
             $rfq = RequestForQuotation::create([

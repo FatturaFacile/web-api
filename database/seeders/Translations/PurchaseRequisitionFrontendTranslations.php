@@ -459,6 +459,7 @@ final class PurchaseRequisitionFrontendTranslations
             'PR.CONVERT.TARGET_TYPE' => ['Documento di destinazione', 'Target Document', 'Zieldokument', 'Document cible'],
             'PR.CONVERT.TARGET_RFQ' => ['Richiesta di Offerta (RDO — Mod 045)', 'Request for Quotation (RFQ — Mod 045)', 'Offertanfrage (RFQ — Mod 045)', 'Demande d\'offre (RFQ — Mod 045)'],
             'PR.CONVERT.TARGET_PO' => ['Ordine di Acquisto diretto (ODA — Mod 046)', 'Direct Purchase Order (PO — Mod 046)', 'Direktbestellung (PO — Mod 046)', 'Commande d\'achat directe (PO — Mod 046)'],
+            'PR.CONVERT.CONSOLIDATE_ITEMS' => ['Consolida righe uguali (stesso articolo e stessa imputazione)', 'Consolidate matching items (same item and allocation)', 'Gleiche Positionen zusammenfassen (gleicher Artikel und gleiche Kontierung)', 'Regrouper les lignes identiques (même article et même imputation)'],
             'PR.CONVERT.SUPPLIER_LABEL' => ['Fornitore per l\'ordine', 'Order Supplier', 'Lieferant für Bestellung', 'Fournisseur de la commande'],
             'PR.CONVERT.SELECT_SUPPLIER' => ['Seleziona fornitore qualificato...', 'Select qualified supplier...', 'Qualifizierten Lieferanten wählen...', 'Sélectionner un fournisseur qualifié...'],
             'PR.CONVERT.BTN_CREATE_RFQ' => ['Genera RDO da righe selezionate', 'Create RFQ from Selected Lines', 'RFQ aus Auswahl erstellen', 'Créer une RFQ depuis la sélection'],

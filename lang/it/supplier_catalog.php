@@ -15,6 +15,14 @@ return [
         'comparison_ready' => 'Il confronto prezzi è pronto.',
         'purchase_orders_created' => 'Le bozze degli ordini d’acquisto sono state create.',
         'margins_recalculated' => 'I prezzi di vendita sono stati ricalcolati.',
+        'etim_mapping_saved' => 'La mappatura della classe ETIM è stata salvata.',
+        'etim_mapping_deleted' => 'La mappatura della classe ETIM è stata eliminata.',
+        'etim_mappings_applied' => 'Le mappature sono state applicate ai prodotti promossi.',
+        'origin_status_saved' => 'I dati di origine sono stati salvati.',
+        'origin_status_deleted' => 'I dati di origine sono stati eliminati.',
+        'origin_document_saved' => 'La prova di origine è stata salvata.',
+        'origin_document_deleted' => 'La prova di origine è stata eliminata.',
+        'origin_file_missing' => 'Nessuna scansione è allegata a questa prova di origine.',
     ],
     'errors' => [
         'file_unreadable' => 'Il listino caricato non può essere letto.',
@@ -28,5 +36,24 @@ return [
         'source_not_found' => 'Il documento di origine delle righe materiale non è stato trovato.',
         'no_material_lines' => 'Aggiungi almeno una riga materiale o scegli un documento di origine.',
         'exchange_rate_missing' => 'Non esiste un tasso di cambio per la valuta :currency.',
+    ],
+    'origin_document_types' => [
+        'eur1' => 'Certificato EUR.1',
+        'rex_declaration' => 'Dichiarazione REX',
+        'approved_exporter' => 'Autorizzazione di esportatore autorizzato',
+    ],
+    'notification' => [
+        'origin_expiring' => [
+            'subject' => 'Prova di origine in scadenza',
+            'body' => 'Il documento :type :number scade il :date (tra :days giorni): dopo tale data il dazio preferenziale non vale più nel confronto del costo reso.',
+        ],
+        'origin_expiry_day' => [
+            'subject' => 'Prova di origine in scadenza oggi',
+            'body' => 'Il documento :type :number scade oggi (:date).',
+        ],
+        'origin_expired' => [
+            'subject' => 'Prova di origine scaduta',
+            'body' => 'Il documento :type :number è scaduto il :date: nel confronto del costo reso vale il dazio ordinario finché non viene registrata una nuova prova.',
+        ],
     ],
 ];

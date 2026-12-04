@@ -12,10 +12,12 @@ use Illuminate\Support\Facades\Gate;
 use Modules\GoodsReceiving\Enums\QualityOutcome;
 use Modules\GoodsReceiving\Http\Controllers\Concerns\InteractsWithGoodsReceiving;
 use Modules\GoodsReceiving\Http\Requests\QualityResolutionRequest;
+use Modules\GoodsReceiving\Http\Requests\RaiseNonConformanceRequest;
 use Modules\GoodsReceiving\Http\Requests\SaveGoodsReceiptRequest;
 use Modules\GoodsReceiving\Http\Requests\ToleranceDecisionRequest;
 use Modules\GoodsReceiving\Http\Resources\GoodsReceiptResource;
 use Modules\GoodsReceiving\Models\GoodsReceipt;
+use Modules\GoodsReceiving\Services\GoodsReceiptNcrService;
 use Modules\GoodsReceiving\Services\GoodsReceiptPostingService;
 use Modules\GoodsReceiving\Services\GoodsReceiptService;
 use Modules\GoodsReceiving\Services\GoodsReceiptVoucherService;
@@ -123,6 +125,24 @@ final class GoodsReceiptController extends Controller
         );
 
         return $this->successResponse(new GoodsReceiptResource($receipt), $this->message('quality_resolved'));
+    }
+
+    #[OA\Post(path: '/api/v1/goods-receipts/{id}/lines/{lineId}/ncr', operationId: 'goodsReceivingRaiseNcr', summary: 'Raise a supplier-defect Non-Conformity Report from a receipt line', description: 'Opens the NCR through the quality module and stores its id on the line; the supplier rating counts it by severity.', security: self::SECURITY, tags: ['Goods Receiving'], responses: [new OA\Response(response: 201, description: 'NCR raised, receipt returned with the NCR on the line'), new OA\Response(response: 409, description: 'NCR already raised or receipt status not allowing it'), new OA\Response(response: 422, description: 'Quantity above the received one')])]
+    public function raiseNcr(RaiseNonConformanceRequest $request, string $id, string $lineId, GoodsReceiptService $service, GoodsReceiptNcrService $ncr): JsonResponse
+    {
+        Gate::authorize('raiseNcr', $service->find($id));
+
+        $receipt = $ncr->raise(
+            $id,
+            $lineId,
+            (string) $request->validated('severity'),
+            $request->validated('title'),
+            $request->validated('description'),
+            $request->validated('quantity') !== null ? (string) $request->validated('quantity') : null,
+            $this->userId(),
+        );
+
+        return $this->successResponse(new GoodsReceiptResource($receipt), $this->message('ncr_raised'), 201);
     }
 
     #[OA\Get(path: '/api/v1/goods-receipts/{id}/voucher', operationId: 'goodsReceivingVoucher', summary: 'Internal goods receipt voucher as structured data', security: self::SECURITY, tags: ['Goods Receiving'], responses: [new OA\Response(response: 200, description: 'Voucher payload'), new OA\Response(response: 409, description: 'Not posted')])]

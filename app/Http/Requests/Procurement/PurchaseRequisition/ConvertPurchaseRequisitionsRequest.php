@@ -33,6 +33,7 @@ final class ConvertPurchaseRequisitionsRequest extends FormRequest
             'submission_deadline' => ['nullable', 'date'],
             'expected_delivery_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:5000'],
+            'consolidate_matching_items' => ['nullable', 'boolean'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.requisition_line_id' => ['required', 'uuid', 'distinct'],
             'items.*.quantity' => ['required', 'numeric', 'gt:0'],

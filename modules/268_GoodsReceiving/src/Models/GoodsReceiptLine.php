@@ -43,6 +43,11 @@ use Modules\GoodsReceiving\Enums\ToleranceStatus;
  * @property list<string>|null $purchase_receipt_line_ids
  * @property string|null $destination_location_id
  * @property string|null $notes
+ * @property string|null $ncr_id
+ * @property string|null $ncr_number
+ * @property string|null $ncr_severity
+ * @property Carbon|null $ncr_raised_at
+ * @property string|null $ncr_raised_by
  */
 final class GoodsReceiptLine extends BaseEnterpriseModel
 {
@@ -68,6 +73,7 @@ final class GoodsReceiptLine extends BaseEnterpriseModel
             'is_final_delivery' => 'boolean',
             'requires_quality_control' => 'boolean',
             'quality_resolved_at' => 'datetime',
+            'ncr_raised_at' => 'datetime',
             'purchase_receipt_line_ids' => 'array',
         ];
     }

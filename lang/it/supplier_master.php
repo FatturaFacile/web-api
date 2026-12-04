@@ -10,6 +10,7 @@ return [
         'duvri' => 'DUVRI (valutazione dei rischi da interferenze)',
         'suva_attestation' => 'Attestazione SUVA / LAINF',
         'avs_attestation' => 'Attestazione AVS / AHV',
+        'betreibungsauszug' => 'Estratto del registro delle esecuzioni (Betreibungsauszug)',
         'commercial_register_extract' => 'Estratto del registro di commercio',
         'iso_9001' => 'ISO 9001',
         'iso_14001' => 'ISO 14001',

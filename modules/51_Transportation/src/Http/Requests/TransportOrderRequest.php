@@ -6,6 +6,8 @@ namespace Modules\Transportation\Http\Requests;
 
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
+use Modules\Transportation\Models\TmsTariffSurcharge;
 
 /**
  * Payload to create or change a transport order.
@@ -33,9 +35,19 @@ final class TransportOrderRequest extends TransportationFormRequest
             'delivery_to' => ['nullable', 'date'],
             'weight_kg' => ['required', 'numeric', 'gt:0', 'max:9999999999'],
             'volume_cbm' => ['sometimes', 'numeric', 'min:0', 'max:9999999999'],
+            'loading_meters' => ['nullable', 'numeric', 'min:0', 'max:9999'],
+            'origin_country' => ['nullable', 'string', 'size:2'],
+            'origin_postcode' => ['nullable', 'string', 'max:12'],
+            'destination_country' => ['nullable', 'string', 'size:2'],
+            'destination_postcode' => ['nullable', 'string', 'max:12'],
+            'surcharge_types' => ['nullable', 'array', 'max:10'],
+            'surcharge_types.*' => ['string', Rule::in(TmsTariffSurcharge::OnRequest)],
             'pallets' => ['sometimes', 'integer', 'min:0', 'max:100000'],
             'distance_km' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
             'goods_description' => ['nullable', 'string', 'max:255'],
+            'adr_items' => ['nullable', 'array', 'max:200'],
+            'adr_items.*.product_id' => ['required', 'uuid', $this->ownRow('products')],
+            'adr_items.*.quantity' => ['required', 'numeric', 'gt:0'],
             'currency' => ['sometimes', 'string', 'max:3', 'size:3'],
             'notes' => ['nullable', 'string', 'max:5000'],
         ]);

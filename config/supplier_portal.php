@@ -5,12 +5,13 @@ declare(strict_types=1);
 return [
 
     /*
-    | Days a personal link of the supplier portal stays valid, and the address of the portal the link points to. The
+    | Days a personal link of the supplier portal stays valid, and the address of the portal the link points to (the
+    | supplier area of the web app, not the staff back office: SUPPLIER_PORTAL_URL, FRONTEND_URL/supplier-area by default). The
     | token itself is only ever in the mail and travels in the X-Supplier-Token header.
     */
     'token_days' => (int) env('SUPPLIER_PORTAL_TOKEN_DAYS', 30),
 
-    'portal_url' => env('SUPPLIER_PORTAL_URL', env('APP_URL', 'http://localhost').'/supplier-portal'),
+    'portal_url' => env('SUPPLIER_PORTAL_URL', rtrim((string) env('FRONTEND_URL', 'https://localhost:4200'), '/').'/supplier-area'),
 
     /*
     | Qualification bands on the weighted score (0 to 100): at or above "qualified" the supplier is qualified, at or

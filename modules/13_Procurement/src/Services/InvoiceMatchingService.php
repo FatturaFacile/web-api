@@ -7,6 +7,7 @@ namespace Modules\Procurement\Services;
 use App\Models\PassiveInvoice;
 use Enterprise\EventBus\Services\EventDispatcher;
 use Illuminate\Support\Facades\DB;
+use Modules\Procurement\Contracts\InvoiceHoldGatewayInterface;
 use Modules\Procurement\DTOs\MatchResult;
 use Modules\Procurement\Enums\InvoiceMatchStatus;
 use Modules\Procurement\Enums\MatchTrigger;
@@ -27,6 +28,7 @@ final class InvoiceMatchingService
         private readonly PurchaseOrderResolver $orders,
         private readonly ProcurementAuditLedgerService $auditLedger,
         private readonly EventDispatcher $dispatcher,
+        private readonly InvoiceHoldGatewayInterface $holds,
     ) {}
 
     /**
@@ -114,6 +116,7 @@ final class InvoiceMatchingService
     {
         $invoice = PassiveInvoice::query()->whereKey($run->passive_invoice_id)->lockForUpdate()->first();
         $invoice?->releaseMatchBlock($status->value);
+        $this->holds->release((string) $run->tenant_id, (string) $run->passive_invoice_id, $status->value, null);
 
         $run->forceFill(['status' => $status, 'released_at' => now()])->save();
         $this->announceCleared($run);
@@ -163,8 +166,11 @@ final class InvoiceMatchingService
 
         if ($result->status->isBlocking()) {
             $invoice->blockForMatch($result->status->value);
+            // The open item of the supplier ledger is blocked with the reason, so no payment run can pick it up.
+            $this->holds->hold($tenantId, (string) $invoice->id, $result->status === InvoiceMatchStatus::PendingCreditNote, $result->status->value.' (variance '.$result->varianceAmount.' '.$result->currency.')', $actorId);
         } else {
             $invoice->releaseMatchBlock($result->status->value);
+            $this->holds->release($tenantId, (string) $invoice->id, $result->status->value, $actorId);
         }
 
         $this->auditLedger->record(

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Procurement\Services;
 
 use App\Enums\PurchaseOrderStatus;
+use App\Models\Tenant;
 use App\Models\User;
 use Enterprise\EventBus\Services\EventDispatcher;
 use Illuminate\Database\Eloquent\Model;
@@ -203,7 +204,7 @@ final readonly class ProcurementApprovalService
     /**
      * Creates an approval matrix (levels by amount, optionally restricted to a cost centre) for orders or requisitions.
      *
-     * @param  array{target: string, name: string, cost_center_id?: ?string, tiers: list<array{tier_level: int, approver_type: string, approver_value: string, threshold_min?: numeric-string|float|int|null, threshold_max?: numeric-string|float|int|null}>}  $data
+     * @param  array{target: string, name: string, cost_center_id?: ?string, tiers: list<array{tier_level: int, approver_type: string, approver_value: string, threshold_min?: numeric-string|float|int|null, threshold_max?: numeric-string|float|int|null, currency?: ?string}>}  $data
      */
     public function createMatrix(string $tenantId, array $data): ApprovalMatrix
     {
@@ -237,6 +238,7 @@ final readonly class ProcurementApprovalService
                     'approval_type' => 'and_parallel',
                     'threshold_min' => $tier['threshold_min'] ?? null,
                     'threshold_max' => $tier['threshold_max'] ?? null,
+                    'currency' => $this->tierCurrency($tier['currency'] ?? null, $tenantId),
                 ]);
             }
 
@@ -361,5 +363,19 @@ final readonly class ProcurementApprovalService
                 'action_trigger' => $trigger,
             ]);
         }
+    }
+
+    /**
+     * Currency the thresholds of a tier are written in: the one given, else the default currency of the tenant.
+     */
+    private function tierCurrency(mixed $given, string $tenantId): ?string
+    {
+        if (is_string($given) && trim($given) !== '') {
+            return strtoupper(trim($given));
+        }
+
+        $default = Tenant::query()->whereKey($tenantId)->value('default_currency');
+
+        return is_string($default) && $default !== '' ? strtoupper($default) : null;
     }
 }

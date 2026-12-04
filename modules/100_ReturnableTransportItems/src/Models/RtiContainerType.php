@@ -19,6 +19,7 @@ use Modules\ReturnableTransportItems\Domain\Enums\TrackingMode;
  * @property TrackingMode $tracking_mode
  * @property string|null $pool_provider
  * @property float $replacement_value
+ * @property float $deposit_amount
  * @property string $currency
  * @property int $default_free_days
  * @property float $default_daily_demurrage_rate
@@ -42,6 +43,7 @@ final class RtiContainerType extends BaseEnterpriseModel
             'tare_weight_kg' => 'float',
             'capacity_liters' => 'float',
             'replacement_value' => 'float',
+            'deposit_amount' => 'float',
             'default_free_days' => 'integer',
             'default_daily_demurrage_rate' => 'float',
             'requires_sanitation_on_return' => 'boolean',

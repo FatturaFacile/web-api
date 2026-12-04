@@ -172,6 +172,20 @@ final class CrossDockController extends Controller
         return new CrossDockOrderResource($this->orders->ship($record));
     }
 
+    #[OA\Post(path: '/api/v1/wms/cross-dock-orders/{id}/adr-check', operationId: 'adrCheckWmsCrossDockOrder', description: 'Re-runs the ADR check (1,000 point rule, ADR 1.1.3.6, and mixed loading, ADR 7.5.2) on the goods consolidated for the outbound door and stores the result with the order: the `adr` block carries the points total, the threshold and the incompatible pairs. It never refuses; saving or shipping an order whose goods cannot be loaded together is refused when the cross-dock mode is `block`.', summary: 'Check the ADR compliance of the consolidation', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['WMS'], parameters: [new OA\Parameter(ref: '#/components/parameters/WmsId')], responses: [
+        new OA\Response(response: 200, description: 'Result', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/WmsCrossDockOrder')])),
+        new OA\Response(ref: '#/components/responses/WmsHubUnauthenticated', response: 401),
+        new OA\Response(ref: '#/components/responses/WmsHubForbidden', response: 403),
+        new OA\Response(ref: '#/components/responses/WmsHubNotFound', response: 404),
+    ])]
+    public function adrCheck(string $id): CrossDockOrderResource
+    {
+        $record = WmsCrossDockOrder::query()->findOrFail($id);
+        $this->authorize('update', $record);
+
+        return new CrossDockOrderResource($this->orders->checkAdr($record));
+    }
+
     #[OA\Post(path: '/api/v1/wms/cross-dock-orders/{id}/cancel', operationId: 'cancelWmsCrossDockOrder', description: 'Cancels a planned or received cross-dock order.', summary: 'Cancel a cross-dock order', security: [['bearerAuth' => [], 'tenantHeader' => []]], tags: ['WMS'], parameters: [new OA\Parameter(ref: '#/components/parameters/WmsId')], responses: [
         new OA\Response(response: 200, description: 'Result', content: new OA\JsonContent(properties: [new OA\Property(property: 'data', ref: '#/components/schemas/WmsCrossDockOrder')])),
         new OA\Response(ref: '#/components/responses/WmsHubUnauthenticated', response: 401),

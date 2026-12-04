@@ -60,6 +60,7 @@ use Modules\Platform\Jobs\EvaluateNotificationAlertRulesJob;
 use Modules\PracticeManagement\Jobs\ExpireFeeProposalsJob;
 use Modules\Procurement\Jobs\CheckExpiringSupplierContractsJob;
 use Modules\Procurement\Jobs\EvaluateSupplierOtifScoresJob;
+use Modules\Procurement\Jobs\GeneratePurchaseSuggestionsJob;
 use Modules\Procurement\Jobs\RunInvoiceMatchingJob;
 use Modules\Procurement\Jobs\SendOverdueOrderRemindersJob;
 use Modules\Projects\Jobs\ComputeProjectEvmSnapshotsJob;
@@ -227,8 +228,12 @@ $forEachTenant('inventory:expire-reservations', static fn (): object => new Expi
 $forEachTenant('inventory:reorder-rules', static fn (Tenant $tenant): object => new EvaluateWarehouseReorderRulesJob($tenant->id))->hourly();
 $forEachTenant('inventory:valuation', static fn (Tenant $tenant): object => new RecalculateInventoryValuationJob($tenant->id))->dailyAt('01:30');
 $forEachTenant('procurement:expiring-contracts', static fn (Tenant $tenant): object => new CheckExpiringSupplierContractsJob($tenant->id))->dailyAt('05:10');
+// Procurement (Mod 046): daily reorder trigger from reorder rules and the demand forecast (after the 03:40 SKU forecasts).
+$forEachTenant('procurement:generate-purchase-suggestions', static fn (Tenant $tenant): object => new GeneratePurchaseSuggestionsJob($tenant->id))->dailyAt('05:15');
 $forEachTenant('procurement:supplier-otif', static fn (Tenant $tenant): object => new EvaluateSupplierOtifScoresJob($tenant->id))->monthlyOn(1, '05:20');
 $forEachTenant('procurement:overdue-order-reminders', static fn (Tenant $tenant): object => new SendOverdueOrderRemindersJob($tenant->id))->dailyAt('07:30');
+// Month-end GR/IR accrual of the month that just ended (idempotent per tenant and period) and the due reversals.
+Schedule::command('procurement:grir-close')->monthlyOn(1, '04:40')->withoutOverlapping()->onOneServer();
 $forEachTenant('procurement:invoice-matching', static fn (Tenant $tenant): object => new RunInvoiceMatchingJob($tenant->id))->hourly();
 $forEachTenant('hr:expiring-certifications', static fn (Tenant $tenant): object => new ScanExpiringCertificationsJob($tenant->id))->dailyAt('05:30');
 $forEachTenant('eam:expiring-coverage', static fn (Tenant $tenant): object => new NotifyExpiringAssetCoverageJob($tenant->id))->dailyAt('05:35');

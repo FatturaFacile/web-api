@@ -22,5 +22,8 @@ final readonly class BidScoreResult
         public int $quotedLineCount,
         public bool $coversAllLines,
         public array $linesByRfqLineId,
+        public ?BidCostBreakdown $costBreakdown = null,
+        public string $normalizedTotalCostOfOwnership = '0.0000',
+        public string $paymentTermsScore = '0.00',
     ) {}
 }

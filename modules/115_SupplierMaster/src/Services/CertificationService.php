@@ -39,7 +39,23 @@ final readonly class CertificationService
      */
     public function requiredTypes(string $country): array
     {
-        return array_values((array) config("supplier_master.document_types.{$country}.required", []));
+        $promoted = array_keys(array_filter((array) config('supplier_master.tenant_mandatory_types', [])));
+
+        return array_values(array_unique([...(array) config("supplier_master.document_types.{$country}.required", []), ...$promoted]));
+    }
+
+    /**
+     * Expiry date of a document of the type issued on the given day, when the type has a default validity.
+     */
+    public function defaultExpiry(string $documentType, ?string $issuedAt): ?string
+    {
+        $months = config("supplier_master.default_validity_months.{$documentType}");
+
+        if (! is_numeric($months) || $issuedAt === null || $issuedAt === '') {
+            return null;
+        }
+
+        return Carbon::parse($issuedAt)->addMonthsNoOverflow((int) $months)->toDateString();
     }
 
     public function state(SupplierDocument $document, ?string $onDate = null): CertificationState
@@ -171,6 +187,10 @@ final readonly class CertificationService
      */
     public function add(Supplier $supplier, array $data, ?string $userId): SupplierDocument
     {
+        if (empty($data['expires_at'])) {
+            $data['expires_at'] = $this->defaultExpiry((string) ($data['document_type'] ?? ''), $data['issued_at'] ?? null);
+        }
+
         $document = SupplierDocument::query()->create(array_merge($data, [
             'supplier_id' => $supplier->id,
             'country_code' => $data['country_code'] ?? $this->countryOf($supplier),

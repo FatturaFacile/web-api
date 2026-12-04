@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ?string $threshold_min
  * @property ?string $threshold_max
  * @property bool $threshold_min_inclusive
+ * @property ?string $currency
  */
 final class ApprovalMatrixTier extends BaseEnterpriseModel
 {

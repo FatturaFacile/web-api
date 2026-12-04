@@ -49,7 +49,7 @@ final readonly class CancelRfqHandler
                 ->firstOrFail();
 
             if (! $locked->statusEnum()->canBeCancelled()) {
-                throw new ProcurementRuleViolation("An RFQ in status {$locked->status} cannot be cancelled.", 'status');
+                throw new ProcurementRuleViolation(__('rfq.errors.status_not_cancellable', ['status' => $locked->status]), 'status');
             }
 
             $previousStatus = $locked->statusEnum();

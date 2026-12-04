@@ -14,6 +14,10 @@ use Modules\Inventory\Models\WarehouseBin;
 use Modules\Inventory\Services\WarehouseLocationService;
 use Modules\Procurement\Models\PurchaseOrder;
 use Modules\Procurement\Models\PurchaseReceipt;
+use Modules\Procurement\Models\Supplier;
+use Modules\Procurement\Services\SupplierRatingService;
+use Modules\SupplierMaster\Models\RatingSettings;
+use Modules\SupplierMaster\Services\VendorRatingCalculator;
 
 require_once __DIR__.'/../Procurement/ProcurementEnterpriseFixtures.php';
 
@@ -664,4 +668,102 @@ test('a goods receipt line of a service without stock item moves no stock and ne
 
     expect(PurchaseOrder::find($order)->lines()->sole()->quantity_received)->toBe('3.0000')
         ->and(WarehouseBin::query()->count())->toBeGreaterThan(0);
+});
+
+/**
+ * A posted receipt of 10 pieces waiting for the incoming inspection; returns the receipt and line ids and the supplier.
+ *
+ * @return array{receipt: string, line: string, supplier: string}
+ */
+function grvInspectionReceipt(string $sku): array
+{
+    ['supplier' => $supplier, 'item' => $item, 'warehouse' => $warehouse, 'catalog' => $catalog] = grvStocked($sku);
+    $order = grvOrder($supplier, $catalog, '10');
+    test()->putJson('/api/v1/goods-receipts/qc-rules', ['scope_type' => 'item', 'scope_id' => (string) $item->id, 'is_required' => true])->assertOk();
+
+    procActAs(test()->receiver, test()->tenant);
+    $draft = grvDraft(grvPayload($order, $warehouse, '10'));
+    test()->postJson("/api/v1/goods-receipts/{$draft}/post")->assertOk()->assertJsonPath('data.status', 'in_quality_inspection');
+
+    return ['receipt' => $draft, 'line' => (string) test()->getJson("/api/v1/goods-receipts/{$draft}")->json('data.lines.0.id'), 'supplier' => $supplier];
+}
+
+test('a receipt line raises a supplier-defect NCR whose id is stored on the line', function (): void {
+    ['receipt' => $receipt, 'line' => $line, 'supplier' => $supplier] = grvInspectionReceipt('GR-NCR');
+
+    test()->getJson("/api/v1/goods-receipts/{$receipt}")->assertOk()->assertJsonPath('data.abilities.raise_ncr', true);
+
+    $response = test()->postJson("/api/v1/goods-receipts/{$receipt}/lines/{$line}/ncr", ['severity' => 'major', 'description' => 'Graffi sugli imballi', 'quantity' => '4'])
+        ->assertCreated()
+        ->assertJsonPath('data.lines.0.ncr_severity', 'major');
+
+    $ncr = DB::table('qi_ncrs')->where('id', $response->json('data.lines.0.ncr_id'))->first();
+
+    expect($ncr)->not->toBeNull()
+        ->and($ncr->source_type)->toBe('supplier_defect')
+        ->and($ncr->severity)->toBe('major')
+        ->and($ncr->supplier_id)->toBe($supplier)
+        ->and((float) $ncr->quantity)->toBe(4.0)
+        ->and($response->json('data.lines.0.ncr_number'))->toBe($ncr->number);
+});
+
+test('only one NCR can be raised per line and the quantity cannot exceed the received one', function (): void {
+    ['receipt' => $receipt, 'line' => $line] = grvInspectionReceipt('GR-NCR2');
+
+    test()->postJson("/api/v1/goods-receipts/{$receipt}/lines/{$line}/ncr", ['severity' => 'minor', 'quantity' => '11'])->assertUnprocessable()->assertJsonPath('code', 'ncr_quantity_invalid');
+    test()->postJson("/api/v1/goods-receipts/{$receipt}/lines/{$line}/ncr", ['severity' => 'urgent'])->assertUnprocessable()->assertJsonValidationErrors('severity');
+    test()->postJson("/api/v1/goods-receipts/{$receipt}/lines/{$line}/ncr", ['severity' => 'minor'])->assertCreated();
+    test()->postJson("/api/v1/goods-receipts/{$receipt}/lines/{$line}/ncr", ['severity' => 'minor'])->assertStatus(409)->assertJsonPath('code', 'ncr_already_raised');
+});
+
+test('the NCR of a receipt line lowers the quality component of the supplier rating by severity, with configurable points', function (): void {
+    ['receipt' => $receipt, 'line' => $line, 'supplier' => $supplierId] = grvInspectionReceipt('GR-NCR3');
+    $supplier = Supplier::query()->findOrFail($supplierId);
+    $from = now()->subMonth()->toDateString();
+    $to = now()->addDay()->toDateString();
+    $ratings = app(SupplierRatingService::class);
+
+    $before = $ratings->rate($supplier, $from, $to);
+    test()->postJson("/api/v1/goods-receipts/{$receipt}/lines/{$line}/ncr", ['severity' => 'critical'])->assertCreated();
+    $after = $ratings->rate($supplier, $from, $to);
+
+    // Default points: minor 2, major 5, critical 15.
+    expect($before['sample']['ncr_count'])->toBe(0)
+        ->and($after['sample']['ncr_count'])->toBe(1)
+        ->and($after['sample']['ncr_penalty'])->toBe(15.0)
+        ->and((float) $after['components']['quality_acceptance_rate'])->toBe(max(0.0, (float) ($before['components']['quality_acceptance_rate'] ?? '100') - 15.0));
+
+    test()->putJson('/api/v1/procurement/settings', ['ncr_penalty_critical' => 40])->assertOk()->assertJsonPath('data.ncr_penalty_critical', 40);
+    $weighted = $ratings->rate($supplier, $from, $to);
+
+    expect($weighted['sample']['ncr_penalty'])->toBe(40.0)
+        ->and((float) $weighted['components']['quality_acceptance_rate'])->toBeLessThan((float) $after['components']['quality_acceptance_rate'])
+        ->and($weighted['score'])->not->toBeNull();
+});
+
+test('the NCR also lowers the quality component of the supplier master vendor rating', function (): void {
+    ['receipt' => $receipt, 'line' => $line, 'supplier' => $supplierId] = grvInspectionReceipt('GR-NCR4');
+    $supplier = Supplier::query()->findOrFail($supplierId);
+    $settings = RatingSettings::query()->firstOrNew(['tenant_id' => test()->tenant->id]);
+    $settings->fill(['weight_otif' => 25, 'weight_quality' => 25, 'weight_price' => 25, 'weight_compliance' => 25, 'evaluation_months' => 12]);
+    $calculator = app(VendorRatingCalculator::class);
+
+    $before = $calculator->calculate($supplier, $settings);
+    test()->postJson("/api/v1/goods-receipts/{$receipt}/lines/{$line}/ncr", ['severity' => 'major'])->assertCreated();
+    $after = $calculator->calculate($supplier, $settings);
+
+    expect($after['sample']['ncr_count'])->toBe(1)
+        ->and($after['components']['quality'])->toBe(round(max(0.0, ($before['components']['quality'] ?? 100.0) - 5.0), 2));
+});
+
+test('an NCR cannot be raised on a draft receipt or by another company', function (): void {
+    ['supplier' => $supplier, 'warehouse' => $warehouse, 'catalog' => $catalog] = grvStocked('GR-NCR5');
+    $order = grvOrder($supplier, $catalog, '3');
+    $draft = grvDraft(grvPayload($order, $warehouse, '3'));
+    $line = (string) test()->getJson("/api/v1/goods-receipts/{$draft}")->json('data.lines.0.id');
+
+    test()->postJson("/api/v1/goods-receipts/{$draft}/lines/{$line}/ncr", ['severity' => 'minor'])->assertForbidden();
+
+    procActAs(procMember(test()->otherTenant, 'admin'), test()->otherTenant);
+    test()->postJson("/api/v1/goods-receipts/{$draft}/lines/{$line}/ncr", ['severity' => 'minor'])->assertNotFound();
 });

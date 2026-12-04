@@ -21,6 +21,12 @@ final class SupplierOrderCollaborationFrontendTranslations
     public static function definitions(): array
     {
         return [
+            // Printable documents of a shipping notice (Mod 050/207, WP6).
+            'SUPPLIER_ORDERS.ASN.DOWNLOAD_PACKING_LIST' => ['Scarica la packing list', 'Download packing list', 'Packliste herunterladen', 'Télécharger la liste de colisage'],
+            'SUPPLIER_ORDERS.ASN.PRINT_SSCC_LABELS' => ['Stampa le etichette SSCC', 'Print SSCC labels', 'SSCC-Etiketten drucken', 'Imprimer les étiquettes SSCC'],
+            'SUPPLIER_ORDERS.ASN.PRINT_UNIT_LABEL' => ['Stampa etichetta', 'Print label', 'Etikett drucken', 'Imprimer l’étiquette'],
+            'SUPPLIER_ORDERS.ASN.DOCUMENT_FAILED' => ['Il documento non può essere scaricato.', 'The document could not be downloaded.', 'Das Dokument konnte nicht heruntergeladen werden.', 'Le document n’a pas pu être téléchargé.'],
+            'SUPPLIER_ORDERS.ASN.NO_UNITS_FOR_LABELS' => ['Aggiungi almeno un’unità logistica per stampare le etichette SSCC.', 'Add at least one logistic unit to print SSCC labels.', 'Fügen Sie mindestens eine Logistikeinheit hinzu, um SSCC-Etiketten zu drucken.', 'Ajoutez au moins une unité logistique pour imprimer les étiquettes SSCC.'],
             // Back office additions (issue #453, frontend back office screens).
             'SUPPLIER_ORDERS.ASN.RECEIPT_LINKED_OK' => ['Entrata merci collegata all’avviso.', 'Goods receipt linked to the notice.', 'Wareneingang mit dem Avis verknüpft.', 'Réception liée à l’avis.'],
             'SUPPLIER_ORDERS.ASN.RECEIVING_STARTED_OK' => ['Ricevimento avviato.', 'Receiving started.', 'Wareneingang gestartet.', 'Réception démarrée.'],

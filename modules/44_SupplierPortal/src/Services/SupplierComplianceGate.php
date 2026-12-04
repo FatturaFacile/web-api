@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\SupplierPortal\Services;
 
 use Modules\Procurement\Contracts\SupplierComplianceGateInterface;
+use Modules\Procurement\Contracts\SupplierPaymentEligibilityInterface;
 use Modules\Procurement\Exceptions\SupplierComplianceBlockedException;
 use Modules\SupplierPortal\Enums\ComplianceScope;
 use Modules\SupplierPortal\Models\DocumentRequirement;
@@ -18,7 +19,7 @@ use Modules\SupplierPortal\Support\InTenant;
  */
 final readonly class SupplierComplianceGate implements SupplierComplianceGateInterface
 {
-    public function __construct(private SupplierComplianceService $compliance, private ComplianceOverrideService $overrides) {}
+    public function __construct(private SupplierComplianceService $compliance, private ComplianceOverrideService $overrides, private SupplierPaymentEligibilityInterface $vault) {}
 
     public function assertCanReceivePurchaseOrder(string $tenantId, string $supplierId): void
     {
@@ -28,6 +29,34 @@ final readonly class SupplierComplianceGate implements SupplierComplianceGateInt
     public function assertCanBePaid(string $tenantId, string $supplierId): void
     {
         $this->assert($tenantId, $supplierId, ComplianceScope::Payment);
+        $this->assertCertificateVault($tenantId, $supplierId);
+    }
+
+    /**
+     * The certificate vault of Mod 043 (expired or missing DURC, SUVA and the like) under the "payment" stage of the company
+     * policy: blocks, only warns or is off; an audited override lets the payment through.
+     */
+    private function assertCertificateVault(string $tenantId, string $supplierId): void
+    {
+        $verdict = InTenant::run($tenantId, fn (): array => $this->vault->check($supplierId));
+
+        if ($verdict['blocking'] === []) {
+            return;
+        }
+
+        $reasons = array_map(static function (string $code): string {
+            [$reason, $document] = array_pad(explode(':', $code, 2), 2, null);
+            $key = 'supplier_qualification.payment_reasons.'.$reason;
+
+            return ($document === null ? '' : $document.' - ').(__($key) !== $key ? __($key) : $reason);
+        }, $verdict['blocking']);
+
+        throw new SupplierComplianceBlockedException(
+            __('supplier_qualification.errors.payment_blocked_certificates', ['documents' => implode('; ', $reasons)]),
+            ComplianceScope::Payment->value,
+            $supplierId,
+            array_map(static fn (string $code): array => ['requirement_id' => '', 'code' => $code, 'reason' => 'certificate_vault'], $verdict['blocking']),
+        );
     }
 
     private function assert(string $tenantId, string $supplierId, ComplianceScope $operation): void

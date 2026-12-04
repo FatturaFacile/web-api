@@ -426,6 +426,7 @@ final class PurchaseRequisitionController extends Controller
             expectedDeliveryDate: $validated['expected_delivery_date'] ?? null,
             notes: $validated['notes'] ?? null,
             items: array_values($validated['items']),
+            consolidateMatchingItems: (bool) ($validated['consolidate_matching_items'] ?? false),
         ));
 
         return (new ConversionResultResource($result))

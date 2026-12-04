@@ -27,6 +27,12 @@ use Modules\Inventory\Models\Warehouse;
  * @property Carbon|null $received_at
  * @property Carbon|null $shipped_at
  * @property string|null $notes
+ * @property bool $adr_has_dangerous_goods
+ * @property float $adr_total_points
+ * @property bool $adr_requires_full_adr
+ * @property bool $adr_blocked
+ * @property array<string, mixed>|null $adr_assessment
+ * @property Carbon|null $adr_checked_at
  */
 final class WmsCrossDockOrder extends BaseEnterpriseModel
 {
@@ -50,6 +56,12 @@ final class WmsCrossDockOrder extends BaseEnterpriseModel
             'planned_outbound_at' => 'datetime',
             'received_at' => 'datetime',
             'shipped_at' => 'datetime',
+            'adr_has_dangerous_goods' => 'boolean',
+            'adr_total_points' => 'float',
+            'adr_requires_full_adr' => 'boolean',
+            'adr_blocked' => 'boolean',
+            'adr_assessment' => 'array',
+            'adr_checked_at' => 'datetime',
         ];
     }
 

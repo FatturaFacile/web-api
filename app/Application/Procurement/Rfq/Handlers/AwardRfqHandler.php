@@ -58,11 +58,11 @@ final readonly class AwardRfqHandler
                 ->firstOrFail();
 
             if (! $rfq->statusEnum()->canBeAwarded()) {
-                throw new ProcurementRuleViolation("An RFQ in status {$rfq->status} cannot be awarded.", 'status');
+                throw new ProcurementRuleViolation(__('rfq.errors.status_not_awardable', ['status' => $rfq->status]), 'status');
             }
 
             if ($rfq->isSealedNow()) {
-                throw new ProcurementRuleViolation('Bids are sealed until the submission deadline has passed.', 'sealed_bidding');
+                throw new ProcurementRuleViolation(__('rfq.errors.sealed_until_deadline'), 'sealed_bidding');
             }
 
             $evaluatableBids = $rfq->bids->filter(
@@ -85,7 +85,7 @@ final readonly class AwardRfqHandler
                 };
 
                 if (! $winningBid instanceof SupplierBid) {
-                    throw new ProcurementRuleViolation('The selected supplier bid does not belong to this RFQ or was not submitted.', 'bid_id');
+                    throw new ProcurementRuleViolation(__('rfq.errors.bid_not_submitted'), 'bid_id');
                 }
 
                 $this->assertBidNotExpired($winningBid, $today);
@@ -106,11 +106,11 @@ final readonly class AwardRfqHandler
                 }
 
                 if ($winningItems === []) {
-                    throw new ProcurementRuleViolation('The winning bid contains no quoted line items.', 'bid_id');
+                    throw new ProcurementRuleViolation(__('rfq.errors.bid_without_quoted_lines'), 'bid_id');
                 }
             } else {
                 if ($command->lineAwards === []) {
-                    throw new ProcurementRuleViolation('Split award requires at least one line allocation.', 'line_awards');
+                    throw new ProcurementRuleViolation(__('rfq.errors.split_requires_allocation'), 'line_awards');
                 }
 
                 $bidLinesById = [];
@@ -126,19 +126,19 @@ final readonly class AwardRfqHandler
                     $bidLineId = $allocation['supplier_bid_line_id'];
 
                     if (isset($seenRfqLines[$rfqLineId])) {
-                        throw new ProcurementRuleViolation("Duplicate RFQ line {$rfqLineId} in split award allocation.", "line_awards.{$index}.rfq_line_id");
+                        throw new ProcurementRuleViolation(__('rfq.errors.duplicate_split_line', ['line' => $rfqLineId]), "line_awards.{$index}.rfq_line_id");
                     }
                     $seenRfqLines[$rfqLineId] = true;
 
                     /** @var RfqLine|null $rfqLine */
                     $rfqLine = $rfqLinesById->get($rfqLineId);
                     if ($rfqLine === null) {
-                        throw new ProcurementRuleViolation("RFQ line {$rfqLineId} does not belong to this RFQ.", "line_awards.{$index}.rfq_line_id");
+                        throw new ProcurementRuleViolation(__('rfq.errors.line_not_in_rfq', ['line' => $rfqLineId]), "line_awards.{$index}.rfq_line_id");
                     }
 
                     $resolved = $bidLinesById[$bidLineId] ?? null;
                     if ($resolved === null) {
-                        throw new ProcurementRuleViolation("Bid line {$bidLineId} does not belong to a submitted bid of this RFQ.", "line_awards.{$index}.supplier_bid_line_id");
+                        throw new ProcurementRuleViolation(__('rfq.errors.bid_line_not_submitted', ['line' => $bidLineId]), "line_awards.{$index}.supplier_bid_line_id");
                     }
 
                     /** @var SupplierBid $bid */
@@ -147,10 +147,10 @@ final readonly class AwardRfqHandler
                     $bidLine = $resolved['bid_line'];
 
                     if ((string) $bidLine->rfq_line_id !== $rfqLineId) {
-                        throw new ProcurementRuleViolation('Bid line does not match the specified RFQ line.', "line_awards.{$index}.supplier_bid_line_id");
+                        throw new ProcurementRuleViolation(__('rfq.errors.bid_line_mismatch'), "line_awards.{$index}.supplier_bid_line_id");
                     }
                     if ($bidLine->is_no_bid) {
-                        throw new ProcurementRuleViolation('Cannot award a line marked as No Bid.', "line_awards.{$index}.supplier_bid_line_id");
+                        throw new ProcurementRuleViolation(__('rfq.errors.no_bid_line_award'), "line_awards.{$index}.supplier_bid_line_id");
                     }
 
                     $this->assertBidNotExpired($bid, $today);
@@ -347,7 +347,7 @@ final readonly class AwardRfqHandler
     private function assertBidNotExpired(SupplierBid $bid, string $today): void
     {
         if ($bid->valid_until !== null && $bid->valid_until->toDateString() < $today) {
-            throw new ProcurementRuleViolation('The selected supplier bid has expired and cannot be awarded.', 'bid_id');
+            throw new ProcurementRuleViolation(__('rfq.errors.bid_expired'), 'bid_id');
         }
     }
 }

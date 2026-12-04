@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\DockScheduling\Http\Resources;
 
+use App\Support\Adr\AdrAssessment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\DockScheduling\Models\DockAppointment;
@@ -39,6 +40,8 @@ final class DockAppointmentResource extends JsonResource
             'cargo_notes' => $this->cargo_notes,
             'requires_cold_chain' => (bool) $this->requires_cold_chain,
             'special_equipment_needed' => array_values((array) ($this->special_equipment_needed ?? [])),
+            'adr_items' => (array) ($this->adr_items ?? []),
+            'adr' => [...AdrAssessment::fromStored($this->adr_assessment)->toArray(), 'checked_at' => $this->adr_checked_at?->toIso8601String()],
             'carrier_company_name' => $this->carrier_company_name,
             'tractor_plate' => $this->tractor_plate,
             'trailer_plate' => $this->trailer_plate,

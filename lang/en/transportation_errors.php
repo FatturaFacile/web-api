@@ -63,5 +63,15 @@ return [
         'credit_range' => 'The credited amount cannot exceed :limit.',
         'credit_only_when_credited' => 'A credited amount only goes with the credited resolution.',
         'order_other_carrier' => 'The transport order does not belong to the carrier of the invoice.',
+        'purchase_order_unknown' => 'The purchase order does not exist in this company.',
+    ],
+    'zone' => [
+        'in_use' => 'The zone is still used by a tariff band: change the band first.',
+        'global_readonly' => 'A global reference zone cannot be changed.',
+        'prefix_exists' => 'The postcode prefix :prefix is already assigned to a zone of this country.',
+    ],
+    'surcharge' => [
+        'table_other_carrier' => 'The tariff table does not belong to the carrier of the surcharge.',
+        'percent_range' => 'A percent surcharge cannot exceed 100.',
     ],
 ];

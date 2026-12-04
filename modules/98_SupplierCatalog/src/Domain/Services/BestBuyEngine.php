@@ -44,10 +44,12 @@ final class BestBuyEngine
 
             $bestPrice = $this->pick($selectable, ComparisonStrategy::LOWEST_COST);
             $fastest = $this->pick($selectable, ComparisonStrategy::FASTEST);
+            $bestLanded = $this->pick($selectable, ComparisonStrategy::LOWEST_LANDED_COST);
 
             foreach ($offers as $index => $offer) {
                 $offers[$index]['best_price'] = $bestPrice !== null && $offer['item_id'] === $bestPrice['item_id'];
                 $offers[$index]['fastest'] = $fastest !== null && $fastest['lead_time_days'] !== null && $offer['item_id'] === $fastest['item_id'];
+                $offers[$index]['best_landed'] = $bestLanded !== null && $offer['item_id'] === $bestLanded['item_id'];
             }
 
             $matrix[] = [
@@ -67,6 +69,7 @@ final class BestBuyEngine
 
         $strategies = [
             ComparisonStrategy::LOWEST_COST->value => $this->allocate($matrix, ComparisonStrategy::LOWEST_COST),
+            ComparisonStrategy::LOWEST_LANDED_COST->value => $this->allocate($matrix, ComparisonStrategy::LOWEST_LANDED_COST),
             ComparisonStrategy::FASTEST->value => $this->allocate($matrix, ComparisonStrategy::FASTEST),
             ComparisonStrategy::SINGLE_SUPPLIER->value => $this->allocate($matrix, ComparisonStrategy::SINGLE_SUPPLIER),
         ];
@@ -101,8 +104,13 @@ final class BestBuyEngine
         $net = (float) $offer['net_unit'];
         $list = (float) ($offer['list_unit'] ?? $net);
         $lead = isset($offer['lead_time_days']) ? (int) $offer['lead_time_days'] : null;
+        $duty = max(0.0, (float) ($offer['duty_rate_percent'] ?? 0));
+        $landedUnit = $net * (1 + $duty / 100);
 
         return array_merge(['supplier_name' => null], $offer, [
+            'duty_rate_percent' => $duty,
+            'landed_unit' => round($landedUnit, 4),
+            'total_landed' => round($effective * $landedUnit, 2),
             'requested_quantity' => $requested,
             'effective_quantity' => $effective,
             'moq_penalty' => $effective > $requested,
@@ -124,6 +132,7 @@ final class BestBuyEngine
         $allocations = [];
         $totalNet = 0.0;
         $totalList = 0.0;
+        $totalLanded = 0.0;
         $bySupplier = [];
         $uncovered = 0;
 
@@ -156,6 +165,7 @@ final class BestBuyEngine
 
             $totalNet += (float) $chosen['total_net'];
             $totalList += (float) $chosen['total_list'];
+            $totalLanded += (float) $chosen['total_landed'];
             $supplierId = (string) $chosen['supplier_id'];
             $bySupplier[$supplierId] ??= ['supplier_id' => $supplierId, 'supplier_name' => $chosen['supplier_name'] ?? $supplierId, 'total_net' => 0.0, 'lines_count' => 0];
             $bySupplier[$supplierId]['total_net'] = round($bySupplier[$supplierId]['total_net'] + (float) $chosen['total_net'], 2);
@@ -171,6 +181,8 @@ final class BestBuyEngine
                 'net_unit' => $chosen['net_unit'],
                 'total_net' => $chosen['total_net'],
                 'total_list' => $chosen['total_list'],
+                'duty_rate_percent' => $chosen['duty_rate_percent'],
+                'total_landed' => $chosen['total_landed'],
                 'lead_time_days' => $chosen['lead_time_days'],
                 'moq_penalty' => $chosen['moq_penalty'],
                 'fallback' => $fallback,
@@ -182,6 +194,7 @@ final class BestBuyEngine
             'supplier_id' => $singleSupplier,
             'total_net' => round($totalNet, 2),
             'total_list' => round($totalList, 2),
+            'total_landed' => round($totalLanded, 2),
             'savings_vs_list' => round($totalList - $totalNet, 2),
             'covered_lines' => count($allocations),
             'uncovered_lines' => $uncovered,
@@ -256,9 +269,11 @@ final class BestBuyEngine
             $leadA = $a['lead_time_days'] ?? PHP_INT_MAX;
             $leadB = $b['lead_time_days'] ?? PHP_INT_MAX;
 
-            $order = $strategy === ComparisonStrategy::FASTEST
-                ? [$leadA <=> $leadB, $a['total_net'] <=> $b['total_net']]
-                : [$a['total_net'] <=> $b['total_net'], $leadA <=> $leadB];
+            $order = match ($strategy) {
+                ComparisonStrategy::FASTEST => [$leadA <=> $leadB, $a['total_net'] <=> $b['total_net']],
+                ComparisonStrategy::LOWEST_LANDED_COST => [$a['total_landed'] <=> $b['total_landed'], $leadA <=> $leadB],
+                default => [$a['total_net'] <=> $b['total_net'], $leadA <=> $leadB],
+            };
 
             return $order[0] !== 0 ? $order[0] : ($order[1] !== 0 ? $order[1] : strcmp((string) $a['item_id'], (string) $b['item_id']));
         });

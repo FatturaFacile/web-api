@@ -26,6 +26,8 @@ final class OrderCollaborationServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadViewsFrom(__DIR__.'/../../resources/views/order-collaboration', 'order-collaboration');
+
         $this->app->booted(function (): void {
             $this->loadRoutesFrom(__DIR__.'/../../routes/order-collaboration.php');
         });
