@@ -12,6 +12,7 @@ use Modules\Invoicing\Http\Controllers\DebitNoteController;
 use Modules\Invoicing\Http\Controllers\DeclarationOfIntentController;
 use Modules\Invoicing\Http\Controllers\DeliveryNoteController;
 use Modules\Invoicing\Http\Controllers\InvoiceController;
+use Modules\Invoicing\Http\Controllers\NumberingSeriesController;
 use Modules\Invoicing\Http\Controllers\OrderBillingController;
 use Modules\Invoicing\Http\Controllers\SalesOrderController;
 use Modules\Invoicing\Http\Controllers\SalesOrderWorkspaceController;
@@ -120,4 +121,13 @@ Route::prefix('api/v1')->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 
     Route::post('sales-orders/{id}/reevaluate-atp', [SalesOrderWorkspaceController::class, 'reevaluateAtp'])->whereUuid('id')->name('sales-orders.reevaluate-atp');
     Route::post('sales-orders/{id}/create-ddt', [SalesOrderWorkspaceController::class, 'createDdt'])->whereUuid('id')->name('sales-orders.create-ddt');
     Route::post('sales-orders/{id}/cancel', [SalesOrderWorkspaceController::class, 'cancel'])->whereUuid('id')->name('sales-orders.cancel');
+});
+
+// Numbering series (sezionali): prefix, width and next number per document type and fiscal year. Everyone who works with
+// invoices reads them; only owners, admins and accountants change them (config permissions: invoicing_settings).
+Route::prefix('api/v1/invoicing')->middleware(['api', 'auth:sanctum', 'tenant', 'locale', 'module.access:invoicing_settings'])->group(function (): void {
+    Route::get('numbering-series', [NumberingSeriesController::class, 'index'])->name('invoicing.numbering-series.index');
+    Route::get('numbering-series/document-types', [NumberingSeriesController::class, 'documentTypes'])->name('invoicing.numbering-series.document-types');
+    Route::post('numbering-series', [NumberingSeriesController::class, 'store'])->name('invoicing.numbering-series.store');
+    Route::put('numbering-series/{id}', [NumberingSeriesController::class, 'update'])->whereUuid('id')->name('invoicing.numbering-series.update');
 });

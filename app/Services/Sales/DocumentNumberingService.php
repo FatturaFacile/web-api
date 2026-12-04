@@ -61,6 +61,32 @@ class DocumentNumberingService
     ) {}
 
     /**
+     * The document types that have a numbering series.
+     *
+     * @return list<string>
+     */
+    public static function documentTypes(): array
+    {
+        return array_keys(self::DEFAULT_PREFIXES);
+    }
+
+    /**
+     * The prefix a series gets when it is created without one.
+     */
+    public static function defaultPrefix(string $documentType): string
+    {
+        return self::DEFAULT_PREFIXES[$documentType] ?? strtoupper(substr($documentType, 0, 3)).'-';
+    }
+
+    /**
+     * The number as the document shows it: prefix, fiscal year and the sequential number padded to the width of the series.
+     */
+    public static function format(string $prefix, int $fiscalYear, int $sequentialNumber, int $padding): string
+    {
+        return sprintf('%s%d-%s', $prefix, $fiscalYear, str_pad((string) $sequentialNumber, $padding, '0', STR_PAD_LEFT));
+    }
+
+    /**
      * Atomically reserve the next gapless number for the document type and fiscal year.
      * Prevents race conditions and duplicate key exceptions using atomic upsert and row locking.
      * Without a fiscal year, the year is the current one on the wall clock of the company, not in UTC.
@@ -86,7 +112,7 @@ class DocumentNumberingService
                 'tenant_id' => $tenantId,
                 'document_type' => $documentType,
                 'fiscal_year' => $fiscalYear,
-                'prefix' => self::DEFAULT_PREFIXES[$documentType] ?? strtoupper(substr($documentType, 0, 3)).'-',
+                'prefix' => self::defaultPrefix($documentType),
                 'last_number' => 0,
                 'padding' => $padding,
                 'created_at' => now(),
@@ -105,7 +131,7 @@ class DocumentNumberingService
             $sequence->save();
 
             return [
-                'number' => sprintf('%s%d-%s', $sequence->prefix, $fiscalYear, str_pad((string) $sequence->last_number, $sequence->padding, '0', STR_PAD_LEFT)),
+                'number' => self::format($sequence->prefix, $fiscalYear, $sequence->last_number, $sequence->padding),
                 'sequential_number' => $sequence->last_number,
                 'fiscal_year' => $fiscalYear,
             ];

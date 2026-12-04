@@ -25,6 +25,8 @@ return [
         'crm' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
         // Sales managers approve or reject quotes when no approval workflow decides (SalesQuotePolicy::approve).
         'invoicing' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales', 'sales_manager']],
+        // Numbering series (sezionali) of the sales documents: a wrong prefix or number breaks the legal progressive numbering.
+        'invoicing_settings' => ['read' => $anyMember, 'write' => $finance],
         'subscriptions' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'accountant', 'sales']],
         'projects' => ['read' => $anyMember, 'write' => ['owner', 'admin', 'project_manager', 'technician', 'member']],
         'assets' => ['read' => $anyMember, 'write' => $finance],
