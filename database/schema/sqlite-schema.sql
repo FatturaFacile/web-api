@@ -71862,11 +71862,7 @@ CREATE TABLE "esg_social_governance_snapshots"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE INDEX "esg_sg_snapshots_period_idx" on "esg_social_governance_snapshots"(
-  "tenant_id",
-  "reporting_period_id",
-  "snapshot_date"
-);
+CREATE INDEX "esg_sg_snapshots_period_idx" on "esg_social_governance_snapshots"("tenant_id", "reporting_period_id", "snapshot_date");
 CREATE TABLE "esg_disclosure_reports"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -71891,11 +71887,7 @@ CREATE TABLE "esg_disclosure_reports"(
   foreign key("tenant_id") references "tenants"("id") on delete cascade,
   primary key("id")
 );
-CREATE INDEX "esg_reports_period_idx" on "esg_disclosure_reports"(
-  "tenant_id",
-  "reporting_period_id",
-  "generated_at"
-);
+CREATE INDEX "esg_reports_period_idx" on "esg_disclosure_reports"("tenant_id", "reporting_period_id", "generated_at");
 CREATE INDEX "perf_754ab854ea61_idx" on "invoices"(
   "tenant_id",
   "status",
@@ -85370,6 +85362,435 @@ CREATE UNIQUE INDEX "grqc_scope_uq" on "goods_receiving_qc_rules"(
   "scope_id"
 );
 
+CREATE TABLE "rti_container_types"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "code" varchar not null,
+  "name" varchar not null,
+  "description" text,
+  "category" varchar not null,
+  "tracking_mode" varchar not null,
+  "pool_provider" varchar,
+  "tare_weight_kg" numeric,
+  "capacity_liters" numeric,
+  "dimensions_cm" varchar,
+  "replacement_value" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "default_free_days" integer not null default '30',
+  "default_daily_demurrage_rate" numeric not null default '0',
+  "billing_cycle" varchar not null default 'monthly',
+  "requires_sanitation_on_return" tinyint(1) not null default '0',
+  "max_uses_before_sanitation" integer not null default '1',
+  "requires_periodic_inspection" tinyint(1) not null default '0',
+  "inspection_interval_months" integer,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "rti_type_code_uq" on "rti_container_types"(
+  "tenant_id",
+  "code"
+);
+CREATE INDEX "rti_type_lookup_idx" on "rti_container_types"(
+  "tenant_id",
+  "category",
+  "is_active"
+);
+CREATE TABLE "rti_serialized_units"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "rti_container_type_id" varchar not null,
+  "serial_number" varchar not null,
+  "qr_code" varchar,
+  "rfid_epc" varchar,
+  "status" varchar not null default 'available_clean',
+  "current_holder_type" varchar not null default 'warehouse',
+  "current_holder_id" varchar,
+  "current_warehouse_id" varchar,
+  "last_contained_product_id" varchar,
+  "last_contained_hazard_class" varchar,
+  "allergen_flags" text,
+  "total_cycles_count" integer not null default '0',
+  "cycles_since_last_sanitation" integer not null default '0',
+  "last_sanitized_at" datetime,
+  "next_sanitation_due_at" datetime,
+  "last_inspection_at" datetime,
+  "next_inspection_due_at" date,
+  "last_movement_at" datetime,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("rti_container_type_id") references "rti_container_types"("id") on delete restrict,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "rti_unit_serial_uq" on "rti_serialized_units"(
+  "tenant_id",
+  "serial_number"
+);
+CREATE UNIQUE INDEX "rti_unit_rfid_uq" on "rti_serialized_units"(
+  "tenant_id",
+  "rfid_epc"
+);
+CREATE INDEX "rti_unit_qr_idx" on "rti_serialized_units"(
+  "tenant_id",
+  "qr_code"
+);
+CREATE INDEX "rti_unit_status_idx" on "rti_serialized_units"(
+  "tenant_id",
+  "status"
+);
+CREATE INDEX "rti_unit_type_idx" on "rti_serialized_units"(
+  "tenant_id",
+  "rti_container_type_id",
+  "status"
+);
+CREATE INDEX "rti_unit_holder_idx" on "rti_serialized_units"(
+  "tenant_id",
+  "current_holder_type",
+  "current_holder_id"
+);
+CREATE INDEX "rti_unit_inspection_idx" on "rti_serialized_units"(
+  "tenant_id",
+  "next_inspection_due_at"
+);
+CREATE TABLE "rti_demurrage_free_days_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "rti_container_type_id" varchar,
+  "counterparty_type" varchar not null,
+  "counterparty_id" varchar,
+  "free_days" integer not null,
+  "daily_demurrage_rate" numeric not null,
+  "grace_period_days" integer not null default '0',
+  "buyout_threshold_days" integer,
+  "replacement_unit_price" numeric,
+  "currency" varchar not null default 'EUR',
+  "valid_from" date,
+  "valid_to" date,
+  "is_active" tinyint(1) not null default '1',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("rti_container_type_id") references "rti_container_types"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "rti_rule_counterparty_idx" on "rti_demurrage_free_days_rules"(
+  "tenant_id",
+  "counterparty_type",
+  "counterparty_id"
+);
+CREATE INDEX "rti_rule_type_idx" on "rti_demurrage_free_days_rules"(
+  "tenant_id",
+  "rti_container_type_id",
+  "is_active"
+);
+CREATE TABLE "rti_custody_movements"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "movement_number" varchar not null,
+  "movement_type" varchar not null,
+  "rti_container_type_id" varchar not null,
+  "rti_serialized_unit_id" varchar,
+  "quantity" numeric not null default '1',
+  "counterparty_type" varchar,
+  "counterparty_id" varchar,
+  "warehouse_id" varchar,
+  "linked_document_type" varchar,
+  "linked_document_id" varchar,
+  "movement_date" datetime not null,
+  "free_days_applied" integer not null default '0',
+  "grace_days_applied" integer not null default '0',
+  "free_until_date" date,
+  "daily_demurrage_rate_applied" numeric not null default '0',
+  "buyout_threshold_days_applied" integer,
+  "replacement_unit_price_applied" numeric,
+  "currency" varchar not null default 'EUR',
+  "remaining_open_quantity" numeric not null default '0',
+  "demurrage_billed_days" integer not null default '0',
+  "is_fully_closed" tinyint(1) not null default '0',
+  "contained_product_id" varchar,
+  "hazard_class" varchar,
+  "allergen_flags" text,
+  "hazard_or_allergen_notes" text,
+  "performed_by_user_id" varchar,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("rti_container_type_id") references "rti_container_types"("id") on delete restrict,
+  foreign key("rti_serialized_unit_id") references "rti_serialized_units"("id") on delete restrict,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "rti_movement_number_uq" on "rti_custody_movements"(
+  "tenant_id",
+  "movement_number"
+);
+CREATE INDEX "rti_movement_type_idx" on "rti_custody_movements"(
+  "tenant_id",
+  "movement_type",
+  "movement_date"
+);
+CREATE INDEX "rti_movement_fifo_idx" on "rti_custody_movements"(
+  "tenant_id",
+  "counterparty_type",
+  "counterparty_id",
+  "rti_container_type_id",
+  "is_fully_closed"
+);
+CREATE INDEX "rti_movement_unit_idx" on "rti_custody_movements"(
+  "tenant_id",
+  "rti_serialized_unit_id",
+  "movement_date"
+);
+CREATE TABLE "rti_movement_allocations"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "outbound_movement_id" varchar not null,
+  "return_movement_id" varchar not null,
+  "rti_container_type_id" varchar not null,
+  "quantity" numeric not null,
+  "outbound_at" datetime not null,
+  "returned_at" datetime not null,
+  "days_held" integer not null,
+  "already_billed_days" integer not null default '0',
+  "billing_id" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("outbound_movement_id") references "rti_custody_movements"("id") on delete cascade,
+  foreign key("return_movement_id") references "rti_custody_movements"("id") on delete cascade,
+  foreign key("rti_container_type_id") references "rti_container_types"("id") on delete restrict,
+  primary key("id")
+);
+CREATE INDEX "rti_alloc_outbound_idx" on "rti_movement_allocations"(
+  "tenant_id",
+  "outbound_movement_id"
+);
+CREATE INDEX "rti_alloc_return_idx" on "rti_movement_allocations"(
+  "tenant_id",
+  "return_movement_id"
+);
+CREATE INDEX "rti_alloc_billing_idx" on "rti_movement_allocations"(
+  "tenant_id",
+  "billing_id",
+  "returned_at"
+);
+CREATE TABLE "rti_customer_custody_balances"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "counterparty_type" varchar not null,
+  "counterparty_id" varchar not null,
+  "rti_container_type_id" varchar not null,
+  "quantity_in_custody" numeric not null default '0',
+  "serialized_units_count" integer not null default '0',
+  "overdue_quantity" numeric not null default '0',
+  "accrued_unbilled_demurrage" numeric not null default '0',
+  "last_movement_at" datetime,
+  "last_statement_sent_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("rti_container_type_id") references "rti_container_types"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "rti_balance_uq" on "rti_customer_custody_balances"(
+  "tenant_id",
+  "counterparty_type",
+  "counterparty_id",
+  "rti_container_type_id"
+);
+CREATE TABLE "rti_sanitation_cycles"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "rti_serialized_unit_id" varchar not null,
+  "cycle_type" varchar not null,
+  "status" varchar not null default 'scheduled',
+  "previous_product_id" varchar,
+  "previous_hazard_or_allergen" varchar,
+  "started_at" datetime,
+  "completed_at" datetime,
+  "certificate_number" varchar,
+  "performed_by" varchar,
+  "next_inspection_valid_until" date,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("rti_serialized_unit_id") references "rti_serialized_units"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "rti_cycle_unit_idx" on "rti_sanitation_cycles"(
+  "tenant_id",
+  "rti_serialized_unit_id",
+  "status"
+);
+CREATE INDEX "rti_cycle_queue_idx" on "rti_sanitation_cycles"(
+  "tenant_id",
+  "status",
+  "cycle_type"
+);
+CREATE TABLE "rti_demurrage_billings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "billing_number" varchar not null,
+  "billing_type" varchar not null,
+  "counterparty_type" varchar not null,
+  "counterparty_id" varchar not null,
+  "period_start" date not null,
+  "period_end" date not null,
+  "status" varchar not null default 'draft',
+  "tax_rate" numeric not null default '0',
+  "total_amount" numeric not null default '0',
+  "currency" varchar not null default 'EUR',
+  "generated_invoice_id" varchar,
+  "generated_invoice_number" varchar,
+  "approved_by_user_id" varchar,
+  "approved_at" datetime,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "rti_billing_number_uq" on "rti_demurrage_billings"(
+  "tenant_id",
+  "billing_number"
+);
+CREATE INDEX "rti_billing_status_idx" on "rti_demurrage_billings"(
+  "tenant_id",
+  "status",
+  "billing_type"
+);
+CREATE INDEX "rti_billing_counterparty_idx" on "rti_demurrage_billings"(
+  "tenant_id",
+  "counterparty_type",
+  "counterparty_id",
+  "period_end"
+);
+CREATE TABLE "rti_demurrage_billing_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "billing_id" varchar not null,
+  "movement_id" varchar,
+  "allocation_id" varchar,
+  "rti_serialized_unit_id" varchar,
+  "rti_container_type_id" varchar not null,
+  "description" varchar not null,
+  "days_held" integer not null default '0',
+  "free_days_deducted" integer not null default '0',
+  "billable_days" integer not null default '0',
+  "daily_rate" numeric not null default '0',
+  "quantity" numeric not null default '1',
+  "line_total" numeric not null default '0',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("billing_id") references "rti_demurrage_billings"("id") on delete cascade,
+  primary key("id")
+);
+CREATE INDEX "rti_billing_line_idx" on "rti_demurrage_billing_lines"(
+  "tenant_id",
+  "billing_id"
+);
+CREATE TABLE "rti_pickup_requests"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "request_number" varchar not null,
+  "counterparty_type" varchar not null,
+  "counterparty_id" varchar not null,
+  "requested_pickup_date" date not null,
+  "preferred_time_window" varchar,
+  "status" varchar not null default 'pending',
+  "items" text not null,
+  "notes" text,
+  "public_token" varchar not null,
+  "route_reference" varchar,
+  "scheduled_for" date,
+  "completed_at" datetime,
+  "requested_via" varchar not null default 'internal',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "rti_pickup_number_uq" on "rti_pickup_requests"(
+  "tenant_id",
+  "request_number"
+);
+CREATE UNIQUE INDEX "rti_pickup_token_uq" on "rti_pickup_requests"(
+  "public_token"
+);
+CREATE INDEX "rti_pickup_queue_idx" on "rti_pickup_requests"(
+  "tenant_id",
+  "status",
+  "requested_pickup_date"
+);
+CREATE TABLE "rti_portal_links"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "counterparty_type" varchar not null,
+  "counterparty_id" varchar not null,
+  "token_hash" varchar not null,
+  "expires_at" datetime not null,
+  "last_used_at" datetime,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key("id")
+);
+CREATE UNIQUE INDEX "rti_portal_token_uq" on "rti_portal_links"("token_hash");
+CREATE INDEX "rti_portal_counterparty_idx" on "rti_portal_links"(
+  "tenant_id",
+  "counterparty_type",
+  "counterparty_id"
+);
 INSERT INTO migrations VALUES(1,'0001_01_01_000000_create_users_table',1);
 INSERT INTO migrations VALUES(2,'0001_01_01_000001_create_cache_table',1);
 INSERT INTO migrations VALUES(3,'0001_01_01_000002_create_jobs_table',1);
@@ -86008,3 +86429,4 @@ INSERT INTO migrations VALUES(635,'2028_10_05_000100_create_rma_engine_mod089_ta
 INSERT INTO migrations VALUES(636,'2028_11_15_000100_create_collaboration_workspace_mod120_tables',1);
 INSERT INTO migrations VALUES(637,'2028_11_20_000100_create_dock_scheduling_mod237_tables',1);
 INSERT INTO migrations VALUES(638,'2028_11_20_000100_create_goods_receiving_mod047_tables',1);
+INSERT INTO migrations VALUES(639,'2028_12_01_000100_create_returnable_transport_items_mod234_tables',1);

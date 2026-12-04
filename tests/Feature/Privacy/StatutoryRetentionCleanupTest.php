@@ -94,7 +94,7 @@ const SCHEDULE_NON_CLEANUPS = [
     'passenger-transport:track-flights', 'returns:scan-overdue-replacements', 'surveys:process-dispatches', 'surveys:enqueue-semi-annual', 'foreign-vat:deadline-alerts', 'esterometro:check-deadlines',
     'vendor-rating:snapshot', 'cmms:evaluate-maintenance-plans', 'cmms:evaluate-spare-part-reorders', 'eam:evaluate-preventive-maintenance',
     'debt-leasing:check-guarantees', 'debt-leasing:flag-overdue', 'collaboration:sync-calendars', 'collaboration:expire-cards',
-    'corporate-conventions:expire', 'reports:dispatch-scheduled', 'Enterprise\AuditLedger\Jobs\CreateDailyCheckpointsJob', 'Enterprise\AuditLedger\Jobs\VerifyAuditChainsJob',
+    'corporate-conventions:expire', 'rti:calculate-monthly-demurrage', 'rti:send-custody-statements', 'rti:refresh-compliance', 'reports:dispatch-scheduled', 'Enterprise\AuditLedger\Jobs\CreateDailyCheckpointsJob', 'Enterprise\AuditLedger\Jobs\VerifyAuditChainsJob',
 ];
 
 beforeEach(function (): void {
