@@ -59,6 +59,7 @@ use Database\Seeders\Translations\DebtAndLeasingFrontendTranslations;
 use Database\Seeders\Translations\DebtCollectionFrontendTranslations;
 use Database\Seeders\Translations\DistributionFrontendTranslations;
 use Database\Seeders\Translations\DmsDossierFrontendTranslations;
+use Database\Seeders\Translations\DockSchedulingTranslations;
 use Database\Seeders\Translations\DownPaymentsFrontendTranslations;
 use Database\Seeders\Translations\EamTranslations;
 use Database\Seeders\Translations\EbillFrontendTranslations;
@@ -207,9 +208,9 @@ use Database\Seeders\Translations\SupplierOrderCollaborationFrontendTranslations
 use Database\Seeders\Translations\SupplierPortalSelfServiceFrontendTranslations;
 use Database\Seeders\Translations\SupplierQualificationFrontendTranslations;
 use Database\Seeders\Translations\SupplierRebatesFrontendTranslations;
-use Database\Seeders\Translations\SustainabilityCockpitFrontendTranslations;
 use Database\Seeders\Translations\SurgeryClinicCatalogTranslations;
 use Database\Seeders\Translations\SurgeryClinicUiFrontendTranslations;
+use Database\Seeders\Translations\SustainabilityCockpitFrontendTranslations;
 use Database\Seeders\Translations\SwissQrBillSlipFrontendTranslations;
 use Database\Seeders\Translations\SwissVatFrontendTranslations;
 use Database\Seeders\Translations\TaxEngineUiFrontendTranslations;
@@ -452,6 +453,7 @@ class FrontendTranslationSeeder extends Seeder
             + PackagingComplianceTranslations::all($locale)
             + PackagingComplianceUiFrontendTranslations::all($locale)
             + ConsignmentStockTranslations::all($locale)
+            + DockSchedulingTranslations::all($locale)
             + CollaborationWorkspaceTranslations::all($locale)
             + CollaborationWorkspaceUiFrontendTranslations::all($locale)
             + CmmsTranslations::all($locale)

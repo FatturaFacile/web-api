@@ -1315,6 +1315,16 @@ return [
             'read' => [...$financeReaders, 'sales', 'sales_manager'],
             'write' => [...$finance, 'sales_manager'],
         ],
+        // Dock scheduling and yard management (Mod 237): carrier appointments, gate kiosk, yard board and the dwell time / demurrage audit. Every member
+        // reads; warehouse, procurement and logistics staff operate; DockSchedulingPolicy reserves the dock configuration to managers.
+        'dock_scheduling' => [
+            'read' => $anyMember,
+            'write' => ['owner', 'admin', 'accountant', 'manager', 'operator', 'production', 'warehouse', 'technician', 'procurement_manager', 'purchasing', 'member'],
+            'grants' => [
+                'read' => ['dock_scheduling.read', 'dock_scheduling.write', 'dock_scheduling.manage', 'dock_scheduling.*'],
+                'write' => ['dock_scheduling.write', 'dock_scheduling.manage', 'dock_scheduling.*'],
+            ],
+        ],
         // Advanced warehouse management (RF tasks, slotting, cross-docking, docks, waves): every member reads; owners,
         // administrators, accountants and warehouse, production and procurement staff run the floor. Read-only roles never write.
         'wms' => [

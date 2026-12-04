@@ -138,6 +138,10 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/public/quote-signatures',
         'api/v1/public/careers',
         'api/v1/public/rma',
+        // Carrier self-booking portal and gate kiosk of the docks (Mod 237): the unguessable token of the link (stored hashed), the signed QR code or booking reference + plate is the credential and selects the tenant; throttled by IP, see DockScheduling\PublicPortalAndKioskTest.
+        'api/v1/public/dock-booking',
+        'api/v1/public/dock-kiosk',
+        'api/v1/public/dock-scheduling',
         // Corporate convention landing page (Mod 358): the slug of the convention selects the company, the unguessable wallet pass id is the credential of a pass; throttled by IP.
         'api/v1/public/conventions',
         // Gelato QR allergen book (Mod 398): authenticated by the signature of the URL (signed), which also covers the tenant id.

@@ -27,6 +27,7 @@ return [
         'plm' => env('FEATURE_MODULE_PLM'),
         'quality' => env('FEATURE_MODULE_QUALITY'),
         'wms' => env('FEATURE_MODULE_WMS'),
+        'dock_scheduling' => env('FEATURE_MODULE_DOCK_SCHEDULING'),
         'transportation' => env('FEATURE_MODULE_TRANSPORTATION'),
         'customs' => env('FEATURE_MODULE_CUSTOMS'),
         'rebates' => env('FEATURE_MODULE_REBATES'),
