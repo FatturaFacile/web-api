@@ -9,6 +9,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Modules\Observability\Correlation\CorrelationContext;
 use Modules\Observability\Metrics\MetricCatalog;
 use Modules\Observability\Metrics\MetricsRegistry;
 use Modules\Observability\Profiler\ProfilerSettings;
@@ -35,8 +36,10 @@ final class ObservabilityMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
+        $correlationId = $this->openCorrelation($request);
+
         if (! $this->active($request)) {
-            return $next($request);
+            return $this->withCorrelationHeader($next($request), $correlationId);
         }
 
         try {
@@ -63,11 +66,13 @@ final class ObservabilityMiddleware
             if (config('observability.profiler.capture_enabled', true)) {
                 app(ProfilerSettings::class)->all();
             }
+            $span->setAttribute('correlation.id', $correlationId);
+            $profile->correlationId = $correlationId;
         } catch (Throwable) {
-            return $next($request);
+            return $this->withCorrelationHeader($next($request), $correlationId);
         }
 
-        $response = $next($request);
+        $response = $this->withCorrelationHeader($next($request), $correlationId);
 
         try {
             $response->headers->set('X-Trace-Id', $span->traceId);
@@ -126,6 +131,25 @@ final class ObservabilityMiddleware
         } finally {
             app(Tracer::class)->flush();
         }
+    }
+
+    /**
+     * Continues the correlation id of the caller (`X-Correlation-ID`) or starts one; a throw-away id if the container misbehaves.
+     */
+    private function openCorrelation(Request $request): string
+    {
+        try {
+            return app(CorrelationContext::class)->adopt($request->header(CorrelationContext::HEADER));
+        } catch (Throwable) {
+            return (string) Str::uuid();
+        }
+    }
+
+    private function withCorrelationHeader(Response $response, string $correlationId): Response
+    {
+        $response->headers->set(CorrelationContext::HEADER, $correlationId);
+
+        return $response;
     }
 
     private function active(Request $request): bool
@@ -187,6 +211,7 @@ final class ObservabilityMiddleware
             'db_query_count' => $profile->queryCount,
             'db_time_ms' => round($profile->dbMs, 3),
             'trace_id' => $profile->traceId,
+            'correlation_id' => $profile->correlationId,
             'captured_at' => now(),
         ]);
     }

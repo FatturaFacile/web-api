@@ -94,6 +94,7 @@ use Database\Seeders\Translations\NotaryUiFrontendTranslations;
 use Database\Seeders\Translations\NutritionCatalogTranslations;
 use Database\Seeders\Translations\NutritionUiFrontendTranslations;
 use Database\Seeders\Translations\ObservabilityFrontendTranslations;
+use Database\Seeders\Translations\ObservabilityOperationsTranslations;
 use Database\Seeders\Translations\OcrInboxFrontendTranslations;
 use Database\Seeders\Translations\OliveMillFrontendTranslations;
 use Database\Seeders\Translations\PassengerTransportFrontendTranslations;
@@ -280,6 +281,7 @@ class FrontendTranslationSeeder extends Seeder
             + TenderManagementFrontendTranslations::all($locale)
             + EsterometroFrontendTranslations::all($locale)
             + ObservabilityFrontendTranslations::all($locale)
+            + ObservabilityOperationsTranslations::all($locale)
             + SkiSchoolFrontendTranslations::all($locale)
             + EyewearFrontendTranslations::all($locale)
             + ElectronicsRepairFrontendTranslations::all($locale)

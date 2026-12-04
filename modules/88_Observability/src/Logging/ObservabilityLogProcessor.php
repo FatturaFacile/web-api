@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Modules\Observability\Logging;
 
 use App\Services\Tenancy\TenantContext;
+use Illuminate\Routing\Route;
+use Illuminate\Support\Facades\Auth;
+use Modules\Observability\Correlation\CorrelationContext;
 use Modules\Observability\Privacy\PiiScrubber;
 use Modules\Observability\Tracing\Tracer;
 use Monolog\LogRecord;
@@ -41,6 +44,34 @@ final class ObservabilityLogProcessor implements ProcessorInterface
         }
 
         $extra['service'] = (string) config('observability.service.name', 'fatturafacile-api');
+
+        try {
+            $correlationId = app(CorrelationContext::class)->current();
+
+            if ($correlationId !== null) {
+                $extra['correlation_id'] = $correlationId;
+            }
+
+            $userId = Auth::id();
+
+            if ($userId !== null) {
+                $extra['user_id'] = (string) $userId;
+            }
+
+            $route = request()->route();
+
+            if ($route instanceof Route) {
+                $extra['route'] = '/'.ltrim($route->uri(), '/');
+            }
+
+            if (defined('LARAVEL_START')) {
+                $extra['duration_ms'] = round((microtime(true) - (float) constant('LARAVEL_START')) * 1000, 1);
+            }
+
+            $extra['memory_mb'] = round(memory_get_usage(true) / 1_048_576, 1);
+        } catch (Throwable) {
+            // best effort enrichment
+        }
 
         return $record->with(
             message: $scrubber->scrubString($record->message),
