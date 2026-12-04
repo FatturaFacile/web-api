@@ -27,6 +27,8 @@ final class TicketService
         private readonly RegisterPosSale $register,
         private readonly DocumentTotalsCalculator $totals,
         private readonly PromotionEngine $promotions,
+        private readonly GiftCardService $giftCards,
+        private readonly OmnichannelCatalogService $catalog,
     ) {}
 
     /**
@@ -35,9 +37,9 @@ final class TicketService
      * @param  list<array<string, mixed>>  $items
      * @return array{items: list<array<string, mixed>>, applied: list<array<string, mixed>>, discount_total: string, total_net: string, total_tax: string, total_gross: string}
      */
-    public function quote(array $items): array
+    public function quote(array $items, ?string $priceListId = null): array
     {
-        $lines = $this->priced($items);
+        $lines = $this->priced($items, $priceListId);
         $evaluation = $this->promotions->evaluate(
             array_map(static fn (array $line): array => [
                 'product_id' => $line['product_id'] ?? null,
@@ -80,7 +82,7 @@ final class TicketService
     public function create(PosSession $session, array $data, string $credit = '0.00'): PosSale
     {
         return DB::transaction(function () use ($session, $data, $credit): PosSale {
-            $quote = $this->quote($data['items']);
+            $quote = $this->quote($data['items'], $session->terminal?->price_list_id !== null ? (string) $session->terminal->price_list_id : null);
             $payments = $this->settle($quote['total_gross'], $data['payments'] ?? [], $credit);
             $cash = $this->sum($payments, static fn (string $method): bool => $method === 'cash');
             $nonCash = bcsub($this->sum($payments, static fn (): bool => true), $cash, 2);
@@ -94,6 +96,10 @@ final class TicketService
 
             foreach ($payments as $payment) {
                 RetailSalePayment::create(['tenant_id' => $sale->tenant_id, 'pos_sale_id' => $sale->id] + $payment);
+
+                if ($payment['reference'] !== null && in_array($payment['method'], RetailSalePayment::PrepaidMethods, true)) {
+                    $this->giftCards->redeem($payment['reference'], $payment['amount'], (string) $sale->id, auth()->id() !== null ? (string) auth()->id() : null);
+                }
             }
 
             foreach ($quote['applied'] as $applied) {
@@ -175,18 +181,18 @@ final class TicketService
      * @param  list<array<string, mixed>>  $items
      * @return list<array<string, mixed>>
      */
-    private function priced(array $items): array
+    private function priced(array $items, ?string $priceListId = null): array
     {
         $products = Product::query()->whereIn('id', collect($items)->pluck('product_id')->filter())->get()->keyBy('id');
 
-        return array_map(function (array $item) use ($products): array {
+        return array_map(function (array $item) use ($products, $priceListId): array {
             $product = isset($item['product_id']) ? $products->get($item['product_id']) : null;
 
             return [
                 'product_id' => $item['product_id'] ?? null,
                 'description' => $item['description'] ?? $product?->name,
                 'quantity' => (string) $item['quantity'],
-                'unit_price' => (string) ($item['unit_price'] ?? $product->sale_price ?? 0),
+                'unit_price' => (string) ($item['unit_price'] ?? ($product !== null ? $this->catalog->unitPrice($product, $priceListId) : 0)),
                 'tax_rate' => (string) ($item['tax_rate'] ?? $product->tax_rate ?? 0),
             ];
         }, $items);
