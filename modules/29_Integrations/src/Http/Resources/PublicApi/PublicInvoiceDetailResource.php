@@ -36,7 +36,7 @@ final class PublicInvoiceDetailResource extends PublicInvoiceResource
             ])->all(),
             'installments' => $this->installments->map(fn (InvoiceInstallment $installment): array => [
                 'sequence' => $installment->sequence,
-                'due_date' => $installment->due_date?->toDateString(),
+                'due_date' => $installment->due_date->toDateString(),
                 'amount' => (string) $installment->amount,
             ])->all(),
             'sdi' => $sdi === null ? null : [

@@ -56,8 +56,8 @@ final class ListUpcomingF24DeadlinesTool extends AbstractTool
             'total_payable' => number_format((float) $forms->sum('total_payable'), 2, '.', ''),
             'deadlines' => $forms->map(fn (F24Delegation $form): array => [
                 'id' => $form->id,
-                'payment_date' => $form->payment_date?->toDateString(),
-                'overdue' => $form->payment_date !== null && $form->payment_date->lt($today),
+                'payment_date' => $form->payment_date->toDateString(),
+                'overdue' => $form->payment_date->lt($today),
                 'status' => $form->status,
                 'taxpayer' => $form->taxpayer_name,
                 'total_debit' => (string) $form->total_debit,

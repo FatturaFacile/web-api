@@ -102,7 +102,7 @@ final readonly class DocumentPlaceholderResolver
         return [
             'client_name' => $clientName,
             'client_email' => (string) $contact?->email,
-            'client_vat_number' => (string) ($contact?->vat_number ?? ''),
+            'client_vat_number' => $contact === null ? '' : (string) $contact->vat_number,
             'document_number' => $number,
             'invoice_number' => $documentType === 'invoice' ? $number : '',
             'quote_number' => $documentType === 'quote' ? $number : '',

@@ -83,7 +83,7 @@ final class SearchInvoicesTool extends AbstractTool
                 'status' => $invoice->status,
                 'payment_status' => $invoice->payment_status,
                 'client_id' => $invoice->contact_id,
-                'date' => $invoice->date?->toDateString(),
+                'date' => $invoice->date->toDateString(),
                 'due_date' => $invoice->due_date?->toDateString(),
                 'currency' => $invoice->currency,
                 'total_net' => (string) $invoice->total_net,

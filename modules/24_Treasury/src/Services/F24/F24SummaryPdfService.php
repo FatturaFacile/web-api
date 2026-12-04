@@ -8,6 +8,7 @@ use App\Contracts\PdfGenerator;
 use App\Services\Pdf\RenderedPdf;
 use App\Services\Tenancy\TenantContext;
 use Illuminate\Support\Str;
+use Modules\GeneralLedger\Services\Tax\Decimal;
 use Modules\Treasury\Models\F24Delegation;
 
 /**

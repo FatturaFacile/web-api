@@ -27,7 +27,7 @@ class PublicInvoiceResource extends JsonResource
             'status' => $this->status,
             'payment_status' => $this->payment_status,
             'client_id' => $this->contact_id,
-            'date' => $this->date?->toDateString(),
+            'date' => $this->date->toDateString(),
             'due_date' => $this->due_date?->toDateString(),
             'currency' => $this->currency,
             'total_net' => (string) $this->total_net,

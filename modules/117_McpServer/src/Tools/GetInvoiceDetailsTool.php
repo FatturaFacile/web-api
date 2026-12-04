@@ -58,7 +58,7 @@ final class GetInvoiceDetailsTool extends AbstractTool
             'status' => $invoice->status,
             'payment_status' => $invoice->payment_status,
             'client_id' => $invoice->contact_id,
-            'date' => $invoice->date?->toDateString(),
+            'date' => $invoice->date->toDateString(),
             'due_date' => $invoice->due_date?->toDateString(),
             'currency' => $invoice->currency,
             'totals' => [
@@ -81,7 +81,7 @@ final class GetInvoiceDetailsTool extends AbstractTool
             ])->all(),
             'installments' => $invoice->installments->map(fn (InvoiceInstallment $installment): array => [
                 'sequence' => $installment->sequence,
-                'due_date' => $installment->due_date?->toDateString(),
+                'due_date' => $installment->due_date->toDateString(),
                 'amount' => (string) $installment->amount,
             ])->all(),
             'sdi' => $sdi === null ? null : [

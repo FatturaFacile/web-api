@@ -20,8 +20,8 @@ final class PublicF24DeadlineResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'payment_date' => $this->payment_date?->toDateString(),
-            'overdue' => $this->payment_date !== null && $this->payment_date->lt(now()->startOfDay()),
+            'payment_date' => $this->payment_date->toDateString(),
+            'overdue' => $this->payment_date->lt(now()->startOfDay()),
             'status' => $this->status,
             'taxpayer' => $this->taxpayer_name,
             'total_debit' => (string) $this->total_debit,
