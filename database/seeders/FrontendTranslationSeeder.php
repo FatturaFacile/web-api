@@ -189,6 +189,7 @@ use Database\Seeders\Translations\ReleaseAuditFrontendTranslations;
 use Database\Seeders\Translations\ResourcePlanningFrontendTranslations;
 use Database\Seeders\Translations\RfqFrontendTranslations;
 use Database\Seeders\Translations\RmaEngineFrontendTranslations;
+use Database\Seeders\Translations\RtiTranslations;
 use Database\Seeders\Translations\SalesBoundedContextBatch1FrontendTranslations;
 use Database\Seeders\Translations\SalesPipelineFrontendTranslations;
 use Database\Seeders\Translations\SandboxProvisioningFrontendTranslations;
@@ -460,6 +461,7 @@ class FrontendTranslationSeeder extends Seeder
             + PackagingComplianceTranslations::all($locale)
             + PackagingComplianceUiFrontendTranslations::all($locale)
             + ConsignmentStockTranslations::all($locale)
+            + RtiTranslations::all($locale)
             + DockSchedulingTranslations::all($locale)
             + CollaborationWorkspaceTranslations::all($locale)
             + CollaborationWorkspaceUiFrontendTranslations::all($locale)

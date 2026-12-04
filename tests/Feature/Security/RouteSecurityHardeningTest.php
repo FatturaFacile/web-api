@@ -140,6 +140,8 @@ function isPublicApiEndpoint(string $uri, string $method): bool
         'api/v1/public/quote-signatures',
         'api/v1/public/careers',
         'api/v1/public/rma',
+        // Statement portal of customers and carriers for returnable transport items (Mod 234): the token of the e-mailed link (stored hashed) is the credential and selects the company; throttled by IP, see ReturnableTransportItemsPortalTest.
+        'api/v1/public/rti-portal',
         // Carrier self-booking portal and gate kiosk of the docks (Mod 237): the unguessable token of the link (stored hashed), the signed QR code or booking reference + plate is the credential and selects the tenant; throttled by IP, see DockScheduling\PublicPortalAndKioskTest.
         'api/v1/public/dock-booking',
         'api/v1/public/dock-kiosk',

@@ -177,6 +177,7 @@
             "Modules\\PackagingCompliance\\": "modules/99_PackagingCompliance/src/",
             "Modules\\QualityMaintenance\\": "modules/104_QualityMaintenance/src/",
             "Modules\\ConsignmentStock\\": "modules/99_ConsignmentStock/src/",
+            "Modules\\ReturnableTransportItems\\": "modules/100_ReturnableTransportItems/src/",
             "Modules\\MultiBranch\\": "modules/99_MultiBranch/src/",
             "Modules\\JobCostAllocation\\": "modules/99_JobCostAllocation/src/",
             "Modules\\TaxPaymentCompliance\\": "modules/100_TaxPaymentCompliance/src/",

@@ -239,6 +239,7 @@ class DatabaseSeeder extends Seeder
             QualityMaintenanceTranslationsSeeder::class,
             QualityMaintenanceDemoSeeder::class,
             ConsignmentStockTranslationsSeeder::class,
+            RtiTranslationsSeeder::class,
             DockSchedulingTranslationsSeeder::class,
             CollaborationWorkspaceTranslationsSeeder::class,
             CmmsTranslationsSeeder::class,

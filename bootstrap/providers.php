@@ -161,6 +161,7 @@ use Modules\QualityMaintenance\Providers\QualityMaintenanceServiceProvider;
 use Modules\Quoting\Providers\QuotingServiceProvider;
 use Modules\Rebates\Providers\RebatesServiceProvider;
 use Modules\ResourcePlanning\Providers\ResourcePlanningServiceProvider;
+use Modules\ReturnableTransportItems\Providers\ReturnableTransportItemsServiceProvider;
 use Modules\Returns\Providers\ReturnsServiceProvider;
 use Modules\RmaEngine\Providers\RmaEngineServiceProvider;
 use Modules\SalesBoundedContext\Providers\SalesBoundedContextServiceProvider;
@@ -374,6 +375,7 @@ return [
     DangerousGoodsServiceProvider::class,
     PackagingComplianceServiceProvider::class,
     ConsignmentStockServiceProvider::class,
+    ReturnableTransportItemsServiceProvider::class,
     MultiBranchServiceProvider::class,
     JobCostAllocationServiceProvider::class,
     TaxPaymentComplianceServiceProvider::class,

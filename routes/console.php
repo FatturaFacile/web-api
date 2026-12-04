@@ -370,6 +370,11 @@ Schedule::job(new VerifyAuditChainsJob)->dailyAt('02:45')->withoutOverlapping()-
 // Consignment stock (Mod 186, Issue #432): alerts at 30 / 7 days and the invoice of the taxable event at the 365 day deadline (Art. 6 DPR 633/72, Art. 41-bis DL 331/93).
 Schedule::command('consignment-stock:enforce-deadlines')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
 
+// Returnable transport items (Mod 234, Issue #480): monthly demurrage run on the 1st, custody statements on the 2nd and the daily flag of expired ADR inspections.
+Schedule::command('rti:calculate-monthly-demurrage')->monthlyOn(1, '04:00')->withoutOverlapping()->onOneServer();
+Schedule::command('rti:send-custody-statements')->monthlyOn(2, '07:00')->withoutOverlapping()->onOneServer();
+Schedule::command('rti:refresh-compliance')->dailyAt('02:50')->withoutOverlapping()->onOneServer();
+
 // CMMS (Issue #202): evaluation of the preventive maintenance plans and of the stock of the critical spare parts.
 Schedule::command('cmms:evaluate-maintenance-plans')->dailyAt('05:00')->withoutOverlapping()->onOneServer();
 Schedule::command('cmms:evaluate-spare-part-reorders')->dailyAt('05:30')->withoutOverlapping()->onOneServer();
