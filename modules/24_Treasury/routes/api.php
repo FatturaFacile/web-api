@@ -8,6 +8,7 @@ use Modules\Treasury\Http\Controllers\BankReconciliationController;
 use Modules\Treasury\Http\Controllers\CashForecastController;
 use Modules\Treasury\Http\Controllers\CashPositionController;
 use Modules\Treasury\Http\Controllers\CashRegisterController;
+use Modules\Treasury\Http\Controllers\F24CalendarController;
 use Modules\Treasury\Http\Controllers\F24DelegationController;
 use Modules\Treasury\Http\Controllers\FxRiskController;
 use Modules\Treasury\Http\Controllers\LiquidityController;
@@ -119,6 +120,8 @@ Route::prefix('api/v1/treasury')
         Route::post('payment-flows/batches', [PaymentFlowController::class, 'storeBatch'])->name('treasury.payment-flows.batches');
 
         // Modello F24 telematico
+        Route::get('f24/deadlines', [F24CalendarController::class, 'deadlines'])->name('treasury.f24.deadlines');
+        Route::get('f24/delegations/{id}/pdf', [F24CalendarController::class, 'summaryPdf'])->whereUuid('id')->name('treasury.f24.pdf');
         Route::get('f24/tax-codes', [F24DelegationController::class, 'taxCodes'])->name('treasury.f24.tax-codes');
         Route::get('f24/delegations', [F24DelegationController::class, 'index'])->name('treasury.f24.index');
         Route::post('f24/delegations', [F24DelegationController::class, 'store'])->name('treasury.f24.store');
