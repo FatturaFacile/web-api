@@ -204,6 +204,7 @@ use Modules\WithholdingRecipients\Providers\WithholdingRecipientsServiceProvider
 use Modules\Wms\Providers\WmsServiceProvider;
 use Modules\Workflow\Providers\WorkflowServiceProvider;
 use Modules\Workshop\Providers\WorkshopServiceProvider;
+use Modules\WorkshopTireShop\Providers\WorkshopTireShopServiceProvider;
 use Modules\WorkspaceSync\Providers\WorkspaceSyncServiceProvider;
 
 return [
@@ -412,4 +413,5 @@ return [
     QualityMaintenanceServiceProvider::class,
     IndustrialIotServiceProvider::class,
     PluginMarketplaceServiceProvider::class,
+    WorkshopTireShopServiceProvider::class,
 ];

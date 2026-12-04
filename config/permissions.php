@@ -1130,6 +1130,16 @@ return [
                 'write' => ['rti.write', 'rti.*'],
             ],
         ],
+        // Workshop and tire shop vertical (Mod 124): vehicle registry and service book, tire hotel, work orders, planner, campaigns. Every member reads;
+        // finance, operations, service, warehouse and sales roles write.
+        'workshop_tire_shop' => [
+            'read' => $anyMember,
+            'write' => [...$finance, 'operations_manager', 'service_manager', 'technician', 'warehouse', 'warehouse_manager', 'sales', 'sales_manager'],
+            'grants' => [
+                'read' => ['workshop_tire_shop.read', 'workshop_tire_shop.write', 'workshop_tire_shop.*'],
+                'write' => ['workshop_tire_shop.write', 'workshop_tire_shop.*'],
+            ],
+        ],
         // CMMS (Issue #202): asset registry, preventive plans, work orders, spare parts. Every member reads; operations, service and the technicians write.
         'cmms' => [
             'read' => $anyMember,
