@@ -84736,6 +84736,7 @@ INSERT INTO migrations VALUES(628,'2028_10_05_000100_create_rma_engine_mod089_ta
 INSERT INTO migrations VALUES(629,'2028_11_15_000100_create_collaboration_workspace_mod120_tables',1);
 INSERT INTO migrations VALUES(630,'2028_10_02_000100_add_project_manager_to_grants_projects',2);
 INSERT INTO migrations VALUES(631,'2028_01_26_000100_extend_esg_cockpit_mod100_tables',2);
+INSERT INTO migrations VALUES(632,'2028_11_20_000100_create_goods_receiving_mod047_tables',2);
 CREATE TABLE "esg_social_governance_snapshots"(
   "id" varchar not null,
   "tenant_id" varchar,
@@ -84799,3 +84800,172 @@ CREATE TABLE "esg_disclosure_reports"(
   primary key("id")
 );
 CREATE INDEX "esg_reports_period_idx" on "esg_disclosure_reports"(
+CREATE TABLE "goods_receiving_lines"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "goods_receipt_id" varchar not null,
+  "purchase_order_line_id" varchar not null,
+  "line_number" integer not null default '1',
+  "item_id" varchar,
+  "ordered_quantity" numeric not null default '0',
+  "previously_received_quantity" numeric not null default '0',
+  "received_quantity" numeric not null default '0',
+  "accepted_quantity" numeric not null default '0',
+  "quarantined_quantity" numeric not null default '0',
+  "rejected_quantity" numeric not null default '0',
+  "unit_of_measure" varchar,
+  "tolerance_status" varchar not null default 'within_tolerance',
+  "variance_pct" numeric not null default '0',
+  "over_delivery_pct_applied" numeric not null default '0',
+  "under_delivery_pct_applied" numeric not null default '0',
+  "enforcement_mode" varchar not null default 'warn',
+  "is_final_delivery" tinyint(1) not null default '0',
+  "requires_quality_control" tinyint(1) not null default '0',
+  "quality_status" varchar not null default 'not_required',
+  "quality_inspection_id" varchar,
+  "quality_released_quantity" numeric not null default '0',
+  "quality_resolved_at" datetime,
+  "quality_resolved_by" varchar,
+  "quality_resolution_notes" text,
+  "purchase_receipt_line_ids" text,
+  "destination_location_id" varchar,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("goods_receipt_id") references "goods_receiving_receipts"("id") on delete cascade,
+  foreign key("purchase_order_line_id") references "purchase_order_lines"("id") on delete restrict,
+  primary key ("id")
+);
+CREATE TABLE "goods_receiving_qc_rules"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "scope_type" varchar not null,
+  "scope_id" varchar not null,
+  "is_required" tinyint(1) not null default '1',
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key ("id")
+);
+CREATE TABLE "goods_receiving_receipts"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "receipt_number" varchar not null,
+  "purchase_order_id" varchar not null,
+  "supplier_id" varchar not null,
+  "warehouse_id" varchar,
+  "supplier_ddt_number" varchar not null,
+  "supplier_ddt_date" date,
+  "physical_arrival_date" date not null,
+  "carrier_name" varchar,
+  "tracking_number" varchar,
+  "package_count" integer not null default '1',
+  "package_condition" varchar not null default 'intact',
+  "package_condition_notes" text,
+  "status" varchar not null default 'draft',
+  "tolerance_decision" varchar,
+  "tolerance_approved_by" varchar,
+  "tolerance_approved_at" datetime,
+  "tolerance_approval_notes" text,
+  "tolerance_rejected_by" varchar,
+  "tolerance_rejected_at" datetime,
+  "tolerance_rejection_notes" text,
+  "tolerance_warnings" text,
+  "internal_voucher_generated_at" datetime,
+  "posted_at" datetime,
+  "posted_by" varchar,
+  "purchase_receipt_ids" text,
+  "notes" text,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("purchase_order_id") references "purchase_orders"("id") on delete restrict,
+  primary key ("id")
+);
+CREATE TABLE "goods_receiving_tolerance_settings"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "scope_type" varchar not null,
+  "scope_id" varchar,
+  "over_delivery_tolerance_pct" numeric not null default '0',
+  "under_delivery_tolerance_pct" numeric not null default '0',
+  "enforcement_mode" varchar not null default 'warn',
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  primary key ("id")
+);
+CREATE TABLE "goods_receiving_tracking"(
+  "id" varchar not null,
+  "tenant_id" varchar,
+  "goods_receipt_line_id" varchar not null,
+  "lot_number" varchar,
+  "serial_number" varchar,
+  "expiration_date" date,
+  "manufacturing_date" date,
+  "quantity" numeric not null default '1',
+  "storage_location_id" varchar,
+  "created_by" varchar,
+  "updated_by" varchar,
+  "deleted_by" varchar,
+  "created_at" datetime,
+  "updated_at" datetime,
+  "deleted_at" datetime,
+  foreign key("tenant_id") references "tenants"("id") on delete cascade,
+  foreign key("goods_receipt_line_id") references "goods_receiving_lines"("id") on delete cascade,
+  primary key ("id")
+);
+CREATE INDEX "grl_poline_idx" on "goods_receiving_lines"(
+  "tenant_id", "purchase_order_line_id"
+);
+CREATE INDEX "grl_quality_idx" on "goods_receiving_lines"(
+  "tenant_id", "quality_status"
+);
+CREATE INDEX "grl_receipt_idx" on "goods_receiving_lines"(
+  "tenant_id", "goods_receipt_id"
+);
+CREATE UNIQUE INDEX "grqc_scope_uq" on "goods_receiving_qc_rules"(
+  "tenant_id", "scope_type", "scope_id"
+);
+CREATE INDEX "grr_arrival_idx" on "goods_receiving_receipts"(
+  "tenant_id", "physical_arrival_date"
+);
+CREATE INDEX "grr_ddt_idx" on "goods_receiving_receipts"(
+  "tenant_id", "supplier_ddt_number"
+);
+CREATE UNIQUE INDEX "grr_number_uq" on "goods_receiving_receipts"(
+  "tenant_id", "receipt_number"
+);
+CREATE INDEX "grr_po_idx" on "goods_receiving_receipts"(
+  "tenant_id", "purchase_order_id"
+);
+CREATE INDEX "grr_status_idx" on "goods_receiving_receipts"(
+  "tenant_id", "status"
+);
+CREATE INDEX "grt_line_idx" on "goods_receiving_tracking"(
+  "tenant_id", "goods_receipt_line_id"
+);
+CREATE INDEX "grt_serial_idx" on "goods_receiving_tracking"(
+  "tenant_id", "serial_number"
+);
+CREATE INDEX "grts_scope_idx" on "goods_receiving_tolerance_settings"(
+  "tenant_id", "scope_type", "scope_id"
+);

@@ -15,6 +15,7 @@ use Modules\AccountsPayable\Providers\AccountsPayableServiceProvider;
 use Modules\AdventureParks\Providers\AdventureParksServiceProvider;
 use Modules\AgentCommissions\Providers\AgentCommissionsServiceProvider;
 use Modules\AiCognitive\Providers\AiCognitiveServiceProvider;
+use Modules\AiGovernance\Providers\AiGovernanceServiceProvider;
 use Modules\AiOrchestrator\Providers\AiOrchestratorServiceProvider;
 use Modules\AnalyticalAccounting\Providers\AnalyticalAccountingServiceProvider;
 use Modules\Analytics\Providers\AnalyticsServiceProvider;
@@ -87,6 +88,7 @@ use Modules\FranchiseNetwork\Providers\FranchiseNetworkServiceProvider;
 use Modules\FxHedgingTreasury\Providers\FxHedgingTreasuryServiceProvider;
 use Modules\GdoTradeTerms\Providers\GdoTradeTermsServiceProvider;
 use Modules\GeneralLedger\Providers\GeneralLedgerServiceProvider;
+use Modules\GoodsReceiving\Providers\GoodsReceivingServiceProvider;
 use Modules\Governance\Providers\GovernanceServiceProvider;
 use Modules\GrantsInnovation\Providers\GrantsInnovationServiceProvider;
 use Modules\GreenCare\Providers\GreenCareServiceProvider;
@@ -123,14 +125,11 @@ use Modules\MrpPlanning\Providers\MrpPlanningServiceProvider;
 use Modules\MultiBranch\Providers\MultiBranchServiceProvider;
 use Modules\MultiCountryTaxEngine\Providers\MultiCountryTaxEngineServiceProvider;
 use Modules\NotaryVertical\Providers\NotaryVerticalServiceProvider;
-use Modules\AiGovernance\Providers\AiGovernanceServiceProvider;
 use Modules\NutritionPractice\Providers\NutritionPracticeServiceProvider;
 use Modules\Observability\Providers\ObservabilityServiceProvider;
 use Modules\OcrExtraction\Providers\OcrExtractionServiceProvider;
 use Modules\OliveMillAndGrainMill\Providers\OliveMillServiceProvider;
 use Modules\OmnichannelMessaging\Providers\OmnichannelMessagingServiceProvider;
-use Modules\RmaEngine\Providers\RmaEngineServiceProvider;
-use Modules\SandboxProvisioning\Providers\SandboxProvisioningServiceProvider;
 use Modules\OutpatientSurgeryClinic\Providers\OutpatientSurgeryClinicServiceProvider;
 use Modules\PackagingCompliance\Providers\PackagingComplianceServiceProvider;
 use Modules\PagoPaEbillHub\Providers\PagoPaEbillHubServiceProvider;
@@ -160,7 +159,9 @@ use Modules\Quoting\Providers\QuotingServiceProvider;
 use Modules\Rebates\Providers\RebatesServiceProvider;
 use Modules\ResourcePlanning\Providers\ResourcePlanningServiceProvider;
 use Modules\Returns\Providers\ReturnsServiceProvider;
+use Modules\RmaEngine\Providers\RmaEngineServiceProvider;
 use Modules\SalesBoundedContext\Providers\SalesBoundedContextServiceProvider;
+use Modules\SandboxProvisioning\Providers\SandboxProvisioningServiceProvider;
 use Modules\ScrapMetalTrading\Providers\ScrapMetalTradingServiceProvider;
 use Modules\SDI\Providers\SdiServiceProvider;
 use Modules\ServiceManagement\Providers\ServiceManagementServiceProvider;
@@ -342,6 +343,7 @@ return [
     StatisticalSurveysServiceProvider::class,
     NotaryVerticalServiceProvider::class,
     NutritionPracticeServiceProvider::class,
+    GoodsReceivingServiceProvider::class,
     AiGovernanceServiceProvider::class,
     PrintDesignerServiceProvider::class,
     VoiceAssistantsServiceProvider::class,
