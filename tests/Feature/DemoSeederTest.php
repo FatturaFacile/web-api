@@ -11,7 +11,10 @@ use App\Models\SalesOrder;
 use App\Models\StockMovement;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\SwissQrBill\SwissQrBillService;
+use App\Services\Tenancy\TenantContext;
 use Database\Seeders\DemoSeeder;
+use Database\Seeders\PublicDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 
@@ -44,8 +47,8 @@ it('fills the demo company with consistent documents', function (): void {
     $invoices = Invoice::withoutGlobalScopes()->where('tenant_id', $tenantId)->with('items')->get();
 
     expect(Contact::withoutGlobalScopes()->where('tenant_id', $tenantId)->count())->toBe(10)
-        ->and(Product::withoutGlobalScopes()->where('tenant_id', $tenantId)->count())->toBe(10)
-        ->and(StockMovement::withoutGlobalScopes()->where('tenant_id', $tenantId)->count())->toBe(7)
+        ->and(Product::withoutGlobalScopes()->where('tenant_id', $tenantId)->count())->toBe(15)
+        ->and(StockMovement::withoutGlobalScopes()->where('tenant_id', $tenantId)->count())->toBe(11)
         ->and(Quote::withoutGlobalScopes()->where('tenant_id', $tenantId)->count())->toBe(5)
         ->and(SalesOrder::withoutGlobalScopes()->where('tenant_id', $tenantId)->count())->toBe(2)
         ->and(PassiveInvoice::withoutGlobalScopes()->where('tenant_id', $tenantId)->count())->toBe(5)
@@ -68,4 +71,26 @@ it('does not create the demo company twice', function (): void {
     $this->seed(DemoSeeder::class);
 
     expect(Tenant::where('vat_number', 'IT01234567890')->count())->toBe(1);
+});
+
+it('fills the company the public demo administrator lands on, with working QR-bills', function (): void {
+    config(['app.demo_reset' => true]);
+
+    $this->artisan('erp:bootstrap', ['--force' => true])->assertSuccessful();
+    $this->seed(PublicDemoSeeder::class);
+
+    $companies = User::where('email', PublicDemoSeeder::EMAIL)->firstOrFail()->tenants()->get();
+    $landing = $companies->first();
+    $tenant = $companies->first(fn (Tenant $t): bool => $t->country === 'CH' && $t->isNot($landing));
+    $swiss = Invoice::withoutGlobalScopes()->where('tenant_id', $tenant->id)->where('invoice_type', 'ch_qr_bill')->get();
+
+    expect(Product::withoutGlobalScopes()->where('tenant_id', $landing->id)->where('sku', 'RIC-001')->count())->toBe(1)
+        ->and(Invoice::withoutGlobalScopes()->where('tenant_id', $landing->id)->count())->toBeGreaterThanOrEqual(15)
+        ->and($swiss->where('currency', 'CHF')->count())->toBe(5);
+
+    app(TenantContext::class)->runWithTenant($tenant, function () use ($swiss): void {
+        $invoice = Invoice::findOrFail($swiss->firstWhere('payment_status', 'unpaid')->id);
+
+        expect(app(SwissQrBillService::class)->generate($invoice)->currency)->toBe('CHF');
+    });
 });
