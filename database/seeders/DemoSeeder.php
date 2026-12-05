@@ -85,12 +85,34 @@ class DemoSeeder extends Seeder
         ]);
         $user->tenants()->attach($tenant->id, ['id' => (string) Str::uuid(), 'role' => 'owner']);
 
-        // The demo documents go back two years, and every one of them is issued in its own period.
-        foreach ([-2, -1, 0] as $yearsAgo) {
-            app(OpenFiscalYearAction::class)->execute($tenant->id, (int) now()->format('Y') + $yearsAgo);
-        }
+        $this->fill($tenant);
 
-        $this->tenantContext->runWithTenant($tenant, function (): void {
+        $this->command?->info('Demo company created. Sign in as '.self::EMAIL.' / password');
+    }
+
+    /**
+     * Fills a Swiss company with the catalogue, Swiss customers and invoices in francs, payable with a QR-bill.
+     */
+    public function fillSwiss(Tenant $tenant): void
+    {
+        $this->tenantContext->runWithTenant($tenant, function () use ($tenant): void {
+            $this->openFiscalYears($tenant);
+
+            $terms = $this->seedPaymentTerms();
+            $products = $this->seedCatalog(8.1);
+
+            $this->seedSwissInvoices($this->seedSwissContacts($terms), $products);
+        });
+    }
+
+    /**
+     * Fills an existing company with the sample catalogue, contacts and documents.
+     */
+    public function fill(Tenant $tenant): void
+    {
+        $this->tenantContext->runWithTenant($tenant, function () use ($tenant): void {
+            $this->openFiscalYears($tenant);
+
             $terms = $this->seedPaymentTerms();
             $products = $this->seedCatalog();
             [$customers, $suppliers] = $this->seedContacts($terms);
@@ -99,8 +121,14 @@ class DemoSeeder extends Seeder
             $this->seedInvoices($customers, $products);
             $this->seedPassiveInvoices($suppliers);
         });
+    }
 
-        $this->command?->info('Demo company created. Sign in as '.self::EMAIL.' / password');
+    private function openFiscalYears(Tenant $tenant): void
+    {
+        // The demo documents go back two years, and every one of them is issued in its own period.
+        foreach ([-2, -1, 0] as $yearsAgo) {
+            app(OpenFiscalYearAction::class)->execute($tenant->id, (int) now()->format('Y') + $yearsAgo);
+        }
     }
 
     /**
@@ -114,8 +142,7 @@ class DemoSeeder extends Seeder
             ['BB30', 'Bonifico 30 giorni', 30, false, 'TP02'],
             ['BB60FM', 'Bonifico 60 giorni fine mese', 60, true, 'TP02'],
         ] as [$code, $name, $days, $endOfMonth, $sdi]) {
-            $terms[$code] = PaymentTerm::create([
-                'code' => $code,
+            $terms[$code] = PaymentTerm::firstOrCreate(['code' => $code], [
                 'name' => $name,
                 'days' => $days,
                 'end_of_month' => $endOfMonth,
@@ -129,38 +156,46 @@ class DemoSeeder extends Seeder
     /**
      * @return array<string, Product>
      */
-    private function seedCatalog(): array
+    private function seedCatalog(float $vatRate = 22): array
     {
         $units = [];
         foreach (['PZ' => 'Pezzo', 'H' => 'Ora', 'KG' => 'Chilogrammo'] as $code => $name) {
-            $units[$code] = UnitOfMeasure::create(['code' => $code, 'name' => $name]);
+            $units[$code] = UnitOfMeasure::firstOrCreate(['code' => $code], ['name' => $name]);
         }
 
         $categories = [];
         foreach (['Ricambi', 'Lubrificanti', 'Servizi'] as $name) {
-            $categories[$name] = ProductCategory::create(['name' => $name]);
+            $categories[$name] = ProductCategory::firstOrCreate(['name' => $name]);
         }
 
         $brands = [];
-        foreach (['Bosch', 'Castrol', 'Brembo'] as $name) {
-            $brands[$name] = ProductBrand::create(['name' => $name]);
+        foreach (['Motrix', 'Lubrix', 'Frenova'] as $name) {
+            $brands[$name] = ProductBrand::firstOrCreate(['name' => $name]);
         }
 
-        $warehouse = Warehouse::create(['code' => 'MAG1', 'name' => 'Magazzino principale', 'is_primary' => true]);
+        $warehouse = Warehouse::firstOrCreate(['code' => 'MAG1'], ['name' => 'Magazzino principale', 'is_primary' => true]);
 
-        $products = [];
-        foreach ([
-            ['RIC-001', 'Filtro olio', 'Ricambi', 'Bosch', 'PZ', 4.80, 12.00, 40],
-            ['RIC-002', 'Filtro aria', 'Ricambi', 'Bosch', 'PZ', 7.50, 18.50, 25],
-            ['RIC-003', 'Pastiglie freno anteriori', 'Ricambi', 'Brembo', 'PZ', 22.00, 54.00, 16],
-            ['RIC-004', 'Disco freno anteriore', 'Ricambi', 'Brembo', 'PZ', 31.00, 72.00, 10],
-            ['RIC-005', 'Candela di accensione', 'Ricambi', 'Bosch', 'PZ', 3.20, 9.90, 60],
-            ['LUB-001', 'Olio motore 5W-30 (1 l)', 'Lubrificanti', 'Castrol', 'PZ', 6.40, 14.90, 80],
-            ['LUB-002', 'Liquido freni DOT 4 (0,5 l)', 'Lubrificanti', 'Castrol', 'PZ', 3.90, 9.50, 30],
+        /** @var list<array{string, string, string, string|null, string, float|int, float, int|null}> $catalog */
+        $catalog = [
+            ['RIC-001', 'Filtro olio', 'Ricambi', 'Motrix', 'PZ', 4.80, 12.00, 40],
+            ['RIC-002', 'Filtro aria', 'Ricambi', 'Motrix', 'PZ', 7.50, 18.50, 25],
+            ['RIC-003', 'Pastiglie freno anteriori', 'Ricambi', 'Frenova', 'PZ', 22.00, 54.00, 16],
+            ['RIC-004', 'Disco freno anteriore', 'Ricambi', 'Frenova', 'PZ', 31.00, 72.00, 10],
+            ['RIC-005', 'Candela di accensione', 'Ricambi', 'Motrix', 'PZ', 3.20, 9.90, 60],
+            ['RIC-006', 'Batteria 70 Ah', 'Ricambi', 'Motrix', 'PZ', 58.00, 119.00, 12],
+            ['RIC-007', 'Spazzole tergicristallo (coppia)', 'Ricambi', 'Motrix', 'PZ', 8.20, 21.00, 30],
+            ['RIC-008', 'Kit cinghia distribuzione', 'Ricambi', 'Frenova', 'PZ', 64.00, 138.00, 8],
+            ['LUB-001', 'Olio motore 5W-30 (1 l)', 'Lubrificanti', 'Lubrix', 'PZ', 6.40, 14.90, 80],
+            ['LUB-002', 'Liquido freni DOT 4 (0,5 l)', 'Lubrificanti', 'Lubrix', 'PZ', 3.90, 9.50, 30],
+            ['LUB-003', 'Liquido antigelo (5 l)', 'Lubrificanti', 'Lubrix', 'PZ', 9.80, 22.50, 24],
             ['SRV-001', 'Manodopera meccanica', 'Servizi', null, 'H', 0, 45.00, null],
             ['SRV-002', 'Tagliando completo', 'Servizi', null, 'PZ', 0, 89.00, null],
             ['SRV-003', 'Diagnosi elettronica', 'Servizi', null, 'PZ', 0, 35.00, null],
-        ] as [$sku, $name, $category, $brand, $unit, $cost, $price, $initialStock]) {
+            ['SRV-004', 'Cambio gomme stagionale', 'Servizi', null, 'PZ', 0, 60.00, null],
+        ];
+
+        $products = [];
+        foreach ($catalog as [$sku, $name, $category, $brand, $unit, $cost, $price, $initialStock]) {
             $product = Product::create([
                 'sku' => $sku,
                 'name' => $name,
@@ -170,7 +205,7 @@ class DemoSeeder extends Seeder
                 'brand_id' => $brand !== null ? $brands[$brand]->id : null,
                 'cost_price' => $cost,
                 'sale_price' => $price,
-                'tax_rate' => 22,
+                'tax_rate' => $vatRate,
                 'track_inventory' => $initialStock !== null,
                 'is_active' => true,
                 'min_stock' => $initialStock !== null ? 5 : null,
@@ -194,11 +229,11 @@ class DemoSeeder extends Seeder
     {
         $customers = [];
         foreach ([
-            ['Autotrasporti Rossi S.r.l.', 'IT02345678901', 'Via Roma', '12', '20121', 'Milano', 'MI', 'BB30'],
-            ['Bianchi Costruzioni S.p.A.', 'IT03456789012', 'Corso Vittorio Emanuele', '45', '10121', 'Torino', 'TO', 'BB60FM'],
-            ['Verdi Consegne S.n.c.', 'IT04567890123', 'Via Garibaldi', '8', '40121', 'Bologna', 'BO', 'BB30'],
-            ['Taxi Città Società Cooperativa', 'IT05678901234', 'Piazza Duomo', '3', '50122', 'Firenze', 'FI', 'RD'],
-            ['Noleggi Lago S.r.l.', 'IT06789012345', 'Lungolago Mazzini', '21', '22100', 'Como', 'CO', 'BB30'],
+            ['Autotrasporti Valdoria S.r.l.', 'IT02345678901', 'Via Roma', '12', '20121', 'Milano', 'MI', 'BB30'],
+            ['Costruzioni Montefiorito S.p.A.', 'IT03456789012', 'Corso Vittorio Emanuele', '45', '10121', 'Torino', 'TO', 'BB60FM'],
+            ['Consegne Pratoverde S.n.c.', 'IT04567890123', 'Via Garibaldi', '8', '40121', 'Bologna', 'BO', 'BB30'],
+            ['Taxi Girasole Società Cooperativa', 'IT05678901234', 'Piazza Duomo', '3', '50122', 'Firenze', 'FI', 'RD'],
+            ['Noleggi Riva Azzurra S.r.l.', 'IT06789012345', 'Lungolago Mazzini', '21', '22100', 'Como', 'CO', 'BB30'],
         ] as [$company, $vat, $street, $number, $postalCode, $city, $province, $term]) {
             $customers[] = $this->contact('client', $terms[$term], $street, $number, $postalCode, $city, $province, [
                 'company_name' => $company,
@@ -208,7 +243,7 @@ class DemoSeeder extends Seeder
             ]);
         }
 
-        foreach ([['Mario', 'Esposito', 'Via Toledo', '101', '80134', 'Napoli', 'NA'], ['Giulia', 'Ferrari', 'Via Dante', '7', '24121', 'Bergamo', 'BG']] as [$first, $last, $street, $number, $postalCode, $city, $province]) {
+        foreach ([['Aldo', 'Provetti', 'Via Toledo', '101', '80134', 'Napoli', 'NA'], ['Nora', 'Campioni', 'Via Dante', '7', '24121', 'Bergamo', 'BG']] as [$first, $last, $street, $number, $postalCode, $city, $province]) {
             $customers[] = $this->contact('client', $terms['RD'], $street, $number, $postalCode, $city, $province, [
                 'first_name' => $first,
                 'last_name' => $last,
@@ -218,9 +253,9 @@ class DemoSeeder extends Seeder
 
         $suppliers = [];
         foreach ([
-            ['Ricambi Auto Nord S.p.A.', 'IT07890123456', 'Via dell\'Industria', '50', '25125', 'Brescia', 'BS'],
-            ['Lubrificanti Italia S.r.l.', 'IT08901234567', 'Via Emilia', '230', '41121', 'Modena', 'MO'],
-            ['Energia Facile S.p.A.', 'IT09012345678', 'Viale Monza', '15', '20125', 'Milano', 'MI'],
+            ['Ricambi Boreale S.p.A.', 'IT07890123456', 'Via dell\'Industria', '50', '25125', 'Brescia', 'BS'],
+            ['Oleodinamica Fiordaliso S.r.l.', 'IT08901234567', 'Via Emilia', '230', '41121', 'Modena', 'MO'],
+            ['Energia Quadrifoglio S.p.A.', 'IT09012345678', 'Viale Monza', '15', '20125', 'Milano', 'MI'],
         ] as [$company, $vat, $street, $number, $postalCode, $city, $province]) {
             $suppliers[] = $this->contact('supplier', $terms['BB60FM'], $street, $number, $postalCode, $city, $province, [
                 'company_name' => $company,
@@ -233,13 +268,68 @@ class DemoSeeder extends Seeder
     }
 
     /**
+     * @param  array<string, PaymentTerm>  $terms
+     * @return list<Contact>
+     */
+    private function seedSwissContacts(array $terms): array
+    {
+        $customers = [];
+        foreach ([
+            ['Garage Monte Esempio SA', 'CHE-000.000.001', 'Via Cantonale', '4', '6900', 'Lugano', 'TI'],
+            ['Trasporti Ceresio Demo Sagl', 'CHE-000.000.002', 'Via San Gottardo', '18', '6600', 'Locarno', 'TI'],
+            ['Alpina Musterbetrieb AG', 'CHE-000.000.003', 'Beispielstrasse', '9', '8005', 'Zürich', 'ZH'],
+        ] as [$company, $uid, $street, $number, $postalCode, $city, $canton]) {
+            $customers[] = $this->contact('client', $terms['BB30'], $street, $number, $postalCode, $city, $canton, [
+                'country' => 'CH',
+                'company_name' => $company,
+                'uid_number' => $uid,
+                'email' => 'contabilita@'.$this->domain($company),
+            ], 'CH');
+        }
+
+        return $customers;
+    }
+
+    /**
+     * Invoices in Swiss francs, payable with a QR-bill.
+     *
+     * @param  list<Contact>  $customers
+     * @param  array<string, Product>  $products
+     */
+    private function seedSwissInvoices(array $customers, array $products): void
+    {
+        foreach ([
+            [0, 130, 'paid', ['SRV-002' => 3, 'LUB-001' => 12]],
+            [1, 85, 'paid', ['RIC-006' => 4, 'SRV-001' => 5]],
+            [2, 45, 'partial', ['RIC-008' => 3, 'SRV-001' => 9]],
+            [0, 15, 'unpaid', ['SRV-004' => 8, 'RIC-007' => 8]],
+            [1, 4, 'unpaid', ['SRV-003' => 3, 'LUB-003' => 6]],
+        ] as [$customer, $daysAgo, $payment, $lines]) {
+            $date = Carbon::today()->subDays($daysAgo);
+            $due = $date->copy()->addDays($customers[$customer]->payment_terms_days);
+
+            $invoice = $this->invoices->createInvoice([
+                'contact_id' => $customers[$customer]->id,
+                'invoice_type' => 'ch_qr_bill',
+                'date' => $date->toDateString(),
+                'due_date' => $due->toDateString(),
+                'currency' => 'CHF',
+                'jurisdiction' => 'CH',
+                'items' => $this->items($products, $lines),
+            ]);
+
+            $this->pay($invoice, $payment, $due);
+        }
+    }
+
+    /**
      * @param  array<string, mixed>  $attributes
      */
-    private function contact(string $type, PaymentTerm $term, string $street, string $number, string $postalCode, string $city, string $province, array $attributes): Contact
+    private function contact(string $type, PaymentTerm $term, string $street, string $number, string $postalCode, string $city, string $province, array $attributes, string $country = 'IT'): Contact
     {
         $contact = Contact::create($attributes + [
             'type' => $type,
-            'country' => 'IT',
+            'country' => $country,
             'payment_term_id' => $term->id,
             'payment_terms_days' => $term->days,
         ]);
@@ -252,7 +342,7 @@ class DemoSeeder extends Seeder
             'postal_code' => $postalCode,
             'city' => $city,
             'state_canton' => $province,
-            'country' => 'IT',
+            'country' => $country,
         ]);
 
         return $contact;

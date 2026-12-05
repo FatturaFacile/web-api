@@ -14,6 +14,7 @@ use Database\Seeders\GlobalEnterpriseReferenceDataSeeder;
 use Database\Seeders\HRReferenceSeeder;
 use Database\Seeders\ManufacturingReferenceSeeder;
 use Database\Seeders\PermissionSeeder;
+use Database\Seeders\PublicDemoSeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\ServiceReferenceSeeder;
 use Database\Seeders\SubscriptionReferenceSeeder;
@@ -97,6 +98,11 @@ class ErpBootstrapCommand extends Command
         if (! $this->option('without-demo')) {
             $this->info('8/8 Executing Integrated Cross-Module Demo Scenario for tenant_demo...');
             $this->call('db:seed', ['--class' => EnterpriseDemoMasterSeeder::class, '--force' => true]);
+
+            // The public demo is rebuilt on a schedule: give it believable sales data every time
+            if (config('app.demo_reset')) {
+                $this->call('db:seed', ['--class' => PublicDemoSeeder::class, '--force' => true]);
+            }
         } else {
             $this->comment('8/8 Skipping Demo Data generation (--without-demo specified).');
         }
