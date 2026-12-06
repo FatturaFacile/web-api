@@ -1,5 +1,5 @@
 # GitHub Copilot Instructions
-- Follow [AGENTS.md](../AGENTS.md) as the single source of truth for all architecture, coding, i18n (`it`, `de`, `fr`, `en`), DB, git, and quality-gate rules.
-- Enforce `declare(strict_types=1);`, thin controllers (`FormRequest`/`JsonResource`), and strict `tenant_id` scoping on every change.
-- Keep migrations/queries 100% SQLite + PostgreSQL portable; run local tests on SQLite `:memory:` only.
-- Verify with `./vendor/bin/pint --test && ./vendor/bin/phpstan analyse --memory-limit=6G && php artisan test` (or `composer test`).
+- Follow [AGENTS.md](../AGENTS.md) as the single source of truth for all .NET Clean Architecture, CQRS/MediatR, coding, i18n (`it-CH`, `de-CH`, `fr-CH`, `en`, `it-IT`), DB, git, and quality-gate rules.
+- Enforce nullable reference types, `TreatWarningsAsErrors=true`, thin API endpoints (MediatR + FluentValidation + AutoMapper + ProblemDetails), and EF Core Repository Pattern.
+- Keep EF Core migrations and queries portable across SQLite (dev/test) and PostgreSQL/SQL Server (production).
+- Verify with `dotnet format --verify-no-changes`, `dotnet build -c Release -p:TreatWarningsAsErrors=true`, and `dotnet test -c Release --collect:"XPlat Code Coverage"` (>= 90%).

@@ -17,8 +17,8 @@ updates:
         patterns:
           - "*"
 
-  # npm: one grouped PR for minor and patch updates; major versions are handled by hand
-  - package-ecosystem: "npm"
+  # NuGet (.NET): one grouped PR for minor and patch updates; major versions are handled by hand
+  - package-ecosystem: "nuget"
     directory: "/"
     schedule:
       interval: "weekly"
@@ -30,32 +30,9 @@ updates:
       - "aledv"
       - "davide-nava"
     commit-message:
-      prefix: "deps"
+      prefix: "deps(nuget)"
     groups:
-      npm-minor-patch:
-        update-types:
-          - "minor"
-          - "patch"
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-
-  # Composer (PHP): one grouped PR for minor and patch updates; major versions are handled by hand
-  - package-ecosystem: "composer"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "08:00"
-      timezone: "Europe/Rome"
-    open-pull-requests-limit: 2
-    assignees:
-      - "aledv"
-      - "davide-nava"
-    commit-message:
-      prefix: "deps(composer)"
-    groups:
-      composer-minor-patch:
+      nuget-minor-patch:
         update-types:
           - "minor"
           - "patch"

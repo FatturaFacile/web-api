@@ -13,218 +13,81 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
 jobs:
-  test-and-lint:
-    # Lint, static analysis, Swagger and architecture checks. The full test suite runs once, in the coverage shards below,
-    # in parallel with this job.
-    name: Code Quality & Automated Tests
+  build-and-test:
+    name: Build, Format & Test (Coverlet >= 90%)
     runs-on: ubuntu-24.04
-
-    # Global environment variables shared across all steps and database connections
-    env:
-      # Tests run on SQLite in memory (phpunit.xml); no database server is needed.
-      DB_CONNECTION: sqlite
-      DB_DATABASE: ':memory:'
-      REDIS_HOST: 127.0.0.1
-      REDIS_PORT: 6379
-
-    services:
-      # In-memory Redis store for cache, session state, and rate-limiting testing
-      redis:
-        image: redis:7.4-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-
-    steps:
-      # Check out repository under $GITHUB_WORKSPACE, enforcing LF line endings to avoid Pint indentation mismatches
-      - name: Checkout Codebase
-        uses: actions/checkout@v7
-
-      # Ensure UNIX line endings across all PHP files to prevent false-positive Pint rule violations
-      - name: Normalize Line Endings (CRLF to LF)
-        run: |
-          git config --global core.autocrlf false
-          find . -type f -name "*.php" -not -path "./vendor/*" -exec dos2unix {} + 2>/dev/null || true
-
-      # Provision PHP 8.6 runtime with all enterprise extensions; coverage is disabled for fast CI runs
-      - name: Setup PHP 8.6 Runtime
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.6'
-          extensions: dom, curl, libxml, mbstring, zip, pdo_sqlite, xmlreader, redis, bcmath
-          coverage: none
-          # Swagger and the OpenAPI coverage tests scan the whole API
-          ini-values: memory_limit=12G
-          tools: composer:v2
-
-      # Validate composer.json and composer.lock consistency
-      - name: Validate Composer Configuration
-        run: composer validate --strict
-
-      # Determine Composer cache directory for strict immutable caching
-      - name: Get Composer Cache Directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
-
-      # Cache Composer dependencies based on composer.lock hash
-      - name: Cache Composer Dependencies
-        uses: actions/cache@v6
-        with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: ${{ runner.os }}-composer-
-
-      # Install exact project dependencies according to composer.lock with optimized autoloader
-      - name: Install Composer Dependencies
-        run: composer install --prefer-dist --no-progress --no-interaction --optimize-autoloader
-
-      # Check for known security vulnerabilities in PHP dependencies
-      - name: Composer Security Audit
-        run: composer audit
-
-      # Pint keeps its per-file result cache between runs, so only changed files are checked again
-      - name: Cache Pint
-        uses: actions/cache@v6
-        with:
-          path: .pint.cache
-          key: pint-${{ runner.os }}-${{ hashFiles('composer.lock', 'pint.json') }}-${{ github.sha }}
-          restore-keys: pint-${{ runner.os }}-${{ hashFiles('composer.lock', 'pint.json') }}-
-
-      # Enforce strict code formatting standards via Laravel Pint (fails on any style violation)
-      - name: Run Laravel Pint Code Formatter Check
-        run: ./vendor/bin/pint --test --parallel --cache-file=.pint.cache
-
-      # Static analysis at level 5 (phpstan.neon); phpstan-baseline.neon holds the errors that predate it, so only new
-      # ones fail the build.
-      - name: Larastan
-        run: php -d memory_limit=12G vendor/bin/phpstan analyse --memory-limit=12G --no-progress
-
-      # Prepare environment configuration (the test suite migrates its own in-memory SQLite database)
-      - name: Setup Environment
-        run: |
-          cp .env.example .env
-          php artisan key:generate
-
-      # Verify the OpenAPI (Swagger) documentation can be generated, as the deploy does after the build
-      - name: Generate Swagger Documentation
-        run: |
-          php artisan l5-swagger:generate
-          test -s storage/api-docs/api-docs.json
-
-      # Verify architectural boundary invariants (Clean Architecture / Domain rules)
-      - name: Run Pest Architecture Boundary Tests
-        run: php -d memory_limit=12G vendor/bin/pest tests/Architecture --no-coverage
-
-  # The whole test suite runs here, once: 6 parallel shards with coverage (3 processes each); each uploads its clover report and
-  # coverage-merge joins them. A single
-  # `pest --coverage` run serialises the data of all the tests in one string and exhausts PHP's memory.
-  coverage:
-    name: Code Coverage (PCOV) shard ${{ matrix.shard }}/6
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6]
-
-    env:
-      # Tests run on SQLite in memory (phpunit.xml); no database server is needed.
-      DB_CONNECTION: sqlite
-      DB_DATABASE: ':memory:'
-      REDIS_HOST: 127.0.0.1
-      REDIS_PORT: 6379
-
-    services:
-      redis:
-        image: redis:7.4-alpine
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
 
     steps:
       - name: Checkout Codebase
         uses: actions/checkout@v7
 
-      - name: Normalize Line Endings (CRLF to LF)
-        run: |
-          git config --global core.autocrlf false
-          find . -type f -name "*.php" -not -path "./vendor/*" -exec dos2unix {} + 2>/dev/null || true
-
-      - name: Setup PHP 8.6 Runtime with PCOV
-        uses: shivammathur/setup-php@v2
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
         with:
-          php-version: '8.6'
-          extensions: dom, curl, libxml, mbstring, zip, pdo_sqlite, xmlreader, redis, bcmath, pcov
-          coverage: pcov
-          # pcov collects only app/ and modules/ (the <source> of phpunit.xml): any other path is excluded
-          ini-values: memory_limit=12G, pcov.directory=${{ github.workspace }}, pcov.exclude="~^(?!${{ github.workspace }}/(app|modules)/).*$~"
-          tools: composer:v2
+          dotnet-version: |
+            9.0.x
+            10.0.x
 
-      - name: Get Composer Cache Directory
-        id: composer-cache
-        run: echo "dir=$(composer config cache-files-dir)" >> $GITHUB_OUTPUT
-
-      - name: Cache Composer Dependencies
+      - name: Cache NuGet Packages
         uses: actions/cache@v6
         with:
-          path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: ${{ runner.os }}-composer-
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
 
-      - name: Install Composer Dependencies
-        run: composer install --prefer-dist --no-progress --no-interaction --optimize-autoloader
+      - name: Restore Dependencies
+        run: dotnet restore
 
-      - name: Setup Environment
+      - name: Check Code Formatting
+        run: dotnet format --verify-no-changes
+
+      - name: Build (TreatWarningsAsErrors)
+        run: dotnet build --no-restore -c Release -p:TreatWarningsAsErrors=true
+
+      - name: Run Tests with Coverlet Coverage
+        run: >
+          dotnet test --no-build -c Release
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults
+          --logger "trx;LogFileName=test-results.trx"
+
+      - name: Enforce Minimum 90% Code Coverage
         run: |
-          cp .env.example .env
-          php artisan key:generate
+          python3 - <<'EOF'
+          import glob, sys, xml.etree.ElementTree as ET
 
-      # The Architecture suite parses every class of app/ and modules/ and already runs without coverage in the quality job above;
-      # under PCOV it exhausts the worker memory, so the coverage shards leave it out.
-      - name: Run Pest Coverage with PCOV (shard ${{ matrix.shard }}/6)
-        run: php -d memory_limit=12G vendor/bin/pest --exclude-testsuite=Architecture --shard=${{ matrix.shard }}/6 --parallel --processes=3 --compact --coverage-clover=clover-${{ matrix.shard }}.xml
+          files = glob.glob("TestResults/**/coverage.cobertura.xml", recursive=True)
+          if not files:
+              print("::error::No coverage.cobertura.xml files found in TestResults/.")
+              sys.exit(1)
 
-      - name: Upload shard coverage
+          total_valid = 0
+          total_covered = 0
+          for f in files:
+              root = ET.parse(f).getroot()
+              total_valid += int(root.attrib.get("lines-valid", 0))
+              total_covered += int(root.attrib.get("lines-covered", 0))
+
+          if total_valid == 0:
+              print("::error::Total valid lines is 0.")
+              sys.exit(1)
+
+          pct = (total_covered / total_valid) * 100.0
+          print(f"Line coverage: {pct:.2f}% ({total_covered}/{total_valid})")
+          if pct < 90.0:
+              print(f"::error::Code coverage {pct:.2f}% is below the 90.00% minimum threshold.")
+              sys.exit(1)
+          EOF
+
+      - name: Upload Test & Coverage Results
+        if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: clover-${{ matrix.shard }}
-          path: clover-${{ matrix.shard }}.xml
-          retention-days: 7
-
-  coverage-merge:
-    name: Code Coverage & Module Thresholds
-    runs-on: ubuntu-24.04
-    needs: coverage
-
-    steps:
-      - name: Checkout Codebase
-        uses: actions/checkout@v7
-
-      - name: Download shard coverage
-        uses: actions/download-artifact@v8
-        with:
-          pattern: clover-*
-          merge-multiple: true
-
-      # A line is covered if at least one shard covers it. Global minimum 70%; add --module-min NAME=N for a module.
-      - name: Merge coverage and check thresholds
-        run: |
-          set -o pipefail
-          python3 scripts/merge-coverage.py --min 70 --output clover.xml clover-*.xml | tee coverage-summary.txt
-
-      - name: Upload merged coverage
-        uses: actions/upload-artifact@v7
-        with:
-          name: coverage-clover
-          path: |
-            clover.xml
-            coverage-summary.txt
+          name: test-results
+          path: TestResults/
           retention-days: 30

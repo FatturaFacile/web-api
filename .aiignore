@@ -3,32 +3,27 @@
 .idea/
 .vs/
 .vscode/
+*.user
+*.suo
 *.log
 *.sqlite
 *.sqlite3
-*.sqlite-journal
-.phpunit.result.cache
+*.sqlite-shm
+*.sqlite-wal
+*.db
 
-# Environment & Secrets (Keep .env.example)
+# Environment & Secrets
 .env
 .env.*
-!.env.example
+appsettings.Local.json
+appsettings.*.local.json
 
-# Build & Test Coverage Outputs
+# .NET Build & Test Coverage Outputs
+bin/
+obj/
+artifacts/
+publish/
+TestResults/
 coverage/
-build/
-dist/
-
-# PHP / Laravel
-vendor/
-bootstrap/cache/
-storage/framework/
-storage/logs/
-public/build/
-public/hot
-
-# Node / JS
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+*.trx
+*.coverage

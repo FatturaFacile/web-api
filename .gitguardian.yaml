@@ -2,6 +2,6 @@ version: 2
 secret:
   ignored_paths:
     - 'tests/**'
-    - 'docker-compose.local.yml'
+    - 'appsettings.Development.json'
     - 'README.md'
     - '**/README.md'

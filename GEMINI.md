@@ -1,5 +1,5 @@
 # GEMINI.md
 @AGENTS.md
-- Follow [AGENTS.md](AGENTS.md) as the single source of truth for all architecture, coding, i18n (`it`, `de`, `fr`, `en`), DB, git, and quality-gate rules.
-- Run all local commands and tests strictly against SQLite `:memory:` (`DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`, `DB_FOREIGN_KEYS=true`).
-- Never finalize or push to `origin dev` until Pint, PHPStan (`--memory-limit=2G`), and tests pass with zero warnings/errors.
+- Follow [AGENTS.md](AGENTS.md) as the single source of truth for all .NET Clean Architecture, CQRS/MediatR, coding, i18n (`it-CH`, `de-CH`, `fr-CH`, `en`, `it-IT`), DB, git, and quality-gate rules.
+- Run all local development and automated tests against SQLite; keep EF Core migrations and queries portable across SQLite, PostgreSQL, and SQL Server.
+- Never finalize until `dotnet format --verify-no-changes`, `dotnet build -c Release -p:TreatWarningsAsErrors=true`, and `dotnet test` (Coverlet >= 90%) pass with zero warnings/errors.

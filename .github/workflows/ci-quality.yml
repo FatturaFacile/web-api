@@ -2,19 +2,18 @@ name: Backend Quality & Merge Gates
 
 on:
   pull_request:
-    branches: [main, master, develop]
+    branches: [ main, dev ]
     paths:
-      - 'app/**'
-      - 'modules/**'
-      - 'database/**'
-      - 'config/**'
+      - 'src/**'
       - 'tests/**'
-      - 'composer.json'
-      - 'composer.lock'
-      - 'phpstan.neon'
+      - '**/*.csproj'
+      - '**/*.sln'
+      - '**/*.slnx'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
       - '.github/workflows/ci-quality.yml'
   push:
-    branches: [main, master]
+    branches: [ main ]
   schedule:
     # Weekly security audit every Monday at 04:00 UTC
     - cron: '0 4 * * 1'
@@ -23,79 +22,83 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
 jobs:
-  backend-static-analysis:
-    name: Backend Static Analysis & Architecture Gates
-    runs-on: ubuntu-latest
+  backend-quality:
+    name: Format, Build & Coverage Gate (>= 90%)
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout Codebase
         uses: actions/checkout@v7
 
-      - name: Setup PHP Environment
-        uses: shivammathur/setup-php@v2
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
         with:
-          php-version: '8.6'
-          extensions: dom, curl, libxml, mbstring, xml, ctype, iconv, intl, pdo, sqlite, pdo_sqlite, pdo_pgsql, xmlreader, redis, bcmath, zip
-          coverage: none
+          dotnet-version: |
+            9.0.x
+            10.0.x
 
-      - name: Install Composer Dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Restore Dependencies
+        run: dotnet restore
 
-      - name: Run Laravel Pint Code Formatter Check
-        run: ./vendor/bin/pint --test
+      - name: Verify Formatting (dotnet format)
+        run: dotnet format --verify-no-changes
 
-      - name: Run PHPStan / Larastan
-        run: php -d memory_limit=12G vendor/bin/phpstan analyse --memory-limit=12G --no-progress
+      - name: Build (TreatWarningsAsErrors)
+        run: dotnet build --no-restore -c Release -p:TreatWarningsAsErrors=true
 
-      - name: Run Pest Architecture Boundary Tests
-        run: php -d memory_limit=12G vendor/bin/pest tests/Architecture --no-coverage
+      - name: Execute Tests with Coverlet Coverage
+        run: >
+          dotnet test --no-build -c Release
+          --collect:"XPlat Code Coverage"
+          --results-directory TestResults
 
-  backend-tests:
-    name: Backend Pest Tests & Coverage Gate (>=70%)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Codebase
-        uses: actions/checkout@v7
-
-      - name: Setup PHP with PCOV Coverage Driver
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.6'
-          extensions: dom, curl, libxml, mbstring, xml, ctype, iconv, intl, pdo, sqlite, pdo_sqlite, pdo_pgsql, xmlreader, redis, bcmath, zip, pcov
-          coverage: pcov
-          ini-values: memory_limit=12G, pcov.directory=${{ github.workspace }}, pcov.exclude="~^(?!${{ github.workspace }}/(app|modules)/).*$~"
-
-      - name: Install Composer Dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress
-
-      - name: Execute Pest Test Suite in Shards with Coverage Gate
+      - name: Enforce 90% Minimum Coverage
         run: |
-          for s in 1 2 3 4; do
-            php -d memory_limit=12G vendor/bin/pest --shard=$s/4 --compact --coverage-clover=clover-$s.xml
-          done
-          python3 scripts/merge-coverage.py --min 70 --output clover.xml clover-*.xml | tee coverage-summary.txt
+          python3 - <<'EOF'
+          import glob, sys, xml.etree.ElementTree as ET
+
+          files = glob.glob("TestResults/**/coverage.cobertura.xml", recursive=True)
+          if not files:
+              print("::error::No coverage.cobertura.xml files found.")
+              sys.exit(1)
+
+          total_valid = sum(int(ET.parse(f).getroot().attrib.get("lines-valid", 0)) for f in files)
+          total_covered = sum(int(ET.parse(f).getroot().attrib.get("lines-covered", 0)) for f in files)
+          pct = (total_covered / total_valid) * 100.0 if total_valid else 0.0
+          print(f"Line coverage: {pct:.2f}% ({total_covered}/{total_valid})")
+          if pct < 90.0:
+              sys.exit(1)
+          EOF
 
   security-audit:
-    name: Composer Security Dependency Audit
-    runs-on: ubuntu-latest
+    name: NuGet Vulnerability Audit
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout Codebase
         uses: actions/checkout@v7
 
-      - name: Setup PHP Environment
-        uses: shivammathur/setup-php@v2
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
         with:
-          php-version: '8.6'
-          coverage: none
+          dotnet-version: |
+            9.0.x
+            10.0.x
 
-      - name: Check for Known Vulnerabilities (composer audit)
-        run: composer audit --locked
+      - name: Restore Dependencies
+        run: dotnet restore
+
+      - name: Check for Vulnerable NuGet Packages
+        run: dotnet list package --vulnerable --include-transitive
 
       - name: Generate Security Report Artifact (Weekly Cron)
         if: github.event_name == 'schedule'
         run: |
           mkdir -p reports
-          composer audit --format=json > reports/composer-security-audit.json || true
+          dotnet list package --vulnerable --include-transitive --format json > reports/nuget-security-audit.json || true
         continue-on-error: true
 
       - name: Upload Security Artifact
@@ -103,5 +106,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: backend-security-audit-report
-          path: reports/composer-security-audit.json
+          path: reports/nuget-security-audit.json
           retention-days: 30

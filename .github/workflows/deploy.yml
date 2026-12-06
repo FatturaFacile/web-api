@@ -172,7 +172,7 @@ jobs:
               fi
             fi
 
-            # Launch web application container
+            # Launch web application container (EF Core migrations / seeding run on startup or via dedicated migration job)
             docker compose up -d app
 
             # Wait for app container to reach stable running state
@@ -196,22 +196,7 @@ jobs:
               exit 1
             fi
 
-            # Execute cache, migrations, and swagger generation in a single shell session
-            docker compose exec -T app sh -c "
-              set -e
-              php -d memory_limit=6G artisan config:clear
-              php -d memory_limit=6G artisan cache:clear
-              php -d memory_limit=6G artisan migrate --force
-              php -d memory_limit=6G artisan config:cache
-              php -d memory_limit=6G artisan route:cache
-              php -d memory_limit=6G artisan view:cache
-              php -d memory_limit=6G artisan l5-swagger:generate
-            "
-
-            # Start worker daemons after migrations and cache generation succeed
-            docker compose up -d queue_worker scheduler
-
-            # Health check through nginx: /up must answer 200, otherwise the job fails
+            # Health check through nginx: /health (or /up) must answer 200, otherwise the job fails
             docker compose up -d reverse-proxy
             HEALTH=000
             for i in $(seq 1 15); do

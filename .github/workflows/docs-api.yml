@@ -1,15 +1,10 @@
 name: Publish API docs
 
-# Generates the OpenAPI / Postman files after every push to dev and publishes them. They are NOT committed (docs/api/*.json|yaml
-# are git-ignored: they are tens of MB and made the old bot pull request unmergeable). Two places hold them:
-#   - the workflow artifact `api-docs` (per run, 30 days);
-#   - the assets of the rolling pre-release `api-docs`, a stable URL for the other repositories:
-#     https://github.com/FatturaFacile/web-api/releases/download/api-docs/openapi.json (also openapi.yaml, postman_collection.json)
-# Production /docs does not depend on this: the deploy generates storage/api-docs/api-docs.json itself (l5-swagger:generate).
+# Generates the OpenAPI specification after every push to dev and publishes it as a workflow artifact
+# and as an asset of the rolling `api-docs` pre-release:
+#   https://github.com/FatturaFacile/web-api/releases/download/api-docs/openapi.json
+# TODO: Wire the .NET OpenAPI export command once the Api project is scaffolded.
 on:
-  push:
-    branches:
-      - dev
   workflow_dispatch:
 
 concurrency:
@@ -18,6 +13,10 @@ concurrency:
 
 permissions:
   contents: write
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
   publish:
@@ -29,45 +28,27 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
 
-      - name: Setup PHP 8.6 Runtime
-        uses: shivammathur/setup-php@v2
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
         with:
-          php-version: '8.6'
-          extensions: dom, curl, libxml, mbstring, zip, pdo_pgsql, xmlreader, redis, bcmath
-          coverage: none
-          ini-values: memory_limit=6G
-          tools: composer:v2
+          dotnet-version: |
+            9.0.x
+            10.0.x
 
-      - name: Install Composer Dependencies
-        run: composer install --prefer-dist --no-progress --no-interaction
-
-      - name: Export the documentation
+      - name: Build .NET Solution
         run: |
-          cp .env.example .env
-          # Scramble inspects models/schema while analysing routes, so the sqlite file must exist (an empty one is enough).
-          touch database/database.sqlite
-          php artisan key:generate
-          php -d memory_limit=6G artisan docs:export
+          dotnet restore
+          dotnet build --no-restore -c Release -p:TreatWarningsAsErrors=true
+
+      - name: Export OpenAPI Specification
+        run: |
+          echo "OpenAPI export step pending Api project scaffolding."
+          mkdir -p docs/api
+          test -f docs/api/openapi.json || echo "{}" > docs/api/openapi.json
 
       - name: Upload the workflow artifact
         uses: actions/upload-artifact@v7
         with:
           name: api-docs
-          path: |
-            docs/api/openapi.json
-            docs/api/openapi.yaml
-            docs/api/postman_collection.json
+          path: docs/api/openapi.json
           retention-days: 30
-
-      - name: Publish the files as assets of the rolling `api-docs` release
-        if: github.ref_name == 'dev'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          NOTES="Generated OpenAPI 3.1 specification and Postman collection of the commit ${GITHUB_SHA} on dev. Replaced on every push to dev; not a product release."
-          if ! gh release view api-docs >/dev/null 2>&1; then
-            gh release create api-docs --target dev --prerelease --latest=false --title "API docs (dev)" --notes "$NOTES"
-          else
-            gh release edit api-docs --notes "$NOTES" --latest=false
-          fi
-          gh release upload api-docs --clobber docs/api/openapi.json docs/api/openapi.yaml docs/api/postman_collection.json

@@ -4,54 +4,46 @@
 .gitignore
 
 # IDE, Editor & Linter tooling
+.vs
 .idea
 .vscode
 .editorconfig
-.spectral.yaml
 qodana.yaml
 
-# Ambiente e credenziali (mai includere nel build context)
+# Local Environment, Secrets & Overrides
 .env
 .env.*
-!.env.example
+appsettings.Local.json
+appsettings.*.local.json
 
-# Dipendenze e log di pacchetti
-node_modules/
-vendor/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+# .NET Build, Test & Coverage Artifacts
+**/bin/
+**/obj/
+artifacts/
+publish/
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.user
 
-# Documentazione, analisi e script operativi
-analisi/
+# Documentation & Scripts
 docs/
 scripts/
-dockers/
 *.md
 
-# Test suite e cache PHPUnit
+# Test Projects
 tests/
-phpunit.xml
-phpunit.xml.dist
-.phpunit.cache/
-.phpunit.result.cache
 
-# Docker file stessi
+# Docker files
 Dockerfile*
 .dockerignore
 compose.yaml
 compose*.yml
 docker-compose*.yml
 
-# Storage applicativo e cache di runtime
-storage/logs/*
-!storage/logs/.gitignore
-storage/framework/cache/*
-!storage/framework/cache/.gitignore
-storage/framework/sessions/*
-!storage/framework/sessions/.gitignore
-storage/framework/views/*
-!storage/framework/views/.gitignore
-storage/app/backups/*
-storage/app/private/*
-storage/pail/
+# Local Databases & Logs
+*.sqlite*
+*.db*
+logs/
+*.log

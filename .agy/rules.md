@@ -1,5 +1,5 @@
 # Antigravity Rules
 @AGENTS.md
-- Follow [AGENTS.md](../AGENTS.md) as the single source of truth for all architecture, coding, i18n (`it`, `de`, `fr`, `en`), DB, git, and quality-gate rules.
-- Enforce SQLite `:memory:` (`DB_FOREIGN_KEYS=true`) for all local runs and automated tests.
-- Run Pint, PHPStan (`--memory-limit=2G`), and tests with zero errors before finalizing or pushing to `dev`.
+- Follow [AGENTS.md](../AGENTS.md) as the single source of truth for all .NET Clean Architecture, CQRS/MediatR, coding, i18n (`it-CH`, `de-CH`, `fr-CH`, `en`, `it-IT`), DB, git, and quality-gate rules.
+- Use SQLite for all local runs and automated tests, while keeping EF Core configurations and queries portable across SQLite, PostgreSQL, and SQL Server.
+- Run `dotnet format --verify-no-changes`, `dotnet build -c Release -p:TreatWarningsAsErrors=true`, and `dotnet test` (Coverlet >= 90%) with zero errors before finalizing.

@@ -29,8 +29,6 @@ jobs:
         run: |
           cp deploy/local/env.example deploy/local/.env
           docker compose -f deploy/local/compose.yaml up -d --wait
-          docker compose -f deploy/local/compose.yaml exec -T app php artisan migrate --force
-          docker compose -f deploy/local/compose.yaml exec -T app php artisan erp:bootstrap
 
       - name: Wait for the API (HTTPS, self-signed certificate)
         run: |
