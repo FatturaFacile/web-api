@@ -1,0 +1,114 @@
+### `customer_ledger_entries`
+- **Model**: `Modules\Invoicing\Models\CustomerLedgerEntry` (extends `BaseEnterpriseModel`, file `modules/05_Invoicing/s
+- **Traits**: nessuno
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `customer_id` | `varchar` | NO | - | - | - |
+| `invoice_id` | `varchar` | YES | - | - | - |
+| `entry_number` | `varchar` | NO | - | - | - |
+| `entry_date` | `date` | NO | - | - | `'date'` |
+| `due_date` | `date` | YES | - | - | `'date'` |
+| `entry_type` | `varchar` | NO | - | - | - |
+| `document_reference` | `varchar` | YES | - | - | - |
+| `debit_amount` | `numeric default('0')` | NO | - | - | `'decimal:2'` |
+| `credit_amount` | `numeric default('0')` | NO | - | - | `'decimal:2'` |
+| `balance_after` | `numeric default('0')` | NO | - | - | `'decimal:2'` |
+| `currency` | `varchar default('EUR')` | NO | - | - | - |
+| `exchange_rate` | `numeric default('1')` | NO | - | - | `'decimal:6'` |
+| `status` | `varchar default('open')` | NO | - | - | - |
+| `cleared_amount` | `numeric default('0')` | NO | - | - | `'decimal:2'` |
+| `cleared_at` | `datetime` | YES | - | - | `'datetime'` |
+| `gl_journal_entry_id` | `varchar` | YES | - | - | - |
+| `notes` | `text` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `invoice_id` -> `invoices.id` (on delete set null on update no action)
+  - `customer_id` -> `contacts.id` (on delete cascade on update no action)
+  - `tenant_id` -> `tenants.id` (on delete cascade on update no action)
+- **Relazioni Eloquent**:
+  - `Modules\Invoicing\Models\CustomerLedgerEntry::customer()` -> `belongsTo` (`Contact::class`, fk: `'customer_id'`)
+  - `Modules\Invoicing\Models\CustomerLedgerEntry::invoice()` -> `belongsTo` (`SalesInvoice::class`, fk: `'invoice_id'`)
+### `customer_payment_behavior_models`
+- **Model**: `Modules\Forecasting\Infrastructure\Models\PaymentBehaviorModel` (extends `BaseEnterpriseModel`, file `modu
+- **Traits**: nessuno
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+### `customer_statement_dispatches`
+- **Model**: `Modules\Invoicing\Models\CustomerStatementDispatch` (extends `BaseEnterpriseModel`, file `modules/05_Invoi
+- **Traits**: nessuno
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `customer_id` | `varchar` | NO | - | - | - |
+| `period_from` | `date` | NO | - | - | `'date'` |
+| `period_to` | `date` | NO | - | - | `'date'` |
+| `recipient` | `varchar` | NO | - | - | - |
+| `locale` | `varchar default('en')` | NO | - | - | - |
+| `status` | `varchar default('queued')` | NO | - | - | - |
+| `error` | `text` | YES | - | - | - |
+| `requested_by` | `varchar` | YES | - | - | - |
+| `sent_at` | `datetime` | YES | - | - | `'datetime'` |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `customer_id` -> `contacts.id` (on delete cascade on update no action)
+  - `tenant_id` -> `tenants.id` (on delete cascade on update no action)
+### `customs_assessment_decisions`
+- **Model**: `Modules\Customs\Models\CustomsAssessmentDecision` (extends `CustomsRecord`, file `modules/32_Customs/src/M
+- **Traits**: ProtectsRecords
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+### `sales_order_holds`
+- **Model**: `Modules\Invoicing\Models\SalesOrderHold` (extends `BaseEnterpriseModel`, file `modules/05_Invoicing/src/Mo
+- **Traits**: nessuno
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `sales_order_id` | `varchar` | NO | - | - | - |
+| `hold_type` | `varchar` | NO | - | - | - |
+| `status` | `varchar default('active')` | NO | - | - | - |
+| `hold_reason` | `text` | NO | - | - | - |
+| `placed_by` | `varchar` | YES | - | - | - |
+| `placed_at` | `datetime` | NO | - | - | `'datetime'` |
+| `released_by` | `varchar` | YES | - | - | - |
+| `released_at` | `datetime` | YES | - | - | `'datetime'` |
+| `release_notes` | `text` | YES | - | - | - |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `sales_order_id` -> `sales_orders.id` (on delete cascade on update no action)
+  - `tenant_id` -> `tenants.id` (on delete cascade on update no action)
+- **Indici e Vincoli di Unicità**:
+  - `sales_order_holds_status_index` ON ("status")
+- **Relazioni Eloquent**:
+  - `Modules\Invoicing\Models\SalesOrderHold::salesOrder()` -> `belongsTo` (`SalesOrder::class`, fk: `'sales_order_id'`)
+### `sales_order_items`
+- **Model**: `App\Models\SalesOrderItem` (extends `Model`, file `app/Models/SalesOrderItem.php`)
+- **Traits**: HasFactory, HasUuids, StampsTenantFromParent
+- **Model**: `Modules\Invoicing\Models\SalesOrderItem` (extends `BaseEnterpriseModel`, file `modules/05_Invoicing/src/Mo
+- **Traits**: nessuno
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|

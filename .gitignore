@@ -1,69 +1,128 @@
-# .NET Build & Artifacts
-bin/
-obj/
-artifacts/
+## --------------------------------------------------
+## .NET Core / .NET Standard / Visual Studio
+## --------------------------------------------------
+
+# Build results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
 publish/
-*.dll
-*.exe
-*.pdb
 
-# Test & Coverage Outputs
-TestResults/
-coverage/
-*.trx
-*.coverage
-*.coveragexml
-coverage.cobertura.xml
-coverage.opencover.xml
-
-# IDEs & Editors
+# Visual Studio files
 .vs/
-.idea/
-.vscode/*
-!.vscode/extensions.json
 *.user
-*.suo
 *.userosscache
+*.suo
+*.userprefs
 *.sln.docstates
 *.DotSettings.user
 
-# Local Configuration & Secrets
-appsettings.Local.json
-appsettings.*.local.json
-.env
-.env.*
-!.env.example
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
 
-# Local SQLite Databases & Logs
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+# User-specific files
+*.rsuser
+*.pidb
+*.booproj
+
+# Test results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+
+# Crash dumps
+*.dmp
+*.dump
+
+# NuGet Packages
+*.nupkg
+*.snupkg
+**/packages/*
+!**/packages/build/
+*.nuget.props
+*.nuget.targets
+
+## --------------------------------------------------
+## NSHub & SQLite Database Files
+## --------------------------------------------------
+
+# SQLite runtime database files and WAL logs
+data/
+*.db
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3
-*.sqlite-shm
-*.sqlite-wal
-*.db
-*.db-shm
-*.db-wal
-logs/
-*.log
 
-# Local dev TLS certs
-certs/*.crt
-certs/*.key
-certs/*.pem
+## --------------------------------------------------
+## Environment / Secrets / Sensitive Settings
+## --------------------------------------------------
 
-# Generated API documentation & client SDKs
-/docs/api/openapi.json
-/docs/api/openapi.yaml
-/docs/api/postman_collection.json
-/clients/
+appsettings.*.local.json
+appsettings.Local.json
+secrets.json
 
-# AI tools: keep shared config, ignore local scratch state
-.claude/*
-!.claude/settings.json
-!.claude/agents/
-!.claude/skills/
-!.claude/commands/
+## --------------------------------------------------
+## OS-specific files
+## --------------------------------------------------
+
+# Windows
+Thumbs.db
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+
+*.csproj.lscache
+
+.claude-build/ 
 .claude/settings.local.json
 .claude/*.local.md
-.claude-build/
+# AI tools: local state and scratch files
+.claude/worktrees/
+.sandbox/
 *.tmp
-.tmp-*
+
+# Editor / assistant tool configuration (local only)
+/CLAUDE.md
+/AGENTS.md
+/.claude/
+/.claudeignore
+/.agy
+/.agyignore
+/.ai
+/.aiignore
+/.antigravity
+/.codex
+/.copilotignore
+/.github/copilot-instructions.md
+/.github/instructions/
+/.github/prompts/
+/.github/chatmodes/
+/.cursor/
+/.cursorignore
+/.cursorrules
+/.gemini/
+/.geminiignore
+/.windsurfrules

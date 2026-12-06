@@ -1,16 +1,27 @@
 # Build & Dependencies
 bin/
 obj/
-artifacts/
-publish/
-TestResults/
+vendor/
+node_modules/
+dist/
+build/
+.dart_tool/
+.astro/
+.angular/
 coverage/
 
-# Generated Code & Artifacts
+# Lockfiles & Generated Code
+package-lock.json
+pnpm-lock.yaml
+composer.lock
+pubspec.lock
 *.Designer.cs
 *.g.cs
-*.trx
-*.coverage
+*.g.dart
+*.freezed.dart
+*.min.js
+*.min.css
+*.map
 
 # Databases, Logs & Temp Artifacts
 *.sqlite
@@ -18,10 +29,11 @@ coverage/
 *.sqlite-shm
 *.sqlite-wal
 *.db
-*.db-shm
-*.db-wal
 *.log
 *.tmp
+_r.php
+run*.json
+dbg.done
 
 # Git & Worktrees
 .git/

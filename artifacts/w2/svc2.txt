@@ -1,0 +1,811 @@
+=== SupplierPerformanceService.php
+<?php
+namespace Modules\Procurement\Services;
+final readonly class SupplierPerformanceService
+{
+    public function __construct(private SupplierEvaluationService $evaluations) {}
+    public function metrics(Supplier $supplier, string $from, string $to): array
+    {
+        $receiptLines = PurchaseReceiptLine::query()
+            ->with(['orderLine.purchaseOrder', 'receipt'])
+            ->whereHas('receipt', static fn ($receipt) => $receipt->whereDate('received_date', '>=', $from)->whereDate('received_date', '<=', $to)
+                ->whereHas('purchaseOrder', static fn ($order) => $order->where('supplier_id', $supplier->id)))
+            ->get();
+        $onTime = 0;
+        $received = '0';
+        $good = '0';
+        foreach ($receiptLines as $line) {
+            $expected = $line->orderLine->expected_delivery_date ?? $line->orderLine->purchaseOrder->expected_delivery_date ?? null;
+            if ($expected === null || $line->receipt->received_date->toDateString() <= $expected->toDateString()) {
+                $onTime++;
+            }
+            $kept = $line->inspection_status === 'not_required' ? (string) $line->quantity_accepted : (string) $line->quantity_released;
+            $received = Decimal::add($received, (string) $line->quantity_received, 4);
+            $good = Decimal::add($good, Decimal::max('0', Decimal::sub($kept, (string) $line->quantity_returned, 4), 4), 4);
+        }
+        $orderLines = PurchaseOrderLine::query()
+            ->whereNotNull('list_unit_price')
+            ->whereHas('purchaseOrder', static fn ($order) => $order->where('supplier_id', $supplier->id)->whereDate('date', '>=', $from)->whereDate('date', '<=', $to)->whereNotIn('status', ['draft', 'cancelled', 'rejected']))
+            ->get();
+        $atList = '0';
+        $atOrder = '0';
+        foreach ($orderLines as $line) {
+            $atList = Decimal::add($atList, Decimal::mul((string) $line->quantity_ordered, (string) $line->list_unit_price, 4), 4);
+            $atOrder = Decimal::add($atOrder, Decimal::mul((string) $line->quantity_ordered, (string) $line->unit_price, 4), 4);
+        }
+        $count = $receiptLines->count();
+        $punctuality = $count > 0 ? Decimal::percentOf((string) $onTime, (string) $count, 2) : null;
+        $quality = Decimal::isPositive($received) ? Decimal::percentOf($good, $received, 2) : null;
+        $price = Decimal::isPositive($atOrder) ? Decimal::min('100.00', Decimal::percentOf($atList, $atOrder, 2), 2) : null;
+        $available = array_values(array_filter([$punctuality, $quality, $price], static fn (?string $value): bool => $value !== null));
+        $overall = $available === [] ? null : Decimal::div(array_reduce($available, static fn (string $sum, string $value): string => Decimal::add($sum, $value, 2), '0'), (string) count($available), 2);
+        return [
+            'on_time_delivery_rate' => $punctuality,
+            'quality_acceptance_rate' => $quality,
+            'price_competitiveness_score' => $price,
+            'overall_score' => $overall,
+            'overall_rating' => $overall === null ? null : self::rating($overall),
+            'receipt_lines' => $count,
+            'order_lines' => $orderLines->count(),
+        ];
+    }
+    public function evaluate(Supplier $supplier, string $from, string $to, string $evaluatorUserId, ?string $comments): SupplierEvaluation
+    {
+        $metrics = $this->metrics($supplier, $from, $to);
+        return $this->evaluations->recordEvaluation(new EvaluateSupplierDTO(
+            supplierId: (string) $supplier->id,
+            periodStart: $from,
+            periodEnd: $to,
+            onTimeDeliveryRate: (float) ($metrics['on_time_delivery_rate'] ?? '100'),
+            qualityAcceptanceRate: (float) ($metrics['quality_acceptance_rate'] ?? '100'),
+            priceCompetitivenessScore: (float) ($metrics['price_competitiveness_score'] ?? '100'),
+            overallRating: $metrics['overall_rating'] ?? 'A',
+            isApprovedVendor: (bool) $supplier->is_approved_vendor,
+            evaluatorUserId: $evaluatorUserId,
+            comments: $comments,
+        ));
+    }
+    private static function rating(string $score): string
+    {
+        return match (true) {
+            Decimal::cmp($score, '90', 2) >= 0 => 'A',
+            Decimal::cmp($score, '75', 2) >= 0 => 'B',
+            Decimal::cmp($score, '60', 2) >= 0 => 'C',
+            default => 'D',
+        };
+    }
+}
+=== SupplierRatingService.php
+<?php
+namespace Modules\Procurement\Services;
+final readonly class SupplierRatingService
+{
+    public const array Weights = [
+        'on_time_delivery_rate' => 35,
+        'quality_acceptance_rate' => 30,
+        'price_competitiveness_score' => 15,
+        'invoice_accuracy_rate' => 10,
+        'rfq_responsiveness_rate' => 10,
+    ];
+    public const array SortFields = ['score', 'name', 'on_time_delivery_rate', 'quality_acceptance_rate', 'price_competitiveness_score', 'invoice_accuracy_rate', 'rfq_responsiveness_rate'];
+    public function __construct(private SupplierPerformanceService $performance, private SupplierNcrPenaltyService $ncr) {}
+    public function rate(Supplier $supplier, string $from, string $to): array
+    {
+        $metrics = $this->performance->metrics($supplier, $from, $to);
+        $invoices = $this->invoiceAccuracy((string) $supplier->tenant_id, (string) $supplier->id, $from, $to);
+        $rfq = $this->rfqResponsiveness((string) $supplier->tenant_id, (string) $supplier->id, $from, $to);
+        $ncr = $this->ncr->penalty((string) $supplier->tenant_id, (string) $supplier->id, $from, $to);
+        $quality = $metrics['quality_acceptance_rate'];
+        if ($ncr['count'] > 0) {
+            $quality = Decimal::max('0', Decimal::sub($quality ?? '100', Decimal::of((string) $ncr['penalty'], 2), 2), 2);
+        }
+        $components = [
+            'on_time_delivery_rate' => $metrics['on_time_delivery_rate'],
+            'quality_acceptance_rate' => $quality,
+            'price_competitiveness_score' => $metrics['price_competitiveness_score'],
+            'invoice_accuracy_rate' => $invoices['rate'],
+            'rfq_responsiveness_rate' => $rfq['rate'],
+        ];
+        $score = self::composite($components);
+        return [
+            'supplier_id' => (string) $supplier->id,
+            'supplier_name' => (string) $supplier->company_name,
+            'qualification_status' => (string) $supplier->qualification_status,
+            'period' => ['from' => $from, 'to' => $to],
+            'components' => $components,
+            'weights' => self::Weights,
+            'score' => $score,
+            'tier' => $score === null ? null : self::tier($score),
+            'sample' => [
+                'receipt_lines' => $metrics['receipt_lines'],
+                'ncr_count' => $ncr['count'],
+                'ncr_penalty' => $ncr['penalty'],
+                'order_lines' => $metrics['order_lines'],
+                'matched_invoices' => $invoices['total'],
+                'blocked_invoices' => $invoices['blocked'],
+                'rfq_invitations' => $rfq['invited'],
+                'rfq_responses' => $rfq['responded'],
+            ],
+        ];
+    }
+    public function ranking(string $tenantId, string $from, string $to, ?int $limit = null): array
+    {
+        $active = DB::table('purchase_orders')->where('tenant_id', $tenantId)->whereNull('deleted_at')
+            ->whereDate('date', '>=', $from)->whereDate('date', '<=', $to)->distinct()->pluck('supplier_id')->all();
+        $invited = DB::table('procurement_rfq_suppliers')->where('tenant_id', $tenantId)->whereNull('deleted_at')
+            ->whereDate('invited_at', '>=', $from)->whereDate('invited_at', '<=', $to)->distinct()->pluck('supplier_id')->all();
+        $ids = array_values(array_unique([...$active, ...$invited]));
+        if ($ids === []) {
+            return [];
+        }
+        $ratings = Supplier::query()->whereIn('id', $ids)->get()
+            ->map(fn (Supplier $supplier): array => $this->rate($supplier, $from, $to))
+            ->all();
+        usort($ratings, static function (array $a, array $b): int {
+            if ($a['score'] === null || $b['score'] === null) {
+                return ($a['score'] === null) <=> ($b['score'] === null);
+            }
+            return Decimal::cmp($b['score'], $a['score'], 2) ?: strcmp($a['supplier_name'], $b['supplier_name']);
+        });
+        return $limit === null ? $ratings : array_slice($ratings, 0, max(1, $limit));
+    }
+    public function page(string $tenantId, string $from, string $to, array $listing): array
+    {
+        $rows = $this->ranking($tenantId, $from, $to);
+        if ($listing['search'] !== null && trim($listing['search']) !== '') {
+            $term = mb_strtolower(trim($listing['search']));
+            $rows = array_values(array_filter($rows, static fn (array $row): bool => str_contains(mb_strtolower((string) $row['supplier_name']), $term)));
+        }
+        if ($listing['tier'] !== null) {
+            $rows = array_values(array_filter($rows, static fn (array $row): bool => $row['tier'] === $listing['tier']));
+        }
+        $descending = $listing['direction'] === 'desc';
+        $value = static fn (array $row): ?string => match ($listing['sort']) {
+            'name' => (string) $row['supplier_name'],
+            'score' => $row['score'],
+            default => $row['components'][$listing['sort']] ?? null,
+        };
+        usort($rows, static function (array $a, array $b) use ($value, $descending, $listing): int {
+            [$left, $right] = [$value($a), $value($b)];
+            if ($left === null || $right === null) {
+                return ($left === null) <=> ($right === null);
+            }
+            $order = $listing['sort'] === 'name' ? strcasecmp($left, $right) : Decimal::cmp($left, $right, 2);
+            return ($descending ? -$order : $order) ?: strcasecmp((string) $a['supplier_name'], (string) $b['supplier_name']);
+        });
+        $total = count($rows);
+        $perPage = max(1, $listing['per_page']);
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $current = min(max(1, $listing['page']), $lastPage);
+        $offset = ($current - 1) * $perPage;
+        $data = array_slice($rows, $offset, $perPage);
+        return [
+            'data' => $data,
+            'meta' => [
+                'current_page' => $current,
+                'per_page' => $perPage,
+                'total' => $total,
+                'last_page' => $lastPage,
+                'from' => $data === [] ? null : $offset + 1,
+                'to' => $data === [] ? null : $offset + count($data),
+            ],
+        ];
+    }
+    public static function composite(array $components): ?string
+    {
+        $weighted = '0';
+        $weights = 0;
+        foreach (self::Weights as $key => $weight) {
+            $value = $components[$key] ?? null;
+            if ($value === null) {
+                continue;
+            }
+            $weighted = Decimal::add($weighted, Decimal::mul($value, (string) $weight, 4), 4);
+            $weights += $weight;
+        }
+        return $weights === 0 ? null : Decimal::div($weighted, (string) $weights, 2);
+    }
+    public static function tier(string $score): string
+    {
+        return match (true) {
+            Decimal::cmp($score, '90', 2) >= 0 => 'A',
+            Decimal::cmp($score, '75', 2) >= 0 => 'B',
+            Decimal::cmp($score, '60', 2) >= 0 => 'C',
+            default => 'D',
+        };
+    }
+    private function invoiceAccuracy(string $tenantId, string $supplierId, string $from, string $to): array
+    {
+        $runs = DB::table('invoice_matching_runs')->where('tenant_id', $tenantId)->whereNull('deleted_at')->where('is_current', true)
+            ->where('supplier_id', $supplierId)
+            ->whereDate('created_at', '>=', $from)->whereDate('created_at', '<=', $to)
+            ->pluck('status');
+        $blocking = [InvoiceMatchStatus::BlockedDiscrepancy->value, InvoiceMatchStatus::PendingCreditNote->value];
+        $blocked = $runs->filter(static fn (mixed $status): bool => in_array((string) $status, $blocking, true))->count();
+        $total = $runs->count();
+        return [
+            'rate' => $total > 0 ? Decimal::percentOf((string) ($total - $blocked), (string) $total, 2) : null,
+            'total' => $total,
+            'blocked' => $blocked,
+        ];
+    }
+    private function rfqResponsiveness(string $tenantId, string $supplierId, string $from, string $to): array
+    {
+        $invitations = DB::table('procurement_rfq_suppliers')->where('tenant_id', $tenantId)->whereNull('deleted_at')
+            ->where('supplier_id', $supplierId)
+            ->whereDate('invited_at', '>=', $from)->whereDate('invited_at', '<=', $to)
+            ->get(['status', 'submitted_at', 'responded_at']);
+        $responded = $invitations->filter(static fn (object $row): bool => $row->submitted_at !== null || ($row->responded_at !== null && $row->status !== 'declined'))->count();
+        $invited = $invitations->count();
+        return [
+            'rate' => $invited > 0 ? Decimal::percentOf((string) $responded, (string) $invited, 2) : null,
+            'invited' => $invited,
+            'responded' => $responded,
+        ];
+    }
+}
+=== SrmDashboardService.php
+<?php
+namespace Modules\Procurement\Services;
+final readonly class SrmDashboardService
+{
+    private const array OpenRfqStatuses = ['issued', 'published', 'bidding_open', 'under_evaluation'];
+    public function __construct(
+        private ProcurementAnalyticsService $analytics,
+        private SupplierRatingService $ratings,
+    ) {}
+    public function overview(string $tenantId, string $from, string $to): array
+    {
+        $ranked = array_values(array_filter($this->ratings->ranking($tenantId, $from, $to), static fn (array $row): bool => $row['score'] !== null));
+        return [
+            'period' => ['from' => $from, 'to' => $to],
+            'requisitions' => $this->requisitions($tenantId),
+            'rfqs' => $this->rfqs($tenantId),
+            'orders' => $this->orders($tenantId),
+            'receipts' => $this->receipts($tenantId),
+            'blocked_invoices' => $this->blockedInvoices($tenantId),
+            'spend' => [
+                'by_supplier' => array_slice($this->analytics->spend($tenantId, $from, $to, 'supplier'), 0, 5),
+                'by_category' => array_slice($this->analytics->spend($tenantId, $from, $to, 'category'), 0, 5),
+            ],
+            'suppliers' => $this->suppliers($tenantId),
+            'scorecards' => [
+                'top' => array_slice($ranked, 0, 5),
+                'bottom' => array_slice(array_reverse($ranked), 0, 5),
+            ],
+        ];
+    }
+    private function requisitions(string $tenantId): array
+    {
+        $base = fn () => DB::table('purchase_requisitions')->where('tenant_id', $tenantId)->whereNull('deleted_at');
+        return [
+            'pending_approval' => $base()->where('status', PurchaseRequisitionStatus::PendingApproval->value)->count(),
+            'pending_value' => Decimal::of((string) ($base()->where('status', PurchaseRequisitionStatus::PendingApproval->value)->sum('total_estimated_amount')), 2),
+            'approved_waiting_sourcing' => $base()->where('status', PurchaseRequisitionStatus::Approved->value)->count(),
+        ];
+    }
+    private function rfqs(string $tenantId): array
+    {
+        $base = fn () => DB::table('procurement_rfqs')->where('tenant_id', $tenantId)->whereNull('deleted_at');
+        return [
+            'open' => $base()->whereIn('status', self::OpenRfqStatuses)->count(),
+            'awaiting_award' => $base()->where('status', 'under_evaluation')->count(),
+            'expiring_soon' => $base()->whereIn('status', self::OpenRfqStatuses)->whereDate('response_deadline', '>=', now()->toDateString())->whereDate('response_deadline', '<=', now()->addDays(3)->toDateString())->count(),
+        ];
+    }
+    private function orders(string $tenantId): array
+    {
+        $open = collect($this->analytics->openOrders($tenantId));
+        $overdue = $open->where('is_overdue', true)->values();
+        $names = DB::table('suppliers')->where('tenant_id', $tenantId)->whereIn('id', $overdue->pluck('supplier_id')->all())->pluck('company_name', 'id');
+        return [
+            'open' => $open->count(),
+            'open_value' => $this->sumByCurrency($open->all()),
+            'overdue' => $overdue->count(),
+            'overdue_value' => $this->sumByCurrency($overdue->all()),
+            'overdue_list' => $overdue->take(5)->map(static fn (array $row): array => [...$row, 'supplier_name' => $names[$row['supplier_id']] ?? null])->all(),
+        ];
+    }
+    private function receipts(string $tenantId): array
+    {
+        return [
+            'pending_inspection' => DB::table('purchase_receipts')->where('tenant_id', $tenantId)->whereNull('deleted_at')->where('inspection_status', 'pending')->count(),
+            'awaiting_invoice' => DB::table('purchase_order_lines as l')
+                ->join('purchase_orders as po', 'po.id', '=', 'l.purchase_order_id')
+                ->where('po.tenant_id', $tenantId)->whereNull('po.deleted_at')->whereNull('l.deleted_at')
+                ->whereNotIn('po.status', [PurchaseOrderStatus::Cancelled->value, PurchaseOrderStatus::Rejected->value])
+                ->whereColumn('l.quantity_received', '>', 'l.quantity_invoiced')
+                ->distinct()->count('po.id'),
+        ];
+    }
+    private function blockedInvoices(string $tenantId): array
+    {
+        $blocking = [InvoiceMatchStatus::BlockedDiscrepancy->value, InvoiceMatchStatus::PendingCreditNote->value];
+        $runs = DB::table('invoice_matching_runs as r')
+            ->leftJoin('suppliers as s', 's.id', '=', 'r.supplier_id')
+            ->leftJoin('passive_invoices as i', 'i.id', '=', 'r.passive_invoice_id')
+            ->where('r.tenant_id', $tenantId)->whereNull('r.deleted_at')->where('r.is_current', true)->whereIn('r.status', $blocking)
+            ->orderByDesc('r.blocked_at')
+            ->get(['r.id', 'r.passive_invoice_id', 'r.purchase_order_id', 'r.status', 'r.currency', 'r.variance_amount', 'r.blocked_at', 's.company_name as supplier_name', 'i.invoice_number']);
+        $total = '0';
+        foreach ($runs as $run) {
+            $total = Decimal::add($total, Decimal::abs((string) ($run->variance_amount ?? '0'), 2), 2);
+        }
+        return [
+            'count' => $runs->count(),
+            'variance_total' => $total,
+            'items' => $runs->take(5)->map(static fn (object $run): array => [
+                'run_id' => (string) $run->id,
+                'passive_invoice_id' => (string) $run->passive_invoice_id,
+                'purchase_order_id' => $run->purchase_order_id !== null ? (string) $run->purchase_order_id : null,
+                'invoice_number' => $run->invoice_number !== null ? (string) $run->invoice_number : null,
+                'supplier_name' => $run->supplier_name !== null ? (string) $run->supplier_name : null,
+                'status' => (string) $run->status,
+                'currency' => $run->currency !== null ? (string) $run->currency : null,
+                'variance_amount' => Decimal::of((string) ($run->variance_amount ?? '0'), 2),
+                'blocked_at' => $run->blocked_at !== null ? (string) $run->blocked_at : null,
+            ])->all(),
+        ];
+    }
+    private function suppliers(string $tenantId): array
+    {
+        $today = now()->toDateString();
+        $documents = fn () => DB::table('supplier_documents')->where('tenant_id', $tenantId)->whereNull('deleted_at')->whereNotNull('expires_at');
+        return [
+            'by_qualification' => DB::table('suppliers')->where('tenant_id', $tenantId)->whereNull('deleted_at')
+                ->selectRaw('qualification_status as status, COUNT(*) as total')->groupBy('qualification_status')->pluck('total', 'status')
+                ->map(static fn (mixed $count): int => (int) $count)->all(),
+            'expiring_documents' => $documents()->whereDate('expires_at', '>=', $today)->whereDate('expires_at', '<=', now()->addDays(30)->toDateString())->count(),
+            'expired_documents' => $documents()->whereDate('expires_at', '<', $today)->count(),
+        ];
+    }
+    private function sumByCurrency(array $orders): array
+    {
+        $totals = [];
+        foreach ($orders as $order) {
+            $currency = (string) $order['currency'];
+            $totals[$currency] = Decimal::add($totals[$currency] ?? '0.00', (string) $order['open_value'], 2);
+        }
+        ksort($totals);
+        return $totals;
+    }
+}
+=== ProcurementAnalyticsService.php
+<?php
+namespace Modules\Procurement\Services;
+final class ProcurementAnalyticsService
+{
+    public const array SpendDimensions = ['supplier', 'category', 'cost_center'];
+    public function spend(string $tenantId, string $from, string $to, string $dimension): array
+    {
+        $query = DB::table('purchase_orders as po')
+            ->leftJoin('suppliers as s', 's.id', '=', 'po.supplier_id')
+            ->leftJoin('supplier_categories as sc', 'sc.id', '=', 's.supplier_category_id')
+            ->where('po.tenant_id', $tenantId)
+            ->whereNull('po.deleted_at')
+            ->whereIn('po.status', PurchaseOrderStatus::committedValues())
+            ->whereDate('po.date', '>=', $from)->whereDate('po.date', '<=', $to);
+        [$key, $label] = match ($dimension) {
+            'category' => ['sc.id', 'sc.name'],
+            'cost_center' => ['po.cost_center_id', 'po.cost_center_id'],
+            default => ['po.supplier_id', 's.company_name'],
+        };
+        $rows = $query
+            ->groupBy($key, $label)
+            ->selectRaw("{$key} as group_key, {$label} as group_label, COUNT(*) as orders, COALESCE(SUM(COALESCE(NULLIF(po.net_amount, 0), po.total_net) * COALESCE(po.exchange_rate, 1)), 0) as spend")
+            ->get();
+        return $rows
+            ->map(static fn (object $row): array => [
+                'key' => $row->group_key !== null ? (string) $row->group_key : null,
+                'label' => $row->group_label !== null ? (string) $row->group_label : null,
+                'orders' => (int) $row->orders,
+                'spend' => Decimal::of((string) $row->spend, 2),
+            ])
+            ->sortByDesc(static fn (array $row): string => str_pad($row['spend'], 24, '0', STR_PAD_LEFT))
+            ->values()
+            ->all();
+    }
+    public function openOrders(string $tenantId): array
+    {
+        $rows = DB::table('purchase_orders as po')
+            ->join('purchase_order_lines as l', 'l.purchase_order_id', '=', 'po.id')
+            ->where('po.tenant_id', $tenantId)
+            ->whereNull('po.deleted_at')
+            ->whereNull('l.deleted_at')
+            ->whereIn('po.status', [PurchaseOrderStatus::Approved->value, PurchaseOrderStatus::Sent->value, PurchaseOrderStatus::PartiallyReceived->value])
+            ->where('l.is_closed', false)
+            ->groupBy('po.id', 'po.po_number', 'po.order_number', 'po.supplier_id', 'po.status', 'po.expected_delivery_date', 'po.currency')
+            ->selectRaw('po.id, COALESCE(po.po_number, po.order_number) as po_number, po.supplier_id, po.status, po.expected_delivery_date, po.currency, SUM((CASE WHEN l.quantity_ordered - l.quantity_cancelled - l.quantity_received > 0 THEN l.quantity_ordered - l.quantity_cancelled - l.quantity_received ELSE 0 END) * l.unit_price) as open_value')
+            ->orderBy('po.expected_delivery_date')
+            ->get();
+        $today = now()->toDateString();
+        return $rows->map(static fn (object $row): array => [
+            'purchase_order_id' => (string) $row->id,
+            'po_number' => $row->po_number !== null ? (string) $row->po_number : null,
+            'supplier_id' => (string) $row->supplier_id,
+            'status' => (string) $row->status,
+            'expected_delivery_date' => $row->expected_delivery_date !== null ? substr((string) $row->expected_delivery_date, 0, 10) : null,
+            'currency' => (string) $row->currency,
+            'open_value' => Decimal::of((string) $row->open_value, 2),
+            'is_overdue' => $row->expected_delivery_date !== null && substr((string) $row->expected_delivery_date, 0, 10) < $today,
+        ])->all();
+    }
+    public function priceVariance(string $tenantId, string $from, string $to): array
+    {
+        $rows = DB::table('purchase_order_lines as l')
+            ->join('purchase_orders as po', 'po.id', '=', 'l.purchase_order_id')
+            ->join('supplier_catalogs as c', 'c.id', '=', 'l.supplier_catalog_id')
+            ->where('po.tenant_id', $tenantId)
+            ->whereNull('po.deleted_at')
+            ->whereNull('l.deleted_at')
+            ->whereNotNull('l.list_unit_price')
+            ->whereIn('po.status', PurchaseOrderStatus::committedValues())
+            ->whereDate('po.date', '>=', $from)->whereDate('po.date', '<=', $to)
+            ->groupBy('c.id', 'c.supplier_id', 'c.name')
+            ->selectRaw('c.id, c.supplier_id, c.name, SUM(l.quantity_ordered) as quantity, SUM(l.quantity_ordered * l.unit_price) as ordered_value, SUM(l.quantity_ordered * l.list_unit_price) as list_value')
+            ->get();
+        return $rows->map(static function (object $row): array {
+            $ordered = Decimal::of((string) $row->ordered_value, 2);
+            $list = Decimal::of((string) $row->list_value, 2);
+            $variance = Decimal::sub($ordered, $list, 2);
+            return [
+                'supplier_catalog_id' => (string) $row->id,
+                'supplier_id' => (string) $row->supplier_id,
+                'description' => $row->name !== null ? (string) $row->name : null,
+                'quantity' => Decimal::of((string) $row->quantity, 4),
+                'ordered_value' => $ordered,
+                'list_value' => $list,
+                'variance_amount' => $variance,
+                'variance_percent' => Decimal::percentOf($variance, $list, 2),
+            ];
+        })->all();
+    }
+}
+=== DocumentFlowService.php
+<?php
+namespace Modules\Procurement\Services;
+final class DocumentFlowService
+{
+    public const array EntryTypes = ['requisition', 'rfq', 'purchase_order', 'goods_receipt', 'supplier_invoice', 'purchase_return'];
+    public function flow(string $tenantId, string $type, string $id): array
+    {
+        if (! in_array($type, self::EntryTypes, true)) {
+            throw new ProcurementRuleViolation('Unsupported document type for the document flow.');
+        }
+        $ids = $this->resolve($tenantId, $type, $id);
+        $requisitions = $this->rows('purchase_requisitions', $tenantId, $ids['requisitions']);
+        $rfqs = $this->rows('procurement_rfqs', $tenantId, $ids['rfqs']);
+        $orders = $this->rows('purchase_orders', $tenantId, $ids['orders']);
+        $contracts = $this->rows('supplier_contracts', $tenantId, array_values(array_unique(array_filter($orders->pluck('supplier_contract_id')->all()))));
+        $receipts = $ids['orders'] === [] ? collect() : DB::table('purchase_receipts')->where('tenant_id', $tenantId)->whereNull('deleted_at')->whereIn('purchase_order_id', $ids['orders'])->orderBy('received_date')->get();
+        $returns = $ids['orders'] === [] ? collect() : DB::table('purchase_returns')->where('tenant_id', $tenantId)->whereNull('deleted_at')->whereIn('purchase_order_id', $ids['orders'])->orderBy('return_date')->get();
+        $creditNoteIds = array_values(array_filter($returns->pluck('credit_note_passive_invoice_id')->all()));
+        $invoiceIds = array_values(array_unique([...$ids['invoices'], ...$creditNoteIds]));
+        $invoices = $this->rows('passive_invoices', $tenantId, $invoiceIds);
+        $allRuns = $invoiceIds === [] ? collect() : DB::table('invoice_matching_runs')->where('tenant_id', $tenantId)->whereNull('deleted_at')->whereIn('passive_invoice_id', $invoiceIds)->get();
+        $runs = $allRuns->where('is_current', true);
+        $nodes = [];
+        $edges = [];
+        $node = static function (string $kind, object $row, ?string $number, ?string $status, ?string $date, ?string $amount, ?string $currency, ?string $supplierId) use (&$nodes, $type, $id): string {
+            $key = $kind.':'.$row->id;
+            $nodes[$key] = [
+                'key' => $key,
+                'type' => $kind,
+                'id' => (string) $row->id,
+                'number' => $number,
+                'status' => $status,
+                'date' => $date !== null ? substr($date, 0, 10) : null,
+                'amount' => $amount,
+                'currency' => $currency,
+                'supplier_id' => $supplierId,
+                'run_id' => null,
+                'is_anchor' => $kind === $type && (string) $row->id === $id,
+            ];
+            return $key;
+        };
+        $edge = static function (string $from, string $to, string $relation) use (&$edges): void {
+            $edges[$from.'>'.$to] = ['from' => $from, 'to' => $to, 'relation' => $relation];
+        };
+        foreach ($requisitions as $row) {
+            $node('requisition', $row, $this->str($row->requisition_number ?? null), $this->str($row->status ?? null), $this->str($row->created_at ?? null), $this->amount($row->total_estimated_amount ?? null), $this->str($row->currency ?? null), null);
+        }
+        foreach ($rfqs as $row) {
+            $node('rfq', $row, $this->str($row->rfq_number ?? null), $this->str($row->status ?? null), $this->str($row->issue_date ?? null), null, $this->str($row->currency ?? null), $this->str($row->awarded_supplier_id ?? null));
+            if ($row->purchase_requisition_id !== null && $requisitions->contains('id', $row->purchase_requisition_id)) {
+                $edge('requisition:'.$row->purchase_requisition_id, 'rfq:'.$row->id, 'sourced_by');
+            }
+        }
+        foreach ($contracts as $row) {
+            $node('framework_agreement', $row, $this->str($row->contract_number ?? null), $this->str($row->status ?? null), $this->str($row->starts_at ?? null), null, $this->str($row->currency ?? null), $this->str($row->supplier_id ?? null));
+        }
+        foreach ($orders as $row) {
+            $poKey = $node('purchase_order', $row, $this->str($row->po_number ?? $row->order_number ?? null), $this->str($row->status ?? null), $this->str($row->date ?? null), $this->amount($row->total_amount ?? $row->total_gross ?? null), $this->str($row->currency ?? null), $this->str($row->supplier_id ?? null));
+            if ($row->rfq_id !== null && $rfqs->contains('id', $row->rfq_id)) {
+                $edge('rfq:'.$row->rfq_id, $poKey, 'awarded_to');
+            } elseif ($row->purchase_requisition_id !== null && $requisitions->contains('id', $row->purchase_requisition_id)) {
+                $edge('requisition:'.$row->purchase_requisition_id, $poKey, 'converted_to');
+            }
+            if ($row->supplier_contract_id !== null && $contracts->contains('id', $row->supplier_contract_id)) {
+                $edge('framework_agreement:'.$row->supplier_contract_id, $poKey, 'called_off_by');
+            }
+        }
+        foreach ($receipts as $row) {
+            $receiptKey = $node('goods_receipt', $row, $this->str($row->receipt_number ?? null), $this->str($row->inspection_status ?? null), $this->str($row->received_date ?? null), null, null, null);
+            $edge('purchase_order:'.$row->purchase_order_id, $receiptKey, 'received_by');
+        }
+        $matchByInvoice = $runs->keyBy('passive_invoice_id');
+        foreach ($invoices as $row) {
+            $run = $matchByInvoice->get($row->id);
+            $invoiceKey = $node('supplier_invoice', $row, $this->str($row->invoice_number ?? null), $this->str($run->status ?? $row->match_status ?? null), $this->str($row->date ?? null), $this->amount($row->total_amount ?? null), $this->str($row->currency ?? null), $this->str($row->supplier_id ?? null));
+            $nodes[$invoiceKey]['run_id'] = $run !== null ? (string) $run->id : null;
+            $linkedOrders = $run !== null ? [(string) $run->purchase_order_id] : [];
+            if ($row->purchase_order_id !== null) {
+                $linkedOrders[] = (string) $row->purchase_order_id;
+            }
+            foreach ($allRuns->where('passive_invoice_id', $row->id)->pluck('purchase_order_id') as $orderId) {
+                $linkedOrders[] = (string) $orderId;
+            }
+            foreach (array_unique($linkedOrders) as $orderId) {
+                if (isset($nodes['purchase_order:'.$orderId])) {
+                    $edge('purchase_order:'.$orderId, $invoiceKey, $run !== null ? 'matched_by' : 'invoiced_by');
+                }
+            }
+        }
+        foreach ($returns as $row) {
+            $returnKey = $node('purchase_return', $row, $this->str($row->return_number ?? null), $this->str($row->status ?? null), $this->str($row->return_date ?? null), $this->amount($row->total_amount ?? null), null, $this->str($row->supplier_id ?? null));
+            $edge($row->purchase_receipt_id !== null && isset($nodes['goods_receipt:'.$row->purchase_receipt_id]) ? 'goods_receipt:'.$row->purchase_receipt_id : 'purchase_order:'.$row->purchase_order_id, $returnKey, 'returned_by');
+            if ($row->credit_note_passive_invoice_id !== null && isset($nodes['supplier_invoice:'.$row->credit_note_passive_invoice_id])) {
+                $edge($returnKey, 'supplier_invoice:'.$row->credit_note_passive_invoice_id, 'credited_by');
+            }
+        }
+        return [
+            'anchor' => ['type' => $type, 'id' => $id],
+            'nodes' => array_values($nodes),
+            'edges' => array_values($edges),
+            ...$this->quantities($tenantId, $ids['orders'], $orders),
+        ];
+    }
+    private function resolve(string $tenantId, string $type, string $id): array
+    {
+        $requisitions = [];
+        $rfqs = [];
+        $orders = [];
+        $invoices = [];
+        $find = fn (string $table) => DB::table($table)->where('tenant_id', $tenantId)->whereNull('deleted_at');
+        switch ($type) {
+            case 'requisition':
+                $exists = $find('purchase_requisitions')->where('id', $id)->exists();
+                $requisitions = $exists ? [$id] : [];
+                break;
+            case 'rfq':
+                $exists = $find('procurement_rfqs')->where('id', $id)->exists();
+                $rfqs = $exists ? [$id] : [];
+                break;
+            case 'purchase_order':
+                $exists = $find('purchase_orders')->where('id', $id)->exists();
+                $orders = $exists ? [$id] : [];
+                break;
+            case 'goods_receipt':
+                $orderId = $find('purchase_receipts')->where('id', $id)->value('purchase_order_id');
+                $orders = $orderId !== null ? [(string) $orderId] : [];
+                break;
+            case 'purchase_return':
+                $orderId = $find('purchase_returns')->where('id', $id)->value('purchase_order_id');
+                $orders = $orderId !== null ? [(string) $orderId] : [];
+                break;
+            default:
+                $invoice = $find('passive_invoices')->where('id', $id)->first();
+                if ($invoice !== null) {
+                    $invoices = [$id];
+                    if ($invoice->purchase_order_id !== null) {
+                        $orders[] = (string) $invoice->purchase_order_id;
+                    }
+                    $orders = [...$orders, ...$this->strings($find('invoice_matching_runs')->where('passive_invoice_id', $id)->pluck('purchase_order_id')->all())];
+                    $returnOrders = $find('purchase_returns')->where('credit_note_passive_invoice_id', $id)->pluck('purchase_order_id')->all();
+                    $orders = [...$orders, ...$this->strings($returnOrders)];
+                }
+        }
+        if ($requisitions === [] && $rfqs === [] && $orders === []) {
+            throw new NotFoundHttpException('Document not found for the document flow.');
+        }
+        for ($pass = 0; $pass < 2; $pass++) {
+            if ($orders !== []) {
+                $po = $find('purchase_orders')->whereIn('id', $orders)->get(['purchase_requisition_id', 'rfq_id']);
+                $requisitions = [...$requisitions, ...$this->strings($po->pluck('purchase_requisition_id')->all())];
+                $rfqs = [...$rfqs, ...$this->strings($po->pluck('rfq_id')->all())];
+            }
+            if ($rfqs !== []) {
+                $rfqRows = $find('procurement_rfqs')->whereIn('id', $rfqs)->get(['purchase_requisition_id', 'purchase_order_id']);
+                $requisitions = [...$requisitions, ...$this->strings($rfqRows->pluck('purchase_requisition_id')->all())];
+                $orders = [...$orders, ...$this->strings($rfqRows->pluck('purchase_order_id')->all())];
+            }
+            if ($requisitions !== []) {
+                $rfqs = [...$rfqs, ...$this->strings($find('procurement_rfqs')->whereIn('purchase_requisition_id', array_unique($requisitions))->pluck('id')->all())];
+                $orders = [...$orders, ...$this->strings($find('purchase_orders')->whereIn('purchase_requisition_id', array_unique($requisitions))->pluck('id')->all())];
+            }
+            if ($rfqs !== []) {
+                $orders = [...$orders, ...$this->strings($find('purchase_orders')->whereIn('rfq_id', array_unique($rfqs))->pluck('id')->all())];
+            }
+        }
+        $orders = array_values(array_unique($orders));
+        if ($orders !== []) {
+            $runs = $find('invoice_matching_runs')->whereIn('purchase_order_id', $orders)->pluck('passive_invoice_id')->all();
+            $direct = $find('passive_invoices')->whereIn('purchase_order_id', $orders)->pluck('id')->all();
+            $invoices = array_values(array_unique([...$invoices, ...$this->strings($runs), ...$this->strings($direct)]));
+            if ($invoices !== []) {
+                $orders = array_values(array_unique([...$orders, ...$this->strings($find('invoice_matching_runs')->whereIn('passive_invoice_id', $invoices)->pluck('purchase_order_id')->all())]));
+            }
+        }
+        return [
+            'requisitions' => array_values(array_unique($requisitions)),
+            'rfqs' => array_values(array_unique($rfqs)),
+            'orders' => $orders,
+            'invoices' => $invoices,
+        ];
+    }
+    private function quantities(string $tenantId, array $orderIds, Collection $orders): array
+    {
+        $total = ['ordered' => '0', 'received' => '0', 'invoiced' => '0', 'returned' => '0', 'remaining' => '0'];
+        $perOrder = [];
+        if ($orderIds !== []) {
+            $lines = DB::table('purchase_order_lines')->where('tenant_id', $tenantId)->whereNull('deleted_at')->whereIn('purchase_order_id', $orderIds)->get();
+            $lineIds = $lines->pluck('id')->all();
+            $receiptTotals = DB::table('purchase_receipt_lines')->where('tenant_id', $tenantId)->whereNull('deleted_at')->whereIn('purchase_order_line_id', $lineIds)
+                ->groupBy('purchase_order_line_id')
+                ->selectRaw('purchase_order_line_id, SUM(quantity_received) as received, SUM(quantity_returned) as returned')
+                ->get()->keyBy('purchase_order_line_id');
+            $invoicedTotals = DB::table('invoice_match_lines as ml')
+                ->join('invoice_matching_runs as r', 'r.id', '=', 'ml.run_id')
+                ->where('ml.tenant_id', $tenantId)->whereNull('ml.deleted_at')->whereNull('r.deleted_at')->where('r.is_current', true)
+                ->whereIn('ml.purchase_order_line_id', $lineIds)
+                ->groupBy('ml.purchase_order_line_id')
+                ->selectRaw('ml.purchase_order_line_id as line_id, SUM(ml.invoiced_quantity) as invoiced')
+                ->get()->keyBy('line_id');
+            foreach ($orders as $order) {
+                $row = ['ordered' => '0', 'received' => '0', 'invoiced' => '0', 'returned' => '0', 'remaining' => '0'];
+                foreach ($lines->where('purchase_order_id', $order->id) as $line) {
+                    $ordered = Decimal::sub((string) $line->quantity_ordered, (string) ($line->quantity_cancelled ?? '0'), 4);
+                    $received = Decimal::max((string) $line->quantity_received, (string) ($receiptTotals->get($line->id)->received ?? '0'), 4);
+                    $invoiced = Decimal::max((string) $line->quantity_invoiced, (string) ($invoicedTotals->get($line->id)->invoiced ?? '0'), 4);
+                    $returned = Decimal::max((string) ($line->quantity_returned ?? '0'), (string) ($receiptTotals->get($line->id)->returned ?? '0'), 4);
+                    $row['ordered'] = Decimal::add($row['ordered'], $ordered, 4);
+                    $row['received'] = Decimal::add($row['received'], $received, 4);
+                    $row['invoiced'] = Decimal::add($row['invoiced'], $invoiced, 4);
+                    $row['returned'] = Decimal::add($row['returned'], $returned, 4);
+                    $row['remaining'] = Decimal::add($row['remaining'], Decimal::max('0', Decimal::sub($ordered, $received, 4), 4), 4);
+                }
+                foreach ($row as $field => $value) {
+                    $total[$field] = Decimal::add($total[$field], $value, 4);
+                }
+                $perOrder[] = ['purchase_order_id' => (string) $order->id, 'po_number' => $this->str($order->po_number ?? $order->order_number ?? null), ...$row];
+            }
+        }
+        return ['quantities' => $total, 'orders' => $perOrder];
+    }
+    private function rows(string $table, string $tenantId, array $ids): Collection
+    {
+        if ($ids === []) {
+            return collect();
+        }
+        return DB::table($table)->where('tenant_id', $tenantId)->whereNull('deleted_at')->whereIn('id', $ids)->get();
+    }
+    private function strings(array $values): array
+    {
+        return array_values(array_map(static fn (mixed $value): string => (string) $value, array_filter($values, static fn (mixed $value): bool => $value !== null && $value !== '')));
+    }
+    private function str(mixed $value): ?string
+    {
+        return $value === null || $value === '' ? null : (string) $value;
+    }
+    private function amount(mixed $value): ?string
+    {
+        return $value === null ? null : Decimal::of((string) $value, 2);
+    }
+}
+=== PurchasePriceCheckService.php
+<?php
+namespace Modules\Procurement\Services;
+final class PurchasePriceCheckService
+{
+    public function check(PurchaseOrder $order, ?array $lines, ?PassiveInvoice $invoice, string $tolerancePercent, ?string $date = null): array
+    {
+        $invoiceLines = $lines ?? $this->linesOf($invoice);
+        $on = $date ?? $invoice?->date?->toDateString() ?? CarbonImmutable::today()->toDateString();
+        $orderLines = $order->lines()->with('catalog')->get();
+        $results = array_map(fn (array $line): array => $this->compare($line, $orderLines, $tolerancePercent, $on), $invoiceLines);
+        return [
+            'purchase_order_id' => (string) $order->id,
+            'tolerance_percent' => $tolerancePercent,
+            'has_differences' => collect($results)->contains(static fn (array $result): bool => $result['status'] !== 'ok'),
+            'lines' => $results,
+        ];
+    }
+    private function compare(array $line, Collection $orderLines, string $tolerance, string $on): array
+    {
+        $match = $this->match($line, $orderLines);
+        $invoiced = bcadd((string) $line['unit_price'], '0', 4);
+        $result = [
+            'code' => $line['code'] ?? null,
+            'description' => $line['description'] ?? null,
+            'quantity' => isset($line['quantity']) ? bcadd((string) $line['quantity'], '0', 4) : null,
+            'invoiced_unit_price' => $invoiced,
+            'purchase_order_line_id' => $match?->id,
+            'ordered_unit_price' => null,
+            'list_unit_price' => null,
+            'variance_amount' => null,
+            'variance_percent' => null,
+            'status' => 'unmatched',
+        ];
+        if ($match === null) {
+            return $result;
+        }
+        $ordered = bcadd((string) $match->unit_price, '0', 4);
+        $listPrice = $this->listPrice($match, (string) ($line['quantity'] ?? $match->quantity_ordered), $on);
+        $variance = Decimal::sub($invoiced, $ordered);
+        $percent = Decimal::isPositive($ordered) ? Decimal::div(Decimal::mul($variance, '100'), $ordered) : '0';
+        return [
+            'purchase_order_line_id' => $match->id,
+            'ordered_unit_price' => $ordered,
+            'list_unit_price' => $listPrice,
+            'variance_amount' => bcadd($variance, '0', 4),
+            'variance_percent' => Decimal::round2($percent),
+            'status' => $this->statusOf($invoiced, $ordered, $listPrice, $percent, $tolerance),
+        ] + $result;
+    }
+    private function statusOf(string $invoiced, string $ordered, ?string $listPrice, string $percent, string $tolerance): string
+    {
+        if (Decimal::compare(Decimal::abs($percent), $tolerance) > 0) {
+            return Decimal::compare($invoiced, $ordered) > 0 ? 'above_order' : 'below_order';
+        }
+        return $listPrice !== null && Decimal::compare($invoiced, $listPrice) > 0 && Decimal::compare(Decimal::div(Decimal::mul(Decimal::sub($invoiced, $listPrice), '100'), $listPrice), $tolerance) > 0
+            ? 'above_list'
+            : 'ok';
+    }
+    private function match(array $line, Collection $orderLines): ?PurchaseOrderLine
+    {
+        $code = trim((string) ($line['code'] ?? ''));
+        $description = mb_strtolower(trim((string) ($line['description'] ?? '')));
+        return $orderLines->first(static fn (PurchaseOrderLine $orderLine): bool => $code !== '' && in_array($code, [$orderLine->catalog?->supplier_part_number, $orderLine->catalog?->internal_sku], true))
+            ?? $orderLines->first(static fn (PurchaseOrderLine $orderLine): bool => $description !== '' && mb_strtolower(trim((string) $orderLine->description)) === $description);
+    }
+    private function listPrice(PurchaseOrderLine $line, string $quantity, string $on): ?string
+    {
+        if ($line->supplier_catalog_id === null) {
+            return null;
+        }
+        $price = SupplierPriceList::query()
+            ->where('supplier_catalog_id', $line->supplier_catalog_id)
+            ->where('min_quantity', '<=', $quantity)
+            ->whereDate('valid_from', '<=', $on)
+            ->where(static fn ($query) => $query->whereNull('valid_to')->orWhereDate('valid_to', '>=', $on))
+            ->orderByDesc('min_quantity')
+            ->first();
+        return $price === null ? null : bcadd((string) $price->unit_price, '0', 4);
+    }
+    private function linesOf(?PassiveInvoice $invoice): array
+    {
+        $xml = (string) $invoice?->xml_payload;
+        if ($xml === '') {
+            throw new ProcurementRuleViolation('Give the invoice lines: this supplier invoice has no XML to read them from.');
+        }
+        libxml_use_internal_errors(true);
+        $document = simplexml_load_string($xml, SimpleXMLElement::class, LIBXML_NONET | LIBXML_NOCDATA);
+        if ($document === false) {
+            throw new ProcurementRuleViolation('The XML of this supplier invoice cannot be read.');
+        }
+        $lines = [];
+        foreach ($document->xpath('//*[local-name()="DettaglioLinee"]') ?: [] as $line) {
+            $quantity = trim((string) $line->Quantita);
+            $lines[] = [
+                'code' => trim((string) ($line->CodiceArticolo->CodiceValore ?? '')) ?: null,
+                'description' => trim((string) $line->Descrizione) ?: null,
+                'quantity' => $quantity === '' ? null : $quantity,
+                'unit_price' => trim((string) $line->PrezzoUnitario),
+            ];
+        }
+        if ($lines === []) {
+            throw new ProcurementRuleViolation('This supplier invoice has no lines in its XML.');
+        }
+        return $lines;
+    }
+}

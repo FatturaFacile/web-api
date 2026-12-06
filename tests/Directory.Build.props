@@ -1,0 +1,42 @@
+<Project>
+  <!-- Shared settings of the test projects; the repository-wide settings are imported first. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- Test methods are self-describing: XML documentation is mandatory for production code only. The documentation
+         file stays enabled because IDE0005 (unnecessary usings) is only reported on build when it is generated. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <!-- Coverage gate (coverlet.msbuild): CI fails below 90% line and branch coverage of the included code. -->
+    <CollectCoverage>true</CollectCoverage>
+    <CoverletOutputFormat>cobertura%2cjson</CoverletOutputFormat>
+    <CoverletOutput>$(MSBuildProjectDirectory)/TestResults/coverage/</CoverletOutput>
+    <Threshold>90</Threshold>
+    <ThresholdType>line%2cbranch</ThresholdType>
+    <ThresholdStat>total</ThresholdStat>
+    <ExcludeByAttribute>Obsolete%2cGeneratedCodeAttribute%2cCompilerGeneratedAttribute%2cExcludeFromCodeCoverageAttribute</ExcludeByAttribute>
+    <ExcludeByFile>**/obj/**/*.cs</ExcludeByFile>
+    <SkipAutoProps>true</SkipAutoProps>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.msbuild">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Moq" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Moq" />
+  </ItemGroup>
+</Project>

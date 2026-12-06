@@ -1,0 +1,29 @@
+def render(name, summary, fields):
+    fields = [(tuple(f) + (None,))[:4] for f in fields]
+    needs_fixed = any(t.startswith("F2:") or t.startswith("F6:") for t, _, _, _ in fields)
+    needs_json = any(t.startswith("JsonElement") for t, _, _, _ in fields)
+    needs_names = any(j for _, _, _, j in fields)
+    usings = ""
+    if needs_json:
+        usings += "using System.Text.Json;\n"
+    if needs_names:
+        usings += "using System.Text.Json.Serialization;\n"
+    if needs_fixed:
+        usings += "using FatturaFacile.Application.Responses;\n"
+    if usings:
+        usings += "\n"
+    param_docs = "".join("/// <param name=\"{}\">{}</param>\n".format(n, d) for _, n, d, _ in fields)
+    params = []
+    for t, n, _, j in fields:
+        attrs = ""
+        if t.startswith("F2:"):
+            attrs = "FixedScaleDecimal(2)"
+            t = t[3:]
+        elif t.startswith("F6:"):
+            attrs = "FixedScaleDecimal(6)"
+            t = t[3:]
+        if j:
+            attrs = (attrs + ", " if attrs else "") + 'JsonPropertyName("' + j + '")'
+        prefix = "[property: " + attrs + "] " if attrs else ""
+        params.append("    " + prefix + t + " " + n)
+    return HEADER.format(name=name, usings=usings, summary=summary, param_docs=param_docs, params=",\n".join(params))

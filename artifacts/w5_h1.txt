@@ -1,0 +1,584 @@
+=== Handlers/GetPurchaseRequisitionsHandler.php
+<?php
+namespace App\Application\Procurement\PurchaseRequisition\Handlers;
+final readonly class GetPurchaseRequisitionsHandler
+{
+    public function handle(GetPurchaseRequisitionsQuery $query): LengthAwarePaginator
+    {
+        $builder = PurchaseRequisition::query()
+            ->where('tenant_id', $query->tenantId)
+            ->with(['lines', 'requester', 'project', 'documentLinks']);
+        if ($query->status !== null && trim($query->status) !== '') {
+            $builder->where('status', trim($query->status));
+        }
+        if ($query->costCenterId !== null && trim($query->costCenterId) !== '') {
+            $costCenterId = trim($query->costCenterId);
+            $builder->where(static function (Builder $sub) use ($costCenterId): void {
+                $sub->where('cost_center_id', $costCenterId)
+                    ->orWhereHas('lines', static fn (Builder $line) => $line->where('cost_center_id', $costCenterId));
+            });
+        }
+        if ($query->projectId !== null && trim($query->projectId) !== '') {
+            $projectId = trim($query->projectId);
+            $builder->where(static function (Builder $sub) use ($projectId): void {
+                $sub->where('project_id', $projectId)
+                    ->orWhereHas('lines', static fn (Builder $line) => $line->where('project_id', $projectId));
+            });
+        }
+        if ($query->urgency !== null && trim($query->urgency) !== '') {
+            $builder->where('urgency', trim($query->urgency));
+        }
+        if ($query->requesterId !== null && trim($query->requesterId) !== '') {
+            $requesterId = trim($query->requesterId);
+            $builder->where(static function (Builder $sub) use ($requesterId): void {
+                $sub->where('requester_user_id', $requesterId)
+                    ->orWhere('requestor_user_id', $requesterId);
+            });
+        }
+        if ($query->dateFrom !== null && trim($query->dateFrom) !== '') {
+            $builder->whereDate('created_at', '>=', trim($query->dateFrom));
+        }
+        if ($query->dateTo !== null && trim($query->dateTo) !== '') {
+            $builder->whereDate('created_at', '<=', trim($query->dateTo));
+        }
+        if ($query->search !== null && trim($query->search) !== '') {
+            $pattern = '%'.strtolower(trim($query->search)).'%';
+            $builder->where(static function (Builder $sub) use ($pattern): void {
+                $sub->whereRaw('LOWER(requisition_number) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(title) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(COALESCE(economic_justification, \'\')) LIKE ?', [$pattern])
+                    ->orWhereHas('lines', static fn (Builder $line) => $line->whereRaw('LOWER(description) LIKE ?', [$pattern]));
+            });
+        }
+        $perPage = max(1, min(100, $query->perPage));
+        $page = max(1, $query->page);
+        return $builder
+            ->orderByDesc('created_at')
+            ->paginate(perPage: $perPage, page: $page);
+    }
+}
+=== Handlers/CreatePurchaseRequisitionHandler.php
+<?php
+namespace App\Application\Procurement\PurchaseRequisition\Handlers;
+final readonly class CreatePurchaseRequisitionHandler
+{
+    public function __construct(
+        private ProcurementNumberingService $numbering,
+        private RequisitionLineWriteSupport $lineWriter,
+        private ProcurementAuditLedgerService $auditLedger,
+    ) {}
+    public function handle(CreatePurchaseRequisitionCommand $command): PurchaseRequisition
+    {
+        $requisition = DB::transaction(function () use ($command): PurchaseRequisition {
+            $requisitionNumber = $this->numbering->next(ProcurementNumberingService::Requisition, $command->tenantId);
+            $requisition = PurchaseRequisition::query()->create([
+                'tenant_id' => $command->tenantId,
+                'requisition_number' => $requisitionNumber,
+                'requester_user_id' => $command->requesterUserId,
+                'requestor_user_id' => $command->requesterUserId,
+                'department_id' => $command->departmentId,
+                'cost_center_id' => $command->costCenterId,
+                'project_id' => $command->projectId,
+                'urgency' => $command->urgency,
+                'requested_delivery_date' => $command->requestedDeliveryDate,
+                'required_by_date' => $command->requestedDeliveryDate,
+                'economic_justification' => $command->economicJustification,
+                'currency' => strtoupper(trim($command->currency)),
+                'total_estimated_amount' => '0.00',
+                'status' => RequisitionStatus::Draft->value,
+                'title' => $command->title ?? '',
+                'notes' => $command->notes,
+                'budget_warning_acknowledged' => false,
+                'is_locked' => false,
+            ]);
+            $totalAmount = $this->lineWriter->replaceLines($requisition, $command->lines);
+            $requisition->update(['total_estimated_amount' => $totalAmount]);
+            $this->auditLedger->record('requisition.created', $requisition, null, [
+                'requisition_number' => $requisition->requisition_number,
+                'currency' => $requisition->currency,
+                'total_estimated_amount' => $totalAmount,
+            ]);
+            return $requisition;
+        });
+        return $requisition->fresh(['lines', 'requester', 'project', 'approvalLogs.approver', 'documentLinks']) ?? $requisition;
+    }
+}
+=== Handlers/UpdatePurchaseRequisitionHandler.php
+<?php
+namespace App\Application\Procurement\PurchaseRequisition\Handlers;
+final readonly class UpdatePurchaseRequisitionHandler
+{
+    public function __construct(
+        private RequisitionLineWriteSupport $lineWriter,
+        private RequisitionTotalsDomainService $totalsService,
+        private ProcurementAuditLedgerService $auditLedger,
+    ) {}
+    public function handle(UpdatePurchaseRequisitionCommand $command): PurchaseRequisition
+    {
+        $requisition = DB::transaction(function () use ($command): PurchaseRequisition {
+            $requisition = PurchaseRequisition::query()
+                ->where('tenant_id', $command->tenantId)
+                ->whereKey($command->requisitionId)
+                ->lockForUpdate()
+                ->firstOrFail();
+            if (! $requisition->statusEnum()->isEditable()) {
+                throw new ProcurementRuleViolation(
+                    __('purchase_requisition.errors.cannot_update_status', ['status' => $requisition->status]),
+                    'status'
+                );
+            }
+            $before = [
+                'status' => $requisition->status,
+                'total_estimated_amount' => (string) $requisition->total_estimated_amount,
+                'cost_center_id' => $requisition->cost_center_id,
+            ];
+            $updates = [];
+            if ($command->hasDepartmentId) {
+                $updates['department_id'] = $command->departmentId;
+            }
+            if ($command->hasCostCenterId) {
+                $updates['cost_center_id'] = $command->costCenterId;
+            }
+            if ($command->hasProjectId) {
+                $updates['project_id'] = $command->projectId;
+            }
+            if ($command->urgency !== null) {
+                $updates['urgency'] = $command->urgency;
+            }
+            if ($command->hasRequestedDeliveryDate) {
+                $updates['requested_delivery_date'] = $command->requestedDeliveryDate;
+                $updates['required_by_date'] = $command->requestedDeliveryDate;
+            }
+            if ($command->hasEconomicJustification) {
+                $updates['economic_justification'] = $command->economicJustification;
+            }
+            if ($command->currency !== null) {
+                $updates['currency'] = strtoupper(trim($command->currency));
+            }
+            if ($command->hasTitle) {
+                $updates['title'] = $command->title ?? '';
+            }
+            if ($command->hasNotes) {
+                $updates['notes'] = $command->notes;
+            }
+            if ($requisition->statusEnum() === RequisitionStatus::BudgetExceededBlocked) {
+                $updates['status'] = RequisitionStatus::Draft->value;
+                $updates['budget_check_snapshot'] = null;
+                $updates['budget_warning_acknowledged'] = false;
+            }
+            if ($updates !== []) {
+                $requisition->update($updates);
+            }
+            if ($command->lines !== null) {
+                $totalAmount = $this->lineWriter->replaceLines($requisition, $command->lines);
+                $requisition->update(['total_estimated_amount' => $totalAmount]);
+            } else {
+                $requisition->load('lines');
+                $lineSummary = $this->totalsService->summarizeDraftPayload(
+                    $requisition->cost_center_id !== null ? (string) $requisition->cost_center_id : null,
+                    $requisition->lines->map(static fn ($line): array => [
+                        'quantity' => $line->effectiveQuantity(),
+                        'estimated_unit_price' => $line->estimated_unit_price,
+                        'cost_center_id' => $line->cost_center_id,
+                    ])->all()
+                );
+                $requisition->update(['total_estimated_amount' => $lineSummary['total_estimated_amount']]);
+            }
+            $this->auditLedger->record('requisition.updated', $requisition, $before, [
+                'status' => $requisition->status,
+                'total_estimated_amount' => (string) $requisition->total_estimated_amount,
+                'updated_by' => $command->actorUserId,
+            ]);
+            return $requisition;
+        });
+        return $requisition->fresh(['lines', 'requester', 'project', 'approvalLogs.approver', 'documentLinks']) ?? $requisition;
+    }
+}
+=== Handlers/DeletePurchaseRequisitionHandler.php
+<?php
+namespace App\Application\Procurement\PurchaseRequisition\Handlers;
+final readonly class DeletePurchaseRequisitionHandler
+{
+    public function __construct(
+        private ProcurementAuditLedgerService $auditLedger,
+    ) {}
+    public function handle(DeletePurchaseRequisitionCommand $command): void
+    {
+        DB::transaction(function () use ($command): void {
+            $requisition = PurchaseRequisition::query()
+                ->where('tenant_id', $command->tenantId)
+                ->whereKey($command->requisitionId)
+                ->lockForUpdate()
+                ->firstOrFail();
+            if (! $requisition->statusEnum()->isDeletable()) {
+                throw new ProcurementRuleViolation(
+                    __('purchase_requisition.errors.cannot_delete_non_draft'),
+                    'status'
+                );
+            }
+            $this->auditLedger->record('requisition.deleted', $requisition, [
+                'requisition_number' => $requisition->requisition_number,
+                'status' => $requisition->status,
+                'deleted_by_actor' => $command->actorUserId,
+            ]);
+            $requisition->lines()->get()->each(static function (PurchaseRequisitionLine $line): void {
+                $line->delete();
+            });
+            $requisition->delete();
+        });
+    }
+}
+=== Handlers/GetPurchaseRequisitionDetailHandler.php
+<?php
+namespace App\Application\Procurement\PurchaseRequisition\Handlers;
+final readonly class GetPurchaseRequisitionDetailHandler
+{
+    public function __construct(
+        private ApprovalWorkflowGatewayInterface $approvalGateway,
+    ) {}
+    public function handle(GetPurchaseRequisitionDetailQuery $query): array
+    {
+        $requisition = PurchaseRequisition::query()
+            ->where('tenant_id', $query->tenantId)
+            ->whereKey($query->requisitionId)
+            ->with([
+                'lines.project',
+                'requester',
+                'project',
+                'approvalLogs.approver',
+                'documentLinks',
+            ])
+            ->firstOrFail();
+        return [
+            'requisition' => $requisition,
+            'approval_steps' => $this->approvalGateway->getApprovalSteps($requisition),
+        ];
+    }
+}
+=== Handlers/SubmitPurchaseRequisitionHandler.php
+<?php
+namespace App\Application\Procurement\PurchaseRequisition\Handlers;
+final readonly class SubmitPurchaseRequisitionHandler
+{
+    public function __construct(
+        private RequisitionTotalsDomainService $totalsService,
+        private BudgetAvailabilityGatewayInterface $budgetGateway,
+        private ApprovalWorkflowGatewayInterface $approvalGateway,
+        private RequisitionNotificationGatewayInterface $notifications,
+        private RequisitionApprovalLogWriter $logWriter,
+        private ProcurementAuditLedgerService $auditLedger,
+    ) {}
+    public function handle(SubmitPurchaseRequisitionCommand $command): PurchaseRequisition
+    {
+        $outcome = DB::transaction(function () use ($command): array {
+            $requisition = PurchaseRequisition::query()
+                ->where('tenant_id', $command->tenantId)
+                ->whereKey($command->requisitionId)
+                ->with('lines')
+                ->lockForUpdate()
+                ->firstOrFail();
+            if (! $requisition->statusEnum()->isSubmittable()) {
+                throw new ProcurementRuleViolation(
+                    __('purchase_requisition.errors.cannot_submit_status', ['status' => $requisition->status]),
+                    'status'
+                );
+            }
+            if ($requisition->lines->isEmpty()) {
+                throw new ProcurementRuleViolation(
+                    __('purchase_requisition.validation.lines_required'),
+                    'lines'
+                );
+            }
+            $amountsByCostCenter = $this->totalsService->amountsByCostCenter($requisition);
+            $fiscalYear = $requisition->requested_delivery_date !== null
+                ? (int) $requisition->requested_delivery_date->year
+                : (int) CarbonImmutable::now('UTC')->year;
+            $budgetResult = $this->budgetGateway->checkAvailability(
+                tenantId: $command->tenantId,
+                amountsByCostCenter: $amountsByCostCenter,
+                currency: (string) $requisition->currency,
+                fiscalYear: $fiscalYear,
+                excludeRequisitionId: $requisition->id,
+            );
+            $snapshot = $budgetResult->toSnapshotArray();
+            $requisition->update(['budget_check_snapshot' => $snapshot]);
+            $this->logWriter->append(
+                requisition: $requisition,
+                stepLevel: 0,
+                actorUserId: $command->actorUserId,
+                action: ApprovalLogAction::BudgetChecked,
+                channel: $command->channel,
+                comment: $budgetResult->isOverBudget
+                    ? ($budgetResult->enforcementPolicy === BudgetEnforcementPolicy::HardBlock
+                        ? __('purchase_requisition.messages.budget_blocked')
+                        : __('purchase_requisition.messages.budget_warning_proceeded'))
+                    : null,
+                ipAddress: $command->ipAddress,
+                userAgent: $command->userAgent,
+                metadata: $snapshot,
+            );
+            if ($budgetResult->isOverBudget && $budgetResult->enforcementPolicy === BudgetEnforcementPolicy::HardBlock) {
+                $requisition->update([
+                    'status' => RequisitionStatus::BudgetExceededBlocked->value,
+                    'is_locked' => false,
+                ]);
+                $this->auditLedger->record('requisition.budget_blocked', $requisition, null, [
+                    'status' => RequisitionStatus::BudgetExceededBlocked->value,
+                    'overage_amount' => $budgetResult->overageAmount,
+                    'currency' => $budgetResult->currency,
+                ]);
+                return [
+                    'requisition' => $requisition,
+                    'blocked_budget' => $budgetResult,
+                    'warning_budget' => null,
+                    'active_step' => null,
+                    'tokens' => [],
+                ];
+            }
+            $warningBudget = null;
+            if ($budgetResult->isOverBudget && $budgetResult->enforcementPolicy === BudgetEnforcementPolicy::Warning) {
+                $requisition->update(['budget_warning_acknowledged' => true]);
+                $warningBudget = $budgetResult;
+            } elseif ($command->acknowledgeBudgetWarning) {
+                $requisition->update(['budget_warning_acknowledged' => true]);
+            }
+            $tiers = $this->approvalGateway->resolveApprovalChain($requisition);
+            $this->logWriter->append(
+                requisition: $requisition,
+                stepLevel: 0,
+                actorUserId: $command->actorUserId,
+                action: ApprovalLogAction::Submitted,
+                channel: $command->channel,
+                comment: null,
+                ipAddress: $command->ipAddress,
+                userAgent: $command->userAgent,
+            );
+            if ($tiers === []) {
+                $now = CarbonImmutable::now('UTC');
+                $requisition->update([
+                    'status' => RequisitionStatus::Approved->value,
+                    'submitted_at' => $now,
+                    'approved_at' => $now,
+                    'current_approval_level' => null,
+                    'is_locked' => false,
+                ]);
+                $this->logWriter->append(
+                    requisition: $requisition,
+                    stepLevel: 0,
+                    actorUserId: $command->actorUserId,
+                    action: ApprovalLogAction::Approved,
+                    channel: $command->channel,
+                    comment: 'Auto-approved (no matching workflow tier required).',
+                    ipAddress: $command->ipAddress,
+                    userAgent: $command->userAgent,
+                );
+                return [
+                    'requisition' => $requisition,
+                    'blocked_budget' => null,
+                    'warning_budget' => $warningBudget,
+                    'active_step' => null,
+                    'tokens' => [],
+                ];
+            }
+            $started = $this->approvalGateway->startApprovalWorkflow(
+                requisition: $requisition,
+                tiers: $tiers,
+                submitterUserId: $command->actorUserId,
+            );
+            $requisition->update([
+                'status' => RequisitionStatus::PendingApproval->value,
+                'submitted_at' => CarbonImmutable::now('UTC'),
+                'current_approval_level' => (int) $started['active_step']->tier_level,
+                'workflow_instance_id' => (string) $started['instance']->id,
+                'is_locked' => true,
+            ]);
+            $this->auditLedger->record('requisition.submitted', $requisition, null, [
+                'status' => RequisitionStatus::PendingApproval->value,
+                'tiers_count' => count($tiers),
+                'current_approval_level' => (int) $started['active_step']->tier_level,
+            ]);
+            return [
+                'requisition' => $requisition,
+                'blocked_budget' => null,
+                'warning_budget' => $warningBudget,
+                'active_step' => $started['active_step'],
+                'tokens' => $started['tokens'],
+            ];
+        });
+        $requisition = $outcome['requisition']->fresh([
+            'lines',
+            'requester',
+            'project',
+            'approvalLogs.approver',
+            'documentLinks',
+        ]) ?? $outcome['requisition'];
+        if ($outcome['blocked_budget'] !== null) {
+            $this->notifications->notifyRequesterBudgetBlocked($requisition, $outcome['blocked_budget']);
+        }
+        if ($outcome['warning_budget'] !== null) {
+            $this->notifications->notifyRequesterBudgetWarning($requisition, $outcome['warning_budget']);
+        }
+        if ($outcome['active_step'] !== null && $outcome['tokens'] !== []) {
+            $this->notifications->notifyApproversStepAssigned(
+                $requisition,
+                $outcome['active_step'],
+                $outcome['tokens'],
+            );
+        }
+        return $requisition;
+    }
+}
+=== Support/RequisitionApprovalLogWriter.php
+<?php
+namespace App\Application\Procurement\PurchaseRequisition\Support;
+final readonly class RequisitionApprovalLogWriter
+{
+    public function append(
+        PurchaseRequisition $requisition,
+        int $stepLevel,
+        ?string $actorUserId,
+        ApprovalLogAction $action,
+        ApprovalChannel $channel,
+        ?string $comment = null,
+        ?string $ipAddress = null,
+        ?string $userAgent = null,
+        ?array $metadata = null,
+    ): PurchaseRequisitionApprovalLog {
+        $now = CarbonImmutable::now('UTC');
+        return PurchaseRequisitionApprovalLog::query()->create([
+            'tenant_id' => (string) $requisition->tenant_id,
+            'purchase_requisition_id' => $requisition->id,
+            'approval_step_level' => $stepLevel,
+            'approver_user_id' => $actorUserId,
+            'action' => $action->value,
+            'channel' => $channel->value,
+            'comment' => $comment,
+            'ip_address' => $ipAddress,
+            'user_agent' => $userAgent,
+            'metadata' => $metadata,
+            'acted_at' => $now,
+            'created_at' => $now,
+        ]);
+    }
+}
+=== Support/RequisitionLineWriteSupport.php
+<?php
+namespace App\Application\Procurement\PurchaseRequisition\Support;
+final readonly class RequisitionLineWriteSupport
+{
+    public function __construct(
+        private CatalogItemResolverInterface $catalogResolver,
+        private RequisitionTotalsDomainService $totalsService,
+    ) {}
+    public function replaceLines(PurchaseRequisition $requisition, array $linesPayload): string
+    {
+        $tenantId = (string) $requisition->tenant_id;
+        $preparedSummaryLines = [];
+        $lineAttributes = [];
+        foreach ($linesPayload as $index => $line) {
+            $lineNumber = $index + 1;
+            $catalogItemId = isset($line['catalog_item_id']) && trim((string) $line['catalog_item_id']) !== ''
+                ? trim((string) $line['catalog_item_id'])
+                : null;
+            $itemTypeValue = isset($line['item_type']) && trim((string) $line['item_type']) !== ''
+                ? trim((string) $line['item_type'])
+                : ($catalogItemId !== null ? RequisitionLineItemType::CatalogItem->value : RequisitionLineItemType::FreeText->value);
+            $itemType = RequisitionLineItemType::tryFrom($itemTypeValue)
+                ?? throw new ProcurementRuleViolation(
+                    __('purchase_requisition.validation.item_type_invalid'),
+                    "lines.{$index}.item_type"
+                );
+            $supplierCatalogId = null;
+            $suggestedSupplierId = null;
+            $resolvedDescription = isset($line['description']) ? trim((string) $line['description']) : '';
+            $resolvedUom = isset($line['unit_of_measure']) ? trim((string) $line['unit_of_measure']) : '';
+            $resolvedUnitPrice = array_key_exists('estimated_unit_price', $line) && $line['estimated_unit_price'] !== null
+                ? Decimal::of($line['estimated_unit_price'], 4)
+                : null;
+            if ($itemType === RequisitionLineItemType::CatalogItem) {
+                if ($catalogItemId === null) {
+                    throw new ProcurementRuleViolation(
+                        __('purchase_requisition.validation.catalog_item_required'),
+                        "lines.{$index}.catalog_item_id"
+                    );
+                }
+                $catalogData = $this->catalogResolver->resolve($tenantId, $catalogItemId);
+                if ($catalogData === null) {
+                    throw new ProcurementRuleViolation(
+                        __('purchase_requisition.validation.catalog_item_not_found'),
+                        "lines.{$index}.catalog_item_id"
+                    );
+                }
+                $supplierCatalogId = $catalogData['supplier_catalog_id'];
+                $suggestedSupplierId = $catalogData['suggested_supplier_id'];
+                if ($resolvedDescription === '') {
+                    $resolvedDescription = $catalogData['description'];
+                }
+                if ($resolvedUom === '') {
+                    $resolvedUom = $catalogData['unit_of_measure'];
+                }
+                if ($resolvedUnitPrice === null) {
+                    $resolvedUnitPrice = Decimal::of($catalogData['estimated_unit_price'], 4);
+                }
+            }
+            if ($resolvedDescription === '') {
+                throw new ProcurementRuleViolation(
+                    __('purchase_requisition.validation.description_required'),
+                    "lines.{$index}.description"
+                );
+            }
+            if ($resolvedUom === '') {
+                $resolvedUom = 'PCS';
+            }
+            $quantity = Decimal::of($line['quantity'], 4);
+            $unitPrice = $resolvedUnitPrice ?? Decimal::of('0', 4);
+            $lineTotal = $this->totalsService->computeLineTotal($quantity, $unitPrice);
+            $lineCostCenterId = isset($line['cost_center_id']) && trim((string) $line['cost_center_id']) !== ''
+                ? trim((string) $line['cost_center_id'])
+                : null;
+            $lineProjectId = isset($line['project_id']) && trim((string) $line['project_id']) !== ''
+                ? trim((string) $line['project_id'])
+                : null;
+            $preparedSummaryLines[] = [
+                'quantity' => $quantity,
+                'estimated_unit_price' => $unitPrice,
+                'cost_center_id' => $lineCostCenterId,
+            ];
+            $lineAttributes[] = [
+                'tenant_id' => $tenantId,
+                'purchase_requisition_id' => $requisition->id,
+                'line_number' => $lineNumber,
+                'item_type' => $itemType->value,
+                'catalog_item_id' => $catalogItemId,
+                'supplier_catalog_id' => $supplierCatalogId,
+                'suggested_supplier_id' => $suggestedSupplierId,
+                'description' => $resolvedDescription,
+                'quantity' => $quantity,
+                'quantity_requested' => $quantity,
+                'unit_of_measure' => $resolvedUom,
+                'uom' => $resolvedUom,
+                'estimated_unit_price' => $unitPrice,
+                'estimated_line_total' => $lineTotal,
+                'estimated_total_price' => $lineTotal,
+                'cost_center_id' => $lineCostCenterId,
+                'project_id' => $lineProjectId,
+                'converted_quantity' => '0.0000',
+                'conversion_status' => RequisitionLineConversionStatus::Unconverted->value,
+                'quantity_quoted' => '0.0000',
+                'quantity_ordered' => '0.0000',
+                'sourcing_status' => 'pending',
+            ];
+        }
+        $requisition->lines()->get()->each(static function (PurchaseRequisitionLine $existing): void {
+            $existing->delete();
+        });
+        foreach ($lineAttributes as $attrs) {
+            PurchaseRequisitionLine::query()->create($attrs);
+        }
+        $summary = $this->totalsService->summarizeDraftPayload(
+            $requisition->cost_center_id !== null ? (string) $requisition->cost_center_id : null,
+            $preparedSummaryLines
+        );
+        return $summary['total_estimated_amount'];
+    }
+}

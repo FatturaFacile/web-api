@@ -1,0 +1,621 @@
+=== Http/Requests/Procurement/Rfq/AwardRfqRequest.php
+<?php
+namespace App\Http\Requests\Procurement\Rfq;
+final class AwardRfqRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'award_mode' => ['nullable', 'string', 'in:full,split'],
+            'supplier_id' => ['nullable', 'uuid'],
+            'bid_id' => ['nullable', 'uuid'],
+            'supplier_quote_id' => ['nullable', 'uuid'],
+            'line_awards' => ['required_if:award_mode,split', 'array', 'min:1'],
+            'line_awards.*.rfq_line_id' => ['required', 'uuid'],
+            'line_awards.*.supplier_bid_line_id' => ['required', 'uuid'],
+            'expected_delivery_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ];
+    }
+}
+=== Http/Requests/Procurement/Rfq/CancelRfqRequest.php
+<?php
+namespace App\Http\Requests\Procurement\Rfq;
+final class CancelRfqRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ];
+    }
+}
+=== Http/Requests/Procurement/Rfq/CreateRfqFromRequisitionsRequest.php
+<?php
+namespace App\Http\Requests\Procurement\Rfq;
+final class CreateRfqFromRequisitionsRequest extends FormRequest
+{
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'purchase_requisition_ids' => ['required', 'array', 'min:1'],
+            'purchase_requisition_ids.*' => ['required', 'uuid', $this->tenantOwns('purchase_requisitions')],
+            'line_ids' => ['nullable', 'array', 'min:1'],
+            'line_ids.*' => ['required', 'uuid', $this->tenantOwns('purchase_requisition_lines')],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'currency_code' => ['nullable', 'string', 'size:3'],
+            'incoterms' => ['nullable', 'string', 'max:16'],
+            'submission_deadline' => ['required', 'date'],
+            'expected_delivery_date' => ['nullable', 'date_format:Y-m-d'],
+            'sealed_bidding' => ['nullable', 'boolean'],
+            'consolidate_matching_items' => ['nullable', 'boolean'],
+            'evaluation_weights' => ['nullable', 'array'],
+            'evaluation_weights.price_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
+            'evaluation_weights.lead_time_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
+            'evaluation_weights.supplier_rating_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
+            'supplier_ids' => ['required', 'array', 'min:1'],
+            'supplier_ids.*' => ['required', 'uuid', $this->tenantOwns('suppliers')],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ];
+    }
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $v): void {
+            $weights = $this->input('evaluation_weights');
+            if (is_array($weights)) {
+                $sum = (int) ($weights['price_weight'] ?? 0)
+                    + (int) ($weights['lead_time_weight'] ?? 0)
+                    + (int) ($weights['supplier_rating_weight'] ?? 0);
+                if ($sum !== 100) {
+                    $v->errors()->add('evaluation_weights', 'Evaluation weights must sum to 100.');
+                }
+            }
+        });
+    }
+}
+=== Http/Requests/Procurement/Rfq/DeclineRfqInvitationRequest.php
+<?php
+namespace App\Http\Requests\Procurement\Rfq;
+final class DeclineRfqInvitationRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'reason' => ['nullable', 'string', 'max:1000'],
+        ];
+    }
+}
+=== Http/Requests/Procurement/Rfq/ExtendRfqDeadlineRequest.php
+<?php
+namespace App\Http\Requests\Procurement\Rfq;
+final class ExtendRfqDeadlineRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'submission_deadline' => ['required', 'date', 'after:now'],
+        ];
+    }
+}
+=== Http/Requests/Procurement/Rfq/StoreRfqAttachmentRequest.php
+<?php
+namespace App\Http\Requests\Procurement\Rfq;
+final class StoreRfqAttachmentRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'file' => ['required', 'file', 'max:10240', 'mimes:pdf,doc,docx,xls,xlsx,csv,txt,png,jpg,jpeg,dwg,dxf,step,stp,zip'],
+            'is_visible_to_suppliers' => ['nullable', 'boolean'],
+        ];
+    }
+}
+=== Http/Requests/Procurement/Rfq/StoreRfqRequest.php
+<?php
+namespace App\Http\Requests\Procurement\Rfq;
+final class StoreRfqRequest extends FormRequest
+{
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'currency_code' => ['nullable', 'string', 'size:3'],
+            'currency' => ['nullable', 'string', 'size:3'],
+            'incoterms' => ['nullable', 'string', 'max:16'],
+            'submission_deadline' => ['required_without:response_deadline', 'nullable', 'date'],
+            'response_deadline' => ['required_without:submission_deadline', 'nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'expected_delivery_date' => ['nullable', 'date_format:Y-m-d'],
+            'sealed_bidding' => ['nullable', 'boolean'],
+            'evaluation_weights' => ['nullable', 'array'],
+            'evaluation_weights.price_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
+            'evaluation_weights.lead_time_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
+            'evaluation_weights.supplier_rating_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
+            'evaluation_weights.payment_terms_weight' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'purchase_requisition_id' => ['nullable', 'uuid', $this->tenantOwns('purchase_requisitions')],
+            'cost_center_id' => ['nullable', 'uuid', $this->tenantExists('cost_centers')],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'supplier_ids' => ['required', 'array', 'min:1'],
+            'supplier_ids.*' => ['required', 'uuid', $this->tenantOwns('suppliers')],
+            'lines' => ['required_without:purchase_requisition_id', 'array', 'min:1'],
+            'lines.*.source_requisition_line_id' => ['nullable', 'uuid', $this->tenantOwns('purchase_requisition_lines')],
+            'lines.*.item_id' => ['nullable', 'uuid'],
+            'lines.*.custom_item_code' => ['nullable', 'string', 'max:100'],
+            'lines.*.internal_sku' => ['nullable', 'string', 'max:100'],
+            'lines.*.description' => ['required', 'string', 'max:255'],
+            'lines.*.technical_specifications' => ['nullable', 'string', 'max:5000'],
+            'lines.*.quantity' => ['required', 'numeric', 'gt:0'],
+            'lines.*.unit_of_measure' => ['nullable', 'string', 'max:20'],
+            'lines.*.uom' => ['nullable', 'string', 'max:20'],
+            'lines.*.target_unit_price' => ['nullable', 'numeric', 'min:0'],
+            'lines.*.requested_delivery_date' => ['nullable', 'date_format:Y-m-d'],
+            'lines.*.required_by_date' => ['nullable', 'date_format:Y-m-d'],
+        ];
+    }
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $v): void {
+            $weights = $this->input('evaluation_weights');
+            if (is_array($weights)) {
+                $sum = (int) ($weights['price_weight'] ?? 0)
+                    + (int) ($weights['lead_time_weight'] ?? 0)
+                    + (int) ($weights['supplier_rating_weight'] ?? 0);
+                if ($sum !== 100) {
+                    $v->errors()->add('evaluation_weights', 'Evaluation weights must sum to 100.');
+                }
+            }
+        });
+    }
+}
+=== Http/Requests/Procurement/Rfq/SubmitExternalBidRequest.php
+<?php
+namespace App\Http\Requests\Procurement\Rfq;
+final class SubmitExternalBidRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    protected function prepareForValidation(): void
+    {
+        $lines = $this->input('lines');
+        if (is_string($lines) && $lines !== '') {
+            $decoded = json_decode($lines, true);
+            if (is_array($decoded)) {
+                $this->merge(['lines' => $decoded]);
+            }
+        }
+    }
+    public function rules(): array
+    {
+        return [
+            'action' => ['nullable', 'string', 'in:draft,submit'],
+            'supplier_quote_reference' => ['nullable', 'string', 'max:100'],
+            'currency_code' => ['nullable', 'string', 'size:3'],
+            'currency' => ['nullable', 'string', 'size:3'],
+            'exchange_rate_to_rfq' => ['nullable', 'numeric', 'gt:0'],
+            'payment_terms_days' => ['nullable', 'integer', 'min:0', 'max:365'],
+            'incoterms' => ['nullable', 'string', 'max:16'],
+            'shipping_cost' => ['nullable', 'numeric', 'min:0'],
+            'customs_duty_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'insurance_cost' => ['nullable', 'numeric', 'min:0'],
+            'other_landed_charges' => ['nullable', 'numeric', 'min:0'],
+            'valid_until' => ['nullable', 'date_format:Y-m-d'],
+            'general_notes' => ['nullable', 'string', 'max:4000'],
+            'quote_attachment' => ['nullable', 'file', 'max:10240', 'mimes:pdf,doc,docx,xls,xlsx,png,jpg,jpeg'],
+            'lines' => ['required', 'array', 'min:1'],
+            'lines.*.rfq_line_id' => ['required', 'uuid'],
+            'lines.*.is_no_bid' => ['nullable', 'boolean'],
+            'lines.*.quoted_quantity' => ['nullable', 'numeric', 'gt:0'],
+            'lines.*.unit_price' => ['nullable', 'numeric', 'min:0'],
+            'lines.*.discount_percent' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'lines.*.lead_time_days' => ['nullable', 'integer', 'min:0', 'max:3650'],
+            'lines.*.promised_delivery_date' => ['nullable', 'date_format:Y-m-d'],
+            'lines.*.supplier_notes' => ['nullable', 'string', 'max:1000'],
+            'lines.*.tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+        ];
+    }
+}
+=== Http/Requests/Procurement/Rfq/UpdateRfqAttachmentRequest.php
+<?php
+namespace App\Http\Requests\Procurement\Rfq;
+final class UpdateRfqAttachmentRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'is_visible_to_suppliers' => ['required', 'boolean'],
+        ];
+    }
+}
+=== Http/Requests/Procurement/Rfq/UpdateRfqRequest.php
+<?php
+namespace App\Http\Requests\Procurement\Rfq;
+final class UpdateRfqRequest extends FormRequest
+{
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'title' => ['sometimes', 'required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'currency_code' => ['sometimes', 'required', 'string', 'size:3'],
+            'currency' => ['sometimes', 'required', 'string', 'size:3'],
+            'incoterms' => ['nullable', 'string', 'max:16'],
+            'submission_deadline' => ['sometimes', 'required', 'date'],
+            'expected_delivery_date' => ['nullable', 'date_format:Y-m-d'],
+            'sealed_bidding' => ['sometimes', 'boolean'],
+            'evaluation_weights' => ['sometimes', 'array'],
+            'evaluation_weights.price_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
+            'evaluation_weights.lead_time_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
+            'evaluation_weights.supplier_rating_weight' => ['required_with:evaluation_weights', 'integer', 'min:0', 'max:100'],
+            'evaluation_weights.payment_terms_weight' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'cost_center_id' => ['nullable', 'uuid', $this->tenantExists('cost_centers')],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'supplier_ids' => ['sometimes', 'array', 'min:1'],
+            'supplier_ids.*' => ['required', 'uuid', $this->tenantOwns('suppliers')],
+            'lines' => ['sometimes', 'array', 'min:1'],
+            'lines.*.source_requisition_line_id' => ['nullable', 'uuid', $this->tenantOwns('purchase_requisition_lines')],
+            'lines.*.item_id' => ['nullable', 'uuid'],
+            'lines.*.custom_item_code' => ['nullable', 'string', 'max:100'],
+            'lines.*.internal_sku' => ['nullable', 'string', 'max:100'],
+            'lines.*.description' => ['required', 'string', 'max:255'],
+            'lines.*.technical_specifications' => ['nullable', 'string', 'max:5000'],
+            'lines.*.quantity' => ['required', 'numeric', 'gt:0'],
+            'lines.*.unit_of_measure' => ['nullable', 'string', 'max:20'],
+            'lines.*.uom' => ['nullable', 'string', 'max:20'],
+            'lines.*.target_unit_price' => ['nullable', 'numeric', 'min:0'],
+            'lines.*.requested_delivery_date' => ['nullable', 'date_format:Y-m-d'],
+        ];
+    }
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $v): void {
+            $weights = $this->input('evaluation_weights');
+            if (is_array($weights)) {
+                $sum = (int) ($weights['price_weight'] ?? 0)
+                    + (int) ($weights['lead_time_weight'] ?? 0)
+                    + (int) ($weights['supplier_rating_weight'] ?? 0)
+                    + (int) ($weights['payment_terms_weight'] ?? 0);
+                if ($sum !== 100) {
+                    $v->errors()->add('evaluation_weights', __('rfq.evaluation_weights.sum'));
+                }
+            }
+        });
+    }
+}
+=== Http/Resources/Procurement/Rfq/BidComparisonMatrixResource.php
+<?php
+namespace App\Http\Resources\Procurement\Rfq;
+final class BidComparisonMatrixResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $matrix = $this->resource;
+        return $matrix;
+    }
+}
+=== Http/Resources/Procurement/Rfq/ExternalRfqPortalResource.php
+<?php
+namespace App\Http\Resources\Procurement\Rfq;
+final class ExternalRfqPortalResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $payload = $this->resource;
+        $rfq = $payload['rfq'];
+        $invitation = $payload['invitation'];
+        $bid = $payload['bid'];
+        return [
+            'rfq' => [
+                'id' => (string) $rfq->id,
+                'rfq_number' => (string) $rfq->rfq_number,
+                'title' => (string) $rfq->title,
+                'description' => $rfq->description,
+                'status' => (string) $rfq->status,
+                'currency_code' => $rfq->effectiveCurrencyCode(),
+                'incoterms' => $rfq->incoterms,
+                'submission_deadline' => $rfq->effectiveDeadline()->toIso8601String(),
+                'expected_delivery_date' => $rfq->expected_delivery_date?->toDateString(),
+                'sealed_bidding' => (bool) $rfq->sealed_bidding,
+                'lines' => $rfq->lines->map(static fn (RfqLine $line): array => [
+                    'id' => (string) $line->id,
+                    'line_number' => (int) $line->line_number,
+                    'item_code' => $line->custom_item_code ?? $line->internal_sku,
+                    'description' => (string) $line->description,
+                    'technical_specifications' => $line->technical_specifications,
+                    'quantity' => (string) $line->quantity,
+                    'unit_of_measure' => (string) $line->uom,
+                    'requested_delivery_date' => $line->required_by_date?->toDateString(),
+                ])->values()->all(),
+                'attachments' => $rfq->attachments->map(static fn (RfqAttachment $attachment): array => [
+                    'id' => (string) $attachment->id,
+                    'file_name' => (string) $attachment->file_name,
+                    'mime_type' => (string) $attachment->mime_type,
+                    'file_size_bytes' => (int) $attachment->file_size_bytes,
+                ])->values()->all(),
+            ],
+            'buyer_company' => $payload['buyer_company'],
+            'invitation' => [
+                'id' => (string) $invitation->id,
+                'supplier_id' => (string) $invitation->supplier_id,
+                'supplier_name' => $invitation->supplier?->company_name,
+                'status' => (string) $invitation->status,
+                'token_expires_at' => $invitation->token_expires_at?->toIso8601String(),
+                'first_viewed_at' => $invitation->first_viewed_at?->toIso8601String(),
+                'submitted_at' => $invitation->submitted_at?->toIso8601String(),
+                'declined_reason' => $invitation->declined_reason,
+            ],
+            'bid' => $bid !== null ? (new SupplierBidResource($bid))->toArray($request) : null,
+            'preferred_locale' => $payload['preferred_locale'],
+            'is_open' => $payload['is_open'],
+            'can_submit' => $payload['can_submit'],
+        ];
+    }
+}
+=== Http/Resources/Procurement/Rfq/RfqAttachmentResource.php
+<?php
+namespace App\Http\Resources\Procurement\Rfq;
+final class RfqAttachmentResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => (string) $this->id,
+            'rfq_id' => (string) $this->rfq_id,
+            'file_name' => (string) $this->file_name,
+            'mime_type' => (string) $this->mime_type,
+            'file_size_bytes' => (int) $this->file_size_bytes,
+            'sha256_hash' => (string) $this->sha256_hash,
+            'is_visible_to_suppliers' => (bool) $this->is_visible_to_suppliers,
+            'created_at' => $this->created_at?->toIso8601String(),
+        ];
+    }
+}
+=== Http/Resources/Procurement/Rfq/RfqInvitationResource.php
+<?php
+namespace App\Http\Resources\Procurement\Rfq;
+final class RfqInvitationResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => (string) $this->id,
+            'rfq_id' => (string) $this->rfq_id,
+            'supplier_id' => (string) $this->supplier_id,
+            'supplier_name' => $this->whenLoaded('supplier', fn () => $this->supplier?->company_name),
+            'supplier_code' => $this->whenLoaded('supplier', fn () => $this->supplier?->supplier_code),
+            'supplier_rating' => $this->whenLoaded('supplier', fn () => $this->supplier?->rating),
+            'status' => (string) $this->status,
+            'token_expires_at' => $this->token_expires_at?->toIso8601String(),
+            'invited_at' => $this->invited_at?->toIso8601String(),
+            'first_viewed_at' => $this->first_viewed_at?->toIso8601String(),
+            'submitted_at' => $this->submitted_at?->toIso8601String(),
+            'responded_at' => $this->responded_at?->toIso8601String(),
+            'declined_reason' => $this->declined_reason,
+            'notified_outcome_at' => $this->notified_outcome_at?->toIso8601String(),
+        ];
+    }
+}
+=== Http/Resources/Procurement/Rfq/RfqLineResource.php
+<?php
+namespace App\Http\Resources\Procurement\Rfq;
+final class RfqLineResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => (string) $this->id,
+            'rfq_id' => (string) $this->rfq_id,
+            'line_number' => (int) $this->line_number,
+            'source_requisition_line_id' => $this->purchase_requisition_line_id,
+            'purchase_requisition_line_id' => $this->purchase_requisition_line_id,
+            'item_id' => $this->item_id,
+            'custom_item_code' => $this->custom_item_code,
+            'internal_sku' => $this->internal_sku ?? $this->custom_item_code,
+            'description' => (string) $this->description,
+            'technical_specifications' => $this->technical_specifications,
+            'quantity' => (string) $this->quantity,
+            'uom' => (string) $this->uom,
+            'unit_of_measure' => (string) $this->uom,
+            'target_unit_price' => $this->target_unit_price !== null ? (string) $this->target_unit_price : null,
+            'requested_delivery_date' => $this->required_by_date?->toDateString(),
+            'required_by_date' => $this->required_by_date?->toDateString(),
+            'awarded_supplier_id' => $this->awarded_supplier_id,
+            'awarded_supplier_name' => $this->whenLoaded('awardedSupplier', fn () => $this->awardedSupplier?->company_name),
+            'awarded_bid_line_id' => $this->awarded_bid_line_id,
+            'generated_purchase_order_id' => $this->generated_purchase_order_id,
+            'generated_purchase_order_number' => $this->whenLoaded('generatedPurchaseOrder', fn () => $this->generatedPurchaseOrder->po_number ?? $this->generatedPurchaseOrder?->order_number),
+        ];
+    }
+}
+=== Http/Resources/Procurement/Rfq/RfqResource.php
+<?php
+namespace App\Http\Resources\Procurement\Rfq;
+final class RfqResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $isSealed = $this->isSealedNow();
+        $previousRedaction = SupplierBidResource::$sealedRedaction;
+        SupplierBidResource::$sealedRedaction = $isSealed;
+        try {
+            $bids = $this->whenLoaded('bids', function () use ($request): array {
+                return $this->bids->map(
+                    static fn (SupplierBid $bid): array => (new SupplierBidResource($bid))->toArray($request)
+                )->all();
+            });
+        } finally {
+            SupplierBidResource::$sealedRedaction = $previousRedaction;
+        }
+        return [
+            'id' => (string) $this->id,
+            'rfq_number' => (string) $this->rfq_number,
+            'title' => (string) $this->title,
+            'description' => $this->description,
+            'status' => (string) $this->status,
+            'purchase_requisition_id' => $this->purchase_requisition_id,
+            'issue_date' => $this->issue_date?->toDateString(),
+            'response_deadline' => $this->response_deadline?->toDateString(),
+            'submission_deadline' => $this->effectiveDeadline()->toIso8601String(),
+            'expected_delivery_date' => $this->expected_delivery_date?->toDateString(),
+            'currency' => (string) $this->currency,
+            'currency_code' => $this->effectiveCurrencyCode(),
+            'incoterms' => $this->incoterms,
+            'evaluation_weights' => $this->weights()->toArray(),
+            'sealed_bidding' => (bool) $this->sealed_bidding,
+            'is_sealed' => $isSealed,
+            'buyer_user_id' => $this->buyer_user_id,
+            'buyer_name' => $this->whenLoaded('buyer', fn () => $this->buyer?->name),
+            'cost_center_id' => $this->cost_center_id,
+            'award_mode' => $this->award_mode,
+            'awarded_supplier_id' => $this->awarded_supplier_id,
+            'awarded_quote_id' => $this->awarded_quote_id,
+            'purchase_order_id' => $this->purchase_order_id,
+            'awarded_at' => $this->awarded_at?->toIso8601String(),
+            'awarded_by_user_id' => $this->awarded_by_user_id,
+            'notes' => $this->notes,
+            'lines_count' => $this->whenCounted('lines'),
+            'invited_count' => $this->whenCounted('invitations', fn (): int => (int) ($this->getAttribute('invited_count') ?? $this->invitations_count ?? 0)),
+            'bids_received_count' => (int) ($this->getAttribute('bids_received_count') ?? 0),
+            'lines' => RfqLineResource::collection($this->whenLoaded('lines')),
+            'attachments' => RfqAttachmentResource::collection($this->whenLoaded('attachments')),
+            'suppliers' => RfqInvitationResource::collection($this->whenLoaded('invitations')),
+            'invitations' => RfqInvitationResource::collection($this->whenLoaded('invitations')),
+            'bids' => $bids,
+            'quotes' => $bids,
+            'source_requisition_links' => $this->whenLoaded('sourceRequisitionLinks', fn () => $this->sourceRequisitionLinks->map(static fn (PurchaseRequisitionDocumentLink $link): array => [
+                'id' => (string) $link->id,
+                'purchase_requisition_id' => (string) $link->purchase_requisition_id,
+                'purchase_requisition_line_id' => (string) $link->purchase_requisition_line_id,
+                'requisition_number' => $link->relationLoaded('requisition') ? $link->requisition?->requisition_number : null,
+                'target_document_line_id' => $link->target_document_line_id,
+                'converted_quantity' => (string) $link->converted_quantity,
+            ])->all()),
+            'created_at' => $this->created_at?->toIso8601String(),
+            'updated_at' => $this->updated_at?->toIso8601String(),
+        ];
+    }
+}
+=== Http/Resources/Procurement/Rfq/SupplierBidLineResource.php
+<?php
+namespace App\Http\Resources\Procurement\Rfq;
+final class SupplierBidLineResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => (string) $this->id,
+            'supplier_bid_id' => (string) $this->supplier_quote_id,
+            'rfq_line_id' => (string) $this->rfq_line_id,
+            'is_no_bid' => (bool) $this->is_no_bid,
+            'quoted_quantity' => (string) $this->quantity,
+            'quantity' => (string) $this->quantity,
+            'unit_price' => (string) $this->unit_price,
+            'discount_percent' => (string) ($this->discount_percent ?? '0.00'),
+            'net_unit_price' => (string) $this->net_unit_price,
+            'tax_rate' => (string) $this->tax_rate,
+            'line_total' => (string) $this->line_total,
+            'line_total_net' => (string) $this->line_total_net,
+            'lead_time_days' => $this->lead_time_days,
+            'promised_delivery_date' => $this->promised_delivery_date?->toDateString(),
+            'supplier_notes' => $this->supplier_notes,
+            'line_weighted_score' => $this->line_weighted_score !== null ? (string) $this->line_weighted_score : null,
+            'is_awarded' => (bool) $this->is_awarded,
+        ];
+    }
+}
+=== Http/Resources/Procurement/Rfq/SupplierBidResource.php
+<?php
+namespace App\Http\Resources\Procurement\Rfq;
+final class SupplierBidResource extends JsonResource
+{
+    public static bool $sealedRedaction = false;
+    public function toArray(Request $request): array
+    {
+        if (self::$sealedRedaction) {
+            return [
+                'id' => (string) $this->id,
+                'rfq_id' => (string) $this->rfq_id,
+                'invitation_id' => $this->invitation_id,
+                'supplier_id' => (string) $this->supplier_id,
+                'supplier_name' => $this->whenLoaded('supplier', fn () => $this->supplier?->company_name),
+                'status' => (string) $this->status,
+                'submitted_at' => $this->submitted_at?->toIso8601String(),
+                'is_redacted' => true,
+            ];
+        }
+        return [
+            'id' => (string) $this->id,
+            'rfq_id' => (string) $this->rfq_id,
+            'invitation_id' => $this->invitation_id,
+            'supplier_id' => (string) $this->supplier_id,
+            'supplier_name' => $this->whenLoaded('supplier', fn () => $this->supplier?->company_name),
+            'supplier_quote_reference' => $this->quote_reference,
+            'quote_reference' => $this->quote_reference,
+            'quote_date' => $this->quote_date?->toDateString(),
+            'valid_until' => $this->valid_until?->toDateString(),
+            'currency_code' => (string) $this->currency,
+            'currency' => (string) $this->currency,
+            'exchange_rate_to_rfq' => (string) $this->exchange_rate_to_rfq,
+            'payment_terms_days' => (int) $this->payment_terms_days,
+            'incoterms' => $this->incoterms,
+            'shipping_cost' => (string) $this->shipping_cost,
+            'customs_duty_percent' => (string) $this->customs_duty_percent,
+            'insurance_cost' => (string) $this->insurance_cost,
+            'other_landed_charges' => (string) $this->other_landed_charges,
+            'financing_cost' => (string) $this->financing_cost,
+            'total_cost_of_ownership' => (string) $this->total_cost_of_ownership,
+            'lead_time_days' => $this->lead_time_days,
+            'status' => (string) $this->status,
+            'total_amount' => (string) $this->total_amount,
+            'total_net_amount' => (string) $this->total_net_amount,
+            'total_landed_cost' => (string) $this->total_landed_cost,
+            'weighted_overall_score' => $this->weighted_overall_score !== null ? (string) $this->weighted_overall_score : null,
+            'general_notes' => $this->notes,
+            'quote_attachment_file_name' => $this->quote_attachment_file_name,
+            'submitted_at' => $this->submitted_at?->toIso8601String(),
+            'is_redacted' => false,
+            'lines' => SupplierBidLineResource::collection($this->whenLoaded('lines')),
+        ];
+    }
+}

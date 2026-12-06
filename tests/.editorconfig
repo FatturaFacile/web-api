@@ -1,0 +1,35 @@
+# Test-specific analyzer relaxations (inherits the repository .editorconfig).
+
+[*.cs]
+# Test names use the Method_Scenario_Expectation convention.
+dotnet_diagnostic.CA1707.severity = none
+# xUnit requires public test classes; test code is not documented.
+dotnet_diagnostic.SA0001.severity = none
+dotnet_diagnostic.SA1600.severity = none
+dotnet_diagnostic.SA1601.severity = none
+dotnet_diagnostic.SA1602.severity = none
+# xUnit1030 forbids ConfigureAwait(false) in test methods.
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.MA0004.severity = none
+dotnet_diagnostic.RCS1090.severity = none
+# Tests own the lifetime of short-lived fixtures explicitly.
+dotnet_diagnostic.IDISP001.severity = none
+dotnet_diagnostic.IDISP004.severity = none
+dotnet_diagnostic.CA2000.severity = none
+# Literal test data is intentional.
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.S1192.severity = none
+dotnet_diagnostic.CA1303.severity = none
+# Discarding fluent/configuration return values is noise in arrange blocks.
+dotnet_diagnostic.IDE0058.severity = none
+# Test helpers receive arguments from test code only.
+dotnet_diagnostic.CA1062.severity = none
+# Positional literals (null/true) in test arrange code are self-explanatory next to the asserted names.
+dotnet_diagnostic.MA0003.severity = none
+# Tests deliberately dispose scopes twice to verify idempotent disposal.
+dotnet_diagnostic.IDISP016.severity = none
+dotnet_diagnostic.IDISP017.severity = none
+# xUnit string assertions are ordinal; comparer overloads add noise without changing semantics.
+dotnet_diagnostic.MA0002.severity = none
+# Test methods keep 'await' on their final assertion for readable stack traces.
+dotnet_diagnostic.AsyncFixer01.severity = none

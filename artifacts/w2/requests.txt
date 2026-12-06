@@ -1,0 +1,475 @@
+=== Http/Requests/ProcurementPeriodRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class ProcurementPeriodRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'comments' => ['nullable', 'string', 'max:2000'],
+            'dimension' => ['nullable', 'string', 'in:supplier,category,cost_center'],
+        ];
+    }
+    public function from(): string
+    {
+        return (string) ($this->validated('from') ?? now()->startOfYear()->toDateString());
+    }
+    public function to(): string
+    {
+        return (string) ($this->validated('to') ?? now()->toDateString());
+    }
+}
+=== Http/Requests/SrmScorecardsRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class SrmScorecardsRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'tier' => ['nullable', 'string', 'in:A,B,C,D'],
+            'sort' => ['nullable', 'string', 'in:'.implode(',', SupplierRatingService::SortFields)],
+            'direction' => ['nullable', 'string', 'in:asc,desc'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ];
+    }
+    public function from(): string
+    {
+        return (string) ($this->validated('from') ?? now()->startOfYear()->toDateString());
+    }
+    public function to(): string
+    {
+        return (string) ($this->validated('to') ?? now()->toDateString());
+    }
+    public function listing(): array
+    {
+        return [
+            'search' => $this->validated('search') !== null ? (string) $this->validated('search') : null,
+            'tier' => $this->validated('tier') !== null ? (string) $this->validated('tier') : null,
+            'sort' => (string) ($this->validated('sort') ?? 'score'),
+            'direction' => (string) ($this->validated('direction') ?? 'desc'),
+            'page' => (int) ($this->validated('page') ?? 1),
+            'per_page' => (int) ($this->validated('per_page') ?? 20),
+        ];
+    }
+}
+=== Http/Requests/StoreCallOffRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class StoreCallOffRequest extends FormRequest
+{
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'order_date' => ['nullable', 'date_format:Y-m-d'],
+            'expected_delivery_date' => ['required', 'date_format:Y-m-d'],
+            'cost_center_id' => ['nullable', 'uuid', $this->tenantExists('cost_centers')],
+            'project_id' => ['nullable', 'uuid', $this->tenantOwns('projects')],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'lines' => ['required', 'array', 'min:1'],
+            'lines.*.supplier_contract_line_id' => ['required', 'uuid'],
+            'lines.*.quantity_ordered' => ['required', 'decimal:0,4', 'gt:0'],
+            'lines.*.expected_delivery_date' => ['nullable', 'date_format:Y-m-d'],
+        ];
+    }
+}
+=== Http/Requests/StoreContractLineRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class StoreContractLineRequest extends FormRequest
+{
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'supplier_catalog_id' => ['nullable', 'uuid', $this->tenantOwns('supplier_catalogs')],
+            'description' => ['required', 'string', 'max:255'],
+            'uom' => ['nullable', 'string', 'max:20'],
+            'unit_price' => ['required', 'decimal:0,4', 'min:0'],
+            'tax_rate' => ['nullable', 'decimal:0,2', 'min:0', 'max:100'],
+            'committed_quantity' => ['nullable', 'decimal:0,4', 'gt:0'],
+            'price_valid_from' => ['required', 'date_format:Y-m-d'],
+            'price_valid_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:price_valid_from'],
+        ];
+    }
+}
+=== Http/Requests/StoreInvoiceApprovalMatrixRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class StoreInvoiceApprovalMatrixRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        $tenantId = app(TenantContext::class)->getTenantId();
+        return [
+            'name' => ['required', 'string', 'max:255'],
+            'cost_center_id' => ['nullable', 'uuid', Rule::exists('cost_centers', 'id')->where(static fn (Builder $query): Builder => $query->where('tenant_id', $tenantId)->orWhereNull('tenant_id'))],
+            'tiers' => ['required', 'array', 'min:1'],
+            'tiers.*.tier_level' => ['required', 'integer', 'min:1', 'max:20'],
+            'tiers.*.approver_type' => ['required', 'string', 'in:role,user'],
+            'tiers.*.approver_value' => ['required', 'string', 'max:255'],
+            'tiers.*.threshold_min' => ['nullable', 'decimal:0,4', 'min:0'],
+            'tiers.*.threshold_max' => ['nullable', 'decimal:0,4', 'min:0'],
+        ];
+    }
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $tenantId = app(TenantContext::class)->getTenantId();
+            foreach ((array) $this->input('tiers', []) as $index => $tier) {
+                if (($tier['approver_type'] ?? null) !== 'user') {
+                    continue;
+                }
+                $value = (string) ($tier['approver_value'] ?? '');
+                $isMember = str($value)->isUuid() && $this->user()->newQuery()->whereKey($value)->whereHas('tenants', static fn ($tenants) => $tenants->where('tenants.id', $tenantId))->exists();
+                if (! $isMember) {
+                    $validator->errors()->add("tiers.{$index}.approver_value", 'This user is not a member of the company.');
+                }
+            }
+        }];
+    }
+}
+=== Http/Requests/StoreProcurementApprovalMatrixRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class StoreProcurementApprovalMatrixRequest extends FormRequest
+{
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'target' => ['required', 'string', 'in:'.implode(',', array_keys(ProcurementApprovalService::Targets))],
+            'name' => ['required', 'string', 'max:255'],
+            'cost_center_id' => ['nullable', 'uuid', $this->tenantExists('cost_centers')],
+            'tiers' => ['required', 'array', 'min:1'],
+            'tiers.*.tier_level' => ['required', 'integer', 'min:1', 'max:20'],
+            'tiers.*.approver_type' => ['required', 'string', 'in:role,user'],
+            'tiers.*.approver_value' => ['required', 'string', 'max:255'],
+            'tiers.*.threshold_min' => ['nullable', 'decimal:0,4', 'min:0'],
+            'tiers.*.threshold_max' => ['nullable', 'decimal:0,4', 'min:0'],
+            'tiers.*.currency' => ['nullable', 'string', 'size:3', 'alpha'],
+        ];
+    }
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $tenantId = app(TenantContext::class)->getTenantId();
+            foreach ((array) $this->input('tiers', []) as $index => $tier) {
+                if (($tier['approver_type'] ?? null) !== 'user') {
+                    continue;
+                }
+                $value = (string) ($tier['approver_value'] ?? '');
+                $isMember = str($value)->isUuid() && $this->user()->newQuery()->whereKey($value)->whereHas('tenants', static fn ($tenants) => $tenants->where('tenants.id', $tenantId))->exists();
+                if (! $isMember) {
+                    $validator->errors()->add("tiers.{$index}.approver_value", 'This user is not a member of the company.');
+                }
+            }
+        }];
+    }
+}
+=== Http/Requests/StoreSupplierCatalogRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class StoreSupplierCatalogRequest extends FormRequest
+{
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        $required = $this->route('id') === null ? 'required' : 'sometimes';
+        $supplierId = (string) ($this->input('supplier_id') ?? '');
+        return [
+            'supplier_id' => [$this->route('id') === null ? 'required' : 'prohibited', 'uuid', $this->tenantOwns('suppliers')],
+            'supplier_part_number' => [$required, 'string', 'max:100', Rule::unique('supplier_catalogs', 'supplier_part_number')->where('supplier_id', $supplierId)->whereNull('deleted_at')->ignore($this->route('id'))],
+            'internal_sku' => ['nullable', 'string', 'max:100'],
+            'name' => [$required, 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'uom' => ['sometimes', 'string', 'max:20'],
+            'lead_time_days' => ['sometimes', 'integer', 'min:0', 'max:3650'],
+            'minimum_order_quantity' => ['sometimes', 'decimal:0,4', 'gt:0'],
+            'is_active' => ['sometimes', 'boolean'],
+        ];
+    }
+}
+=== Http/Requests/StoreSupplierContractRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class StoreSupplierContractRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'supplier_id' => ['required', 'uuid'],
+            'contract_number' => ['required', 'string', 'max:100'],
+            'title' => ['required', 'string', 'max:255'],
+            'contract_type' => ['required', 'string', 'in:framework,service_level,standard,blanket'],
+            'status' => ['nullable', 'string', 'in:draft,active,suspended,expired,closed,terminated'],
+            'starts_at' => ['required', 'date'],
+            'ends_at' => ['required', 'date', 'after_or_equal:starts_at'],
+            'total_committed_amount' => ['nullable', 'numeric', 'gte:0'],
+            'consumed_amount' => ['nullable', 'numeric', 'gte:0'],
+            'minimum_spend_amount' => ['nullable', 'numeric', 'gte:0'],
+            'alert_threshold_percent' => ['nullable', 'numeric', 'between:1,100'],
+            'currency' => ['nullable', 'string', 'size:3'],
+            'payment_terms_code' => ['nullable', 'string', 'max:50'],
+            'incoterms' => ['nullable', Rule::enum(Incoterm::class)],
+        ];
+    }
+}
+=== Http/Requests/StoreSupplierDocumentRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class StoreSupplierDocumentRequest extends FormRequest
+{
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'document_type' => ['required', 'string', 'max:50'],
+            'reference' => ['nullable', 'string', 'max:150'],
+            'issued_at' => ['nullable', 'date_format:Y-m-d'],
+            'expires_at' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:issued_at'],
+            'is_mandatory' => ['sometimes', 'boolean'],
+            'attachment_id' => ['nullable', 'uuid', $this->tenantOwns('attachments')],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ];
+    }
+}
+=== Http/Requests/StoreSupplierEvaluationRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class StoreSupplierEvaluationRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'evaluation_period_start' => ['required', 'date'],
+            'evaluation_period_end' => ['required', 'date', 'after_or_equal:evaluation_period_start'],
+            'on_time_delivery_rate' => ['required', 'numeric', 'between:0,100'],
+            'quality_acceptance_rate' => ['required', 'numeric', 'between:0,100'],
+            'price_competitiveness_score' => ['required', 'numeric', 'between:0,100'],
+            'overall_rating' => ['required', 'string', 'in:A,B,C,D'],
+            'is_approved_vendor' => ['required', 'boolean'],
+            'comments' => ['nullable', 'string', 'max:2000'],
+        ];
+    }
+}
+=== Http/Requests/StoreSupplierPriceRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class StoreSupplierPriceRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'currency' => ['nullable', 'string', 'size:3'],
+            'min_quantity' => ['nullable', 'decimal:0,4', 'gt:0'],
+            'unit_price' => ['required', 'decimal:0,4', 'min:0'],
+            'valid_from' => ['required', 'date_format:Y-m-d'],
+            'valid_to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:valid_from'],
+        ];
+    }
+}
+=== Http/Requests/StoreSupplierRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class StoreSupplierRequest extends FormRequest
+{
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'supplier_code' => ['required', 'string', 'max:50', Rule::unique('suppliers', 'supplier_code')->where('tenant_id', app(TenantContext::class)->getTenantId())],
+            'company_name' => ['required', 'string', 'max:255'],
+            'vat_number' => ['nullable', 'string', 'max:50'],
+            'fiscal_code' => ['nullable', 'string', 'max:50'],
+            'supplier_category_id' => ['nullable', 'uuid', $this->tenantExists('supplier_categories')],
+            'contact_id' => ['nullable', 'uuid', $this->tenantOwns('contacts')],
+            'currency' => ['nullable', 'string', 'size:3'],
+            'payment_terms_code' => ['nullable', 'string', 'max:50'],
+            'incoterms' => ['nullable', Rule::enum(Incoterm::class)],
+            'credit_limit' => ['nullable', 'numeric', 'gte:0'],
+            'rating' => ['nullable', 'string', 'in:A,B,C,D'],
+            'is_approved_vendor' => ['nullable', 'boolean'],
+            'metadata' => ['nullable', 'array'],
+        ];
+    }
+}
+=== Http/Requests/SubmitInvoiceApprovalRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class SubmitInvoiceApprovalRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        $tenantId = app(TenantContext::class)->getTenantId();
+        return [
+            'cost_center_id' => ['nullable', 'uuid', Rule::exists('cost_centers', 'id')->where(static fn (Builder $query): Builder => $query->where('tenant_id', $tenantId)->orWhereNull('tenant_id'))],
+        ];
+    }
+}
+=== Http/Requests/UpdateProcurementSettingsRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class UpdateProcurementSettingsRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'over_receipt_tolerance_percent' => ['sometimes', 'decimal:0,2', 'min:0', 'max:100'],
+            'under_receipt_tolerance_percent' => ['sometimes', 'decimal:0,2', 'min:0', 'max:100'],
+            'price_tolerance_percent' => ['sometimes', 'decimal:0,2', 'min:0', 'max:100'],
+            'price_tolerance_amount' => ['sometimes', 'decimal:0,2', 'min:0'],
+            'block_invoice_on_mismatch' => ['sometimes', 'boolean'],
+            'landed_cost_clearing_account_code' => ['sometimes', 'string', 'max:20'],
+            'budget_enforcement_policy' => ['sometimes', 'string', 'in:warning,hard_block'],
+            'auto_generate_purchase_suggestions' => ['sometimes', 'boolean'],
+            'auto_convert_suggestions_to_draft_po' => ['sometimes', 'boolean'],
+            'use_forecast_demand' => ['sometimes', 'boolean'],
+            'forecast_extra_cover_days' => ['sometimes', 'integer', 'min:0', 'max:365'],
+            'ncr_penalty_minor' => ['sometimes', 'integer', 'min:0', 'max:100'],
+            'ncr_penalty_major' => ['sometimes', 'integer', 'min:0', 'max:100'],
+            'ncr_penalty_critical' => ['sometimes', 'integer', 'min:0', 'max:100'],
+        ];
+    }
+}
+=== Http/Requests/UpdateSupplierContractRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class UpdateSupplierContractRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'contract_number' => ['sometimes', 'string', 'max:100'],
+            'title' => ['sometimes', 'string', 'max:255'],
+            'contract_type' => ['sometimes', 'string', 'in:framework,service_level,standard,blanket'],
+            'status' => ['sometimes', 'string', 'in:draft,active,suspended,expired,closed,terminated'],
+            'starts_at' => ['sometimes', 'date'],
+            'ends_at' => ['sometimes', 'date', 'after_or_equal:starts_at'],
+            'total_committed_amount' => ['nullable', 'numeric', 'gte:0'],
+            'consumed_amount' => ['nullable', 'numeric', 'gte:0'],
+            'minimum_spend_amount' => ['nullable', 'numeric', 'gte:0'],
+            'alert_threshold_percent' => ['nullable', 'numeric', 'between:1,100'],
+            'currency' => ['nullable', 'string', 'size:3'],
+            'payment_terms_code' => ['nullable', 'string', 'max:50'],
+            'incoterms' => ['nullable', Rule::enum(Incoterm::class)],
+        ];
+    }
+}
+=== Http/Requests/UpdateSupplierQualificationRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class UpdateSupplierQualificationRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'qualification_status' => ['required', 'string', 'in:'.implode(',', SupplierQualificationStatus::values())],
+            'review_date' => ['nullable', 'date_format:Y-m-d'],
+            'over_receipt_tolerance_percent' => ['nullable', 'decimal:0,2', 'min:0', 'max:100'],
+            'price_tolerance_percent' => ['nullable', 'decimal:0,2', 'min:0', 'max:100'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ];
+    }
+}
+=== Http/Requests/UpdateSupplierRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class UpdateSupplierRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'supplier_code' => ['sometimes', 'string', 'max:50'],
+            'company_name' => ['sometimes', 'string', 'max:255'],
+            'vat_number' => ['nullable', 'string', 'max:50'],
+            'fiscal_code' => ['nullable', 'string', 'max:50'],
+            'supplier_category_id' => ['nullable', 'uuid'],
+            'contact_id' => ['nullable', 'uuid'],
+            'currency' => ['sometimes', 'string', 'size:3'],
+            'payment_terms_code' => ['nullable', 'string', 'max:50'],
+            'incoterms' => ['nullable', Rule::enum(Incoterm::class)],
+            'credit_limit' => ['nullable', 'numeric', 'gte:0'],
+            'rating' => ['nullable', 'string', 'in:A,B,C,D'],
+            'is_approved_vendor' => ['sometimes', 'boolean'],
+            'status' => ['sometimes', 'string', 'max:50'],
+            'suspension_reason' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'metadata' => ['nullable', 'array'],
+        ];
+    }
+}

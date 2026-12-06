@@ -1,0 +1,406 @@
+##### SupplierCatalog
+final class SupplierCatalogController extends Controller
+{
+    public function __construct(private readonly SupplierPriceService $prices) {}
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $query = SupplierCatalog::query()->with('priceLists')->orderBy('name');
+        if ($request->filled('supplier_id')) {
+            $query->where('supplier_id', (string) $request->query('supplier_id'));
+        }
+        if ($request->filled('internal_sku')) {
+            $query->where('internal_sku', (string) $request->query('internal_sku'));
+        }
+        return SupplierCatalogResource::collection($query->gridPaginate($this->perPage($request)));
+    }
+    public function store(StoreSupplierCatalogRequest $request): JsonResponse
+    {
+        $catalog = SupplierCatalog::create([...$request->validated(), 'tenant_id' => $this->tenantId()]);
+        return (new SupplierCatalogResource($catalog->load('priceLists')))->response()->setStatusCode(201);
+    }
+    public function show(string $id): SupplierCatalogResource
+    {
+        return new SupplierCatalogResource(SupplierCatalog::query()->with('priceLists')->findOrFail($id));
+    }
+    public function update(StoreSupplierCatalogRequest $request, string $id): SupplierCatalogResource
+    {
+        $catalog = SupplierCatalog::query()->findOrFail($id);
+        $catalog->update($request->validated());
+        return new SupplierCatalogResource($catalog->load('priceLists'));
+    }
+    public function storePrice(StoreSupplierPriceRequest $request, string $id): JsonResponse
+    {
+        $data = $request->validated();
+        $price = $this->prices->addPrice(SupplierCatalog::query()->findOrFail($id), $data);
+        return response()->json(['data' => SupplierCatalogResource::price($price)], 201);
+    }
+    public function price(Request $request, string $id): JsonResponse
+    {
+        $query = $request->validate(['quantity' => ['nullable', 'decimal:0,4', 'gt:0'], 'date' => ['nullable', 'date_format:Y-m-d']]);
+        $price = $this->prices->priceFor(SupplierCatalog::query()->findOrFail($id), (string) ($query['quantity'] ?? '1'), (string) ($query['date'] ?? now()->toDateString()));
+        return response()->json(['data' => $price !== null ? SupplierCatalogResource::price($price) : null]);
+    }
+    public function offers(Request $request): JsonResponse
+    {
+        $query = $request->validate(['sku' => ['required', 'string', 'max:100'], 'quantity' => ['nullable', 'decimal:0,4', 'gt:0']]);
+        return response()->json(['data' => $this->prices->offersForSku((string) $query['sku'], (string) ($query['quantity'] ?? '1'), now()->toDateString())->all()]);
+    }
+}
+##### SupplierContract
+final class SupplierContractController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $this->authorize('viewAny', SupplierContract::class);
+        $query = SupplierContract::with('supplier')
+            ->orderBy('ends_at', 'asc');
+        if ($request->filled('supplier_id')) {
+            $query->where('supplier_id', $request->input('supplier_id'));
+        }
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+        $contracts = $query->gridPaginate((int) $request->query('per_page', 25));
+        return response()->json(SupplierContractResource::collection($contracts)->response()->getData(true));
+    }
+    public function store(StoreSupplierContractRequest $request): JsonResponse
+    {
+        $this->authorize('create', SupplierContract::class);
+        $contract = SupplierContract::create(array_merge($request->validated(), [
+            'status' => $request->input('status', 'draft'),
+            'created_by' => auth()->id(),
+        ]));
+        return response()->json(new SupplierContractResource($contract->fresh('supplier')), 201);
+    }
+    public function show(string $id): JsonResponse
+    {
+        $contract = SupplierContract::with(['supplier', 'purchaseOrders'])->findOrFail($id);
+        $this->authorize('view', $contract);
+        return response()->json(new SupplierContractResource($contract));
+    }
+    public function update(UpdateSupplierContractRequest $request, string $id): JsonResponse
+    {
+        $contract = SupplierContract::findOrFail($id);
+        $this->authorize('update', $contract);
+        $contract->update($request->validated());
+        return response()->json(new SupplierContractResource($contract->fresh('supplier')));
+    }
+    public function destroy(string $id): JsonResponse
+    {
+        $contract = SupplierContract::findOrFail($id);
+        $this->authorize('delete', $contract);
+        $contract->delete();
+        return response()->json(['message' => 'Supplier contract deleted successfully']);
+    }
+}
+##### FrameworkAgreement
+final class FrameworkAgreementController extends Controller
+{
+    public function __construct(private readonly FrameworkAgreementService $agreements, private readonly BlanketAgreementBalanceService $balances) {}
+    public function lines(string $id): AnonymousResourceCollection
+    {
+        return SupplierContractLineResource::collection(SupplierContract::query()->findOrFail($id)->lines()->orderBy('price_valid_from')->get());
+    }
+    public function balance(string $id): JsonResponse
+    {
+        $contract = SupplierContract::query()->findOrFail($id);
+        return response()->json(['data' => $this->balances->balance($contract)]);
+    }
+    public function storeLine(StoreContractLineRequest $request, string $id): JsonResponse
+    {
+        $data = $request->validated();
+        return (new SupplierContractLineResource($this->agreements->addLine(SupplierContract::query()->findOrFail($id), $data)))->response()->setStatusCode(201);
+    }
+    public function callOff(StoreCallOffRequest $request, string $id): JsonResponse
+    {
+        $data = $request->validated();
+        $order = $this->agreements->callOff(SupplierContract::query()->findOrFail($id), $data, $this->actorId($request));
+        return response()->json(new PurchaseOrderResource($order->load('lines')), 201);
+    }
+}
+##### SupplierEvaluation
+final class SupplierEvaluationController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $query = SupplierEvaluation::with(['supplier', 'evaluator'])
+            ->orderBy('period_end', 'desc');
+        if ($request->filled('supplier_id')) {
+            $query->where('supplier_id', $request->input('supplier_id'));
+        }
+        $evaluations = $query->gridPaginate((int) $request->query('per_page', 25));
+        return response()->json($evaluations);
+    }
+    public function store(string $supplierId, StoreSupplierEvaluationRequest $request, EvaluateSupplierPerformanceAction $action): JsonResponse
+    {
+        $dto = new EvaluateSupplierDTO(
+            supplierId: $supplierId,
+            evaluatorUserId: (string) auth()->id(),
+            periodStart: $request->string('evaluation_period_start')->value(),
+            periodEnd: $request->string('evaluation_period_end')->value(),
+            onTimeDeliveryRate: (float) $request->input('on_time_delivery_rate'),
+            qualityAcceptanceRate: (float) $request->input('quality_acceptance_rate'),
+            priceCompetitivenessScore: (float) $request->input('price_competitiveness_score'),
+            overallRating: $request->string('overall_rating', 'A')->value(),
+            isApprovedVendor: $request->boolean('is_approved_vendor'),
+            comments: $request->input('comments')
+        );
+        $evaluation = $action->execute($dto);
+        return response()->json($evaluation, 201);
+    }
+    public function scorecard(string $supplierId, Request $request, SupplierEvaluationServiceInterface $service): JsonResponse
+    {
+        $supplier = Supplier::findOrFail($supplierId);
+        $year = (int) $request->query('year', now()->year);
+        $quarter = (int) $request->query('quarter', now()->quarter);
+        $scorecard = $service->generateQuarterlyScorecard($supplier, $year, $quarter);
+        return response()->json(new SupplierScorecardResource($scorecard));
+    }
+}
+##### SupplierQualification
+final class SupplierQualificationController extends Controller
+{
+    public function __construct(
+        private readonly SupplierQualificationService $qualification,
+        private readonly SupplierPerformanceService $performance,
+    ) {}
+    public function updateQualification(UpdateSupplierQualificationRequest $request, string $id): SupplierResource
+    {
+        $supplier = Supplier::query()->findOrFail($id);
+        $data = $request->validated();
+        $supplier->update(array_intersect_key($data, array_flip(['over_receipt_tolerance_percent', 'price_tolerance_percent'])));
+        $updated = $this->qualification->setStatus($supplier, SupplierQualificationStatus::from($data['qualification_status']), $data['review_date'] ?? null, $data['notes'] ?? null);
+        return new SupplierResource($updated);
+    }
+    public function documents(string $id): AnonymousResourceCollection
+    {
+        $supplier = Supplier::query()->findOrFail($id);
+        return SupplierDocumentResource::collection($supplier->documents()->orderByRaw('expires_at IS NULL')->orderBy('expires_at')->get());
+    }
+    public function storeDocument(StoreSupplierDocumentRequest $request, string $id): JsonResponse
+    {
+        $data = $request->validated();
+        $document = $this->qualification->addDocument(Supplier::query()->findOrFail($id), $data, $this->actorId($request));
+        return (new SupplierDocumentResource($document))->response()->setStatusCode(201);
+    }
+    public function destroyDocument(string $id): Response
+    {
+        SupplierDocument::query()->findOrFail($id)->delete();
+        return response()->noContent();
+    }
+    public function expiring(Request $request): AnonymousResourceCollection
+    {
+        $days = (int) ($request->validate(['days' => ['nullable', 'integer', 'min:0', 'max:365']])['days'] ?? 30);
+        return SupplierDocumentResource::collection($this->qualification->expiringDocuments($days));
+    }
+    public function expire(): JsonResponse
+    {
+        return response()->json(['data' => ['expired' => $this->qualification->expireQualifications()]]);
+    }
+    public function performance(ProcurementPeriodRequest $request, string $id): JsonResponse
+    {
+        return response()->json(['data' => $this->performance->metrics(Supplier::query()->findOrFail($id), $request->from(), $request->to())]);
+    }
+    public function computeEvaluation(ProcurementPeriodRequest $request, string $id): JsonResponse
+    {
+        $evaluation = $this->performance->evaluate(Supplier::query()->findOrFail($id), $request->from(), $request->to(), (string) $this->actorId($request), $request->validated('comments'));
+        return response()->json(['data' => [
+            'id' => (string) $evaluation->id,
+            'supplier_id' => (string) $evaluation->supplier_id,
+            'evaluation_period_start' => $request->from(),
+            'evaluation_period_end' => $request->to(),
+            'on_time_delivery_rate' => (string) $evaluation->on_time_delivery_rate,
+            'quality_acceptance_rate' => (string) $evaluation->quality_acceptance_rate,
+            'price_competitiveness_score' => (string) $evaluation->price_competitiveness_score,
+            'overall_rating' => $evaluation->overall_rating,
+        ]], 201);
+    }
+}
+##### Srm
+final class SrmController extends Controller
+{
+    public function __construct(
+        private readonly SrmDashboardService $dashboard,
+        private readonly SupplierRatingService $ratings,
+    ) {}
+    public function dashboard(ProcurementPeriodRequest $request): JsonResponse
+    {
+        return response()->json(['data' => $this->dashboard->overview($this->tenantId(), $request->from(), $request->to())]);
+    }
+    public function scorecards(SrmScorecardsRequest $request): JsonResponse
+    {
+        return response()->json($this->ratings->page($this->tenantId(), $request->from(), $request->to(), $request->listing()));
+    }
+    public function supplierScorecard(string $id, ProcurementPeriodRequest $request): JsonResponse
+    {
+        $supplier = Supplier::query()->findOrFail($id);
+        return response()->json(['data' => $this->ratings->rate($supplier, $request->from(), $request->to())]);
+    }
+}
+##### ProcurementAnalytics
+final class ProcurementAnalyticsController extends Controller
+{
+    public function __construct(private readonly ProcurementAnalyticsService $analytics) {}
+    public function spend(ProcurementPeriodRequest $request): JsonResponse
+    {
+        return response()->json(['data' => $this->analytics->spend($this->tenantId(), $request->from(), $request->to(), (string) ($request->validated('dimension') ?? 'supplier'))]);
+    }
+    public function openOrders(): JsonResponse
+    {
+        return response()->json(['data' => $this->analytics->openOrders($this->tenantId())]);
+    }
+    public function priceVariance(ProcurementPeriodRequest $request): JsonResponse
+    {
+        return response()->json(['data' => $this->analytics->priceVariance($this->tenantId(), $request->from(), $request->to())]);
+    }
+}
+##### DocumentFlow
+final class DocumentFlowController extends Controller
+{
+    public function __construct(private readonly DocumentFlowService $flow) {}
+    public function show(string $type, string $id): JsonResponse
+    {
+        return response()->json(['data' => $this->flow->flow($this->tenantId(), $type, $id)]);
+    }
+}
+##### PurchasePriceCheck
+final class PurchasePriceCheckController extends Controller
+{
+    public function __invoke(Request $request, PurchasePriceCheckService $checks, TenantContext $tenantContext): JsonResponse
+    {
+        $tenantId = $tenantContext->getTenantId();
+        $validated = $request->validate([
+            'purchase_order_id' => ['required', 'uuid', Rule::exists('purchase_orders', 'id')->where(fn ($query) => $query->where('tenant_id', $tenantId)->orWhereNull('tenant_id'))],
+            'passive_invoice_id' => ['nullable', 'required_without:lines', 'uuid', Rule::exists('passive_invoices', 'id')->where(fn ($query) => $query->where('tenant_id', $tenantId)->orWhereNull('tenant_id'))],
+            'date' => ['nullable', 'date'],
+            'tolerance_percent' => ['nullable', 'numeric', 'min:0'],
+            'lines' => ['nullable', 'array', 'min:1'],
+            'lines.*.code' => ['nullable', 'string', 'max:100'],
+            'lines.*.description' => ['nullable', 'string', 'max:1000'],
+            'lines.*.quantity' => ['nullable', 'numeric'],
+            'lines.*.unit_price' => ['required', 'numeric'],
+        ]);
+        $lines = $validated['lines'] ?? null;
+        if ($lines !== null) {
+            ksort($lines);
+        }
+        return response()->json($checks->check(
+            PurchaseOrder::findOrFail($validated['purchase_order_id']),
+            $lines === null ? null : array_values($lines),
+            isset($validated['passive_invoice_id']) ? PassiveInvoice::findOrFail($validated['passive_invoice_id']) : null,
+            bcadd((string) ($validated['tolerance_percent'] ?? '0'), '0', 2),
+            $validated['date'] ?? null,
+        ));
+    }
+}
+##### InvoiceApproval
+final class InvoiceApprovalController extends Controller
+{
+    public function __construct(
+        private readonly PassiveInvoiceApprovalService $approvals,
+        private readonly TenantContext $tenantContext,
+    ) {}
+    public function show(string $id): JsonResponse
+    {
+        return $this->successResponse(new InvoiceApprovalResource(PassiveInvoice::query()->findOrFail($id)));
+    }
+    public function submit(SubmitInvoiceApprovalRequest $request, string $id): JsonResponse
+    {
+        $invoice = $this->approvals->submit(PassiveInvoice::query()->findOrFail($id), $request->validated('cost_center_id'), $request->user());
+        return $this->successResponse(new InvoiceApprovalResource($invoice), 'Approval submitted');
+    }
+    public function matrices(): JsonResponse
+    {
+        return $this->successResponse(InvoiceApprovalMatrixResource::collection(
+            ApprovalMatrix::query()->where('target_entity_type', PassiveInvoice::class)->where('is_active', true)->with(['rules', 'tiers'])->orderBy('name')->get()
+        ));
+    }
+    public function storeMatrix(StoreInvoiceApprovalMatrixRequest $request): JsonResponse
+    {
+        $matrix = $this->approvals->createMatrix((string) $this->tenantContext->getTenantId(), $request->validated());
+        return $this->successResponse(new InvoiceApprovalMatrixResource($matrix), 'Matrix created', Response::HTTP_CREATED);
+    }
+    public function destroyMatrix(Request $request, string $id): JsonResponse
+    {
+        ApprovalMatrix::query()->where('target_entity_type', PassiveInvoice::class)->findOrFail($id)->update(['is_active' => false]);
+        return $this->successResponse(null, 'Matrix deactivated');
+    }
+}
+##### ProcurementConfiguration
+final class ProcurementConfigurationController extends Controller
+{
+    public function __construct(
+        private readonly ProcurementSettingsService $settings,
+        private readonly ProcurementApprovalService $approvals,
+    ) {}
+    public function showSettings(): JsonResponse
+    {
+        return response()->json(['data' => $this->present($this->settings->forTenant($this->tenantId()))]);
+    }
+    public function updateSettings(UpdateProcurementSettingsRequest $request): JsonResponse
+    {
+        return response()->json(['data' => $this->present($this->settings->update($this->tenantId(), $request->validated()))]);
+    }
+    public function matrices(): JsonResponse
+    {
+        $matrices = ApprovalMatrix::query()
+            ->where('tenant_id', $this->tenantId())
+            ->whereIn('target_entity_type', [PurchaseOrder::class, PurchaseRequisition::class])
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+        return response()->json(['data' => $matrices->map(fn (ApprovalMatrix $matrix): array => $this->presentMatrix($matrix))->all()]);
+    }
+    public function storeMatrix(StoreProcurementApprovalMatrixRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+        return response()->json(['data' => $this->presentMatrix($this->approvals->createMatrix($this->tenantId(), $data))], 201);
+    }
+    public function destroyMatrix(string $id): Response
+    {
+        $matrix = ApprovalMatrix::query()
+            ->where('tenant_id', $this->tenantId())
+            ->whereIn('target_entity_type', [PurchaseOrder::class, PurchaseRequisition::class])
+            ->findOrFail($id);
+        $matrix->update(['is_active' => false]);
+        $matrix->delete();
+        return response()->noContent();
+    }
+    private function present(ProcurementSetting $settings): array
+    {
+        return [
+            'over_receipt_tolerance_percent' => (string) $settings->over_receipt_tolerance_percent,
+            'under_receipt_tolerance_percent' => (string) $settings->under_receipt_tolerance_percent,
+            'price_tolerance_percent' => (string) $settings->price_tolerance_percent,
+            'price_tolerance_amount' => (string) $settings->price_tolerance_amount,
+            'block_invoice_on_mismatch' => (bool) $settings->block_invoice_on_mismatch,
+            'landed_cost_clearing_account_code' => (string) $settings->landed_cost_clearing_account_code,
+            'budget_enforcement_policy' => (string) ($settings->budget_enforcement_policy ?? 'warning'),
+            'auto_generate_purchase_suggestions' => (bool) $settings->auto_generate_purchase_suggestions,
+            'auto_convert_suggestions_to_draft_po' => (bool) $settings->auto_convert_suggestions_to_draft_po,
+            'use_forecast_demand' => (bool) $settings->use_forecast_demand,
+            'forecast_extra_cover_days' => (int) $settings->forecast_extra_cover_days,
+            'ncr_penalty_minor' => (int) $settings->ncr_penalty_minor,
+            'ncr_penalty_major' => (int) $settings->ncr_penalty_major,
+            'ncr_penalty_critical' => (int) $settings->ncr_penalty_critical,
+        ];
+    }
+    private function presentMatrix(ApprovalMatrix $matrix): array
+    {
+        return [
+            'id' => (string) $matrix->id,
+            'name' => $matrix->name,
+            'target' => array_search($matrix->target_entity_type, ProcurementApprovalService::Targets, true) ?: null,
+            'is_active' => (bool) $matrix->is_active,
+            'cost_center_id' => ApprovalMatrixRule::query()->where('approval_matrix_id', $matrix->id)->whereNotNull('cost_center_id')->value('cost_center_id'),
+            'tiers' => ApprovalMatrixTier::query()->where('approval_matrix_id', $matrix->id)->orderBy('tier_level')->get()->map(static fn (ApprovalMatrixTier $tier): array => [
+                'tier_level' => $tier->tier_level,
+                'approver_type' => $tier->approver_type,
+                'approver_value' => $tier->approver_value,
+                'threshold_min' => $tier->threshold_min,
+                'threshold_max' => $tier->threshold_max,
+                'currency' => $tier->currency,
+            ])->all(),
+        ];
+    }
+}

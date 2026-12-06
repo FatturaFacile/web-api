@@ -1,0 +1,41 @@
+// <copyright file="RateLimitingSettings.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+namespace FatturaFacile.Api.Hosting;
+
+/// <summary>
+/// Rate limiting settings (section "RateLimiting"): fixed one-minute windows.
+/// </summary>
+public sealed class RateLimitingSettings
+{
+    /// <summary>
+    /// The configuration section name.
+    /// </summary>
+    public const string SectionName = "RateLimiting";
+
+    /// <summary>
+    /// The policy of the authentication endpoints.
+    /// </summary>
+    public const string AuthPolicy = "auth";
+
+    /// <summary>
+    /// The policy of the anonymous RFQ bidding portal.
+    /// </summary>
+    public const string RfqPortalPolicy = "rfq-portal";
+
+    /// <summary>
+    /// Gets or sets the requests per minute of an authenticated user or anonymous client address.
+    /// </summary>
+    public int PermitsPerMinute { get; set; } = 600;
+
+    /// <summary>
+    /// Gets or sets the authentication requests (login, refresh, register) per minute and client address.
+    /// </summary>
+    public int AuthPermitsPerMinute { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets the RFQ bidding portal requests per minute and client address (Laravel "throttle:30,1").
+    /// </summary>
+    public int RfqPortalPermitsPerMinute { get; set; } = 30;
+}

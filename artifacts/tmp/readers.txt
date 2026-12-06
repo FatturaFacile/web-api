@@ -1,0 +1,177 @@
+=== ReceivableLedgerReader
+using FatturaFacile.Domain.Receivables;
+using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
+namespace FatturaFacile.Application.Sales.Receivables;
+public sealed class ReceivableLedgerReader(IRepository<ReceivableOpenItem> items, IRepository<ReceivableSettlement> settlements)
+{
+    private const string DocumentKind = "document";
+    public Task<ReceivableLedgerDto> LoadAsync(Guid customerId, ReceivableLedgerFilter filter, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        return LoadCoreAsync(customerId, filter, cancellationToken);
+    }
+    private static bool SameOrAny(string? wanted, string actual) =>
+        wanted is null || string.Equals(wanted, actual, StringComparison.Ordinal);
+    private static bool Matches(ReceivableOpenItem item, ReceivableLedgerFilter filter) =>
+        SameOrAny(filter.DocumentType, item.DocumentType) && SameOrAny(filter.Currency, item.Currency) && SameOrAny(filter.Status, item.Status);
+    private async Task<ReceivableLedgerDto> LoadCoreAsync(Guid customerId, ReceivableLedgerFilter filter, CancellationToken cancellationToken)
+    {
+        var all = await items.ListAsync(i => i.CustomerId == customerId, cancellationToken).ConfigureAwait(false);
+        List<ReceivableOpenItem> rows = [.. all.Where(i => Matches(i, filter))];
+        var ids = rows.ConvertAll(i => i.Id);
+        var allocations = await settlements.ListAsync(s => ids.Contains(s.ReceivableItemId) && s.ReversedAt == null, cancellationToken).ConfigureAwait(false);
+        List<LedgerMovement> movements = [];
+        foreach (var item in rows)
+        {
+            movements.Add(new LedgerMovement(
+                item.IssueDate,
+                item.IssueDate,
+                DocumentKind,
+                item.DocumentType,
+                item.DocumentNumber ?? string.Empty,
+                item.Id,
+                AllocationId: null,
+                item.Currency,
+                item.OriginalAmount,
+                0m,
+                item.DueDate,
+                item.Status,
+                0m));
+            foreach (var allocation in allocations.Where(s => s.ReceivableItemId == item.Id).OrderBy(s => s.ValueDate))
+            {
+                var negative = allocation.Amount < 0m;
+                movements.Add(new LedgerMovement(
+                    allocation.ValueDate,
+                    allocation.ValueDate,
+                    allocation.SourceType,
+                    allocation.SourceType,
+                    allocation.SourceReference ?? item.DocumentNumber ?? string.Empty,
+                    item.Id,
+                    allocation.Id,
+                    item.Currency,
+                    negative ? Math.Abs(allocation.Amount) : 0m,
+                    negative ? 0m : allocation.Amount,
+                    DueDate: null,
+                    item.Status,
+                    0m));
+            }
+        }
+        var running = 0m;
+        List<LedgerMovementDto> result = [];
+        foreach (var movement in movements
+            .OrderBy(m => m.Date)
+            .ThenBy(m => string.Equals(m.Kind, DocumentKind, StringComparison.Ordinal) ? 0 : 1)
+            .ThenBy(m => m.Reference, StringComparer.Ordinal))
+        {
+            running = ReceivablesMath.Round(running + movement.Debit - movement.Credit);
+            if ((filter.From is { } from && movement.Date < from) || (filter.To is { } to && movement.Date > to))
+            {
+                continue;
+            }
+            result.Add(ReceivableProjection.ToDto(movement with { Balance = running }));
+        }
+        return new ReceivableLedgerDto(result, running);
+    }
+}
+=== ReceivableAgingReader
+using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Receivables;
+using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
+namespace FatturaFacile.Application.Sales.Receivables;
+public sealed class ReceivableAgingReader(
+    ReceivableItemSynchronizer synchronizer,
+    IRepository<ReceivableOpenItem> items,
+    IRepository<Contact> contacts,
+    ReceivablesSettings settings)
+{
+    public static AgingBucketEngine Engine() => new();
+    public async Task<ReceivablesAgingDto> AgingAsync(DateOnly today, Guid? customerId, string? currency, CancellationToken cancellationToken)
+    {
+        var engine = Engine();
+        var code = currency ?? await settings.DefaultCurrencyAsync(cancellationToken).ConfigureAwait(false);
+        await synchronizer.SyncAsync(customerId, cancellationToken).ConfigureAwait(false);
+        var open = await OpenItemsAsync(customerId, cancellationToken).ConfigureAwait(false);
+        var currencies = open.Select(i => i.Currency).Distinct(StringComparer.Ordinal).ToList();
+        var inCurrency = open.Where(i => string.Equals(i.Currency, code, StringComparison.Ordinal)).ToList();
+        var totals = engine.Totals(inCurrency.Select(i => i.ToCalculatorItem(today)), today);
+        var groups = inCurrency.GroupBy(i => i.CustomerId).ToDictionary(g => g.Key, g => g.ToList());
+        var customerIds = groups.Keys.ToList();
+        var names = (await contacts.ListAsync(c => customerIds.Contains(c.Id), cancellationToken).ConfigureAwait(false))
+            .ToDictionary(c => c.Id, c => c.DisplayName);
+        var customers = groups
+            .Select(group => Row(engine, today, group.Key, group.Value, names.GetValueOrDefault(group.Key)))
+            .OrderByDescending(r => r.TotalOverdue)
+            .ToList();
+        var overdue = totals.Where(t => !IsCurrent(t.Key)).Sum(t => t.Value);
+        var over90 = engine.KeysOver(90).Sum(key => totals[key]);
+        return new ReceivablesAgingDto(
+            today,
+            code,
+            currencies,
+            [.. engine.Buckets.Select(b => new AgingBucketDto(b.Key, b.From, b.To))],
+            Format(totals),
+            ReceivablesMath.Round(totals.Values.Sum()),
+            ReceivablesMath.Round(overdue),
+            ReceivablesMath.Round(over90),
+            customers);
+    }
+    public Task<IReadOnlyList<ReceivableOpenItem>> OpenItemsAsync(Guid? customerId, CancellationToken cancellationToken)
+    {
+        var writtenOff = ReceivableStatus.WrittenOff.ToWire();
+        return items.ListAsync(
+            i => i.OpenAmount > 0m && i.Status != writtenOff && (customerId == null || i.CustomerId == customerId),
+            cancellationToken);
+    }
+    private static bool IsCurrent(string key) => string.Equals(key, AgingBucketEngine.Current, StringComparison.Ordinal);
+    private static Dictionary<string, string> Format(IReadOnlyDictionary<string, decimal> totals) =>
+        totals.ToDictionary(t => t.Key, t => ReceivablesText.Money(t.Value), StringComparer.Ordinal);
+    private static AgingCustomerDto Row(AgingBucketEngine engine, DateOnly today, Guid customer, List<ReceivableOpenItem> rows, string? name)
+    {
+        var totals = engine.Totals(rows.Select(i => i.ToCalculatorItem(today)), today);
+        var open = totals.Values.Sum();
+        var overdue = totals.Where(t => !IsCurrent(t.Key)).Sum(t => t.Value);
+        return new AgingCustomerDto(customer, Format(totals), ReceivablesMath.Round(open), ReceivablesMath.Round(overdue), rows.Count, name);
+    }
+}
+=== DsoReader
+using FatturaFacile.Domain.Receivables;
+using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
+namespace FatturaFacile.Application.Sales.Receivables;
+public sealed class DsoReader(
+    ReceivableItemSynchronizer synchronizer,
+    IRepository<ReceivableOpenItem> items,
+    IRepository<Invoice> invoices,
+    ReceivablesSettings settings)
+{
+    public async Task<DsoDto> CalculateAsync(DateOnly today, Guid? customerId, int periodDays, string? currency, CancellationToken cancellationToken)
+    {
+        var days = Math.Clamp(periodDays, 1, DsoCalculator.MaxPeriodDays);
+        var code = currency ?? await settings.DefaultCurrencyAsync(cancellationToken).ConfigureAwait(false);
+        await synchronizer.SyncAsync(customerId, cancellationToken).ConfigureAwait(false);
+        var writtenOff = ReceivableStatus.WrittenOff.ToWire();
+        var open = (await items.ListAsync(
+                i => i.Currency == code && i.Status != writtenOff && (customerId == null || i.CustomerId == customerId),
+                cancellationToken).ConfigureAwait(false))
+            .Where(i => i.OpenAmount > 0m && i.IssueDate <= today)
+            .ToList();
+        var from = today.AddDays(1 - days);
+        var documents = (await invoices.ListAsync(
+                i => i.Currency == code && (customerId == null || i.ContactId == customerId) && i.Date >= from,
+                cancellationToken).ConfigureAwait(false))
+            .Where(i => i.Date <= today && !i.IsProforma && ReceivableItemSynchronizer.IsIssued(i))
+            .ToList();
+        var receivables = open.Sum(i => i.OpenAmount);
+        var sales = documents.Sum(i => i.IsCreditNote ? -i.TotalGross : i.TotalGross);
+        var dso = DsoCalculator.Calculate(receivables, sales, days);
+        return new DsoDto(
+            today,
+            days,
+            code,
+            ReceivablesMath.Round(receivables),
+            ReceivablesMath.Round(sales > 0m ? sales : 0m),
+            ReceivablesText.MoneyOrNull(dso));
+    }
+}

@@ -1,0 +1,53 @@
+// <copyright file="ProblemMapper.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Exceptions;
+using FatturaFacile.Domain.Exceptions;
+
+namespace FatturaFacile.Api.Errors;
+
+/// <summary>
+/// Maps exceptions to <see cref="ProblemDescriptor"/> values (400, 401, 403, 404, 409, 422, 503, 500).
+/// </summary>
+public static class ProblemMapper
+{
+    /// <summary>
+    /// The code of an unexpected server error.
+    /// </summary>
+    public const string ServerError = "server_error";
+
+    /// <summary>
+    /// The code of a generic bad request.
+    /// </summary>
+    public const string BadRequest = "bad_request";
+
+    /// <summary>
+    /// Builds the descriptor of an exception.
+    /// </summary>
+    /// <param name="exception">The exception.</param>
+    /// <returns>The descriptor.</returns>
+    public static ProblemDescriptor FromException(Exception exception)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+        return exception switch
+        {
+            RequestValidationException validation => FromDomain(validation, StatusCodes.Status422UnprocessableEntity) with { Errors = validation.Errors },
+            BadRequestException badRequest => FromDomain(badRequest, StatusCodes.Status400BadRequest),
+            UnauthenticatedException unauthenticated => FromDomain(unauthenticated, StatusCodes.Status401Unauthorized),
+            ForbiddenAccessException forbidden => FromDomain(forbidden, StatusCodes.Status403Forbidden),
+            EntityNotFoundException notFound => FromDomain(notFound, StatusCodes.Status404NotFound),
+            ConflictException conflict => FromDomain(conflict, StatusCodes.Status409Conflict),
+            UniqueConstraintViolationException unique => new ProblemDescriptor(StatusCodes.Status409Conflict, UniqueConstraintViolationException.ProblemCode, unique.Message),
+            GoneException gone => FromDomain(gone, StatusCodes.Status410Gone),
+            ServiceUnavailableException unavailable => FromDomain(unavailable, StatusCodes.Status503ServiceUnavailable) with { RetryAfterSeconds = unavailable.RetryAfterSeconds },
+            UpstreamFailureException upstream => FromDomain(upstream, StatusCodes.Status502BadGateway),
+            DomainException domain => FromDomain(domain, StatusCodes.Status422UnprocessableEntity),
+            BadHttpRequestException badHttp => new ProblemDescriptor(badHttp.StatusCode, BadRequest, "The request is not valid."),
+            _ => new ProblemDescriptor(StatusCodes.Status500InternalServerError, ServerError, "Server Error"),
+        };
+    }
+
+    private static ProblemDescriptor FromDomain(DomainException exception, int status) =>
+        new(status, exception.Code, exception.Message) { Parameters = exception.Parameters };
+}

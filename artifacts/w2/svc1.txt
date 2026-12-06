@@ -1,0 +1,309 @@
+=== SupplierPriceService.php
+<?php
+namespace Modules\Procurement\Services;
+final class SupplierPriceService
+{
+    public function addPrice(SupplierCatalog $catalog, array $data): SupplierPriceList
+    {
+        return DB::transaction(function () use ($catalog, $data): SupplierPriceList {
+            SupplierCatalog::query()->whereKey($catalog->id)->lockForUpdate()->firstOrFail();
+            $minQuantity = Decimal::of($data['min_quantity'] ?? '1', 4);
+            $currency = strtoupper((string) ($data['currency'] ?? 'EUR'));
+            $validTo = $data['valid_to'] ?? null;
+            $overlaps = SupplierPriceList::query()
+                ->where('supplier_catalog_id', $catalog->id)
+                ->where('currency', $currency)
+                ->where('min_quantity', $minQuantity)
+                ->where(fn ($query) => $query->whereNull('valid_to')->orWhere('valid_to', '>=', $data['valid_from']))
+                ->when($validTo !== null, fn ($query) => $query->where('valid_from', '<=', $validTo))
+                ->exists();
+            if ($overlaps) {
+                throw new ProcurementRuleViolation('Another price of this catalogue entry for the same quantity break is valid in the same period.', 'valid_from');
+            }
+            return SupplierPriceList::create([
+                'tenant_id' => $catalog->tenant_id,
+                'supplier_catalog_id' => $catalog->id,
+                'currency' => $currency,
+                'min_quantity' => $minQuantity,
+                'unit_price' => Decimal::of($data['unit_price'], 4),
+                'valid_from' => $data['valid_from'],
+                'valid_to' => $validTo,
+            ]);
+        });
+    }
+    public function priceFor(SupplierCatalog $catalog, string $quantity, string $date, ?string $currency = null): ?SupplierPriceList
+    {
+        return SupplierPriceList::query()
+            ->where('supplier_catalog_id', $catalog->id)
+            ->when($currency !== null, fn ($query) => $query->where('currency', strtoupper($currency)))
+            ->where('valid_from', '<=', $date)
+            ->where(fn ($query) => $query->whereNull('valid_to')->orWhere('valid_to', '>=', $date))
+            ->where('min_quantity', '<=', $quantity)
+            ->orderByDesc('min_quantity')
+            ->orderByDesc('valid_from')
+            ->first();
+    }
+    public function offersForSku(string $internalSku, string $quantity, string $date): Collection
+    {
+        return SupplierCatalog::query()
+            ->where('internal_sku', $internalSku)
+            ->where('is_active', true)
+            ->get()
+            ->map(function (SupplierCatalog $catalog) use ($quantity, $date): ?array {
+                $price = $this->priceFor($catalog, $quantity, $date);
+                return $price === null ? null : [
+                    'supplier_id' => (string) $catalog->supplier_id,
+                    'supplier_catalog_id' => (string) $catalog->id,
+                    'unit_price' => (string) $price->unit_price,
+                    'currency' => (string) $price->currency,
+                    'lead_time_days' => (int) $catalog->lead_time_days,
+                    'min_quantity' => (string) $catalog->minimum_order_quantity,
+                ];
+            })
+            ->filter()
+            ->sortBy(static fn (array $offer): float => (float) $offer['unit_price'])
+            ->values();
+    }
+}
+=== FrameworkAgreementService.php
+<?php
+namespace Modules\Procurement\Services;
+final readonly class FrameworkAgreementService
+{
+    public function __construct(private ProcurementService $procurement) {}
+    public function addLine(SupplierContract $contract, array $data): SupplierContractLine
+    {
+        return DB::transaction(function () use ($contract, $data): SupplierContractLine {
+            $locked = SupplierContract::query()->whereKey($contract->id)->lockForUpdate()->firstOrFail();
+            if (! empty($data['supplier_catalog_id']) && ! SupplierCatalog::query()->whereKey($data['supplier_catalog_id'])->where('supplier_id', $locked->supplier_id)->exists()) {
+                throw new ProcurementRuleViolation('The catalogue entry belongs to another supplier.', 'supplier_catalog_id');
+            }
+            $validTo = $data['price_valid_to'] ?? null;
+            if ($data['price_valid_from'] < $locked->starts_at->toDateString() || ($validTo ?? $locked->ends_at->toDateString()) > $locked->ends_at->toDateString()) {
+                throw new ProcurementRuleViolation('The price validity must stay within the agreement period.', 'price_valid_from');
+            }
+            return SupplierContractLine::create([
+                'tenant_id' => $locked->tenant_id,
+                'supplier_contract_id' => $locked->id,
+                'supplier_catalog_id' => $data['supplier_catalog_id'] ?? null,
+                'description' => $data['description'],
+                'uom' => $data['uom'] ?? 'PCE',
+                'unit_price' => Decimal::of($data['unit_price'], 4),
+                'tax_rate' => Decimal::of($data['tax_rate'] ?? '22', 2),
+                'committed_quantity' => isset($data['committed_quantity']) ? Decimal::of($data['committed_quantity'], 4) : null,
+                'released_quantity' => '0',
+                'price_valid_from' => $data['price_valid_from'],
+                'price_valid_to' => $validTo,
+            ]);
+        });
+    }
+    public function callOff(SupplierContract $contract, array $data, ?string $userId): PurchaseOrder
+    {
+        return $this->procurement->createPurchaseOrder(new CreatePurchaseOrderDTO(
+            supplierId: (string) $contract->supplier_id,
+            orderDate: $data['order_date'] ?? now()->toDateString(),
+            expectedDeliveryDate: $data['expected_delivery_date'],
+            lines: $data['lines'],
+            contractId: (string) $contract->id,
+            projectId: $data['project_id'] ?? null,
+            costCenterId: $data['cost_center_id'] ?? null,
+            orderType: 'blanket_release',
+            notes: $data['notes'] ?? "Call-off of agreement {$contract->contract_number}",
+            tenantId: (string) $contract->tenant_id,
+            creatorUserId: $userId,
+        ));
+    }
+}
+=== BlanketAgreementBalanceService.php
+<?php
+namespace Modules\Procurement\Services;
+final class BlanketAgreementBalanceService
+{
+    private const int MinimumRiskWindowDays = 90;
+    public function balance(SupplierContract $contract, ?Carbon $asOf = null): array
+    {
+        $asOf ??= now();
+        $ordered = '0';
+        $received = '0';
+        $invoiced = '0';
+        $perLine = [];
+        $lines = PurchaseOrderLine::query()
+            ->whereHas('purchaseOrder', static fn ($query) => $query->where('supplier_contract_id', $contract->id)->where('status', '!=', 'cancelled'))
+            ->get();
+        foreach ($lines as $line) {
+            $price = (string) $line->unit_price;
+            $open = Decimal::max('0', Decimal::sub((string) $line->quantity_ordered, (string) $line->quantity_cancelled));
+            $ordered = Decimal::add($ordered, Decimal::mul($open, $price));
+            $received = Decimal::add($received, Decimal::mul(Decimal::max('0', Decimal::sub((string) $line->quantity_received, (string) $line->quantity_returned)), $price));
+            $invoiced = Decimal::add($invoiced, Decimal::mul((string) $line->quantity_invoiced, $price));
+            if ($line->supplier_contract_line_id !== null) {
+                $perLine[$line->supplier_contract_line_id] = Decimal::add($perLine[$line->supplier_contract_line_id] ?? '0', Decimal::mul($open, $price));
+            }
+        }
+        $ceiling = Decimal::of((string) $contract->total_committed_amount, 2);
+        $minimum = $contract->minimum_spend_amount === null ? null : Decimal::of((string) $contract->minimum_spend_amount, 2);
+        $threshold = Decimal::of((string) ($contract->alert_threshold_percent ?? '80'), 2);
+        $hasCeiling = Decimal::isPositive($ceiling);
+        $ordered = Decimal::round($ordered);
+        $remainingCeiling = $hasCeiling ? Decimal::round(Decimal::sub($ceiling, $ordered)) : null;
+        $usedPercent = $hasCeiling ? Decimal::percentOf($ordered, $ceiling) : null;
+        $shortfall = $minimum === null ? null : Decimal::round(Decimal::max('0', Decimal::sub($minimum, $ordered)));
+        $reachedPercent = $minimum !== null && Decimal::isPositive($minimum) ? Decimal::percentOf($ordered, $minimum) : null;
+        $alerts = [];
+        if ($hasCeiling && Decimal::cmp($ordered, $ceiling) > 0) {
+            $alerts[] = ['code' => 'ceiling_exceeded', 'severity' => 'critical'];
+        } elseif ($usedPercent !== null && Decimal::cmp($usedPercent, $threshold) >= 0) {
+            $alerts[] = ['code' => 'ceiling_near', 'severity' => 'warning'];
+        }
+        if ($shortfall !== null && Decimal::isPositive($shortfall)) {
+            $daysLeft = (int) $asOf->copy()->startOfDay()->diffInDays($contract->ends_at->copy()->startOfDay(), false);
+            if ($daysLeft < 0) {
+                $alerts[] = ['code' => 'minimum_not_met', 'severity' => 'critical'];
+            } elseif ($daysLeft <= self::MinimumRiskWindowDays) {
+                $alerts[] = ['code' => 'minimum_at_risk', 'severity' => 'warning'];
+            }
+        }
+        return [
+            'contract_id' => (string) $contract->id,
+            'currency' => (string) ($contract->currency ?? 'EUR'),
+            'status' => (string) $contract->status,
+            'ceiling_amount' => $ceiling,
+            'minimum_spend_amount' => $minimum,
+            'ordered_amount' => $ordered,
+            'received_amount' => Decimal::round($received),
+            'invoiced_amount' => Decimal::round($invoiced),
+            'remaining_ceiling' => $remainingCeiling,
+            'ceiling_used_percent' => $usedPercent,
+            'minimum_shortfall' => $shortfall,
+            'minimum_reached_percent' => $reachedPercent,
+            'alert_threshold_percent' => $threshold,
+            'lines' => $this->lines($contract, $perLine),
+            'alerts' => $alerts,
+        ];
+    }
+    private function lines(SupplierContract $contract, array $orderedByLine): array
+    {
+        $result = [];
+        foreach ($contract->lines()->orderBy('price_valid_from')->get() as $line) {
+            $committed = $line->committed_quantity === null ? null : (string) $line->committed_quantity;
+            $released = (string) $line->released_quantity;
+            $result[] = [
+                'line_id' => (string) $line->id,
+                'description' => (string) $line->description,
+                'unit_price' => (string) $line->unit_price,
+                'committed_quantity' => $committed,
+                'released_quantity' => $released,
+                'remaining_quantity' => $committed === null ? null : Decimal::max('0', Decimal::sub($committed, $released)),
+                'ordered_amount' => Decimal::round($orderedByLine[(string) $line->id] ?? '0'),
+            ];
+        }
+        return $result;
+    }
+}
+=== SupplierQualificationService.php
+<?php
+namespace Modules\Procurement\Services;
+final readonly class SupplierQualificationService
+{
+    public function __construct(private ProcurementAuditLedgerService $auditLedger) {}
+    public function setStatus(Supplier $supplier, SupplierQualificationStatus $status, ?string $reviewDate, ?string $notes): Supplier
+    {
+        return DB::transaction(function () use ($supplier, $status, $reviewDate, $notes): Supplier {
+            $locked = Supplier::query()->whereKey($supplier->id)->lockForUpdate()->firstOrFail();
+            $before = (string) $locked->qualification_status;
+            if ($status->canOrder() && $this->expiredMandatoryDocuments($locked)->isNotEmpty()) {
+                throw new ProcurementRuleViolation('A mandatory qualification document is expired: renew it before qualifying the supplier.', 'qualification_status');
+            }
+            $locked->update([
+                'qualification_status' => $status->value,
+                'qualified_at' => $status->canOrder() ? now()->toDateString() : $locked->qualified_at,
+                'qualification_review_date' => $reviewDate,
+            ]);
+            $this->auditLedger->record(action: 'SUPPLIER_QUALIFICATION_CHANGED', model: $locked, payloadBefore: ['qualification_status' => $before], payloadAfter: ['qualification_status' => $status->value, 'notes' => $notes]);
+            return $locked;
+        });
+    }
+    public function addDocument(Supplier $supplier, array $data, ?string $userId): SupplierDocument
+    {
+        return SupplierDocument::create([
+            'tenant_id' => $supplier->tenant_id,
+            'supplier_id' => $supplier->id,
+            'document_type' => $data['document_type'],
+            'reference' => $data['reference'] ?? null,
+            'issued_at' => $data['issued_at'] ?? null,
+            'expires_at' => $data['expires_at'] ?? null,
+            'is_mandatory' => (bool) ($data['is_mandatory'] ?? false),
+            'attachment_id' => $data['attachment_id'] ?? null,
+            'notes' => $data['notes'] ?? null,
+            'created_by' => $userId,
+        ]);
+    }
+    public function expiredMandatoryDocuments(Supplier $supplier, ?string $onDate = null): Collection
+    {
+        return SupplierDocument::query()
+            ->where('supplier_id', $supplier->id)
+            ->where('is_mandatory', true)
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<', $onDate ?? now()->toDateString())
+            ->get();
+    }
+    public function expiringDocuments(int $withinDays): Collection
+    {
+        return SupplierDocument::query()
+            ->with('supplier')
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<=', now()->addDays($withinDays)->toDateString())
+            ->orderBy('expires_at')
+            ->get();
+    }
+    public function expireQualifications(): int
+    {
+        $suppliers = Supplier::query()
+            ->whereIn('qualification_status', [SupplierQualificationStatus::Qualified->value, SupplierQualificationStatus::Conditional->value, SupplierQualificationStatus::Preferred->value])
+            ->whereHas('documents', static fn ($query) => $query->where('is_mandatory', true)->whereNotNull('expires_at')->where('expires_at', '<', now()->toDateString()))
+            ->get();
+        foreach ($suppliers as $supplier) {
+            $supplier->update(['qualification_status' => SupplierQualificationStatus::Expired->value]);
+            $this->auditLedger->record(action: 'SUPPLIER_QUALIFICATION_EXPIRED', model: $supplier, payloadBefore: null, payloadAfter: ['qualification_status' => 'expired']);
+        }
+        return $suppliers->count();
+    }
+}
+=== ProcurementSettingsService.php
+<?php
+namespace Modules\Procurement\Services;
+final class ProcurementSettingsService
+{
+    public function forTenant(string $tenantId): ProcurementSetting
+    {
+        $existing = ProcurementSetting::withoutGlobalScopes()->where('tenant_id', $tenantId)->first();
+        if ($existing !== null) {
+            return $existing;
+        }
+        return ProcurementSetting::withoutGlobalScopes()->firstOrCreate(['tenant_id' => $tenantId]);
+    }
+    public function update(string $tenantId, array $data): ProcurementSetting
+    {
+        return DB::transaction(function () use ($tenantId, $data): ProcurementSetting {
+            $settings = $this->forTenant($tenantId);
+            $locked = ProcurementSetting::withoutGlobalScopes()->whereKey($settings->id)->lockForUpdate()->firstOrFail();
+            $locked->fill($data)->save();
+            return $locked;
+        });
+    }
+    public function overReceiptTolerance(string $tenantId, ?Supplier $supplier): string
+    {
+        if ($supplier?->over_receipt_tolerance_percent !== null) {
+            return Decimal::of($supplier->over_receipt_tolerance_percent, 2);
+        }
+        return Decimal::of($this->forTenant($tenantId)->over_receipt_tolerance_percent, 2);
+    }
+    public function priceTolerance(string $tenantId, ?Supplier $supplier): array
+    {
+        $settings = $this->forTenant($tenantId);
+        return [
+            'percent' => Decimal::of($supplier->price_tolerance_percent ?? $settings->price_tolerance_percent, 2),
+            'amount' => Decimal::of($settings->price_tolerance_amount, 2),
+        ];
+    }
+}

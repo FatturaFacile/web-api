@@ -1,0 +1,65 @@
+    /// <summary>
+    /// Gets the Supplier set.
+    /// </summary>
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+
+    /// <summary>
+    /// Gets the SupplierCategory set.
+    /// </summary>
+    public DbSet<SupplierCategory> SupplierCategories => Set<SupplierCategory>();
+
+    /// <summary>
+    /// Gets the SupplierCatalog set.
+    /// </summary>
+    public DbSet<SupplierCatalog> SupplierCatalogs => Set<SupplierCatalog>();
+
+    /// <summary>
+    /// Gets the SupplierPriceList set.
+    /// </summary>
+    public DbSet<SupplierPriceList> SupplierPriceLists => Set<SupplierPriceList>();
+
+    /// <summary>
+    /// Gets the SupplierContract set.
+    /// </summary>
+    public DbSet<SupplierContract> SupplierContracts => Set<SupplierContract>();
+
+    /// <summary>
+    /// Gets the SupplierContractLine set.
+    /// </summary>
+    public DbSet<SupplierContractLine> SupplierContractLines => Set<SupplierContractLine>();
+
+    /// <summary>
+    /// Gets the SupplierDocument set.
+    /// </summary>
+    public DbSet<SupplierDocument> SupplierDocuments => Set<SupplierDocument>();
+
+    /// <summary>
+    /// Gets the SupplierEvaluation set.
+    /// </summary>
+    public DbSet<SupplierEvaluation> SupplierEvaluations => Set<SupplierEvaluation>();
+
+    /// <summary>
+    /// Gets the SupplierScorecard set.
+    /// </summary>
+    public DbSet<SupplierScorecard> SupplierScorecards => Set<SupplierScorecard>();
+
+    /// <summary>
+    /// Gets the ProcurementSetting set.
+    /// </summary>
+    public DbSet<ProcurementSetting> ProcurementSettings => Set<ProcurementSetting>();
+
+    /// <summary>
+    /// Gets the ApprovalMatrix set.
+    /// </summary>
+    public DbSet<ApprovalMatrix> ApprovalMatrixs => Set<ApprovalMatrix>();
+
+    /// <summary>
+    /// Gets the ApprovalMatrixRule set.
+    /// </summary>
+    public DbSet<ApprovalMatrixRule> ApprovalMatrixRules => Set<ApprovalMatrixRule>();
+
+    /// <summary>
+    /// Gets the ApprovalMatrixTier set.
+    /// </summary>
+    public DbSet<ApprovalMatrixTier> ApprovalMatrixTiers => Set<ApprovalMatrixTier>();
+

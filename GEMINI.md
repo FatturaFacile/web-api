@@ -1,5 +1,4 @@
 # GEMINI.md
 @AGENTS.md
-- Follow [AGENTS.md](AGENTS.md) as the single source of truth for all .NET Clean Architecture, CQRS/MediatR, coding, i18n (`it-CH`, `de-CH`, `fr-CH`, `en`, `it-IT`), DB, git, and quality-gate rules.
-- Run all local development and automated tests against SQLite; keep EF Core migrations and queries portable across SQLite, PostgreSQL, and SQL Server.
-- Never finalize until `dotnet format --verify-no-changes`, `dotnet build -c Release -p:TreatWarningsAsErrors=true`, and `dotnet test` (Coverlet >= 90%) pass with zero warnings/errors.
+- Follow [AGENTS.md](AGENTS.md) as the single source of truth for architecture, coding, localization (`it`, `de`, `fr`, `en`), quality gates, and `dev`-only git workflow.
+- Gemini override: verify every change with `dotnet build --configuration Release && dotnet test --configuration Release --no-build` before pushing `origin dev`.

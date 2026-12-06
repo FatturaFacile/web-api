@@ -1,0 +1,407 @@
+=== Actions/CreatePurchaseRequisitionAction.php
+<?php
+namespace Modules\Procurement\Actions;
+final class CreatePurchaseRequisitionAction
+{
+    public function __construct(
+        private readonly ProcurementServiceInterface $procurementService
+    ) {}
+    public function execute(CreatePurchaseRequisitionDTO $dto): PurchaseRequisition
+    {
+        return $this->procurementService->createRequisition($dto);
+    }
+}
+=== Actions/SubmitRequisitionForApprovalAction.php
+<?php
+namespace Modules\Procurement\Actions;
+final class SubmitRequisitionForApprovalAction
+{
+    public function __construct(
+        private readonly ProcurementServiceInterface $procurementService
+    ) {}
+    public function execute(PurchaseRequisition $requisition): PurchaseRequisition
+    {
+        return $this->procurementService->submitRequisitionForApproval($requisition);
+    }
+}
+=== DTOs/CreatePurchaseRequisitionDTO.php
+<?php
+namespace Modules\Procurement\DTOs;
+final readonly class CreatePurchaseRequisitionDTO
+{
+    public string $requestorUserId;
+    public function __construct(
+        public string $title,
+        ?string $requestorUserId = null,
+        public string $requiredByDate = '',
+        public array $lines = [],
+        public string $urgency = 'medium',
+        public ?string $requisitionNumber = null,
+        public ?string $projectId = null,
+        public ?string $costCenterId = null,
+        public ?string $departmentId = null,
+        public ?string $branchId = null,
+        public string $currency = 'EUR',
+        public ?string $notes = null,
+        public ?string $tenantId = null,
+        public ?string $companyId = null,
+        public ?string $userId = null
+    ) {
+        $this->requestorUserId = $requestorUserId ?? (string) $this->userId;
+    }
+}
+=== Http/Requests/StorePurchaseRequisitionRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class StorePurchaseRequisitionRequest extends FormRequest
+{
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:255'],
+            'required_by_date' => ['required', 'date', 'after_or_equal:today'],
+            'urgency' => ['required', 'string', 'in:low,medium,high,emergency'],
+            'project_id' => ['nullable', 'uuid', $this->tenantOwns('projects')],
+            'cost_center_id' => ['nullable', 'uuid', $this->tenantExists('cost_centers')],
+            'department_id' => ['nullable', 'uuid'],
+            'branch_id' => ['nullable', 'uuid'],
+            'currency' => ['nullable', 'string', 'size:3'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'lines' => ['required', 'array', 'min:1'],
+            'lines.*.description' => ['required', 'string'],
+            'lines.*.quantity_requested' => ['required', 'numeric', 'gt:0'],
+            'lines.*.uom' => ['required', 'string', 'max:20'],
+            'lines.*.estimated_unit_price' => ['required', 'numeric', 'gte:0'],
+            'lines.*.supplier_catalog_id' => ['nullable', 'uuid', $this->tenantOwns('supplier_catalogs')],
+            'lines.*.suggested_supplier_id' => ['nullable', 'uuid', $this->tenantOwns('suppliers')],
+        ];
+    }
+}
+=== Http/Requests/UpdatePurchaseRequisitionRequest.php
+<?php
+namespace Modules\Procurement\Http\Requests;
+final class UpdatePurchaseRequisitionRequest extends FormRequest
+{
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'title' => ['sometimes', 'string', 'max:255'],
+            'required_by_date' => ['sometimes', 'date'],
+            'urgency' => ['sometimes', 'string', 'in:low,medium,high,emergency'],
+            'project_id' => ['nullable', 'uuid', $this->tenantOwns('projects')],
+            'cost_center_id' => ['nullable', 'uuid', $this->tenantExists('cost_centers')],
+            'department_id' => ['nullable', 'uuid'],
+            'branch_id' => ['nullable', 'uuid'],
+            'currency' => ['sometimes', 'string', 'size:3'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'lines' => ['sometimes', 'array', 'min:1'],
+            'lines.*.id' => ['nullable', 'uuid'],
+            'lines.*.description' => ['required_with:lines', 'string'],
+            'lines.*.quantity_requested' => ['required_with:lines', 'numeric', 'gt:0'],
+            'lines.*.uom' => ['required_with:lines', 'string', 'max:20'],
+            'lines.*.estimated_unit_price' => ['required_with:lines', 'numeric', 'gte:0'],
+            'lines.*.supplier_catalog_id' => ['nullable', 'uuid', $this->tenantOwns('supplier_catalogs')],
+            'lines.*.suggested_supplier_id' => ['nullable', 'uuid', $this->tenantOwns('suppliers')],
+        ];
+    }
+}
+=== Policies/PurchaseRequisitionPolicy.php
+<?php
+namespace Modules\Procurement\Policies;
+final class PurchaseRequisitionPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return true;
+    }
+    public function view(User $user, PurchaseRequisition $requisition): bool
+    {
+        return (string) $user->tenant_id === (string) $requisition->tenant_id;
+    }
+    public function create(User $user): bool
+    {
+        return true;
+    }
+    public function update(User $user, PurchaseRequisition $requisition): bool
+    {
+        return (string) $user->tenant_id === (string) $requisition->tenant_id
+            && $requisition->status === 'draft'
+            && ! $requisition->isLockedByWorkflow();
+    }
+    public function delete(User $user, PurchaseRequisition $requisition): bool
+    {
+        return (string) $user->tenant_id === (string) $requisition->tenant_id
+            && $requisition->status === 'draft'
+            && ! $requisition->isLockedByWorkflow();
+    }
+    public function submitApproval(User $user, PurchaseRequisition $requisition): bool
+    {
+        return (string) $user->tenant_id === (string) $requisition->tenant_id
+            && $requisition->status === 'draft'
+            && ! $requisition->isLockedByWorkflow();
+    }
+    public function approve(User $user, PurchaseRequisition $requisition): bool
+    {
+        return (string) $user->tenant_id === (string) $requisition->tenant_id
+            && $requisition->status === 'pending_approval'
+            && (string) $requisition->created_by !== (string) $user->id; // Segregation of duties
+    }
+    public function reject(User $user, PurchaseRequisition $requisition): bool
+    {
+        return (string) $user->tenant_id === (string) $requisition->tenant_id
+            && $requisition->status === 'pending_approval';
+    }
+    public function cancel(User $user, PurchaseRequisition $requisition): bool
+    {
+        return (string) $user->tenant_id === (string) $requisition->tenant_id
+            && ! in_array($requisition->status, ['converted_to_po', 'cancelled'], true);
+    }
+}
+=== CONTROLLER
+    public function store(StorePurchaseRequisitionRequest $request, CreatePurchaseRequisitionAction $action): JsonResponse
+    {
+        $this->authorize('create', PurchaseRequisition::class);
+
+        $dto = new CreatePurchaseRequisitionDTO(
+            title: $request->string('title')->value(),
+            requestorUserId: (string) auth()->id(),
+            requiredByDate: $request->string('required_by_date')->value(),
+            lines: (array) $request->validated('lines'),
+            urgency: $request->string('urgency', 'medium')->value(),
+            projectId: $request->input('project_id'),
+            costCenterId: $request->input('cost_center_id'),
+            departmentId: $request->input('department_id'),
+            branchId: $request->input('branch_id'),
+            currency: $request->string('currency', 'EUR')->value(),
+            notes: $request->input('notes')
+        );
+
+        $requisition = $action->execute($dto);
+
+        return response()->json(new PurchaseRequisitionResource($requisition), 201);
+    public function show(string $id): JsonResponse
+    {
+        $requisition = PurchaseRequisition::with(['requestor', 'lines'])->findOrFail($id);
+        $this->authorize('view', $requisition);
+
+        return response()->json(new PurchaseRequisitionResource($requisition));
+    }
+
+        path: '/api/v1/procurement/requisitions/{id}',
+        summary: 'Update purchase requisition',
+        description: 'Updates a draft requisition and its line items.',
+        tags: ['Procurement Requisitions'],
+        parameters: [
+        responses: [
+    #[EnterpriseEndpoint(summary: 'Update purchase requisition', tags: ['Procurement'])]
+    public function update(UpdatePurchaseRequisitionRequest $request, string $id): JsonResponse
+    {
+        $requisition = PurchaseRequisition::findOrFail($id);
+        $this->authorize('update', $requisition);
+
+        $updated = app(ProcurementService::class)->updateRequisition($requisition, $request->validated());
+
+        return response()->json(new PurchaseRequisitionResource($updated->load(['requestor', 'lines'])));
+    }
+
+        path: '/api/v1/procurement/requisitions/{id}',
+        summary: 'Delete draft purchase requisition',
+        description: 'Soft-deletes a purchase requisition if still in draft state.',
+        tags: ['Procurement Requisitions'],
+        parameters: [
+        responses: [
+    #[EnterpriseEndpoint(summary: 'Delete draft purchase requisition', tags: ['Procurement'])]
+    public function destroy(string $id): JsonResponse
+    {
+        $requisition = PurchaseRequisition::findOrFail($id);
+        $this->authorize('delete', $requisition);
+
+        $requisition->delete();
+
+        return response()->json(['message' => 'Purchase requisition deleted successfully']);
+    }
+
+        path: '/api/v1/procurement/requisitions/{id}/submit-approval',
+        summary: 'Submit requisition for approval via Workflow Engine V2',
+        description: 'Transitions requisition from draft to pending_approval and triggers Workflow Engine V2.',
+        tags: ['Procurement Requisitions'],
+        parameters: [
+        responses: [
+    #[EnterpriseEndpoint(summary: 'Submit requisition for approval via Workflow Engine V2', tags: ['Procurement'])]
+    public function submitApproval(string $id, SubmitRequisitionForApprovalAction $action): JsonResponse
+    {
+        $requisition = PurchaseRequisition::findOrFail($id);
+        $this->authorize('submitApproval', $requisition);
+
+        $submitted = $action->execute($requisition);
+
+        return response()->json(new PurchaseRequisitionResource($submitted));
+    }
+
+        path: '/api/v1/procurement/requisitions/{id}/approve',
+    #[EnterpriseEndpoint(summary: 'Approve purchase requisition', tags: ['Procurement'])]
+    public function approve(WorkflowActionRequest $request, string $id): JsonResponse
+    {
+        $requisition = PurchaseRequisition::findOrFail($id);
+        $this->authorize('approve', $requisition);
+
+        $decided = app(ProcurementApprovalService::class)->decideManually($requisition, $this->user($request), true);
+
+        return response()->json(new PurchaseRequisitionResource($decided->load(['requestor', 'lines'])));
+    }
+
+        path: '/api/v1/procurement/requisitions/{id}/reject',
+        summary: 'Reject purchase requisition',
+        description: 'Rejects a requisition submitted for approval, unlocking the requisition and recording the reason.',
+        tags: ['Procurement Requisitions'],
+        parameters: [
+        responses: [
+    #[EnterpriseEndpoint(summary: 'Reject purchase requisition', tags: ['Procurement'])]
+    public function reject(WorkflowActionRequest $request, string $id): JsonResponse
+    {
+        $requisition = PurchaseRequisition::findOrFail($id);
+        $this->authorize('reject', $requisition);
+
+        $decided = app(ProcurementApprovalService::class)->decideManually($requisition, $this->user($request), false);
+
+        return response()->json(new PurchaseRequisitionResource($decided->load(['requestor', 'lines'])));
+    }
+
+        path: '/api/v1/procurement/requisitions/{id}/cancel',
+        summary: 'Cancel purchase requisition',
+        description: 'Cancels an active or pending requisition.',
+        tags: ['Procurement Requisitions'],
+        parameters: [
+        responses: [
+    #[EnterpriseEndpoint(summary: 'Cancel purchase requisition', tags: ['Procurement'])]
+    public function cancel(string $id): JsonResponse
+    {
+        $requisition = PurchaseRequisition::findOrFail($id);
+        $this->authorize('cancel', $requisition);
+
+        return response()->json(new PurchaseRequisitionResource(app(ProcurementService::class)->cancelRequisition($requisition)->load(['requestor', 'lines'])));
+    }
+
+    private function user(Request $request): User
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User, 401);
+
+        return $user;
+    }
+}
+BlanketAgreementBalanceService.php
+DocumentFlowService.php
+DropshipmentService.php
+DropshipVatSchemeResolver.php
+FrameworkAgreementService.php
+GrIrAccountingService.php
+GrIrAccountMappingResolver.php
+GrIrAccrualCalculator.php
+GrIrOpenItemReader.php
+GrIrPeriodClosingService.php
+InventoryOptimizationPurchaseDraftAdapter.php
+InventoryReceivingBridgeService.php
+InvoiceMatchingEngine.php
+InvoiceMatchingQueryService.php
+InvoiceMatchingService.php
+InvoiceMatchResolutionService.php
+InvoiceMatchToleranceResolver.php
+InvoiceMatchToleranceRuleService.php
+LandedCostService.php
+NullInvoiceHoldGateway.php
+NullSpendControl.php
+NullSupplierComplianceGate.php
+NullSupplierEligibilityGuard.php
+NullSupplierPaymentEligibility.php
+OverdueOrderReminderService.php
+PassiveInvoiceApprovalService.php
+ProcurementAnalyticsService.php
+ProcurementApprovalService.php
+ProcurementAuditLedgerService.php
+ProcurementLedgerService.php
+ProcurementNumberingService.php
+ProcurementService.php
+ProcurementSettingsService.php
+PurchaseBudgetCommitmentService.php
+PurchaseOrderDispatchService.php
+PurchaseOrderLifecycleService.php
+PurchaseOrderReferenceExtractor.php
+PurchaseOrderResolver.php
+PurchasePriceCheckService.php
+PurchasePricingService.php
+PurchaseSuggestionService.php
+QualityInspectionService.php
+RfqService.php
+SkuDemandForecastReader.php
+SrmDashboardService.php
+SupplierConfirmationService.php
+SupplierEvaluationService.php
+SupplierNcrPenaltyService.php
+SupplierPerformanceService.php
+SupplierPriceService.php
+SupplierQualificationService.php
+SupplierRatingService.php
+ThreeWayMatchingService.php
+ApprovePurchaseOrderConfirmationRequest.php
+ApproveThreeWayMatchVarianceRequest.php
+AwardRfqRequest.php
+ConvertPurchaseSuggestionsRequest.php
+CreateDropshipmentRequest.php
+DispatchPurchaseOrderRequest.php
+ExecuteThreeWayMatchRequest.php
+GrIrClosingPeriodRequest.php
+InspectGoodsReceiptRequest.php
+InvoiceMatchRunIndexRequest.php
+InvoiceMatchToleranceRuleRequest.php
+IssueDropshipmentDdtRequest.php
+OverrideDropshipmentVatSchemeRequest.php
+OverrideInvoiceMatchRequest.php
+PartialInvoiceResolutionRequest.php
+ProcessGoodsReceiptRequest.php
+ProcessPurchaseReturnRequest.php
+ProcurementDecisionRequest.php
+ProcurementPeriodRequest.php
+PurchasePricingPreviewRequest.php
+RecordDropshipmentDeliveryRequest.php
+RejectPurchaseOrderConfirmationRequest.php
+RematchInvoiceRequest.php
+RequestCreditNoteRequest.php
+ReverseGrIrClosingRequest.php
+RunInvoiceMatchBatchRequest.php
+RunInvoiceMatchRequest.php
+SrmScorecardsRequest.php
+StoreCallOffRequest.php
+StoreContractLineRequest.php
+StoreInvoiceApprovalMatrixRequest.php
+StoreLandedCostRequest.php
+StoreProcurementApprovalMatrixRequest.php
+StorePurchaseOrderConfirmationRequest.php
+StorePurchaseOrderRequest.php
+StorePurchaseRequisitionRequest.php
+StoreRfqRequest.php
+StoreSupplierCatalogRequest.php
+StoreSupplierContractRequest.php
+StoreSupplierDocumentRequest.php
+StoreSupplierEvaluationRequest.php
+StoreSupplierPriceRequest.php
+StoreSupplierQuoteRequest.php
+StoreSupplierRequest.php
+SubmitInvoiceApprovalRequest.php
+UpdateProcurementSettingsRequest.php
+UpdatePurchaseOrderRequest.php
+UpdatePurchaseRequisitionRequest.php
+UpdateSupplierContractRequest.php
+UpdateSupplierQualificationRequest.php
+UpdateSupplierRequest.php
+WorkflowActionRequest.php

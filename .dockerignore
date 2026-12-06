@@ -1,49 +1,19 @@
-# Git & CI/CD
-.git
-.github
-.gitignore
-
-# IDE, Editor & Linter tooling
-.vs
-.idea
-.vscode
-.editorconfig
-qodana.yaml
-
-# Local Environment, Secrets & Overrides
-.env
-.env.*
-appsettings.Local.json
-appsettings.*.local.json
-
-# .NET Build, Test & Coverage Artifacts
-**/bin/
-**/obj/
-artifacts/
-publish/
-TestResults/
-coverage/
-*.trx
-*.coverage
-*.user
-
-# Documentation & Scripts
-docs/
-scripts/
-*.md
-
-# Test Projects
-tests/
-
-# Docker files
-Dockerfile*
-.dockerignore
-compose.yaml
-compose*.yml
-docker-compose*.yml
-
-# Local Databases & Logs
-*.sqlite*
-*.db*
-logs/
-*.log
+**/.git
+**/.gitignore
+**/.vs
+**/.vscode
+**/.idea
+**/bin
+**/obj
+**/publish
+**/data
+**/TestResults
+**/coverage
+**/*.user
+**/*.suo
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/Dockerfile*
+**/docker-compose*
+**/README.md

@@ -1,0 +1,393 @@
+### `supplier_catalogs`
+
+- **Model**: `Modules\Procurement\Models\SupplierCatalog` (extends `BaseEnterpriseModel`, file `modules/13_Procurement/src/Models/SupplierCatalog.php`)
+- **Traits**: nessuno
+
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `company_id` | `varchar` | YES | - | - | - |
+| `supplier_id` | `varchar` | NO | - | - | - |
+| `supplier_part_number` | `varchar` | NO | - | - | - |
+| `internal_sku` | `varchar` | YES | - | - | - |
+| `name` | `varchar` | NO | - | - | - |
+| `description` | `text` | YES | - | - | - |
+| `uom` | `varchar default('PCE')` | NO | - | - | - |
+| `lead_time_days` | `integer default('7')` | NO | - | - | `'integer'` |
+| `minimum_order_quantity` | `numeric default('1')` | NO | - | - | `'decimal:4'` |
+| `is_active` | `tinyint(1) default('1')` | NO | - | - | `'boolean'` |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+| `item_category` | `varchar` | YES | - | - | - |
+
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `supplier_id` -> `suppliers.id` (on delete cascade on update no action)
+- **Relazioni Eloquent**:
+  - `Modules\Procurement\Models\SupplierCatalog::supplier()` -> `belongsTo` (`Supplier::class`, fk: `'supplier_id'`)
+  - `Modules\Procurement\Models\SupplierCatalog::priceLists()` -> `hasMany` (`SupplierPriceList::class`, fk: `'supplier_catalog_id'`)
+
+### `supplier_categories`
+
+- **Model**: `Modules\Procurement\Models\SupplierCategory` (extends `BaseEnterpriseModel`, file `modules/13_Procurement/src/Models/SupplierCategory.php`)
+- **Traits**: nessuno
+
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `company_id` | `varchar` | YES | - | - | - |
+| `code` | `varchar` | NO | - | - | - |
+| `name` | `varchar` | NO | - | - | - |
+| `description` | `text` | YES | - | - | - |
+| `is_active` | `tinyint(1) default('1')` | NO | - | - | `'boolean'` |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+
+- **Primary Key**: `"id"`
+- **Relazioni Eloquent**:
+  - `Modules\Procurement\Models\SupplierCategory::suppliers()` -> `hasMany` (`Supplier::class`, fk: `'supplier_category_id'`)
+
+### `supplier_certification_alerts`
+
+- **Model**: `Modules\SupplierMaster\Models\CertificationAlert` (extends `BaseEnterpriseModel`, file `modules/115_SupplierMaster/src/Models/CertificationAlert.php`)
+- **Traits**: nessuno
+
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | NO | - | - | - |
+| `supplier_document_id` | `varchar` | NO | - | - | - |
+| `threshold_days` | `integer` | NO | - | - | `'integer'` |
+| `expires_at` | `date` | NO | - | - | `'date'` |
+| `sent_at` | `datetime` | NO | - | - | `'datetime'` |
+| `recipients_count` | `integer '` | NO | `'0'` | - | `'integer'` |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `supplier_document_id` -> `supplier_documents.id` (on delete cascade)
+
+### `supplier_contacts`
+
+- **Model**: `Modules\Procurement\Models\SupplierContact` (extends `BaseEnterpriseModel`, file `modules/13_Procurement/src/Models/SupplierContact.php`)
+- **Traits**: nessuno
+
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `supplier_id` | `varchar` | NO | - | - | - |
+| `name` | `varchar` | NO | - | - | - |
+| `email` | `varchar` | YES | - | - | - |
+| `phone` | `varchar` | YES | - | - | - |
+| `role` | `varchar` | YES | - | - | - |
+| `is_primary` | `tinyint(1) default('0')` | NO | - | - | `'boolean'` |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `supplier_id` -> `suppliers.id` (on delete cascade on update no action)
+- **Indici e Vincoli di Unicità**:
+  - `supplier_contacts_email_index` ON ("email")
+- **Relazioni Eloquent**:
+  - `Modules\Procurement\Models\SupplierContact::supplier()` -> `belongsTo` (`Supplier::class`, fk: `'supplier_id'`)
+
+### `supplier_contract_lines`
+
+- **Model**: `Modules\Procurement\Models\SupplierContractLine` (extends `BaseEnterpriseModel`, file `modules/13_Procurement/src/Models/SupplierContractLine.php`)
+- **Traits**: nessuno
+
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `supplier_contract_id` | `varchar` | NO | - | - | - |
+| `supplier_catalog_id` | `varchar` | YES | - | - | - |
+| `description` | `varchar` | NO | - | - | - |
+| `uom` | `varchar default('PCE')` | NO | - | - | - |
+| `unit_price` | `numeric` | NO | - | - | `'decimal:4'` |
+| `tax_rate` | `numeric default('22')` | NO | - | - | `'decimal:2'` |
+| `committed_quantity` | `numeric` | YES | - | - | `'decimal:4'` |
+| `released_quantity` | `numeric default('0')` | NO | - | - | `'decimal:4'` |
+| `price_valid_from` | `date` | NO | - | - | `'date'` |
+| `price_valid_to` | `date` | YES | - | - | `'date'` |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `supplier_catalog_id` -> `supplier_catalogs.id` (on delete set null on update no action)
+  - `supplier_contract_id` -> `supplier_contracts.id` (on delete cascade on update no action)
+- **Relazioni Eloquent**:
+  - `Modules\Procurement\Models\SupplierContractLine::contract()` -> `belongsTo` (`SupplierContract::class`, fk: `'supplier_contract_id'`)
+  - `Modules\Procurement\Models\SupplierContractLine::catalog()` -> `belongsTo` (`SupplierCatalog::class`, fk: `'supplier_catalog_id'`)
+
+### `supplier_contracts`
+
+- **Model**: `Modules\Procurement\Models\SupplierContract` (extends `BaseEnterpriseModel`, file `modules/13_Procurement/src/Models/SupplierContract.php`)
+- **Traits**: nessuno
+
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `company_id` | `varchar` | YES | - | - | - |
+| `supplier_id` | `varchar` | NO | - | - | - |
+| `contract_number` | `varchar` | NO | - | - | - |
+| `title` | `varchar` | NO | - | - | - |
+| `contract_type` | `varchar default('framework')` | NO | - | - | - |
+| `total_committed_amount` | `numeric default('0')` | NO | - | - | `'decimal:2'` |
+| `consumed_amount` | `numeric default('0')` | NO | - | - | `'decimal:2'` |
+| `starts_at` | `date` | NO | - | - | `'date'` |
+| `ends_at` | `date` | NO | - | - | `'date'` |
+| `payment_terms_code` | `varchar` | YES | - | - | - |
+| `incoterms` | `varchar` | YES | - | - | - |
+| `status` | `varchar default('draft')` | NO | - | - | - |
+| `is_locked` | `tinyint(1) default('0')` | NO | - | - | `'boolean'` |
+| `created_by` | `varchar` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `auto_renew` | `tinyint(1) default('0')` | NO | - | - | - |
+| `notice_period_days` | `integer` | YES | - | - | - |
+| `renewal_term_months` | `integer` | YES | - | - | - |
+| `alert_days_before` | `integer default('30')` | NO | - | - | - |
+| `notice_deadline` | `date` | YES | - | - | - |
+| `notice_given_at` | `datetime` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+| `minimum_spend_amount` | `numeric` | YES | - | - | - |
+| `alert_threshold_percent` | `numeric '` | NO | `'80'` | - | - |
+| `currency` | `varchar '` | NO | `'EUR'` | - | - |
+
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `supplier_id` -> `suppliers.id` (on delete restrict on update no action)
+- **Relazioni Eloquent**:
+  - `Modules\Procurement\Models\SupplierContract::supplier()` -> `belongsTo` (`Supplier::class`, fk: `'supplier_id'`)
+  - `Modules\Procurement\Models\SupplierContract::creator()` -> `belongsTo` (`User::class`, fk: `'created_by'`)
+  - `Modules\Procurement\Models\SupplierContract::lines()` -> `hasMany` (`SupplierContractLine::class`, fk: `'supplier_contract_id'`)
+  - `Modules\Procurement\Models\SupplierContract::purchaseOrders()` -> `hasMany` (`PurchaseOrder::class`, fk: `'supplier_contract_id'`)
+
+### `supplier_cost_rules`
+
+- **Model**: `App\Models\SupplierCostRule` (extends `Model`, file `app/Models/SupplierCostRule.php`)
+- **Traits**: BelongsToTenant, HasFactory, HasUuids
+
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `supplier_id` | `varchar` | NO | - | - | - |
+| `keyword` | `varchar` | YES | - | - | - |
+| `cost_account_id` | `varchar` | NO | - | - | - |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `supplier_id` -> `contacts.id` (on delete cascade on update no action)
+  - `tenant_id` -> `tenants.id` (on delete cascade on update no action)
+
+### `supplier_discount_matrices`
+
+- **Model**: `Modules\SupplierCatalog\Models\DiscountMatrix` (extends `BaseEnterpriseModel`, file `modules/98_SupplierCatalog/src/Models/DiscountMatrix.php`)
+- **Traits**: nessuno
+
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `supplier_id` | `varchar` | NO | - | - | - |
+| `rule_type` | `varchar` | NO | - | - | `DiscountRuleType::class` |
+| `code` | `varchar` | NO | - | - | - |
+| `description` | `varchar` | YES | - | - | - |
+| `discount_1` | `numeric '` | NO | `'0'` | - | `'float'` |
+| `discount_2` | `numeric '` | NO | `'0'` | - | `'float'` |
+| `discount_3` | `numeric '` | NO | `'0'` | - | `'float'` |
+| `net_override_price` | `numeric` | YES | - | - | `'float'` |
+| `multiplier_override` | `integer` | YES | - | - | `'integer'` |
+| `valid_from` | `date` | YES | - | - | `'date'` |
+| `valid_until` | `date` | YES | - | - | `'date'` |
+| `source` | `varchar '` | NO | `'manual'` | - | - |
+| `import_id` | `varchar` | YES | - | - | - |
+| `is_active` | `tinyint(1) '` | NO | `'1'` | - | `'boolean'` |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `tenant_id` -> `tenants.id` (on delete cascade)
+  - `supplier_id` -> `suppliers.id` (on delete cascade)
+
+### `supplier_documents`
+
+- **Model**: `Modules\Procurement\Models\SupplierDocument` (extends `BaseEnterpriseModel`, file `modules/13_Procurement/src/Models/SupplierDocument.php`)
+- **Traits**: nessuno
+
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `supplier_id` | `varchar` | NO | - | - | - |
+| `document_type` | `varchar` | NO | - | - | - |
+| `reference` | `varchar` | YES | - | - | - |
+| `issued_at` | `date` | YES | - | - | `'date'` |
+| `expires_at` | `date` | YES | - | - | `'date'` |
+| `is_mandatory` | `tinyint(1) default('0')` | NO | - | - | `'boolean'` |
+| `attachment_id` | `varchar` | YES | - | - | - |
+| `notes` | `text` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+| `country_code` | `varchar` | YES | - | - | - |
+| `certificate_number` | `varchar` | YES | - | - | - |
+| `issuing_authority` | `varchar` | YES | - | - | - |
+| `is_blocking` | `tinyint(1) '` | NO | `'0'` | - | - |
+| `verification_status` | `varchar '` | NO | `'pending'` | - | - |
+| `verified_by` | `varchar` | YES | - | - | - |
+| `verified_at` | `datetime` | YES | - | - | - |
+
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `supplier_id` -> `suppliers.id` (on delete cascade on update no action)
+- **Relazioni Eloquent**:
+  - `Modules\Procurement\Models\SupplierDocument::supplier()` -> `belongsTo` (`Supplier::class`, fk: `'supplier_id'`)
+
+### `supplier_esg_questionnaires`
+
+- **Model**: `Modules\SupplierMaster\Models\EsgQuestionnaire` (extends `BaseEnterpriseModel`, file `modules/115_SupplierMaster/src/Models/EsgQuestionnaire.php`)
+- **Traits**: AllowsGlobalRecords
+
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `code` | `varchar` | NO | - | - | - |
+| `version` | `integer '` | NO | `'1'` | - | `'integer'` |
+| `title_key` | `varchar` | NO | - | - | - |
+| `is_active` | `tinyint(1) '` | NO | `'1'` | - | `'boolean'` |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+
+- **Primary Key**: `"id"`
+- **Relazioni Eloquent**:
+  - `Modules\SupplierMaster\Models\EsgQuestionnaire::questions()` -> `hasMany` (`EsgQuestion::class`, fk: `'questionnaire_id'`)
+
+### `supplier_esg_questions`
+
+- **Model**: `Modules\SupplierMaster\Models\EsgQuestion` (extends `BaseEnterpriseModel`, file `modules/115_SupplierMaster/src/Models/EsgQuestion.php`)
+- **Traits**: AllowsGlobalRecords
+
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `questionnaire_id` | `varchar` | NO | - | - | - |
+| `code` | `varchar` | NO | - | - | - |
+| `pillar` | `varchar` | NO | - | - | `EsgPillar::class` |
+| `question_type` | `varchar` | NO | - | - | `QuestionType::class` |
+| `weight` | `numeric '` | NO | `'1'` | - | `'decimal:2'` |
+| `is_required` | `tinyint(1) '` | NO | `'1'` | - | `'boolean'` |
+| `requires_evidence` | `tinyint(1) '` | NO | `'0'` | - | `'boolean'` |
+| `options` | `text` | YES | - | - | `'array'` |
+| `numeric_rules` | `text` | YES | - | - | `'array'` |
+| `sort_order` | `integer '` | NO | `'0'` | - | `'integer'` |
+| `label_key` | `varchar` | NO | - | - | - |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `questionnaire_id` -> `supplier_esg_questionnaires.id` (on delete cascade)
+
+### `supplier_etim_category_mappings`
+
+- **Model**: `Modules\SupplierCatalog\Models\EtimCategoryMapping` (extends `BaseEnterpriseModel`, file `modules/98_SupplierCatalog/src/Models/EtimCategoryMapping.php`)
+- **Traits**: nessuno
+
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `etim_class_code` | `varchar` | NO | - | - | - |
+| `etim_version` | `varchar` | YES | - | - | - |
+| `product_category_id` | `varchar` | NO | - | - | - |
+| `is_active` | `tinyint(1) '` | NO | `'1'` | - | `'boolean'` |
+| `created_by` | `varchar` | YES | - | - | - |
+### `procurement_settings`
+
+- **Model**: `Modules\Procurement\Models\ProcurementSetting` (extends `BaseEnterpriseModel`, file `modules/13_Procurement/src/Models/ProcurementSetting.php`)
+- **Traits**: nessuno
+
+| Colonna | Tipo | Nullable | Default | PK | Cast Eloquent |
+|---|---|---|---|---|---|
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `over_receipt_tolerance_percent` | `numeric default('0')` | NO | - | - | `'decimal:2'` |
+| `under_receipt_tolerance_percent` | `numeric default('0')` | NO | - | - | `'decimal:2'` |
+| `price_tolerance_percent` | `numeric default('0')` | NO | - | - | `'decimal:2'` |
+| `price_tolerance_amount` | `numeric default('0')` | NO | - | - | `'decimal:2'` |
+| `block_invoice_on_mismatch` | `tinyint(1) default('1')` | NO | - | - | `'boolean'` |
+| `landed_cost_clearing_account_code` | `varchar default('2015')` | NO | - | - | - |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `deleted_at` | `datetime` | YES | - | - | - |
+| `created_by` | `varchar` | YES | - | - | - |
+| `updated_by` | `varchar` | YES | - | - | - |
+| `deleted_by` | `varchar` | YES | - | - | - |
+| `budget_enforcement_policy` | `varchar` | YES | - | - | - |
+| `auto_generate_purchase_suggestions` | `tinyint(1) '` | NO | `'0'` | - | `'boolean'` |
+| `auto_convert_suggestions_to_draft_po` | `tinyint(1) '` | NO | `'0'` | - | `'boolean'` |
+| `use_forecast_demand` | `tinyint(1) '` | NO | `'1'` | - | `'boolean'` |
+| `forecast_extra_cover_days` | `integer '` | NO | `'0'` | - | `'integer'` |
+| `ncr_penalty_minor` | `integer '` | NO | `'2'` | - | `'integer'` |
+| `ncr_penalty_major` | `integer '` | NO | `'5'` | - | `'integer'` |
+| `ncr_penalty_critical` | `integer '` | NO | `'15'` | - | `'integer'` |
+
+- **Primary Key**: `"id"`
+
+### `procurement_supplier_quote_lines`

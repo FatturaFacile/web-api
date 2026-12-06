@@ -1,0 +1,242 @@
+
+                $table->unique(['tenant_id', 'contract_number'], 'uq_supp_contract_num');
+            });
+        }
+
+        // 7. Purchase Requisitions
+        if (! Schema::hasTable('purchase_requisitions')) {
+            Schema::create('purchase_requisitions', function (Blueprint $table): void {
+                $table->uuid('id')->primary();
+                $table->uuid('tenant_id')->index();
+                $table->uuid('company_id')->nullable()->index();
+                $table->uuid('branch_id')->nullable()->index();
+                $table->uuid('department_id')->nullable()->index();
+                $table->uuid('cost_center_id')->nullable()->index();
+                $table->uuid('project_id')->nullable()->index();
+                $table->string('requisition_number', 100);
+                $table->string('title', 255);
+                $table->foreignUuid('requestor_user_id')->constrained('users')->restrictOnDelete();
+                $table->string('urgency', 50)->default('medium'); // low, medium, high, emergency
+                $table->date('required_by_date');
+                $table->string('status', 50)->default('draft')->index(); // draft, pending_approval, approved, rejected, converted_to_po, cancelled
+                $table->decimal('total_estimated_amount', 15, 2)->default(0.00);
+                $table->string('currency', 3)->default('EUR');
+                $table->text('notes')->nullable();
+                $table->boolean('is_locked')->default(false);
+                $table->uuid('created_by')->nullable();
+                $table->uuid('updated_by')->nullable();
+                $table->timestampsTz();
+                $table->softDeletesTz();
+
+                $table->unique(['tenant_id', 'requisition_number'], 'uq_pr_number');
+                $table->index(['tenant_id', 'status', 'requestor_user_id'], 'idx_pr_tenant_status');
+            });
+        }
+
+        // 8. Purchase Requisition Lines
+        if (! Schema::hasTable('purchase_requisition_lines')) {
+            Schema::create('purchase_requisition_lines', function (Blueprint $table): void {
+                $table->uuid('id')->primary();
+                $table->uuid('tenant_id')->index();
+                $table->foreignUuid('purchase_requisition_id')->constrained('purchase_requisitions')->cascadeOnDelete();
+                $table->integer('line_number')->default(1);
+                $table->foreignUuid('supplier_catalog_id')->nullable()->constrained('supplier_catalogs')->nullOnDelete();
+                $table->string('description');
+                $table->decimal('quantity_requested', 12, 4);
+                $table->string('uom', 20)->default('PCE');
+                $table->decimal('estimated_unit_price', 15, 4)->default(0.0000);
+                $table->decimal('estimated_total_price', 15, 2)->default(0.00);
+                $table->foreignUuid('suggested_supplier_id')->nullable()->constrained('suppliers')->nullOnDelete();
+                $table->timestampsTz();
+                $table->softDeletesTz();
+            });
+        }
+
+        // 9. Evolve Purchase Orders with Enterprise Columns
+        if (Schema::hasTable('purchase_orders')) {
+            Schema::table('purchase_orders', function (Blueprint $table): void {
+                if (! Schema::hasColumn('purchase_orders', 'company_id')) {
+                    $table->uuid('company_id')->nullable()->index();
+                }
+                if (! Schema::hasColumn('purchase_orders', 'branch_id')) {
+                    $table->uuid('branch_id')->nullable()->index();
+                }
+                if (! Schema::hasColumn('purchase_orders', 'department_id')) {
+                    $table->uuid('department_id')->nullable()->index();
+                }
+                if (! Schema::hasColumn('purchase_orders', 'cost_center_id')) {
+                    $table->uuid('cost_center_id')->nullable()->index();
+                }
+                if (! Schema::hasColumn('purchase_orders', 'project_id')) {
+                    $table->uuid('project_id')->nullable()->index();
+                }
+                if (! Schema::hasColumn('purchase_orders', 'supplier_contract_id')) {
+                    $table->foreignUuid('supplier_contract_id')->nullable()->constrained('supplier_contracts')->nullOnDelete();
+                }
+                if (! Schema::hasColumn('purchase_orders', 'purchase_requisition_id')) {
+=====
+            $table->timestampTz('submitted_at')->nullable();
+            $table->timestampTz('approved_at')->nullable();
+            $table->uuid('approved_by')->nullable();
+            $table->timestampTz('sent_at')->nullable();
+            $table->timestampTz('closed_at')->nullable();
+            $table->uuid('workflow_instance_id')->nullable()->index();
+            $table->uuid('rfq_id')->nullable()->index();
+        });
+
+        Schema::table('purchase_order_lines', function (Blueprint $table): void {
+            $table->uuid('supplier_contract_line_id')->nullable()->index();
+            $table->decimal('quantity_returned', 12, 4)->default(0);
+            $table->decimal('unit_weight', 12, 4)->nullable();
+            $table->decimal('list_unit_price', 15, 4)->nullable();
+            $table->date('expected_delivery_date')->nullable();
+        });
+
+        Schema::table('purchase_requisitions', function (Blueprint $table): void {
+            $table->timestampTz('submitted_at')->nullable();
+            $table->timestampTz('approved_at')->nullable();
+            $table->uuid('workflow_instance_id')->nullable()->index();
+        });
+
+        Schema::table('purchase_receipts', function (Blueprint $table): void {
+            $table->boolean('inspection_required')->default(false);
+            $table->timestampTz('inspected_at')->nullable();
+            $table->uuid('inspected_by')->nullable();
+            $table->decimal('landed_cost_amount', 15, 2)->default(0);
+        });
+
+        Schema::table('purchase_receipt_lines', function (Blueprint $table): void {
+            $table->decimal('unit_cost', 15, 4)->nullable();
+            $table->string('inspection_status', 30)->default('not_required');
+            $table->decimal('quantity_released', 12, 4)->default(0);
+            $table->decimal('quantity_returned', 12, 4)->default(0);
+            $table->jsonb('serial_numbers')->nullable();
+            $table->uuid('warehouse_bin_id')->nullable();
+            $table->decimal('landed_cost_amount', 15, 2)->default(0);
+            $table->text('inspection_notes')->nullable();
+        });
+
+====
+            $table->softDeletesTz();
+        });
+
+        Schema::create('procurement_rfqs', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id')->index();
+            $table->uuid('company_id')->nullable()->index();
+            $table->string('rfq_number', 100);
+            $table->string('title', 255);
+            $table->foreignUuid('purchase_requisition_id')->nullable()->constrained('purchase_requisitions')->nullOnDelete();
+            $table->string('status', 30)->default('draft')->index();
+            $table->date('issue_date')->nullable();
+            $table->date('response_deadline');
+            $table->string('currency', 3)->default('EUR');
+            $table->uuid('cost_center_id')->nullable();
+            $table->uuid('awarded_supplier_id')->nullable();
+            $table->uuid('awarded_quote_id')->nullable();
+            $table->uuid('purchase_order_id')->nullable();
+            $table->text('notes')->nullable();
+            $table->uuid('created_by')->nullable();
+            $table->timestampsTz();
+            $table->softDeletesTz();
+
+            $table->unique(['tenant_id', 'rfq_number'], 'uq_rfq_number');
+        });
+
+        Schema::create('procurement_rfq_lines', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id')->index();
+            $table->foreignUuid('rfq_id')->constrained('procurement_rfqs')->cascadeOnDelete();
+            $table->integer('line_number');
+            $table->foreignUuid('purchase_requisition_line_id')->nullable()->constrained('purchase_requisition_lines')->nullOnDelete();
+            $table->string('internal_sku', 100)->nullable();
+            $table->string('description');
+            $table->decimal('quantity', 12, 4);
+            $table->string('uom', 20)->default('PCE');
+            $table->date('required_by_date')->nullable();
+            $table->timestampsTz();
+            $table->softDeletesTz();
+        });
+
+        Schema::create('procurement_rfq_suppliers', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id')->index();
+            $table->foreignUuid('rfq_id')->constrained('procurement_rfqs')->cascadeOnDelete();
+            $table->foreignUuid('supplier_id')->constrained('suppliers')->restrictOnDelete();
+            $table->string('status', 30)->default('invited');
+            $table->timestampTz('invited_at')->nullable();
+            $table->timestampTz('responded_at')->nullable();
+            $table->timestampsTz();
+            $table->softDeletesTz();
+
+            $table->unique(['rfq_id', 'supplier_id'], 'uq_rfq_supplier');
+        });
+
+        Schema::create('procurement_supplier_quotes', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id')->index();
+            $table->foreignUuid('rfq_id')->constrained('procurement_rfqs')->cascadeOnDelete();
+            $table->foreignUuid('supplier_id')->constrained('suppliers')->restrictOnDelete();
+            $table->string('quote_reference', 100)->nullable();
+            $table->date('quote_date');
+            $table->date('valid_until')->nullable();
+            $table->string('currency', 3)->default('EUR');
+            $table->integer('lead_time_days')->nullable();
+            $table->string('status', 30)->default('received')->index();
+            $table->decimal('total_amount', 15, 2)->default(0);
+            $table->text('notes')->nullable();
+            $table->timestampsTz();
+            $table->softDeletesTz();
+
+            $table->unique(['rfq_id', 'supplier_id'], 'uq_quote_rfq_supplier');
+        });
+
+        Schema::create('procurement_supplier_quote_lines', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id')->index();
+            $table->foreignUuid('supplier_quote_id')->constrained('procurement_supplier_quotes')->cascadeOnDelete();
+            $table->foreignUuid('rfq_line_id')->constrained('procurement_rfq_lines')->cascadeOnDelete();
+            $table->decimal('quantity', 12, 4);
+            $table->decimal('unit_price', 15, 4);
+            $table->decimal('tax_rate', 5, 2)->default(22);
+            $table->decimal('line_total', 15, 2);
+            $table->integer('lead_time_days')->nullable();
+            $table->timestampsTz();
+            $table->softDeletesTz();
+        });
+
+        Schema::create('procurement_landed_costs', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id')->index();
+            $table->uuid('company_id')->nullable()->index();
+            $table->string('landed_cost_number', 100);
+            $table->string('cost_type', 30);
+            $table->string('allocation_method', 20);
+            $table->string('status', 20)->default('draft')->index();
+            $table->decimal('amount', 15, 2);
+            $table->string('currency', 3)->default('EUR');
+            $table->uuid('passive_invoice_id')->nullable()->index();
+            $table->uuid('supplier_id')->nullable();
+            $table->date('cost_date');
+            $table->string('description')->nullable();
+            $table->timestampTz('posted_at')->nullable();
+            $table->uuid('journal_entry_id')->nullable();
+            $table->uuid('created_by')->nullable();
+            $table->timestampsTz();
+            $table->softDeletesTz();
+
+            $table->unique(['tenant_id', 'landed_cost_number'], 'uq_procurement_landed_cost_number');
+        });
+
+        Schema::create('procurement_landed_cost_allocations', function (Blueprint $table): void {
+            $table->uuid('id')->primary();
+            $table->uuid('tenant_id')->index();
+            $table->foreignUuid('landed_cost_id')->constrained('procurement_landed_costs')->cascadeOnDelete();
+            $table->foreignUuid('purchase_receipt_id')->constrained('purchase_receipts')->restrictOnDelete();
+            $table->foreignUuid('purchase_receipt_line_id')->constrained('purchase_receipt_lines')->restrictOnDelete();
+            $table->uuid('stock_item_id')->nullable();
+            $table->decimal('basis_value', 18, 4);
+            $table->decimal('allocated_amount', 15, 2);
+            $table->timestampsTz();
+            $table->softDeletesTz();
+        });

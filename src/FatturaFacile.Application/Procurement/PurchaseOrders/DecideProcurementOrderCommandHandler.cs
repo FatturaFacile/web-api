@@ -1,0 +1,58 @@
+// <copyright file="DecideProcurementOrderCommandHandler.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Exceptions;
+using FatturaFacile.Domain.Repositories;
+using MediatR;
+
+namespace FatturaFacile.Application.Procurement.PurchaseOrders;
+
+/// <summary>
+/// Approves or rejects a purchase order that waits for approval (Laravel "ProcurementApprovalService::decideManually"):
+/// four-eyes, so the creator of the order cannot approve it. No workflow instance ever runs, so every pending order is
+/// decided here.
+/// </summary>
+/// <param name="access">The order access.</param>
+/// <param name="currentUser">The caller.</param>
+/// <param name="clock">The clock.</param>
+/// <param name="journal">The event log of the purchase orders.</param>
+/// <param name="loader">The loader of the related rows.</param>
+/// <param name="unitOfWork">The unit of work.</param>
+public sealed class DecideProcurementOrderCommandHandler(
+    PurchaseOrderAccess access,
+    ICurrentUserService currentUser,
+    IDateTimeProvider clock,
+    PurchaseOrderJournal journal,
+    PurchaseOrderLoader loader,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<DecideProcurementOrderCommand, PurchaseOrderDto>
+{
+    /// <inheritdoc/>
+    public Task<PurchaseOrderDto> Handle(DecideProcurementOrderCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request, cancellationToken);
+    }
+
+    private async Task<PurchaseOrderDto> HandleCoreAsync(DecideProcurementOrderCommand request, CancellationToken cancellationToken)
+    {
+        var user = currentUser.UserId ?? throw new UnauthenticatedException();
+        var order = await access.RequireAsync(request.Id, cancellationToken).ConfigureAwait(false);
+        if (request.Approve)
+        {
+            PurchaseOrderGuard.RequireApprovable(order, user);
+            order.Approve(clock.UtcNow, user);
+        }
+        else
+        {
+            PurchaseOrderGuard.RequireRejectable(order);
+            order.Reject();
+        }
+
+        await journal.RecordAsync(order.Id, request.Approve ? "approved" : "rejected", payload: null, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return await loader.PresentAsync(order, cancellationToken).ConfigureAwait(false);
+    }
+}

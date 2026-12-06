@@ -1,0 +1,816 @@
+=== Http/Controllers/Api/V1/Procurement/PurchaseRequisitionController.php
+<?php
+namespace App\Http\Controllers\Api\V1\Procurement;
+final class PurchaseRequisitionController extends Controller
+{
+    public function __construct(
+        private readonly TenantContext $tenantContext,
+        private readonly GetPurchaseRequisitionsHandler $listHandler,
+        private readonly GetPurchaseRequisitionDetailHandler $detailHandler,
+        private readonly CreatePurchaseRequisitionHandler $createHandler,
+        private readonly UpdatePurchaseRequisitionHandler $updateHandler,
+        private readonly DeletePurchaseRequisitionHandler $deleteHandler,
+        private readonly CheckPurchaseRequisitionBudgetHandler $budgetPreviewHandler,
+        private readonly SubmitPurchaseRequisitionHandler $submitHandler,
+        private readonly ProcessRequisitionApprovalHandler $approvalHandler,
+        private readonly GetPendingApprovalsHandler $pendingApprovalsHandler,
+        private readonly ConvertRequisitionsToProcurementHandler $convertHandler,
+    ) {}
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAny', PurchaseRequisition::class);
+        $paginator = $this->listHandler->handle(new GetPurchaseRequisitionsQuery(
+            tenantId: $this->requireTenantId(),
+            status: $request->string('status')->toString() ?: null,
+            costCenterId: $request->string('cost_center_id')->toString() ?: null,
+            projectId: $request->string('project_id')->toString() ?: null,
+            urgency: $request->string('urgency')->toString() ?: null,
+            requesterId: $request->string('requester_id')->toString() ?: null,
+            dateFrom: $request->string('date_from')->toString() ?: null,
+            dateTo: $request->string('date_to')->toString() ?: null,
+            search: $request->string('search')->toString() ?: null,
+            page: max(1, (int) $request->integer('page', 1)),
+            perPage: max(1, min(100, (int) $request->integer('per_page', 20))),
+        ));
+        return PurchaseRequisitionResource::collection($paginator);
+    }
+    public function store(StorePurchaseRequisitionRequest $request): JsonResponse
+    {
+        Gate::authorize('create', PurchaseRequisition::class);
+        $user = $request->user();
+        $validated = $request->validated();
+        $requisition = $this->createHandler->handle(new CreatePurchaseRequisitionCommand(
+            tenantId: $this->requireTenantId(),
+            requesterUserId: (string) $user->id,
+            departmentId: $validated['department_id'] ?? null,
+            costCenterId: $validated['cost_center_id'] ?? null,
+            projectId: $validated['project_id'] ?? null,
+            urgency: (string) ($validated['urgency'] ?? 'normal'),
+            requestedDeliveryDate: $validated['requested_delivery_date'] ?? null,
+            economicJustification: $validated['economic_justification'] ?? null,
+            currency: (string) ($validated['currency'] ?? 'EUR'),
+            title: $validated['title'] ?? null,
+            notes: $validated['notes'] ?? null,
+            lines: array_values($validated['lines']),
+        ));
+        return (new PurchaseRequisitionResource($requisition))
+            ->response()
+            ->setStatusCode(201);
+    }
+    public function show(string $id): PurchaseRequisitionResource
+    {
+        $detail = $this->detailHandler->handle(new GetPurchaseRequisitionDetailQuery(
+            tenantId: $this->requireTenantId(),
+            requisitionId: $id,
+        ));
+        Gate::authorize('view', $detail['requisition']);
+        return (new PurchaseRequisitionResource($detail['requisition']))->withApprovalSteps($detail['approval_steps']);
+    }
+    public function update(UpdatePurchaseRequisitionRequest $request, string $id): PurchaseRequisitionResource
+    {
+        $tenantId = $this->requireTenantId();
+        $existing = $this->findRequisitionOrFail($tenantId, $id);
+        Gate::authorize('update', $existing);
+        $user = $request->user();
+        $validated = $request->validated();
+        $requisition = $this->updateHandler->handle(new UpdatePurchaseRequisitionCommand(
+            tenantId: $tenantId,
+            requisitionId: $id,
+            actorUserId: (string) $user->id,
+            departmentId: $validated['department_id'] ?? null,
+            hasDepartmentId: array_key_exists('department_id', $validated),
+            costCenterId: $validated['cost_center_id'] ?? null,
+            hasCostCenterId: array_key_exists('cost_center_id', $validated),
+            projectId: $validated['project_id'] ?? null,
+            hasProjectId: array_key_exists('project_id', $validated),
+            urgency: $validated['urgency'] ?? null,
+            requestedDeliveryDate: $validated['requested_delivery_date'] ?? null,
+            hasRequestedDeliveryDate: array_key_exists('requested_delivery_date', $validated),
+            economicJustification: $validated['economic_justification'] ?? null,
+            hasEconomicJustification: array_key_exists('economic_justification', $validated),
+            currency: $validated['currency'] ?? null,
+            title: $validated['title'] ?? null,
+            hasTitle: array_key_exists('title', $validated),
+            notes: $validated['notes'] ?? null,
+            hasNotes: array_key_exists('notes', $validated),
+            lines: array_key_exists('lines', $validated) ? array_values($validated['lines']) : null,
+        ));
+        return new PurchaseRequisitionResource($requisition);
+    }
+    public function destroy(Request $request, string $id): JsonResponse
+    {
+        $tenantId = $this->requireTenantId();
+        $existing = $this->findRequisitionOrFail($tenantId, $id);
+        Gate::authorize('delete', $existing);
+        $user = $request->user();
+        $this->deleteHandler->handle(new DeletePurchaseRequisitionCommand(
+            tenantId: $tenantId,
+            requisitionId: $id,
+            actorUserId: (string) $user->id,
+        ));
+        return response()->json([
+            'message' => __('purchase_requisition.messages.deleted'),
+        ]);
+    }
+    public function budgetPreview(BudgetPreviewRequest $request): BudgetPreviewResource
+    {
+        Gate::authorize('viewAny', PurchaseRequisition::class);
+        $validated = $request->validated();
+        $result = $this->budgetPreviewHandler->handle(new CheckPurchaseRequisitionBudgetQuery(
+            tenantId: $this->requireTenantId(),
+            costCenterId: $validated['cost_center_id'] ?? null,
+            currency: (string) ($validated['currency'] ?? 'EUR'),
+            fiscalYear: (int) ($validated['fiscal_year'] ?? now()->year),
+            excludeRequisitionId: $validated['exclude_requisition_id'] ?? null,
+            lines: array_values($validated['lines']),
+        ));
+        return new BudgetPreviewResource($result);
+    }
+    public function submit(SubmitPurchaseRequisitionRequest $request, string $id): PurchaseRequisitionResource
+    {
+        $tenantId = $this->requireTenantId();
+        $existing = $this->findRequisitionOrFail($tenantId, $id);
+        Gate::authorize('submit', $existing);
+        $user = $request->user();
+        $validated = $request->validated();
+        $channel = ApprovalChannel::tryFrom((string) ($validated['channel'] ?? 'web')) ?? ApprovalChannel::Web;
+        $requisition = $this->submitHandler->handle(new SubmitPurchaseRequisitionCommand(
+            tenantId: $tenantId,
+            requisitionId: $id,
+            actorUserId: (string) $user->id,
+            channel: $channel,
+            ipAddress: $request->ip(),
+            userAgent: $request->userAgent(),
+            acknowledgeBudgetWarning: (bool) ($validated['acknowledge_budget_warning'] ?? false),
+        ));
+        $blocked = $requisition->statusEnum() === RequisitionStatus::BudgetExceededBlocked;
+        return (new PurchaseRequisitionResource($requisition))->additional([
+            'budget_blocked' => $blocked,
+            'message' => $blocked
+                ? __('purchase_requisition.messages.budget_blocked')
+                : __('purchase_requisition.messages.submitted_for_approval'),
+        ]);
+    }
+    public function approve(ApprovePurchaseRequisitionRequest $request, string $id): PurchaseRequisitionResource
+    {
+        $tenantId = $this->requireTenantId();
+        $existing = $this->findRequisitionOrFail($tenantId, $id);
+        Gate::authorize('decide', $existing);
+        $user = $request->user();
+        $validated = $request->validated();
+        $channel = ApprovalChannel::tryFrom((string) ($validated['channel'] ?? 'web')) ?? ApprovalChannel::Web;
+        $requisition = $this->approvalHandler->handle(new ProcessRequisitionApprovalCommand(
+            tenantId: $tenantId,
+            requisitionId: $id,
+            actorUserId: (string) $user->id,
+            action: 'approve',
+            comment: $validated['comment'] ?? null,
+            channel: $channel,
+            ipAddress: $request->ip(),
+            userAgent: $request->userAgent(),
+        ));
+        return (new PurchaseRequisitionResource($requisition))->additional([
+            'message' => $this->decisionMessage($requisition),
+        ]);
+    }
+    public function reject(RejectPurchaseRequisitionRequest $request, string $id): PurchaseRequisitionResource
+    {
+        $tenantId = $this->requireTenantId();
+        $existing = $this->findRequisitionOrFail($tenantId, $id);
+        Gate::authorize('decide', $existing);
+        $user = $request->user();
+        $validated = $request->validated();
+        $channel = ApprovalChannel::tryFrom((string) ($validated['channel'] ?? 'web')) ?? ApprovalChannel::Web;
+        $requisition = $this->approvalHandler->handle(new ProcessRequisitionApprovalCommand(
+            tenantId: $tenantId,
+            requisitionId: $id,
+            actorUserId: (string) $user->id,
+            action: 'reject',
+            comment: (string) $validated['comment'],
+            channel: $channel,
+            ipAddress: $request->ip(),
+            userAgent: $request->userAgent(),
+        ));
+        return (new PurchaseRequisitionResource($requisition))->additional([
+            'message' => __('purchase_requisition.messages.requisition_rejected'),
+        ]);
+    }
+    public function oneClickAction(OneClickApprovalActionRequest $request): PurchaseRequisitionResource
+    {
+        $validated = $request->validated();
+        $requisition = $this->approvalHandler->handle(new ProcessRequisitionApprovalCommand(
+            tenantId: null,
+            requisitionId: null,
+            actorUserId: null,
+            action: (string) $validated['action'],
+            comment: $validated['comment'] ?? null,
+            channel: ApprovalChannel::EmailOneClick,
+            ipAddress: $request->ip(),
+            userAgent: $request->userAgent(),
+            oneClickToken: (string) $validated['token'],
+        ));
+        return (new PurchaseRequisitionResource($requisition))->additional([
+            'message' => $this->decisionMessage($requisition),
+        ]);
+    }
+    public function pendingApprovals(Request $request): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAny', PurchaseRequisition::class);
+        $user = $request->user();
+        $paginator = $this->pendingApprovalsHandler->handle(new GetPendingApprovalsQuery(
+            tenantId: $this->requireTenantId(),
+            user: $user,
+            page: max(1, (int) $request->integer('page', 1)),
+            perPage: max(1, min(100, (int) $request->integer('per_page', 20))),
+        ));
+        return PurchaseRequisitionResource::collection($paginator);
+    }
+    public function convert(ConvertPurchaseRequisitionsRequest $request): JsonResponse
+    {
+        Gate::authorize('convert', PurchaseRequisition::class);
+        $user = $request->user();
+        $validated = $request->validated();
+        $result = $this->convertHandler->handle(new ConvertRequisitionsToProcurementCommand(
+            tenantId: $this->requireTenantId(),
+            actorUserId: (string) $user->id,
+            targetType: (string) $validated['target_type'],
+            supplierId: $validated['supplier_id'] ?? null,
+            supplierIds: isset($validated['supplier_ids']) ? array_values($validated['supplier_ids']) : null,
+            title: $validated['title'] ?? null,
+            submissionDeadline: $validated['submission_deadline'] ?? null,
+            expectedDeliveryDate: $validated['expected_delivery_date'] ?? null,
+            notes: $validated['notes'] ?? null,
+            items: array_values($validated['items']),
+            consolidateMatchingItems: (bool) ($validated['consolidate_matching_items'] ?? false),
+        ));
+        return (new ConversionResultResource($result))
+            ->additional([
+                'message' => __('purchase_requisition.messages.converted'),
+            ])
+            ->response()
+            ->setStatusCode(201);
+    }
+    private function requireTenantId(): string
+    {
+        return (string) $this->tenantContext->getTenantId();
+    }
+    private function findRequisitionOrFail(string $tenantId, string $id): PurchaseRequisition
+    {
+        return PurchaseRequisition::query()
+            ->where('tenant_id', $tenantId)
+            ->whereKey($id)
+            ->firstOrFail();
+    }
+    private function decisionMessage(PurchaseRequisition $requisition): string
+    {
+        return match ($requisition->statusEnum()) {
+            RequisitionStatus::Approved => __('purchase_requisition.messages.requisition_approved'),
+            RequisitionStatus::Rejected => __('purchase_requisition.messages.requisition_rejected'),
+            default => __('purchase_requisition.messages.step_approved_advanced'),
+        };
+    }
+}
+=== Http/Requests/Procurement/PurchaseRequisition/ApprovePurchaseRequisitionRequest.php
+<?php
+namespace App\Http\Requests\Procurement\PurchaseRequisition;
+final class ApprovePurchaseRequisitionRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'comment' => ['nullable', 'string', 'max:2000'],
+            'channel' => ['nullable', 'string', 'in:web,mobile'],
+        ];
+    }
+    public function messages(): array
+    {
+        return [
+            'channel.in' => __('purchase_requisition.validation.invalid_channel'),
+        ];
+    }
+}
+=== Http/Requests/Procurement/PurchaseRequisition/BudgetPreviewRequest.php
+<?php
+namespace App\Http\Requests\Procurement\PurchaseRequisition;
+final class BudgetPreviewRequest extends FormRequest
+{
+    use HasPurchaseRequisitionValidationMessages;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        $costCenterRule = new TenantCostCenterExists;
+        return [
+            'cost_center_id' => ['nullable', 'uuid', $costCenterRule],
+            'currency' => ['nullable', 'string', 'in:CHF,EUR'],
+            'fiscal_year' => ['nullable', 'integer', 'min:2000', 'max:2100'],
+            'exclude_requisition_id' => ['nullable', 'uuid'],
+            'lines' => ['required', 'array', 'min:1'],
+            'lines.*.quantity' => ['required', 'numeric', 'gt:0'],
+            'lines.*.estimated_unit_price' => ['required', 'numeric', 'gte:0'],
+            'lines.*.cost_center_id' => ['nullable', 'uuid', $costCenterRule],
+        ];
+    }
+    public function messages(): array
+    {
+        return $this->requisitionValidationMessages();
+    }
+}
+=== Http/Requests/Procurement/PurchaseRequisition/ConvertPurchaseRequisitionsRequest.php
+<?php
+namespace App\Http\Requests\Procurement\PurchaseRequisition;
+final class ConvertPurchaseRequisitionsRequest extends FormRequest
+{
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'target_type' => ['required', 'string', 'in:rfq,po'],
+            'supplier_id' => ['required_if:target_type,po', 'nullable', 'uuid', $this->tenantOwns('suppliers')],
+            'supplier_ids' => ['nullable', 'array'],
+            'supplier_ids.*' => ['uuid', $this->tenantOwns('suppliers')],
+            'title' => ['nullable', 'string', 'max:255'],
+            'submission_deadline' => ['nullable', 'date'],
+            'expected_delivery_date' => ['nullable', 'date'],
+            'notes' => ['nullable', 'string', 'max:5000'],
+            'consolidate_matching_items' => ['nullable', 'boolean'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.requisition_line_id' => ['required', 'uuid', 'distinct'],
+            'items.*.quantity' => ['required', 'numeric', 'gt:0'],
+        ];
+    }
+    public function messages(): array
+    {
+        return [
+            'target_type.in' => __('purchase_requisition.validation.invalid_target_type'),
+            'supplier_id.required_if' => __('purchase_requisition.validation.supplier_required_for_po'),
+            'items.required' => __('purchase_requisition.validation.items_required'),
+            'items.min' => __('purchase_requisition.validation.items_required'),
+            'items.*.quantity.gt' => __('purchase_requisition.validation.quantity_positive'),
+        ];
+    }
+}
+=== Http/Requests/Procurement/PurchaseRequisition/OneClickApprovalActionRequest.php
+<?php
+namespace App\Http\Requests\Procurement\PurchaseRequisition;
+final class OneClickApprovalActionRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'token' => ['required', 'string', 'min:20', 'max:4096'],
+            'action' => ['required', 'string', 'in:approve,reject'],
+            'comment' => ['required_if:action,reject', 'nullable', 'string', 'min:3', 'max:2000'],
+        ];
+    }
+    public function messages(): array
+    {
+        return [
+            'token.required' => __('purchase_requisition.validation.token_required'),
+            'action.required' => __('purchase_requisition.validation.action_invalid'),
+            'action.in' => __('purchase_requisition.validation.action_invalid'),
+            'comment.required_if' => __('purchase_requisition.validation.comment_required_for_rejection'),
+        ];
+    }
+}
+=== Http/Requests/Procurement/PurchaseRequisition/RejectPurchaseRequisitionRequest.php
+<?php
+namespace App\Http\Requests\Procurement\PurchaseRequisition;
+final class RejectPurchaseRequisitionRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'comment' => ['required', 'string', 'min:3', 'max:2000'],
+            'channel' => ['nullable', 'string', 'in:web,mobile'],
+        ];
+    }
+    public function messages(): array
+    {
+        return [
+            'comment.required' => __('purchase_requisition.validation.comment_required_for_rejection'),
+            'comment.min' => __('purchase_requisition.validation.comment_required_for_rejection'),
+            'channel.in' => __('purchase_requisition.validation.invalid_channel'),
+        ];
+    }
+}
+=== Http/Requests/Procurement/PurchaseRequisition/StorePurchaseRequisitionRequest.php
+<?php
+namespace App\Http\Requests\Procurement\PurchaseRequisition;
+final class StorePurchaseRequisitionRequest extends FormRequest
+{
+    use HasPurchaseRequisitionValidationMessages;
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        $costCenterRule = new TenantCostCenterExists;
+        $projectRule = $this->tenantOwns('projects');
+        return [
+            'department_id' => ['nullable', 'uuid'],
+            'cost_center_id' => ['nullable', 'uuid', $costCenterRule],
+            'project_id' => ['nullable', 'uuid', $projectRule],
+            'urgency' => ['nullable', 'string', 'in:low,normal,high,critical'],
+            'requested_delivery_date' => ['nullable', 'date'],
+            'economic_justification' => ['nullable', 'string', 'max:5000'],
+            'currency' => ['nullable', 'string', 'in:CHF,EUR'],
+            'title' => ['nullable', 'string', 'max:255'],
+            'notes' => ['nullable', 'string', 'max:5000'],
+            'lines' => ['required', 'array', 'min:1'],
+            'lines.*.item_type' => ['nullable', 'string', 'in:catalog_item,free_text'],
+            'lines.*.catalog_item_id' => ['required_if:lines.*.item_type,catalog_item', 'nullable', 'uuid'],
+            'lines.*.description' => ['required_if:lines.*.item_type,free_text', 'required_without:lines.*.catalog_item_id', 'nullable', 'string', 'max:1000'],
+            'lines.*.quantity' => ['required', 'numeric', 'gt:0'],
+            'lines.*.unit_of_measure' => ['nullable', 'string', 'max:32'],
+            'lines.*.estimated_unit_price' => ['nullable', 'numeric', 'gte:0'],
+            'lines.*.cost_center_id' => ['nullable', 'uuid', $costCenterRule],
+            'lines.*.project_id' => ['nullable', 'uuid', $projectRule],
+        ];
+    }
+    public function messages(): array
+    {
+        return $this->requisitionValidationMessages();
+    }
+}
+=== Http/Requests/Procurement/PurchaseRequisition/SubmitPurchaseRequisitionRequest.php
+<?php
+namespace App\Http\Requests\Procurement\PurchaseRequisition;
+final class SubmitPurchaseRequisitionRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        return [
+            'channel' => ['nullable', 'string', 'in:web,mobile'],
+            'acknowledge_budget_warning' => ['nullable', 'boolean'],
+        ];
+    }
+    public function messages(): array
+    {
+        return [
+            'channel.in' => __('purchase_requisition.validation.invalid_channel'),
+        ];
+    }
+}
+=== Http/Requests/Procurement/PurchaseRequisition/UpdatePurchaseRequisitionRequest.php
+<?php
+namespace App\Http\Requests\Procurement\PurchaseRequisition;
+final class UpdatePurchaseRequisitionRequest extends FormRequest
+{
+    use HasPurchaseRequisitionValidationMessages;
+    use TenantScopedRules;
+    public function authorize(): bool
+    {
+        return true;
+    }
+    public function rules(): array
+    {
+        $costCenterRule = new TenantCostCenterExists;
+        $projectRule = $this->tenantOwns('projects');
+        return [
+            'department_id' => ['sometimes', 'nullable', 'uuid'],
+            'cost_center_id' => ['sometimes', 'nullable', 'uuid', $costCenterRule],
+            'project_id' => ['sometimes', 'nullable', 'uuid', $projectRule],
+            'urgency' => ['sometimes', 'string', 'in:low,normal,high,critical'],
+            'requested_delivery_date' => ['sometimes', 'nullable', 'date'],
+            'economic_justification' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'currency' => ['sometimes', 'string', 'in:CHF,EUR'],
+            'title' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'notes' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'lines' => ['sometimes', 'array', 'min:1'],
+            'lines.*.item_type' => ['nullable', 'string', 'in:catalog_item,free_text'],
+            'lines.*.catalog_item_id' => ['required_if:lines.*.item_type,catalog_item', 'nullable', 'uuid'],
+            'lines.*.description' => ['required_if:lines.*.item_type,free_text', 'required_without:lines.*.catalog_item_id', 'nullable', 'string', 'max:1000'],
+            'lines.*.quantity' => ['required', 'numeric', 'gt:0'],
+            'lines.*.unit_of_measure' => ['nullable', 'string', 'max:32'],
+            'lines.*.estimated_unit_price' => ['nullable', 'numeric', 'gte:0'],
+            'lines.*.cost_center_id' => ['nullable', 'uuid', $costCenterRule],
+            'lines.*.project_id' => ['nullable', 'uuid', $projectRule],
+        ];
+    }
+    public function messages(): array
+    {
+        return $this->requisitionValidationMessages();
+    }
+}
+=== Http/Requests/Procurement/PurchaseRequisition/Concerns/HasPurchaseRequisitionValidationMessages.php
+<?php
+namespace App\Http\Requests\Procurement\PurchaseRequisition\Concerns;
+trait HasPurchaseRequisitionValidationMessages
+{
+    protected function requisitionValidationMessages(): array
+    {
+        return [
+            'currency.in' => __('purchase_requisition.validation.currency_supported'),
+            'urgency.in' => __('purchase_requisition.validation.urgency_invalid'),
+            'requested_delivery_date.date' => __('purchase_requisition.validation.delivery_date_invalid'),
+            'project_id.exists' => __('purchase_requisition.validation.project_not_found'),
+            'lines.required' => __('purchase_requisition.validation.lines_required'),
+            'lines.min' => __('purchase_requisition.validation.lines_required'),
+            'lines.*.item_type.in' => __('purchase_requisition.validation.item_type_invalid'),
+            'lines.*.catalog_item_id.required_if' => __('purchase_requisition.validation.catalog_item_required'),
+            'lines.*.description.required_if' => __('purchase_requisition.validation.description_required'),
+            'lines.*.description.required_without' => __('purchase_requisition.validation.description_required'),
+            'lines.*.quantity.gt' => __('purchase_requisition.validation.quantity_positive'),
+            'lines.*.project_id.exists' => __('purchase_requisition.validation.project_not_found'),
+        ];
+    }
+}
+=== Http/Resources/Procurement/PurchaseRequisition/BudgetPreviewResource.php
+<?php
+namespace App\Http\Resources\Procurement\PurchaseRequisition;
+final class BudgetPreviewResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $result = $this->resource;
+        return $result->toSnapshotArray();
+    }
+}
+=== Http/Resources/Procurement/PurchaseRequisition/ConversionResultResource.php
+<?php
+namespace App\Http\Resources\Procurement\PurchaseRequisition;
+final class ConversionResultResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $result = $this->resource;
+        return [
+            'target_type' => $result->targetType,
+            'target_document_id' => $result->targetDocumentId,
+            'target_document_number' => $result->targetDocumentNumber,
+            'links' => PurchaseRequisitionDocumentLinkResource::collection($result->links),
+            'requisitions' => array_map(
+                static fn (PurchaseRequisition $pr): array => [
+                    'id' => (string) $pr->id,
+                    'requisition_number' => (string) $pr->requisition_number,
+                    'status' => (string) $pr->status,
+                    'converted_at' => $pr->converted_at?->toIso8601String(),
+                ],
+                $result->updatedRequisitions
+            ),
+        ];
+    }
+}
+=== Http/Resources/Procurement/PurchaseRequisition/PurchaseRequisitionApprovalLogResource.php
+<?php
+namespace App\Http\Resources\Procurement\PurchaseRequisition;
+final class PurchaseRequisitionApprovalLogResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $log = $this->resource;
+        return [
+            'id' => (string) $log->id,
+            'purchase_requisition_id' => (string) $log->purchase_requisition_id,
+            'approval_step_level' => (int) $log->approval_step_level,
+            'approver_user_id' => $log->approver_user_id,
+            'approver' => $this->whenLoaded('approver', fn (): ?array => $log->approver !== null ? [
+                'id' => (string) $log->approver->id,
+                'name' => (string) $log->approver->name,
+                'email' => (string) $log->approver->email,
+            ] : null),
+            'action' => (string) $log->action,
+            'channel' => (string) $log->channel,
+            'comment' => $log->comment,
+            'ip_address' => $log->ip_address,
+            'user_agent' => $log->user_agent,
+            'metadata' => $log->metadata,
+            'acted_at' => $log->acted_at?->toIso8601String(),
+        ];
+    }
+}
+=== Http/Resources/Procurement/PurchaseRequisition/PurchaseRequisitionDocumentLinkResource.php
+<?php
+namespace App\Http\Resources\Procurement\PurchaseRequisition;
+final class PurchaseRequisitionDocumentLinkResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $link = $this->resource;
+        return [
+            'id' => (string) $link->id,
+            'purchase_requisition_id' => (string) $link->purchase_requisition_id,
+            'purchase_requisition_line_id' => (string) $link->purchase_requisition_line_id,
+            'target_document_type' => (string) $link->target_document_type,
+            'target_document_id' => (string) $link->target_document_id,
+            'target_document_number' => (string) $link->target_document_number,
+            'target_document_line_id' => $link->target_document_line_id,
+            'converted_quantity' => (string) $link->converted_quantity,
+            'created_by_user_id' => $link->created_by_user_id,
+            'created_at' => $link->created_at?->toIso8601String(),
+        ];
+    }
+}
+=== Http/Resources/Procurement/PurchaseRequisition/PurchaseRequisitionLineResource.php
+<?php
+namespace App\Http\Resources\Procurement\PurchaseRequisition;
+final class PurchaseRequisitionLineResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        $line = $this->resource;
+        return [
+            'id' => (string) $line->id,
+            'purchase_requisition_id' => (string) $line->purchase_requisition_id,
+            'line_number' => (int) $line->line_number,
+            'item_type' => (string) $line->item_type,
+            'catalog_item_id' => $line->catalog_item_id,
+            'supplier_catalog_id' => $line->supplier_catalog_id,
+            'suggested_supplier_id' => $line->suggested_supplier_id,
+            'description' => (string) $line->description,
+            'quantity' => $line->effectiveQuantity(),
+            'unit_of_measure' => $line->effectiveUnitOfMeasure(),
+            'estimated_unit_price' => (string) $line->estimated_unit_price,
+            'estimated_line_total' => $line->effectiveLineTotal(),
+            'cost_center_id' => $line->cost_center_id,
+            'project_id' => $line->project_id,
+            'project' => $this->whenLoaded('project', fn (): ?array => $line->project !== null ? [
+                'id' => (string) $line->project->id,
+                'project_number' => (string) $line->project->project_number,
+                'name' => (string) $line->project->name,
+            ] : null),
+            'converted_quantity' => (string) ($line->converted_quantity ?? '0.0000'),
+            'remaining_convertible_quantity' => $line->remainingConvertibleQuantity(),
+            'conversion_status' => (string) $line->conversion_status,
+            'quantity_quoted' => (string) ($line->quantity_quoted ?? '0.0000'),
+            'quantity_ordered' => (string) ($line->quantity_ordered ?? '0.0000'),
+            'sourcing_status' => (string) $line->sourcing_status,
+            'created_at' => $line->created_at?->toIso8601String(),
+            'updated_at' => $line->updated_at?->toIso8601String(),
+        ];
+    }
+}
+=== Http/Resources/Procurement/PurchaseRequisition/PurchaseRequisitionResource.php
+<?php
+namespace App\Http\Resources\Procurement\PurchaseRequisition;
+final class PurchaseRequisitionResource extends JsonResource
+{
+    private ?array $approvalSteps = null;
+    public function withApprovalSteps(array $approvalSteps): self
+    {
+        $this->approvalSteps = $approvalSteps;
+        return $this;
+    }
+    public function toArray(Request $request): array
+    {
+        $pr = $this->resource;
+        return [
+            'id' => (string) $pr->id,
+            'tenant_id' => $pr->tenant_id !== null ? (string) $pr->tenant_id : null,
+            'requisition_number' => (string) $pr->requisition_number,
+            'title' => (string) $pr->title,
+            'requester_user_id' => $pr->effectiveRequesterId(),
+            'requester' => $this->whenLoaded('requester', fn (): ?array => $pr->requester !== null ? [
+                'id' => (string) $pr->requester->id,
+                'name' => (string) $pr->requester->name,
+                'email' => (string) $pr->requester->email,
+            ] : null),
+            'department_id' => $pr->department_id,
+            'cost_center_id' => $pr->cost_center_id,
+            'project_id' => $pr->project_id,
+            'project' => $this->whenLoaded('project', fn (): ?array => $pr->project !== null ? [
+                'id' => (string) $pr->project->id,
+                'project_number' => (string) $pr->project->project_number,
+                'name' => (string) $pr->project->name,
+            ] : null),
+            'urgency' => (string) $pr->urgency,
+            'requested_delivery_date' => ($pr->requested_delivery_date ?? $pr->required_by_date)?->toDateString(),
+            'economic_justification' => $pr->economic_justification,
+            'currency' => (string) $pr->currency,
+            'total_estimated_amount' => (string) $pr->total_estimated_amount,
+            'status' => (string) $pr->status,
+            'budget_check_snapshot' => $pr->budget_check_snapshot,
+            'budget_warning_acknowledged' => (bool) $pr->budget_warning_acknowledged,
+            'current_approval_level' => $pr->current_approval_level,
+            'is_locked' => (bool) $pr->is_locked,
+            'notes' => $pr->notes,
+            'workflow_instance_id' => $pr->workflow_instance_id,
+            'submitted_at' => $pr->submitted_at?->toIso8601String(),
+            'approved_at' => $pr->approved_at?->toIso8601String(),
+            'rejected_at' => $pr->rejected_at?->toIso8601String(),
+            'rejection_reason' => $pr->rejection_reason,
+            'cancelled_at' => $pr->cancelled_at?->toIso8601String(),
+            'converted_at' => $pr->converted_at?->toIso8601String(),
+            'lines' => PurchaseRequisitionLineResource::collection($this->whenLoaded('lines')),
+            'approval_logs' => PurchaseRequisitionApprovalLogResource::collection($this->whenLoaded('approvalLogs')),
+            'document_links' => PurchaseRequisitionDocumentLinkResource::collection($this->whenLoaded('documentLinks')),
+            'approval_steps' => $this->when($this->approvalSteps !== null, $this->approvalSteps),
+            'created_at' => $pr->created_at?->toIso8601String(),
+            'updated_at' => $pr->updated_at?->toIso8601String(),
+        ];
+    }
+}
+=== Policies/Mod044PurchaseRequisitionPolicy.php
+<?php
+namespace App\Policies;
+final readonly class Mod044PurchaseRequisitionPolicy
+{
+    private const array ProcurementManagers = ['owner', 'admin', 'purchasing', 'procurement_manager'];
+    private const array Converters = ['owner', 'admin', 'purchasing', 'procurement_manager', 'accountant'];
+    public function __construct(
+        private TenantContext $tenantContext,
+        private RoleResolver $roleResolver,
+    ) {}
+    public function viewAny(User $user): bool
+    {
+        return $this->activeTenantId() !== null;
+    }
+    public function view(User $user, PurchaseRequisition $requisition): bool
+    {
+        return $this->sameTenant($requisition);
+    }
+    public function create(User $user): bool
+    {
+        return $this->activeTenantId() !== null;
+    }
+    public function update(User $user, PurchaseRequisition $requisition): bool
+    {
+        if (! $this->sameTenant($requisition)) {
+            return false;
+        }
+        if ($this->isRequesterOrCreator($user, $requisition)) {
+            return true;
+        }
+        return $this->hasAnyRole($user, (string) $requisition->tenant_id, self::ProcurementManagers);
+    }
+    public function delete(User $user, PurchaseRequisition $requisition): bool
+    {
+        if (! $this->sameTenant($requisition)) {
+            return false;
+        }
+        if ($this->isRequesterOrCreator($user, $requisition)) {
+            return true;
+        }
+        return $this->hasAnyRole($user, (string) $requisition->tenant_id, ['owner', 'admin', 'procurement_manager']);
+    }
+    public function submit(User $user, PurchaseRequisition $requisition): bool
+    {
+        if (! $this->sameTenant($requisition)) {
+            return false;
+        }
+        if ($this->isRequesterOrCreator($user, $requisition)) {
+            return true;
+        }
+        return $this->hasAnyRole($user, (string) $requisition->tenant_id, self::ProcurementManagers);
+    }
+    public function decide(User $user, PurchaseRequisition $requisition): bool
+    {
+        return $this->sameTenant($requisition);
+    }
+    public function convert(User $user): bool
+    {
+        $tenantId = $this->activeTenantId();
+        if ($tenantId === null) {
+            return false;
+        }
+        if ($this->hasAnyRole($user, $tenantId, self::Converters)) {
+            return true;
+        }
+        return $user->hasTenantPermission($tenantId, 'procurement.write');
+    }
+    private function activeTenantId(): ?string
+    {
+        $tenantId = $this->tenantContext->getTenantId();
+        return $tenantId !== null && $tenantId !== '' ? (string) $tenantId : null;
+    }
+    private function sameTenant(PurchaseRequisition $requisition): bool
+    {
+        $tenantId = $this->activeTenantId();
+        return $tenantId !== null && (string) $requisition->tenant_id === $tenantId;
+    }
+    private function isRequesterOrCreator(User $user, PurchaseRequisition $requisition): bool
+    {
+        return (string) $user->id === $requisition->effectiveRequesterId()
+            || (string) $user->id === (string) ($requisition->created_by ?? '');
+    }
+    private function hasAnyRole(User $user, string $tenantId, array $allowedRoles): bool
+    {
+        $roles = $this->roleResolver->roles($user, $tenantId)->all();
+        return array_intersect($roles, $allowedRoles) !== [];
+    }
+}

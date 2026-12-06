@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Coverage scope: persistence on a real SQLite database and the HTTP host end to end. -->
+    <Include>[FatturaFacile.Infrastructure]*,[FatturaFacile.Api]*</Include>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\FatturaFacile.Api\FatturaFacile.Api.csproj" />
+    <ProjectReference Include="..\..\FatturaFacile.Infrastructure\FatturaFacile.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

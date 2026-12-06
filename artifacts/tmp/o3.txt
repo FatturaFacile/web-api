@@ -1,0 +1,1343 @@
+=== Services/Receivables/AgingBucketPolicy.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final readonly class AgingBucketPolicy
+{
+    public const string Current = 'current';
+    public const array DefaultBounds = [30, 60, 90, 120];
+    public function __construct(private array $bounds = self::DefaultBounds)
+    {
+        if ($bounds === [] || $bounds[0] < 1) {
+            throw new InvalidArgumentException('The aging bounds must start from at least one day.');
+        }
+        for ($index = 1; $index < count($bounds); $index++) {
+            if ($bounds[$index] <= $bounds[$index - 1]) {
+                throw new InvalidArgumentException('The aging bounds must be strictly ascending.');
+            }
+        }
+    }
+    public static function forTenant(string $tenantId): self
+    {
+        $settings = Tenant::query()->whereKey($tenantId)->value('settings');
+        $settings = is_string($settings) ? (array) json_decode($settings, true) : (array) $settings;
+        $bounds = $settings['preferences']['receivables']['aging_bounds'] ?? null;
+        if (! is_array($bounds) || $bounds === []) {
+            return new self;
+        }
+        $bounds = array_values(array_map('intval', $bounds));
+        try {
+            return new self($bounds);
+        } catch (InvalidArgumentException) {
+            return new self;
+        }
+    }
+    public function buckets(): array
+    {
+        $buckets = [['key' => self::Current, 'from' => 0, 'to' => 0]];
+        $from = 1;
+        foreach ($this->bounds as $bound) {
+            $buckets[] = ['key' => $from.'_'.$bound, 'from' => $from, 'to' => $bound];
+            $from = $bound + 1;
+        }
+        $buckets[] = ['key' => $from.'_plus', 'from' => $from, 'to' => null];
+        return $buckets;
+    }
+    public function keys(): array
+    {
+        return array_column($this->buckets(), 'key');
+    }
+    public function keyFor(int $daysPastDue): string
+    {
+        if ($daysPastDue <= 0) {
+            return self::Current;
+        }
+        foreach ($this->buckets() as $bucket) {
+            if ($bucket['to'] === null || $daysPastDue <= $bucket['to']) {
+                return $bucket['key'];
+            }
+        }
+        return $this->buckets()[count($this->buckets()) - 1]['key'];
+    }
+    public function emptyTotals(): array
+    {
+        return array_fill_keys($this->keys(), '0.00');
+    }
+    public function keysOver(int $days): array
+    {
+        return array_column(array_filter($this->buckets(), static fn (array $bucket): bool => $bucket['from'] > $days), 'key');
+    }
+}
+=== Services/Receivables/BadDebtProvisionPostingService.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final class BadDebtProvisionPostingService
+{
+    public function __construct(
+        private readonly BadDebtProvisionService $provision,
+        private readonly PostingAccountResolver $accounts,
+        private readonly ManualJournalService $journals,
+        private readonly FiscalPeriodResolver $periods,
+    ) {}
+    public function post(string $tenantId, CarbonInterface $asOf, ?string $currency, ?string $actorId): array
+    {
+        $calculation = $this->provision->calculate($tenantId, $asOf, null, $currency);
+        try {
+            $expense = $this->accounts->require($tenantId, PostingAccountRole::BadDebtExpense);
+            $contra = $this->accounts->require($tenantId, PostingAccountRole::BadDebtProvision);
+            $periodId = (string) $this->periods->forDate($tenantId, $asOf)->id;
+        } catch (LedgerPostingException $exception) {
+            throw ValidationException::withMessages(['accounts' => $exception->getMessage()]);
+        }
+        return DB::transaction(function () use ($tenantId, $asOf, $calculation, $expense, $contra, $periodId, $actorId): array {
+            $currencyCode = $calculation['currency'];
+            $previous = $this->booked($tenantId, $currencyCode);
+            $total = $calculation['total_provision'];
+            $adjustment = Decimal::round2(Decimal::sub($total, $previous));
+            if (Decimal::isZero($adjustment)) {
+                return ['posting' => null, 'posted' => false, 'total_provision' => $total, 'previous_provision' => $previous, 'adjustment_amount' => $adjustment];
+            }
+            $amount = Decimal::abs($adjustment);
+            $increase = Decimal::isPositive($adjustment);
+            $description = __($increase ? 'receivables.provision_posting_increase' : 'receivables.provision_posting_release', ['date' => $asOf->toDateString()]);
+            $expenseLine = ['account_id' => (string) $expense->id, 'description' => $description];
+            $contraLine = ['account_id' => (string) $contra->id, 'description' => $description];
+            $posting = ReceivableProvisionPosting::query()->create([
+                'tenant_id' => $tenantId,
+                'as_of' => $asOf->toDateString(),
+                'currency' => $currencyCode,
+                'total_provision' => $total,
+                'previous_provision' => $previous,
+                'adjustment_amount' => $adjustment,
+                'breakdown' => $calculation['lines'],
+                'created_by' => $actorId,
+            ]);
+            $entry = $this->journals->create([
+                'tenant_id' => $tenantId,
+                'fiscal_period_id' => $periodId,
+                'posting_date' => $asOf->toDateString(),
+                'document_date' => $asOf->toDateString(),
+                'journal_type' => 'adjusting',
+                'description' => $description,
+                'source_document_type' => 'receivable_provision',
+                'source_document_id' => (string) $posting->id,
+                'status' => 'posted',
+                'lines' => $increase
+                    ? [$expenseLine + ['debit_amount' => $amount, 'credit_amount' => '0'], $contraLine + ['debit_amount' => '0', 'credit_amount' => $amount]]
+                    : [$contraLine + ['debit_amount' => $amount, 'credit_amount' => '0'], $expenseLine + ['debit_amount' => '0', 'credit_amount' => $amount]],
+            ], $actorId);
+            $posting->update(['journal_entry_id' => (string) $entry->id]);
+            return ['posting' => $posting->refresh(), 'posted' => true, 'total_provision' => $total, 'previous_provision' => $previous, 'adjustment_amount' => $adjustment];
+        });
+    }
+    public function history(string $tenantId): array
+    {
+        return ReceivableProvisionPosting::query()->where('tenant_id', $tenantId)->orderByDesc('as_of')->orderByDesc('created_at')->limit(100)->get()->all();
+    }
+    private function booked(string $tenantId, string $currency): string
+    {
+        $sum = ReceivableProvisionPosting::query()
+            ->where('tenant_id', $tenantId)
+            ->where('currency', $currency)
+            ->lockForUpdate()
+            ->pluck('adjustment_amount');
+        return Decimal::round2($sum->reduce(static fn (string $carry, mixed $amount): string => Decimal::add($carry, (string) $amount), '0'));
+    }
+}
+=== Services/Receivables/BadDebtProvisionService.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final class BadDebtProvisionService
+{
+    public function __construct(private readonly ReceivableAgingService $aging) {}
+    public function calculate(string $tenantId, CarbonInterface $today, ?string $customerId = null, ?string $currency = null): array
+    {
+        $aging = $this->aging->aging($tenantId, $today, $customerId, $currency);
+        $configured = $this->rates($tenantId);
+        $lines = [];
+        $total = '0';
+        foreach ($aging['buckets'] as $bucket) {
+            $isDefault = ! isset($configured[$bucket['key']]);
+            $rate = $configured[$bucket['key']] ?? $this->defaultRate($bucket['from']);
+            $open = $aging['totals'][$bucket['key']];
+            $provision = Decimal::round2(Decimal::div(Decimal::mul($open, $rate), '100'));
+            $total = Decimal::add($total, $provision);
+            $lines[] = $bucket + ['open_amount' => $open, 'rate_percent' => Decimal::round2($rate), 'provision' => $provision, 'is_default_rate' => $isDefault];
+        }
+        return [
+            'as_of' => $aging['as_of'],
+            'currency' => $aging['currency'],
+            'lines' => $lines,
+            'total_open' => $aging['total_open'],
+            'total_provision' => Decimal::round2($total),
+            'net_realizable_value' => Decimal::round2(Decimal::sub($aging['total_open'], $total)),
+        ];
+    }
+    public function saveRates(string $tenantId, array $rates): array
+    {
+        DB::transaction(function () use ($tenantId, $rates): void {
+            foreach ($rates as $key => $rate) {
+                ReceivableProvisionRate::withTrashed()->updateOrCreate(
+                    ['tenant_id' => $tenantId, 'bucket_key' => (string) $key],
+                    ['rate_percent' => Decimal::round2((string) $rate), 'deleted_at' => null],
+                );
+            }
+        });
+        return $this->rates($tenantId);
+    }
+    public function rates(string $tenantId): array
+    {
+        return ReceivableProvisionRate::query()->where('tenant_id', $tenantId)->pluck('rate_percent', 'bucket_key')->map(static fn ($rate): string => (string) $rate)->all();
+    }
+    private function defaultRate(int $fromDay): string
+    {
+        return match (true) {
+            $fromDay === 0 => '0.50',
+            $fromDay <= 1 => '1.00',
+            $fromDay <= 31 => '5.00',
+            $fromDay <= 61 => '10.00',
+            $fromDay <= 91 => '25.00',
+            default => '50.00',
+        };
+    }
+}
+=== Services/Receivables/CreditDecision.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final readonly class CreditDecision
+{
+    public const string Ok = 'ok';
+    public const string Warning = 'warning';
+    public const string Block = 'block';
+    public function __construct(
+        public string $outcome,
+        public array $breaches,
+        public ?string $reason,
+        public string $exposure,
+        public string $limit,
+        public bool $overridden = false,
+        public ?string $reactionPolicy = null,
+    ) {}
+    public function blocks(): bool
+    {
+        return $this->outcome === self::Block;
+    }
+    public function warns(): bool
+    {
+        return $this->outcome === self::Warning;
+    }
+    public function toArray(): array
+    {
+        return [
+            'outcome' => $this->outcome,
+            'breaches' => $this->breaches,
+            'reason' => $this->reason,
+            'exposure' => $this->exposure,
+            'limit' => $this->limit,
+            'overridden' => $this->overridden,
+            'reaction_policy' => $this->reactionPolicy,
+        ];
+    }
+}
+=== Services/Receivables/CreditEnforcementService.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final class CreditEnforcementService
+{
+    public const string ScopeOrder = 'order';
+    public const string ScopeDeliveryNote = 'delivery_note';
+    public function __construct(
+        private readonly CreditExposureService $exposure,
+        private readonly CreditLimitService $limits,
+        private readonly TenantClock $clock,
+    ) {}
+    public function evaluate(string $tenantId, string $customerId, string $scope, string $additional, ?string $excludeOrderId = null): CreditDecision
+    {
+        $today = $this->clock->today(Tenant::query()->find($tenantId));
+        $limit = $this->limits->effective($tenantId, $customerId, $today);
+        $profile = CustomerCreditProfile::query()->where('tenant_id', $tenantId)->where('customer_id', $customerId)->first();
+        $onHold = (bool) ($profile->is_credit_hold ?? false);
+        if ($limit === null && ! $onHold) {
+            return new CreditDecision(CreditDecision::Ok, [], null, '0.00', '0.00');
+        }
+        $figures = $this->exposure->calculate($tenantId, $customerId, $today, $excludeOrderId);
+        $projected = Decimal::round2(Decimal::add($figures['total_exposure'], $additional));
+        $granted = $limit !== null ? (string) $limit->granted_limit : '0.00';
+        $breaches = [];
+        $reasons = [];
+        if ($limit !== null && Decimal::isPositive($granted) && Decimal::compare($projected, $granted) > 0) {
+            $breaches[] = 'over_limit';
+            $reasons[] = __('receivables.reason_over_limit', ['exposure' => $projected, 'limit' => $granted]);
+        }
+        if ($limit !== null && $limit->max_overdue_days !== null
+            && $figures['max_days_past_due'] > $limit->max_overdue_days
+            && Decimal::compare($figures['overdue_amount'], (string) $limit->overdue_tolerance_amount) > 0) {
+            $breaches[] = 'overdue_days';
+            $reasons[] = __('receivables.reason_overdue', ['days' => $figures['max_days_past_due'], 'amount' => $figures['overdue_amount']]);
+        }
+        if ($onHold) {
+            $breaches[] = 'credit_hold';
+            $reasons[] = (string) ($profile->hold_reason ?: __('receivables.reason_credit_hold'));
+        }
+        $reaction = $limit instanceof CustomerCreditLimit ? (string) $limit->reaction_policy : CustomerCreditLimit::ReactionCreditHold;
+        if ($breaches === []) {
+            return new CreditDecision(CreditDecision::Ok, [], null, $projected, $granted, false, $reaction);
+        }
+        $policy = $reaction;
+        $blocks = match ($policy) {
+            CustomerCreditLimit::ReactionCreditHold => true,
+            CustomerCreditLimit::ReactionBlockOrder => $scope === self::ScopeOrder,
+            CustomerCreditLimit::ReactionBlockDeliveryNote => $scope === self::ScopeDeliveryNote,
+            default => false,
+        } || ($onHold && $scope === self::ScopeOrder);
+        $outcome = $blocks ? CreditDecision::Block : CreditDecision::Warning;
+        $reason = implode(' ', $reasons);
+        if ($this->overrideCovers($tenantId, $customerId, $scope)) {
+            return new CreditDecision(CreditDecision::Ok, $breaches, $reason, $projected, $granted, true, $policy);
+        }
+        return new CreditDecision($outcome, $breaches, $reason, $projected, $granted, false, $policy);
+    }
+    private function overrideCovers(string $tenantId, string $customerId, string $scope): bool
+    {
+        return CustomerCreditOverride::query()
+            ->where('tenant_id', $tenantId)
+            ->where('customer_id', $customerId)
+            ->active(now())
+            ->get()
+            ->contains(static fn (CustomerCreditOverride $override): bool => $override->covers($scope));
+    }
+}
+=== Services/Receivables/CreditExposureService.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final class CreditExposureService
+{
+    public function __construct(
+        private readonly ReceivableItemService $items,
+        private readonly ReceivableReconciliationService $reconciliation,
+    ) {}
+    public function calculate(string $tenantId, string $customerId, CarbonInterface $today, ?string $excludeOrderId = null, bool $sync = true): array
+    {
+        if ($sync) {
+            $this->items->syncTenant($tenantId, $customerId);
+        }
+        $open = '0';
+        $overdue = '0';
+        $overdueCount = 0;
+        $maxDays = 0;
+        ReceivableItem::query()
+            ->where('tenant_id', $tenantId)
+            ->where('customer_id', $customerId)
+            ->where('open_amount', '>', 0)
+            ->where('status', '!=', ReceivableItem::StatusWrittenOff)
+            ->get()
+            ->each(function (ReceivableItem $item) use (&$open, &$overdue, &$overdueCount, &$maxDays, $today): void {
+                $open = Decimal::add($open, (string) $item->open_amount);
+                $days = $item->daysPastDue($today);
+                if ($days > 0) {
+                    $overdue = Decimal::add($overdue, (string) $item->open_amount);
+                    $overdueCount++;
+                    $maxDays = max($maxDays, $days);
+                }
+            });
+        $payments = array_reduce(
+            $this->reconciliation->unreconciledPayments($tenantId, $customerId),
+            static fn (string $sum, array $row): string => Decimal::add($sum, $row['unallocated']),
+            '0',
+        );
+        $ddts = $this->unbilledDeliveryNotes($tenantId, $customerId);
+        $orders = $this->confirmedOrders($tenantId, $customerId, $excludeOrderId);
+        $total = Decimal::sub(Decimal::add(Decimal::add($open, $ddts), $orders), $payments);
+        return [
+            'open_invoices' => Decimal::round2($open),
+            'unbilled_delivery_notes' => Decimal::round2($ddts),
+            'confirmed_orders' => Decimal::round2($orders),
+            'unreconciled_payments' => Decimal::round2($payments),
+            'total_exposure' => Decimal::round2($total),
+            'overdue_amount' => Decimal::round2($overdue),
+            'overdue_items' => $overdueCount,
+            'max_days_past_due' => $maxDays,
+        ];
+    }
+    private function unbilledDeliveryNotes(string $tenantId, string $customerId): string
+    {
+        $total = '0';
+        SalesDeliveryNote::query()
+            ->with('items')
+            ->where('tenant_id', $tenantId)
+            ->where('contact_id', $customerId)
+            ->where('status', DeliveryNoteStatus::Issued->value)
+            ->get()
+            ->each(function (SalesDeliveryNote $note) use (&$total): void {
+                foreach ($note->items as $line) {
+                    $net = Decimal::mul(DocumentTotalsCalculator::decimal($line->quantity), DocumentTotalsCalculator::decimal($line->unit_price));
+                    $gross = Decimal::mul($net, Decimal::add('1', Decimal::div(DocumentTotalsCalculator::decimal($line->tax_rate), '100')));
+                    $total = Decimal::add($total, $gross);
+                }
+            });
+        return Decimal::round2($total);
+    }
+    private function confirmedOrders(string $tenantId, string $customerId, ?string $excludeOrderId): string
+    {
+        $total = '0';
+        SalesOrder::query()
+            ->with('items')
+            ->where('tenant_id', $tenantId)
+            ->where('contact_id', $customerId)
+            ->whereIn('status', [SalesOrderStatus::Confirmed->value, SalesOrderStatus::Approved->value, SalesOrderStatus::OnHold->value, SalesOrderStatus::InProduction->value, SalesOrderStatus::InFulfillment->value])
+            ->when($excludeOrderId !== null, static fn ($query) => $query->whereKeyNot($excludeOrderId))
+            ->get()
+            ->each(function (SalesOrder $order) use (&$total): void {
+                foreach ($order->items as $line) {
+                    $quantity = DocumentTotalsCalculator::decimal($line->quantity);
+                    $undelivered = Decimal::sub($quantity, DocumentTotalsCalculator::decimal($line->quantity_delivered));
+                    if (! Decimal::isPositive($undelivered) || ! Decimal::isPositive($quantity)) {
+                        continue;
+                    }
+                    $net = Decimal::div(Decimal::mul(DocumentTotalsCalculator::decimal($line->line_total), $undelivered), $quantity);
+                    $total = Decimal::add($total, Decimal::mul($net, Decimal::add('1', Decimal::div(DocumentTotalsCalculator::decimal($line->tax_rate), '100'))));
+                }
+            });
+        return Decimal::round2($total);
+    }
+}
+=== Services/Receivables/CreditLimitService.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final class CreditLimitService
+{
+    public function __construct(
+        private readonly CreditExposureService $exposure,
+        private readonly CustomerCreditServiceInterface $legacyCredit,
+        private readonly TenantClock $clock,
+    ) {}
+    public function today(string $tenantId): CarbonImmutable
+    {
+        return $this->clock->today(Tenant::query()->find($tenantId));
+    }
+    public function effective(string $tenantId, string $customerId, ?CarbonImmutable $date = null): ?CustomerCreditLimit
+    {
+        return CustomerCreditLimit::query()
+            ->where('tenant_id', $tenantId)
+            ->where('customer_id', $customerId)
+            ->effectiveOn($date ?? $this->today($tenantId))
+            ->orderByDesc('valid_from')
+            ->orderByDesc('created_at')
+            ->first();
+    }
+    public function history(string $tenantId, string $customerId): Collection
+    {
+        return CustomerCreditLimit::query()->where('tenant_id', $tenantId)->where('customer_id', $customerId)->orderByDesc('valid_from')->get();
+    }
+    public function create(string $tenantId, array $data, ?string $userId): CustomerCreditLimit
+    {
+        $this->assertConsistent($data);
+        $limit = DB::transaction(function () use ($tenantId, $data, $userId): CustomerCreditLimit {
+            $from = CarbonImmutable::parse((string) $data['valid_from']);
+            CustomerCreditLimit::query()
+                ->where('tenant_id', $tenantId)
+                ->where('customer_id', $data['customer_id'])
+                ->where('is_active', true)
+                ->whereDate('valid_from', '<', $from->toDateString())
+                ->where(static fn ($query) => $query->whereNull('valid_to')->orWhereDate('valid_to', '>=', $from->toDateString()))
+                ->update(['valid_to' => $from->subDay()->toDateString()]);
+            return CustomerCreditLimit::create($this->attributes($data) + [
+                'tenant_id' => $tenantId,
+                'created_by' => $userId !== null && Str::isUuid($userId) ? $userId : null,
+            ]);
+        });
+        $this->syncProfile($tenantId, (string) $data['customer_id'], $userId);
+        return $limit;
+    }
+    public function update(CustomerCreditLimit $limit, array $data, ?string $userId): CustomerCreditLimit
+    {
+        $merged = $data + [
+            'customer_id' => (string) $limit->customer_id,
+            'granted_limit' => $limit->granted_limit,
+            'insured_limit' => $limit->insured_limit,
+            'coverage_percentage' => $limit->coverage_percentage,
+            'valid_from' => $limit->valid_from->toDateString(),
+            'valid_to' => $limit->valid_to?->toDateString(),
+        ];
+        $this->assertConsistent($merged);
+        $limit->update($this->attributes($data));
+        $this->syncProfile((string) $limit->tenant_id, (string) $limit->customer_id, $userId);
+        return $limit->refresh();
+    }
+    public function delete(CustomerCreditLimit $limit, ?string $userId): void
+    {
+        $limit->delete();
+        $this->syncProfile((string) $limit->tenant_id, (string) $limit->customer_id, $userId);
+    }
+    public function grantOverride(string $tenantId, string $customerId, string $scope, string $reason, ?string $expiresAt, string $userId): CustomerCreditOverride
+    {
+        if ($expiresAt !== null && CarbonImmutable::parse($expiresAt)->isPast()) {
+            throw ValidationException::withMessages(['expires_at' => __('receivables.override_expiry_past')]);
+        }
+        return CustomerCreditOverride::create([
+            'tenant_id' => $tenantId,
+            'customer_id' => $customerId,
+            'scope' => $scope,
+            'reason' => $reason,
+            'authorized_by' => $userId,
+            'expires_at' => $expiresAt,
+        ]);
+    }
+    public function revokeOverride(CustomerCreditOverride $override, string $userId, ?string $reason): CustomerCreditOverride
+    {
+        if ($override->revoked_at !== null) {
+            throw ValidationException::withMessages(['override' => __('receivables.override_already_revoked')]);
+        }
+        $override->update(['revoked_at' => now(), 'revoked_by' => $userId, 'revoke_reason' => $reason]);
+        return $override->refresh();
+    }
+    public function activeOverrides(string $tenantId, string $customerId): Collection
+    {
+        return CustomerCreditOverride::query()->where('tenant_id', $tenantId)->where('customer_id', $customerId)->active(now())->orderByDesc('created_at')->get();
+    }
+    public function status(string $tenantId, string $customerId): array
+    {
+        $today = $this->today($tenantId);
+        $limit = $this->effective($tenantId, $customerId, $today);
+        $exposure = $this->exposure->calculate($tenantId, $customerId, $today);
+        $granted = $limit !== null ? (string) $limit->granted_limit : '0.00';
+        $hasLimit = Decimal::isPositive($granted);
+        $profile = CustomerCreditProfile::query()->where('tenant_id', $tenantId)->where('customer_id', $customerId)->first();
+        $utilization = $hasLimit ? Decimal::round2(Decimal::mul(Decimal::div($exposure['total_exposure'], $granted), '100')) : null;
+        $available = $hasLimit ? Decimal::round2(Decimal::sub($granted, $exposure['total_exposure'])) : null;
+        $insuredCover = $limit?->insuredCover() ?? '0.00';
+        $uninsured = Decimal::isPositive($exposure['total_exposure']) ? Decimal::sub($exposure['total_exposure'], $insuredCover) : '0';
+        $decision = app(CreditEnforcementService::class)->evaluate($tenantId, $customerId, 'order', '0');
+        return [
+            'customer_id' => $customerId,
+            'as_of' => $today->toDateString(),
+            'limit' => $limit,
+            'exposure' => $exposure,
+            'utilization_percent' => $utilization,
+            'available_credit' => $available,
+            'insured_cover' => $insuredCover,
+            'uninsured_exposure' => Decimal::isPositive($uninsured) ? Decimal::round2($uninsured) : '0.00',
+            'is_credit_hold' => (bool) ($profile->is_credit_hold ?? false),
+            'is_blocked' => $decision->blocks(),
+            'decision' => $decision->toArray(),
+            'overrides' => $this->activeOverrides($tenantId, $customerId),
+        ];
+    }
+    private function assertConsistent(array $data): void
+    {
+        $errors = [];
+        if (! empty($data['valid_to']) && CarbonImmutable::parse((string) $data['valid_to'])->lt(CarbonImmutable::parse((string) $data['valid_from']))) {
+            $errors['valid_to'] = __('receivables.limit_period_invalid');
+        }
+        if (isset($data['insured_limit']) && Decimal::isPositive((string) $data['insured_limit']) && (empty($data['policy_number']) && empty($data['insurer_name']))) {
+            $errors['policy_number'] = __('receivables.insurance_policy_required');
+        }
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+    private function attributes(array $data): array
+    {
+        return array_intersect_key($data, array_flip([
+            'customer_id', 'currency', 'granted_limit', 'insured_limit', 'insurer_name', 'policy_number', 'coverage_percentage',
+            'max_overdue_days', 'overdue_tolerance_amount', 'reaction_policy', 'valid_from', 'valid_to', 'is_active', 'notes',
+        ]));
+    }
+    private function syncProfile(string $tenantId, string $customerId, ?string $userId): void
+    {
+        $current = $this->effective($tenantId, $customerId);
+        $granted = $current instanceof CustomerCreditLimit ? (string) $current->granted_limit : '0';
+        $this->legacyCredit->updateCreditLimit($customerId, $granted, $userId ?? 'system', $tenantId);
+    }
+}
+=== Services/Receivables/CreditRiskService.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final class CreditRiskService
+{
+    public function __construct(
+        private readonly CreditLimitService $limits,
+    ) {}
+    public function assess(string $tenantId, string $customerId, CarbonInterface $today): array
+    {
+        $status = $this->limits->status($tenantId, $customerId);
+        $exposure = $status['exposure'];
+        $open = $exposure['open_invoices'];
+        $utilization = $status['utilization_percent'];
+        $overdueShare = Decimal::isPositive($open) ? (float) Decimal::div($exposure['overdue_amount'], $open) : 0.0;
+        $lateness = $this->averageDaysLate($tenantId, $customerId, $today);
+        $totalExposure = $exposure['total_exposure'];
+        $uninsuredShare = Decimal::isPositive($totalExposure) ? (float) Decimal::div($status['uninsured_exposure'], $totalExposure) : 0.0;
+        $blocked = (bool) $status['is_blocked'];
+        $utilizationPoints = $utilization === null ? 0.0 : min(25.0, max(0.0, ((float) $utilization - 70.0) / 30.0 * 20.0) + ((float) $utilization > 100.0 ? 5.0 : 0.0));
+        $factors = [
+            ['key' => 'credit_utilization', 'value' => $utilization, 'points' => round($utilizationPoints, 2)],
+            ['key' => 'overdue_share', 'value' => number_format($overdueShare * 100, 2, '.', ''), 'points' => round(min(1.0, $overdueShare) * 25.0, 2)],
+            ['key' => 'max_days_past_due', 'value' => $exposure['max_days_past_due'], 'points' => round(min(120, $exposure['max_days_past_due']) / 120 * 25.0, 2)],
+            ['key' => 'payment_lateness_days', 'value' => number_format($lateness, 2, '.', ''), 'points' => round(min(60.0, $lateness) / 60.0 * 15.0, 2)],
+            ['key' => 'uninsured_share', 'value' => number_format($uninsuredShare * 100, 2, '.', ''), 'points' => round($uninsuredShare * 5.0, 2)],
+            ['key' => 'credit_block', 'value' => $blocked ? 1 : 0, 'points' => $blocked ? 5.0 : 0.0],
+        ];
+        $score = (int) round(min(100.0, array_sum(array_column($factors, 'points'))));
+        return [
+            'customer_id' => $customerId,
+            'score' => $score,
+            'rating' => match (true) {
+                $score < 25 => 'low',
+                $score < 50 => 'medium',
+                $score < 75 => 'high',
+                default => 'critical',
+            },
+            'factors' => $factors,
+            'blocked' => $blocked,
+        ];
+    }
+    private function averageDaysLate(string $tenantId, string $customerId, CarbonInterface $today): float
+    {
+        $paid = ReceivableItem::query()
+            ->where('tenant_id', $tenantId)
+            ->where('customer_id', $customerId)
+            ->where('status', ReceivableItem::StatusPaid)
+            ->whereNotNull('value_date')
+            ->whereDate('value_date', '>=', $today->copy()->subYear()->toDateString())
+            ->get();
+        if ($paid->isEmpty()) {
+            return 0.0;
+        }
+        $days = $paid->sum(static fn (ReceivableItem $item): int => $item->value_date->gt($item->due_date) ? (int) $item->due_date->diffInDays($item->value_date, true) : 0);
+        return $days / $paid->count();
+    }
+}
+=== Services/Receivables/CustomerStatementExporter.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final class CustomerStatementExporter
+{
+    public function pdf(array $statement, string $locale): string
+    {
+        return Pdf::loadHTML($this->html($statement, $locale))->setPaper('a4')->output();
+    }
+    public function xlsx(array $statement, string $locale): string
+    {
+        $path = tempnam(sys_get_temp_dir(), 'stmt');
+        if ($path === false) {
+            throw new RuntimeException('A temporary file for the statement could not be created.');
+        }
+        try {
+            $writer = new Writer;
+            $writer->openToFile($path);
+            $t = static fn (string $key, array $replace = []): string => __('receivables.statement.'.$key, $replace, $locale);
+            $writer->getCurrentSheet()->setName(mb_substr($t('movements'), 0, 31));
+            $writer->addRow(Row::fromValues([$t('title'), $statement['customer']['name'], $statement['period']['from'], $statement['period']['to'], $statement['currency']]));
+            $writer->addRow(Row::fromValues([$t('opening_balance'), (float) $statement['opening_balance']]));
+            $writer->addRow(Row::fromValues([$t('date'), $t('document'), $t('reference'), $t('debit'), $t('credit'), $t('balance')]));
+            foreach ($statement['movements'] as $movement) {
+                $writer->addRow(Row::fromValues([$movement['date'], CsvFormulaNeutralizer::neutralize($t('kind.'.$movement['kind'])), CsvFormulaNeutralizer::neutralize((string) $movement['reference']), (float) $movement['debit'], (float) $movement['credit'], (float) $movement['balance']]));
+            }
+            $writer->addRow(Row::fromValues([$t('closing_balance'), (float) $statement['closing_balance']]));
+            $writer->addNewSheetAndMakeItCurrent()->setName(mb_substr($t('open_items'), 0, 31));
+            $writer->addRow(Row::fromValues([$t('document'), $t('issue_date'), $t('due_date'), $t('original_amount'), $t('open_amount'), $t('days_past_due')]));
+            foreach ($statement['open_items'] as $row) {
+                $writer->addRow(Row::fromValues([CsvFormulaNeutralizer::neutralize((string) $row['document_number']), $row['issue_date'], $row['due_date'], (float) $row['original_amount'], (float) $row['open_amount'], $row['days_past_due']]));
+            }
+            $writer->addNewSheetAndMakeItCurrent()->setName(mb_substr($t('aging'), 0, 31));
+            $writer->addRow(Row::fromValues([$t('bucket'), $t('open_amount')]));
+            foreach ($statement['aging']['totals'] as $key => $amount) {
+                $writer->addRow(Row::fromValues([$t('bucket_'.$this->bucketName($key)).' ('.$this->bucketRange($key).')', (float) $amount]));
+            }
+            $writer->close();
+            return (string) file_get_contents($path);
+        } finally {
+            @unlink($path);
+        }
+    }
+    private function html(array $statement, string $locale): string
+    {
+        $t = static fn (string $key, array $replace = []): string => e(__('receivables.statement.'.$key, $replace, $locale));
+        $money = static fn (string|int|float $amount): string => number_format((float) $amount, 2, '.', "'").' '.e((string) $statement['currency']);
+        $rows = '';
+        foreach ($statement['movements'] as $movement) {
+            $rows .= '<tr><td>'.e($movement['date']).'</td><td>'.e(__('receivables.statement.kind.'.$movement['kind'], [], $locale)).'</td><td>'.e((string) $movement['reference']).'</td><td class="n">'.$money($movement['debit']).'</td><td class="n">'.$money($movement['credit']).'</td><td class="n">'.$money($movement['balance']).'</td></tr>';
+        }
+        $open = '';
+        foreach ($statement['open_items'] as $row) {
+            $open .= '<tr'.($row['is_overdue'] ? ' class="late"' : '').'><td>'.e((string) $row['document_number']).'</td><td>'.e($row['due_date']).'</td><td class="n">'.$money($row['open_amount']).'</td><td class="n">'.(int) $row['days_past_due'].'</td></tr>';
+        }
+        $aging = '';
+        foreach ($statement['aging']['totals'] as $key => $amount) {
+            $aging .= '<tr><td>'.$t('bucket_'.$this->bucketName($key)).' ('.e($this->bucketRange($key)).')</td><td class="n">'.$money($amount).'</td></tr>';
+        }
+        return '<html><head><meta charset="utf-8"><style>body{font-family:DejaVu Sans,sans-serif;font-size:10px}table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border-bottom:1px solid #ccc;padding:3px 4px;text-align:left}.n{text-align:right}.late td{color:#b00020}h1{font-size:16px}h2{font-size:12px;margin:12px 0 4px}</style></head><body>'
+            .'<h1>'.$t('title').'</h1>'
+            .'<p><strong>'.e((string) $statement['tenant']['name']).'</strong><br>'.e((string) $statement['customer']['name']).'<br>'.$t('period').': '.e($statement['period']['from']).' – '.e($statement['period']['to']).'</p>'
+            .'<h2>'.$t('movements').'</h2><table><thead><tr><th>'.$t('date').'</th><th>'.$t('document').'</th><th>'.$t('reference').'</th><th class="n">'.$t('debit').'</th><th class="n">'.$t('credit').'</th><th class="n">'.$t('balance').'</th></tr></thead><tbody>'
+            .'<tr><td colspan="5"><strong>'.$t('opening_balance').'</strong></td><td class="n">'.$money($statement['opening_balance']).'</td></tr>'.$rows
+            .'<tr><td colspan="5"><strong>'.$t('closing_balance').'</strong></td><td class="n"><strong>'.$money($statement['closing_balance']).'</strong></td></tr></tbody></table>'
+            .'<h2>'.$t('open_items').'</h2><table><thead><tr><th>'.$t('document').'</th><th>'.$t('due_date').'</th><th class="n">'.$t('open_amount').'</th><th class="n">'.$t('days_past_due').'</th></tr></thead><tbody>'.$open
+            .'<tr><td colspan="2"><strong>'.$t('total_open').'</strong></td><td class="n"><strong>'.$money($statement['total_open']).'</strong></td><td></td></tr>'
+            .'<tr><td colspan="2"><strong>'.$t('total_overdue').'</strong></td><td class="n"><strong>'.$money($statement['total_overdue']).'</strong></td><td></td></tr></tbody></table>'
+            .'<h2>'.$t('aging').'</h2><table><tbody>'.$aging.'</tbody></table>'
+            .'</body></html>';
+    }
+    private function bucketName(string $key): string
+    {
+        return match (true) {
+            $key === AgingBucketPolicy::Current => 'current',
+            str_ends_with($key, '_plus') => 'last',
+            default => 'overdue',
+        };
+    }
+    private function bucketRange(string $key): string
+    {
+        return match (true) {
+            $key === AgingBucketPolicy::Current => '0',
+            str_ends_with($key, '_plus') => str_replace('_plus', '+', $key),
+            default => str_replace('_', '-', $key),
+        };
+    }
+}
+=== Services/Receivables/CustomerStatementService.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final class CustomerStatementService
+{
+    public function __construct(
+        private readonly ReceivableItemService $items,
+        private readonly ReceivableAgingService $aging,
+        private readonly CreditLimitService $limits,
+    ) {}
+    public function build(string $tenantId, string $customerId, string $from, string $to, CarbonInterface $today, ?string $currency = null): array
+    {
+        $this->items->syncTenant($tenantId, $customerId);
+        $customer = Contact::withoutGlobalScopes()->where('tenant_id', $tenantId)->findOrFail($customerId);
+        $tenant = Tenant::query()->findOrFail($tenantId);
+        $currency ??= (string) ($tenant->default_currency ?: 'EUR');
+        $ledger = $this->items->ledger($tenantId, $customerId, ['currency' => $currency]);
+        $opening = '0.00';
+        $movements = [];
+        foreach ($ledger['movements'] as $movement) {
+            if ($movement['date'] < $from) {
+                $opening = $movement['balance'];
+            } elseif ($movement['date'] <= $to) {
+                $movements[] = $movement;
+            }
+        }
+        $closing = $movements === [] ? $opening : $movements[count($movements) - 1]['balance'];
+        $open = ReceivableItem::query()
+            ->where('tenant_id', $tenantId)
+            ->where('customer_id', $customerId)
+            ->where('currency', $currency)
+            ->where('open_amount', '>', 0)
+            ->where('status', '!=', ReceivableItem::StatusWrittenOff)
+            ->orderBy('due_date')
+            ->get()
+            ->map(static fn (ReceivableItem $item): array => [
+                'receivable_item_id' => (string) $item->id,
+                'document_type' => $item->document_type,
+                'document_number' => $item->document_number,
+                'issue_date' => $item->issue_date->toDateString(),
+                'due_date' => $item->due_date->toDateString(),
+                'original_amount' => Decimal::round2((string) $item->original_amount),
+                'open_amount' => Decimal::round2((string) $item->open_amount),
+                'days_past_due' => $item->daysPastDue($today),
+                'is_overdue' => $item->daysPastDue($today) > 0,
+                'status' => $item->effectiveStatus($today),
+            ])->values()->all();
+        $overdue = array_reduce($open, static fn (string $sum, array $row): string => $row['is_overdue'] ? Decimal::add($sum, $row['open_amount']) : $sum, '0');
+        $status = $this->limits->status($tenantId, $customerId);
+        return [
+            'tenant' => ['id' => $tenantId, 'name' => (string) ($tenant->legal_name ?: $tenant->name)],
+            'customer' => [
+                'id' => $customerId,
+                'name' => trim((string) ($customer->company_name ?: trim($customer->first_name.' '.$customer->last_name))),
+                'email' => $customer->email,
+            ],
+            'currency' => $currency,
+            'period' => ['from' => $from, 'to' => $to],
+            'as_of' => $today->toDateString(),
+            'opening_balance' => $opening,
+            'movements' => $movements,
+            'closing_balance' => $closing,
+            'open_items' => $open,
+            'total_open' => Decimal::round2(array_reduce($open, static fn (string $sum, array $row): string => Decimal::add($sum, $row['open_amount']), '0')),
+            'total_overdue' => Decimal::round2($overdue),
+            'aging' => $this->aging->aging($tenantId, $today, $customerId, $currency),
+            'credit' => [
+                'granted_limit' => $status['limit'] !== null ? Decimal::round2((string) $status['limit']->granted_limit) : null,
+                'total_exposure' => $status['exposure']['total_exposure'],
+                'available_credit' => $status['available_credit'],
+            ],
+        ];
+    }
+}
+=== Services/Receivables/DsoService.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final class DsoService
+{
+    public const int DefaultPeriodDays = 90;
+    public function __construct(private readonly ReceivableItemService $items) {}
+    public function calculate(string $tenantId, CarbonInterface $today, ?string $customerId = null, int $periodDays = self::DefaultPeriodDays, ?string $currency = null): array
+    {
+        $periodDays = max(1, min(3660, $periodDays));
+        $currency ??= (string) (Tenant::query()->whereKey($tenantId)->value('default_currency') ?: 'EUR');
+        $this->items->syncTenant($tenantId, $customerId);
+        $receivables = (string) (ReceivableItem::query()
+            ->where('tenant_id', $tenantId)
+            ->where('currency', $currency)
+            ->when($customerId !== null, static fn ($query) => $query->where('customer_id', $customerId))
+            ->where('status', '!=', ReceivableItem::StatusWrittenOff)
+            ->where('open_amount', '>', 0)
+            ->whereDate('issue_date', '<=', $today->toDateString())
+            ->sum('open_amount') ?: '0');
+        $from = $today->copy()->subDays($periodDays - 1)->toDateString();
+        $sales = SalesInvoice::withoutGlobalScope(TenantScope::class)
+            ->where('tenant_id', $tenantId)
+            ->where('currency', $currency)
+            ->when($customerId !== null, static fn ($query) => $query->where('contact_id', $customerId))
+            ->whereIn('status', [InvoiceStatus::Approved->value, InvoiceStatus::Posted->value])
+            ->where('invoice_type', '!=', 'proforma')
+            ->whereDate('date', '>=', $from)
+            ->whereDate('date', '<=', $today->toDateString())
+            ->get(['invoice_type', 'total_gross'])
+            ->reduce(static fn (string $sum, SalesInvoice $invoice): string => $invoice->invoice_type === 'credit_note'
+                ? Decimal::sub($sum, (string) $invoice->total_gross)
+                : Decimal::add($sum, (string) $invoice->total_gross), '0');
+        $dso = match (true) {
+            Decimal::isPositive($sales) => Decimal::round2(Decimal::mul(Decimal::div($receivables, $sales), (string) $periodDays)),
+            Decimal::isPositive($receivables) => null,
+            default => '0.00',
+        };
+        return [
+            'as_of' => $today->toDateString(),
+            'period_days' => $periodDays,
+            'currency' => $currency,
+            'receivables' => Decimal::round2($receivables),
+            'credit_sales' => Decimal::round2(Decimal::isPositive($sales) ? $sales : '0'),
+            'dso' => $dso,
+        ];
+    }
+}
+=== Services/Receivables/ReceivableAgingService.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final class ReceivableAgingService
+{
+    public function __construct(private readonly ReceivableItemService $items) {}
+    public function aging(string $tenantId, CarbonInterface $today, ?string $customerId = null, ?string $currency = null): array
+    {
+        $policy = AgingBucketPolicy::forTenant($tenantId);
+        $currency ??= (string) (Tenant::query()->whereKey($tenantId)->value('default_currency') ?: 'EUR');
+        $this->items->syncTenant($tenantId, $customerId);
+        $open = $this->openItems($tenantId, $customerId);
+        $currencies = $open->pluck('currency')->unique()->values()->all();
+        $open = $open->where('currency', $currency);
+        $totals = $policy->emptyTotals();
+        $rows = [];
+        foreach ($open as $item) {
+            $key = $policy->keyFor($item->daysPastDue($today));
+            $totals[$key] = Decimal::add($totals[$key], (string) $item->open_amount);
+            $rows[$item->customer_id] ??= ['customer_id' => (string) $item->customer_id, 'buckets' => $policy->emptyTotals(), 'total_open' => '0.00', 'total_overdue' => '0.00', 'items' => 0];
+            $rows[$item->customer_id]['buckets'][$key] = Decimal::add($rows[$item->customer_id]['buckets'][$key], (string) $item->open_amount);
+            $rows[$item->customer_id]['total_open'] = Decimal::add($rows[$item->customer_id]['total_open'], (string) $item->open_amount);
+            $rows[$item->customer_id]['items']++;
+            if ($key !== AgingBucketPolicy::Current) {
+                $rows[$item->customer_id]['total_overdue'] = Decimal::add($rows[$item->customer_id]['total_overdue'], (string) $item->open_amount);
+            }
+        }
+        $names = Contact::withoutGlobalScopes()->whereKey(array_keys($rows))->get()->mapWithKeys(static fn (Contact $contact): array => [(string) $contact->id => trim((string) ($contact->company_name ?: trim($contact->first_name.' '.$contact->last_name)))]);
+        $customers = collect($rows)->map(function (array $row) use ($names): array {
+            $row['customer_name'] = $names->get($row['customer_id']);
+            $row['buckets'] = array_map(Decimal::round2(...), $row['buckets']);
+            $row['total_open'] = Decimal::round2($row['total_open']);
+            $row['total_overdue'] = Decimal::round2($row['total_overdue']);
+            return $row;
+        })->sortByDesc(static fn (array $row): string => $row['total_overdue'])->values()->all();
+        $totals = array_map(Decimal::round2(...), $totals);
+        $overdue = array_sum(array_map(static fn (string $key): float => (float) $totals[$key], array_diff($policy->keys(), [AgingBucketPolicy::Current])));
+        $over90 = array_sum(array_map(static fn (string $key): float => (float) $totals[$key], $policy->keysOver(90)));
+        return [
+            'as_of' => $today->toDateString(),
+            'currency' => $currency,
+            'available_currencies' => $currencies,
+            'buckets' => $policy->buckets(),
+            'totals' => $totals,
+            'total_open' => Decimal::round2((string) array_sum(array_map('floatval', $totals))),
+            'total_overdue' => Decimal::round2((string) $overdue),
+            'over_90' => Decimal::round2((string) $over90),
+            'customers' => $customers,
+        ];
+    }
+    public function openItems(string $tenantId, ?string $customerId = null): Collection
+    {
+        return ReceivableItem::query()
+            ->where('tenant_id', $tenantId)
+            ->when($customerId !== null, static fn ($query) => $query->where('customer_id', $customerId))
+            ->where('open_amount', '>', 0)
+            ->where('status', '!=', ReceivableItem::StatusWrittenOff)
+            ->get();
+    }
+}
+=== Services/Receivables/ReceivableItemService.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final class ReceivableItemService
+{
+    public function __construct(
+        private readonly InvoiceInstallmentService $installments,
+        private readonly ReceivableReconciliationService $reconciliation,
+    ) {}
+    public function syncInvoice(SalesInvoice $invoice): array
+    {
+        return DB::transaction(function () use ($invoice): array {
+            if (! $this->isReceivable($invoice)) {
+                ReceivableItem::withoutGlobalScope(TenantScope::class)->where('tenant_id', $invoice->tenant_id)->where('invoice_id', $invoice->id)->get()->each->delete();
+                return [];
+            }
+            $tenantId = (string) $invoice->tenant_id;
+            $type = TipoDocumento::ofInvoice($invoice) === TipoDocumento::Td05 ? 'debit_note' : 'invoice';
+            $items = [];
+            foreach ($this->installments->scheduleOf($invoice) as $row) {
+                $item = ReceivableItem::withoutGlobalScope(TenantScope::class)->withTrashed()->firstOrNew([
+                    'tenant_id' => $tenantId,
+                    'invoice_id' => (string) $invoice->id,
+                    'sequence' => $row['sequence'],
+                ]);
+                if (! $item->exists) {
+                    $item->id = (string) Str::uuid7();
+                    $item->open_amount = $row['amount'];
+                    $item->status = ReceivableItem::StatusOpen;
+                }
+                $item->fill([
+                    'customer_id' => (string) $invoice->contact_id,
+                    'document_type' => $type,
+                    'document_number' => $invoice->invoice_number,
+                    'currency' => (string) ($invoice->currency ?? 'EUR'),
+                    'original_amount' => $row['amount'],
+                    'issue_date' => Carbon::parse((string) ($invoice->date ?? now()))->toDateString(),
+                    'due_date' => $row['due_date'] ?? Carbon::parse((string) ($invoice->date ?? now()))->toDateString(),
+                ]);
+                $item->deleted_at = null;
+                $item->save();
+                $this->reconciliation->mirrorPaidTotal($item, $row['paid'], $invoice->updated_at?->toDateString());
+                $items[] = $item->refresh();
+            }
+            ReceivableItem::withoutGlobalScope(TenantScope::class)
+                ->where('tenant_id', $tenantId)
+                ->where('invoice_id', (string) $invoice->id)
+                ->whereNotIn('sequence', array_map(static fn (ReceivableItem $item): int => (int) $item->sequence, $items))
+                ->get()
+                ->each->delete();
+            return $items;
+        });
+    }
+    public function syncTenant(string $tenantId, ?string $customerId = null): int
+    {
+        $synced = 0;
+        SalesInvoice::withoutGlobalScope(TenantScope::class)
+            ->where('tenant_id', $tenantId)
+            ->whereIn('status', [InvoiceStatus::Approved->value, InvoiceStatus::Posted->value])
+            ->whereNotIn('invoice_type', ['proforma', 'credit_note'])
+            ->when($customerId !== null, static fn ($query) => $query->where('contact_id', $customerId))
+            ->whereNotExists(static fn ($query) => $query->selectRaw('1')->from('receivable_items')->whereColumn('receivable_items.invoice_id', 'invoices.id')->whereNull('receivable_items.deleted_at'))
+            ->chunkById(200, function ($invoices) use (&$synced): void {
+                foreach ($invoices as $invoice) {
+                    $synced += count($this->syncInvoice($invoice));
+                }
+            });
+        return $synced;
+    }
+    public function paginate(string $tenantId, array $filters, int $perPage, AgingBucketPolicy $policy, CarbonInterface $today): LengthAwarePaginator
+    {
+        $query = $this->filtered($tenantId, $filters, $policy, $today)->orderBy('due_date')->orderBy('document_number');
+        return $query->paginate(max(1, min(200, $perPage)));
+    }
+    public function filtered(string $tenantId, array $filters, AgingBucketPolicy $policy, CarbonInterface $today): Builder
+    {
+        $query = ReceivableItem::query()->where('tenant_id', $tenantId);
+        foreach (['customer_id', 'document_type', 'currency'] as $column) {
+            if (! empty($filters[$column])) {
+                $query->where($column, $filters[$column]);
+            }
+        }
+        if (! empty($filters['status'])) {
+            match ($filters['status']) {
+                ReceivableItem::StatusOverdue => $query->whereIn('status', [ReceivableItem::StatusOpen, ReceivableItem::StatusPartiallyPaid])->whereDate('due_date', '<', $today->toDateString()),
+                ReceivableItem::StatusOpen, ReceivableItem::StatusPartiallyPaid => $query->where('status', $filters['status'])->whereDate('due_date', '>=', $today->toDateString()),
+                default => $query->where('status', $filters['status']),
+            };
+        }
+        foreach ([['due_date', 'due_from', 'due_to'], ['issue_date', 'issued_from', 'issued_to'], ['value_date', 'value_from', 'value_to']] as [$column, $from, $to]) {
+            if (! empty($filters[$from])) {
+                $query->whereDate($column, '>=', $filters[$from]);
+            }
+            if (! empty($filters[$to])) {
+                $query->whereDate($column, '<=', $filters[$to]);
+            }
+        }
+        if (! empty($filters['open_only'])) {
+            $query->where('open_amount', '>', 0)->where('status', '!=', ReceivableItem::StatusWrittenOff);
+        }
+        if (! empty($filters['bucket'])) {
+            $bucket = collect($policy->buckets())->firstWhere('key', $filters['bucket']);
+            if ($bucket === null) {
+                $query->whereRaw('1 = 0');
+            } else {
+                $query->where('open_amount', '>', 0)->whereNotIn('status', [ReceivableItem::StatusWrittenOff]);
+                if ($bucket['key'] === AgingBucketPolicy::Current) {
+                    $query->whereDate('due_date', '>=', $today->toDateString());
+                } else {
+                    $newest = $today->copy()->subDays($bucket['from'])->toDateString();
+                    $query->whereDate('due_date', '<=', $newest);
+                    if ($bucket['to'] !== null) {
+                        $query->whereDate('due_date', '>=', $today->copy()->subDays($bucket['to'])->toDateString());
+                    }
+                }
+            }
+        }
+        return $query;
+    }
+    public function ledger(string $tenantId, string $customerId, array $filters = []): array
+    {
+        $items = ReceivableItem::query()
+            ->with(['allocations' => static fn ($query) => $query->whereNull('reversed_at')->orderBy('value_date')])
+            ->where('tenant_id', $tenantId)
+            ->where('customer_id', $customerId)
+            ->when(! empty($filters['document_type']), static fn ($query) => $query->where('document_type', $filters['document_type']))
+            ->when(! empty($filters['currency']), static fn ($query) => $query->where('currency', $filters['currency']))
+            ->when(! empty($filters['status']), static fn ($query) => $query->where('status', $filters['status']))
+            ->get();
+        $movements = [];
+        foreach ($items as $item) {
+            $movements[] = [
+                'date' => $item->issue_date->toDateString(),
+                'value_date' => $item->issue_date->toDateString(),
+                'kind' => 'document',
+                'document_type' => $item->document_type,
+                'reference' => $item->document_number,
+                'receivable_item_id' => (string) $item->id,
+                'allocation_id' => null,
+                'currency' => $item->currency,
+                'debit' => (string) $item->original_amount,
+                'credit' => '0.00',
+                'due_date' => $item->due_date->toDateString(),
+                'status' => (string) $item->status,
+            ];
+            foreach ($item->allocations as $allocation) {
+                $negative = Decimal::isNegative((string) $allocation->amount);
+                $movements[] = [
+                    'date' => $allocation->value_date->toDateString(),
+                    'value_date' => $allocation->value_date->toDateString(),
+                    'kind' => $allocation->source_type,
+                    'document_type' => $allocation->source_type,
+                    'reference' => $allocation->source_reference ?? $item->document_number,
+                    'receivable_item_id' => (string) $item->id,
+                    'allocation_id' => (string) $allocation->id,
+                    'currency' => $item->currency,
+                    'debit' => $negative ? Decimal::abs((string) $allocation->amount) : '0.00',
+                    'credit' => $negative ? '0.00' : (string) $allocation->amount,
+                    'due_date' => null,
+                    'status' => (string) $item->status,
+                ];
+            }
+        }
+        usort($movements, static fn (array $a, array $b): int => [$a['date'], $a['kind'] === 'document' ? 0 : 1, $a['reference']] <=> [$b['date'], $b['kind'] === 'document' ? 0 : 1, $b['reference']]);
+        $running = '0.00';
+        $from = $filters['from'] ?? null;
+        $to = $filters['to'] ?? null;
+        $result = [];
+        foreach ($movements as $movement) {
+            $running = Decimal::round2(Decimal::sub(Decimal::add($running, $movement['debit']), $movement['credit']));
+            if (($from !== null && $movement['date'] < $from) || ($to !== null && $movement['date'] > $to)) {
+                continue;
+            }
+            $result[] = $movement + ['balance' => $running];
+        }
+        return ['movements' => $result, 'closing_balance' => $running];
+    }
+    private function isReceivable(SalesInvoice $invoice): bool
+    {
+        return in_array($invoice->status, [InvoiceStatus::Approved->value, InvoiceStatus::Posted->value], true)
+            && ! in_array($invoice->invoice_type, ['proforma', 'credit_note'], true)
+            && ! TipoDocumento::ofInvoice($invoice)->isSelfInvoice();
+    }
+}
+=== Services/Receivables/ReceivableReconciliationService.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final class ReceivableReconciliationService
+{
+    public function allocate(
+        string $itemId,
+        string $type,
+        string $amount,
+        string $valueDate,
+        ?string $sourceId,
+        ?string $reference,
+        ?string $notes,
+        ?string $userId,
+    ): ReceivableAllocation {
+        return DB::transaction(function () use ($itemId, $type, $amount, $valueDate, $sourceId, $reference, $notes, $userId): ReceivableAllocation {
+            $item = ReceivableItem::query()->whereKey($itemId)->lockForUpdate()->firstOrFail();
+            $amount = Decimal::round2($amount);
+            if (! in_array($type, ReceivableAllocation::Types, true) || ! Decimal::isPositive($amount)) {
+                throw ValidationException::withMessages(['amount' => __('receivables.allocation_amount_positive')]);
+            }
+            if ($type !== ReceivableAllocation::TypeDebitAdjustment) {
+                if ($item->status === ReceivableItem::StatusWrittenOff || ! Decimal::isPositive((string) $item->open_amount)) {
+                    throw ValidationException::withMessages(['receivable_item_id' => __('receivables.item_not_open')]);
+                }
+                if (Decimal::compare($amount, (string) $item->open_amount) > 0) {
+                    throw ValidationException::withMessages(['amount' => __('receivables.allocation_exceeds_open')]);
+                }
+            }
+            if ($type === ReceivableAllocation::TypeCreditNote) {
+                $this->assertCreditNoteCovers($item, (string) $sourceId, $amount);
+            } elseif ($type === ReceivableAllocation::TypePayment && $sourceId !== null) {
+                $this->assertPaymentCovers($item, $sourceId, $amount);
+            }
+            $allocation = ReceivableAllocation::create([
+                'tenant_id' => $item->tenant_id,
+                'receivable_item_id' => (string) $item->id,
+                'source_type' => $type,
+                'origin' => ReceivableAllocation::OriginManual,
+                'source_id' => $sourceId,
+                'source_reference' => $reference,
+                'amount' => $type === ReceivableAllocation::TypeDebitAdjustment ? Decimal::neg($amount) : $amount,
+                'value_date' => $valueDate,
+                'notes' => $notes,
+                'allocated_by' => $userId !== null && Str::isUuid($userId) ? $userId : null,
+            ]);
+            $this->recompute($item);
+            return $allocation;
+        });
+    }
+    public function allocateMany(array $rows, ?string $userId): array
+    {
+        return DB::transaction(function () use ($rows, $userId): array {
+            $created = [];
+            foreach ($rows as $row) {
+                $created[] = $this->allocate(
+                    (string) $row['receivable_item_id'],
+                    (string) $row['type'],
+                    (string) $row['amount'],
+                    (string) $row['value_date'],
+                    $row['source_id'] ?? null,
+                    $row['reference'] ?? null,
+                    $row['notes'] ?? null,
+                    $userId,
+                );
+            }
+            return $created;
+        });
+    }
+    public function reverse(string $allocationId, ?string $userId): ReceivableAllocation
+    {
+        return DB::transaction(function () use ($allocationId, $userId): ReceivableAllocation {
+            $allocation = ReceivableAllocation::query()->whereKey($allocationId)->lockForUpdate()->firstOrFail();
+            if ($allocation->reversed_at !== null) {
+                throw ValidationException::withMessages(['allocation' => __('receivables.allocation_already_reversed')]);
+            }
+            if ($allocation->origin === ReceivableAllocation::OriginSync) {
+                throw ValidationException::withMessages(['allocation' => __('receivables.allocation_mirrors_invoice')]);
+            }
+            $item = ReceivableItem::query()->whereKey($allocation->receivable_item_id)->lockForUpdate()->firstOrFail();
+            if (Decimal::isNegative((string) $allocation->amount)) {
+                $after = Decimal::sub((string) $item->open_amount, Decimal::abs((string) $allocation->amount));
+                if (Decimal::isNegative($after)) {
+                    throw ValidationException::withMessages(['allocation' => __('receivables.allocation_exceeds_open')]);
+                }
+            }
+            $allocation->update(['reversed_at' => now(), 'reversed_by' => $userId !== null && Str::isUuid($userId) ? $userId : null]);
+            $this->recompute($item);
+            return $allocation->refresh();
+        });
+    }
+    public function mirrorPaidTotal(ReceivableItem $item, string $paid, ?string $valueDate): void
+    {
+        $synced = $this->sum(ReceivableAllocation::query()->where('receivable_item_id', $item->id)->where('origin', ReceivableAllocation::OriginSync));
+        if (Decimal::compare($paid, $synced) === 0) {
+            $this->recompute($item);
+            return;
+        }
+        if (Decimal::compare($paid, $synced) < 0) {
+            ReceivableAllocation::query()->where('receivable_item_id', $item->id)->where('origin', ReceivableAllocation::OriginSync)->whereNull('reversed_at')
+                ->update(['reversed_at' => now()]);
+            $synced = '0.00';
+        }
+        $delta = Decimal::sub($paid, $synced);
+        $manual = $this->sum(ReceivableAllocation::query()->where('receivable_item_id', $item->id)->where('origin', ReceivableAllocation::OriginManual));
+        $room = Decimal::sub((string) $item->original_amount, Decimal::add($synced, $manual));
+        $delta = Decimal::compare($delta, $room) > 0 ? $room : $delta;
+        if (Decimal::isPositive($delta)) {
+            ReceivableAllocation::create([
+                'tenant_id' => $item->tenant_id,
+                'receivable_item_id' => (string) $item->id,
+                'source_type' => ReceivableAllocation::TypePayment,
+                'origin' => ReceivableAllocation::OriginSync,
+                'source_id' => $item->invoice_id,
+                'source_reference' => $item->document_number,
+                'amount' => Decimal::round2($delta),
+                'value_date' => $valueDate ?? now()->toDateString(),
+            ]);
+        }
+        $this->recompute($item);
+    }
+    public function setDisputed(string $itemId, bool $disputed, ?string $reason): ReceivableItem
+    {
+        return DB::transaction(function () use ($itemId, $disputed, $reason): ReceivableItem {
+            $item = ReceivableItem::query()->whereKey($itemId)->lockForUpdate()->firstOrFail();
+            if ($disputed && ! $item->isOpen()) {
+                throw ValidationException::withMessages(['receivable_item_id' => __('receivables.item_not_open')]);
+            }
+            $item->forceFill([
+                'dispute_reason' => $disputed ? $reason : null,
+                'disputed_at' => $disputed ? now() : null,
+            ])->save();
+            return $this->recompute($item);
+        });
+    }
+    public function recompute(ReceivableItem $item): ReceivableItem
+    {
+        $live = ReceivableAllocation::query()->where('receivable_item_id', $item->id)->whereNull('reversed_at');
+        $settled = $this->sum(clone $live);
+        $open = Decimal::round2(Decimal::sub((string) $item->original_amount, $settled));
+        $open = Decimal::isNegative($open) ? '0.00' : $open;
+        $writtenOff = $this->sum((clone $live)->where('source_type', ReceivableAllocation::TypeWriteOff));
+        $paidLike = $this->sum((clone $live)->whereIn('source_type', [ReceivableAllocation::TypePayment, ReceivableAllocation::TypeCreditNote, ReceivableAllocation::TypeDiscount]));
+        $status = match (true) {
+            ! Decimal::isPositive($open) && Decimal::isPositive($writtenOff) && Decimal::compare($writtenOff, $paidLike) >= 0 => ReceivableItem::StatusWrittenOff,
+            ! Decimal::isPositive($open) => ReceivableItem::StatusPaid,
+            $item->disputed_at !== null => ReceivableItem::StatusDisputed,
+            Decimal::compare($open, (string) $item->original_amount) < 0 => ReceivableItem::StatusPartiallyPaid,
+            default => ReceivableItem::StatusOpen,
+        };
+        $latest = (clone $live)->orderByDesc('value_date')->value('value_date');
+        $item->forceFill([
+            'open_amount' => $open,
+            'status' => $status,
+            'value_date' => $latest !== null ? substr((string) $latest, 0, 10) : null,
+        ])->save();
+        return $item;
+    }
+    public function unreconciledPayments(string $tenantId, string $customerId): array
+    {
+        $entries = CustomerLedgerEntry::query()
+            ->where('tenant_id', $tenantId)
+            ->where('customer_id', $customerId)
+            ->where('entry_type', 'payment')
+            ->whereNull('invoice_id')
+            ->get();
+        $result = [];
+        foreach ($entries as $entry) {
+            $allocated = $this->sum(ReceivableAllocation::query()->where('tenant_id', $tenantId)->where('source_type', ReceivableAllocation::TypePayment)->where('source_id', $entry->id)->whereNull('reversed_at'));
+            $left = Decimal::round2(Decimal::sub((string) $entry->credit_amount, $allocated));
+            if (Decimal::isPositive($left)) {
+                $result[] = [
+                    'ledger_entry_id' => (string) $entry->id,
+                    'reference' => $entry->document_reference,
+                    'date' => substr((string) $entry->getRawOriginal('entry_date'), 0, 10),
+                    'currency' => (string) $entry->currency,
+                    'amount' => Decimal::round2((string) $entry->credit_amount),
+                    'unallocated' => $left,
+                ];
+            }
+        }
+        return $result;
+    }
+    private function assertPaymentCovers(ReceivableItem $item, string $entryId, string $amount): void
+    {
+        $left = collect($this->unreconciledPayments((string) $item->tenant_id, (string) $item->customer_id))->firstWhere('ledger_entry_id', $entryId);
+        if ($left === null) {
+            throw ValidationException::withMessages(['source_id' => __('receivables.payment_not_available')]);
+        }
+        if (Decimal::compare($amount, $left['unallocated']) > 0) {
+            throw ValidationException::withMessages(['amount' => __('receivables.payment_exceeds_available')]);
+        }
+    }
+    private function assertCreditNoteCovers(ReceivableItem $item, string $creditNoteId, string $amount): void
+    {
+        $creditNote = Str::isUuid($creditNoteId)
+            ? SalesInvoice::query()->where('tenant_id', $item->tenant_id)->where('invoice_type', 'credit_note')->whereKey($creditNoteId)->first()
+            : null;
+        if ($creditNote === null || (string) $creditNote->contact_id !== (string) $item->customer_id) {
+            throw ValidationException::withMessages(['source_id' => __('receivables.credit_note_invalid')]);
+        }
+        $applied = (string) (InvoiceCreditApplication::query()->where('credit_note_id', $creditNote->id)->sum('applied_amount') ?: 0);
+        $allocated = $this->sum(ReceivableAllocation::query()->where('tenant_id', $item->tenant_id)->where('source_type', ReceivableAllocation::TypeCreditNote)->where('source_id', $creditNote->id)->whereNull('reversed_at'));
+        $available = Decimal::sub(Decimal::sub((string) $creditNote->total_gross, $applied), $allocated);
+        if (Decimal::compare($amount, $available) > 0) {
+            throw ValidationException::withMessages(['amount' => __('receivables.credit_note_exceeds_available')]);
+        }
+    }
+    private function sum(Builder $query): string
+    {
+        return Decimal::round2((string) ($query->whereNull('reversed_at')->sum('amount') ?: '0'));
+    }
+}
+=== Services/Receivables/ReceivablesDashboardService.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Services\Receivables;
+final class ReceivablesDashboardService
+{
+    public function __construct(
+        private readonly ReceivableAgingService $aging,
+        private readonly DsoService $dso,
+        private readonly BadDebtProvisionService $provision,
+        private readonly CreditExposureService $exposure,
+        private readonly CreditEnforcementService $enforcement,
+    ) {}
+    public function summary(string $tenantId, CarbonInterface $today, ?string $currency = null): array
+    {
+        $aging = $this->aging->aging($tenantId, $today, null, $currency);
+        $dso = $this->dso->calculate($tenantId, $today, null, DsoService::DefaultPeriodDays, $aging['currency']);
+        $provision = $this->provision->calculate($tenantId, $today, null, $aging['currency']);
+        $customerIds = collect([
+            ...CustomerCreditLimit::query()->where('tenant_id', $tenantId)->effectiveOn($today)->pluck('customer_id')->all(),
+            ...CustomerCreditProfile::query()->where('tenant_id', $tenantId)->where('is_credit_hold', true)->pluck('customer_id')->all(),
+        ])->unique()->values();
+        $blocked = [];
+        $exposureTotal = '0';
+        foreach ($customerIds as $customerId) {
+            $decision = $this->enforcement->evaluate($tenantId, (string) $customerId, 'order', '0');
+            if ($decision->blocks()) {
+                $blocked[] = ['customer_id' => (string) $customerId, 'reason' => $decision->reason, 'exposure' => $decision->exposure, 'limit' => $decision->limit];
+            }
+        }
+        foreach ($aging['customers'] as $row) {
+            $figures = $this->exposure->calculate($tenantId, $row['customer_id'], $today, null, false);
+            $exposureTotal = Decimal::add($exposureTotal, Decimal::isPositive($figures['total_exposure']) ? $figures['total_exposure'] : '0');
+        }
+        return [
+            'as_of' => $today->toDateString(),
+            'currency' => $aging['currency'],
+            'kpis' => [
+                'total_exposure' => Decimal::round2($exposureTotal),
+                'total_open' => $aging['total_open'],
+                'overdue_amount' => $aging['total_overdue'],
+                'over_90' => $aging['over_90'],
+                'dso' => $dso['dso'],
+                'bad_debt_provision' => $provision['total_provision'],
+                'net_realizable_value' => $provision['net_realizable_value'],
+                'blocked_customers' => count($blocked),
+                'active_overrides' => CustomerCreditOverride::query()->where('tenant_id', $tenantId)->active(now())->count(),
+            ],
+            'aging' => $aging,
+            'blocked' => $blocked,
+        ];
+    }
+}

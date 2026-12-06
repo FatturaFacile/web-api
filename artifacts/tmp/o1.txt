@@ -1,0 +1,77 @@
+=== Http/Controllers/CustomerCreditController.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Http\Controllers;
+final class CustomerCreditController extends Controller
+{
+    public function show(string $customerId, EvaluateCustomerCreditAction $action, TenantContext $tenantContext): JsonResponse
+    {
+        $tenantId = $tenantContext->getTenantId();
+        Contact::query()->where('tenant_id', $tenantId)->findOrFail($customerId);
+        $profile = $action->execute($customerId, $tenantId);
+        return response()->json(new CustomerCreditProfileResource($profile));
+    }
+    public function updateLimit(
+        UpdateCreditLimitRequest $request,
+        CustomerCreditServiceInterface $service,
+        TenantContext $tenantContext
+    ): JsonResponse {
+        $this->authorize('manageCredit', CustomerCreditProfile::class);
+        $validated = $request->validated();
+        $tenantId = $tenantContext->getTenantId();
+        $userId = (string) ($request->user()?->id ?? 'system');
+        $profile = $service->updateCreditLimit(
+            customerId: (string) $validated['customer_id'],
+            newLimit: (string) $validated['credit_limit'],
+            userId: $userId,
+            tenantId: $tenantId
+        );
+        return response()->json(new CustomerCreditProfileResource($profile));
+    }
+    public function releaseHold(string $holdId, ReleaseSalesOrderHoldAction $action, Request $request): JsonResponse
+    {
+        $hold = SalesOrderHold::findOrFail($holdId);
+        $this->authorize('manageCredit', CustomerCreditProfile::class);
+        $userId = (string) ($request->user()?->id ?? 'system');
+        $notes = $request->validate(['notes' => ['nullable', 'string', 'max:2000']])['notes'] ?? null;
+        $released = $action->execute($hold, $userId, $notes);
+        return response()->json([
+            'message' => 'Hold released successfully',
+            'hold_id' => $released->id,
+            'status' => $released->status,
+        ]);
+    }
+}
+=== Http/Controllers/CustomerLedgerController.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Http\Controllers;
+final class CustomerLedgerController extends Controller
+{
+    public function statement(string $customerId, Request $request, TenantContext $tenantContext): JsonResponse
+    {
+        $tenantId = $tenantContext->getTenantId();
+        $this->ensureCustomerOfTenant($customerId, $tenantId);
+        $entries = CustomerLedgerEntry::where('tenant_id', $tenantId)
+            ->where('customer_id', $customerId)
+            ->orderBy('entry_date', 'asc')
+            ->orderBy('created_at', 'asc')
+            ->gridPaginate((int) $request->query('per_page', 50));
+        return response()->json(CustomerLedgerEntryResource::collection($entries)->response()->getData(true));
+    }
+    public function aging(string $customerId, CustomerLedgerServiceInterface $service, TenantContext $tenantContext): JsonResponse
+    {
+        $tenantId = $tenantContext->getTenantId();
+        $this->ensureCustomerOfTenant($customerId, $tenantId);
+        $aging = $service->calculateAging($customerId, $tenantId);
+        return response()->json([
+            'customer_id' => $customerId,
+            'tenant_id' => $tenantId,
+            'aging_buckets' => $aging,
+        ]);
+    }
+    private function ensureCustomerOfTenant(string $customerId, mixed $tenantId): void
+    {
+        abort_unless(Contact::withoutGlobalScopes()->where('id', $customerId)->where('tenant_id', $tenantId)->exists(), 404);
+    }
+}

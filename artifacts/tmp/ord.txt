@@ -1,0 +1,151 @@
+=== ConfirmSalesOrderCommand
+using FatturaFacile.Application.Messaging;
+namespace FatturaFacile.Application.Sales.Orders;
+public sealed record ConfirmSalesOrderCommand(Guid Id) : ICommand<SalesOrderDto>, ITransactionalRequest;
+=== ConfirmSalesOrderCommandHandler
+using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
+using MediatR;
+namespace FatturaFacile.Application.Sales.Orders;
+public sealed class ConfirmSalesOrderCommandHandler(
+    IRepository<SalesOrder> orders,
+    SalesOrderTransitions transitions,
+    SalesOrderAssembler assembler,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<ConfirmSalesOrderCommand, SalesOrderDto>
+{
+    public Task<SalesOrderDto> Handle(ConfirmSalesOrderCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request.Id, cancellationToken);
+    }
+    private async Task<SalesOrderDto> HandleCoreAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var order = await orders.GetByIdAsync(id, cancellationToken).ConfigureAwait(false)
+            ?? throw EntityNotFoundException.For(nameof(SalesOrder), id);
+        await transitions.ConfirmAsync(order, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return await assembler.AssembleAsync(order, cancellationToken).ConfigureAwait(false);
+    }
+}
+=== SalesOrderHoldDto
+namespace FatturaFacile.Application.Sales.Orders;
+public sealed record SalesOrderHoldDto(string Id, string Status, string Reason, DateTime? CreatedAt);
+=== SalesOrderAssembler
+using AutoMapper;
+using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
+namespace FatturaFacile.Application.Sales.Orders;
+public sealed class SalesOrderAssembler(SalesOrderLineStore lines, IRepository<Contact> contacts, IMapper mapper)
+{
+    public static SalesOrderContactDto? Summarize(Contact? contact) => contact is null ? null : new SalesOrderContactDto(contact.Id, contact.DisplayName);
+    public Task<SalesOrderDto> AssembleAsync(SalesOrder order, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        return AssembleCoreAsync(order, cancellationToken);
+    }
+    public SalesOrderDto Assemble(SalesOrder order, IEnumerable<SalesOrderItem> rows, Contact? contact)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        ArgumentNullException.ThrowIfNull(rows);
+        var items = rows.Select(mapper.Map<SalesOrderItemDto>).ToList();
+        return mapper.Map<SalesOrderDto>(order) with { Contact = Summarize(contact), Items = items };
+    }
+    private async Task<SalesOrderDto> AssembleCoreAsync(SalesOrder order, CancellationToken cancellationToken)
+    {
+        var rows = await lines.ListAsync(order.Id, cancellationToken).ConfigureAwait(false);
+        var contact = await contacts.GetByIdAsync(order.ContactId, cancellationToken).ConfigureAwait(false);
+        return Assemble(order, rows, contact);
+    }
+}
+=== SalesOrderTransitions
+using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Sales.BlanketAgreements;
+using FatturaFacile.Application.Sales.Documents;
+using FatturaFacile.Domain.Sales;
+namespace FatturaFacile.Application.Sales.Orders;
+public sealed class SalesOrderTransitions(IDocumentEventRecorder events, IDateTimeProvider clock, BlanketAgreementBalance blanketBalance)
+{
+    public Task ConfirmAsync(SalesOrder order, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        SalesOrderLifecycleRules.AssertConfirmable(order);
+        order.Confirm(clock.UtcNow);
+        return events.RecordAsync(DocumentTypes.SalesOrder, order.Id, "confirmed", payload: null, cancellationToken);
+    }
+    public Task CancelAsync(SalesOrder order, string reason, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        SalesOrderLifecycleRules.AssertCancellable(order);
+        order.Cancel(reason);
+        return CancelCoreAsync(order, reason, cancellationToken);
+    }
+    private async Task CancelCoreAsync(SalesOrder order, string reason, CancellationToken cancellationToken)
+    {
+        await blanketBalance.RestoreAsync(order, cancellationToken).ConfigureAwait(false);
+        await events.RecordAsync(
+            DocumentTypes.SalesOrder,
+            order.Id,
+            "cancelled",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["reason"] = reason },
+            cancellationToken).ConfigureAwait(false);
+    }
+}
+=== SalesOrderLifecycleRules
+using FatturaFacile.Application.Exceptions;
+using FatturaFacile.Domain.Sales;
+namespace FatturaFacile.Application.Sales.Orders;
+public static class SalesOrderLifecycleRules
+{
+    public static void AssertTransition(string from, string to)
+    {
+        if (!SalesOrderStatus.Machine.Allows(from, to))
+        {
+            throw RequestValidationException.ForField("status", $"A document in status {from} cannot move to {to}.");
+        }
+    }
+    public static void AssertLinesReplaceable(SalesOrder order, IReadOnlyList<SalesOrderItem> lines)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        ArgumentNullException.ThrowIfNull(lines);
+        if (lines.Any(line => line.IsLocked) || SalesOrderStatus.AreLinesLocked(order.Status))
+        {
+            throw RequestValidationException.ForField("items", "The lines of an order already delivered, invoiced, reserved or closed cannot be replaced.");
+        }
+    }
+    public static void AssertDeletable(IReadOnlyList<SalesOrderItem> lines)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        if (lines.Any(line => line.HasMovements))
+        {
+            throw RequestValidationException.ForField("order", "An order with delivered or invoiced quantities cannot be deleted: cancel it instead.");
+        }
+    }
+    public static void AssertConfirmable(SalesOrder order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        if (string.Equals(order.Status, SalesOrderStatus.OnHold, StringComparison.Ordinal))
+        {
+            throw RequestValidationException.ForField("status", "The order is on credit hold: a credit manager must release the hold.");
+        }
+        AssertTransition(order.Status, SalesOrderStatus.Confirmed);
+    }
+    public static void AssertDeliverable(SalesOrder order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        var deliverable = !string.Equals(order.Status, SalesOrderStatus.Draft, StringComparison.Ordinal)
+            && (SalesOrderStatus.Machine.Allows(order.Status, SalesOrderStatus.InFulfillment) || SalesOrderStatus.Machine.Allows(order.Status, SalesOrderStatus.Shipped));
+        if (!deliverable)
+        {
+            throw RequestValidationException.ForField("sales_order_id", "Only confirmed orders can be delivered.");
+        }
+    }
+    public static void AssertCancellable(SalesOrder order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        AssertTransition(order.Status, SalesOrderStatus.Cancelled);
+    }
+}

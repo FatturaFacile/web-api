@@ -1,0 +1,127 @@
+// <copyright file="LandedCost.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Domain.Catalog;
+using FatturaFacile.Domain.Primitives;
+
+namespace FatturaFacile.Domain.Procurement;
+
+/// <summary>
+/// A landed cost document of the procurement module (table "procurement_landed_costs"): freight, duty, insurance or another
+/// cost of purchased goods that is allocated to the lines of goods receipts. The amount is in the accounting currency.
+/// </summary>
+/// <param name="number">The number of the document.</param>
+/// <param name="costType">The kind of cost.</param>
+/// <param name="allocationMethod">The method that splits the amount on the receipt lines.</param>
+/// <param name="amount">The amount (two decimals).</param>
+/// <param name="currency">The currency code.</param>
+/// <param name="costDate">The date of the cost.</param>
+public sealed class LandedCost(string number, string costType, string allocationMethod, decimal amount, string currency, DateOnly costDate)
+    : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity
+{
+    /// <summary>
+    /// The maximum length of the description.
+    /// </summary>
+    public const int DescriptionMaxLength = 255;
+
+    /// <inheritdoc/>
+    public Guid? TenantId { get; private set; }
+
+    /// <inheritdoc/>
+    public Guid? CompanyId { get; private set; }
+
+    /// <summary>
+    /// Gets the number of the document.
+    /// </summary>
+    public string LandedCostNumber { get; } = CatalogText.Required(number, 255, nameof(number));
+
+    /// <summary>
+    /// Gets the kind of cost.
+    /// </summary>
+    public string CostType { get; } = CatalogText.Required(costType, 255, nameof(costType));
+
+    /// <summary>
+    /// Gets the method that splits the amount on the receipt lines.
+    /// </summary>
+    public string AllocationMethod { get; } = CatalogText.Required(allocationMethod, 255, nameof(allocationMethod));
+
+    /// <summary>
+    /// Gets the status (see <see cref="LandedCostStatuses"/>).
+    /// </summary>
+    public string Status { get; private set; } = LandedCostStatuses.Draft;
+
+    /// <summary>
+    /// Gets the amount to allocate.
+    /// </summary>
+    public decimal Amount { get; } = amount;
+
+    /// <summary>
+    /// Gets the currency code.
+    /// </summary>
+    public string Currency { get; } = CatalogText.Required(currency, 255, nameof(currency)).ToUpperInvariant();
+
+    /// <summary>
+    /// Gets the supplier invoice that carries the cost.
+    /// </summary>
+    public Guid? PassiveInvoiceId { get; private set; }
+
+    /// <summary>
+    /// Gets the supplier that charged the cost.
+    /// </summary>
+    public Guid? SupplierId { get; private set; }
+
+    /// <summary>
+    /// Gets the date of the cost.
+    /// </summary>
+    public DateOnly CostDate { get; } = costDate;
+
+    /// <summary>
+    /// Gets the description.
+    /// </summary>
+    public string? Description { get; private set; }
+
+    /// <summary>
+    /// Gets the moment the document was posted.
+    /// </summary>
+    public DateTime? PostedAt { get; private set; }
+
+    /// <summary>
+    /// Gets the journal entry of the posting (always empty here: the general ledger is not ported).
+    /// </summary>
+    public Guid? JournalEntryId { get; }
+
+    /// <inheritdoc/>
+    public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <inheritdoc/>
+    public void AssignCompany(Guid? companyId) => CompanyId = companyId;
+
+    /// <summary>
+    /// Stores the optional references and the description.
+    /// </summary>
+    /// <param name="passiveInvoiceId">The supplier invoice, or <see langword="null"/>.</param>
+    /// <param name="supplierId">The supplier, or <see langword="null"/>.</param>
+    /// <param name="description">The description, or <see langword="null"/>.</param>
+    public void Describe(Guid? passiveInvoiceId, Guid? supplierId, string? description)
+    {
+        PassiveInvoiceId = passiveInvoiceId;
+        SupplierId = supplierId;
+        Description = CatalogText.Optional(description, DescriptionMaxLength, nameof(description));
+    }
+
+    /// <summary>
+    /// Marks the document as posted.
+    /// </summary>
+    /// <param name="postedAt">The moment of the posting.</param>
+    public void Post(DateTime postedAt)
+    {
+        Status = LandedCostStatuses.Posted;
+        PostedAt = postedAt;
+    }
+
+    /// <summary>
+    /// Marks the document as cancelled.
+    /// </summary>
+    public void Cancel() => Status = LandedCostStatuses.Cancelled;
+}

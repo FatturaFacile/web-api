@@ -1,0 +1,240 @@
+    dict(name="ApprovalMatrixService", ns="Approvals", doc="Creates, lists and deactivates the approval matrices of the procurement documents and of the supplier invoices (Laravel \"ProcurementApprovalService::createMatrix\" and \"PassiveInvoiceApprovalService::createMatrix\").",
+         usings=["AutoMapper", "FatturaFacile.Application.Abstractions", "FatturaFacile.Application.Exceptions", "FatturaFacile.Domain.Buying", "FatturaFacile.Domain.Exceptions", "FatturaFacile.Domain.Platform", "FatturaFacile.Domain.Repositories"],
+         deps=[("IRepository<ApprovalMatrix>", "matrices"), ("IRepository<ApprovalMatrixRule>", "rules"), ("IRepository<ApprovalMatrixTier>", "tiers"), ("IRepository<TenantMembership>", "memberships"),
+               ("ITenantProvider", "tenants"), ("IUnitOfWork", "unitOfWork"), ("IMapper", "mapper")],
+         body="""
+    /// <summary>
+    /// Checks that every tier whose approver is a user names a member of the active tenant.
+    /// </summary>
+    /// <param name="requested">The tiers of the request.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the approvers are valid.</returns>
+    /// <exception cref="RequestValidationException">An approver is not a member of the tenant.</exception>
+    public Task EnsureApproversAsync(IReadOnlyList<ApprovalTierInput> requested, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(requested);
+        return EnsureApproversCoreAsync(requested, cancellationToken);
+    }
+
+    /// <summary>
+    /// Creates an active matrix with its cost center rule and its tiers.
+    /// </summary>
+    /// <param name="spec">The matrix to create.</param>
+    /// <param name="requested">The tiers.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The matrix.</returns>
+    public Task<ApprovalMatrix> CreateAsync(NewApprovalMatrix spec, IReadOnlyList<ApprovalTierInput> requested, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(spec);
+        ArgumentNullException.ThrowIfNull(requested);
+        return CreateCoreAsync(spec, requested, cancellationToken);
+    }
+
+    /// <summary>
+    /// Lists the active matrices of some document types by name.
+    /// </summary>
+    /// <param name="targets">The document types.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The matrices.</returns>
+    public Task<IReadOnlyList<ApprovalMatrix>> ActiveAsync(IReadOnlyCollection<string> targets, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        return ActiveCoreAsync(targets, cancellationToken);
+    }
+
+    /// <summary>
+    /// Finds a matrix of some document types, active or not.
+    /// </summary>
+    /// <param name="id">The matrix identifier.</param>
+    /// <param name="targets">The document types.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The matrix.</returns>
+    /// <exception cref="EntityNotFoundException">There is no such matrix.</exception>
+    public Task<ApprovalMatrix> FindAsync(Guid id, IReadOnlyCollection<string> targets, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(targets);
+        return FindCoreAsync(id, targets, cancellationToken);
+    }
+
+    /// <summary>
+    /// Deactivates a matrix, and removes it when asked.
+    /// </summary>
+    /// <param name="matrix">The matrix.</param>
+    /// <param name="remove">Whether the matrix is also soft-deleted.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the matrix is saved.</returns>
+    public Task DeactivateAsync(ApprovalMatrix matrix, bool remove, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(matrix);
+        return DeactivateCoreAsync(matrix, remove, cancellationToken);
+    }
+
+    /// <summary>
+    /// Builds the response of a procurement matrix.
+    /// </summary>
+    /// <param name="matrix">The matrix.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    public Task<ProcurementApprovalMatrixDto> PresentProcurementAsync(ApprovalMatrix matrix, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(matrix);
+        return PresentProcurementCoreAsync(matrix, cancellationToken);
+    }
+
+    /// <summary>
+    /// Builds the response of a supplier invoice matrix.
+    /// </summary>
+    /// <param name="matrix">The matrix.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    public Task<InvoiceApprovalMatrixDto> PresentInvoiceAsync(ApprovalMatrix matrix, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(matrix);
+        return PresentInvoiceCoreAsync(matrix, cancellationToken);
+    }
+
+    /// <summary>
+    /// Finds the tiers of the active supplier invoice matrices that apply to an invoice amount and cost center.
+    /// </summary>
+    /// <param name="amount">The invoice amount.</param>
+    /// <param name="costCenterId">The cost center of the invoice.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The applicable tiers, the lowest level first.</returns>
+    public async Task<IReadOnlyList<ApprovalMatrixTier>> InvoiceTiersForAsync(decimal amount, Guid? costCenterId, CancellationToken cancellationToken)
+    {
+        var active = await ActiveCoreAsync([ApprovalTargets.PassiveInvoice], cancellationToken).ConfigureAwait(false);
+        var applicable = new List<ApprovalMatrixTier>();
+        foreach (var matrix in active)
+        {
+            var limited = await CostCenterOfAsync(matrix, cancellationToken).ConfigureAwait(false);
+            if (limited is not null && limited != costCenterId)
+            {
+                continue;
+            }
+
+            var rows = await tiers.ListAsync(t => t.ApprovalMatrixId == matrix.Id, cancellationToken).ConfigureAwait(false);
+            applicable.AddRange(rows.Where(t => Covers(t, amount)));
+        }
+
+        return [.. applicable.OrderBy(t => t.TierLevel)];
+    }
+
+    private static bool Covers(ApprovalMatrixTier tier, decimal amount)
+    {
+        if (tier.ThresholdMin is { } min && (tier.ThresholdMinInclusive ? amount < min : amount <= min))
+        {
+            return false;
+        }
+
+        return tier.ThresholdMax is not { } max || amount <= max;
+    }
+
+    private async Task EnsureApproversCoreAsync(IReadOnlyList<ApprovalTierInput> requested, CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < requested.Count; index++)
+        {
+            var tier = requested[index];
+            if (!string.Equals(tier.ApproverType, "user", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var tenantId = tenants.TenantId;
+            var isMember = Guid.TryParse(tier.ApproverValue, out var userId)
+                && await memberships.AnyAsync(m => m.TenantId == tenantId && m.UserId == userId, cancellationToken).ConfigureAwait(false);
+            if (!isMember)
+            {
+                throw BuyingFieldErrors.Invalid("tiers." + index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".approver_value", "This user is not a member of the company.");
+            }
+        }
+    }
+
+    private async Task<ApprovalMatrix> CreateCoreAsync(NewApprovalMatrix spec, IReadOnlyList<ApprovalTierInput> requested, CancellationToken cancellationToken)
+    {
+        var matrix = new ApprovalMatrix { Code = spec.CodePrefix + "-" + Guid.CreateVersion7().ToString("D"), Name = spec.Name.Trim(), TargetEntityType = spec.Target, IsActive = true };
+        matrix.AssignTenant(tenants.TenantId);
+        await matrices.AddAsync(matrix, cancellationToken).ConfigureAwait(false);
+        if (spec.CostCenterId is { } costCenter)
+        {
+            var rule = new ApprovalMatrixRule { ApprovalMatrixId = matrix.Id, FieldName = "cost_center_id", Operator = "=", ValueString = costCenter.ToString("D"), CostCenterId = costCenter };
+            rule.AssignTenant(tenants.TenantId);
+            await rules.AddAsync(rule, cancellationToken).ConfigureAwait(false);
+        }
+
+        foreach (var tier in requested)
+        {
+            var row = new ApprovalMatrixTier
+            {
+                ApprovalMatrixId = matrix.Id,
+                TierLevel = tier.TierLevel!.Value,
+                ApproverType = tier.ApproverType!,
+                ApproverValue = tier.ApproverValue!,
+                ApprovalType = "and_parallel",
+                ThresholdMin = tier.ThresholdMin,
+                ThresholdMax = tier.ThresholdMax,
+                Currency = string.IsNullOrWhiteSpace(tier.Currency) ? spec.DefaultCurrency : tier.Currency.Trim().ToUpperInvariant(),
+            };
+            row.AssignTenant(tenants.TenantId);
+            await tiers.AddAsync(row, cancellationToken).ConfigureAwait(false);
+        }
+
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return matrix;
+    }
+
+    private async Task<IReadOnlyList<ApprovalMatrix>> ActiveCoreAsync(IReadOnlyCollection<string> targets, CancellationToken cancellationToken)
+    {
+        var rows = await matrices.ListAsync(m => m.IsActive && targets.Contains(m.TargetEntityType), cancellationToken).ConfigureAwait(false);
+        return [.. rows.OrderBy(m => m.Name, StringComparer.Ordinal).ThenBy(m => m.Id)];
+    }
+
+    private async Task<ApprovalMatrix> FindCoreAsync(Guid id, IReadOnlyCollection<string> targets, CancellationToken cancellationToken)
+    {
+        var matrix = await matrices.GetByIdAsync(id, cancellationToken).ConfigureAwait(false);
+        return matrix is not null && targets.Contains(matrix.TargetEntityType, StringComparer.Ordinal) ? matrix : throw EntityNotFoundException.For(nameof(ApprovalMatrix), id);
+    }
+
+    private async Task DeactivateCoreAsync(ApprovalMatrix matrix, bool remove, CancellationToken cancellationToken)
+    {
+        matrix.IsActive = false;
+        if (remove)
+        {
+            matrices.Remove(matrix);
+        }
+        else
+        {
+            matrices.Update(matrix);
+        }
+
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<ProcurementApprovalMatrixDto> PresentProcurementCoreAsync(ApprovalMatrix matrix, CancellationToken cancellationToken)
+    {
+        var rows = await tiers.ListAsync(t => t.ApprovalMatrixId == matrix.Id, cancellationToken).ConfigureAwait(false);
+        var target = ApprovalTargets.ProcurementKeys.FirstOrDefault(p => string.Equals(p.Value, matrix.TargetEntityType, StringComparison.Ordinal)).Key;
+        return new ProcurementApprovalMatrixDto(
+            matrix.Id,
+            matrix.Name,
+            target,
+            matrix.IsActive,
+            await CostCenterOfAsync(matrix, cancellationToken).ConfigureAwait(false),
+            [.. rows.OrderBy(t => t.TierLevel).Select(mapper.Map<ApprovalTierDto>)]);
+    }
+
+    private async Task<InvoiceApprovalMatrixDto> PresentInvoiceCoreAsync(ApprovalMatrix matrix, CancellationToken cancellationToken)
+    {
+        var rows = await tiers.ListAsync(t => t.ApprovalMatrixId == matrix.Id, cancellationToken).ConfigureAwait(false);
+        return new InvoiceApprovalMatrixDto(
+            matrix.Id,
+            matrix.Name,
+            matrix.IsActive,
+            await CostCenterOfAsync(matrix, cancellationToken).ConfigureAwait(false),
+            [.. rows.OrderBy(t => t.TierLevel).Select(mapper.Map<InvoiceApprovalTierDto>)]);
+    }
+
+    private async Task<Guid?> CostCenterOfAsync(ApprovalMatrix matrix, CancellationToken cancellationToken) =>
+        (await rules.ListAsync(r => r.ApprovalMatrixId == matrix.Id && r.CostCenterId != null, cancellationToken).ConfigureAwait(false)).Select(r => r.CostCenterId).FirstOrDefault();
+"""),
+    dict(name="NewApprovalMatrix", ns="Approvals", doc="The header of an approval matrix to create.",
+         record="/// <param name=\"CodePrefix\">The prefix of the generated code.</param>\n/// <param name=\"Target\">The document type the matrix governs.</param>\n/// <param name=\"Name\">The name.</param>\n/// <param name=\"CostCenterId\">The cost center the matrix is limited to.</param>\n/// <param name=\"DefaultCurrency\">The currency of the tiers that carry none.</param>\npublic sealed record NewApprovalMatrix(string CodePrefix, string Target, string Name, Guid? CostCenterId, string DefaultCurrency);\n"),

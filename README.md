@@ -1,158 +1,640 @@
-# FatturaFacile Enterprise ERP — Backend API (.NET)
+# Fattura Facile API
 
-[![.NET](https://img.shields.io/badge/.NET-Clean%20Architecture-512BD4?logo=dotnet)](https://dotnet.microsoft.com)
-[![Architecture](https://img.shields.io/badge/Architecture-Clean%20Architecture%20%2F%20CQRS-blue)]()
-[![CI](https://github.com/FatturaFacile/web-api/actions/workflows/erp-ci.yml/badge.svg)](https://github.com/FatturaFacile/web-api/actions/workflows/erp-ci.yml)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+.NET 11 REST API of Fattura Facile, migrated from the Laravel backend (`web-api`). It serves two clients:
 
-**FatturaFacile Enterprise ERP (`web-api`)** is the backend REST API for the FatturaFacile Enterprise ERP platform, migrated to **.NET** using **Clean Architecture** and **CQRS**.
+- the **Angular SPA**, authenticated with an HttpOnly session cookie plus double-submit CSRF protection;
+- the **WPF desktop client**, authenticated with bearer access/refresh tokens.
 
-> [!NOTE]
-> **Migration in Progress:** The legacy PHP/Laravel codebase has been removed. The new .NET solution (`.slnx`/`.sln` and `.csproj` projects) is currently being scaffolded. Exact project names, solution paths, and endpoint catalogs in this document will be finalized once the solution structure is committed.
+The Domain, Application and Infrastructure layers ship as NuGet packages, so the WPF client reuses the same entities,
+CQRS handlers, access rules and EF Core persistence.
 
----
+## Solution layout
 
-## 1. Architecture & Stack
+| Project | Package | Role |
+| --- | --- | --- |
+| `FatturaFacile.Domain` | yes | Entities (`BaseEnterpriseEntity`, UUIDv7 keys), tenancy/audit/soft-delete contracts, value objects (`LocaleCode`, `EmailAddress`), domain exceptions, `IRepository<T>` / `IUnitOfWork`. No dependencies. |
+| `FatturaFacile.Application` | yes | MediatR CQRS (behaviors: logging → validation → idempotency → unit of work), FluentValidation, AutoMapper, `ApiResponse<T>`, the grid protocol (`GridRequest`, `GridQuery`), tenant/company/branch resolution and the hybrid RBAC module gate. No ASP.NET Core dependency. |
+| `FatturaFacile.Infrastructure` | yes | EF Core `ApplicationDbContext` (SQLite / PostgreSQL), named global query filters (tenant, company, soft delete), UUIDv7 / tenant stamping / audit interceptors, repositories, ASP.NET Core Identity stores, idempotency store, database translator, seeders (system roles, 239 module rules, translations in it-CH, de-CH, fr-CH, en, it-IT). |
+| `FatturaFacile.Infrastructure.Desktop` | yes | Legacy desktop-only services (WPF, Syncfusion, QR codes) moved out of the cross-platform layer. |
+| `FatturaFacile.Api` | no | Thin ASP.NET Core host: Identity API endpoints, cookie + bearer authentication, CSRF, CORS, tenant context middleware, module authorization, RFC 9457 problem details, API versioning, health checks, rate limiting, OpenAPI. |
+| `tests/FatturaFacile.UnitTests` | no | Domain and Application unit tests (xUnit, Moq). |
+| `tests/FatturaFacile.IntegrationTests` | no | Infrastructure tests on in-memory SQLite and end-to-end HTTP tests through `WebApplicationFactory`. |
 
-The backend is designed around **Clean Architecture**, **CQRS**, and a modular separation of concerns:
+## HTTP contract
 
-| Concern | Technology / Pattern |
-|---|---|
-| **Architecture** | Clean Architecture (`Domain`, `Application`, `Infrastructure`, `Api`) |
-| **CQRS & Messaging** | **MediatR** (Commands, Queries, Pipeline Behaviors) |
-| **Mapping** | **AutoMapper** |
-| **Validation** | **FluentValidation** |
-| **Data Access** | **Entity Framework Core** + **Repository Pattern** |
-| **Database Support** | **SQLite** (local development & automated tests), **PostgreSQL / SQL Server** (production) |
-| **Authentication** | **ASP.NET Core Identity API Endpoints** (dual mode: `HttpOnly` Cookie + CSRF for Angular SPA; Bearer Token for WPF desktop client) |
-| **Logging** | **Serilog** |
-| **Error Handling** | **ProblemDetails** (RFC 7807) |
-| **Observability** | **ASP.NET Core HealthChecks** |
-| **API Versioning** | **ASP.NET Core API Versioning** |
-| **Testing & Coverage** | `dotnet test` with **Coverlet** (90%–100% coverage target, minimum 90% gate) |
+All business routes are versioned: `/api/v1/...` (URL segment versioning, `api-supported-versions` response header).
 
-### Planned Solution Layout
+### Authentication
 
-Once scaffolded, the repository follows standard .NET Clean Architecture layering:
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/v1/auth/csrf-cookie` | Issues the antiforgery cookies (`XSRF-TOKEN` readable by JavaScript). Call before login and again after login/logout: the token is bound to the user. |
+| `POST /api/v1/auth/login?useCookies=true` | SPA login: sets the `__Host-fatturafacile_session` cookie (HttpOnly, Secure, SameSite=Lax). Requires `X-XSRF-TOKEN`. |
+| `POST /api/v1/auth/login` | WPF login: returns `{ tokenType, accessToken, expiresIn, refreshToken }`. |
+| `POST /api/v1/auth/refresh` | Exchanges a refresh token for new tokens. |
+| `GET /api/v1/auth/profile` | Profile, active tenant and memberships of the current user. |
+| `POST /api/v1/auth/switch-tenant` | `{ "tenant_id": "..." }` sets the preferred tenant (`null` clears it). |
+| `POST /api/v1/auth/logout` | Revokes the server-side session of the request (the cookie and the bearer token stop working at once, 401 `session_revoked`) and clears the SPA cookies. |
+| `POST /api/v1/auth/forgot-password`, `POST /auth/resend-reset-password-email` | Anonymous. Always answers 200 (no account enumeration); sends a one-hour reset token (stored hashed) through `IAuthMailer`. |
+| `GET /api/v1/auth/validate-reset-token`, `POST /auth/reset-password` | Anonymous. 400 `reset_token_invalid`, 410 `reset_token_expired`; the new password must satisfy the tenant policy and history. |
+| `PUT /api/v1/auth/password` | Changes the password (current password and, when enrolled, a TOTP or recovery code). |
+| `GET /api/v1/auth/password-policy`, `POST /auth/password-policy/check`, `GET /auth/password-policy/rules` | Effective password rules and a strength check. |
+| `POST /api/v1/auth/resend-verification-email`, `GET /auth/verify-email?token=` | E-mail verification (24 h token). |
+| `GET /api/v1/auth/two-factor`, `POST /auth/two-factor/enable` (`/2fa/totp`), `POST /auth/two-factor/confirm` (`/2fa/totp/confirm`), `POST /auth/two-factor/disable` (`DELETE /2fa/totp`), `POST /auth/two-factor/recovery-codes` | TOTP enrolment through ASP.NET Core Identity (authenticator key protected with Data Protection, recovery codes stored as SHA-256 hashes). Identity `/login` accepts `twoFactorCode` / `twoFactorRecoveryCode`. |
+| `GET/DELETE /api/v1/auth/two-factor/trusted-devices`, `DELETE .../{id}` | Trusted devices. |
+| `GET /api/v1/auth/sessions` (`/profile/sessions`), `POST /auth/sessions/revoke-others`, `DELETE /auth/sessions/{kind}/{id}` (`/profile/sessions/{id}`) | Server-side sessions: a revoked or expired session answers 401 `session_revoked` / `session_expired` for cookies and bearer tokens. |
+| `GET/PUT /api/v1/settings/security/policy`, `GET/PUT /settings/security/two-factor`, `GET /settings/security/mfa-report`, `POST /settings/users/{id}/two-factor/reset` | Tenant security policy (password, lockout, session, second factor, IP/country allow-lists, SSO only), module `system`. |
+| `GET /api/v1/settings/security/posture` (`/security/posture`), `GET /settings/security/audit`, `GET /settings/security/audit/event-types` | Posture score (A to E) and the hash-chained security audit trail, module `audit_trail`. |
+| `GET/POST /api/v1/settings/access/delegations`, `DELETE .../{id}` | Access delegations: `ModuleAccessGate` lends the delegator access to the delegate for an active, unrevoked period. |
+| `POST /api/v1/auth/login` (challenge) | When the password is right and the account has a second factor (TOTP, e-mail or SMS) and no valid trusted device (`X-Trusted-Device-Token` header), answers 200 `{ two_factor_required, challenge_token, methods, expires_in, token_mode }` instead of signing in. Only a hash of the 64-hex challenge token is stored. |
+| `POST /api/v1/auth/two-factor-challenge` (`/auth/2fa/challenge`) | Anonymous. Completes the handshake with `code`, `recovery_code`, `email_code`, `sms_code` or `push.request_id` (+ `remember_device`, `device_name`): 422 for a bad or expired challenge/code, 403 `two_factor_challenge_exhausted` after 5 wrong answers, then signs in (cookie with `?useCookies=true`, bearer otherwise). A remembered device token is returned in the `X-Trusted-Device-Token` response header. |
+| `POST /auth/two-factor/challenge/{email,sms}`, `POST/DELETE /auth/two-factor/{email,sms}/...` | Sends the code of a pending challenge; enrolment of the e-mail and SMS factors (enable needs the current password, then confirm; removal is refused with 403 `two_factor_required` when the policy makes a factor mandatory). Transports are `IAuthMailer` and `ISmsSender` (see Known gaps). |
+| `GET/POST /api/v1/auth/passkeys`, `POST /auth/passkeys/options`, `PATCH/DELETE /auth/passkeys/{id}`, `POST /auth/passkeys/login/options`, `POST /auth/passkeys/login` | WebAuthn passkeys through Fido2NetLib (`IPasskeyService`). Registration returns recovery codes with the first passkey; login (anonymous, `?useCookies=true` supported) counts as a strong factor and answers 403 `sso_required` when the tenant is SSO only. |
+| `GET/PUT/DELETE /api/v1/settings/security/sso`, `POST .../sso/discovery`, `GET/PUT/DELETE .../saml`, `POST .../saml/metadata` | SSO (OIDC) and SAML provider settings, module `system`; secrets are protected at rest and never returned. |
+| `POST /api/v1/auth/sso/{discover,start,callback}`, `GET/POST /auth/sso/oidc/callback`, `POST /auth/saml/start`, `POST /auth/saml/{tenantId}/acs`, `GET /auth/saml/{tenantId}/{metadata,slo}` | OIDC sign-in (discovery, PKCE, state/nonce, ID token validation with `Microsoft.IdentityModel.JsonWebTokens`, JIT provisioning, role mapping, allowed domains, SSO only) and the SAML service provider endpoints. |
+| `GET /api/v1/settings/security/scim`, `POST/DELETE .../scim/token`, `GET/PUT .../scim/group-mappings`, `DELETE .../scim/group-mappings/{id}`, `GET .../scim/logs` | SCIM settings (module `system`): the bearer token is shown once at rotation and stored hashed. |
+| `/api/v1/scim/v2/{Users,Groups,ServiceProviderConfig,ResourceTypes,Schemas}` | SCIM 2.0 provisioning (`application/scim+json`, bearer SCIM token resolves the tenant). Users map to accounts and tenant memberships, groups to roles through the group mappings. |
+| `GET /api/v1/auth/invitations/{token}`, `POST .../{token}/accept` | Anonymous invitation preview (404 for unknown, revoked, accepted or expired) and acceptance: a new invitee sends `name` and `password` (tenant password policy), an invitee who already has an account must be signed in with it (403 `invitation_sign_in_required`). |
+| `POST /api/v1/auth/register` | Self-service registration of a company (tenant, owner account, e-mail verification message), 202; 404 unless `Auth:AllowRegistration`. It shadows the Identity `/register` (lower route order). |
+| `POST /api/v1/security/pii/unmask` | Discloses a masked field with a mandatory justification (audited without the value), module `audit_trail`; backed by `IPiiFieldReader`. |
 
-```text
-├── src/
-│   ├── Domain/           # Enterprise entities, value objects, domain events, repository interfaces
-│   ├── Application/      # CQRS commands/queries (MediatR), DTOs, AutoMapper profiles, FluentValidation
-│   ├── Infrastructure/   # EF Core DbContext, migrations, repositories, Identity, seeders, Serilog
-│   └── Api/              # Minimal/Controller endpoints, API Versioning, ProblemDetails, HealthChecks
-└── tests/                # Unit, Architecture, and Integration test projects (Coverlet >= 90%)
+The other ASP.NET Core Identity API endpoints (`/manage/info`, `/forgotPassword`, ...) are mapped under the same prefix.
+`/register` returns 404 unless `Auth:AllowRegistration` is `true`. Only active, non-deleted accounts can sign in.
+
+Every unsafe request authenticated by the session cookie must carry `X-XSRF-TOKEN`; a missing or stale token is a
+`419` problem (`csrf_token_mismatch`). Bearer clients send no cookie and are not affected.
+
+### Tenant context
+
+Tenant-scoped endpoints read the context from headers (or the equivalent query parameters):
+`X-Tenant-Id` / `tenant_id`, `X-User-Id` / `user_id`, `X-Company-Id` / `company_id`, `X-Branch-Id` / `branch_id`.
+With `Tenancy:RequireRequestContext=true` (production default) the tenant and user are mandatory. Failures keep the
+Laravel codes: `missing_request_context` (400), `user_mismatch` (403), `tenant_not_found` (404),
+`tenant_access_denied` / `tenant_suspended` / `read_only_access` / `company_access_revoked` (403),
+`tenant_maintenance` (503 with `Retry-After`), `module_access_denied` (403).
+
+### Responses and errors
+
+Successful responses use the envelope `{ "success": true, "message": "...", "data": ..., "meta": ... }`
+(grid pages carry `current_page`, `from`, `last_page`, `per_page`, `to`, `total` in `meta`).
+
+Errors are RFC 9457 `application/problem+json` documents with the extensions `code` (stable, machine-readable),
+`message`, `success: false`, `traceId` and, for 422, `errors` (snake_case field names). `title` and `detail` are
+localized from the translations table using `X-Language-Code`, the user's locale, or `Accept-Language`.
+
+### Grid protocol
+
+List endpoints accept `page`, `per_page` (1..200, default 25), `sort_by`, `sort_dir`, column filters, `grid_values`
+(distinct values of a column, capped at 1,000) and `grid_scope=filtered`, like the Laravel `GridRequest`.
+
+### Idempotency
+
+Send `Idempotency-Key` on any unsafe request to make retries safe: the first response (status < 500, up to 1 MiB) is
+stored for 24 hours and replayed with `Idempotent-Replayed: true`. Reusing a key for a different request is a 422
+(`idempotency_key_reused`); a concurrent duplicate is a 409 (`idempotency_in_progress`).
+
+### Operations
+
+- `GET /health/live`: process liveness. `GET /health/ready`: database connectivity.
+- `GET /openapi/v1.json`: OpenAPI document (Development environment only).
+- Serilog request logging with the `X-Correlation-Id` header propagated to logs and responses.
+- Rate limiting: per user/IP global window and a stricter window on the authentication endpoints (429 problem).
+- Security headers (CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`), HSTS outside Development.
+
+## Configuration
+
+| Section | Keys |
+| --- | --- |
+| `Persistence` | `Provider` (`Sqlite` / `PostgreSql`), `ConnectionString`, `Initialization` (`None` / `EnsureCreated` / `Migrate`), `SeedDevelopmentData`, `DevelopmentAdmin:{Email,Password,Name}` |
+| `Tenancy` | `RequireRequestContext`, `ReadOnlyRoles`, `ReadOnlySafeRoutes` (endpoint names), `MaintenanceRetryAfterSeconds` |
+| `Auth` | `SessionLifetimeMinutes`, `AccessTokenLifetimeMinutes`, `RefreshTokenLifetimeDays`, `AllowRegistration` |
+| `Passkeys` | `RelyingPartyId` (default `localhost`), `RelyingPartyName`, `Origins` (default `https://localhost`), `CeremonyLifetimeSeconds` (300): set the real SPA domain and exact origins in production |
+| `Sso:Http` | `AllowPrivateNetworks` (default false): outbound calls to identity providers refuse loopback and private addresses unless enabled for local development |
+| `Cors` | `AllowedOrigins` (explicit list; credentials are allowed) |
+| `RateLimiting` | `PermitsPerMinute`, `AuthPermitsPerMinute` |
+| `ForwardedHeaders` | `KnownProxies` (TLS-terminating reverse proxies) |
+| `Application` | `MediatRLicenseKey`, `AutoMapperLicenseKey` |
+| `Serilog` | Standard Serilog configuration |
+
+Development (`appsettings.Development.json`) uses a local SQLite file, seeds a demo tenant and a platform administrator
+(credentials in that file, development only) and relaxes the tenant headers requirement.
+
+## Build, test, pack
+
+```powershell
+dotnet build FatturaFacile.Api.slnx
 ```
 
----
+The build treats warnings as errors with the full analyzer suite (NetAnalyzers, StyleCop, Roslynator, Sonar,
+Meziantou, IDisposableAnalyzers, AsyncFixer, SecurityCodeScan). Tests run in CI (`.github/workflows/ci.yml`) with a
+coverlet gate of 90% line and branch coverage per test project. The workflow also packs the NuGet packages and runs
+an API smoke test against PostgreSQL.
 
-## 2. Authentication (Dual Mode)
-
-Authentication is built on **ASP.NET Core Identity API Endpoints** to serve both browser-based and desktop clients cleanly:
-
-- **Angular SPA (`web-frontend`)**: Uses **Cookie Authentication** (`HttpOnly`, `Secure`, `SameSite` cookies) paired with CSRF/antiforgery protection.
-- **WPF Desktop Client (`desktop`)**: Uses **Bearer Token Authentication** (`Authorization: Bearer <token>`) issued by the Identity token endpoints.
-
----
-
-## 3. Multi-Database & Localization
-
-### Database Strategy
-
-- **Local Development & Automated Tests**: Uses **SQLite** by default (no external database server required).
-- **Production**: Supports **PostgreSQL** and **SQL Server** via EF Core providers.
-- All EF Core configurations, migrations, and LINQ queries must remain provider-agnostic across SQLite, PostgreSQL, and SQL Server.
-
-### Localization
-
-Multilingual reference data and backend translation catalogs are managed through backend database seeders supporting the following locales:
-
-- `it-CH` (Italian — Switzerland)
-- `de-CH` (German — Switzerland)
-- `fr-CH` (French — Switzerland)
-- `en` (English)
-- `it-IT` (Italian — Italy)
-
----
-
-## 4. Prerequisites
-
-- **.NET SDK** (LTS / current target SDK defined in `global.json` / `.csproj` once scaffolded)
-- **EF Core CLI tools** (`dotnet tool install --global dotnet-ef`) for managing database migrations
-- **Docker** (optional, for containerized builds and PostgreSQL/SQL Server in staging/production)
-
----
-
-## 5. Build, Test, Run & Packaging
-
-> Run all commands from the repository root once the `.slnx`/`.sln` file is present.
-
-### Restore & Build
-
-```bash
-dotnet restore
-dotnet build -c Release -p:TreatWarningsAsErrors=true
+```powershell
+dotnet pack FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj -c Release -o artifacts/packages
 ```
 
-### Run Locally
+## Known gaps
 
-```bash
-dotnet run --project <ApiProjectPath>
-```
-
-Configuration is managed via `appsettings.json`, `appsettings.Development.json`, environment variables, and `.NET User Secrets` (`dotnet user-secrets`) for sensitive local values.
-
-### Database Migrations (EF Core)
-
-```bash
-dotnet ef migrations add <MigrationName> --project <InfrastructureProjectPath> --startup-project <ApiProjectPath>
-dotnet ef database update --project <InfrastructureProjectPath> --startup-project <ApiProjectPath>
-```
-
-### Testing & Code Coverage (90%–100%)
-
-The quality gate requires **at least 90% code coverage** (targeting 90%–100%) enforced via Coverlet:
-
-```bash
-dotnet test -c Release --collect:"XPlat Code Coverage"
-```
-
-### NuGet Packaging
-
-For any reusable class libraries or shared contracts packaged as NuGet artifacts:
-
-```bash
-dotnet pack -c Release -o ./artifacts
-```
-
----
-
-## 6. CI/CD & Branching
-
-- **`dev`**: Default integration branch.
-- **`main`**: Production branch (accepts pull requests from `dev` only, enforced by `main-source.yml`).
-- **GitHub Actions**:
-  - `erp-ci.yml`: Restores, builds with `TreatWarningsAsErrors=true`, and runs `dotnet test` with Coverlet coverage enforcement (>= 90%).
-  - `ci-quality.yml`: Runs `dotnet format --verify-no-changes`, static analysis, coverage checks, and `dotnet list package --vulnerable`.
-  - `deploy-dev.yml` / `deploy.yml` / `erp-release.yml`: Container image build, GHCR push, and deployment workflows.
-
----
-
-## 7. Related Repositories
-
-| Repository | Relation |
-|---|---|
-| [`web-frontend`](https://github.com/FatturaFacile/web-frontend) | Main web client (Angular SPA, Cookie Auth) |
-| [`desktop`](https://github.com/FatturaFacile/desktop) | Windows desktop client (WPF, Bearer Token Auth) |
-| [`mobile`](https://github.com/FatturaFacile/mobile) | Mobile client |
-| [`FatturaFacile`](https://github.com/FatturaFacile/FatturaFacile) | Organization overview |
-
----
-
-## 8. License
-
-This project is open-source software licensed under the **[MIT License](LICENSE)**.
-
-```text
-Copyright (c) 2026 FatturaFacile
-```
+- EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
+- `app-v1-auth-and-security` (slices A5, A5b, A5c) is ported except for the items below. Where an external transport is
+  missing the code uses an abstraction with a documented default:
+  - Second factor: the push endpoints (`two-factor/challenge/push`, `.../push/status`, `push/enable`, `push/pending`,
+    `push/{id}/decision`, `DELETE push`) are not ported (only `IPushChallengeGateway`, default "never approves", and the
+    verifier exist); `two-factor/challenge/webauthn/options` and the `webauthn` answer are not ported (passkeys sign in
+    directly instead of acting as a second factor); `GET /auth/two-factor` still lists only `totp` in `methods`; the
+    account-level lockout counter on failed second-factor answers is not ported (only the per-challenge exhaustion).
+  - Single-node defaults: `ITwoFactorChallengeStore`, the one-time code store, `ISsoStateStore` and
+    `IPasskeyCeremonyStore` keep their state in `IMemoryCache` (lost on restart, not shared between nodes: register
+    distributed implementations for a cluster). `LoggingAuthMailer` and the default `ISmsSender` discard the messages
+    (never logging a token or code) until a transport is registered.
+  - SAML: sign-in is switched off: `ISamlResponseValidator` defaults to `UnavailableSamlResponseValidator` (503
+    `saml_validation_unavailable`); XML signature validation, signed AuthnRequests (the stored SP private key is unused)
+    and a real single logout (`slo` only acknowledges with 204) are not implemented.
+  - SSO (OIDC): `auth/sso/exchange` (the one-time code hand-off), `auth/sso/{provider}/redirect` and the IdP logout URL
+    in the logout answer are not ported (logout stays 204 instead of the Laravel 200 with `idp_logout_url`);
+    `callback` signs in directly, there is no second-factor step after SSO.
+  - SCIM: the 300 requests/minute limit is not applied (only the global limiter); PATCH supports `add`, `replace` and
+    `active` but not `remove` on user attributes, the enterprise extension, `sort`, `bulk` or filters other than `eq`;
+    only create conflicts write failure rows to the provisioning log; a user can belong to one group role at a time
+    (groups are role mappings, there is no membership table); renaming a group by PUT is ignored.
+  - Passkeys: the `webauthn_credentials` table is used without its `tenant_id`; the Identity `user_passkeys` table stays
+    unused; no lockout or IP/country restriction is applied at passkey login; the real `Fido2PasskeyService` is only
+    exercised through a fake in the HTTP tests.
+  - Registration: only the countries whose tax identifier is verified (IT, CH) can register; the terms and privacy
+    acceptance timestamps are not stored; Identity `/register` is unreachable (shadowed by the Laravel route).
+  - Invitations: only preview and accept exist (the creation, resend and revoke endpoints belong to settings users);
+    the Laravel segregation-of-duties check is not applied and the invited modules are stored but not turned into
+    permissions.
+  - `security/pii/unmask`: no module masks fields yet, so the default `EmptyPiiFieldReader` exposes no entity type
+    (every request is a 422, like an empty `field_encryption.models`); the granular `privacy.pii.unmask` and
+    `audit.view` permissions are not enforced (module `audit_trail` only).
+  - `EfRepository.ListAsync` and `Query()` are `AsNoTracking`: a handler that changes an entity it read with them must
+    call `repository.Update(entity)` (done in every Iam handler; keep it in mind for new ones).
+  - The IAM tests (unit, HTTP and infrastructure) were written without being run locally: execution is delegated to CI.
+- Mail is sent through `IAuthMailer`; the default `LoggingAuthMailer` only logs (never the token) until a transport is
+  registered. `IBreachedPasswordChecker` defaults to `NullBreachedPasswordChecker` (no breached-password lookup).
+- The remaining business modules are not migrated yet (this foundation covers identity,
+  tenancy, companies/branches, RBAC and translations). Module `app-v1-core` is ported slice by slice: `alerts`,
+  `settings/document-templates`, `settings/tenant` (GET and PUT), `settings/preferences` (GET and PUT per group),
+  `settings/users`, `settings/document-quota`, `settings/exchange-rates/sync`, `catalog` (brands, categories,
+  customs TARIC codes, free trade agreements, payment terms, price lists, units of measure) and `crm` (contacts,
+  clients, suppliers, addresses, persons, fiscal verification and lookup, hierarchy, overview, statement, statistics,
+  portal settings), `settings/branches` (warehouses, see below) and the two `privacy` suites (`/settings/privacy/*` and
+  `/privacy/*`, see below) are done (slice A4). The remaining `app-v1-core` endpoints belong to later phases, see
+  "Unported `app-v1-core` endpoints" at the end of this list.
+- `settings/branches` (slice A4) lists the `warehouses` of the tenant (Laravel `SettingsController::branches`, not the company
+  branches of `GET /branches`): grid protocol ordered by name, up to 200 rows per page (Laravel allowed 1000), message
+  "Branches and operational locations", no module guard. `Warehouse` is the master data only (code, name, JSON address,
+  primary and active flags, type, picking strategy, owner contact, city, postal code, country, legal owner); there is no write
+  endpoint and no stock level or movement. The tenant-owned warehouse check (Laravel `tenantOwns('warehouses')`, 422 on
+  `warehouse_id`) now replaces the former refuse-everything stubs on `GET sales/orders/{id}/availability` (echoed in the
+  answer), `POST sales/orders/{id}/reserve`, `POST sales/returns` (stored on the return), `POST sales/returns/{id}/receive`
+  (stored on the return), `POST sales/orders/{id}/delivery-notes` and `POST sales/quotes/{id}/delivery-note` (stored on the
+  note). Stock effects stay deferred: availability still reports every line as not stock relevant; `reserve` resolves the
+  named or the first active warehouse (422 on `warehouse_id` when the tenant has none) and then returns the order with
+  nothing reserved, as Laravel does for lines without inventory tracking; receiving a return and shipping a note move no
+  stock.
+- `settings/preferences` validates with an in-code schema (`PreferenceSchemas`): error messages are English, not
+  Laravel's localized validation messages. `invoice.default_payment_term_id` must reference an existing payment term (422 otherwise). The `preferences` and `security` keys of `Tenant.settings` are owned by the
+  preferences endpoints and ignored by `PUT /settings/tenant`.
+- `GET /settings/document-quota` counts usage through `IDocumentUsageCounter`; `EfDocumentUsageCounter` counts the
+  invoices dated in the year (proformas excluded) and the `commercial_documents` of the fiscal year, defined exactly as in
+  Laravel `DocumentQuotaService::usedPoints`: the point-of-sale fiscal documents (`commercial_documents`, a minimal mapped
+  entity) of the tenant with `fiscal_year` equal to the year and `document_type = 'sale'`, soft-deleted rows included (the
+  quotes, orders and delivery notes do not count). The POS slice that writes those rows is not ported. `settings/users` always reports
+  `custom_role_id: null` and `team_ids: []` (custom roles and teams are not ported). `max_users` and `max_custom_roles`
+  are mapped on `Tenant` but not enforced yet.
+- `POST /settings/exchange-rates/sync` reads the ECB daily feed (`ExchangeRates:Ecb` options: `Url`, `TimeoutSeconds`,
+  `BackoffMilliseconds`), retries with backoff and answers 502 `exchange_rate_feed_unavailable` when it stays down.
+- `PUT /settings/tenant` locks the country once the tenant has posted accounting data: `EfPostedAccountingChecker` (slice B3e,
+  replaces `NoPostedAccountingChecker`) looks for any invoice, passive invoice or journal entry of the tenant.
+- The `Tenant` entity maps the editable billing profile (bank details, QR-bill options, SDI code, PEC, customs numbers,
+  EORI, `settings`). The columns owned by other slices are not mapped yet: SDI mailbox and gateway state, the encrypted
+  secrets (`sdi_pec_password`, `sdi_api_credentials`, `sdi_webhook_secret`) and Ade registration.
+- A null on a mandatory tenant column (`name`, `legal_name`, `default_currency`, `default_reference_type`,
+  `qr_bill_perforation`) leaves the value unchanged, where Laravel would fail with a database error. The tax regime
+  (`regime_fiscale`) and the ENASARCO agent type live inside the free-form `settings`, as in Laravel.
+- Alert targets: `contact`, `quote`, `sales_order`, `delivery_note` and `invoice` targets are all checked against the
+  rows of the tenant (404 when missing) by `EfAlertTargetLookup`; nothing is deferred any more.
+- `sales/quotes` (sub-slice A2a) is done: list (GridQuery plus `status`), create, show, update (PUT and PATCH),
+  delete, expire, revise and signature. The shared building blocks (`DocumentTotalsCalculator`, `DocumentStatusMachine`,
+  `IDocumentSequence`, `IDocumentEventRecorder`, `ITenantCalendar`) are reusable by orders, delivery notes and
+  invoices. Conversions (`convert-to-order`, `delivery-note`, `invoice`) validate the quote and then call
+  `IQuoteConversionGateway`; `DefaultQuoteConversionGateway` (registered with `TryAdd`) creates a real sales order for
+  `convert-to-order`, a real issued delivery note for `delivery-note` and creates a real issued invoice for `invoice`. Quotes have no `company_id`; custom fields, the approval
+  workflow, signature requests and `warehouse_id` validation are not ported. `quotes.position` (line order) is an extra
+  column, `subtotal` and `discount_amount` are stored, "today" comes from the `company.timezone` preference (UTC when
+  absent), document numbers come from an atomic counter update without explicit row locking and validation messages
+  are English.
+- `sales/orders` (sub-slice A2b) is done: list (GridQuery plus `status`, with `items_count`), create, show, update (PUT
+  and PATCH), delete, `confirm`, `cancel` and the cross-order `sales/order-lines` list (`contact_id`, `product_id`,
+  `open`). Numbers come from the gapless `sales_order` series; the state machine, line locking (delivered, invoiced,
+  reserved or closed orders) and the delete guard (delivered or invoiced quantities) follow Laravel. Converting a quote
+  creates the order dated today on the company calendar, due in 30 days, priced from every quote line and confirmed;
+  the quote ends accepted with `converted_to_order_id` (422 on the field `quote` when it was already converted). Not
+  ported yet: the credit check, margin guardrail, declaration of intent and blanket agreement hooks of the
+  confirmation (an order is confirmed with `credit_status` `not_checked`; `credit_hold_id` is null and `holds` empty),
+  stock reservations (`availability` and `reserve` exist as documented stubs, see sub-slice A2e; cancelling only marks
+  `inventory_status` as `released`), the credit, ATP, blanket-agreement and branch columns of `sales_orders`,
+  custom fields and the audit log table of orders (events go to `document_events`). `sales_order_items.position`
+  (line order) is an extra column and `quantity_delivered`, `quantity_reserved` and `quantity_invoiced` are written by
+  the delivery, stock and invoice slices (`SalesOrderItem.SetFulfillment`). Deleting an order keeps its lines stored
+  (soft delete of the header only, as in Laravel) and the lines list hides them. Validation messages are English.
+- `sales/delivery-notes` (sub-slice A2c) is done: list (GridQuery plus `billable`, newest document date first), show
+  (the unit price and tax rate of the lines are left out when `show_prices` is false) and delete of a draft (the
+  quantities go back to the order lines, `fulfillment_status` follows; an issued note answers 422 on `status`, an
+  invoiced one 403, a shipped or closed order 422). Notes are created by `POST /sales/orders/{id}/delivery-notes`
+  (`lines` maps an order line id to the quantity, every open quantity when omitted; each quantity must fit the open
+  quantity of its line, else 422 on `lines`; a line of another order is 422 on `items.{n}.sales_order_item_id`; an
+  order that is a draft, on hold or closed is 422 on `sales_order_id`) and by `POST /sales/quotes/{id}/delivery-note`
+  (every quote line, the quote ends accepted, the transport `notes` win over the quote notes). Both create the note
+  numbered on the gapless `delivery_note` series, dated today on the company calendar, and issue it at once (status
+  `issued`, shipping status `dispatched`, `shipped_at` now, `departure_time` of the request else the local time of the
+  tenant); a note of an order grows `quantity_delivered` of its lines and moves the order to `in_fulfillment`
+  (`partial`) or `shipped` (`fulfilled`) and the open rest stays as the backorder; the timeline records
+  `delivery_note_created` on the order and `converted_to_delivery_note` on the quote. Deferred: stock movements and
+  reservations of the inventory module (the goods never leave a warehouse here, `warehouse_id` is only checked to be a
+  warehouse of the tenant and stored), the credit check before issuing, the batch and serial compliance
+  checks and the dispatch domain events, the order progress refresh of the fulfillment service, the PDF, e-mail and print template of notes, the granular
+  `delivery_notes.*` permissions (access follows the `invoicing` module like orders), the logistics columns of
+  `delivery_notes` (carrier master data, transfers, incoterms, signatures, SDI fields, custom fields) and the batch,
+  serial and bin columns of the lines. `delivery_note_items.position` (line order) is an extra column; quantities are
+  checked without row locking, so two concurrent shipments of the same order can race. Validation messages are English.
+- `sales/invoices` (sub-slice A2d) is done: list (GridQuery plus `payment_status`, `jurisdiction` and a `search` over
+  number and contact), create, show, update (PUT and PATCH: notes, locale, due date), delete (proformas and unpaid
+  drafts only), `convert-proforma`, `GET` and `POST` `payments`, `POST /sales/quotes/{id}/invoice`, `POST
+  /sales/orders/{id}/invoice`, `POST /sales/orders/{id}/deposit-invoice` and `POST /sales/delivery-notes/{id}/invoice`.
+  Invoices are issued at once (`posted`), numbered on the gapless `invoice`, `credit_note` or `proforma` series; a
+  proforma stays a draft; a credit note is settled as paid and cannot credit more than the related invoice. Payments
+  never exceed the outstanding amount (split payment closes at the net amount); order billing status and
+  `quantity_invoiced` follow the invoices, a deposit invoice is split by VAT rate and deducted on the final invoice.
+  Not ported: the Italian fiscal engine (stamp duty, withholding, ENASARCO, cassa, SDI/PA fields are read-only
+  columns), ledger posting, exchange-rate freezing beyond the stored rate, the application of a credit note to its
+  original invoice, e-mail and PDF. `invoices.position` style extras: `invoice_items.position` is an extra column.
+  Still unported sales endpoints (phase B6): invoices `send-sdi-bulk`, `generate-sdi-xml`, `send-sdi`, `sdi-logs`,
+  QR-bill (`GET`, `generate`, `download`), `evaluate-customs-origin`, `cross-border-readiness` and `reminders`
+  (`GET`, `POST`). `Sales.DeliveryNotes`
+  was missing from the registered MediatR namespaces and is now listed with `Sales.Invoices`; the A2e namespaces
+  (`Sales.Kpis`, `Sales.PaymentImports`, `Sales.Pricing`, `Sales.Returns`) are listed too.
+- `sales` leftovers (sub-slice A2e) are done: `discount-policies` (index, store, show, update, destroy; writes need the
+  owner, admin or sales_manager role, else 403), `GET sales/pricing/price`, `GET sales/kpis`, `GET sales/backorders`,
+  `sales/returns` (index, store, show, `approve`, `reject`, `cancel`, `receive`, `credit`; approve and reject are
+  manager-only, credit issues one credit note on the original invoice) and `sales/payment-imports` (index, show,
+  `POST` upload of a camt.053 or camt.054 file, manual `match` of a line). Documented stubs and gaps: products and customer groups are
+  not migrated, so `GET sales/orders/{id}/availability` reports every line as not stock relevant and fully available,
+  `POST sales/orders/{id}/reserve` validates the order and the warehouse and reserves nothing (the stock is not ported), a
+  discount rule `customer_group_id` is refused (422), and a product that no price list prices gets list price 0 with
+  source `none` (the product sale price, the margin guardrail and the pricing trace are not ported). Returns do not
+  move stock when received. Payment imports match an open invoice only when its number appears in the remittance text or
+  the reference of the credit (SCOR/QR-bill reference matching needs the B6 QR-bill slice and the eBill resolvers are
+  not ported); a credit in another currency or above the outstanding amount stays unmatched with a note; the fee the bank
+  withheld is booked as a separate `bank_fee` payment; the ledger posting of receipts is not ported.
+- `purchases` (sub-slice A3) is done: `purchases/orders` (index, store, show, update, `confirm`, `receive`),
+  `purchases/goods-receipts` (index, show), `purchases/requests` (index), `purchases/cost-rules` (index, store, destroy),
+  `purchases/supplier-invoices` (index with `supplier_id`, `document_type` and `payment_status`, show, `lines`,
+  `cost-account`, `lines/{id}/competence`, `mark-paid`), `purchases/passive-invoices` (index, `receive-xml`, `import-sdi`
+  with the `X-Deprecated` and `Link` headers, `scan-qr-bill`, `{id}/self-invoice`) and `purchases/export-pain001`: 24
+  endpoints, gated by the `procurement` module plus `ledger` (cost rules, cost account, competence) or `treasury` (export,
+  mark-paid) as in Laravel. Orders and receipts are numbered on the gapless `purchase_order` and `goods_receipt` series;
+  receiving fills every open quantity when `lines` is omitted. `receive-xml` reads FatturaPA (DTD prohibited), matches or
+  creates the supplier by VAT number, returns documents already received (hash over supplier, type, number, date and total,
+  soft-deleted rows included) as duplicates and stores TD04 as credit notes; the self-invoice is a regular issued invoice on
+  the `self_invoice` series (`invoices` gained `document_type`, `source_passive_invoice_id` and `vat_nature`; the receivable is
+  0; `InvoiceIssuer.IssueAsync` gained an optional `series`). Deviations: the three legacy lists (orders, requests,
+  passive-invoices) use the standard grid envelope where Laravel nests the paginator in `data`; dates are plain dates
+  (Laravel emits ISO datetimes); `per_page` follows the grid (1 to 200, default 25) instead of 5 to 100 and 15; a purchase
+  order answers a supplier summary (`id`, `name`) instead of the full contact, requests have no `user` relation and order lines
+  have no discount; cost rules are soft-deleted (Laravel hard-deletes) and listed as a plain array. Stand-ins and gaps:
+  the cost account is only checked to be a non-empty id (`DeferredChartAccountLookup`, replace when the chart of accounts is
+  ported); `export-pain001` validates the request and then answers 503 `payment_file_export_unavailable`
+  (`UnavailableSupplierPaymentFileExporter`, the treasury module is not ported; its response shape is inferred); not ported:
+  the ledger postings (passive invoice posting, cost reclassification journal entry, payment ledger), the SDI envelope
+  record, the three-way match and the approval, compliance and eligibility gates (every document is `not_required`, so the
+  payment-blocked branch is unreachable through the API), the stock movement of a receipt, the full `user` and supplier
+  relations of orders and the `AuditSensitiveAccess` audit on the passive-invoices list. `Application.Purchases` is listed in
+  the registered MediatR namespaces. Validation messages are English.
+- `catalog`: customs TARIC codes and free trade agreements are shared reference data and, as in Laravel, writable by
+  any authenticated tenant user (no module guard); restrict them to a platform role if that is not intended. Units and
+  payment terms are global (null tenant) or tenant-owned; global rows are read-only for tenant users (403). Deletes are
+  soft deletes with filtered unique indexes, where Laravel hard-deletes. Translation tables of categories, units and
+  payment terms are not ported, and null entries of locale maps are dropped. Validation messages are English.
+- `catalog` stubs: `PriceListItem.product_id` is not checked for existence (`DeferredProductLookup`, registered until
+  products are migrated). `contact_id` of `GET /price-lists/resolve-price` is validated against the contacts and the
+  price list assigned to the contact is used first (`ContactPricingLookup`).
+  `GET /payment-terms/{id}/schedule` and `GET /price-lists/resolve-price` follow the contract inferred from the Laravel
+  spec (due = base date + days, optionally moved to month end, last entry absorbs rounding; discount cascade
+  MULTIPLICATIVE/ADDITIVE, rounding NONE/SWISS_005/HALF_UP_001).
+- `crm`: the Laravel spec of `SaveContact`, `ContactAddress::TYPES`, `ContactPerson::ROLES` and the contact grid columns
+  is not in the migration documents, so they are inferred from the model (address types billing/shipping/registered/other,
+  person roles owner/accounting/purchasing/sales/technical/legal/other, the first address of a type and the first
+  person become default/primary, deleting the default/primary promotes the oldest remaining one). Besides the fields
+  of the form requests, contacts also accept `vat_number`, `fiscal_code`, `uid_number`, `eori_number` (normalized: no
+  spaces, dots or dashes, upper case), `sdi_code`, `pec`, `default_incoterm`, the public sector flags,
+  `ebill_opt_in_preferred`, `price_list_id`, `payment_term_id`, `parent_id` (loop-checked) and `hierarchy_type`.
+  `iban`/`qr_iban` are stored and returned in clear text: the field policy masking (`maskedFor`), encryption at rest and
+  the blind indexes are not ported, nor are custom fields, GDPR restriction/anonymization, duplicate-detection columns,
+  the IPA/NSO and e-bill verification flows (the columns are mapped read-only). Deletes are soft deletes.
+- `crm` external services: `POST /crm/fiscal/lookup` and `POST /crm/contacts/{id}/fiscal/verify` only normalize the
+  identifier and check its format and check digit (Italian VAT, Swiss UID) through `IFiscalRegistryLookup`
+  (`FormatFiscalRegistryLookup`, source `format_check`); register a VIES/Zefix-backed implementation to query a registry.
+  `crm.fiscal.lookup` is a read-only-safe route (`Tenancy:ReadOnlySafeRoutes`). The statement, statistics and overview
+  read their figures from `IContactLedger` (`EfContactLedger`: issued invoices, credit notes and payments of the tenant)
+  and `POST /crm/contacts/{id}/statement/email` sends through `IStatementMailer`, whose default
+  (`UnavailableStatementMailer`) answers 503 `statement_mail_unavailable` because the platform has no mail transport yet.
+- Privacy compliance (`/api/v1/settings/privacy/*`, 34 endpoints, module `system`, slice A4): breaches (list, report,
+  show, `contain`, `notify-authority`, `notification-not-required`, `notify-subjects`, `close`), data subject requests
+  (list, register, show, `verify-identity`, `start`, `complete`, `reject`, `extend`, `export`, `execute-erasure`),
+  portability dossier, data map, privacy settings (`dsr_deadline_days`, stored in `Tenant.Settings["privacy"]`, a key reserved
+  from `PUT /settings/tenant`), sensitive access logs, processing activities, retention policies, suggestions and runs, and
+  sub-processors. Data subject requests, erasure and exports cover only contacts, contact addresses and persons plus their
+  linked quotes, orders, delivery notes, invoices and returns, because those are the only personal-data entities in this API.
+  Erasure anonymises rows under statutory retention (recent invoices) and reports them as legal holds.
+- Privacy governance (`/api/v1/privacy/*`, 25 endpoints, module `system`, slice A4): breaches (index, store, active-countdown,
+  update, notification-dossier), consents (hash-chained ledger: index, store), DSAR (index, store, show, `download-package`,
+  `execute-erasure` with `dry_run`, `extend`, `generate-package`, `verify-identity`), retention rules (index, `run-now`,
+  `runs`, update) and the ROPA register (index, store, `export`, `seed-defaults`, update, destroy). DSAR erasure, export and
+  fiscal-lock checks cover contacts and invoices only; employees, candidates, leads and the other subject modules are not
+  ported yet and return empty results. `GET /privacy/ropa/export` answers 503 until a PDF/XLSX renderer implements
+  `IRopaRegistryExporter`; DSAR packages are zip files under `Privacy:Governance:ArtifactDirectory` and consent identifiers
+  are HMAC-hashed with `Privacy:Governance:IdentifierHashKey` (falls back to the tenant id). The retention purge applies the
+  rule catalogue to the ported entities only. The two privacy suites are separate in Laravel (different tables and models)
+  and are kept separate here.
+- `invoicing` and `sales-bounded-context` (slice B1, first pass; the sales documents were already ported under
+  `app-v1-core`). Ported, all under `/api/v1/invoicing/*` (module `invoicing`, numbering series `invoicing_settings`):
+  `numbering-series` (index with grid and `document_type`/`fiscal_year` filters, `document-types`, store, update),
+  `declarations-of-intent` (index with `contact_id`/`direction`/`year`, store, show, `summary?year=`, update, destroy; the
+  ceiling cannot be lowered below the consumed amount, a consumed declaration cannot be deleted, protocol
+  `^\d{17}[-/]\d{6}$` unique per direction), `credit-notes` (store on a posted invoice, `{id}/apply` to an open invoice of
+  the same customer and currency) and `debit-notes` (store). Assumptions where the Laravel specs are silent: the prefix of a
+  series matches `^[A-Za-z0-9._/-]{1,20}$`; a series that already handed out a number (`in_use`, that is `last_number > 0`)
+  refuses a new prefix or padding and a lower next number (422 `numbering_series_in_use`), moving the next number forward
+  stays possible; `summary` answers `{year, received, issued}` with `count`, `plafond_amount`, `consumed_amount` and
+  `residual_amount`; a debit note is a posted `standard` invoice linked through `related_invoice_id`, on the invoice series,
+  due 30 days after its date unless `due_date` is sent; a credit note and a debit note copy currency, exchange rate,
+  jurisdiction, split payment and reverse charge from the original; a credit applied to an invoice is stored in
+  `invoice_credit_applications` (column `original_invoice_id` holds the target) and counts as collected, so the payment
+  handler now adds it to the payments (`RecordInvoicePaymentCommandHandler`).
+  Slice B1b adds, under `/api/v1/blanket-agreements` and `/api/v1/invoicing/*`: `blanket-agreements` (9: index with grid,
+  `contact_id`, `status` and `expiring_within_days`, store as a draft, show, update of a draft, `activate`, `suspend`,
+  `close`, `renew` (a new draft linked to the old one) and `call-off`, which creates a draft call-off sales order whose
+  lines are linked to the agreement lines and which consumes the agreement at once (`called_off_*`, the agreement becomes
+  `exhausted` when nothing is left) while cancelling the order gives the quantity back; amounts truncate to four decimals like Laravel bcmath), `billing-plans` (6: index with grid,
+  `sales_order_id` and `status`, store, show, `cancel`, `items/{itemId}/invoice` and `run`; items are shares of the net total
+  of the order split over its VAT rates, the plan is refused once part of the order is invoiced and an order with an active
+  plan cannot be invoiced by quantities), `invoices/from-order/{orderId}` (optional partial `lines`, down payments deducted
+  only when the invoice closes the order), `invoices/from-delivery/{id}`, `orders/{orderId}/down-payment-invoices`
+  (`percentage` XOR `amount`), `invoices/deferred` (one to 200 delivery notes of one customer and currency),
+  `invoices/deferred-run` (one invoice per customer and currency, refused groups are returned in `errors`), `invoices/{id}/approve`,
+  `invoices/{id}/post` and `invoices/{id}/installments`. All of them accept the Laravel billing overrides (`date`, `due_date`,
+  `notes`, `payment_method`, `payment_terms`, `bank_name`, `bank_iban`) where the spec has them. Issuing an invoice now
+  freezes its exchange rate (stated rate, otherwise the latest rate within five days, direct, inverse or crossed through EUR;
+  422 `exchange_rate_missing` when none exists and the currency is not the tenant default currency), consumes the ceiling of
+  the declaration of intent named by `declaration_of_intent_id` (422 when it is not the customer's, revoked, not covering the
+  date or too small; a credit note gives the net back) and fixes the payment schedule of the payment term in
+  `invoice_installments`. Stubs and gaps of B1b: nothing posts to the general ledger (slice B3), so `post` only runs the
+  emission; the TD24 document type of deferred invoices of an Italian company is not stored; `call-off` prices every line
+  at the contract price even in the `spot_price_with_discount` mode (the pricing engine is not wired into it); the deferred
+  delivery notes sent on approval cannot be told apart (no transport reason code), so the on-approval refusal does not
+  exist; the credit-note reduction of the installments, the declaration coverage check on order confirmation, the automatic
+  choice of the declaration from the customer and the date (VAT engine) and the nightly `expireOverdue` of blanket
+  agreements are not ported; deleting a call-off order does not give the quantity back (only cancelling does); `renew` does
+  not check the status of the source agreement; a call-off line that states both quantity and amount uses the quantity;
+  updating the total of a value-based agreement without sending lines is ignored, as in Laravel. Stubs elsewhere: nothing
+  posts to the general ledger (slice B3), the credit note application writes no journal entry. NOT ported yet (to do, in
+  this order):
+  the credit management group (`customer-credit/*`, `customer-ledger/*`, `receivables/*`: aging, allocations and their
+  reverse, credit-check, credit-limits, overrides, risk, statement incl. pdf/xlsx/send, unreconciled-payments, dashboard,
+  dso, items, dispute, provision incl. post and rates, 28 endpoints; the calculators already live in `Domain/Receivables`
+  for the desktop client), the commissions group (`commission-settings`, `commission-statements` incl. approve, paid and
+  post, `commissions/accrue`, `sales-targets`, `sales-targets/attainment`, `sales-teams`; they need the not yet migrated
+  `sales_representatives`), `reports/receivables-aging`, `reports/sales-register`, the invoicing module's own document routes that the
+  `sales/*` endpoints do not cover (`invoicing/quotes` with `submit-for-approval`, `approve`, `accept`, `reject`, `convert`;
+  `invoicing/orders` with `approve`, `cancel`, `reserve`; `invoicing/delivery-notes` with `confirm`
+  and `dispatch`; `invoicing/invoices` index, store, show; and `/api/v1/sales-orders` incl. `atp-check`, `backorders`,
+  `create-ddt`, `credit-release`, `generate-replenishment`, `reevaluate-atp`) and the whole `sales-bounded-context` module
+  (about 45 endpoints: commissions,
+  cpq-configurations, ddt-invoices, dossiers, franchising-affiliates, gdo-rebates, leads, marketing-campaigns, opportunities,
+  orders, portal-transactions, pricing-guardrails, quotes, reverse-returns, subscriptions, surveys, tenders, van-routes,
+  welfare-conventions). Invoice reminders also stay with the phase B6 and B3 items above.
+- Unported `app-v1-core` endpoints (142, all belong to later phases or to modules that are not migrated; none was started in
+  slice A4). Stock and inventory (later phase): `GET|POST inventory/products`, `GET|PUT|DELETE inventory/products/{id}`,
+  `GET inventory/stock-levels`, `POST inventory/stock-adjustments`, `GET inventory/delivery-notes` and the point of sale
+  (`retail/pos/terminals`, `retail/pos/sessions` incl. `close` and `report`, `retail/pos/sales`, 7 endpoints, stock-moving).
+  Other modules, per module and count: `service-reports` (11), `subscriptions` (10), `appointments` (10), `field-service`
+  (9), `expenses` (9), `loyalty-cards` (7), `audit-logs` and `audit/offline-batches` (8), `automotive` (6), `time-attendance`
+  (5), `professionals` (5), `treasury` (4), `rent` (4), `construction` (4), `attachments` (4), `accounting` (4: chart of
+  accounts, ledger entries, VAT settlements), `swiss-qr-bill` (3), `sdi` and `webhooks/sdi` (5), `documents/{type}/{id}`
+  email, emails and pdf (3), `dashboard` (3), `user/preferences` (2), `tenant/branding` (2), `hr` (2), `foreign-trade` (2),
+  `fiscal/vies` (2), `lookups` (1), `health/ready` (1) and `admin/tenants/{id}/document-quota` (1). The sales invoice
+  endpoints of phase B6 listed above are unported as well.
+- Credit management and receivables (slice B1c) are ported: `invoicing/customer-credit/*` (3), `invoicing/customer-ledger/*` (2),
+  `invoicing/receivables/*` (items, allocations, credit limits, overrides, risk, credit check, ledger, statement, aging, DSO,
+  dashboard, provision) and `invoicing/reports/{receivables-aging,sales-register}`. Order confirmation runs the credit check
+  (`sales.credit_check_mode` block, warn or off; a refused order goes on hold with a `credit_limit` `sales_order_holds` row).
+  Receivable items and the customer ledger are synchronized lazily from the invoices when they are read (Laravel writes them
+  when an invoice is posted). Documented stubs: statement `pdf` and `xlsx` answer 503 `statement_export_unavailable`
+  (`ICustomerStatementExporter`), `statement/send` only stores a queued `customer_statement_dispatches` row (no mail
+  transport), the provision posting creates no journal entry (`IProvisionJournalPoster`, ledger is phase B3), and the VAT
+  lines of `sales-register` are derived from the invoice items instead of the posted journal (`journal_entry_id` is null).
+  Aging bounds are the defaults 30, 60, 90 and 120 days (there is no `receivables` preference group). Credit write
+  endpoints require a credit manager (owner, admin, accountant or sales_manager membership). Validation messages of a few
+  credit rules are English only. The legacy `Features/Receivables` commands (used by the CRM insights controller) were left
+  untouched and share type names with the new `Sales.Receivables.Credit` namespace.
+- The OpenAPI document is not split per API version: `Asp.Versioning.OpenApi` still requires Microsoft.OpenApi 2.x.
+- Invoicing slice B1d is done. Commissions (`/api/v1/invoicing` `commission-settings`, `commission-statements` with `approve`,
+  `paid` and `post`, `commissions/accrue`, `sales-targets` with `attainment`, `sales-teams`): the ledger accrual is a stub
+  (`UnpostedCommissionJournalPoster` books no journal entry, replaced in B3) and account validation uses the deferred
+  `IChartAccountLookup`. Sales representatives have no create or update endpoint (as in Laravel); `invoices.sales_rep_id` is
+  read-only; `sales_commissions` has a composite unique index `(invoice_id, sales_representative_id)` (idempotent per representative, multi-agent invoices allowed); a concurrent double accrual rolls back the batch instead of skipping the invoice. Document routes
+  (`invoicing/{quotes,orders,delivery-notes,invoices}`): the quote approval workflow engine is not ported (approval is always
+  manual: `approval_mode` "manual", `workflow_instance_id` null) and the margin guardrail is not enforced on approve or
+  accept. Dispatching or confirming a delivery note records the transition only (stock movement, lot/serial traceability and
+  the credit block are deferred, as are the granular `delivery_notes.*` permissions). `document_kind` of the invoice list is not
+  ported and status, contact and type filters work as grid column filters only. `/api/v1/sales-orders` workspace routes
+  `atp-check`, `reevaluate-atp` and `generate-replenishment` are documented stubs (every line is promisable, nothing is stored,
+  `replenishment_requests` is not ported); `create-ddt` validates `residual_mode` but always keeps the residual open;
+  `credit-release` does not store `credit_approved_*` or an audit trail and does not allocate stock. Still unported from the
+  invoicing route list: `sales-orders` index, store, show, update, delete, confirm and cancel (use `sales/orders`).
+- Sales bounded context slice B1e is done (`/api/v1/sales-bounded-context`, module `sales_bounded_context`): 19 resources with a
+  grid list and a store each (`dossiers`, `leads`, `opportunities`, `cpq-configurations`, `quotes`, `orders`,
+  `pricing-guardrails`, `subscriptions`, `ddt-invoices`, `commissions`, `portal-transactions`, `marketing-campaigns`, `tenders`,
+  `gdo-rebates`, `reverse-returns`, `van-routes`, `franchising-affiliates`, `surveys`, `welfare-conventions`), the actions
+  `quotes/{id}/sign`, `quotes/{id}/convert-to-order`, `pricing-guardrails/{id}/approve-override`,
+  `subscriptions/{id}/transition`, `tenders/{id}/convert-contract` and `gdo-rebates/{id}/settle-credit-note`, plus
+  `dossiers/{id}/summary`, `config` and `overview` (47 endpoints). Deviations: Laravel events and listeners are not ported;
+  cross references (`dossier_id`, `sales_order_id`, `related_document_id`) are stored as given without an existence check or
+  a foreign key, as in Laravel; lists answer with the shared `ApiResponse` grid envelope instead of the raw resource
+  collection with the 100-per-page cap; dates are plain dates; the audit trail of a signature uses the fixed address
+  127.0.0.1 and the override approver is the fixed name "Sales Director"; `approve-override` accepts a `reason` of at most 500
+  characters and needs a commission manager (owner, admin, accountant or sales_manager); converting a signed quote to an
+  order can be repeated and creates a new order each time (as in Laravel); the QR-IBAN is validated for structure only
+  (country, length and the IID range, no mod-97 check beyond the shape); validation messages of the module are English only;
+  the texts of `config` come from the translations `sales_bounded_context.{ui,statuses,presets}.*`; the totals of `overview`
+  and the pipeline of the dossier summary are summed in memory because SQLite cannot aggregate decimals. The Laravel routes
+  `quotes/{id}/revise` and `convert-to-invoice` are not registered in the Laravel route file and so are not ported. The
+  `sbc_*` audit columns (`created_by`, `updated_by`) are not exposed in the response records.
+- `app-v1-procurement` (slice B2/W5) requisitions are ported: the v1 routes (`procurement/purchase-requisitions`: index,
+  store, show, update (PUT and PATCH), destroy, `budget-preview`, `submit`, `approve`, `reject`, `pending-approvals`,
+  `POST convert`, anonymous `one-click-action`) and the legacy routes (`procurement/requisitions`: index, store, show, update,
+  destroy, `submit-approval`, `approve`, `reject`, `cancel`). Decisions: approvals follow the tenant approval matrices
+  (ordinary by priority, then default, then fallback approver) and fall back to the default delegation tiers (manager from
+  0, director from 1000, CFO from 10000.01, mapped onto tenant roles) only when no requisition matrix exists; tier amounts are
+  compared without currency conversion; delegations and the line-manager lookup are not ported; four-eyes applies to approve
+  and reject. `POST convert` takes `items` (requisition line and quantity) and creates a draft PO (`target_type=po`, one
+  supplier) or a draft RFQ (`rfq`), books the converted quantity, links each line (`po_mod_046` / `rfq_mod_045`) and moves
+  the requisition to `partially_converted` or `converted`; as in Laravel only RFQ lines that stand for one requisition line
+  lock their quantity, and a date-only `submission_deadline` (midnight UTC) is moved to the end of that day. The old
+  `{id}/convert` and GET one-click routes were removed (not Laravel routes). One-click tokens are not issued (no mail
+  transport or workflow token store), so every token answers 422 on `token`. The budget gateway is `NoBudgetConfiguredGateway`
+  (nothing is ever over budget); no approver mail or push is sent; pending-approvals, approve and reject are guarded by
+  `procurement` only (Laravel also requires `workflow`). One unified column set replaces Laravel's dual legacy/new
+  requisition columns (the legacy routes expose `requestor_user_id` and `required_by_date`). The RFQ endpoints
+  and the public supplier portal came with slice B2i (below). Gapless numbers use
+  `purchase_requisition` (`PR-`), `rfq` (`RFQ-`) and `purchase_order` (`PO-`). Unit and HTTP tests were written but, per the
+  project rules, not run locally, so the coverage target is unverified.
+- `accounts-payable` (slice B2a) is ported for the **`accounting/payables` routes only** (16 endpoints, modules `ledger` and
+  `accounts_payable`, plus `accounts_payable_approval` for approve and reject): `aging`, `aging/export/{xlsx|pdf}`, `batches`
+  (list, create, `preview`, show, `submit`, `approve`, `reject`, `execute`, `cancel`) and `items` (list, `summary`, show,
+  `block`, `release`). **Ported later (B2b/B2c):** the supplier terms CRUD, the skonto parser and the open-item routes of the `accounts-payable`
+  prefix; the treasury views stay out of scope. Business
+  logic follows the Laravel services: open items are synchronized lazily from the received invoices on every read, the
+  planner offsets credit notes oldest-due first and groups transfers by supplier, IBAN and currency, the run goes draft,
+  `pending_approval`, `approved`, `executed` (or rejected or cancelled) and the approver must differ from who prepared or
+  submitted the run (403 `segregation_of_duties`). Executing records `payment`, `cash_discount`, `credit_offset` and
+  `credit_used` supplier payments and closes the items. Deviations and gaps: responses use the `ApiResponse` envelope (the
+  `data` payload is as in Laravel; paged lists carry the Laravel `meta` keys); the aging export answers 503
+  `payables_aging_export_unavailable` until an `IPayablesAgingExporter` is registered (the default is a stub, as for the
+  customer statement); `ISupplierComplianceGate` lets every supplier through (the qualification module is not ported); the
+  treasury busy check (payment proposals and batches) is not ported; no general ledger posting of the payments (phase B3);
+  no pessimistic row locks (the request transaction of the unit of work is used instead); `bank_account_id` and the
+  ledger IBAN option are ignored; the item and batch grids sort and filter on a fixed column set (`status` and
+  `document_type` are plain filters because the client names differ from the stored ones: `in_proposal` is `in_batch`,
+  `pending_cfo_approval` is `pending_approval`, `authorized` is `approved` for runs); the default currency is the tenant
+  one, so a tenant in CHF must pass `currency=EUR` to see euro invoices; AutoMapper is not used (explicit presenters, as in
+  the receivables slice). Unit and HTTP tests were written but, per the project rules, not run locally, so the coverage
+  target is unverified.
+- `accounts-payable` (slice B2b) adds the **`accounts-payable/aging` and `accounts-payable/open-items` routes** (11
+  endpoints, module `accounts_payable` only, read for GET and write for POST/PUT): `aging` and `aging/export/{pdf|xlsx}`,
+  `open-items` (list, create, show, `block`, `dispute`, `history`, `release`, PUT `skonto-terms`). The payment runs, the supplier
+  terms and the `parse` route of the same prefix came with B2c. The two prefixes share the Laravel services,
+  so they share the domain and the application services: only the contracts differ (`OpenItemDto`, `LedgerAgingDto`, in the
+  Laravel `OpenItemResource` names, amounts as two-decimal texts, `hold` object, `payment_block`, `skonto_*` figures). The
+  aging export reuses `ExportPayablesAgingQuery` and the `IPayablesAgingExporter` stub of B2a (503 until a renderer is
+  registered). Decisions: `detail` of `aging` defaults to true as in PHP (the B2a client contract drops the lines); the
+  hold and release rules were extracted into `PayableItemHolds`, which the B2a handlers now use too; the conflicts (item
+  already held, settled, not held) answer 409 and a missing or foreign item 404, as the B2a items routes; `as_of` of the list
+  and of the detail only moves the cash discount date, while `days_past_due` counts from today as in PHP; the manual item
+  uses the percentage rounded to the cent while the terms override cuts it to two decimals (PHP `bcadd`); the `skonto_eligible`
+  filter pages in memory like PHP; history entries are `created`, `proposed`, `disputed`, `blocked`, `released`,
+  `skonto_terms_changed` and the settlement events, with the JSON `context` of the event. Unit and HTTP tests were written
+  but, per the project rules, not run locally, so the coverage target is unverified.
+- `accounts-payable` (slice B2c) completes the module (43 endpoints) with the **`accounts-payable/payment-runs` routes** (11:
+  list, `preview`, create, show, `submit`, `recall`, `approve`, `reject`, `execute`, `cancel`, DELETE `items/{itemId}`) and the
+  **`accounts-payable/supplier-terms` routes** (5: list, create, update, delete, `parse`). Same runs table and services as the
+  `accounting/payables/batches` routes of B2a (`PaymentRunLifecycle`, `PaymentRunExecutor`, `PaymentRunWriter`), with the
+  Laravel `PaymentRunResource` contract (raw statuses `pending_cfo_approval` and `authorized`, amounts as two-decimal texts,
+  `items`, `transfers` and `offsets` only outside the list). Decisions: approve and reject need `accounts_payable_approval`
+  (write) only, as the spec lists, `preview` and `parse` need read access; the criteria honour `bank_account_id`, `net_credit_notes`,
+  `notes` and the execution date (B2a fixed them), and `bank_account_id` is only checked as a UUID because the treasury bank
+  accounts are not ported (the account is stored but not used by the executor, which posts no ledger entry anyway); removing an
+  invoice releases every item, flushes, then plans the remaining invoices again with the credit notes of the same suppliers
+  (the rows are soft-deleted, not force-deleted), a run left without invoices is cancelled and a held item is reported in
+  `excluded`; cancel appends the reason to the notes and to the item history (`removed_from_run` is the new item event); the
+  supplier-term update changes only the keys that were sent (an explicit null clears clause, reference, dates and notes), the
+  percentage is truncated to two decimals as in PHP `bcadd`, and the clause parser (`SkontoClauseParser`, it, de, fr, en and
+  the `2/10 net 30` shorthand) keeps the Laravel rules. `GET supplier-terms` is not paged, as in Laravel. Unit and HTTP
+  tests were written but, per the project rules, not run locally, so the coverage target is unverified.
+- `procurement` (slice B2d) is ported for the **`procurement/suppliers` and `procurement/settings` routes only** (15 endpoints, module
+  `procurement`: read for GET, write otherwise): supplier list (search, `avl_only`, `category_id`, legacy `sort`, grid), create, show,
+  update (PUT and PATCH), delete, `documents` (list, add), `qualification`, `evaluations`, `evaluations/compute`, `performance`,
+  `scorecard`, `srm-scorecard`, and the tenant `settings` (show, update). The other procurement prefixes (catalogs, contracts,
+  approval matrices, purchase orders, requisitions, RFQs, dropshipments, landed costs, GR/IR, returns, goods receipts, invoice and
+  three-way matching, supplier invoices) belong to later slices; the shared pieces (`Domain/Procurement`, `Application/Procurement/Common`,
+  `ProcurementHarness`, `ProcurementTestSupport`) are built to be reused by them. Decisions: `suppliers.id` equals the contact id (a
+  contact of type supplier is created when `contact_id` is absent); a supplier created through the API is always `active`, and an
+  approved vendor gets the status and the flag at once (the effect of the Laravel queued listeners is applied inline); the
+  supplier events and the audit ledger are not ported (so the qualification `notes` are not stored); code uniqueness on create
+  includes deleted suppliers and update does not check it (as PHP); update checks that the category and the contact exist (PHP only
+  checks the format); an explicit null on a non-nullable column resets it (rating `B`, credit limit 0, metadata `{}`); a locked
+  supplier answers 403 on update and delete; suspending or blocking cancels the draft and pending purchase orders (the order lock
+  flag is not modeled); `attachment_id` is only checked as a UUID; GET `scorecard` and GET `settings` write their row, as PHP.
+  Performance, SRM and the evaluation are computed from the goods receipts, purchase orders and RFQ invitations that exist: every
+  received quantity counts as kept (quality 100 when anything was received), and price competitiveness and order lines have no
+  data. Invoice accuracy and the NCR penalty are read through `ISupplierInvoiceMatchSource` and `ISupplierNcrSource`, whose
+  null implementations stay registered until invoice matching and quality are ported (invoice matching is wired in slice B2k; `ISupplierNcrSource` stays null until quality is ported). SQLite cannot order decimals, so the grid
+  and sort cast the credit limit to double. Unit and HTTP tests were written but, per the project rules, not run locally, so the
+  coverage target is unverified.
+- `procurement` (slice B2e) adds the **`procurement/catalogs`, `procurement/contracts`, `procurement/approval-matrices` and
+  `invoice-approvals/matrices` routes** (21 endpoints; module `procurement` for the first three, `ledger` for the invoice matrices;
+  read for GET, write otherwise): catalogue index/store/show/update, `price` (best tier for `quantity` and `date`) and `prices`
+  store; agreement index/store/show/update (PUT and PATCH)/destroy, `balance`, `lines` index/store and `call-offs` store; matrix
+  index/store/destroy for procurement and for invoices. Decisions: matrices are stored with the Laravel class names
+  (`Modules\Procurement\Models\PurchaseOrder`, `...PurchaseRequisition`, `App\Models\PassiveInvoice`) and read per tenant. The
+  procurement matrix DELETE returns 204 and soft-deletes, the invoice one returns 200 and only deactivates. The cost center of a
+  matrix and the project of a call-off are only validated as UUIDs (no cost center entity yet). Fixing a PHP bug, the catalogue part
+  number is also unique per supplier on update. Dates must be strict `Y-m-d`; a one-sided period change on update is checked
+  against the stored dates. The supplier of a new agreement must exist (Laravel did not check). An explicit null on a column with a
+  default resets it; quantities, prices and thresholds are 4-decimal strings, agreement amounts JSON numbers. The balance reads
+  call-off orders through `IContractOrderSource` and the call-off route creates a draft blanket-release purchase order through
+  `ICallOffOrderWriter` (both wired to the real purchase orders in slice B2f). The
+  Laravel `offers` route is not ported. Unit and HTTP tests were written but, per the project rules, not run locally, so the
+  coverage target is unverified.
+- `procurement` (slice B2f) adds **`procurement/purchase-orders`, part 1: 12 endpoints** (module `procurement`: read for GET, write
+  otherwise): index (filters, legacy sort, grid), store, show, update (PUT and PATCH), destroy, `submit-approval`, `approve`,
+  `reject`, `cancel`, `send`, `overdue` and `pricing-preview`. The 13 fulfilment endpoints came with slice B2g (below). Decisions: procurement orders share the `purchase_orders` table with
+  the purchases module (A3); the entity gained the procurement columns and the company scope, A3 lines stay in
+  `purchase_order_items` and procurement lines live in the new `purchase_order_lines`. There is no workflow engine: submit
+  consults the approval matrices (a matching tier gives `pending_approval` and locks the order, otherwise the submitter approves
+  it at once) and `approve` and `reject` decide pending orders by hand; four-eyes (the creator cannot approve) is kept. The matrix
+  evaluation is simplified (gross amount, cost-center rules only, tier currency ignored). Policy refusals answer 403, rule
+  violations 422. Deleting an order releases the agreement consumption (PHP does not); the call-off writer ignores the supplier
+  default discount; cancel and currency are upper-cased; `delivery_due_date` and `expected_delivery_date` stay in sync; `receipts`
+  is populated since B2g and relations are always embedded; project, cost center, department and branch are only validated as UUIDs;
+  spend control, budget encumbrance events and event-bus publishing are not ported; the PHP supplier status `inactive` does not
+  exist. Fixing a B2e bug, the call-off handler now saves the released agreement line. The supplier-suspension rule and the
+  performance sources already read the real purchase orders. Unit and HTTP tests were written but, per the project rules, not
+  run locally, so the coverage target is unverified.
+- `procurement` (slice B2g) adds **`procurement/purchase-orders`, part 2: 13 endpoints**: `reminders/run`, `close`, `reopen`, `confirmations` (POST, GET), `confirmations/{id}/approve|reject`, `dispatch`, `dispatches`, `goods-receipt`, `reminders` (POST, GET) and `returns`. The goods-receipt and returns routes create real `purchase_receipts(_lines)` and `purchase_returns(_lines)` rows through `PurchaseReceiptProcessor` and `PurchaseReturnProcessor` (reusable by slice B2j, which owns the `procurement/goods-receipts` and `procurement/returns` routes); the order resource embeds the receipts without lines. B2f review notes: `send` on a draft is allowed (PHP state machine), delete does not soft-delete lines and update does not re-check the supplier (both as PHP), update does not double count the agreement consumption (tracked instance), the stale 503 annotation was removed. Not ported: stock booking, GR/IR and ledger posting, the supplier-return journal entry, event-bus publishing, the buyer notification on confirmation rejection, propagation of the confirmed date to the sales order, and `close_line` (absent from the PHP request). Superseded confirmation reasons are stored in English; responses keep the ApiResponse envelope; receipt `warehouse_id` and return receipt lines are only checked as existing rows. Unit tests cover the domain, the 13 handlers, the 6 validators and the support services; HTTP tests cover all 13 endpoints and the payload readers. Known oddities (both confirmed as PHP behaviour in slice B2j2, see below): the HTTP payload never reads the receipt over-tolerance approval (it is only reachable from the application layer), and the unit price of a return line is validated but the order line price is used.
+- `procurement` (slice B2i) adds **`procurement/rfqs`: 17 endpoints** (index, store, `from-requisitions`, show, update, `publish`, `issue`, `extend-deadline`, `comparison-matrix`, `comparison`, `quotes`, `award`, `cancel`, and attachments store, patch, delete and download) and the anonymous **`public/rfq-portal/{token}`: 4 endpoints** (show, attachment download, `bid`, `decline`). The legacy (buyer records the quote) and the new (supplier bids through the portal) flows share the same tables. The portal token is 64 hex characters stored as a SHA-256 hash; an unknown token is 401 `rfq_invitation_token_invalid`, a cancelled RFQ is 410 `rfq_cancelled`, an expired link is 410 `rfq_invitation_expired`. The portal is anonymous (no cookie, no CSRF), rate limited to 30 requests per minute per IP (`RateLimiting:RfqPortalPermitsPerMinute`) and verifies the token before it parses the body. Award creates one draft purchase order per winning supplier through the purchase-order writers, links the RFQ and bid lines to the order lines, locks and releases the requisition quantities (`QuantityQuoted`) and keeps the supplier performance data consistent. Decisions: notices (invitation, deadline extension, cancellation, outcome) go through `IRfqNotifier`, whose default implementation only logs (never the token) because the host has no mail transport, and they are sent after the save, not after the commit; files are stored on the file system under `RfqStorage:Directory` (default `App_Data/rfq`) behind `IRfqFileStore` and are validated by extension and size (10 MB), not by content sniffing; there is no cost-center entity, so `cost_center_id` is only checked as a UUID; the award response keeps the ApiResponse envelope (the legacy request shape `supplier_quote_id` without `award_mode` returns the first order alone); legacy quotes store `SetTotals(total, total, 0, total)`; comparison-matrix decimals are strings with fixed scales (2 for scores, 4 for amounts, 6 for the exchange rate); create keeps the PHP quirk of not counting `payment_terms_weight` in the weight sum, update counts it. Tests: unit tests cover the scoring calculators, evaluation weights, the 12 validators, the create, publish, cancel, extend, issue, get, list, attachment and decline handlers, the portal access, the token, deadline, file storage, award planner and bid rules; HTTP tests cover all 21 endpoints (200, 201, 204, 401, 403, 404, 410, 419, 422, 429, Idempotency-Key, grid filters, tenant isolation, read-only role, invalid, expired, cancelled and declined tokens) and the payload readers. **Not covered by a dedicated unit test class yet:** the matrix and legacy comparison builders, the bid writer, scoring, rating, requisition sourcing, line writer, invitation sync, purchase-order creator, notice factory and sender, recipient resolver, portal viewer, award outcome and snapshot loader, the update, award, quote, submit-bid and portal-view handlers, `FileSystemRfqFileStore` and `LoggingRfqNotifier`; they run only through the HTTP tests. None of the tests were run locally (CI only).
+- `procurement` (slice B2j) adds **17 endpoints**: `procurement/dropshipments` (index, store, show, `ddt`, `deliveries`, `vat-scheme` PUT, `vat-scheme/recompute`), `procurement/landed-costs` (index, store, show, `post`, `cancel`) and `procurement/grir-closings` (index, `preview`, run, show, `reverse`). The six `goods-receipts` and `returns` routes are slice B2j2 (below). Responses keep the ApiResponse envelope. Decisions: stock bookings, inventory capitalisation, general-ledger posting and the event bus are not ported, so `journal_entry_id`, `reversal_journal_entry_id` and `stock_item_id` stay null; landed-cost `post` only adds the shares to the receipt lines and receipts; a GR/IR reversal is a state change only ("no accrual" is read from `reversal_status = not_required`). GR/IR invoiced quantity is read from the invoice matching runs since slice B2k (`IGrIrInvoicedQuantityReader`; before it the `TryAdd` default returned 0); the GR/IR account mapping falls back to built-in constants (CH/LI `swiss_or`, others `oic`) because nothing seeds or writes `grir_account_mappings`; accounting currency is the tenant default currency. A concurrent GR/IR run that hits the unique index is handled in slice B2j2 (below). Landed costs: PHP has no policy on these routes, the `tenantOwns` rules are in the validator. Tests were written, not run (CI only); `LandedCostRegistration` got its dedicated test in slice B2j2.
+- `procurement` (slice B2j2) adds **6 endpoints**: `procurement/goods-receipts` (index, show, `{id}/inspection`) and `procurement/returns` (index, show, `{id}/credit-note`). They reuse the B2g receipt and return entities and presenter (`FulfilmentPresenter`); the receipts and returns are still created through the purchase order routes. Index routes follow the grid protocol (receipts also filter by `purchase_order_id`, an invalid id matches nothing) and, as in PHP, embed the lines; they answer with the ApiResponse paged envelope instead of the raw Laravel paginator. Show and the actions answer with the ApiResponse envelope and the lines. Decisions (PHP verified): the returns routes have no policy in PHP, receipts `viewAny`/`view` only compare the tenant, so both are module access plus tenant isolation (404 across tenants); `inspection` follows `QualityInspectionService` (receipt must require inspection, each line once, released quantity between 0 and accepted less returned, line status passed/partial/failed, receipt status pending/passed/failed/conditional, `inspected_at` stays null while a line waits) and does not move stock out of quarantine or write the audit ledger (inventory and ledger are not ported); `credit-note` follows `recordReturnCreditNote` (needs a document or a reference, the return must be `credit_requested`, a document must be a TD04 of the supplier of the return, the reference defaults to the invoice number) and validates only `passive_invoice_id` and `credit_note_reference` of the shared PHP request (`reason`, `suggestion_ids` and `cost_center_id` are ignored by that route). B2g oddities re-checked against PHP: `over_tolerance_approved` is not read from the request by PHP either (the controller never passes it; only internal callers set it), so the payload keeps ignoring it; PHP also accepts `lines.*.unit_price` on a return but prices the line with the order line price (`unit_price` of the order line), so the C# behaviour is the same and now has an explicit test. GR/IR run race: the unit of work translates a unique index or primary key violation (SQLite 2067/1555, PostgreSQL 23505) into `UniqueConstraintViolationException` (409 through `ProblemMapper`, after clearing the change tracker); `RunGrIrClosingCommandHandler` catches it and answers with the closing the winner stored (`Created = false`, so HTTP 200), as PHP does, or 422 `period` when none can be read; the command is no longer transactional because a lost race would poison the PostgreSQL transaction. PHP locks the receipt, line and return rows (`lockForUpdate`) while inspecting or crediting; the .NET handlers do not, so two concurrent requests on the same record are not serialized (the second sees the first one's state only after its save). The `DropshipmentRegistration` duplicate service registrations were removed. Tests were written, not run (CI only): unit tests for the domain methods, the reader, inspector, validators and the six handlers, `LandedCostRegistration` and the dropshipment classes that lacked a standalone test, the GR/IR race handler, plus HTTP tests for the six endpoints and the unit of work translation.
+- `procurement` (slice B2k) adds **20 endpoints**: `procurement/invoice-matching` (`runs`, `runs/{id}`, `run` 201, `batch-run`, `summary`, `invoices/{id}/history`, `runs/{id}/gr-ir`, `runs/{id}/request-credit-note|rematch|partial-resolution|override`, `tolerance-rules` index/store 201/update/destroy), `procurement/three-way-match` (index, `execute` 201, `{id}/approve-variance`) and `procurement/supplier-invoices/{id}/approval` and `submit-approval`. Module `procurement` (read for GET, write otherwise); `override` also needs write on `accounts_payable_approval` (two `[ModuleAccess]` attributes). Every route answers with the ApiResponse envelope (`runs` and `three-way-match` with the paged one and the grid protocol); writes honour `Idempotency-Key`. The engine ports `InvoiceMatchingEngine` (3-way and 2-way, header-only matching, currency mismatch, line alignment by code, description, `similar_text` >= 70% and unique price), `InvoiceMatchingService`, `InvoiceMatchResolutionService`, the tolerance resolver (scope specificity, then priority, then created_at), `PurchaseOrderResolver` with `ReferenceExtractor` (FatturaPA `DatiOrdineAcquisto`, eBill tags, OCR text) and `ThreeWayMatchingService`; amounts are `decimal` rounded half away from zero (`MatchAmounts`), percentages clamped to +-999.99. Reasons, snapshots and discrepancy details are stored as JSON text and emitted as raw JSON. Decisions (PHP followed): the audit ledger and the event bus are not ported; the general ledger is not ported, so `runs/{id}/gr-ir` returns zero amounts and empty lists; there is no workflow engine, so `submit-approval` plans the steps from the invoice approval matrices (steps have a null id, there are no decision endpoints) and `cost_center_id` is only checked as a UUID; `rematch` and the batch save per invoice; the invoice hold is applied through `IInvoiceHoldGateway` (default `NoInvoiceHoldGateway`, replaced by `PayablesInvoiceHoldGateway` when the payables bridge is registered). `AddInvoiceMatching()` runs first in `AddProcurement()` so its `IGrIrInvoicedQuantityReader` (GR/IR invoiced quantities from the current non-blocked runs, credit notes excluded) and `ISupplierInvoiceMatchSource` (invoice accuracy of the supplier rating) win over the `TryAdd` defaults. Pre-existing defect fixed: the procurement namespaces were missing from `RegisteredNamespaces` (the single prefix `FatturaFacile.Application.Procurement` is now registered). Still a stub: `ISupplierNcrSource` (no Quality module, no `qi_ncrs`). Tests were written, not run (CI only): unit tests for the engine, tolerance book, amounts, similarity, extractor, evaluator, handlers, validators, gateways and registration, plus HTTP tests for the 20 endpoints (200/201/404/422, Idempotency-Key, grid, tenant isolation) and one access class (401, 403, read-only role, 419); the reader, loader, runner, writer, presenter, aligner and summarizer classes got standalone tests in slice B2k3, and the unit tests assert behaviour read from the PHP port without having been executed, so some assertions may need adjusting after the first CI run.
+- `procurement` (slice B2k2) adds **16 endpoints**, the leftovers of the spec: `procurement/analytics/spend` (dimension supplier, category or cost_center), `analytics/open-orders`, `analytics/price-variance`, `document-flow/{type}/{id}` (entry types requisition, rfq, purchase_order, goods_receipt, supplier_invoice, purchase_return), `evaluations` (grid), `offers` (`sku` required, optional `quantity`), `price-checks` POST (200, write access), `purchase-suggestions` (grid, `status` filter) with `generate` (200), `convert` (201, one order per supplier) and `{id}/dismiss` (200), `srm/dashboard`, `srm/scorecards` (paged), `supplier-documents/expiring` (`days`, default 30, max 365), `DELETE supplier-documents/{id}` (204) and `supplier-qualifications/expire` (200). Module `procurement` (read for GET, write otherwise); every route answers with the ApiResponse envelope and writes honour `Idempotency-Key`. New table `procurement_purchase_suggestions` (entity `PurchaseSuggestion`, statuses open, converted, dismissed). Decisions (PHP followed): open orders count the statuses approved, sent and partially_received and the value is the open quantity times the unit price; the spend uses the net amount (the header total net when zero) times the exchange rate of the committed orders; `price-checks` answers with the ApiResponse envelope where PHP returned raw JSON, truncates prices to four decimals like `bcadd` and matches order lines by catalogue code, internal SKU and then description; `evaluations` reuses the existing evaluation resource (no nested supplier or evaluator); `srm/scorecards` reuses the paged meta of the grid; the supplier document DELETE answers 204; the qualification expiry does not write the audit ledger (not ported) and expires the suppliers that still may order and own a lapsed mandatory document. Known gap: suggestion generation reads the reorder rules and the MRP planned orders of the inventory module, which is not ported, so `IPurchaseDemandSource` defaults to `NoPurchaseDemandSource` (generate creates nothing until an inventory source is registered; convert, dismiss and the listing work on rows already stored). `ISupplierNcrSource` stays a stub. Tests were written, not run (CI only): one standalone unit test class per new class (reader, builder, resolver, handlers, validators, domain entity) and HTTP tests for the 16 endpoints (200/201/204/404/422, Idempotency-Key, grid, tenant isolation) plus one access class (401, 403, read-only role, 419); the assertions were not executed, so some may need adjusting after the first CI run.
+- `general-ledger` (slice B3a) is ported for **16 endpoints** under `/api/v1/general-ledger` (module `ledger`, read level for GET, write level for the rest): `accounts` (index with the grid protocol, `per_page` default 50, store 201, `export`, show, update on PUT and PATCH, destroy, `{id}/move`), `accounts-tree`, `account-templates` (index, `{template}/import`) and `account-mappings` (index, store 201, `seed-defaults`, PUT, PATCH, destroy). Shared building blocks for the next B3 slices are `Domain/Ledger` (`LedgerAccount`, `AccountHierarchy`, `LedgerAccountMapping`, `ChartAccountTemplate`, the type, balance, reporting class, mapping type and template key constants) and `Application/Ledger` (`LedgerAccountPresenter`, `LedgerErrors`, `LedgerUiCopy`, `IAccountPostingChecker`, `ILedgerReferenceLookup`, `DefaultMappingWriter`, the hand-written `XlsxWorkbookWriter`). Decisions and gaps:
+  - Account update follows Laravel: PUT and PATCH both require `account_code`, `account_type` and `normal_balance` (and `name` or `account_name`); every other field changes only when sent, and a JSON `null` on a non-null boolean column takes the column default. Delete answers 200 with an envelope (Laravel), not 204.
+  - `IAccountPostingChecker` (postings, default posting accounts) is real since B3e: `EfAccountPostingChecker` reads the journal lines, so the 409 locks on type, balance, code and delete also fire for accounts that carry postings. `ILedgerReferenceLookup` (`vat_code_id`, `default_cost_center_id`) is also a stand-in (`DeferredLedgerReferenceLookup`: any non-empty id is accepted, no code is resolved, so `vat_code` and `default_cost_center_code` stay null). `IChartAccountLookup` is still the `DeferredChartAccountLookup` of the purchases slice. The VAT hint of a template node is not imported (the Laravel data never sets it).
+  - The chart templates (Swiss SME, Italian, French PCG, Spanish PGC, German SKR03 and SKR04) are embedded as `chart-templates.json`, exported from the Laravel seeder, and written to the global table `gl_coa_templates` by `ChartAccountTemplateSeeder` at start-up (existing rows are refreshed). Laravel falls back to static definitions when the table is empty; here an import of a key that is missing or inactive in the table answers 422 and an unknown key 404. The UI copy of the templates and tree endpoints comes from the translations group `general_ledger_ui` (5 locales).
+  - The legacy `code` and `type` columns of `chart_of_accounts` are not kept; the unique index is `(tenant, account_code)` over live rows, so a soft-deleted code is free again and the import does not see it. The Laravel `paginate` of the index is replaced by the grid protocol (page size 1..200). The mapping handlers apply the company filter (Laravel used `withoutGlobalScopes`).
+  - Export follows Laravel, including its quirk: when no account matches the filters, every mapping is exported. The XLSX workbook is written without a third-party library (`XlsxWorkbookWriter`), CSV cells starting with a formula character are neutralised with a leading apostrophe, and the XML export is the audit document of Laravel.
+  - Tests: unit tests for every new class (`tests/FatturaFacile.UnitTests/Domain/Ledger`, `.../Application/Ledger`, harness `LedgerHarness`), payload, stand-in and seeder tests, and HTTP tests for the 16 endpoints (200/201/404/409/422, 401/403/419, Idempotency-Key, grid, tenant isolation, read-only role; support `LedgerTestSupport`). They are written to run in CI, not run locally.
+- `general-ledger` (slice B3b) adds **13 endpoints** on top of B3a: `accounting-templates` (index, store 201, show, update, destroy, `{id}/preview`, `{id}/post`), `settings` (show, update), `tax-settings` (show, update) and `subledgers/customers` and `subledgers/suppliers` (read-only, grid protocol, `per_page` default 50). The eight Laravel system templates are seeded as global rows (`AccountingTemplateSeeder`, order 45, `SystemAccountingTemplates`); the ledger settings, the default posting accounts (20 roles), the VAT settings and the two subledger tables are new EF entities. Decisions and gaps:
+  - `{id}/post` validates, fills the template, balance-checks the lines (422) and posts the journal through `AccountingTemplateJournalPoster` (slice B3e: 201 with the journal, replaces the 503 stand-in). Preview and post need the write module level (Laravel POST semantics).
+  - Resolved B3a stand-in: `IAccountPostingChecker.IsDefaultPostingAccountAsync` is real (`EfAccountPostingChecker`, replaces `NoAccountPostingChecker`), so an account bound to a posting role answers 409 on delete. `HasPostings` reads the journal lines since B3e. `ILedgerReferenceLookup` (VAT code, cost centre, fiscal period) and `IChartAccountLookup` stay deferred because the entities do not exist yet.
+  - Settings: the account of each posting role comes from the chosen default, then from the tenant accounting preferences (`source` is `settings` or `preferences`). A tenant in country CH defaults to enforcing the imparity principle with the `provision` treatment, otherwise `recognise`. The `posting_accounts` array rule is reported under the key `posting_accounts`.
+  - Tax settings are gated in the handler by the tenant role (owner, admin, accountant) or the grants `*`, `gl.*`, `gl.journals.post` (403 `ledger_accounting_role_required`, also for GET). An explicit null on a non-null column (regime, mwst_basis, carry_over, lipe_*) resets it to the default, where Laravel would raise a database error. A null category, journal type, ledger type or is_active on a template update is ignored.
+  - Subledgers use the standard paged envelope instead of Laravel `{data: paginator}`. The tables are not linked by a foreign key to journal entries and are filled by the journal posting (B3e); there is no write endpoint.
+  - Validation messages are English and hard-coded, as in B3a. No EF migrations are added (tables come from `EnsureCreated`).
+  - Tests: unit tests for every new class and HTTP integration tests for every endpoint (200, 201, 403, 404, 401, 419, 422, 503, Idempotency-Key replay, grid, tenant isolation, read-only role), plus payload, seeder and stand-in tests. They were written but not run locally; CI runs them.
+- `general-ledger` (slice B3c) adds **11 endpoints** on top of B3b (module `ledger`): `cost-centers` and `profit-centers` (index, store 201, update; one shared `LedgerDimensionsController`, `SaveDimension*`/`ListDimensions*` handlers keyed by `DimensionKind`), `statement-schemes` (index, store 201, destroy) and `payroll-settings` (show, update). New EF entities `CostCenter`, `ProfitCenter` (`cost_centers`, `profit_centers`, company-scoped), `StatementScheme` + `StatementSchemeRow` (`gl_statement_schemes`, `gl_statement_scheme_rows`) and `PayrollLedgerSetting` (`payroll_ledger_settings`). Decisions and gaps:
+  - Dimensions: the list is a standard paged envelope (`per_page` default and cap 200 instead of Laravel default 1000, `active` filter as a flag, ordered by `code`, grid columns `id`, `code`, `name`, `is_active`, `activity_state`). Code uniqueness (per kind, per tenant, live rows) is request validation only, as in Laravel: there is no unique index, so two companies of one tenant cannot create the same code (the check sees the active company and the shared rows). There is no delete (Laravel has none). `department_id` and `site_id` of `cost_centers` are not mapped yet (no endpoint writes them).
+  - Resolved B3a/B3b stand-in: `ILedgerReferenceLookup` cost centers are real (`LedgerReferenceLookup` replaces `DeferredLedgerReferenceLookup`): `default_cost_center_id` of an account and `cost_center_id` of an accounting template run must now exist in the tenant (422 otherwise) and `default_cost_center_code` is resolved. VAT codes and fiscal periods stay stand-ins (any non-empty id). The procurement and buying places that only validate `cost_center_id` as a UUID (approval matrices, call-offs, requisitions, purchase orders, invoice matrices) are NOT wired to the entity: it needs a new repository dependency in several validators of other slices and in their tests, so it is left for the slice that touches them.
+  - Statement schemes: `rows` are stored as separate rows (`sort_order` = position), `account_prefixes` and `formula` as JSON text. The list is not paged (`{data: [...]}` envelope, ordered by name). Validation mirrors `StoreStatementSchemeRequest` including `required_if` (an empty array counts as missing), `distinct` row codes (every repeating row is flagged) and the "A subtotal can only use rows above it." after-check (key `rows.N.formula`, once per bad operand). A formula operand that was sent without a `sign` is returned with `sign: null`. Deleting a scheme soft-deletes its rows too (Laravel left them orphaned). `is_active` cannot be set by the API (always true), as in Laravel.
+  - Payroll settings: gated by `LedgerAccountingAccess` for GET and PUT (Laravel policy `manageSettings`: owner, admin, accountant or the grants `*`, `gl.*`, `gl.journals.post`; read-only accountants get 403 even on GET). The response uses the usual `{success, message, data}` envelope instead of the bare `{data}` of Laravel; before the first save GET answers an empty settings object with `id: null` (Laravel returned a fresh unsaved uuid). Only the sent fields change, a null account clears it. `wage_type_accounts` must be a JSON object (wage type code to account); a JSON array (also an empty one) is a 422 here, Laravel accepted a list. The settings are not yet read by a payroll posting service (B3f).
+  - Validation messages are English and hard-coded, as in B3a/B3b; the new `general_ledger.messages.*` and `problems.ledger_*_not_found` keys are seeded in the five locales (`general-ledger-dimensions-schemes.json`). No EF migrations are added.
+  - Tests: unit tests for every new class and HTTP integration tests for every endpoint (200, 201, 401, 403, 404, 419, 422, Idempotency-Key replay, grid paging/values, tenant isolation, read-only and module-denied roles), plus payload and reference-lookup tests; the existing template preview test now creates a real cost center. They were written but not executed locally (CI only).
+- `general-ledger` (slice B3d) adds **17 endpoints** (module `ledger`): `fiscal-years` (index grid default 200, store 201, show, close, reopen, approve-agm, carry-forward, closing-workflow status, closing-workflow stage run) in `LedgerFiscalYearsController` and `fiscal-periods` (index by `fiscal_year_id`, store 201, show, close, reopen, close-checklist, close-tasks 201, close-tasks status) in `LedgerFiscalPeriodsController`. New entities `FiscalYear`, `FiscalPeriod`, `PeriodLock`, `PeriodCloseTask`, `FinancialClosingRun`, `YearEndClosingStage`; services `PeriodClosingService`, `PeriodCloseChecklistService`, `YearEndClosingWorkflow`, `FiscalYearOpener`. Decisions and gaps:
+  - The B3b fiscal-period stand-in is resolved: `LedgerReferenceLookup.FiscalPeriodExistsAsync` now checks the real period (tenant filtered). Journal posting arrived with B3e, so `accounting-templates/{id}/post` now posts.
+  - Journals seam (resolved in B3e): `IPeriodCloseLedgerReader` and `IYearEndJournalGateway` are implemented by `JournalPeriodCloseReader` and `JournalYearEndGateway` (the `NoJournals*` stand-ins are deleted), so the close checklist counts real drafts, approvals, due recurring runs and reversals, unbalanced entries and control-account differences, and close year, reopen and the year-end stages post and reverse real closing and opening entries.
+  - Laravel ordering is kept: FormRequest endpoints answer 422 before 404; reopen and approve-agm answer 404 for an unknown year before validating the body. Stage numbers outside 1..4 answer 404; a stage run out of order answers 409; re-running a completed stage answers 200 with `already_completed: true`. `ledger` accepts `01|02|03` or `statutory|tax|ifrs` from the body or the query.
+  - `retained_earnings_journal_id` of the closing run is stored since B3e (the closing journal, when the year has a result) and returned by the DTO. Task `created_by` is the audit `CreatedBy`. Year create does not generate periods (as in Laravel); `FiscalYearOpener` is used by carry-forward only.
+  - Validation messages are English and hard-coded, as before; the new `general_ledger.messages.*` and `problems.ledger_*` keys are seeded in 5 locales (`general-ledger-fiscal-calendar.json`).
+  - Tests: unit tests for every new class, payload tests, stand-in tests and HTTP tests for every endpoint (200, 201, 401, 403, 404, 409, 419, 422, Idempotency-Key replay, grid, tenant isolation, read-only and module-denied roles). Written and compiled, not executed locally (CI only).
+- `general-ledger` (slice B3e) adds **16 endpoints** under `/api/v1/general-ledger` (module `ledger`, read level for GET, write level for the rest): `journals` (index grid default 25 latest first with `status`, `fiscal_period_id`, `fiscal_year_id`, `fiduciary_verified`; store 201; `validate-balance`; show; `{id}/submit`, `approve`, `post`, `reject`, `reverse`), `recurring-journals` (index grid default 1000, store 201, show, `{id}/status`, `{id}/run`), `scheduled-journals/run` and `journal-book/export` (CSV). New entities `JournalEntry`, `JournalLine`, `JournalNumberSequence`, `RecurringJournal`, `RecurringJournalRun` (tables `journal_entries`, `journal_lines`, `journal_number_sequences`, `recurring_journals`, `recurring_journal_runs`); the legacy `GeneralLedgerEntry` is untouched. Decisions and gaps:
+  - `JournalPostingService` is the one way into the journal (port of the Laravel `DoubleEntryPostingService`): lines are converted into the accounting currency of the tenant (rate 1, the stated rate, or the exchange-rate service of the posting date), a residual of at most 0.01 goes to a line on the `rounding` posting account, the posting date must lie in the period, the General Ledger lock is checked (the year-end closing entry bypasses it), a progressive libro giornale number per fiscal year is assigned when the journal is posted, customer and supplier partner lines open and settle subledger items, and a reversal is a storno entry with swapped amounts. Everything is prepared before the first row is added, so a refused journal leaves nothing behind (the recurring and scheduled loops report the failure and go on).
+  - `ManualJournalService` adds the account rules of manual postings (active, postable, manual posting allowed, allowed currencies, mandatory cost centre, default cost centre) and the four-eyes approval: when the ledger setting requires it (optionally above a threshold) a posted manual journal waits as `pending_approval`; the approver must differ from the author and the submitter (403 `ledger_journal_four_eyes`). `post_to_ledgers` writes the sibling books (`-L<code>` entry numbers) all or none.
+  - Recurring templates advance from the start date (`AddMonths`, no month-end drift), end after their end date, run once per due date and post as `recurring` journals; `scheduled-journals/run` also reverses the journals whose `auto_reverse_on` has come. `as_of` defaults to today in the tenant time zone.
+  - Replaced stand-ins: `NoPostedAccountingChecker` (now `EfPostedAccountingChecker`), `EfAccountPostingChecker` (journal lines), `NoJournalsPeriodCloseLedgerReader`, `NoJournalsYearEndJournalGateway` and `DeferredAccountingTemplateJournalPoster` (deleted; the translation key `ledger_accounting_template_posting_unavailable` is gone).
+  - Response and error shapes: the journal endpoints use the usual `{success, message, data}` envelope (Laravel returned bare `{message, data}`); `validate-balance` answers the bare `{is_balanced}` and is lenient (non-numeric amounts count as zero). `reversal_date` is required (as in Laravel). The index returns `open_notes_count: 0` because the fiduciary notes are not ported. Validation messages are English and hard-coded; the new `general_ledger.messages.*` and `problems.ledger_journal_*` keys are seeded in 5 locales (`general-ledger-journals.json`). No EF migrations are added.
+  - Still open (not wired, each one still uses its stand-in): `ICommissionJournalPoster` (`UnpostedCommissionJournalPoster`, `journal_entry_id` stays null), `IProvisionJournalPoster` (`UnpostedProvisionJournalPoster`), the supplier payables batches and payment runs, the procurement GR/IR closings, landed costs and purchase-return credit notes (they report no journal), the invoicing and passive-invoice posting, receivables and VAT settlement postings, FX revaluation, accruals and deferrals, the fiduciary notes, journal lettering and the Italian VAT registers. `IChartAccountLookup` stays the `DeferredChartAccountLookup` of the purchases slice and the VAT code lookup stays a stand-in. The parallel book codes accepted by `post_to_ledgers` are the ones of the closing slice (`01|02|03|statutory|tax|ifrs`).
+  - Tests: unit tests for the domain entities, the posting, manual, recurring, scheduled and year-end services, the readers, the handlers, validators, DTOs and the journal-book export (harness `JournalHarness`), payload tests, and HTTP tests for the 16 endpoints (200, 201, 401, 403, 404, 409, 419, 422, Idempotency-Key replay, grid, tenant isolation, read-only and module-denied roles, four-eyes with two users, the year-end closing producing real entries). Not covered by dedicated unit tests: the list handlers (`ListJournalsQueryHandler`, `ListRecurringJournalsQueryHandler`, covered through HTTP), the EF configurations and `EfAccountPostingChecker`/`EfPostedAccountingChecker` (covered through HTTP and the stand-in registration test). Written and compiled, not executed locally (CI only).

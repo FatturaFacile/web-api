@@ -1,0 +1,106 @@
+### `supplier_scorecards`
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `company_id` | `varchar` | YES | - | - | - |
+| `supplier_id` | `varchar` | NO | - | - | - |
+| `year` | `integer` | NO | - | - | `'integer'` |
+| `quarter` | `integer` | NO | - | - | `'integer'` |
+| `otif_percentage` | `numeric default('100')` | NO | - | - | `'decimal:2'` |
+| `defect_ppm` | `integer default('0')` | NO | - | - | `'integer'` |
+| `cost_savings_amount` | `numeric default('0')` | NO | - | - | `'decimal:2'` |
+| `compliance_score` | `numeric default('100')` | NO | - | - | `'decimal:2'` |
+| `risk_level` | `varchar default('low')` | NO | - | - | - |
+| `is_avl_active` | `tinyint(1) default('1')` | NO | - | - | `'boolean'` |
+| `scorecard_data` | `text default('{}')` | NO | - | - | `'array'` |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `supplier_id` -> `suppliers.id` (on delete cascade on update no action)
+- **Relazioni Eloquent**:
+  - `Modules\Procurement\Models\SupplierScorecard::supplier()` -> `belongsTo` (`Supplier::class`, fk: `'suppli
+### `suppliers`
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `company_id` | `varchar` | YES | - | - | - |
+| `contact_id` | `varchar` | YES | - | - | - |
+| `supplier_category_id` | `varchar` | YES | - | - | - |
+| `supplier_code` | `varchar` | NO | - | - | - |
+| `company_name` | `varchar` | NO | - | - | - |
+| `vat_number` | `varchar` | YES | - | - | - |
+| `fiscal_code` | `varchar` | YES | - | - | - |
+| `currency` | `varchar default('EUR')` | NO | - | - | - |
+| `payment_terms_code` | `varchar` | YES | - | - | - |
+| `incoterms` | `varchar` | YES | - | - | - |
+| `status` | `varchar default('draft')` | NO | - | - | - |
+| `is_approved_vendor` | `tinyint(1) default('0')` | NO | - | - | `'boolean'` |
+| `credit_limit` | `numeric default('0')` | NO | - | - | `'decimal:2'` |
+| `rating` | `varchar default('B')` | NO | - | - | - |
+| `is_locked` | `tinyint(1) default('0')` | NO | - | - | `'boolean'` |
+| `metadata` | `text default('{}')` | NO | - | - | `'array'` |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+| `qualification_status` | `varchar default('qualified')` | NO | - | - | - |
+| `qualified_at` | `date` | YES | - | - | `'date'` |
+| `qualification_review_date` | `date` | YES | - | - | `'date'` |
+| `over_receipt_tolerance_percent` | `numeric` | YES | - | - | `'decimal:2'` |
+| `price_tolerance_percent` | `numeric` | YES | - | - | `'decimal:2'` |
+| `rating_score` | `numeric` | YES | - | - | - |
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `supplier_category_id` -> `supplier_categories.id` (on delete set null on update no action)
+  - `contact_id` -> `contacts.id` (on delete set null on update no action)
+- **Indici e Vincoli di Unicità**:
+  - `suppliers_company_id_index` ON ("company_id")
+  - `suppliers_fiscal_code_index` ON ("fiscal_code")
+  - `suppliers_status_index` ON ("status")
+  - `suppliers_tenant_id_index` ON ("tenant_id")
+  - `suppliers_vat_number_index` ON ("vat_number")
+- **Relazioni Eloquent**:
+  - `Modules\Procurement\Models\Supplier::category()` -> `belongsTo` (`SupplierCategory::class`, fk: `'supplie
+  - `Modules\Procurement\Models\Supplier::contact()` -> `belongsTo` (`Contact::class`, fk: `'contact_id'`)
+  - `Modules\Procurement\Models\Supplier::contacts()` -> `hasMany` (`SupplierContact::class`, fk: `'supplier_i
+  - `Modules\Procurement\Models\Supplier::catalogs()` -> `hasMany` (`SupplierCatalog::class`, fk: `'supplier_i
+  - `Modules\Procurement\Models\Supplier::contracts()` -> `hasMany` (`SupplierContract::class`, fk: `'supplier
+  - `Modules\Procurement\Models\Supplier::purchaseOrders()` -> `hasMany` (`PurchaseOrder::class`, fk: `'suppli
+  - `Modules\Procurement\Models\Supplier::evaluations()` -> `hasMany` (`SupplierEvaluation::class`, fk: `'supp
+  - `Modules\Procurement\Models\Supplier::documents()` -> `hasMany` (`SupplierDocument::class`, fk: `'supplier
+  - `Modules\Procurement\Models\Supplier::scorecards()` -> `hasMany` (`SupplierScorecard::class`, fk: `'suppli
+### `surgical_drug_administrations`
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `surgical_procedure_id` | `varchar` | NO | - | - | - |
+| `drug_name` | `varchar` | NO | - | - | - |
+| `atc_code` | `varchar` | YES | - | - | - |
+| `lot_number` | `varchar` | YES | - | - | - |
+| `quantity` | `numeric` | NO | - | - | `'decimal:3'` |
+| `wasted_quantity` | `numeric '` | NO | `'0'` | - | `'decimal:3'` |
+| `unit` | `varchar '` | NO | `'mg'` | - | - |
+| `route` | `varchar '` | NO | `'iv'` | - | `DrugRoute::class` |
+| `is_narcotic` | `tinyint(1) '` | NO | `'0'` | - | `'boolean'` |
+| `register_number` | `integer` | YES | - | - | `'integer'` |
+| `administered_by_id` | `varchar` | NO | - | - | - |
+| `witness_id` | `varchar` | YES | - | - | - |
+| `administered_at` | `datetime` | NO | - | - | `'datetime'` |
+| `created_at` | `datetime` | YES | - | - | - |
+| `updated_at` | `datetime` | YES | - | - | - |
+- **Primary Key**: `"id"`
+- **Foreign Keys**:
+  - `tenant_id` -> `tenants.id` (on delete cascade)
+  - `surgical_procedure_id` -> `surgical_procedures.id` (on delete cascade)
+  - `administered_by_id` -> `clinic_staff_members.id` (on delete restrict)
+  - `witness_id` -> `clinic_staff_members.id` (on delete set null)
+- **Relazioni Eloquent**:
+  - `Modules\OutpatientSurgeryClinic\Models\SurgicalDrugAdministration::procedure()` -> `belongsTo` (`Surgical
+  - `Modules\OutpatientSurgeryClinic\Models\SurgicalDrugAdministration::administeredBy()` -> `belongsTo` (`Cli
+  - `Modules\OutpatientSurgeryClinic\Models\SurgicalDrugAdministration::witness()` -> `belongsTo` (`ClinicStaf
+### `surgical_procedures`
+| `id` | `varchar` | NO | - | - | - |
+| `tenant_id` | `varchar` | YES | - | - | - |
+| `procedure_code` | `varchar` | NO | - | - | - |
+| `customer_id` | `varchar` | YES | - | - | - |
+| `patient_name` | `text` | NO | - | - | `EncryptedField::class` |
+| `patient_birth_date` | `text` | YES | - | - | `EncryptedField::class` |
+| `patient_insurance_number` | `text` | YES | - | - | `EncryptedField::class` |
+| `clinical_notes` | `text` | YES | - | - | `EncryptedField::class` |
+| `anesthesia_record` | `text` | YES | - | - | `EncryptedField::class` |

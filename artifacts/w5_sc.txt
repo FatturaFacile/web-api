@@ -1,0 +1,652 @@
+=== app/Domain/Procurement/Rfq/Services/BidScoringDomainService.php
+<?php
+namespace App\Domain\Procurement\Rfq\Services;
+final class BidScoringDomainService
+{
+    private readonly BidTotalCostCalculator $costCalculator;
+    public function __construct(?BidTotalCostCalculator $costCalculator = null)
+    {
+        $this->costCalculator = $costCalculator ?? new BidTotalCostCalculator;
+    }
+    public function score(array $rfqLineIds, array $bids, EvaluationWeights $weights): ScoringMatrixResult
+    {
+        $totalRfqLineCount = count($rfqLineIds);
+        if ($bids === [] || $totalRfqLineCount === 0) {
+            return new ScoringMatrixResult(bidsById: [], lowestTotalCostBidId: null, highestScoreBidId: null);
+        }
+        $rfqLineLookup = array_flip($rfqLineIds);
+        $preparedBids = [];
+        $minUnitPriceByLine = [];
+        $minLeadTimeByLine = [];
+        $maxPaymentTermsDays = 0;
+        foreach ($bids as $bid) {
+            $exchangeRate = Decimal::of($bid->exchangeRateToRfq, 6);
+            if (Decimal::cmp($exchangeRate, '0', 6) <= 0) {
+                $exchangeRate = '1.000000';
+            }
+            $shippingCost = Decimal::of($bid->shippingCost, 4);
+            $totalNet = '0.0000';
+            $normalizedTotalNet = '0.0000';
+            $preparedLines = [];
+            $quotedLineCount = 0;
+            foreach ($bid->lines as $line) {
+                if (! isset($rfqLineLookup[$line->rfqLineId])) {
+                    continue;
+                }
+                if ($line->isNoBid) {
+                    $preparedLines[$line->rfqLineId] = [
+                        'line' => $line,
+                        'net_unit_price' => '0.0000',
+                        'line_total_net' => '0.0000',
+                        'normalized_net_unit_price' => '0.0000',
+                        'normalized_line_total_net' => '0.0000',
+                        'lead_time_days' => max(0, $line->leadTimeDays),
+                    ];
+                    continue;
+                }
+                $quotedLineCount++;
+                $qty = Decimal::of($line->quotedQuantity, 4);
+                $unitPrice = Decimal::of($line->unitPrice, 4);
+                $discount = Decimal::of($line->discountPercent, 2);
+                $discountFactor = bcsub('1', bcdiv($discount, '100', 8), 8);
+                $netUnitPrice = Decimal::mul($unitPrice, $discountFactor, 4);
+                $lineTotalNet = Decimal::mul($netUnitPrice, $qty, 4);
+                $normalizedNetUnitPrice = Decimal::mul($netUnitPrice, $exchangeRate, 4);
+                $normalizedLineTotalNet = Decimal::mul($lineTotalNet, $exchangeRate, 4);
+                $leadTime = max(0, $line->leadTimeDays);
+                $totalNet = Decimal::add($totalNet, $lineTotalNet, 4);
+                $normalizedTotalNet = Decimal::add($normalizedTotalNet, $normalizedLineTotalNet, 4);
+                $preparedLines[$line->rfqLineId] = [
+                    'line' => $line,
+                    'net_unit_price' => $netUnitPrice,
+                    'line_total_net' => $lineTotalNet,
+                    'normalized_net_unit_price' => $normalizedNetUnitPrice,
+                    'normalized_line_total_net' => $normalizedLineTotalNet,
+                    'lead_time_days' => $leadTime,
+                ];
+                if (! isset($minUnitPriceByLine[$line->rfqLineId]) || Decimal::cmp($normalizedNetUnitPrice, $minUnitPriceByLine[$line->rfqLineId], 4) < 0) {
+                    $minUnitPriceByLine[$line->rfqLineId] = $normalizedNetUnitPrice;
+                }
+                if (! isset($minLeadTimeByLine[$line->rfqLineId]) || $leadTime < $minLeadTimeByLine[$line->rfqLineId]) {
+                    $minLeadTimeByLine[$line->rfqLineId] = $leadTime;
+                }
+            }
+            $breakdown = $this->costCalculator->calculate(
+                netAmount: $totalNet,
+                shippingCost: $shippingCost,
+                customsDutyPercent: $bid->customsDutyPercent,
+                insuranceCost: $bid->insuranceCost,
+                otherLandedCharges: $bid->otherLandedCharges,
+                paymentTermsDays: $bid->paymentTermsDays,
+                annualCostOfCapitalPercent: $bid->costOfCapitalAnnualPercent,
+                referencePaymentTermsDays: $bid->referencePaymentTermsDays,
+            );
+            $totalLandedCost = $breakdown->landedCost;
+            $normalizedLandedCost = Decimal::mul($breakdown->landedCost, $exchangeRate, 4);
+            $normalizedTco = Decimal::mul($breakdown->totalCostOfOwnership, $exchangeRate, 4);
+            $maxPaymentTermsDays = max($maxPaymentTermsDays, max(0, $bid->paymentTermsDays));
+            $coversAllLines = $quotedLineCount === $totalRfqLineCount;
+            $preparedBids[$bid->bidId] = [
+                'bid' => $bid,
+                'total_net_amount' => $totalNet,
+                'total_landed_cost' => $totalLandedCost,
+                'normalized_landed_cost' => $normalizedLandedCost,
+                'cost_breakdown' => $breakdown,
+                'normalized_tco' => $normalizedTco,
+                'quoted_line_count' => $quotedLineCount,
+                'covers_all_lines' => $coversAllLines,
+                'lines' => $preparedLines,
+            ];
+        }
+        $maxWeightedScoreByLine = [];
+        $intermediateLineScores = [];
+        foreach ($preparedBids as $bidId => $bidData) {
+            $bid = $bidData['bid'];
+            $ratingScore = $this->clampRating($bid->supplierRatingScore);
+            $paymentScore = $this->computePaymentTermsScore($maxPaymentTermsDays, $bid->paymentTermsDays);
+            foreach ($bidData['lines'] as $rfqLineId => $lineData) {
+                $line = $lineData['line'];
+                if ($line->isNoBid) {
+                    $intermediateLineScores[$bidId][$rfqLineId] = [
+                        'price_score' => '0.00',
+                        'lead_time_score' => '0.00',
+                        'rating_score' => $ratingScore,
+                        'weighted_score' => '0.00',
+                    ];
+                    continue;
+                }
+                $minPrice = $minUnitPriceByLine[$rfqLineId] ?? '0.0000';
+                $priceScore = $this->computePriceScore($minPrice, $lineData['normalized_net_unit_price']);
+                $minLeadTime = $minLeadTimeByLine[$rfqLineId] ?? 0;
+                $leadTimeScore = $this->computeLeadTimeScore($minLeadTime, $lineData['lead_time_days']);
+                $lineWeightedScore = $this->combineWeightedScore($priceScore, $leadTimeScore, $ratingScore, $paymentScore, $weights);
+                $intermediateLineScores[$bidId][$rfqLineId] = [
+                    'price_score' => $priceScore,
+                    'lead_time_score' => $leadTimeScore,
+                    'rating_score' => $ratingScore,
+                    'weighted_score' => $lineWeightedScore,
+                ];
+                if (! isset($maxWeightedScoreByLine[$rfqLineId]) || Decimal::cmp($lineWeightedScore, $maxWeightedScoreByLine[$rfqLineId], 2) > 0) {
+                    $maxWeightedScoreByLine[$rfqLineId] = $lineWeightedScore;
+                }
+            }
+        }
+        $minFullLandedCost = null;
+        foreach ($preparedBids as $bidData) {
+            if ($bidData['covers_all_lines']) {
+                $landed = $bidData['normalized_tco'];
+                if ($minFullLandedCost === null || Decimal::cmp($landed, $minFullLandedCost, 4) < 0) {
+                    $minFullLandedCost = $landed;
+                }
+            }
+        }
+        $bidResults = [];
+        $lowestTotalCostBidId = null;
+        $lowestTotalCostValue = null;
+        $lowestFullCostBidId = null;
+        $lowestFullCostValue = null;
+        $highestFullScoreBidId = null;
+        $highestFullScoreValue = null;
+        $highestAnyScoreBidId = null;
+        $highestAnyScoreValue = null;
+        foreach ($preparedBids as $bidId => $bidData) {
+            $bid = $bidData['bid'];
+            $ratingScore = $this->clampRating($bid->supplierRatingScore);
+            $paymentScore = $this->computePaymentTermsScore($maxPaymentTermsDays, $bid->paymentTermsDays);
+            $lineResults = [];
+            $sumLinePriceScore = '0.00';
+            $sumLineLeadTimeScore = '0.00';
+            foreach ($bidData['lines'] as $rfqLineId => $lineData) {
+                $line = $lineData['line'];
+                $scores = $intermediateLineScores[$bidId][$rfqLineId];
+                if (! $line->isNoBid) {
+                    $sumLinePriceScore = Decimal::add($sumLinePriceScore, $scores['price_score'], 4);
+                    $sumLineLeadTimeScore = Decimal::add($sumLineLeadTimeScore, $scores['lead_time_score'], 4);
+                }
+                $isLowestPrice = ! $line->isNoBid
+                    && isset($minUnitPriceByLine[$rfqLineId])
+                    && Decimal::cmp($lineData['normalized_net_unit_price'], $minUnitPriceByLine[$rfqLineId], 4) === 0;
+                $isFastestDelivery = ! $line->isNoBid
+                    && isset($minLeadTimeByLine[$rfqLineId])
+                    && $lineData['lead_time_days'] === $minLeadTimeByLine[$rfqLineId];
+                $isHighestScore = ! $line->isNoBid
+                    && isset($maxWeightedScoreByLine[$rfqLineId])
+                    && Decimal::cmp($scores['weighted_score'], $maxWeightedScoreByLine[$rfqLineId], 2) === 0;
+                $lineResults[$rfqLineId] = new LineScoreResult(
+                    bidId: $bidId,
+                    bidLineId: $line->bidLineId,
+                    rfqLineId: $rfqLineId,
+                    isNoBid: $line->isNoBid,
+                    netUnitPrice: $lineData['net_unit_price'],
+                    lineTotalNet: $lineData['line_total_net'],
+                    normalizedNetUnitPrice: $lineData['normalized_net_unit_price'],
+                    normalizedLineTotalNet: $lineData['normalized_line_total_net'],
+                    leadTimeDays: $lineData['lead_time_days'],
+                    priceScore: $scores['price_score'],
+                    leadTimeScore: $scores['lead_time_score'],
+                    supplierRatingScore: $scores['rating_score'],
+                    lineWeightedScore: $scores['weighted_score'],
+                    isLowestPrice: $isLowestPrice,
+                    isFastestDelivery: $isFastestDelivery,
+                    isHighestScore: $isHighestScore,
+                );
+            }
+            if ($bidData['quoted_line_count'] === 0) {
+                $weightedOverallScore = '0.00';
+            } else {
+                $overallPriceScore = $bidData['covers_all_lines'] && $minFullLandedCost !== null
+                    ? $this->computePriceScore($minFullLandedCost, $bidData['normalized_tco'])
+                    : Decimal::div($sumLinePriceScore, (string) $totalRfqLineCount, 2);
+                $overallLeadTimeScore = Decimal::div($sumLineLeadTimeScore, (string) $totalRfqLineCount, 2);
+                $weightedOverallScore = $this->combineWeightedScore($overallPriceScore, $overallLeadTimeScore, $ratingScore, $paymentScore, $weights);
+            }
+            $bidResults[$bidId] = new BidScoreResult(
+                bidId: $bidId,
+                supplierId: $bid->supplierId,
+                totalNetAmount: $bidData['total_net_amount'],
+                totalLandedCost: $bidData['total_landed_cost'],
+                normalizedLandedCost: $bidData['normalized_landed_cost'],
+                weightedOverallScore: $weightedOverallScore,
+                quotedLineCount: $bidData['quoted_line_count'],
+                coversAllLines: $bidData['covers_all_lines'],
+                linesByRfqLineId: $lineResults,
+                costBreakdown: $bidData['cost_breakdown'],
+                normalizedTotalCostOfOwnership: $bidData['normalized_tco'],
+                paymentTermsScore: $paymentScore,
+            );
+            if ($bidData['quoted_line_count'] > 0) {
+                $landed = $bidData['normalized_tco'];
+                if ($bidData['covers_all_lines']) {
+                    if ($lowestFullCostValue === null || Decimal::cmp($landed, $lowestFullCostValue, 4) < 0) {
+                        $lowestFullCostValue = $landed;
+                        $lowestFullCostBidId = $bidId;
+                    }
+                    if ($highestFullScoreValue === null
+                        || Decimal::cmp($weightedOverallScore, $highestFullScoreValue, 2) > 0
+                        || (Decimal::cmp($weightedOverallScore, $highestFullScoreValue, 2) === 0 && Decimal::cmp($landed, $bidResults[$highestFullScoreBidId]->normalizedTotalCostOfOwnership, 4) < 0)) {
+                        $highestFullScoreValue = $weightedOverallScore;
+                        $highestFullScoreBidId = $bidId;
+                    }
+                }
+                if ($lowestTotalCostValue === null || Decimal::cmp($landed, $lowestTotalCostValue, 4) < 0) {
+                    $lowestTotalCostValue = $landed;
+                    $lowestTotalCostBidId = $bidId;
+                }
+                if ($highestAnyScoreValue === null || Decimal::cmp($weightedOverallScore, $highestAnyScoreValue, 2) > 0) {
+                    $highestAnyScoreValue = $weightedOverallScore;
+                    $highestAnyScoreBidId = $bidId;
+                }
+            }
+        }
+        return new ScoringMatrixResult(
+            bidsById: $bidResults,
+            lowestTotalCostBidId: $lowestFullCostBidId ?? $lowestTotalCostBidId,
+            highestScoreBidId: $highestFullScoreBidId ?? $highestAnyScoreBidId,
+        );
+    }
+    private function computePriceScore(string $minPrice, string $supplierPrice): string
+    {
+        $minCmp = Decimal::cmp($minPrice, '0', 4);
+        $supCmp = Decimal::cmp($supplierPrice, '0', 4);
+        if ($minCmp <= 0 && $supCmp <= 0) {
+            return '100.00';
+        }
+        if ($minCmp <= 0 || $supCmp <= 0) {
+            return '0.00';
+        }
+        $score = Decimal::div(bcmul($minPrice, '100', 8), $supplierPrice, 2);
+        return Decimal::cmp($score, '100.00', 2) > 0 ? '100.00' : $score;
+    }
+    private function computeLeadTimeScore(int $minLeadTime, int $supplierLeadTime): string
+    {
+        if ($supplierLeadTime <= 0) {
+            return '100.00';
+        }
+        if ($minLeadTime <= 0) {
+            return Decimal::div('100', (string) ($supplierLeadTime + 1), 2);
+        }
+        $score = Decimal::div(bcmul((string) $minLeadTime, '100', 8), (string) $supplierLeadTime, 2);
+        return Decimal::cmp($score, '100.00', 2) > 0 ? '100.00' : $score;
+    }
+    private function computePaymentTermsScore(int $maxDays, int $supplierDays): string
+    {
+        if ($maxDays <= 0) {
+            return '100.00';
+        }
+        $score = Decimal::div(bcmul((string) max(0, $supplierDays), '100', 8), (string) $maxDays, 2);
+        return Decimal::cmp($score, '100.00', 2) > 0 ? '100.00' : $score;
+    }
+    private function clampRating(float $rating): string
+    {
+        $clamped = max(0.0, min(100.0, $rating));
+        return Decimal::of($clamped, 2);
+    }
+    private function combineWeightedScore(
+        string $priceScore,
+        string $leadTimeScore,
+        string $ratingScore,
+        string $paymentTermsScore,
+        EvaluationWeights $weights,
+    ): string {
+        $pPart = bcmul($priceScore, (string) $weights->priceWeight, 6);
+        $lPart = bcmul($leadTimeScore, (string) $weights->leadTimeWeight, 6);
+        $rPart = bcmul($ratingScore, (string) $weights->supplierRatingWeight, 6);
+        $tPart = bcmul($paymentTermsScore, (string) $weights->paymentTermsWeight, 6);
+        $sum = bcadd(bcadd(bcadd($pPart, $lPart, 6), $rPart, 6), $tPart, 6);
+        return Decimal::div($sum, '100', 2);
+    }
+}
+=== app/Domain/Procurement/Rfq/Services/BidTotalCostCalculator.php
+<?php
+namespace App\Domain\Procurement\Rfq\Services;
+final class BidTotalCostCalculator
+{
+    private const DAYS_PER_YEAR = '365';
+    public function calculate(
+        string $netAmount,
+        string $shippingCost,
+        string $customsDutyPercent,
+        string $insuranceCost,
+        string $otherLandedCharges,
+        int $paymentTermsDays,
+        string $annualCostOfCapitalPercent,
+        int $referencePaymentTermsDays,
+    ): BidCostBreakdown {
+        $net = Decimal::of($netAmount, 4);
+        $shipping = Decimal::of($shippingCost, 4);
+        $insurance = Decimal::of($insuranceCost, 4);
+        $other = Decimal::of($otherLandedCharges, 4);
+        $dutyPercent = Decimal::of($customsDutyPercent, 4);
+        $customsValue = Decimal::add(Decimal::add($net, $shipping, 4), $insurance, 4);
+        $duty = Decimal::div(Decimal::mul($customsValue, $dutyPercent, 6), '100', 4);
+        $landed = Decimal::add(Decimal::add($customsValue, $duty, 4), $other, 4);
+        $dayDelta = $referencePaymentTermsDays - max(0, $paymentTermsDays);
+        $annualRate = Decimal::div(Decimal::of($annualCostOfCapitalPercent, 4), '100', 8);
+        $financing = Decimal::div(
+            Decimal::mul(Decimal::mul($landed, $annualRate, 8), (string) $dayDelta, 8),
+            self::DAYS_PER_YEAR,
+            4,
+        );
+        return new BidCostBreakdown(
+            netAmount: $net,
+            shippingCost: $shipping,
+            insuranceCost: $insurance,
+            customsDuty: $duty,
+            otherLandedCharges: $other,
+            landedCost: $landed,
+            financingCost: $financing,
+            totalCostOfOwnership: Decimal::add($landed, $financing, 4),
+        );
+    }
+}
+=== app/Domain/Procurement/Rfq/ValueObjects/BidCostBreakdown.php
+<?php
+namespace App\Domain\Procurement\Rfq\ValueObjects;
+final readonly class BidCostBreakdown
+{
+    public function __construct(
+        public string $netAmount,
+        public string $shippingCost,
+        public string $insuranceCost,
+        public string $customsDuty,
+        public string $otherLandedCharges,
+        public string $landedCost,
+        public string $financingCost,
+        public string $totalCostOfOwnership,
+    ) {}
+    public function toArray(): array
+    {
+        return [
+            'net_amount' => $this->netAmount,
+            'shipping_cost' => $this->shippingCost,
+            'insurance_cost' => $this->insuranceCost,
+            'customs_duty' => $this->customsDuty,
+            'other_landed_charges' => $this->otherLandedCharges,
+            'landed_cost' => $this->landedCost,
+            'financing_cost' => $this->financingCost,
+            'total_cost_of_ownership' => $this->totalCostOfOwnership,
+        ];
+    }
+}
+=== app/Domain/Procurement/Rfq/ValueObjects/BidHeaderInput.php
+<?php
+namespace App\Domain\Procurement\Rfq\ValueObjects;
+final readonly class BidHeaderInput
+{
+    public function __construct(
+        public string $bidId,
+        public string $supplierId,
+        public string $currencyCode,
+        public string $exchangeRateToRfq,
+        public string $shippingCost,
+        public float $supplierRatingScore,
+        public array $lines,
+        public string $customsDutyPercent = '0',
+        public string $insuranceCost = '0',
+        public string $otherLandedCharges = '0',
+        public int $paymentTermsDays = 0,
+        public string $costOfCapitalAnnualPercent = '0',
+        public int $referencePaymentTermsDays = 0,
+    ) {}
+}
+=== app/Domain/Procurement/Rfq/ValueObjects/BidLineInput.php
+<?php
+namespace App\Domain\Procurement\Rfq\ValueObjects;
+final readonly class BidLineInput
+{
+    public function __construct(
+        public string $bidLineId,
+        public string $rfqLineId,
+        public bool $isNoBid,
+        public string $quotedQuantity,
+        public string $unitPrice,
+        public string $discountPercent,
+        public int $leadTimeDays,
+    ) {}
+}
+=== app/Domain/Procurement/Rfq/ValueObjects/BidScoreResult.php
+<?php
+namespace App\Domain\Procurement\Rfq\ValueObjects;
+final readonly class BidScoreResult
+{
+    public function __construct(
+        public string $bidId,
+        public string $supplierId,
+        public string $totalNetAmount,
+        public string $totalLandedCost,
+        public string $normalizedLandedCost,
+        public string $weightedOverallScore,
+        public int $quotedLineCount,
+        public bool $coversAllLines,
+        public array $linesByRfqLineId,
+        public ?BidCostBreakdown $costBreakdown = null,
+        public string $normalizedTotalCostOfOwnership = '0.0000',
+        public string $paymentTermsScore = '0.00',
+    ) {}
+}
+=== app/Domain/Procurement/Rfq/ValueObjects/EvaluationWeights.php
+<?php
+namespace App\Domain\Procurement\Rfq\ValueObjects;
+final readonly class EvaluationWeights
+{
+    public function __construct(
+        public int $priceWeight,
+        public int $leadTimeWeight,
+        public int $supplierRatingWeight,
+        public int $paymentTermsWeight = 0,
+    ) {
+        foreach ([$priceWeight, $leadTimeWeight, $supplierRatingWeight, $paymentTermsWeight] as $weight) {
+            if ($weight < 0 || $weight > 100) {
+                throw new ProcurementRuleViolation(__('rfq.evaluation_weights.range'), 'evaluation_weights');
+            }
+        }
+        if (($priceWeight + $leadTimeWeight + $supplierRatingWeight + $paymentTermsWeight) !== 100) {
+            throw new ProcurementRuleViolation(__('rfq.evaluation_weights.sum'), 'evaluation_weights');
+        }
+    }
+    public static function default(): self
+    {
+        return new self(priceWeight: 60, leadTimeWeight: 25, supplierRatingWeight: 15);
+    }
+    public static function fromArray(?array $data): self
+    {
+        if ($data === null || $data === []) {
+            return self::default();
+        }
+        return new self(
+            priceWeight: (int) ($data['price_weight'] ?? 60),
+            leadTimeWeight: (int) ($data['lead_time_weight'] ?? 25),
+            supplierRatingWeight: (int) ($data['supplier_rating_weight'] ?? 15),
+            paymentTermsWeight: (int) ($data['payment_terms_weight'] ?? 0),
+        );
+    }
+    public function toArray(): array
+    {
+        return [
+            'price_weight' => $this->priceWeight,
+            'lead_time_weight' => $this->leadTimeWeight,
+            'supplier_rating_weight' => $this->supplierRatingWeight,
+            'payment_terms_weight' => $this->paymentTermsWeight,
+        ];
+    }
+}
+=== app/Domain/Procurement/Rfq/ValueObjects/LineScoreResult.php
+<?php
+namespace App\Domain\Procurement\Rfq\ValueObjects;
+final readonly class LineScoreResult
+{
+    public function __construct(
+        public string $bidId,
+        public string $bidLineId,
+        public string $rfqLineId,
+        public bool $isNoBid,
+        public string $netUnitPrice,
+        public string $lineTotalNet,
+        public string $normalizedNetUnitPrice,
+        public string $normalizedLineTotalNet,
+        public int $leadTimeDays,
+        public string $priceScore,
+        public string $leadTimeScore,
+        public string $supplierRatingScore,
+        public string $lineWeightedScore,
+        public bool $isLowestPrice,
+        public bool $isFastestDelivery,
+        public bool $isHighestScore,
+    ) {}
+}
+=== app/Domain/Procurement/Rfq/ValueObjects/ScoringMatrixResult.php
+<?php
+namespace App\Domain\Procurement\Rfq\ValueObjects;
+final readonly class ScoringMatrixResult
+{
+    public function __construct(
+        public array $bidsById,
+        public ?string $lowestTotalCostBidId,
+        public ?string $highestScoreBidId,
+    ) {}
+}
+=== app/Application/Procurement/Rfq/Services/BidScoringInputFactory.php
+<?php
+namespace App\Application\Procurement\Rfq\Services;
+final class BidScoringInputFactory
+{
+    public function fromBid(SupplierBid $bid, float $supplierRatingScore): BidHeaderInput
+    {
+        $lineInputs = [];
+        foreach ($bid->lines as $line) {
+            $lineInputs[] = new BidLineInput(
+                bidLineId: (string) $line->id,
+                rfqLineId: (string) $line->rfq_line_id,
+                isNoBid: (bool) $line->is_no_bid,
+                quotedQuantity: (string) $line->quantity,
+                unitPrice: (string) $line->unit_price,
+                discountPercent: (string) ($line->discount_percent ?? '0.00'),
+                leadTimeDays: max(0, (int) ($line->lead_time_days ?? $bid->lead_time_days ?? 0)),
+            );
+        }
+        return new BidHeaderInput(
+            bidId: (string) $bid->id,
+            supplierId: (string) $bid->supplier_id,
+            currencyCode: (string) $bid->currency,
+            exchangeRateToRfq: (string) ($bid->exchange_rate_to_rfq > 0 ? $bid->exchange_rate_to_rfq : '1.000000'),
+            shippingCost: (string) ($bid->shipping_cost ?? '0.0000'),
+            supplierRatingScore: $supplierRatingScore,
+            lines: $lineInputs,
+            customsDutyPercent: (string) ($bid->customs_duty_percent ?? '0'),
+            insuranceCost: (string) ($bid->insurance_cost ?? '0'),
+            otherLandedCharges: (string) ($bid->other_landed_charges ?? '0'),
+            paymentTermsDays: max(0, (int) $bid->payment_terms_days),
+            costOfCapitalAnnualPercent: (string) config('procurement_rfq.cost_of_capital_annual_percent', 0),
+            referencePaymentTermsDays: (int) config('procurement_rfq.reference_payment_terms_days', 0),
+        );
+    }
+}
+=== app/Application/Procurement/Rfq/Services/RfqScoreSynchronizer.php
+<?php
+namespace App\Application\Procurement\Rfq\Services;
+final readonly class RfqScoreSynchronizer
+{
+    public function __construct(
+        private BidScoringDomainService $scoring,
+        private SupplierRatingResolverInterface $ratingResolver,
+        private BidScoringInputFactory $inputFactory,
+    ) {}
+    public function synchronize(RequestForQuotation $rfq): ScoringMatrixResult
+    {
+        $rfq->load(['lines', 'bids.lines']);
+        $rfqLineIds = $rfq->lines->pluck('id')->map(static fn (mixed $id): string => (string) $id)->values()->all();
+        $evaluatableBids = $rfq->bids->filter(
+            static fn (SupplierBid $bid): bool => $bid->statusEnum()->isEvaluatable()
+        )->values();
+        if ($evaluatableBids->isEmpty()) {
+            return new ScoringMatrixResult(bidsById: [], lowestTotalCostBidId: null, highestScoreBidId: null);
+        }
+        $supplierIds = $evaluatableBids->pluck('supplier_id')->map(static fn (mixed $id): string => (string) $id)->unique()->values()->all();
+        $ratings = $this->ratingResolver->resolveRatings($supplierIds);
+        $inputs = [];
+        foreach ($evaluatableBids as $bid) {
+            $inputs[] = $this->inputFactory->fromBid($bid, $ratings[(string) $bid->supplier_id] ?? 75.0);
+        }
+        $matrix = $this->scoring->score($rfqLineIds, $inputs, $rfq->weights());
+        foreach ($evaluatableBids as $bid) {
+            $bidResult = $matrix->bidsById[(string) $bid->id] ?? null;
+            if ($bidResult === null) {
+                continue;
+            }
+            $bid->update([
+                'total_net_amount' => $bidResult->totalNetAmount,
+                'total_landed_cost' => $bidResult->totalLandedCost,
+                'financing_cost' => $bidResult->costBreakdown->financingCost ?? '0.0000',
+                'total_cost_of_ownership' => $bidResult->costBreakdown->totalCostOfOwnership ?? $bidResult->totalLandedCost,
+                'total_amount' => Decimal::round($bidResult->totalNetAmount, 2),
+                'weighted_overall_score' => $bidResult->weightedOverallScore,
+            ]);
+            foreach ($bid->lines as $line) {
+                $lineResult = $bidResult->linesByRfqLineId[(string) $line->rfq_line_id] ?? null;
+                if ($lineResult === null) {
+                    continue;
+                }
+                $line->update([
+                    'net_unit_price' => $lineResult->netUnitPrice,
+                    'line_total_net' => $lineResult->lineTotalNet,
+                    'line_total' => Decimal::round($lineResult->lineTotalNet, 2),
+                    'line_weighted_score' => $lineResult->lineWeightedScore,
+                ]);
+            }
+        }
+        return $matrix;
+    }
+}
+=== app/Domain/Procurement/Rfq/Contracts/ExchangeRateResolverInterface.php
+<?php
+namespace App\Domain\Procurement\Rfq\Contracts;
+interface ExchangeRateResolverInterface
+{
+    public function resolveRate(string $tenantId, string $fromCurrency, string $toCurrency): string;
+}
+=== app/Domain/Procurement/Rfq/Contracts/PurchaseOrderAwardCreatorInterface.php
+<?php
+namespace App\Domain\Procurement\Rfq\Contracts;
+interface PurchaseOrderAwardCreatorInterface
+{
+    public function execute(
+        RequestForQuotation $rfq,
+        string $supplierId,
+        array $awardedItems,
+        ?string $actorUserId,
+        ?string $expectedDeliveryDate = null,
+        ?string $notes = null,
+    ): PurchaseOrder;
+}
+=== app/Domain/Procurement/Rfq/Contracts/RequisitionSourcingAdapterInterface.php
+<?php
+namespace App\Domain\Procurement\Rfq\Contracts;
+interface RequisitionSourcingAdapterInterface
+{
+    public function getQuotableLines(string $tenantId, array $requisitionIds, ?array $lineIds = null): array;
+    public function lockLinesForRfq(string $tenantId, array $lineQuantities): void;
+    public function releaseLinesFromRfq(string $tenantId, array $lineQuantities, ?string $excludingRfqId = null): void;
+    public function markRfqLinesOrdered(RequestForQuotation $rfq): void;
+}
+=== app/Domain/Procurement/Rfq/Contracts/RfqInvitationPortalNotifierInterface.php
+<?php
+namespace App\Domain\Procurement\Rfq\Contracts;
+interface RfqInvitationPortalNotifierInterface
+{
+    public function notifyInvited(
+        string $supplierId,
+        string $rfqId,
+        string $rfqNumber,
+        string $rfqTitle,
+        string $buyerCompanyName,
+        string $submissionDeadlineIso,
+    ): int;
+}
+=== app/Domain/Procurement/Rfq/Contracts/SupplierRatingResolverInterface.php
+<?php
+namespace App\Domain\Procurement\Rfq\Contracts;
+interface SupplierRatingResolverInterface
+{
+    public function resolveRating(string $supplierId): float;
+    public function resolveRatings(array $supplierIds): array;
+}

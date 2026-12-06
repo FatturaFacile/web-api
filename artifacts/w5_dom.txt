@@ -1,0 +1,883 @@
+=== Domain/Procurement/PurchaseRequisition/Models/PurchaseRequisition.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Models;
+final class PurchaseRequisition extends BaseEnterpriseModel implements AuditableEntityInterface
+{
+    use HasImmutableAuditTrail;
+    protected $table = 'purchase_requisitions';
+    protected static function booted(): void
+    {
+        self::saving(static function (PurchaseRequisition $requisition): void {
+            if ($requisition->requester_user_id !== null && $requisition->requester_user_id !== '') {
+                $requisition->requestor_user_id = (string) $requisition->requester_user_id;
+            } elseif ($requisition->requestor_user_id !== null && $requisition->requestor_user_id !== '') {
+                $requisition->requester_user_id = (string) $requisition->requestor_user_id;
+            }
+            if ($requisition->requested_delivery_date !== null) {
+                $requisition->required_by_date = $requisition->requested_delivery_date;
+            } elseif ($requisition->required_by_date !== null) {
+                $requisition->requested_delivery_date = $requisition->required_by_date;
+            } else {
+                $requisition->required_by_date = now()->addDays(14);
+            }
+            $title = trim((string) ($requisition->title ?? ''));
+            if ($title === '') {
+                $justification = trim((string) ($requisition->economic_justification ?? ''));
+                $requisition->title = $justification !== ''
+                    ? Str::limit($justification, 120, '')
+                    : ($requisition->requisition_number !== '' ? $requisition->requisition_number : 'Purchase Requisition');
+            }
+        });
+    }
+    protected function casts(): array
+    {
+        return [
+            'required_by_date' => 'date',
+            'requested_delivery_date' => 'date',
+            'total_estimated_amount' => 'decimal:2',
+            'budget_check_snapshot' => 'array',
+            'budget_warning_acknowledged' => 'boolean',
+            'current_approval_level' => 'integer',
+            'is_locked' => 'boolean',
+            'submitted_at' => 'immutable_datetime',
+            'approved_at' => 'immutable_datetime',
+            'rejected_at' => 'immutable_datetime',
+            'cancelled_at' => 'immutable_datetime',
+            'converted_at' => 'immutable_datetime',
+        ];
+    }
+    public function statusEnum(): RequisitionStatus
+    {
+        return RequisitionStatus::tryFrom((string) $this->status) ?? RequisitionStatus::Draft;
+    }
+    public function effectiveRequesterId(): string
+    {
+        return (string) ($this->requester_user_id ?? $this->requestor_user_id ?? $this->created_by ?? '');
+    }
+    public function lines(): HasMany
+    {
+        return $this->hasMany(PurchaseRequisitionLine::class, 'purchase_requisition_id')->orderBy('line_number');
+    }
+    public function approvalLogs(): HasMany
+    {
+        return $this->hasMany(PurchaseRequisitionApprovalLog::class, 'purchase_requisition_id')
+            ->orderBy('acted_at')
+            ->orderBy('id');
+    }
+    public function documentLinks(): HasMany
+    {
+        return $this->hasMany(PurchaseRequisitionDocumentLink::class, 'purchase_requisition_id')
+            ->orderBy('created_at');
+    }
+    public function requester(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'requester_user_id');
+    }
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+    public function workflowInstance(): BelongsTo
+    {
+        return $this->belongsTo(WorkflowInstance::class, 'workflow_instance_id');
+    }
+}
+=== Domain/Procurement/PurchaseRequisition/Models/PurchaseRequisitionApprovalLog.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Models;
+final class PurchaseRequisitionApprovalLog extends Model
+{
+    use BelongsToTenant, HasUuidV7;
+    protected $table = 'purchase_requisition_approval_logs';
+    public $timestamps = false;
+    protected $guarded = [];
+    protected static function booted(): void
+    {
+        self::creating(static function (PurchaseRequisitionApprovalLog $log): void {
+            if ($log->created_at === null) {
+                $log->created_at = CarbonImmutable::now('UTC');
+            }
+            if ($log->acted_at === null) {
+                $log->acted_at = CarbonImmutable::now('UTC');
+            }
+        });
+        self::updating(static function (): never {
+            throw new LogicException('Purchase requisition approval logs are strictly immutable and cannot be updated.');
+        });
+        self::deleting(static function (): never {
+            throw new LogicException('Purchase requisition approval logs are strictly immutable and cannot be deleted.');
+        });
+    }
+    protected function casts(): array
+    {
+        return [
+            'approval_step_level' => 'integer',
+            'metadata' => 'array',
+            'acted_at' => 'immutable_datetime',
+            'created_at' => 'immutable_datetime',
+        ];
+    }
+    public function requisition(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseRequisition::class, 'purchase_requisition_id');
+    }
+    public function approver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approver_user_id');
+    }
+}
+=== Domain/Procurement/PurchaseRequisition/Models/PurchaseRequisitionDocumentLink.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Models;
+final class PurchaseRequisitionDocumentLink extends BaseEnterpriseModel
+{
+    protected $table = 'purchase_requisition_document_links';
+    protected function casts(): array
+    {
+        return [
+            'converted_quantity' => 'decimal:4',
+        ];
+    }
+    public function requisition(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseRequisition::class, 'purchase_requisition_id');
+    }
+    public function requisitionLine(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseRequisitionLine::class, 'purchase_requisition_line_id');
+    }
+    public function createdByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by_user_id');
+    }
+}
+=== Domain/Procurement/PurchaseRequisition/Models/PurchaseRequisitionLine.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Models;
+final class PurchaseRequisitionLine extends BaseEnterpriseModel
+{
+    protected $table = 'purchase_requisition_lines';
+    protected static function booted(): void
+    {
+        self::saving(static function (PurchaseRequisitionLine $line): void {
+            if ($line->quantity !== null && (string) $line->quantity !== '') {
+                $line->quantity_requested = $line->quantity;
+            } elseif ($line->quantity_requested !== null && (string) $line->quantity_requested !== '') {
+                $line->quantity = $line->quantity_requested;
+            }
+            $uom = trim((string) ($line->unit_of_measure ?? $line->uom ?? ''));
+            if ($uom === '') {
+                $uom = 'PCS';
+            }
+            $line->unit_of_measure = $uom;
+            $line->uom = $uom;
+            if ($line->estimated_line_total !== null && (string) $line->estimated_line_total !== '') {
+                $line->estimated_total_price = $line->estimated_line_total;
+            } elseif ($line->estimated_total_price !== null && (string) $line->estimated_total_price !== '') {
+                $line->estimated_line_total = $line->estimated_total_price;
+            } else {
+                $computed = Decimal::mul(
+                    Decimal::of((string) ($line->quantity ?? $line->quantity_requested ?? '0'), 4),
+                    Decimal::of((string) ($line->estimated_unit_price ?? '0'), 4),
+                    2
+                );
+                $line->estimated_line_total = $computed;
+                $line->estimated_total_price = $computed;
+            }
+            if (empty($line->item_type)) {
+                $line->item_type = ($line->catalog_item_id !== null || $line->supplier_catalog_id !== null)
+                    ? RequisitionLineItemType::CatalogItem->value
+                    : RequisitionLineItemType::FreeText->value;
+            }
+            if (empty($line->conversion_status)) {
+                $line->conversion_status = RequisitionLineConversionStatus::Unconverted->value;
+            }
+        });
+    }
+    protected function casts(): array
+    {
+        return [
+            'line_number' => 'integer',
+            'quantity' => 'decimal:4',
+            'quantity_requested' => 'decimal:4',
+            'estimated_unit_price' => 'decimal:4',
+            'estimated_line_total' => 'decimal:2',
+            'estimated_total_price' => 'decimal:2',
+            'converted_quantity' => 'decimal:4',
+            'quantity_quoted' => 'decimal:4',
+            'quantity_ordered' => 'decimal:4',
+        ];
+    }
+    public function effectiveQuantity(): string
+    {
+        return Decimal::of((string) ($this->quantity ?? $this->quantity_requested ?? '0'), 4);
+    }
+    public function effectiveUnitOfMeasure(): string
+    {
+        return (string) ($this->unit_of_measure ?? $this->uom ?? 'PCS');
+    }
+    public function effectiveLineTotal(): string
+    {
+        return Decimal::of((string) ($this->estimated_line_total ?? $this->estimated_total_price ?? '0'), 2);
+    }
+    public function remainingConvertibleQuantity(): string
+    {
+        $remaining = Decimal::sub(
+            $this->effectiveQuantity(),
+            Decimal::of((string) ($this->converted_quantity ?? '0'), 4),
+            4
+        );
+        return Decimal::cmp($remaining, '0', 4) > 0 ? $remaining : '0.0000';
+    }
+    public function requisition(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseRequisition::class, 'purchase_requisition_id');
+    }
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+    public function supplierCatalog(): BelongsTo
+    {
+        return $this->belongsTo(SupplierCatalog::class, 'supplier_catalog_id');
+    }
+    public function documentLinks(): HasMany
+    {
+        return $this->hasMany(PurchaseRequisitionDocumentLink::class, 'purchase_requisition_line_id');
+    }
+}
+=== Domain/Procurement/PurchaseRequisition/Enums/ApprovalChannel.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Enums;
+enum ApprovalChannel: string
+{
+    case Web = 'web';
+    case Mobile = 'mobile';
+    case EmailOneClick = 'email_one_click';
+    case PushOneClick = 'push_one_click';
+}
+=== Domain/Procurement/PurchaseRequisition/Enums/ApprovalLogAction.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Enums;
+enum ApprovalLogAction: string
+{
+    case Submitted = 'submitted';
+    case BudgetChecked = 'budget_checked';
+    case Approved = 'approved';
+    case Rejected = 'rejected';
+    case Recalled = 'recalled';
+}
+=== Domain/Procurement/PurchaseRequisition/Enums/BudgetEnforcementPolicy.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Enums;
+enum BudgetEnforcementPolicy: string
+{
+    case Warning = 'warning';
+    case HardBlock = 'hard_block';
+}
+=== Domain/Procurement/PurchaseRequisition/Enums/DocumentLinkTargetType.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Enums;
+enum DocumentLinkTargetType: string
+{
+    case RfqMod045 = 'rfq_mod_045';
+    case PoMod046 = 'po_mod_046';
+}
+=== Domain/Procurement/PurchaseRequisition/Enums/RequisitionLineConversionStatus.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Enums;
+enum RequisitionLineConversionStatus: string
+{
+    case Unconverted = 'unconverted';
+    case PartiallyConverted = 'partially_converted';
+    case FullyConverted = 'fully_converted';
+}
+=== Domain/Procurement/PurchaseRequisition/Enums/RequisitionLineItemType.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Enums;
+enum RequisitionLineItemType: string
+{
+    case CatalogItem = 'catalog_item';
+    case FreeText = 'free_text';
+}
+=== Domain/Procurement/PurchaseRequisition/Enums/RequisitionStatus.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Enums;
+enum RequisitionStatus: string
+{
+    case Draft = 'draft';
+    case PendingBudgetCheck = 'pending_budget_check';
+    case BudgetExceededBlocked = 'budget_exceeded_blocked';
+    case PendingApproval = 'pending_approval';
+    case Approved = 'approved';
+    case Rejected = 'rejected';
+    case PartiallyConverted = 'partially_converted';
+    case Converted = 'converted';
+    case Cancelled = 'cancelled';
+    public function isEditable(): bool
+    {
+        return in_array($this, [self::Draft, self::BudgetExceededBlocked], true);
+    }
+    public function isSubmittable(): bool
+    {
+        return in_array($this, [self::Draft, self::BudgetExceededBlocked], true);
+    }
+    public function isConvertible(): bool
+    {
+        return in_array($this, [self::Approved, self::PartiallyConverted], true);
+    }
+    public function isDeletable(): bool
+    {
+        return $this === self::Draft;
+    }
+}
+=== Domain/Procurement/PurchaseRequisition/Enums/RequisitionUrgency.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Enums;
+enum RequisitionUrgency: string
+{
+    case Low = 'low';
+    case Normal = 'normal';
+    case High = 'high';
+    case Critical = 'critical';
+}
+=== Domain/Procurement/PurchaseRequisition/Services/DelegationThresholdDomainService.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Services;
+final class DelegationThresholdDomainService
+{
+    public function __construct(private readonly ?ExchangeRateResolverInterface $exchangeRates = null) {}
+    public function resolveMatchingTiers(string $amount, string $currency, ?array $rawTiers = null, ?string $tenantId = null): array
+    {
+        $normalizedAmount = Decimal::of($amount, 4);
+        $normalizedCurrency = strtoupper(trim($currency)) !== '' ? strtoupper(trim($currency)) : 'EUR';
+        $tiers = $rawTiers ?? $this->defaultConfiguredTiers();
+        $matched = [];
+        foreach ($tiers as $tier) {
+            $min = isset($tier['threshold_min']) && $tier['threshold_min'] !== ''
+                ? Decimal::of($tier['threshold_min'], 4)
+                : null;
+            $max = isset($tier['threshold_max']) && $tier['threshold_max'] !== ''
+                ? Decimal::of($tier['threshold_max'], 4)
+                : null;
+            $tierCurrency = isset($tier['currency']) && trim((string) $tier['currency']) !== '' ? strtoupper(trim((string) $tier['currency'])) : $normalizedCurrency;
+            $tierAmount = $this->amountInCurrency($normalizedAmount, $normalizedCurrency, $tierCurrency, $tenantId);
+            if ($min !== null && Decimal::cmp($tierAmount, $min, 4) < 0) {
+                continue;
+            }
+            if ($max !== null && Decimal::cmp($tierAmount, $max, 4) > 0) {
+                continue;
+            }
+            $level = (int) ($tier['level'] ?? $tier['tier_level'] ?? (count($matched) + 1));
+            $approverType = (string) $tier['approver_type'];
+            $approverValue = (string) $tier['approver_value'];
+            $matched[] = new ApprovalTierSpec(
+                level: $level,
+                approverType: $approverType,
+                approverValue: $approverValue,
+                label: (string) ($tier['label'] ?? ucfirst(str_replace('_', ' ', $approverValue))),
+                thresholdMin: $min,
+                thresholdMax: $max,
+                currency: $tierCurrency,
+            );
+        }
+        usort($matched, static fn (ApprovalTierSpec $a, ApprovalTierSpec $b): int => $a->level <=> $b->level);
+        if ($matched === [] && $rawTiers === null && $tiers !== []) {
+            $first = $tiers[0];
+            $matched[] = new ApprovalTierSpec(
+                level: (int) ($first['level'] ?? $first['tier_level'] ?? 1),
+                approverType: (string) $first['approver_type'],
+                approverValue: (string) $first['approver_value'],
+                label: (string) ($first['label'] ?? 'Department Manager'),
+                thresholdMin: isset($first['threshold_min']) ? Decimal::of($first['threshold_min'], 4) : null,
+                thresholdMax: isset($first['threshold_max']) ? Decimal::of($first['threshold_max'], 4) : null,
+                currency: $normalizedCurrency,
+            );
+        }
+        return $matched;
+    }
+    private function amountInCurrency(string $amount, string $from, string $to, ?string $tenantId): string
+    {
+        if ($from === $to || $this->exchangeRates === null || $tenantId === null || $tenantId === '') {
+            return $amount;
+        }
+        return Decimal::mul($amount, $this->exchangeRates->resolveRate($tenantId, $from, $to), 4);
+    }
+    private function defaultConfiguredTiers(): array
+    {
+        $configured = config('procurement_requisitions.default_delegation_tiers', []);
+        if ($configured !== []) {
+            return $configured;
+        }
+        return [
+            ['level' => 1, 'approver_type' => 'role', 'approver_value' => 'department_manager', 'label' => 'Department Manager', 'threshold_min' => '0.00', 'threshold_max' => null],
+            ['level' => 2, 'approver_type' => 'role', 'approver_value' => 'division_director', 'label' => 'Division Director', 'threshold_min' => '1000.00', 'threshold_max' => null],
+            ['level' => 3, 'approver_type' => 'role', 'approver_value' => 'cfo', 'label' => 'CFO / CEO', 'threshold_min' => '10000.01', 'threshold_max' => null],
+        ];
+    }
+}
+=== Domain/Procurement/PurchaseRequisition/Services/MatchingLineConsolidator.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Services;
+final class MatchingLineConsolidator
+{
+    public function group(array $lines): array
+    {
+        $groups = [];
+        foreach ($lines as $index => $line) {
+            $key = strtolower(trim((string) ($line['sku'] ?? ''))).'|'.strtolower(trim($line['description'])).'|'.strtoupper(trim($line['uom'])).'|'.($line['discriminator'] ?? '');
+            if (! isset($groups[$key])) {
+                $groups[$key] = [
+                    'members' => [$index],
+                    'quantity' => Decimal::of($line['quantity'], 4),
+                    'earliest_date' => $line['date'],
+                    'references' => [$line['reference']],
+                ];
+                continue;
+            }
+            $groups[$key]['members'][] = $index;
+            $groups[$key]['quantity'] = Decimal::add($groups[$key]['quantity'], $line['quantity'], 4);
+            $groups[$key]['references'][] = $line['reference'];
+            if ($line['date'] !== null && ($groups[$key]['earliest_date'] === null || $line['date'] < $groups[$key]['earliest_date'])) {
+                $groups[$key]['earliest_date'] = $line['date'];
+            }
+        }
+        return array_values($groups);
+    }
+}
+=== Domain/Procurement/PurchaseRequisition/Services/RequisitionTotalsDomainService.php
+<?php
+namespace App\Domain\Procurement\PurchaseRequisition\Services;
+final class RequisitionTotalsDomainService
+{
+    public function computeLineTotal(string|int|float $quantity, string|int|float $unitPrice): string
+    {
+        return Decimal::mul(Decimal::of($quantity, 4), Decimal::of($unitPrice, 4), 2);
+    }
+    public function summarizeDraftPayload(?string $headerCostCenterId, iterable $lines): array
+    {
+        $total = '0.00';
+        $byCostCenter = [];
+        foreach ($lines as $line) {
+            $lineTotal = $this->computeLineTotal($line['quantity'], $line['estimated_unit_price']);
+            $total = Decimal::add($total, $lineTotal, 2);
+            $effectiveCostCenter = isset($line['cost_center_id']) && trim((string) $line['cost_center_id']) !== ''
+                ? (string) $line['cost_center_id']
+                : ($headerCostCenterId !== null && trim($headerCostCenterId) !== '' ? $headerCostCenterId : '__UNASSIGNED__');
+            $byCostCenter[$effectiveCostCenter] = Decimal::add($byCostCenter[$effectiveCostCenter] ?? '0.00', $lineTotal, 2);
+        }
+        return [
+            'total_estimated_amount' => $total,
+            'amounts_by_cost_center' => $byCostCenter,
+        ];
+    }
+    public function amountsByCostCenter(PurchaseRequisition $requisition): array
+    {
+        $headerCostCenter = $requisition->cost_center_id !== null ? (string) $requisition->cost_center_id : null;
+        $byCostCenter = [];
+        foreach ($requisition->lines as $line) {
+            $effectiveCostCenter = $line->cost_center_id !== null && (string) $line->cost_center_id !== ''
+                ? (string) $line->cost_center_id
+                : ($headerCostCenter !== null && $headerCostCenter !== '' ? $headerCostCenter : '__UNASSIGNED__');
+            $lineTotal = $line->effectiveLineTotal();
+            $byCostCenter[$effectiveCostCenter] = Decimal::add($byCostCenter[$effectiveCostCenter] ?? '0.00', $lineTotal, 2);
+        }
+        return $byCostCenter;
+    }
+    public function resolveLineConversionStatus(string $requestedQuantity, string $convertedQuantity): RequisitionLineConversionStatus
+    {
+        $requested = Decimal::of($requestedQuantity, 4);
+        $converted = Decimal::of($convertedQuantity, 4);
+        if (Decimal::cmp($converted, '0', 4) <= 0) {
+            return RequisitionLineConversionStatus::Unconverted;
+        }
+        if (Decimal::cmp($converted, $requested, 4) >= 0) {
+            return RequisitionLineConversionStatus::FullyConverted;
+        }
+        return RequisitionLineConversionStatus::PartiallyConverted;
+    }
+    public function resolveHeaderConversionStatus(iterable $lines): RequisitionStatus
+    {
+        $hasAnyConverted = false;
+        $allFullyConverted = true;
+        $count = 0;
+        foreach ($lines as $line) {
+            $count++;
+            $converted = Decimal::of((string) ($line->converted_quantity ?? '0'), 4);
+            $requested = $line->effectiveQuantity();
+            if (Decimal::cmp($converted, '0', 4) > 0) {
+                $hasAnyConverted = true;
+            }
+            if (Decimal::cmp($converted, $requested, 4) < 0) {
+                $allFullyConverted = false;
+            }
+        }
+        if ($count === 0 || ! $hasAnyConverted) {
+            return RequisitionStatus::Approved;
+        }
+        return $allFullyConverted ? RequisitionStatus::Converted : RequisitionStatus::PartiallyConverted;
+    }
+}
+=== Domain/Procurement/Rfq/Models/RequestForQuotation.php
+<?php
+namespace App\Domain\Procurement\Rfq\Models;
+final class RequestForQuotation extends BaseEnterpriseModel implements AuditableEntityInterface
+{
+    use HasImmutableAuditTrail;
+    protected $table = 'procurement_rfqs';
+    protected function casts(): array
+    {
+        return [
+            'issue_date' => 'date',
+            'response_deadline' => 'date',
+            'submission_deadline' => 'immutable_datetime',
+            'expected_delivery_date' => 'date',
+            'evaluation_weights' => 'array',
+            'sealed_bidding' => 'boolean',
+            'awarded_at' => 'immutable_datetime',
+        ];
+    }
+    public function statusEnum(): RfqStatus
+    {
+        return RfqStatus::tryFrom((string) $this->status) ?? RfqStatus::Draft;
+    }
+    public function weights(): EvaluationWeights
+    {
+        return EvaluationWeights::fromArray($this->evaluation_weights);
+    }
+    public function effectiveDeadline(): CarbonImmutable
+    {
+        if ($this->submission_deadline !== null) {
+            return $this->submission_deadline->utc();
+        }
+        if ($this->response_deadline !== null) {
+            return CarbonImmutable::parse($this->response_deadline->toDateString().' 23:59:59', 'UTC');
+        }
+        return CarbonImmutable::now('UTC');
+    }
+    public function isSealedNow(): bool
+    {
+        if (! $this->sealed_bidding) {
+            return false;
+        }
+        $status = $this->statusEnum();
+        if (in_array($status, [RfqStatus::Draft, RfqStatus::Awarded, RfqStatus::Cancelled], true)) {
+            return false;
+        }
+        return CarbonImmutable::now('UTC')->lt($this->effectiveDeadline());
+    }
+    public function effectiveCurrencyCode(): string
+    {
+        return strtoupper((string) ($this->currency !== '' ? $this->currency : 'EUR'));
+    }
+    public function lines(): HasMany
+    {
+        return $this->hasMany(RfqLine::class, 'rfq_id')->orderBy('line_number');
+    }
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(RfqAttachment::class, 'rfq_id')->orderBy('created_at');
+    }
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(RfqSupplierInvitation::class, 'rfq_id');
+    }
+    public function bids(): HasMany
+    {
+        return $this->hasMany(SupplierBid::class, 'rfq_id');
+    }
+    public function buyer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'buyer_user_id');
+    }
+    public function awardedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'awarded_by_user_id');
+    }
+    public function requisition(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseRequisition::class, 'purchase_requisition_id');
+    }
+    public function awardedSupplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class, 'awarded_supplier_id');
+    }
+    public function purchaseOrder(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseOrder::class, 'purchase_order_id');
+    }
+    public function sourceRequisitionLinks(): HasMany
+    {
+        return $this->hasMany(PurchaseRequisitionDocumentLink::class, 'target_document_id')
+            ->where('target_document_type', DocumentLinkTargetType::RfqMod045->value);
+    }
+}
+=== Domain/Procurement/Rfq/Models/RfqAttachment.php
+<?php
+namespace App\Domain\Procurement\Rfq\Models;
+final class RfqAttachment extends BaseEnterpriseModel
+{
+    protected $table = 'procurement_rfq_attachments';
+    protected function casts(): array
+    {
+        return [
+            'file_size_bytes' => 'integer',
+            'is_visible_to_suppliers' => 'boolean',
+        ];
+    }
+    public function rfq(): BelongsTo
+    {
+        return $this->belongsTo(RequestForQuotation::class, 'rfq_id');
+    }
+}
+=== Domain/Procurement/Rfq/Models/RfqLine.php
+<?php
+namespace App\Domain\Procurement\Rfq\Models;
+final class RfqLine extends BaseEnterpriseModel
+{
+    protected $table = 'procurement_rfq_lines';
+    protected function casts(): array
+    {
+        return [
+            'line_number' => 'integer',
+            'quantity' => 'decimal:4',
+            'target_unit_price' => 'decimal:4',
+            'required_by_date' => 'date',
+        ];
+    }
+    public function rfq(): BelongsTo
+    {
+        return $this->belongsTo(RequestForQuotation::class, 'rfq_id');
+    }
+    public function sourceRequisitionLine(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseRequisitionLine::class, 'purchase_requisition_line_id');
+    }
+    public function awardedSupplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class, 'awarded_supplier_id');
+    }
+    public function awardedBidLine(): BelongsTo
+    {
+        return $this->belongsTo(SupplierBidLine::class, 'awarded_bid_line_id');
+    }
+    public function generatedPurchaseOrder(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseOrder::class, 'generated_purchase_order_id');
+    }
+}
+=== Domain/Procurement/Rfq/Models/RfqSupplierInvitation.php
+<?php
+namespace App\Domain\Procurement\Rfq\Models;
+final class RfqSupplierInvitation extends BaseEnterpriseModel implements AuditableEntityInterface
+{
+    use HasImmutableAuditTrail;
+    protected $table = 'procurement_rfq_suppliers';
+    protected array $auditExclude = ['access_token_hash'];
+    protected $hidden = ['access_token_hash'];
+    protected function casts(): array
+    {
+        return [
+            'token_expires_at' => 'immutable_datetime',
+            'invited_at' => 'immutable_datetime',
+            'first_viewed_at' => 'immutable_datetime',
+            'submitted_at' => 'immutable_datetime',
+            'responded_at' => 'immutable_datetime',
+            'notified_outcome_at' => 'immutable_datetime',
+        ];
+    }
+    public function auditPayload(array $attributes): array
+    {
+        unset($attributes['access_token_hash']);
+        return $attributes;
+    }
+    public function statusEnum(): InvitationStatus
+    {
+        return InvitationStatus::tryFrom((string) $this->status) ?? InvitationStatus::Pending;
+    }
+    public function rfq(): BelongsTo
+    {
+        return $this->belongsTo(RequestForQuotation::class, 'rfq_id');
+    }
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class, 'supplier_id');
+    }
+    public function bid(): HasOne
+    {
+        return $this->hasOne(SupplierBid::class, 'invitation_id');
+    }
+}
+=== Domain/Procurement/Rfq/Models/SupplierBid.php
+<?php
+namespace App\Domain\Procurement\Rfq\Models;
+final class SupplierBid extends BaseEnterpriseModel implements AuditableEntityInterface
+{
+    use HasImmutableAuditTrail;
+    protected $table = 'procurement_supplier_quotes';
+    protected function casts(): array
+    {
+        return [
+            'quote_date' => 'date',
+            'valid_until' => 'date',
+            'exchange_rate_to_rfq' => 'decimal:6',
+            'payment_terms_days' => 'integer',
+            'shipping_cost' => 'decimal:4',
+            'customs_duty_percent' => 'decimal:4',
+            'insurance_cost' => 'decimal:4',
+            'other_landed_charges' => 'decimal:4',
+            'financing_cost' => 'decimal:4',
+            'total_cost_of_ownership' => 'decimal:4',
+            'lead_time_days' => 'integer',
+            'total_amount' => 'decimal:2',
+            'total_net_amount' => 'decimal:4',
+            'total_landed_cost' => 'decimal:4',
+            'weighted_overall_score' => 'decimal:2',
+            'submitted_at' => 'immutable_datetime',
+            'quote_attachment_size_bytes' => 'integer',
+        ];
+    }
+    public function statusEnum(): BidStatus
+    {
+        return BidStatus::tryFrom((string) $this->status) ?? BidStatus::Submitted;
+    }
+    public function rfq(): BelongsTo
+    {
+        return $this->belongsTo(RequestForQuotation::class, 'rfq_id');
+    }
+    public function invitation(): BelongsTo
+    {
+        return $this->belongsTo(RfqSupplierInvitation::class, 'invitation_id');
+    }
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class, 'supplier_id');
+    }
+    public function lines(): HasMany
+    {
+        return $this->hasMany(SupplierBidLine::class, 'supplier_quote_id');
+    }
+}
+=== Domain/Procurement/Rfq/Models/SupplierBidLine.php
+<?php
+namespace App\Domain\Procurement\Rfq\Models;
+final class SupplierBidLine extends BaseEnterpriseModel
+{
+    protected $table = 'procurement_supplier_quote_lines';
+    protected function casts(): array
+    {
+        return [
+            'is_no_bid' => 'boolean',
+            'quantity' => 'decimal:4',
+            'unit_price' => 'decimal:4',
+            'discount_percent' => 'decimal:2',
+            'net_unit_price' => 'decimal:4',
+            'tax_rate' => 'decimal:2',
+            'line_total' => 'decimal:2',
+            'line_total_net' => 'decimal:4',
+            'lead_time_days' => 'integer',
+            'promised_delivery_date' => 'date',
+            'line_weighted_score' => 'decimal:2',
+            'is_awarded' => 'boolean',
+        ];
+    }
+    public function bid(): BelongsTo
+    {
+        return $this->belongsTo(SupplierBid::class, 'supplier_quote_id');
+    }
+    public function rfqLine(): BelongsTo
+    {
+        return $this->belongsTo(RfqLine::class, 'rfq_line_id');
+    }
+}
+=== Domain/Procurement/Rfq/Enums/AwardMode.php
+<?php
+namespace App\Domain\Procurement\Rfq\Enums;
+enum AwardMode: string
+{
+    case Full = 'full';
+    case Split = 'split';
+}
+=== Domain/Procurement/Rfq/Enums/BidStatus.php
+<?php
+namespace App\Domain\Procurement\Rfq\Enums;
+enum BidStatus: string
+{
+    case Draft = 'draft';
+    case Submitted = 'submitted';
+    case Revised = 'revised';
+    case Withdrawn = 'withdrawn';
+    case Received = 'received';
+    case Awarded = 'awarded';
+    case Rejected = 'rejected';
+    public function isEvaluatable(): bool
+    {
+        return in_array($this, [self::Submitted, self::Revised, self::Received, self::Awarded, self::Rejected], true);
+    }
+}
+=== Domain/Procurement/Rfq/Enums/InvitationStatus.php
+<?php
+namespace App\Domain\Procurement\Rfq\Enums;
+enum InvitationStatus: string
+{
+    case Pending = 'pending';
+    case Sent = 'sent';
+    case Invited = 'invited';
+    case Viewed = 'viewed';
+    case Declined = 'declined';
+    case BidSubmitted = 'bid_submitted';
+    case Responded = 'responded';
+    case AwardedFull = 'awarded_full';
+    case AwardedPartial = 'awarded_partial';
+    case NotAwarded = 'not_awarded';
+    public function canSubmitBid(): bool
+    {
+        return ! in_array($this, [self::Declined, self::AwardedFull, self::AwardedPartial, self::NotAwarded], true);
+    }
+    public function canDecline(): bool
+    {
+        return in_array($this, [self::Pending, self::Sent, self::Invited, self::Viewed], true);
+    }
+    public function hasSubmittedBid(): bool
+    {
+        return in_array($this, [self::BidSubmitted, self::Responded, self::AwardedFull, self::AwardedPartial, self::NotAwarded], true);
+    }
+}
+=== Domain/Procurement/Rfq/Enums/RfqStatus.php
+<?php
+namespace App\Domain\Procurement\Rfq\Enums;
+enum RfqStatus: string
+{
+    case Draft = 'draft';
+    case Published = 'published';
+    case BiddingOpen = 'bidding_open';
+    case Issued = 'issued';
+    case UnderEvaluation = 'under_evaluation';
+    case Awarded = 'awarded';
+    case Cancelled = 'cancelled';
+    case Expired = 'expired';
+    public function isOpenForBidding(): bool
+    {
+        return in_array($this, [self::Published, self::BiddingOpen, self::Issued], true);
+    }
+    public function canBeEdited(): bool
+    {
+        return $this === self::Draft;
+    }
+    public function canBePublished(): bool
+    {
+        return $this === self::Draft;
+    }
+    public function canBeAwarded(): bool
+    {
+        return in_array($this, [self::Published, self::BiddingOpen, self::Issued, self::UnderEvaluation], true);
+    }
+    public function canBeCancelled(): bool
+    {
+        return in_array($this, [self::Draft, self::Published, self::BiddingOpen, self::Issued, self::UnderEvaluation, self::Expired], true);
+    }
+    public function canExtendDeadline(): bool
+    {
+        return in_array($this, [self::Draft, self::Published, self::BiddingOpen, self::Issued, self::UnderEvaluation, self::Expired], true);
+    }
+}

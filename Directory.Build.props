@@ -1,0 +1,147 @@
+<Project>
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Company>Fattura Facile</Company>
+        <Copyright>Fattura Facile</Copyright>
+        <Authors>Fattura Facile Contributors</Authors>
+        <ApplicationIcon>$(MSBuildThisFileDirectory)assets\img\logo.ico</ApplicationIcon>
+        <NeutralLanguage>it</NeutralLanguage>
+        <NeutralLanguage>en</NeutralLanguage>
+        <NuGetAudit>false</NuGetAudit>
+        <NuGetAuditLevel>low</NuGetAuditLevel>
+        <PackageIcon>logo.png</PackageIcon>
+        <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <LangVersion>preview</LangVersion>
+        <EnablePreviewFeatures>true</EnablePreviewFeatures>
+        <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
+        <RunAnalyzersDuringLiveAnalysis>true</RunAnalyzersDuringLiveAnalysis>
+        <RunAnalyzers>true</RunAnalyzers>
+        <EnableNETAnalyzers>true</EnableNETAnalyzers>
+        <_SkipUpgradeNetAnalyzersNuGetWarning>true</_SkipUpgradeNetAnalyzersNuGetWarning>
+        <AnalysisLevel>latest-Recommended</AnalysisLevel>
+        <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <ReportAnalyzer>true</ReportAnalyzer>
+        <AnalysisMode>All</AnalysisMode>
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+        <StaticAnalysisCodeType>General</StaticAnalysisCodeType>
+        <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
+        <AnalysisModeSecurity>All</AnalysisModeSecurity>
+        <HotReloadAutoRestart>true</HotReloadAutoRestart>
+        <RunCodeAnalysis>true</RunCodeAnalysis>
+        <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+        <AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
+        <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <RepositoryUrl>https://github.com/FatturaFacile</RepositoryUrl>
+        <Version>1.0.0</Version>
+        <AssemblyVersion>$(Version)</AssemblyVersion>
+        <FileVersion>$(Version)</FileVersion>
+        <PackageVersion>$(Version)</PackageVersion>
+        <SuppressNETCoreSdkPreviewMessage>true</SuppressNETCoreSdkPreviewMessage>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference
+            Include="Microsoft.CodeAnalysis.NetAnalyzers"
+            Version="*"
+            PrivateAssets="all"/>
+
+        <PackageReference
+            Include="SonarAnalyzer.CSharp"
+            Version="*"
+            PrivateAssets="all"/>
+
+        <PackageReference
+            Include="StyleCop.Analyzers"
+            Version="*">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+
+        <PackageReference
+            Include="Roslynator.Analyzers"
+            Version="*"
+            PrivateAssets="all"/>
+
+        <PackageReference
+            Include="Roslynator.CodeFixes"
+            Version="*"
+            PrivateAssets="all"/>
+
+        <PackageReference
+            Include="SecurityCodeScan.VS2019"
+            Version="*"
+            PrivateAssets="all"/>
+
+        <PackageReference
+            Include="AsyncFixer"
+            Version="*"
+            PrivateAssets="all"/>
+
+        <PackageReference
+            Include="IDisposableAnalyzers"
+            Version="*"
+            PrivateAssets="all"/>
+
+        <PackageReference
+            Include="Meziantou.Analyzer"
+            Version="*">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+
+        <PackageReference
+            Update="Roslynator.Core"
+            Version="*"/>
+        <PackageReference
+            Update="Microsoft.CodeAnalysis"
+            Version="*"/>
+        <PackageReference
+            Update="Roslynator.Analyzers"
+            Version="*"/>
+        <PackageReference
+            Update="Microsoft.CodeAnalysis.Workspaces.MSBuild"
+            Version="*"/>
+
+        <PackageReference
+            Update="Microsoft.CodeAnalysis.Workspaces.Common"
+            Version="*"/>
+
+        <PackageReference Include="Microsoft.Extensions.StaticAnalysis" Version="*">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+
+    </ItemGroup>
+
+    <ItemGroup>
+        <AdditionalFiles
+            Include="..\..\assets\stylecop.json"
+            Link="stylecop.json"/>
+        <AdditionalFiles
+            Include="..\..\assets\img\logo.ico"
+            CopyToOutputDirectory="PreserveNewest"
+            Link="assets\img\logo.ico"/>
+        <AdditionalFiles
+            Include="..\..\assets\img\logo.png"
+            CopyToOutputDirectory="PreserveNewest"
+            Link="assets\img\logo.png"/>
+        <AdditionalFiles
+            Include="..\..\.editorconfig"
+            Link=".editorconfig"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(IsPackable)' == 'true'">
+        <None
+            Include="$(MSBuildThisFileDirectory)assets\img\logo.png"
+            Pack="true"
+            PackagePath="\"
+            Visible="false"/>
+    </ItemGroup>
+
+</Project>

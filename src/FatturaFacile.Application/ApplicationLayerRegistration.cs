@@ -1,0 +1,152 @@
+// <copyright file="ApplicationLayerRegistration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Behaviors;
+using FatturaFacile.Application.Buying;
+using FatturaFacile.Application.Catalog;
+using FatturaFacile.Application.Crm;
+using FatturaFacile.Application.Grid;
+using FatturaFacile.Application.Iam;
+using FatturaFacile.Application.Ledger;
+using FatturaFacile.Application.Mapping;
+using FatturaFacile.Application.Operations.Alerts;
+using FatturaFacile.Application.Payables;
+using FatturaFacile.Application.Platform.Access;
+using FatturaFacile.Application.Privacy.Compliance;
+using FatturaFacile.Application.Privacy.Governance;
+using FatturaFacile.Application.Procurement.Common;
+using FatturaFacile.Application.Procurement.InvoiceMatching;
+using FatturaFacile.Application.Purchases;
+using FatturaFacile.Application.Sales;
+using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FatturaFacile.Application;
+
+/// <summary>
+/// Registration of the Application layer, usable by the Web API and by the WPF client.
+/// </summary>
+public static class ApplicationLayerRegistration
+{
+    /// <summary>
+    /// Gets the namespaces whose handlers and validators are registered by <see cref="AddApplication"/>. The
+    /// desktop-only features of the assembly keep their own registration ("AddApplicationServices").
+    /// </summary>
+    public static IReadOnlyList<string> RegisteredNamespaces { get; } =
+    [
+        "FatturaFacile.Application.Buying.Requisitions",
+        "FatturaFacile.Application.Catalog",
+        "FatturaFacile.Application.Crm",
+        "FatturaFacile.Application.Iam",
+        "FatturaFacile.Application.Inventory",
+        "FatturaFacile.Application.Ledger",
+        "FatturaFacile.Application.Operations",
+        "FatturaFacile.Application.Payables",
+        "FatturaFacile.Application.Platform",
+        "FatturaFacile.Application.Privacy",
+        "FatturaFacile.Application.Procurement",
+        "FatturaFacile.Application.Purchases",
+        "FatturaFacile.Application.Sales.BillingPlans",
+        "FatturaFacile.Application.Sales.BoundedContext",
+        "FatturaFacile.Application.Sales.BlanketAgreements",
+        "FatturaFacile.Application.Sales.DeliveryNotes",
+        "FatturaFacile.Application.Sales.Documents",
+        "FatturaFacile.Application.Sales.Invoices",
+        "FatturaFacile.Application.Sales.Kpis",
+        "FatturaFacile.Application.Sales.Commissions",
+        "FatturaFacile.Application.Sales.CreditNotes",
+        "FatturaFacile.Application.Sales.DeclarationsOfIntent",
+        "FatturaFacile.Application.Sales.NumberingSeries",
+        "FatturaFacile.Application.Sales.Orders",
+        "FatturaFacile.Application.Sales.PaymentImports",
+        "FatturaFacile.Application.Sales.Receivables",
+        "FatturaFacile.Application.Sales.Pricing",
+        "FatturaFacile.Application.Sales.Quotes",
+        "FatturaFacile.Application.Sales.Returns",
+        "FatturaFacile.Application.Settings",
+        "FatturaFacile.Application.Translations",
+    ];
+
+    /// <summary>
+    /// Registers MediatR (handlers and the logging, validation, idempotency and unit-of-work behaviors, in this order),
+    /// FluentValidation, AutoMapper, the grid engine and the tenancy and RBAC services.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="configure">Optional settings.</param>
+    /// <returns>The same service collection, for chaining.</returns>
+    public static IServiceCollection AddApplication(this IServiceCollection services, Action<ApplicationOptions>? configure = null)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        var options = new ApplicationOptions();
+        configure?.Invoke(options);
+        var assembly = typeof(ApplicationLayerRegistration).Assembly;
+
+        _ = services.AddAutoMapper(cfg =>
+        {
+            cfg.LicenseKey = options.AutoMapperLicenseKey;
+            cfg.AddProfile<PlatformMappingProfile>();
+            cfg.AddProfile<OperationsMappingProfile>();
+            cfg.AddProfile<SettingsMappingProfile>();
+            cfg.AddProfile<CatalogMappingProfile>();
+            cfg.AddProfile<CrmMappingProfile>();
+            cfg.AddProfile<SalesMappingProfile>();
+            cfg.AddProfile<InvoicingMappingProfile>();
+            cfg.AddProfile<SalesBoundedContextMappingProfile>();
+            cfg.AddProfile<PurchasesMappingProfile>();
+            cfg.AddProfile<InventoryMappingProfile>();
+            cfg.AddProfile<PrivacyGovernanceMappingProfile>();
+            cfg.AddProfile<PrivacyComplianceMappingProfile>();
+            cfg.AddProfile<IamMappingProfile>();
+            cfg.AddProfile<BuyingMappingProfile>();
+        });
+
+        _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
+
+        _ = services.AddMediatR(cfg =>
+        {
+            cfg.LicenseKey = options.MediatRLicenseKey;
+            cfg.TypeEvaluator = IsRegistered;
+            _ = cfg.RegisterServicesFromAssembly(assembly);
+            _ = cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
+            _ = cfg.AddOpenBehavior(typeof(RequestValidationBehavior<,>));
+            _ = cfg.AddOpenBehavior(typeof(IdempotencyBehavior<,>));
+            _ = cfg.AddOpenBehavior(typeof(UnitOfWorkBehavior<,>));
+        });
+
+        _ = services.AddOptions<TenancyOptions>();
+        _ = services.AddScoped<IGridQuery, GridQuery>();
+        _ = services.AddScoped<AlertWriter>();
+        _ = services.AddCatalog();
+        _ = services.AddCrm();
+        _ = services.AddSales();
+        _ = services.AddPurchases();
+        _ = services.AddPayables();
+        _ = services.AddPrivacyGovernance();
+        _ = services.AddPrivacyCompliance();
+        _ = services.AddIam();
+        _ = services.AddBuying();
+        _ = services.AddProcurement();
+        _ = services.AddLedger();
+        _ = services.AddInvoiceMatchingPayablesBridge();
+        _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
+        _ = services.AddScoped<ITenantResolver, TenantResolver>();
+        _ = services.AddScoped<ICompanyScopeGuard, CompanyScopeGuard>();
+        _ = services.AddScoped<IBranchScopeResolver, BranchScopeResolver>();
+        _ = services.AddScoped<ITenantContextResolver, TenantContextResolver>();
+        return services;
+    }
+
+    /// <summary>
+    /// Determines whether a type belongs to the namespaces registered by <see cref="AddApplication"/>.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <returns><see langword="true"/> when the type is registered.</returns>
+    public static bool IsRegistered(Type type)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        var ns = type.Namespace ?? string.Empty;
+        return RegisteredNamespaces.Any(prefix =>
+            string.Equals(ns, prefix, StringComparison.Ordinal) || ns.StartsWith(prefix + ".", StringComparison.Ordinal));
+    }
+}

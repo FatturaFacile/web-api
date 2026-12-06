@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Windows-only infrastructure of the WPF desktop client (offline SQLite store, sync engine, API clients, DPAPI,
+    Windows Hello, Syncfusion reporting). It keeps the FatturaFacile.Infrastructure.* namespaces it had before the split
+    so the WPF application only swaps the project/package reference. The cross-platform server/shared layer lives in
+    FatturaFacile.Infrastructure.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>FatturaFacile.Infrastructure</RootNamespace>
+    <AssemblyName>FatturaFacile.Infrastructure.Desktop</AssemblyName>
+    <IsPackable>true</IsPackable>
+    <PackageId>FatturaFacile.Infrastructure.Desktop</PackageId>
+    <Title>FatturaFacile.Infrastructure.Desktop</Title>
+    <Product>FatturaFacile</Product>
+    <Description>Windows-only infrastructure of the FatturaFacile WPF desktop client: offline SQLite persistence, sync engine and API clients, DPAPI key protection, Windows Hello and Syncfusion reporting.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FatturaFacile.Domain\FatturaFacile.Domain.csproj" />
+    <ProjectReference Include="..\FatturaFacile.Application\FatturaFacile.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="QRCoder" />
+    <PackageReference Include="SharpZipLib" />
+    <PackageReference Include="Syncfusion.DocIO.Wpf" />
+    <PackageReference Include="Syncfusion.DocToPDFConverter.Wpf" />
+    <PackageReference Include="Syncfusion.Pdf.Wpf" />
+    <PackageReference Include="Syncfusion.XlsIO.Wpf" />
+  </ItemGroup>
+
+</Project>

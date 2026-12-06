@@ -1,0 +1,256 @@
+// <copyright file="ApiHostRegistration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using System.Globalization;
+using System.Net;
+using System.Security.Claims;
+using System.Text.Json;
+using System.Threading.RateLimiting;
+using Asp.Versioning;
+using FatturaFacile.Api.Authorization;
+using FatturaFacile.Api.Errors;
+using FatturaFacile.Api.Health;
+using FatturaFacile.Api.Localization;
+using FatturaFacile.Api.Security;
+using FatturaFacile.Application;
+using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Iam.Common;
+using FatturaFacile.Application.Iam.Saml;
+using FatturaFacile.Application.Platform.Access;
+using FatturaFacile.Domain.ValueObjects;
+using FatturaFacile.Infrastructure;
+using FatturaFacile.Infrastructure.Iam;
+using FatturaFacile.Infrastructure.Identity;
+using FatturaFacile.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Serilog;
+
+namespace FatturaFacile.Api.Hosting;
+
+/// <summary>
+/// Service registration of the API host.
+/// </summary>
+public static class ApiHostRegistration
+{
+    /// <summary>
+    /// Registers the application, infrastructure and HTTP services of the host.
+    /// </summary>
+    /// <param name="builder">The application builder.</param>
+    /// <returns>The builder.</returns>
+    public static WebApplicationBuilder AddApiHost(this WebApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var services = builder.Services;
+        var configuration = builder.Configuration;
+
+        _ = services.AddSerilog((provider, logger) => logger
+            .ReadFrom.Configuration(configuration)
+            .ReadFrom.Services(provider)
+            .Enrich.FromLogContext());
+
+        _ = services.AddApplication(options => configuration.GetSection("Application").Bind(options));
+        _ = services.AddInfrastructure(configuration);
+        _ = services.Configure<TenancyOptions>(configuration.GetSection(TenancyOptions.SectionName));
+        _ = services.AddHttpContextAccessor();
+        _ = services.AddScoped<HttpCurrentUserService>();
+        _ = services.Replace(ServiceDescriptor.Scoped<ICurrentUserService>(provider => provider.GetRequiredService<HttpCurrentUserService>()));
+
+        AddIdentity(services, configuration);
+        AddErrorHandling(services);
+        AddWebApi(services);
+        AddCrossOrigin(services, configuration);
+        AddRateLimiting(services, configuration);
+        AddLocalization(services);
+        AddForwardedHeaders(services, configuration);
+
+        _ = services.AddHealthChecks()
+            .AddCheck("self", () => HealthCheckResult.Healthy(), tags: [HealthCheckResponseWriter.LiveTag])
+            .AddInfrastructureHealthChecks();
+        return builder;
+    }
+
+    private static void AddIdentity(IServiceCollection services, IConfiguration configuration)
+    {
+        _ = services.AddOptions<AuthSettings>().Bind(configuration.GetSection(AuthSettings.SectionName));
+        var settings = configuration.GetSection(AuthSettings.SectionName).Get<AuthSettings>() ?? new AuthSettings();
+
+        _ = services.AddIdentityApiEndpoints<ApplicationUser>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.SignIn.RequireConfirmedAccount = true;
+                options.Password.RequiredLength = 12;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+            })
+            .AddRoles<IdentityRole<Guid>>()
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddClaimsPrincipalFactory<ApplicationUserClaimsPrincipalFactory>();
+        _ = services.AddScoped<IUserConfirmation<ApplicationUser>, ActiveUserConfirmation>();
+        _ = services.Replace(ServiceDescriptor.Scoped<IUserStore<ApplicationUser>, ProtectedUserStore>());
+        _ = services.AddScoped<IClientInfo, HttpClientInfo>();
+
+        // A password change or a reset rotates the security stamp: cookie sessions must notice at the next request.
+        _ = services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
+
+        _ = services.ConfigureApplicationCookie(options =>
+        {
+            options.Cookie.Name = AuthSettings.SessionCookieName;
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.Path = "/";
+            options.ExpireTimeSpan = TimeSpan.FromMinutes(settings.SessionLifetimeMinutes);
+            options.SlidingExpiration = true;
+            options.Events.OnRedirectToLogin = context => WriteStatus(context.HttpContext, StatusCodes.Status401Unauthorized);
+            options.Events.OnRedirectToAccessDenied = context => WriteStatus(context.HttpContext, StatusCodes.Status403Forbidden);
+        });
+
+        _ = services.Configure<BearerTokenOptions>(IdentityConstants.BearerScheme, options =>
+        {
+            options.BearerTokenExpiration = TimeSpan.FromMinutes(settings.AccessTokenLifetimeMinutes);
+            options.RefreshTokenExpiration = TimeSpan.FromDays(settings.RefreshTokenLifetimeDays);
+        });
+
+        _ = services.AddAntiforgery(options =>
+        {
+            options.HeaderName = AuthSettings.XsrfHeaderName;
+            options.Cookie.Name = AuthSettings.AntiforgeryCookieName;
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Strict;
+            options.SuppressXFrameOptionsHeader = true;
+        });
+        _ = services.AddScoped<XsrfCookieIssuer>();
+        _ = services.AddScoped<SignInIssuer>();
+        _ = services.AddScoped<ISamlServiceProviderUrls, HttpSamlServiceProviderUrls>();
+
+        _ = services.AddScoped<IAuthorizationHandler, ModuleAccessHandler>();
+        _ = services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, ProblemAuthorizationResultHandler>();
+        _ = services.AddAuthorizationBuilder()
+            .AddPolicy(AuthorizationPolicies.PlatformAdmin, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireClaim(FatturaFacileClaimTypes.IsPlatformAdmin, "true"));
+    }
+
+    private static void AddErrorHandling(IServiceCollection services)
+    {
+        _ = services.AddProblemDetails();
+        _ = services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
+        _ = services.AddScoped<ProblemResponseWriter>();
+        _ = services.AddScoped<FatturaFacile.Api.Operations.ResourceMessages>();
+    }
+
+    private static void AddWebApi(IServiceCollection services)
+    {
+        _ = services.AddControllers()
+            .AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;
+                options.JsonSerializerOptions.DictionaryKeyPolicy = null;
+            })
+            .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = InvalidModelStateResponseFactory.Create);
+
+        _ = services.AddApiVersioning(options =>
+            {
+                options.ReportApiVersions = true;
+                options.ApiVersionReader = new UrlSegmentApiVersionReader();
+            })
+            .AddMvc()
+            .AddApiExplorer(options =>
+            {
+                options.GroupNameFormat = "'v'V";
+                options.SubstituteApiVersionInUrl = true;
+            });
+
+        _ = services.AddOpenApi("v1");
+    }
+
+    private static void AddCrossOrigin(IServiceCollection services, IConfiguration configuration)
+    {
+        var settings = configuration.GetSection(CorsSettings.SectionName).Get<CorsSettings>() ?? new CorsSettings();
+        _ = services.AddCors(options => options.AddPolicy(CorsSettings.PolicyName, policy => policy
+            .WithOrigins([.. settings.AllowedOrigins])
+            .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
+            .WithHeaders([.. CorsSettings.AllowedHeaders])
+            .WithExposedHeaders([.. CorsSettings.ExposedHeaders])
+            .AllowCredentials()
+            .SetPreflightMaxAge(TimeSpan.FromHours(1))));
+    }
+
+    private static void AddRateLimiting(IServiceCollection services, IConfiguration configuration)
+    {
+        var settings = configuration.GetSection(RateLimitingSettings.SectionName).Get<RateLimitingSettings>() ?? new RateLimitingSettings();
+        _ = services.AddRateLimiter(options =>
+        {
+            options.OnRejected = (context, _) =>
+            {
+                var problem = new ProblemDescriptor(StatusCodes.Status429TooManyRequests, "too_many_requests", "Too many requests. Retry later.")
+                {
+                    RetryAfterSeconds = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter) ? (int)Math.Ceiling(retryAfter.TotalSeconds) : 60,
+                };
+                var writer = context.HttpContext.RequestServices.GetRequiredService<ProblemResponseWriter>();
+                return new ValueTask(writer.WriteAsync(context.HttpContext, problem));
+            };
+
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                RateLimitPartition.GetFixedWindowLimiter(PartitionKey(context), _ => Window(settings.PermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.AuthPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("auth:" + ClientAddress(context), _ => Window(settings.AuthPermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.RfqPortalPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("rfq-portal:" + ClientAddress(context), _ => Window(settings.RfqPortalPermitsPerMinute)));
+        });
+    }
+
+    private static void AddLocalization(IServiceCollection services)
+    {
+        _ = services.Configure<RequestLocalizationOptions>(options =>
+        {
+            var cultures = LocaleCode.Supported.Select(locale => new CultureInfo(locale.Value)).ToList();
+            options.DefaultRequestCulture = new RequestCulture(LocaleCode.Default.Value);
+            options.SupportedCultures = cultures;
+            options.SupportedUICultures = cultures;
+            options.RequestCultureProviders = [new LocaleRequestCultureProvider(), new AcceptLanguageHeaderRequestCultureProvider()];
+        });
+    }
+
+    private static void AddForwardedHeaders(IServiceCollection services, IConfiguration configuration)
+    {
+        var knownProxies = configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [];
+        _ = services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            // TLS terminates at the reverse proxy: the scheme must be restored for Secure cookies and antiforgery.
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            foreach (var proxy in knownProxies)
+            {
+                options.KnownProxies.Add(IPAddress.Parse(proxy));
+            }
+        });
+    }
+
+    private static FixedWindowRateLimiterOptions Window(int permits) => new()
+    {
+        PermitLimit = Math.Max(1, permits),
+        Window = TimeSpan.FromMinutes(1),
+        QueueLimit = 0,
+    };
+
+    private static string PartitionKey(HttpContext context) =>
+        context.User.FindFirstValue(ClaimTypes.NameIdentifier) is { } userId ? "user:" + userId : "ip:" + ClientAddress(context);
+
+    private static string ClientAddress(HttpContext context) => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+    private static Task WriteStatus(HttpContext context, int status)
+    {
+        context.Response.StatusCode = status;
+        return Task.CompletedTask;
+    }
+}

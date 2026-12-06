@@ -1,0 +1,151 @@
+
+    /**
+     * Creates a draft requisition with a gapless number.
+     */
+    public function createRequisition(CreatePurchaseRequisitionDTO $dto): PurchaseRequisition
+    {
+        $tenantId = $dto->tenantId ?? (string) app(TenantContext::class)->getTenantId();
+
+        return DB::transaction(function () use ($dto, $tenantId): PurchaseRequisition {
+            $number = $this->numbering->next(ProcurementNumberingService::Requisition, $tenantId);
+
+            $requisition = PurchaseRequisition::create([
+                'tenant_id' => $tenantId,
+                'company_id' => $dto->companyId,
+                'branch_id' => $dto->branchId,
+                'department_id' => $dto->departmentId,
+                'cost_center_id' => $dto->costCenterId,
+                'project_id' => $dto->projectId,
+                'requisition_number' => $number,
+                'title' => $dto->title,
+                'requestor_user_id' => $dto->requestorUserId,
+                'urgency' => $dto->urgency,
+                'required_by_date' => $dto->requiredByDate,
+                'status' => 'draft',
+                'currency' => $dto->currency,
+                'notes' => $dto->notes,
+                'created_by' => $dto->requestorUserId,
+            ]);
+
+            $total = $this->writeRequisitionLines($requisition, $dto->lines);
+            $requisition->update(['total_estimated_amount' => $total]);
+
+            $this->spendControl()->check($requisition->refresh(), SpendControlInterface::StageCreate);
+
+            $this->auditLedger->record(action: 'REQUISITION_CREATED', model: $requisition, payloadBefore: null, payloadAfter: ['number' => $number, 'total' => $total]);
+
+            $this->dispatcher->publishAndDispatch(new PurchaseRequisitionCreatedEvent(
+                requisitionId: $requisition->id,
+                requisitionNumber: $number,
+                totalEstimatedAmount: (float) $total,
+                requestorUserId: $requisition->requestor_user_id,
+                tenantId: $tenantId,
+                companyId: (string) ($requisition->company_id ?? $tenantId)
+            ));
+
+            return $requisition->fresh('lines') ?? $requisition;
+        });
+    }
+
+    /**
+     * Replaces the lines of a draft requisition and returns the new estimated total.
+     *
+     * @param  array<int, array<string, mixed>>  $lines
+     */
+    public function writeRequisitionLines(PurchaseRequisition $requisition, array $lines): string
+    {
+        PurchaseRequisitionLine::query()->where('purchase_requisition_id', $requisition->id)->delete();
+        $total = '0.00';
+
+        foreach (array_values($lines) as $index => $line) {
+            $quantity = Decimal::of($line['quantity_requested'] ?? $line['quantity'] ?? '1', 4);
+            $price = Decimal::of($line['estimated_unit_price'] ?? '0', 4);
+            $lineTotal = Decimal::mul($quantity, $price, 2);
+            $total = Decimal::add($total, $lineTotal, 2);
+
+            PurchaseRequisitionLine::create([
+                'tenant_id' => $requisition->tenant_id,
+                'purchase_requisition_id' => $requisition->id,
+                'line_number' => $index + 1,
+                'supplier_catalog_id' => $line['supplier_catalog_id'] ?? null,
+                'description' => $line['description'],
+                'quantity_requested' => $quantity,
+                'uom' => $line['uom'] ?? 'PCE',
+                'estimated_unit_price' => $price,
+                'estimated_total_price' => $lineTotal,
+                'suggested_supplier_id' => $line['suggested_supplier_id'] ?? null,
+            ]);
+        }
+
+        return $total;
+    }
+
+    /**
+     * Updates a draft or rejected requisition (back to draft); given lines replace the current ones.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ProcurementRuleViolation when the requisition is not editable
+     */
+    public function updateRequisition(PurchaseRequisition $requisition, array $data): PurchaseRequisition
+    {
+        return DB::transaction(function () use ($requisition, $data): PurchaseRequisition {
+            $locked = PurchaseRequisition::query()->whereKey($requisition->id)->lockForUpdate()->firstOrFail();
+
+            if (! in_array($locked->status, [PurchaseRequisitionStatus::Draft->value, PurchaseRequisitionStatus::Rejected->value], true) || $locked->is_locked) {
+                throw new ProcurementRuleViolation("A requisition in status {$locked->status} cannot be edited.", 'status');
+            }
+
+            $locked->fill([...array_intersect_key($data, array_flip(['title', 'required_by_date', 'urgency', 'project_id', 'cost_center_id', 'department_id', 'branch_id', 'currency', 'notes'])), 'status' => PurchaseRequisitionStatus::Draft->value])->save();
+
+            if (isset($data['lines']) && is_array($data['lines'])) {
+                $locked->update(['total_estimated_amount' => $this->writeRequisitionLines($locked, $data['lines'])]);
+            }
+
+            return $locked;
+        });
+    }
+
+    /**
+     * Cancels a requisition not yet ordered.
+     *
+     * @throws ProcurementRuleViolation when the requisition was already ordered
+     */
+    public function cancelRequisition(PurchaseRequisition $requisition): PurchaseRequisition
+    {
+        return DB::transaction(function () use ($requisition): PurchaseRequisition {
+            $locked = PurchaseRequisition::query()->whereKey($requisition->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status === PurchaseRequisitionStatus::Cancelled->value || ! PurchaseRequisitionStatus::allows($locked->status, PurchaseRequisitionStatus::Cancelled)) {
+                throw new ProcurementRuleViolation("A requisition in status {$locked->status} cannot be cancelled.", 'status');
+            }
+
+            $locked->update(['status' => PurchaseRequisitionStatus::Cancelled->value, 'is_locked' => false]);
+            $this->spendControl()->release($locked);
+
+            return $locked;
+        });
+    }
+
+    /**
+     * Submits the requisition and starts its approval workflow.
+     */
+    public function submitRequisitionForApproval(PurchaseRequisition $requisition): PurchaseRequisition
+    {
+        /** @var PurchaseRequisition */
+        return $this->approvals->submit($requisition, $this->actor());
+    }
+
+    /**
+     * Creates a draft purchase order. Prices come from the request, else from the framework agreement line, else from
+     * the valid supplier price list; the supplier must be qualified and active.
+     *
+     * @throws ProcurementRuleViolation when the supplier, the agreement or a price does not allow the order
+     */
+    public function createPurchaseOrder(CreatePurchaseOrderDTO $dto): PurchaseOrder
+    {
+        $tenantId = $dto->tenantId ?? (string) app(TenantContext::class)->getTenantId();
+
+        return DB::transaction(function () use ($dto, $tenantId): PurchaseOrder {
+            $supplier = Supplier::query()->whereKey($dto->supplierId)->lockForUpdate()->first();
+

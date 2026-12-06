@@ -1,29 +1,27 @@
-# Universal VCS & Editor Caches
+# Universal
 .git/
-.idea/
-.vs/
-.vscode/
-*.user
-*.suo
 *.log
 *.sqlite
 *.sqlite3
-*.sqlite-shm
-*.sqlite-wal
-*.db
-
-# Environment & Secrets
 .env
 .env.*
-appsettings.Local.json
-appsettings.*.local.json
+!.env.example
+coverage/
+build/
+.idea/
+.vs/
+.vscode/
 
-# .NET Build & Test Coverage Outputs
+# .NET / C#
 bin/
 obj/
-artifacts/
-publish/
+packages/
 TestResults/
-coverage/
-*.trx
-*.coverage
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+*.nupkg
+*.snupkg
+*.dmp
+*.dump

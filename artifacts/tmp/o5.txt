@@ -1,0 +1,227 @@
+=== Models/CustomerCreditLimit.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Models;
+final class CustomerCreditLimit extends BaseEnterpriseModel
+{
+    public const string ReactionWarning = 'warning';
+    public const string ReactionBlockOrder = 'block_order';
+    public const string ReactionBlockDeliveryNote = 'block_delivery_note';
+    public const string ReactionCreditHold = 'credit_hold';
+    public const array Reactions = [self::ReactionWarning, self::ReactionBlockOrder, self::ReactionBlockDeliveryNote, self::ReactionCreditHold];
+    protected $table = 'customer_credit_limits';
+    protected function casts(): array
+    {
+        return [
+            'granted_limit' => 'decimal:2',
+            'insured_limit' => 'decimal:2',
+            'coverage_percentage' => 'decimal:2',
+            'overdue_tolerance_amount' => 'decimal:2',
+            'max_overdue_days' => 'integer',
+            'valid_from' => 'date',
+            'valid_to' => 'date',
+            'is_active' => 'boolean',
+        ];
+    }
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Contact::class, 'customer_id');
+    }
+    public function scopeEffectiveOn(Builder $query, CarbonInterface $date): Builder
+    {
+        $day = $date->toDateString();
+        return $query->where('is_active', true)
+            ->whereDate('valid_from', '<=', $day)
+            ->where(static fn (Builder $inner) => $inner->whereNull('valid_to')->orWhereDate('valid_to', '>=', $day));
+    }
+    public function insuredCover(): string
+    {
+        return bcdiv(bcmul((string) $this->insured_limit, (string) $this->coverage_percentage, 4), '100', 2);
+    }
+}
+=== Models/CustomerCreditOverride.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Models;
+final class CustomerCreditOverride extends BaseEnterpriseModel
+{
+    public const string ScopeAll = 'all';
+    public const string ScopeOrder = 'order';
+    public const string ScopeDeliveryNote = 'delivery_note';
+    public const array Scopes = [self::ScopeAll, self::ScopeOrder, self::ScopeDeliveryNote];
+    protected $table = 'customer_credit_overrides';
+    protected function casts(): array
+    {
+        return [
+            'expires_at' => 'datetime',
+            'revoked_at' => 'datetime',
+        ];
+    }
+    public function scopeActive(Builder $query, CarbonInterface $now): Builder
+    {
+        return $query->whereNull('revoked_at')
+            ->where(static fn (Builder $inner) => $inner->whereNull('expires_at')->orWhere('expires_at', '>', $now));
+    }
+    public function covers(string $scope): bool
+    {
+        return $this->scope === self::ScopeAll || $this->scope === $scope;
+    }
+}
+=== Models/CustomerCreditProfile.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Models;
+final class CustomerCreditProfile extends BaseEnterpriseModel
+{
+    protected $table = 'customer_credit_profiles';
+    protected function casts(): array
+    {
+        return [
+            'credit_limit' => 'decimal:2',
+            'used_credit' => 'decimal:2',
+            'pending_orders_amount' => 'decimal:2',
+            'total_exposure' => 'decimal:2',
+            'overdue_amount' => 'decimal:2',
+            'overdue_invoices_count' => 'integer',
+            'max_overdue_days' => 'integer',
+            'is_credit_hold' => 'boolean',
+            'last_evaluated_at' => 'datetime',
+        ];
+    }
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Contact::class, 'customer_id');
+    }
+    public function hasAvailableCredit(string|float|int $amount): bool
+    {
+        $limit = DocumentTotalsCalculator::decimal($this->credit_limit);
+        if (! Decimal::isPositive($limit)) {
+            return true;
+        }
+        return Decimal::compare(Decimal::add(DocumentTotalsCalculator::decimal($this->total_exposure), DocumentTotalsCalculator::decimal($amount)), $limit) <= 0;
+    }
+}
+=== Models/ReceivableItem.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Models;
+final class ReceivableItem extends BaseEnterpriseModel
+{
+    public const string StatusOpen = 'open';
+    public const string StatusPartiallyPaid = 'partially_paid';
+    public const string StatusPaid = 'paid';
+    public const string StatusOverdue = 'overdue';
+    public const string StatusDisputed = 'disputed';
+    public const string StatusWrittenOff = 'written_off';
+    protected $table = 'receivable_items';
+    protected function casts(): array
+    {
+        return [
+            'original_amount' => 'decimal:2',
+            'open_amount' => 'decimal:2',
+            'issue_date' => 'date',
+            'due_date' => 'date',
+            'value_date' => 'date',
+            'disputed_at' => 'datetime',
+        ];
+    }
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Contact::class, 'customer_id');
+    }
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(ReceivableAllocation::class, 'receivable_item_id');
+    }
+    public function isOpen(): bool
+    {
+        return bccomp((string) $this->open_amount, '0', 2) > 0 && $this->status !== self::StatusWrittenOff;
+    }
+    public function effectiveStatus(CarbonInterface $today): string
+    {
+        if (in_array($this->status, [self::StatusOpen, self::StatusPartiallyPaid], true) && $this->due_date->lt($today->copy()->startOfDay())) {
+            return self::StatusOverdue;
+        }
+        return (string) $this->status;
+    }
+    public function daysPastDue(CarbonInterface $today): int
+    {
+        $due = $this->due_date->copy()->startOfDay();
+        $day = $today->copy()->startOfDay();
+        return $due->lt($day) ? (int) $due->diffInDays($day, true) : 0;
+    }
+}
+=== Models/ReceivableAllocation.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Models;
+final class ReceivableAllocation extends BaseEnterpriseModel
+{
+    public const string TypePayment = 'payment';
+    public const string TypeCreditNote = 'credit_note';
+    public const string TypeDebitAdjustment = 'debit_adjustment';
+    public const string TypeWriteOff = 'write_off';
+    public const string TypeDiscount = 'discount';
+    public const array Types = [self::TypePayment, self::TypeCreditNote, self::TypeDebitAdjustment, self::TypeWriteOff, self::TypeDiscount];
+    public const string OriginManual = 'manual';
+    public const string OriginSync = 'sync';
+    protected $table = 'receivable_allocations';
+    protected function casts(): array
+    {
+        return [
+            'amount' => 'decimal:2',
+            'value_date' => 'date',
+            'reversed_at' => 'datetime',
+        ];
+    }
+    public function item(): BelongsTo
+    {
+        return $this->belongsTo(ReceivableItem::class, 'receivable_item_id');
+    }
+}
+=== Models/CustomerStatementDispatch.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Models;
+final class CustomerStatementDispatch extends BaseEnterpriseModel
+{
+    protected $table = 'customer_statement_dispatches';
+    protected function casts(): array
+    {
+        return [
+            'period_from' => 'date',
+            'period_to' => 'date',
+            'sent_at' => 'datetime',
+        ];
+    }
+}
+=== Models/ReceivableProvisionPosting.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Models;
+final class ReceivableProvisionPosting extends BaseEnterpriseModel
+{
+    protected $table = 'receivable_provision_postings';
+    protected function casts(): array
+    {
+        return [
+            'as_of' => 'date',
+            'total_provision' => 'decimal:2',
+            'previous_provision' => 'decimal:2',
+            'adjustment_amount' => 'decimal:2',
+            'breakdown' => 'array',
+        ];
+    }
+}
+=== Models/ReceivableProvisionRate.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Models;
+final class ReceivableProvisionRate extends BaseEnterpriseModel
+{
+    protected $table = 'receivable_provision_rates';
+    protected function casts(): array
+    {
+        return ['rate_percent' => 'decimal:2'];
+    }
+}

@@ -1,0 +1,216 @@
+=== AllocationInput
+namespace FatturaFacile.Application.Sales.Receivables;
+public sealed record AllocationInput(
+    Guid ReceivableItemId,
+    string Type,
+    decimal Amount,
+    DateOnly ValueDate,
+    Guid? SourceId,
+    string? Reference,
+    string? Notes);
+=== UnreconciledPaymentDto
+namespace FatturaFacile.Application.Sales.Receivables;
+public sealed record UnreconciledPaymentDto(
+    Guid LedgerEntryId,
+    string? Reference,
+    DateOnly Date,
+    string Currency,
+    [property: FixedScaleDecimal(2)] decimal Amount,
+    [property: FixedScaleDecimal(2)] decimal Unallocated);
+=== ReceivableItemSynchronizer
+namespace FatturaFacile.Application.Sales.Receivables;
+public sealed class ReceivableItemSynchronizer(
+    IRepository<Invoice> invoices,
+    IRepository<ReceivableOpenItem> items,
+    InvoiceInstallmentScheduler installments,
+    ReceivableReconciler reconciler)
+{
+    public const string DebitNoteDocumentType = "TD05";
+    private static readonly string[] IssuedStatuses = [InvoiceStatuses.Approved, InvoiceStatuses.Posted];
+    private readonly HashSet<Guid> _syncedCustomers = [];
+    private bool _syncedAll;
+    public static bool IsReceivable(Invoice invoice)
+    {
+        ArgumentNullException.ThrowIfNull(invoice);
+        return IsIssued(invoice)
+            && !invoice.IsProforma
+            && !invoice.IsCreditNote
+            && !invoice.IsSelfInvoice;
+    }
+    public static bool IsIssued(Invoice invoice)
+    {
+        ArgumentNullException.ThrowIfNull(invoice);
+        return IssuedStatuses.Contains(invoice.Status, StringComparer.Ordinal);
+    }
+    public async Task SyncAsync(Guid? customerId, CancellationToken cancellationToken)
+    {
+        if (_syncedAll || (customerId is { } known && _syncedCustomers.Contains(known)))
+        {
+            return;
+        }
+        var candidates = await invoices.ListAsync(
+            i => (i.Status == InvoiceStatuses.Approved || i.Status == InvoiceStatuses.Posted)
+                && (customerId == null || i.ContactId == customerId),
+            cancellationToken).ConfigureAwait(false);
+        foreach (var invoice in candidates.Where(IsReceivable))
+        {
+            await SyncInvoiceAsync(invoice, cancellationToken).ConfigureAwait(false);
+        }
+        if (customerId is { } customer)
+        {
+            _ = _syncedCustomers.Add(customer);
+        }
+        else
+        {
+            _syncedAll = true;
+        }
+    }
+    public Task SyncInvoiceAsync(Invoice invoice, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(invoice);
+        return SyncInvoiceCoreAsync(invoice, cancellationToken);
+    }
+    private async Task SyncInvoiceCoreAsync(Invoice invoice, CancellationToken cancellationToken)
+    {
+        var schedule = await installments.ScheduleOfAsync(invoice, cancellationToken).ConfigureAwait(false);
+        var existing = await items.ListAsync(i => i.InvoiceId == invoice.Id, cancellationToken).ConfigureAwait(false);
+        var type = string.Equals(invoice.DocumentType, DebitNoteDocumentType, StringComparison.Ordinal)
+            ? ReceivableOpenItem.DocumentDebitNote
+            : ReceivableOpenItem.DocumentInvoice;
+        var valueDate = invoice.UpdatedAt is { } updated ? DateOnly.FromDateTime(updated) : (DateOnly?)null;
+        foreach (var row in schedule.Installments)
+        {
+            var item = await ResolveAsync(existing, invoice, row.Sequence, cancellationToken).ConfigureAwait(false);
+            item.Describe(invoice.ContactId, type, invoice.InvoiceNumber, invoice.Currency, row.Amount, invoice.Date, row.DueDate ?? invoice.Date);
+            await reconciler.MirrorPaidTotalAsync(item, row.Paid, valueDate, cancellationToken).ConfigureAwait(false);
+        }
+        var kept = schedule.Installments.Select(r => r.Sequence).ToHashSet();
+        foreach (var stale in existing.Where(e => !kept.Contains(e.Sequence)))
+        {
+            var tracked = await items.GetByIdAsync(stale.Id, cancellationToken).ConfigureAwait(false);
+            if (tracked is not null)
+            {
+                items.Remove(tracked);
+            }
+        }
+    }
+    private async Task<ReceivableOpenItem> ResolveAsync(IReadOnlyList<ReceivableOpenItem> existing, Invoice invoice, int sequence, CancellationToken cancellationToken)
+    {
+        var found = existing.FirstOrDefault(e => e.Sequence == sequence);
+        if (found is not null)
+        {
+            return await items.GetByIdAsync(found.Id, cancellationToken).ConfigureAwait(false) ?? found;
+        }
+        var created = new ReceivableOpenItem(invoice.ContactId, invoice.Id, sequence);
+        created.AssignTenant(invoice.TenantId);
+        await items.AddAsync(created, cancellationToken).ConfigureAwait(false);
+        return created;
+    }
+}
+=== CustomerLedgerSynchronizer
+namespace FatturaFacile.Application.Sales.Receivables;
+public sealed class CustomerLedgerSynchronizer(
+    IRepository<Invoice> invoices,
+    IRepository<InvoicePayment> payments,
+    IRepository<CustomerLedgerEntry> ledger,
+    IUnitOfWork unitOfWork,
+    IDateTimeProvider clock)
+{
+    private const int DefaultDueDays = 30;
+    private readonly HashSet<Guid> _synced = [];
+    public async Task SyncAsync(Guid customerId, CancellationToken cancellationToken)
+    {
+        if (!_synced.Add(customerId))
+        {
+            return;
+        }
+        var documents = (await invoices.ListAsync(
+                i => i.ContactId == customerId
+                    && (i.Status == InvoiceStatuses.Approved || i.Status == InvoiceStatuses.Posted)
+                    && i.InvoiceType != InvoiceTypes.Proforma,
+                cancellationToken).ConfigureAwait(false))
+            .Where(i => !i.IsSelfInvoice)
+            .ToList();
+        var existing = await ledger.ListAsync(e => e.CustomerId == customerId, cancellationToken).ConfigureAwait(false);
+        var numbers = existing.Select(e => e.EntryNumber).ToHashSet(StringComparer.Ordinal);
+        var balance = existing.OrderByDescending(e => e.CreatedAt).ThenByDescending(e => e.Id).FirstOrDefault()?.BalanceAfter ?? 0m;
+        var ids = documents.ConvertAll(d => d.Id);
+        var paid = await payments.ListAsync(p => ids.Contains(p.InvoiceId) && p.Type == InvoicePayment.TypePayment, cancellationToken).ConfigureAwait(false);
+        var now = clock.UtcNow;
+        List<PendingLedgerEntry> missing =
+        [
+            .. documents.Where(d => !numbers.Contains(NumberOf(d))).Select(d => new PendingLedgerEntry(d.Date, d.IsCreditNote ? 1 : 0, d, Payment: null)),
+            .. paid.Where(p => !numbers.Contains(PaymentNumber(p))).Select(p => new PendingLedgerEntry(p.PaidAt, 2, documents.First(d => d.Id == p.InvoiceId), p)),
+        ];
+        foreach (var pending in missing.OrderBy(m => m.Date).ThenBy(m => m.Order))
+        {
+            var entry = pending.Payment is null
+                ? DocumentEntry(pending.Invoice, pending.Date, ref balance, now)
+                : PaymentEntry(pending.Invoice, pending.Payment, ref balance, now);
+            await ledger.AddAsync(entry, cancellationToken).ConfigureAwait(false);
+        }
+        await RefreshClearedAsync(documents, existing, now, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+    private static string NumberOf(Invoice invoice) =>
+        (invoice.IsCreditNote ? "CLE-CN-" : "CLE-INV-") + invoice.Id.ToString("N", CultureInfo.InvariantCulture);
+    private static string PaymentNumber(InvoicePayment payment) => "CLE-PAY-" + payment.Id.ToString("N", CultureInfo.InvariantCulture);
+    private static CustomerLedgerEntry DocumentEntry(Invoice invoice, DateOnly date, ref decimal balance, DateTime now)
+    {
+        var gross = invoice.AmountDue;
+        balance = Math.Round(balance + (invoice.IsCreditNote ? -gross : gross), 2, MidpointRounding.AwayFromZero);
+        var entry = new CustomerLedgerEntry(invoice.ContactId, NumberOf(invoice), date, invoice.IsCreditNote ? CustomerLedgerEntry.TypeCreditNote : CustomerLedgerEntry.TypeInvoice);
+        entry.AssignTenant(invoice.TenantId);
+        entry.Fill(new CustomerLedgerEntryDetails(
+            invoice.Id,
+            invoice.IsCreditNote ? invoice.DueDate ?? date : invoice.DueDate ?? date.AddDays(DefaultDueDays),
+            invoice.InvoiceNumber,
+            invoice.IsCreditNote ? 0m : gross,
+            invoice.IsCreditNote ? gross : 0m,
+            balance,
+            invoice.Currency,
+            invoice.ExchangeRate,
+            (invoice.IsCreditNote ? "Credit note issued: " : "Customer invoice posted: ") + invoice.InvoiceNumber));
+        if (!invoice.IsCreditNote)
+        {
+            entry.Clear(Math.Min(gross, invoice.TotalPaid), now);
+        }
+        else
+        {
+            entry.Clear(gross, now);
+        }
+        return entry;
+    }
+    private static CustomerLedgerEntry PaymentEntry(Invoice invoice, InvoicePayment received, ref decimal balance, DateTime now)
+    {
+        balance = Math.Round(balance - received.Amount, 2, MidpointRounding.AwayFromZero);
+        var entry = new CustomerLedgerEntry(invoice.ContactId, PaymentNumber(received), received.PaidAt, CustomerLedgerEntry.TypePayment);
+        entry.AssignTenant(invoice.TenantId);
+        entry.Fill(new CustomerLedgerEntryDetails(
+            invoice.Id,
+            DueDate: null,
+            received.Reference ?? invoice.InvoiceNumber,
+            Debit: 0m,
+            received.Amount,
+            balance,
+            invoice.Currency,
+            invoice.ExchangeRate,
+            "Customer payment received: " + (received.Reference ?? invoice.InvoiceNumber)));
+        entry.Clear(received.Amount, now);
+        return entry;
+    }
+    private async Task RefreshClearedAsync(List<Invoice> documents, IReadOnlyList<CustomerLedgerEntry> existing, DateTime now, CancellationToken cancellationToken)
+    {
+        foreach (var entry in existing.Where(e => string.Equals(e.EntryType, CustomerLedgerEntry.TypeInvoice, StringComparison.Ordinal) && e.InvoiceId is not null))
+        {
+            var invoice = documents.FirstOrDefault(d => d.Id == entry.InvoiceId);
+            var collected = invoice is null ? entry.ClearedAmount : Math.Min(entry.DebitAmount, invoice.TotalPaid);
+            if (collected == entry.ClearedAmount)
+            {
+                continue;
+            }
+            var tracked = await ledger.GetByIdAsync(entry.Id, cancellationToken).ConfigureAwait(false);
+            tracked?.Clear(collected, now);
+        }
+    }
+}

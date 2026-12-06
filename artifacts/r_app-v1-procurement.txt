@@ -1,0 +1,33 @@
+GET /procurement/purchase-requisitions PurchaseRequisition#index procurement
+POST /procurement/purchase-requisitions PurchaseRequisition#store procurement
+POST /procurement/purchase-requisitions/budget-preview PurchaseRequisition#budgetPreview procurement,read
+POST /procurement/purchase-requisitions/convert PurchaseRequisition#convert procurement
+POST /procurement/purchase-requisitions/one-click-action PurchaseRequisition#oneClickAction 
+GET /procurement/purchase-requisitions/pending-approvals PurchaseRequisition#pendingApprovals workflow
+GET /procurement/purchase-requisitions/{id} PurchaseRequisition#show procurement
+PUT /procurement/purchase-requisitions/{id} PurchaseRequisition#update procurement
+DELETE /procurement/purchase-requisitions/{id} PurchaseRequisition#destroy procurement
+POST /procurement/purchase-requisitions/{id}/approve PurchaseRequisition#approve workflow
+POST /procurement/purchase-requisitions/{id}/reject PurchaseRequisition#reject workflow
+POST /procurement/purchase-requisitions/{id}/submit PurchaseRequisition#submit procurement
+GET /procurement/rfqs Rfq#index procurement
+POST /procurement/rfqs Rfq#store procurement
+POST /procurement/rfqs/from-requisitions Rfq#fromRequisitions procurement
+GET /procurement/rfqs/{rfq} Rfq#show procurement
+PUT /procurement/rfqs/{rfq} Rfq#update procurement
+POST /procurement/rfqs/{rfq}/attachments RfqAttachment#store procurement
+PATCH /procurement/rfqs/{rfq}/attachments/{attachment} RfqAttachment#update procurement
+DELETE /procurement/rfqs/{rfq}/attachments/{attachment} RfqAttachment#destroy procurement
+GET /procurement/rfqs/{rfq}/attachments/{attachment}/download RfqAttachment#download procurement
+POST /procurement/rfqs/{rfq}/award Rfq#award procurement
+POST /procurement/rfqs/{rfq}/cancel Rfq#cancel procurement
+GET /procurement/rfqs/{rfq}/comparison Rfq#comparison procurement
+GET /procurement/rfqs/{rfq}/comparison-matrix Rfq#comparisonMatrix procurement
+POST /procurement/rfqs/{rfq}/extend-deadline Rfq#extendDeadline procurement
+POST /procurement/rfqs/{rfq}/issue Rfq#issue procurement
+POST /procurement/rfqs/{rfq}/publish Rfq#publish procurement
+POST /procurement/rfqs/{rfq}/quotes Rfq#storeQuote procurement
+GET /public/rfq-portal/{token} PublicRfqPortal#show 
+GET /public/rfq-portal/{token}/attachments/{attachment} PublicRfqPortal#downloadAttachment 
+POST /public/rfq-portal/{token}/bid PublicRfqPortal#submitBid 
+POST /public/rfq-portal/{token}/decline PublicRfqPortal#decline 

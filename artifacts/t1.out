@@ -1,0 +1,2 @@
+FatturaFacile.Application\Buying\Rfqs\AwardRfqCommandHandler.cs(149,70): error CS0173: Type of conditional expression cannot be determined because there is no implicit conversion between '(System.Guid, System.Guid, System.Guid)' and '(<null>, <null>, <null>)'
+FatturaFacile.Application\Buying\Rfqs\AwardRfqCommandHandler.cs(149,70): error CS8131: Deconstruct assignment requires an expression with a type on the right-hand-side.

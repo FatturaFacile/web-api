@@ -1,0 +1,306 @@
+=== Http/Controllers/Receivables/CreditLimitController.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Http\Controllers\Receivables;
+final class CreditLimitController extends ReceivablesController
+{
+    public function status(string $customerId, CreditLimitService $limits): JsonResponse
+    {
+        $this->ensureCustomer($customerId);
+        $status = $limits->status($this->tenantId(), $customerId);
+        return response()->json(['data' => array_merge($status, [
+            'limit' => $status['limit'] !== null ? new CustomerCreditLimitResource($status['limit']) : null,
+            'overrides' => CustomerCreditOverrideResource::collection($status['overrides']),
+        ])]);
+    }
+    public function risk(string $customerId, Request $request, CreditRiskService $risk): JsonResponse
+    {
+        $this->ensureCustomer($customerId);
+        return response()->json(['data' => $risk->assess($this->tenantId(), $customerId, $this->today($request))]);
+    }
+    public function check(ReceivablesQueryRequest $request, CreditEnforcementService $enforcement): JsonResponse
+    {
+        $validated = $request->validated();
+        abort_unless(isset($validated['customer_id']), 422, 'customer_id is required');
+        $decision = $enforcement->evaluate($this->tenantId(), (string) $validated['customer_id'], (string) ($validated['scope'] ?? 'order'), (string) ($validated['amount'] ?? '0'));
+        return response()->json(['data' => $decision->toArray()]);
+    }
+    public function index(string $customerId, CreditLimitService $limits): JsonResponse
+    {
+        $this->ensureCustomer($customerId);
+        return response()->json(['data' => CustomerCreditLimitResource::collection($limits->history($this->tenantId(), $customerId))]);
+    }
+    public function store(StoreCustomerCreditLimitRequest $request, CreditLimitService $limits): JsonResponse
+    {
+        $this->authorizeManage();
+        $limit = $limits->create($this->tenantId(), $request->validated() + ['insured_limit' => 0, 'coverage_percentage' => 0, 'overdue_tolerance_amount' => 0], $this->userId($request));
+        return response()->json(['data' => new CustomerCreditLimitResource($limit)], 201);
+    }
+    public function update(string $id, UpdateCustomerCreditLimitRequest $request, CreditLimitService $limits): JsonResponse
+    {
+        $this->authorizeManage();
+        $limit = CustomerCreditLimit::query()->where('tenant_id', $this->tenantId())->findOrFail($id);
+        return response()->json(['data' => new CustomerCreditLimitResource($limits->update($limit, $request->validated(), $this->userId($request)))]);
+    }
+    public function destroy(string $id, Request $request, CreditLimitService $limits): JsonResponse
+    {
+        $this->authorizeManage();
+        $limits->delete(CustomerCreditLimit::query()->where('tenant_id', $this->tenantId())->findOrFail($id), $this->userId($request));
+        return response()->json(null, 204);
+    }
+    public function grantOverride(string $customerId, GrantCreditOverrideRequest $request, CreditLimitService $limits): JsonResponse
+    {
+        $this->authorizeManage();
+        $this->ensureCustomer($customerId);
+        $validated = $request->validated();
+        $override = $limits->grantOverride($this->tenantId(), $customerId, (string) $validated['scope'], (string) $validated['reason'], $validated['expires_at'] ?? null, (string) $this->userId($request));
+        return response()->json(['data' => new CustomerCreditOverrideResource($override)], 201);
+    }
+    public function revokeOverride(string $id, RevokeCreditOverrideRequest $request, CreditLimitService $limits): JsonResponse
+    {
+        $this->authorizeManage();
+        $override = CustomerCreditOverride::query()->where('tenant_id', $this->tenantId())->findOrFail($id);
+        return response()->json(['data' => new CustomerCreditOverrideResource($limits->revokeOverride($override, (string) $this->userId($request), $request->validated('reason')))]);
+    }
+}
+=== Http/Controllers/Receivables/CustomerStatementController.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Http\Controllers\Receivables;
+final class CustomerStatementController extends ReceivablesController
+{
+    public function show(string $customerId, ReceivablesQueryRequest $request, CustomerStatementService $statements): JsonResponse
+    {
+        return response()->json(['data' => $this->build($customerId, $request, $statements)]);
+    }
+    public function pdf(string $customerId, ReceivablesQueryRequest $request, CustomerStatementService $statements, CustomerStatementExporter $exporter): Response
+    {
+        $statement = $this->build($customerId, $request, $statements);
+        return response($exporter->pdf($statement, app()->getLocale()), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="statement-'.$statement['period']['to'].'.pdf"',
+        ]);
+    }
+    public function xlsx(string $customerId, ReceivablesQueryRequest $request, CustomerStatementService $statements, CustomerStatementExporter $exporter): Response
+    {
+        $statement = $this->build($customerId, $request, $statements);
+        return response($exporter->xlsx($statement, app()->getLocale()), 200, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="statement-'.$statement['period']['to'].'.xlsx"',
+        ]);
+    }
+    public function send(string $customerId, SendCustomerStatementRequest $request): JsonResponse
+    {
+        $this->authorizeManage();
+        $this->ensureCustomer($customerId);
+        $validated = $request->validated();
+        $customer = Contact::withoutGlobalScopes()->where('tenant_id', $this->tenantId())->findOrFail($customerId);
+        $recipient = $validated['recipient'] ?? $customer->email;
+        if (empty($recipient)) {
+            throw ValidationException::withMessages(['recipient' => __('receivables.statement.no_recipient')]);
+        }
+        $dispatch = CustomerStatementDispatch::create([
+            'tenant_id' => $this->tenantId(),
+            'customer_id' => $customerId,
+            'period_from' => $validated['from'],
+            'period_to' => $validated['to'],
+            'recipient' => (string) $recipient,
+            'locale' => $validated['locale'] ?? app()->getLocale(),
+            'status' => 'queued',
+            'requested_by' => $this->userId($request),
+        ]);
+        SendCustomerStatementJob::dispatch((string) $dispatch->id, $this->tenantId());
+        return response()->json(['data' => ['id' => (string) $dispatch->id, 'status' => 'queued', 'recipient' => (string) $recipient]], 202);
+    }
+    private function build(string $customerId, ReceivablesQueryRequest $request, CustomerStatementService $statements): array
+    {
+        $this->ensureCustomer($customerId);
+        $today = $this->today($request);
+        $validated = $request->validated();
+        $to = $validated['to'] ?? $today->toDateString();
+        $from = $validated['from'] ?? CarbonImmutable::parse($to)->subMonths(3)->toDateString();
+        return $statements->build($this->tenantId(), $customerId, $from, $to, $today, $validated['currency'] ?? null);
+    }
+}
+=== Http/Controllers/Receivables/ReceivableItemController.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Http\Controllers\Receivables;
+final class ReceivableItemController extends ReceivablesController
+{
+    public function index(ReceivablesQueryRequest $request, ReceivableItemService $items): JsonResponse
+    {
+        $today = $this->today($request);
+        $filters = $request->validated();
+        $items->syncTenant($this->tenantId(), $filters['customer_id'] ?? null);
+        $page = $items->paginate($this->tenantId(), $filters, (int) ($filters['per_page'] ?? 50), AgingBucketPolicy::forTenant($this->tenantId()), $today);
+        return response()->json(ReceivableItemResource::collection($page)->response()->getData(true));
+    }
+    public function show(string $id, Request $request): JsonResponse
+    {
+        $this->today($request);
+        $item = ReceivableItem::query()->with(['allocations' => static fn ($query) => $query->orderBy('value_date')->orderBy('created_at')])->where('tenant_id', $this->tenantId())->findOrFail($id);
+        return response()->json(['data' => new ReceivableItemResource($item)]);
+    }
+    public function ledger(string $customerId, ReceivablesQueryRequest $request, ReceivableItemService $items): JsonResponse
+    {
+        $this->ensureCustomer($customerId);
+        $items->syncTenant($this->tenantId(), $customerId);
+        return response()->json(['data' => $items->ledger($this->tenantId(), $customerId, $request->validated())]);
+    }
+    public function unreconciledPayments(string $customerId, ReceivableReconciliationService $reconciliation): JsonResponse
+    {
+        $this->ensureCustomer($customerId);
+        return response()->json(['data' => $reconciliation->unreconciledPayments($this->tenantId(), $customerId)]);
+    }
+    public function allocate(AllocateReceivablesRequest $request, ReceivableReconciliationService $reconciliation): JsonResponse
+    {
+        $this->authorizeManage();
+        $this->today($request);
+        $key = $request->header('Idempotency-Key');
+        $cacheKey = $key !== null ? 'receivables:allocate:'.$this->tenantId().':'.hash('sha256', (string) $key) : null;
+        if ($cacheKey !== null && Cache::has($cacheKey)) {
+            return response()->json(Cache::get($cacheKey), 201);
+        }
+        $created = $reconciliation->allocateMany($request->validated('allocations'), $this->userId($request));
+        $items = ReceivableItem::query()->whereKey(collect($created)->pluck('receivable_item_id')->unique()->all())->get();
+        $payload = [
+            'data' => [
+                'allocations' => ReceivableAllocationResource::collection(collect($created)),
+                'items' => ReceivableItemResource::collection($items),
+            ],
+        ];
+        $payload = json_decode(response()->json($payload)->getContent(), true);
+        if ($cacheKey !== null) {
+            Cache::put($cacheKey, $payload, now()->addDay());
+        }
+        return response()->json($payload, 201);
+    }
+    public function reverse(string $id, Request $request, ReceivableReconciliationService $reconciliation): JsonResponse
+    {
+        $this->authorizeManage();
+        $allocation = $reconciliation->reverse($id, $this->userId($request));
+        return response()->json(['data' => new ReceivableAllocationResource($allocation)]);
+    }
+    public function dispute(string $id, DisputeReceivableRequest $request, ReceivableReconciliationService $reconciliation): JsonResponse
+    {
+        $this->authorizeManage();
+        $this->today($request);
+        ReceivableItem::query()->where('tenant_id', $this->tenantId())->findOrFail($id);
+        $item = $reconciliation->setDisputed($id, (bool) $request->validated('disputed'), $request->validated('reason'));
+        return response()->json(['data' => new ReceivableItemResource($item)]);
+    }
+}
+=== Http/Controllers/Receivables/ReceivablesAnalyticsController.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Http\Controllers\Receivables;
+final class ReceivablesAnalyticsController extends ReceivablesController
+{
+    public function dashboard(ReceivablesQueryRequest $request, ReceivablesDashboardService $dashboard): JsonResponse
+    {
+        return response()->json(['data' => $dashboard->summary($this->tenantId(), $this->today($request), $request->validated('currency'))]);
+    }
+    public function aging(ReceivablesQueryRequest $request, ReceivableAgingService $aging): JsonResponse
+    {
+        $validated = $request->validated();
+        return response()->json(['data' => $aging->aging($this->tenantId(), $this->today($request), $validated['customer_id'] ?? null, $validated['currency'] ?? null)]);
+    }
+    public function dso(ReceivablesQueryRequest $request, DsoService $dso): JsonResponse
+    {
+        $validated = $request->validated();
+        return response()->json(['data' => $dso->calculate($this->tenantId(), $this->today($request), $validated['customer_id'] ?? null, (int) ($validated['period_days'] ?? DsoService::DefaultPeriodDays), $validated['currency'] ?? null)]);
+    }
+    public function provision(ReceivablesQueryRequest $request, BadDebtProvisionService $provision): JsonResponse
+    {
+        $validated = $request->validated();
+        return response()->json(['data' => $provision->calculate($this->tenantId(), $this->today($request), $validated['customer_id'] ?? null, $validated['currency'] ?? null)]);
+    }
+    public function saveRates(SaveProvisionRatesRequest $request, BadDebtProvisionService $provision): JsonResponse
+    {
+        $this->authorizeManage();
+        return response()->json(['data' => $provision->saveRates($this->tenantId(), (array) ($request->validated('rates') ?? []))]);
+    }
+    public function postProvision(PostProvisionRequest $request, BadDebtProvisionPostingService $posting): JsonResponse
+    {
+        $this->authorizeManage();
+        $validated = $request->validated();
+        $asOf = isset($validated['as_of']) ? CarbonImmutable::parse((string) $validated['as_of']) : $this->today($request);
+        $result = $posting->post($this->tenantId(), $asOf, $validated['currency'] ?? null, $this->userId($request));
+        return response()->json(['data' => [
+            'posted' => $result['posted'],
+            'total_provision' => $result['total_provision'],
+            'previous_provision' => $result['previous_provision'],
+            'adjustment_amount' => $result['adjustment_amount'],
+            'posting' => $result['posting'] === null ? null : $result['posting']->toArray(),
+        ]], $result['posted'] ? 201 : 200);
+    }
+    public function provisionPostings(BadDebtProvisionPostingService $posting): JsonResponse
+    {
+        return response()->json(['data' => array_map(static fn ($row): array => $row->toArray(), $posting->history($this->tenantId()))]);
+    }
+}
+=== Http/Controllers/Receivables/ReceivablesController.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Http\Controllers\Receivables;
+abstract class ReceivablesController extends Controller
+{
+    public function __construct(protected readonly TenantContext $tenantContext, protected readonly TenantClock $clock) {}
+    protected function tenantId(): string
+    {
+        return (string) $this->tenantContext->getTenantId();
+    }
+    protected function today(Request $request): CarbonImmutable
+    {
+        $today = $this->clock->today(Tenant::query()->find($this->tenantId()));
+        $request->attributes->set('receivables_today', $today);
+        return $today;
+    }
+    protected function userId(Request $request): ?string
+    {
+        return $request->user()?->id !== null ? (string) $request->user()->id : null;
+    }
+    protected function ensureCustomer(string $customerId): void
+    {
+        abort_unless(Contact::withoutGlobalScopes()->where('id', $customerId)->where('tenant_id', $this->tenantId())->exists(), 404);
+    }
+    protected function authorizeManage(): void
+    {
+        $this->authorize('manageCredit', CustomerCreditProfile::class);
+    }
+}
+=== Policies/CustomerCreditProfilePolicy.php
+<?php
+declare(strict_types=1);
+namespace Modules\Invoicing\Policies;
+final class CustomerCreditProfilePolicy
+{
+    public const array CreditManagerRoles = ['owner', 'admin', 'accountant', 'sales_manager'];
+    public function __construct(private readonly TenantContext $tenantContext) {}
+    public function manageCredit(User $user): bool
+    {
+        $tenantId = $this->tenantContext->getTenantId();
+        return $tenantId !== null && in_array($user->getRoleInTenant($tenantId), self::CreditManagerRoles, true);
+    }
+    public function viewAny(?User $user): bool
+    {
+        return true;
+    }
+    public function view(?User $user, CustomerCreditProfile $profile): bool
+    {
+        return true;
+    }
+    public function create(?User $user): bool
+    {
+        return true;
+    }
+    public function update(?User $user, CustomerCreditProfile $profile): bool
+    {
+        return true;
+    }
+    public function delete(?User $user, CustomerCreditProfile $profile): bool
+    {
+        return true;
+    }
+}

@@ -1,0 +1,13 @@
+// <copyright file="RequestPasswordResetCommand.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Messaging;
+
+namespace FatturaFacile.Application.Iam.Passwords;
+
+/// <summary>
+/// Requests a password reset link. The answer never reveals whether the address belongs to an account.
+/// </summary>
+/// <param name="Email">The e-mail address of the account.</param>
+public sealed record RequestPasswordResetCommand(string Email) : ICommand<bool>, ITransactionalRequest;

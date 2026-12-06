@@ -1,0 +1,71 @@
+// <copyright file="TenantContextHeaders.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+namespace FatturaFacile.Api.Tenancy;
+
+/// <summary>
+/// Request headers and query parameters of the tenant context.
+/// </summary>
+public static class TenantContextHeaders
+{
+    /// <summary>
+    /// The header naming the active tenant.
+    /// </summary>
+    public const string TenantId = "X-Tenant-Id";
+
+    /// <summary>
+    /// The header declaring the authenticated user.
+    /// </summary>
+    public const string UserId = "X-User-Id";
+
+    /// <summary>
+    /// The header naming the active company.
+    /// </summary>
+    public const string CompanyId = "X-Company-Id";
+
+    /// <summary>
+    /// The header naming the active branch.
+    /// </summary>
+    public const string BranchId = "X-Branch-Id";
+
+    /// <summary>
+    /// The query parameter naming the active tenant.
+    /// </summary>
+    public const string TenantIdQuery = "tenant_id";
+
+    /// <summary>
+    /// The query parameter declaring the authenticated user.
+    /// </summary>
+    public const string UserIdQuery = "user_id";
+
+    /// <summary>
+    /// The query parameter naming the active company.
+    /// </summary>
+    public const string CompanyIdQuery = "company_id";
+
+    /// <summary>
+    /// The query parameter naming the active branch.
+    /// </summary>
+    public const string BranchIdQuery = "branch_id";
+
+    /// <summary>
+    /// Reads a context value: the header first, then the query parameter.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <param name="header">The header name.</param>
+    /// <param name="query">The query parameter name.</param>
+    /// <returns>The value, or <see langword="null"/> when absent.</returns>
+    public static string? Read(HttpRequest request, string header, string query)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        string? fromHeader = request.Headers[header];
+        if (!string.IsNullOrWhiteSpace(fromHeader))
+        {
+            return fromHeader;
+        }
+
+        string? fromQuery = request.Query[query];
+        return string.IsNullOrWhiteSpace(fromQuery) ? null : fromQuery;
+    }
+}

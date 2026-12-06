@@ -1,0 +1,75 @@
+// <copyright file="PostInvoiceCommandHandler.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Sales.Documents;
+using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
+using MediatR;
+
+namespace FatturaFacile.Application.Sales.Invoices;
+
+/// <summary>
+/// Handles <see cref="PostInvoiceCommand"/>: the emission freezes the exchange rate, consumes the declaration of intent and fixes
+/// the payment schedule (see <see cref="InvoiceEmission"/>); the ledger posting belongs to slice B3 and is not part of it.
+/// </summary>
+/// <param name="invoices">The invoice repository.</param>
+/// <param name="emission">The service that issues a document.</param>
+/// <param name="events">The document timeline.</param>
+/// <param name="assembler">The DTO assembler.</param>
+/// <param name="unitOfWork">The unit of work.</param>
+public sealed class PostInvoiceCommandHandler(
+    IRepository<Invoice> invoices,
+    InvoiceEmission emission,
+    IDocumentEventRecorder events,
+    InvoiceAssembler assembler,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<PostInvoiceCommand, InvoiceDto>
+{
+    /// <summary>
+    /// The code of the business rule violation raised when the invoice is a proforma.
+    /// </summary>
+    public const string ProformaNotPostableCode = "invoice_proforma_not_postable";
+
+    /// <summary>
+    /// The code of the business rule violation raised when the invoice cannot move to posted from its status.
+    /// </summary>
+    public const string CannotBePostedCode = "invoice_cannot_be_posted";
+
+    /// <inheritdoc />
+    public Task<InvoiceDto> Handle(PostInvoiceCommand request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return HandleCoreAsync(request.Id, cancellationToken);
+    }
+
+    private async Task<InvoiceDto> HandleCoreAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var invoice = await invoices.GetByIdAsync(id, cancellationToken).ConfigureAwait(false)
+            ?? throw EntityNotFoundException.For(nameof(Invoice), id);
+        if (string.Equals(invoice.Status, InvoiceStatuses.Posted, StringComparison.Ordinal))
+        {
+            return await assembler.AssembleAsync(invoice, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (invoice.IsProforma)
+        {
+            throw new BusinessRuleViolationException(ProformaNotPostableCode, "A proforma cannot be posted: convert it into an invoice.");
+        }
+
+        if (!InvoiceStatuses.Machine.Allows(invoice.Status, InvoiceStatuses.Posted))
+        {
+            throw new BusinessRuleViolationException(
+                CannotBePostedCode,
+                $"Invoice in status [{invoice.Status}] cannot be posted.",
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = invoice.Status });
+        }
+
+        await emission.EmitAsync(invoice, cancellationToken).ConfigureAwait(false);
+        invoices.Update(invoice);
+        await events.RecordAsync(DocumentTypes.Invoice, invoice.Id, "posted", payload: null, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return await assembler.AssembleAsync(invoice, cancellationToken).ConfigureAwait(false);
+    }
+}

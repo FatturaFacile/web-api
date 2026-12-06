@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>FatturaFacile.Domain</RootNamespace>
+    <AssemblyName>FatturaFacile.Domain</AssemblyName>
+    <IsPackable>true</IsPackable>
+    <PackageId>FatturaFacile.Domain</PackageId>
+    <Title>FatturaFacile.Domain</Title>
+    <Product>FatturaFacile</Product>
+    <Description>Dependency-free domain layer of FatturaFacile: enterprise base entities (UUIDv7), tenancy/company/soft-delete/audit contracts, value objects, core enums, repository and unit-of-work abstractions and domain exceptions. Shared by the Web API and the WPF desktop client.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="FatturaFacile.UnitTests" />
+  </ItemGroup>
+
+</Project>

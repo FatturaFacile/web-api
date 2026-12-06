@@ -1,0 +1,1616 @@
+=== Application/Procurement/Rfq/Handlers/AwardRfqHandler.php
+<?php
+namespace App\Application\Procurement\Rfq\Handlers;
+final readonly class AwardRfqHandler
+{
+    public function __construct(
+        private PurchaseOrderAwardCreatorInterface $poCreator,
+        private RequisitionSourcingAdapterInterface $requisitions,
+        private ProcurementAuditLedgerService $auditLedger,
+        private RfqSupplierRecipientResolver $recipientResolver,
+    ) {}
+    public function handle(AwardRfqCommand $command): AwardRfqResult
+    {
+        $awardEmails = [];
+        $regretEmails = [];
+        $result = DB::transaction(function () use ($command, &$awardEmails, &$regretEmails): AwardRfqResult {
+            $rfq = RequestForQuotation::query()
+                ->with(['lines', 'invitations.supplier', 'bids.lines'])
+                ->whereKey($command->rfqId)
+                ->lockForUpdate()
+                ->firstOrFail();
+            if (! $rfq->statusEnum()->canBeAwarded()) {
+                throw new ProcurementRuleViolation(__('rfq.errors.status_not_awardable', ['status' => $rfq->status]), 'status');
+            }
+            if ($rfq->isSealedNow()) {
+                throw new ProcurementRuleViolation(__('rfq.errors.sealed_until_deadline'), 'sealed_bidding');
+            }
+            $evaluatableBids = $rfq->bids->filter(
+                static fn (SupplierBid $bid): bool => $bid->statusEnum()->isEvaluatable()
+            );
+            $rfqLinesById = $rfq->lines->keyBy('id');
+            $bidsById = $evaluatableBids->keyBy('id');
+            $bidsBySupplierId = $evaluatableBids->keyBy('supplier_id');
+            $winningItems = [];
+            $today = CarbonImmutable::now('UTC')->toDateString();
+            if ($command->awardMode === AwardMode::Full) {
+                $winningBid = match (true) {
+                    $command->bidId !== null => $bidsById->get($command->bidId),
+                    $command->supplierId !== null => $bidsBySupplierId->get($command->supplierId),
+                    default => null,
+                };
+                if (! $winningBid instanceof SupplierBid) {
+                    throw new ProcurementRuleViolation(__('rfq.errors.bid_not_submitted'), 'bid_id');
+                }
+                $this->assertBidNotExpired($winningBid, $today);
+                foreach ($winningBid->lines as $bidLine) {
+                    if ($bidLine->is_no_bid) {
+                        continue;
+                    }
+                    $rfqLine = $rfqLinesById->get((string) $bidLine->rfq_line_id);
+                    if ($rfqLine !== null) {
+                        $winningItems[] = [
+                            'rfq_line' => $rfqLine,
+                            'bid' => $winningBid,
+                            'bid_line' => $bidLine,
+                        ];
+                    }
+                }
+                if ($winningItems === []) {
+                    throw new ProcurementRuleViolation(__('rfq.errors.bid_without_quoted_lines'), 'bid_id');
+                }
+            } else {
+                if ($command->lineAwards === []) {
+                    throw new ProcurementRuleViolation(__('rfq.errors.split_requires_allocation'), 'line_awards');
+                }
+                $bidLinesById = [];
+                foreach ($evaluatableBids as $bid) {
+                    foreach ($bid->lines as $bidLine) {
+                        $bidLinesById[(string) $bidLine->id] = ['bid' => $bid, 'bid_line' => $bidLine];
+                    }
+                }
+                $seenRfqLines = [];
+                foreach ($command->lineAwards as $index => $allocation) {
+                    $rfqLineId = $allocation['rfq_line_id'];
+                    $bidLineId = $allocation['supplier_bid_line_id'];
+                    if (isset($seenRfqLines[$rfqLineId])) {
+                        throw new ProcurementRuleViolation(__('rfq.errors.duplicate_split_line', ['line' => $rfqLineId]), "line_awards.{$index}.rfq_line_id");
+                    }
+                    $seenRfqLines[$rfqLineId] = true;
+                    $rfqLine = $rfqLinesById->get($rfqLineId);
+                    if ($rfqLine === null) {
+                        throw new ProcurementRuleViolation(__('rfq.errors.line_not_in_rfq', ['line' => $rfqLineId]), "line_awards.{$index}.rfq_line_id");
+                    }
+                    $resolved = $bidLinesById[$bidLineId] ?? null;
+                    if ($resolved === null) {
+                        throw new ProcurementRuleViolation(__('rfq.errors.bid_line_not_submitted', ['line' => $bidLineId]), "line_awards.{$index}.supplier_bid_line_id");
+                    }
+                    $bid = $resolved['bid'];
+                    $bidLine = $resolved['bid_line'];
+                    if ((string) $bidLine->rfq_line_id !== $rfqLineId) {
+                        throw new ProcurementRuleViolation(__('rfq.errors.bid_line_mismatch'), "line_awards.{$index}.supplier_bid_line_id");
+                    }
+                    if ($bidLine->is_no_bid) {
+                        throw new ProcurementRuleViolation(__('rfq.errors.no_bid_line_award'), "line_awards.{$index}.supplier_bid_line_id");
+                    }
+                    $this->assertBidNotExpired($bid, $today);
+                    $winningItems[] = [
+                        'rfq_line' => $rfqLine,
+                        'bid' => $bid,
+                        'bid_line' => $bidLine,
+                    ];
+                }
+            }
+            $winningBidLineIds = array_map(static fn (array $item): string => (string) $item['bid_line']->id, $winningItems);
+            $allBidIds = $evaluatableBids->pluck('id')->map(static fn (mixed $id): string => (string) $id)->all();
+            if ($allBidIds !== []) {
+                SupplierBidLine::query()->whereIn('supplier_quote_id', $allBidIds)->update(['is_awarded' => false]);
+            }
+            SupplierBidLine::query()->whereIn('id', $winningBidLineIds)->update(['is_awarded' => true]);
+            $groupedBySupplier = [];
+            foreach ($winningItems as $item) {
+                $supplierId = (string) $item['bid']->supplier_id;
+                $groupedBySupplier[$supplierId][] = $item;
+            }
+            $purchaseOrders = [];
+            $poNumbersBySupplier = [];
+            $winningBidIds = [];
+            $winningLineCountsBySupplier = [];
+            foreach ($groupedBySupplier as $supplierId => $supplierItems) {
+                $order = $this->poCreator->execute(
+                    rfq: $rfq,
+                    supplierId: $supplierId,
+                    awardedItems: $supplierItems,
+                    actorUserId: $command->actorUserId,
+                    expectedDeliveryDate: $command->expectedDeliveryDate,
+                    notes: $command->notes,
+                );
+                $purchaseOrders[] = $order;
+                $poNumbersBySupplier[$supplierId][] = (string) ($order->po_number ?? $order->order_number);
+                $winningLineCountsBySupplier[$supplierId] = count($supplierItems);
+                foreach ($supplierItems as $item) {
+                    $winningBidIds[(string) $item['bid']->id] = true;
+                    $item['rfq_line']->update([
+                        'awarded_supplier_id' => $supplierId,
+                        'awarded_bid_line_id' => $item['bid_line']->id,
+                        'generated_purchase_order_id' => $order->id,
+                    ]);
+                }
+            }
+            $winningBidIdList = array_keys($winningBidIds);
+            SupplierBid::query()->whereIn('id', $winningBidIdList)->update(['status' => BidStatus::Awarded->value]);
+            SupplierBid::query()
+                ->where('rfq_id', $rfq->id)
+                ->whereIn('status', [BidStatus::Submitted->value, BidStatus::Revised->value, BidStatus::Received->value])
+                ->whereNotIn('id', $winningBidIdList)
+                ->update(['status' => BidStatus::Rejected->value]);
+            $this->requisitions->markRfqLinesOrdered($rfq);
+            $now = CarbonImmutable::now('UTC');
+            $singleWinnerSupplierId = count($groupedBySupplier) === 1 ? (string) array_key_first($groupedBySupplier) : null;
+            $singleWinningBidId = count($winningBidIdList) === 1 ? $winningBidIdList[0] : null;
+            $singlePoId = count($purchaseOrders) === 1 ? (string) $purchaseOrders[0]->id : null;
+            $rfq->update([
+                'status' => RfqStatus::Awarded->value,
+                'award_mode' => $command->awardMode->value,
+                'awarded_at' => $now,
+                'awarded_by_user_id' => $command->actorUserId,
+                'awarded_supplier_id' => $singleWinnerSupplierId,
+                'awarded_quote_id' => $singleWinningBidId,
+                'purchase_order_id' => $singlePoId,
+            ]);
+            $tenant = Tenant::query()->find($rfq->tenant_id);
+            $totalRfqLines = $rfq->lines->count();
+            foreach ($rfq->invitations as $invitation) {
+                $supplierId = (string) $invitation->supplier_id;
+                $isWinner = isset($groupedBySupplier[$supplierId]);
+                if ($isWinner) {
+                    $isPartial = $command->awardMode === AwardMode::Split
+                        && (($winningLineCountsBySupplier[$supplierId] ?? 0) < $totalRfqLines || count($groupedBySupplier) > 1);
+                    $invitation->update([
+                        'status' => $isPartial ? InvitationStatus::AwardedPartial->value : InvitationStatus::AwardedFull->value,
+                        'notified_outcome_at' => $now,
+                    ]);
+                    if ($invitation->supplier !== null) {
+                        $recipient = $this->recipientResolver->resolve($invitation->supplier, $tenant);
+                        if ($recipient['email'] !== null) {
+                            $awardEmails[] = [
+                                'email' => $recipient['email'],
+                                'locale' => $recipient['locale'],
+                                'supplier_name' => $recipient['supplier_name'],
+                                'is_partial' => $isPartial,
+                                'po_numbers' => $poNumbersBySupplier[$supplierId] ?? [],
+                            ];
+                        }
+                    }
+                } else {
+                    $wasDeclined = $invitation->statusEnum() === InvitationStatus::Declined;
+                    if (! $wasDeclined) {
+                        $invitation->update([
+                            'status' => InvitationStatus::NotAwarded->value,
+                            'notified_outcome_at' => $now,
+                        ]);
+                        if ($invitation->supplier !== null) {
+                            $recipient = $this->recipientResolver->resolve($invitation->supplier, $tenant);
+                            if ($recipient['email'] !== null) {
+                                $regretEmails[] = [
+                                    'email' => $recipient['email'],
+                                    'locale' => $recipient['locale'],
+                                    'supplier_name' => $recipient['supplier_name'],
+                                ];
+                            }
+                        }
+                    }
+                }
+            }
+            $this->auditLedger->record(
+                action: 'RFQ_AWARDED',
+                model: $rfq,
+                payloadBefore: ['status' => RfqStatus::BiddingOpen->value],
+                payloadAfter: [
+                    'award_mode' => $command->awardMode->value,
+                    'winning_suppliers' => array_keys($groupedBySupplier),
+                    'purchase_order_ids' => array_map(static fn (PurchaseOrder $po): string => (string) $po->id, $purchaseOrders),
+                ]
+            );
+            return new AwardRfqResult(
+                rfq: $rfq->fresh(['lines', 'attachments', 'invitations.supplier', 'bids.lines', 'bids.supplier', 'buyer', 'awardedBy']) ?? $rfq,
+                purchaseOrders: $purchaseOrders,
+            );
+        });
+        $tenant = Tenant::query()->find($result->rfq->tenant_id);
+        $buyerCompanyName = (string) ($tenant?->legal_name ?: $tenant?->name ?: config('app.name', 'FatturaFacile'));
+        $rfq = $result->rfq;
+        DB::afterCommit(static function () use ($awardEmails, $regretEmails, $rfq, $buyerCompanyName): void {
+            foreach ($awardEmails as $email) {
+                Mail::to($email['email'])
+                    ->locale($email['locale'])
+                    ->queue(new RfqAwardNotificationMail(
+                        rfqId: (string) $rfq->id,
+                        rfqNumber: (string) $rfq->rfq_number,
+                        rfqTitle: (string) $rfq->title,
+                        buyerCompanyName: $buyerCompanyName,
+                        supplierName: $email['supplier_name'],
+                        isPartialAward: $email['is_partial'],
+                        awardedPoNumbers: $email['po_numbers'],
+                        mailLocale: $email['locale'],
+                    ));
+            }
+            foreach ($regretEmails as $email) {
+                Mail::to($email['email'])
+                    ->locale($email['locale'])
+                    ->queue(new RfqRegretNotificationMail(
+                        rfqId: (string) $rfq->id,
+                        rfqNumber: (string) $rfq->rfq_number,
+                        rfqTitle: (string) $rfq->title,
+                        buyerCompanyName: $buyerCompanyName,
+                        supplierName: $email['supplier_name'],
+                        mailLocale: $email['locale'],
+                    ));
+            }
+        });
+        return $result;
+    }
+    private function assertBidNotExpired(SupplierBid $bid, string $today): void
+    {
+        if ($bid->valid_until !== null && $bid->valid_until->toDateString() < $today) {
+            throw new ProcurementRuleViolation(__('rfq.errors.bid_expired'), 'bid_id');
+        }
+    }
+}
+=== Application/Procurement/Rfq/Handlers/CancelRfqHandler.php
+<?php
+namespace App\Application\Procurement\Rfq\Handlers;
+final readonly class CancelRfqHandler
+{
+    public function __construct(
+        private RequisitionSourcingAdapterInterface $requisitions,
+        private ProcurementAuditLedgerService $auditLedger,
+        private RfqSupplierRecipientResolver $recipientResolver,
+    ) {}
+    public function handle(CancelRfqCommand $command): RequestForQuotation
+    {
+        $notifications = [];
+        $wasPublished = false;
+        $rfq = DB::transaction(function () use ($command, &$notifications, &$wasPublished): RequestForQuotation {
+            $locked = RequestForQuotation::query()
+                ->with(['lines', 'invitations.supplier'])
+                ->whereKey($command->rfqId)
+                ->lockForUpdate()
+                ->firstOrFail();
+            if (! $locked->statusEnum()->canBeCancelled()) {
+                throw new ProcurementRuleViolation(__('rfq.errors.status_not_cancellable', ['status' => $locked->status]), 'status');
+            }
+            $previousStatus = $locked->statusEnum();
+            $wasPublished = $previousStatus !== RfqStatus::Draft;
+            $releaseQuantities = [];
+            foreach ($locked->lines as $line) {
+                if ($line->purchase_requisition_line_id !== null) {
+                    $prLineId = (string) $line->purchase_requisition_line_id;
+                    $releaseQuantities[$prLineId] = Decimal::add($releaseQuantities[$prLineId] ?? '0.0000', (string) $line->quantity, 4);
+                }
+            }
+            if ($releaseQuantities !== []) {
+                $this->requisitions->releaseLinesFromRfq((string) $locked->tenant_id, $releaseQuantities, (string) $locked->id);
+            } elseif ($locked->purchase_requisition_id !== null) {
+                PurchaseRequisition::query()
+                    ->whereKey($locked->purchase_requisition_id)
+                    ->where('status', PurchaseRequisitionStatus::Sourcing->value)
+                    ->update(['status' => PurchaseRequisitionStatus::Approved->value]);
+            }
+            $now = CarbonImmutable::now('UTC');
+            $locked->update([
+                'status' => RfqStatus::Cancelled->value,
+            ]);
+            RfqSupplierInvitation::query()
+                ->where('rfq_id', $locked->id)
+                ->update(['token_expires_at' => $now]);
+            if ($wasPublished) {
+                $tenant = Tenant::query()->find($locked->tenant_id);
+                foreach ($locked->invitations as $invitation) {
+                    if ($invitation->statusEnum() === InvitationStatus::Declined || $invitation->supplier === null) {
+                        continue;
+                    }
+                    $recipient = $this->recipientResolver->resolve($invitation->supplier, $tenant);
+                    if ($recipient['email'] !== null) {
+                        $notifications[] = [
+                            'email' => $recipient['email'],
+                            'locale' => $recipient['locale'],
+                            'supplier_name' => $recipient['supplier_name'],
+                        ];
+                    }
+                }
+            }
+            $this->auditLedger->record(
+                action: 'RFQ_CANCELLED',
+                model: $locked,
+                payloadBefore: ['status' => $previousStatus->value],
+                payloadAfter: ['status' => RfqStatus::Cancelled->value, 'reason' => $command->reason]
+            );
+            return $locked->fresh(['lines', 'attachments', 'invitations.supplier', 'buyer']) ?? $locked;
+        });
+        if ($wasPublished && $notifications !== []) {
+            $tenant = Tenant::query()->find($rfq->tenant_id);
+            $buyerCompanyName = (string) ($tenant?->legal_name ?: $tenant?->name ?: config('app.name', 'FatturaFacile'));
+            $reason = $command->reason;
+            DB::afterCommit(static function () use ($notifications, $rfq, $buyerCompanyName, $reason): void {
+                foreach ($notifications as $notify) {
+                    Mail::to($notify['email'])
+                        ->locale($notify['locale'])
+                        ->queue(new RfqCancelledMail(
+                            rfqId: (string) $rfq->id,
+                            rfqNumber: (string) $rfq->rfq_number,
+                            rfqTitle: (string) $rfq->title,
+                            buyerCompanyName: $buyerCompanyName,
+                            supplierName: $notify['supplier_name'],
+                            reason: $reason,
+                            mailLocale: $notify['locale'],
+                        ));
+                }
+            });
+        }
+        return $rfq;
+    }
+}
+=== Application/Procurement/Rfq/Handlers/CreateRfqFromRequisitionsHandler.php
+<?php
+namespace App\Application\Procurement\Rfq\Handlers;
+final readonly class CreateRfqFromRequisitionsHandler
+{
+    public function __construct(
+        private RequisitionSourcingAdapterInterface $requisitions,
+        private CreateRfqHandler $createHandler,
+        private MatchingLineConsolidator $consolidator,
+    ) {}
+    public function handle(CreateRfqFromRequisitionsCommand $command): RequestForQuotation
+    {
+        return DB::transaction(function () use ($command): RequestForQuotation {
+            $prLines = $this->requisitions->getQuotableLines(
+                $command->tenantId,
+                $command->purchaseRequisitionIds,
+                $command->lineIds
+            );
+            if ($prLines === []) {
+                throw new ProcurementRuleViolation(__('rfq.errors.no_open_requisition_lines'), 'purchase_requisition_ids');
+            }
+            $currency = $command->currencyCode !== null && trim($command->currencyCode) !== ''
+                ? strtoupper(trim($command->currencyCode))
+                : $prLines[0]['currency'];
+            $singlePrId = count(array_unique($command->purchaseRequisitionIds)) === 1
+                ? $command->purchaseRequisitionIds[0]
+                : null;
+            $rfqLines = [];
+            $extraConsolidatedLocks = [];
+            if ($command->consolidateMatchingItems) {
+                $groups = $this->consolidator->group(array_map(static fn (array $prLine): array => [
+                    'sku' => $prLine['internal_sku'],
+                    'description' => $prLine['description'],
+                    'uom' => $prLine['uom'],
+                    'quantity' => $prLine['remaining_quantity'],
+                    'date' => $prLine['required_by_date'],
+                    'reference' => "PR {$prLine['requisition_number']}",
+                ], $prLines));
+                foreach ($groups as $group) {
+                    $primary = $prLines[$group['members'][0]];
+                    $isConsolidated = count($group['members']) > 1;
+                    $references = array_values(array_unique($group['references']));
+                    if ($isConsolidated) {
+                        foreach ($group['members'] as $memberIndex) {
+                            $extraConsolidatedLocks[$prLines[$memberIndex]['id']] = $prLines[$memberIndex]['remaining_quantity'];
+                        }
+                    }
+                    $rfqLines[] = [
+                        'source_requisition_line_id' => $isConsolidated ? null : $primary['id'],
+                        'internal_sku' => $primary['internal_sku'],
+                        'custom_item_code' => $primary['internal_sku'],
+                        'description' => $primary['description'],
+                        'technical_specifications' => $isConsolidated ? 'Consolidated from: '.implode(', ', $references) : null,
+                        'quantity' => $group['quantity'],
+                        'uom' => $primary['uom'],
+                        'target_unit_price' => Decimal::cmp($primary['estimated_unit_price'], '0', 4) > 0 ? $primary['estimated_unit_price'] : null,
+                        'requested_delivery_date' => $group['earliest_date'],
+                    ];
+                }
+            } else {
+                foreach ($prLines as $prLine) {
+                    $rfqLines[] = [
+                        'source_requisition_line_id' => $prLine['id'],
+                        'internal_sku' => $prLine['internal_sku'],
+                        'custom_item_code' => $prLine['internal_sku'],
+                        'description' => $prLine['description'],
+                        'technical_specifications' => "Source PR: {$prLine['requisition_number']}",
+                        'quantity' => $prLine['remaining_quantity'],
+                        'uom' => $prLine['uom'],
+                        'target_unit_price' => Decimal::cmp($prLine['estimated_unit_price'], '0', 4) > 0 ? $prLine['estimated_unit_price'] : null,
+                        'requested_delivery_date' => $prLine['required_by_date'],
+                    ];
+                }
+            }
+            $rfq = $this->createHandler->handle(new CreateRfqCommand(
+                tenantId: $command->tenantId,
+                actorUserId: $command->actorUserId,
+                title: $command->title,
+                description: $command->description,
+                currencyCode: $currency,
+                incoterms: $command->incoterms,
+                submissionDeadline: $command->submissionDeadline,
+                expectedDeliveryDate: $command->expectedDeliveryDate,
+                evaluationWeights: $command->evaluationWeights,
+                sealedBidding: $command->sealedBidding,
+                purchaseRequisitionId: $singlePrId,
+                costCenterId: $prLines[0]['cost_center_id'],
+                notes: $command->notes,
+                supplierIds: $command->supplierIds,
+                lines: $rfqLines,
+            ));
+            if ($extraConsolidatedLocks !== []) {
+                $this->requisitions->lockLinesForRfq($command->tenantId, $extraConsolidatedLocks);
+            }
+            return $rfq;
+        });
+    }
+}
+=== Application/Procurement/Rfq/Handlers/CreateRfqHandler.php
+<?php
+namespace App\Application\Procurement\Rfq\Handlers;
+final readonly class CreateRfqHandler
+{
+    public function __construct(
+        private ProcurementNumberingService $numbering,
+        private ProcurementService $procurement,
+        private ProcurementAuditLedgerService $auditLedger,
+        private RequisitionSourcingAdapterInterface $requisitions,
+    ) {}
+    public function handle(CreateRfqCommand $command): RequestForQuotation
+    {
+        return DB::transaction(function () use ($command): RequestForQuotation {
+            $weights = EvaluationWeights::fromArray($command->evaluationWeights);
+            $deadline = $this->parseDeadline($command->submissionDeadline);
+            $lines = $command->lines;
+            $currency = strtoupper(trim($command->currencyCode));
+            $costCenterId = $command->costCenterId;
+            if ($lines === [] && $command->purchaseRequisitionId !== null) {
+                $quotableLines = $this->requisitions->getQuotableLines($command->tenantId, [$command->purchaseRequisitionId]);
+                foreach ($quotableLines as $prLine) {
+                    $lines[] = [
+                        'source_requisition_line_id' => $prLine['id'],
+                        'internal_sku' => $prLine['internal_sku'],
+                        'description' => $prLine['description'],
+                        'quantity' => $prLine['remaining_quantity'],
+                        'uom' => $prLine['uom'],
+                        'target_unit_price' => Decimal::cmp($prLine['estimated_unit_price'], '0', 4) > 0 ? $prLine['estimated_unit_price'] : null,
+                        'requested_delivery_date' => $prLine['required_by_date'],
+                    ];
+                }
+                if ($currency === '' && isset($quotableLines[0]['currency'])) {
+                    $currency = $quotableLines[0]['currency'];
+                }
+                if ($costCenterId === null && isset($quotableLines[0]['cost_center_id'])) {
+                    $costCenterId = $quotableLines[0]['cost_center_id'];
+                }
+            }
+            if ($lines === []) {
+                throw new ProcurementRuleViolation(__('rfq.errors.lines_required'), 'lines');
+            }
+            $rfq = RequestForQuotation::create([
+                'tenant_id' => $command->tenantId,
+                'rfq_number' => $this->numbering->next(ProcurementNumberingService::Rfq, $command->tenantId),
+                'title' => $command->title,
+                'description' => $command->description,
+                'purchase_requisition_id' => $command->purchaseRequisitionId,
+                'status' => RfqStatus::Draft->value,
+                'response_deadline' => $deadline->toDateString(),
+                'submission_deadline' => $deadline,
+                'expected_delivery_date' => $command->expectedDeliveryDate,
+                'currency' => $currency !== '' ? $currency : 'EUR',
+                'incoterms' => $command->incoterms,
+                'evaluation_weights' => $weights->toArray(),
+                'sealed_bidding' => $command->sealedBidding,
+                'buyer_user_id' => $command->actorUserId,
+                'cost_center_id' => $costCenterId,
+                'notes' => $command->notes,
+                'created_by' => $command->actorUserId,
+            ]);
+            $lockQuantities = [];
+            foreach ($lines as $index => $line) {
+                $qty = Decimal::of($line['quantity'], 4);
+                $prLineId = $line['source_requisition_line_id'] ?? null;
+                if (is_string($prLineId) && $prLineId !== '') {
+                    $lockQuantities[$prLineId] = Decimal::add($lockQuantities[$prLineId] ?? '0.0000', $qty, 4);
+                }
+                RfqLine::create([
+                    'tenant_id' => $command->tenantId,
+                    'rfq_id' => $rfq->id,
+                    'line_number' => $index + 1,
+                    'purchase_requisition_line_id' => $prLineId,
+                    'item_id' => $line['item_id'] ?? null,
+                    'custom_item_code' => $line['custom_item_code'] ?? null,
+                    'internal_sku' => $line['internal_sku'] ?? ($line['custom_item_code'] ?? null),
+                    'description' => $line['description'],
+                    'technical_specifications' => $line['technical_specifications'] ?? null,
+                    'quantity' => $qty,
+                    'uom' => $line['uom'] ?? 'PCS',
+                    'target_unit_price' => isset($line['target_unit_price']) && $line['target_unit_price'] !== ''
+                        ? Decimal::of($line['target_unit_price'], 4)
+                        : null,
+                    'required_by_date' => $line['requested_delivery_date'] ?? null,
+                ]);
+            }
+            if ($lockQuantities !== []) {
+                $this->requisitions->lockLinesForRfq($command->tenantId, $lockQuantities);
+            }
+            foreach (array_values(array_unique($command->supplierIds)) as $supplierId) {
+                $supplier = Supplier::query()->where('tenant_id', $command->tenantId)->findOrFail($supplierId);
+                $this->procurement->assertSupplierCanOrder($supplier);
+                RfqSupplierInvitation::create([
+                    'tenant_id' => $command->tenantId,
+                    'rfq_id' => $rfq->id,
+                    'supplier_id' => $supplier->id,
+                    'status' => InvitationStatus::Pending->value,
+                ]);
+            }
+            $this->auditLedger->record(
+                action: 'RFQ_CREATED',
+                model: $rfq,
+                payloadBefore: null,
+                payloadAfter: [
+                    'rfq_number' => $rfq->rfq_number,
+                    'suppliers' => count(array_unique($command->supplierIds)),
+                    'lines' => count($lines),
+                ]
+            );
+            return $rfq->fresh(['lines', 'attachments', 'invitations.supplier', 'buyer']) ?? $rfq;
+        });
+    }
+    private function parseDeadline(string $value): CarbonImmutable
+    {
+        $trimmed = trim($value);
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $trimmed) === 1) {
+            return CarbonImmutable::parse($trimmed.' 23:59:59', 'UTC');
+        }
+        return CarbonImmutable::parse($trimmed)->utc();
+    }
+}
+=== Application/Procurement/Rfq/Handlers/DeclineRfqInvitationHandler.php
+<?php
+namespace App\Application\Procurement\Rfq\Handlers;
+final readonly class DeclineRfqInvitationHandler
+{
+    public function __construct(
+        private ProcurementAuditLedgerService $auditLedger,
+    ) {}
+    public function handle(DeclineRfqInvitationCommand $command): RfqSupplierInvitation
+    {
+        return DB::transaction(function () use ($command): RfqSupplierInvitation {
+            $invitation = RfqSupplierInvitation::query()
+                ->whereKey($command->invitationId)
+                ->lockForUpdate()
+                ->firstOrFail();
+            $rfq = RequestForQuotation::query()->whereKey($invitation->rfq_id)->lockForUpdate()->firstOrFail();
+            if (! $rfq->statusEnum()->isOpenForBidding()) {
+                throw new ProcurementRuleViolation(__('rfq.errors.decline_rfq_closed'), 'status');
+            }
+            if (! $invitation->statusEnum()->canDecline()) {
+                throw new ProcurementRuleViolation(__('rfq.errors.decline_invitation_closed'), 'invitation');
+            }
+            $now = CarbonImmutable::now('UTC');
+            $invitation->update([
+                'status' => InvitationStatus::Declined->value,
+                'declined_reason' => $command->reason,
+                'responded_at' => $now,
+            ]);
+            $this->auditLedger->record(
+                action: 'RFQ_INVITATION_DECLINED',
+                model: $invitation,
+                payloadBefore: null,
+                payloadAfter: [
+                    'rfq_id' => $rfq->id,
+                    'supplier_id' => $invitation->supplier_id,
+                    'declined_reason' => $command->reason,
+                ]
+            );
+            return $invitation->fresh('supplier') ?? $invitation;
+        });
+    }
+}
+=== Application/Procurement/Rfq/Handlers/ExtendRfqDeadlineHandler.php
+<?php
+namespace App\Application\Procurement\Rfq\Handlers;
+final readonly class ExtendRfqDeadlineHandler
+{
+    public function __construct(
+        private ProcurementAuditLedgerService $auditLedger,
+        private RfqSupplierRecipientResolver $recipientResolver,
+    ) {}
+    public function handle(ExtendRfqDeadlineCommand $command): RequestForQuotation
+    {
+        $notifications = [];
+        $shouldNotify = false;
+        $rfq = DB::transaction(function () use ($command, &$notifications, &$shouldNotify): RequestForQuotation {
+            $locked = RequestForQuotation::query()
+                ->with('invitations.supplier')
+                ->whereKey($command->rfqId)
+                ->lockForUpdate()
+                ->firstOrFail();
+            if (! $locked->statusEnum()->canExtendDeadline()) {
+                throw new ProcurementRuleViolation(__('rfq.errors.status_cannot_extend', ['status' => $locked->status]), 'status');
+            }
+            $newDeadline = $this->parseDeadline($command->newSubmissionDeadline);
+            $now = CarbonImmutable::now('UTC');
+            if ($newDeadline->lte($now)) {
+                throw new ProcurementRuleViolation(__('rfq.errors.new_deadline_not_future'), 'submission_deadline');
+            }
+            if ($newDeadline->lte($locked->effectiveDeadline())) {
+                throw new ProcurementRuleViolation(__('rfq.errors.new_deadline_not_later'), 'submission_deadline');
+            }
+            $previousDeadline = $locked->effectiveDeadline()->toIso8601String();
+            $wasOpen = $locked->statusEnum() !== RfqStatus::Draft;
+            $newStatus = in_array($locked->statusEnum(), [RfqStatus::UnderEvaluation, RfqStatus::Expired], true)
+                ? RfqStatus::BiddingOpen->value
+                : $locked->status;
+            $locked->update([
+                'status' => $newStatus,
+                'submission_deadline' => $newDeadline,
+                'response_deadline' => $newDeadline->toDateString(),
+            ]);
+            RfqSupplierInvitation::query()
+                ->where('rfq_id', $locked->id)
+                ->where('status', '!=', InvitationStatus::Declined->value)
+                ->update(['token_expires_at' => $newDeadline]);
+            if ($wasOpen) {
+                $shouldNotify = true;
+                $tenant = Tenant::query()->find($locked->tenant_id);
+                foreach ($locked->invitations as $invitation) {
+                    if ($invitation->statusEnum() === InvitationStatus::Declined || $invitation->supplier === null) {
+                        continue;
+                    }
+                    $recipient = $this->recipientResolver->resolve($invitation->supplier, $tenant);
+                    if ($recipient['email'] !== null) {
+                        $notifications[] = [
+                            'email' => $recipient['email'],
+                            'locale' => $recipient['locale'],
+                            'supplier_name' => $recipient['supplier_name'],
+                        ];
+                    }
+                }
+            }
+            $this->auditLedger->record(
+                action: 'RFQ_DEADLINE_EXTENDED',
+                model: $locked,
+                payloadBefore: ['submission_deadline' => $previousDeadline],
+                payloadAfter: ['submission_deadline' => $newDeadline->toIso8601String()]
+            );
+            return $locked->fresh(['lines', 'attachments', 'invitations.supplier', 'buyer']) ?? $locked;
+        });
+        if ($shouldNotify && $notifications !== []) {
+            $tenant = Tenant::query()->find($rfq->tenant_id);
+            $buyerCompanyName = (string) ($tenant?->legal_name ?: $tenant?->name ?: config('app.name', 'FatturaFacile'));
+            $frontendBase = rtrim((string) config('app.frontend_url', 'https://localhost:4200'), '/');
+            $deadlineIso = $rfq->effectiveDeadline()->toIso8601String();
+            DB::afterCommit(static function () use ($notifications, $rfq, $buyerCompanyName, $frontendBase, $deadlineIso): void {
+                foreach ($notifications as $notify) {
+                    Mail::to($notify['email'])
+                        ->locale($notify['locale'])
+                        ->queue(new RfqDeadlineExtendedMail(
+                            rfqId: (string) $rfq->id,
+                            rfqNumber: (string) $rfq->rfq_number,
+                            rfqTitle: (string) $rfq->title,
+                            buyerCompanyName: $buyerCompanyName,
+                            supplierName: $notify['supplier_name'],
+                            newDeadlineIso: $deadlineIso,
+                            portalUrl: $frontendBase.'/supplier-area/rfqs',
+                            mailLocale: $notify['locale'],
+                        ));
+                }
+            });
+        }
+        return $rfq;
+    }
+    private function parseDeadline(string $value): CarbonImmutable
+    {
+        $trimmed = trim($value);
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $trimmed) === 1) {
+            return CarbonImmutable::parse($trimmed.' 23:59:59', 'UTC');
+        }
+        return CarbonImmutable::parse($trimmed)->utc();
+    }
+}
+=== Application/Procurement/Rfq/Handlers/GetBidComparisonMatrixHandler.php
+<?php
+namespace App\Application\Procurement\Rfq\Handlers;
+final readonly class GetBidComparisonMatrixHandler
+{
+    public function __construct(
+        private BidScoringDomainService $scoring,
+        private SupplierRatingResolverInterface $ratingResolver,
+        private BidScoringInputFactory $inputFactory,
+    ) {}
+    public function handle(GetBidComparisonMatrixQuery $query): array
+    {
+        $rfq = RequestForQuotation::query()
+            ->with(['lines', 'invitations.supplier', 'bids.lines', 'bids.supplier'])
+            ->findOrFail($query->rfqId);
+        $isSealed = $rfq->isSealedNow();
+        $evaluatableBids = $rfq->bids->filter(
+            static fn (SupplierBid $bid): bool => $bid->statusEnum()->isEvaluatable()
+        )->values();
+        $supplierIds = $rfq->invitations
+            ->pluck('supplier_id')
+            ->merge($evaluatableBids->pluck('supplier_id'))
+            ->map(static fn (mixed $id): string => (string) $id)
+            ->unique()
+            ->values()
+            ->all();
+        $ratings = $this->ratingResolver->resolveRatings($supplierIds);
+        if ($isSealed) {
+            return $this->sealedMatrix($rfq, $evaluatableBids->all(), $ratings);
+        }
+        $rfqLineIds = $rfq->lines->pluck('id')->map(static fn (mixed $id): string => (string) $id)->values()->all();
+        $inputs = [];
+        foreach ($evaluatableBids as $bid) {
+            $inputs[] = $this->inputFactory->fromBid($bid, $ratings[(string) $bid->supplier_id] ?? 75.0);
+        }
+        $scoringResult = $this->scoring->score($rfqLineIds, $inputs, $rfq->weights());
+        $bidsById = $evaluatableBids->keyBy('id');
+        $columns = collect($scoringResult->bidsById)
+            ->map(function (BidScoreResult $scoreResult) use ($bidsById, $ratings, $scoringResult): array {
+                $bid = $bidsById->get($scoreResult->bidId);
+                return [
+                    'bid_id' => (string) $bid->id,
+                    'supplier_id' => (string) $bid->supplier_id,
+                    'supplier_name' => (string) ($bid->supplier->company_name ?? ''),
+                    'supplier_code' => (string) ($bid->supplier->supplier_code ?? ''),
+                    'supplier_rating_grade' => $bid->supplier?->rating,
+                    'supplier_rating_score' => $ratings[(string) $bid->supplier_id] ?? 75.0,
+                    'quote_reference' => $bid->quote_reference,
+                    'currency_code' => (string) $bid->currency,
+                    'exchange_rate_to_rfq' => (string) $bid->exchange_rate_to_rfq,
+                    'payment_terms_days' => (int) $bid->payment_terms_days,
+                    'incoterms' => $bid->incoterms,
+                    'shipping_cost' => (string) $bid->shipping_cost,
+                    'customs_duty_percent' => (string) $bid->customs_duty_percent,
+                    'insurance_cost' => (string) $bid->insurance_cost,
+                    'other_landed_charges' => (string) $bid->other_landed_charges,
+                    'valid_until' => $bid->valid_until?->toDateString(),
+                    'general_notes' => $bid->notes,
+                    'total_net_amount' => $scoreResult->totalNetAmount,
+                    'total_landed_cost' => $scoreResult->totalLandedCost,
+                    'normalized_landed_cost' => $scoreResult->normalizedLandedCost,
+                    'financing_cost' => $scoreResult->costBreakdown?->financingCost,
+                    'total_cost_of_ownership' => $scoreResult->costBreakdown?->totalCostOfOwnership,
+                    'normalized_total_cost_of_ownership' => $scoreResult->normalizedTotalCostOfOwnership,
+                    'payment_terms_score' => $scoreResult->paymentTermsScore,
+                    'cost_breakdown' => $scoreResult->costBreakdown?->toArray(),
+                    'weighted_overall_score' => $scoreResult->weightedOverallScore,
+                    'quoted_line_count' => $scoreResult->quotedLineCount,
+                    'covers_all_lines' => $scoreResult->coversAllLines,
+                    'is_lowest_total_cost' => $scoringResult->lowestTotalCostBidId === (string) $bid->id,
+                    'is_highest_score' => $scoringResult->highestScoreBidId === (string) $bid->id,
+                    'status' => (string) $bid->status,
+                    'submitted_at' => $bid->submitted_at?->toIso8601String(),
+                ];
+            })
+            ->sort(static function (array $a, array $b): int {
+                $scoreCmp = Decimal::cmp($b['weighted_overall_score'], $a['weighted_overall_score'], 2);
+                return $scoreCmp !== 0 ? $scoreCmp : Decimal::cmp($a['normalized_total_cost_of_ownership'], $b['normalized_total_cost_of_ownership'], 4);
+            })
+            ->values()
+            ->all();
+        $bidLinesLookup = [];
+        foreach ($evaluatableBids as $bid) {
+            foreach ($bid->lines as $bidLine) {
+                $bidLinesLookup[(string) $bid->id][(string) $bidLine->rfq_line_id] = $bidLine;
+            }
+        }
+        $optimalSplit = [];
+        $lowestPriceSplit = [];
+        $rows = [];
+        foreach ($rfq->lines as $rfqLine) {
+            $rfqLineId = (string) $rfqLine->id;
+            $cells = [];
+            $bestPriceCell = null;
+            $bestScoreCell = null;
+            foreach ($columns as $column) {
+                $bidId = $column['bid_id'];
+                $bidScore = $scoringResult->bidsById[$bidId] ?? null;
+                $lineScore = $bidScore?->linesByRfqLineId[$rfqLineId] ?? null;
+                $bidLine = $bidLinesLookup[$bidId][$rfqLineId] ?? null;
+                if ($lineScore === null || $bidLine === null) {
+                    $cells[] = [
+                        'bid_id' => $bidId,
+                        'supplier_id' => $column['supplier_id'],
+                        'supplier_bid_line_id' => null,
+                        'is_no_bid' => true,
+                        'quoted_quantity' => null,
+                        'unit_price' => null,
+                        'discount_percent' => null,
+                        'net_unit_price' => null,
+                        'line_total_net' => null,
+                        'normalized_net_unit_price' => null,
+                        'normalized_line_total_net' => null,
+                        'lead_time_days' => null,
+                        'promised_delivery_date' => null,
+                        'supplier_notes' => null,
+                        'price_score' => null,
+                        'lead_time_score' => null,
+                        'supplier_rating_score' => null,
+                        'line_weighted_score' => null,
+                        'is_lowest_price' => false,
+                        'is_fastest_delivery' => false,
+                        'is_highest_score' => false,
+                        'is_awarded' => false,
+                    ];
+                    continue;
+                }
+                $cell = [
+                    'bid_id' => $bidId,
+                    'supplier_id' => $column['supplier_id'],
+                    'supplier_bid_line_id' => (string) $bidLine->id,
+                    'is_no_bid' => $lineScore->isNoBid,
+                    'quoted_quantity' => (string) $bidLine->quantity,
+                    'unit_price' => (string) $bidLine->unit_price,
+                    'discount_percent' => (string) $bidLine->discount_percent,
+                    'net_unit_price' => $lineScore->netUnitPrice,
+                    'line_total_net' => $lineScore->lineTotalNet,
+                    'normalized_net_unit_price' => $lineScore->normalizedNetUnitPrice,
+                    'normalized_line_total_net' => $lineScore->normalizedLineTotalNet,
+                    'lead_time_days' => $lineScore->leadTimeDays,
+                    'promised_delivery_date' => $bidLine->promised_delivery_date?->toDateString(),
+                    'supplier_notes' => $bidLine->supplier_notes,
+                    'price_score' => $lineScore->priceScore,
+                    'lead_time_score' => $lineScore->leadTimeScore,
+                    'supplier_rating_score' => $lineScore->supplierRatingScore,
+                    'line_weighted_score' => $lineScore->lineWeightedScore,
+                    'is_lowest_price' => $lineScore->isLowestPrice,
+                    'is_fastest_delivery' => $lineScore->isFastestDelivery,
+                    'is_highest_score' => $lineScore->isHighestScore,
+                    'is_awarded' => (bool) $bidLine->is_awarded,
+                ];
+                $cells[] = $cell;
+                if (! $lineScore->isNoBid) {
+                    if ($lineScore->isLowestPrice && $bestPriceCell === null) {
+                        $bestPriceCell = $cell;
+                    }
+                    if ($lineScore->isHighestScore && $bestScoreCell === null) {
+                        $bestScoreCell = $cell;
+                    }
+                }
+            }
+            if ($bestScoreCell !== null) {
+                $optimalSplit[] = [
+                    'rfq_line_id' => $rfqLineId,
+                    'supplier_bid_line_id' => $bestScoreCell['supplier_bid_line_id'],
+                    'supplier_id' => $bestScoreCell['supplier_id'],
+                    'bid_id' => $bestScoreCell['bid_id'],
+                ];
+            }
+            if ($bestPriceCell !== null) {
+                $lowestPriceSplit[] = [
+                    'rfq_line_id' => $rfqLineId,
+                    'supplier_bid_line_id' => $bestPriceCell['supplier_bid_line_id'],
+                    'supplier_id' => $bestPriceCell['supplier_id'],
+                    'bid_id' => $bestPriceCell['bid_id'],
+                ];
+            }
+            $rows[] = [
+                'rfq_line_id' => $rfqLineId,
+                'line_number' => (int) $rfqLine->line_number,
+                'item_id' => $rfqLine->item_id,
+                'custom_item_code' => $rfqLine->custom_item_code ?? $rfqLine->internal_sku,
+                'description' => (string) $rfqLine->description,
+                'technical_specifications' => $rfqLine->technical_specifications,
+                'quantity' => (string) $rfqLine->quantity,
+                'unit_of_measure' => (string) $rfqLine->uom,
+                'target_unit_price' => $rfqLine->target_unit_price !== null ? (string) $rfqLine->target_unit_price : null,
+                'requested_delivery_date' => $rfqLine->required_by_date?->toDateString(),
+                'awarded_supplier_id' => $rfqLine->awarded_supplier_id,
+                'awarded_bid_line_id' => $rfqLine->awarded_bid_line_id,
+                'generated_purchase_order_id' => $rfqLine->generated_purchase_order_id,
+                'best_unit_price' => $bestPriceCell['normalized_net_unit_price'] ?? null,
+                'recommended_bid_line_id' => $bestScoreCell['supplier_bid_line_id'] ?? null,
+                'cells' => $cells,
+            ];
+        }
+        return [
+            'rfq_id' => (string) $rfq->id,
+            'rfq_number' => (string) $rfq->rfq_number,
+            'title' => (string) $rfq->title,
+            'status' => (string) $rfq->status,
+            'currency_code' => $rfq->effectiveCurrencyCode(),
+            'submission_deadline' => $rfq->effectiveDeadline()->toIso8601String(),
+            'sealed_bidding' => (bool) $rfq->sealed_bidding,
+            'is_sealed' => false,
+            'can_award' => $rfq->statusEnum()->canBeAwarded() && $columns !== [],
+            'evaluation_weights' => $rfq->weights()->toArray(),
+            'invitations' => $this->mapInvitations($rfq, $ratings),
+            'columns' => $columns,
+            'rows' => $rows,
+            'recommendations' => [
+                'lowest_total_cost_bid_id' => $scoringResult->lowestTotalCostBidId,
+                'highest_score_bid_id' => $scoringResult->highestScoreBidId,
+                'optimal_split_line_awards' => $optimalSplit,
+                'lowest_price_split_line_awards' => $lowestPriceSplit,
+            ],
+        ];
+    }
+    private function sealedMatrix(RequestForQuotation $rfq, array $evaluatableBids, array $ratings): array
+    {
+        $bidsBySupplier = collect($evaluatableBids)->keyBy('supplier_id');
+        $columns = $rfq->invitations->map(static function (RfqSupplierInvitation $invitation) use ($bidsBySupplier, $ratings): array {
+            $bid = $bidsBySupplier->get((string) $invitation->supplier_id);
+            return [
+                'bid_id' => $bid !== null ? (string) $bid->id : null,
+                'supplier_id' => (string) $invitation->supplier_id,
+                'supplier_name' => (string) ($invitation->supplier->company_name ?? ''),
+                'supplier_code' => (string) ($invitation->supplier->supplier_code ?? ''),
+                'supplier_rating_grade' => $invitation->supplier?->rating,
+                'supplier_rating_score' => $ratings[(string) $invitation->supplier_id] ?? 75.0,
+                'quote_reference' => null,
+                'currency_code' => null,
+                'exchange_rate_to_rfq' => null,
+                'payment_terms_days' => null,
+                'incoterms' => null,
+                'shipping_cost' => null,
+                'valid_until' => null,
+                'general_notes' => null,
+                'total_net_amount' => null,
+                'total_landed_cost' => null,
+                'normalized_landed_cost' => null,
+                'customs_duty_percent' => null,
+                'insurance_cost' => null,
+                'other_landed_charges' => null,
+                'financing_cost' => null,
+                'total_cost_of_ownership' => null,
+                'normalized_total_cost_of_ownership' => null,
+                'payment_terms_score' => null,
+                'cost_breakdown' => null,
+                'weighted_overall_score' => null,
+                'quoted_line_count' => $bid !== null ? $bid->lines->where('is_no_bid', false)->count() : 0,
+                'covers_all_lines' => false,
+                'is_lowest_total_cost' => false,
+                'is_highest_score' => false,
+                'status' => (string) $invitation->status,
+                'submitted_at' => $bid?->submitted_at?->toIso8601String(),
+                'is_redacted' => true,
+            ];
+        })->values()->all();
+        $rows = $rfq->lines->map(static fn (RfqLine $line): array => [
+            'rfq_line_id' => (string) $line->id,
+            'line_number' => (int) $line->line_number,
+            'item_id' => $line->item_id,
+            'custom_item_code' => $line->custom_item_code ?? $line->internal_sku,
+            'description' => (string) $line->description,
+            'technical_specifications' => $line->technical_specifications,
+            'quantity' => (string) $line->quantity,
+            'unit_of_measure' => (string) $line->uom,
+            'target_unit_price' => $line->target_unit_price !== null ? (string) $line->target_unit_price : null,
+            'requested_delivery_date' => $line->required_by_date?->toDateString(),
+            'awarded_supplier_id' => null,
+            'awarded_bid_line_id' => null,
+            'generated_purchase_order_id' => null,
+            'best_unit_price' => null,
+            'recommended_bid_line_id' => null,
+            'cells' => [],
+        ])->values()->all();
+        return [
+            'rfq_id' => (string) $rfq->id,
+            'rfq_number' => (string) $rfq->rfq_number,
+            'title' => (string) $rfq->title,
+            'status' => (string) $rfq->status,
+            'currency_code' => $rfq->effectiveCurrencyCode(),
+            'submission_deadline' => $rfq->effectiveDeadline()->toIso8601String(),
+            'sealed_bidding' => true,
+            'is_sealed' => true,
+            'can_award' => false,
+            'evaluation_weights' => $rfq->weights()->toArray(),
+            'invitations' => $this->mapInvitations($rfq, $ratings),
+            'columns' => $columns,
+            'rows' => $rows,
+            'recommendations' => [
+                'lowest_total_cost_bid_id' => null,
+                'highest_score_bid_id' => null,
+                'optimal_split_line_awards' => [],
+                'lowest_price_split_line_awards' => [],
+            ],
+        ];
+    }
+    private function mapInvitations(RequestForQuotation $rfq, array $ratings): array
+    {
+        return $rfq->invitations->map(static fn (RfqSupplierInvitation $invitation): array => [
+            'id' => (string) $invitation->id,
+            'supplier_id' => (string) $invitation->supplier_id,
+            'supplier_name' => (string) ($invitation->supplier->company_name ?? ''),
+            'supplier_rating_score' => $ratings[(string) $invitation->supplier_id] ?? 75.0,
+            'status' => (string) $invitation->status,
+            'invited_at' => $invitation->invited_at?->toIso8601String(),
+            'first_viewed_at' => $invitation->first_viewed_at?->toIso8601String(),
+            'submitted_at' => $invitation->submitted_at?->toIso8601String(),
+            'declined_reason' => $invitation->declined_reason,
+            'notified_outcome_at' => $invitation->notified_outcome_at?->toIso8601String(),
+        ])->values()->all();
+    }
+}
+=== Application/Procurement/Rfq/Handlers/GetExternalRfqPortalHandler.php
+<?php
+namespace App\Application\Procurement\Rfq\Handlers;
+final readonly class GetExternalRfqPortalHandler
+{
+    public function __construct(
+        private RfqSupplierRecipientResolver $recipientResolver,
+    ) {}
+    public function handle(GetExternalRfqPortalQuery $query): array
+    {
+        $invitation = RfqSupplierInvitation::query()
+            ->with('supplier')
+            ->whereKey($query->invitationId)
+            ->firstOrFail();
+        $rfq = RequestForQuotation::query()
+            ->with([
+                'lines',
+                'attachments' => static fn ($q) => $q->where('is_visible_to_suppliers', true),
+                'buyer',
+            ])
+            ->whereKey($invitation->rfq_id)
+            ->firstOrFail();
+        if ($invitation->first_viewed_at === null) {
+            $now = CarbonImmutable::now('UTC');
+            $updates = ['first_viewed_at' => $now];
+            if (in_array($invitation->statusEnum(), [InvitationStatus::Pending, InvitationStatus::Sent, InvitationStatus::Invited], true)) {
+                $updates['status'] = InvitationStatus::Viewed->value;
+            }
+            $invitation->update($updates);
+            $invitation->refresh();
+        }
+        $bid = SupplierBid::query()
+            ->with('lines')
+            ->where('rfq_id', $rfq->id)
+            ->where('supplier_id', $invitation->supplier_id)
+            ->first();
+        $tenant = Tenant::query()->find($rfq->tenant_id);
+        $recipient = $invitation->supplier !== null
+            ? $this->recipientResolver->resolve($invitation->supplier, $tenant)
+            : ['locale' => 'en'];
+        $locale = $query->requestedLocale ?? $recipient['locale'];
+        $now = CarbonImmutable::now('UTC');
+        $isOpen = $rfq->statusEnum()->isOpenForBidding() && $now->lte($rfq->effectiveDeadline());
+        $canSubmit = $isOpen && $invitation->statusEnum()->canSubmitBid();
+        return [
+            'rfq' => $rfq,
+            'invitation' => $invitation,
+            'buyer_company' => [
+                'name' => (string) ($tenant?->legal_name ?: $tenant?->name ?: config('app.name', 'FatturaFacile')),
+                'country' => (string) ($tenant->country ?? 'IT'),
+                'vat_number' => $tenant?->vat_number,
+            ],
+            'bid' => $bid,
+            'preferred_locale' => $locale,
+            'is_open' => $isOpen,
+            'can_submit' => $canSubmit,
+        ];
+    }
+}
+=== Application/Procurement/Rfq/Handlers/GetRfqDetailHandler.php
+<?php
+namespace App\Application\Procurement\Rfq\Handlers;
+final class GetRfqDetailHandler
+{
+    public function handle(GetRfqDetailQuery $query): RequestForQuotation
+    {
+        return RequestForQuotation::query()
+            ->with([
+                'lines.awardedSupplier',
+                'lines.generatedPurchaseOrder',
+                'attachments',
+                'invitations.supplier',
+                'bids.lines',
+                'bids.supplier',
+                'buyer',
+                'awardedBy',
+                'sourceRequisitionLinks.requisition',
+            ])
+            ->withCount([
+                'lines as lines_count',
+                'invitations as invited_count',
+            ])
+            ->findOrFail($query->rfqId);
+    }
+}
+=== Application/Procurement/Rfq/Handlers/ListRfqsHandler.php
+<?php
+namespace App\Application\Procurement\Rfq\Handlers;
+final class ListRfqsHandler
+{
+    public function handle(ListRfqsQuery $query): LengthAwarePaginator
+    {
+        $builder = RequestForQuotation::query()
+            ->with(['invitations.supplier', 'buyer'])
+            ->withCount([
+                'lines as lines_count',
+                'invitations as invited_count',
+                'bids as bids_received_count' => static fn ($q) => $q->whereIn('status', [
+                    BidStatus::Submitted->value,
+                    BidStatus::Revised->value,
+                    BidStatus::Received->value,
+                    BidStatus::Awarded->value,
+                    BidStatus::Rejected->value,
+                ]),
+            ])
+            ->orderByDesc('created_at');
+        if ($query->status !== null && trim($query->status) !== '') {
+            $builder->where('status', trim($query->status));
+        }
+        if ($query->buyerUserId !== null && trim($query->buyerUserId) !== '') {
+            $builder->where('buyer_user_id', trim($query->buyerUserId));
+        }
+        if ($query->dateFrom !== null && trim($query->dateFrom) !== '') {
+            $builder->whereDate('response_deadline', '>=', trim($query->dateFrom));
+        }
+        if ($query->dateTo !== null && trim($query->dateTo) !== '') {
+            $builder->whereDate('response_deadline', '<=', trim($query->dateTo));
+        }
+        if ($query->search !== null && trim($query->search) !== '') {
+            $term = '%'.mb_strtolower(trim($query->search)).'%';
+            $builder->where(static function ($q) use ($term): void {
+                $q->whereRaw('LOWER(title) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(rfq_number) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(COALESCE(description, \'\')) LIKE ?', [$term]);
+            });
+        }
+        $perPage = max(1, min(100, $query->perPage));
+        return $builder->gridPaginate($perPage);
+    }
+}
+=== Application/Procurement/Rfq/Handlers/PublishAndDispatchRfqHandler.php
+<?php
+namespace App\Application\Procurement\Rfq\Handlers;
+final readonly class PublishAndDispatchRfqHandler
+{
+    public function __construct(
+        private ProcurementService $procurement,
+        private ProcurementAuditLedgerService $auditLedger,
+        private RfqSupplierRecipientResolver $recipientResolver,
+        private RfqInvitationPortalNotifierInterface $portalNotifier,
+    ) {}
+    public function handle(PublishAndDispatchRfqCommand $command): RequestForQuotation
+    {
+        $dispatches = [];
+        $rfq = DB::transaction(function () use ($command, &$dispatches): RequestForQuotation {
+            $locked = RequestForQuotation::query()
+                ->with(['lines', 'invitations.supplier'])
+                ->whereKey($command->rfqId)
+                ->lockForUpdate()
+                ->firstOrFail();
+            if (! $locked->statusEnum()->canBePublished()) {
+                throw new ProcurementRuleViolation(__('rfq.errors.status_not_publishable', ['status' => $locked->status]), 'status');
+            }
+            if ($locked->lines->isEmpty()) {
+                throw new ProcurementRuleViolation(__('rfq.errors.publish_lines_required'), 'lines');
+            }
+            if ($locked->invitations->isEmpty()) {
+                throw new ProcurementRuleViolation(__('rfq.errors.publish_suppliers_required'), 'supplier_ids');
+            }
+            $deadline = $locked->effectiveDeadline();
+            if ($deadline->lte(CarbonImmutable::now('UTC'))) {
+                throw new ProcurementRuleViolation(__('rfq.errors.publish_deadline_future'), 'submission_deadline');
+            }
+            $tenant = Tenant::query()->find($locked->tenant_id);
+            $now = CarbonImmutable::now('UTC');
+            foreach ($locked->invitations as $invitation) {
+                $supplier = $invitation->supplier;
+                if ($supplier === null) {
+                    throw new ProcurementRuleViolation(__('rfq.errors.invited_supplier_missing'), 'supplier_ids');
+                }
+                $this->procurement->assertSupplierCanOrder($supplier);
+                $plaintextToken = bin2hex(random_bytes(32));
+                $invitation->update([
+                    'status' => InvitationStatus::Sent->value,
+                    'access_token_hash' => hash('sha256', $plaintextToken),
+                    'token_expires_at' => $deadline,
+                    'invited_at' => $now,
+                ]);
+                $recipient = $this->recipientResolver->resolve($supplier, $tenant);
+                if ($recipient['email'] !== null) {
+                    $dispatches[] = [
+                        'email' => $recipient['email'],
+                        'locale' => $recipient['locale'],
+                        'supplier_name' => $recipient['supplier_name'],
+                        'token' => $plaintextToken,
+                    ];
+                }
+            }
+            $locked->update([
+                'status' => RfqStatus::BiddingOpen->value,
+                'issue_date' => $now->toDateString(),
+                'submission_deadline' => $deadline,
+                'response_deadline' => $deadline->toDateString(),
+            ]);
+            $this->auditLedger->record(
+                action: 'RFQ_PUBLISHED',
+                model: $locked,
+                payloadBefore: ['status' => RfqStatus::Draft->value],
+                payloadAfter: [
+                    'status' => RfqStatus::BiddingOpen->value,
+                    'invited_suppliers' => $locked->invitations->count(),
+                    'submission_deadline' => $deadline->toIso8601String(),
+                ]
+            );
+            return $locked->fresh(['lines', 'attachments', 'invitations.supplier', 'buyer']) ?? $locked;
+        });
+        $tenant = Tenant::query()->find($rfq->tenant_id);
+        $buyerCompanyName = (string) ($tenant?->legal_name ?: $tenant?->name ?: config('app.name', 'FatturaFacile'));
+        $frontendBase = rtrim((string) config('app.frontend_url', 'https://localhost:4200'), '/');
+        $deadlineIso = $rfq->effectiveDeadline()->toIso8601String();
+        $invitedSupplierIds = $rfq->invitations->pluck('supplier_id')->map(static fn (mixed $id): string => (string) $id)->all();
+        $portalNotifier = $this->portalNotifier;
+        DB::afterCommit(static function () use ($dispatches, $rfq, $buyerCompanyName, $frontendBase, $deadlineIso, $invitedSupplierIds, $portalNotifier): void {
+            foreach ($invitedSupplierIds as $supplierId) {
+                $portalNotifier->notifyInvited($supplierId, (string) $rfq->id, (string) $rfq->rfq_number, (string) $rfq->title, $buyerCompanyName, $deadlineIso);
+            }
+            foreach ($dispatches as $dispatch) {
+                $portalUrl = "{$frontendBase}/supplier-bid/{$dispatch['token']}";
+                Mail::to($dispatch['email'])
+                    ->locale($dispatch['locale'])
+                    ->queue(new RfqInvitationMail(
+                        rfqId: (string) $rfq->id,
+                        rfqNumber: (string) $rfq->rfq_number,
+                        rfqTitle: (string) $rfq->title,
+                        buyerCompanyName: $buyerCompanyName,
+                        supplierName: $dispatch['supplier_name'],
+                        submissionDeadlineIso: $deadlineIso,
+                        portalUrl: $portalUrl,
+                        token: $dispatch['token'],
+                        mailLocale: $dispatch['locale'],
+                    ));
+            }
+        });
+        return $rfq;
+    }
+}
+=== Application/Procurement/Rfq/Handlers/SubmitExternalSupplierBidHandler.php
+<?php
+namespace App\Application\Procurement\Rfq\Handlers;
+final readonly class SubmitExternalSupplierBidHandler
+{
+    public function __construct(
+        private ExchangeRateResolverInterface $exchangeRates,
+        private RfqAttachmentStorageService $attachmentStorage,
+        private RfqScoreSynchronizer $scoreSynchronizer,
+        private ProcurementAuditLedgerService $auditLedger,
+        private BidTotalCostCalculator $costCalculator,
+    ) {}
+    public function handle(SubmitExternalSupplierBidCommand $command): SupplierBid
+    {
+        $invitation = RfqSupplierInvitation::query()
+            ->with('rfq.lines')
+            ->whereKey($command->invitationId)
+            ->firstOrFail();
+        $rfq = $invitation->rfq ?? throw new ProcurementRuleViolation(__('rfq.errors.rfq_not_found'), 'rfq_id');
+        $now = CarbonImmutable::now('UTC');
+        if (! $rfq->statusEnum()->isOpenForBidding()) {
+            throw new ProcurementRuleViolation(__('rfq.errors.not_open_for_bidding'), 'status');
+        }
+        if ($now->gt($rfq->effectiveDeadline())) {
+            throw new ProcurementRuleViolation(__('rfq.errors.submission_deadline_passed'), 'submission_deadline');
+        }
+        if (! $invitation->statusEnum()->canSubmitBid()) {
+            throw new ProcurementRuleViolation(__('rfq.errors.invitation_not_eligible'), 'invitation');
+        }
+        $isFinalSubmit = $command->action !== 'draft';
+        $existingBid = SupplierBid::query()
+            ->where('rfq_id', $rfq->id)
+            ->where('supplier_id', $invitation->supplier_id)
+            ->first();
+        if (! $isFinalSubmit && $existingBid !== null && $existingBid->statusEnum()->isEvaluatable()) {
+            throw new ProcurementRuleViolation(__('rfq.errors.bid_revert_forbidden'), 'action');
+        }
+        $rfqLinesById = $rfq->lines->keyBy('id');
+        $seenLineIds = [];
+        $nonNoBidCount = 0;
+        foreach ($command->lines as $index => $lineInput) {
+            $rfqLineId = $lineInput['rfq_line_id'];
+            if (! $rfqLinesById->has($rfqLineId)) {
+                throw new ProcurementRuleViolation(__('rfq.errors.bid_line_foreign', ['index' => $index]), "lines.{$index}.rfq_line_id");
+            }
+            if (isset($seenLineIds[$rfqLineId])) {
+                throw new ProcurementRuleViolation(__('rfq.errors.bid_line_duplicate', ['line' => $rfqLineId]), "lines.{$index}.rfq_line_id");
+            }
+            $seenLineIds[$rfqLineId] = true;
+            $isNoBid = (bool) ($lineInput['is_no_bid'] ?? false);
+            if (! $isNoBid) {
+                $nonNoBidCount++;
+                if ($isFinalSubmit && (! isset($lineInput['unit_price']) || Decimal::cmp((string) $lineInput['unit_price'], '0', 4) < 0)) {
+                    throw new ProcurementRuleViolation(__('rfq.errors.unit_price_required'), "lines.{$index}.unit_price");
+                }
+            }
+        }
+        if ($isFinalSubmit && $nonNoBidCount === 0) {
+            throw new ProcurementRuleViolation(__('rfq.errors.bid_requires_quoted_line'), 'lines');
+        }
+        $bidId = $existingBid !== null ? (string) $existingBid->id : (string) Str::uuid7();
+        $targetBid = $existingBid ?? new SupplierBid([
+            'id' => $bidId,
+            'tenant_id' => $rfq->tenant_id,
+            'rfq_id' => $rfq->id,
+            'supplier_id' => $invitation->supplier_id,
+        ]);
+        $attachmentMeta = null;
+        if ($command->quoteAttachment !== null) {
+            $attachmentMeta = $this->attachmentStorage->storeBidAttachment($targetBid, $command->quoteAttachment);
+        }
+        $bid = DB::transaction(function () use ($command, $invitation, $rfq, $rfqLinesById, $existingBid, $bidId, $isFinalSubmit, $attachmentMeta, $now): SupplierBid {
+            $lockedRfq = RequestForQuotation::query()->whereKey($rfq->id)->lockForUpdate()->firstOrFail();
+            if (! $lockedRfq->statusEnum()->isOpenForBidding() || CarbonImmutable::now('UTC')->gt($lockedRfq->effectiveDeadline())) {
+                throw new ProcurementRuleViolation(__('rfq.errors.bidding_window_closed'), 'submission_deadline');
+            }
+            $currency = strtoupper(trim($command->currencyCode !== '' ? $command->currencyCode : $lockedRfq->effectiveCurrencyCode()));
+            $exchangeRate = $command->exchangeRateToRfq !== null && Decimal::cmp($command->exchangeRateToRfq, '0', 6) > 0
+                ? Decimal::of($command->exchangeRateToRfq, 6)
+                : $this->exchangeRates->resolveRate((string) $lockedRfq->tenant_id, $currency, $lockedRfq->effectiveCurrencyCode());
+            $shippingCost = Decimal::of($command->shippingCost, 4);
+            $status = match (true) {
+                ! $isFinalSubmit => BidStatus::Draft->value,
+                $existingBid !== null && $existingBid->statusEnum()->isEvaluatable() => BidStatus::Revised->value,
+                default => BidStatus::Submitted->value,
+            };
+            $payload = [
+                'tenant_id' => $lockedRfq->tenant_id,
+                'rfq_id' => $lockedRfq->id,
+                'invitation_id' => $invitation->id,
+                'supplier_id' => $invitation->supplier_id,
+                'quote_reference' => $command->supplierQuoteReference,
+                'quote_date' => $now->toDateString(),
+                'valid_until' => $command->validUntil,
+                'currency' => $currency,
+                'exchange_rate_to_rfq' => $exchangeRate,
+                'payment_terms_days' => max(0, $command->paymentTermsDays),
+                'incoterms' => $command->incoterms,
+                'shipping_cost' => $shippingCost,
+                'customs_duty_percent' => Decimal::of($command->customsDutyPercent, 4),
+                'insurance_cost' => Decimal::of($command->insuranceCost, 4),
+                'other_landed_charges' => Decimal::of($command->otherLandedCharges, 4),
+                'lead_time_days' => $this->deriveMaxLeadTime($command->lines),
+                'status' => $status,
+                'notes' => $command->generalNotes,
+                'submitted_ip_address' => $command->ipAddress,
+                'submitted_user_agent' => mb_substr($command->userAgent, 0, 500),
+                'submitted_at' => $isFinalSubmit ? $now : null,
+            ];
+            if ($attachmentMeta !== null) {
+                $payload['quote_attachment_file_name'] = $attachmentMeta['file_name'];
+                $payload['quote_attachment_mime_type'] = $attachmentMeta['mime_type'];
+                $payload['quote_attachment_size_bytes'] = $attachmentMeta['size_bytes'];
+                $payload['quote_attachment_disk'] = $attachmentMeta['disk'];
+                $payload['quote_attachment_path'] = $attachmentMeta['path'];
+                $payload['quote_attachment_sha256'] = $attachmentMeta['sha256'];
+            }
+            if ($existingBid !== null) {
+                $existingBid->update($payload);
+                $bid = $existingBid;
+                SupplierBidLine::query()->where('supplier_quote_id', $bid->id)->forceDelete();
+            } else {
+                $bid = SupplierBid::create(['id' => $bidId, ...$payload]);
+            }
+            $totalNet = '0.0000';
+            foreach ($command->lines as $lineInput) {
+                $rfqLine = $rfqLinesById->get($lineInput['rfq_line_id']);
+                $isNoBid = (bool) ($lineInput['is_no_bid'] ?? false);
+                $qty = Decimal::of($lineInput['quoted_quantity'] ?? $rfqLine->quantity, 4);
+                $unitPrice = $isNoBid ? '0.0000' : Decimal::of($lineInput['unit_price'] ?? '0', 4);
+                $discount = $isNoBid ? '0.00' : Decimal::of($lineInput['discount_percent'] ?? '0', 2);
+                $discountFactor = bcsub('1', bcdiv($discount, '100', 8), 8);
+                $netUnitPrice = $isNoBid ? '0.0000' : Decimal::mul($unitPrice, $discountFactor, 4);
+                $lineTotalNet = $isNoBid ? '0.0000' : Decimal::mul($netUnitPrice, $qty, 4);
+                $totalNet = Decimal::add($totalNet, $lineTotalNet, 4);
+                SupplierBidLine::create([
+                    'tenant_id' => $lockedRfq->tenant_id,
+                    'supplier_quote_id' => $bid->id,
+                    'rfq_line_id' => $rfqLine->id,
+                    'is_no_bid' => $isNoBid,
+                    'quantity' => $qty,
+                    'unit_price' => $unitPrice,
+                    'discount_percent' => $discount,
+                    'net_unit_price' => $netUnitPrice,
+                    'tax_rate' => Decimal::of($lineInput['tax_rate'] ?? '22.00', 2),
+                    'line_total' => Decimal::round($lineTotalNet, 2),
+                    'line_total_net' => $lineTotalNet,
+                    'lead_time_days' => max(0, (int) ($lineInput['lead_time_days'] ?? 0)),
+                    'promised_delivery_date' => $lineInput['promised_delivery_date'] ?? null,
+                    'supplier_notes' => $lineInput['supplier_notes'] ?? null,
+                    'is_awarded' => false,
+                ]);
+            }
+            $breakdown = $this->costCalculator->calculate(
+                netAmount: $totalNet,
+                shippingCost: $shippingCost,
+                customsDutyPercent: (string) $bid->customs_duty_percent,
+                insuranceCost: (string) $bid->insurance_cost,
+                otherLandedCharges: (string) $bid->other_landed_charges,
+                paymentTermsDays: max(0, $command->paymentTermsDays),
+                annualCostOfCapitalPercent: (string) config('procurement_rfq.cost_of_capital_annual_percent', 0),
+                referencePaymentTermsDays: (int) config('procurement_rfq.reference_payment_terms_days', 0),
+            );
+            $bid->update([
+                'total_net_amount' => $totalNet,
+                'total_landed_cost' => $breakdown->landedCost,
+                'financing_cost' => $breakdown->financingCost,
+                'total_cost_of_ownership' => $breakdown->totalCostOfOwnership,
+                'total_amount' => Decimal::round($totalNet, 2),
+            ]);
+            if ($isFinalSubmit) {
+                $invitation->update([
+                    'status' => InvitationStatus::BidSubmitted->value,
+                    'submitted_at' => $now,
+                    'responded_at' => $now,
+                ]);
+                $this->scoreSynchronizer->synchronize($lockedRfq);
+            }
+            $this->auditLedger->record(
+                action: $isFinalSubmit ? 'RFQ_BID_SUBMITTED' : 'RFQ_BID_DRAFT_SAVED',
+                model: $bid,
+                payloadBefore: null,
+                payloadAfter: [
+                    'rfq_id' => $lockedRfq->id,
+                    'supplier_id' => $invitation->supplier_id,
+                    'status' => $bid->status,
+                    'total_landed_cost' => $breakdown->landedCost,
+                ]
+            );
+            return $bid->fresh(['lines', 'supplier']) ?? $bid;
+        });
+        return $bid;
+    }
+    private function deriveMaxLeadTime(array $lines): ?int
+    {
+        $max = null;
+        foreach ($lines as $line) {
+            if (! ($line['is_no_bid'] ?? false) && isset($line['lead_time_days'])) {
+                $days = max(0, (int) $line['lead_time_days']);
+                if ($max === null || $days > $max) {
+                    $max = $days;
+                }
+            }
+        }
+        return $max;
+    }
+}
+=== Application/Procurement/Rfq/Handlers/UpdateRfqHandler.php
+<?php
+namespace App\Application\Procurement\Rfq\Handlers;
+final readonly class UpdateRfqHandler
+{
+    public function __construct(
+        private ProcurementService $procurement,
+        private ProcurementAuditLedgerService $auditLedger,
+        private RequisitionSourcingAdapterInterface $requisitions,
+    ) {}
+    public function handle(UpdateRfqCommand $command): RequestForQuotation
+    {
+        return DB::transaction(function () use ($command): RequestForQuotation {
+            $rfq = RequestForQuotation::query()->whereKey($command->rfqId)->lockForUpdate()->firstOrFail();
+            if (! $rfq->statusEnum()->canBeEdited()) {
+                throw new ProcurementRuleViolation(__('rfq.errors.status_not_updatable', ['status' => $rfq->status]), 'status');
+            }
+            $updates = [];
+            if ($command->title !== null) {
+                $updates['title'] = $command->title;
+            }
+            if ($command->description !== null) {
+                $updates['description'] = $command->description;
+            }
+            if ($command->currencyCode !== null) {
+                $updates['currency'] = strtoupper(trim($command->currencyCode));
+            }
+            if ($command->incoterms !== null) {
+                $updates['incoterms'] = $command->incoterms;
+            }
+            if ($command->submissionDeadline !== null) {
+                $deadline = $this->parseDeadline($command->submissionDeadline);
+                $updates['submission_deadline'] = $deadline;
+                $updates['response_deadline'] = $deadline->toDateString();
+            }
+            if ($command->expectedDeliveryDate !== null) {
+                $updates['expected_delivery_date'] = $command->expectedDeliveryDate;
+            }
+            if ($command->evaluationWeights !== null) {
+                $weights = EvaluationWeights::fromArray($command->evaluationWeights);
+                $updates['evaluation_weights'] = $weights->toArray();
+            }
+            if ($command->sealedBidding !== null) {
+                $updates['sealed_bidding'] = $command->sealedBidding;
+            }
+            if ($command->costCenterId !== null) {
+                $updates['cost_center_id'] = $command->costCenterId;
+            }
+            if ($command->notes !== null) {
+                $updates['notes'] = $command->notes;
+            }
+            if ($updates !== []) {
+                $rfq->update($updates);
+            }
+            if ($command->lines !== null) {
+                if ($command->lines === []) {
+                    throw new ProcurementRuleViolation(__('rfq.errors.lines_required'), 'lines');
+                }
+                $oldLines = $rfq->lines()->get();
+                $releaseQuantities = [];
+                foreach ($oldLines as $oldLine) {
+                    if ($oldLine->purchase_requisition_line_id !== null) {
+                        $prLineId = (string) $oldLine->purchase_requisition_line_id;
+                        $releaseQuantities[$prLineId] = Decimal::add($releaseQuantities[$prLineId] ?? '0.0000', (string) $oldLine->quantity, 4);
+                    }
+                }
+                if ($releaseQuantities !== []) {
+                    $this->requisitions->releaseLinesFromRfq((string) $rfq->tenant_id, $releaseQuantities, (string) $rfq->id);
+                }
+                RfqLine::query()->where('rfq_id', $rfq->id)->forceDelete();
+                $lockQuantities = [];
+                foreach ($command->lines as $index => $line) {
+                    $qty = Decimal::of($line['quantity'], 4);
+                    $prLineId = $line['source_requisition_line_id'] ?? null;
+                    if (is_string($prLineId) && $prLineId !== '') {
+                        $lockQuantities[$prLineId] = Decimal::add($lockQuantities[$prLineId] ?? '0.0000', $qty, 4);
+                    }
+                    RfqLine::create([
+                        'tenant_id' => $rfq->tenant_id,
+                        'rfq_id' => $rfq->id,
+                        'line_number' => $index + 1,
+                        'purchase_requisition_line_id' => $prLineId,
+                        'item_id' => $line['item_id'] ?? null,
+                        'custom_item_code' => $line['custom_item_code'] ?? null,
+                        'internal_sku' => $line['internal_sku'] ?? ($line['custom_item_code'] ?? null),
+                        'description' => $line['description'],
+                        'technical_specifications' => $line['technical_specifications'] ?? null,
+                        'quantity' => $qty,
+                        'uom' => $line['uom'] ?? 'PCS',
+                        'target_unit_price' => isset($line['target_unit_price']) && $line['target_unit_price'] !== ''
+                            ? Decimal::of($line['target_unit_price'], 4)
+                            : null,
+                        'required_by_date' => $line['requested_delivery_date'] ?? null,
+                    ]);
+                }
+                if ($lockQuantities !== []) {
+                    $this->requisitions->lockLinesForRfq((string) $rfq->tenant_id, $lockQuantities);
+                }
+            }
+            if ($command->supplierIds !== null) {
+                if ($command->supplierIds === []) {
+                    throw new ProcurementRuleViolation(__('rfq.errors.suppliers_required'), 'supplier_ids');
+                }
+                $desiredIds = array_values(array_unique($command->supplierIds));
+                $existing = $rfq->invitations()->get()->keyBy('supplier_id');
+                foreach ($existing as $supplierId => $invitation) {
+                    if (! in_array((string) $supplierId, $desiredIds, true)) {
+                        $invitation->forceDelete();
+                    }
+                }
+                foreach ($desiredIds as $supplierId) {
+                    if ($existing->has($supplierId)) {
+                        continue;
+                    }
+                    $supplier = Supplier::query()->where('tenant_id', $rfq->tenant_id)->findOrFail($supplierId);
+                    $this->procurement->assertSupplierCanOrder($supplier);
+                    RfqSupplierInvitation::create([
+                        'tenant_id' => $rfq->tenant_id,
+                        'rfq_id' => $rfq->id,
+                        'supplier_id' => $supplier->id,
+                        'status' => InvitationStatus::Pending->value,
+                    ]);
+                }
+            }
+            $this->auditLedger->record(
+                action: 'RFQ_UPDATED',
+                model: $rfq,
+                payloadBefore: null,
+                payloadAfter: ['rfq_number' => $rfq->rfq_number]
+            );
+            return $rfq->fresh(['lines', 'attachments', 'invitations.supplier', 'buyer']) ?? $rfq;
+        });
+    }
+    private function parseDeadline(string $value): CarbonImmutable
+    {
+        $trimmed = trim($value);
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $trimmed) === 1) {
+            return CarbonImmutable::parse($trimmed.' 23:59:59', 'UTC');
+        }
+        return CarbonImmutable::parse($trimmed)->utc();
+    }
+}

@@ -1,0 +1,531 @@
+=== Sales/Invoice.cs
+namespace FatturaFacile.Domain.Sales;
+public sealed class Invoice(Guid contactId, string invoiceNumber, string invoiceType, DateOnly date, string currency) : BaseEnterpriseEntity, ITenantEntity
+{
+    public const string InvalidStatusTransitionCode = "invalid_invoice_status_transition";
+    public const int ShortTextMaxLength = 255;
+    public const int NotesMaxLength = 2000;
+    public const int IncotermPlaceMaxLength = 100;
+    public const int BankIbanMaxLength = 34;
+    public const string JurisdictionItaly = "IT";
+    public const string JurisdictionSwitzerland = "CH";
+    public Guid? TenantId { get; private set; }
+    public Guid ContactId { get; } = contactId;
+    public string InvoiceType { get; } = RequireType(invoiceType);
+    public string InvoiceNumber { get; } = CatalogText.Required(invoiceNumber, ShortTextMaxLength, nameof(invoiceNumber));
+    public int? FiscalYear { get; private set; }
+    public int? SequentialNumber { get; private set; }
+    public DateOnly Date { get; } = date;
+    public DateOnly? DueDate { get; private set; }
+    public string Currency { get; } = NormalizeCurrency(currency);
+    public decimal ExchangeRate { get; private set; } = 1m;
+    public string? ExchangeRateSource { get; private set; }
+    public DateOnly? ExchangeRateDate { get; private set; }
+    public Guid? DeclarationOfIntentId { get; private set; }
+    public decimal Subtotal { get; private set; }
+    public decimal DiscountAmount { get; private set; }
+    public decimal TotalNet { get; private set; }
+    public decimal TotalTax { get; private set; }
+    public decimal TotalGross { get; private set; }
+    public decimal RoundingAmount { get; }
+    public decimal ReceivableAmount { get; private set; }
+    public decimal TotalPaid { get; private set; }
+    public string PaymentStatus { get; private set; } = InvoiceStatuses.Unpaid;
+    public string Status { get; private set; } = InvoiceStatuses.Draft;
+    public string Jurisdiction { get; private set; } = JurisdictionItaly;
+    public bool SplitPayment { get; private set; }
+    public bool ReverseCharge { get; private set; }
+    public bool IsDeposit { get; private set; }
+    public Guid? PaymentTermId { get; private set; }
+    public string? PaymentMethod { get; private set; }
+    public string? PaymentTerms { get; private set; }
+    public string? BankName { get; private set; }
+    public string? BankIban { get; private set; }
+    public string? Notes { get; private set; }
+    public string? Locale { get; private set; }
+    public Guid? ProformaId { get; private set; }
+    public Guid? SalesOrderId { get; private set; }
+    public Guid? DeliveryNoteId { get; private set; }
+    public Guid? QuoteId { get; private set; }
+    public Guid? RelatedInvoiceId { get; private set; }
+    public Guid? FreeTradeAgreementId { get; private set; }
+    public string? OriginDeclarationText { get; private set; }
+    public bool DutyExemptionEligible { get; private set; }
+    public string? Incoterm { get; private set; }
+    public string? IncotermPlace { get; private set; }
+    public decimal? FreightAmount { get; private set; }
+    public decimal? InsuranceAmount { get; private set; }
+    public DateTime? PostedAt { get; private set; }
+    public Guid? PostedBy { get; private set; }
+    public string? EbillStatus { get; }
+    public string? EbillTransmissionId { get; }
+    public DateTime? EbillLastEventAt { get; }
+    public string? PaCig { get; }
+    public string? PaCup { get; }
+    public string? PaCigExemptionReason { get; }
+    public string? PaSplitPaymentExemption { get; }
+    public string? PaReferenceBlock { get; }
+    public string? PaReferenceId { get; }
+    public DateOnly? PaReferenceDate { get; }
+    public string? NsoOrderId { get; }
+    public string? DocumentType { get; private set; }
+    public Guid? SourcePassiveInvoiceId { get; private set; }
+    public string? VatNature { get; private set; }
+    public bool IsSelfInvoice => DocumentType is not null && FiscalDocumentTypes.IsSelfInvoice(DocumentType);
+    public bool IsCreditNote => string.Equals(InvoiceType, InvoiceTypes.CreditNote, StringComparison.Ordinal);
+    public bool IsProforma => string.Equals(InvoiceType, InvoiceTypes.Proforma, StringComparison.Ordinal);
+    public decimal AmountDue => Math.Round(SplitPayment ? TotalGross - TotalTax : TotalGross, 2, MidpointRounding.AwayFromZero);
+    public decimal OutstandingAmount => Math.Round(AmountDue - TotalPaid, 2, MidpointRounding.AwayFromZero);
+    public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+    public void SetDueDate(DateOnly? dueDate) => DueDate = dueDate;
+    public void SetNotes(string? notes) => Notes = CatalogText.Optional(notes, int.MaxValue, nameof(notes));
+    public void SetLocale(string? locale) => Locale = CatalogText.Optional(locale, 10, nameof(locale));
+    public void SetFiscalFlags(string jurisdiction, bool splitPayment, bool reverseCharge)
+    {
+        ArgumentNullException.ThrowIfNull(jurisdiction);
+        var normalized = jurisdiction.Trim().ToUpperInvariant();
+        if (normalized is not (JurisdictionItaly or JurisdictionSwitzerland))
+        {
+            throw new ArgumentOutOfRangeException(nameof(jurisdiction), jurisdiction, "The jurisdiction must be IT or CH.");
+        }
+        Jurisdiction = normalized;
+        SplitPayment = splitPayment;
+        ReverseCharge = reverseCharge;
+    }
+    public void SetPaymentDetails(Guid? paymentTermId, string? paymentMethod, string? paymentTerms)
+    {
+        PaymentTermId = paymentTermId;
+        PaymentMethod = CatalogText.Optional(paymentMethod, ShortTextMaxLength, nameof(paymentMethod));
+        PaymentTerms = CatalogText.Optional(paymentTerms, ShortTextMaxLength, nameof(paymentTerms));
+    }
+    public void SetBankDetails(string? bankName, string? bankIban)
+    {
+        BankName = CatalogText.Optional(bankName, ShortTextMaxLength, nameof(bankName));
+        BankIban = CatalogText.Optional(bankIban, BankIbanMaxLength, nameof(bankIban));
+    }
+    public void SetExchangeRate(decimal rate, string source)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(rate, 0m);
+        ExchangeRate = rate;
+        ExchangeRateSource = CatalogText.Required(source, ShortTextMaxLength, nameof(source));
+    }
+    public void FreezeExchangeRate(decimal rate, string source, DateOnly date)
+    {
+        SetExchangeRate(rate, source);
+        ExchangeRateDate = date;
+    }
+    public void LinkDeclaration(Guid? declarationOfIntentId) => DeclarationOfIntentId = declarationOfIntentId;
+    public void Approve() => ChangeStatus(InvoiceStatuses.Approved);
+    public void SetForeignTrade(
+        string? incoterm,
+        string? incotermPlace,
+        decimal? freightAmount,
+        decimal? insuranceAmount,
+        Guid? freeTradeAgreementId,
+        string? originDeclarationText,
+        bool dutyExemptionEligible)
+    {
+        if (incoterm is not null && !Incoterms.IsValid(incoterm))
+        {
+            throw new ArgumentOutOfRangeException(nameof(incoterm), incoterm, "The Incoterm is not valid.");
+        }
+        if (freightAmount < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(freightAmount), freightAmount, "The freight cannot be negative.");
+        }
+        if (insuranceAmount < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(insuranceAmount), insuranceAmount, "The insurance cannot be negative.");
+        }
+        Incoterm = incoterm;
+        IncotermPlace = CatalogText.Optional(incotermPlace, IncotermPlaceMaxLength, nameof(incotermPlace));
+        FreightAmount = freightAmount;
+        InsuranceAmount = insuranceAmount;
+        FreeTradeAgreementId = freeTradeAgreementId;
+        OriginDeclarationText = CatalogText.Optional(originDeclarationText, int.MaxValue, nameof(originDeclarationText));
+        DutyExemptionEligible = dutyExemptionEligible;
+    }
+    public void SetSources(Guid? quoteId, Guid? salesOrderId, Guid? deliveryNoteId, Guid? proformaId, Guid? relatedInvoiceId)
+    {
+        QuoteId = quoteId;
+        SalesOrderId = salesOrderId;
+        DeliveryNoteId = deliveryNoteId;
+        ProformaId = proformaId;
+        RelatedInvoiceId = relatedInvoiceId;
+    }
+    public void MarkDeposit() => IsDeposit = true;
+    public void MarkSelfInvoice(string documentType, Guid sourcePassiveInvoiceId, string? vatNature)
+    {
+        ArgumentNullException.ThrowIfNull(documentType);
+        if (!FiscalDocumentTypes.IsKnown(documentType))
+        {
+            throw new ArgumentOutOfRangeException(nameof(documentType), documentType, "The document type is not valid.");
+        }
+        if (vatNature is not null && !VatNatures.IsIssuable(vatNature))
+        {
+            throw new ArgumentOutOfRangeException(nameof(vatNature), vatNature, "The VAT nature is not valid.");
+        }
+        DocumentType = documentType;
+        SourcePassiveInvoiceId = sourcePassiveInvoiceId;
+        VatNature = vatNature;
+    }
+    public void SetNumbering(int fiscalYear, int sequentialNumber)
+    {
+        FiscalYear = fiscalYear;
+        SequentialNumber = sequentialNumber;
+    }
+    public void SetTotals(decimal subtotal, decimal discountAmount, decimal totalNet, decimal totalTax, decimal totalGross)
+    {
+        Subtotal = subtotal;
+        DiscountAmount = discountAmount;
+        TotalNet = totalNet;
+        TotalTax = totalTax;
+        TotalGross = totalGross;
+        ReceivableAmount = AmountDue;
+    }
+    public void ChangeStatus(string status)
+    {
+        ArgumentNullException.ThrowIfNull(status);
+        if (!InvoiceStatuses.Machine.Allows(Status, status))
+        {
+            throw new BusinessRuleViolationException(
+                InvalidStatusTransitionCode,
+                $"An invoice cannot move from {Status} to {status}.",
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["from"] = Status, ["to"] = status });
+        }
+        Status = status;
+    }
+    public void Issue(DateTime at, Guid? by)
+    {
+        if (IsProforma)
+        {
+            throw new BusinessRuleViolationException(
+                InvalidStatusTransitionCode,
+                "A proforma cannot be issued: convert it into an invoice.",
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["from"] = Status, ["to"] = InvoiceStatuses.Posted });
+        }
+        ChangeStatus(InvoiceStatuses.Posted);
+        PostedAt = at;
+        PostedBy = by;
+        if (IsCreditNote)
+        {
+            TotalPaid = TotalGross;
+            PaymentStatus = InvoiceStatuses.Paid;
+            ReceivableAmount = 0m;
+        }
+        else if (IsSelfInvoice)
+        {
+            ReceivableAmount = 0m;
+        }
+    }
+    public void ApplyCollected(decimal totalPaid)
+    {
+        TotalPaid = totalPaid;
+        if (totalPaid <= 0m)
+        {
+            PaymentStatus = InvoiceStatuses.Unpaid;
+            return;
+        }
+        PaymentStatus = totalPaid >= AmountDue ? InvoiceStatuses.Paid : InvoiceStatuses.PartiallyPaid;
+    }
+    private static string RequireType(string invoiceType)
+    {
+        ArgumentNullException.ThrowIfNull(invoiceType);
+        return InvoiceTypes.All.Contains(invoiceType, StringComparer.Ordinal)
+            ? invoiceType
+            : throw new ArgumentOutOfRangeException(nameof(invoiceType), invoiceType, "The invoice type is not valid.");
+    }
+    private static string NormalizeCurrency(string currency)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(currency);
+        var trimmed = currency.Trim();
+        return trimmed.Length == 3
+            ? trimmed.ToUpperInvariant()
+            : throw new ArgumentOutOfRangeException(nameof(currency), currency, "The currency must be a three-letter ISO 4217 code.");
+    }
+}
+=== Sales/InvoiceInstallment.cs
+namespace FatturaFacile.Domain.Sales;
+public sealed class InvoiceInstallment(Guid invoiceId, int sequence, DateOnly dueDate, decimal amount) : BaseEnterpriseEntity, ITenantEntity
+{
+    public Guid? TenantId { get; private set; }
+    public Guid InvoiceId { get; } = invoiceId;
+    public int Sequence { get; } = sequence;
+    public DateOnly DueDate { get; } = dueDate;
+    public decimal Amount { get; } = amount > 0m
+        ? amount
+        : throw new ArgumentOutOfRangeException(nameof(amount), amount, "The amount must be greater than zero.");
+    public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+}
+=== Sales/InvoicePayment.cs
+namespace FatturaFacile.Domain.Sales;
+public sealed class InvoicePayment(Guid invoiceId, decimal amount, DateOnly paidAt) : BaseEnterpriseEntity, ITenantEntity
+{
+    public const string TypePayment = "payment";
+    public const string TypeBankFee = "bank_fee";
+    public const int MethodMaxLength = 255;
+    public const int ReferenceMaxLength = 100;
+    public const int NotesMaxLength = 2000;
+    public Guid? TenantId { get; private set; }
+    public Guid InvoiceId { get; } = invoiceId;
+    public decimal Amount { get; } = amount > 0
+        ? amount
+        : throw new ArgumentOutOfRangeException(nameof(amount), amount, "The amount must be greater than zero.");
+    public DateOnly PaidAt { get; } = paidAt;
+    public string? PaymentMethod { get; private set; }
+    public string? Reference { get; private set; }
+    public string? Notes { get; private set; }
+    public string Type { get; private set; } = TypePayment;
+    public Guid? BankStatementLineId { get; }
+    public Guid? BankAccountId { get; }
+    public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+    public void SetDetails(string? paymentMethod, string? reference, string? notes)
+    {
+        PaymentMethod = CatalogText.Optional(paymentMethod, MethodMaxLength, nameof(paymentMethod));
+        Reference = CatalogText.Optional(reference, ReferenceMaxLength, nameof(reference));
+        Notes = CatalogText.Optional(notes, int.MaxValue, nameof(notes));
+    }
+    public void MarkAsBankFee() => Type = TypeBankFee;
+}
+=== Sales/InvoiceCreditApplication.cs
+namespace FatturaFacile.Domain.Sales;
+public sealed class InvoiceCreditApplication(Guid creditNoteId, Guid targetInvoiceId, decimal appliedAmount, DateOnly applicationDate) : BaseEnterpriseEntity, ITenantEntity
+{
+    public Guid? TenantId { get; private set; }
+    public Guid CreditNoteId { get; } = creditNoteId;
+    public Guid TargetInvoiceId { get; } = targetInvoiceId;
+    public decimal AppliedAmount { get; } = appliedAmount > 0
+        ? appliedAmount
+        : throw new ArgumentOutOfRangeException(nameof(appliedAmount), appliedAmount, "The applied amount must be greater than zero.");
+    public DateOnly ApplicationDate { get; } = applicationDate;
+    public string? Notes { get; private set; }
+    public Guid? AppliedBy { get; private set; }
+    public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+    public void Record(Guid? appliedBy, string? notes)
+    {
+        AppliedBy = appliedBy;
+        Notes = notes;
+    }
+}
+=== Sales/SalesOrder.cs
+namespace FatturaFacile.Domain.Sales;
+public sealed class SalesOrder(Guid contactId, string orderNumber, DateOnly date, string currency) : BaseEnterpriseEntity, ITenantEntity
+{
+    public const string InvalidStatusTransitionCode = "invalid_sales_order_status_transition";
+    public const int ShortTextMaxLength = 255;
+    public const int IncotermPlaceMaxLength = 100;
+    public const int NotesMaxLength = 2000;
+    public const string CreditPendingCheck = "pending_check";
+    public const string CreditNotChecked = "not_checked";
+    public const string InventoryReleased = "released";
+    public const string BillingUnbilled = "unbilled";
+    public const string BillingPartiallyBilled = "partially_billed";
+    public const string BillingBilled = "billed";
+    public const string FulfillmentUnfulfilled = "unfulfilled";
+    public const string FulfillmentPartial = "partial";
+    public const string FulfillmentFulfilled = "fulfilled";
+    public const string OrderTypeStandard = "standard";
+    public const string OrderTypeCallOff = "call_off";
+    public Guid? TenantId { get; private set; }
+    public string OrderType { get; private set; } = OrderTypeStandard;
+    public Guid? BlanketAgreementId { get; private set; }
+    public Guid? WarehouseId { get; private set; }
+    public DateOnly? RequestedDeliveryDate { get; private set; }
+    public bool IsCallOff => string.Equals(OrderType, OrderTypeCallOff, StringComparison.Ordinal) && BlanketAgreementId is not null;
+    public Guid ContactId { get; private set; } = contactId;
+    public Guid? QuoteId { get; private set; }
+    public string OrderNumber { get; } = CatalogText.Required(orderNumber, ShortTextMaxLength, nameof(orderNumber));
+    public DateOnly Date { get; private set; } = date;
+    public DateOnly? DueDate { get; private set; }
+    public string Currency { get; private set; } = NormalizeCurrency(currency);
+    public decimal Subtotal { get; private set; }
+    public decimal DiscountAmount { get; private set; }
+    public decimal TotalNet { get; private set; }
+    public decimal TotalTax { get; private set; }
+    public decimal TotalGross { get; private set; }
+    public string Status { get; private set; } = SalesOrderStatus.Draft;
+    public string? Notes { get; private set; }
+    public Guid? DiscountPolicyId { get; private set; }
+    public Guid? PriceListId { get; private set; }
+    public Guid? CustomerAgreementId { get; }
+    public Guid? SalesRepId { get; }
+    public Guid? WorkflowInstanceId { get; }
+    public string CreditStatus { get; private set; } = CreditPendingCheck;
+    public string? CreditHoldReason { get; private set; }
+    public string InventoryStatus { get; private set; } = "pending";
+    public string FulfillmentStatus { get; private set; } = FulfillmentUnfulfilled;
+    public string BillingStatus { get; private set; } = BillingUnbilled;
+    public string? PaymentTerms { get; private set; }
+    public string? ShippingMethod { get; private set; }
+    public string? ShippingAddress { get; }
+    public string? BillingAddress { get; }
+    public DateTime? ConfirmedAt { get; private set; }
+    public Guid? ApprovedBy { get; }
+    public DateTime? ApprovedAt { get; }
+    public string? Incoterm { get; private set; }
+    public string? IncotermPlace { get; private set; }
+    public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+    public void ChangeContact(Guid contactId) => ContactId = contactId;
+    public void ChangeDate(DateOnly date) => Date = date;
+    public void ChangeCurrency(string currency) => Currency = NormalizeCurrency(currency);
+    public void SetDueDate(DateOnly? dueDate) => DueDate = dueDate;
+    public void SetNotes(string? notes) => Notes = CatalogText.Optional(notes, int.MaxValue, nameof(notes));
+    public void LinkQuote(Guid quoteId) => QuoteId = quoteId;
+    public void MarkCallOff(Guid blanketAgreementId, Guid? warehouseId, DateOnly? requestedDeliveryDate)
+    {
+        OrderType = OrderTypeCallOff;
+        BlanketAgreementId = blanketAgreementId;
+        WarehouseId = warehouseId;
+        RequestedDeliveryDate = requestedDeliveryDate;
+    }
+    public void SetIncoterm(string? incoterm, string? place)
+    {
+        if (incoterm is not null && !Incoterms.IsValid(incoterm))
+        {
+            throw new ArgumentOutOfRangeException(nameof(incoterm), incoterm, "The Incoterm is not valid.");
+        }
+        Incoterm = incoterm;
+        IncotermPlace = CatalogText.Optional(place, IncotermPlaceMaxLength, nameof(place));
+    }
+    public void SetCommercialTerms(Guid? priceListId, Guid? discountPolicyId, string? paymentTerms, string? shippingMethod)
+    {
+        PriceListId = priceListId;
+        DiscountPolicyId = discountPolicyId;
+        PaymentTerms = CatalogText.Optional(paymentTerms, ShortTextMaxLength, nameof(paymentTerms));
+        ShippingMethod = CatalogText.Optional(shippingMethod, ShortTextMaxLength, nameof(shippingMethod));
+    }
+    public void SetTotals(decimal subtotal, decimal discountAmount, decimal totalNet, decimal totalTax, decimal totalGross)
+    {
+        Subtotal = subtotal;
+        DiscountAmount = discountAmount;
+        TotalNet = totalNet;
+        TotalTax = totalTax;
+        TotalGross = totalGross;
+    }
+    public void ChangeStatus(string status)
+    {
+        ArgumentNullException.ThrowIfNull(status);
+        if (!SalesOrderStatus.Machine.Allows(Status, status))
+        {
+            throw new BusinessRuleViolationException(
+                InvalidStatusTransitionCode,
+                $"A sales order cannot move from {Status} to {status}.",
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["from"] = Status, ["to"] = status });
+        }
+        Status = status;
+    }
+    public void Confirm(DateTime at)
+    {
+        ChangeStatus(SalesOrderStatus.Confirmed);
+        ConfirmedAt ??= at;
+        CreditStatus = CreditNotChecked;
+        CreditHoldReason = null;
+    }
+    public void Cancel(string reason)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        ChangeStatus(SalesOrderStatus.Cancelled);
+        InventoryStatus = InventoryReleased;
+        Notes = $"{Notes}\nCancellation reason: {reason}".Trim();
+    }
+    public void RecordDelivery(IReadOnlyCollection<SalesOrderItem> lines)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        var allFulfilled = lines.All(line => line.QuantityDelivered >= line.Quantity);
+        ChangeStatus(allFulfilled ? SalesOrderStatus.Shipped : SalesOrderStatus.InFulfillment);
+        FulfillmentStatus = allFulfilled ? FulfillmentFulfilled : FulfillmentOf(lines);
+    }
+    public void RecordDeliveryReverted(IReadOnlyCollection<SalesOrderItem> lines)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        FulfillmentStatus = FulfillmentOf(lines);
+    }
+    public void RecordBilling(IReadOnlyCollection<SalesOrderItem> lines)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        if (lines.Count > 0 && lines.All(line => line.QuantityInvoiced >= line.Quantity))
+        {
+            BillingStatus = BillingBilled;
+            return;
+        }
+        BillingStatus = lines.Any(line => line.QuantityInvoiced > 0) ? BillingPartiallyBilled : BillingUnbilled;
+    }
+    public void RecordPlanBilling(bool fullyBilled) =>
+        BillingStatus = fullyBilled ? BillingBilled : BillingPartiallyBilled;
+    private static string FulfillmentOf(IReadOnlyCollection<SalesOrderItem> lines) =>
+        lines.Any(line => line.QuantityDelivered > 0) ? FulfillmentPartial : FulfillmentUnfulfilled;
+    private static string NormalizeCurrency(string currency)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(currency);
+        var trimmed = currency.Trim();
+        return trimmed.Length == 3
+            ? trimmed
+            : throw new ArgumentOutOfRangeException(nameof(currency), currency, "The currency must have exactly three characters.");
+    }
+}
+=== Sales/SalesOrderItem.cs
+namespace FatturaFacile.Domain.Sales;
+public sealed class SalesOrderItem(Guid salesOrderId, string description, decimal quantity, decimal unitPrice, decimal taxRate) : BaseEnterpriseEntity, ITenantEntity
+{
+    public const int DescriptionMaxLength = 1000;
+    public const int UomMaxLength = 20;
+    public const string DefaultUom = "EA";
+    public Guid? TenantId { get; private set; }
+    public Guid SalesOrderId { get; } = salesOrderId;
+    public int Position { get; private set; }
+    public Guid? ProductId { get; private set; }
+    public Guid? BlanketAgreementLineId { get; private set; }
+    public string Description { get; } = CatalogText.Required(description, DescriptionMaxLength, nameof(description));
+    public decimal Quantity { get; } = quantity > 0
+        ? quantity
+        : throw new ArgumentOutOfRangeException(nameof(quantity), quantity, "The quantity must be greater than zero.");
+    public decimal UnitPrice { get; } = unitPrice >= 0
+        ? unitPrice
+        : throw new ArgumentOutOfRangeException(nameof(unitPrice), unitPrice, "The unit price cannot be negative.");
+    public decimal TaxRate { get; } = taxRate is >= 0 and <= 100
+        ? taxRate
+        : throw new ArgumentOutOfRangeException(nameof(taxRate), taxRate, "The tax rate must be between 0 and 100.");
+    public decimal DiscountPercentage { get; private set; }
+    public decimal LineTotal { get; private set; }
+    public decimal QuantityDelivered { get; private set; }
+    public decimal QuantityReserved { get; private set; }
+    public decimal QuantityInvoiced { get; private set; }
+    public Guid? TaxCodeId { get; }
+    public decimal CostPrice { get; private set; }
+    public string Uom { get; private set; } = DefaultUom;
+    public string? Notes { get; private set; }
+    public bool HasMovements => QuantityDelivered > 0 || QuantityInvoiced > 0;
+    public bool IsLocked => HasMovements || QuantityReserved > 0;
+    public decimal OpenQuantity => Math.Round(Quantity - QuantityDelivered, 4, MidpointRounding.AwayFromZero);
+    public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+    public void SetPosition(int position)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(position);
+        Position = position;
+    }
+    public void SetProduct(Guid? productId) => ProductId = productId;
+    public void LinkBlanketLine(Guid? blanketAgreementLineId) => BlanketAgreementLineId = blanketAgreementLineId;
+    public void SetAmounts(decimal discountPercentage, decimal lineTotal)
+    {
+        DiscountPercentage = discountPercentage is >= 0 and <= 100
+            ? discountPercentage
+            : throw new ArgumentOutOfRangeException(nameof(discountPercentage), discountPercentage, "The discount must be between 0 and 100.");
+        LineTotal = lineTotal;
+    }
+    public void SetCostPrice(decimal costPrice)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(costPrice);
+        CostPrice = costPrice;
+    }
+    public void SetUom(string? uom) => Uom = CatalogText.Optional(uom, UomMaxLength, nameof(uom)) ?? DefaultUom;
+    public void SetNotes(string? notes) => Notes = CatalogText.Optional(notes, int.MaxValue, nameof(notes));
+    public void SetFulfillment(decimal delivered, decimal reserved, decimal invoiced)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(delivered);
+        ArgumentOutOfRangeException.ThrowIfNegative(reserved);
+        ArgumentOutOfRangeException.ThrowIfNegative(invoiced);
+        QuantityDelivered = delivered;
+        QuantityReserved = reserved;
+        QuantityInvoiced = invoiced;
+    }
+}

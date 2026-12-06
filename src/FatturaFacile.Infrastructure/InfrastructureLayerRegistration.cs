@@ -1,0 +1,233 @@
+// <copyright file="InfrastructureLayerRegistration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Catalog.CustomsTaric;
+using FatturaFacile.Application.Catalog.PriceLists;
+using FatturaFacile.Application.Crm.Insights;
+using FatturaFacile.Application.Crm.Portal;
+using FatturaFacile.Application.Iam.Challenge;
+using FatturaFacile.Application.Iam.Common;
+using FatturaFacile.Application.Iam.Factors;
+using FatturaFacile.Application.Iam.Invitations;
+using FatturaFacile.Application.Iam.Passwords;
+using FatturaFacile.Application.Iam.Pii;
+using FatturaFacile.Application.Iam.Policies;
+using FatturaFacile.Application.Iam.Scim;
+using FatturaFacile.Application.Iam.TwoFactor;
+using FatturaFacile.Application.Ledger;
+using FatturaFacile.Application.Operations.Alerts;
+using FatturaFacile.Application.Platform.Access;
+using FatturaFacile.Application.Purchases.CostRules;
+using FatturaFacile.Application.Purchases.PassiveInvoices;
+using FatturaFacile.Application.Purchases.PaymentFiles;
+using FatturaFacile.Application.Sales.BoundedContext;
+using FatturaFacile.Application.Sales.Documents;
+using FatturaFacile.Application.Sales.Quotes;
+using FatturaFacile.Application.Settings.DocumentQuota;
+using FatturaFacile.Application.Settings.ExchangeRates;
+using FatturaFacile.Application.Settings.TenantSettings;
+using FatturaFacile.Application.Settings.TenantUsers;
+using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Infrastructure.Catalog;
+using FatturaFacile.Infrastructure.Commissions;
+using FatturaFacile.Infrastructure.Crm;
+using FatturaFacile.Infrastructure.Iam;
+using FatturaFacile.Infrastructure.Iam.Challenge;
+using FatturaFacile.Infrastructure.Iam.Passkeys;
+using FatturaFacile.Infrastructure.Iam.Scim;
+using FatturaFacile.Infrastructure.Iam.Sso;
+using FatturaFacile.Infrastructure.Idempotency;
+using FatturaFacile.Infrastructure.Identity;
+using FatturaFacile.Infrastructure.Ledger;
+using FatturaFacile.Infrastructure.Operations;
+using FatturaFacile.Infrastructure.Payables;
+using FatturaFacile.Infrastructure.Persistence;
+using FatturaFacile.Infrastructure.Persistence.Interceptors;
+using FatturaFacile.Infrastructure.Persistence.Repositories;
+using FatturaFacile.Infrastructure.Persistence.Seeding;
+using FatturaFacile.Infrastructure.Privacy;
+using FatturaFacile.Infrastructure.Procurement;
+using FatturaFacile.Infrastructure.Purchases;
+using FatturaFacile.Infrastructure.Receivables;
+using FatturaFacile.Infrastructure.Sales;
+using FatturaFacile.Infrastructure.Settings;
+using FatturaFacile.Infrastructure.Tenancy;
+using FatturaFacile.Infrastructure.Translations;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
+
+namespace FatturaFacile.Infrastructure;
+
+/// <summary>
+/// Registration of the Infrastructure layer, usable by the Web API and by the WPF client.
+/// </summary>
+public static class InfrastructureLayerRegistration
+{
+    /// <summary>
+    /// Registers the persistence (SQLite or PostgreSQL from the "Persistence" section), the interceptors, the generic
+    /// repository and unit of work, the tenancy providers, the identity directory, the idempotency store, the
+    /// translator and the seeders. Hosts register their own <see cref="ICurrentUserService"/>, which replaces the
+    /// anonymous default.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="configuration">The configuration.</param>
+    /// <param name="configureDbContext">Optional override of the database provider (for example a shared in-memory
+    /// SQLite connection in tests); when set, the "Persistence" provider and connection string are ignored.</param>
+    /// <returns>The same service collection, for chaining.</returns>
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        Action<DbContextOptionsBuilder>? configureDbContext = null)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        _ = services.AddOptions<PersistenceOptions>().Bind(configuration.GetSection(PersistenceOptions.SectionName));
+
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
+        services.TryAddScoped<ICurrentUserService, SystemCurrentUserService>();
+        _ = services.AddScoped<ITenantProvider, TenantProvider>();
+        _ = services.AddScoped<ICompanyBranchProvider, CompanyBranchProvider>();
+
+        _ = services.AddSingleton<UuidV7Interceptor>();
+        _ = services.AddScoped<TenantStampingInterceptor>();
+        _ = services.AddScoped<AuditableEntityInterceptor>();
+
+        _ = services.AddDbContextFactory<ApplicationDbContext>(
+            (provider, options) => ConfigureDbContext(provider, options, configureDbContext),
+            ServiceLifetime.Scoped);
+        _ = services.AddScoped(provider => provider.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext());
+
+        _ = services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
+        _ = services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+        _ = services.AddSingleton<IQueryExecutor, EfQueryExecutor>();
+        _ = services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
+        _ = services.AddScoped<ITranslator, EfTranslator>();
+        _ = services.AddScoped<IUserDirectory, UserDirectory>();
+        services.TryAddScoped<IAlertTargetLookup, EfAlertTargetLookup>();
+        services.TryAddScoped<IProductLookup, DeferredProductLookup>();
+        _ = services.AddScoped<IPortalAddressDirectory, EfPortalAddressDirectory>();
+        services.TryAddScoped<IContactLedger, EfContactLedger>();
+        services.TryAddScoped<IStatementMailer, UnavailableStatementMailer>();
+        _ = services.AddReceivablesInfrastructure();
+        _ = services.AddPayablesInfrastructure();
+        _ = services.AddProcurementInfrastructure(configuration);
+        _ = services.AddProvisionInfrastructure();
+        _ = services.AddCommissionInfrastructure();
+        _ = services.AddScoped<ITaricCodeSearch, EfTaricCodeSearch>();
+        _ = services.AddScoped<IDocumentSequence, EfDocumentSequence>();
+        _ = services.AddScoped<ISbcFigures, EfSbcFigures>();
+        services.TryAddScoped<IQuoteConversionGateway, DefaultQuoteConversionGateway>();
+        services.TryAddScoped<IPostedAccountingChecker, EfPostedAccountingChecker>();
+        services.TryAddScoped<IDocumentUsageCounter, EfDocumentUsageCounter>();
+        _ = services.AddScoped<IPassiveInvoiceHashLookup, EfPassiveInvoiceHashLookup>();
+        services.TryAddScoped<IChartAccountLookup, DeferredChartAccountLookup>();
+        services.TryAddScoped<IAccountPostingChecker, EfAccountPostingChecker>();
+        services.TryAddScoped<ILedgerReferenceLookup, LedgerReferenceLookup>();
+        services.TryAddScoped<ISupplierPaymentFileExporter, UnavailableSupplierPaymentFileExporter>();
+        _ = services.AddScoped<IMemberDirectory, MemberDirectory>();
+        _ = services.AddOptions<EcbExchangeRateOptions>().Bind(configuration.GetSection(EcbExchangeRateOptions.SectionName));
+        _ = services.AddHttpClient<IExchangeRateProvider, EcbExchangeRateProvider>();
+        _ = services.AddPrivacyGovernanceInfrastructure(configuration);
+
+        // Authentication and security (slice A5): secrets are protected with Data Protection, the mail transport and the
+        // breach lookup have documented do-nothing defaults.
+        _ = services.AddDataProtection();
+        services.TryAddSingleton<ISecretProtector, DataProtectionSecretProtector>();
+        services.TryAddScoped<IAuthMailer, LoggingAuthMailer>();
+        services.TryAddScoped<IBreachedPasswordChecker, NullBreachedPasswordChecker>();
+        _ = services.AddScoped<IAccountGateway, AccountGateway>();
+        _ = services.AddScoped<IInvitationAccountGateway, InvitationAccountGateway>();
+        services.TryAddSingleton<IPiiFieldReader, EmptyPiiFieldReader>();
+        _ = services.AddScoped<ITwoFactorGateway, TwoFactorGateway>();
+        _ = services.AddPasskeys(configuration);
+        _ = services.AddSsoInfrastructure(configuration);
+        _ = services.AddScoped<IMfaDirectory, MfaDirectory>();
+        _ = services.AddScoped<IScimUserDirectory, ScimUserDirectory>();
+
+        // Second factor challenge (slice A5c): in-memory single-node stores and do-nothing transports by default.
+        _ = services.AddMemoryCache();
+        services.TryAddSingleton<ITwoFactorChallengeStore, MemoryTwoFactorChallengeStore>();
+        services.TryAddSingleton<IOneTimeCodeStore, MemoryOneTimeCodeStore>();
+        services.TryAddScoped<ISmsSender, LoggingSmsSender>();
+        services.TryAddScoped<IPushChallengeGateway, UnavailablePushChallengeGateway>();
+        _ = services.AddScoped<IFactorAccountGateway, FactorAccountGateway>();
+
+        // The model maps the Identity schema version 3 (passkeys); every host shares it.
+        _ = services.Configure<IdentityOptions>(options => options.Stores.SchemaVersion = IdentitySchemaVersions.Version3);
+        _ = services.AddOptions<PasswordHasherOptions>();
+        services.TryAddScoped<IPasswordHasher<ApplicationUser>, PasswordHasher<ApplicationUser>>();
+
+        _ = services.AddScoped<IDataSeeder, SystemRoleSeeder>();
+        _ = services.AddScoped<IDataSeeder, ModulePermissionSeeder>();
+        _ = services.AddScoped<IDataSeeder, TranslationSeeder>();
+        _ = services.AddScoped<IDataSeeder, ChartAccountTemplateSeeder>();
+        _ = services.AddScoped<IDataSeeder, AccountingTemplateSeeder>();
+        _ = services.AddScoped<IDataSeeder, DevelopmentDataSeeder>();
+        _ = services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
+        return services;
+    }
+
+    /// <summary>
+    /// Adds the readiness check of the database (tag "ready").
+    /// </summary>
+    /// <param name="builder">The health checks builder.</param>
+    /// <returns>The same builder, for chaining.</returns>
+    public static IHealthChecksBuilder AddInfrastructureHealthChecks(this IHealthChecksBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        return builder.AddDbContextCheck<ApplicationDbContext>("database", tags: ["ready"]);
+    }
+
+    /// <summary>
+    /// Prepares the database and runs the seeders in a dedicated scope.
+    /// </summary>
+    /// <param name="services">The root service provider.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the database is ready.</returns>
+    public static Task InitializeDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        return InitializeDatabaseCoreAsync(services, cancellationToken);
+    }
+
+    private static async Task InitializeDatabaseCoreAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var scope = services.CreateAsyncScope();
+        await using (scope.ConfigureAwait(false))
+        {
+            var initializer = scope.ServiceProvider.GetRequiredService<IDatabaseInitializer>();
+            await initializer.InitializeAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static void ConfigureDbContext(IServiceProvider provider, DbContextOptionsBuilder options, Action<DbContextOptionsBuilder>? overrideProvider)
+    {
+        if (overrideProvider is not null)
+        {
+            overrideProvider(options);
+        }
+        else
+        {
+            var persistence = provider.GetRequiredService<IOptions<PersistenceOptions>>().Value;
+            _ = persistence.Provider == DatabaseProvider.PostgreSql
+                ? options.UseNpgsql(persistence.ConnectionString)
+                : options.UseSqlite(persistence.ConnectionString);
+        }
+
+        _ = options
+            .AddInterceptors(
+                provider.GetRequiredService<UuidV7Interceptor>(),
+                provider.GetRequiredService<TenantStampingInterceptor>(),
+                provider.GetRequiredService<AuditableEntityInterceptor>())
+            .ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning));
+    }
+}

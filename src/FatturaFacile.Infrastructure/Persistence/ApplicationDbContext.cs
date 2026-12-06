@@ -1,0 +1,699 @@
+// <copyright file="ApplicationDbContext.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Domain.Catalog;
+using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Inventory;
+using FatturaFacile.Domain.Operations;
+using FatturaFacile.Domain.Payables;
+using FatturaFacile.Domain.Platform;
+using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Domain.Sales;
+using FatturaFacile.Domain.Sales.BoundedContext;
+using FatturaFacile.Domain.Settings;
+using FatturaFacile.Infrastructure.Identity;
+using FatturaFacile.Infrastructure.Persistence.Conventions;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace FatturaFacile.Infrastructure.Persistence;
+
+/// <summary>
+/// The EF Core context of the platform (SQLite for local development and tests, PostgreSQL in production). Entity
+/// configurations are discovered from the assembly; tenant, company and soft-delete rules are applied as named query
+/// filters ("Tenant", "Company", "SoftDelete") that can be bypassed one by one with "IgnoreQueryFilters".
+/// </summary>
+/// <param name="options">The context options.</param>
+/// <param name="tenantProvider">The active tenant, read by the tenant query filter.</param>
+/// <param name="companyBranchProvider">The company scope, read by the company query filter.</param>
+public sealed class ApplicationDbContext(
+    DbContextOptions<ApplicationDbContext> options,
+    ITenantProvider tenantProvider,
+    ICompanyBranchProvider companyBranchProvider)
+    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
+{
+    /// <summary>
+    /// Gets the tenants.
+    /// </summary>
+    public DbSet<Tenant> Tenants => Set<Tenant>();
+
+    /// <summary>
+    /// Gets the tenant memberships.
+    /// </summary>
+    public DbSet<TenantMembership> TenantMemberships => Set<TenantMembership>();
+
+    /// <summary>
+    /// Gets the companies.
+    /// </summary>
+    public DbSet<Company> Companies => Set<Company>();
+
+    /// <summary>
+    /// Gets the branches.
+    /// </summary>
+    public DbSet<Branch> Branches => Set<Branch>();
+
+    /// <summary>
+    /// Gets the branch assignments.
+    /// </summary>
+    public DbSet<UserBranchAssignment> UserBranchAssignments => Set<UserBranchAssignment>();
+
+    /// <summary>
+    /// Gets the RBAC roles.
+    /// </summary>
+    public DbSet<Role> TenantRoles => Set<Role>();
+
+    /// <summary>
+    /// Gets the role assignments.
+    /// </summary>
+    public DbSet<RoleAssignment> RoleAssignments => Set<RoleAssignment>();
+
+    /// <summary>
+    /// Gets the module permissions.
+    /// </summary>
+    public DbSet<ModulePermission> ModulePermissions => Set<ModulePermission>();
+
+    /// <summary>
+    /// Gets the translations.
+    /// </summary>
+    public DbSet<TranslationEntry> Translations => Set<TranslationEntry>();
+
+    /// <summary>
+    /// Gets the idempotency records.
+    /// </summary>
+    public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
+
+    /// <summary>
+    /// Gets the alerts.
+    /// </summary>
+    public DbSet<Alert> Alerts => Set<Alert>();
+
+    /// <summary>
+    /// Gets the document templates (branding of the PDF documents of a tenant).
+    /// </summary>
+    public DbSet<DocumentTemplate> DocumentTemplates => Set<DocumentTemplate>();
+
+    /// <summary>
+    /// Gets the exchange rates.
+    /// </summary>
+    public DbSet<ExchangeRate> ExchangeRates => Set<ExchangeRate>();
+
+    /// <summary>
+    /// Gets the product brands.
+    /// </summary>
+    public DbSet<ProductBrand> ProductBrands => Set<ProductBrand>();
+
+    /// <summary>
+    /// Gets the product categories.
+    /// </summary>
+    public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
+
+    /// <summary>
+    /// Gets the units of measure.
+    /// </summary>
+    public DbSet<UnitOfMeasure> UnitsOfMeasure => Set<UnitOfMeasure>();
+
+    /// <summary>
+    /// Gets the payment terms.
+    /// </summary>
+    public DbSet<PaymentTerm> PaymentTerms => Set<PaymentTerm>();
+
+    /// <summary>
+    /// Gets the payment term installments.
+    /// </summary>
+    public DbSet<PaymentTermInstallment> PaymentTermInstallments => Set<PaymentTermInstallment>();
+
+    /// <summary>
+    /// Gets the price lists.
+    /// </summary>
+    public DbSet<PriceList> PriceLists => Set<PriceList>();
+
+    /// <summary>
+    /// Gets the price list items.
+    /// </summary>
+    public DbSet<PriceListItem> PriceListItems => Set<PriceListItem>();
+
+    /// <summary>
+    /// Gets the customs tariff codes.
+    /// </summary>
+    public DbSet<CustomsTaricCode> CustomsTaricCodes => Set<CustomsTaricCode>();
+
+    /// <summary>
+    /// Gets the free trade agreements.
+    /// </summary>
+    public DbSet<FreeTradeAgreement> FreeTradeAgreements => Set<FreeTradeAgreement>();
+
+    /// <summary>
+    /// Gets the contacts (customers, suppliers and leads).
+    /// </summary>
+    public DbSet<Contact> Contacts => Set<Contact>();
+
+    /// <summary>
+    /// Gets the contact addresses.
+    /// </summary>
+    public DbSet<ContactAddress> ContactAddresses => Set<ContactAddress>();
+
+    /// <summary>
+    /// Gets the contact persons.
+    /// </summary>
+    public DbSet<ContactPerson> ContactPersons => Set<ContactPerson>();
+
+    /// <summary>
+    /// Gets the customer portal settings.
+    /// </summary>
+    public DbSet<PortalSetting> PortalSettings => Set<PortalSetting>();
+
+    /// <summary>
+    /// Gets the quotes.
+    /// </summary>
+    public DbSet<Quote> Quotes => Set<Quote>();
+
+    /// <summary>
+    /// Gets the quote lines.
+    /// </summary>
+    public DbSet<QuoteItem> QuoteItems => Set<QuoteItem>();
+
+    /// <summary>
+    /// Gets the sales orders.
+    /// </summary>
+    public DbSet<SalesOrder> SalesOrders => Set<SalesOrder>();
+
+    /// <summary>
+    /// Gets the sales order lines.
+    /// </summary>
+    public DbSet<SalesOrderItem> SalesOrderItems => Set<SalesOrderItem>();
+
+    /// <summary>
+    /// Gets the sales delivery notes.
+    /// </summary>
+    public DbSet<DeliveryNote> DeliveryNotes => Set<DeliveryNote>();
+
+    /// <summary>
+    /// Gets the sales delivery note lines.
+    /// </summary>
+    public DbSet<DeliveryNoteItem> DeliveryNoteItems => Set<DeliveryNoteItem>();
+
+    /// <summary>
+    /// Gets the sales invoices, credit notes and proformas.
+    /// </summary>
+    public DbSet<Invoice> Invoices => Set<Invoice>();
+
+    /// <summary>
+    /// Gets the sales invoice lines.
+    /// </summary>
+    public DbSet<InvoiceItem> InvoiceItems => Set<InvoiceItem>();
+
+    /// <summary>
+    /// Gets the payments collected against sales invoices.
+    /// </summary>
+    public DbSet<InvoicePayment> InvoicePayments => Set<InvoicePayment>();
+
+    /// <summary>
+    /// Gets the applications of credit notes to invoices.
+    /// </summary>
+    public DbSet<InvoiceCreditApplication> InvoiceCreditApplications => Set<InvoiceCreditApplication>();
+
+    /// <summary>
+    /// Gets the discount policies.
+    /// </summary>
+    public DbSet<DiscountPolicy> DiscountPolicies => Set<DiscountPolicy>();
+
+    /// <summary>
+    /// Gets the discount policy rules.
+    /// </summary>
+    public DbSet<DiscountPolicyRule> DiscountPolicyRules => Set<DiscountPolicyRule>();
+
+    /// <summary>
+    /// Gets the declarations of intent.
+    /// </summary>
+    public DbSet<DeclarationOfIntent> DeclarationsOfIntent => Set<DeclarationOfIntent>();
+
+    /// <summary>
+    /// Gets the sales representatives.
+    /// </summary>
+    public DbSet<SalesRepresentative> SalesRepresentatives => Set<SalesRepresentative>();
+
+    /// <summary>
+    /// Gets the customer dossier records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcCustomerDossier> SbcCustomerDossiers => Set<SbcCustomerDossier>();
+
+    /// <summary>
+    /// Gets the omnichannel lead records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcOmnichannelLead> SbcOmnichannelLeads => Set<SbcOmnichannelLead>();
+
+    /// <summary>
+    /// Gets the opportunity forecast records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcOpportunityForecast> SbcOpportunityForecasts => Set<SbcOpportunityForecast>();
+
+    /// <summary>
+    /// Gets the technical CPQ configuration records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcCpqConfiguration> SbcCpqConfigurations => Set<SbcCpqConfiguration>();
+
+    /// <summary>
+    /// Gets the CPQ quote records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcCpqQuote> SbcCpqQuotes => Set<SbcCpqQuote>();
+
+    /// <summary>
+    /// Gets the framework or sales order records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcFrameworkOrder> SbcFrameworkOrders => Set<SbcFrameworkOrder>();
+
+    /// <summary>
+    /// Gets the pricing guardrail records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcPricingGuardrail> SbcPricingGuardrails => Set<SbcPricingGuardrail>();
+
+    /// <summary>
+    /// Gets the recurring subscription records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcRecurringSubscription> SbcRecurringSubscriptions => Set<SbcRecurringSubscription>();
+
+    /// <summary>
+    /// Gets the DDT, invoice or credit note records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcDdtInvoice> SbcDdtInvoices => Set<SbcDdtInvoice>();
+
+    /// <summary>
+    /// Gets the agent commission statement records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcCommissionStatement> SbcCommissionStatements => Set<SbcCommissionStatement>();
+
+    /// <summary>
+    /// Gets the portal transaction records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcPortalTransaction> SbcPortalTransactions => Set<SbcPortalTransaction>();
+
+    /// <summary>
+    /// Gets the marketing campaign records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcMarketingCampaign> SbcMarketingCampaigns => Set<SbcMarketingCampaign>();
+
+    /// <summary>
+    /// Gets the public or private tender records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcPublicPrivateTender> SbcPublicPrivateTenders => Set<SbcPublicPrivateTender>();
+
+    /// <summary>
+    /// Gets the GDO rebate agreement records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcGdoRebateAgreement> SbcGdoRebateAgreements => Set<SbcGdoRebateAgreement>();
+
+    /// <summary>
+    /// Gets the reverse logistics return records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcReverseLogisticsReturn> SbcReverseLogisticsReturns => Set<SbcReverseLogisticsReturn>();
+
+    /// <summary>
+    /// Gets the van selling route records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcVanSellingRoute> SbcVanSellingRoutes => Set<SbcVanSellingRoute>();
+
+    /// <summary>
+    /// Gets the franchising affiliate records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcFranchisingAffiliate> SbcFranchisingAffiliates => Set<SbcFranchisingAffiliate>();
+
+    /// <summary>
+    /// Gets the post-delivery survey records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcPostDeliverySurvey> SbcPostDeliverySurveies => Set<SbcPostDeliverySurvey>();
+
+    /// <summary>
+    /// Gets the corporate welfare convention records of the sales bounded context.
+    /// </summary>
+    public DbSet<SbcCorporateWelfareConvention> SbcCorporateWelfareConventions => Set<SbcCorporateWelfareConvention>();
+
+    /// <summary>
+    /// Gets the sales teams.
+    /// </summary>
+    public DbSet<SalesTeam> SalesTeams => Set<SalesTeam>();
+
+    /// <summary>
+    /// Gets the sales targets.
+    /// </summary>
+    public DbSet<SalesTarget> SalesTargets => Set<SalesTarget>();
+
+    /// <summary>
+    /// Gets the sales commissions.
+    /// </summary>
+    public DbSet<SalesCommission> SalesCommissions => Set<SalesCommission>();
+
+    /// <summary>
+    /// Gets the commission statements.
+    /// </summary>
+    public DbSet<SalesCommissionStatement> SalesCommissionStatements => Set<SalesCommissionStatement>();
+
+    /// <summary>
+    /// Gets the commission settings.
+    /// </summary>
+    public DbSet<SalesCommissionSetting> SalesCommissionSettings => Set<SalesCommissionSetting>();
+
+    /// <summary>
+    /// Gets the blanket agreements.
+    /// </summary>
+    public DbSet<BlanketAgreement> BlanketAgreements => Set<BlanketAgreement>();
+
+    /// <summary>
+    /// Gets the lines of the blanket agreements.
+    /// </summary>
+    public DbSet<BlanketAgreementLine> BlanketAgreementLines => Set<BlanketAgreementLine>();
+
+    /// <summary>
+    /// Gets the credit profiles of the customers.
+    /// </summary>
+    public DbSet<CustomerCreditProfile> CustomerCreditProfiles => Set<CustomerCreditProfile>();
+
+    /// <summary>
+    /// Gets the credit limits of the customers.
+    /// </summary>
+    public DbSet<CreditLimit> CreditLimits => Set<CreditLimit>();
+
+    /// <summary>
+    /// Gets the credit overrides of the customers.
+    /// </summary>
+    public DbSet<CustomerCreditOverride> CustomerCreditOverrides => Set<CustomerCreditOverride>();
+
+    /// <summary>
+    /// Gets the holds on sales orders.
+    /// </summary>
+    public DbSet<SalesOrderHold> SalesOrderHolds => Set<SalesOrderHold>();
+
+    /// <summary>
+    /// Gets the entries of the customer sub-ledger.
+    /// </summary>
+    public DbSet<CustomerLedgerEntry> CustomerLedgerEntries => Set<CustomerLedgerEntry>();
+
+    /// <summary>
+    /// Gets the open items of the receivables.
+    /// </summary>
+    public DbSet<ReceivableOpenItem> ReceivableItems => Set<ReceivableOpenItem>();
+
+    /// <summary>
+    /// Gets the open items of the supplier ledger.
+    /// </summary>
+    public DbSet<PayableOpenItem> PayableOpenItems => Set<PayableOpenItem>();
+
+    /// <summary>
+    /// Gets the audit history of the supplier open items.
+    /// </summary>
+    public DbSet<PayableOpenItemEvent> PayableOpenItemEvents => Set<PayableOpenItemEvent>();
+
+    /// <summary>
+    /// Gets the payment runs (batches) of the supplier ledger.
+    /// </summary>
+    public DbSet<PayablePaymentRun> PayablePaymentRuns => Set<PayablePaymentRun>();
+
+    /// <summary>
+    /// Gets the rows of the payment runs.
+    /// </summary>
+    public DbSet<PayablePaymentRunItem> PayablePaymentRunItems => Set<PayablePaymentRunItem>();
+
+    /// <summary>
+    /// Gets the bank transfers of the payment runs.
+    /// </summary>
+    public DbSet<PayablePaymentRunTransfer> PayablePaymentRunTransfers => Set<PayablePaymentRunTransfer>();
+
+    /// <summary>
+    /// Gets the credit note offsets of the payment runs.
+    /// </summary>
+    public DbSet<PayablePaymentRunOffset> PayablePaymentRunOffsets => Set<PayablePaymentRunOffset>();
+
+    /// <summary>
+    /// Gets the cash-discount agreements with the suppliers.
+    /// </summary>
+    public DbSet<PayableSupplierTerm> PayableSupplierTerms => Set<PayableSupplierTerm>();
+
+    /// <summary>
+    /// Gets the allocations that settle the open items.
+    /// </summary>
+    public DbSet<ReceivableSettlement> ReceivableAllocations => Set<ReceivableSettlement>();
+
+    /// <summary>
+    /// Gets the requests to e-mail an account statement.
+    /// </summary>
+    public DbSet<CustomerStatementDispatch> CustomerStatementDispatches => Set<CustomerStatementDispatch>();
+
+    /// <summary>
+    /// Gets the bad debt provision adjustments that were booked.
+    /// </summary>
+    public DbSet<ReceivableProvisionPosting> ReceivableProvisionPostings => Set<ReceivableProvisionPosting>();
+
+    /// <summary>
+    /// Gets the provision rates by aging bucket.
+    /// </summary>
+    public DbSet<ReceivableProvisionRate> ReceivableProvisionRates => Set<ReceivableProvisionRate>();
+
+    /// <summary>
+    /// Gets the billing plans.
+    /// </summary>
+    public DbSet<BillingSchedule> BillingSchedules => Set<BillingSchedule>();
+
+    /// <summary>
+    /// Gets the items of the billing plans.
+    /// </summary>
+    public DbSet<BillingScheduleItem> BillingScheduleItems => Set<BillingScheduleItem>();
+
+    /// <summary>
+    /// Gets the payment schedule installments of the invoices.
+    /// </summary>
+    public DbSet<InvoiceInstallment> InvoiceInstallments => Set<InvoiceInstallment>();
+
+    /// <summary>
+    /// Gets the sales returns.
+    /// </summary>
+    public DbSet<SalesReturn> SalesReturns => Set<SalesReturn>();
+
+    /// <summary>
+    /// Gets the sales return lines.
+    /// </summary>
+    public DbSet<SalesReturnItem> SalesReturnItems => Set<SalesReturnItem>();
+
+    /// <summary>
+    /// Gets the bank statement imports.
+    /// </summary>
+    public DbSet<PaymentImport> PaymentImports => Set<PaymentImport>();
+
+    /// <summary>
+    /// Gets the bank statement credits.
+    /// </summary>
+    public DbSet<PaymentImportLine> PaymentImportLines => Set<PaymentImportLine>();
+
+    /// <summary>
+    /// Gets the document numbering series.
+    /// </summary>
+    public DbSet<DocumentSequence> DocumentSequences => Set<DocumentSequence>();
+
+    /// <summary>
+    /// Gets the audit timeline of the sales documents.
+    /// </summary>
+    public DbSet<DocumentEvent> DocumentEvents => Set<DocumentEvent>();
+
+    /// <summary>
+    /// Gets the purchase orders.
+    /// </summary>
+    public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+
+    /// <summary>
+    /// Gets the purchase order lines.
+    /// </summary>
+    public DbSet<PurchaseOrderItem> PurchaseOrderItems => Set<PurchaseOrderItem>();
+
+    /// <summary>
+    /// Gets the goods receipts.
+    /// </summary>
+    public DbSet<GoodsReceipt> GoodsReceipts => Set<GoodsReceipt>();
+
+    /// <summary>
+    /// Gets the goods receipt lines.
+    /// </summary>
+    public DbSet<GoodsReceiptItem> GoodsReceiptItems => Set<GoodsReceiptItem>();
+
+    /// <summary>
+    /// Gets the internal purchase requests.
+    /// </summary>
+    public DbSet<PurchaseRequest> PurchaseRequests => Set<PurchaseRequest>();
+
+    /// <summary>
+    /// Gets the warehouses.
+    /// </summary>
+    public DbSet<Warehouse> Warehouses => Set<Warehouse>();
+
+    /// <summary>
+    /// Gets the supplier cost rules.
+    /// </summary>
+    public DbSet<SupplierCostRule> SupplierCostRules => Set<SupplierCostRule>();
+
+    /// <summary>
+    /// Gets the personal data breach incidents.
+    /// </summary>
+    public DbSet<Domain.Privacy.DataBreachIncident> DataBreachIncidents => Set<Domain.Privacy.DataBreachIncident>();
+
+    /// <summary>
+    /// Gets the data subject access requests.
+    /// </summary>
+    public DbSet<Domain.Privacy.DsarRequest> DsarRequests => Set<Domain.Privacy.DsarRequest>();
+
+    /// <summary>
+    /// Gets the entries of the consent ledger.
+    /// </summary>
+    public DbSet<Domain.Privacy.ConsentLedgerEntry> ConsentLedgerEntries => Set<Domain.Privacy.ConsentLedgerEntry>();
+
+    /// <summary>
+    /// Gets the data retention rules.
+    /// </summary>
+    public DbSet<Domain.Privacy.DataRetentionRule> DataRetentionRules => Set<Domain.Privacy.DataRetentionRule>();
+
+    /// <summary>
+    /// Gets the logs of the retention purge runs.
+    /// </summary>
+    public DbSet<Domain.Privacy.RetentionRunLog> RetentionRunLogs => Set<Domain.Privacy.RetentionRunLog>();
+
+    /// <summary>
+    /// Gets the records of processing activities.
+    /// </summary>
+    public DbSet<Domain.Privacy.RopaRecord> RopaRecords => Set<Domain.Privacy.RopaRecord>();
+
+    /// <summary>
+    /// Gets the documents received from suppliers.
+    /// </summary>
+    public DbSet<PassiveInvoice> PassiveInvoices => Set<PassiveInvoice>();
+
+    /// <summary>
+    /// Gets the lines of the received documents.
+    /// </summary>
+    public DbSet<PassiveInvoiceLine> PassiveInvoiceLines => Set<PassiveInvoiceLine>();
+
+    /// <summary>
+    /// Gets the withholding taxes of the received documents.
+    /// </summary>
+    public DbSet<PassiveInvoiceWithholding> PassiveInvoiceWithholdings => Set<PassiveInvoiceWithholding>();
+
+    /// <summary>
+    /// Gets the payments made to suppliers.
+    /// </summary>
+    public DbSet<SupplierPayment> SupplierPayments => Set<SupplierPayment>();
+
+    /// <summary>
+    /// Gets the fiscal retail commercial documents.
+    /// </summary>
+    public DbSet<CommercialDocument> CommercialDocuments => Set<CommercialDocument>();
+
+    /// <summary>
+    /// Gets the password reset tokens.
+    /// </summary>
+    public DbSet<Domain.Iam.PasswordResetToken> PasswordResetTokens => Set<Domain.Iam.PasswordResetToken>();
+
+    /// <summary>
+    /// Gets the e-mail verification tokens.
+    /// </summary>
+    public DbSet<Domain.Iam.EmailVerificationToken> EmailVerificationTokens => Set<Domain.Iam.EmailVerificationToken>();
+
+    /// <summary>
+    /// Gets the password history entries.
+    /// </summary>
+    public DbSet<Domain.Iam.PasswordHistoryEntry> PasswordHistoryEntries => Set<Domain.Iam.PasswordHistoryEntry>();
+
+    /// <summary>
+    /// Gets the trusted devices.
+    /// </summary>
+    public DbSet<Domain.Iam.TrustedDevice> TrustedDevices => Set<Domain.Iam.TrustedDevice>();
+
+    /// <summary>
+    /// Gets the WebAuthn credentials (passkeys).
+    /// </summary>
+    public DbSet<Domain.Iam.WebAuthnCredential> WebAuthnCredentials => Set<Domain.Iam.WebAuthnCredential>();
+
+    /// <summary>
+    /// Gets the authenticated sessions.
+    /// </summary>
+    public DbSet<Domain.Iam.UserSession> UserSessions => Set<Domain.Iam.UserSession>();
+
+    /// <summary>
+    /// Gets the tenant security policies.
+    /// </summary>
+    public DbSet<Domain.Iam.TenantSecurityPolicy> TenantSecurityPolicies => Set<Domain.Iam.TenantSecurityPolicy>();
+
+    /// <summary>
+    /// Gets the tenant invitations.
+    /// </summary>
+    public DbSet<Domain.Iam.TenantInvitation> TenantInvitations => Set<Domain.Iam.TenantInvitation>();
+
+    /// <summary>
+    /// Gets the access delegations.
+    /// </summary>
+    public DbSet<Domain.Iam.AccessDelegation> AccessDelegations => Set<Domain.Iam.AccessDelegation>();
+
+    /// <summary>
+    /// Gets the security audit trail.
+    /// </summary>
+    public DbSet<Domain.Iam.SecurityAuditEntry> SecurityAuditEntries => Set<Domain.Iam.SecurityAuditEntry>();
+
+    /// <summary>
+    /// Gets the OpenID Connect single sign-on providers.
+    /// </summary>
+    public DbSet<Domain.Iam.SsoProvider> SsoProviders => Set<Domain.Iam.SsoProvider>();
+
+    /// <summary>
+    /// Gets the SAML identity providers.
+    /// </summary>
+    public DbSet<Domain.Iam.SamlProvider> SamlProviders => Set<Domain.Iam.SamlProvider>();
+
+    /// <summary>
+    /// Gets the SCIM tokens.
+    /// </summary>
+    public DbSet<Domain.Iam.ScimToken> ScimTokens => Set<Domain.Iam.ScimToken>();
+
+    /// <summary>
+    /// Gets the SCIM group mappings.
+    /// </summary>
+    public DbSet<Domain.Iam.ScimGroupMapping> ScimGroupMappings => Set<Domain.Iam.ScimGroupMapping>();
+
+    /// <summary>
+    /// Gets the SCIM provisioning logs.
+    /// </summary>
+    public DbSet<Domain.Iam.ScimProvisioningLog> ScimProvisioningLogs => Set<Domain.Iam.ScimProvisioningLog>();
+
+    /// <summary>
+    /// Gets the active tenant; read by the tenant query filter for each query.
+    /// </summary>
+    public Guid? CurrentTenantId => tenantProvider.TenantId;
+
+    /// <summary>
+    /// Gets a value indicating whether the company query filter restricts the rows.
+    /// </summary>
+    public bool IsCompanyScoped => companyBranchProvider.ActiveCompanyId is not null || companyBranchProvider.AllowedCompanyIds is not null;
+
+    /// <summary>
+    /// Gets the companies visible through the company query filter: the active company, else the allowed companies.
+    /// </summary>
+    public IList<Guid> CompanyScopeIds => companyBranchProvider.ActiveCompanyId is { } active
+        ? [active]
+        : [.. companyBranchProvider.AllowedCompanyIds ?? []];
+
+    /// <inheritdoc/>
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        base.OnModelCreating(builder);
+        IdentityTables.Configure(builder);
+        _ = builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+        QueryFilterBuilder.Apply(builder, this);
+        NamingConventions.ApplySnakeCaseColumns(builder);
+    }
+
+    /// <inheritdoc/>
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(configurationBuilder);
+        _ = configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        _ = configurationBuilder.Properties<DateTime?>().HaveConversion<UtcDateTimeConverter>();
+    }
+}

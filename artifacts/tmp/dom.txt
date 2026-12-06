@@ -1,0 +1,539 @@
+=== AgingBucket
+namespace FatturaFacile.Domain.Receivables;
+public sealed record AgingBucket(
+    string Key,
+    int From,
+    int? To);
+=== AgingBucketEngine
+namespace FatturaFacile.Domain.Receivables;
+public sealed class AgingBucketEngine
+{
+    public const string Current = "current";
+    private static readonly int[] DefaultBoundsArray = [30, 60, 90, 120];
+    public AgingBucketEngine()
+        : this(DefaultBoundsArray)
+    {
+    }
+    public AgingBucketEngine(IReadOnlyList<int> bounds)
+    {
+        ArgumentNullException.ThrowIfNull(bounds);
+        if (!AreValid(bounds))
+        {
+            throw new ArgumentException("The aging bounds must be strictly ascending and start from at least one day.", nameof(bounds));
+        }
+        Buckets = Build(bounds);
+    }
+    public static IReadOnlyList<int> DefaultBounds => DefaultBoundsArray;
+    public IReadOnlyList<AgingBucket> Buckets { get; }
+    public static AgingBucketEngine FromBuckets(IEnumerable<AgingBucket> buckets)
+    {
+        ArgumentNullException.ThrowIfNull(buckets);
+        int[] bounds = [.. buckets.Select(bucket => bucket.To).OfType<int>().Where(bound => bound > 0)];
+        return AreValid(bounds) ? new AgingBucketEngine(bounds) : new AgingBucketEngine();
+    }
+    public string KeyFor(int daysPastDue)
+    {
+        if (daysPastDue <= 0)
+        {
+            return Current;
+        }
+        foreach (var bucket in Buckets)
+        {
+            if (bucket.To is null || daysPastDue <= bucket.To)
+            {
+                return bucket.Key;
+            }
+        }
+        return Buckets[^1].Key;
+    }
+    public IReadOnlyDictionary<string, decimal> Totals(IEnumerable<ReceivableItem> items, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        var totals = Buckets.ToDictionary(bucket => bucket.Key, _ => 0m, StringComparer.Ordinal);
+        foreach (var item in items.Where(candidate => candidate.IsOpen))
+        {
+            totals[KeyFor(item.DaysPastDueOn(today))] += item.OpenAmount;
+        }
+        return totals;
+    }
+    public IReadOnlyList<ReceivableItem> ItemsIn(string key, IEnumerable<ReceivableItem> items, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        return [.. items.Where(item => item.IsOpen && string.Equals(KeyFor(item.DaysPastDueOn(today)), key, StringComparison.Ordinal))];
+    }
+    public IReadOnlyList<string> KeysOver(int days) => [.. Buckets.Where(bucket => bucket.From > days).Select(bucket => bucket.Key)];
+    private static bool AreValid(IReadOnlyList<int> bounds)
+    {
+        if (bounds.Count == 0 || bounds[0] < 1)
+        {
+            return false;
+        }
+        for (var index = 1; index < bounds.Count; index++)
+        {
+            if (bounds[index] <= bounds[index - 1])
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    private static List<AgingBucket> Build(IReadOnlyList<int> bounds)
+    {
+        List<AgingBucket> buckets = [new AgingBucket(Current, 0, 0)];
+        var from = 1;
+        foreach (var bound in bounds)
+        {
+            buckets.Add(new AgingBucket(from.ToString(System.Globalization.CultureInfo.InvariantCulture) + "_" + bound.ToString(System.Globalization.CultureInfo.InvariantCulture), from, bound));
+            from = bound + 1;
+        }
+        buckets.Add(new AgingBucket(from.ToString(System.Globalization.CultureInfo.InvariantCulture) + "_plus", from, To: null));
+        return buckets;
+    }
+}
+=== CreditDecision
+namespace FatturaFacile.Domain.Receivables;
+public sealed record CreditDecision(
+    CreditOutcome Outcome,
+    IReadOnlyList<string> Breaches,
+    string? Reason,
+    decimal Exposure,
+    decimal Limit,
+    bool Overridden,
+    CreditReactionPolicy? ReactionPolicy)
+{
+    public bool Blocks => Outcome == CreditOutcome.Block;
+    public bool Warns => Outcome == CreditOutcome.Warning;
+}
+=== CreditDecisionPolicy
+namespace FatturaFacile.Domain.Receivables;
+public static class CreditDecisionPolicy
+{
+    public static CreditDecision Evaluate(CreditExposure exposure, CustomerCreditLimit? limit, bool onHold, CreditScope scope, decimal additional, IEnumerable<CreditOverride> overrides, DateTime utcNow)
+    {
+        ArgumentNullException.ThrowIfNull(exposure);
+        ArgumentNullException.ThrowIfNull(overrides);
+        if (limit is null && !onHold)
+        {
+            return new CreditDecision(CreditOutcome.Ok, [], Reason: null, 0m, 0m, Overridden: false, ReactionPolicy: null);
+        }
+        var projected = ReceivablesMath.Round(exposure.TotalExposure + additional);
+        var granted = limit?.GrantedLimit ?? 0m;
+        List<string> breaches = [];
+        if (limit is not null && granted > 0m && projected > granted)
+        {
+            breaches.Add(CreditBreach.OverLimit);
+        }
+        if (limit is { MaxOverdueDays: { } maxDays } && exposure.MaxDaysPastDue > maxDays && exposure.OverdueAmount > limit.OverdueToleranceAmount)
+        {
+            breaches.Add(CreditBreach.OverdueDays);
+        }
+        if (onHold)
+        {
+            breaches.Add(CreditBreach.CreditHold);
+        }
+        if (breaches.Count == 0)
+        {
+            return new CreditDecision(CreditOutcome.Ok, [], Reason: null, projected, granted, Overridden: false, limit?.ReactionPolicy);
+        }
+        var policy = limit is null ? CreditReactionPolicy.CreditHold : limit.ReactionPolicy;
+        var blocks = Blocks(policy, scope) || (onHold && scope is CreditScope.Order or CreditScope.All);
+        var overridden = overrides.Any(candidate => candidate.IsActiveAt(utcNow) && candidate.Covers(scope));
+        var outcome = blocks ? CreditOutcome.Block : CreditOutcome.Warning;
+        return overridden
+            ? new CreditDecision(CreditOutcome.Ok, [.. breaches], Reason: null, projected, granted, Overridden: true, policy)
+            : new CreditDecision(outcome, [.. breaches], Reason: null, projected, granted, Overridden: false, policy);
+    }
+    public static bool Blocks(CreditReactionPolicy policy, CreditScope scope) => policy switch
+    {
+        CreditReactionPolicy.CreditHold => true,
+        CreditReactionPolicy.BlockOrder => scope is CreditScope.Order or CreditScope.All,
+        CreditReactionPolicy.BlockDeliveryNote => scope is CreditScope.DeliveryNote or CreditScope.All,
+        CreditReactionPolicy.Warning => false,
+        _ => false,
+    };
+}
+=== CreditExposure
+namespace FatturaFacile.Domain.Receivables;
+public sealed record CreditExposure(
+    decimal OpenInvoices,
+    decimal UnbilledDeliveryNotes,
+    decimal ConfirmedOrders,
+    decimal UnreconciledPayments,
+    decimal TotalExposure,
+    decimal OverdueAmount,
+    int OverdueItems,
+    int MaxDaysPastDue)
+{
+    public static CreditExposure Empty { get; } = new(0m, 0m, 0m, 0m, 0m, 0m, 0, 0);
+    public static decimal Total(decimal openInvoices, decimal unbilledDeliveryNotes, decimal confirmedOrders, decimal unreconciledPayments) =>
+        ReceivablesMath.Round(openInvoices + unbilledDeliveryNotes + confirmedOrders - unreconciledPayments);
+    public static CreditExposure Calculate(IEnumerable<ReceivableItem> items, DateOnly today, decimal unbilledDeliveryNotes, decimal confirmedOrders, decimal unreconciledPayments)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        var open = 0m;
+        var overdue = 0m;
+        var overdueItems = 0;
+        var maxDays = 0;
+        foreach (var item in items.Where(candidate => candidate.IsOpen))
+        {
+            open += item.OpenAmount;
+            var days = item.DaysPastDueOn(today);
+            if (days > 0)
+            {
+                overdue += item.OpenAmount;
+                overdueItems++;
+                maxDays = Math.Max(maxDays, days);
+            }
+        }
+        return new CreditExposure(
+            ReceivablesMath.Round(open),
+            ReceivablesMath.Round(unbilledDeliveryNotes),
+            ReceivablesMath.Round(confirmedOrders),
+            ReceivablesMath.Round(unreconciledPayments),
+            Total(open, unbilledDeliveryNotes, confirmedOrders, unreconciledPayments),
+            ReceivablesMath.Round(overdue),
+            overdueItems,
+            maxDays);
+    }
+}
+=== CreditOverride
+namespace FatturaFacile.Domain.Receivables;
+public sealed record CreditOverride(
+    Guid Id,
+    Guid CustomerId,
+    CreditScope Scope,
+    string Reason,
+    string? AuthorizedBy,
+    DateTime? ExpiresAt,
+    DateTime? RevokedAt,
+    string? RevokeReason,
+    DateTime? CreatedAt)
+{
+    public bool IsActiveAt(DateTime utcNow) => RevokedAt is null && (ExpiresAt is null || ExpiresAt > utcNow);
+    public bool Covers(CreditScope scope) => Scope == CreditScope.All || Scope == scope;
+}
+=== CreditReactionPolicy
+namespace FatturaFacile.Domain.Receivables;
+public enum CreditReactionPolicy
+{
+    Warning = 0,
+    BlockOrder = 1,
+    BlockDeliveryNote = 2,
+    CreditHold = 3,
+}
+=== CreditRiskCalculator
+namespace FatturaFacile.Domain.Receivables;
+public static class CreditRiskCalculator
+{
+    public const string UtilizationKey = "credit_utilization";
+    public const string OverdueShareKey = "overdue_share";
+    public const string MaxDaysKey = "max_days_past_due";
+    public const string LatenessKey = "payment_lateness_days";
+    public const string UninsuredKey = "uninsured_share";
+    public const string BlockKey = "credit_block";
+    private const string PercentFormat = "0.00";
+    public static RiskInputs BuildInputs(CreditExposure exposure, decimal? utilizationPercent, decimal paymentLatenessDays, decimal uninsuredExposure, bool blocked)
+    {
+        ArgumentNullException.ThrowIfNull(exposure);
+        var overdueShare = exposure.OpenInvoices > 0m ? exposure.OverdueAmount / exposure.OpenInvoices : 0m;
+        var uninsuredShare = exposure.TotalExposure > 0m ? uninsuredExposure / exposure.TotalExposure : 0m;
+        return new RiskInputs(utilizationPercent, overdueShare, exposure.MaxDaysPastDue, paymentLatenessDays, uninsuredShare, blocked);
+    }
+    public static CreditRiskScore Assess(RiskInputs inputs)
+    {
+        ArgumentNullException.ThrowIfNull(inputs);
+        var utilizationPoints = UtilizationPoints(inputs.UtilizationPercent);
+        var overdueShare = Math.Clamp(inputs.OverdueShare, 0m, 1m);
+        var uninsuredShare = Math.Clamp(inputs.UninsuredShare, 0m, 1m);
+        var maxDays = Math.Max(0, inputs.MaxDaysPastDue);
+        var lateness = Math.Max(0m, inputs.PaymentLatenessDays);
+        RiskFactor[] factors =
+        [
+            new(UtilizationKey, inputs.UtilizationPercent?.ToString(PercentFormat, CultureInfo.InvariantCulture), Points(utilizationPoints)),
+            new(OverdueShareKey, (overdueShare * 100m).ToString(PercentFormat, CultureInfo.InvariantCulture), Points(overdueShare * 25m)),
+            new(MaxDaysKey, maxDays.ToString(CultureInfo.InvariantCulture), Points(Math.Min(120, maxDays) / 120m * 25m)),
+            new(LatenessKey, lateness.ToString(PercentFormat, CultureInfo.InvariantCulture), Points(Math.Min(60m, lateness) / 60m * 15m)),
+            new(UninsuredKey, (uninsuredShare * 100m).ToString(PercentFormat, CultureInfo.InvariantCulture), Points(uninsuredShare * 5m)),
+            new(BlockKey, inputs.Blocked ? "1" : "0", inputs.Blocked ? 5m : 0m),
+        ];
+        var score = (int)Math.Round(Math.Min(100m, factors.Sum(factor => factor.Points)), 0, MidpointRounding.AwayFromZero);
+        return new CreditRiskScore(score, Rate(score), factors, inputs.Blocked);
+    }
+    public static RiskRating Rate(int score) => score switch
+    {
+        < 25 => RiskRating.Low,
+        < 50 => RiskRating.Medium,
+        < 75 => RiskRating.High,
+        _ => RiskRating.Critical,
+    };
+    private static decimal Points(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
+    private static decimal UtilizationPoints(decimal? utilizationPercent)
+    {
+        if (utilizationPercent is not { } utilization)
+        {
+            return 0m;
+        }
+        var over = utilization > 100m ? 5m : 0m;
+        return Math.Min(25m, Math.Max(0m, (utilization - 70m) / 30m * 20m) + over);
+    }
+}
+=== CreditRiskScore
+namespace FatturaFacile.Domain.Receivables;
+public sealed record CreditRiskScore(
+    int Score,
+    RiskRating Rating,
+    IReadOnlyList<RiskFactor> Factors,
+    bool Blocked);
+=== CreditScope
+namespace FatturaFacile.Domain.Receivables;
+public enum CreditScope
+{
+    All = 0,
+    Order = 1,
+    DeliveryNote = 2,
+}
+=== CustomerCreditLimit
+namespace FatturaFacile.Domain.Receivables;
+public sealed record CustomerCreditLimit(
+    Guid Id,
+    Guid CustomerId,
+    string Currency,
+    decimal GrantedLimit,
+    decimal InsuredLimit,
+    decimal InsuredCover,
+    string? InsurerName,
+    string? PolicyNumber,
+    decimal CoveragePercentage,
+    int? MaxOverdueDays,
+    decimal OverdueToleranceAmount,
+    CreditReactionPolicy ReactionPolicy,
+    DateOnly ValidFrom,
+    DateOnly? ValidTo,
+    bool IsActive,
+    string? Notes)
+{
+    public bool IsEffectiveOn(DateOnly day) => IsActive && ValidFrom <= day && (ValidTo is null || ValidTo >= day);
+    public decimal? UtilizationPercent(decimal totalExposure) =>
+        GrantedLimit > 0m ? ReceivablesMath.Round(totalExposure / GrantedLimit * 100m) : null;
+    public decimal AvailableCredit(decimal totalExposure) => ReceivablesMath.Round(GrantedLimit - totalExposure);
+    public decimal ComputeInsuredCover() => ReceivablesMath.Percent(InsuredLimit, CoveragePercentage);
+}
+=== CustomerLedger
+namespace FatturaFacile.Domain.Receivables;
+public sealed record CustomerLedger(IReadOnlyList<LedgerMovement> Movements, decimal ClosingBalance)
+{
+    public static CustomerLedger WithRunningBalance(decimal opening, IEnumerable<LedgerMovement> movements)
+    {
+        ArgumentNullException.ThrowIfNull(movements);
+        var balance = opening;
+        List<LedgerMovement> rows = [];
+        foreach (var movement in movements.OrderBy(candidate => candidate.Date))
+        {
+            balance = ReceivablesMath.Round(balance + movement.Debit - movement.Credit);
+            rows.Add(movement with { Balance = balance });
+        }
+        return new CustomerLedger(rows, balance);
+    }
+}
+=== DsoCalculator
+namespace FatturaFacile.Domain.Receivables;
+public static class DsoCalculator
+{
+    public const int DefaultPeriodDays = 90;
+    public const int MaxPeriodDays = 3660;
+    public static decimal? Calculate(decimal receivables, decimal creditSales, int periodDays = DefaultPeriodDays)
+    {
+        var days = Math.Clamp(periodDays, 1, MaxPeriodDays);
+        return creditSales > 0m ? ReceivablesMath.Round(receivables / creditSales * days) : NoSalesDso(receivables);
+    }
+    private static decimal? NoSalesDso(decimal receivables) => receivables > 0m ? null : 0m;
+}
+=== BadDebtProvisionCalculator
+namespace FatturaFacile.Domain.Receivables;
+public static class BadDebtProvisionCalculator
+{
+    public static ProvisionSummary Calculate(IReadOnlyList<AgingBucket> buckets, IReadOnlyDictionary<string, decimal> totals, IReadOnlyDictionary<string, decimal>? rates)
+    {
+        ArgumentNullException.ThrowIfNull(buckets);
+        ArgumentNullException.ThrowIfNull(totals);
+        List<ProvisionLine> lines = [];
+        for (var index = 0; index < buckets.Count; index++)
+        {
+            var bucket = buckets[index];
+            var open = ReceivablesMath.Round(totals.GetValueOrDefault(bucket.Key));
+            var configured = 0m;
+            var custom = rates is not null && rates.TryGetValue(bucket.Key, out configured) && ProvisionRates.IsValid(configured);
+            var rate = custom ? configured : ProvisionRates.DefaultFor(index);
+            lines.Add(new ProvisionLine(bucket.Key, bucket.From, bucket.To, open, rate, ReceivablesMath.Percent(open, rate), !custom));
+        }
+        var totalOpen = lines.Sum(line => line.OpenAmount);
+        var totalProvision = lines.Sum(line => line.Provision);
+        return new ProvisionSummary(lines, totalOpen, totalProvision, totalOpen - totalProvision);
+    }
+}
+=== ProvisionLine
+namespace FatturaFacile.Domain.Receivables;
+public sealed record ProvisionLine(
+    string Key,
+    int From,
+    int? To,
+    decimal OpenAmount,
+    decimal RatePercent,
+    decimal Provision,
+    bool IsDefaultRate);
+=== ProvisionRates
+namespace FatturaFacile.Domain.Receivables;
+public static class ProvisionRates
+{
+    public static IReadOnlyList<decimal> Defaults { get; } = [0.5m, 1m, 5m, 10m, 25m, 50m];
+    public static decimal DefaultFor(int index) => Defaults[Math.Clamp(index, 0, Defaults.Count - 1)];
+    public static bool IsValid(decimal rate) => rate is >= 0m and <= 100m;
+}
+=== ProvisionSummary
+namespace FatturaFacile.Domain.Receivables;
+public sealed record ProvisionSummary(
+    IReadOnlyList<ProvisionLine> Lines,
+    decimal TotalOpen,
+    decimal TotalProvision,
+    decimal NetRealizableValue);
+=== ReceivableAllocation
+namespace FatturaFacile.Domain.Receivables;
+public sealed record ReceivableAllocation(
+    Guid Id,
+    Guid ReceivableItemId,
+    AllocationType Type,
+    string Origin,
+    string? SourceId,
+    string? SourceReference,
+    decimal Amount,
+    DateOnly ValueDate,
+    string? Notes,
+    DateTime? ReversedAt)
+{
+    public bool IsReversed => ReversedAt is not null;
+}
+=== AllocationType
+namespace FatturaFacile.Domain.Receivables;
+public enum AllocationType
+{
+    Payment = 0,
+    CreditNote = 1,
+    DebitAdjustment = 2,
+    WriteOff = 3,
+    Discount = 4,
+}
+=== ReceivableItem
+namespace FatturaFacile.Domain.Receivables;
+public sealed record ReceivableItem(
+    Guid Id,
+    Guid CustomerId,
+    Guid? InvoiceId,
+    int Sequence,
+    string DocumentType,
+    string DocumentNumber,
+    string Currency,
+    decimal OriginalAmount,
+    decimal OpenAmount,
+    DateOnly IssueDate,
+    DateOnly DueDate,
+    DateOnly? ValueDate,
+    ReceivableStatus Status,
+    int DaysPastDue,
+    string? DisputeReason,
+    IReadOnlyList<ReceivableAllocation> Allocations)
+{
+    public decimal SettledAmount => OriginalAmount - OpenAmount;
+    public bool IsOpen => OpenAmount > 0m && Status != ReceivableStatus.WrittenOff;
+    public bool IsDisputed => Status == ReceivableStatus.Disputed;
+    public int DaysPastDueOn(DateOnly today) => Math.Max(0, today.DayNumber - DueDate.DayNumber);
+}
+=== ReceivableStatus
+namespace FatturaFacile.Domain.Receivables;
+public enum ReceivableStatus
+{
+    Open = 0,
+    PartiallyPaid = 1,
+    Paid = 2,
+    Overdue = 3,
+    Disputed = 4,
+    WrittenOff = 5,
+}
+=== ReceivablesMath
+namespace FatturaFacile.Domain.Receivables;
+public static class ReceivablesMath
+{
+    public const int Decimals = 2;
+    public static decimal Round(decimal value) => Math.Round(value, Decimals, MidpointRounding.AwayFromZero);
+    public static decimal Percent(decimal amount, decimal rate) => Round(amount * rate / 100m);
+}
+=== ReconciliationRules
+namespace FatturaFacile.Domain.Receivables;
+public static class ReconciliationRules
+{
+    public const string AmountKey = "Receivables_Err_Amount";
+    public const string ExceedsKey = "Receivables_Err_Exceeds";
+    public const string ClosedKey = "Receivables_Err_Closed";
+    public const string PaymentExceedsKey = "Receivables_Err_PaymentExceeds";
+    public static string? Validate(ReceivableItem item, AllocationType type, decimal amount, UnreconciledPayment? payment = null)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return amount <= 0m ? AmountKey : CheckKind(item, type, amount, payment);
+    }
+    public static ReconciliationPreview Preview(ReceivableItem item, AllocationType type, decimal amount)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var open = ReceivablesMath.Round(type == AllocationType.DebitAdjustment ? item.OpenAmount + amount : Math.Max(0m, item.OpenAmount - amount));
+        return new ReconciliationPreview(Math.Max(0m, open), open <= 0m ? ClosedStatus(type) : OpenStatus(item, open));
+    }
+    private static string? CheckKind(ReceivableItem item, AllocationType type, decimal amount, UnreconciledPayment? payment) =>
+        type == AllocationType.DebitAdjustment ? null : CheckCredit(item, type, amount, payment);
+    private static string? CheckCredit(ReceivableItem item, AllocationType type, decimal amount, UnreconciledPayment? payment) =>
+        !item.IsOpen ? ClosedKey : CheckAmount(item, type, amount, payment);
+    private static string? CheckAmount(ReceivableItem item, AllocationType type, decimal amount, UnreconciledPayment? payment) =>
+        amount > item.OpenAmount ? ExceedsKey : CheckPayment(type, amount, payment);
+    private static string? CheckPayment(AllocationType type, decimal amount, UnreconciledPayment? payment) =>
+        type == AllocationType.Payment && payment is not null && amount > payment.Unallocated ? PaymentExceedsKey : null;
+    private static ReceivableStatus ClosedStatus(AllocationType type) => type == AllocationType.WriteOff ? ReceivableStatus.WrittenOff : ReceivableStatus.Paid;
+    private static ReceivableStatus OpenStatus(ReceivableItem item, decimal open) => item.IsDisputed ? ReceivableStatus.Disputed : PaidStatus(open, item.OriginalAmount);
+    private static ReceivableStatus PaidStatus(decimal open, decimal original) => open < original ? ReceivableStatus.PartiallyPaid : ReceivableStatus.Open;
+}
+=== RiskInputs
+namespace FatturaFacile.Domain.Receivables;
+public sealed record RiskInputs(
+    decimal? UtilizationPercent,
+    decimal OverdueShare,
+    int MaxDaysPastDue,
+    decimal PaymentLatenessDays,
+    decimal UninsuredShare,
+    bool Blocked);
+=== RiskFactor
+namespace FatturaFacile.Domain.Receivables;
+public sealed record RiskFactor(
+    string Key,
+    string? Value,
+    decimal Points);
+=== RiskRating
+namespace FatturaFacile.Domain.Receivables;
+public enum RiskRating
+{
+    Low = 0,
+    Medium = 1,
+    High = 2,
+    Critical = 3,
+}
+=== CreditBreach
+namespace FatturaFacile.Domain.Receivables;
+public static class CreditBreach
+{
+    public const string OverLimit = "over_limit";
+    public const string OverdueDays = "overdue_days";
+    public const string CreditHold = "credit_hold";
+}
+=== CreditOutcome
+namespace FatturaFacile.Domain.Receivables;
+public enum CreditOutcome
+{
+    Ok = 0,
+    Warning = 1,
+    Block = 2,
+}
