@@ -53,8 +53,11 @@ jobs:
       - name: Restore Dependencies
         run: dotnet restore FatturaFacile.Api.slnx
 
+      # Whitespace/line-ending linter; style and analyzer rules are enforced as errors by the build step below
+      # (EnforceCodeStyleInBuild + TreatWarningsAsErrors). `dotnet format` without a subcommand also reports IDE-only
+      # diagnostics (e.g. JSON002) that the compiler does not raise.
       - name: Check Code Formatting
-        run: dotnet format FatturaFacile.Api.slnx --verify-no-changes --no-restore
+        run: dotnet format whitespace FatturaFacile.Api.slnx --verify-no-changes
 
       - name: Build (TreatWarningsAsErrors)
         run: dotnet build FatturaFacile.Api.slnx --no-restore -c Release
