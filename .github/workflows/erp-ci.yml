@@ -1,5 +1,7 @@
 name: Enterprise ERP CI Pipeline
 
+# Linter (dotnet format + the analyzer suite as errors), build and tests with the coverage gate.
+# The coverage threshold (90% line and branch) is enforced by coverlet.msbuild (tests/Directory.Build.props).
 on:
   # First link of the main chain: CI -> Qodana + deploy (workflow_run)
   push:
@@ -13,9 +15,14 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # FatturaFacile.Infrastructure.Desktop targets Windows: allow restore and build of the whole solution on Linux runners
+  EnableWindowsTargeting: true
 
 jobs:
   build-and-test:
@@ -29,65 +36,33 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: |
-            9.0.x
-            10.0.x
+          global-json-file: global.json
 
       - name: Cache NuGet Packages
         uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.Packages.props') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Packages.props', 'global.json') }}
           restore-keys: nuget-${{ runner.os }}-
 
       - name: Restore Dependencies
-        run: dotnet restore
+        run: dotnet restore FatturaFacile.Api.slnx
 
       - name: Check Code Formatting
-        run: dotnet format --verify-no-changes
+        run: dotnet format FatturaFacile.Api.slnx --verify-no-changes --no-restore
 
       - name: Build (TreatWarningsAsErrors)
-        run: dotnet build --no-restore -c Release -p:TreatWarningsAsErrors=true
+        run: dotnet build FatturaFacile.Api.slnx --no-restore -c Release
 
-      - name: Run Tests with Coverlet Coverage
-        run: >
-          dotnet test --no-build -c Release
-          --collect:"XPlat Code Coverage"
-          --results-directory TestResults
-          --logger "trx;LogFileName=test-results.trx"
-
-      - name: Enforce Minimum 90% Code Coverage
-        run: |
-          python3 - <<'EOF'
-          import glob, sys, xml.etree.ElementTree as ET
-
-          files = glob.glob("TestResults/**/coverage.cobertura.xml", recursive=True)
-          if not files:
-              print("::error::No coverage.cobertura.xml files found in TestResults/.")
-              sys.exit(1)
-
-          total_valid = 0
-          total_covered = 0
-          for f in files:
-              root = ET.parse(f).getroot()
-              total_valid += int(root.attrib.get("lines-valid", 0))
-              total_covered += int(root.attrib.get("lines-covered", 0))
-
-          if total_valid == 0:
-              print("::error::Total valid lines is 0.")
-              sys.exit(1)
-
-          pct = (total_covered / total_valid) * 100.0
-          print(f"Line coverage: {pct:.2f}% ({total_covered}/{total_valid})")
-          if pct < 90.0:
-              print(f"::error::Code coverage {pct:.2f}% is below the 90.00% minimum threshold.")
-              sys.exit(1)
-          EOF
+      # Coverage is collected and gated by coverlet.msbuild: the step fails below the threshold
+      - name: Run Tests with Coverage Gate
+        run: dotnet test FatturaFacile.Api.slnx --no-build -c Release --logger "trx;LogFileName=test-results.trx"
 
       - name: Upload Test & Coverage Results
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: test-results
-          path: TestResults/
+          path: |
+            tests/**/TestResults/
           retention-days: 30

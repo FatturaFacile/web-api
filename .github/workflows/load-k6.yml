@@ -3,9 +3,9 @@ name: Weekly Load Test (k6)
 # Runs tests/Load/critical-flows.k6.js against the local compose stack (deploy/local: published image, nginx TLS front,
 # PostgreSQL). Not part of the PR gate: it takes minutes and measures latency SLAs (p95 < 300 ms, errors < 1%).
 
+# MANUAL ONLY for now: deploy/local (compose stack) and tests/Load/critical-flows.k6.js do not exist in the .NET
+# repository yet. Re-enable the schedule (cron '0 3 * * 1') when they are ported.
 on:
-  schedule:
-    - cron: '0 3 * * 1' # Mondays 03:00 UTC
   workflow_dispatch:
 
 permissions:

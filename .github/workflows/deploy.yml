@@ -1,15 +1,12 @@
 name: Build, Publish and Deploy
 
+# PRODUCTION DEPLOY, DISABLED ON PURPOSE: manual trigger only (workflow_dispatch).
+# Switching api.fatturafacile.eu from the Laravel stack to the .NET API is a decision of the maintainers (database
+# migration, compose stack, nginx, secrets). The deploy script below is still the Laravel one (app, queue_worker,
+# scheduler, /up): adapt it to the .NET stack before running it, then re-enable the automatic trigger
+# (workflow_run of "Enterprise ERP CI Pipeline" on main).
 on:
-  workflow_run:
-    workflows:
-      - Enterprise ERP CI Pipeline
-    types:
-      - completed
-    branches:
-      - main
   workflow_dispatch:
-  workflow_call:
 
 env:
   REGISTRY: ghcr.io
