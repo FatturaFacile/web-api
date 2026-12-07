@@ -30,6 +30,11 @@ jobs:
     runs-on: ubuntu-24.04
 
     steps:
+      # .editorconfig requires CRLF line endings: check the files out with CRLF (as on a Windows workstation), otherwise
+      # `dotnet format --verify-no-changes` reports every file
+      - name: Use CRLF line endings
+        run: git config --global core.autocrlf true
+
       - name: Checkout Codebase
         uses: actions/checkout@v7
 
