@@ -27,6 +27,7 @@ public static class BezugsteuerCalculator
         BezugsteuerCategory.Royalties => "royalties",
         BezugsteuerCategory.Marketing => "marketing",
         BezugsteuerCategory.ImportService => "import_service",
+        BezugsteuerCategory.OtherCrossBorderService => SwissVatVocabulary.ServiceOther,
         _ => SwissVatVocabulary.ServiceOther,
     };
 

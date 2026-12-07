@@ -58,7 +58,7 @@ jobs:
 
       - name: Build and Push Docker Release Image
         run: |
-          docker build -t "${{ steps.vars.outputs.image }}:${{ steps.vars.outputs.tag }}" .
+          docker build -f src/FatturaFacile.Api/Dockerfile -t "${{ steps.vars.outputs.image }}:${{ steps.vars.outputs.tag }}" .
           docker push "${{ steps.vars.outputs.image }}:${{ steps.vars.outputs.tag }}"
 
       - name: Publish Release Notes

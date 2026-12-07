@@ -1,8 +1,8 @@
 # Fattura Facile API
 
-.NET 11 REST API of Fattura Facile, migrated from the Laravel backend (`web-api`). It serves two clients:
+.NET 11 REST API of Fattura Facile (`C:\dev\fattura-facile\web-api`, organized with `src/` and `tests/`), migrated from the legacy Laravel backend (`C:\dev\fattura-facile\_web-api_laravel`, read-only reference). It serves two clients:
 
-- the **Angular SPA**, authenticated with an HttpOnly session cookie plus double-submit CSRF protection;
+- the **Angular 22 SPA** (`C:\dev\fattura-facile\web-frontend`), authenticated with an HttpOnly session cookie plus double-submit CSRF protection;
 - the **WPF desktop client**, authenticated with bearer access/refresh tokens.
 
 The Domain, Application and Infrastructure layers ship as NuGet packages, so the WPF client reuses the same entities,
@@ -12,11 +12,11 @@ CQRS handlers, access rules and EF Core persistence.
 
 | Project | Package | Role |
 | --- | --- | --- |
-| `FatturaFacile.Domain` | yes | Entities (`BaseEnterpriseEntity`, UUIDv7 keys), tenancy/audit/soft-delete contracts, value objects (`LocaleCode`, `EmailAddress`), domain exceptions, `IRepository<T>` / `IUnitOfWork`. No dependencies. |
-| `FatturaFacile.Application` | yes | MediatR CQRS (behaviors: logging → validation → idempotency → unit of work), FluentValidation, AutoMapper, `ApiResponse<T>`, the grid protocol (`GridRequest`, `GridQuery`), tenant/company/branch resolution and the hybrid RBAC module gate. No ASP.NET Core dependency. |
-| `FatturaFacile.Infrastructure` | yes | EF Core `ApplicationDbContext` (SQLite / PostgreSQL), named global query filters (tenant, company, soft delete), UUIDv7 / tenant stamping / audit interceptors, repositories, ASP.NET Core Identity stores, idempotency store, database translator, seeders (system roles, 239 module rules, translations in it-CH, de-CH, fr-CH, en, it-IT). |
-| `FatturaFacile.Infrastructure.Desktop` | yes | Legacy desktop-only services (WPF, Syncfusion, QR codes) moved out of the cross-platform layer. |
-| `FatturaFacile.Api` | no | Thin ASP.NET Core host: Identity API endpoints, cookie + bearer authentication, CSRF, CORS, tenant context middleware, module authorization, RFC 9457 problem details, API versioning, health checks, rate limiting, OpenAPI. |
+| `src/FatturaFacile.Domain` | yes | Entities (`BaseEnterpriseEntity`, UUIDv7 keys), tenancy/audit/soft-delete contracts, value objects (`LocaleCode`, `EmailAddress`), domain exceptions, `IRepository<T>` / `IUnitOfWork`. No dependencies. |
+| `src/FatturaFacile.Application` | yes | MediatR CQRS (behaviors: logging → validation → idempotency → unit of work), FluentValidation, AutoMapper, `ApiResponse<T>`, the grid protocol (`GridRequest`, `GridQuery`), tenant/company/branch resolution and the hybrid RBAC module gate. No ASP.NET Core dependency. |
+| `src/FatturaFacile.Infrastructure` | yes | EF Core `ApplicationDbContext` (SQLite / PostgreSQL), named global query filters (tenant, company, soft delete), UUIDv7 / tenant stamping / audit interceptors, repositories, ASP.NET Core Identity stores, idempotency store, database translator, seeders (system roles, 239 module rules, translations in it-CH, de-CH, fr-CH, en, it-IT). |
+| `src/FatturaFacile.Infrastructure.Desktop` | yes | Legacy desktop-only services (WPF, Syncfusion, QR codes) moved out of the cross-platform layer. |
+| `src/FatturaFacile.Api` | no | Thin ASP.NET Core host: Identity API endpoints, cookie + bearer authentication, CSRF, CORS, tenant context middleware, module authorization, RFC 9457 problem details, API versioning, health checks, rate limiting, OpenAPI. |
 | `tests/FatturaFacile.UnitTests` | no | Domain and Application unit tests (xUnit, Moq). |
 | `tests/FatturaFacile.IntegrationTests` | no | Infrastructure tests on in-memory SQLite and end-to-end HTTP tests through `WebApplicationFactory`. |
 
@@ -126,12 +126,12 @@ dotnet build FatturaFacile.Api.slnx
 ```
 
 The build treats warnings as errors with the full analyzer suite (NetAnalyzers, StyleCop, Roslynator, Sonar,
-Meziantou, IDisposableAnalyzers, AsyncFixer, SecurityCodeScan). Tests run in CI (`.github/workflows/ci.yml`) with a
+Meziantou, IDisposableAnalyzers, AsyncFixer, SecurityCodeScan). Tests run in CI (`.github/workflows/erp-ci.yml` and `.github/workflows/ci-quality.yml`) with a
 coverlet gate of 90% line and branch coverage per test project. The workflow also packs the NuGet packages and runs
 an API smoke test against PostgreSQL.
 
 ```powershell
-dotnet pack FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj -c Release -o artifacts/packages
+dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj -c Release -o artifacts/packages
 ```
 
 ## Known gaps

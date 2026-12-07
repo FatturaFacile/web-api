@@ -33,7 +33,6 @@ exclude:
       - Generated
       - .idea
       - .vs
-      - src/FatturaFacile.Wpf/app.manifest
       - .editorconfig
       - README.md
   - name: EditorConfigValueCorrectness
@@ -50,5 +49,5 @@ failureConditions:
     low: 150
 
   testCoverageThresholds:
-    fresh: 70
+    fresh: 90
     total: 55

@@ -70,17 +70,22 @@ public static class SwissVatReturnJson
             return [];
         }
 
-        return
-        [
-            .. boxes.EnumerateArray().Select(static b => new AfcBoxEntry(
+        List<AfcBoxEntry> result = [];
+        using var enumerator = boxes.EnumerateArray();
+        while (enumerator.MoveNext())
+        {
+            var b = enumerator.Current;
+            result.Add(new AfcBoxEntry(
                 b.GetProperty("code").GetString()!,
                 b.GetProperty("section").GetString()!,
                 Amount(b, "amount") ?? 0m,
                 Amount(b, "base_amount"),
                 Amount(b, "rate_percent"),
                 Amount(b, "tax_amount"),
-                b.TryGetProperty("epoch_box_alias", out var alias) && alias.ValueKind == JsonValueKind.String ? alias.GetString() : null)),
-        ];
+                b.TryGetProperty("epoch_box_alias", out var alias) && alias.ValueKind == JsonValueKind.String ? alias.GetString() : null));
+        }
+
+        return result;
     }
 
     /// <summary>

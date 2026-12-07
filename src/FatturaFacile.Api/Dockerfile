@@ -1,5 +1,5 @@
 # Fattura Facile API container image. Build from the repository root:
-#   docker build -f FatturaFacile.Api/Dockerfile -t fatturafacile-api .
+#   docker build -f src/FatturaFacile.Api/Dockerfile -t fatturafacile-api .
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 USER $APP_UID
@@ -13,20 +13,20 @@ WORKDIR /src
 # Shared build settings first, so the restore layer is cached until a project or package version changes.
 COPY ["global.json", "Directory.Build.props", "Directory.Packages.props", ".editorconfig", "README.md", "./"]
 COPY ["assets/", "assets/"]
-COPY ["FatturaFacile.Domain/FatturaFacile.Domain.csproj", "FatturaFacile.Domain/"]
-COPY ["FatturaFacile.Application/FatturaFacile.Application.csproj", "FatturaFacile.Application/"]
-COPY ["FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj", "FatturaFacile.Infrastructure/"]
-COPY ["FatturaFacile.Api/FatturaFacile.Api.csproj", "FatturaFacile.Api/"]
-RUN dotnet restore "FatturaFacile.Api/FatturaFacile.Api.csproj"
-COPY ["FatturaFacile.Domain/", "FatturaFacile.Domain/"]
-COPY ["FatturaFacile.Application/", "FatturaFacile.Application/"]
-COPY ["FatturaFacile.Infrastructure/", "FatturaFacile.Infrastructure/"]
-COPY ["FatturaFacile.Api/", "FatturaFacile.Api/"]
-RUN dotnet build "FatturaFacile.Api/FatturaFacile.Api.csproj" -c $BUILD_CONFIGURATION --no-restore -o /app/build
+COPY ["src/FatturaFacile.Domain/FatturaFacile.Domain.csproj", "src/FatturaFacile.Domain/"]
+COPY ["src/FatturaFacile.Application/FatturaFacile.Application.csproj", "src/FatturaFacile.Application/"]
+COPY ["src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj", "src/FatturaFacile.Infrastructure/"]
+COPY ["src/FatturaFacile.Api/FatturaFacile.Api.csproj", "src/FatturaFacile.Api/"]
+RUN dotnet restore "src/FatturaFacile.Api/FatturaFacile.Api.csproj"
+COPY ["src/FatturaFacile.Domain/", "src/FatturaFacile.Domain/"]
+COPY ["src/FatturaFacile.Application/", "src/FatturaFacile.Application/"]
+COPY ["src/FatturaFacile.Infrastructure/", "src/FatturaFacile.Infrastructure/"]
+COPY ["src/FatturaFacile.Api/", "src/FatturaFacile.Api/"]
+RUN dotnet build "src/FatturaFacile.Api/FatturaFacile.Api.csproj" -c $BUILD_CONFIGURATION --no-restore -o /app/build
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "FatturaFacile.Api/FatturaFacile.Api.csproj" -c $BUILD_CONFIGURATION --no-restore -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "src/FatturaFacile.Api/FatturaFacile.Api.csproj" -c $BUILD_CONFIGURATION --no-restore -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app

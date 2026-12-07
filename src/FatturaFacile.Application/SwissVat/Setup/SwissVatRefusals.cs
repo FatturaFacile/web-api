@@ -122,7 +122,7 @@ public static class SwissVatRefusals
     /// <param name="count">The number of entries awaiting a decision.</param>
     /// <returns>The exception (422).</returns>
     public static BusinessRuleViolationException EntriesPending(int count) =>
-        new(BezugsteuerPending, "Confirm or exclude the detected reverse-charge entries first.", new Dictionary<string, object?> { ["count"] = count });
+        new(BezugsteuerPending, "Confirm or exclude the detected reverse-charge entries first.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["count"] = count });
 
     /// <summary>
     /// Creates the refusal of a tax code that does not exist.

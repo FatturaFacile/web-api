@@ -1,34 +1,34 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <RootNamespace>FatturaFacile.Application</RootNamespace>
-    <AssemblyName>FatturaFacile.Application</AssemblyName>
-    <IsPackable>true</IsPackable>
-    <PackageId>FatturaFacile.Application</PackageId>
-    <Title>FatturaFacile.Application</Title>
-    <Product>FatturaFacile</Product>
-    <Description>Application layer of FatturaFacile: CQRS with MediatR pipeline behaviors (validation, logging, idempotency, unit of work), the standard API response envelope, the GridQuery paging/filtering/sorting engine, hybrid RBAC module-access rules and the cross-cutting abstractions. Free of ASP.NET Core references.</Description>
-  </PropertyGroup>
+    <PropertyGroup>
+        <RootNamespace>FatturaFacile.Application</RootNamespace>
+        <AssemblyName>FatturaFacile.Application</AssemblyName>
+        <PackageId>FatturaFacile.Application</PackageId>
+        <Title>FatturaFacile.Application</Title>
+        <Product>FatturaFacile</Product>
+        <IsPackable>true</IsPackable>
+        <Description>Application layer of FatturaFacile: CQRS with MediatR pipeline behaviors (validation, logging, idempotency, unit of work), the standard API response envelope, the GridQuery paging/filtering/sorting engine, hybrid RBAC module-access rules and the cross-cutting abstractions. Free of ASP.NET Core references.</Description>
+    </PropertyGroup>
 
-  <ItemGroup>
-    <EmbeddedResource Include="Taxation\lipe-ivp18-profile.xsd" LogicalName="FatturaFacile.Application.Taxation.lipe-ivp18-profile.xsd" />
-    <EmbeddedResource Include="SwissVat\suissetax-ech0217-v2.xsd" LogicalName="FatturaFacile.Application.SwissVat.suissetax-ech0217-v2.xsd" />
-    <EmbeddedResource Include="Privacy\Governance\Ropa\default-ropa-templates.json" LogicalName="FatturaFacile.Application.Privacy.Governance.default-ropa-templates.json" />
-  </ItemGroup>
+    <ItemGroup>
+        <EmbeddedResource Include="Taxation\lipe-ivp18-profile.xsd" LogicalName="FatturaFacile.Application.Taxation.lipe-ivp18-profile.xsd" />
+        <EmbeddedResource Include="SwissVat\suissetax-ech0217-v2.xsd" LogicalName="FatturaFacile.Application.SwissVat.suissetax-ech0217-v2.xsd" />
+        <EmbeddedResource Include="Privacy\Governance\Ropa\default-ropa-templates.json" LogicalName="FatturaFacile.Application.Privacy.Governance.default-ropa-templates.json" />
+    </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\FatturaFacile.Domain\FatturaFacile.Domain.csproj" />
-  </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\FatturaFacile.Domain\FatturaFacile.Domain.csproj" />
+    </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="AutoMapper" />
-    <PackageReference Include="FluentValidation" />
-    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
-    <PackageReference Include="MediatR" />
-  </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="AutoMapper" />
+        <PackageReference Include="FluentValidation" />
+        <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
+        <PackageReference Include="MediatR" />
+    </ItemGroup>
 
-  <ItemGroup>
-    <InternalsVisibleTo Include="FatturaFacile.UnitTests" />
-  </ItemGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="FatturaFacile.UnitTests" />
+    </ItemGroup>
 
 </Project>

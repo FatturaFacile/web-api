@@ -1,7 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Coverage scope: the cross-platform foundation (legacy desktop code is covered by the desktop repository). -->
+      <RootNamespace>FatturaFacile.UnitTests</RootNamespace>
+      <AssemblyName>FatturaFacile.UnitTests</AssemblyName>
+      <PackageId>FatturaFacile.UnitTests</PackageId>
+      <Title>FatturaFacile.UnitTests</Title>
+      <Product>FatturaFacile.UnitTests</Product>
+      <!-- Coverage scope: the cross-platform foundation (legacy desktop code is covered by the desktop repository). -->
     <Include>[FatturaFacile.Domain]FatturaFacile.Domain.Primitives.*,[FatturaFacile.Domain]FatturaFacile.Domain.Exceptions.*,[FatturaFacile.Domain]FatturaFacile.Domain.ValueObjects.*,[FatturaFacile.Domain]FatturaFacile.Domain.Platform.*,[FatturaFacile.Domain]FatturaFacile.Domain.Operations.*,[FatturaFacile.Domain]FatturaFacile.Domain.Banking.*,[FatturaFacile.Domain]FatturaFacile.Domain.Settings.*,[FatturaFacile.Domain]FatturaFacile.Domain.Catalog.*,[FatturaFacile.Domain]FatturaFacile.Domain.Crm.*,[FatturaFacile.Domain]FatturaFacile.Domain.Sales.*,[FatturaFacile.Domain]FatturaFacile.Domain.Purchases.*,[FatturaFacile.Domain]FatturaFacile.Domain.Payables.*,[FatturaFacile.Domain]FatturaFacile.Domain.Inventory.*,[FatturaFacile.Domain]FatturaFacile.Domain.Privacy.*,[FatturaFacile.Domain]FatturaFacile.Domain.Iam.*,[FatturaFacile.Domain]FatturaFacile.Domain.Enums.BranchTypeCodes,[FatturaFacile.Application]FatturaFacile.Application.Exceptions.*,[FatturaFacile.Application]FatturaFacile.Application.Responses.*,[FatturaFacile.Application]FatturaFacile.Application.Grid.*,[FatturaFacile.Application]FatturaFacile.Application.Behaviors.*,[FatturaFacile.Application]FatturaFacile.Application.Platform.*,[FatturaFacile.Application]FatturaFacile.Application.Operations.*,[FatturaFacile.Application]FatturaFacile.Application.Settings.*,[FatturaFacile.Application]FatturaFacile.Application.Catalog.*,[FatturaFacile.Application]FatturaFacile.Application.Crm.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.Documents.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.Quotes.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.Orders.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.DeliveryNotes.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.Invoices.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.Pricing.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.Kpis.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.Commissions.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.CreditNotes.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.DeclarationsOfIntent.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.BlanketAgreements.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.BillingPlans.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.NumberingSeries.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.Returns.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.Receivables.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.PaymentImports.*,[FatturaFacile.Application]FatturaFacile.Application.Purchases.*,[FatturaFacile.Application]FatturaFacile.Application.Payables.*,[FatturaFacile.Domain]FatturaFacile.Domain.Procurement.*,[FatturaFacile.Application]FatturaFacile.Application.Procurement.*,[FatturaFacile.Application]FatturaFacile.Application.Inventory.*,[FatturaFacile.Application]FatturaFacile.Application.Privacy.*,[FatturaFacile.Application]FatturaFacile.Application.Iam.*,[FatturaFacile.Application]FatturaFacile.Application.Sales.SalesRegistration,[FatturaFacile.Application]FatturaFacile.Application.Messaging.*,[FatturaFacile.Application]FatturaFacile.Application.Translations.*,[FatturaFacile.Application]FatturaFacile.Application.Mapping.*,[FatturaFacile.Application]FatturaFacile.Application.ApplicationLayerRegistration,[FatturaFacile.Application]FatturaFacile.Application.ApplicationOptions,[FatturaFacile.Domain]FatturaFacile.Domain.Ledger.*,[FatturaFacile.Application]FatturaFacile.Application.Ledger.*</Include>
   </PropertyGroup>
 
@@ -10,8 +15,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\FatturaFacile.Domain\FatturaFacile.Domain.csproj" />
-    <ProjectReference Include="..\..\FatturaFacile.Application\FatturaFacile.Application.csproj" />
+    <ProjectReference Include="..\..\src\FatturaFacile.Domain\FatturaFacile.Domain.csproj" />
+    <ProjectReference Include="..\..\src\FatturaFacile.Application\FatturaFacile.Application.csproj" />
   </ItemGroup>
 
 </Project>

@@ -25,10 +25,16 @@ public sealed class ListBezugsteuerQueryHandler(IRepository<SwissVatBezugsteuerE
     private async Task<IReadOnlyList<SwissVatBezugsteuerDto>> HandleCoreAsync(ListBezugsteuerQuery query, CancellationToken cancellationToken)
     {
         var rows = await entries.ListAsync(
-            e => (query.Status == null || e.Status == query.Status)
-                && (query.PeriodFrom == null || e.InvoiceDate >= query.PeriodFrom)
-                && (query.PeriodTo == null || e.InvoiceDate <= query.PeriodTo),
+            e => query.Status == null || e.Status == query.Status,
             cancellationToken).ConfigureAwait(false);
-        return [.. rows.OrderByDescending(static e => e.InvoiceDate).ThenByDescending(static e => e.CreatedAt).Select(SwissVatBezugsteuerDto.From)];
+        return
+        [
+            .. rows
+                .Where(e => (query.PeriodFrom is null || e.InvoiceDate >= query.PeriodFrom)
+                    && (query.PeriodTo is null || e.InvoiceDate <= query.PeriodTo))
+                .OrderByDescending(static e => e.InvoiceDate)
+                .ThenByDescending(static e => e.CreatedAt)
+                .Select(SwissVatBezugsteuerDto.From),
+        ];
     }
 }

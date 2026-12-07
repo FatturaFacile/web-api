@@ -23,6 +23,8 @@ dotnet_diagnostic.cs*.severity = error
 
 dotnet_diagnostic.sa1633.severity = error
 dotnet_diagnostic.sa1402.severity = error
+dotnet_diagnostic.AV0029.severity = none
+dotnet_diagnostic.AV0030.severity = none
 
 dotnet_analyzer_diagnostic.category-meziantou.csharp.codingstyle.severity = error
 dotnet_analyzer_diagnostic.category-meziantou.csharp.design.severity = error

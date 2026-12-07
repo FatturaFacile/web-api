@@ -1,13 +1,20 @@
-# AGENTS.md — FatturaFacile Desktop (.NET 11 / WPF / SQLite / Syncfusion)
+# AGENTS.md — FatturaFacile API (.NET 11 / Clean Architecture / EF Core)
+
+## Workspace Paths
+- **Active .NET 11 API repository**: `C:\dev\fattura-facile\web-api` (solution `FatturaFacile.Api.slnx`, organized with `src/`, `tests/`, `docs/`, `.github/`, `Directory.Build.props`, `Directory.Packages.props`).
+- **Legacy PHP/Laravel reference (read-only)**: `C:\dev\fattura-facile\_web-api_laravel`
+- **Angular 22 frontend**: `C:\dev\fattura-facile\web-frontend`
 
 ## Stack & Clean Architecture
-- Solution: `FatturaFacile.slnx` | SDK: .NET 11 (`global.json`, `LangVersion=preview`, `Nullable=enable`, `TreatWarningsAsErrors=true`, `AnalysisMode=All`).
-- Strict inward dependencies (`Domain <- Application <- Infrastructure / Wpf`):
+- Solution: `FatturaFacile.Api.slnx` | SDK: .NET 11 (`global.json`, `LangVersion=latest`, `Nullable=enable`, `TreatWarningsAsErrors=true`, `AnalysisMode=All`).
+- Strict inward dependencies (`Domain <- Application <- Infrastructure / Api`):
   - `src/FatturaFacile.Domain` (`net11.0`): zero external packages; POCO entities, enums, `Money` record, `IBaseEntity`, `ITenantScopedEntity`, `IOptionalTenantEntity`.
-  - `src/FatturaFacile.Application` (`net11.0`): depends ONLY on `Domain`; MediatR CQRS (`ValidationBehavior`, `AuthorizationBehavior`), FluentValidation, AutoMapper (`MappingProfile`), country strategies, port interfaces; zero SQL/EF/WPF refs.
-  - `src/FatturaFacile.Infrastructure` (`net11.0-windows10.0.19041.0`): EF Core SQLite (`FatturaFacileDbContext`, `TenantSaveChangesInterceptor`), `Repository<T>`/`IUnitOfWork`, Windows Hello, AES-256-GCM + DPAPI, Syncfusion export, QRCoder, sync/copilot/DSS adapters.
-  - `src/FatturaFacile.Wpf` (`net11.0-windows10.0.19041.0`): pure MVVM (`CommunityToolkit.Mvvm`), Syncfusion WPF (`FluentDark`, `ChromelessWindow`, `SfDataGrid`), `Microsoft.Extensions.Hosting`, `.resx` i18n.
-  - `tests/FatturaFacile.UnitTests` (`net11.0-windows10.0.19041.0`): xUnit, Moq, EF Core InMemory, Coverlet.
+  - `src/FatturaFacile.Application` (`net11.0`): depends ONLY on `Domain`; MediatR CQRS (`ValidationBehavior`, `AuthorizationBehavior`), FluentValidation, AutoMapper (`MappingProfile`), country strategies, port interfaces; zero SQL/EF/ASP.NET refs.
+  - `src/FatturaFacile.Infrastructure` (`net11.0`): EF Core (`ApplicationDbContext` for SQLite / PostgreSQL, `TenantSaveChangesInterceptor`), `Repository<T>`/`IUnitOfWork`, Identity stores, idempotency store, seeders.
+  - `src/FatturaFacile.Infrastructure.Desktop` (`net11.0-windows10.0.19041.0`): Windows-only legacy desktop services (WPF, Syncfusion, DPAPI, Windows Hello, QRCoder).
+  - `src/FatturaFacile.Api` (`net11.0`): thin ASP.NET Core host (cookie + bearer auth, CSRF, CORS, tenant middleware, module authorization, ProblemDetails, OpenAPI).
+  - `tests/FatturaFacile.UnitTests` (`net11.0`): xUnit, Moq, Coverlet.
+  - `tests/FatturaFacile.IntegrationTests` (`net11.0`): xUnit, `WebApplicationFactory`, in-memory SQLite, Coverlet.
 
 ## ZERO Tactical DDD Mandate
 - FORBIDDEN: `AggregateRoot`, `Entity<TId>`, domain events/dispatchers, outbox tables/workers, reflection `ValueObject` classes, private setters/constructors on entities.
@@ -39,7 +46,7 @@
 - Tenant-private entities: `ITenantScopedEntity` (`Guid TenantId`); shared defaults: `IOptionalTenantEntity` (`Guid? TenantId`, `null` = global read-only); timestamps: `IBaseEntity`.
 - Never bypass `TenantSaveChangesInterceptor` (blocks modifying/deleting `TenantId == null` with `InvalidOperationException`, auto-sets `TenantId`, stamps UTC `CreatedAt`/`UpdatedAt`). Verify with `MultiTenantSecurityTests`.
 - SQLite offline-first (`fattura-facile.sqlite`, WAL, FK on). New EF migration:
-  - `dotnet tool restore && dotnet ef migrations add <Name> --project src/FatturaFacile.Infrastructure --startup-project src/FatturaFacile.Wpf --output-dir Persistence/Migrations`
+  - `dotnet tool restore && dotnet ef migrations add <Name> --project src/FatturaFacile.Infrastructure --startup-project src/FatturaFacile.Api --output-dir Persistence/Migrations`
 - Security: Windows Hello (`UserConsentVerifier`) fail-closed in Release (Debug fallback only); AES-256-GCM (`AesGcmFieldEncryptor`) + DPAPI for PII; PBKDF2 password hashing; no weak crypto/randomness (`CA5350`–`CA5403`).
 
 ## Quality Gates

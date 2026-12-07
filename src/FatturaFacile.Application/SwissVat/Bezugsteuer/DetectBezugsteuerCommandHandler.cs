@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
 using FatturaFacile.Application.SwissVat.Setup;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Purchases;
@@ -47,7 +46,7 @@ public sealed class DetectBezugsteuerCommandHandler(
     private static string InvoiceText(PassiveInvoice invoice, IReadOnlyList<PassiveInvoiceLine> lines)
     {
         var text = string.Join("; ", lines.OrderBy(static l => l.LineNumber).Select(static l => l.Description).Where(static d => !string.IsNullOrWhiteSpace(d)));
-        var fallback = string.Create(CultureInfo.InvariantCulture, $"Invoice {invoice.InvoiceNumber}");
+        var fallback = $"Invoice {invoice.InvoiceNumber}";
         var chosen = string.IsNullOrWhiteSpace(text) ? fallback : text;
         return chosen.Length > SwissVatBezugsteuerEntry.TextMaxLength ? chosen[..SwissVatBezugsteuerEntry.TextMaxLength] : chosen;
     }
@@ -60,11 +59,16 @@ public sealed class DetectBezugsteuerCommandHandler(
         }
 
         var isHomeCurrency = string.Equals(invoice.Currency, SwissVatVocabulary.DefaultCurrency, StringComparison.OrdinalIgnoreCase);
-        var rate = isHomeCurrency ? 1m : invoice.ExchangeRate is > 0m ? invoice.ExchangeRate.Value : 1m;
+        var rate = 1m;
+        if (!isHomeCurrency && invoice.ExchangeRate is > 0m)
+        {
+            rate = invoice.ExchangeRate.Value;
+        }
+
         var netChf = Math.Round(invoice.TotalNet * rate, 2, MidpointRounding.AwayFromZero);
         var text = InvoiceText(invoice, lines);
         var figures = BezugsteuerCalculator.Compute(netChf, invoice.Date, requestedRate: null, settings);
-        var reason = string.Create(CultureInfo.InvariantCulture, $"Supplier in {supplier.Country} charged no Swiss VAT on invoice {invoice.InvoiceNumber}");
+        var reason = $"Supplier in {supplier.Country} charged no Swiss VAT on invoice {invoice.InvoiceNumber}";
         return new SwissVatBezugsteuerEntry(new SwissVatBezugsteuerValues(
             SourceType,
             invoice.Id,
@@ -101,11 +105,11 @@ public sealed class DetectBezugsteuerCommandHandler(
             return [];
         }
 
-        var invoiceIds = candidates.Select(static i => i.Id).ToList();
+        var invoiceIds = candidates.ConvertAll(static i => i.Id);
         var supplierIds = candidates.Select(static i => i.SupplierId).Distinct().ToList();
         var suppliers = (await contacts.ListAsync(c => supplierIds.Contains(c.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(static c => c.Id);
         var lines = (await invoiceLines.ListAsync(l => invoiceIds.Contains(l.PassiveInvoiceId), cancellationToken).ConfigureAwait(false)).ToLookup(static l => l.PassiveInvoiceId);
-        var knownIds = invoiceIds.Select(static id => (Guid?)id).ToList();
+        var knownIds = invoiceIds.ConvertAll(static id => (Guid?)id);
         var known = (await entries.ListAsync(e => e.SourceDocumentType == SourceType && knownIds.Contains(e.SourceDocumentId), cancellationToken).ConfigureAwait(false))
             .Select(static e => e.SourceDocumentId)
             .ToHashSet();

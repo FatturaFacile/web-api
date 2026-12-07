@@ -1,7 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Coverage scope: persistence on a real SQLite database and the HTTP host end to end. -->
+      <RootNamespace>FatturaFacile.IntegrationTests</RootNamespace>
+      <AssemblyName>FatturaFacile.IntegrationTests</AssemblyName>
+      <PackageId>FatturaFacile.IntegrationTests</PackageId>
+      <Title>FatturaFacile.IntegrationTests</Title>
+      <Product>FatturaFacile.IntegrationTests</Product>
+      <!-- Coverage scope: persistence on a real SQLite database and the HTTP host end to end. -->
     <Include>[FatturaFacile.Infrastructure]*,[FatturaFacile.Api]*</Include>
   </PropertyGroup>
 
@@ -10,8 +15,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\FatturaFacile.Api\FatturaFacile.Api.csproj" />
-    <ProjectReference Include="..\..\FatturaFacile.Infrastructure\FatturaFacile.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\FatturaFacile.Api\FatturaFacile.Api.csproj" />
+    <ProjectReference Include="..\..\src\FatturaFacile.Infrastructure\FatturaFacile.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

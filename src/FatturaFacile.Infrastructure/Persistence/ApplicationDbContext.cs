@@ -674,6 +674,7 @@ public sealed class ApplicationDbContext(
     /// <summary>
     /// Gets the companies visible through the company query filter: the active company, else the allowed companies.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S2365:Properties should not copy collections", Justification = "Read as an EF Core query filter expression property.")]
     public IList<Guid> CompanyScopeIds => companyBranchProvider.ActiveCompanyId is { } active
         ? [active]
         : [.. companyBranchProvider.AllowedCompanyIds ?? []];

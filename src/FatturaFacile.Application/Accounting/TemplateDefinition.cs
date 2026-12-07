@@ -29,7 +29,8 @@ public sealed record TemplateDefinition(
     public bool NeedsRate => Parameters.Any(static p => string.Equals(p.Type, "rate", StringComparison.Ordinal));
 
     /// <summary>
-    /// Gets the keys of the accounts the user has to choose.
+    /// Returns the keys of the accounts the user has to choose.
     /// </summary>
-    public IReadOnlyList<string> AccountKeys => [.. Lines.Where(static l => l.IsParameter).Select(static l => l.AccountKey).Distinct(StringComparer.Ordinal)];
+    /// <returns>The distinct account keys.</returns>
+    public IReadOnlyList<string> GetAccountKeys() => [.. Lines.Where(static l => l.IsParameter).Select(static l => l.AccountKey).Distinct(StringComparer.Ordinal)];
 }

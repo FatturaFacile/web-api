@@ -91,7 +91,7 @@ public sealed class SwissVatReturnCalculationService(
         lines.AddRange((command.OtherFlows ?? []).Select(static l => l.ToInput()));
         if (command.ReductionsBox235 is { } reductions && reductions > 0m)
         {
-            lines.Add(new SwissVatSaleLineInput(reductions, TaxRate: 0m, TaxAmount: 0m, SwissVatExemptionType.None, ReductionsBox, SssRate: null, IsCreditNote: false));
+            lines.Add(new SwissVatSaleLineInput(reductions, TaxRate: 0m, TaxAmount: 0m, SwissVatExemptionType.None, ReductionsBox));
         }
 
         return lines;

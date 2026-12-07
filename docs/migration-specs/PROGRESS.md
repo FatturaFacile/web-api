@@ -4,6 +4,11 @@ Source of truth for the Laravel -> .NET 11 migration. Specs live in `docs/migrat
 spawns one sub-agent per unchecked item, verifies `dotnet build FatturaFacile.Api.slnx --no-incremental` (0 errors,
 0 warnings), then ticks the item and updates README "Known gaps".
 
+## Workspace paths
+- **Active .NET 11 API repository**: `C:\dev\fattura-facile\web-api` (solution `FatturaFacile.Api.slnx`, projects in `src/` and `tests/`)
+- **Legacy PHP/Laravel reference (read-only)**: `C:\dev\fattura-facile\_web-api_laravel`
+- **Angular 22 frontend**: `C:\dev\fattura-facile\web-frontend`
+
 ## Already completed
 - [x] Foundation, Dual Auth (Cookie + Bearer), Tenancy/RBAC Gate, GridQuery, ProblemDetails, Versioning, HealthChecks
 - [x] `app-v1-core`: alerts (6 endpoints)

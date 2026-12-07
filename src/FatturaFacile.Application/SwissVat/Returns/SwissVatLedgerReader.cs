@@ -3,7 +3,6 @@
 // </copyright>
 
 using FatturaFacile.Application.Ledger.TaxSettlements;
-using FatturaFacile.Domain.Enums;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Repositories;
 
@@ -37,14 +36,19 @@ public sealed class SwissVatLedgerReader(IRepository<VatTaxSetting> settings, Va
     {
         var tax = row.OutputAmount;
         var rate = row.VatRate ?? 0m;
-        var net = row.VatBase != 0m ? Math.Abs(row.VatBase) : rate > 0m ? Math.Round(Math.Abs(tax) * 100m / rate, 2, MidpointRounding.AwayFromZero) : 0m;
-        return new SwissVatSaleLineInput(net, rate, Math.Abs(tax), SwissVatExemptionType.None, AfcBox: null, SssRate: null, IsCreditNote: tax < 0m);
+        var net = row.VatBase != 0m ? Math.Abs(row.VatBase) : 0m;
+        if (row.VatBase == 0m && rate > 0m)
+        {
+            net = Math.Round(Math.Abs(tax) * 100m / rate, 2, MidpointRounding.AwayFromZero);
+        }
+
+        return new SwissVatSaleLineInput(net, rate, Math.Abs(tax), IsCreditNote: tax < 0m);
     }
 
     private static SwissVatPurchaseLineInput Purchase(VatLedgerRow row)
     {
         var tax = row.InputAmount;
-        return new SwissVatPurchaseLineInput(tax < 0m ? -Math.Abs(row.VatBase) : Math.Abs(row.VatBase), tax, InputTaxBox, IsDeductible: true);
+        return new SwissVatPurchaseLineInput(tax < 0m ? -Math.Abs(row.VatBase) : Math.Abs(row.VatBase), tax);
     }
 
     private async Task<SwissVatLedgerFlow> ReadCoreAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)

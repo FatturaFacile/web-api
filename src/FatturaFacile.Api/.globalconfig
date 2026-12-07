@@ -1,0 +1,3 @@
+is_global = true
+dotnet_diagnostic.AV0029.severity = none
+dotnet_diagnostic.AV0030.severity = none

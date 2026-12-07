@@ -26,7 +26,7 @@ public sealed record SwissVatSaleLineData(
     bool IsCreditNote)
 {
     /// <summary>
-    /// The exemption types, in the order of <see cref="SwissVatExemptionType"/>.
+    /// Gets the exemption types, in the order of <see cref="SwissVatExemptionType"/>.
     /// </summary>
     public static IReadOnlyList<string> ExemptionTypes { get; } = ["none", "exempt_with_deduction", "exempt_without_deduction", "out_of_scope"];
 
