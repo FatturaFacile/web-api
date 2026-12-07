@@ -130,9 +130,9 @@ public sealed class PassiveInvoice(Guid supplierId, string invoiceNumber, DateOn
     public string? SdiFileName { get; private set; }
 
     /// <summary>
-    /// Gets the ledger entry that posted the document (the general ledger is not ported yet).
+    /// Gets the ledger entry that posted the document, or <see langword="null"/> while it is not posted.
     /// </summary>
-    public Guid? GlJournalEntryId { get; }
+    public Guid? GlJournalEntryId { get; private set; }
 
     /// <summary>
     /// Gets the exchange rate to the accounting currency, when stated.
@@ -388,4 +388,10 @@ public sealed class PassiveInvoice(Guid supplierId, string invoiceNumber, DateOn
     /// Marks the document as paid without a payment (nothing was left to pay).
     /// </summary>
     public void MarkPaid() => PaymentStatus = PassiveInvoiceStatuses.Paid;
+
+    /// <summary>
+    /// Links the ledger entry that posted the document.
+    /// </summary>
+    /// <param name="journalEntryId">The entry.</param>
+    public void LinkJournalEntry(Guid journalEntryId) => GlJournalEntryId = journalEntryId;
 }

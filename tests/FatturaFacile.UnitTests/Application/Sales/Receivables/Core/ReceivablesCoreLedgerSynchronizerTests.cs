@@ -18,6 +18,21 @@ public sealed class ReceivablesCoreLedgerSynchronizerTests
     private IList<CustomerLedgerEntry> Ledger => _scenario.Harness.Ledger.Items;
 
     [Fact]
+    public async Task Sync_LinksTheLedgerEntriesOfTheInvoiceAndOfItsReceipt()
+    {
+        var invoice = _scenario.AddInvoice("INV-1", gross: 100m);
+        var issue = Guid.NewGuid();
+        invoice.LinkJournalEntry(issue);
+        var payment = _scenario.AddPayment(invoice, 40m);
+        var receipt = Guid.NewGuid();
+        payment.LinkJournalEntry(receipt);
+
+        await Synchronizer.SyncAsync(_scenario.Customer, CancellationToken.None);
+
+        Assert.Equal(new[] { issue, receipt }.Order(), Ledger.Select(e => e.GlJournalEntryId!.Value).Order());
+    }
+
+    [Fact]
     public async Task Sync_PostsAnInvoiceAsADebitWithADefaultDueDate()
     {
         var invoice = _scenario.AddInvoice("INV-1", gross: 122m);

@@ -113,9 +113,9 @@ public sealed class CustomerLedgerEntry(Guid customerId, string entryNumber, Dat
     public DateTime? ClearedAt { get; private set; }
 
     /// <summary>
-    /// Gets the journal entry of the general ledger (slice B3).
+    /// Gets the journal entry of the general ledger that booked the document or the receipt, if any.
     /// </summary>
-    public Guid? GlJournalEntryId { get; }
+    public Guid? GlJournalEntryId { get; private set; }
 
     /// <summary>
     /// Gets the notes.
@@ -129,6 +129,12 @@ public sealed class CustomerLedgerEntry(Guid customerId, string entryNumber, Dat
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>
+    /// Links the journal entry of the general ledger.
+    /// </summary>
+    /// <param name="journalEntryId">The entry, or <see langword="null"/> when the document booked nothing.</param>
+    public void LinkJournalEntry(Guid? journalEntryId) => GlJournalEntryId = journalEntryId;
 
     /// <summary>
     /// Fills the amounts and the references of the entry; an entry that is only a credit is settled at once.

@@ -19,19 +19,7 @@ public static class CatalogTestSupport
     public static Task<CatalogWorld> SeedCatalogWorldAsync(this ApiFactory factory, string label)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        var suffix = Guid.NewGuid().ToString("N")[..8];
-        return factory.InGlobalScopeAsync(async ctx =>
-        {
-            var tenant = await TestData.AddTenantAsync(ctx, $"{label} {suffix}");
-            var foreign = await TestData.AddTenantAsync(ctx, $"Foreign {label} {suffix}");
-            var owner = await TestData.AddUserAsync(ctx, $"{label}-owner-{suffix}@api.test", activeTenantId: tenant.Id);
-            var denied = await TestData.AddUserAsync(ctx, $"{label}-denied-{suffix}@api.test", activeTenantId: tenant.Id);
-            var reader = await TestData.AddUserAsync(ctx, $"{label}-reader-{suffix}@api.test", activeTenantId: tenant.Id);
-            await TestData.AddMembershipAsync(ctx, tenant.Id, owner.Id, TenantRoles.Owner);
-            await TestData.AddMembershipAsync(ctx, tenant.Id, denied.Id, TenantRoles.Member, "deny:invoicing");
-            await TestData.AddMembershipAsync(ctx, tenant.Id, reader.Id, TenantRoles.AccountantReadonly);
-            return new CatalogWorld(tenant.Id, foreign.Id, owner.Id, owner.Email!, denied.Email!, reader.Email!);
-        });
+        return SeedCatalogWorldCoreAsync(factory, label);
     }
 
     public static Task<HttpClient> CreateBearerClientAsync(this ApiFactory factory, string email)
@@ -83,5 +71,29 @@ public static class CatalogTestSupport
         var json = await response.ReadJsonAsync();
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return json.GetProperty("data").Clone();
+    }
+
+    private static async Task<CatalogWorld> SeedCatalogWorldCoreAsync(ApiFactory factory, string label)
+    {
+        var world = await CreateCatalogWorldAsync(factory, label);
+        _ = await factory.SeedPostingLedgerAsync(world.Tenant, 2020, DateTime.UtcNow.Year + 2);
+        return world;
+    }
+
+    private static Task<CatalogWorld> CreateCatalogWorldAsync(ApiFactory factory, string label)
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var tenant = await TestData.AddTenantAsync(ctx, $"{label} {suffix}");
+            var foreign = await TestData.AddTenantAsync(ctx, $"Foreign {label} {suffix}");
+            var owner = await TestData.AddUserAsync(ctx, $"{label}-owner-{suffix}@api.test", activeTenantId: tenant.Id);
+            var denied = await TestData.AddUserAsync(ctx, $"{label}-denied-{suffix}@api.test", activeTenantId: tenant.Id);
+            var reader = await TestData.AddUserAsync(ctx, $"{label}-reader-{suffix}@api.test", activeTenantId: tenant.Id);
+            await TestData.AddMembershipAsync(ctx, tenant.Id, owner.Id, TenantRoles.Owner);
+            await TestData.AddMembershipAsync(ctx, tenant.Id, denied.Id, TenantRoles.Member, "deny:invoicing");
+            await TestData.AddMembershipAsync(ctx, tenant.Id, reader.Id, TenantRoles.AccountantReadonly);
+            return new CatalogWorld(tenant.Id, foreign.Id, owner.Id, owner.Email!, denied.Email!, reader.Email!);
+        });
     }
 }

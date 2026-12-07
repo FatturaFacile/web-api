@@ -31,9 +31,11 @@ public static class PurchasesRegistration
         _ = services.AddScoped<GoodsReceiptAssembler>();
         _ = services.AddScoped<PassiveInvoiceAssembler>();
         _ = services.AddScoped<SupplierPaymentRecorder>();
+        _ = services.AddScoped<ISupplierPaymentJournalPoster, SupplierPaymentJournalPoster>();
         _ = services.AddScoped<SupplierCostRuleApplier>();
         _ = services.AddScoped<PassiveInvoiceRepositories>();
         _ = services.AddScoped<PassiveInvoiceReceiver>();
+        _ = services.AddScoped<IPassiveInvoiceJournalPoster, PassiveInvoiceJournalPoster>();
         return services;
     }
 }

@@ -19,7 +19,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Preview_ReturnsTheGoodsReceivedNotInvoicedWithoutWritingAnything()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrPreview");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrPreview");
         _ = await SeedReceivedAsync(world.Tenant, 4m);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
@@ -39,7 +39,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Preview_NetsTheReturnsAndShowsTheExistingClosing()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrReturns");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrReturns");
         var (order, supplier, line) = await SeedReceivedAsync(world.Tenant, 6m);
         await factory.AddGrIrReturnAsync(world.Tenant, order, supplier, line, Today, 2m);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -58,7 +58,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [InlineData("?period=abc")]
     public async Task Preview_WithAMissingOrInvalidPeriod_Returns422(string query)
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrPreviewBad");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrPreviewBad");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.GetAtAsync($"{Root}/preview{query}");
@@ -70,14 +70,14 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Run_ClosesThePeriodAndAccruesTheOpenGoods()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrRun");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrRun");
         _ = await SeedReceivedAsync(world.Tenant, 4m);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         var run = await http.RunClosingAsync(CurrentPeriod);
 
         Assert.Equal(("posted", "pending", "40.00", 1), (run.GetProperty("status").GetString(), run.GetProperty("reversal_status").GetString(), run.GetProperty("total_amount").GetString(), run.GetProperty("line_count").GetInt32()));
-        Assert.Equal(JsonValueKind.Null, run.GetProperty("journal_entry_id").ValueKind);
+        Assert.NotEqual(JsonValueKind.Null, run.GetProperty("journal_entry_id").ValueKind);
         Assert.Equal(1, run.GetProperty("lines").GetArrayLength());
         Assert.Equal(1, await factory.GrIrRunCountAsync(world.Tenant));
     }
@@ -85,7 +85,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Run_AgainForTheSamePeriod_ReturnsTheExistingClosingWith200()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrRunTwice");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrRunTwice");
         _ = await SeedReceivedAsync(world.Tenant, 4m);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
@@ -99,7 +99,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Run_OfAPastPeriod_ReversesTheAccrualAtOnce()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrRunPast");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrRunPast");
         var (order, _, line) = await SeedReceivedAsync(world.Tenant, 0m);
         var previous = Today.AddMonths(-1);
         await factory.AddGrIrReceiptAsync(world.Tenant, order, line, new DateOnly(previous.Year, previous.Month, 1), 3m);
@@ -114,7 +114,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Run_WhenNothingWasReceived_StoresAClosingWithoutAccrual()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrNothing");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrNothing");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         var run = await http.RunClosingAsync("2020-01");
@@ -126,7 +126,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Run_RejectsAMissingInvalidOrMistypedPeriod()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrRunBad");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrRunBad");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var missing = await http.PostAsJsonAsync(new Uri(Root, UriKind.Relative), new { });
@@ -142,7 +142,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Run_WithAnIdempotencyKey_ClosesThePeriodOnlyOnce()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrIdem");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrIdem");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var key = "grir-" + Guid.NewGuid().ToString("N");
 
@@ -158,7 +158,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Show_ReturnsTheClosingWithItsLines()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrShow");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrShow");
         _ = await SeedReceivedAsync(world.Tenant, 4m);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var run = await http.RunClosingAsync(CurrentPeriod);
@@ -173,7 +173,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Show_OfAnUnknownClosing_Returns404()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrShow404");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrShow404");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.GetAtAsync($"{Root}/{Guid.NewGuid()}");
@@ -184,7 +184,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task List_ReturnsTheClosingsNewestPeriodFirstAndPaginates()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrList");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrList");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         foreach (var period in new[] { "2020-01", "2020-03", "2020-02" })
         {
@@ -202,7 +202,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Reverse_PostsTheReversalWithTheGivenReasonAndDate()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrReverse");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrReverse");
         _ = await SeedReceivedAsync(world.Tenant, 4m);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var run = await http.RunClosingAsync(CurrentPeriod);
@@ -216,7 +216,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Reverse_WithoutABody_UsesThePlannedDate()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrReverseNoBody");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrReverseNoBody");
         _ = await SeedReceivedAsync(world.Tenant, 4m);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var run = await http.RunClosingAsync(CurrentPeriod);
@@ -232,7 +232,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Reverse_TwiceOrWithoutAccrualOrBeforeThePeriodEnd_Returns422()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrReverseBad");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrReverseBad");
         _ = await SeedReceivedAsync(world.Tenant, 4m);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var accrued = (await http.RunClosingAsync(CurrentPeriod)).GetProperty("id").GetString();
@@ -253,7 +253,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Reverse_RejectsATooLongReasonAndAMistypedDate()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrReverseTypes");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrReverseTypes");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var id = (await http.RunClosingAsync("2020-05")).GetProperty("id").GetString();
 
@@ -269,7 +269,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task Reverse_OfAnUnknownClosing_Returns404()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrReverse404");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrReverse404");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.PostAsJsonAsync(new Uri($"{Root}/{Guid.NewGuid()}/reverse", UriKind.Relative), new { });
@@ -291,7 +291,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task DeniedUser_IsRejectedWith403OnEveryEndpoint()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrDenied");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrDenied");
         using var denied = await factory.CreateBearerClientAsync(world.DeniedEmail);
 
         var statuses = await SendAllAsync(denied, Guid.NewGuid());
@@ -303,7 +303,7 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task ReadOnlyUser_CanReadButNotRunOrReverse()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrReader");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrReader");
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
 
         using var list = await reader.GetAtAsync(Root);
@@ -330,8 +330,8 @@ public sealed class ProcurementGrIrClosingsTests(ApiFactory factory) : IClassFix
     [Fact]
     public async Task ClosingsOfAnotherTenant_AreInvisibleAndUntouchable()
     {
-        var world = await factory.SeedProcurementWorldAsync("GrIrTenancy");
-        var foreignWorld = await factory.SeedProcurementWorldAsync("GrIrForeign");
+        var world = await factory.SeedProcurementPostingWorldAsync("GrIrTenancy");
+        var foreignWorld = await factory.SeedProcurementPostingWorldAsync("GrIrForeign");
         using var foreign = await factory.CreateBearerClientAsync(foreignWorld.OwnerEmail);
         var foreignRun = (await foreign.RunClosingAsync("2020-08")).GetProperty("id").GetString();
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);

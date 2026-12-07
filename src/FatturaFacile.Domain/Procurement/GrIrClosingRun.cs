@@ -10,7 +10,7 @@ namespace FatturaFacile.Domain.Procurement;
 /// <summary>
 /// The month-end closing of GR/IR of a tenant (table "grir_closing_runs"): the goods received not invoiced at the period end
 /// are accrued and the accrual is reversed on the first day of the next period. One closing per tenant and period.
-/// The general ledger is not ported, so no journal entry is written (see the README).
+/// The accrual and its reversal are booked in the general ledger; the run keeps the ids of both entries.
 /// </summary>
 /// <param name="periodKey">The period, as "yyyy-MM".</param>
 /// <param name="periodEnd">The last day of the period.</param>
@@ -77,14 +77,14 @@ public sealed class GrIrClosingRun(string periodKey, DateOnly periodEnd, string 
     public int LineCount { get; private set; }
 
     /// <summary>
-    /// Gets the journal entry of the accrual (always empty here: the general ledger is not ported).
+    /// Gets the journal entry of the accrual, or <see langword="null"/> when nothing was accrued.
     /// </summary>
-    public Guid? JournalEntryId { get; }
+    public Guid? JournalEntryId { get; private set; }
 
     /// <summary>
-    /// Gets the journal entry of the reversal (always empty here).
+    /// Gets the journal entry of the reversal, or <see langword="null"/> until the accrual is reversed.
     /// </summary>
-    public Guid? ReversalJournalEntryId { get; }
+    public Guid? ReversalJournalEntryId { get; private set; }
 
     /// <summary>
     /// Gets the moment the closing was posted.
@@ -137,14 +137,22 @@ public sealed class GrIrClosingRun(string periodKey, DateOnly periodEnd, string 
     }
 
     /// <summary>
+    /// Links the journal entry that booked the accrual.
+    /// </summary>
+    /// <param name="journalEntryId">The entry, or <see langword="null"/> when nothing was booked.</param>
+    public void LinkJournalEntry(Guid? journalEntryId) => JournalEntryId = journalEntryId;
+
+    /// <summary>
     /// Marks the accrual as reversed.
     /// </summary>
     /// <param name="reversalDate">The day of the reversal.</param>
     /// <param name="reason">The reason, or <see langword="null"/>.</param>
     /// <param name="reversedBy">The user who reverses it, or <see langword="null"/> for the automatic reversal.</param>
     /// <param name="reversedAt">The moment of the reversal.</param>
-    public void Reverse(DateOnly reversalDate, string? reason, Guid? reversedBy, DateTime reversedAt)
+    /// <param name="reversalJournalEntryId">The journal entry of the reversal, or <see langword="null"/> when the accrual was never booked.</param>
+    public void Reverse(DateOnly reversalDate, string? reason, Guid? reversedBy, DateTime reversedAt, Guid? reversalJournalEntryId = null)
     {
+        ReversalJournalEntryId = reversalJournalEntryId;
         Status = GrIrClosingStatuses.Reversed;
         ReversalStatus = GrIrClosingStatuses.ReversalPosted;
         ReversalDate = reversalDate;

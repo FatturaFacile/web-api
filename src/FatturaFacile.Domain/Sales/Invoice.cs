@@ -297,6 +297,11 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     public DateTime? PostedAt { get; private set; }
 
     /// <summary>
+    /// Gets the ledger entry of the issue, or <see langword="null"/> while the document books nothing in the ledger.
+    /// </summary>
+    public Guid? JournalEntryId { get; private set; }
+
+    /// <summary>
     /// Gets the user who issued the invoice.
     /// </summary>
     public Guid? PostedBy { get; private set; }
@@ -604,6 +609,12 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
         FiscalYear = fiscalYear;
         SequentialNumber = sequentialNumber;
     }
+
+    /// <summary>
+    /// Links the ledger entry that booked the issue of the document.
+    /// </summary>
+    /// <param name="journalEntryId">The entry, or <see langword="null"/> when nothing was booked.</param>
+    public void LinkJournalEntry(Guid? journalEntryId) => JournalEntryId = journalEntryId;
 
     /// <summary>
     /// Stores the totals computed from the lines; the receivable amount starts as the amount due.

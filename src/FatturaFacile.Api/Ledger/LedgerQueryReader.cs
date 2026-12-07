@@ -92,6 +92,29 @@ public sealed class LedgerQueryReader
     }
 
     /// <summary>
+    /// Reads a decimal number with a dot as the decimal separator.
+    /// </summary>
+    /// <param name="name">The parameter name.</param>
+    /// <returns>The number, or <see langword="null"/> when missing or not a number (then an error is kept).</returns>
+    public decimal? ReadDecimal(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var text = ReadString(name);
+        if (text is null)
+        {
+            return null;
+        }
+
+        if (decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out var parsed))
+        {
+            return parsed;
+        }
+
+        Fail(name, "must be a number.");
+        return null;
+    }
+
+    /// <summary>
     /// Reads a Y-m-d date.
     /// </summary>
     /// <param name="name">The parameter name.</param>

@@ -24,89 +24,101 @@ public sealed class GrIrClosingReverserTests : IDisposable
     public void Dispose() => _harness.Dispose();
 
     [Fact]
-    public void Reverse_UsesThePlannedDateByDefault()
+    public async Task ReverseAsync_UsesThePlannedDateByDefault()
     {
         var run = _data.AddRun("2026-11", 40m, End);
         var user = Guid.NewGuid();
 
-        _harness.Service<GrIrClosingReverser>().Reverse(run, "Invoice arrived", null, user);
+        await _harness.Service<GrIrClosingReverser>().ReverseAsync(run, "Invoice arrived", null, user, CancellationToken.None);
 
         Assert.Equal((GrIrClosingStatuses.Reversed, GrIrClosingStatuses.ReversalPosted, new DateOnly(2026, 12, 1), "Invoice arrived", user, _harness.Now), (run.Status, run.ReversalStatus, run.ReversalDate, run.ReversalReason, run.ReversedBy, run.ReversedAt));
     }
 
     [Fact]
-    public void Reverse_AcceptsAnExplicitDateAfterThePeriodEnd()
+    public async Task ReverseAsync_BooksTheReversalInTheLedgerAndKeepsItsEntry()
+    {
+        var run = _data.AddRun("2026-11", 40m, End);
+        var entry = Guid.NewGuid();
+        _harness.GrIrJournal.Setup(j => j.PostReversalAsync(run, new DateOnly(2026, 12, 1), "Invoice arrived", It.IsAny<CancellationToken>())).ReturnsAsync(entry);
+
+        await _harness.Service<GrIrClosingReverser>().ReverseAsync(run, "Invoice arrived", null, null, CancellationToken.None);
+
+        Assert.Equal(entry, run.ReversalJournalEntryId);
+    }
+
+    [Fact]
+    public async Task ReverseAsync_AcceptsAnExplicitDateAfterThePeriodEnd()
     {
         var run = _data.AddRun("2026-11", 40m, End);
 
-        _harness.Service<GrIrClosingReverser>().Reverse(run, null, new DateOnly(2027, 1, 15), null);
+        await _harness.Service<GrIrClosingReverser>().ReverseAsync(run, null, new DateOnly(2027, 1, 15), null, CancellationToken.None);
 
         Assert.Equal(new DateOnly(2027, 1, 15), run.ReversalDate);
     }
 
     [Fact]
-    public void Reverse_ADateOnOrBeforeThePeriodEndIsRefused()
+    public async Task ReverseAsync_ADateOnOrBeforeThePeriodEndIsRefused()
     {
         var run = _data.AddRun("2026-11", 40m, End);
 
-        var error = Assert.Throws<RequestValidationException>(() => _harness.Service<GrIrClosingReverser>().Reverse(run, null, End, null));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Service<GrIrClosingReverser>().ReverseAsync(run, null, End, null, CancellationToken.None));
 
         Assert.Contains("reversal_date", error.Errors.Keys);
         Assert.Equal(GrIrClosingStatuses.Posted, run.Status);
     }
 
     [Fact]
-    public void Reverse_AClosingWithoutAccrualIsRefused()
+    public async Task ReverseAsync_AClosingWithoutAccrualIsRefused()
     {
         var run = _data.AddRun("2026-11", 0m, End);
 
-        var error = Assert.Throws<RequestValidationException>(() => _harness.Service<GrIrClosingReverser>().Reverse(run, null, null, null));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Service<GrIrClosingReverser>().ReverseAsync(run, null, null, null, CancellationToken.None));
 
         Assert.Contains("status", error.Errors.Keys);
     }
 
     [Fact]
-    public void Reverse_AClosingThatWasReversedIsRefused()
+    public async Task ReverseAsync_AClosingThatWasReversedIsRefused()
     {
         var run = _data.AddRun("2026-11", 40m, End);
         var reverser = _harness.Service<GrIrClosingReverser>();
-        reverser.Reverse(run, null, null, null);
+        await reverser.ReverseAsync(run, null, null, null, CancellationToken.None);
 
-        var error = Assert.Throws<RequestValidationException>(() => reverser.Reverse(run, null, null, null));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => reverser.ReverseAsync(run, null, null, null, CancellationToken.None));
 
         Assert.Contains("status", error.Errors.Keys);
     }
 
     [Fact]
-    public void ReverseWhenDue_ReversesAPendingClosingWhoseDateHasCome()
+    public async Task ReverseWhenDueAsync_ReversesAPendingClosingWhoseDateHasCome()
     {
         var run = _data.AddRun("2026-11", 40m, End);
 
-        _harness.Service<GrIrClosingReverser>().ReverseWhenDue(run, new DateOnly(2026, 12, 1), null);
+        await _harness.Service<GrIrClosingReverser>().ReverseWhenDueAsync(run, new DateOnly(2026, 12, 1), null, CancellationToken.None);
 
         Assert.Equal(GrIrClosingStatuses.ReversalPosted, run.ReversalStatus);
     }
 
     [Fact]
-    public void ReverseWhenDue_LeavesAClosingThatIsNotDueOrNotPending()
+    public async Task ReverseWhenDueAsync_LeavesAClosingThatIsNotDueOrNotPending()
     {
         var notDue = _data.AddRun("2026-11", 40m, End);
         var noAccrual = _data.AddRun("2026-10", 0m, new DateOnly(2026, 10, 31));
         var reverser = _harness.Service<GrIrClosingReverser>();
 
-        reverser.ReverseWhenDue(notDue, new DateOnly(2026, 11, 30), null);
-        reverser.ReverseWhenDue(noAccrual, new DateOnly(2027, 1, 1), null);
+        await reverser.ReverseWhenDueAsync(notDue, new DateOnly(2026, 11, 30), null, CancellationToken.None);
+        await reverser.ReverseWhenDueAsync(noAccrual, new DateOnly(2027, 1, 1), null, CancellationToken.None);
 
         Assert.Equal(GrIrClosingStatuses.ReversalPending, notDue.ReversalStatus);
         Assert.Equal(GrIrClosingStatuses.ReversalNotRequired, noAccrual.ReversalStatus);
     }
 
     [Fact]
-    public void Methods_RejectANullClosing()
+    public async Task Methods_RejectANullClosing()
     {
         var reverser = _harness.Service<GrIrClosingReverser>();
 
-        Assert.Throws<ArgumentNullException>(() => reverser.Reverse(null!, null, null, null));
-        Assert.Throws<ArgumentNullException>(() => reverser.ReverseWhenDue(null!, End, null));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => reverser.ReverseAsync(null!, null, null, null, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => reverser.ReverseWhenDueAsync(null!, End, null, CancellationToken.None));
     }
 }

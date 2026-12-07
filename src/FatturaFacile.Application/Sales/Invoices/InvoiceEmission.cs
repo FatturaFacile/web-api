@@ -12,18 +12,20 @@ namespace FatturaFacile.Application.Sales.Invoices;
 /// <summary>
 /// The emission of a sales document (Laravel "InvoicingService::postLockedInvoice"): the exchange rate is frozen, the ceiling of the
 /// declaration of intent is consumed, the payment schedule is fixed and the document becomes posted. A refused emission leaves
-/// nothing behind because the caller saves after it. The general ledger posting (slice B3) and the Italian fiscal engine are not
-/// part of it.
+/// nothing behind because the caller saves after it. The ledger entry of the document is booked by <see cref="InvoiceJournalPoster"/>;
+/// the Italian fiscal engine is not part of it.
 /// </summary>
 /// <param name="rates">The exchange rate freezer.</param>
 /// <param name="declarations">The declaration of intent consumer.</param>
 /// <param name="installments">The payment schedule.</param>
+/// <param name="journal">The ledger entry of the document.</param>
 /// <param name="calendar">The calendar of the active tenant.</param>
 /// <param name="currentUser">The current user.</param>
 public sealed class InvoiceEmission(
     InvoiceExchangeRateFreezer rates,
     DeclarationOfIntentConsumer declarations,
     InvoiceInstallmentScheduler installments,
+    IInvoiceJournalPoster journal,
     ITenantCalendar calendar,
     ICurrentUserService currentUser)
 {
@@ -63,6 +65,7 @@ public sealed class InvoiceEmission(
         }
 
         await installments.ScheduleAtIssueAsync(invoice, cancellationToken).ConfigureAwait(false);
+        invoice.LinkJournalEntry(await journal.PostAsync(invoice, cancellationToken).ConfigureAwait(false));
         var now = await calendar.NowAsync(cancellationToken).ConfigureAwait(false);
         invoice.Issue(now, currentUser.UserId);
     }

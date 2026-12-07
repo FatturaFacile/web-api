@@ -5,6 +5,7 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Banking.Statements;
 using FatturaFacile.Application.Purchases.CostRules;
 using FatturaFacile.Application.Purchases.PassiveInvoices;
 using FatturaFacile.Application.Purchases.SupplierInvoices;
@@ -59,7 +60,8 @@ public sealed class PassiveInvoicesHarness
             TenantProvider.Object,
             Hashes.Object,
             new SupplierCostRuleApplier(CostRules),
-            Events.Object);
+            Events.Object,
+            Journal.Object);
     }
 
     public Tenant Tenant { get; } = new("Acme", "Acme SA");
@@ -94,6 +96,15 @@ public sealed class PassiveInvoicesHarness
     public Mock<ITenantCalendar> Calendar { get; } = new();
 
     public Mock<IDocumentEventRecorder> Events { get; } = new();
+
+    /// <summary>
+    /// Gets the ledger poster double: it books nothing and answers no entry.
+    /// </summary>
+    public Mock<IPassiveInvoiceJournalPoster> Journal { get; } = new();
+
+    public Mock<IBankLedgerAccountResolver> BankAccounts { get; } = new();
+
+    public Mock<ISupplierPaymentJournalPoster> PaymentJournal { get; } = new();
 
     public Mock<IUnitOfWork> UnitOfWork { get; } = new();
 
@@ -165,12 +176,12 @@ public sealed class PassiveInvoicesHarness
     }
 
     public MarkSupplierInvoicePaidCommandHandler MarkPaidHandler() =>
-        new(Invoices, Recorder, Calendar.Object, Events.Object, Assembler, UnitOfWork.Object);
+        new(Invoices, Recorder, Calendar.Object, Events.Object, Assembler, UnitOfWork.Object, BankAccounts.Object, PaymentJournal.Object);
 
     public ReceivePassiveInvoiceCommandHandler ReceiveHandler() => new(Receiver, Assembler, UnitOfWork.Object);
 
     public ImportSdiPassiveInvoiceCommandHandler ImportHandler() => new(Receiver, Contacts, UnitOfWork.Object);
 
     public ScanQrBillCommandHandler ScanHandler() =>
-        new(Invoices, Contacts, Hashes.Object, Calendar.Object, TenantProvider.Object, UnitOfWork.Object);
+        new(Invoices, Contacts, Hashes.Object, Calendar.Object, TenantProvider.Object, Journal.Object, UnitOfWork.Object);
 }

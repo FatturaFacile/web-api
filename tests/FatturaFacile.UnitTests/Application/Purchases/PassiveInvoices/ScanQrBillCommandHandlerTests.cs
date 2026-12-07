@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Purchases.PassiveInvoices;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Purchases;
 using FatturaFacile.UnitTests.TestDoubles;
 
 namespace FatturaFacile.UnitTests.Application.Purchases.PassiveInvoices;
@@ -144,5 +145,18 @@ public sealed class ScanQrBillCommandHandlerTests
         var result = validator.Validate(new ScanQrBillCommand(string.Empty, -1m, 0m));
 
         Assert.Equal(["exchange_rate", "qr_payload", "total_tax"], result.Errors.Select(e => e.PropertyName).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task Scan_BooksTheBillInTheLedgerAndKeepsTheEntry()
+    {
+        var entry = Guid.NewGuid();
+        _harness.Journal
+            .Setup(j => j.PostAsync(It.IsAny<PassiveInvoice>(), It.Is<IReadOnlyList<PassiveInvoiceLine>>(l => l.Count == 0), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(entry);
+
+        _ = await _harness.ScanHandler().Handle(new ScanQrBillCommand(QrBillPayload.Build(), null, null), CancellationToken.None);
+
+        Assert.Equal(entry, Assert.Single(_harness.Invoices.Added).GlJournalEntryId);
     }
 }

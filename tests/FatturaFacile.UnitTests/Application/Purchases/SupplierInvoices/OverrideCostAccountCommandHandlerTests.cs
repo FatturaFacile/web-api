@@ -65,5 +65,26 @@ public sealed class OverrideCostAccountCommandHandlerTests
     public async Task Override_NullRequest_Throws() =>
         await Assert.ThrowsAsync<ArgumentNullException>(() => Handler().Handle(null!, CancellationToken.None));
 
-    private OverrideCostAccountCommandHandler Handler() => new(_harness.Invoices, _harness.Lines, _harness.Assembler, _harness.UnitOfWork.Object);
+    [Fact]
+    public async Task Override_ReclassifiesTheLinesOfAPostedDocumentFromTheirOldAccount()
+    {
+        var invoice = _harness.AddInvoice();
+        var old = Guid.NewGuid();
+        var first = _harness.AddLine(invoice, "A", 1);
+        first.SetCostAccount(old, PassiveInvoiceStatuses.CostSourceRule);
+        var second = _harness.AddLine(invoice, "B", 2);
+        invoice.SetCostAccount(Guid.NewGuid(), PassiveInvoiceStatuses.CostSourceRule);
+        var documentAccount = invoice.CostAccountId;
+        IReadOnlyList<(PassiveInvoiceLine Line, Guid? OldAccountId)>? changes = null;
+        _harness.Journal
+            .Setup(j => j.ReclassifyAsync(invoice, It.IsAny<IReadOnlyList<(PassiveInvoiceLine Line, Guid? OldAccountId)>>(), _account, It.IsAny<CancellationToken>()))
+            .Callback((PassiveInvoice _, IReadOnlyList<(PassiveInvoiceLine Line, Guid? OldAccountId)> moved, Guid _, CancellationToken _) => changes = moved)
+            .ReturnsAsync((Guid?)null);
+
+        _ = await Handler().Handle(new OverrideCostAccountCommand(invoice.Id, _account, null), CancellationToken.None);
+
+        Assert.Equal([(first, (Guid?)old), (second, documentAccount)], changes!);
+    }
+
+    private OverrideCostAccountCommandHandler Handler() => new(_harness.Invoices, _harness.Lines, _harness.Journal.Object, _harness.Assembler, _harness.UnitOfWork.Object);
 }

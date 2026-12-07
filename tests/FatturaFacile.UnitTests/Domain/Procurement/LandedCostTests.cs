@@ -105,4 +105,15 @@ public sealed class LandedCostTests
         Assert.Equal(tenant, allocation.TenantId);
         Assert.Null(allocation.StockItemId);
     }
+
+    [Fact]
+    public void LinkJournalEntry_KeepsTheEntryThatBookedThePosting()
+    {
+        var cost = new LandedCost("LC-1", "freight", "by_value", 10m, "EUR", Day);
+        var entry = Guid.NewGuid();
+
+        cost.LinkJournalEntry(entry);
+
+        Assert.Equal(entry, cost.JournalEntryId);
+    }
 }

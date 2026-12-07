@@ -45,7 +45,7 @@ public sealed class InvoiceHarness
         Rates = new InvoiceExchangeRateFreezer(Tenants, Sales.Tenants.Object, ExchangeRates);
         Declarations = new DeclarationOfIntentConsumer(DeclarationRepository);
         Installments = new InvoiceInstallmentScheduler(PaymentTerms, PaymentTermInstallments, InvoiceInstallments, Sales.Tenants.Object);
-        Emission = new InvoiceEmission(Rates, Declarations, Installments, Sales.Calendar.Object, CurrentUser.Object);
+        Emission = new InvoiceEmission(Rates, Declarations, Installments, Journal.Object, Sales.Calendar.Object, CurrentUser.Object);
         Issuer = new InvoiceIssuer(Invoices, Lines, Sales.Sequence.Object, Sales.Calendar.Object, Emission);
         Billing = new InvoiceBilling(Sales.Orders, Sales.Items, Invoices, InvoiceItems);
         Completion = new InvoiceCompletion(Sales.Events.Object, Assembler, Sales.UnitOfWork.Object);
@@ -68,6 +68,16 @@ public sealed class InvoiceHarness
     public InMemoryRepository<InvoicePayment> Payments { get; } = new();
 
     public Mock<ICurrentUserService> CurrentUser { get; } = new();
+
+    /// <summary>
+    /// Gets the ledger poster double of the issue: it books nothing and answers no entry.
+    /// </summary>
+    public Mock<IInvoiceJournalPoster> Journal { get; } = new();
+
+    /// <summary>
+    /// Gets the ledger poster double of the receipts: it books nothing and answers no entry.
+    /// </summary>
+    public Mock<IInvoicePaymentJournalPoster> PaymentJournal { get; } = new();
 
     public InMemoryRepository<BillingSchedule> BillingPlans { get; } = new();
 

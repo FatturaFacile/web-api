@@ -37,4 +37,9 @@ public sealed record RecordInvoicePaymentCommand(Guid InvoiceId) : ICommand<Invo
     /// Gets the notes of the payment.
     /// </summary>
     public Optional<string?> Notes { get; init; }
+
+    /// <summary>
+    /// Gets the ledger account of the bank that received the money; without it the receipt books nothing in the ledger.
+    /// </summary>
+    public Optional<Guid?> BankAccountId { get; init; }
 }

@@ -2,8 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Banking.Statements;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Sales.Documents;
+using FatturaFacile.Application.Sales.Invoices;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 
@@ -13,17 +15,24 @@ namespace FatturaFacile.Application.Sales.PaymentImports;
 /// Books the credits of a bank statement as payments of invoices (Laravel "ImportBankPayments::book", "matchManually" and
 /// "recordWithheldFee" over "RecordPayment"): a payment cannot be recorded on a proforma or above the outstanding balance, the
 /// paid total and the payment status of the invoice follow, and the fee the bank kept out of the credit closes the invoice as
-/// a separate "bank_fee" payment. The ledger posting of the receipt is owned by the general ledger slice.
+/// a separate "bank_fee" payment. When the company has a default bank account that is linked to a ledger account, the receipt is
+/// booked through <see cref="IInvoicePaymentJournalPoster"/> (debit the bank, credit the receivables of the customer); the
+/// statement does not name its account, so the default bank account is the cash side. A ledger refusal (closed period, missing
+/// role account) is not swallowed as a note: it rejects the whole request.
 /// </summary>
 /// <param name="invoices">The invoice repository.</param>
 /// <param name="payments">The payment repository.</param>
 /// <param name="events">The document timeline.</param>
 /// <param name="calendar">The calendar of the active tenant.</param>
+/// <param name="bankAccounts">The bank ledger account resolver.</param>
+/// <param name="journal">The ledger entry of a receipt.</param>
 public sealed class PaymentImportBooker(
     IRepository<Invoice> invoices,
     IRepository<InvoicePayment> payments,
     IDocumentEventRecorder events,
-    ITenantCalendar calendar)
+    ITenantCalendar calendar,
+    IBankLedgerAccountResolver bankAccounts,
+    IInvoicePaymentJournalPoster journal)
 {
     private const int ReferenceMaxLength = InvoicePayment.ReferenceMaxLength;
     private const string InvoiceField = "invoice";
@@ -41,7 +50,7 @@ public sealed class PaymentImportBooker(
     {
         ArgumentNullException.ThrowIfNull(invoice);
         ArgumentNullException.ThrowIfNull(line);
-        return RecordCoreAsync(invoice, line, line.Amount, bankFee: false, entryReference, cancellationToken);
+        return RecordAndPostAsync(invoice, line, entryReference, cancellationToken);
     }
 
     /// <summary>
@@ -65,6 +74,24 @@ public sealed class PaymentImportBooker(
 
     private static string PaymentNote(PaymentImportLine line) => "Bank import: " + (line.RemittanceInfo ?? line.DebtorName ?? string.Empty);
 
+    private async Task<InvoicePayment> RecordAndPostAsync(Invoice invoice, PaymentImportLine line, string? entryReference, CancellationToken cancellationToken)
+    {
+        var payment = await RecordCoreAsync(invoice, line, line.Amount, bankFee: false, entryReference, cancellationToken).ConfigureAwait(false);
+        await PostReceiptAsync(invoice, payment, cancellationToken).ConfigureAwait(false);
+        return payment;
+    }
+
+    private async Task PostReceiptAsync(Invoice invoice, InvoicePayment payment, CancellationToken cancellationToken)
+    {
+        if (await bankAccounts.DefaultLedgerAccountAsync(cancellationToken).ConfigureAwait(false) is not { } bank)
+        {
+            return;
+        }
+
+        payment.SetBankAccount(bank);
+        payment.LinkJournalEntry(await journal.PostAsync(invoice, payment, bank, cancellationToken).ConfigureAwait(false));
+    }
+
     private async Task<bool> BookCoreAsync(Invoice invoice, PaymentImportLine line, string? entryReference, CancellationToken cancellationToken)
     {
         if (!string.Equals(invoice.Currency, line.Currency, StringComparison.Ordinal))
@@ -85,6 +112,7 @@ public sealed class PaymentImportBooker(
             return false;
         }
 
+        await PostReceiptAsync(invoice, payment, cancellationToken).ConfigureAwait(false);
         line.Match(invoice.Id, payment.Id);
         return true;
     }

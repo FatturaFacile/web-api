@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Banking;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Buying;
 using FatturaFacile.Application.Catalog;
@@ -19,6 +20,7 @@ using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.InvoiceMatching;
 using FatturaFacile.Application.Purchases;
 using FatturaFacile.Application.Sales;
+using FatturaFacile.Application.SwissVat;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -35,6 +37,9 @@ public static class ApplicationLayerRegistration
     /// </summary>
     public static IReadOnlyList<string> RegisteredNamespaces { get; } =
     [
+        "FatturaFacile.Application.Banking.Iso20022",
+        "FatturaFacile.Application.Banking.Rules",
+        "FatturaFacile.Application.Banking.Statements",
         "FatturaFacile.Application.Buying.Requisitions",
         "FatturaFacile.Application.Catalog",
         "FatturaFacile.Application.Crm",
@@ -65,6 +70,10 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Sales.Quotes",
         "FatturaFacile.Application.Sales.Returns",
         "FatturaFacile.Application.Settings",
+        "FatturaFacile.Application.SwissVat.Adjustments",
+        "FatturaFacile.Application.SwissVat.Bezugsteuer",
+        "FatturaFacile.Application.SwissVat.Returns",
+        "FatturaFacile.Application.SwissVat.Setup",
         "FatturaFacile.Application.Translations",
     ];
 
@@ -99,6 +108,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<PrivacyComplianceMappingProfile>();
             cfg.AddProfile<IamMappingProfile>();
             cfg.AddProfile<BuyingMappingProfile>();
+            cfg.AddProfile<BankingMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -128,6 +138,8 @@ public static class ApplicationLayerRegistration
         _ = services.AddBuying();
         _ = services.AddProcurement();
         _ = services.AddLedger();
+        _ = services.AddBanking();
+        _ = services.AddSwissVat();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
         _ = services.AddScoped<ITenantResolver, TenantResolver>();

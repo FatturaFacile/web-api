@@ -9,6 +9,9 @@ using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Procurement.Common;
+using FatturaFacile.Application.Procurement.Fulfilment;
+using FatturaFacile.Application.Procurement.GrIrClosings;
+using FatturaFacile.Application.Procurement.LandedCosts;
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Application.Procurement.SupplierContracts;
 using FatturaFacile.Application.Procurement.Suppliers;
@@ -88,6 +91,9 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddSingleton(TestMapper.Create());
         _ = services.AddProcurement();
         _ = services.AddBuying();
+        _ = services.AddSingleton(GrIrJournal.Object);
+        _ = services.AddSingleton(LandedCostJournal.Object);
+        _ = services.AddSingleton(PurchaseReturnJournal.Object);
         var assembly = typeof(ProcurementRegistration).Assembly;
         foreach (var type in assembly.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false } && ((t.Namespace ?? string.Empty).StartsWith("FatturaFacile.Application.Procurement.", StringComparison.Ordinal) || (t.Namespace ?? string.Empty).StartsWith("FatturaFacile.Application.Buying.Requisitions", StringComparison.Ordinal))))
         {
@@ -128,6 +134,21 @@ public sealed class ProcurementHarness : IDisposable
     public Mock<IRequisitionBudgetGateway> Budget { get; } = new();
 
     public Mock<IDocumentEventRecorder> EventLog { get; } = new();
+
+    /// <summary>
+    /// Gets the ledger poster double of the GR/IR closings: it books nothing and answers no entry.
+    /// </summary>
+    public Mock<IGrIrJournalPoster> GrIrJournal { get; } = new();
+
+    /// <summary>
+    /// Gets the ledger poster double of the landed costs: it books nothing and answers no entry.
+    /// </summary>
+    public Mock<ILandedCostJournalPoster> LandedCostJournal { get; } = new();
+
+    /// <summary>
+    /// Gets the ledger poster double of the credit notes of the returns: it books nothing and answers no entry.
+    /// </summary>
+    public Mock<IPurchaseReturnJournalPoster> PurchaseReturnJournal { get; } = new();
 
     public RecordingRfqNotifier Notifier { get; } = new();
 

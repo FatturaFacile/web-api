@@ -16,7 +16,7 @@ public sealed class ProcurementReturnsTests(ApiFactory factory) : IClassFixture<
     [Fact]
     public async Task Index_ListsTheLatestReturnDateFirstWithTheirLines()
     {
-        var world = await factory.SeedProcurementWorldAsync("RtIndex");
+        var world = await factory.SeedProcurementPostingWorldAsync("RtIndex");
         var order = await SeedOrderAsync(world.Tenant);
         var older = await factory.AddReturnAsync(world.Tenant, order, credit: true, daysAgo: 4);
         var newer = await factory.AddReturnAsync(world.Tenant, order, credit: false, daysAgo: 1);
@@ -33,7 +33,7 @@ public sealed class ProcurementReturnsTests(ApiFactory factory) : IClassFixture<
     [Fact]
     public async Task Index_SupportsTheGridProtocol()
     {
-        var world = await factory.SeedProcurementWorldAsync("RtGrid");
+        var world = await factory.SeedProcurementPostingWorldAsync("RtGrid");
         var order = await SeedOrderAsync(world.Tenant);
         _ = await factory.AddReturnAsync(world.Tenant, order, credit: true, daysAgo: 3);
         _ = await factory.AddReturnAsync(world.Tenant, order, credit: true, daysAgo: 2);
@@ -54,7 +54,7 @@ public sealed class ProcurementReturnsTests(ApiFactory factory) : IClassFixture<
     [Fact]
     public async Task Show_ReturnsTheReturnWithItsLines()
     {
-        var world = await factory.SeedProcurementWorldAsync("RtShow");
+        var world = await factory.SeedProcurementPostingWorldAsync("RtShow");
         var order = await SeedOrderAsync(world.Tenant);
         var purchaseReturn = await factory.AddReturnAsync(world.Tenant, order);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -69,7 +69,7 @@ public sealed class ProcurementReturnsTests(ApiFactory factory) : IClassFixture<
     [Fact]
     public async Task Show_OfAnUnknownReturnIsRejectedWith404()
     {
-        var world = await factory.SeedProcurementWorldAsync("RtShow404");
+        var world = await factory.SeedProcurementPostingWorldAsync("RtShow404");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.GetAtAsync($"{ReturnsRoot}/{Guid.NewGuid()}");
@@ -80,7 +80,7 @@ public sealed class ProcurementReturnsTests(ApiFactory factory) : IClassFixture<
     [Fact]
     public async Task CreditNote_LinksTheCreditNoteDocumentOfTheSupplier()
     {
-        var world = await factory.SeedProcurementWorldAsync("RtCredit");
+        var world = await factory.SeedProcurementPostingWorldAsync("RtCredit");
         var order = await SeedOrderAsync(world.Tenant);
         var purchaseReturn = await factory.AddReturnAsync(world.Tenant, order);
         var document = await factory.AddPassiveInvoiceAsync(world.Tenant, await factory.OrderSupplierAsync(order), new PassiveInvoiceSeed { Number = "CN-77", DocumentType = "TD04", Net = 20m });
@@ -96,7 +96,7 @@ public sealed class ProcurementReturnsTests(ApiFactory factory) : IClassFixture<
     [Fact]
     public async Task CreditNote_AReferenceAloneIsEnoughAndWinsOverTheDocumentNumber()
     {
-        var world = await factory.SeedProcurementWorldAsync("RtRef");
+        var world = await factory.SeedProcurementPostingWorldAsync("RtRef");
         var order = await SeedOrderAsync(world.Tenant);
         var first = await factory.AddReturnAsync(world.Tenant, order);
         var second = await factory.AddReturnAsync(world.Tenant, order);
@@ -113,7 +113,7 @@ public sealed class ProcurementReturnsTests(ApiFactory factory) : IClassFixture<
     [Fact]
     public async Task CreditNote_WithoutADocumentOrAReferenceIsRejectedWith422()
     {
-        var world = await factory.SeedProcurementWorldAsync("RtNeither");
+        var world = await factory.SeedProcurementPostingWorldAsync("RtNeither");
         var order = await SeedOrderAsync(world.Tenant);
         var purchaseReturn = await factory.AddReturnAsync(world.Tenant, order);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -133,7 +133,7 @@ public sealed class ProcurementReturnsTests(ApiFactory factory) : IClassFixture<
     [Fact]
     public async Task CreditNote_OfAReturnThatDoesNotWaitForCreditIsRejectedWith422()
     {
-        var world = await factory.SeedProcurementWorldAsync("RtState");
+        var world = await factory.SeedProcurementPostingWorldAsync("RtState");
         var order = await SeedOrderAsync(world.Tenant);
         var replacement = await factory.AddReturnAsync(world.Tenant, order, credit: false);
         var credited = await factory.AddReturnAsync(world.Tenant, order);
@@ -152,7 +152,7 @@ public sealed class ProcurementReturnsTests(ApiFactory factory) : IClassFixture<
     [Fact]
     public async Task CreditNote_RejectsADocumentThatIsNotACreditNoteOfTheSupplierOfTheReturn()
     {
-        var world = await factory.SeedProcurementWorldAsync("RtDoc");
+        var world = await factory.SeedProcurementPostingWorldAsync("RtDoc");
         var order = await SeedOrderAsync(world.Tenant);
         var purchaseReturn = await factory.AddReturnAsync(world.Tenant, order);
         var supplier = await factory.OrderSupplierAsync(order);
@@ -174,7 +174,7 @@ public sealed class ProcurementReturnsTests(ApiFactory factory) : IClassFixture<
     [Fact]
     public async Task CreditNote_RejectsInvalidFieldsWith422()
     {
-        var world = await factory.SeedProcurementWorldAsync("RtBody");
+        var world = await factory.SeedProcurementPostingWorldAsync("RtBody");
         var order = await SeedOrderAsync(world.Tenant);
         var purchaseReturn = await factory.AddReturnAsync(world.Tenant, order);
         var foreignSupplier = await factory.AddSupplierAsync(world.Foreign, "FOR-1");
@@ -201,7 +201,7 @@ public sealed class ProcurementReturnsTests(ApiFactory factory) : IClassFixture<
     [Fact]
     public async Task CreditNote_OfAnUnknownReturnIsRejectedWith404()
     {
-        var world = await factory.SeedProcurementWorldAsync("RtCredit404");
+        var world = await factory.SeedProcurementPostingWorldAsync("RtCredit404");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.PostAsJsonAsync($"{ReturnsRoot}/{Guid.NewGuid()}/credit-note", new { credit_note_reference = "CN-1" });
@@ -212,7 +212,7 @@ public sealed class ProcurementReturnsTests(ApiFactory factory) : IClassFixture<
     [Fact]
     public async Task CreditNote_WithAnIdempotencyKey_RunsOnlyOnce()
     {
-        var world = await factory.SeedProcurementWorldAsync("RtIdem");
+        var world = await factory.SeedProcurementPostingWorldAsync("RtIdem");
         var order = await SeedOrderAsync(world.Tenant);
         var purchaseReturn = await factory.AddReturnAsync(world.Tenant, order);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);

@@ -1,0 +1,16 @@
+// <copyright file="ListTaxSettlementsQuery.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Grid;
+using FatturaFacile.Application.Messaging;
+
+namespace FatturaFacile.Application.Ledger.TaxSettlements;
+
+/// <summary>
+/// Lists the VAT settlements, latest period first (Laravel "TaxSettlementController@index").
+/// </summary>
+/// <param name="Grid">The grid request (page, sort, filters).</param>
+/// <param name="Status">The status filter.</param>
+/// <param name="Year">The year filter.</param>
+public sealed record ListTaxSettlementsQuery(GridRequest Grid, string? Status, int? Year) : IQuery<GridResult<VatSettlementDto>>;

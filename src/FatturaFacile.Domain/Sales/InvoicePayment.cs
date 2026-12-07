@@ -82,14 +82,19 @@ public sealed class InvoicePayment(Guid invoiceId, decimal amount, DateOnly paid
     public string Type { get; private set; } = TypePayment;
 
     /// <summary>
-    /// Gets the bank statement line that matched the payment (owned by the banking slice, not ported yet).
+    /// Gets the bank statement line that matched the payment (banking slice).
     /// </summary>
-    public Guid? BankStatementLineId { get; }
+    public Guid? BankStatementLineId { get; private set; }
 
     /// <summary>
-    /// Gets the bank account that received the payment (owned by the banking slice, not ported yet).
+    /// Gets the bank account that received the payment: the ledger account that the receipt was debited to.
     /// </summary>
-    public Guid? BankAccountId { get; }
+    public Guid? BankAccountId { get; private set; }
+
+    /// <summary>
+    /// Gets the ledger entry of the receipt, or <see langword="null"/> while it books nothing in the ledger.
+    /// </summary>
+    public Guid? JournalEntryId { get; private set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -108,7 +113,25 @@ public sealed class InvoicePayment(Guid invoiceId, decimal amount, DateOnly paid
     }
 
     /// <summary>
+    /// Links the payment to the bank statement line that matched it.
+    /// </summary>
+    /// <param name="bankStatementLineId">The line, or <see langword="null"/>.</param>
+    public void LinkStatementLine(Guid? bankStatementLineId) => BankStatementLineId = bankStatementLineId;
+
+    /// <summary>
     /// Marks the payment as the fee the bank kept out of a credit.
     /// </summary>
     public void MarkAsBankFee() => Type = TypeBankFee;
+
+    /// <summary>
+    /// Records the bank account that received the payment.
+    /// </summary>
+    /// <param name="bankAccountId">The ledger account of the bank, or <see langword="null"/> when unknown.</param>
+    public void SetBankAccount(Guid? bankAccountId) => BankAccountId = bankAccountId;
+
+    /// <summary>
+    /// Links the ledger entry that booked the receipt.
+    /// </summary>
+    /// <param name="journalEntryId">The entry, or <see langword="null"/> when nothing was booked.</param>
+    public void LinkJournalEntry(Guid? journalEntryId) => JournalEntryId = journalEntryId;
 }

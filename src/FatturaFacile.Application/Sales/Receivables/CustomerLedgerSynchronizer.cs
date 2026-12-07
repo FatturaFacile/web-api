@@ -85,6 +85,7 @@ public sealed class CustomerLedgerSynchronizer(
         balance = Math.Round(balance + (invoice.IsCreditNote ? -gross : gross), 2, MidpointRounding.AwayFromZero);
         var entry = new CustomerLedgerEntry(invoice.ContactId, NumberOf(invoice), date, invoice.IsCreditNote ? CustomerLedgerEntry.TypeCreditNote : CustomerLedgerEntry.TypeInvoice);
         entry.AssignTenant(invoice.TenantId);
+        entry.LinkJournalEntry(invoice.JournalEntryId);
         entry.Fill(new CustomerLedgerEntryDetails(
             invoice.Id,
             invoice.IsCreditNote ? invoice.DueDate ?? date : invoice.DueDate ?? date.AddDays(DefaultDueDays),
@@ -112,6 +113,7 @@ public sealed class CustomerLedgerSynchronizer(
         balance = Math.Round(balance - received.Amount, 2, MidpointRounding.AwayFromZero);
         var entry = new CustomerLedgerEntry(invoice.ContactId, PaymentNumber(received), received.PaidAt, CustomerLedgerEntry.TypePayment);
         entry.AssignTenant(invoice.TenantId);
+        entry.LinkJournalEntry(received.JournalEntryId);
         entry.Fill(new CustomerLedgerEntryDetails(
             invoice.Id,
             DueDate: null,

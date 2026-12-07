@@ -54,6 +54,44 @@ public sealed class InvoicingLifecycleTests(ApiFactory factory) : IClassFixture<
     }
 
     [Fact]
+    public async Task Post_BooksTheEntryOfTheInvoiceInTheLedger()
+    {
+        var world = await factory.SeedInvoicingWorldAsync("LifecycleLedger");
+        var contact = await factory.AddContactAsync(world.Tenant, "Acme");
+        using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var draft = (await factory.SeedDraftInvoiceAsync(world.Tenant, contact)).ToString();
+
+        using var response = await client.PostInvoiceAsync(draft);
+        using var again = await client.PostInvoiceAsync(draft);
+        var journals = await client.ReadDataAsync(LedgerTestSupport.JournalsRoot);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+        var entry = Assert.Single(journals.EnumerateArray(), j => string.Equals(j.GetProperty("source_document_id").GetString(), draft, StringComparison.Ordinal));
+        Assert.Equal(("sales_invoice", "posted"), (entry.GetProperty("source_document_type").GetString(), entry.GetProperty("status").GetString()));
+    }
+
+    [Fact]
+    public async Task Post_WithoutTheReceivablesAccount_IsRefusedAndTheInvoiceStaysADraft()
+    {
+        var world = await factory.SeedInvoicingWorldAsync("LifecycleNoReceivables");
+        var contact = await factory.AddContactAsync(world.Tenant, "Acme");
+        using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var draft = (await factory.SeedDraftInvoiceAsync(world.Tenant, contact)).ToString();
+        using var cleared = await client.PutAsJsonAsync(new Uri(LedgerTestSupport.SettingsRoot, UriKind.Relative), new { posting_accounts = new { receivables = (string?)null } });
+
+        using var response = await client.PostInvoiceAsync(draft);
+        var shown = await client.GetInvoiceAsync(draft);
+        var journals = await client.ReadDataAsync(LedgerTestSupport.JournalsRoot);
+
+        Assert.Equal(HttpStatusCode.OK, cleared.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Contains("receivables", (await response.ReadJsonAsync()).GetProperty("errors").GetProperty("ledger")[0].GetString(), StringComparison.Ordinal);
+        Assert.Equal("draft", shown.GetProperty("status").GetString());
+        Assert.Equal(0, journals.GetArrayLength());
+    }
+
+    [Fact]
     public async Task Post_IssuesAnApprovedDraft()
     {
         var world = await factory.SeedInvoicingWorldAsync("Lifecycle");

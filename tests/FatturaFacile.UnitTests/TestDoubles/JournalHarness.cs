@@ -180,4 +180,27 @@ public sealed class JournalHarness
     /// <returns>The journal.</returns>
     public Task<PostedJournal> PostAsync(DateOnly date, decimal amount = 100m, string status = JournalStatuses.Posted) =>
         Posting.CreateAndPostAsync(Request(date, amount, status), Ledger.UserId, CancellationToken.None);
+
+    /// <summary>
+    /// Posts a sale and its settlement: two journals whose lines on <see cref="Debit"/> cancel each other out, so they can be lettered.
+    /// </summary>
+    /// <param name="date">The posting date.</param>
+    /// <returns>The identifiers of the two lines on <see cref="Debit"/>.</returns>
+    public async Task<IReadOnlyList<Guid>> PostCancellingLinesAsync(DateOnly date)
+    {
+        var sale = await PostAsync(date);
+        var settlement = await Posting.CreateAndPostAsync(
+            Request(date) with
+            {
+                Description = "Settlement",
+                Lines =
+                [
+                    new JournalPostingLine { AccountId = Credit.Id, DebitAmount = 100m },
+                    new JournalPostingLine { AccountId = Debit.Id, CreditAmount = 100m },
+                ],
+            },
+            Ledger.UserId,
+            CancellationToken.None);
+        return [sale.Lines.Single(l => l.AccountId == Debit.Id).Id, settlement.Lines.Single(l => l.AccountId == Debit.Id).Id];
+    }
 }

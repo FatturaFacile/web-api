@@ -131,6 +131,76 @@ public static class JournalTypes
     public const string VatSettlementPaymentSource = "vat_settlement_payment";
 
     /// <summary>
+    /// The source of the entry of the payment of a withholding settlement.
+    /// </summary>
+    public const string WithholdingSettlementPaymentSource = "withholding_settlement_payment";
+
+    /// <summary>
+    /// The source of the entry of an ENASARCO principal statement.
+    /// </summary>
+    public const string EnasarcoPrincipalStatementSource = "enasarco_principal_statement";
+
+    /// <summary>
+    /// The source of the entry of a posted sales invoice.
+    /// </summary>
+    public const string SalesInvoiceSource = "sales_invoice";
+
+    /// <summary>
+    /// The source of the entry of a posted sales credit note.
+    /// </summary>
+    public const string CreditNoteSource = "credit_note";
+
+    /// <summary>
+    /// The source of the entry of a received supplier invoice.
+    /// </summary>
+    public const string VendorInvoiceSource = "vendor_invoice";
+
+    /// <summary>
+    /// The source of the entry of a received supplier credit note, or of the credit note of a purchase return.
+    /// </summary>
+    public const string VendorCreditNoteSource = "vendor_credit_note";
+
+    /// <summary>
+    /// The source of the entry of a customer receipt.
+    /// </summary>
+    public const string CustomerPaymentSource = "customer_payment";
+
+    /// <summary>
+    /// The source of the entry of a supplier payment run.
+    /// </summary>
+    public const string SupplierPaymentSource = "supplier_payment";
+
+    /// <summary>
+    /// The source of the entry of a bank statement line that pays no invoice (a bank fee, interest, a tax payment...).
+    /// </summary>
+    public const string BankStatementSource = "bank_statement";
+
+    /// <summary>
+    /// The source of the accrual entry of a commission statement.
+    /// </summary>
+    public const string CommissionStatementSource = "commission_statement";
+
+    /// <summary>
+    /// The source of the adjusting entry of the bad debt provision.
+    /// </summary>
+    public const string BadDebtProvisionSource = "bad_debt_provision";
+
+    /// <summary>
+    /// The source of the accrual entry of a GR/IR closing.
+    /// </summary>
+    public const string GrIrClosingSource = "grir_closing";
+
+    /// <summary>
+    /// The source of the entry of a posted landed cost.
+    /// </summary>
+    public const string LandedCostSource = "landed_cost";
+
+    /// <summary>
+    /// The source of the cost reclassification entry of a supplier invoice.
+    /// </summary>
+    public const string PassiveInvoiceReclassificationSource = "vendor_invoice_reclassification";
+
+    /// <summary>
     /// Gets the journal types a user may choose.
     /// </summary>
     public static IReadOnlyList<string> Manual { get; } = [Standard, Reversing, Opening, Recurring, Adjusting];
@@ -146,6 +216,7 @@ public static class JournalTypes
     public static IReadOnlyList<string> SystemSources { get; } =
     [
         "sales_invoice", "credit_note", "vendor_invoice", "vendor_credit_note", "customer_payment", "supplier_payment",
-        "treasury_payment_line", "treasury_collection", "payroll_run",
+        "treasury_payment_line", "treasury_collection", "payroll_run", CommissionStatementSource, BadDebtProvisionSource,
+        GrIrClosingSource, LandedCostSource, PassiveInvoiceReclassificationSource,
     ];
 }

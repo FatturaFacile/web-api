@@ -282,4 +282,29 @@ public sealed class PassiveInvoiceReceiverTests
 
         Assert.Equal(FatturaPaReader.InvalidFileCode, exception.Code);
     }
+
+    [Fact]
+    public async Task Receive_BooksTheDocumentInTheLedgerAndKeepsTheEntry()
+    {
+        var xml = FatturaPaXml.File(FatturaPaXml.Document("F-7"));
+        var entry = Guid.NewGuid();
+        _harness.Journal
+            .Setup(j => j.PostAsync(It.IsAny<PassiveInvoice>(), It.IsAny<IReadOnlyList<PassiveInvoiceLine>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(entry);
+
+        var results = await _harness.Receiver.ReceiveAsync(xml, "invoice.xml", CancellationToken.None);
+
+        Assert.Equal(entry, Assert.Single(results).Invoice.GlJournalEntryId);
+        _harness.Journal.Verify(j => j.PostAsync(It.IsAny<PassiveInvoice>(), It.Is<IReadOnlyList<PassiveInvoiceLine>>(l => l.Count == 1), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Receive_ADocumentThatBooksNothingStaysWithoutAnEntry()
+    {
+        var xml = FatturaPaXml.File(FatturaPaXml.Document("F-8"));
+
+        var results = await _harness.Receiver.ReceiveAsync(xml, "invoice.xml", CancellationToken.None);
+
+        Assert.Null(Assert.Single(results).Invoice.GlJournalEntryId);
+    }
 }

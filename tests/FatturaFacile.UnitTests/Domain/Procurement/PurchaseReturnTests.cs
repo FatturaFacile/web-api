@@ -71,4 +71,15 @@ public sealed class PurchaseReturnTests
 
     [Fact]
     public void Types_ListTheCreditAndTheReplacementType() => Assert.Equal(["credit", "replacement"], PurchaseReturnStatuses.Types);
+
+    [Fact]
+    public void LinkJournalEntry_KeepsTheEntryThatBookedTheCreditNote()
+    {
+        var purchaseReturn = new PurchaseReturn(Guid.NewGuid(), Guid.NewGuid(), "RET-1", Day, Guid.NewGuid());
+        var entry = Guid.NewGuid();
+
+        purchaseReturn.LinkJournalEntry(entry);
+
+        Assert.Equal(entry, purchaseReturn.JournalEntryId);
+    }
 }

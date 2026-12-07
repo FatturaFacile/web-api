@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FatturaFacile.Domain/FatturaFacile.Domain.csproj" />
+    <Project Path="src/FatturaFacile.Application/FatturaFacile.Application.csproj" />
+    <Project Path="src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj" />
+    <Project Path="src/FatturaFacile.Infrastructure.Desktop/FatturaFacile.Infrastructure.Desktop.csproj" />
+    <Project Path="src/FatturaFacile.Api/FatturaFacile.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FatturaFacile.UnitTests/FatturaFacile.UnitTests.csproj" />
+    <Project Path="tests/FatturaFacile.IntegrationTests/FatturaFacile.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

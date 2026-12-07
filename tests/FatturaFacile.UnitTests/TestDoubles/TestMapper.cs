@@ -29,6 +29,7 @@ public static class TestMapper
                 cfg.AddProfile<InventoryMappingProfile>();
                 cfg.AddProfile<PrivacyGovernanceMappingProfile>();
                 cfg.AddProfile<IamMappingProfile>();
+                cfg.AddProfile<BankingMappingProfile>();
             },
             NullLoggerFactory.Instance);
 

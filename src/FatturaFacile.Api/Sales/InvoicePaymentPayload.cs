@@ -38,6 +38,7 @@ public sealed class InvoicePaymentPayload
             PaymentMethod = reader.ReadString(body, "payment_method"),
             Reference = reader.ReadString(body, "reference"),
             Notes = reader.ReadString(body, "notes"),
+            BankAccountId = reader.ReadGuid(body, "bank_account_id"),
         };
         return new InvoicePaymentPayload(reader, template);
     }

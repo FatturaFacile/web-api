@@ -30,9 +30,11 @@ public static class PaymentRunsTestSupport
     /// </summary>
     /// <param name="itemIds">The invoices ticked, or <see langword="null"/> for every due invoice.</param>
     /// <param name="notes">The notes of the run.</param>
+    /// <param name="bank">The ledger account of the bank the run pays from, if any.</param>
     /// <returns>The body.</returns>
-    public static object Criteria(IEnumerable<string>? itemIds = null, string? notes = null) => new
+    public static object Criteria(IEnumerable<string>? itemIds = null, string? notes = null, Guid? bank = null) => new
     {
+        bank_account_id = bank,
         currency = "eur",
         cutoff_date = "2030-01-01",
         execution_date = ExecutionDate(),
@@ -58,20 +60,22 @@ public static class PaymentRunsTestSupport
     /// Prepares a draft run with every invoice and returns it.
     /// </summary>
     /// <param name="client">The client.</param>
+    /// <param name="bank">The ledger account of the bank the run pays from, if any.</param>
     /// <returns>The data of the run.</returns>
-    public static Task<JsonElement> CreateRunDataAsync(this HttpClient client)
+    public static Task<JsonElement> CreateRunDataAsync(this HttpClient client, Guid? bank = null)
     {
         ArgumentNullException.ThrowIfNull(client);
-        return CreateRunDataCoreAsync(client);
+        return CreateRunDataCoreAsync(client, bank);
     }
 
     /// <summary>
     /// Prepares a draft run with every invoice and returns its identifier.
     /// </summary>
     /// <param name="client">The client.</param>
+    /// <param name="bank">The ledger account of the bank the run pays from, if any.</param>
     /// <returns>The identifier.</returns>
-    public static async Task<string> CreateRunIdAsync(this HttpClient client) =>
-        (await client.CreateRunDataAsync()).Id();
+    public static async Task<string> CreateRunIdAsync(this HttpClient client, Guid? bank = null) =>
+        (await client.CreateRunDataAsync(bank)).Id();
 
     /// <summary>
     /// Posts to an action of a run and returns the response.
@@ -142,9 +146,9 @@ public static class PaymentRunsTestSupport
         return await client.PostAsync(new Uri(path, UriKind.Relative), content);
     }
 
-    private static async Task<JsonElement> CreateRunDataCoreAsync(HttpClient client)
+    private static async Task<JsonElement> CreateRunDataCoreAsync(HttpClient client, Guid? bank)
     {
-        using var response = await client.CreateRunAsync();
+        using var response = await client.CreateRunAsync(Criteria(bank: bank));
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.ReadJsonAsync()).GetProperty("data").Clone();
     }

@@ -19,8 +19,8 @@ namespace FatturaFacile.Application.Procurement.GrIrClosings;
 /// <param name="Currency">The accounting currency.</param>
 /// <param name="TotalAmount">The accrued total (two decimals).</param>
 /// <param name="LineCount">The number of accrued lines.</param>
-/// <param name="JournalEntryId">The journal entry of the accrual (always empty: the general ledger is not ported).</param>
-/// <param name="ReversalJournalEntryId">The journal entry of the reversal (always empty).</param>
+/// <param name="JournalEntryId">The journal entry of the accrual.</param>
+/// <param name="ReversalJournalEntryId">The journal entry of the reversal.</param>
 /// <param name="PostedAt">The moment the closing was posted.</param>
 /// <param name="ReversedAt">The moment the accrual was reversed.</param>
 /// <param name="ReversalReason">The reason of the reversal.</param>

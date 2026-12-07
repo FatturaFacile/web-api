@@ -26,6 +26,7 @@ public static class GrIrClosingRegistration
         _ = services.AddScoped<GrIrOpenItemReader>();
         _ = services.AddScoped<GrIrAccountMappingResolver>();
         _ = services.AddScoped<GrIrClosingLoader>();
+        _ = services.AddScoped<IGrIrJournalPoster, GrIrJournalPoster>();
         _ = services.AddScoped<GrIrClosingReverser>();
         _ = services.AddScoped<GrIrPeriodCloser>();
         return services;

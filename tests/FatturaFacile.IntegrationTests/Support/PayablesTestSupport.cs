@@ -45,7 +45,7 @@ public static class PayablesTestSupport
         return (await response.ReadJsonAsync()).GetProperty("data").Clone();
     }
 
-    public static Task<HttpResponseMessage> CreateBatchAsync(this HttpClient client, IEnumerable<string> itemIds, IEnumerable<string>? setOffIds = null, string cutoff = "2030-01-01")
+    public static Task<HttpResponseMessage> CreateBatchAsync(this HttpClient client, IEnumerable<string> itemIds, IEnumerable<string>? setOffIds = null, string cutoff = "2030-01-01", Guid? bank = null)
     {
         ArgumentNullException.ThrowIfNull(client);
         return client.PostAsJsonAsync(Root + "/batches", new
@@ -55,19 +55,20 @@ public static class PayablesTestSupport
             currency = "EUR",
             item_ids = itemIds.ToArray(),
             set_off_ids = (setOffIds ?? []).ToArray(),
+            bank_account_id = bank,
         });
     }
 
-    public static Task<string> CreateBatchIdAsync(this HttpClient client, IEnumerable<string>? itemIds = null)
+    public static Task<string> CreateBatchIdAsync(this HttpClient client, IEnumerable<string>? itemIds = null, Guid? bank = null)
     {
         ArgumentNullException.ThrowIfNull(client);
-        return CreateBatchIdCoreAsync(client, itemIds);
+        return CreateBatchIdCoreAsync(client, itemIds, bank);
     }
 
-    private static async Task<string> CreateBatchIdCoreAsync(HttpClient client, IEnumerable<string>? itemIds)
+    private static async Task<string> CreateBatchIdCoreAsync(HttpClient client, IEnumerable<string>? itemIds, Guid? bank)
     {
         var ids = itemIds ?? (await client.ListPayablesAsync("?document_type=xml_invoice")).EnumerateArray().Select(row => row.Id());
-        using var response = await client.CreateBatchAsync(ids);
+        using var response = await client.CreateBatchAsync(ids, bank: bank);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.ReadJsonAsync()).GetProperty("data").Id();
     }
@@ -91,6 +92,8 @@ public static class PayablesTestSupport
             await TestData.AddMembershipAsync(ctx, tenant.Id, reader.Id, TenantRoles.AccountantReadonly);
             return new PayablesWorld(tenant.Id, foreign.Id, owner.Email!, approver.Email!, accountant.Email!, denied.Email!, reader.Email!, Guid.Empty);
         });
+        _ = await factory.SeedPostingLedgerAsync(world.Tenant, 2020, DateTime.UtcNow.Year + 2);
+        await factory.SeedParityRateAsync(world.Tenant);
         var supplier = await factory.AddContactAsync(world.Tenant, "Supplier " + suffix, ContactTypes.Supplier, configure: contact => contact.SetBanking("CH9300762011623852957", null));
         for (var index = 0; index < invoices; index++)
         {

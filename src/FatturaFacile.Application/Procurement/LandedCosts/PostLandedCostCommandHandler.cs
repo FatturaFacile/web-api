@@ -12,12 +12,13 @@ namespace FatturaFacile.Application.Procurement.LandedCosts;
 
 /// <summary>
 /// Posts a draft landed cost (Laravel "LandedCostService::post"): each share is added to its receipt line and receipt. The
-/// capitalisation into the stock value and the ledger entry are not ported (see the README).
+/// cost is capitalised in the general ledger by <see cref="LandedCostJournalPoster"/>; the stock valuation is not ported (see the README).
 /// </summary>
 /// <param name="access">The landed cost access.</param>
 /// <param name="receipts">The goods receipts.</param>
 /// <param name="receiptLines">The lines of the goods receipts.</param>
 /// <param name="costs">The landed costs.</param>
+/// <param name="journal">The ledger entry of the cost.</param>
 /// <param name="context">The tenant and the clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class PostLandedCostCommandHandler(
@@ -25,6 +26,7 @@ public sealed class PostLandedCostCommandHandler(
     IRepository<PurchaseReceipt> receipts,
     IRepository<PurchaseReceiptLine> receiptLines,
     IRepository<LandedCost> costs,
+    ILandedCostJournalPoster journal,
     FulfilmentContext context,
     IUnitOfWork unitOfWork)
     : IRequestHandler<PostLandedCostCommand, LandedCostDto>
@@ -57,6 +59,7 @@ public sealed class PostLandedCostCommandHandler(
         }
 
         cost.Post(context.UtcNow);
+        cost.LinkJournalEntry(await journal.PostAsync(cost, cancellationToken).ConfigureAwait(false));
         costs.Update(cost);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await access.PresentAsync(cost, cancellationToken).ConfigureAwait(false);

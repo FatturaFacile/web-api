@@ -78,9 +78,9 @@ public sealed class SupplierPayment(Guid passiveInvoiceId, decimal amount, DateO
     public string? Notes { get; private set; }
 
     /// <summary>
-    /// Gets the bank statement line the payment was reconciled with (owned by the banking module, not ported yet).
+    /// Gets the bank statement line the payment was reconciled with (banking slice).
     /// </summary>
-    public Guid? BankStatementLineId { get; }
+    public Guid? BankStatementLineId { get; private set; }
 
     /// <summary>
     /// Gets the currency of the payment.
@@ -94,6 +94,12 @@ public sealed class SupplierPayment(Guid passiveInvoiceId, decimal amount, DateO
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>
+    /// Links the payment to the bank statement line it was reconciled with.
+    /// </summary>
+    /// <param name="bankStatementLineId">The line, or <see langword="null"/>.</param>
+    public void LinkStatementLine(Guid? bankStatementLineId) => BankStatementLineId = bankStatementLineId;
 
     /// <summary>
     /// Links the payment to the document it offsets (or is offset by).

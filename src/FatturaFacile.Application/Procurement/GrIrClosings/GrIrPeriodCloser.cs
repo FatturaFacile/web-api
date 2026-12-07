@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.Fulfilment;
@@ -12,20 +13,23 @@ namespace FatturaFacile.Application.Procurement.GrIrClosings;
 
 /// <summary>
 /// Month-end closing of GR/IR (Laravel "GrIrPeriodClosingService"): previews what the closing would accrue and runs it, one
-/// closing per tenant and period (running it again returns the existing one). The accrual is stored with its lines; the general
-/// ledger posting is not ported (see the README). When the reversal date has come the accrual is reversed at once.
+/// closing per tenant and period (running it again returns the existing one). The accrual is stored with its lines; the accrual
+/// is booked in the general ledger (see <see cref="GrIrJournalPoster"/>). When the reversal date has come the accrual is reversed at once.
 /// </summary>
 /// <param name="reader">The open-item reader.</param>
 /// <param name="accounts">The account resolver.</param>
 /// <param name="loader">The closing finder.</param>
+/// <param name="journal">The ledger entries of the closing.</param>
 /// <param name="reverser">The accrual reverser.</param>
 /// <param name="runs">The closings.</param>
 /// <param name="lines">The closing lines.</param>
 /// <param name="context">The tenant, the clock and the calendar.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the month-end closing.")]
 public sealed class GrIrPeriodCloser(
     GrIrOpenItemReader reader,
     GrIrAccountMappingResolver accounts,
     GrIrClosingLoader loader,
+    IGrIrJournalPoster journal,
     GrIrClosingReverser reverser,
     IRepository<GrIrClosingRun> runs,
     IRepository<GrIrClosingLine> lines,
@@ -108,6 +112,7 @@ public sealed class GrIrPeriodCloser(
         run.AssignTenant(tenant);
         run.Close((set.AccountingStandard, set.ClearingAccountCode, set.AccruedAccountCode), GrIrAccrualCalculator.Total(accrual), accrual.Count, context.UtcNow, user);
         await runs.AddAsync(run, cancellationToken).ConfigureAwait(false);
+        run.LinkJournalEntry(await journal.PostAccrualAsync(run, cancellationToken).ConfigureAwait(false));
 
         var written = new List<GrIrClosingLine>();
         foreach (var line in accrual)
@@ -115,7 +120,7 @@ public sealed class GrIrPeriodCloser(
             written.Add(await AddLineAsync(run, line, tenant, cancellationToken).ConfigureAwait(false));
         }
 
-        reverser.ReverseWhenDue(run, await context.TodayAsync(cancellationToken).ConfigureAwait(false), user);
+        await reverser.ReverseWhenDueAsync(run, await context.TodayAsync(cancellationToken).ConfigureAwait(false), user, cancellationToken).ConfigureAwait(false);
         return new RunGrIrClosingResult(GrIrClosingPresenter.MapRun(run, written), Created: true);
     }
 

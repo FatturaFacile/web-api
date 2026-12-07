@@ -18,7 +18,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Create_AllocatesTheCostToTheReceiptLinesAndReturns201()
     {
-        var world = await factory.SeedProcurementWorldAsync("LcCreate");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcCreate");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent);
         var receipt = await factory.AddReceiptAsync(world.Tenant, order, 10m);
@@ -40,7 +40,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Create_ByValueSplitsOnTheCostOfTheReceivedGoods()
     {
-        var world = await factory.SeedProcurementWorldAsync("LcValue");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcValue");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var first = await factory.AddReceiptAsync(world.Tenant, await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent), 10m, unitCost: 1m);
         var second = await factory.AddReceiptAsync(world.Tenant, await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent), 10m);
@@ -56,7 +56,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Create_WithoutAnAllocationBasisIsRejectedWith422()
     {
-        var world = await factory.SeedProcurementWorldAsync("LcNoBasis");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcNoBasis");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var receipt = await factory.AddReceiptAsync(world.Tenant, await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent));
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -71,7 +71,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Create_RejectsInvalidFieldsWith422()
     {
-        var world = await factory.SeedProcurementWorldAsync("LcBody");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcBody");
         var foreignSupplier = await factory.AddSupplierAsync(world.Foreign, "FOR-1");
         var foreignOrder = await factory.AddProcurementOrderAsync(world.Foreign, foreignSupplier, PurchaseOrderStatus.Sent);
         var foreignReceipt = await factory.AddReceiptAsync(world.Foreign, foreignOrder);
@@ -100,7 +100,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Create_WithAnIdempotencyKey_RunsOnlyOnce()
     {
-        var world = await factory.SeedProcurementWorldAsync("LcIdem");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcIdem");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var receipt = await factory.AddReceiptAsync(world.Tenant, await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent));
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -118,7 +118,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Show_ReturnsTheLandedCostWithItsAllocations()
     {
-        var world = await factory.SeedProcurementWorldAsync("LcShow");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcShow");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var receipt = await factory.AddReceiptAsync(world.Tenant, await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent));
         var cost = await factory.AddLandedCostAsync(world.Tenant, receipt);
@@ -133,7 +133,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Show_OfAnUnknownLandedCostIsRejectedWith404()
     {
-        var world = await factory.SeedProcurementWorldAsync("Lc404");
+        var world = await factory.SeedProcurementPostingWorldAsync("Lc404");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.GetAtAsync($"{LandedCostsRoot}/{Guid.NewGuid()}");
@@ -144,7 +144,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task List_FiltersByStatusSortsPagesAndListsColumnValues()
     {
-        var world = await factory.SeedProcurementWorldAsync("LcList");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcList");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var receipt = await factory.AddReceiptAsync(world.Tenant, await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent));
         _ = await factory.AddLandedCostAsync(world.Tenant, receipt, amount: 10m);
@@ -169,7 +169,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Post_AddsTheSharesToTheReceiptAndItsLine()
     {
-        var world = await factory.SeedProcurementWorldAsync("LcPost");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcPost");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var receipt = await factory.AddReceiptAsync(world.Tenant, await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent));
         var cost = await factory.AddLandedCostAsync(world.Tenant, receipt);
@@ -179,6 +179,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
 
         Assert.Equal("posted", data.GetProperty("status").GetString());
         Assert.NotEqual(JsonValueKind.Null, data.GetProperty("posted_at").ValueKind);
+        Assert.NotEqual(JsonValueKind.Null, data.GetProperty("journal_entry_id").ValueKind);
         _ = Assert.Single(data.GetProperty("allocations").EnumerateArray());
         Assert.Equal((100m, 100m), await factory.ReceiptLandedCostAsync(receipt.Receipt, receipt.Line));
         Assert.Equal("posted", (await factory.LandedCostStateAsync(cost)).Status);
@@ -189,7 +190,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [InlineData(LandedCostStatuses.Cancelled)]
     public async Task Post_OfALandedCostThatIsNotADraftIsRejectedWith422(string status)
     {
-        var world = await factory.SeedProcurementWorldAsync("LcPostBad");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcPostBad");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var receipt = await factory.AddReceiptAsync(world.Tenant, await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent));
         var cost = await factory.AddLandedCostAsync(world.Tenant, receipt, status);
@@ -205,7 +206,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Post_OfAnUnknownLandedCostIsRejectedWith404()
     {
-        var world = await factory.SeedProcurementWorldAsync("LcPost404");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcPost404");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.PostAsJsonAsync($"{LandedCostsRoot}/{Guid.NewGuid()}/post", new { });
@@ -216,7 +217,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Post_WithAnIdempotencyKey_RunsOnlyOnce()
     {
-        var world = await factory.SeedProcurementWorldAsync("LcPostIdem");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcPostIdem");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var receipt = await factory.AddReceiptAsync(world.Tenant, await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent));
         var cost = await factory.AddLandedCostAsync(world.Tenant, receipt);
@@ -234,7 +235,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Cancel_CancelsADraftWithoutAllocationsInTheAnswer()
     {
-        var world = await factory.SeedProcurementWorldAsync("LcCancel");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcCancel");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var receipt = await factory.AddReceiptAsync(world.Tenant, await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent));
         var cost = await factory.AddLandedCostAsync(world.Tenant, receipt);
@@ -252,7 +253,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [InlineData(LandedCostStatuses.Cancelled)]
     public async Task Cancel_OfALandedCostThatIsNotADraftIsRejectedWith422(string status)
     {
-        var world = await factory.SeedProcurementWorldAsync("LcCancelBad");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcCancelBad");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var receipt = await factory.AddReceiptAsync(world.Tenant, await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent));
         var cost = await factory.AddLandedCostAsync(world.Tenant, receipt, status);
@@ -268,7 +269,7 @@ public sealed class ProcurementLandedCostsTests(ApiFactory factory) : IClassFixt
     [Fact]
     public async Task Cancel_OfAnUnknownLandedCostIsRejectedWith404()
     {
-        var world = await factory.SeedProcurementWorldAsync("LcCancel404");
+        var world = await factory.SeedProcurementPostingWorldAsync("LcCancel404");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.PostAsJsonAsync($"{LandedCostsRoot}/{Guid.NewGuid()}/cancel", new { });

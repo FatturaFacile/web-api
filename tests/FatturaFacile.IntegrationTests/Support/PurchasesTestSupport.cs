@@ -40,32 +40,7 @@ public static class PurchasesTestSupport
     public static Task<PurchasesWorld> SeedPurchasesWorldAsync(this ApiFactory factory, string label)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        var suffix = Guid.NewGuid().ToString("N")[..8];
-        var vat = string.Concat(Enumerable.Range(0, 11).Select(_ => RandomNumberGenerator.GetInt32(10).ToString(CultureInfo.InvariantCulture)));
-        return factory.InGlobalScopeAsync(async ctx =>
-        {
-            var tenant = await TestData.AddTenantAsync(ctx, $"{label} {suffix}");
-            tenant.SetFiscalIdentifiers(TenantFiscalCode, "IT" + vat, null);
-            var foreign = await TestData.AddTenantAsync(ctx, $"Foreign {label} {suffix}");
-            var owner = await TestData.AddUserAsync(ctx, $"{label}-owner-{suffix}@api.test", activeTenantId: tenant.Id);
-            var noProcurement = await TestData.AddUserAsync(ctx, $"{label}-noproc-{suffix}@api.test", activeTenantId: tenant.Id);
-            var noLedger = await TestData.AddUserAsync(ctx, $"{label}-noledger-{suffix}@api.test", activeTenantId: tenant.Id);
-            var noTreasury = await TestData.AddUserAsync(ctx, $"{label}-notreasury-{suffix}@api.test", activeTenantId: tenant.Id);
-            var member = await TestData.AddUserAsync(ctx, $"{label}-member-{suffix}@api.test", activeTenantId: tenant.Id);
-            var reader = await TestData.AddUserAsync(ctx, $"{label}-reader-{suffix}@api.test", activeTenantId: tenant.Id);
-            await TestData.AddMembershipAsync(ctx, tenant.Id, owner.Id, TenantRoles.Owner);
-            await TestData.AddMembershipAsync(ctx, tenant.Id, noProcurement.Id, TenantRoles.Accountant, "deny:procurement");
-            await TestData.AddMembershipAsync(ctx, tenant.Id, noLedger.Id, TenantRoles.Accountant, "deny:ledger");
-            await TestData.AddMembershipAsync(ctx, tenant.Id, noTreasury.Id, TenantRoles.Accountant, "deny:treasury");
-            await TestData.AddMembershipAsync(ctx, tenant.Id, member.Id, TenantRoles.Member);
-            await TestData.AddMembershipAsync(ctx, tenant.Id, reader.Id, TenantRoles.AccountantReadonly);
-            var supplier = new Contact(ContactTypes.Supplier, "IT");
-            supplier.SetLegalProfile(LegalTypes.Company, "Seed Supplier " + suffix, null, null);
-            supplier.AssignTenant(tenant.Id);
-            ctx.Contacts.Add(supplier);
-            await ctx.SaveChangesAsync();
-            return new PurchasesWorld(tenant.Id, foreign.Id, owner.Id, owner.Email!, noProcurement.Email!, noLedger.Email!, noTreasury.Email!, reader.Email!, member.Email!, supplier.Id, vat);
-        });
+        return SeedPurchasesWorldCoreAsync(factory, label);
     }
 
     public static object OrderBody(Guid supplier, string date = "2026-03-01", string description = "Widget", decimal quantity = 2m, decimal unitPrice = 50m) => new
@@ -273,5 +248,43 @@ public static class PurchasesTestSupport
         using var receive = await owner.PostAsJsonAsync($"{OrdersRoot}/{order.Id}/receive", new { lines = new Dictionary<string, decimal> { [order.ItemIds[0].ToString()] = 1m } });
         var receipt = (await receive.ReadJsonAsync()).GetProperty("data").Id();
         return PurchasesEndpoints.All(order.Id, Guid.Parse(receipt), invoice.Id, invoice.LineIds[0], rule);
+    }
+
+    private static Task<PurchasesWorld> CreatePurchasesWorldAsync(ApiFactory factory, string label)
+    {
+        var suffix = Guid.NewGuid().ToString("N")[..8];
+        var vat = string.Concat(Enumerable.Range(0, 11).Select(_ => RandomNumberGenerator.GetInt32(10).ToString(CultureInfo.InvariantCulture)));
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var tenant = await TestData.AddTenantAsync(ctx, $"{label} {suffix}");
+            tenant.SetFiscalIdentifiers(TenantFiscalCode, "IT" + vat, null);
+            var foreign = await TestData.AddTenantAsync(ctx, $"Foreign {label} {suffix}");
+            var owner = await TestData.AddUserAsync(ctx, $"{label}-owner-{suffix}@api.test", activeTenantId: tenant.Id);
+            var noProcurement = await TestData.AddUserAsync(ctx, $"{label}-noproc-{suffix}@api.test", activeTenantId: tenant.Id);
+            var noLedger = await TestData.AddUserAsync(ctx, $"{label}-noledger-{suffix}@api.test", activeTenantId: tenant.Id);
+            var noTreasury = await TestData.AddUserAsync(ctx, $"{label}-notreasury-{suffix}@api.test", activeTenantId: tenant.Id);
+            var member = await TestData.AddUserAsync(ctx, $"{label}-member-{suffix}@api.test", activeTenantId: tenant.Id);
+            var reader = await TestData.AddUserAsync(ctx, $"{label}-reader-{suffix}@api.test", activeTenantId: tenant.Id);
+            await TestData.AddMembershipAsync(ctx, tenant.Id, owner.Id, TenantRoles.Owner);
+            await TestData.AddMembershipAsync(ctx, tenant.Id, noProcurement.Id, TenantRoles.Accountant, "deny:procurement");
+            await TestData.AddMembershipAsync(ctx, tenant.Id, noLedger.Id, TenantRoles.Accountant, "deny:ledger");
+            await TestData.AddMembershipAsync(ctx, tenant.Id, noTreasury.Id, TenantRoles.Accountant, "deny:treasury");
+            await TestData.AddMembershipAsync(ctx, tenant.Id, member.Id, TenantRoles.Member);
+            await TestData.AddMembershipAsync(ctx, tenant.Id, reader.Id, TenantRoles.AccountantReadonly);
+            var supplier = new Contact(ContactTypes.Supplier, "IT");
+            supplier.SetLegalProfile(LegalTypes.Company, "Seed Supplier " + suffix, null, null);
+            supplier.AssignTenant(tenant.Id);
+            ctx.Contacts.Add(supplier);
+            await ctx.SaveChangesAsync();
+            return new PurchasesWorld(tenant.Id, foreign.Id, owner.Id, owner.Email!, noProcurement.Email!, noLedger.Email!, noTreasury.Email!, reader.Email!, member.Email!, supplier.Id, vat);
+        });
+    }
+
+    private static async Task<PurchasesWorld> SeedPurchasesWorldCoreAsync(ApiFactory factory, string label)
+    {
+        var world = await CreatePurchasesWorldAsync(factory, label);
+        _ = await factory.SeedPostingLedgerAsync(world.Tenant, 2020, DateTime.UtcNow.Year + 2);
+        await factory.SeedParityRateAsync(world.Tenant);
+        return world;
     }
 }

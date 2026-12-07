@@ -191,7 +191,8 @@ public sealed class PayablesBatchesTests(ApiFactory factory) : IClassFixture<Api
         var world = await factory.SeedPayablesWorldAsync("ApbFlow");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var approver = await factory.CreateBearerClientAsync(world.ApproverEmail);
-        var id = await owner.CreateBatchIdAsync();
+        var bank = (await factory.PostingAccountsAsync(world.Tenant))["bank"];
+        var id = await owner.CreateBatchIdAsync(bank: bank);
         var path = $"{Root}/batches/{id}";
         using var earlyExecute = await owner.PostEmptyAsync(path + "/execute");
         using var earlyApprove = await approver.PostEmptyAsync(path + "/approve");
@@ -332,7 +333,8 @@ public sealed class PayablesBatchesTests(ApiFactory factory) : IClassFixture<Api
 
         using var preview = await owner.PostAsJsonAsync(Root + "/batches/preview", new { cutoff_date = "2030-01-01", prioritize_skonto = false, currency = "EUR" });
         var proposed = (await preview.ReadJsonAsync()).GetProperty("data");
-        using var create = await owner.CreateBatchAsync(invoices, [credit]);
+        var bank = (await factory.PostingAccountsAsync(world.Tenant))["bank"];
+        using var create = await owner.CreateBatchAsync(invoices, [credit], bank: bank);
         var batch = (await create.ReadJsonAsync()).GetProperty("data");
         var path = $"{Root}/batches/{batch.Id()}";
         using var submit = await owner.PostEmptyAsync(path + "/submit");
@@ -369,7 +371,8 @@ public sealed class PayablesBatchesTests(ApiFactory factory) : IClassFixture<Api
 
         using var preview = await owner.PostAsJsonAsync(Root + "/batches/preview", new { cutoff_date = "2030-01-01", prioritize_skonto = true, currency = "EUR" });
         var savings = (await preview.ReadJsonAsync()).GetProperty("data").GetProperty("batch").GetProperty("totals").GetProperty("skonto_savings").AsDecimal();
-        using var create = await owner.PostAsJsonAsync(Root + "/batches", new { cutoff_date = "2030-01-01", prioritize_skonto = true, currency = "EUR", item_ids = listed.EnumerateArray().Select(row => row.Id()).ToArray(), set_off_ids = Array.Empty<string>() });
+        var bank = (await factory.PostingAccountsAsync(world.Tenant))["bank"];
+        using var create = await owner.PostAsJsonAsync(Root + "/batches", new { cutoff_date = "2030-01-01", prioritize_skonto = true, currency = "EUR", item_ids = listed.EnumerateArray().Select(row => row.Id()).ToArray(), set_off_ids = Array.Empty<string>(), bank_account_id = bank });
         var batch = (await create.ReadJsonAsync()).GetProperty("data");
         var path = $"{Root}/batches/{batch.Id()}";
         using var submit = await owner.PostEmptyAsync(path + "/submit");

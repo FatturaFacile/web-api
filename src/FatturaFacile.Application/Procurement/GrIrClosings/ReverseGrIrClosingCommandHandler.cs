@@ -28,7 +28,7 @@ public sealed class ReverseGrIrClosingCommandHandler(GrIrClosingLoader loader, G
     private async Task<GrIrClosingRunDto> HandleCoreAsync(ReverseGrIrClosingCommand request, CancellationToken cancellationToken)
     {
         var run = await loader.FindAsync(request.Id, cancellationToken).ConfigureAwait(false) ?? throw GrIrClosingErrors.ClosingMissing();
-        reverser.Reverse(run, request.Reason, request.ReversalDate, currentUser.UserId);
+        await reverser.ReverseAsync(run, request.Reason, request.ReversalDate, currentUser.UserId, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return GrIrClosingPresenter.MapRun(run, await loader.LinesAsync(run.Id, cancellationToken).ConfigureAwait(false));
     }

@@ -125,5 +125,31 @@ public sealed class GrIrPeriodCloserTests : IDisposable
         _ = await Assert.ThrowsAsync<UnauthenticatedException>(() => Closer().RunAsync("2026-11", null, CancellationToken.None));
     }
 
+    [Fact]
+    public async Task RunAsync_BooksTheAccrualInTheLedgerAndKeepsItsEntry()
+    {
+        var (order, line) = _data.AddLine(unitPrice: 10m);
+        _data.Receive(order, line, new DateOnly(2026, 11, 3), 4m);
+        var entry = Guid.NewGuid();
+        _harness.GrIrJournal.Setup(j => j.PostAccrualAsync(It.IsAny<GrIrClosingRun>(), It.IsAny<CancellationToken>())).ReturnsAsync(entry);
+
+        var result = await Closer().RunAsync("2026-11", null, CancellationToken.None);
+
+        Assert.Equal(entry, result.Run.JournalEntryId);
+        Assert.Equal(entry, Assert.Single(_harness.Repository<GrIrClosingRun>().Items).JournalEntryId);
+    }
+
+    [Fact]
+    public async Task RunAsync_ARefusedPostingLeavesNoClosingBehind()
+    {
+        var (order, line) = _data.AddLine(unitPrice: 10m);
+        _data.Receive(order, line, new DateOnly(2026, 11, 3), 4m);
+        _harness.GrIrJournal.Setup(j => j.PostAccrualAsync(It.IsAny<GrIrClosingRun>(), It.IsAny<CancellationToken>())).ThrowsAsync(new RequestValidationException("Period closed."));
+
+        await Assert.ThrowsAsync<RequestValidationException>(() => Closer().RunAsync("2026-11", null, CancellationToken.None));
+
+        _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     private GrIrPeriodCloser Closer() => _harness.Service<GrIrPeriodCloser>();
 }

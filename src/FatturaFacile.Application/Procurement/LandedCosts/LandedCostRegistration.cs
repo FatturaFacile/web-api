@@ -20,6 +20,7 @@ public static class LandedCostRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<LandedCostAccess>();
+        _ = services.AddScoped<ILandedCostJournalPoster, LandedCostJournalPoster>();
         return services;
     }
 }

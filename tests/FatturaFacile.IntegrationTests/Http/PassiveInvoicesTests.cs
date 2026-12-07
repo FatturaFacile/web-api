@@ -51,6 +51,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal(100m, invoice.GetProperty("total_net").AsDecimal());
         Assert.Equal(22m, invoice.GetProperty("total_tax").AsDecimal());
         Assert.Equal(20m, invoice.GetProperty("withholding_tax_amount").AsDecimal());
+        Assert.NotEqual(JsonValueKind.Null, invoice.GetProperty("gl_journal_entry_id").ValueKind);
         Assert.Equal("Fornitore Srl", invoice.GetProperty("supplier_name").GetString());
         Assert.Equal(JsonValueKind.Array, invoice.GetProperty("withholdings").ValueKind);
         var line = Assert.Single(lines.EnumerateArray());

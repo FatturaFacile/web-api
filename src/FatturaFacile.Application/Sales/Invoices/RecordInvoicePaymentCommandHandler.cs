@@ -15,13 +15,14 @@ namespace FatturaFacile.Application.Sales.Invoices;
 /// <summary>
 /// Handles <see cref="RecordInvoicePaymentCommand"/> (Laravel "RecordPayment::execute"): a proforma takes no payment, a
 /// payment cannot exceed the outstanding balance, and the paid total and the payment status of the invoice are derived
-/// again from the payments. The ledger posting of the receipt and the credit notes applied to the invoice are owned by
-/// the general ledger and credit note slices.
+/// again from the payments. A receipt that names the ledger account of its bank is booked in the general ledger
+/// (<see cref="InvoicePaymentJournalPoster"/>).
 /// </summary>
 /// <param name="invoices">The invoice repository.</param>
 /// <param name="payments">The payment repository.</param>
 /// <param name="creditApplications">The credit note application repository (credit applied to the invoice counts as collected).</param>
 /// <param name="events">The document timeline.</param>
+/// <param name="journal">The ledger entry of the receipt.</param>
 /// <param name="mapper">The mapper.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class RecordInvoicePaymentCommandHandler(
@@ -29,6 +30,7 @@ public sealed class RecordInvoicePaymentCommandHandler(
     IRepository<InvoicePayment> payments,
     IRepository<InvoiceCreditApplication> creditApplications,
     IDocumentEventRecorder events,
+    IInvoicePaymentJournalPoster journal,
     IMapper mapper,
     IUnitOfWork unitOfWork)
     : IRequestHandler<RecordInvoicePaymentCommand, InvoicePaymentDto>
@@ -58,7 +60,9 @@ public sealed class RecordInvoicePaymentCommandHandler(
         var payment = new InvoicePayment(invoice.Id, amount, command.PaidAt.Value!.Value);
         payment.AssignTenant(invoice.TenantId);
         payment.SetDetails(command.PaymentMethod.Value, command.Reference.Value, command.Notes.Value);
+        payment.SetBankAccount(command.BankAccountId.Value);
         await payments.AddAsync(payment, cancellationToken).ConfigureAwait(false);
+        payment.LinkJournalEntry(await journal.PostAsync(invoice, payment, payment.BankAccountId, cancellationToken).ConfigureAwait(false));
 
         var collected = (await payments.ListAsync(p => p.InvoiceId == invoice.Id, cancellationToken).ConfigureAwait(false)).Sum(p => p.Amount)
             + (await creditApplications.ListAsync(a => a.TargetInvoiceId == invoice.Id, cancellationToken).ConfigureAwait(false)).Sum(a => a.AppliedAmount);

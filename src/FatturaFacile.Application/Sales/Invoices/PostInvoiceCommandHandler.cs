@@ -12,7 +12,7 @@ namespace FatturaFacile.Application.Sales.Invoices;
 
 /// <summary>
 /// Handles <see cref="PostInvoiceCommand"/>: the emission freezes the exchange rate, consumes the declaration of intent and fixes
-/// the payment schedule (see <see cref="InvoiceEmission"/>); the ledger posting belongs to slice B3 and is not part of it.
+/// the payment schedule and books the ledger entry (see <see cref="InvoiceEmission"/>).
 /// </summary>
 /// <param name="invoices">The invoice repository.</param>
 /// <param name="emission">The service that issues a document.</param>

@@ -18,4 +18,17 @@ public sealed class InvoicePaymentBankFeeTests
 
         Assert.Equal(InvoicePayment.TypeBankFee, payment.Type);
     }
+
+    [Fact]
+    public void SetBankAccount_AndLinkJournalEntry_KeepTheLedgerSideOfTheReceipt()
+    {
+        var payment = new InvoicePayment(Guid.NewGuid(), 5m, new DateOnly(2026, 3, 1));
+        var bank = Guid.NewGuid();
+        var entry = Guid.NewGuid();
+
+        payment.SetBankAccount(bank);
+        payment.LinkJournalEntry(entry);
+
+        Assert.Equal((bank, entry), (payment.BankAccountId, payment.JournalEntryId));
+    }
 }

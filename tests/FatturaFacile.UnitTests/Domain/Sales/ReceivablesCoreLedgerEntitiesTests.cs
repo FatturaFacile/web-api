@@ -144,6 +144,17 @@ public sealed class ReceivablesCoreLedgerEntitiesTests
         Assert.NotNull(rate.TenantId);
     }
 
+    [Fact]
+    public void LinkJournalEntry_KeepsTheEntryOfTheGeneralLedger()
+    {
+        var entry = new CustomerLedgerEntry(Guid.NewGuid(), "CLE-1", Today, CustomerLedgerEntry.TypeInvoice);
+        var journal = Guid.NewGuid();
+
+        entry.LinkJournalEntry(journal);
+
+        Assert.Equal(journal, entry.GlJournalEntryId);
+    }
+
     private static CustomerLedgerEntryDetails Details(decimal debit, decimal credit) =>
         new(Guid.NewGuid(), Today, "INV-1", debit, credit, 10m, "EUR", 1m, "note");
 }

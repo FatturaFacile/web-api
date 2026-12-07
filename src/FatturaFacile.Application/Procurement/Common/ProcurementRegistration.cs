@@ -64,6 +64,7 @@ public static class ProcurementRegistration
         _ = services.AddScoped<OverdueOrderFinder>();
         _ = services.AddScoped<PurchaseReceiptProcessor>();
         _ = services.AddScoped<PurchaseReturnProcessor>();
+        _ = services.AddScoped<IPurchaseReturnJournalPoster, PurchaseReturnJournalPoster>();
         _ = services.AddScoped<PurchaseReceiptReader>();
         _ = services.AddScoped<PurchaseReturnReader>();
         _ = services.AddScoped<GoodsReceiptInspector>();

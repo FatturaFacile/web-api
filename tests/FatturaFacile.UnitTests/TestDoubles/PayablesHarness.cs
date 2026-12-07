@@ -61,6 +61,7 @@ public sealed class PayablesHarness : IDisposable
         _ = services.AddSingleton<IGridQuery, GridQuery>();
         _ = services.AddScoped<ReceivablesSettings>();
         _ = services.AddPayables();
+        _ = services.AddSingleton(Journal.Object);
         foreach (var type in typeof(PayablesRegistration).Assembly.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false } && string.Equals(t.Namespace, typeof(PayablesRegistration).Namespace, StringComparison.Ordinal)))
         {
             foreach (var contract in type.GetInterfaces().Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IRequestHandler<,>)))
@@ -97,6 +98,11 @@ public sealed class PayablesHarness : IDisposable
     public Mock<IUserDirectory> Users { get; } = new();
 
     public Mock<ISupplierComplianceGate> Gate { get; } = new();
+
+    /// <summary>
+    /// Gets the ledger poster double of the payment runs: it books nothing and answers no entry.
+    /// </summary>
+    public Mock<IPaymentRunJournalPoster> Journal { get; } = new();
 
     public Mock<IPayablesAgingExporter> Exporter { get; } = new();
 

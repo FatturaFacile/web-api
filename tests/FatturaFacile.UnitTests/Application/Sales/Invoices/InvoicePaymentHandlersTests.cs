@@ -115,13 +115,40 @@ public sealed class InvoicePaymentHandlersTests
     public async Task List_NullRequest_Throws() =>
         await Assert.ThrowsAsync<ArgumentNullException>(() => ListHandler().Handle(null!, CancellationToken.None));
 
+    [Fact]
+    public async Task Record_BooksTheReceiptInTheLedgerWhenTheBankAccountIsNamed()
+    {
+        var invoice = _invoices.AddInvoice();
+        var bank = Guid.NewGuid();
+        var entry = Guid.NewGuid();
+        _invoices.PaymentJournal
+            .Setup(j => j.PostAsync(invoice, It.IsAny<InvoicePayment>(), bank, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(entry);
+
+        _ = await RecordHandler().Handle(Payment(invoice.Id, 50m) with { BankAccountId = Set<Guid?>(bank) }, CancellationToken.None);
+
+        var payment = Assert.Single(_invoices.Payments.Added);
+        Assert.Equal((bank, entry), (payment.BankAccountId, payment.JournalEntryId));
+    }
+
+    [Fact]
+    public async Task Record_WithoutABankAccountAsksTheLedgerWithoutOne()
+    {
+        var invoice = _invoices.AddInvoice();
+
+        _ = await RecordHandler().Handle(Payment(invoice.Id, 50m), CancellationToken.None);
+
+        Assert.Null(Assert.Single(_invoices.Payments.Added).JournalEntryId);
+        _invoices.PaymentJournal.Verify(j => j.PostAsync(invoice, It.IsAny<InvoicePayment>(), null, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     private static RecordInvoicePaymentCommand Payment(Guid invoice, decimal amount) =>
         new(invoice) { Amount = Set<decimal?>(amount), PaidAt = Set<DateOnly?>(SalesFixtures.Today) };
 
     private static Optional<T> Set<T>(T value) => new(value);
 
     private RecordInvoicePaymentCommandHandler RecordHandler() =>
-        new(_invoices.Invoices, _invoices.Payments, _creditApplications, _invoices.Sales.Events.Object, TestMapper.Create(), _invoices.Sales.UnitOfWork.Object);
+        new(_invoices.Invoices, _invoices.Payments, _creditApplications, _invoices.Sales.Events.Object, _invoices.PaymentJournal.Object, TestMapper.Create(), _invoices.Sales.UnitOfWork.Object);
 
     private ListInvoicePaymentsQueryHandler ListHandler() => new(_invoices.Invoices, _invoices.Payments, TestMapper.Create());
 }

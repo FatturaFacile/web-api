@@ -12,8 +12,8 @@ namespace FatturaFacile.Application.Payables;
 
 /// <summary>
 /// Records on the received supplier documents what a payment run settles (Laravel "RecordSupplierPayment" as called by
-/// "PaymentRunService::payInvoice"): the cash transfer, the cash discount and the credit notes offset. The ledger posting of the
-/// payments is not ported.
+/// "PaymentRunService::payInvoice"): the cash transfer, the cash discount and the credit notes offset. The ledger entry of the
+/// payments is booked once per run by <see cref="PaymentRunJournalPoster"/>.
 /// </summary>
 /// <param name="payments">The payments of the received documents.</param>
 /// <param name="invoices">The received documents.</param>
@@ -36,9 +36,9 @@ public sealed class PayableSettlementPoster(IRepository<SupplierPayment> payment
     /// <param name="paidAt">The execution date.</param>
     /// <param name="runNumber">The number of the run, used as payment reference.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A task that completes when the payments are tracked.</returns>
+    /// <returns>The supplier document that was settled.</returns>
     /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The supplier document of the item is missing.</exception>
-    public Task PayInvoiceAsync(PayableOpenItem item, PayablePaymentRunItem row, IReadOnlyList<PayablePaymentRunOffset> offsets, IReadOnlyDictionary<Guid, PayableOpenItem> itemsById, DateOnly paidAt, string runNumber, CancellationToken cancellationToken)
+    public Task<PassiveInvoice> PayInvoiceAsync(PayableOpenItem item, PayablePaymentRunItem row, IReadOnlyList<PayablePaymentRunOffset> offsets, IReadOnlyDictionary<Guid, PayableOpenItem> itemsById, DateOnly paidAt, string runNumber, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(row);
@@ -92,7 +92,7 @@ public sealed class PayableSettlementPoster(IRepository<SupplierPayment> payment
         return total;
     }
 
-    private async Task PayInvoiceCoreAsync(PayableOpenItem item, PayablePaymentRunItem row, IReadOnlyList<PayablePaymentRunOffset> offsets, IReadOnlyDictionary<Guid, PayableOpenItem> itemsById, DateOnly paidAt, string runNumber, CancellationToken cancellationToken)
+    private async Task<PassiveInvoice> PayInvoiceCoreAsync(PayableOpenItem item, PayablePaymentRunItem row, IReadOnlyList<PayablePaymentRunOffset> offsets, IReadOnlyDictionary<Guid, PayableOpenItem> itemsById, DateOnly paidAt, string runNumber, CancellationToken cancellationToken)
     {
         var invoice = await LoadAsync(item.PassiveInvoiceId, cancellationToken).ConfigureAwait(false)
             ?? throw PayableErrors.ItemNotFound();
@@ -116,6 +116,8 @@ public sealed class PayableSettlementPoster(IRepository<SupplierPayment> payment
                 await RecordAsync(creditInvoice, offset.Amount, SupplierPayment.CreditUsedType, new PaymentStamp(paidAt, runNumber, "Offset against " + invoice.InvoiceNumber, invoice.Id), cancellationToken).ConfigureAwait(false);
             }
         }
+
+        return invoice;
     }
 
     private sealed record PaymentStamp(DateOnly PaidAt, string Reference, string Notes, Guid? OffsetInvoiceId);

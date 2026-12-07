@@ -123,4 +123,34 @@ public sealed class PaymentImportBookerTests
         Assert.False(line.IsMatched);
         Assert.Contains("Payment exceeds the outstanding balance.", line.Note, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Book_PostsTheReceiptToTheDefaultBankLedgerAccount()
+    {
+        var bank = Guid.NewGuid();
+        var entry = Guid.NewGuid();
+        _harness.BankAccounts.Setup(b => b.DefaultLedgerAccountAsync(It.IsAny<CancellationToken>())).ReturnsAsync(bank);
+        _harness.Invoices.PaymentJournal
+            .Setup(j => j.PostAsync(It.IsAny<Invoice>(), It.IsAny<InvoicePayment>(), bank, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(entry);
+        var invoice = _harness.Invoices.AddInvoice(gross: 122m);
+
+        Assert.True(await _harness.Booker.BookAsync(invoice, PaymentImportsHarness.NewLine(122m), null, CancellationToken.None));
+
+        var payment = Assert.Single(_harness.Invoices.Payments.Added);
+        Assert.Equal((bank, entry), (payment.BankAccountId, payment.JournalEntryId));
+    }
+
+    [Fact]
+    public async Task Record_PostsAManualReceiptToTheDefaultBankLedgerAccount()
+    {
+        var bank = Guid.NewGuid();
+        _harness.BankAccounts.Setup(b => b.DefaultLedgerAccountAsync(It.IsAny<CancellationToken>())).ReturnsAsync(bank);
+        var invoice = _harness.Invoices.AddInvoice(gross: 122m);
+
+        var payment = await _harness.Booker.RecordAsync(invoice, PaymentImportsHarness.NewLine(50m), null, CancellationToken.None);
+
+        Assert.Equal(bank, payment.BankAccountId);
+        _harness.Invoices.PaymentJournal.Verify(j => j.PostAsync(invoice, payment, bank, It.IsAny<CancellationToken>()), Times.Once);
+    }
 }

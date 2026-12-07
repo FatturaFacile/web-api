@@ -191,7 +191,7 @@ public sealed class ReceivablesAnalyticsTests(ApiFactory factory) : IClassFixtur
         Assert.Equal(("37.21", "0.00", "37.21"), (booked.GetProperty("total_provision").GetString(), booked.GetProperty("previous_provision").GetString(), booked.GetProperty("adjustment_amount").GetString()));
         var posting = booked.GetProperty("posting");
         Assert.Equal("EUR", posting.GetProperty("currency").GetString());
-        Assert.Equal(JsonValueKind.Null, posting.GetProperty("journal_entry_id").ValueKind);
+        Assert.NotEqual(JsonValueKind.Null, posting.GetProperty("journal_entry_id").ValueKind);
         Assert.NotEqual(JsonValueKind.Null, posting.GetProperty("created_at").ValueKind);
         Assert.Equal(6, posting.GetProperty("breakdown").GetArrayLength());
         Assert.Equal("current", posting.GetProperty("breakdown")[0].GetProperty("key").GetString());

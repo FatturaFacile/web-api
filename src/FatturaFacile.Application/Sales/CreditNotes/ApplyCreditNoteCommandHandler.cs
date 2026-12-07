@@ -15,7 +15,8 @@ namespace FatturaFacile.Application.Sales.CreditNotes;
 /// <summary>
 /// Handles <see cref="ApplyCreditNoteCommand"/> (Laravel "InvoicingService::applyCreditNote"): a posted credit note is applied to
 /// a posted invoice of the same customer and currency, within what is left of the credit note and of the invoice; the applied
-/// amount counts as collected, so the invoice moves to partially paid or paid.
+/// amount counts as collected, so the invoice moves to partially paid or paid. The application matches two documents whose
+/// issue the ledger booked already (both sit on the receivables account), so it books no entry of its own.
 /// </summary>
 /// <param name="invoices">The invoice repository.</param>
 /// <param name="applications">The credit note application repository.</param>

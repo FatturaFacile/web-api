@@ -16,14 +16,15 @@ namespace FatturaFacile.Application.Purchases.PassiveInvoices;
 /// <summary>
 /// Handles <see cref="ScanQrBillCommand"/> (Laravel "PurchasesController::scanQrBill"): the bill is read, a bill that breaks
 /// the standard is refused (422, code "invalid_qr_bill"), a bill already recorded is returned as a duplicate, and any other is
-/// recorded as an unpaid received document of its creditor (created as a supplier when unknown). The ledger posting of the
-/// document is not ported.
+/// recorded as an unpaid received document of its creditor (created as a supplier when unknown) and booked in the general
+/// ledger (<see cref="PassiveInvoiceJournalPoster"/>).
 /// </summary>
 /// <param name="invoices">The document repository.</param>
 /// <param name="contacts">The contact repository.</param>
 /// <param name="hashes">The hash lookup.</param>
 /// <param name="calendar">The company calendar.</param>
 /// <param name="tenants">The tenant provider.</param>
+/// <param name="journal">The ledger entry of the document.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class ScanQrBillCommandHandler(
     IRepository<PassiveInvoice> invoices,
@@ -31,6 +32,7 @@ public sealed class ScanQrBillCommandHandler(
     IPassiveInvoiceHashLookup hashes,
     ITenantCalendar calendar,
     ITenantProvider tenants,
+    IPassiveInvoiceJournalPoster journal,
     IUnitOfWork unitOfWork)
     : IRequestHandler<ScanQrBillCommand, QrBillScanResult>
 {
@@ -104,6 +106,11 @@ public sealed class ScanQrBillCommandHandler(
         invoice.SetAmounts(amount, Math.Round(amount - totalTax, 2, MidpointRounding.AwayFromZero), totalTax, splitPaymentTax: 0m, stampDuty: 0m, withholdingTax: 0m);
         invoice.SetSource(hash, sdiFileName: null, xmlPayload: null, command.QrPayload);
         await invoices.AddAsync(invoice, cancellationToken).ConfigureAwait(false);
+        if (await journal.PostAsync(invoice, [], cancellationToken).ConfigureAwait(false) is { } entryId)
+        {
+            invoice.LinkJournalEntry(entryId);
+        }
+
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return new QrBillScanResult(Describe(invoice.Id, bill, creditor, duplicate: false), Created: true);
     }

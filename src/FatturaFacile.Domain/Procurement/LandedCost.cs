@@ -87,9 +87,9 @@ public sealed class LandedCost(string number, string costType, string allocation
     public DateTime? PostedAt { get; private set; }
 
     /// <summary>
-    /// Gets the journal entry of the posting (always empty here: the general ledger is not ported).
+    /// Gets the journal entry of the posting, or <see langword="null"/> while the document is not posted.
     /// </summary>
-    public Guid? JournalEntryId { get; }
+    public Guid? JournalEntryId { get; private set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -119,6 +119,12 @@ public sealed class LandedCost(string number, string costType, string allocation
         Status = LandedCostStatuses.Posted;
         PostedAt = postedAt;
     }
+
+    /// <summary>
+    /// Links the journal entry that booked the posting.
+    /// </summary>
+    /// <param name="journalEntryId">The entry, or <see langword="null"/> when nothing was booked.</param>
+    public void LinkJournalEntry(Guid? journalEntryId) => JournalEntryId = journalEntryId;
 
     /// <summary>
     /// Marks the document as cancelled.

@@ -106,9 +106,9 @@ public sealed class PurchaseReturn(Guid purchaseOrderId, Guid supplierId, string
     public Guid? CreditNotePassiveInvoiceId { get; private set; }
 
     /// <summary>
-    /// Gets the journal entry of the stock value that left.
+    /// Gets the journal entry of the credit note, or <see langword="null"/> until it is booked.
     /// </summary>
-    public Guid? JournalEntryId { get; }
+    public Guid? JournalEntryId { get; private set; }
 
     /// <summary>
     /// Gets a value indicating whether the return waits for the credit note of the supplier.
@@ -155,4 +155,10 @@ public sealed class PurchaseReturn(Guid purchaseOrderId, Guid supplierId, string
     /// </summary>
     /// <param name="total">The total at the order prices.</param>
     public void SetTotal(decimal total) => TotalAmount = total;
+
+    /// <summary>
+    /// Links the journal entry of the credit note.
+    /// </summary>
+    /// <param name="journalEntryId">The entry, or <see langword="null"/> when nothing was booked.</param>
+    public void LinkJournalEntry(Guid? journalEntryId) => JournalEntryId = journalEntryId;
 }

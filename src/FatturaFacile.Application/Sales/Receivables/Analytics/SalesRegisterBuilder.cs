@@ -12,8 +12,8 @@ namespace FatturaFacile.Application.Sales.Receivables.Analytics;
 /// <summary>
 /// Builds the sales register (Laravel "SalesReportService::salesRegister"): the posted invoices of a period, in date and
 /// number order, credit notes with negative amounts, and the totals by currency. Laravel reads the VAT lines from the posted
-/// journal entry of the invoice; until the ledger is ported they are derived from the invoice items grouped by tax rate, and
-/// the journal entry of a row is <see langword="null"/>.
+/// journal entry of the invoice; here they are derived from the invoice items grouped by tax rate (the entry books the same
+/// amounts), and the journal entry of a row is the one the issue of the invoice booked.
 /// </summary>
 /// <param name="invoices">The invoices.</param>
 /// <param name="items">The invoice items.</param>
@@ -97,7 +97,7 @@ public sealed class SalesRegisterBuilder(
             ReceivablesMath.Round(invoice.TotalNet * sign),
             ReceivablesMath.Round(invoice.TotalTax * sign),
             ReceivablesMath.Round(invoice.TotalGross * sign),
-            JournalEntryId: null,
+            JournalEntryId: invoice.JournalEntryId,
             VatLines(lines, sign));
     }
 

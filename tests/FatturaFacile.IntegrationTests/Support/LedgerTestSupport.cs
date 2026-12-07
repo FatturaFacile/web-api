@@ -4,6 +4,8 @@
 
 using System.Net;
 using System.Text.Json;
+using FatturaFacile.Domain.Platform;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
 
@@ -131,6 +133,41 @@ public static class LedgerTestSupport
     /// The payroll postings route.
     /// </summary>
     public const string PayrollPostingsRoot = Root + "/payroll-postings";
+
+    /// <summary>
+    /// The budgets route.
+    /// </summary>
+    public const string BudgetsRoot = Root + "/budgets";
+
+    /// <summary>
+    /// The ledger reports route.
+    /// </summary>
+    public const string ReportsRoot = Root + "/reports";
+
+    /// <summary>
+    /// The audit trail route.
+    /// </summary>
+    public const string AuditTrailRoot = Root + "/audit-trail";
+
+    /// <summary>
+    /// The financial statements route.
+    /// </summary>
+    public const string FinancialStatementsRoot = Root + "/financial-statements";
+
+    /// <summary>
+    /// The FEC export route.
+    /// </summary>
+    public const string FecRoot = Root + "/fec";
+
+    /// <summary>
+    /// The consolidation route.
+    /// </summary>
+    public const string ConsolidationRoot = Root + "/consolidation";
+
+    /// <summary>
+    /// The consolidation groups route.
+    /// </summary>
+    public const string ConsolidationGroupsRoot = ConsolidationRoot + "/groups";
 
     /// <summary>
     /// Creates a fiscal year through the API: the calendar year of the number, without periods.
@@ -320,6 +357,49 @@ public static class LedgerTestSupport
     public static IReadOnlyList<string> Codes(this JsonElement rows) =>
         [.. rows.EnumerateArray().Select(r => r.GetProperty("account_code").GetString()!)];
 
+    /// <summary>
+    /// Makes a user a member of a tenant, so the user may put that tenant in a consolidation group.
+    /// </summary>
+    /// <param name="factory">The API factory.</param>
+    /// <param name="email">The e-mail of the user.</param>
+    /// <param name="tenantId">The tenant.</param>
+    /// <returns>A task that completes when the membership exists.</returns>
+    public static Task GrantMembershipAsync(this ApiFactory factory, string email, Guid tenantId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var user = await ctx.Users.FirstAsync(u => u.Email == email);
+            _ = await TestData.AddMembershipAsync(ctx, tenantId, user.Id, TenantRoles.Member);
+            return true;
+        });
+    }
+
+    /// <summary>
+    /// Creates a consolidation group through the API.
+    /// </summary>
+    /// <param name="client">The authenticated client.</param>
+    /// <param name="name">The name of the group.</param>
+    /// <returns>The identifier of the group.</returns>
+    public static Task<string> CreateConsolidationGroupAsync(this HttpClient client, string name)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        return CreateConsolidationGroupCoreAsync(client, name);
+    }
+
+    /// <summary>
+    /// Adds a member to a consolidation group through the API.
+    /// </summary>
+    /// <param name="client">The authenticated client.</param>
+    /// <param name="groupId">The group.</param>
+    /// <param name="tenantId">The tenant of the member.</param>
+    /// <returns>The group with its members.</returns>
+    public static Task<JsonElement> AddConsolidationMemberAsync(this HttpClient client, string groupId, Guid tenantId)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        return AddConsolidationMemberCoreAsync(client, groupId, tenantId);
+    }
+
     private static async Task<JsonElement> CreateFiscalYearCoreAsync(HttpClient client, int year)
     {
         var text = year.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -397,6 +477,20 @@ public static class LedgerTestSupport
     {
         using var response = await client.PostAsJsonAsync(new Uri($"{TemplatesRoot}/{key}/import", UriKind.Relative), new { include_default_mappings = includeDefaultMappings });
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.ReadJsonAsync()).GetProperty("data").Clone();
+    }
+
+    private static async Task<string> CreateConsolidationGroupCoreAsync(HttpClient client, string name)
+    {
+        using var response = await client.PostAsJsonAsync(ConsolidationGroupsRoot, new { name, group_currency = "EUR" });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await response.ReadJsonAsync()).GetProperty("data").GetProperty("id").GetString()!;
+    }
+
+    private static async Task<JsonElement> AddConsolidationMemberCoreAsync(HttpClient client, string groupId, Guid tenantId)
+    {
+        using var response = await client.PostAsJsonAsync($"{ConsolidationGroupsRoot}/{groupId}/members", new { member_tenant_id = tenantId, ownership_percentage = 100, consolidation_method = "full" });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return (await response.ReadJsonAsync()).GetProperty("data").Clone();
     }
 }

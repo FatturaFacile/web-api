@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -23,8 +24,9 @@ namespace FatturaFacile.Application.Purchases.PassiveInvoices;
 /// <summary>
 /// Registers the documents of an incoming FatturaPA file for the active tenant (Laravel "ReceivePassiveInvoice"). The supplier
 /// is matched by VAT number (and created when unknown); documents already received (same supplier, number, date, type and
-/// total) are returned instead of duplicated; credit notes (TD04) are stored as supplier credit notes. The ledger posting of
-/// the document and the SDI envelope record belong to modules that are not ported.
+/// total) are returned instead of duplicated; credit notes (TD04) are stored as supplier credit notes. Every new document is
+/// booked in the general ledger (<see cref="PassiveInvoiceJournalPoster"/>); the SDI envelope record belongs to a module that is
+/// not ported.
 /// </summary>
 /// <param name="stores">The repositories of the document, its lines and its withholdings.</param>
 /// <param name="contacts">The contact repository.</param>
@@ -33,6 +35,8 @@ namespace FatturaFacile.Application.Purchases.PassiveInvoices;
 /// <param name="hashes">The hash lookup.</param>
 /// <param name="costRules">The cost rule applier.</param>
 /// <param name="events">The document timeline.</param>
+/// <param name="journal">The ledger entry of the document.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the reception of a document.")]
 public sealed partial class PassiveInvoiceReceiver(
     PassiveInvoiceRepositories stores,
     IRepository<Contact> contacts,
@@ -40,7 +44,8 @@ public sealed partial class PassiveInvoiceReceiver(
     ITenantProvider tenantProvider,
     IPassiveInvoiceHashLookup hashes,
     SupplierCostRuleApplier costRules,
-    IDocumentEventRecorder events)
+    IDocumentEventRecorder events,
+    IPassiveInvoiceJournalPoster journal)
 {
     /// <summary>
     /// The message of the error raised when the file is addressed to another company.
@@ -217,6 +222,11 @@ public sealed partial class PassiveInvoiceReceiver(
             withholding.AssignTenant(tenantId);
             withholding.SetDetails(block.Reason, block.Taxable, document.Date.Year);
             await stores.Withholdings.AddAsync(withholding, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (await journal.PostAsync(invoice, lines, cancellationToken).ConfigureAwait(false) is { } entryId)
+        {
+            invoice.LinkJournalEntry(entryId);
         }
 
         await events.RecordAsync(

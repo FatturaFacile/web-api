@@ -82,4 +82,32 @@ public sealed class PostLandedCostCommandHandlerTests : IDisposable
 
         Assert.Equal(LandedCostErrors.ReceiptNotFound, error.Code);
     }
+
+    [Fact]
+    public async Task Handle_BooksTheCostInTheLedgerAndKeepsTheEntry()
+    {
+        var (_, line, _) = _harness.AddValuedReceipt();
+        var cost = _harness.AddLandedCost();
+        _ = _harness.AddAllocation(cost, line, 10m, 60m);
+        var entry = Guid.NewGuid();
+        _harness.LandedCostJournal.Setup(j => j.PostAsync(cost, It.IsAny<CancellationToken>())).ReturnsAsync(entry);
+
+        var dto = await _harness.Send(new PostLandedCostCommand(cost.Id));
+
+        Assert.Equal(entry, dto.JournalEntryId);
+        Assert.Equal(entry, cost.JournalEntryId);
+    }
+
+    [Fact]
+    public async Task Handle_ARefusedPostingSavesNothing()
+    {
+        var (_, line, _) = _harness.AddValuedReceipt();
+        var cost = _harness.AddLandedCost();
+        _ = _harness.AddAllocation(cost, line, 10m, 60m);
+        _harness.LandedCostJournal.Setup(j => j.PostAsync(cost, It.IsAny<CancellationToken>())).ThrowsAsync(new RequestValidationException("Period closed."));
+
+        await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Send(new PostLandedCostCommand(cost.Id)));
+
+        _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
 }

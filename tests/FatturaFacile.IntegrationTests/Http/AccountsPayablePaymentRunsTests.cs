@@ -174,12 +174,48 @@ public sealed class AccountsPayablePaymentRunsTests(ApiFactory factory) : IClass
     }
 
     [Fact]
+    public async Task Execute_BooksThePaymentsOfTheRunInTheLedger()
+    {
+        var world = await factory.SeedPayablesWorldAsync("ApRunLedger");
+        using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        using var cfo = await factory.CreateBearerClientAsync(world.ApproverEmail);
+        var id = await owner.CreateRunIdAsync((await factory.PostingAccountsAsync(world.Tenant))["bank"]);
+        _ = await owner.RunActionAsync(id, "submit");
+        _ = await cfo.RunActionAsync(id, "approve");
+
+        using var execute = await owner.RunActionAsync(id, "execute");
+        var journals = await owner.ReadDataAsync(LedgerTestSupport.JournalsRoot);
+
+        Assert.Equal(HttpStatusCode.OK, execute.StatusCode);
+        var entry = Assert.Single(journals.EnumerateArray(), j => string.Equals(j.GetProperty("source_document_type").GetString(), "supplier_payment", StringComparison.Ordinal));
+        Assert.Equal(id, entry.GetProperty("source_document_id").GetString());
+    }
+
+    [Fact]
+    public async Task Execute_WithoutTheBankAccountOfTheRun_IsRefusedAndTheRunStaysAuthorized()
+    {
+        var world = await factory.SeedPayablesWorldAsync("ApRunNoBank");
+        using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        using var cfo = await factory.CreateBearerClientAsync(world.ApproverEmail);
+        var id = await owner.CreateRunIdAsync();
+        _ = await owner.RunActionAsync(id, "submit");
+        _ = await cfo.RunActionAsync(id, "approve");
+
+        using var execute = await owner.RunActionAsync(id, "execute");
+        var shown = await owner.ReadDataAsync($"{Runs}/{id}");
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, execute.StatusCode);
+        Assert.True((await execute.ReadJsonAsync()).HasError("bank_account_id"));
+        Assert.Equal("authorized", shown.GetProperty("status").GetString());
+    }
+
+    [Fact]
     public async Task Run_GoesThroughSubmitRecallApproveAndExecute()
     {
         var world = await factory.SeedPayablesWorldAsync("ApRunFlow");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var cfo = await factory.CreateBearerClientAsync(world.ApproverEmail);
-        var id = await owner.CreateRunIdAsync();
+        var id = await owner.CreateRunIdAsync((await factory.PostingAccountsAsync(world.Tenant))["bank"]);
 
         using var early = await owner.RunActionAsync(id, "execute");
         using var notPending = await owner.RunActionAsync(id, "recall");

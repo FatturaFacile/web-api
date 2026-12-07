@@ -97,6 +97,30 @@ public sealed class InvoiceEmissionTests
     public async Task EnsureRate_NullCurrency_Throws() =>
         await Assert.ThrowsAsync<ArgumentNullException>(() => _invoices.Emission.EnsureRateAsync(null!, SalesFixtures.Today, CancellationToken.None));
 
+    [Fact]
+    public async Task Emit_BooksTheInvoiceInTheLedgerAndKeepsTheEntry()
+    {
+        var invoice = Draft(net: 400m);
+        var entry = Guid.NewGuid();
+        _invoices.Journal.Setup(j => j.PostAsync(invoice, It.IsAny<CancellationToken>())).ReturnsAsync(entry);
+
+        await _invoices.Emission.EmitAsync(invoice, CancellationToken.None);
+
+        Assert.Equal((InvoiceStatuses.Posted, entry), (invoice.Status, invoice.JournalEntryId));
+    }
+
+    [Fact]
+    public async Task Emit_ARefusedLedgerPostingLeavesTheInvoiceADraft()
+    {
+        var invoice = Draft(net: 100m);
+        _invoices.Journal.Setup(j => j.PostAsync(invoice, It.IsAny<CancellationToken>())).ThrowsAsync(new RequestValidationException("Period closed."));
+
+        await Assert.ThrowsAsync<RequestValidationException>(() => _invoices.Emission.EmitAsync(invoice, CancellationToken.None));
+
+        Assert.Equal((InvoiceStatuses.Draft, null), (invoice.Status, invoice.PostedAt));
+        Assert.Null(invoice.JournalEntryId);
+    }
+
     private static Invoice Draft(decimal net, string type = InvoiceTypes.Standard, string currency = "EUR")
     {
         var invoice = new Invoice(Guid.NewGuid(), "INV-1", type, SalesFixtures.Today, currency);

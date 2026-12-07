@@ -60,6 +60,8 @@ public static class SalesRegistration
         _ = services.AddScoped<InvoiceInstallmentScheduler>();
         _ = services.AddScoped<DeclarationOfIntentConsumer>();
         _ = services.AddScoped<InvoiceEmission>();
+        _ = services.AddScoped<IInvoiceJournalPoster, InvoiceJournalPoster>();
+        _ = services.AddScoped<IInvoicePaymentJournalPoster, InvoicePaymentJournalPoster>();
         _ = services.AddScoped<InvoiceIssuer>();
         _ = services.AddScoped<InvoiceCompletion>();
         _ = services.AddScoped<InvoiceBilling>();

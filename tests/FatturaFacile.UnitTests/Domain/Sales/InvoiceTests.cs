@@ -140,6 +140,19 @@ public sealed class InvoiceTests
         Assert.Equal((expected, collected), (invoice.PaymentStatus, invoice.TotalPaid));
     }
 
+    [Fact]
+    public void LinkJournalEntry_KeepsTheEntryThatBookedTheIssue()
+    {
+        var invoice = Create();
+        var entry = Guid.NewGuid();
+
+        invoice.LinkJournalEntry(entry);
+        Assert.Equal(entry, invoice.JournalEntryId);
+
+        invoice.LinkJournalEntry(null);
+        Assert.Null(invoice.JournalEntryId);
+    }
+
     private static Invoice Create(string type = InvoiceTypes.Standard)
     {
         var invoice = new Invoice(Guid.CreateVersion7(), "INV-2026-0001", type, new DateOnly(2026, 3, 1), "eur");

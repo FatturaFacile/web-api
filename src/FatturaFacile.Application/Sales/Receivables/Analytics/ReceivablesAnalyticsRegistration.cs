@@ -22,6 +22,7 @@ public static class ReceivablesAnalyticsRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<BadDebtProvisionReader>();
         _ = services.AddScoped<BadDebtProvisionPoster>();
+        _ = services.AddScoped<IProvisionJournalPoster, LedgerProvisionJournalPoster>();
         _ = services.AddScoped<BlockedCustomerFinder>();
         _ = services.AddScoped<ReceivablesDashboardBuilder>();
         _ = services.AddScoped<ReceivablesAgingReportBuilder>();

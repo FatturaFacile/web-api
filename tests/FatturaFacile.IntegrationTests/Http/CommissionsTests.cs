@@ -4,6 +4,7 @@
 
 using System.Net;
 using System.Text.Json;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.IntegrationTests.Support;
 using static FatturaFacile.IntegrationTests.Support.CommissionsTestSupport;
@@ -58,7 +59,8 @@ public sealed class CommissionsTests(ApiFactory factory) : IClassFixture<ApiFact
         var approved = await client.PostDataAsync($"{path}/approve", new { });
         using var again = await client.PostAsJsonAsync($"{path}/approve", new { });
         using var refused = await client.PostAsJsonAsync($"{path}/post", new { });
-        var settings = await client.PutDataAsync(SettingsRoot, new { expense_account_id = Guid.NewGuid(), payable_account_id = Guid.NewGuid() });
+        var ledger = await factory.PostingAccountsAsync(world.Tenant);
+        var settings = await client.PutDataAsync(SettingsRoot, new { expense_account_id = ledger[PostingAccountRoles.PurchaseExpense], payable_account_id = ledger[PostingAccountRoles.Payables] });
         var posted = await client.PostDataAsync($"{path}/post", new { });
         using var postedAgain = await client.PostAsJsonAsync($"{path}/post", new { });
         var paid = await client.PostDataAsync($"{path}/paid", new { });
@@ -76,6 +78,7 @@ public sealed class CommissionsTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal(2, settings.EnumerateObject().Count(p => p.Name.EndsWith("_account_id", StringComparison.Ordinal)));
         Assert.Equal(("posted", "approved"), (posted.TextOf("ledger_status"), posted.TextOf("status")));
         Assert.Equal(JsonValueKind.Null, posted.GetProperty("ledger_error").ValueKind);
+        Assert.NotEqual(JsonValueKind.Null, posted.GetProperty("journal_entry_id").ValueKind);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, postedAgain.StatusCode);
         Assert.Equal("commission_statement_not_pending", (await postedAgain.ReadJsonAsync()).RuleCode());
         Assert.Equal("paid", paid.TextOf("status"));

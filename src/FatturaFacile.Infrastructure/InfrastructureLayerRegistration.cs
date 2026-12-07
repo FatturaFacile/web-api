@@ -31,7 +31,6 @@ using FatturaFacile.Application.Settings.TenantSettings;
 using FatturaFacile.Application.Settings.TenantUsers;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Infrastructure.Catalog;
-using FatturaFacile.Infrastructure.Commissions;
 using FatturaFacile.Infrastructure.Crm;
 using FatturaFacile.Infrastructure.Iam;
 using FatturaFacile.Infrastructure.Iam.Challenge;
@@ -120,8 +119,6 @@ public static class InfrastructureLayerRegistration
         _ = services.AddReceivablesInfrastructure();
         _ = services.AddPayablesInfrastructure();
         _ = services.AddProcurementInfrastructure(configuration);
-        _ = services.AddProvisionInfrastructure();
-        _ = services.AddCommissionInfrastructure();
         _ = services.AddScoped<ITaricCodeSearch, EfTaricCodeSearch>();
         _ = services.AddScoped<IDocumentSequence, EfDocumentSequence>();
         _ = services.AddScoped<ISbcFigures, EfSbcFigures>();

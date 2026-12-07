@@ -133,5 +133,16 @@ public sealed class PassiveInvoiceTests
         Assert.Equal(PassiveInvoiceStatuses.Paid, invoice.PaymentStatus);
     }
 
+    [Fact]
+    public void LinkJournalEntry_KeepsTheEntryThatPostedTheDocument()
+    {
+        var invoice = NewInvoice();
+        var entry = Guid.NewGuid();
+
+        invoice.LinkJournalEntry(entry);
+
+        Assert.Equal(entry, invoice.GlJournalEntryId);
+    }
+
     private static PassiveInvoice NewInvoice() => new(Guid.NewGuid(), "F-1", Day);
 }

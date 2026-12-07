@@ -37,6 +37,7 @@ public sealed class PurchasesRegistrationTests
     [InlineData(typeof(SupplierCostRuleApplier))]
     [InlineData(typeof(PassiveInvoiceRepositories))]
     [InlineData(typeof(PassiveInvoiceReceiver))]
+    [InlineData(typeof(ISupplierPaymentJournalPoster))]
     public void AddPurchases_RegistersTheServicesAsScoped(Type serviceType)
     {
         var services = new ServiceCollection().AddPurchases();

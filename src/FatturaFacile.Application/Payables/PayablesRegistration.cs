@@ -34,6 +34,7 @@ public static class PayablesRegistration
         _ = services.AddScoped<PaymentRunGuard>();
         _ = services.AddScoped<PaymentRunLifecycle>();
         _ = services.AddScoped<PayableSettlementPoster>();
+        _ = services.AddScoped<IPaymentRunJournalPoster, PaymentRunJournalPoster>();
         _ = services.AddScoped<PaymentRunItemCloser>();
         _ = services.AddScoped<PaymentRunExecutor>();
         _ = services.AddScoped<PayableBatchPresenter>();

@@ -35,6 +35,7 @@ public sealed record ReceivablesAnalyticsWorld(HttpClient Client, CatalogWorld W
         var world = await factory.SeedInvoicingWorldAsync(label);
         var acme = await factory.AddContactAsync(world.Tenant, "Acme", configure: c => c.SetFiscalIdentifiers("CHE123456789", null, null, null));
         var beta = await factory.AddContactAsync(world.Tenant, "Beta");
+        await factory.SeedExchangeRateAsync(world.Tenant, "CHF", "EUR", new DateOnly(2020, 1, 1), 1m);
         var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await client.CreateDatedInvoiceAsync(acme, -60, -45);
         _ = await client.CreateDatedInvoiceAsync(acme, -20, 10);

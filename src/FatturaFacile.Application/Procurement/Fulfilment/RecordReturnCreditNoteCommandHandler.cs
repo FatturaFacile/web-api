@@ -13,16 +13,18 @@ namespace FatturaFacile.Application.Procurement.Fulfilment;
 /// <summary>
 /// Handles <see cref="RecordReturnCreditNoteCommand"/> (Laravel "ProcurementService::recordReturnCreditNote"): the return must
 /// wait for credit, and a linked document must be a credit note (TD04) of the supplier of the return. The reference defaults
-/// to the number of the document. The audit ledger is not ported (see the README).
+/// to the number of the document. The credit is booked in the general ledger by <see cref="PurchaseReturnJournalPoster"/>; the audit ledger is not ported (see the README).
 /// </summary>
 /// <param name="reader">The return reader.</param>
 /// <param name="invoices">The supplier invoices.</param>
 /// <param name="returns">The purchase returns.</param>
+/// <param name="journal">The ledger entry of the credit note.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class RecordReturnCreditNoteCommandHandler(
     PurchaseReturnReader reader,
     IRepository<PassiveInvoice> invoices,
     IRepository<PurchaseReturn> returns,
+    IPurchaseReturnJournalPoster journal,
     IUnitOfWork unitOfWork)
     : IRequestHandler<RecordReturnCreditNoteCommand, PurchaseReturnDto>
 {
@@ -58,6 +60,7 @@ public sealed class RecordReturnCreditNoteCommandHandler(
         }
 
         purchaseReturn.RecordCreditNote(document?.Id, reference ?? document?.InvoiceNumber);
+        purchaseReturn.LinkJournalEntry(await journal.PostAsync(purchaseReturn, document, cancellationToken).ConfigureAwait(false));
         returns.Update(purchaseReturn);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await reader.PresentAsync(purchaseReturn, cancellationToken).ConfigureAwait(false);
