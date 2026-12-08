@@ -21,6 +21,7 @@ public sealed class PurchaseRequisitionLineConfiguration : IEntityTypeConfigurat
         _ = builder.ToTable("purchase_requisition_lines");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
         _ = builder.Property(l => l.TenantId);
+        _ = builder.Property(l => l.LineNumber);
         _ = builder.Property(l => l.ItemType).HasMaxLength(20).IsRequired();
         _ = builder.Property(l => l.Description).HasMaxLength(1000).IsRequired();
         _ = builder.Property(l => l.Quantity).HasPrecision(12, 4);

@@ -21,6 +21,7 @@ public sealed class RfqLineConfiguration : IEntityTypeConfiguration<RfqLine>
         _ = builder.ToTable("procurement_rfq_lines");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
         _ = builder.Property(l => l.TenantId);
+        _ = builder.Property(l => l.LineNumber);
         _ = builder.Property(l => l.CustomItemCode).HasMaxLength(100);
         _ = builder.Property(l => l.InternalSku).HasMaxLength(100);
         _ = builder.Property(l => l.Description).HasMaxLength(255).IsRequired();

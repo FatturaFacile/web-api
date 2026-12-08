@@ -21,6 +21,7 @@ public sealed class RfqBidConfiguration : IEntityTypeConfiguration<RfqBid>
         _ = builder.ToTable("procurement_supplier_quotes");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
         _ = builder.Property(b => b.TenantId);
+        _ = builder.Property(b => b.InvitationId);
         _ = builder.Property(b => b.QuoteReference).HasMaxLength(100);
         _ = builder.Property(b => b.Currency).HasMaxLength(3).IsRequired();
         _ = builder.Property(b => b.ExchangeRateToRfq).HasPrecision(18, 6);
@@ -45,5 +46,6 @@ public sealed class RfqBidConfiguration : IEntityTypeConfiguration<RfqBid>
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(b => b.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<Rfq>().WithMany().HasForeignKey(b => b.RfqId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(b => new { b.RfqId, b.SupplierId }).IsUnique().HasFilter("deleted_at IS NULL");
+        _ = builder.HasIndex(b => b.InvitationId);
     }
 }

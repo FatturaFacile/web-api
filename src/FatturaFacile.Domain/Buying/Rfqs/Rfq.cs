@@ -10,10 +10,25 @@ namespace FatturaFacile.Domain.Buying.Rfqs;
 /// <summary>
 /// A request for quotation sent to several suppliers (Laravel "procurement_rfqs").
 /// </summary>
-/// <param name="number">The gapless RFQ number.</param>
-/// <param name="title">The title.</param>
-public sealed class Rfq(string number, string title) : BaseEnterpriseEntity, ITenantEntity
+public sealed class Rfq : BaseEnterpriseEntity, ITenantEntity
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="Rfq"/> class.
+    /// </summary>
+    /// <param name="number">The gapless RFQ number.</param>
+    /// <param name="title">The title.</param>
+    public Rfq(string number, string title)
+    {
+        RfqNumber = CatalogText.Required(number, 100, nameof(number));
+        Title = CatalogText.Required(title, 255, nameof(title));
+    }
+
+    private Rfq()
+    {
+        RfqNumber = string.Empty;
+        Title = string.Empty;
+    }
+
     /// <summary>
     /// Gets the owning tenant.
     /// </summary>
@@ -22,12 +37,12 @@ public sealed class Rfq(string number, string title) : BaseEnterpriseEntity, ITe
     /// <summary>
     /// Gets the number.
     /// </summary>
-    public string RfqNumber { get; } = CatalogText.Required(number, 100, nameof(number));
+    public string RfqNumber { get; }
 
     /// <summary>
     /// Gets the title.
     /// </summary>
-    public string Title { get; private set; } = CatalogText.Required(title, 255, nameof(title));
+    public string Title { get; private set; }
 
     /// <summary>
     /// Gets the description.

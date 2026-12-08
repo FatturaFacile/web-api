@@ -11,19 +11,40 @@ namespace FatturaFacile.Domain.Procurement;
 /// A landed cost document of the procurement module (table "procurement_landed_costs"): freight, duty, insurance or another
 /// cost of purchased goods that is allocated to the lines of goods receipts. The amount is in the accounting currency.
 /// </summary>
-/// <param name="number">The number of the document.</param>
-/// <param name="costType">The kind of cost.</param>
-/// <param name="allocationMethod">The method that splits the amount on the receipt lines.</param>
-/// <param name="amount">The amount (two decimals).</param>
-/// <param name="currency">The currency code.</param>
-/// <param name="costDate">The date of the cost.</param>
-public sealed class LandedCost(string number, string costType, string allocationMethod, decimal amount, string currency, DateOnly costDate)
+public sealed class LandedCost
     : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity
 {
     /// <summary>
     /// The maximum length of the description.
     /// </summary>
     public const int DescriptionMaxLength = 255;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="LandedCost"/> class.
+    /// </summary>
+    /// <param name="number">The number of the document.</param>
+    /// <param name="costType">The kind of cost.</param>
+    /// <param name="allocationMethod">The method that splits the amount on the receipt lines.</param>
+    /// <param name="amount">The amount (two decimals).</param>
+    /// <param name="currency">The currency code.</param>
+    /// <param name="costDate">The date of the cost.</param>
+    public LandedCost(string number, string costType, string allocationMethod, decimal amount, string currency, DateOnly costDate)
+    {
+        LandedCostNumber = CatalogText.Required(number, 255, nameof(number));
+        CostType = CatalogText.Required(costType, 255, nameof(costType));
+        AllocationMethod = CatalogText.Required(allocationMethod, 255, nameof(allocationMethod));
+        Amount = amount;
+        Currency = CatalogText.Required(currency, 255, nameof(currency)).ToUpperInvariant();
+        CostDate = costDate;
+    }
+
+    private LandedCost()
+    {
+        LandedCostNumber = string.Empty;
+        CostType = string.Empty;
+        AllocationMethod = string.Empty;
+        Currency = string.Empty;
+    }
 
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
@@ -34,17 +55,17 @@ public sealed class LandedCost(string number, string costType, string allocation
     /// <summary>
     /// Gets the number of the document.
     /// </summary>
-    public string LandedCostNumber { get; } = CatalogText.Required(number, 255, nameof(number));
+    public string LandedCostNumber { get; }
 
     /// <summary>
     /// Gets the kind of cost.
     /// </summary>
-    public string CostType { get; } = CatalogText.Required(costType, 255, nameof(costType));
+    public string CostType { get; }
 
     /// <summary>
     /// Gets the method that splits the amount on the receipt lines.
     /// </summary>
-    public string AllocationMethod { get; } = CatalogText.Required(allocationMethod, 255, nameof(allocationMethod));
+    public string AllocationMethod { get; }
 
     /// <summary>
     /// Gets the status (see <see cref="LandedCostStatuses"/>).
@@ -54,12 +75,12 @@ public sealed class LandedCost(string number, string costType, string allocation
     /// <summary>
     /// Gets the amount to allocate.
     /// </summary>
-    public decimal Amount { get; } = amount;
+    public decimal Amount { get; }
 
     /// <summary>
     /// Gets the currency code.
     /// </summary>
-    public string Currency { get; } = CatalogText.Required(currency, 255, nameof(currency)).ToUpperInvariant();
+    public string Currency { get; }
 
     /// <summary>
     /// Gets the supplier invoice that carries the cost.
@@ -74,7 +95,7 @@ public sealed class LandedCost(string number, string costType, string allocation
     /// <summary>
     /// Gets the date of the cost.
     /// </summary>
-    public DateOnly CostDate { get; } = costDate;
+    public DateOnly CostDate { get; }
 
     /// <summary>
     /// Gets the description.

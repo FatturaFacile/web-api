@@ -5,7 +5,8 @@
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Sales.Documents;
-using FatturaFacile.Domain.Common;
+using FatturaFacile.Domain.Platform;
+using FatturaFacile.Domain.Repositories;
 using MediatR;
 
 namespace FatturaFacile.Application.Banking.Iso20022;
@@ -17,8 +18,14 @@ namespace FatturaFacile.Application.Banking.Iso20022;
 /// <param name="planner">The payment planner.</param>
 /// <param name="calendar">The calendar of the tenant.</param>
 /// <param name="clock">The clock.</param>
-/// <param name="tenant">The current tenant.</param>
-public sealed class ExportPain001CommandHandler(Pain001PaymentPlanner planner, ITenantCalendar calendar, IDateTimeProvider clock, ICurrentTenantService tenant)
+/// <param name="tenants">The tenant repository, source of the debtor name.</param>
+/// <param name="tenantProvider">The active tenant.</param>
+public sealed class ExportPain001CommandHandler(
+    Pain001PaymentPlanner planner,
+    ITenantCalendar calendar,
+    IDateTimeProvider clock,
+    IRepository<Tenant> tenants,
+    ITenantProvider tenantProvider)
     : IRequestHandler<ExportPain001Command, Pain001ExportDto>
 {
     /// <inheritdoc/>
@@ -37,7 +44,10 @@ public sealed class ExportPain001CommandHandler(Pain001PaymentPlanner planner, I
         var executionDate = command.ExecutionDate ?? await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
         var now = clock.UtcNow;
         var messageId = string.Create(CultureInfo.InvariantCulture, $"FF{now:yyyyMMddHHmmss}{Guid.NewGuid().ToString("N")[..12]}");
-        var document = new Pain001Document(messageId, now, version, scheme, tenant.TenantName, plan.Debtor.Iban, plan.Currency, executionDate, plan.Payments);
+        var tenant = tenantProvider.TenantId is { } tenantId
+            ? await tenants.GetByIdAsync(tenantId, cancellationToken).ConfigureAwait(false)
+            : null;
+        var document = new Pain001Document(messageId, now, version, scheme, tenant?.LegalName ?? string.Empty, plan.Debtor.Iban, plan.Currency, executionDate, plan.Payments);
         var xml = Pain001Builder.Build(document);
         return new Pain001ExportDto(
             messageId,

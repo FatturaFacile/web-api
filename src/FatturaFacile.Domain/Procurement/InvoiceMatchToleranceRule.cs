@@ -43,6 +43,10 @@ public sealed class InvoiceMatchToleranceRule : BaseEnterpriseEntity, ITenantEnt
         Apply(settings);
     }
 
+    private InvoiceMatchToleranceRule()
+    {
+    }
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 

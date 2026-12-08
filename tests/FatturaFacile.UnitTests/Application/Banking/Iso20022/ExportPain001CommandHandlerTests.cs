@@ -5,7 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Banking.Iso20022;
 using FatturaFacile.Application.Sales.Documents;
-using FatturaFacile.Domain.Common;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.UnitTests.TestDoubles;
 
 namespace FatturaFacile.UnitTests.Application.Banking.Iso20022;
@@ -17,13 +17,14 @@ public sealed class ExportPain001CommandHandlerTests
     private readonly Pain001World _world = new();
     private readonly Mock<ITenantCalendar> _calendar = new();
     private readonly Mock<IDateTimeProvider> _clock = new();
-    private readonly Mock<ICurrentTenantService> _tenant = new();
+    private readonly Tenant _tenant = new("Fattura Facile", "Fattura Facile Srl");
+    private readonly Mock<ITenantProvider> _tenantProvider = new();
 
     public ExportPain001CommandHandlerTests()
     {
         _calendar.Setup(c => c.TodayAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new DateOnly(2026, 7, 5));
         _clock.SetupGet(c => c.UtcNow).Returns(Now);
-        _tenant.SetupGet(t => t.TenantName).Returns("Fattura Facile Srl");
+        _tenantProvider.SetupGet(t => t.TenantId).Returns(_tenant.Id);
     }
 
     [Fact]
@@ -56,8 +57,21 @@ public sealed class ExportPain001CommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_WithoutAnActiveTenant_LeavesTheDebtorNameEmpty()
+    {
+        var invoice = _world.AddInvoice(_world.AddSupplier(), "F-1", 10m);
+        _ = _world.AddBank(currency: "EUR");
+        _tenantProvider.SetupGet(t => t.TenantId).Returns((Guid?)null);
+
+        var file = await Handler().Handle(new ExportPain001Command([invoice.Id.ToString()], null, null, null, null), CancellationToken.None);
+
+        Assert.DoesNotContain("Fattura Facile Srl", file.Xml, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public Task Handle_RejectsANullRequest() =>
         Assert.ThrowsAsync<ArgumentNullException>(() => Handler().Handle(null!, CancellationToken.None));
 
-    private ExportPain001CommandHandler Handler() => new(_world.Planner, _calendar.Object, _clock.Object, _tenant.Object);
+    private ExportPain001CommandHandler Handler() =>
+        new(_world.Planner, _calendar.Object, _clock.Object, new InMemoryRepository<Tenant>(_tenant), _tenantProvider.Object);
 }

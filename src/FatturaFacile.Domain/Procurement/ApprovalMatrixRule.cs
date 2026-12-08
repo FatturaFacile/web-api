@@ -47,6 +47,12 @@ public sealed class ApprovalMatrixRule : BaseEnterpriseEntity, ITenantEntity
         Operator = CatalogText.Required(ruleOperator, TextMaxLength, nameof(ruleOperator));
     }
 
+    private ApprovalMatrixRule()
+    {
+        FieldName = string.Empty;
+        Operator = string.Empty;
+    }
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 

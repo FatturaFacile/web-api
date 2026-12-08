@@ -10,17 +10,34 @@ namespace FatturaFacile.Domain.Procurement;
 /// <summary>
 /// A formal evaluation of a supplier over a period (table "supplier_evaluations").
 /// </summary>
-/// <param name="supplierId">The evaluated supplier.</param>
-/// <param name="evaluatorUserId">The user who recorded the evaluation.</param>
-/// <param name="periodStart">The first day of the evaluated period.</param>
-/// <param name="periodEnd">The last day of the evaluated period.</param>
-public sealed class SupplierEvaluation(Guid supplierId, Guid evaluatorUserId, DateOnly periodStart, DateOnly periodEnd)
+public sealed class SupplierEvaluation
     : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity
 {
     /// <summary>
     /// The maximum length of the comments a request may send.
     /// </summary>
     public const int CommentsMaxLength = 2000;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SupplierEvaluation"/> class.
+    /// </summary>
+    /// <param name="supplierId">The evaluated supplier.</param>
+    /// <param name="evaluatorUserId">The user who recorded the evaluation.</param>
+    /// <param name="periodStart">The first day of the evaluated period.</param>
+    /// <param name="periodEnd">The last day of the evaluated period.</param>
+    public SupplierEvaluation(Guid supplierId, Guid evaluatorUserId, DateOnly periodStart, DateOnly periodEnd)
+    {
+        SupplierId = supplierId;
+        EvaluatorUserId = evaluatorUserId;
+        EvaluationPeriodStart = periodStart;
+        EvaluationPeriodEnd = periodEnd >= periodStart
+            ? periodEnd
+            : throw new ArgumentOutOfRangeException(nameof(periodEnd), periodEnd, "The period cannot end before it starts.");
+    }
+
+    private SupplierEvaluation()
+    {
+    }
 
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
@@ -31,24 +48,22 @@ public sealed class SupplierEvaluation(Guid supplierId, Guid evaluatorUserId, Da
     /// <summary>
     /// Gets the evaluated supplier.
     /// </summary>
-    public Guid SupplierId { get; } = supplierId;
+    public Guid SupplierId { get; }
 
     /// <summary>
     /// Gets the user who recorded the evaluation.
     /// </summary>
-    public Guid EvaluatorUserId { get; } = evaluatorUserId;
+    public Guid EvaluatorUserId { get; }
 
     /// <summary>
     /// Gets the first day of the evaluated period.
     /// </summary>
-    public DateOnly EvaluationPeriodStart { get; } = periodStart;
+    public DateOnly EvaluationPeriodStart { get; }
 
     /// <summary>
     /// Gets the last day of the evaluated period.
     /// </summary>
-    public DateOnly EvaluationPeriodEnd { get; } = periodEnd >= periodStart
-        ? periodEnd
-        : throw new ArgumentOutOfRangeException(nameof(periodEnd), periodEnd, "The period cannot end before it starts.");
+    public DateOnly EvaluationPeriodEnd { get; }
 
     /// <summary>
     /// Gets the share of the deliveries that arrived on time, in percent.

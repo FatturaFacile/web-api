@@ -21,6 +21,7 @@ public sealed class RequisitionApprovalLogConfiguration : IEntityTypeConfigurati
         _ = builder.ToTable("purchase_requisition_approval_logs");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
         _ = builder.Property(l => l.TenantId);
+        _ = builder.Property(l => l.ApprovalStepLevel);
         _ = builder.Property(l => l.Action).HasMaxLength(32).IsRequired();
         _ = builder.Property(l => l.Channel).HasMaxLength(32).IsRequired();
         _ = builder.Property(l => l.IpAddress).HasMaxLength(45);

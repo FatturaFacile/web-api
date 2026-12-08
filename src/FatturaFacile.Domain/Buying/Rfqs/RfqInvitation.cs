@@ -9,10 +9,23 @@ namespace FatturaFacile.Domain.Buying.Rfqs;
 /// <summary>
 /// The invitation of a supplier to an RFQ (Laravel "procurement_rfq_suppliers"): it carries the hashed portal token.
 /// </summary>
-/// <param name="rfqId">The RFQ.</param>
-/// <param name="supplierId">The invited supplier.</param>
-public sealed class RfqInvitation(Guid rfqId, Guid supplierId) : BaseEnterpriseEntity, ITenantEntity
+public sealed class RfqInvitation : BaseEnterpriseEntity, ITenantEntity
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RfqInvitation"/> class.
+    /// </summary>
+    /// <param name="rfqId">The RFQ.</param>
+    /// <param name="supplierId">The invited supplier.</param>
+    public RfqInvitation(Guid rfqId, Guid supplierId)
+    {
+        RfqId = rfqId;
+        SupplierId = supplierId;
+    }
+
+    private RfqInvitation()
+    {
+    }
+
     /// <summary>
     /// Gets the owning tenant.
     /// </summary>
@@ -21,12 +34,12 @@ public sealed class RfqInvitation(Guid rfqId, Guid supplierId) : BaseEnterpriseE
     /// <summary>
     /// Gets the RFQ.
     /// </summary>
-    public Guid RfqId { get; } = rfqId;
+    public Guid RfqId { get; }
 
     /// <summary>
     /// Gets the supplier.
     /// </summary>
-    public Guid SupplierId { get; } = supplierId;
+    public Guid SupplierId { get; }
 
     /// <summary>
     /// Gets the status.

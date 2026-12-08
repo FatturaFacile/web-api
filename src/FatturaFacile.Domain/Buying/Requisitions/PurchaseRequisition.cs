@@ -11,15 +11,29 @@ namespace FatturaFacile.Domain.Buying.Requisitions;
 /// An internal request to buy goods or services (Laravel "purchase_requisitions"): written as a draft, checked against the
 /// budget, approved along a chain of tiers and then converted into an RFQ or a purchase order.
 /// </summary>
-/// <param name="number">The gapless requisition number.</param>
-/// <param name="requesterUserId">The user who asks for the purchase.</param>
-public sealed class PurchaseRequisition(string number, Guid requesterUserId) : BaseEnterpriseEntity, ITenantEntity
+public sealed class PurchaseRequisition : BaseEnterpriseEntity, ITenantEntity
 {
     /// <summary>The maximum length of a title.</summary>
     public const int TitleMaxLength = 255;
 
     /// <summary>The maximum length of the free text fields.</summary>
     public const int TextMaxLength = 5000;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PurchaseRequisition"/> class.
+    /// </summary>
+    /// <param name="number">The gapless requisition number.</param>
+    /// <param name="requesterUserId">The user who asks for the purchase.</param>
+    public PurchaseRequisition(string number, Guid requesterUserId)
+    {
+        RequisitionNumber = CatalogText.Required(number, 100, nameof(number));
+        RequesterUserId = requesterUserId;
+    }
+
+    private PurchaseRequisition()
+    {
+        RequisitionNumber = string.Empty;
+    }
 
     /// <summary>
     /// Gets the owning tenant.
@@ -29,7 +43,7 @@ public sealed class PurchaseRequisition(string number, Guid requesterUserId) : B
     /// <summary>
     /// Gets the requisition number.
     /// </summary>
-    public string RequisitionNumber { get; } = CatalogText.Required(number, 100, nameof(number));
+    public string RequisitionNumber { get; }
 
     /// <summary>
     /// Gets the title.
@@ -39,7 +53,7 @@ public sealed class PurchaseRequisition(string number, Guid requesterUserId) : B
     /// <summary>
     /// Gets the requester.
     /// </summary>
-    public Guid RequesterUserId { get; } = requesterUserId;
+    public Guid RequesterUserId { get; }
 
     /// <summary>
     /// Gets the department.

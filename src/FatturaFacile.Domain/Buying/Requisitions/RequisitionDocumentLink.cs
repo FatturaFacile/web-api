@@ -9,19 +9,38 @@ namespace FatturaFacile.Domain.Buying.Requisitions;
 /// <summary>
 /// The link between a requisition line and the RFQ or purchase order created from it.
 /// </summary>
-/// <param name="requisitionId">The requisition.</param>
-/// <param name="lineId">The requisition line.</param>
-/// <param name="targetType">The target type: "rfq_mod_045" or "po_mod_046".</param>
-/// <param name="targetId">The target document.</param>
-/// <param name="targetNumber">The target number.</param>
-/// <param name="convertedQuantity">The converted quantity.</param>
-public sealed class RequisitionDocumentLink(Guid requisitionId, Guid lineId, string targetType, Guid targetId, string targetNumber, decimal convertedQuantity) : BaseEnterpriseEntity, ITenantEntity
+public sealed class RequisitionDocumentLink : BaseEnterpriseEntity, ITenantEntity
 {
     /// <summary>The target type of an RFQ.</summary>
     public const string RfqTarget = "rfq_mod_045";
 
     /// <summary>The target type of a purchase order.</summary>
     public const string OrderTarget = "po_mod_046";
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RequisitionDocumentLink"/> class.
+    /// </summary>
+    /// <param name="requisitionId">The requisition.</param>
+    /// <param name="lineId">The requisition line.</param>
+    /// <param name="targetType">The target type: "rfq_mod_045" or "po_mod_046".</param>
+    /// <param name="targetId">The target document.</param>
+    /// <param name="targetNumber">The target number.</param>
+    /// <param name="convertedQuantity">The converted quantity.</param>
+    public RequisitionDocumentLink(Guid requisitionId, Guid lineId, string targetType, Guid targetId, string targetNumber, decimal convertedQuantity)
+    {
+        PurchaseRequisitionId = requisitionId;
+        PurchaseRequisitionLineId = lineId;
+        TargetDocumentType = targetType;
+        TargetDocumentId = targetId;
+        TargetDocumentNumber = targetNumber;
+        ConvertedQuantity = convertedQuantity;
+    }
+
+    private RequisitionDocumentLink()
+    {
+        TargetDocumentType = string.Empty;
+        TargetDocumentNumber = string.Empty;
+    }
 
     /// <summary>
     /// Gets the owning tenant.
@@ -31,27 +50,27 @@ public sealed class RequisitionDocumentLink(Guid requisitionId, Guid lineId, str
     /// <summary>
     /// Gets the requisition.
     /// </summary>
-    public Guid PurchaseRequisitionId { get; } = requisitionId;
+    public Guid PurchaseRequisitionId { get; }
 
     /// <summary>
     /// Gets the requisition line.
     /// </summary>
-    public Guid PurchaseRequisitionLineId { get; } = lineId;
+    public Guid PurchaseRequisitionLineId { get; }
 
     /// <summary>
     /// Gets the target type.
     /// </summary>
-    public string TargetDocumentType { get; } = targetType;
+    public string TargetDocumentType { get; }
 
     /// <summary>
     /// Gets the target document.
     /// </summary>
-    public Guid TargetDocumentId { get; } = targetId;
+    public Guid TargetDocumentId { get; }
 
     /// <summary>
     /// Gets the target number.
     /// </summary>
-    public string TargetDocumentNumber { get; } = targetNumber;
+    public string TargetDocumentNumber { get; }
 
     /// <summary>
     /// Gets the target line.
@@ -61,7 +80,7 @@ public sealed class RequisitionDocumentLink(Guid requisitionId, Guid lineId, str
     /// <summary>
     /// Gets the converted quantity.
     /// </summary>
-    public decimal ConvertedQuantity { get; } = convertedQuantity;
+    public decimal ConvertedQuantity { get; }
 
     /// <summary>
     /// Gets the user who converted.
