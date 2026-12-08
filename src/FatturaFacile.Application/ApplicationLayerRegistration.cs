@@ -23,6 +23,7 @@ using FatturaFacile.Application.Purchases;
 using FatturaFacile.Application.Sales;
 using FatturaFacile.Application.Sales.Tax;
 using FatturaFacile.Application.Sdi;
+using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -76,6 +77,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Sales.Returns",
         "FatturaFacile.Application.Sdi",
         "FatturaFacile.Application.Settings",
+        "FatturaFacile.Application.SwissEbill",
         "FatturaFacile.Application.SwissFiscal",
         "FatturaFacile.Application.SwissVat.Adjustments",
         "FatturaFacile.Application.SwissVat.Bezugsteuer",
@@ -152,6 +154,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddItalianVat();
         _ = services.AddItalianTax();
         _ = services.AddSdi();
+        _ = services.AddSwissEbill();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
         _ = services.AddScoped<ITenantResolver, TenantResolver>();
