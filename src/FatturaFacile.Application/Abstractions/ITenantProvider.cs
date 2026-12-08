@@ -22,7 +22,7 @@ public interface ITenantProvider
 
     /// <summary>
     /// Gets a value indicating whether the scope runs as global (system) code: global records may be written and
-    /// no tenant is stamped on new records.
+    /// no tenant is stamped on new records. It never changes what can be read.
     /// </summary>
     public bool IsGlobalScope { get; }
 
@@ -34,7 +34,8 @@ public interface ITenantProvider
 
     /// <summary>
     /// Runs the following code as global (system) code until the returned scope is disposed (Laravel
-    /// "TenantContext::runAsGlobal").
+    /// "TenantContext::runAsGlobal"). This concerns writes only: the tenant query filter stays on. To read across
+    /// tenants use <see cref="Domain.Repositories.ICrossTenantReader{TEntity}"/>.
     /// </summary>
     /// <returns>The scope; dispose it to restore the previous state.</returns>
     public IDisposable BeginGlobalScope();

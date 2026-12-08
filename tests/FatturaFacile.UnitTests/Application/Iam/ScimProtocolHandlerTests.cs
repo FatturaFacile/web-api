@@ -9,6 +9,7 @@ using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Scim;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Iam;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.UnitTests.TestDoubles;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,7 +20,8 @@ public sealed class ScimProtocolHandlerTests
 {
     private static readonly DateTime Now = new(2026, 5, 3, 9, 0, 0, DateTimeKind.Utc);
 
-    private readonly Guid _tenant = Guid.NewGuid();
+    private readonly Tenant _organization = new("Scim", "Scim SA");
+    private readonly Guid _tenant;
     private readonly Mock<ITenantProvider> _tenantProvider = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly Mock<IDateTimeProvider> _clock = new();
@@ -31,8 +33,8 @@ public sealed class ScimProtocolHandlerTests
 
     public ScimProtocolHandlerTests()
     {
+        _tenant = _organization.Id;
         _tenantProvider.SetupGet(p => p.TenantId).Returns(_tenant);
-        _tenantProvider.Setup(p => p.BeginGlobalScope()).Returns(Mock.Of<IDisposable>());
         _clock.SetupGet(c => c.UtcNow).Returns(Now);
         _ = _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
     }
@@ -46,7 +48,7 @@ public sealed class ScimProtocolHandlerTests
 
         var principal = await Authenticator().Handle(new AuthenticateScimTokenCommand(" secret "), CancellationToken.None);
 
-        Assert.Equal(new ScimPrincipal(token.Id, _tenant), principal);
+        Assert.Equal(new ScimPrincipal(token.Id, _tenant, IsTenantActive: true), principal);
         Assert.Equal(Now, token.LastUsedAt);
     }
 
@@ -69,6 +71,34 @@ public sealed class ScimProtocolHandlerTests
         Assert.Null(await Authenticator().Handle(new AuthenticateScimTokenCommand("revoked"), CancellationToken.None));
         Assert.Null(await Authenticator().Handle(new AuthenticateScimTokenCommand("expired"), CancellationToken.None));
         Assert.Null(await Authenticator().Handle(new AuthenticateScimTokenCommand("detached"), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Authenticate_FlagsTheTokenOfAnOrganizationThatIsNotActiveWithoutUsingIt()
+    {
+        var token = new ScimToken(OpaqueToken.Hash("secret"), "hint1234", null);
+        token.AssignTenant(_tenant);
+        _tokens.Items.Add(token);
+        _organization.Suspend();
+
+        var principal = await Authenticator().Handle(new AuthenticateScimTokenCommand("secret"), CancellationToken.None);
+
+        Assert.Equal(new ScimPrincipal(token.Id, _tenant, IsTenantActive: false), principal);
+        Assert.Null(token.LastUsedAt);
+        _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Authenticate_FlagsTheTokenOfAMissingOrganization()
+    {
+        var token = new ScimToken(OpaqueToken.Hash("orphan"), "hint1234", null);
+        token.AssignTenant(Guid.NewGuid());
+        _tokens.Items.Add(token);
+
+        var principal = await Authenticator().Handle(new AuthenticateScimTokenCommand("orphan"), CancellationToken.None);
+
+        Assert.False(principal!.IsTenantActive);
+        Assert.Null(token.LastUsedAt);
     }
 
     [Fact]
@@ -377,5 +407,5 @@ public sealed class ScimProtocolHandlerTests
     }
 
     private AuthenticateScimTokenCommandHandler Authenticator() =>
-        new(_tokens, _tenantProvider.Object, _clock.Object, _unitOfWork.Object);
+        new(new InMemoryCrossTenantReader<ScimToken>(_tokens), _tokens, new InMemoryRepository<Tenant>(_organization), _clock.Object, _unitOfWork.Object);
 }

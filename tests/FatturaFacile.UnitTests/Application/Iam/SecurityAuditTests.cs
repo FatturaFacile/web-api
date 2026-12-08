@@ -157,7 +157,8 @@ public sealed class SecurityAuditTests
         Assert.Contains("per_page", validator.Validate(valid with { PerPage = 101 }).Errors.Select(e => e.PropertyName));
     }
 
-    private SecurityAuditWriter Writer() => new(_entries, _tenantProvider.Object, _user.Object, _client.Object, _clock.Object);
+    private SecurityAuditWriter Writer() =>
+        new(_entries, new InMemoryCrossTenantReader<SecurityAuditEntry>(_entries), _tenantProvider.Object, _user.Object, _client.Object, _clock.Object);
 
     private void Add(string type, string status, DateTime at, Guid? subject, string? method)
     {

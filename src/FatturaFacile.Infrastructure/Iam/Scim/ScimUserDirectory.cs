@@ -123,7 +123,7 @@ public sealed class ScimUserDirectory(ApplicationDbContext context, UserManager<
         from membership in context.TenantMemberships
         join user in context.Users on membership.UserId equals user.Id
         where membership.TenantId == tenantId
-        select new MemberRow(user, membership);
+        select new MemberRow { User = user, Membership = membership };
 
     private async Task<ScimUserResource?> CreateCoreAsync(Guid tenantId, ScimUserDraft draft, CancellationToken cancellationToken)
     {
@@ -233,5 +233,11 @@ public sealed class ScimUserDirectory(ApplicationDbContext context, UserManager<
         user.Name = DisplayNameOf(draft, email);
     }
 
-    private sealed record MemberRow(ApplicationUser User, TenantMembership Membership);
+    /// <summary>A membership with its account. Member initialisation, not a constructor: EF Core can only filter and order on members it sees being assigned.</summary>
+    private sealed record MemberRow
+    {
+        public required ApplicationUser User { get; init; }
+
+        public required TenantMembership Membership { get; init; }
+    }
 }

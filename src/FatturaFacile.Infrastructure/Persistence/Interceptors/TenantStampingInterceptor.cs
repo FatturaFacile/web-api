@@ -18,6 +18,7 @@ namespace FatturaFacile.Infrastructure.Persistence.Interceptors;
 /// <remarks>
 /// On insert the active tenant is stamped on tenant entities without one; a global record (no tenant) can be created
 /// only by a global scope or, for <see cref="IGlobalRecordEntity"/>, by a platform administrator without active
+/// tenant; an <see cref="ITenantlessRecordEntity"/> may be created without tenant by anyone, and stays hidden from every
 /// tenant; a record of another tenant cannot be created. On update and delete, global records are read-only for
 /// tenant users and the tenant of a record cannot change. The active company is stamped on company entities without
 /// one.
@@ -95,7 +96,7 @@ public sealed class TenantStampingInterceptor(
             {
                 entity.AssignTenant(active);
             }
-            else if (!(entity is IGlobalRecordEntity && currentUser.IsPlatformAdmin))
+            else if (entity is not ITenantlessRecordEntity && !(entity is IGlobalRecordEntity && currentUser.IsPlatformAdmin))
             {
                 throw new ForbiddenAccessException("tenant_context_required", "A tenant is required to create this record.");
             }

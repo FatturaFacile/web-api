@@ -13,16 +13,16 @@ namespace FatturaFacile.Application.Procurement.Rfqs;
 
 /// <summary>
 /// Opens the anonymous supplier portal with a personal token (Laravel "ValidateRfqInvitationToken"): an unknown token is a
-/// 401, a cancelled RFQ or an expired link is a 410. A valid token switches the request to the tenant of the invitation, so the
-/// repositories only see that tenant's records.
+/// 401, a cancelled RFQ or an expired link is a 410. Only the invitation is read across tenants, by the hash of the token; the
+/// request then switches to the tenant of the invitation, so the repositories only see that tenant's records.
 /// </summary>
-/// <param name="invitations">The invitation repository.</param>
+/// <param name="invitations">The cross-tenant invitation reader.</param>
 /// <param name="rfqs">The RFQ repository.</param>
 /// <param name="tenantRecords">The tenant repository.</param>
 /// <param name="tenants">The tenant provider.</param>
 /// <param name="clock">The clock.</param>
 public sealed class RfqPortalAccess(
-    IRepository<RfqInvitation> invitations,
+    ICrossTenantReader<RfqInvitation> invitations,
     IRepository<Rfq> rfqs,
     IRepository<Tenant> tenantRecords,
     ITenantProvider tenants,
@@ -61,16 +61,14 @@ public sealed class RfqPortalAccess(
         }
 
         var hash = RfqTokens.Hash(token);
-        RfqInvitation invitation;
-        Rfq? rfq;
-        Tenant? tenant;
-        using (tenants.BeginGlobalScope())
-        {
-            invitation = (await invitations.ListAsync(i => i.AccessTokenHash == hash, cancellationToken).ConfigureAwait(false)).FirstOrDefault()
-                ?? throw new UnauthenticatedException(InvalidTokenCode, "RFQ invitation token is invalid.");
-            rfq = await rfqs.GetByIdAsync(invitation.RfqId, cancellationToken).ConfigureAwait(false);
-            tenant = invitation.TenantId is { } tenantId ? await tenantRecords.GetByIdAsync(tenantId, cancellationToken).ConfigureAwait(false) : null;
-        }
+        var invitation = (await invitations.ListAsync(i => i.AccessTokenHash == hash, cancellationToken).ConfigureAwait(false)).FirstOrDefault()
+            ?? throw new UnauthenticatedException(InvalidTokenCode, "RFQ invitation token is invalid.");
+        var tenantId = invitation.TenantId
+            ?? throw new UnauthenticatedException(InvalidTokenCode, "Tenant associated with this invitation could not be resolved.");
+
+        // From here on the tenant filter of the repositories confines every read, the RFQ included, to the inviting tenant.
+        tenants.SetTenant(tenantId);
+        var rfq = await rfqs.GetByIdAsync(invitation.RfqId, cancellationToken).ConfigureAwait(false);
 
         if (rfq is null || StatusMatch.Is(rfq.Status, RfqStatuses.Cancelled))
         {
@@ -82,12 +80,9 @@ public sealed class RfqPortalAccess(
             throw new GoneException(ExpiredCode, "This RFQ invitation link has expired.");
         }
 
-        if (tenant is null)
-        {
-            throw new UnauthenticatedException(InvalidTokenCode, "Tenant associated with this invitation could not be resolved.");
-        }
+        var tenant = await tenantRecords.GetByIdAsync(tenantId, cancellationToken).ConfigureAwait(false)
+            ?? throw new UnauthenticatedException(InvalidTokenCode, "Tenant associated with this invitation could not be resolved.");
 
-        tenants.SetTenant(tenant.Id);
         return new RfqPortalSession(invitation, rfq, tenant);
     }
 }

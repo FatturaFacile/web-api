@@ -1,0 +1,40 @@
+// <copyright file="CrossTenantReaderUsageTests.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Iam.Audit;
+using FatturaFacile.Application.Iam.Common;
+using FatturaFacile.Application.Iam.Invitations;
+using FatturaFacile.Application.Iam.Scim;
+using FatturaFacile.Application.Procurement.Rfqs;
+using FatturaFacile.Application.SwissEbill.Webhooks;
+using FatturaFacile.Domain.Repositories;
+
+namespace FatturaFacile.UnitTests.Architecture;
+
+public sealed class CrossTenantReaderUsageTests
+{
+    [Fact]
+    public void OnlyTheReviewedTypesCanReadAcrossTenants()
+    {
+        // A new entry here is a security decision: its predicate is the only tenant isolation of that read.
+        string[] reviewed =
+        [
+            nameof(AuthenticateScimTokenCommandHandler),
+            nameof(InvitationLookup),
+            nameof(ProcessEbillWebhookCommandHandler),
+            nameof(RfqPortalAccess),
+            nameof(SecurityAuditWriter),
+            nameof(SecurityPolicyProvider),
+        ];
+
+        var users = typeof(SecurityPolicyProvider).Assembly.GetTypes()
+            .Where(type => type.GetConstructors()
+                .SelectMany(c => c.GetParameters())
+                .Any(p => p.ParameterType.IsGenericType && p.ParameterType.GetGenericTypeDefinition() == typeof(ICrossTenantReader<>)))
+            .Select(type => type.Name)
+            .Order(StringComparer.Ordinal);
+
+        Assert.Equal(reviewed.Order(StringComparer.Ordinal), users);
+    }
+}

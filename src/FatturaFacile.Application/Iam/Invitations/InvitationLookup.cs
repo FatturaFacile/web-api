@@ -12,16 +12,16 @@ using FatturaFacile.Domain.Repositories;
 namespace FatturaFacile.Application.Iam.Invitations;
 
 /// <summary>
-/// Finds the pending invitation of an opaque token. The requests are anonymous, so the lookup runs outside any tenant
-/// scope (the token is unguessable and only its hash is stored) and then pins the request to the inviting tenant.
+/// Finds the pending invitation of an opaque token. The requests are anonymous, so the lookup reads across tenants,
+/// only by the hash of the unguessable token, and then pins the request to the inviting tenant.
 /// </summary>
-/// <param name="invitations">The invitation repository.</param>
+/// <param name="invitations">The cross-tenant invitation reader.</param>
 /// <param name="tenants">The tenant repository.</param>
 /// <param name="accounts">The account gateway.</param>
 /// <param name="tenantProvider">The tenant provider.</param>
 /// <param name="clock">The clock.</param>
 public sealed class InvitationLookup(
-    IRepository<TenantInvitation> invitations,
+    ICrossTenantReader<TenantInvitation> invitations,
     IRepository<Tenant> tenants,
     IAccountGateway accounts,
     ITenantProvider tenantProvider,
@@ -43,11 +43,7 @@ public sealed class InvitationLookup(
     private async Task<FoundInvitation> RequirePendingCoreAsync(string token, CancellationToken cancellationToken)
     {
         var hash = OpaqueToken.Hash(token);
-        IReadOnlyList<TenantInvitation> rows;
-        using (tenantProvider.BeginGlobalScope())
-        {
-            rows = await invitations.ListAsync(i => i.TokenHash == hash, cancellationToken).ConfigureAwait(false);
-        }
+        var rows = await invitations.ListAsync(i => i.TokenHash == hash, cancellationToken).ConfigureAwait(false);
 
         var invitation = rows.Count > 0 && rows[0].CanBeAccepted(clock.UtcNow) && rows[0].TenantId is not null ? rows[0] : null;
         var tenant = invitation is null ? null : await tenants.GetByIdAsync(invitation.TenantId!.Value, cancellationToken).ConfigureAwait(false);

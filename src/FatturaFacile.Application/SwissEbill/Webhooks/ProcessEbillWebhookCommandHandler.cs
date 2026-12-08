@@ -25,7 +25,7 @@ namespace FatturaFacile.Application.SwissEbill.Webhooks;
 /// Handles <see cref="ProcessEbillWebhookCommand"/>. The signature is checked before anything is parsed. Every
 /// notification is saved on its own together with its ledger row, so a replay is a no-op and a failure leaves no trace.
 /// </summary>
-/// <param name="issuers">The cross-tenant lookup of the addressed issuer.</param>
+/// <param name="issuers">The cross-tenant reader of the addressed issuer, found only by its unguessable slug.</param>
 /// <param name="transmissions">The transmissions.</param>
 /// <param name="ledger">The deduplication ledger.</param>
 /// <param name="lifecycle">The lifecycle.</param>
@@ -35,7 +35,7 @@ namespace FatturaFacile.Application.SwissEbill.Webhooks;
 /// <param name="options">The options.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class ProcessEbillWebhookCommandHandler(
-    IEbillWebhookDirectory issuers,
+    ICrossTenantReader<EbillSetting> issuers,
     IRepository<EbillTransmission> transmissions,
     IRepository<EbillWebhookEvent> ledger,
     EbillTransmissionLifecycle lifecycle,
@@ -122,7 +122,8 @@ public sealed class ProcessEbillWebhookCommandHandler(
 
     private async Task<EbillSetting> FindIssuerAsync(string slug, CancellationToken cancellationToken)
     {
-        var found = await issuers.FindBySlugAsync(slug, cancellationToken).ConfigureAwait(false);
+        var rows = await issuers.ListAsync(s => s.WebhookSlug == slug, cancellationToken).ConfigureAwait(false);
+        var found = rows.Count == 1 ? rows[0] : null;
 
         // The same answer for an unknown slug and a disabled company: the endpoint reveals nothing.
         return found is { IsDeleted: false, EbillEnabled: true, TenantId: not null }

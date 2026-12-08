@@ -85,7 +85,7 @@ public sealed class ProcurementPurchaseOrdersPersistenceTests
 
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var order = await ctx.Set<PurchaseOrder>().SingleAsync(o => o.Id == orderId);
+            var order = await ctx.Set<PurchaseOrder>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(o => o.Id == orderId);
 
             Assert.Equal(("PO-2026-0001", "PO-2026-0001", "blanket_release", "sent", "CHF"), (order.OrderNumber, order.PoNumber, order.OrderType, order.Status, order.Currency));
             Assert.Equal((Day.AddDays(20), Day.AddDays(20)), (order.DeliveryDueDate, order.ExpectedDeliveryDate));
@@ -108,7 +108,7 @@ public sealed class ProcurementPurchaseOrdersPersistenceTests
 
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var order = await ctx.Set<PurchaseOrder>().SingleAsync(o => o.Id == orderId);
+            var order = await ctx.Set<PurchaseOrder>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(o => o.Id == orderId);
 
             Assert.Equal(("pending_approval", true, "{}", 1m), (order.Status, order.IsLocked, order.ShippingAddress, order.ExchangeRate));
         });
@@ -148,7 +148,7 @@ public sealed class ProcurementPurchaseOrdersPersistenceTests
 
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var line = await ctx.Set<PurchaseOrderLine>().SingleAsync(l => l.PurchaseOrderId == orderId);
+            var line = await ctx.Set<PurchaseOrderLine>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(l => l.PurchaseOrderId == orderId);
 
             Assert.Equal((2, "Bolts", 5.5m, "BOX", "PCE", 12m, 66m), (line.LineNumber, line.Description, line.QuantityOrdered, line.Uom, line.BaseUom, line.UomConversionFactor, line.QuantityBaseOrdered));
             Assert.Equal(("""["10.0000","5.0000"]""", 14.5m, 1.2345m, 1.5m, 0.25m, 7.7m), (line.DiscountCascade, line.DiscountPercentEffective, line.UnitPrice, line.ListUnitPrice, line.UnitWeight, line.TaxRate));

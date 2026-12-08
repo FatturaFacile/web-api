@@ -4,6 +4,7 @@
 
 using System.Buffers.Text;
 using System.Globalization;
+using System.Linq.Expressions;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -13,6 +14,7 @@ using FatturaFacile.Application.SwissEbill.Common;
 using FatturaFacile.Application.SwissEbill.Gateways;
 using FatturaFacile.Application.SwissEbill.Webhooks;
 using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.SwissEbill;
 using FatturaFacile.UnitTests.TestDoubles;
 using Microsoft.Extensions.Options;
@@ -177,10 +179,11 @@ public sealed class SwissEbillWebhookTests
 
     private static ProcessEbillWebhookCommandHandler Handler(SwissEbillFlow flow, bool found = true)
     {
-        var directory = new Mock<IEbillWebhookDirectory>();
-        _ = directory.Setup(d => d.FindBySlugAsync("slug", It.IsAny<CancellationToken>())).ReturnsAsync(found ? flow.Setting : null);
+        IReadOnlyList<EbillSetting> rows = found ? [flow.Setting] : [];
+        var issuers = new Mock<ICrossTenantReader<EbillSetting>>();
+        _ = issuers.Setup(i => i.ListAsync(It.IsAny<Expression<Func<EbillSetting, bool>>>(), It.IsAny<CancellationToken>())).ReturnsAsync(rows);
         return new ProcessEbillWebhookCommandHandler(
-            directory.Object,
+            issuers.Object,
             flow.Transmissions,
             flow.Ledger,
             flow.Lifecycle,

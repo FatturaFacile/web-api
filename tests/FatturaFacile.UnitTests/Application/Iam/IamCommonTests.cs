@@ -74,7 +74,7 @@ public sealed class IamCommonTests
         stored.AssignTenant(tenant);
         stored.Apply(SecurityPolicyValues.Default with { PasswordMinLength = 20 });
         var repository = new InMemoryRepository<TenantSecurityPolicy>(stored);
-        var provider = new SecurityPolicyProvider(repository, new Mock<ITenantProvider>().Object);
+        var provider = new SecurityPolicyProvider(new InMemoryCrossTenantReader<TenantSecurityPolicy>(repository));
 
         var own = await provider.ForTenantAsync(tenant, CancellationToken.None);
         var other = await provider.ForTenantAsync(Guid.NewGuid(), CancellationToken.None);

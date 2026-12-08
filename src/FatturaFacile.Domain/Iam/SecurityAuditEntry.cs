@@ -13,7 +13,7 @@ namespace FatturaFacile.Domain.Iam;
 /// An entry of the tamper-evident security audit trail (table "security_audit_entries"): every entry carries the hash
 /// of the previous entry of its tenant, so that removing or editing a row breaks the chain.
 /// </summary>
-public sealed class SecurityAuditEntry : BaseEnterpriseEntity, ITenantEntity
+public sealed class SecurityAuditEntry : BaseEnterpriseEntity, ITenantlessRecordEntity
 {
     /// <summary>
     /// The hash that starts the chain of a tenant.
