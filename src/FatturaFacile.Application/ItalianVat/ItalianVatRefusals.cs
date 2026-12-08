@@ -97,6 +97,30 @@ public static class ItalianVatRefusals
     /// <summary>The pro-rata of the year is definitive.</summary>
     public const string ProRataYearClosed = CodePrefix + "pro_rata_year_closed";
 
+    /// <summary>Problem code: takings must be positive.</summary>
+    public const string TakingsMustBePositiveCode = CodePrefix + "takings_must_be_positive";
+
+    /// <summary>Problem code: purchase basis negative.</summary>
+    public const string PurchaseBasisNegativeCode = CodePrefix + "purchase_basis_negative";
+
+    /// <summary>Problem code: purchase basis empty.</summary>
+    public const string PurchaseBasisEmptyCode = CodePrefix + "purchase_basis_empty";
+
+    /// <summary>Problem code: section not receipts.</summary>
+    public const string SectionNotReceipts = CodePrefix + "section_not_receipts";
+
+    /// <summary>Problem code: section not goods register.</summary>
+    public const string SectionNotGoodsRegister = CodePrefix + "section_not_goods_register";
+
+    /// <summary>Problem code: goods insufficient balance.</summary>
+    public const string GoodsInsufficientBalance = CodePrefix + "goods_insufficient_balance";
+
+    /// <summary>Problem code: declaration not found.</summary>
+    public const string DeclarationNotFound = CodePrefix + "declaration_not_found";
+
+    /// <summary>Problem code: declaration already revoked.</summary>
+    public const string DeclarationAlreadyRevoked = CodePrefix + "declaration_already_revoked";
+
     /// <summary>Creates the refusal of an unknown sectional.</summary>
     /// <returns>The exception (404).</returns>
     public static EntityNotFoundException SectionMissing() => new(SectionNotFound, "The sectional does not exist.", parameters: null);
@@ -272,6 +296,50 @@ public static class ItalianVatRefusals
         ProRataYearClosed,
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"The pro-rata of {year} is already definitive."),
         Parameters(("year", year)));
+
+    /// <summary>Creates the refusal "takings must be positive".</summary>
+    /// <returns>The violation (422).</returns>
+    public static BusinessRuleViolationException TakingsNotPositive() => new(TakingsMustBePositiveCode, "The takings must be greater than zero.");
+
+    /// <summary>Creates the refusal "purchase basis negative".</summary>
+    /// <returns>The violation (422).</returns>
+    public static BusinessRuleViolationException PurchaseBasisNegative() => new(PurchaseBasisNegativeCode, "The purchases of the ventilation cannot be negative.");
+
+    /// <summary>Creates the refusal "purchase basis empty".</summary>
+    /// <returns>The violation (422).</returns>
+    public static BusinessRuleViolationException PurchaseBasisEmpty() => new(PurchaseBasisEmptyCode, "The ventilation needs purchases of goods for resale in the period.");
+
+    /// <summary>Creates the refusal of a sectional of the wrong register.</summary>
+    /// <param name="registerType">The expected register: receipts or third-party goods.</param>
+    /// <returns>The violation (422).</returns>
+    public static BusinessRuleViolationException WrongRegister(string registerType) =>
+        string.Equals(registerType, Domain.ItalianVat.ItalianVatVocabulary.Receipts, StringComparison.Ordinal)
+            ? new(SectionNotReceipts, "The sectional is not a daily receipts register.")
+            : new(SectionNotGoodsRegister, "The sectional is not a goods register.");
+
+    /// <summary>Creates the refusal of goods leaving the custody beyond what is held.</summary>
+    /// <param name="held">The quantity held.</param>
+    /// <param name="requested">The quantity requested.</param>
+    /// <returns>The violation (422).</returns>
+    public static BusinessRuleViolationException GoodsInsufficient(decimal held, decimal requested)
+    {
+        var heldText = ItalianVatMoney.Text(held);
+        var requestedText = ItalianVatMoney.Text(requested);
+        return new BusinessRuleViolationException(
+            GoodsInsufficientBalance,
+            $"Only {heldText} are held for this third party, {requestedText} requested.",
+            Parameters(("held", heldText), ("requested", requestedText)));
+    }
+
+    /// <summary>Creates the refusal of an unknown declaration of intent.</summary>
+    /// <returns>The exception (404).</returns>
+    public static EntityNotFoundException DeclarationMissing() => new(DeclarationNotFound, "The declaration of intent does not exist.", parameters: null);
+
+    /// <summary>Creates the refusal of a second revocation.</summary>
+    /// <param name="protocol">The protocol number of the declaration.</param>
+    /// <returns>The conflict.</returns>
+    public static ConflictException AlreadyRevoked(string protocol) =>
+        new(DeclarationAlreadyRevoked, $"Declaration of intent {protocol} is already revoked.", Parameters(("protocol", protocol)));
 
     /// <summary>Creates a validation refusal on a field.</summary>
     /// <param name="field">The field of the request.</param>

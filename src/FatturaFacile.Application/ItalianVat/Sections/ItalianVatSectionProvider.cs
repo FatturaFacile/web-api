@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.ItalianVat;
 using FatturaFacile.Domain.Repositories;
 
@@ -56,5 +57,28 @@ public sealed class ItalianVatSectionProvider(IRepository<ItalianVatSection> sec
         await EnsureDefaultsAsync(cancellationToken).ConfigureAwait(false);
         var found = await sections.ListAsync(registerType is null ? null : s => s.RegisterType == registerType, cancellationToken).ConfigureAwait(false);
         return [.. found.OrderBy(s => s.RegisterType, StringComparer.Ordinal).ThenBy(s => s.Code, StringComparer.Ordinal)];
+    }
+
+    /// <summary>
+    /// Gets the chosen sectional of a receipts or goods register, or the first one by code when none is chosen.
+    /// </summary>
+    /// <param name="id">The chosen sectional.</param>
+    /// <param name="registerType">Receipts or third-party goods.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The sectional.</returns>
+    /// <exception cref="BusinessRuleViolationException">The chosen sectional belongs to another register.</exception>
+    /// <exception cref="EntityNotFoundException">The sectional does not exist.</exception>
+    public async Task<ItalianVatSection> ResolveAsync(Guid? id, string registerType, CancellationToken cancellationToken)
+    {
+        if (id is { } chosen)
+        {
+            var section = await FindAsync(chosen, cancellationToken).ConfigureAwait(false);
+            return string.Equals(section.RegisterType, registerType, StringComparison.Ordinal)
+                ? section
+                : throw ItalianVatRefusals.WrongRegister(registerType);
+        }
+
+        var found = await ListAsync(registerType, cancellationToken).ConfigureAwait(false);
+        return found.Count > 0 ? found[0] : throw ItalianVatRefusals.SectionMissing();
     }
 }
