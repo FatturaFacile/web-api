@@ -80,8 +80,13 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] B5d `italian-vat`: lipe (9), annual-vat (4), pro-rata (2)
 - [x] FIX2 general ledger: journal numbering, quarterly VAT interest timing and other lost updates fixed (proven with an in-memory SQLite harness; tests run in CI)
 - [x] B5e `italian-vat`: plafond (5), receipts (3), goods-movements (2), goods-balances (1)
-- [ ] B5f `italian-vat` cu (6), f24 (4) + `app-v1-tax` (4)
-- [ ] B6 `sdi`, `swiss-ebill`, `swiss-fiscal`, `fiscal-engine` (Swiss QR-Bill / FatturaPA / SDI)
+- [x] B5f `italian-vat` cu (6), f24 (4) + `app-v1-tax` (4)
+- [ ] B6a `sdi`: fpa-documents (6), sdi/* (7), italy/sdi-pec test-connection (1)
+- [ ] B6b `sdi` settings, sdi-channel and gateway webhook (8) + `swiss-fiscal` (4)
+- [ ] B6c `swiss-ebill`: settings (4), issuers (8), participants lookup (1)
+- [ ] B6d `swiss-ebill`: customers (3), dashboard (1), invoices (2), transmissions (6), webhook (1)
+- [ ] B6e `fiscal-engine` (11) + compute Italian stamp duty and ENASARCO on sales invoice creation
+- [ ] B6f sales invoice leftovers: send-sdi-bulk, generate-sdi-xml, send-sdi, sdi-logs, QR-bill (3), customs origin, cross-border readiness, reminders (2)
 
 ## Phase C - All remaining modules (batches of 3-5 related specs)
 - [ ] C1: `academy` `adventure-parks` `agent-commissions` `ai-cognitive`

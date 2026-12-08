@@ -96,6 +96,11 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         _ = builder.Property(i => i.TotalPaid).HasPrecision(18, 2);
         _ = builder.Property(i => i.FreightAmount).HasPrecision(18, 2);
         _ = builder.Property(i => i.InsuranceAmount).HasPrecision(18, 2);
+        _ = builder.Property(i => i.StampDutyApplied);
+        _ = builder.Property(i => i.StampDutyAmount).HasPrecision(18, 2);
+        _ = builder.Property(i => i.EnasarcoCommissions).HasPrecision(18, 2);
+        _ = builder.Property(i => i.EnasarcoBase).HasPrecision(18, 2);
+        _ = builder.Property(i => i.EnasarcoAmount).HasPrecision(18, 2);
     }
 
     private static void MapTerms(EntityTypeBuilder<Invoice> builder)

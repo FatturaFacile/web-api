@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.ItalianVat;
 using FatturaFacile.Application.ItalianVat.Annual;
+using FatturaFacile.Application.ItalianVat.Cu;
 using FatturaFacile.Application.ItalianVat.Lipe;
 using FatturaFacile.Application.ItalianVat.Prints;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +27,7 @@ public static class ItalianVatInfrastructureRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<IItalianVatRegisterStore, EfItalianVatRegisterStore>();
         services.TryAddScoped<IItalianVatPrintRenderer, UnavailableItalianVatPrintRenderer>();
+        services.TryAddScoped<IItalianVatCuRenderer, UnavailableItalianVatCuRenderer>();
         services.TryAddScoped<IItalianVatAnnualSummaryRenderer, UnavailableItalianVatAnnualSummaryRenderer>();
         services.TryAddSingleton<IItalianVatSignatureVerifier, X509ItalianVatSignatureVerifier>();
         return services;

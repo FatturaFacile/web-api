@@ -3,7 +3,9 @@
 // </copyright>
 
 using FatturaFacile.Application.ItalianVat.Annual;
+using FatturaFacile.Application.ItalianVat.Cu;
 using FatturaFacile.Application.ItalianVat.Deduction;
+using FatturaFacile.Application.ItalianVat.F24;
 using FatturaFacile.Application.ItalianVat.Lipe;
 using FatturaFacile.Application.ItalianVat.Plafond;
 using FatturaFacile.Application.ItalianVat.Prints;
@@ -39,6 +41,9 @@ public static class ItalianVatRegistration
         _ = services.AddScoped<ItalianVatAnnualSummaryBuilder>();
         _ = services.AddScoped<ItalianVatPlafondGuard>();
         _ = services.AddScoped<ItalianVatExporterPlafondService>();
+        _ = services.AddScoped<ItalianVatCuReader>();
+        _ = services.AddScoped<ItalianVatCuSenderReader>();
+        _ = services.AddScoped<ItalianVatF24Reader>();
         return services;
     }
 }

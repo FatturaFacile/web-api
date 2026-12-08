@@ -33,6 +33,10 @@ public static class ProblemMapper
         return exception switch
         {
             RequestValidationException validation => FromDomain(validation, StatusCodes.Status422UnprocessableEntity) with { Errors = validation.Errors },
+            FieldRuleViolationException rule => FromDomain(rule, StatusCodes.Status422UnprocessableEntity) with
+            {
+                Errors = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) { [rule.Field] = [rule.Message] },
+            },
             BadRequestException badRequest => FromDomain(badRequest, StatusCodes.Status400BadRequest),
             UnauthenticatedException unauthenticated => FromDomain(unauthenticated, StatusCodes.Status401Unauthorized),
             ForbiddenAccessException forbidden => FromDomain(forbidden, StatusCodes.Status403Forbidden),
