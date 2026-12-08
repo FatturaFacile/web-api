@@ -183,7 +183,9 @@ public sealed class TenantSecurityPolicy : BaseEnterpriseEntity, ITenantEntity
 
     private static void Replace(List<string> target, IReadOnlyList<string> source)
     {
+        // Copied first: the values of the policy are views of its own lists.
+        string[] copy = [.. source.Distinct(StringComparer.Ordinal)];
         target.Clear();
-        target.AddRange(source.Distinct(StringComparer.Ordinal));
+        target.AddRange(copy);
     }
 }

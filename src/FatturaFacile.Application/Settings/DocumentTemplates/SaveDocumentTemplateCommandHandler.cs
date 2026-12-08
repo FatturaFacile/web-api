@@ -62,6 +62,10 @@ public sealed class SaveDocumentTemplateCommandHandler(
         {
             await templates.AddAsync(template, cancellationToken).ConfigureAwait(false);
         }
+        else
+        {
+            templates.Update(template);
+        }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return mapper.Map<DocumentTemplateDto>(template);

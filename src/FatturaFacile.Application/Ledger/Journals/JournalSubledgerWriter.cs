@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Linq.Expressions;
 using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Domain.Primitives;
 using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.Ledger.Journals;
@@ -84,6 +86,22 @@ public sealed class JournalSubledgerWriter(IRepository<CustomerSubledgerItem> cu
 
     private static bool IsUntouched(decimal open, decimal original) => open == original;
 
+    /// <summary>
+    /// Reads the first item that matches as a tracked entity, so that settling it is saved. Reading through the identifier also
+    /// returns the instance that an earlier line of the same unit of work has already changed.
+    /// </summary>
+    /// <typeparam name="TItem">The subledger item type.</typeparam>
+    /// <param name="repository">The subledger repository.</param>
+    /// <param name="predicate">The filter.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The tracked item, or <see langword="null"/> when none matches.</returns>
+    private static async Task<TItem?> TrackedAsync<TItem>(IRepository<TItem> repository, Expression<Func<TItem, bool>> predicate, CancellationToken cancellationToken)
+        where TItem : class, IEntity
+    {
+        var found = (await repository.ListAsync(predicate, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        return found is null ? null : await repository.GetByIdAsync(found.Id, cancellationToken).ConfigureAwait(false);
+    }
+
     private async Task PostLineCoreAsync(
         JournalEntry entry,
         JournalLine line,
@@ -125,7 +143,7 @@ public sealed class JournalSubledgerWriter(IRepository<CustomerSubledgerItem> cu
         if (string.Equals(line.PartnerType, SupplierType, StringComparison.Ordinal))
         {
             var payment = opened.Suppliers.LastOrDefault(i => !string.Equals(i.Status, SubledgerStatuses.Settled, StringComparison.Ordinal));
-            var item = (await suppliers.ListAsync(i => i.JournalEntryId == settledEntryId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+            var item = await TrackedAsync(suppliers, i => i.JournalEntryId == settledEntryId, cancellationToken).ConfigureAwait(false);
             if (payment is null || item is null)
             {
                 return;
@@ -138,7 +156,7 @@ public sealed class JournalSubledgerWriter(IRepository<CustomerSubledgerItem> cu
         }
 
         var customerPayment = opened.Customers.LastOrDefault(i => !string.Equals(i.Status, SubledgerStatuses.Settled, StringComparison.Ordinal));
-        var customerItem = (await customers.ListAsync(i => i.JournalEntryId == settledEntryId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var customerItem = await TrackedAsync(customers, i => i.JournalEntryId == settledEntryId, cancellationToken).ConfigureAwait(false);
         if (customerPayment is null || customerItem is null)
         {
             return;
@@ -153,11 +171,11 @@ public sealed class JournalSubledgerWriter(IRepository<CustomerSubledgerItem> cu
     {
         var counterAmount = line.CreditAmount - line.DebitAmount;
         var originalId = original.Id;
-        var item = (await customers.ListAsync(i => i.JournalEntryId == originalId && i.CustomerId == partnerId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var item = await TrackedAsync(customers, i => i.JournalEntryId == originalId && i.CustomerId == partnerId, cancellationToken).ConfigureAwait(false);
         var counterOpen = counterAmount;
         if (item is not null && Guid.TryParse(line.ClearingReference, out var settledEntryId))
         {
-            var settled = (await customers.ListAsync(i => i.JournalEntryId == settledEntryId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+            var settled = await TrackedAsync(customers, i => i.JournalEntryId == settledEntryId, cancellationToken).ConfigureAwait(false);
             if (settled is not null)
             {
                 var open = settled.OpenAmount + counterAmount;
@@ -181,11 +199,11 @@ public sealed class JournalSubledgerWriter(IRepository<CustomerSubledgerItem> cu
     {
         var counterAmount = line.DebitAmount - line.CreditAmount;
         var originalId = original.Id;
-        var item = (await suppliers.ListAsync(i => i.JournalEntryId == originalId && i.SupplierId == partnerId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var item = await TrackedAsync(suppliers, i => i.JournalEntryId == originalId && i.SupplierId == partnerId, cancellationToken).ConfigureAwait(false);
         var counterOpen = counterAmount;
         if (item is not null && Guid.TryParse(line.ClearingReference, out var settledEntryId))
         {
-            var settled = (await suppliers.ListAsync(i => i.JournalEntryId == settledEntryId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+            var settled = await TrackedAsync(suppliers, i => i.JournalEntryId == settledEntryId, cancellationToken).ConfigureAwait(false);
             if (settled is not null)
             {
                 var open = settled.OpenAmount + counterAmount;

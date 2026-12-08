@@ -131,29 +131,51 @@ public sealed class VatSettlementPostingServiceTests
         Assert.ThrowsAsync<ArgumentNullException>(() => _harness.Posting.PostAsync(null!, CancellationToken.None));
 
     [Fact]
-    public async Task PayAsync_PostsThePaymentWithTheInterestOnItsOwnLine()
+    public async Task PostAsync_BooksTheQuarterlyInterestWithTheSettlement()
+    {
+        _ = await PostedQuarterAsync();
+
+        var lines = LinesOf(JournalTypes.VatSettlementSource);
+
+        Assert.Equal((11m, 0m), Assert.Single(lines, l => l.AccountId == _harness.InterestExpense.Id) is var interest ? (interest.DebitAmount, interest.CreditAmount) : default);
+        Assert.Equal((0m, 1111m), Assert.Single(lines, l => l.AccountId == _harness.SettlementAccount.Id) is var owed ? (owed.DebitAmount, owed.CreditAmount) : default);
+    }
+
+    [Fact]
+    public async Task PostAsync_WithoutAnInterestAccountCreatesTheDefaultOne()
+    {
+        _ = _harness.Configure(v => v with { Periodicity = VatPeriodicities.Quarterly, InterestExpenseAccountId = null });
+
+        _ = await PostedQuarterAsync(configure: false);
+
+        var created = Assert.Single(_harness.Ledger.Accounts.Items, a => string.Equals(a.AccountCode, "7500", StringComparison.Ordinal));
+        Assert.Equal(LedgerAccountTypes.Expense, created.AccountType);
+        Assert.Equal(11m, Assert.Single(LinesOf(JournalTypes.VatSettlementSource), l => l.AccountId == created.Id).DebitAmount);
+    }
+
+    [Fact]
+    public async Task PostAsync_WithoutAnInterestAccountUsesTheExistingDefaultOne()
+    {
+        var existing = _harness.Ledger.AddAccount("7500", type: LedgerAccountTypes.Expense);
+        _ = _harness.Configure(v => v with { Periodicity = VatPeriodicities.Quarterly, InterestExpenseAccountId = null });
+
+        _ = await PostedQuarterAsync(configure: false);
+
+        Assert.Equal(11m, Assert.Single(LinesOf(JournalTypes.VatSettlementSource), l => l.AccountId == existing.Id).DebitAmount);
+        _ = Assert.Single(_harness.Ledger.Accounts.Items, a => string.Equals(a.AccountCode, "7500", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task PayAsync_ClearsTheSettlementAccountAgainstTheBank()
     {
         var settlement = await PostedQuarterAsync();
 
         await _harness.Posting.PayAsync(settlement, new DateOnly(2026, 4, 16), _harness.Bank.Id, CancellationToken.None);
 
         var payment = _harness.Journals.Entries.Items.Single(e => string.Equals(e.SourceDocumentType, JournalTypes.VatSettlementPaymentSource, StringComparison.Ordinal));
-        var lines = _harness.Journals.Lines.Items.Where(l => l.JournalEntryId == payment.Id).OrderBy(l => l.LineNumber).Select(l => (l.AccountId, l.DebitAmount, l.CreditAmount)).ToList();
-        Assert.Equal([(_harness.SettlementAccount.Id, 1100m, 0m), (_harness.InterestExpense.Id, 11m, 0m), (_harness.Bank.Id, 0m, 1111m)], lines);
+        var lines = LinesOf(JournalTypes.VatSettlementPaymentSource).ConvertAll(l => (l.AccountId, l.DebitAmount, l.CreditAmount));
+        Assert.Equal([(_harness.SettlementAccount.Id, 1111m, 0m), (_harness.Bank.Id, 0m, 1111m)], lines);
         Assert.Equal((VatSettlementStatuses.Paid, new DateOnly(2026, 4, 16), payment.Id), (settlement.Status, settlement.PaymentDate, settlement.PaymentJournalId));
-    }
-
-    [Fact]
-    public async Task PayAsync_WithoutAnInterestAccountDebitsTheWholeAmountToTheSettlementAccount()
-    {
-        _ = _harness.Configure(v => v with { Periodicity = VatPeriodicities.Quarterly, InterestExpenseAccountId = null });
-        var settlement = await PostedQuarterAsync(configure: false);
-
-        await _harness.Posting.PayAsync(settlement, new DateOnly(2026, 4, 16), _harness.Bank.Id, CancellationToken.None);
-
-        var payment = _harness.Journals.Entries.Items.Single(e => string.Equals(e.SourceDocumentType, JournalTypes.VatSettlementPaymentSource, StringComparison.Ordinal));
-        Assert.Equal(2, _harness.Journals.Lines.Items.Count(l => l.JournalEntryId == payment.Id));
-        Assert.Equal(1111m, _harness.Journals.Lines.Items.Single(l => l.JournalEntryId == payment.Id && l.AccountId == _harness.SettlementAccount.Id).DebitAmount);
     }
 
     [Fact]
@@ -223,6 +245,12 @@ public sealed class VatSettlementPostingServiceTests
     [Fact]
     public Task PayAsync_RefusesAMissingSettlement() =>
         Assert.ThrowsAsync<ArgumentNullException>(() => _harness.Posting.PayAsync(null!, default, null, CancellationToken.None));
+
+    private List<JournalLine> LinesOf(string source)
+    {
+        var entry = _harness.Journals.Entries.Items.Single(e => string.Equals(e.SourceDocumentType, source, StringComparison.Ordinal));
+        return [.. _harness.Journals.Lines.Items.Where(l => l.JournalEntryId == entry.Id).OrderBy(l => l.LineNumber)];
+    }
 
     private async Task<VatSettlement> CalculatedAsync(decimal sale, decimal purchase)
     {

@@ -49,6 +49,7 @@ public sealed class LedgerTaxSettlementsTests(ApiFactory factory) : IClassFixtur
     public async Task Calculate_QuarterlyChargesTheInterestOfAnItalianCompany()
     {
         using var world = await SeedAsync("TsQuarter");
+        await factory.SetTenantAsync(world.World.Tenant, "IT", fiscalCode: null, vatNumber: null);
         _ = await factory.PostSaleAsync(world, "2026-03-10", 10000m);
         _ = await factory.PostPurchaseAsync(world, "2026-03-12", 5000m);
 

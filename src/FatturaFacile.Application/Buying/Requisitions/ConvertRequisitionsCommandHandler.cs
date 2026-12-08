@@ -87,8 +87,10 @@ public sealed class ConvertRequisitionsCommandHandler(
 
         foreach (var requisition in plan.Requisitions)
         {
-            var all = await lineWriter.ListAsync(requisition.Id, cancellationToken).ConfigureAwait(false);
-            requisition.SetFlowStatus(HeaderStatusOf(all), now, locked: true);
+            var stored = await lineWriter.ListAsync(requisition.Id, cancellationToken).ConfigureAwait(false);
+
+            // The converted quantities are not saved yet: the status comes from the changed lines, not from the stored ones.
+            requisition.SetFlowStatus(HeaderStatusOf([.. stored.Select(l => plan.Lines.GetValueOrDefault(l.Id) ?? l)]), now, locked: true);
             requisitions.Update(requisition);
         }
 
