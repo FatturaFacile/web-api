@@ -52,6 +52,7 @@ using FatturaFacile.Infrastructure.Procurement;
 using FatturaFacile.Infrastructure.Purchases;
 using FatturaFacile.Infrastructure.Receivables;
 using FatturaFacile.Infrastructure.Sales;
+using FatturaFacile.Infrastructure.Sdi;
 using FatturaFacile.Infrastructure.Settings;
 using FatturaFacile.Infrastructure.Tenancy;
 using FatturaFacile.Infrastructure.Translations;
@@ -136,6 +137,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddHttpClient<IExchangeRateProvider, EcbExchangeRateProvider>();
         _ = services.AddPrivacyGovernanceInfrastructure(configuration);
         _ = services.AddItalianVatInfrastructure();
+        _ = services.AddSdiInfrastructure(configuration);
 
         // Authentication and security (slice A5): secrets are protected with Data Protection, the mail transport and the
         // breach lookup have documented do-nothing defaults.

@@ -66,6 +66,7 @@ public class ApiFactory : WebApplicationFactory<Program>
             ["RateLimiting:AuthPermitsPerMinute"] = "100000",
             ["RateLimiting:RfqPortalPermitsPerMinute"] = "100000",
             ["RfqStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-rfq", Guid.NewGuid().ToString("N")),
+            ["SdiStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-sdi", Guid.NewGuid().ToString("N")),
             ["Cors:AllowedOrigins:0"] = "https://spa.test",
             ["Serilog:MinimumLevel:Default"] = "Warning",
             ["Auth:AccessTokenLifetimeMinutes"] = 30.ToString(CultureInfo.InvariantCulture),

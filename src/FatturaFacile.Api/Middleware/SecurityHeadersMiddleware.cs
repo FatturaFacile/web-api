@@ -11,6 +11,13 @@ namespace FatturaFacile.Api.Middleware;
 public sealed class SecurityHeadersMiddleware(RequestDelegate next)
 {
     /// <summary>
+    /// The request item an endpoint sets to replace the content security policy of its own response.
+    /// </summary>
+    public const string ContentSecurityPolicyItem = "FatturaFacile.ContentSecurityPolicy";
+
+    private const string ContentSecurityPolicyHeader = "Content-Security-Policy";
+
+    /// <summary>
     /// Gets the headers added to every response.
     /// </summary>
     public static IReadOnlyDictionary<string, string> Headers { get; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -36,6 +43,11 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next)
             foreach (var (name, value) in Headers)
             {
                 context.Response.Headers[name] = value;
+            }
+
+            if (context.Items.TryGetValue(ContentSecurityPolicyItem, out var policy) && policy is string replacement)
+            {
+                context.Response.Headers[ContentSecurityPolicyHeader] = replacement;
             }
 
             return Task.CompletedTask;

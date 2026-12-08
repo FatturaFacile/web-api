@@ -110,6 +110,8 @@ stored for 24 hours and replayed with `Idempotent-Replayed: true`. Reusing a key
 | `Auth` | `SessionLifetimeMinutes`, `AccessTokenLifetimeMinutes`, `RefreshTokenLifetimeDays`, `AllowRegistration` |
 | `Passkeys` | `RelyingPartyId` (default `localhost`), `RelyingPartyName`, `Origins` (default `https://localhost`), `CeremonyLifetimeSeconds` (300): set the real SPA domain and exact origins in production |
 | `Sso:Http` | `AllowPrivateNetworks` (default false): outbound calls to identity providers refuse loopback and private addresses unless enabled for local development |
+| `Sdi` | `DefaultChannel` (channel of a tenant that chose none: `manual` or `local`), `AllowPrivateMailHosts` (default false: the certified mailbox test only reaches public addresses) |
+| `SdiStorage` | `Directory` of the FatturaPA files and receipts (default `App_Data/sdi`; must be persistent and backed up in production) |
 | `Cors` | `AllowedOrigins` (explicit list; credentials are allowed) |
 | `RateLimiting` | `PermitsPerMinute`, `AuthPermitsPerMinute` |
 | `ForwardedHeaders` | `KnownProxies` (TLS-terminating reverse proxies) |
@@ -679,3 +681,15 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The CU PDF needs a host renderer (`IItalianVatCuRenderer`); the default answers 503. The CU file offsets are those of the Laravel module and must be checked with the Agenzia delle Entrate control software.
   - As in Laravel: building the CU never removes a certification whose register lines disappeared, `POST /tax/preview` needs the write level of `invoicing`, and the preview ignores `enabled` inside `fund` and `withholding`.
   - Deliberate differences: `/{year}` must be 1 to 9999 (404 otherwise); F24 amounts above 9999999999999.99 are 422; CU reason codes longer than two characters are stored and flagged instead of failing; ENASARCO parameters are tenant rows only (no shared rows, the reference figures cover them).
+- sdi-b6a (`fpa-documents`, `sdi/*`, `italy/sdi-pec/test-connection`; SDI settings, `sdi-channel` and the webhook are B6b, the sales invoice SDI endpoints are B6f):
+  - Channels: only `manual` (the identifier is the file name) and `local` (development stand-in) send; `pec` and every intermediary are refused with 502 `sdi_provider_error` and recorded as failed. No signing of outbound files.
+  - Nothing writes the tenant mailbox columns or `sdi_configurations` until B6b (the sandbox simulator and the connection test need migrated or seeded data); `encrypted_credentials` and `encrypted_certificate` are not mapped. The counter lives on the tenant; a configuration row is not created on first use.
+  - Not ported: the public administration module rules (IPA lookup, CIG/CUP obligations, split payment, NSO), withholding tax, pension fund, `sdi_extra`, vehicle data, the simplified (FSM10) builder, linked document number and project references, per line nature and `sdi_data`, attachments, `sdi_excluded`; the SDI uuid links, rejection events, PA deadline expiry and receipt polling.
+  - The file is checked against the XSD before every send; the fiscal-engine preflight pipeline of Laravel is not ported (B6e).
+  - The file: the ENASARCO block uses amount/base as rate and reason `R`; the street number is emitted as `NumeroCivico`; quantities keep up to 8 decimals and unit prices 4 to 8.
+  - Rendering: the `assosoftware` stylesheet is not bundled (a built-in plain page answers); an envelope without a stored file is 404; both HTML endpoints send a sandbox content security policy.
+  - Passive import: `preview_only` also accepts `true`/`false`. Every reception (`receive-xml`, `import-sdi`, `sdi/passive/import`) now records an inbound envelope and stores its file. Signatures are verified against the embedded certificate only, never its chain.
+  - `resubmit-and-send` refuses a transmission still in flight (claim younger than 15 minutes); as in Laravel a rejected envelope can be resubmitted more than once inside its 5 day window.
+  - The connection test accepts SMTP ports 465/587/25 and IMAP 993/143 (STARTTLS on the non implicit ones); it has not been tried against a real certified mail provider.
+  - Master data, schema and connection messages are English only; the detail of a channel refusal is in `sdi/transmissions`, not in the 502 body. `document_number` of an envelope is kept to 50 characters.
+
