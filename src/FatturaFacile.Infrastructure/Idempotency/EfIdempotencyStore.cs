@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -11,21 +12,35 @@ namespace FatturaFacile.Infrastructure.Idempotency;
 
 /// <summary>
 /// <see cref="IIdempotencyStore"/> on "idempotency_keys". Each operation uses its own short-lived context, so the
-/// records are written immediately and never mixed with the tracked changes of the request.
+/// records are written immediately and never mixed with the tracked changes of the request. Response bodies can carry
+/// one-time secrets (webhook secrets, SCIM tokens, recovery codes, authenticator keys), so every body is encrypted at
+/// rest; the callers only ever see the readable value.
 /// </summary>
 /// <param name="contextFactory">The context factory.</param>
-public sealed class EfIdempotencyStore(IDbContextFactory<ApplicationDbContext> contextFactory) : IIdempotencyStore
+/// <param name="secrets">The protector of the stored bodies.</param>
+public sealed class EfIdempotencyStore(IDbContextFactory<ApplicationDbContext> contextFactory, ISecretProtector secrets) : IIdempotencyStore
 {
+    /// <summary>
+    /// The marker of an encrypted body. A body without it was stored before encryption and expires within 24 hours.
+    /// </summary>
+    public const string ProtectedPrefix = "dp1:";
+
     /// <inheritdoc/>
     public async Task<IdempotencyRecord?> FindAsync(Guid userId, string key, CancellationToken cancellationToken)
     {
         var context = await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
         await using (context.ConfigureAwait(false))
         {
-            return await context.IdempotencyRecords
+            var record = await context.IdempotencyRecords
                 .AsNoTracking()
                 .FirstOrDefaultAsync(r => r.UserId == userId && r.Key == key, cancellationToken)
                 .ConfigureAwait(false);
+            if (record?.ResponseBody?.StartsWith(ProtectedPrefix, StringComparison.Ordinal) == true)
+            {
+                record.ReplaceResponseBody(secrets.Unprotect(record.ResponseBody[ProtectedPrefix.Length..]));
+            }
+
+            return record;
         }
     }
 
@@ -73,8 +88,21 @@ public sealed class EfIdempotencyStore(IDbContextFactory<ApplicationDbContext> c
         var context = await contextFactory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
         await using (context.ConfigureAwait(false))
         {
-            _ = context.IdempotencyRecords.Update(record);
-            _ = await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            var body = record.ResponseBody;
+            if (!string.IsNullOrEmpty(body))
+            {
+                record.ReplaceResponseBody(ProtectedPrefix + secrets.Protect(body));
+            }
+
+            try
+            {
+                _ = context.IdempotencyRecords.Update(record);
+                _ = await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                record.ReplaceResponseBody(body);
+            }
         }
     }
 

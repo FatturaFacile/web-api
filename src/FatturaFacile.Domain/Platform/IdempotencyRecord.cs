@@ -152,4 +152,10 @@ public sealed class IdempotencyRecord : IEntity
             _responseHeaders[header.Key] = header.Value;
         }
     }
+
+    /// <summary>
+    /// Swaps the representation of the stored body, so the store can write it encrypted and hand it back readable.
+    /// </summary>
+    /// <param name="body">The new representation.</param>
+    public void ReplaceResponseBody(string? body) => ResponseBody = body;
 }

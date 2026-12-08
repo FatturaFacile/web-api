@@ -93,6 +93,11 @@ Send `Idempotency-Key` on any unsafe request to make retries safe: the first res
 stored for 24 hours and replayed with `Idempotent-Replayed: true`. Reusing a key for a different request is a 422
 (`idempotency_key_reused`); a concurrent duplicate is a 409 (`idempotency_in_progress`).
 
+Stored response bodies are encrypted at rest with ASP.NET Core Data Protection, because some answers carry secrets
+shown only once (eBill webhook secrets, SCIM tokens, two-factor setup keys, recovery codes, also those returned by a
+passkey registration). Replays are unchanged. The Data Protection key ring must therefore be persisted and shared by
+every instance, or stored replies of another instance cannot be read.
+
 ### Operations
 
 - `GET /health/live`: process liveness. `GET /health/ready`: database connectivity.
@@ -712,5 +717,5 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The HTTP gateway is written from the Laravel client and was only exercised against stubs, never against SIX Paynet or PostFinance. It differs on purpose: only public https addresses are reached and redirects are not followed, transport error texts are not repeated to the client, and the token cache key also covers the address and the secret.
   - The provider payload signature needs the private key only at submission (B6d); the certificate and key are stored encrypted (ASP.NET Data Protection, so Laravel ciphertexts cannot be read) and not used yet.
   - Lookup errors are 502 `gateway_unavailable` / `gateway_error` as in Laravel. A failed connection test is a 200 with the outcome. `customer_id` of the lookup is only checked for its format, as in Laravel it is not used.
-  - The webhook secret returned by the two rotate endpoints is part of the response stored for replay when the client sends an `Idempotency-Key`.
+  - The webhook secret returned by the two rotate endpoints is part of the response stored for replay when the client sends an `Idempotency-Key`; that stored body is encrypted at rest (see "Idempotency") and is never replayed after its 24 hour lifetime (there is no purge job, so the encrypted row stays until the key is used again). The request fingerprint of the same table is still an unsalted SHA-256 of the request, bodies carrying passwords included.
   - Field validation messages are English only.
