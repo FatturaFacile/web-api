@@ -4,6 +4,7 @@
 
 using FatturaFacile.Domain.Enums;
 using FatturaFacile.Domain.Platform;
+using FatturaFacile.Domain.Sdi;
 using FatturaFacile.Infrastructure.Persistence.Conventions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -44,6 +45,13 @@ public sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         _ = builder.Property(t => t.SdiPecAddress).HasMaxLength(255);
         _ = builder.Property(t => t.SdiPecFirstSentAt);
         _ = builder.Property(t => t.SdiFileCounter);
+        _ = builder.Property(t => t.SdiEnvironment).HasMaxLength(20).IsRequired().HasDefaultValue(SdiEnvironments.Production);
+        _ = builder.Property(t => t.SdiApiCredentials);
+        _ = builder.Property(t => t.SdiWebhookSecret);
+        _ = builder.Property(t => t.SdiSignOutgoing);
+        _ = builder.Property(t => t.SdiLastPollAt);
+        _ = builder.Property(t => t.AdeTelematicAddressRegistered);
+        _ = builder.Property(t => t.AdeConservationAgreementAt);
         _ = builder.Property(t => t.Iban).HasMaxLength(Tenant.IbanMaxLength);
         _ = builder.Property(t => t.QrIban).HasMaxLength(Tenant.IbanMaxLength);
         _ = builder.Property(t => t.QrrPrefix).HasMaxLength(6);

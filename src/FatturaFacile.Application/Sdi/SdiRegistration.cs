@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Sdi.Channels;
 using FatturaFacile.Application.Sdi.Documents;
 using FatturaFacile.Application.Sdi.Xml;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,6 +28,7 @@ public static class SdiRegistration
         _ = services.AddScoped<SdiNotificationProcessor>();
         _ = services.AddScoped<SdiTransmissionStores>();
         _ = services.AddScoped<RejectedInvoiceTransmitter>();
+        _ = services.AddScoped<SdiChannelPoller>();
         return services;
     }
 }

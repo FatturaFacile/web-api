@@ -4,13 +4,14 @@
 
 using System.Text.Json;
 using AutoMapper;
+using FatturaFacile.Application.Sdi.Channels;
 using FatturaFacile.Application.Sdi.Documents;
 using FatturaFacile.Domain.Sdi;
 
 namespace FatturaFacile.Application.Mapping;
 
 /// <summary>
-/// AutoMapper maps of the SDI module: the envelopes and their receipts.
+/// AutoMapper maps of the SDI module: the envelopes, their receipts and the inbound messages.
 /// </summary>
 public sealed class SdiMappingProfile : Profile
 {
@@ -32,6 +33,7 @@ public sealed class SdiMappingProfile : Profile
             .ForCtorParam(nameof(FpaNotificationDto.ErrorCodes), options => options.MapFrom((source, _) => Json(source.ErrorCodes)))
             .ForMember(target => target.Type, options => options.Ignore())
             .ForMember(target => target.ErrorCodes, options => options.Ignore());
+        _ = CreateMap<SdiInboundLog, SdiInboundLogDto>();
     }
 
     private static JsonElement? Json(string? text) => text is null ? null : JsonElement.Parse(text);

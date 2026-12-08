@@ -207,6 +207,9 @@ public static class ApiHostRegistration
 
             _ = options.AddPolicy(RateLimitingSettings.RfqPortalPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("rfq-portal:" + ClientAddress(context), _ => Window(settings.RfqPortalPermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.SdiWebhookPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("sdi-webhook:" + ClientAddress(context), _ => Window(settings.SdiWebhookPermitsPerMinute)));
         });
     }
 

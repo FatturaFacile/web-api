@@ -33,6 +33,8 @@ public sealed class SdiConfigurationConfiguration : IEntityTypeConfiguration<Sdi
         _ = builder.Property(e => e.AutoSignOnSend);
         _ = builder.Property(e => e.LegalArchivingEnabled);
         _ = builder.Property(e => e.SandboxSimulatorEnabled);
+        _ = builder.Property(e => e.EncryptedCredentials);
+        _ = builder.Property(e => e.EncryptedCertificate);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => e.TenantId).IsUnique();

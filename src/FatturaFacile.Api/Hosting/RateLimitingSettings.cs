@@ -25,6 +25,11 @@ public sealed class RateLimitingSettings
     public const string RfqPortalPolicy = "rfq-portal";
 
     /// <summary>
+    /// The policy of the anonymous SDI provider webhook.
+    /// </summary>
+    public const string SdiWebhookPolicy = "sdi-webhook";
+
+    /// <summary>
     /// Gets or sets the requests per minute of an authenticated user or anonymous client address.
     /// </summary>
     public int PermitsPerMinute { get; set; } = 600;
@@ -38,4 +43,9 @@ public sealed class RateLimitingSettings
     /// Gets or sets the RFQ bidding portal requests per minute and client address (Laravel "throttle:30,1").
     /// </summary>
     public int RfqPortalPermitsPerMinute { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets the SDI provider webhook calls per minute and client address (Laravel "throttle:120,1").
+    /// </summary>
+    public int SdiWebhookPermitsPerMinute { get; set; } = 120;
 }

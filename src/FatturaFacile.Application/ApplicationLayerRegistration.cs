@@ -76,6 +76,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Sales.Returns",
         "FatturaFacile.Application.Sdi",
         "FatturaFacile.Application.Settings",
+        "FatturaFacile.Application.SwissFiscal",
         "FatturaFacile.Application.SwissVat.Adjustments",
         "FatturaFacile.Application.SwissVat.Bezugsteuer",
         "FatturaFacile.Application.SwissVat.Returns",
