@@ -1,0 +1,17 @@
+{
+  "en": {
+    "general_ledger.messages.swiss_anhang_updated": "Swiss notes updated"
+  },
+  "it-IT": {
+    "general_ledger.messages.swiss_anhang_updated": "Allegato svizzero aggiornato"
+  },
+  "it-CH": {
+    "general_ledger.messages.swiss_anhang_updated": "Allegato al conto annuale aggiornato"
+  },
+  "de-CH": {
+    "general_ledger.messages.swiss_anhang_updated": "Anhang aktualisiert"
+  },
+  "fr-CH": {
+    "general_ledger.messages.swiss_anhang_updated": "Annexe mise à jour"
+  }
+}

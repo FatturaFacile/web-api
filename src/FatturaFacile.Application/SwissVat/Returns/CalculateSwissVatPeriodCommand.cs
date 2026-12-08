@@ -8,7 +8,7 @@ namespace FatturaFacile.Application.SwissVat.Returns;
 
 /// <summary>
 /// Calculates (or recalculates) the Swiss VAT return of a period ("POST /api/v1/swiss-vat/returns/calculate"). The fields mirror
-/// the Laravel "CalculateSwissVatReturnRequest"; without sales and purchase lines the VAT postings of the general ledger are used.
+/// the Laravel "CalculateSwissVatReturnRequest"; a list that is not sent is read from the invoices or the supplier invoices of the period.
 /// </summary>
 public sealed record CalculateSwissVatPeriodCommand : ICommand<SwissVatDeclarationDto>, ITransactionalRequest
 {
@@ -38,19 +38,19 @@ public sealed record CalculateSwissVatPeriodCommand : ICommand<SwissVatDeclarati
     public string? ConsiderationBasis { get; init; }
 
     /// <summary>
-    /// Gets the sales lines that replace the output VAT postings of the ledger.
+    /// Gets the sales lines that replace the invoices of the period.
     /// </summary>
     public IReadOnlyList<SwissVatSaleLineData>? SalesLines { get; init; }
 
     /// <summary>
-    /// Gets the purchase lines that replace the input VAT postings of the ledger.
+    /// Gets the purchase lines that replace the supplier invoices of the period.
     /// </summary>
     public IReadOnlyList<SwissVatPurchaseLineData>? PurchaseLines { get; init; }
 
     /// <summary>
-    /// Gets the other flows (non-taxable turnover, deductions, transfers), sent like sales lines.
+    /// Gets the amounts of the other flows reported in boxes 900 and 910.
     /// </summary>
-    public IReadOnlyList<SwissVatSaleLineData>? OtherFlows { get; init; }
+    public SwissVatOtherFlowsData? OtherFlows { get; init; }
 
     /// <summary>
     /// Gets the reductions of the consideration reported in box 235.

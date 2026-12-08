@@ -38,6 +38,13 @@ public static class SuisseTaxXsdValidator
             using var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit });
             _ = schemas.Add(SuisseTaxXmlBuilder.ECh0217Ns.NamespaceName, reader);
 
+            // A root the schema does not declare would be skipped by the validation, so it is refused here.
+            if (doc.Root?.Name != SuisseTaxXmlBuilder.ECh0217Ns + "vatDeclaration")
+            {
+                errors.Add("The root element is not an eCH-0217 vatDeclaration.");
+                return errors;
+            }
+
             doc.Validate(schemas, (_, args) => errors.Add(args.Message));
         }
         catch (XmlException ex)
@@ -54,35 +61,47 @@ public static class SuisseTaxXsdValidator
     /// <param name="xml">Generated XML payload.</param>
     /// <param name="uidMwst">Configured UID-MWST.</param>
     /// <param name="quadratura">Quadratura report.</param>
+    /// <param name="texts">The wording of the business errors; English when omitted.</param>
     /// <returns>Structured validation result.</returns>
     public static SuisseTaxValidationResultDto ValidateAll(
         string xml,
         string? uidMwst,
-        QuadraturaReportDto quadratura)
+        QuadraturaReportDto quadratura,
+        SwissVatValidationTexts? texts = null)
     {
         ArgumentNullException.ThrowIfNull(quadratura);
 
         var xsdErrors = ValidateSchema(xml);
-        List<string> errors = [.. xsdErrors];
+        var wording = texts ?? SwissVatValidationTexts.English;
+        List<string> business = [];
 
-        if (!SwissVatRateSchedule.IsValidUidMwst(uidMwst))
+        if (string.IsNullOrWhiteSpace(uidMwst) || uidMwst.Contains("000.000.000", StringComparison.Ordinal))
         {
-            errors.Add("UID-MWST must be configured in CHE-XXX.XXX.XXX MWST format with valid Mod-11 check digit.");
+            business.Add(wording.UidMissing);
+        }
+        else if (!SwissVatRateSchedule.IsValidUidMwst(uidMwst))
+        {
+            business.Add(wording.UidChecksumInvalid);
         }
 
         if (!quadratura.Passed)
         {
             foreach (var blocker in quadratura.Checks.Where(static c => !c.Passed && string.Equals(c.Severity, "blocker", StringComparison.Ordinal)))
             {
-                errors.Add($"[{blocker.Code}] Expected {blocker.Expected}, actual {blocker.Actual}.");
+                business.Add(blocker.Message.Length > 0
+                    ? $"[{blocker.Code}] {blocker.Message}"
+                    : $"[{blocker.Code}] Expected {blocker.Expected}, actual {blocker.Actual}.");
             }
         }
 
+        List<string> errors = [.. xsdErrors, .. business];
         return new SuisseTaxValidationResultDto(
             Valid: errors.Count == 0,
             XsdValid: xsdErrors.Count == 0,
             QuadraturaPassed: quadratura.Passed,
             SchemaVersion: "eCH-0217-v2.0",
+            XsdErrors: xsdErrors,
+            BusinessErrors: business,
             Errors: errors);
     }
 }

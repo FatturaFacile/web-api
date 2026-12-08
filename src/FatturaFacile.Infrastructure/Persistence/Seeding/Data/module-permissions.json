@@ -1,0 +1,5134 @@
+{
+  "readOnlyRoles": [
+    "accountant_readonly"
+  ],
+  "readOnlySafeRoutes": [
+    "olive-mill.settlements.preview",
+    "crisis-monitoring.stress-test"
+  ],
+  "modules": [
+    {
+      "module": "platform_scale",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "omnichannel",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager",
+        "service_manager",
+        "technician",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "rma_engine",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager",
+        "warehouse",
+        "service_manager",
+        "technician",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "omnichannel_admin",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "collaboration_workspace",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "collaboration_personal",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "voice_assistant",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [
+        "voice-assistant.view"
+      ],
+      "writeGrants": [
+        "voice-assistant.manage-own"
+      ]
+    },
+    {
+      "module": "voice_assistant_admin",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "voice-assistant.admin"
+      ],
+      "writeGrants": [
+        "voice-assistant.admin"
+      ]
+    },
+    {
+      "module": "voice_executive_briefing",
+      "read": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "voice-assistant.executive-briefing"
+      ],
+      "writeGrants": [
+        "voice-assistant.executive-briefing"
+      ]
+    },
+    {
+      "module": "voice_pick_by_voice",
+      "read": [
+        "owner",
+        "admin",
+        "warehouse",
+        "production",
+        "technician",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "warehouse",
+        "production",
+        "technician",
+        "member"
+      ],
+      "readGrants": [
+        "voice-assistant.pick-by-voice"
+      ],
+      "writeGrants": [
+        "voice-assistant.pick-by-voice"
+      ]
+    },
+    {
+      "module": "sandbox_demo",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "sandbox_admin",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "crm",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "invoicing",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "invoicing_settings",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "subscriptions",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "projects",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "project_manager",
+        "technician",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "assets",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "service",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "service_manager",
+        "technician",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "automotive",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "service_manager",
+        "technician",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "construction",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "project_manager",
+        "technician",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "professionals",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "project_manager",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "manufacturing",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "production",
+        "technician",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "industrial_iot",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "production",
+        "technician",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "treasury",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "time_travel",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "currencies",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "currencies.read",
+        "currencies.write",
+        "currencies.*"
+      ],
+      "writeGrants": [
+        "currencies.write",
+        "currencies.*"
+      ]
+    },
+    {
+      "module": "workflow_design",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "system",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "audit_trail",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "audit.view",
+        "audit.verify",
+        "audit.export",
+        "audit.worm.manage",
+        "audit.*"
+      ],
+      "writeGrants": [
+        "audit.verify",
+        "audit.worm.manage",
+        "audit.*"
+      ]
+    },
+    {
+      "module": "ledger",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "gl.*",
+        "gl.journals.post"
+      ],
+      "writeGrants": [
+        "gl.*"
+      ]
+    },
+    {
+      "module": "fiduciary_portal",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "finance_director"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "external_fiduciary",
+        "finance_director"
+      ],
+      "readGrants": [
+        "fiduciary_portal.*",
+        "gl.*"
+      ],
+      "writeGrants": [
+        "fiduciary_portal.*",
+        "gl.*"
+      ]
+    },
+    {
+      "module": "procurement",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "purchasing",
+        "procurement_manager",
+        "department_manager",
+        "division_director",
+        "cfo",
+        "ceo",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "inventory",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "warehouse",
+        "purchasing",
+        "technician",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": [
+        "inventory.valuation.manage",
+        "inventory.valuation.*",
+        "inventory.book.export",
+        "inventory.book.*",
+        "inventory.*"
+      ]
+    },
+    {
+      "module": "customs",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "customs",
+        "warehouse",
+        "sales"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "customs"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "documents",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager",
+        "purchasing",
+        "procurement_manager",
+        "service_manager",
+        "hr",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "contracts",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager",
+        "procurement_manager",
+        "service_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager",
+        "procurement_manager",
+        "service_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "assistant",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "copilot",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "academy",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "edocument_networks",
+      "read": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "workspace",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "hr",
+      "read": [
+        "owner",
+        "admin",
+        "hr",
+        "payroll"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "hr",
+        "payroll"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "leave_management",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [
+        "leave_management.read",
+        "leave_management.write",
+        "leave_management.approve",
+        "leave_management.*"
+      ],
+      "writeGrants": [
+        "leave_management.write",
+        "leave_management.approve",
+        "leave_management.*"
+      ]
+    },
+    {
+      "module": "marketing_automation",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "sales",
+        "sales_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "agent_commissions",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager"
+      ],
+      "readGrants": [
+        "agent_commissions.read",
+        "agent_commissions.write",
+        "agent_commissions.settle",
+        "agent_commissions.*"
+      ],
+      "writeGrants": [
+        "agent_commissions.write",
+        "agent_commissions.settle",
+        "agent_commissions.*"
+      ]
+    },
+    {
+      "module": "beekeeping",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "member"
+      ],
+      "readGrants": [
+        "beekeeping.read",
+        "beekeeping.write",
+        "beekeeping.tax",
+        "beekeeping.*"
+      ],
+      "writeGrants": [
+        "beekeeping.write",
+        "beekeeping.tax",
+        "beekeeping.*"
+      ]
+    },
+    {
+      "module": "withholding_recipients",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "hr_manager",
+        "hr"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "hr_manager",
+        "hr"
+      ],
+      "readGrants": [
+        "withholding_recipients.read",
+        "withholding_recipients.write",
+        "withholding_recipients.settle",
+        "withholding_recipients.*"
+      ],
+      "writeGrants": [
+        "withholding_recipients.write",
+        "withholding_recipients.settle",
+        "withholding_recipients.*"
+      ]
+    },
+    {
+      "module": "adventure_parks",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "manager",
+        "operator"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "manager",
+        "operator"
+      ],
+      "readGrants": [
+        "adventure_parks.read",
+        "adventure_parks.write",
+        "adventure_parks.*"
+      ],
+      "writeGrants": [
+        "adventure_parks.write",
+        "adventure_parks.*"
+      ]
+    },
+    {
+      "module": "dairy_cheese",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "production",
+        "warehouse",
+        "quality",
+        "technician",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "production",
+        "warehouse",
+        "quality",
+        "technician"
+      ],
+      "readGrants": [
+        "dairy_cheese.read",
+        "dairy_cheese.write",
+        "dairy_cheese.settle",
+        "dairy_cheese.regulatory",
+        "dairy_cheese.*"
+      ],
+      "writeGrants": [
+        "dairy_cheese.write",
+        "dairy_cheese.settle",
+        "dairy_cheese.regulatory",
+        "dairy_cheese.*"
+      ]
+    },
+    {
+      "module": "debt_collection",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "debt_collection.read",
+        "debt_collection.write",
+        "debt_collection.escalate",
+        "debt_collection.*"
+      ],
+      "writeGrants": [
+        "debt_collection.write",
+        "debt_collection.escalate",
+        "debt_collection.*"
+      ]
+    },
+    {
+      "module": "payroll",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "payroll.read",
+        "payroll.write",
+        "payroll.*"
+      ],
+      "writeGrants": [
+        "payroll.write",
+        "payroll.*"
+      ]
+    },
+    {
+      "module": "workflow",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "fiscal_retail",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "health_expenses",
+      "read": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "exports",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "reporting",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "analytics",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "communication",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "document_trust",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "electronic_signature",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager",
+        "purchasing",
+        "procurement_manager",
+        "hr",
+        "member"
+      ],
+      "readGrants": [
+        "electronic_signature.read",
+        "electronic_signature.write",
+        "electronic_signature.*"
+      ],
+      "writeGrants": [
+        "electronic_signature.write",
+        "electronic_signature.*"
+      ]
+    },
+    {
+      "module": "intercompany",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "intercompany.read",
+        "intercompany.write",
+        "intercompany.*",
+        "gl.*"
+      ],
+      "writeGrants": [
+        "intercompany.write",
+        "intercompany.*",
+        "gl.*"
+      ]
+    },
+    {
+      "module": "digital_preservation",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "forecasting",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "warehouse",
+        "purchasing",
+        "procurement_manager",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "forecasting.view",
+        "forecasting.simulate",
+        "forecasting.*"
+      ],
+      "writeGrants": [
+        "forecasting.simulate",
+        "forecasting.*"
+      ]
+    },
+    {
+      "module": "ocr_inbox",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "purchasing",
+        "procurement_manager",
+        "quality"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "ocr_inbox.view",
+        "ocr_inbox.*"
+      ],
+      "writeGrants": [
+        "ocr_inbox.review",
+        "ocr_inbox.*"
+      ]
+    },
+    {
+      "module": "bi_dss",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales_manager",
+        "procurement_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "bi.dss.view",
+        "bi.dss.simulate",
+        "bi.dss.export",
+        "bi.dss.admin",
+        "bi.dss.*"
+      ],
+      "writeGrants": [
+        "bi.dss.admin",
+        "bi.dss.*"
+      ]
+    },
+    {
+      "module": "bi_dss_simulate",
+      "read": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": [
+        "bi.dss.simulate",
+        "bi.dss.*"
+      ]
+    },
+    {
+      "module": "bi_dss_export",
+      "read": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": [
+        "bi.dss.export",
+        "bi.dss.*"
+      ]
+    },
+    {
+      "module": "bi_dss_admin",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "bi.dss.admin",
+        "bi.dss.*"
+      ],
+      "writeGrants": [
+        "bi.dss.admin",
+        "bi.dss.*"
+      ]
+    },
+    {
+      "module": "ocr_capture",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "kpi_dashboards",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "italian_payroll",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "payroll.read",
+        "payroll.write",
+        "payroll.*"
+      ],
+      "writeGrants": [
+        "payroll.write",
+        "payroll.*"
+      ]
+    },
+    {
+      "module": "italian_payroll_self",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "kpi_dashboards_admin",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "kpi.*"
+      ],
+      "writeGrants": [
+        "kpi.*"
+      ]
+    },
+    {
+      "module": "cpq_quotes",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "cpq_quotes_admin",
+      "read": [
+        "owner",
+        "admin",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "sales_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "cpq_configurator",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager",
+        "production"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "cpq_configurator_admin",
+      "read": [
+        "owner",
+        "admin",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "sales_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "sovereignty_policy",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "sovereignty.policy.read",
+        "sovereignty.*"
+      ],
+      "writeGrants": [
+        "sovereignty.policy.manage",
+        "sovereignty.*"
+      ]
+    },
+    {
+      "module": "sovereignty_byok",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "sovereignty.byok.manage",
+        "sovereignty.*"
+      ],
+      "writeGrants": [
+        "sovereignty.byok.manage",
+        "sovereignty.*"
+      ]
+    },
+    {
+      "module": "sovereignty_killswitch",
+      "read": [
+        "owner"
+      ],
+      "write": [
+        "owner"
+      ],
+      "readGrants": [
+        "sovereignty.byok.killswitch"
+      ],
+      "writeGrants": [
+        "sovereignty.byok.killswitch"
+      ]
+    },
+    {
+      "module": "sovereignty_attestation",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "sovereignty.attestation.export",
+        "sovereignty.*"
+      ],
+      "writeGrants": [
+        "sovereignty.attestation.export",
+        "sovereignty.*"
+      ]
+    },
+    {
+      "module": "swiss_fiscal",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "shift_planning",
+      "read": [
+        "owner",
+        "admin",
+        "hr",
+        "production"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "hr",
+        "production"
+      ],
+      "readGrants": [
+        "shift_planning.*"
+      ],
+      "writeGrants": [
+        "shift_planning.*"
+      ]
+    },
+    {
+      "module": "artisanal_gelato",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "production",
+        "technician",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "shift_planning_self",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "attendance",
+      "read": [
+        "owner",
+        "admin",
+        "hr"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "hr"
+      ],
+      "readGrants": [
+        "attendance.*",
+        "attendance.write"
+      ],
+      "writeGrants": [
+        "attendance.*",
+        "attendance.write"
+      ]
+    },
+    {
+      "module": "attendance_self",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "resource_planning",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "hr",
+        "production",
+        "project_manager"
+      ],
+      "readGrants": [
+        "resource_planning.*"
+      ],
+      "writeGrants": [
+        "resource_planning.*"
+      ]
+    },
+    {
+      "module": "italian_vat",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "italian_vat.*"
+      ],
+      "writeGrants": [
+        "italian_vat.*"
+      ]
+    },
+    {
+      "module": "accounts_payable",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "accounts_payable.*"
+      ],
+      "writeGrants": [
+        "accounts_payable.*"
+      ]
+    },
+    {
+      "module": "liquidity_planning",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "liquidity_planning.*"
+      ],
+      "writeGrants": [
+        "liquidity_planning.*"
+      ]
+    },
+    {
+      "module": "crisis_monitoring",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "crisis_monitoring.*"
+      ],
+      "writeGrants": [
+        "crisis_monitoring.*"
+      ]
+    },
+    {
+      "module": "accounts_payable_approval",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "procurement_period_closing",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "procurement_manager",
+        "cfo"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "cfo"
+      ],
+      "readGrants": [
+        "procurement_period_closing.*"
+      ],
+      "writeGrants": [
+        "procurement_period_closing.*"
+      ]
+    },
+    {
+      "module": "procurement_confirmation_review",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "purchasing",
+        "procurement_manager",
+        "cfo"
+      ],
+      "readGrants": [
+        "procurement_confirmation_review.*"
+      ],
+      "writeGrants": [
+        "procurement_confirmation_review.*"
+      ]
+    },
+    {
+      "module": "swiss_vat",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "swiss_vat.*"
+      ],
+      "writeGrants": [
+        "swiss_vat.*"
+      ]
+    },
+    {
+      "module": "ocr_settings",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "hse",
+      "read": [
+        "owner",
+        "admin",
+        "hr",
+        "hse",
+        "production",
+        "technician",
+        "service_manager",
+        "project_manager",
+        "accountant",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "hr",
+        "hse"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "mrp_planning",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "production",
+        "technician",
+        "purchasing",
+        "procurement_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "mrp_release",
+      "read": [
+        "owner",
+        "admin",
+        "production",
+        "purchasing",
+        "procurement_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "production",
+        "purchasing",
+        "procurement_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "mps_planning",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "production",
+        "technician",
+        "purchasing",
+        "procurement_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "mps_release",
+      "read": [
+        "owner",
+        "admin",
+        "production",
+        "purchasing",
+        "procurement_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "production",
+        "purchasing",
+        "procurement_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "hse_medical",
+      "read": [
+        "owner",
+        "admin",
+        "hr",
+        "hse",
+        "medico"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "hr",
+        "hse",
+        "medico"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "hse_clinical",
+      "read": [
+        "medico"
+      ],
+      "write": [
+        "medico"
+      ],
+      "readGrants": [
+        "hse.clinical.read"
+      ],
+      "writeGrants": [
+        "hse.clinical.write"
+      ]
+    },
+    {
+      "module": "ai_copilot",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [
+        "ai.copilot.use",
+        "ai.*"
+      ],
+      "writeGrants": [
+        "ai.copilot.use",
+        "ai.*"
+      ]
+    },
+    {
+      "module": "ai_review",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager",
+        "purchasing",
+        "procurement_manager",
+        "warehouse"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager",
+        "purchasing",
+        "procurement_manager"
+      ],
+      "readGrants": [
+        "ai.suggestions.view",
+        "ai.suggestions.review",
+        "ai.*"
+      ],
+      "writeGrants": [
+        "ai.suggestions.review",
+        "ai.*"
+      ]
+    },
+    {
+      "module": "ai_admin",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "ai.admin.configure",
+        "ai.*"
+      ],
+      "writeGrants": [
+        "ai.admin.configure",
+        "ai.*"
+      ]
+    },
+    {
+      "module": "forecasting_wms",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "warehouse",
+        "purchasing",
+        "procurement_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": [
+        "forecasting.apply_wms",
+        "forecasting.*"
+      ]
+    },
+    {
+      "module": "integrations",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "mcp_server",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "payment_links",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "associations",
+      "read": [
+        "owner",
+        "admin",
+        "secretary",
+        "accountant"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "secretary",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "workshop",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "technician",
+        "service_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "technician",
+        "service_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "construction_trades",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "project_manager",
+        "technician"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "project_manager",
+        "technician"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "childcare",
+      "read": [
+        "owner",
+        "admin",
+        "childcare_manager",
+        "educator",
+        "accountant"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "childcare_manager",
+        "educator",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "practice",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "hospitality",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "sales",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "visitors",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "intrastat",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "customs"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "customs"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "quality",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "production",
+        "technician",
+        "service_manager",
+        "procurement_manager",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "governance",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "travel",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "expense_management",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "tender_management",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "configurator",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "supplier_portal",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "purchasing",
+        "procurement_manager",
+        "quality"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "purchasing",
+        "procurement_manager",
+        "quality"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "leases",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "sustainability",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "production",
+        "technician",
+        "procurement_manager",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "facility",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "budgeting",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "production",
+        "procurement_manager",
+        "sales_manager",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "controlling",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales_manager",
+        "production",
+        "procurement_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "production"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "analytical_accounting",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales_manager",
+        "production",
+        "procurement_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "planning",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "production",
+        "procurement_manager",
+        "sales_manager",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "fleet",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "production",
+        "technician",
+        "procurement_manager",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "business_intelligence",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager",
+        "procurement_manager",
+        "service_manager",
+        "project_manager",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "platform",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "marketplace",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "plugins",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "plugin_slots",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "events",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager",
+        "service_manager",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "plm",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "production",
+        "technician",
+        "procurement_manager",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "rebates",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager",
+        "procurement_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager",
+        "procurement_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "gdo_trade_terms",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager"
+      ],
+      "readGrants": [
+        "gdo_trade_terms.read",
+        "gdo_trade_terms.write",
+        "gdo_trade_terms.settle",
+        "gdo_trade_terms.*"
+      ],
+      "writeGrants": [
+        "gdo_trade_terms.write",
+        "gdo_trade_terms.settle",
+        "gdo_trade_terms.*"
+      ]
+    },
+    {
+      "module": "industrial_laundry",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager",
+        "warehouse",
+        "production"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager",
+        "warehouse",
+        "production"
+      ],
+      "readGrants": [
+        "industrial_laundry.read",
+        "industrial_laundry.write",
+        "industrial_laundry.bill",
+        "industrial_laundry.*"
+      ],
+      "writeGrants": [
+        "industrial_laundry.write",
+        "industrial_laundry.bill",
+        "industrial_laundry.*"
+      ]
+    },
+    {
+      "module": "statutory_financials",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "statutory_financials.read",
+        "statutory_financials.write",
+        "statutory_financials.file",
+        "statutory_financials.*"
+      ],
+      "writeGrants": [
+        "statutory_financials.write",
+        "statutory_financials.file",
+        "statutory_financials.*"
+      ]
+    },
+    {
+      "module": "passenger_transport",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "dispatcher",
+        "operations_manager",
+        "sales",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "dispatcher",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "passenger_transport.read",
+        "passenger_transport.write",
+        "passenger_transport.bill",
+        "passenger_transport.*"
+      ],
+      "writeGrants": [
+        "passenger_transport.write",
+        "passenger_transport.bill",
+        "passenger_transport.*"
+      ]
+    },
+    {
+      "module": "customer_satisfaction",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager",
+        "operations_manager",
+        "support_manager",
+        "dispatcher",
+        "technician"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager",
+        "operations_manager",
+        "support_manager"
+      ],
+      "readGrants": [
+        "customer_satisfaction.read",
+        "customer_satisfaction.write",
+        "customer_satisfaction.*"
+      ],
+      "writeGrants": [
+        "customer_satisfaction.write",
+        "customer_satisfaction.*"
+      ]
+    },
+    {
+      "module": "distribution",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "warehouse",
+        "purchasing",
+        "operations_manager",
+        "sales_manager",
+        "technician",
+        "member"
+      ],
+      "readGrants": [
+        "distribution.read",
+        "distribution.write",
+        "distribution.*"
+      ],
+      "writeGrants": [
+        "distribution.write",
+        "distribution.*"
+      ]
+    },
+    {
+      "module": "swiss_ebill",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager"
+      ],
+      "readGrants": [
+        "swiss_ebill.read",
+        "swiss_ebill.write",
+        "swiss_ebill.*"
+      ],
+      "writeGrants": [
+        "swiss_ebill.write",
+        "swiss_ebill.*"
+      ]
+    },
+    {
+      "module": "pagopa_ebill",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "sales",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "pagopa_ebill.read",
+        "pagopa_ebill.write",
+        "pagopa_ebill.*"
+      ],
+      "writeGrants": [
+        "pagopa_ebill.write",
+        "pagopa_ebill.*"
+      ]
+    },
+    {
+      "module": "openapi_invoice",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager"
+      ],
+      "readGrants": [
+        "openapi_invoice.read",
+        "openapi_invoice.write",
+        "openapi_invoice.*"
+      ],
+      "writeGrants": [
+        "openapi_invoice.write",
+        "openapi_invoice.*"
+      ]
+    },
+    {
+      "module": "foreign_vat_refund",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "procurement_manager",
+        "operations_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "foreign_vat_refund.read",
+        "foreign_vat_refund.write",
+        "foreign_vat_refund.*"
+      ],
+      "writeGrants": [
+        "foreign_vat_refund.write",
+        "foreign_vat_refund.*"
+      ]
+    },
+    {
+      "module": "bonded_warehouses",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "customs",
+        "warehouse",
+        "operations_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "customs"
+      ],
+      "readGrants": [
+        "bonded_warehouses.read",
+        "bonded_warehouses.write",
+        "bonded_warehouses.*"
+      ],
+      "writeGrants": [
+        "bonded_warehouses.write",
+        "bonded_warehouses.*"
+      ]
+    },
+    {
+      "module": "olive_mill",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "warehouse",
+        "operations_manager",
+        "purchasing",
+        "sales"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "warehouse",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "olive_mill.read",
+        "olive_mill.write",
+        "olive_mill.*"
+      ],
+      "writeGrants": [
+        "olive_mill.write",
+        "olive_mill.*"
+      ]
+    },
+    {
+      "module": "private_school",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [
+        "private_school.read",
+        "private_school.write",
+        "private_school.*"
+      ],
+      "writeGrants": [
+        "private_school.write",
+        "private_school.*"
+      ]
+    },
+    {
+      "module": "ski_school",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "sales",
+        "hr"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "ski_school.read",
+        "ski_school.write",
+        "ski_school.*"
+      ],
+      "writeGrants": [
+        "ski_school.write",
+        "ski_school.*"
+      ]
+    },
+    {
+      "module": "eyewear",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "warehouse",
+        "operations_manager",
+        "purchasing",
+        "sales"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "warehouse",
+        "operations_manager",
+        "sales"
+      ],
+      "readGrants": [
+        "eyewear.read",
+        "eyewear.write",
+        "eyewear.*"
+      ],
+      "writeGrants": [
+        "eyewear.write",
+        "eyewear.*"
+      ]
+    },
+    {
+      "module": "erepair",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "service_manager",
+        "sales",
+        "technician",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "service_manager",
+        "sales",
+        "technician"
+      ],
+      "readGrants": [
+        "erepair.read",
+        "erepair.write",
+        "erepair.*"
+      ],
+      "writeGrants": [
+        "erepair.write",
+        "erepair.*"
+      ]
+    },
+    {
+      "module": "supplier_catalog",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "purchasing",
+        "procurement_manager",
+        "department_manager",
+        "division_director",
+        "cfo",
+        "ceo",
+        "sales_manager",
+        "member"
+      ],
+      "readGrants": [
+        "supplier_catalog.read",
+        "supplier_catalog.write",
+        "supplier_catalog.*"
+      ],
+      "writeGrants": [
+        "supplier_catalog.write",
+        "supplier_catalog.*"
+      ]
+    },
+    {
+      "module": "cutting",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "sales",
+        "service_manager",
+        "technician",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "service_manager",
+        "technician",
+        "member"
+      ],
+      "readGrants": [
+        "cutting.read",
+        "cutting.write",
+        "cutting.*"
+      ],
+      "writeGrants": [
+        "cutting.write",
+        "cutting.*"
+      ]
+    },
+    {
+      "module": "equine",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "sales",
+        "service_manager",
+        "technician",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "service_manager",
+        "technician"
+      ],
+      "readGrants": [
+        "equine.read",
+        "equine.write",
+        "equine.*"
+      ],
+      "writeGrants": [
+        "equine.write",
+        "equine.*"
+      ]
+    },
+    {
+      "module": "pool_wellness",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "service_manager",
+        "sales",
+        "technician",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "service_manager",
+        "technician"
+      ],
+      "readGrants": [
+        "pool_wellness.read",
+        "pool_wellness.write",
+        "pool_wellness.*"
+      ],
+      "writeGrants": [
+        "pool_wellness.write",
+        "pool_wellness.*"
+      ]
+    },
+    {
+      "module": "notary",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "sales",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "notary.read",
+        "notary.write",
+        "notary.*"
+      ],
+      "writeGrants": [
+        "notary.write",
+        "notary.*"
+      ]
+    },
+    {
+      "module": "ai_governance",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "ai_governance.view",
+        "ai_governance.manage_policies",
+        "ai_governance.manage_budgets",
+        "ai_governance.review_hitl",
+        "ai_governance.manage_opt_outs",
+        "ai_governance.*"
+      ],
+      "writeGrants": [
+        "ai_governance.manage_policies",
+        "ai_governance.manage_budgets",
+        "ai_governance.review_hitl",
+        "ai_governance.manage_opt_outs",
+        "ai_governance.*"
+      ]
+    },
+    {
+      "module": "ai_governance_self",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "tax_engine",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "tax_engine.read",
+        "tax_engine.write",
+        "tax_engine.*"
+      ],
+      "writeGrants": [
+        "tax_engine.write",
+        "tax_engine.*"
+      ]
+    },
+    {
+      "module": "fx_pricing",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager",
+        "procurement_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager"
+      ],
+      "readGrants": [
+        "fx_pricing.read",
+        "fx_pricing.write",
+        "fx_pricing.*"
+      ],
+      "writeGrants": [
+        "fx_pricing.write",
+        "fx_pricing.*"
+      ]
+    },
+    {
+      "module": "fx_pricing_guard",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager",
+        "procurement_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager"
+      ],
+      "readGrants": [
+        "fx_pricing_guard.read",
+        "fx_pricing_guard.write",
+        "fx_pricing_guard.*",
+        "approve-margin-override"
+      ],
+      "writeGrants": [
+        "fx_pricing_guard.write",
+        "fx_pricing_guard.*",
+        "approve-margin-override"
+      ]
+    },
+    {
+      "module": "ai_orchestrator",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "ai.orchestrator.view",
+        "ai.orchestrator.configure",
+        "ai.orchestrator.*"
+      ],
+      "writeGrants": [
+        "ai.orchestrator.configure",
+        "ai.orchestrator.*"
+      ]
+    },
+    {
+      "module": "ai_orchestrator_invoke",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager",
+        "operations_manager",
+        "procurement_manager",
+        "service_manager",
+        "project_manager",
+        "production"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "ai.orchestrator.invoke",
+        "ai.orchestrator.*"
+      ],
+      "writeGrants": [
+        "ai.orchestrator.configure",
+        "ai.orchestrator.*"
+      ]
+    },
+    {
+      "module": "fiscal_printers",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager"
+      ],
+      "readGrants": [
+        "fiscal_printers.read",
+        "fiscal_printers.write",
+        "fiscal_printers.*"
+      ],
+      "writeGrants": [
+        "fiscal_printers.write",
+        "fiscal_printers.*"
+      ]
+    },
+    {
+      "module": "nutrition",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "nutrition.read",
+        "nutrition.write",
+        "nutrition.*"
+      ],
+      "writeGrants": [
+        "nutrition.write",
+        "nutrition.*"
+      ]
+    },
+    {
+      "module": "print_designer",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "print_designer.read",
+        "print_designer.write",
+        "print_designer.*"
+      ],
+      "writeGrants": [
+        "print_designer.write",
+        "print_designer.*"
+      ]
+    },
+    {
+      "module": "certified_mail",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "certified_mail.read",
+        "certified_mail.write",
+        "certified_mail.manage",
+        "certified_mail.*"
+      ],
+      "writeGrants": [
+        "certified_mail.write",
+        "certified_mail.manage",
+        "certified_mail.*"
+      ]
+    },
+    {
+      "module": "portal_chatbot",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "service_manager",
+        "sales",
+        "technician"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "service_manager",
+        "technician"
+      ],
+      "readGrants": [
+        "portal_chatbot.read",
+        "portal_chatbot.write",
+        "portal_chatbot.manage",
+        "portal_chatbot.*"
+      ],
+      "writeGrants": [
+        "portal_chatbot.write",
+        "portal_chatbot.manage",
+        "portal_chatbot.*"
+      ]
+    },
+    {
+      "module": "msp",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "service_manager",
+        "sales",
+        "technician"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "service_manager",
+        "technician"
+      ],
+      "readGrants": [
+        "msp.read",
+        "msp.write",
+        "msp.*"
+      ],
+      "writeGrants": [
+        "msp.write",
+        "msp.*"
+      ]
+    },
+    {
+      "module": "siem",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "siem.read",
+        "siem.write",
+        "siem.*"
+      ],
+      "writeGrants": [
+        "siem.write",
+        "siem.*"
+      ]
+    },
+    {
+      "module": "responsibility_centers",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "responsibility_centers.view",
+        "responsibility_centers.manage",
+        "responsibility_centers.*"
+      ],
+      "writeGrants": [
+        "responsibility_centers.manage",
+        "responsibility_centers.*"
+      ]
+    },
+    {
+      "module": "transfer_pricing",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "transfer_pricing.read",
+        "intercompany_agreements.manage",
+        "tp_runs.execute",
+        "tp_runs.approve",
+        "tp_benchmarks.manage",
+        "tp_country_file.export",
+        "transfer_pricing.*"
+      ],
+      "writeGrants": [
+        "intercompany_agreements.manage",
+        "tp_runs.execute",
+        "tp_runs.approve",
+        "tp_benchmarks.manage",
+        "transfer_pricing.*"
+      ]
+    },
+    {
+      "module": "collection_remittances",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "collection_remittances.read",
+        "collection_remittances.write",
+        "collection_remittances.*",
+        "treasury.*"
+      ],
+      "writeGrants": [
+        "collection_remittances.write",
+        "collection_remittances.*",
+        "treasury.*"
+      ]
+    },
+    {
+      "module": "bills_portfolio",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "bills_portfolio.read",
+        "bills_portfolio.write",
+        "bills_portfolio.*",
+        "treasury.*"
+      ],
+      "writeGrants": [
+        "bills_portfolio.write",
+        "bills_portfolio.*",
+        "treasury.*"
+      ]
+    },
+    {
+      "module": "corporate_insurance",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "corporate_insurance.read",
+        "corporate_insurance.write",
+        "corporate_insurance.*"
+      ],
+      "writeGrants": [
+        "corporate_insurance.write",
+        "corporate_insurance.*"
+      ]
+    },
+    {
+      "module": "debt_and_leasing",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "debt_and_leasing.read",
+        "debt_and_leasing.write",
+        "debt_and_leasing.*",
+        "treasury.*"
+      ],
+      "writeGrants": [
+        "debt_and_leasing.write",
+        "debt_and_leasing.*",
+        "treasury.*"
+      ]
+    },
+    {
+      "module": "strategic_financial_planning",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "strategic_financial_planning.read",
+        "strategic_financial_planning.write",
+        "strategic_financial_planning.*",
+        "treasury.*"
+      ],
+      "writeGrants": [
+        "strategic_financial_planning.write",
+        "strategic_financial_planning.*",
+        "treasury.*"
+      ]
+    },
+    {
+      "module": "industrial_costing",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "production"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "industrial_costing.read",
+        "industrial_costing.write",
+        "industrial_costing.*"
+      ],
+      "writeGrants": [
+        "industrial_costing.write",
+        "industrial_costing.*"
+      ]
+    },
+    {
+      "module": "manufacturing_costing",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "production"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "manufacturing.costing.view",
+        "manufacturing.costing.manage",
+        "manufacturing_costing.read",
+        "manufacturing_costing.write",
+        "manufacturing_costing.*"
+      ],
+      "writeGrants": [
+        "manufacturing.costing.manage",
+        "manufacturing_costing.write",
+        "manufacturing_costing.*"
+      ]
+    },
+    {
+      "module": "group_consolidation",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "group_consolidation.read",
+        "group_consolidation.write",
+        "group_consolidation.*"
+      ],
+      "writeGrants": [
+        "group_consolidation.write",
+        "group_consolidation.*"
+      ]
+    },
+    {
+      "module": "grants",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "grants.read",
+        "grants.write",
+        "grants.*"
+      ],
+      "writeGrants": [
+        "grants.write",
+        "grants.*"
+      ]
+    },
+    {
+      "module": "custom_fields",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "custom_fields.read",
+        "custom_fields.write",
+        "custom_fields.*"
+      ],
+      "writeGrants": [
+        "custom_fields.write",
+        "custom_fields.*"
+      ]
+    },
+    {
+      "module": "mdm",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager",
+        "procurement_manager",
+        "operations_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager",
+        "procurement_manager"
+      ],
+      "readGrants": [
+        "mdm.read",
+        "mdm.write",
+        "mdm.*"
+      ],
+      "writeGrants": [
+        "mdm.write",
+        "mdm.*"
+      ]
+    },
+    {
+      "module": "nutrition_patient",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "member"
+      ],
+      "readGrants": [
+        "nutrition_patient.read",
+        "nutrition_patient.write",
+        "nutrition_patient.*",
+        "nutrition.*"
+      ],
+      "writeGrants": [
+        "nutrition_patient.write",
+        "nutrition_patient.*",
+        "nutrition.*"
+      ]
+    },
+    {
+      "module": "pos_terminal",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "sales"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "sales"
+      ],
+      "readGrants": [
+        "pos_terminal.read",
+        "pos_terminal.write",
+        "pos_terminal.*"
+      ],
+      "writeGrants": [
+        "pos_terminal.write",
+        "pos_terminal.*"
+      ]
+    },
+    {
+      "module": "private_security_vigilance",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "hr",
+        "service_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "private_security_vigilance.read",
+        "private_security_vigilance.view",
+        "private_security_vigilance.write",
+        "private_security_vigilance.*"
+      ],
+      "writeGrants": [
+        "private_security_vigilance.write",
+        "private_security_vigilance.*"
+      ]
+    },
+    {
+      "module": "private_security_guards",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "hr",
+        "service_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "hr"
+      ],
+      "readGrants": [
+        "private_security_vigilance.view",
+        "private_security_vigilance.*"
+      ],
+      "writeGrants": [
+        "private_security_vigilance.manage_guards",
+        "private_security_vigilance.*"
+      ]
+    },
+    {
+      "module": "private_security_licenses",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "hr",
+        "service_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "hr"
+      ],
+      "readGrants": [
+        "private_security_vigilance.view",
+        "private_security_vigilance.*"
+      ],
+      "writeGrants": [
+        "private_security_vigilance.manage_licenses",
+        "private_security_vigilance.*"
+      ]
+    },
+    {
+      "module": "private_security_shifts",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "hr",
+        "service_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "service_manager"
+      ],
+      "readGrants": [
+        "private_security_vigilance.view",
+        "private_security_vigilance.*"
+      ],
+      "writeGrants": [
+        "private_security_vigilance.schedule_shifts",
+        "private_security_vigilance.*"
+      ]
+    },
+    {
+      "module": "private_security_field",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "hr",
+        "service_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "service_manager",
+        "member"
+      ],
+      "readGrants": [
+        "private_security_vigilance.view",
+        "private_security_vigilance.*"
+      ],
+      "writeGrants": [
+        "private_security_vigilance.field",
+        "private_security_vigilance.*"
+      ]
+    },
+    {
+      "module": "private_security_dispatch",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "hr",
+        "service_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "service_manager"
+      ],
+      "readGrants": [
+        "private_security_vigilance.view",
+        "private_security_vigilance.*"
+      ],
+      "writeGrants": [
+        "private_security_vigilance.dispatch_alarms",
+        "private_security_vigilance.*"
+      ]
+    },
+    {
+      "module": "private_security_billing",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "service_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "private_security_vigilance.view",
+        "private_security_vigilance.*"
+      ],
+      "writeGrants": [
+        "private_security_vigilance.bill_contracts",
+        "private_security_vigilance.*"
+      ]
+    },
+    {
+      "module": "surgery_clinic",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "surgery_clinic.read",
+        "surgery_clinic.write",
+        "surgery_clinic.*"
+      ],
+      "writeGrants": [
+        "surgery_clinic.write",
+        "surgery_clinic.*"
+      ]
+    },
+    {
+      "module": "surgery_clinic_doctor",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "member"
+      ],
+      "readGrants": [
+        "surgery_clinic_doctor.read",
+        "surgery_clinic_doctor.write",
+        "surgery_clinic_doctor.*",
+        "surgery_clinic.*"
+      ],
+      "writeGrants": [
+        "surgery_clinic_doctor.write",
+        "surgery_clinic_doctor.*",
+        "surgery_clinic.*"
+      ]
+    },
+    {
+      "module": "university_sis",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "university_sis.read",
+        "university_sis.write",
+        "university_sis.teacher",
+        "university_sis.registrar",
+        "university_sis.*"
+      ],
+      "writeGrants": [
+        "university_sis.write",
+        "university_sis.teacher",
+        "university_sis.registrar",
+        "university_sis.*"
+      ]
+    },
+    {
+      "module": "university_sis_student",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "member"
+      ],
+      "readGrants": [
+        "university_sis_student.read",
+        "university_sis_student.write",
+        "university_sis_student.*",
+        "university_sis.teacher",
+        "university_sis.*"
+      ],
+      "writeGrants": [
+        "university_sis_student.write",
+        "university_sis_student.*",
+        "university_sis.teacher",
+        "university_sis.*"
+      ]
+    },
+    {
+      "module": "consignment_stock",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "sales",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "sales"
+      ],
+      "readGrants": [
+        "consignment_stock.read",
+        "consignment_stock.write",
+        "consignment_stock.*"
+      ],
+      "writeGrants": [
+        "consignment_stock.write",
+        "consignment_stock.*"
+      ]
+    },
+    {
+      "module": "rti",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "warehouse_manager",
+        "sales",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "warehouse_manager",
+        "sales"
+      ],
+      "readGrants": [
+        "rti.read",
+        "rti.write",
+        "rti.*"
+      ],
+      "writeGrants": [
+        "rti.write",
+        "rti.*"
+      ]
+    },
+    {
+      "module": "workshop_tire_shop",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "service_manager",
+        "technician",
+        "warehouse",
+        "warehouse_manager",
+        "sales",
+        "sales_manager"
+      ],
+      "readGrants": [
+        "workshop_tire_shop.read",
+        "workshop_tire_shop.write",
+        "workshop_tire_shop.*"
+      ],
+      "writeGrants": [
+        "workshop_tire_shop.write",
+        "workshop_tire_shop.*"
+      ]
+    },
+    {
+      "module": "cmms",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "operations_manager",
+        "service_manager",
+        "technician"
+      ],
+      "readGrants": [
+        "cmms.read",
+        "cmms.write",
+        "cmms.*"
+      ],
+      "writeGrants": [
+        "cmms.write",
+        "cmms.*"
+      ]
+    },
+    {
+      "module": "industrial_eam",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "operations_manager",
+        "service_manager",
+        "technician",
+        "production"
+      ],
+      "readGrants": [
+        "industrial_eam.read",
+        "industrial_eam.write",
+        "industrial_eam.*"
+      ],
+      "writeGrants": [
+        "industrial_eam.write",
+        "industrial_eam.*"
+      ]
+    },
+    {
+      "module": "multi_branch",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "multi_branch.read",
+        "multi_branch.write",
+        "multi_branch.*"
+      ],
+      "writeGrants": [
+        "multi_branch.write",
+        "multi_branch.*"
+      ]
+    },
+    {
+      "module": "job_cost_allocation",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "project_manager",
+        "operations_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "job_cost_allocation.read",
+        "job_cost_allocation.write",
+        "job_cost_allocation.*"
+      ],
+      "writeGrants": [
+        "job_cost_allocation.write",
+        "job_cost_allocation.*"
+      ]
+    },
+    {
+      "module": "tax_payments",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "tax_payments.read",
+        "tax_payments.write",
+        "tax_payments.*"
+      ],
+      "writeGrants": [
+        "tax_payments.write",
+        "tax_payments.*"
+      ]
+    },
+    {
+      "module": "fiscal_engine",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "fiscal_engine.read",
+        "fiscal_engine.write",
+        "fiscal_engine.*"
+      ],
+      "writeGrants": [
+        "fiscal_engine.write",
+        "fiscal_engine.*"
+      ]
+    },
+    {
+      "module": "dangerous_goods",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "sales",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "dangerous_goods.read",
+        "dangerous_goods.write",
+        "dangerous_goods.*"
+      ],
+      "writeGrants": [
+        "dangerous_goods.write",
+        "dangerous_goods.*"
+      ]
+    },
+    {
+      "module": "packaging_compliance",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "sales",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "packaging_compliance.read",
+        "packaging_compliance.write",
+        "packaging_compliance.*"
+      ],
+      "writeGrants": [
+        "packaging_compliance.write",
+        "packaging_compliance.*"
+      ]
+    },
+    {
+      "module": "quality_maintenance",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "production",
+        "technician",
+        "service_manager",
+        "operations_manager",
+        "member"
+      ],
+      "readGrants": [
+        "quality_maintenance.read",
+        "quality_maintenance.write",
+        "quality_maintenance.*"
+      ],
+      "writeGrants": [
+        "quality_maintenance.write",
+        "quality_maintenance.*"
+      ]
+    },
+    {
+      "module": "intellectual_property",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "hr"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "intellectual_property.read",
+        "intellectual_property.write",
+        "intellectual_property.*"
+      ],
+      "writeGrants": [
+        "intellectual_property.write",
+        "intellectual_property.*"
+      ]
+    },
+    {
+      "module": "statistical_surveys",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "hr",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "statistical_surveys.read",
+        "statistical_surveys.write",
+        "statistical_surveys.*"
+      ],
+      "writeGrants": [
+        "statistical_surveys.write",
+        "statistical_surveys.*"
+      ]
+    },
+    {
+      "module": "solar_om",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "technician",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "technician",
+        "member"
+      ],
+      "readGrants": [
+        "solar_om.read",
+        "solar_om.write",
+        "solar_om.bill",
+        "solar_om.*"
+      ],
+      "writeGrants": [
+        "solar_om.write",
+        "solar_om.bill",
+        "solar_om.*"
+      ]
+    },
+    {
+      "module": "green_care",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "operations_manager",
+        "service_manager",
+        "technician",
+        "project_manager",
+        "member"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "operations_manager",
+        "service_manager",
+        "technician",
+        "member"
+      ],
+      "readGrants": [
+        "green_care.read",
+        "green_care.write",
+        "green_care.*"
+      ],
+      "writeGrants": [
+        "green_care.write",
+        "green_care.*"
+      ]
+    },
+    {
+      "module": "subcontracting",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "production",
+        "procurement_manager",
+        "operations_manager",
+        "sales_manager",
+        "technician"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "production",
+        "procurement_manager",
+        "operations_manager"
+      ],
+      "readGrants": [
+        "subcontracting.view",
+        "subcontracting.read",
+        "subcontracting.write",
+        "subcontracting.create",
+        "subcontracting.dispatch",
+        "subcontracting.receive",
+        "subcontracting.ledger.export",
+        "subcontracting.*"
+      ],
+      "writeGrants": [
+        "subcontracting.write",
+        "subcontracting.create",
+        "subcontracting.dispatch",
+        "subcontracting.receive",
+        "subcontracting.*"
+      ]
+    },
+    {
+      "module": "down_payments",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager"
+      ],
+      "readGrants": [
+        "down_payments.view",
+        "down_payments.read",
+        "down_payments.write",
+        "down_payments.create",
+        "down_payments.emit",
+        "down_payments.deposit.resolve",
+        "down_payments.settle",
+        "down_payments.credit_note",
+        "down_payments.*"
+      ],
+      "writeGrants": [
+        "down_payments.write",
+        "down_payments.create",
+        "down_payments.emit",
+        "down_payments.deposit.resolve",
+        "down_payments.settle",
+        "down_payments.credit_note",
+        "down_payments.*"
+      ]
+    },
+    {
+      "module": "franchise_network",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "franchise_director",
+        "area_manager",
+        "franchisee_owner",
+        "franchisee_manager"
+      ],
+      "readGrants": [
+        "franchise_network.read",
+        "franchise_network.write",
+        "franchise_network.manage",
+        "franchise_network.audit",
+        "franchise_network.portal",
+        "franchise_network.*"
+      ],
+      "writeGrants": [
+        "franchise_network.write",
+        "franchise_network.manage",
+        "franchise_network.audit",
+        "franchise_network.portal",
+        "franchise_network.*"
+      ]
+    },
+    {
+      "module": "product_catalog",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "warehouse",
+        "purchasing",
+        "sales",
+        "sales_manager",
+        "member"
+      ],
+      "readGrants": [
+        "product_catalog.read",
+        "product_catalog.write",
+        "product_catalog.*"
+      ],
+      "writeGrants": [
+        "product_catalog.write",
+        "product_catalog.*"
+      ]
+    },
+    {
+      "module": "corporate_conventions",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager"
+      ],
+      "readGrants": [
+        "corporate_conventions.read",
+        "corporate_conventions.write",
+        "corporate_conventions.bill",
+        "corporate_conventions.*"
+      ],
+      "writeGrants": [
+        "corporate_conventions.write",
+        "corporate_conventions.bill",
+        "corporate_conventions.*"
+      ]
+    },
+    {
+      "module": "pricing",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager",
+        "procurement_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "credit-management",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary",
+        "sales",
+        "sales_manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales_manager"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "dock_scheduling",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "manager",
+        "operator",
+        "production",
+        "warehouse",
+        "technician",
+        "procurement_manager",
+        "purchasing",
+        "member"
+      ],
+      "readGrants": [
+        "dock_scheduling.read",
+        "dock_scheduling.write",
+        "dock_scheduling.manage",
+        "dock_scheduling.*"
+      ],
+      "writeGrants": [
+        "dock_scheduling.write",
+        "dock_scheduling.manage",
+        "dock_scheduling.*"
+      ]
+    },
+    {
+      "module": "wms",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "production",
+        "warehouse",
+        "technician",
+        "procurement_manager",
+        "purchasing",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "transportation",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "warehouse",
+        "sales",
+        "sales_manager",
+        "purchasing",
+        "procurement_manager",
+        "production",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "talent_learning",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "hr"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "talent_planning",
+      "read": [
+        "owner",
+        "admin",
+        "hr",
+        "payroll"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "hr",
+        "payroll"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "returns",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager",
+        "warehouse",
+        "purchasing",
+        "service_manager",
+        "technician",
+        "member"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "collaboration",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "van_sales_and_field_force",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager",
+        "warehouse",
+        "dispatcher",
+        "operations_manager",
+        "member"
+      ],
+      "readGrants": [
+        "van_sales.view",
+        "van_sales.manage",
+        "van_sales.settle",
+        "van_sales.credit_override",
+        "van_sales.*"
+      ],
+      "writeGrants": [
+        "van_sales.manage",
+        "van_sales.settle",
+        "van_sales.credit_override",
+        "van_sales.*"
+      ]
+    },
+    {
+      "module": "sales_bounded_context",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "sales",
+        "sales_manager",
+        "member"
+      ],
+      "readGrants": [
+        "sales_bc.view",
+        "sales_bc.manage",
+        "sales_bc.approve_margin",
+        "sales_bc.*"
+      ],
+      "writeGrants": [
+        "sales_bc.manage",
+        "sales_bc.approve_margin",
+        "sales_bc.*"
+      ]
+    },
+    {
+      "module": "bulk_operations",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "bulk_operations.read",
+        "bulk_operations.view",
+        "bulk_operations.write",
+        "bulk_operations.manage",
+        "bulk_operations.rollback",
+        "bulk_operations.*"
+      ],
+      "writeGrants": [
+        "bulk_operations.write",
+        "bulk_operations.manage",
+        "bulk_operations.rollback",
+        "bulk_operations.*"
+      ]
+    },
+    {
+      "module": "data_migration",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "data_migration.read",
+        "data_migration.view",
+        "data_migration.write",
+        "data_migration.manage",
+        "data_migration.execute",
+        "data_migration.rollback",
+        "data_migration.*"
+      ],
+      "writeGrants": [
+        "data_migration.write",
+        "data_migration.manage",
+        "data_migration.execute",
+        "data_migration.rollback",
+        "data_migration.*"
+      ]
+    },
+    {
+      "module": "esterometro",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "accountant_readonly",
+        "external_fiduciary"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "esterometro.read",
+        "esterometro.view",
+        "esterometro.write",
+        "esterometro.manage",
+        "esterometro.send",
+        "esterometro.*"
+      ],
+      "writeGrants": [
+        "esterometro.write",
+        "esterometro.manage",
+        "esterometro.send",
+        "esterometro.*"
+      ]
+    }
+  ]
+}

@@ -7,40 +7,68 @@ using FatturaFacile.Domain.SwissVat;
 namespace FatturaFacile.Application.SwissVat.Returns;
 
 /// <summary>
-/// Works out the filing flow of a Swiss VAT return from its status: calculate, review the reverse-charge entries, pass the
-/// quadratura checks, export the XML, validate it, finalize and submit.
+/// Derives the declaration flow of a return (prepare, validate, finalize, export) from the return and its export history.
 /// </summary>
 public static class SwissVatFlowBuilder
 {
-    private const string Done = "done";
-    private const string Pending = "pending";
+    /// <summary>
+    /// The status of a step that is done.
+    /// </summary>
+    public const string Completed = "completed";
 
     /// <summary>
-    /// Builds the flow of a return.
+    /// The status of the first step that is not done.
+    /// </summary>
+    public const string Current = "current";
+
+    /// <summary>
+    /// The status of a later step that is not done.
+    /// </summary>
+    public const string Pending = "pending";
+
+    /// <summary>
+    /// Builds the flow.
     /// </summary>
     /// <param name="swissReturn">The return.</param>
-    /// <param name="pendingEntries">The number of reverse-charge entries of the period that await a decision.</param>
-    /// <param name="exportCount">The number of XML exports of the return.</param>
+    /// <param name="exports">The export history of the return.</param>
     /// <returns>The flow.</returns>
-    public static SwissVatFlowDto Build(SwissVatReturn swissReturn, int pendingEntries, int exportCount)
+    public static SwissVatFlowDto Build(SwissVatReturn swissReturn, IEnumerable<SwissVatXmlExport> exports)
     {
         ArgumentNullException.ThrowIfNull(swissReturn);
-        var calculated = !string.Equals(swissReturn.Status, SwissVatVocabulary.ReturnDraft, StringComparison.Ordinal);
-        var validated = swissReturn.IsLocked || string.Equals(swissReturn.Status, SwissVatVocabulary.ReturnValidated, StringComparison.Ordinal);
-        IReadOnlyList<SwissVatFlowStepDto> steps =
+        ArgumentNullException.ThrowIfNull(exports);
+        (string Step, bool Done)[] states =
         [
-            Step("calculate", calculated),
-            Step("bezugsteuer_review", pendingEntries == 0),
-            Step("quadratura", swissReturn.QuadraturaPassed),
-            Step("export_xml", exportCount > 0),
-            Step("validate", validated),
-            Step("finalize", swissReturn.IsLocked),
-            Step("submit", string.Equals(swissReturn.Status, SwissVatVocabulary.ReturnSubmitted, StringComparison.Ordinal)),
+            ("prepare", !string.Equals(swissReturn.Status, SwissVatVocabulary.ReturnDraft, StringComparison.Ordinal)),
+            ("validate", swissReturn.QuadraturaPassed),
+            ("finalize", swissReturn.IsLocked),
+            ("export", exports.Any(static e => e.XsdValid && e.QuadraturaPassed)),
         ];
-        var current = steps.FirstOrDefault(static s => string.Equals(s.Status, Pending, StringComparison.Ordinal))?.Key;
-        var canFinalize = calculated && !swissReturn.IsLocked && swissReturn.QuadraturaPassed && pendingEntries == 0;
-        return new SwissVatFlowDto(swissReturn.Id, swissReturn.Status, steps, current, canFinalize, pendingEntries);
+
+        string? current = null;
+        List<SwissVatFlowStepDto> steps = [];
+        foreach (var (step, done) in states)
+        {
+            var open = current is null ? Current : Pending;
+            steps.Add(new SwissVatFlowStepDto(step, done ? Completed : open, done));
+            current ??= done ? null : step;
+        }
+
+        var boxes = SwissVatReturnJson.Document(swissReturn.AfcBoxesJson, "{}");
+        var form = boxes.TryGetProperty("form", out var value) ? value.GetString() : null;
+        return new SwissVatFlowDto(swissReturn.Id, swissReturn.PeriodLabel, form, swissReturn.Status, current, NextAction(current), steps);
     }
 
-    private static SwissVatFlowStepDto Step(string key, bool done) => new(key, done ? Done : Pending);
+    /// <summary>
+    /// The action of a step; the validate step is only open while the quadratura fails, so its action is a new calculation.
+    /// </summary>
+    /// <param name="step">The open step, if any.</param>
+    /// <returns>The action, if any.</returns>
+    private static string? NextAction(string? step) => step switch
+    {
+        "prepare" => "calculate",
+        "validate" => "recalculate",
+        "finalize" => "finalize",
+        "export" => "export-xml",
+        _ => null,
+    };
 }

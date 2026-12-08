@@ -63,6 +63,7 @@ public sealed class SwissVatReturnsController(ISender mediator, ResourceMessages
     [ModuleAccess(SwissVatModule.Code, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<SwissVatDeclarationDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Calculate([FromBody] JsonElement body, [FromServices] IValidator<CalculateSwissVatPeriodCommand> validator, CancellationToken cancellationToken)
     {
@@ -130,6 +131,7 @@ public sealed class SwissVatReturnsController(ISender mediator, ResourceMessages
     [ProducesResponseType<ApiResponse<SwissVatDeclarationDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Finalize(Guid id, CancellationToken cancellationToken)
     {

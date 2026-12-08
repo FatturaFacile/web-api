@@ -1,0 +1,47 @@
+{
+  "en": {
+    "problems.grir_closing_not_found": "The GR/IR closing does not exist.",
+    "procurement.messages.grir_closings_retrieved": "GR/IR closings retrieved successfully",
+    "procurement.messages.grir_preview_retrieved": "GR/IR closing preview retrieved successfully",
+    "procurement.messages.grir_closed": "GR/IR period closed successfully",
+    "procurement.messages.grir_already_closed": "The period was already closed",
+    "procurement.messages.grir_closing_retrieved": "GR/IR closing retrieved successfully",
+    "procurement.messages.grir_reversed": "GR/IR accrual reversed successfully"
+  },
+  "it-IT": {
+    "problems.grir_closing_not_found": "La chiusura GR/IR non esiste.",
+    "procurement.messages.grir_closings_retrieved": "Chiusure GR/IR recuperate con successo",
+    "procurement.messages.grir_preview_retrieved": "Anteprima della chiusura GR/IR recuperata con successo",
+    "procurement.messages.grir_closed": "Periodo GR/IR chiuso con successo",
+    "procurement.messages.grir_already_closed": "Il periodo era già chiuso",
+    "procurement.messages.grir_closing_retrieved": "Chiusura GR/IR recuperata con successo",
+    "procurement.messages.grir_reversed": "Ratei GR/IR stornati con successo"
+  },
+  "it-CH": {
+    "problems.grir_closing_not_found": "La chiusura GR/IR non esiste.",
+    "procurement.messages.grir_closings_retrieved": "Chiusure GR/IR recuperate con successo",
+    "procurement.messages.grir_preview_retrieved": "Anteprima della chiusura GR/IR recuperata con successo",
+    "procurement.messages.grir_closed": "Periodo GR/IR chiuso con successo",
+    "procurement.messages.grir_already_closed": "Il periodo era già chiuso",
+    "procurement.messages.grir_closing_retrieved": "Chiusura GR/IR recuperata con successo",
+    "procurement.messages.grir_reversed": "Ratei GR/IR stornati con successo"
+  },
+  "de-CH": {
+    "problems.grir_closing_not_found": "Der WE/RE-Abschluss existiert nicht.",
+    "procurement.messages.grir_closings_retrieved": "WE/RE-Abschlüsse erfolgreich abgerufen",
+    "procurement.messages.grir_preview_retrieved": "Vorschau des WE/RE-Abschlusses erfolgreich abgerufen",
+    "procurement.messages.grir_closed": "WE/RE-Periode erfolgreich abgeschlossen",
+    "procurement.messages.grir_already_closed": "Die Periode war bereits abgeschlossen",
+    "procurement.messages.grir_closing_retrieved": "WE/RE-Abschluss erfolgreich abgerufen",
+    "procurement.messages.grir_reversed": "WE/RE-Abgrenzung erfolgreich storniert"
+  },
+  "fr-CH": {
+    "problems.grir_closing_not_found": "La clôture GR/IR n'existe pas.",
+    "procurement.messages.grir_closings_retrieved": "Clôtures GR/IR récupérées avec succès",
+    "procurement.messages.grir_preview_retrieved": "Aperçu de la clôture GR/IR récupéré avec succès",
+    "procurement.messages.grir_closed": "Période GR/IR clôturée avec succès",
+    "procurement.messages.grir_already_closed": "La période était déjà clôturée",
+    "procurement.messages.grir_closing_retrieved": "Clôture GR/IR récupérée avec succès",
+    "procurement.messages.grir_reversed": "Régularisation GR/IR extournée avec succès"
+  }
+}

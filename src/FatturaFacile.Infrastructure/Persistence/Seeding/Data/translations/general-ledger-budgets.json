@@ -1,0 +1,37 @@
+{
+  "en": {
+    "general_ledger.messages.budget_created": "Budget created",
+    "general_ledger.messages.budget_approved": "Budget approved",
+    "general_ledger.messages.budget_lines_saved": "Budget lines saved",
+    "general_ledger.messages.budget_version_created": "Budget version created",
+    "problems.ledger_budget_not_found": "The budget does not exist."
+  },
+  "it-IT": {
+    "general_ledger.messages.budget_created": "Budget creato",
+    "general_ledger.messages.budget_approved": "Budget approvato",
+    "general_ledger.messages.budget_lines_saved": "Righe del budget salvate",
+    "general_ledger.messages.budget_version_created": "Versione del budget creata",
+    "problems.ledger_budget_not_found": "Il budget non esiste."
+  },
+  "it-CH": {
+    "general_ledger.messages.budget_created": "Preventivo creato",
+    "general_ledger.messages.budget_approved": "Preventivo approvato",
+    "general_ledger.messages.budget_lines_saved": "Righe del preventivo salvate",
+    "general_ledger.messages.budget_version_created": "Versione del preventivo creata",
+    "problems.ledger_budget_not_found": "Il preventivo non esiste."
+  },
+  "de-CH": {
+    "general_ledger.messages.budget_created": "Budget erstellt",
+    "general_ledger.messages.budget_approved": "Budget genehmigt",
+    "general_ledger.messages.budget_lines_saved": "Budgetzeilen gespeichert",
+    "general_ledger.messages.budget_version_created": "Budgetversion erstellt",
+    "problems.ledger_budget_not_found": "Das Budget existiert nicht."
+  },
+  "fr-CH": {
+    "general_ledger.messages.budget_created": "Budget créé",
+    "general_ledger.messages.budget_approved": "Budget approuvé",
+    "general_ledger.messages.budget_lines_saved": "Lignes du budget enregistrées",
+    "general_ledger.messages.budget_version_created": "Version du budget créée",
+    "problems.ledger_budget_not_found": "Le budget n'existe pas."
+  }
+}

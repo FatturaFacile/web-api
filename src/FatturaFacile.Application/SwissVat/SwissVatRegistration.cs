@@ -25,6 +25,8 @@ public static class SwissVatRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<SwissVatConfigProvider>();
         _ = services.AddScoped<SwissVatLedgerReader>();
+        _ = services.AddScoped<SwissVatTaxpayer>();
+        _ = services.AddScoped<SwissVatQuadraturaTranslator>();
         _ = services.AddScoped<SwissVatReturnCalculationService>();
         _ = services.AddScoped<SwissVatXmlPreparer>();
         return services;

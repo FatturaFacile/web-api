@@ -31,6 +31,7 @@ namespace FatturaFacile.Domain.SwissVat;
 /// <param name="QuadraturaPassed">Whether every blocking quadratura check passed.</param>
 /// <param name="QuadraturaReportJson">The JSON document of the quadratura report.</param>
 /// <param name="ReconciliationLinesJson">The JSON array of the reconciliation lines.</param>
+/// <param name="Currency">The currency of the return.</param>
 public sealed record SwissVatReturnFigures(
     string AccountingMethod,
     string ConsiderationBasis,
@@ -53,4 +54,5 @@ public sealed record SwissVatReturnFigures(
     string AfcBoxesJson,
     bool QuadraturaPassed,
     string QuadraturaReportJson,
-    string ReconciliationLinesJson);
+    string ReconciliationLinesJson,
+    string Currency = SwissVatReturn.ReturnCurrency);

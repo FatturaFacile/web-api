@@ -1,0 +1,57 @@
+{
+  "en": {
+    "general_ledger.messages.withholding_settlements_retrieved": "Withholding settlements retrieved successfully",
+    "general_ledger.messages.withholding_settlement_calculated": "Withholding settlement calculated successfully",
+    "general_ledger.messages.withholding_settlement_paid": "Withholding settlement marked as paid",
+    "general_ledger.messages.vat_period_settlement_locked": "VAT period locked successfully",
+    "general_ledger.messages.enasarco_parameter_saved": "ENASARCO parameters saved successfully",
+    "general_ledger.messages.enasarco_statements_generated": "ENASARCO statements generated successfully",
+    "problems.ledger_withholding_settlement_not_found": "The withholding settlement does not exist.",
+    "problems.ledger_withholding_settlement_not_calculated": "Only a calculated withholding settlement can be paid; this one is [:status].",
+    "problems.ledger_vat_period_settlement_not_found": "The VAT period settlement does not exist."
+  },
+  "it-IT": {
+    "general_ledger.messages.withholding_settlements_retrieved": "Liquidazioni delle ritenute recuperate con successo",
+    "general_ledger.messages.withholding_settlement_calculated": "Liquidazione delle ritenute calcolata con successo",
+    "general_ledger.messages.withholding_settlement_paid": "Liquidazione delle ritenute segnata come pagata",
+    "general_ledger.messages.vat_period_settlement_locked": "Periodo IVA bloccato con successo",
+    "general_ledger.messages.enasarco_parameter_saved": "Parametri ENASARCO salvati con successo",
+    "general_ledger.messages.enasarco_statements_generated": "Prospetti ENASARCO generati con successo",
+    "problems.ledger_withholding_settlement_not_found": "La liquidazione delle ritenute non esiste.",
+    "problems.ledger_withholding_settlement_not_calculated": "Solo una liquidazione delle ritenute calcolata può essere pagata; questa è [:status].",
+    "problems.ledger_vat_period_settlement_not_found": "La liquidazione del periodo IVA non esiste."
+  },
+  "it-CH": {
+    "general_ledger.messages.withholding_settlements_retrieved": "Liquidazioni delle ritenute recuperate con successo",
+    "general_ledger.messages.withholding_settlement_calculated": "Liquidazione delle ritenute calcolata con successo",
+    "general_ledger.messages.withholding_settlement_paid": "Liquidazione delle ritenute segnata come pagata",
+    "general_ledger.messages.vat_period_settlement_locked": "Periodo IVA bloccato con successo",
+    "general_ledger.messages.enasarco_parameter_saved": "Parametri ENASARCO salvati con successo",
+    "general_ledger.messages.enasarco_statements_generated": "Prospetti ENASARCO generati con successo",
+    "problems.ledger_withholding_settlement_not_found": "La liquidazione delle ritenute non esiste.",
+    "problems.ledger_withholding_settlement_not_calculated": "Solo una liquidazione delle ritenute calcolata può essere pagata; questa è [:status].",
+    "problems.ledger_vat_period_settlement_not_found": "La liquidazione del periodo IVA non esiste."
+  },
+  "de-CH": {
+    "general_ledger.messages.withholding_settlements_retrieved": "Quellensteuer-Abrechnungen erfolgreich abgerufen",
+    "general_ledger.messages.withholding_settlement_calculated": "Quellensteuer-Abrechnung erfolgreich berechnet",
+    "general_ledger.messages.withholding_settlement_paid": "Quellensteuer-Abrechnung als bezahlt markiert",
+    "general_ledger.messages.vat_period_settlement_locked": "MWST-Periode erfolgreich gesperrt",
+    "general_ledger.messages.enasarco_parameter_saved": "ENASARCO-Parameter erfolgreich gespeichert",
+    "general_ledger.messages.enasarco_statements_generated": "ENASARCO-Abrechnungen erfolgreich erstellt",
+    "problems.ledger_withholding_settlement_not_found": "Die Quellensteuer-Abrechnung existiert nicht.",
+    "problems.ledger_withholding_settlement_not_calculated": "Nur eine berechnete Quellensteuer-Abrechnung kann bezahlt werden; diese ist [:status].",
+    "problems.ledger_vat_period_settlement_not_found": "Die MWST-Periodenabrechnung existiert nicht."
+  },
+  "fr-CH": {
+    "general_ledger.messages.withholding_settlements_retrieved": "Décomptes des retenues récupérés avec succès",
+    "general_ledger.messages.withholding_settlement_calculated": "Décompte des retenues calculé avec succès",
+    "general_ledger.messages.withholding_settlement_paid": "Décompte des retenues marqué comme payé",
+    "general_ledger.messages.vat_period_settlement_locked": "Période de TVA verrouillée avec succès",
+    "general_ledger.messages.enasarco_parameter_saved": "Paramètres ENASARCO enregistrés avec succès",
+    "general_ledger.messages.enasarco_statements_generated": "Relevés ENASARCO générés avec succès",
+    "problems.ledger_withholding_settlement_not_found": "Le décompte des retenues n'existe pas.",
+    "problems.ledger_withholding_settlement_not_calculated": "Seul un décompte des retenues calculé peut être payé ; celui-ci est [:status].",
+    "problems.ledger_vat_period_settlement_not_found": "Le décompte de la période de TVA n'existe pas."
+  }
+}

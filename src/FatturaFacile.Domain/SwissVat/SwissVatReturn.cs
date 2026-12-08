@@ -102,7 +102,7 @@ public sealed class SwissVatReturn : BaseEnterpriseEntity, ITenantEntity
     /// <summary>
     /// Gets the currency.
     /// </summary>
-    public string Currency { get; } = ReturnCurrency;
+    public string Currency { get; private set; } = ReturnCurrency;
 
     /// <summary>
     /// Gets the status ("draft", "calculated", "validated", "finalized" or "submitted").
@@ -273,7 +273,8 @@ public sealed class SwissVatReturn : BaseEnterpriseEntity, ITenantEntity
         QuadraturaPassed = figures.QuadraturaPassed;
         QuadraturaReportJson = figures.QuadraturaReportJson;
         ReconciliationLinesJson = figures.ReconciliationLinesJson;
-        Status = SwissVatVocabulary.ReturnCalculated;
+        Currency = figures.Currency;
+        Status = figures.QuadraturaPassed ? SwissVatVocabulary.ReturnValidated : SwissVatVocabulary.ReturnCalculated;
     }
 
     /// <summary>

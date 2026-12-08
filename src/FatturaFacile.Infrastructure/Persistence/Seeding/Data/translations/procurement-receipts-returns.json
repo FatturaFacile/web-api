@@ -1,0 +1,57 @@
+{
+  "en": {
+    "problems.purchase_receipt_not_found": "The goods receipt does not exist.",
+    "problems.purchase_return_not_found": "The purchase return does not exist.",
+    "problems.unique_constraint_violation": "The record already exists.",
+    "procurement.messages.goods_receipts_retrieved": "Goods receipts retrieved successfully",
+    "procurement.messages.goods_receipt_retrieved": "Goods receipt retrieved successfully",
+    "procurement.messages.goods_receipt_inspected": "Goods receipt inspected successfully",
+    "procurement.messages.purchase_returns_retrieved": "Purchase returns retrieved successfully",
+    "procurement.messages.purchase_return_retrieved": "Purchase return retrieved successfully",
+    "procurement.messages.purchase_return_credit_note_recorded": "Credit note recorded successfully"
+  },
+  "it-IT": {
+    "problems.purchase_receipt_not_found": "La ricezione merce non esiste.",
+    "problems.purchase_return_not_found": "Il reso a fornitore non esiste.",
+    "problems.unique_constraint_violation": "Il record esiste già.",
+    "procurement.messages.goods_receipts_retrieved": "Ricezioni merce recuperate con successo",
+    "procurement.messages.goods_receipt_retrieved": "Ricezione merce recuperata con successo",
+    "procurement.messages.goods_receipt_inspected": "Ricezione merce ispezionata con successo",
+    "procurement.messages.purchase_returns_retrieved": "Resi a fornitore recuperati con successo",
+    "procurement.messages.purchase_return_retrieved": "Reso a fornitore recuperato con successo",
+    "procurement.messages.purchase_return_credit_note_recorded": "Nota di credito registrata con successo"
+  },
+  "it-CH": {
+    "problems.purchase_receipt_not_found": "La ricezione merce non esiste.",
+    "problems.purchase_return_not_found": "Il reso a fornitore non esiste.",
+    "problems.unique_constraint_violation": "Il record esiste già.",
+    "procurement.messages.goods_receipts_retrieved": "Ricezioni merce recuperate con successo",
+    "procurement.messages.goods_receipt_retrieved": "Ricezione merce recuperata con successo",
+    "procurement.messages.goods_receipt_inspected": "Ricezione merce ispezionata con successo",
+    "procurement.messages.purchase_returns_retrieved": "Resi a fornitore recuperati con successo",
+    "procurement.messages.purchase_return_retrieved": "Reso a fornitore recuperato con successo",
+    "procurement.messages.purchase_return_credit_note_recorded": "Nota di credito registrata con successo"
+  },
+  "de-CH": {
+    "problems.purchase_receipt_not_found": "Der Wareneingang existiert nicht.",
+    "problems.purchase_return_not_found": "Die Lieferantenretoure existiert nicht.",
+    "problems.unique_constraint_violation": "Der Datensatz existiert bereits.",
+    "procurement.messages.goods_receipts_retrieved": "Wareneingänge erfolgreich abgerufen",
+    "procurement.messages.goods_receipt_retrieved": "Wareneingang erfolgreich abgerufen",
+    "procurement.messages.goods_receipt_inspected": "Wareneingang erfolgreich geprüft",
+    "procurement.messages.purchase_returns_retrieved": "Lieferantenretouren erfolgreich abgerufen",
+    "procurement.messages.purchase_return_retrieved": "Lieferantenretoure erfolgreich abgerufen",
+    "procurement.messages.purchase_return_credit_note_recorded": "Gutschrift erfolgreich erfasst"
+  },
+  "fr-CH": {
+    "problems.purchase_receipt_not_found": "La réception de marchandises n'existe pas.",
+    "problems.purchase_return_not_found": "Le retour fournisseur n'existe pas.",
+    "problems.unique_constraint_violation": "L'enregistrement existe déjà.",
+    "procurement.messages.goods_receipts_retrieved": "Réceptions de marchandises récupérées avec succès",
+    "procurement.messages.goods_receipt_retrieved": "Réception de marchandises récupérée avec succès",
+    "procurement.messages.goods_receipt_inspected": "Réception de marchandises contrôlée avec succès",
+    "procurement.messages.purchase_returns_retrieved": "Retours fournisseur récupérés avec succès",
+    "procurement.messages.purchase_return_retrieved": "Retour fournisseur récupéré avec succès",
+    "procurement.messages.purchase_return_credit_note_recorded": "Note de crédit enregistrée avec succès"
+  }
+}

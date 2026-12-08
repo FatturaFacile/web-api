@@ -1,0 +1,47 @@
+{
+  "en": {
+    "problems.landed_cost_not_found": "The landed cost does not exist.",
+    "problems.landed_cost_receipt_not_found": "A goods receipt of the landed cost does not exist.",
+    "procurement.messages.landed_costs_retrieved": "Landed costs retrieved successfully",
+    "procurement.messages.landed_cost_created": "Landed cost created successfully",
+    "procurement.messages.landed_cost_retrieved": "Landed cost retrieved successfully",
+    "procurement.messages.landed_cost_posted": "Landed cost posted successfully",
+    "procurement.messages.landed_cost_cancelled": "Landed cost cancelled successfully"
+  },
+  "it-IT": {
+    "problems.landed_cost_not_found": "Il costo accessorio non esiste.",
+    "problems.landed_cost_receipt_not_found": "Una ricezione merce del costo accessorio non esiste.",
+    "procurement.messages.landed_costs_retrieved": "Costi accessori recuperati con successo",
+    "procurement.messages.landed_cost_created": "Costo accessorio creato con successo",
+    "procurement.messages.landed_cost_retrieved": "Costo accessorio recuperato con successo",
+    "procurement.messages.landed_cost_posted": "Costo accessorio registrato con successo",
+    "procurement.messages.landed_cost_cancelled": "Costo accessorio annullato con successo"
+  },
+  "it-CH": {
+    "problems.landed_cost_not_found": "Il costo accessorio non esiste.",
+    "problems.landed_cost_receipt_not_found": "Una ricezione merce del costo accessorio non esiste.",
+    "procurement.messages.landed_costs_retrieved": "Costi accessori recuperati con successo",
+    "procurement.messages.landed_cost_created": "Costo accessorio creato con successo",
+    "procurement.messages.landed_cost_retrieved": "Costo accessorio recuperato con successo",
+    "procurement.messages.landed_cost_posted": "Costo accessorio registrato con successo",
+    "procurement.messages.landed_cost_cancelled": "Costo accessorio annullato con successo"
+  },
+  "de-CH": {
+    "problems.landed_cost_not_found": "Die Bezugskosten existieren nicht.",
+    "problems.landed_cost_receipt_not_found": "Ein Wareneingang der Bezugskosten existiert nicht.",
+    "procurement.messages.landed_costs_retrieved": "Bezugskosten erfolgreich abgerufen",
+    "procurement.messages.landed_cost_created": "Bezugskosten erfolgreich erstellt",
+    "procurement.messages.landed_cost_retrieved": "Bezugskosten erfolgreich abgerufen",
+    "procurement.messages.landed_cost_posted": "Bezugskosten erfolgreich gebucht",
+    "procurement.messages.landed_cost_cancelled": "Bezugskosten erfolgreich storniert"
+  },
+  "fr-CH": {
+    "problems.landed_cost_not_found": "Les frais d'approche n'existent pas.",
+    "problems.landed_cost_receipt_not_found": "Une réception de marchandises des frais d'approche n'existe pas.",
+    "procurement.messages.landed_costs_retrieved": "Frais d'approche récupérés avec succès",
+    "procurement.messages.landed_cost_created": "Frais d'approche créés avec succès",
+    "procurement.messages.landed_cost_retrieved": "Frais d'approche récupérés avec succès",
+    "procurement.messages.landed_cost_posted": "Frais d'approche comptabilisés avec succès",
+    "procurement.messages.landed_cost_cancelled": "Frais d'approche annulés avec succès"
+  }
+}

@@ -87,6 +87,11 @@ public static class SwissVatVocabulary
     public const string StatusApproved = "approved";
 
     /// <summary>
+    /// The status of an adjustment that a finalized return applied.
+    /// </summary>
+    public const string StatusApplied = "applied";
+
+    /// <summary>
     /// The asset category of real estate.
     /// </summary>
     public const string AssetRealEstate = "real_estate";
@@ -144,7 +149,7 @@ public static class SwissVatVocabulary
     /// <summary>
     /// The detection source of an entry found by the detection of the supplier invoices.
     /// </summary>
-    public const string SourceAuto = "auto";
+    public const string SourceAuto = "auto_detected";
 
     /// <summary>
     /// The service category an entry gets when none was given.

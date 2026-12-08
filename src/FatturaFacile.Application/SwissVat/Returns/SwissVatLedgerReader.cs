@@ -2,65 +2,74 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Ledger.TaxSettlements;
-using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sales;
 
 namespace FatturaFacile.Application.SwissVat.Returns;
 
 /// <summary>
-/// Reads the VAT flows of a period from the general ledger with the <see cref="VatLedgerReader"/> of the VAT settlements: the
-/// postings of the output and input VAT accounts of the tax settings become sales and purchase lines (a debit on an output account is
-/// a credit note), and their totals feed the reconciliation. Without configured accounts the flows are empty.
+/// Reads the source movements of a period like the Laravel reconciliation: the lines of the invoices (proformas and self-invoices
+/// are not supplies) and the VAT of the supplier invoices, both converted to CHF with the exchange rate of the document. A credit
+/// note counts negative.
 /// </summary>
-/// <param name="settings">The tax setting repository.</param>
-/// <param name="reader">The VAT ledger reader.</param>
-public sealed class SwissVatLedgerReader(IRepository<VatTaxSetting> settings, VatLedgerReader reader)
+/// <param name="invoices">The invoice repository.</param>
+/// <param name="items">The invoice line repository.</param>
+/// <param name="supplierInvoices">The supplier invoice repository.</param>
+public sealed class SwissVatLedgerReader(
+    IRepository<Invoice> invoices,
+    IRepository<InvoiceItem> items,
+    IRepository<PassiveInvoice> supplierInvoices)
 {
     /// <summary>
-    /// The input VAT box a ledger purchase line is reported in.
-    /// </summary>
-    public const string InputTaxBox = "400";
-
-    /// <summary>
-    /// Reads the flows of a period.
+    /// Reads the movements of a period.
     /// </summary>
     /// <param name="from">The first day of the period.</param>
     /// <param name="to">The last day of the period.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The lines and the totals.</returns>
-    public Task<SwissVatLedgerFlow> ReadAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken) =>
-        ReadCoreAsync(from, to, cancellationToken);
-
-    private static SwissVatSaleLineInput Sale(VatLedgerRow row)
+    /// <returns>The sales and purchase lines.</returns>
+    public async Task<SwissVatLedgerFlow> ReadAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)
     {
-        var tax = row.OutputAmount;
-        var rate = row.VatRate ?? 0m;
-        var net = row.VatBase != 0m ? Math.Abs(row.VatBase) : 0m;
-        if (row.VatBase == 0m && rate > 0m)
+        var sales = await SalesAsync(from, to, cancellationToken).ConfigureAwait(false);
+        var purchases = await PurchasesAsync(from, to, cancellationToken).ConfigureAwait(false);
+        return new SwissVatLedgerFlow(sales, purchases);
+    }
+
+    private static decimal ToChf(decimal amount, decimal? exchangeRate) =>
+        Math.Round(amount * (exchangeRate is > 0m ? exchangeRate.Value : 1m), 2, MidpointRounding.AwayFromZero);
+
+    private static SwissVatPurchaseLineInput Purchase(PassiveInvoice invoice)
+    {
+        var sign = invoice.IsCreditNote ? -1m : 1m;
+        return new SwissVatPurchaseLineInput(
+            sign * ToChf(invoice.TotalNet, invoice.ExchangeRate),
+            sign * ToChf(invoice.TotalTax, invoice.ExchangeRate));
+    }
+
+    private async Task<IReadOnlyList<SwissVatSaleLineInput>> SalesAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)
+    {
+        var documents = (await invoices.ListAsync(i => i.Date >= from && i.Date <= to, cancellationToken).ConfigureAwait(false))
+            .Where(static i => !i.IsProforma && !i.IsSelfInvoice)
+            .ToDictionary(static i => i.Id);
+        if (documents.Count == 0)
         {
-            net = Math.Round(Math.Abs(tax) * 100m / rate, 2, MidpointRounding.AwayFromZero);
+            return [];
         }
 
-        return new SwissVatSaleLineInput(net, rate, Math.Abs(tax), IsCreditNote: tax < 0m);
+        var ids = documents.Keys.ToList();
+        var lines = await items.ListAsync(l => ids.Contains(l.InvoiceId), cancellationToken).ConfigureAwait(false);
+        return
+        [
+            .. lines.Select(l => new SwissVatSaleLineInput(
+                ToChf(l.LineTotal, documents[l.InvoiceId].ExchangeRate),
+                l.TaxRate,
+                IsCreditNote: documents[l.InvoiceId].IsCreditNote)),
+        ];
     }
 
-    private static SwissVatPurchaseLineInput Purchase(VatLedgerRow row)
+    private async Task<IReadOnlyList<SwissVatPurchaseLineInput>> PurchasesAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)
     {
-        var tax = row.InputAmount;
-        return new SwissVatPurchaseLineInput(tax < 0m ? -Math.Abs(row.VatBase) : Math.Abs(row.VatBase), tax);
-    }
-
-    private async Task<SwissVatLedgerFlow> ReadCoreAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)
-    {
-        var setting = (await settings.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).FirstOrDefault();
-        var values = (setting ?? new VatTaxSetting()).ToValues();
-        var output = await reader.RowsAsync(VatSettlementCalculationService.AccountIds(values.OutputVatAccountIds), from, to, cancellationToken).ConfigureAwait(false);
-        var input = await reader.RowsAsync(VatSettlementCalculationService.AccountIds(values.InputVatAccountIds), from, to, cancellationToken).ConfigureAwait(false);
-        return new SwissVatLedgerFlow(
-            [.. output.Where(static r => r.OutputAmount != 0m).Select(Sale)],
-            [.. input.Where(static r => r.InputAmount != 0m).Select(Purchase)],
-            output.Sum(static r => r.OutputAmount),
-            input.Sum(static r => r.InputAmount));
+        var documents = await supplierInvoices.ListAsync(i => i.Date >= from && i.Date <= to && i.TotalTax > 0m, cancellationToken).ConfigureAwait(false);
+        return [.. documents.Select(Purchase)];
     }
 }

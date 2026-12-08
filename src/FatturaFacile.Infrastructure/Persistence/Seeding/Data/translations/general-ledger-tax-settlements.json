@@ -1,0 +1,57 @@
+{
+  "en": {
+    "general_ledger.messages.tax_settlements_retrieved": "VAT settlements retrieved successfully",
+    "general_ledger.messages.tax_settlement_calculated": "VAT settlement calculated successfully",
+    "general_ledger.messages.tax_settlement_posted": "VAT settlement posted successfully",
+    "general_ledger.messages.tax_settlement_paid": "VAT settlement marked as paid",
+    "problems.ledger_tax_settlement_not_found": "The VAT settlement does not exist.",
+    "problems.ledger_tax_settlement_not_calculated": "Only a calculated VAT settlement can be posted; this one is [:status].",
+    "problems.ledger_tax_settlement_not_posted": "Only a posted VAT settlement can be paid; this one is [:status].",
+    "problems.ledger_vat_register_type_not_found": "The VAT register [:type] does not exist.",
+    "problems.ledger_vat_code_pack_not_found": "There is no VAT code pack for [:country]."
+  },
+  "it-IT": {
+    "general_ledger.messages.tax_settlements_retrieved": "Liquidazioni IVA recuperate con successo",
+    "general_ledger.messages.tax_settlement_calculated": "Liquidazione IVA calcolata con successo",
+    "general_ledger.messages.tax_settlement_posted": "Liquidazione IVA contabilizzata con successo",
+    "general_ledger.messages.tax_settlement_paid": "Liquidazione IVA segnata come pagata",
+    "problems.ledger_tax_settlement_not_found": "La liquidazione IVA non esiste.",
+    "problems.ledger_tax_settlement_not_calculated": "Solo una liquidazione IVA calcolata può essere contabilizzata; questa è [:status].",
+    "problems.ledger_tax_settlement_not_posted": "Solo una liquidazione IVA contabilizzata può essere pagata; questa è [:status].",
+    "problems.ledger_vat_register_type_not_found": "Il registro IVA [:type] non esiste.",
+    "problems.ledger_vat_code_pack_not_found": "Non esiste un pacchetto di codici IVA per [:country]."
+  },
+  "it-CH": {
+    "general_ledger.messages.tax_settlements_retrieved": "Liquidazioni IVA recuperate con successo",
+    "general_ledger.messages.tax_settlement_calculated": "Liquidazione IVA calcolata con successo",
+    "general_ledger.messages.tax_settlement_posted": "Liquidazione IVA contabilizzata con successo",
+    "general_ledger.messages.tax_settlement_paid": "Liquidazione IVA segnata come pagata",
+    "problems.ledger_tax_settlement_not_found": "La liquidazione IVA non esiste.",
+    "problems.ledger_tax_settlement_not_calculated": "Solo una liquidazione IVA calcolata può essere contabilizzata; questa è [:status].",
+    "problems.ledger_tax_settlement_not_posted": "Solo una liquidazione IVA contabilizzata può essere pagata; questa è [:status].",
+    "problems.ledger_vat_register_type_not_found": "Il registro IVA [:type] non esiste.",
+    "problems.ledger_vat_code_pack_not_found": "Non esiste un pacchetto di codici IVA per [:country]."
+  },
+  "de-CH": {
+    "general_ledger.messages.tax_settlements_retrieved": "MWST-Abrechnungen erfolgreich abgerufen",
+    "general_ledger.messages.tax_settlement_calculated": "MWST-Abrechnung erfolgreich berechnet",
+    "general_ledger.messages.tax_settlement_posted": "MWST-Abrechnung erfolgreich verbucht",
+    "general_ledger.messages.tax_settlement_paid": "MWST-Abrechnung als bezahlt markiert",
+    "problems.ledger_tax_settlement_not_found": "Die MWST-Abrechnung existiert nicht.",
+    "problems.ledger_tax_settlement_not_calculated": "Nur eine berechnete MWST-Abrechnung kann verbucht werden; diese ist [:status].",
+    "problems.ledger_tax_settlement_not_posted": "Nur eine verbuchte MWST-Abrechnung kann bezahlt werden; diese ist [:status].",
+    "problems.ledger_vat_register_type_not_found": "Das MWST-Register [:type] existiert nicht.",
+    "problems.ledger_vat_code_pack_not_found": "Für [:country] gibt es kein MWST-Codepaket."
+  },
+  "fr-CH": {
+    "general_ledger.messages.tax_settlements_retrieved": "Décomptes de TVA récupérés avec succès",
+    "general_ledger.messages.tax_settlement_calculated": "Décompte de TVA calculé avec succès",
+    "general_ledger.messages.tax_settlement_posted": "Décompte de TVA comptabilisé avec succès",
+    "general_ledger.messages.tax_settlement_paid": "Décompte de TVA marqué comme payé",
+    "problems.ledger_tax_settlement_not_found": "Le décompte de TVA n'existe pas.",
+    "problems.ledger_tax_settlement_not_calculated": "Seul un décompte de TVA calculé peut être comptabilisé ; celui-ci est [:status].",
+    "problems.ledger_tax_settlement_not_posted": "Seul un décompte de TVA comptabilisé peut être payé ; celui-ci est [:status].",
+    "problems.ledger_vat_register_type_not_found": "Le registre de TVA [:type] n'existe pas.",
+    "problems.ledger_vat_code_pack_not_found": "Il n'existe pas de pack de codes TVA pour [:country]."
+  }
+}

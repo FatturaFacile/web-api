@@ -13,31 +13,30 @@ using FatturaFacile.Domain.SwissVat;
 namespace FatturaFacile.Application.SwissVat.Returns;
 
 /// <summary>
-/// Calculates the Swiss VAT return of a period with the engine of the desktop client (<see cref="SwissVatCalculator"/> and
-/// <see cref="SwissVatQuadraturaValidator"/>): the sales and purchase lines come from the request or, when it sends none, from the
-/// VAT postings of the ledger (<see cref="SwissVatLedgerReader"/>); the confirmed reverse-charge entries and the approved input tax
-/// adjustments of the period are taken in and linked to the return. A calculated return is recalculated in place; a finalized one
-/// is refused. The caller saves.
+/// Calculates the Swiss VAT return of a period with <see cref="SwissVatCalculator"/> and
+/// <see cref="SwissVatQuadraturaValidator"/>: the sales and the purchase lines come from the request or, each when it is not sent,
+/// from the documents of the period (<see cref="SwissVatLedgerReader"/>); the confirmed reverse-charge entries and the approved
+/// input tax adjustments of the period are taken in and linked to the return. A return is "validated" when its quadratura passed
+/// and "calculated" otherwise; it is recalculated in place, and a finalized one is refused. The caller saves.
 /// </summary>
 /// <param name="returns">The return repository.</param>
 /// <param name="entries">The reverse-charge entry repository.</param>
 /// <param name="adjustments">The input tax adjustment repository.</param>
 /// <param name="configProvider">The Swiss VAT configuration provider.</param>
-/// <param name="ledger">The ledger reader.</param>
+/// <param name="ledger">The reader of the source movements.</param>
+/// <param name="taxpayer">The taxpayer identity.</param>
+/// <param name="quadraturaTranslator">The translator of the quadratura report.</param>
 public sealed class SwissVatReturnCalculationService(
     IRepository<SwissVatReturn> returns,
     IRepository<SwissVatBezugsteuerEntry> entries,
     IRepository<SwissVatInputTaxAdjustment> adjustments,
     SwissVatConfigProvider configProvider,
-    SwissVatLedgerReader ledger)
+    SwissVatLedgerReader ledger,
+    SwissVatTaxpayer taxpayer,
+    SwissVatQuadraturaTranslator quadraturaTranslator)
 {
     /// <summary>
-    /// The box a reduction of the consideration is reported in.
-    /// </summary>
-    public const string ReductionsBox = "235";
-
-    /// <summary>
-    /// Gives the label of a period: "2026-Q1", "2026-H2" or "2026-M03".
+    /// Gives the label of a period: "2026-Q1", "2026-S2" or "2026-03".
     /// </summary>
     /// <param name="periodType">The period type.</param>
     /// <param name="year">The year.</param>
@@ -46,8 +45,8 @@ public sealed class SwissVatReturnCalculationService(
     public static string Label(string periodType, int year, int number) => periodType switch
     {
         SwissVatVocabulary.FrequencyQuarterly => string.Create(CultureInfo.InvariantCulture, $"{year}-Q{number}"),
-        "semiannual" => string.Create(CultureInfo.InvariantCulture, $"{year}-H{number}"),
-        _ => string.Create(CultureInfo.InvariantCulture, $"{year}-M{number:00}"),
+        "semiannual" => string.Create(CultureInfo.InvariantCulture, $"{year}-S{number}"),
+        _ => string.Create(CultureInfo.InvariantCulture, $"{year}-{number:00}"),
     };
 
     /// <summary>
@@ -83,25 +82,6 @@ public sealed class SwissVatReturnCalculationService(
             BezugsteuerCalculator.StatusOf(e.Status))),
     ];
 
-    private static IReadOnlyList<SwissVatSaleLineInput> SaleLines(CalculateSwissVatPeriodCommand command, SwissVatLedgerFlow flow)
-    {
-        List<SwissVatSaleLineInput> lines = command.SalesLines is null && command.PurchaseLines is null
-            ? [.. flow.Sales]
-            : [.. (command.SalesLines ?? []).Select(static l => l.ToInput())];
-        lines.AddRange((command.OtherFlows ?? []).Select(static l => l.ToInput()));
-        if (command.ReductionsBox235 is { } reductions && reductions > 0m)
-        {
-            lines.Add(new SwissVatSaleLineInput(reductions, TaxRate: 0m, TaxAmount: 0m, SwissVatExemptionType.None, ReductionsBox));
-        }
-
-        return lines;
-    }
-
-    private static IReadOnlyList<SwissVatPurchaseLineInput> PurchaseLines(CalculateSwissVatPeriodCommand command, SwissVatLedgerFlow flow) =>
-        command.SalesLines is null && command.PurchaseLines is null
-            ? flow.Purchases
-            : [.. (command.PurchaseLines ?? []).Select(static l => l.ToInput())];
-
     private async Task<SwissVatReturn> CalculateCoreAsync(CalculateSwissVatPeriodCommand command, CancellationToken cancellationToken)
     {
         var settings = await configProvider.ValuesAsync(cancellationToken).ConfigureAwait(false);
@@ -113,7 +93,7 @@ public sealed class SwissVatReturnCalculationService(
         var existing = (await returns.ListAsync(r => r.FiscalYear == year && r.PeriodType == periodType && r.PeriodNumber == number, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
         if (existing is { IsLocked: true })
         {
-            throw SwissVatRefusals.ReturnLocked();
+            throw SwissVatRefusals.ReturnLocked(existing.PeriodLabel);
         }
 
         var swissReturn = existing ?? new SwissVatReturn(year, periodType, number, Label(periodType, year, number), range.From, range.To);
@@ -121,12 +101,16 @@ public sealed class SwissVatReturnCalculationService(
         var basis = command.ConsiderationBasis ?? settings.ConsiderationBasis;
         var isFlatRate = string.Equals(method, SwissVatVocabulary.AccountingSaldosteuersatz, StringComparison.Ordinal);
         var flow = await ledger.ReadAsync(range.From, range.To, cancellationToken).ConfigureAwait(false);
-        var relevantEntries = (await entries.ListAsync(e => e.InvoiceDate >= range.From && e.InvoiceDate <= range.To, cancellationToken).ConfigureAwait(false))
-            .Where(e => e.SwissVatReturnId is null || e.SwissVatReturnId == swissReturn.Id)
-            .ToList();
-        var approved = (await adjustments.ListAsync(a => a.EffectiveDate >= range.From && a.EffectiveDate <= range.To && a.Status == SwissVatVocabulary.StatusApproved, cancellationToken).ConfigureAwait(false))
-            .Where(a => a.SwissVatReturnId is null || a.SwissVatReturnId == swissReturn.Id)
-            .ToList();
+        var sales = command.SalesLines is null ? flow.Sales : [.. command.SalesLines.Select(static l => l.ToInput())];
+        var purchases = command.PurchaseLines is null ? flow.Purchases : [.. command.PurchaseLines.Select(static l => l.ToInput())];
+        var reviewed = await entries.ListAsync(
+            e => e.InvoiceDate >= range.From && e.InvoiceDate <= range.To
+                && (e.Status == SwissVatVocabulary.BezugsteuerConfirmed || e.Status == SwissVatVocabulary.BezugsteuerDeclared),
+            cancellationToken).ConfigureAwait(false);
+        var approved = await adjustments.ListAsync(
+            a => a.EffectiveDate >= range.From && a.EffectiveDate <= range.To
+                && (a.Status == SwissVatVocabulary.StatusApproved || a.Status == SwissVatVocabulary.StatusApplied),
+            cancellationToken).ConfigureAwait(false);
         var box410 = isFlatRate ? 0m : AdjustmentBox(approved, "410");
         var box415 = isFlatRate ? 0m : AdjustmentBox(approved, "415");
         var box420 = isFlatRate ? 0m : AdjustmentBox(approved, "420");
@@ -135,18 +119,24 @@ public sealed class SwissVatReturnCalculationService(
             range.To,
             isFlatRate ? SwissVatMethod.Saldosteuersatz : SwissVatMethod.Effective,
             string.Equals(basis, SwissVatVocabulary.ConsiderationReceived, StringComparison.Ordinal) ? SwissVatConsiderationBasis.Received : SwissVatConsiderationBasis.Agreed,
-            SaleLines(command, flow),
-            PurchaseLines(command, flow),
-            EntryInputs(relevantEntries),
+            sales,
+            purchases,
+            EntryInputs(reviewed),
             box410,
             box415,
             box420,
             settings.SssRatePrimary,
             settings.SssRateSecondary,
-            UseCommercial005Rounding: string.Equals(settings.RoundingMode, SwissVatVocabulary.RoundingChf005, StringComparison.Ordinal));
+            UseCommercial005Rounding: string.Equals(settings.RoundingMode, SwissVatVocabulary.RoundingChf005, StringComparison.Ordinal),
+            ReductionsBox235: command.ReductionsBox235 ?? 0m,
+            OtherFlowsBox900: command.OtherFlows?.Box900 ?? 0m,
+            OtherFlowsBox910: command.OtherFlows?.Box910 ?? 0m);
         var result = SwissVatCalculator.Calculate(input);
-        var pending = relevantEntries.Count(static e => string.Equals(e.Status, SwissVatVocabulary.BezugsteuerDetected, StringComparison.Ordinal));
-        var quadratura = SwissVatQuadraturaValidator.Validate(result, settings.UidMwst, pending);
+        var pending = await SwissVatPendingEntries.CountAsync(entries, swissReturn, cancellationToken).ConfigureAwait(false);
+        var tenant = await taxpayer.FindAsync(cancellationToken).ConfigureAwait(false);
+        var quadratura = await quadraturaTranslator
+            .TranslateAsync(SwissVatQuadraturaValidator.Validate(result, SwissVatTaxpayer.Uid(settings, tenant), pending), cancellationToken)
+            .ConfigureAwait(false);
         swissReturn.ApplyCalculation(new SwissVatReturnFigures(
             method,
             basis,
@@ -166,11 +156,12 @@ public sealed class SwissVatReturnCalculationService(
             box410,
             box415,
             box420,
-            SwissVatReturnJson.AfcBoxes(result, method),
+            SwissVatReturnJson.AfcBoxes(result, SwissVatCalculator.DeclarationForm(result, settings.SssRateSecondary is not null)),
             quadratura.Passed,
             SwissVatReturnJson.Quadratura(quadratura),
-            SwissVatReturnJson.Serialize(SwissVatReconciliation.Build(result, flow))));
-        foreach (var entry in relevantEntries)
+            SwissVatReturnJson.Serialize(SwissVatReconciliation.Build(result, sales.Count, purchases.Count, reviewed.Count, approved.Count)),
+            settings.DefaultCurrency));
+        foreach (var entry in reviewed)
         {
             entry.AttachToReturn(swissReturn.Id);
             entries.Update(entry);

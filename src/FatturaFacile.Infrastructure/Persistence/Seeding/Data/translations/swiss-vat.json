@@ -1,0 +1,62 @@
+{
+  "en": {
+    "swiss_vat.messages.config_saved": "Swiss VAT configuration saved successfully",
+    "swiss_vat.messages.tax_code_created": "Tax code created successfully",
+    "swiss_vat.messages.tax_code_updated": "Tax code updated successfully",
+    "swiss_vat.messages.adjustment_created": "Input tax adjustment created successfully",
+    "swiss_vat.messages.adjustment_updated": "Input tax adjustment updated successfully",
+    "swiss_vat.messages.adjustment_deleted": "Input tax adjustment deleted successfully",
+    "swiss_vat.messages.adjustment_approved": "Input tax adjustment approved successfully",
+    "problems.swiss_vat_tax_code_not_found": "The Swiss VAT tax code does not exist.",
+    "problems.swiss_vat_adjustment_not_found": "The input tax adjustment does not exist.",
+    "problems.swiss_vat_adjustment_locked": "An approved input tax adjustment cannot be changed."
+  },
+  "it-IT": {
+    "swiss_vat.messages.config_saved": "Configurazione IVA svizzera salvata con successo",
+    "swiss_vat.messages.tax_code_created": "Codice fiscale creato con successo",
+    "swiss_vat.messages.tax_code_updated": "Codice fiscale aggiornato con successo",
+    "swiss_vat.messages.adjustment_created": "Rettifica dell'imposta precedente creata con successo",
+    "swiss_vat.messages.adjustment_updated": "Rettifica dell'imposta precedente aggiornata con successo",
+    "swiss_vat.messages.adjustment_deleted": "Rettifica dell'imposta precedente eliminata con successo",
+    "swiss_vat.messages.adjustment_approved": "Rettifica dell'imposta precedente approvata con successo",
+    "problems.swiss_vat_tax_code_not_found": "Il codice IVA svizzero non esiste.",
+    "problems.swiss_vat_adjustment_not_found": "La rettifica dell'imposta precedente non esiste.",
+    "problems.swiss_vat_adjustment_locked": "Una rettifica dell'imposta precedente approvata non può essere modificata."
+  },
+  "it-CH": {
+    "swiss_vat.messages.config_saved": "Configurazione IVA svizzera salvata con successo",
+    "swiss_vat.messages.tax_code_created": "Codice fiscale creato con successo",
+    "swiss_vat.messages.tax_code_updated": "Codice fiscale aggiornato con successo",
+    "swiss_vat.messages.adjustment_created": "Rettifica dell'imposta precedente creata con successo",
+    "swiss_vat.messages.adjustment_updated": "Rettifica dell'imposta precedente aggiornata con successo",
+    "swiss_vat.messages.adjustment_deleted": "Rettifica dell'imposta precedente eliminata con successo",
+    "swiss_vat.messages.adjustment_approved": "Rettifica dell'imposta precedente approvata con successo",
+    "problems.swiss_vat_tax_code_not_found": "Il codice IVA svizzero non esiste.",
+    "problems.swiss_vat_adjustment_not_found": "La rettifica dell'imposta precedente non esiste.",
+    "problems.swiss_vat_adjustment_locked": "Una rettifica dell'imposta precedente approvata non può essere modificata."
+  },
+  "de-CH": {
+    "swiss_vat.messages.config_saved": "MWST-Konfiguration erfolgreich gespeichert",
+    "swiss_vat.messages.tax_code_created": "Steuercode erfolgreich erstellt",
+    "swiss_vat.messages.tax_code_updated": "Steuercode erfolgreich aktualisiert",
+    "swiss_vat.messages.adjustment_created": "Vorsteuerkorrektur erfolgreich erstellt",
+    "swiss_vat.messages.adjustment_updated": "Vorsteuerkorrektur erfolgreich aktualisiert",
+    "swiss_vat.messages.adjustment_deleted": "Vorsteuerkorrektur erfolgreich gelöscht",
+    "swiss_vat.messages.adjustment_approved": "Vorsteuerkorrektur erfolgreich genehmigt",
+    "problems.swiss_vat_tax_code_not_found": "Der MWST-Steuercode existiert nicht.",
+    "problems.swiss_vat_adjustment_not_found": "Die Vorsteuerkorrektur existiert nicht.",
+    "problems.swiss_vat_adjustment_locked": "Eine genehmigte Vorsteuerkorrektur kann nicht geändert werden."
+  },
+  "fr-CH": {
+    "swiss_vat.messages.config_saved": "Configuration de la TVA suisse enregistrée avec succès",
+    "swiss_vat.messages.tax_code_created": "Code fiscal créé avec succès",
+    "swiss_vat.messages.tax_code_updated": "Code fiscal mis à jour avec succès",
+    "swiss_vat.messages.adjustment_created": "Correction de l'impôt préalable créée avec succès",
+    "swiss_vat.messages.adjustment_updated": "Correction de l'impôt préalable mise à jour avec succès",
+    "swiss_vat.messages.adjustment_deleted": "Correction de l'impôt préalable supprimée avec succès",
+    "swiss_vat.messages.adjustment_approved": "Correction de l'impôt préalable approuvée avec succès",
+    "problems.swiss_vat_tax_code_not_found": "Le code TVA suisse n'existe pas.",
+    "problems.swiss_vat_adjustment_not_found": "La correction de l'impôt préalable n'existe pas.",
+    "problems.swiss_vat_adjustment_locked": "Une correction de l'impôt préalable approuvée ne peut pas être modifiée."
+  }
+}

@@ -10,4 +10,4 @@ namespace FatturaFacile.Application.SwissVat.Returns;
 /// Validates the eCH-0217 XML of a return ("POST /api/v1/swiss-vat/returns/{id}/validate").
 /// </summary>
 /// <param name="Id">The return.</param>
-public sealed record ValidateSwissVatXmlCommand(Guid Id) : ICommand<SuisseTaxValidationResultDto>, ITransactionalRequest;
+public sealed record ValidateSwissVatXmlCommand(Guid Id) : ICommand<SuisseTaxValidationResultDto>;

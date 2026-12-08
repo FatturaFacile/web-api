@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Domain.Exceptions;
 
@@ -68,6 +69,11 @@ public static class SwissVatRefusals
     public const string BezugsteuerPending = "swiss_vat_bezugsteuer_pending";
 
     /// <summary>
+    /// The code of an export whose SuisseTax validation failed.
+    /// </summary>
+    public const string ExportValidationFailed = "swiss_vat_export_invalid";
+
+    /// <summary>
     /// Creates the refusal of a return that does not exist.
     /// </summary>
     /// <returns>The exception (404).</returns>
@@ -89,18 +95,28 @@ public static class SwissVatRefusals
         new(BezugsteuerNotFound, "The reverse-charge entry does not exist.", parameters: null);
 
     /// <summary>
-    /// Creates the refusal of a change to a declared reverse-charge entry.
+    /// A declared reverse-charge entry cannot be changed.
     /// </summary>
-    /// <returns>The exception (422).</returns>
-    public static BusinessRuleViolationException EntryDeclared() =>
+    /// <returns>The conflict.</returns>
+    public static ConflictException EntryDeclared() =>
         new(BezugsteuerDeclared, "A declared reverse-charge entry cannot be changed.");
 
     /// <summary>
-    /// Creates the refusal of a change to a finalized return.
+    /// A finalized return cannot be calculated or finalized again.
     /// </summary>
-    /// <returns>The exception (422).</returns>
-    public static BusinessRuleViolationException ReturnLocked() =>
-        new(ReturnFinalized, "A finalized Swiss VAT return cannot be changed.");
+    /// <param name="period">The label of the period.</param>
+    /// <returns>The conflict.</returns>
+    public static ConflictException ReturnLocked(string period) =>
+        new(ReturnFinalized, $"The Swiss VAT return {period} is already finalized and locked.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["period"] = period });
+
+    /// <summary>
+    /// The export is refused because the SuisseTax validation failed; the attempt is kept in the export history.
+    /// </summary>
+    /// <param name="count">The number of errors.</param>
+    /// <param name="first">The first error.</param>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException ExportInvalid(int count, string first) =>
+        new(ExportValidationFailed, string.Create(CultureInfo.InvariantCulture, $"SuisseTax export blocked: {count} validation error(s) ({first})."), new Dictionary<string, object?>(StringComparer.Ordinal) { ["count"] = count, ["first"] = first });
 
     /// <summary>
     /// Creates the refusal of an operation that needs a calculated return.

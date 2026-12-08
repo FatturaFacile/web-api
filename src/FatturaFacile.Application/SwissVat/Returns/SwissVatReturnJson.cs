@@ -34,7 +34,7 @@ public static class SwissVatReturnJson
     /// Writes the form and the boxes of a calculation.
     /// </summary>
     /// <param name="result">The calculation result.</param>
-    /// <param name="form">The form: the accounting method of the return.</param>
+    /// <param name="form">The ESTV declaration form.</param>
     /// <returns>The JSON document.</returns>
     public static string AfcBoxes(SwissVatCalculationResult result, string form)
     {

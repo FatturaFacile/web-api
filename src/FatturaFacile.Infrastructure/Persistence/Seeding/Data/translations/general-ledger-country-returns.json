@@ -1,0 +1,27 @@
+{
+  "en": {
+    "accounting.messages.ledger_retrieved": "General ledger retrieved successfully",
+    "accounting.messages.vendor_aging_retrieved": "Vendor aging retrieved successfully",
+    "problems.ledger_sii_type_not_found": "The SII book [:type] does not exist."
+  },
+  "it-IT": {
+    "accounting.messages.ledger_retrieved": "Libro mastro recuperato con successo",
+    "accounting.messages.vendor_aging_retrieved": "Scadenzario fornitori recuperato con successo",
+    "problems.ledger_sii_type_not_found": "Il libro SII [:type] non esiste."
+  },
+  "it-CH": {
+    "accounting.messages.ledger_retrieved": "Libro mastro recuperato con successo",
+    "accounting.messages.vendor_aging_retrieved": "Scadenzario fornitori recuperato con successo",
+    "problems.ledger_sii_type_not_found": "Il libro SII [:type] non esiste."
+  },
+  "de-CH": {
+    "accounting.messages.ledger_retrieved": "Hauptbuch erfolgreich abgerufen",
+    "accounting.messages.vendor_aging_retrieved": "Kreditoren-Fälligkeiten erfolgreich abgerufen",
+    "problems.ledger_sii_type_not_found": "Das SII-Buch [:type] existiert nicht."
+  },
+  "fr-CH": {
+    "accounting.messages.ledger_retrieved": "Grand livre récupéré avec succès",
+    "accounting.messages.vendor_aging_retrieved": "Balance âgée des fournisseurs récupérée avec succès",
+    "problems.ledger_sii_type_not_found": "Le livre SII [:type] n'existe pas."
+  }
+}

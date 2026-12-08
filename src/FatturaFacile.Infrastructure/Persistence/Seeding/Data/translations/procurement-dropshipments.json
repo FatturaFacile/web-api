@@ -1,0 +1,57 @@
+{
+  "en": {
+    "problems.dropshipment_not_found": "The dropshipment does not exist.",
+    "problems.dropshipment_vat_override_forbidden": "Only owners, administrators, accountants, CFOs and procurement managers can change the VAT scheme of a dropshipment.",
+    "procurement.messages.dropshipments_retrieved": "Dropshipments retrieved successfully",
+    "procurement.messages.dropshipment_created": "Dropshipment created successfully",
+    "procurement.messages.dropshipment_retrieved": "Dropshipment retrieved successfully",
+    "procurement.messages.dropshipment_ddt_issued": "Transport document issued successfully",
+    "procurement.messages.dropshipment_delivery_recorded": "Delivery recorded successfully",
+    "procurement.messages.dropshipment_vat_scheme_overridden": "VAT scheme overridden successfully",
+    "procurement.messages.dropshipment_vat_scheme_recomputed": "VAT scheme recomputed successfully"
+  },
+  "it-IT": {
+    "problems.dropshipment_not_found": "La spedizione diretta non esiste.",
+    "problems.dropshipment_vat_override_forbidden": "Solo titolari, amministratori, commercialisti, CFO e responsabili acquisti possono modificare il regime IVA di una spedizione diretta.",
+    "procurement.messages.dropshipments_retrieved": "Spedizioni dirette recuperate con successo",
+    "procurement.messages.dropshipment_created": "Spedizione diretta creata con successo",
+    "procurement.messages.dropshipment_retrieved": "Spedizione diretta recuperata con successo",
+    "procurement.messages.dropshipment_ddt_issued": "Documento di trasporto emesso con successo",
+    "procurement.messages.dropshipment_delivery_recorded": "Consegna registrata con successo",
+    "procurement.messages.dropshipment_vat_scheme_overridden": "Regime IVA modificato con successo",
+    "procurement.messages.dropshipment_vat_scheme_recomputed": "Regime IVA ricalcolato con successo"
+  },
+  "it-CH": {
+    "problems.dropshipment_not_found": "La spedizione diretta non esiste.",
+    "problems.dropshipment_vat_override_forbidden": "Solo titolari, amministratori, commercialisti, CFO e responsabili acquisti possono modificare il regime IVA di una spedizione diretta.",
+    "procurement.messages.dropshipments_retrieved": "Spedizioni dirette recuperate con successo",
+    "procurement.messages.dropshipment_created": "Spedizione diretta creata con successo",
+    "procurement.messages.dropshipment_retrieved": "Spedizione diretta recuperata con successo",
+    "procurement.messages.dropshipment_ddt_issued": "Documento di trasporto emesso con successo",
+    "procurement.messages.dropshipment_delivery_recorded": "Consegna registrata con successo",
+    "procurement.messages.dropshipment_vat_scheme_overridden": "Regime IVA modificato con successo",
+    "procurement.messages.dropshipment_vat_scheme_recomputed": "Regime IVA ricalcolato con successo"
+  },
+  "de-CH": {
+    "problems.dropshipment_not_found": "Das Streckengeschäft existiert nicht.",
+    "problems.dropshipment_vat_override_forbidden": "Nur Inhaber, Administratoren, Buchhalter, CFOs und Einkaufsleiter können das MWST-Schema eines Streckengeschäfts ändern.",
+    "procurement.messages.dropshipments_retrieved": "Streckengeschäfte erfolgreich abgerufen",
+    "procurement.messages.dropshipment_created": "Streckengeschäft erfolgreich erstellt",
+    "procurement.messages.dropshipment_retrieved": "Streckengeschäft erfolgreich abgerufen",
+    "procurement.messages.dropshipment_ddt_issued": "Transportdokument erfolgreich ausgestellt",
+    "procurement.messages.dropshipment_delivery_recorded": "Lieferung erfolgreich erfasst",
+    "procurement.messages.dropshipment_vat_scheme_overridden": "MWST-Schema erfolgreich geändert",
+    "procurement.messages.dropshipment_vat_scheme_recomputed": "MWST-Schema erfolgreich neu berechnet"
+  },
+  "fr-CH": {
+    "problems.dropshipment_not_found": "La livraison directe n'existe pas.",
+    "problems.dropshipment_vat_override_forbidden": "Seuls les propriétaires, administrateurs, comptables, directeurs financiers et responsables achats peuvent modifier le régime de TVA d'une livraison directe.",
+    "procurement.messages.dropshipments_retrieved": "Livraisons directes récupérées avec succès",
+    "procurement.messages.dropshipment_created": "Livraison directe créée avec succès",
+    "procurement.messages.dropshipment_retrieved": "Livraison directe récupérée avec succès",
+    "procurement.messages.dropshipment_ddt_issued": "Document de transport émis avec succès",
+    "procurement.messages.dropshipment_delivery_recorded": "Livraison enregistrée avec succès",
+    "procurement.messages.dropshipment_vat_scheme_overridden": "Régime de TVA modifié avec succès",
+    "procurement.messages.dropshipment_vat_scheme_recomputed": "Régime de TVA recalculé avec succès"
+  }
+}

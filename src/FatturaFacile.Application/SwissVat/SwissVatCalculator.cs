@@ -13,6 +13,32 @@ namespace FatturaFacile.Application.SwissVat;
 public static class SwissVatCalculator
 {
     /// <summary>
+    /// The Saldosteuersatz rate used when none is configured.
+    /// </summary>
+    public const decimal DefaultSssRate = 6.20m;
+
+    private static readonly string[] DeductionBoxes = ["220", "221", "225", "230", "235", "280"];
+
+    /// <summary>
+    /// Gives the ESTV declaration form: 050 for the effective method, 051 for one Saldosteuersatz rate, 052 for two rates.
+    /// </summary>
+    /// <param name="result">The calculation result.</param>
+    /// <param name="hasSecondaryRate">Whether a second Saldosteuersatz rate is configured.</param>
+    /// <returns>The form code.</returns>
+    public static string DeclarationForm(SwissVatCalculationResult result, bool hasSecondaryRate)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        if (result.Method != SwissVatMethod.Saldosteuersatz)
+        {
+            return "050";
+        }
+
+        var epoch = SwissVatRateSchedule.ForDate(result.PeriodTo);
+        var twoRates = hasSecondaryRate || result.Boxes.Any(b => string.Equals(b.Code, epoch.SssSecondaryBox, StringComparison.Ordinal));
+        return twoRates ? "052" : "051";
+    }
+
+    /// <summary>
     /// Computes all official AFC boxes and summary figures for a Swiss VAT period.
     /// </summary>
     /// <param name="input">The calculation input lines and settings.</param>
@@ -23,16 +49,17 @@ public static class SwissVatCalculator
 
         var epoch = SwissVatRateSchedule.ForDate(input.PeriodTo);
         var isSss = input.Method == SwissVatMethod.Saldosteuersatz;
-        var primarySss = input.SssRatePrimary is > 0m ? input.SssRatePrimary.Value : 6.20m;
+        var primarySss = Two(input.SssRatePrimary is > 0m ? input.SssRatePrimary.Value : DefaultSssRate);
 
+        var box205 = 0m;
         var box220 = 0m;
         var box221 = 0m;
         var box225 = 0m;
         var box230 = 0m;
-        var box235 = 0m;
+        var box235 = input.ReductionsBox235;
         var box280 = 0m;
-        var box900 = 0m;
-        var box910 = 0m;
+        var box900 = input.OtherFlowsBox900;
+        var box910 = input.OtherFlowsBox910;
         var netTurnover = 0m;
         var invoicedVat = 0m;
 
@@ -73,13 +100,7 @@ public static class SwissVatCalculator
 
             if (line.TaxRate <= 0m && tax == 0m)
             {
-                var target = line.AfcBox;
-                if (string.IsNullOrWhiteSpace(target))
-                {
-                    target = line.ExemptionType == SwissVatExemptionType.ExemptWithoutDeduction ? "230" : "220";
-                }
-
-                switch (target)
+                switch (DeductionBox(line))
                 {
                     case "221":
                         box221 += net;
@@ -104,12 +125,17 @@ public static class SwissVatCalculator
                 continue;
             }
 
+            if (string.Equals(line.AfcBox, "205", StringComparison.Ordinal))
+            {
+                box205 += net;
+            }
+
             invoicedVat += tax;
 
             if (isSss)
             {
                 var grossLine = net + tax;
-                var sssRate = line.SssRate is > 0m ? line.SssRate.Value : primarySss;
+                var sssRate = line.SssRate is > 0m ? Two(line.SssRate.Value) : primarySss;
                 var sssTax = grossLine * sssRate / 100m;
 
                 if (sssBuckets.TryGetValue(sssRate, out var existing))
@@ -121,20 +147,24 @@ public static class SwissVatCalculator
                     sssBuckets[sssRate] = (grossLine, sssTax);
                 }
             }
-            else if (line.TaxRate is >= 2.40m and <= 2.60m || string.Equals(line.AfcBox, epoch.ReducedBox, StringComparison.Ordinal))
-            {
-                redBase += net;
-                redTax += tax;
-            }
-            else if (line.TaxRate is >= 3.60m and <= 3.90m || string.Equals(line.AfcBox, epoch.AccommodationBox, StringComparison.Ordinal))
-            {
-                accBase += net;
-                accTax += tax;
-            }
             else
             {
-                stdBase += net;
-                stdTax += tax;
+                var rateBox = EffectiveRateBox(line, epoch);
+                if (string.Equals(rateBox, epoch.ReducedBox, StringComparison.Ordinal))
+                {
+                    redBase += net;
+                    redTax += tax;
+                }
+                else if (string.Equals(rateBox, epoch.AccommodationBox, StringComparison.Ordinal))
+                {
+                    accBase += net;
+                    accTax += tax;
+                }
+                else
+                {
+                    stdBase += net;
+                    stdTax += tax;
+                }
             }
         }
 
@@ -146,6 +176,7 @@ public static class SwissVatCalculator
         List<AfcBoxEntry> boxes =
         [
             new("200", "turnover", box200),
+            new("205", "turnover", Two(box205)),
             new("220", "deductions", Math.Round(box220, 2, MidpointRounding.AwayFromZero)),
             new("221", "deductions", Math.Round(box221, 2, MidpointRounding.AwayFromZero)),
             new("225", "deductions", Math.Round(box225, 2, MidpointRounding.AwayFromZero)),
@@ -159,25 +190,29 @@ public static class SwissVatCalculator
         var salesOutputTax = 0m;
         if (isSss)
         {
+            // The primary rate fills the first box. The form has only a second one, so every further rate adds up there.
             var ordered = sssBuckets
                 .OrderByDescending(kvp => kvp.Key == primarySss ? decimal.MaxValue : kvp.Key)
                 .ToList();
-
-            for (var i = 0; i < ordered.Count; i++)
-            {
-                var (rate, val) = ordered[i];
-                var code = i == 0 ? epoch.SssPrimaryBox : epoch.SssSecondaryBox;
-                var alias = string.Equals(code, "323", StringComparison.Ordinal) ? "322" : "332";
-                var taxRounded = Math.Round(val.Tax, 2, MidpointRounding.AwayFromZero);
-                var baseRounded = Math.Round(val.Base, 2, MidpointRounding.AwayFromZero);
-                salesOutputTax += taxRounded;
-                boxes.Add(new AfcBoxEntry(code, "tax_calculation", taxRounded, baseRounded, rate, taxRounded, alias));
-            }
-
             if (ordered.Count == 0)
             {
-                boxes.Add(new AfcBoxEntry(epoch.SssPrimaryBox, "tax_calculation", 0m, 0m, primarySss, 0m, "322"));
+                boxes.Add(SssBox(epoch.SssPrimaryBox, primarySss, 0m, 0m));
             }
+            else
+            {
+                boxes.Add(SssBox(epoch.SssPrimaryBox, ordered[0].Key, ordered[0].Value.Base, ordered[0].Value.Tax));
+            }
+
+            if (ordered.Count > 1)
+            {
+                boxes.Add(SssBox(epoch.SssSecondaryBox, ordered[1].Key, ordered.Skip(1).Sum(static r => r.Value.Base), ordered.Skip(1).Sum(static r => Two(r.Value.Tax))));
+            }
+            else if (input.SssRateSecondary is { } secondary)
+            {
+                boxes.Add(SssBox(epoch.SssSecondaryBox, Two(secondary), 0m, 0m));
+            }
+
+            salesOutputTax = boxes.Where(static b => string.Equals(b.Section, "tax_calculation", StringComparison.Ordinal)).Sum(static b => b.Amount);
         }
         else
         {
@@ -295,5 +330,47 @@ public static class SwissVatCalculator
             SssRevenueAdjustment: sssAdjustment,
             BezugsteuerBase: bezBase,
             BezugsteuerTax: bezTax);
+    }
+
+    private static decimal Two(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
+
+    private static AfcBoxEntry SssBox(string code, decimal rate, decimal baseAmount, decimal tax)
+    {
+        var alias = code switch
+        {
+            "323" => "322",
+            "333" => "332",
+            _ => null,
+        };
+        return new AfcBoxEntry(code, "tax_calculation", Two(tax), Two(baseAmount), rate, Two(tax), alias);
+    }
+
+    /// <summary>
+    /// The deduction box of an untaxed line: the box it asks for when it is one, otherwise the one of its exemption.
+    /// </summary>
+    /// <param name="line">The line.</param>
+    /// <returns>The box.</returns>
+    private static string DeductionBox(SwissVatSaleLineInput line)
+    {
+        var byExemption = line.ExemptionType == SwissVatExemptionType.ExemptWithoutDeduction ? "230" : "220";
+        return line.AfcBox is not null && DeductionBoxes.Contains(line.AfcBox, StringComparer.Ordinal) ? line.AfcBox : byExemption;
+    }
+
+    /// <summary>
+    /// The rate box of a taxed line: a box of the epoch asked for by the line wins, otherwise the rate decides.
+    /// </summary>
+    /// <param name="line">The line.</param>
+    /// <param name="epoch">The rate period.</param>
+    /// <returns>The box.</returns>
+    private static string EffectiveRateBox(SwissVatSaleLineInput line, SwissVatEpochRates epoch)
+    {
+        string[] rateBoxes = [epoch.StandardBox, epoch.ReducedBox, epoch.AccommodationBox];
+        var byRate = line.TaxRate switch
+        {
+            >= 2.40m and <= 2.60m => epoch.ReducedBox,
+            >= 3.60m and <= 3.90m => epoch.AccommodationBox,
+            _ => epoch.StandardBox,
+        };
+        return line.AfcBox is not null && rateBoxes.Contains(line.AfcBox, StringComparer.Ordinal) ? line.AfcBox : byRate;
     }
 }

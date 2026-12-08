@@ -70,7 +70,6 @@ public sealed class CalculateSwissVatPeriodCommandValidator : AbstractValidator<
     private static void ValidateLines(CalculateSwissVatPeriodCommand command, ValidationContext<CalculateSwissVatPeriodCommand> context)
     {
         Each(command.SalesLines, "sales_lines", context, SaleLine);
-        Each(command.OtherFlows, "other_flows", context, SaleLine);
         Each(command.PurchaseLines, "purchase_lines", context, PurchaseLine);
     }
 
@@ -93,7 +92,6 @@ public sealed class CalculateSwissVatPeriodCommandValidator : AbstractValidator<
 
     private static void PurchaseLine(SwissVatPurchaseLineData line, string path, ValidationContext<CalculateSwissVatPeriodCommand> context)
     {
-        Require(line.NetAmount is not null, path, "net_amount", "is required", context);
         Require(line.InputVatAmount is not null, path, "input_vat_amount", "is required", context);
         Require(line.AfcBox is null || line.AfcBox.Length <= SwissVatTaxCode.AfcBoxMaxLength, path, "afc_box", "must not be greater than 10 characters", context);
     }
