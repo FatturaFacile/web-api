@@ -67,6 +67,10 @@ public sealed class UpdateVatTaxSettingCommandHandler(IRepository<VatTaxSetting>
         {
             await settings.AddAsync(setting, cancellationToken).ConfigureAwait(false);
         }
+        else
+        {
+            settings.Update(setting);
+        }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return VatTaxSettingPresenter.ToDto(setting);

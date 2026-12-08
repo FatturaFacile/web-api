@@ -181,10 +181,13 @@ public sealed class VatTaxSetting : BaseEnterpriseEntity, ITenantEntity
         FlatTaxRatesJson = string.IsNullOrWhiteSpace(values.FlatTaxRatesJson) ? null : values.FlatTaxRatesJson;
         FlatRateAdjustmentAccountId = values.FlatRateAdjustmentAccountId;
         AcquisitionTaxAccountId = values.AcquisitionTaxAccountId;
+        // Copied first: the values of "ToValues" are views of these very lists.
+        string[] outputs = [.. values.OutputVatAccountIds];
+        string[] inputs = [.. values.InputVatAccountIds];
         _outputVatAccountIds.Clear();
-        _outputVatAccountIds.AddRange(values.OutputVatAccountIds);
+        _outputVatAccountIds.AddRange(outputs);
         _inputVatAccountIds.Clear();
-        _inputVatAccountIds.AddRange(values.InputVatAccountIds);
+        _inputVatAccountIds.AddRange(inputs);
         SettlementAccountId = values.SettlementAccountId;
         InterestExpenseAccountId = values.InterestExpenseAccountId;
         DeclarantTaxCode = CatalogText.Optional(values.DeclarantTaxCode, DeclarantTaxCodeMaxLength, nameof(values));

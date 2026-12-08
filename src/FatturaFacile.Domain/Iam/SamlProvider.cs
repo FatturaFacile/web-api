@@ -149,8 +149,10 @@ public sealed class SamlProvider : BaseEnterpriseEntity, ITenantEntity
         IdpSsoUrl = idpSsoUrl.Trim();
         IdpSloUrl = Blank(idpSloUrl);
         IdpMetadataUrl = Blank(idpMetadataUrl);
+        // Copied first: a caller that keeps the certificates passes "IdpCertificates", a view of this very list.
+        string[] trusted = [.. certificates.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c.Trim()).Distinct(StringComparer.Ordinal)];
         _idpCertificates.Clear();
-        _idpCertificates.AddRange(certificates.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c.Trim()).Distinct(StringComparer.Ordinal));
+        _idpCertificates.AddRange(trusted);
     }
 
     /// <summary>

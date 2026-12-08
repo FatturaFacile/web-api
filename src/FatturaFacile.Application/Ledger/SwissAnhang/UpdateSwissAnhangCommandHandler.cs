@@ -104,6 +104,10 @@ public sealed class UpdateSwissAnhangCommandHandler(StatementCalendar calendar, 
         {
             await notes.AddAsync(note, cancellationToken).ConfigureAwait(false);
         }
+        else
+        {
+            notes.Update(note);
+        }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return SwissAnhangDto.From(note);

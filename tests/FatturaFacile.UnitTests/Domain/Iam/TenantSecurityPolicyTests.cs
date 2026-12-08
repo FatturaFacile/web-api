@@ -81,4 +81,15 @@ public sealed class TenantSecurityPolicyTests
     [Fact]
     public void Apply_RejectsNull()
         => _ = Assert.Throws<ArgumentNullException>(() => new TenantSecurityPolicy().Apply(null!));
+
+    [Fact]
+    public void Apply_OfItsOwnValuesKeepsTheLists()
+    {
+        var policy = new TenantSecurityPolicy();
+        policy.Apply(policy.Values with { AllowedIpCidrs = ["10.0.0.0/8"] });
+
+        policy.Apply(policy.Values);
+
+        Assert.Equal(["10.0.0.0/8"], policy.AllowedIpCidrs);
+    }
 }

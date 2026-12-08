@@ -12,7 +12,7 @@ namespace FatturaFacile.Application.Ledger.TaxSettlements;
 /// <summary>
 /// Books a VAT settlement and its payment in the ledger (Laravel "VatSettlementService::post" and "markPaid"). The settlement entry
 /// clears the output and input VAT accounts of the period against the settlement account, dated the last day of the period; the
-/// payment entry debits the settlement account (and the interest expense account) against the bank account. The caller runs this in a
+/// settlement entry also books the quarterly interest, and the payment entry debits the settlement account against the bank account. The caller runs this in a
 /// transaction and saves the changes. The entries go through the real <see cref="JournalPostingService"/>.
 /// </summary>
 /// <param name="settings">The VAT settings repository.</param>
@@ -21,14 +21,19 @@ namespace FatturaFacile.Application.Ledger.TaxSettlements;
 /// <param name="posting">The journal posting service.</param>
 /// <param name="periods">The fiscal period resolver.</param>
 /// <param name="actor">The acting user.</param>
+/// <param name="unitOfWork">The unit of work, used to save an interest account created on first use.</param>
 public sealed class VatSettlementPostingService(
     IRepository<VatTaxSetting> settings,
     IRepository<LedgerAccount> accounts,
     VatLedgerReader reader,
     JournalPostingService posting,
     FiscalPeriodResolver periods,
-    ClosingActor actor)
+    ClosingActor actor,
+    IUnitOfWork unitOfWork)
 {
+    private const string DefaultInterestAccountCode = "7500";
+    private const string DefaultInterestAccountName = "Interessi su IVA trimestrale (Quarterly VAT Interest)";
+
     /// <summary>
     /// Posts the settlement entry of a calculated settlement.
     /// </summary>
@@ -111,14 +116,23 @@ public sealed class VatSettlementPostingService(
             throw TaxSettlementErrors.Refuse("period", "There is no VAT to settle in the period.");
         }
 
-        var difference = outputTotal - inputTotal;
-        if (difference > 0m)
+        // The quarterly interest is booked with the settlement (Laravel "registerInLedger"): the settlement account then holds the
+        // whole amount owed to the tax authority, which is what the periodic communications and the payment refer to.
+        var interest = settlement.InterestAmount;
+        if (interest > 0m)
         {
-            lines.Add(Credit(settlementAccount, difference, settlement.Currency, label));
+            var interestAccount = await InterestAccountAsync(values, cancellationToken).ConfigureAwait(false);
+            lines.Add(Debit(interestAccount, interest, settlement.Currency, label + ": interest"));
         }
-        else if (difference < 0m)
+
+        var owed = outputTotal - inputTotal + interest;
+        if (owed > 0m)
         {
-            lines.Add(Debit(settlementAccount, -difference, settlement.Currency, label));
+            lines.Add(Credit(settlementAccount, owed, settlement.Currency, label));
+        }
+        else if (owed < 0m)
+        {
+            lines.Add(Debit(settlementAccount, -owed, settlement.Currency, label));
         }
 
         var period = await periods.ForDateAsync(settlement.PeriodTo, cancellationToken).ConfigureAwait(false);
@@ -170,14 +184,7 @@ public sealed class VatSettlementPostingService(
         var settlementAccount = await SettlementAccountAsync(values, cancellationToken).ConfigureAwait(false);
         var label = $"VAT settlement payment {settlement.SettlementPeriod}";
         var amount = settlement.PayableAmount;
-        var interest = values.InterestExpenseAccountId is null ? 0m : settlement.InterestAmount;
-        List<JournalPostingLine> lines = [Debit(settlementAccount, amount - interest, settlement.Currency, label)];
-        if (interest > 0m)
-        {
-            lines.Add(Debit(values.InterestExpenseAccountId!.Value, interest, settlement.Currency, label + ": interest"));
-        }
-
-        lines.Add(Credit(bankAccount, amount, settlement.Currency, label));
+        List<JournalPostingLine> lines = [Debit(settlementAccount, amount, settlement.Currency, label), Credit(bankAccount, amount, settlement.Currency, label)];
         var period = await periods.ForDateAsync(paymentDate, cancellationToken).ConfigureAwait(false);
         var posted = await posting.CreateAndPostAsync(
             new JournalPostingRequest
@@ -198,6 +205,34 @@ public sealed class VatSettlementPostingService(
 
     private async Task<VatTaxSettingValues> ValuesAsync(CancellationToken cancellationToken) =>
         ((await settings.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).FirstOrDefault() ?? new VatTaxSetting()).ToValues();
+
+    /// <summary>
+    /// The expense account of the quarterly interest: the configured one, else the account with the default code, created on first
+    /// use (Laravel "VatAccountResolver::interestExpenseAccountId"). A new account is saved at once, inside the transaction of the
+    /// caller, because the posting engine reads the accounts from the store.
+    /// </summary>
+    /// <param name="values">The VAT settings.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account identifier.</returns>
+    private async Task<Guid> InterestAccountAsync(VatTaxSettingValues values, CancellationToken cancellationToken)
+    {
+        if (values.InterestExpenseAccountId is { } configured)
+        {
+            return configured;
+        }
+
+        var existing = (await accounts.ListAsync(a => a.AccountCode == DefaultInterestAccountCode, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        if (existing is not null)
+        {
+            return existing.Id;
+        }
+
+        var created = new LedgerAccount(DefaultInterestAccountCode, DefaultInterestAccountName, LedgerAccountTypes.Expense, NormalBalances.Debit);
+        created.SetAccountClass(LedgerAccountTypes.Expense);
+        await accounts.AddAsync(created, cancellationToken).ConfigureAwait(false);
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return created.Id;
+    }
 
     private async Task<Guid> SettlementAccountAsync(VatTaxSettingValues values, CancellationToken cancellationToken)
     {

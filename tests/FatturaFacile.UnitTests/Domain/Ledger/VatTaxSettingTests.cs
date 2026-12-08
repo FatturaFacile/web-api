@@ -120,4 +120,16 @@ public sealed class VatTaxSettingTests
 
         Assert.Equal(tenant, setting.TenantId);
     }
+
+    [Fact]
+    public void Apply_OfItsOwnValuesKeepsTheAccountLists()
+    {
+        var setting = new VatTaxSetting();
+        setting.Apply(setting.ToValues() with { OutputVatAccountIds = ["a"], InputVatAccountIds = ["b"] });
+
+        setting.Apply(setting.ToValues() with { MwstBasis = setting.MwstBasis });
+
+        Assert.Equal(["a"], setting.OutputVatAccountIds);
+        Assert.Equal(["b"], setting.InputVatAccountIds);
+    }
 }

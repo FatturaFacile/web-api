@@ -45,6 +45,10 @@ public sealed class UpdatePayrollLedgerSettingsCommandHandler(IRepository<Payrol
         {
             await settings.AddAsync(setting, cancellationToken).ConfigureAwait(false);
         }
+        else
+        {
+            settings.Update(setting);
+        }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return PayrollLedgerSettingsDto.From(setting, tenants.TenantId);

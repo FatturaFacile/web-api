@@ -197,6 +197,7 @@ public sealed class SaveContactCommandHandler(
         else
         {
             target.SetLocation(input.Street!, input.HouseNumber, input.PostalCode!, input.City!, input.StateCanton, Upper(input.Country));
+            addresses.Update(target);
         }
     }
 }

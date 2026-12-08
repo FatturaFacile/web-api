@@ -78,7 +78,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] B5c `italian-vat`: sections (3), register-entries (3), registers (2), register-prints (3), register-bridge (1)
 - [x] FIX1 EF Core model and DI graph repaired (model, SQLite schema, PostgreSQL script and seeders checked; regression tests added)
 - [x] B5d `italian-vat`: lipe (9), annual-vat (4), pro-rata (2)
-- [ ] FIX2 general ledger: JournalNumberAssigner never saves its sequence increment (posting fails with 409 after the first journal of a fiscal year); quarterly VAT interest is booked at payment instead of at posting
+- [x] FIX2 general ledger: journal numbering, quarterly VAT interest timing and other lost updates fixed (proven with an in-memory SQLite harness; tests run in CI)
 - [ ] B5e `italian-vat`: plafond (5), receipts (3), goods-movements (2), goods-balances (1)
 - [ ] B5f `italian-vat` cu (6), f24 (4) + `app-v1-tax` (4)
 - [ ] B6 `sdi`, `swiss-ebill`, `swiss-fiscal`, `fiscal-engine` (Swiss QR-Bill / FatturaPA / SDI)

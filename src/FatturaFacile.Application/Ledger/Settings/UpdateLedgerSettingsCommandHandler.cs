@@ -74,6 +74,7 @@ public sealed class UpdateLedgerSettingsCommandHandler(
         else
         {
             existing.Replace(account.Id);
+            defaults.Update(existing);
         }
     }
 
@@ -109,6 +110,10 @@ public sealed class UpdateLedgerSettingsCommandHandler(
         if (existing is null)
         {
             await settings.AddAsync(setting, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            settings.Update(setting);
         }
     }
 

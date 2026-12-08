@@ -35,7 +35,10 @@ public sealed class JournalNumberAssigner(IRepository<JournalNumberSequence> seq
     {
         if (!_touched.TryGetValue(yearId, out var sequence))
         {
-            sequence = (await sequences.ListAsync(s => s.FiscalYearId == yearId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+            var stored = (await sequences.ListAsync(s => s.FiscalYearId == yearId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+
+            // The list is untracked: reload the row so that its increment is saved.
+            sequence = stored is null ? null : await sequences.GetByIdAsync(stored.Id, cancellationToken).ConfigureAwait(false);
             if (sequence is null)
             {
                 sequence = new JournalNumberSequence(yearId);

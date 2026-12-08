@@ -42,6 +42,13 @@ public sealed class SyncExchangeRatesCommandHandler(
             if (byPair.TryGetValue((quote.Source, quote.Target), out var rate))
             {
                 rate.ChangeRate(quote.Rate);
+
+                // Only a stored rate needs it: one created by this run is already tracked as new.
+                if (existing.Contains(rate))
+                {
+                    rates.Update(rate);
+                }
+
                 continue;
             }
 

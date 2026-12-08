@@ -29,7 +29,7 @@ public sealed class VatSettlementHarness
         Reader = new VatLedgerReader(Journals.Lines, Journals.Entries, Ledger.Accounts, Ledger.Executor);
         Calendar = new StatementCalendar(Ledger.FiscalPeriods, Ledger.FiscalYears);
         Calculation = new VatSettlementCalculationService(Settlements, Ledger.VatSettings, Ledger.Tenants, Ledger.TenantProvider.Object, Calendar, Reader, Journals.Currency, Ledger.ActorService);
-        Posting = new VatSettlementPostingService(Ledger.VatSettings, Ledger.Accounts, Reader, Journals.Posting, Journals.Periods, Ledger.ActorService);
+        Posting = new VatSettlementPostingService(Ledger.VatSettings, Ledger.Accounts, Reader, Journals.Posting, Journals.Periods, Ledger.ActorService, Ledger.UnitOfWork.Object);
         Annual = new VatAnnualReconciliationService(Settlements, Ledger.VatSettings, Reader, Journals.Currency);
         Book = new VatRegisterBook(Ledger.VatSettings, Reader);
     }

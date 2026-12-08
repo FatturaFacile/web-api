@@ -88,4 +88,15 @@ public sealed class SamlProviderTests
         Assert.Null(provider.SpCertificate);
         _ = Assert.Throws<ArgumentNullException>(() => provider.Allow(null!, enabled: false));
     }
+
+    [Fact]
+    public void Connect_WithItsOwnCertificatesKeepsThem()
+    {
+        var provider = new SamlProvider("n", "e", "u");
+        provider.Connect("n", "e", "u", null, null, ["cert"]);
+
+        provider.Connect("n", "e", "u", null, null, provider.IdpCertificates);
+
+        Assert.Equal(["cert"], provider.IdpCertificates);
+    }
 }
