@@ -11,6 +11,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <EmbeddedResource Include="ItalianVat\Lipe\lipe-ivp18-profile.xsd" LogicalName="FatturaFacile.Application.ItalianVat.Lipe.lipe-ivp18-profile.xsd" />
         <EmbeddedResource Include="Taxation\lipe-ivp18-profile.xsd" LogicalName="FatturaFacile.Application.Taxation.lipe-ivp18-profile.xsd" />
         <EmbeddedResource Include="SwissVat\suissetax-ech0217-v2.xsd" LogicalName="FatturaFacile.Application.SwissVat.suissetax-ech0217-v2.xsd" />
         <EmbeddedResource Include="Privacy\Governance\Ropa\default-ropa-templates.json" LogicalName="FatturaFacile.Application.Privacy.Governance.default-ropa-templates.json" />

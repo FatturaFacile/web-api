@@ -3,6 +3,8 @@
 // </copyright>
 
 using FatturaFacile.Application.ItalianVat;
+using FatturaFacile.Application.ItalianVat.Annual;
+using FatturaFacile.Application.ItalianVat.Lipe;
 using FatturaFacile.Application.ItalianVat.Prints;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -24,6 +26,8 @@ public static class ItalianVatInfrastructureRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<IItalianVatRegisterStore, EfItalianVatRegisterStore>();
         services.TryAddScoped<IItalianVatPrintRenderer, UnavailableItalianVatPrintRenderer>();
+        services.TryAddScoped<IItalianVatAnnualSummaryRenderer, UnavailableItalianVatAnnualSummaryRenderer>();
+        services.TryAddSingleton<IItalianVatSignatureVerifier, X509ItalianVatSignatureVerifier>();
         return services;
     }
 }
