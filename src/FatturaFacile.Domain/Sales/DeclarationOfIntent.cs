@@ -242,10 +242,14 @@ public sealed class DeclarationOfIntent : BaseEnterpriseEntity, ITenantEntity
     /// Revokes the declaration: it stops covering new invoices.
     /// </summary>
     /// <param name="at">The revocation time.</param>
-    /// <param name="reason">The reason of the revocation.</param>
-    public void Revoke(DateTime at, string reason)
+    /// <param name="reason">The reason of the revocation, when given.</param>
+    public void Revoke(DateTime at, string? reason)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        if (reason is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(reason);
+        }
+
         RevokedAt = at;
         RevocationReason = reason;
     }

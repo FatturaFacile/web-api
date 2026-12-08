@@ -5,6 +5,7 @@
 using FatturaFacile.Application.ItalianVat.Annual;
 using FatturaFacile.Application.ItalianVat.Deduction;
 using FatturaFacile.Application.ItalianVat.Lipe;
+using FatturaFacile.Application.ItalianVat.Plafond;
 using FatturaFacile.Application.ItalianVat.Prints;
 using FatturaFacile.Application.ItalianVat.Registers;
 using FatturaFacile.Application.ItalianVat.Sections;
@@ -36,6 +37,8 @@ public static class ItalianVatRegistration
         _ = services.AddScoped<ItalianVatLipeStore>();
         _ = services.AddScoped<ItalianVatAnnualService>();
         _ = services.AddScoped<ItalianVatAnnualSummaryBuilder>();
+        _ = services.AddScoped<ItalianVatPlafondGuard>();
+        _ = services.AddScoped<ItalianVatExporterPlafondService>();
         return services;
     }
 }

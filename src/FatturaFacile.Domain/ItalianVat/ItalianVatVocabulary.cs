@@ -40,6 +40,12 @@ public static class ItalianVatVocabulary
     /// <summary>The source of a line recorded from a closed day of corrispettivi.</summary>
     public const string SourceCorrispettivo = "daily_corrispettivo";
 
+    /// <summary>The source type of the lines written by a ventilation of the takings.</summary>
+    public const string SourceVentilation = "vat_ventilation";
+
+    /// <summary>The movement type of the goods that enter the custody; every other type takes them out.</summary>
+    public const string MovementReceived = "received";
+
     /// <summary>Gets the register types.</summary>
     public static IReadOnlyList<string> RegisterTypes { get; } = [Sales, Purchases, Receipts, ThirdPartyGoods];
 
@@ -57,5 +63,5 @@ public static class ItalianVatVocabulary
     public static IReadOnlyList<string> NonDeductibleReasons { get; } = [ReasonProRata, "art_19_bis_1", ReasonOther];
 
     /// <summary>Gets the types of the movements of third-party goods.</summary>
-    public static IReadOnlyList<string> GoodsMovementTypes { get; } = ["received", "returned", "processed", "sold"];
+    public static IReadOnlyList<string> GoodsMovementTypes { get; } = [MovementReceived, "returned", "processed", "sold"];
 }

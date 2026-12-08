@@ -3,6 +3,7 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.ItalianVat.Goods;
 using FatturaFacile.Application.ItalianVat.Prints;
 using FatturaFacile.Application.ItalianVat.Registers;
 using FatturaFacile.Application.ItalianVat.Sections;
@@ -22,6 +23,7 @@ public sealed class ItalianVatMappingProfile : Profile
     public ItalianVatMappingProfile()
     {
         _ = CreateMap<ItalianVatSection, ItalianVatSectionDto>();
+        _ = CreateMap<ItalianVatGoodsMovement, ItalianVatGoodsMovementDto>();
         _ = CreateMap<ItalianVatRegisterEntry, ItalianVatRegisterEntryDto>();
         _ = CreateMap<ItalianVatRegisterPrint, ItalianVatRegisterPrintDto>()
             .ForCtorParam(nameof(ItalianVatRegisterPrintDto.PrintedAt), options => options.MapFrom(print => LedgerDateFormat.Instant(print.PrintedAt)))
