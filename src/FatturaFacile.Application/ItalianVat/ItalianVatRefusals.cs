@@ -61,6 +61,42 @@ public static class ItalianVatRefusals
     /// <summary>The code of a gap in the protocol numbers.</summary>
     public const string ProtocolGap = CodePrefix + "print_protocol_gap";
 
+    /// <summary>A LIPE communication that does not exist.</summary>
+    public const string LipeNotFound = CodePrefix + "lipe_not_found";
+
+    /// <summary>A transmitted communication is never replaced.</summary>
+    public const string LipeAlreadyTransmitted = CodePrefix + "lipe_already_transmitted";
+
+    /// <summary>The settlements do not cover the quarter.</summary>
+    public const string LipeIncompletePeriods = CodePrefix + "lipe_incomplete_periods";
+
+    /// <summary>The company has no 11 digit Partita IVA.</summary>
+    public const string LipeVatNumberMissing = CodePrefix + "lipe_vat_number_missing";
+
+    /// <summary>The status does not allow a signature.</summary>
+    public const string LipeNotSignableCode = CodePrefix + "lipe_not_signable";
+
+    /// <summary>The signature does not verify.</summary>
+    public const string LipeSignatureInvalidCode = CodePrefix + "lipe_signature_invalid";
+
+    /// <summary>The file is not ready for transmission.</summary>
+    public const string LipeNotReadyCode = CodePrefix + "lipe_not_ready";
+
+    /// <summary>The year was not calculated.</summary>
+    public const string AnnualNotFound = CodePrefix + "annual_not_found";
+
+    /// <summary>The year is finalized.</summary>
+    public const string AnnualAlreadyFinalized = CodePrefix + "annual_already_finalized";
+
+    /// <summary>The year does not reconcile.</summary>
+    public const string AnnualNotReconciledCode = CodePrefix + "annual_not_reconciled";
+
+    /// <summary>The deductible operations exceed the total.</summary>
+    public const string ProRataOperationsInconsistent = CodePrefix + "pro_rata_operations_inconsistent";
+
+    /// <summary>The pro-rata of the year is definitive.</summary>
+    public const string ProRataYearClosed = CodePrefix + "pro_rata_year_closed";
+
     /// <summary>Creates the refusal of an unknown sectional.</summary>
     /// <returns>The exception (404).</returns>
     public static EntityNotFoundException SectionMissing() => new(SectionNotFound, "The sectional does not exist.", parameters: null);
@@ -151,6 +187,91 @@ public static class ItalianVatRefusals
         ProtocolGap,
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"The protocol numbers are not consecutive: {expected} expected, {found} found."),
         Parameters(("expected", expected), ("found", found)));
+
+    /// <summary>The LIPE communication does not exist.</summary>
+    /// <returns>The refusal (404).</returns>
+    public static EntityNotFoundException LipeMissing() => new(LipeNotFound, "The communication does not exist.", parameters: null);
+
+    /// <summary>The communication of the quarter was transmitted.</summary>
+    /// <param name="year">The year.</param>
+    /// <param name="quarter">The quarter.</param>
+    /// <returns>The refusal (409).</returns>
+    public static ConflictException LipeTransmitted(int year, int quarter) => new(
+        LipeAlreadyTransmitted,
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"The LIPE of quarter {quarter} of {year} was already transmitted."),
+        Parameters(("year", year), ("quarter", quarter)));
+
+    /// <summary>The quarter is not completely settled.</summary>
+    /// <param name="year">The year.</param>
+    /// <param name="quarter">The quarter.</param>
+    /// <param name="missing">The missing months.</param>
+    /// <returns>The refusal (422).</returns>
+    public static BusinessRuleViolationException LipeIncomplete(int year, int quarter, string missing) => new(
+        LipeIncompletePeriods,
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"The settlements of quarter {quarter} of {year} are not complete (missing months: {missing})."),
+        Parameters(("year", year), ("quarter", quarter), ("missing", missing)));
+
+    /// <summary>The company has no Italian VAT number.</summary>
+    /// <returns>The refusal (422).</returns>
+    public static BusinessRuleViolationException LipeVatNumber() => new(LipeVatNumberMissing, "The Italian VAT number (11 digits) of the company is missing.");
+
+    /// <summary>The status does not allow a signature.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The refusal (422).</returns>
+    public static BusinessRuleViolationException LipeNotSignable(string status) =>
+        new(LipeNotSignableCode, $"A communication in status {status} cannot be signed.", Parameters(("status", status)));
+
+    /// <summary>The signature does not verify.</summary>
+    /// <returns>The refusal (422).</returns>
+    public static BusinessRuleViolationException LipeSignatureInvalid() => new(LipeSignatureInvalidCode, "The signature does not match the file or the certificate.");
+
+    /// <summary>The communication cannot move to the requested state.</summary>
+    /// <param name="problems">The comma separated problems.</param>
+    /// <returns>The refusal (422).</returns>
+    public static BusinessRuleViolationException LipeNotReady(string problems) =>
+        new(LipeNotReadyCode, $"The communication is not ready for transmission: {problems}.", Parameters(("problems", problems)));
+
+    /// <summary>The annual VAT of the year was not calculated.</summary>
+    /// <param name="year">The year.</param>
+    /// <returns>The refusal (404).</returns>
+    public static EntityNotFoundException AnnualMissing(int year) => new(
+        AnnualNotFound,
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"The annual VAT of {year} was not calculated yet."),
+        Parameters(("year", year)));
+
+    /// <summary>The annual VAT of the year is finalized.</summary>
+    /// <param name="year">The year.</param>
+    /// <returns>The refusal (409).</returns>
+    public static ConflictException AnnualFinalized(int year) => new(
+        AnnualAlreadyFinalized,
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"The annual VAT of {year} is already finalized."),
+        Parameters(("year", year)));
+
+    /// <summary>The annual VAT does not reconcile with the ledger.</summary>
+    /// <param name="year">The year.</param>
+    /// <param name="difference">The difference.</param>
+    /// <returns>The refusal (422).</returns>
+    public static BusinessRuleViolationException AnnualNotReconciled(int year, decimal difference)
+    {
+        var text = ItalianVatMoney.Text(difference);
+        return new BusinessRuleViolationException(
+            AnnualNotReconciledCode,
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"The annual VAT of {year} does not reconcile with the ledger (difference {text})."),
+            Parameters(("year", year), ("difference", text)));
+    }
+
+    /// <summary>The operations of the pro-rata are inconsistent.</summary>
+    /// <returns>The refusal (422).</returns>
+    public static BusinessRuleViolationException ProRataInconsistent() =>
+        new(ProRataOperationsInconsistent, "The operations that give the right to deduct cannot exceed the total operations.");
+
+    /// <summary>The pro-rata of the year is definitive.</summary>
+    /// <param name="year">The year.</param>
+    /// <returns>The refusal (409).</returns>
+    public static ConflictException ProRataClosed(int year) => new(
+        ProRataYearClosed,
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"The pro-rata of {year} is already definitive."),
+        Parameters(("year", year)));
 
     /// <summary>Creates a validation refusal on a field.</summary>
     /// <param name="field">The field of the request.</param>

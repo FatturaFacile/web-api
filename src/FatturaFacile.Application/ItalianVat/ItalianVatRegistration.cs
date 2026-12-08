@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.ItalianVat.Annual;
 using FatturaFacile.Application.ItalianVat.Deduction;
+using FatturaFacile.Application.ItalianVat.Lipe;
 using FatturaFacile.Application.ItalianVat.Prints;
 using FatturaFacile.Application.ItalianVat.Registers;
 using FatturaFacile.Application.ItalianVat.Sections;
@@ -29,6 +31,11 @@ public static class ItalianVatRegistration
         _ = services.AddScoped<ItalianVatRegisterRecorder>();
         _ = services.AddScoped<ItalianVatProRataProvider>();
         _ = services.AddScoped<ItalianVatPrintReader>();
+        _ = services.AddScoped<ItalianVatErarioAccount>();
+        _ = services.AddScoped<ItalianVatLipeReconciler>();
+        _ = services.AddScoped<ItalianVatLipeStore>();
+        _ = services.AddScoped<ItalianVatAnnualService>();
+        _ = services.AddScoped<ItalianVatAnnualSummaryBuilder>();
         return services;
     }
 }
