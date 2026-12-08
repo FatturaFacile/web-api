@@ -9,6 +9,7 @@ using FatturaFacile.Application.Catalog;
 using FatturaFacile.Application.Crm;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Iam;
+using FatturaFacile.Application.ItalianVat;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.Mapping;
 using FatturaFacile.Application.Operations.Alerts;
@@ -45,6 +46,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Crm",
         "FatturaFacile.Application.Iam",
         "FatturaFacile.Application.Inventory",
+        "FatturaFacile.Application.ItalianVat",
         "FatturaFacile.Application.Ledger",
         "FatturaFacile.Application.Operations",
         "FatturaFacile.Application.Payables",
@@ -109,6 +111,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<IamMappingProfile>();
             cfg.AddProfile<BuyingMappingProfile>();
             cfg.AddProfile<BankingMappingProfile>();
+            cfg.AddProfile<ItalianVatMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -140,6 +143,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddLedger();
         _ = services.AddBanking();
         _ = services.AddSwissVat();
+        _ = services.AddItalianVat();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
         _ = services.AddScoped<ITenantResolver, TenantResolver>();
