@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Sales.Invoices;
 using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.UnitTests.TestDoubles;
 
@@ -16,6 +17,25 @@ public sealed class InvoiceJournalPosterTests
 
     private readonly PostingHarness _harness = new();
     private readonly InMemoryRepository<InvoiceItem> _items = new();
+
+    [Fact]
+    public async Task PostAsync_BooksTheStampDutyAndTheEnasarcoContribution()
+    {
+        var accounts = Roles();
+        var enasarco = _harness.Ledger.AddAccount(InvoiceFiscalAccounts.EnasarcoExpenseCode, type: LedgerAccountTypes.Expense);
+        var payable = _harness.Ledger.AddAccount(InvoiceFiscalAccounts.StampDutyPayableCode, type: LedgerAccountTypes.Liability);
+        var absorbed = _harness.Ledger.AddAccount(InvoiceFiscalAccounts.StampDutyExpenseCode, type: LedgerAccountTypes.Expense);
+        var invoice = NewInvoice(net: 1_000m, tax: 220m);
+        invoice.SetFiscalOptions(stampDutyApplied: true, stampDutyCharged: false, enasarcoEnabled: true, "single_mandate");
+        invoice.RecordStampDuty(2m);
+        invoice.RecordEnasarco(1_000m, 8.75m, 87.50m);
+        Item(invoice, 1_000m);
+
+        _ = await Poster().PostAsync(invoice, CancellationToken.None);
+
+        Assert.Equal((87.50m, -2m, 2m), (_harness.NetDebit(enasarco), _harness.NetDebit(payable), _harness.NetDebit(absorbed)));
+        Assert.Equal((1_132.50m, -1_000m, -220m), (_harness.NetDebit(accounts.Receivables), _harness.NetDebit(accounts.Revenue), _harness.NetDebit(accounts.OutputVat)));
+    }
 
     [Fact]
     public async Task PostAsync_DebitsTheReceivablesAndCreditsTheRevenueAndTheOutputVat()
@@ -190,5 +210,9 @@ public sealed class InvoiceJournalPosterTests
             Add(PostingAccountRoles.OutputVat, "2200", LedgerAccountTypes.Liability));
     }
 
-    private InvoiceJournalPoster Poster() => new(_harness.Poster, _harness.Journals.PostingAccounts, _items);
+    private InvoiceJournalPoster Poster() => new(
+        _harness.Poster,
+        _harness.Journals.PostingAccounts,
+        _items,
+        new InvoiceFiscalAccounts(_harness.Ledger.Accounts, new Mock<IUnitOfWork>().Object));
 }

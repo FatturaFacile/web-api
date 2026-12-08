@@ -17,6 +17,22 @@ namespace FatturaFacile.Application.Sales.Invoices;
 public sealed class InvoiceLineStore(IRepository<InvoiceItem> items, ITenantProvider tenants)
 {
     /// <summary>
+    /// Stores on a new invoice the totals of the lines it is about to receive, without tracking them yet.
+    /// </summary>
+    /// <param name="invoice">The invoice.</param>
+    /// <param name="drafts">The resolved lines.</param>
+    /// <returns>The rate and net amount of every line.</returns>
+    public static IReadOnlyList<InvoiceTaxLine> Price(Invoice invoice, IReadOnlyList<InvoiceLineDraft> drafts)
+    {
+        ArgumentNullException.ThrowIfNull(invoice);
+        ArgumentNullException.ThrowIfNull(drafts);
+        var priced = drafts.Select(d => d.ToPricedLine()).ToList();
+        var totals = DocumentTotalsCalculator.Calculate(priced);
+        invoice.SetTotals(totals.Subtotal, totals.DiscountTotal, totals.TotalNet, totals.TotalTax, totals.TotalGross);
+        return [.. priced.Select(line => new InvoiceTaxLine(line.TaxRate, DocumentTotalsCalculator.LineNet(line)))];
+    }
+
+    /// <summary>
     /// Lists the lines of an invoice in the order they were written.
     /// </summary>
     /// <param name="invoiceId">The invoice.</param>
@@ -42,6 +58,20 @@ public sealed class InvoiceLineStore(IRepository<InvoiceItem> items, ITenantProv
         return WriteCoreAsync(invoice, drafts, cancellationToken);
     }
 
+    /// <summary>
+    /// Tracks the lines of a new invoice without changing its totals.
+    /// </summary>
+    /// <param name="invoice">The invoice.</param>
+    /// <param name="drafts">The resolved lines.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the lines are tracked.</returns>
+    public Task StageAsync(Invoice invoice, IReadOnlyList<InvoiceLineDraft> drafts, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(invoice);
+        ArgumentNullException.ThrowIfNull(drafts);
+        return StageCoreAsync(invoice, drafts, cancellationToken);
+    }
+
     private static InvoiceItem Build(Guid invoiceId, Guid? tenant, InvoiceLineDraft draft, decimal lineNet)
     {
         var item = new InvoiceItem(invoiceId, draft.Description, draft.Quantity, draft.UnitPrice, draft.TaxRate);
@@ -55,11 +85,9 @@ public sealed class InvoiceLineStore(IRepository<InvoiceItem> items, ITenantProv
         return item;
     }
 
-    private async Task<DocumentTotals> WriteCoreAsync(Invoice invoice, IReadOnlyList<InvoiceLineDraft> drafts, CancellationToken cancellationToken)
+    private async Task StageCoreAsync(Invoice invoice, IReadOnlyList<InvoiceLineDraft> drafts, CancellationToken cancellationToken)
     {
-        var priced = drafts.Select(d => d.ToPricedLine()).ToList();
-        var lineNets = DocumentTotalsCalculator.LineNets(priced);
-        var totals = DocumentTotalsCalculator.Calculate(priced);
+        var lineNets = DocumentTotalsCalculator.LineNets([.. drafts.Select(d => d.ToPricedLine())]);
         var tenant = invoice.TenantId ?? tenants.TenantId;
         for (var index = 0; index < drafts.Count; index++)
         {
@@ -67,8 +95,12 @@ public sealed class InvoiceLineStore(IRepository<InvoiceItem> items, ITenantProv
             item.SetPosition(index);
             await items.AddAsync(item, cancellationToken).ConfigureAwait(false);
         }
+    }
 
-        invoice.SetTotals(totals.Subtotal, totals.DiscountTotal, totals.TotalNet, totals.TotalTax, totals.TotalGross);
-        return totals;
+    private async Task<DocumentTotals> WriteCoreAsync(Invoice invoice, IReadOnlyList<InvoiceLineDraft> drafts, CancellationToken cancellationToken)
+    {
+        await StageCoreAsync(invoice, drafts, cancellationToken).ConfigureAwait(false);
+        _ = Price(invoice, drafts);
+        return DocumentTotalsCalculator.Calculate([.. drafts.Select(d => d.ToPricedLine())]);
     }
 }

@@ -125,4 +125,19 @@ public sealed record CreateInvoiceCommand : ICommand<InvoiceDto>, ITransactional
     /// Gets the insurance.
     /// </summary>
     public Optional<decimal?> InsuranceAmount { get; init; }
+
+    /// <summary>Gets whether the stamp duty is stated as due.</summary>
+    public Optional<bool?> StampDutyApplied { get; init; }
+
+    /// <summary>Gets whether the stamp duty is charged to the customer (yes when not stated).</summary>
+    public Optional<bool?> StampDutyCharged { get; init; }
+
+    /// <summary>Gets whether the principal withholds the ENASARCO contribution.</summary>
+    public Optional<bool?> EnasarcoEnabled { get; init; }
+
+    /// <summary>Gets the ENASARCO mandate type (the one of the company when not stated).</summary>
+    public Optional<string?> EnasarcoAgentType { get; init; }
+
+    /// <summary>Gets the VAT nature of the document.</summary>
+    public Optional<string?> VatNature { get; init; }
 }

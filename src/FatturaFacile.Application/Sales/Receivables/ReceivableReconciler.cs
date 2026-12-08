@@ -351,7 +351,7 @@ public sealed class ReceivableReconciler(
         var allocatedRows = await settlements.ListAsync(
             s => s.SourceType == "credit_note" && s.SourceId == creditNote.Id && s.ReversedAt == null,
             cancellationToken).ConfigureAwait(false);
-        var available = creditNote.TotalGross - appliedRows.Sum(a => a.AppliedAmount) - allocatedRows.Sum(s => s.Amount);
+        var available = creditNote.AmountDue - appliedRows.Sum(a => a.AppliedAmount) - allocatedRows.Sum(s => s.Amount);
         if (settled > available)
         {
             throw RequestValidationException.ForField(AmountField, "The allocation exceeds the amount still available on the credit note.");

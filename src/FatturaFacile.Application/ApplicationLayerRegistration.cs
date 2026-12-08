@@ -7,6 +7,7 @@ using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Buying;
 using FatturaFacile.Application.Catalog;
 using FatturaFacile.Application.Crm;
+using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Iam;
 using FatturaFacile.Application.ItalianVat;
@@ -47,6 +48,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Buying.Requisitions",
         "FatturaFacile.Application.Catalog",
         "FatturaFacile.Application.Crm",
+        "FatturaFacile.Application.FiscalEngine",
         "FatturaFacile.Application.Iam",
         "FatturaFacile.Application.Inventory",
         "FatturaFacile.Application.ItalianVat",
@@ -153,6 +155,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddSwissVat();
         _ = services.AddItalianVat();
         _ = services.AddItalianTax();
+        _ = services.AddFiscalEngine();
         _ = services.AddSdi();
         _ = services.AddSwissEbill();
         _ = services.AddInvoiceMatchingPayablesBridge();

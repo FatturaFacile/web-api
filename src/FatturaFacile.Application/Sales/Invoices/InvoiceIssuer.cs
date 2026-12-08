@@ -13,22 +13,26 @@ namespace FatturaFacile.Application.Sales.Invoices;
 /// <summary>
 /// Creates and issues a sales document from a header and resolved lines (Laravel "InvoiceService::issue" over the
 /// invoicing service): the number comes from the gapless series of the document type and year, the lines and totals are
-/// computed in decimal arithmetic and, unless the document is a proforma, it is posted at once by <see cref="InvoiceEmission"/>
-/// (exchange rate frozen, declaration of intent consumed, payment schedule fixed). Credit notes cannot take the credited total of
-/// their invoice above its total. The ledger posting, the fiscal period check and the Italian fiscal engine are owned by other
-/// slices and are not part of the emission.
+/// computed in decimal arithmetic, <see cref="InvoiceFiscalApplier"/> derives the stamp duty and ENASARCO of an Italian
+/// document and, unless the document is a proforma, it is posted at once by <see cref="InvoiceEmission"/> (exchange rate
+/// frozen, declaration of intent consumed, payment schedule fixed, ledger booked). Credit notes cannot take the credited
+/// total of their invoice above its total.
 /// </summary>
 /// <param name="invoices">The invoice repository.</param>
 /// <param name="lines">The line store.</param>
 /// <param name="sequence">The document number series.</param>
 /// <param name="calendar">The calendar of the active tenant.</param>
 /// <param name="emission">The service that issues a document.</param>
+/// <param name="fiscal">The service that derives the fiscal charges.</param>
+/// <param name="accounts">The ledger accounts of the fiscal charges.</param>
 public sealed class InvoiceIssuer(
     IRepository<Invoice> invoices,
     InvoiceLineStore lines,
     IDocumentSequence sequence,
     ITenantCalendar calendar,
-    InvoiceEmission emission)
+    InvoiceEmission emission,
+    InvoiceFiscalApplier fiscal,
+    InvoiceFiscalAccounts accounts)
 {
     /// <summary>
     /// The error key of a credit note that goes beyond its invoice.
@@ -125,11 +129,15 @@ public sealed class InvoiceIssuer(
         var invoice = new Invoice(contactId, number.Number, invoiceType, date, currency);
         invoice.SetNumbering(number.FiscalYear, number.SequentialNumber);
         configure(invoice);
-        _ = await lines.WriteAsync(invoice, drafts, cancellationToken).ConfigureAwait(false);
+        var priced = InvoiceLineStore.Price(invoice, drafts);
+        await fiscal.ApplyAsync(invoice, priced, cancellationToken).ConfigureAwait(false);
         if (invoice.IsCreditNote && invoice.RelatedInvoiceId is { } relatedId)
         {
             await AssertWithinOriginalAsync(invoice, relatedId, cancellationToken).ConfigureAwait(false);
         }
+
+        await accounts.EnsureAsync(invoice, cancellationToken).ConfigureAwait(false);
+        await lines.StageAsync(invoice, drafts, cancellationToken).ConfigureAwait(false);
 
         if (!invoice.IsProforma)
         {

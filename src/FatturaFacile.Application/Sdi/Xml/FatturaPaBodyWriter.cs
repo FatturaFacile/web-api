@@ -14,6 +14,8 @@ public static class FatturaPaBodyWriter
 {
     private const string AgentWithholdingType = "RT04";
     private const string AgentWithholdingReason = "R";
+    private const string SingleMandateReason = "Q";
+    private const string SingleMandate = "single_mandate";
     private const string DeclarationNature = "N3.5";
     private const string DeclarationDataType = "INTENTO";
     private const string BankTransfer = "MP05";
@@ -41,7 +43,7 @@ public static class FatturaPaBodyWriter
             source.IsSelfInvoice ? null : Payment(source));
     }
 
-    private static bool HasWithholding(FatturaPaSource source) => source.Invoice.EnasarcoAmount > 0m;
+    private static bool HasWithholding(FatturaPaSource source) => source.Invoice.EnasarcoEnabled && source.Invoice.EnasarcoAmount > 0m;
 
     private static XElement GeneralDocument(FatturaPaSource source)
     {
@@ -64,13 +66,15 @@ public static class FatturaPaBodyWriter
     private static XElement Withholding(FatturaPaSource source)
     {
         var invoice = source.Invoice;
-        var rate = invoice.EnasarcoBase is > 0m ? invoice.EnasarcoAmount * 100m / invoice.EnasarcoBase.Value : 0m;
+        // The stored share; documents written without it fall back to amount over base.
+        var derived = invoice.EnasarcoBase is > 0m ? invoice.EnasarcoAmount * 100m / invoice.EnasarcoBase.Value : 0m;
+        var rate = invoice.EnasarcoPercent ?? derived;
         return new XElement(
             "DatiRitenuta",
             new XElement("TipoRitenuta", AgentWithholdingType),
             new XElement("ImportoRitenuta", FatturaPaText.Money(invoice.EnasarcoAmount)),
             new XElement("AliquotaRitenuta", FatturaPaText.Money(rate)),
-            new XElement("CausalePagamento", AgentWithholdingReason));
+            new XElement("CausalePagamento", string.Equals(invoice.EnasarcoAgentType, SingleMandate, StringComparison.Ordinal) ? SingleMandateReason : AgentWithholdingReason));
     }
 
     /// <summary>
