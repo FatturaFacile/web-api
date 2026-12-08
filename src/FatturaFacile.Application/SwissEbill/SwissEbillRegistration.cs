@@ -3,8 +3,12 @@
 // </copyright>
 
 using FatturaFacile.Application.SwissEbill.Common;
+using FatturaFacile.Application.SwissEbill.Customers;
 using FatturaFacile.Application.SwissEbill.Participants;
+using FatturaFacile.Application.SwissEbill.Payload;
+using FatturaFacile.Application.SwissEbill.Transmissions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace FatturaFacile.Application.SwissEbill;
 
@@ -23,6 +27,14 @@ public static class SwissEbillRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<EbillSettingStore>();
         _ = services.AddScoped<ParticipantDirectory>();
+        _ = services.AddScoped<EbillCustomerDirectory>();
+        _ = services.AddScoped<EbillInvoiceLoader>();
+        _ = services.AddScoped<EbillPayloadBuilder>();
+        _ = services.AddScoped<EbillTransmissionStore>();
+        _ = services.AddScoped<EbillTransmissionLifecycle>();
+        _ = services.AddScoped<EbillDelivery>();
+        _ = services.AddScoped<EbillTransmitter>();
+        services.TryAddSingleton<IEbillCourtesyPdfRenderer, UnavailableEbillCourtesyPdfRenderer>();
         return services;
     }
 }

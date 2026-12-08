@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text;
 using System.Text.Json.Nodes;
 using System.Xml;
 using System.Xml.Linq;
@@ -24,8 +25,9 @@ public static class EbillSoapMessages
     /// <param name="target">The issuer connection.</param>
     /// <param name="operation">The operation.</param>
     /// <param name="arguments">The arguments.</param>
+    /// <param name="invoiceXml">The invoice payload, sent in Base64.</param>
     /// <returns>The XML.</returns>
-    public static string Envelope(EbillGatewayTarget target, string operation, IReadOnlyDictionary<string, string> arguments)
+    public static string Envelope(EbillGatewayTarget target, string operation, IReadOnlyDictionary<string, string> arguments, string? invoiceXml = null)
     {
         ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(operation);
@@ -42,7 +44,7 @@ public static class EbillSoapMessages
                     new XElement(Gateway + "ClientSecret", target.ClientSecret))),
             new XElement(
                 Soap + "Body",
-                new XElement(Gateway + operation, arguments.Select(a => new XElement(a.Key, a.Value)))));
+                new XElement(Gateway + operation, arguments.Select(a => new XElement(a.Key, a.Value)), Invoice(invoiceXml))));
         return """<?xml version="1.0" encoding="UTF-8"?>""" + envelope.ToString(SaveOptions.DisableFormatting);
     }
 
@@ -68,12 +70,16 @@ public static class EbillSoapMessages
         }
     }
 
+    private static XElement? Invoice(string? xml) =>
+        xml is null ? null : new XElement("Invoice", new XAttribute("encoding", "base64"), Convert.ToBase64String(Encoding.UTF8.GetBytes(xml)));
+
     private static JsonObject ToObject(XElement element)
     {
         var result = new JsonObject();
-        foreach (var child in element.Elements())
+        foreach (var group in element.Elements().GroupBy(child => child.Name.LocalName, StringComparer.Ordinal))
         {
-            result[child.Name.LocalName] = child.HasElements ? ToObject(child) : JsonValue.Create(child.Value);
+            var values = group.Select(child => child.HasElements ? ToObject(child) : (JsonNode)JsonValue.Create(child.Value)).ToArray();
+            result[group.Key] = values.Length == 1 ? values[0] : new JsonArray(values);
         }
 
         return result;

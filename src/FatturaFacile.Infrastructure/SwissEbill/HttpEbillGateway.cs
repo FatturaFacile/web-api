@@ -22,11 +22,16 @@ namespace FatturaFacile.Infrastructure.SwissEbill;
 /// </summary>
 /// <param name="client">The HTTP client.</param>
 /// <param name="cache">The cache of the access tokens.</param>
-public sealed class HttpEbillGateway(HttpClient client, IMemoryCache cache) : IEbillGateway
+/// <param name="timeProvider">The clock, the system clock when not given.</param>
+public sealed class HttpEbillGateway(HttpClient client, IMemoryCache cache, TimeProvider? timeProvider = null) : IEbillGateway
 {
+    private const int TransactionIdMaxLength = 80;
+
     private const int DefaultTokenSeconds = 600;
     private const int MinimumTokenSeconds = 60;
     private const int TokenMarginSeconds = 30;
+
+    private readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
 
     /// <inheritdoc/>
     public Task<EbillConnectionResult> TestConnectionAsync(EbillGatewayTarget target, CancellationToken cancellationToken)
@@ -42,6 +47,45 @@ public sealed class HttpEbillGateway(HttpClient client, IMemoryCache cache) : IE
         ArgumentNullException.ThrowIfNull(criteria);
         return LookupCoreAsync(target, criteria, cancellationToken);
     }
+
+    /// <inheritdoc />
+    public Task<EbillReceipt> SubmitAsync(EbillGatewayTarget target, EbillSubmission submission, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(submission);
+        return SubmitCoreAsync(target, submission, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task RecallAsync(EbillGatewayTarget target, string transactionId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentException.ThrowIfNullOrWhiteSpace(transactionId);
+        var call = new EbillGatewayCall("RecallInvoice", HttpMethod.Post, "v1/invoices/" + Uri.EscapeDataString(transactionId) + "/recall")
+        {
+            SoapArguments = Transaction(transactionId),
+        };
+        return CallAsync(target, call, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<EbillNotification>> FetchStatusAsync(EbillGatewayTarget target, string transactionId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        ArgumentException.ThrowIfNullOrWhiteSpace(transactionId);
+        return FetchStatusCoreAsync(target, transactionId, cancellationToken);
+    }
+
+    private static Dictionary<string, string> Transaction(string transactionId) =>
+        new(StringComparer.Ordinal) { ["transaction_id"] = transactionId };
+
+    private static IEnumerable<JsonNode?> Events(JsonObject data) => data["events"] switch
+    {
+        JsonArray list => list,
+        JsonObject wrapper when wrapper["event"] is JsonArray list => list,
+        JsonObject wrapper when wrapper["event"] is { } single => [single],
+        _ => [],
+    };
 
     private static int Elapsed(long started) => (int)Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
@@ -81,14 +125,70 @@ public sealed class HttpEbillGateway(HttpClient client, IMemoryCache cache) : IE
             : throw new EbillGatewayException("The gateway URL is not configured.", gatewayStatus: null, "not_configured");
     }
 
-    private static HttpRequestMessage SoapRequest(EbillGatewayTarget target, string address, string operation, IReadOnlyDictionary<string, string> arguments)
+    private static HttpRequestMessage SoapRequest(EbillGatewayTarget target, string address, EbillGatewayCall call)
     {
+        var arguments = call.Query.Concat(call.SoapArguments).ToDictionary(a => a.Key, a => a.Value, StringComparer.Ordinal);
         var request = new HttpRequestMessage(HttpMethod.Post, Address(address + "/soap"))
         {
-            Content = new StringContent(EbillSoapMessages.Envelope(target, operation, arguments), Encoding.UTF8, "text/xml"),
+            Content = new StringContent(EbillSoapMessages.Envelope(target, call.Operation, arguments, call.Body), Encoding.UTF8, "text/xml"),
         };
-        request.Headers.Add("SOAPAction", operation);
+        request.Headers.Add("SOAPAction", call.Operation);
+        AddHeaders(request, call.Headers);
         return request;
+    }
+
+    private static void AddHeaders(HttpRequestMessage request, IReadOnlyDictionary<string, string> headers)
+    {
+        foreach (var (name, value) in headers)
+        {
+            _ = request.Headers.TryAddWithoutValidation(name, value);
+        }
+    }
+
+    private async Task<EbillReceipt> SubmitCoreAsync(EbillGatewayTarget target, EbillSubmission submission, CancellationToken cancellationToken)
+    {
+        var call = new EbillGatewayCall("SubmitInvoice", HttpMethod.Post, "v1/invoices")
+        {
+            Body = submission.Xml,
+            Headers = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["Idempotency-Key"] = submission.IdempotencyKey,
+                ["X-Biller-Id"] = submission.BillerId,
+                ["X-Recipient-Id"] = submission.RecipientId,
+                ["X-Payload-Sha256"] = submission.XmlSha256,
+                ["X-Payload-Signature"] = EbillPayloadSigner.Sign(target.PrivateKeyPem, submission.Xml),
+            },
+        };
+        var data = await CallAsync(target, call, cancellationToken).ConfigureAwait(false);
+        var transaction = GatewayPayloadMapper.Pick(data, "transaction_id", "transactionId");
+        if (transaction is null || transaction.Length > TransactionIdMaxLength)
+        {
+            throw new EbillGatewayException("The gateway answered without a usable transaction id.", 502, "invalid_response");
+        }
+
+        var stamp = GatewayPayloadMapper.Pick(data, "submitted_at", "submittedAt");
+        var submitted = DateTimeOffset.TryParse(stamp, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed)
+            ? parsed
+            : clock.GetUtcNow();
+        return new EbillReceipt(transaction, submitted.UtcDateTime);
+    }
+
+    private async Task<IReadOnlyList<EbillNotification>> FetchStatusCoreAsync(EbillGatewayTarget target, string transactionId, CancellationToken cancellationToken)
+    {
+        var call = new EbillGatewayCall("GetInvoiceEvents", HttpMethod.Get, "v1/invoices/" + Uri.EscapeDataString(transactionId) + "/events")
+        {
+            SoapArguments = Transaction(transactionId),
+        };
+        var data = await CallAsync(target, call, cancellationToken).ConfigureAwait(false);
+        var now = clock.GetUtcNow().UtcDateTime;
+        return
+        [
+            .. Events(data)
+                .OfType<JsonObject>()
+                .Select(raw => EbillNotificationMapper.Map(raw, transactionId, now))
+                .OfType<EbillNotification>()
+                .OrderBy(n => n.OccurredAt),
+        ];
     }
 
     private async Task<EbillConnectionResult> TestConnectionCoreAsync(EbillGatewayTarget target, CancellationToken cancellationToken)
@@ -96,7 +196,7 @@ public sealed class HttpEbillGateway(HttpClient client, IMemoryCache cache) : IE
         var started = Stopwatch.GetTimestamp();
         try
         {
-            var data = await CallAsync(target, "ping", "v1/ping", new Dictionary<string, string>(StringComparer.Ordinal), cancellationToken).ConfigureAwait(false);
+            var data = await CallAsync(target, new EbillGatewayCall("ping", HttpMethod.Get, "v1/ping"), cancellationToken).ConfigureAwait(false);
             return new EbillConnectionResult(
                 Reachable: true,
                 Authenticated: true,
@@ -115,7 +215,8 @@ public sealed class HttpEbillGateway(HttpClient client, IMemoryCache cache) : IE
         var arguments = new Dictionary<string, string>(StringComparer.Ordinal) { [criteria.Type] = criteria.Value };
         try
         {
-            var data = await CallAsync(target, "FindParticipant", "v1/participants", arguments, cancellationToken).ConfigureAwait(false);
+            var call = new EbillGatewayCall("FindParticipant", HttpMethod.Get, "v1/participants") { Query = arguments };
+            var data = await CallAsync(target, call, cancellationToken).ConfigureAwait(false);
             return GatewayPayloadMapper.Participant(data["participant"] as JsonObject ?? data);
         }
         catch (EbillGatewayException exception) when (exception.GatewayStatus == (int)HttpStatusCode.NotFound)
@@ -124,23 +225,29 @@ public sealed class HttpEbillGateway(HttpClient client, IMemoryCache cache) : IE
         }
     }
 
-    private async Task<JsonObject> CallAsync(EbillGatewayTarget target, string operation, string path, IReadOnlyDictionary<string, string> arguments, CancellationToken cancellationToken)
+    private async Task<JsonObject> CallAsync(EbillGatewayTarget target, EbillGatewayCall call, CancellationToken cancellationToken)
     {
         var address = BaseAddress(target);
         var soap = string.Equals(target.Protocol, EbillProtocols.SoapEbinterface, StringComparison.Ordinal);
         using var request = soap
-            ? SoapRequest(target, address, operation, arguments)
-            : await RestRequestAsync(target, address, path, arguments, cancellationToken).ConfigureAwait(false);
+            ? SoapRequest(target, address, call)
+            : await RestRequestAsync(target, address, call, cancellationToken).ConfigureAwait(false);
         var (status, body) = await SendAsync(request, cancellationToken).ConfigureAwait(false);
         Func<string, JsonObject> read = soap ? EbillSoapMessages.Parse : ParseObject;
         return (int)status is >= 200 and <= 299 ? read(body) : throw Failure(status, body);
     }
 
-    private async Task<HttpRequestMessage> RestRequestAsync(EbillGatewayTarget target, string address, string path, IReadOnlyDictionary<string, string> arguments, CancellationToken cancellationToken)
+    private async Task<HttpRequestMessage> RestRequestAsync(EbillGatewayTarget target, string address, EbillGatewayCall call, CancellationToken cancellationToken)
     {
         var token = await TokenAsync(target, address, cancellationToken).ConfigureAwait(false);
-        var query = string.Join('&', arguments.Select(a => Uri.EscapeDataString(a.Key) + "=" + Uri.EscapeDataString(a.Value)));
-        var request = new HttpRequestMessage(HttpMethod.Get, Address(address + "/" + path + (query.Length == 0 ? string.Empty : "?" + query)));
+        var query = string.Join('&', call.Query.Select(a => Uri.EscapeDataString(a.Key) + "=" + Uri.EscapeDataString(a.Value)));
+        var request = new HttpRequestMessage(call.Method, Address(address + "/" + call.Path + (query.Length == 0 ? string.Empty : "?" + query)));
+        if (call.Body is not null)
+        {
+            request.Content = new StringContent(call.Body, Encoding.UTF8, "application/xml");
+        }
+
+        AddHeaders(request, call.Headers);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         return request;

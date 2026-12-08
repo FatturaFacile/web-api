@@ -24,6 +24,11 @@ public sealed record ProblemDescriptor(int Status, string Code, string Message)
     public IReadOnlyDictionary<string, IReadOnlyList<string>>? Errors { get; init; }
 
     /// <summary>
+    /// Gets additional members of the problem details (for example the "violations" of an eBill payload).
+    /// </summary>
+    public IReadOnlyDictionary<string, object?>? Extensions { get; init; }
+
+    /// <summary>
     /// Gets the "Retry-After" value in seconds, when the client should retry later.
     /// </summary>
     public int? RetryAfterSeconds { get; init; }

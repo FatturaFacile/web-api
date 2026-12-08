@@ -677,6 +677,16 @@ public sealed class ApplicationDbContext(
     public DbSet<Domain.SwissEbill.EbillTransmission> EbillTransmissions => Set<Domain.SwissEbill.EbillTransmission>();
 
     /// <summary>
+    /// Gets the audit trail of the eBill transmissions.
+    /// </summary>
+    public DbSet<Domain.SwissEbill.EbillTransmissionEvent> EbillTransmissionEvents => Set<Domain.SwissEbill.EbillTransmissionEvent>();
+
+    /// <summary>
+    /// Gets the deduplication ledger of the eBill webhooks.
+    /// </summary>
+    public DbSet<Domain.SwissEbill.EbillWebhookEvent> EbillWebhookEvents => Set<Domain.SwissEbill.EbillWebhookEvent>();
+
+    /// <summary>
     /// Gets the active tenant; read by the tenant query filter for each query.
     /// </summary>
     public Guid? CurrentTenantId => tenantProvider.TenantId;

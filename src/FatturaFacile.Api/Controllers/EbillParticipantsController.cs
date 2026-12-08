@@ -20,7 +20,7 @@ namespace FatturaFacile.Api.Controllers;
 
 /// <summary>
 /// The participant directory of SIX Paynet / PostFinance (Laravel "ParticipantController", module "swiss_ebill"). The
-/// customer actions are part of slice B6d.
+/// customer actions live in <see cref="EbillCustomersController"/>.
 /// </summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The translated messages.</param>

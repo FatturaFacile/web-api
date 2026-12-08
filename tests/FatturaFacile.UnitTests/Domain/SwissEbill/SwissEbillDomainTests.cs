@@ -123,6 +123,6 @@ public sealed class SwissEbillDomainTests
         Assert.Equal(["unknown", "enrolled", "not_enrolled", "pending_opt_in", "suspended"], EbillParticipantStatuses.All);
         Assert.Equal(["b2b_enterprise", "b2c_private"], EbillChannelTypes.All);
         Assert.Equal(["uid", "participant_id", "iban", "email"], EbillLookupTypes.All);
-        Assert.Equal(["draft"], EbillTransmissionStatuses.All);
+        Assert.Equal(["draft", "queued", "transmitted", "delivered_to_ebanking", "approved_by_debtor", "rejected_by_debtor", "failed_technical", "paid_reconciled", "cancelled"], EbillTransmissionStatuses.All);
     }
 }

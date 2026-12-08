@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.SwissEbill.Common;
 using FatturaFacile.Application.SwissEbill.Gateways;
+using FatturaFacile.Application.SwissEbill.Webhooks;
 using FatturaFacile.Infrastructure.Iam.Sso;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -44,6 +45,7 @@ public static class SwissEbillInfrastructureRegistration
             }));
         services.TryAddSingleton<SandboxEbillGateway>();
         services.TryAddScoped<IEbillGatewayResolver, EbillGatewayResolver>();
+        services.TryAddScoped<IEbillWebhookDirectory, EfEbillWebhookDirectory>();
         return services;
     }
 }

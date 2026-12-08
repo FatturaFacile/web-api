@@ -307,19 +307,19 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     public Guid? PostedBy { get; private set; }
 
     /// <summary>
-    /// Gets the status of the electronic invoice (owned by the SDI slice, not ported yet).
+    /// Gets the status of the latest eBill transmission.
     /// </summary>
-    public string? EbillStatus { get; }
+    public string? EbillStatus { get; private set; }
 
     /// <summary>
-    /// Gets the transmission identifier of the electronic invoice (owned by the SDI slice, not ported yet).
+    /// Gets the identifier of the latest eBill transmission.
     /// </summary>
-    public string? EbillTransmissionId { get; }
+    public string? EbillTransmissionId { get; private set; }
 
     /// <summary>
-    /// Gets the time of the last event of the electronic invoice (owned by the SDI slice, not ported yet).
+    /// Gets the time of the last eBill event.
     /// </summary>
-    public DateTime? EbillLastEventAt { get; }
+    public DateTime? EbillLastEventAt { get; private set; }
 
     /// <summary>
     /// Gets the CIG of the public administration (owned by the public administration slice, not ported yet).
@@ -599,6 +599,20 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// Marks the invoice as a down-payment invoice.
     /// </summary>
     public void MarkDeposit() => IsDeposit = true;
+
+    /// <summary>
+    /// Records the delivery state of the latest eBill transmission; the issued document itself does not change.
+    /// </summary>
+    /// <param name="status">The status of the transmission.</param>
+    /// <param name="transmissionId">The transmission.</param>
+    /// <param name="at">When it changed.</param>
+    public void RecordEbillDelivery(string status, Guid transmissionId, DateTime at)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(status);
+        EbillStatus = status;
+        EbillTransmissionId = transmissionId.ToString("D");
+        EbillLastEventAt = at;
+    }
 
     /// <summary>
     /// Marks the invoice as the self-invoice or integration of a received supplier invoice. Nothing is collected on it, so
