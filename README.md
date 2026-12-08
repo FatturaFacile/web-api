@@ -112,6 +112,7 @@ stored for 24 hours and replayed with `Idempotent-Replayed: true`. Reusing a key
 | `Sso:Http` | `AllowPrivateNetworks` (default false): outbound calls to identity providers refuse loopback and private addresses unless enabled for local development |
 | `Sdi` | `DefaultChannel` (channel of a tenant that chose none: `manual` or `local`), `AllowPrivateMailHosts` (default false: the certified mailbox test only reaches public addresses) |
 | `SdiStorage` | `Directory` of the FatturaPA files and receipts (default `App_Data/sdi`; must be persistent and backed up in production) |
+| `SwissEbill` | `LookupCacheHours` (default 24), `AllowSandboxSimulator` (unset: the Web API allows the simulator outside the Production environment, other hosts refuse it), `AllowPrivateGatewayHosts` (default false: eBill gateways are only reached on public addresses) |
 | `Cors` | `AllowedOrigins` (explicit list; credentials are allowed) |
 | `RateLimiting` | `PermitsPerMinute`, `AuthPermitsPerMinute`, `SdiWebhookPermitsPerMinute` (default 120, SDI gateway webhook) |
 | `ForwardedHeaders` | `KnownProxies` (TLS-terminating reverse proxies) |
@@ -704,3 +705,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - QR-bill: the PDF comes from a minimal own writer (Helvetica; characters outside Latin-1 become `?`), is not byte compatible with the Laravel dompdf output and was not validated with the SIX tools. The QR encoder duplicates the desktop one, which Infrastructure.Desktop keeps to itself.
   - `swiss-fiscal/fiscal-documents` only builds the Italian document, with the limitations of the B6a writer. `camt054` refuses documents with a DTD.
   - Fiscal rule violations are 422 `swiss_fiscal_rule_violation` with an English reason inside the translated detail; field validation messages are English only.
+- swiss-ebill B6c (`swiss-ebill/settings` 4, `swiss-ebill/issuers` 8, `swiss-ebill/participants/lookup` 1; module `swiss_ebill`, GET needs read, everything else write, the lookup included as in Laravel):
+  - Not ported yet (B6d): customers, dashboard, invoices, transmissions, the webhook (the returned `webhook_url` answers 404 until then), submission, recall and status calls of the gateway, XML payload building, jobs, listeners, the status poller and the camt.054 settlement.
+  - `ebill_transmissions` only has the identifying columns, so that an issuer in use cannot be deleted; no endpoint writes it yet.
+  - The sandbox / demo tenant sink-hole (Mod 105) is not ported: those tenants do not exist here. The production refusal of the simulator is driven by `SwissEbill:AllowSandboxSimulator`.
+  - The HTTP gateway is written from the Laravel client and was only exercised against stubs, never against SIX Paynet or PostFinance. It differs on purpose: only public https addresses are reached and redirects are not followed, transport error texts are not repeated to the client, and the token cache key also covers the address and the secret.
+  - The provider payload signature needs the private key only at submission (B6d); the certificate and key are stored encrypted (ASP.NET Data Protection, so Laravel ciphertexts cannot be read) and not used yet.
+  - Lookup errors are 502 `gateway_unavailable` / `gateway_error` as in Laravel. A failed connection test is a 200 with the outcome. `customer_id` of the lookup is only checked for its format, as in Laravel it is not used.
+  - The webhook secret returned by the two rotate endpoints is part of the response stored for replay when the client sends an `Idempotency-Key`.
+  - Field validation messages are English only.

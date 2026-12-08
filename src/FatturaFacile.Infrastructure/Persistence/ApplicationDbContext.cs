@@ -662,6 +662,21 @@ public sealed class ApplicationDbContext(
     public DbSet<Domain.Iam.ScimProvisioningLog> ScimProvisioningLogs => Set<Domain.Iam.ScimProvisioningLog>();
 
     /// <summary>
+    /// Gets the eBill issuers.
+    /// </summary>
+    public DbSet<Domain.SwissEbill.EbillSetting> EbillSettings => Set<Domain.SwissEbill.EbillSetting>();
+
+    /// <summary>
+    /// Gets the cached eBill directory answers.
+    /// </summary>
+    public DbSet<Domain.SwissEbill.EbillParticipantLookup> EbillParticipantLookups => Set<Domain.SwissEbill.EbillParticipantLookup>();
+
+    /// <summary>
+    /// Gets the eBill transmissions.
+    /// </summary>
+    public DbSet<Domain.SwissEbill.EbillTransmission> EbillTransmissions => Set<Domain.SwissEbill.EbillTransmission>();
+
+    /// <summary>
     /// Gets the active tenant; read by the tenant query filter for each query.
     /// </summary>
     public Guid? CurrentTenantId => tenantProvider.TenantId;

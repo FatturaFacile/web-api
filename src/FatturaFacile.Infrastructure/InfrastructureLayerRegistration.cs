@@ -54,6 +54,7 @@ using FatturaFacile.Infrastructure.Receivables;
 using FatturaFacile.Infrastructure.Sales;
 using FatturaFacile.Infrastructure.Sdi;
 using FatturaFacile.Infrastructure.Settings;
+using FatturaFacile.Infrastructure.SwissEbill;
 using FatturaFacile.Infrastructure.Tenancy;
 using FatturaFacile.Infrastructure.Translations;
 using Microsoft.AspNetCore.Identity;
@@ -138,6 +139,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddPrivacyGovernanceInfrastructure(configuration);
         _ = services.AddItalianVatInfrastructure();
         _ = services.AddSdiInfrastructure(configuration);
+        _ = services.AddSwissEbillInfrastructure(configuration);
 
         // Authentication and security (slice A5): secrets are protected with Data Protection, the mail transport and the
         // breach lookup have documented do-nothing defaults.
