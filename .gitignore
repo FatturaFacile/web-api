@@ -63,6 +63,9 @@ data/
 *.sqlite
 *.sqlite3
 
+# Seed data embedded in FatturaFacile.Infrastructure (not runtime database files)
+!src/FatturaFacile.Infrastructure/Persistence/Seeding/Data/
+
 ## --------------------------------------------------
 ## Environment / Secrets / Sensitive Settings
 ## --------------------------------------------------

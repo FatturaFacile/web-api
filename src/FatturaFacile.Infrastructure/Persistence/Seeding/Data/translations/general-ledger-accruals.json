@@ -1,0 +1,57 @@
+{
+  "en": {
+    "general_ledger.messages.accrual_posted": "Accrual posted",
+    "general_ledger.messages.accrual_closing_processed": "Year-end accrual closing entries processed",
+    "general_ledger.messages.accrual_reversals_processed": "Accrual reversal entries processed",
+    "general_ledger.messages.open_items_revalued": "Open items revalued",
+    "general_ledger.messages.reconciliation_completed": "Reconciliation completed",
+    "problems.ledger_accrual_not_found": "The accrual does not exist.",
+    "problems.ledger_lettering_not_found": "The lettering does not exist.",
+    "problems.ledger_reconciliation_not_found": "The reconciliation does not exist.",
+    "problems.ledger_payroll_posting_not_found": "The payroll posting does not exist."
+  },
+  "it-IT": {
+    "general_ledger.messages.accrual_posted": "Ratei e risconti registrati",
+    "general_ledger.messages.accrual_closing_processed": "Scritture di chiusura di fine anno di ratei e risconti elaborate",
+    "general_ledger.messages.accrual_reversals_processed": "Scritture di storno di ratei e risconti elaborate",
+    "general_ledger.messages.open_items_revalued": "Partite aperte rivalutate",
+    "general_ledger.messages.reconciliation_completed": "Riconciliazione completata",
+    "problems.ledger_accrual_not_found": "Il rateo o risconto non esiste.",
+    "problems.ledger_lettering_not_found": "La lettera di abbinamento non esiste.",
+    "problems.ledger_reconciliation_not_found": "La riconciliazione non esiste.",
+    "problems.ledger_payroll_posting_not_found": "La contabilizzazione del cedolino non esiste."
+  },
+  "it-CH": {
+    "general_ledger.messages.accrual_posted": "Ratei e risconti registrati",
+    "general_ledger.messages.accrual_closing_processed": "Scritture di chiusura di fine anno di ratei e risconti elaborate",
+    "general_ledger.messages.accrual_reversals_processed": "Scritture di storno di ratei e risconti elaborate",
+    "general_ledger.messages.open_items_revalued": "Partite aperte rivalutate",
+    "general_ledger.messages.reconciliation_completed": "Riconciliazione completata",
+    "problems.ledger_accrual_not_found": "Il rateo o risconto non esiste.",
+    "problems.ledger_lettering_not_found": "La lettera di abbinamento non esiste.",
+    "problems.ledger_reconciliation_not_found": "La riconciliazione non esiste.",
+    "problems.ledger_payroll_posting_not_found": "La contabilizzazione del conteggio salariale non esiste."
+  },
+  "de-CH": {
+    "general_ledger.messages.accrual_posted": "Rechnungsabgrenzung gebucht",
+    "general_ledger.messages.accrual_closing_processed": "Jahresabschlussbuchungen der Rechnungsabgrenzungen verarbeitet",
+    "general_ledger.messages.accrual_reversals_processed": "Stornobuchungen der Rechnungsabgrenzungen verarbeitet",
+    "general_ledger.messages.open_items_revalued": "Offene Posten neu bewertet",
+    "general_ledger.messages.reconciliation_completed": "Abstimmung abgeschlossen",
+    "problems.ledger_accrual_not_found": "Die Rechnungsabgrenzung existiert nicht.",
+    "problems.ledger_lettering_not_found": "Die Ausgleichskennung existiert nicht.",
+    "problems.ledger_reconciliation_not_found": "Die Abstimmung existiert nicht.",
+    "problems.ledger_payroll_posting_not_found": "Die Lohnbuchung existiert nicht."
+  },
+  "fr-CH": {
+    "general_ledger.messages.accrual_posted": "Régularisation comptabilisée",
+    "general_ledger.messages.accrual_closing_processed": "Écritures de clôture annuelle des régularisations traitées",
+    "general_ledger.messages.accrual_reversals_processed": "Écritures d'extourne des régularisations traitées",
+    "general_ledger.messages.open_items_revalued": "Postes ouverts réévalués",
+    "general_ledger.messages.reconciliation_completed": "Rapprochement terminé",
+    "problems.ledger_accrual_not_found": "La régularisation n'existe pas.",
+    "problems.ledger_lettering_not_found": "Le lettrage n'existe pas.",
+    "problems.ledger_reconciliation_not_found": "Le rapprochement n'existe pas.",
+    "problems.ledger_payroll_posting_not_found": "La comptabilisation de la paie n'existe pas."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "en": {
+    "general_ledger.messages.us_1099_recipient_created": "1099 recipient created successfully",
+    "general_ledger.messages.us_1099_recipient_updated": "1099 recipient updated successfully",
+    "general_ledger.messages.us_1099_recipient_deleted": "1099 recipient deleted successfully",
+    "general_ledger.messages.us_1099_payment_created": "1099 payment created successfully",
+    "general_ledger.messages.us_1099_payment_updated": "1099 payment updated successfully",
+    "general_ledger.messages.us_1099_payment_deleted": "1099 payment deleted successfully",
+    "problems.ledger_us_1099_recipient_not_found": "The US 1099 recipient does not exist.",
+    "problems.ledger_us_1099_payment_not_found": "The US 1099 payment does not exist."
+  },
+  "it-IT": {
+    "general_ledger.messages.us_1099_recipient_created": "Percettore 1099 creato con successo",
+    "general_ledger.messages.us_1099_recipient_updated": "Percettore 1099 aggiornato con successo",
+    "general_ledger.messages.us_1099_recipient_deleted": "Percettore 1099 eliminato con successo",
+    "general_ledger.messages.us_1099_payment_created": "Pagamento 1099 creato con successo",
+    "general_ledger.messages.us_1099_payment_updated": "Pagamento 1099 aggiornato con successo",
+    "general_ledger.messages.us_1099_payment_deleted": "Pagamento 1099 eliminato con successo",
+    "problems.ledger_us_1099_recipient_not_found": "Il percettore 1099 USA non esiste.",
+    "problems.ledger_us_1099_payment_not_found": "Il pagamento 1099 USA non esiste."
+  },
+  "it-CH": {
+    "general_ledger.messages.us_1099_recipient_created": "Percettore 1099 creato con successo",
+    "general_ledger.messages.us_1099_recipient_updated": "Percettore 1099 aggiornato con successo",
+    "general_ledger.messages.us_1099_recipient_deleted": "Percettore 1099 eliminato con successo",
+    "general_ledger.messages.us_1099_payment_created": "Pagamento 1099 creato con successo",
+    "general_ledger.messages.us_1099_payment_updated": "Pagamento 1099 aggiornato con successo",
+    "general_ledger.messages.us_1099_payment_deleted": "Pagamento 1099 eliminato con successo",
+    "problems.ledger_us_1099_recipient_not_found": "Il percettore 1099 USA non esiste.",
+    "problems.ledger_us_1099_payment_not_found": "Il pagamento 1099 USA non esiste."
+  },
+  "de-CH": {
+    "general_ledger.messages.us_1099_recipient_created": "1099-Empfänger erfolgreich erstellt",
+    "general_ledger.messages.us_1099_recipient_updated": "1099-Empfänger erfolgreich aktualisiert",
+    "general_ledger.messages.us_1099_recipient_deleted": "1099-Empfänger erfolgreich gelöscht",
+    "general_ledger.messages.us_1099_payment_created": "1099-Zahlung erfolgreich erstellt",
+    "general_ledger.messages.us_1099_payment_updated": "1099-Zahlung erfolgreich aktualisiert",
+    "general_ledger.messages.us_1099_payment_deleted": "1099-Zahlung erfolgreich gelöscht",
+    "problems.ledger_us_1099_recipient_not_found": "Der US-1099-Empfänger existiert nicht.",
+    "problems.ledger_us_1099_payment_not_found": "Die US-1099-Zahlung existiert nicht."
+  },
+  "fr-CH": {
+    "general_ledger.messages.us_1099_recipient_created": "Bénéficiaire 1099 créé avec succès",
+    "general_ledger.messages.us_1099_recipient_updated": "Bénéficiaire 1099 mis à jour avec succès",
+    "general_ledger.messages.us_1099_recipient_deleted": "Bénéficiaire 1099 supprimé avec succès",
+    "general_ledger.messages.us_1099_payment_created": "Paiement 1099 créé avec succès",
+    "general_ledger.messages.us_1099_payment_updated": "Paiement 1099 mis à jour avec succès",
+    "general_ledger.messages.us_1099_payment_deleted": "Paiement 1099 supprimé avec succès",
+    "problems.ledger_us_1099_recipient_not_found": "Le bénéficiaire 1099 américain n'existe pas.",
+    "problems.ledger_us_1099_payment_not_found": "Le paiement 1099 américain n'existe pas."
+  }
+}
