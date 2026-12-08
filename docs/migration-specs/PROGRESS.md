@@ -31,6 +31,7 @@ spawns one sub-agent per unchecked item, verifies `dotnet build FatturaFacile.Ap
 - [x] A5c (leftovers: push 2FA, WebAuthn 2FA, SAML validator, SSO exchange/redirect, SCIM bulk/sort/filters, invitation create/resend/revoke -> settings users) Remaining auth: challenge_token 2FA handshake, email/SMS/push factors, passkeys (WebAuthn), SSO OIDC + SAML, SCIM (`app-v1-scim`), tenant invitations, tenant register, pii/unmask, server-side session revoke on logout
 
 ## Phase B - Accounting, invoicing and fiscal
+Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a controller (route inventory only; behaviour and test coverage of those slices were not re-reviewed).
 - [x] B1a `invoicing`: numbering-series, declarations-of-intent, credit/debit notes
 - [x] B1b `invoicing`: blanket-agreements (9), billing-plans (6), deferred/recurring invoicing (deferred, deferred-run, from-delivery, from-order, down-payment-invoices), invoice approve/post/installments, exchange-rate freezing
 - [x] B1c `invoicing`: credit management + receivables (customer-credit, customer-ledger, receivables ~28 endpoints), reports receivables-aging + sales-register
@@ -61,18 +62,23 @@ spawns one sub-agent per unchecked item, verifies `dotnet build FatturaFacile.Ap
 - [x] B3d `general-ledger`: fiscal-years (9), fiscal-periods (8)
 - [x] B3e `general-ledger`: journals (9), recurring-journals (5), scheduled-journals (1), journal-book (1) + real IPostedAccountingChecker (replace NoPostedAccountingChecker)
 - [ ] B3p wire real journal posting into modules that still use stand-ins (ICommissionJournalPoster, IProvisionJournalPoster, payables batches/payment runs, procurement GR/IR closings, landed costs, purchase-return credit notes, invoicing/passive-invoice posting, receivables, VAT settlements); update their tests (do after B3l so VAT settlements exist)
-- [ ] B3f `general-ledger`: accruals (8), fx-revaluations (2), letterings (3), reconciliations (3), payroll-postings (2)
-- [ ] B3g `general-ledger`: budgets (8), reports (5), audit-trail (1)
-- [ ] B3h `general-ledger`: financial-statements (10) incl. swiss-anhang, fec (1)
-- [ ] B3i `general-ledger`: consolidation groups (~20 of the 37 consolidation endpoints)
-- [ ] B3j `general-ledger`: consolidation runs, relations and remaining consolidation endpoints (~17)
-- [ ] B3k `general-ledger`: tax-settlements (9), vat-annual-reconciliation (1), vat-code-packs (2), vat-registers (1)
-- [ ] B3l `general-ledger`: withholding-settlements (6), vat/settlements (6), enasarco (5)
-- [ ] B3m `general-ledger`: us-tax (18)
-- [ ] B3n `general-ledger`: us-1099 (10)
-- [ ] B3o `general-ledger`: de/ustva, es/modelo-303, fr/ca3, sii (9) + `app-v1-accounting` (3)
-- [ ] B4 `banking`, `app-v1-banking`
-- [ ] B5 `italian-vat`, `swiss-vat`, `app-v1-tax`
+- [x] B3f `general-ledger`: accruals (8), fx-revaluations (2), letterings (3), reconciliations (3), payroll-postings (2)
+- [x] B3g `general-ledger`: budgets (8), reports (5), audit-trail (1)
+- [x] B3h `general-ledger`: financial-statements (10) incl. swiss-anhang, fec (1)
+- [x] B3i `general-ledger`: consolidation groups (~20 of the 37 consolidation endpoints)
+- [x] B3j `general-ledger`: consolidation runs, relations and remaining consolidation endpoints (~17)
+- [x] B3k `general-ledger`: tax-settlements (9), vat-annual-reconciliation (1), vat-code-packs (2), vat-registers (1)
+- [x] B3l `general-ledger`: withholding-settlements (6), vat/settlements (6), enasarco (5)
+- [x] B3m `general-ledger`: us-tax (18)
+- [x] B3n `general-ledger`: us-1099 (10)
+- [x] B3o `general-ledger`: de/ustva, es/modelo-303, fr/ca3, sii (9) + `app-v1-accounting` (3)
+- [x] B4 `banking`, `app-v1-banking`
+- [x] B5a `swiss-vat`: all 26 routes declared; Config, TaxCodes and Adjustments tested
+- [ ] B5b `swiss-vat`: verify Returns, Bezugsteuer and Exports against PHP, write their unit and HTTP tests
+- [ ] B5c `italian-vat`: sections (3), register-entries (3), registers (2), register-prints (3), register-bridge (1)
+- [ ] B5d `italian-vat`: lipe (9), annual-vat (4), pro-rata (2)
+- [ ] B5e `italian-vat`: plafond (5), receipts (3), goods-movements (2), goods-balances (1)
+- [ ] B5f `italian-vat` cu (6), f24 (4) + `app-v1-tax` (4)
 - [ ] B6 `sdi`, `swiss-ebill`, `swiss-fiscal`, `fiscal-engine` (Swiss QR-Bill / FatturaPA / SDI)
 
 ## Phase C - All remaining modules (batches of 3-5 related specs)
@@ -128,4 +134,4 @@ spawns one sub-agent per unchecked item, verifies `dotnet build FatturaFacile.Ap
 - [ ] C50: `workflow` `workshop` `workspace-sync`
 
 ## Phase D - Angular 22 frontend alignment (`C:\dev\fattura-facile\web-frontend`)
-- [ ] D1 Cookie auth (`POST /login?useCookies=true`, `withCredentials`, `X-XSRF-TOKEN`, drop localStorage/sessionStorage tokens); align services, DTOs, pagination, ProblemDetails with `/api/v1/...`
+- [x] D1 Cookie auth (`POST /login?useCookies=true`, `withCredentials`, `X-XSRF-TOKEN`, drop localStorage/sessionStorage tokens); align services, DTOs, pagination, ProblemDetails with `/api/v1/...`
