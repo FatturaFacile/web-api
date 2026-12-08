@@ -62,6 +62,8 @@ public static class SalesRegistration
         _ = services.AddScoped<InvoiceEmission>();
         _ = services.AddScoped<IInvoiceJournalPoster, InvoiceJournalPoster>();
         _ = services.AddScoped<IInvoicePaymentJournalPoster, InvoicePaymentJournalPoster>();
+        _ = services.AddScoped<InvoiceFiscalApplier>();
+        _ = services.AddScoped<InvoiceFiscalAccounts>();
         _ = services.AddScoped<InvoiceIssuer>();
         _ = services.AddScoped<InvoiceCompletion>();
         _ = services.AddScoped<InvoiceBilling>();

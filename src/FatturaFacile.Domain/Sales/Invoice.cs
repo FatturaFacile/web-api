@@ -11,9 +11,8 @@ namespace FatturaFacile.Domain.Sales;
 /// <summary>
 /// A sales invoice, credit note or proforma (table "invoices"). The number comes from the gapless series of its type and
 /// year, the totals are computed from the lines, and the status follows <see cref="InvoiceStatuses.Machine"/>. Creating a
-/// document issues it, except for a proforma. The fiscal engine (withholding, pension fund, stamp duty, declarations of
-/// intent), the ledger posting, the electronic invoice and the public administration data are owned by other slices: their
-/// columns are read here but never written.
+/// document issues it, except for a proforma. The emission derives the virtual stamp duty and the ENASARCO contribution of
+/// an Italian document; withholding tax, pension fund and public administration data are not written yet.
 /// </summary>
 /// <param name="contactId">The customer contact.</param>
 /// <param name="invoiceNumber">The number taken from the series of the invoice type.</param>
@@ -383,6 +382,18 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// <summary>Gets the virtual stamp duty, when stored.</summary>
     public decimal? StampDutyAmount { get; private set; }
 
+    /// <summary>Gets a value indicating whether the stamp duty is charged to the customer (added to the document total).</summary>
+    public bool StampDutyCharged { get; private set; } = true;
+
+    /// <summary>Gets a value indicating whether the principal withholds the ENASARCO contribution on the document.</summary>
+    public bool EnasarcoEnabled { get; private set; }
+
+    /// <summary>Gets the ENASARCO mandate type of the agent ("single_mandate" or "multi_mandate").</summary>
+    public string? EnasarcoAgentType { get; private set; }
+
+    /// <summary>Gets the share of the commissions withheld as ENASARCO contribution, as a percentage.</summary>
+    public decimal? EnasarcoPercent { get; private set; }
+
     /// <summary>Gets the commissions subject to ENASARCO.</summary>
     public decimal? EnasarcoCommissions { get; private set; }
 
@@ -409,9 +420,13 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     public bool IsProforma => string.Equals(InvoiceType, InvoiceTypes.Proforma, StringComparison.Ordinal);
 
     /// <summary>
-    /// Gets what the customer has to pay: the gross total, less the VAT under split payment (Laravel "amountDue").
+    /// Gets what the customer has to pay: the gross total, less the withheld ENASARCO contribution and, under split payment,
+    /// less the VAT (Laravel "amountDue").
     /// </summary>
-    public decimal AmountDue => Math.Round(SplitPayment ? TotalGross - TotalTax : TotalGross, 2, MidpointRounding.AwayFromZero);
+    public decimal AmountDue => Math.Round(
+        TotalGross - (EnasarcoEnabled ? EnasarcoAmount : 0m) - (SplitPayment ? TotalTax : 0m),
+        2,
+        MidpointRounding.AwayFromZero);
 
     /// <summary>
     /// Gets what is left to collect (Laravel "outstandingAmount").
@@ -431,6 +446,72 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
         EnasarcoCommissions = charges.EnasarcoCommissions;
         EnasarcoAmount = charges.EnasarcoAmount;
         EnasarcoBase = charges.EnasarcoBase;
+        EnasarcoEnabled = EnasarcoEnabled || charges.EnasarcoAmount > 0m;
+    }
+
+    /// <summary>
+    /// Stores the fiscal options a request or a source document states; the amounts are derived at emission.
+    /// </summary>
+    /// <param name="stampDutyApplied">Whether the stamp duty is stated as due.</param>
+    /// <param name="stampDutyCharged">Whether the stamp duty is charged to the customer.</param>
+    /// <param name="enasarcoEnabled">Whether the ENASARCO contribution is withheld.</param>
+    /// <param name="enasarcoAgentType">The mandate type, or <see langword="null"/> for the one of the company.</param>
+    public void SetFiscalOptions(bool stampDutyApplied, bool stampDutyCharged, bool enasarcoEnabled, string? enasarcoAgentType)
+    {
+        StampDutyApplied = stampDutyApplied;
+        StampDutyCharged = stampDutyCharged;
+        EnasarcoEnabled = enasarcoEnabled;
+        EnasarcoAgentType = CatalogText.Optional(enasarcoAgentType, ShortTextMaxLength, nameof(enasarcoAgentType));
+    }
+
+    /// <summary>
+    /// Sets the VAT nature stated for the whole document.
+    /// </summary>
+    /// <param name="vatNature">The nature code, or <see langword="null"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The code is not an issuable VAT nature.</exception>
+    public void SetVatNature(string? vatNature)
+    {
+        if (vatNature is not null && !VatNatures.IsIssuable(vatNature))
+        {
+            throw new ArgumentOutOfRangeException(nameof(vatNature), vatNature, "The VAT nature is not valid.");
+        }
+
+        VatNature = vatNature;
+    }
+
+    /// <summary>
+    /// Records the stamp duty derived for the document.
+    /// </summary>
+    /// <param name="amount">The stamp duty.</param>
+    public void RecordStampDuty(decimal amount)
+    {
+        StampDutyApplied = true;
+        StampDutyAmount = amount;
+    }
+
+    /// <summary>
+    /// Records the ENASARCO contribution derived for the document.
+    /// </summary>
+    /// <param name="commissionsBase">The commissions subject to the contribution.</param>
+    /// <param name="percent">The share withheld, as a percentage.</param>
+    /// <param name="amount">The contribution.</param>
+    public void RecordEnasarco(decimal commissionsBase, decimal percent, decimal amount)
+    {
+        EnasarcoBase = commissionsBase;
+        EnasarcoPercent = percent;
+        EnasarcoAmount = amount;
+    }
+
+    /// <summary>
+    /// Replaces the VAT and the grand total after the fiscal charges were derived; the receivable amount follows the amount due.
+    /// </summary>
+    /// <param name="totalTax">The total VAT.</param>
+    /// <param name="totalGross">The grand total.</param>
+    public void ApplyFiscalTotals(decimal totalTax, decimal totalGross)
+    {
+        TotalTax = totalTax;
+        TotalGross = totalGross;
+        ReceivableAmount = AmountDue;
     }
 
     /// <summary>

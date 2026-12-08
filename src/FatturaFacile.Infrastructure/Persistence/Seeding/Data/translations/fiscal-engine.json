@@ -1,0 +1,72 @@
+{
+  "en": {
+    "fiscal_engine.messages.listed": "Fiscal engine data loaded.",
+    "fiscal_engine.messages.loaded": "Fiscal engine data loaded.",
+    "fiscal_engine.messages.created": "Fiscal rule created.",
+    "fiscal_engine.messages.updated": "Fiscal rule updated.",
+    "fiscal_engine.messages.deleted": "Fiscal rule deleted.",
+    "fiscal_engine.messages.preflight_done": "The document was checked against its schema.",
+    "problems.fiscal_engine_unsupported_country": "No fiscal engine is available for the country :country.",
+    "problems.fiscal_engine_rule_not_found": "No :type rule :code is valid in :country on :date.",
+    "problems.fiscal_engine_rule_period_overlap": "A :type rule :code for :country already covers part of this period.",
+    "problems.fiscal_engine_global_rule_read_only": "Statutory fiscal rules are read-only.",
+    "problems.fiscal_engine_unknown_xml_schema": "The XML schema :schema is not registered.",
+    "problems.fiscal_engine_xml_schema_undetected": "The schema of the document could not be recognised: pass the schema identifier."
+  },
+  "it-CH": {
+    "fiscal_engine.messages.listed": "Dati del motore fiscale caricati.",
+    "fiscal_engine.messages.loaded": "Dati del motore fiscale caricati.",
+    "fiscal_engine.messages.created": "Regola fiscale creata.",
+    "fiscal_engine.messages.updated": "Regola fiscale aggiornata.",
+    "fiscal_engine.messages.deleted": "Regola fiscale eliminata.",
+    "fiscal_engine.messages.preflight_done": "Il documento è stato controllato rispetto al suo schema.",
+    "problems.fiscal_engine_unsupported_country": "Nessun motore fiscale disponibile per il paese :country.",
+    "problems.fiscal_engine_rule_not_found": "Nessuna regola :type :code è valida in :country il :date.",
+    "problems.fiscal_engine_rule_period_overlap": "Una regola :type :code per :country copre già parte di questo periodo.",
+    "problems.fiscal_engine_global_rule_read_only": "Le regole fiscali di legge sono di sola lettura.",
+    "problems.fiscal_engine_unknown_xml_schema": "Lo schema XML :schema non è registrato.",
+    "problems.fiscal_engine_xml_schema_undetected": "Lo schema del documento non è riconoscibile: indicare l'identificativo dello schema."
+  },
+  "de-CH": {
+    "fiscal_engine.messages.listed": "Daten der Steuer-Engine geladen.",
+    "fiscal_engine.messages.loaded": "Daten der Steuer-Engine geladen.",
+    "fiscal_engine.messages.created": "Steuerregel erstellt.",
+    "fiscal_engine.messages.updated": "Steuerregel aktualisiert.",
+    "fiscal_engine.messages.deleted": "Steuerregel gelöscht.",
+    "fiscal_engine.messages.preflight_done": "Das Dokument wurde gegen sein Schema geprüft.",
+    "problems.fiscal_engine_unsupported_country": "Für das Land :country ist keine Steuer-Engine verfügbar.",
+    "problems.fiscal_engine_rule_not_found": "Keine Regel :type :code ist in :country am :date gültig.",
+    "problems.fiscal_engine_rule_period_overlap": "Eine Regel :type :code für :country deckt bereits einen Teil dieses Zeitraums ab.",
+    "problems.fiscal_engine_global_rule_read_only": "Gesetzliche Steuerregeln sind schreibgeschützt.",
+    "problems.fiscal_engine_unknown_xml_schema": "Das XML-Schema :schema ist nicht registriert.",
+    "problems.fiscal_engine_xml_schema_undetected": "Das Schema des Dokuments wurde nicht erkannt: Bitte die Schema-Kennung angeben."
+  },
+  "fr-CH": {
+    "fiscal_engine.messages.listed": "Données du moteur fiscal chargées.",
+    "fiscal_engine.messages.loaded": "Données du moteur fiscal chargées.",
+    "fiscal_engine.messages.created": "Règle fiscale créée.",
+    "fiscal_engine.messages.updated": "Règle fiscale mise à jour.",
+    "fiscal_engine.messages.deleted": "Règle fiscale supprimée.",
+    "fiscal_engine.messages.preflight_done": "Le document a été contrôlé par rapport à son schéma.",
+    "problems.fiscal_engine_unsupported_country": "Aucun moteur fiscal n'est disponible pour le pays :country.",
+    "problems.fiscal_engine_rule_not_found": "Aucune règle :type :code n'est valable en :country le :date.",
+    "problems.fiscal_engine_rule_period_overlap": "Une règle :type :code pour :country couvre déjà une partie de cette période.",
+    "problems.fiscal_engine_global_rule_read_only": "Les règles fiscales légales sont en lecture seule.",
+    "problems.fiscal_engine_unknown_xml_schema": "Le schéma XML :schema n'est pas enregistré.",
+    "problems.fiscal_engine_xml_schema_undetected": "Le schéma du document n'a pas été reconnu : indiquez l'identifiant du schéma."
+  },
+  "it-IT": {
+    "fiscal_engine.messages.listed": "Dati del motore fiscale caricati.",
+    "fiscal_engine.messages.loaded": "Dati del motore fiscale caricati.",
+    "fiscal_engine.messages.created": "Regola fiscale creata.",
+    "fiscal_engine.messages.updated": "Regola fiscale aggiornata.",
+    "fiscal_engine.messages.deleted": "Regola fiscale eliminata.",
+    "fiscal_engine.messages.preflight_done": "Il documento è stato controllato rispetto al suo schema.",
+    "problems.fiscal_engine_unsupported_country": "Nessun motore fiscale disponibile per il paese :country.",
+    "problems.fiscal_engine_rule_not_found": "Nessuna regola :type :code è valida in :country il :date.",
+    "problems.fiscal_engine_rule_period_overlap": "Una regola :type :code per :country copre già parte di questo periodo.",
+    "problems.fiscal_engine_global_rule_read_only": "Le regole fiscali di legge sono di sola lettura.",
+    "problems.fiscal_engine_unknown_xml_schema": "Lo schema XML :schema non è registrato.",
+    "problems.fiscal_engine_xml_schema_undetected": "Lo schema del documento non è riconoscibile: indicare l'identificativo dello schema."
+  }
+}

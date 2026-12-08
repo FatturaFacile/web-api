@@ -147,7 +147,57 @@ public sealed record InvoiceDto(
     public Guid? SourcePassiveInvoiceId { get; init; }
 
     /// <summary>
-    /// Gets the VAT nature code of a self-invoice without VAT; omitted when there is none.
+    /// Gets what the customer has to pay (gross less ENASARCO and split payment VAT).
+    /// </summary>
+    [FixedScaleDecimal(2)]
+    public decimal AmountDue { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the virtual stamp duty applies.
+    /// </summary>
+    public bool StampDutyApplied { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the stamp duty is charged to the customer.
+    /// </summary>
+    public bool StampDutyCharged { get; init; }
+
+    /// <summary>
+    /// Gets the virtual stamp duty.
+    /// </summary>
+    [FixedScaleDecimal(2)]
+    public decimal? StampDutyAmount { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the ENASARCO contribution is withheld.
+    /// </summary>
+    public bool EnasarcoEnabled { get; init; }
+
+    /// <summary>
+    /// Gets the ENASARCO mandate type of the agent.
+    /// </summary>
+    public string? EnasarcoAgentType { get; init; }
+
+    /// <summary>
+    /// Gets the commissions subject to ENASARCO.
+    /// </summary>
+    [FixedScaleDecimal(2)]
+    public decimal? EnasarcoBase { get; init; }
+
+    /// <summary>
+    /// Gets the share of the commissions withheld, as a percentage.
+    /// </summary>
+    [FixedScaleDecimal(2)]
+    public decimal? EnasarcoPercent { get; init; }
+
+    /// <summary>
+    /// Gets the ENASARCO contribution withheld.
+    /// </summary>
+    [FixedScaleDecimal(2)]
+    public decimal EnasarcoAmount { get; init; }
+
+    /// <summary>
+    /// Gets the VAT nature code stated for the document; omitted when there is none.
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? VatNature { get; init; }

@@ -50,6 +50,12 @@ public sealed class CreateInvoiceCommandHandler(
             command.OriginDeclarationText.Value,
             command.DutyExemptionEligible.Value ?? false);
         invoice.LinkDeclaration(command.DeclarationOfIntentId.Value);
+        invoice.SetFiscalOptions(
+            command.StampDutyApplied.Value ?? false,
+            command.StampDutyCharged.Value ?? true,
+            command.EnasarcoEnabled.Value ?? false,
+            command.EnasarcoAgentType.Value);
+        invoice.SetVatNature(command.VatNature.Value);
         if (command.ExchangeRate.Value is { } rate)
         {
             invoice.SetExchangeRate(rate, InvoiceExchangeRateSources.Document);

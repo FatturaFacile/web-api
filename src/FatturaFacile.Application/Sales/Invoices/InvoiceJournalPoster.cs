@@ -21,7 +21,8 @@ namespace FatturaFacile.Application.Sales.Invoices;
 /// <param name="poster">The ledger source poster.</param>
 /// <param name="roles">The default posting accounts.</param>
 /// <param name="items">The document lines.</param>
-public sealed class InvoiceJournalPoster(LedgerSourcePoster poster, LedgerPostingAccounts roles, IRepository<InvoiceItem> items) : IInvoiceJournalPoster
+/// <param name="fiscalAccounts">The ledger accounts of the stamp duty and ENASARCO.</param>
+public sealed class InvoiceJournalPoster(LedgerSourcePoster poster, LedgerPostingAccounts roles, IRepository<InvoiceItem> items, InvoiceFiscalAccounts fiscalAccounts) : IInvoiceJournalPoster
 {
     private const string CustomerPartner = "customer";
 
@@ -78,12 +79,38 @@ public sealed class InvoiceJournalPoster(LedgerSourcePoster poster, LedgerPostin
             lines.Add(Side(invoice, outputVat.Id, vat, debit: creditNote, label + ": VAT") with { VatTaxAmount = vat, VatBaseAmount = invoice.TotalNet });
         }
 
-        lines.Add(Side(invoice, receivables.Id, invoice.TotalNet + vat, debit: !creditNote, label) with
+        var enasarco = invoice.EnasarcoEnabled && invoice.EnasarcoAmount > 0m ? invoice.EnasarcoAmount : 0m;
+        if (enasarco > 0m)
         {
-            PartnerType = CustomerPartner,
-            PartnerId = invoice.ContactId,
-            DueDate = invoice.DueDate,
-        });
+            // Withheld by the principal: a cost of the agent that reduces the receivable; a credit note reverses it.
+            var account = await fiscalAccounts.RequireAsync(InvoiceFiscalAccounts.EnasarcoExpenseCode, cancellationToken).ConfigureAwait(false);
+            lines.Add(Side(invoice, account, enasarco, debit: !creditNote, (creditNote ? "Enasarco reversed: " : "Enasarco withheld: ") + label));
+        }
+
+        var stampDuty = !creditNote && invoice.StampDutyApplied ? invoice.StampDutyAmount.GetValueOrDefault() : 0m;
+        if (stampDuty > 0m)
+        {
+            var payable = await fiscalAccounts.RequireAsync(InvoiceFiscalAccounts.StampDutyPayableCode, cancellationToken).ConfigureAwait(false);
+            lines.Add(Side(invoice, payable, stampDuty, debit: false, "Stamp duty: " + label));
+            if (!invoice.StampDutyCharged)
+            {
+                var expense = await fiscalAccounts.RequireAsync(InvoiceFiscalAccounts.StampDutyExpenseCode, cancellationToken).ConfigureAwait(false);
+                lines.Add(Side(invoice, expense, stampDuty, debit: true, "Stamp duty not charged to the customer: " + label));
+            }
+        }
+
+        // A contribution minimum can exceed what the document is worth: the receivable then changes side.
+        var receivable = invoice.TotalNet + vat + (invoice.StampDutyCharged ? stampDuty : 0m) - enasarco;
+        if (receivable != 0m)
+        {
+            lines.Add(Side(invoice, receivables.Id, Math.Abs(receivable), debit: creditNote != (receivable > 0m), label) with
+            {
+                PartnerType = CustomerPartner,
+                PartnerId = invoice.ContactId,
+                DueDate = invoice.DueDate,
+            });
+        }
+
         var source = creditNote ? JournalTypes.CreditNoteSource : JournalTypes.SalesInvoiceSource;
         var posted = await poster.PostAsync(new SourcePosting(source, invoice.Id, invoice.Date, label, lines, invoice.InvoiceNumber), cancellationToken).ConfigureAwait(false);
         return posted.Entry.Id;

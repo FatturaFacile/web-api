@@ -15,6 +15,7 @@ using FatturaFacile.Api.Localization;
 using FatturaFacile.Api.Security;
 using FatturaFacile.Application;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Saml;
 using FatturaFacile.Application.Platform.Access;
@@ -59,6 +60,7 @@ public static class ApiHostRegistration
         _ = services.AddApplication(options => configuration.GetSection("Application").Bind(options));
         _ = services.AddInfrastructure(configuration);
         _ = services.Configure<TenancyOptions>(configuration.GetSection(TenancyOptions.SectionName));
+        _ = services.Configure<FiscalEngineOptions>(configuration.GetSection(FiscalEngineOptions.SectionName));
         var production = builder.Environment.IsProduction();
         _ = services.PostConfigure<SwissEbillOptions>(options => options.AllowSandboxSimulator ??= !production);
         _ = services.AddHttpContextAccessor();

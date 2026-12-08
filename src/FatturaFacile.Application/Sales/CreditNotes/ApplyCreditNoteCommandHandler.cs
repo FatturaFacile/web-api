@@ -89,7 +89,7 @@ public sealed class ApplyCreditNoteCommandHandler(
 
         var amount = Math.Round(command.Amount.Value!.Value, 2, MidpointRounding.AwayFromZero);
         var applied = (await applications.ListAsync(a => a.CreditNoteId == creditNote.Id, cancellationToken).ConfigureAwait(false)).Sum(a => a.AppliedAmount);
-        if (amount > creditNote.TotalGross - applied)
+        if (amount > creditNote.AmountDue - applied)
         {
             throw RequestValidationException.ForField(AmountField, "The amount exceeds the part of the credit note that is still unapplied.");
         }

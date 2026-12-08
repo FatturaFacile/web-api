@@ -19,12 +19,18 @@ namespace FatturaFacile.Application.Sales.Invoices;
 /// <param name="events">The document timeline.</param>
 /// <param name="assembler">The DTO assembler.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="lines">The line store.</param>
+/// <param name="fiscal">The service that derives the fiscal charges.</param>
+/// <param name="accounts">The ledger accounts of the fiscal charges.</param>
 public sealed class PostInvoiceCommandHandler(
     IRepository<Invoice> invoices,
     InvoiceEmission emission,
     IDocumentEventRecorder events,
     InvoiceAssembler assembler,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    InvoiceLineStore lines,
+    InvoiceFiscalApplier fiscal,
+    InvoiceFiscalAccounts accounts)
     : IRequestHandler<PostInvoiceCommand, InvoiceDto>
 {
     /// <summary>
@@ -66,6 +72,9 @@ public sealed class PostInvoiceCommandHandler(
                 new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = invoice.Status });
         }
 
+        var stored = await lines.ListAsync(invoice.Id, cancellationToken).ConfigureAwait(false);
+        await fiscal.ApplyAsync(invoice, [.. stored.Select(i => new InvoiceTaxLine(i.TaxRate, i.LineTotal))], cancellationToken).ConfigureAwait(false);
+        await accounts.EnsureAsync(invoice, cancellationToken).ConfigureAwait(false);
         await emission.EmitAsync(invoice, cancellationToken).ConfigureAwait(false);
         invoices.Update(invoice);
         await events.RecordAsync(DocumentTypes.Invoice, invoice.Id, "posted", payload: null, cancellationToken).ConfigureAwait(false);

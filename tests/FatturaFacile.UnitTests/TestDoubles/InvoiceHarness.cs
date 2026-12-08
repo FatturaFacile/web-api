@@ -7,9 +7,12 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Sales.DeclarationsOfIntent;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sales.Invoices;
+using FatturaFacile.Application.Sales.Tax;
 using FatturaFacile.Domain.Catalog;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Sales;
+using FatturaFacile.Domain.Sales.Fiscal;
 using FatturaFacile.Domain.Settings;
 
 namespace FatturaFacile.UnitTests.TestDoubles;
@@ -46,7 +49,10 @@ public sealed class InvoiceHarness
         Declarations = new DeclarationOfIntentConsumer(DeclarationRepository);
         Installments = new InvoiceInstallmentScheduler(PaymentTerms, PaymentTermInstallments, InvoiceInstallments, Sales.Tenants.Object);
         Emission = new InvoiceEmission(Rates, Declarations, Installments, Journal.Object, Sales.Calendar.Object, CurrentUser.Object);
-        Issuer = new InvoiceIssuer(Invoices, Lines, Sales.Sequence.Object, Sales.Calendar.Object, Emission);
+        Enasarco = new EnasarcoYearService(EnasarcoLimits, EnasarcoParameters, Invoices, Tenants, Sales.Tenants.Object);
+        Fiscal = new InvoiceFiscalApplier(Invoices, Tenants, Sales.Tenants.Object, Enasarco);
+        FiscalAccounts = new InvoiceFiscalAccounts(LedgerAccounts, Sales.UnitOfWork.Object);
+        Issuer = new InvoiceIssuer(Invoices, Lines, Sales.Sequence.Object, Sales.Calendar.Object, Emission, Fiscal, FiscalAccounts);
         Billing = new InvoiceBilling(Sales.Orders, Sales.Items, Invoices, InvoiceItems);
         Completion = new InvoiceCompletion(Sales.Events.Object, Assembler, Sales.UnitOfWork.Object);
         OrderInvoicer = new SalesOrderInvoicer(Sales.Orders, Sales.Lines, Invoices, Billing, Issuer, Completion, BillingPlans);
@@ -62,6 +68,36 @@ public sealed class InvoiceHarness
     public SalesOrderHarness Sales => Delivery.Sales;
 
     public InMemoryRepository<Invoice> Invoices { get; } = new();
+
+    /// <summary>
+    /// Gets the ENASARCO limits.
+    /// </summary>
+    public InMemoryRepository<EnasarcoAnnualLimit> EnasarcoLimits { get; } = new();
+
+    /// <summary>
+    /// Gets the ENASARCO parameters.
+    /// </summary>
+    public InMemoryRepository<EnasarcoParameter> EnasarcoParameters { get; } = new();
+
+    /// <summary>
+    /// Gets the ledger accounts the fiscal charges are booked on.
+    /// </summary>
+    public InMemoryRepository<LedgerAccount> LedgerAccounts { get; } = new();
+
+    /// <summary>
+    /// Gets the ENASARCO service.
+    /// </summary>
+    public EnasarcoYearService Enasarco { get; }
+
+    /// <summary>
+    /// Gets the service that derives stamp duty and ENASARCO.
+    /// </summary>
+    public InvoiceFiscalApplier Fiscal { get; }
+
+    /// <summary>
+    /// Gets the accounts of the fiscal charges.
+    /// </summary>
+    public InvoiceFiscalAccounts FiscalAccounts { get; }
 
     public InMemoryRepository<InvoiceItem> InvoiceItems { get; } = new();
 
@@ -253,7 +289,8 @@ public sealed class InvoiceHarness
     /// Creates the handler that posts an invoice.
     /// </summary>
     /// <returns>The handler.</returns>
-    public PostInvoiceCommandHandler PostHandler() => new(Invoices, Emission, Sales.Events.Object, Assembler, Sales.UnitOfWork.Object);
+    public PostInvoiceCommandHandler PostHandler() =>
+        new(Invoices, Emission, Sales.Events.Object, Assembler, Sales.UnitOfWork.Object, Lines, Fiscal, FiscalAccounts);
 
     public ConvertProformaCommandHandler ConvertProformaHandler() => new(Invoices, Lines, Issuer, Sales.Calendar.Object, Completion);
 }

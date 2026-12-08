@@ -67,6 +67,9 @@ public sealed class ConvertProformaCommandHandler(
                 created.SetPaymentDetails(paymentTermId: null, proforma.PaymentMethod, proforma.PaymentTerms);
                 created.SetSources(quoteId: null, salesOrderId: null, deliveryNoteId: null, proforma.Id, relatedInvoiceId: null);
                 created.SetNotes(proforma.Notes);
+                created.SetFiscalOptions(proforma.StampDutyApplied, proforma.StampDutyCharged, proforma.EnasarcoEnabled, proforma.EnasarcoAgentType);
+                created.SetVatNature(proforma.VatNature);
+                created.LinkDeclaration(proforma.DeclarationOfIntentId);
                 if (proforma.ExchangeRateSource is { } rateSource)
                 {
                     created.SetExchangeRate(proforma.ExchangeRate, rateSource);

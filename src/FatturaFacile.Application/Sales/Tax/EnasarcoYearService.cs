@@ -33,6 +33,7 @@ public sealed class EnasarcoYearService(
 
     /// <summary>The first year of the reference figures (Laravel "withholding_recipients.agent.enasarco").</summary>
     private const int FirstReferenceYear = 2024;
+    private const int LastReferenceYear = 2027;
     private const decimal ReferenceRate = 8.75m;
     private const string SingleMandate = "single_mandate";
     private const string MultiMandate = "multi_mandate";
@@ -62,6 +63,29 @@ public sealed class EnasarcoYearService(
         }
 
         return rows.Count > 0 ? From(rows[0]) : Reference(year, agentType);
+    }
+
+    /// <summary>
+    /// Gets the limits an issued document uses (Laravel "EnasarcoParameter::resolve"): the parameters of the company for
+    /// exactly that year and mandate type, else the reference figures of the years Laravel seeds. Unlike
+    /// <see cref="LimitsAsync"/> an earlier year is never reused.
+    /// </summary>
+    /// <param name="year">The year.</param>
+    /// <param name="agentType">The mandate type.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The limits, or <see langword="null"/> when none are configured.</returns>
+    public async Task<EnasarcoYearLimits?> EmissionLimitsAsync(int year, string agentType, CancellationToken cancellationToken)
+    {
+        var rows = await parameters.ListAsync(p => p.Year == year && p.AgentType == agentType, cancellationToken).ConfigureAwait(false);
+        if (rows.Count > 0)
+        {
+            var rate = Math.Round(rows[0].RatePercent * rows[0].AgentSharePercent / 100m, 2, MidpointRounding.AwayFromZero);
+            return new EnasarcoYearLimits(rate, rows[0].MinimumContribution, rows[0].AnnualCeiling);
+        }
+
+        return year is >= FirstReferenceYear and <= LastReferenceYear && EnasarcoAgentTypes.IsValid(agentType)
+            ? Reference(year, agentType)
+            : null;
     }
 
     /// <summary>Sums the commissions and contributions invoiced to a principal in a year; credit notes subtract.</summary>

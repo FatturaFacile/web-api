@@ -6,6 +6,7 @@ using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Crm;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 using FluentValidation;
@@ -120,6 +121,8 @@ public sealed class CreateInvoiceCommandValidator : OptionalFieldValidator<Creat
         _ = RuleFor(c => c.Jurisdiction.Value).NotNull().WithMessage(Required("jurisdiction")).OverridePropertyName("jurisdiction");
         Choice(c => c.Jurisdiction, "jurisdiction", Jurisdictions);
         Choice(c => c.Locale, "locale", Locales);
+        Choice(c => c.EnasarcoAgentType, "enasarco_agent_type", EnasarcoAgentTypes.All);
+        Choice(c => c.VatNature, "vat_nature", VatNatures.Issuable);
         Text(c => c.Notes, "notes", Invoice.NotesMaxLength);
     }
 
