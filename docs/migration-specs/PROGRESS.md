@@ -76,7 +76,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] B5a `swiss-vat`: all 26 routes declared; Config, TaxCodes and Adjustments tested
 - [x] B5b `swiss-vat`: verify Returns, Bezugsteuer and Exports against PHP, write their unit and HTTP tests
 - [x] B5c `italian-vat`: sections (3), register-entries (3), registers (2), register-prints (3), register-bridge (1)
-- [ ] FIX1 EF Core cannot build the ApplicationDbContext model (unbindable constructors left by earlier slices): the API and every HTTP integration test fail until repaired
+- [x] FIX1 EF Core model and DI graph repaired (model, SQLite schema, PostgreSQL script and seeders checked; regression tests added)
 - [ ] B5d `italian-vat`: lipe (9), annual-vat (4), pro-rata (2)
 - [ ] B5e `italian-vat`: plafond (5), receipts (3), goods-movements (2), goods-balances (1)
 - [ ] B5f `italian-vat` cu (6), f24 (4) + `app-v1-tax` (4)
