@@ -13,7 +13,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace FatturaFacile.IntegrationTests.Support;
 
 /// <summary>
-/// Infrastructure services over a private in-memory SQLite database (one open connection per instance).
+/// Infrastructure services over a private in-memory SQLite database (one open connection per instance). The Infrastructure
+/// layer is registered on its own: some of its gateways need Application, Identity and API services, so the container is not
+/// validated on build (the API host validates the whole graph) and only what a test resolves is created.
 /// </summary>
 public sealed class SqliteTestDatabase : IAsyncDisposable
 {
@@ -52,7 +54,7 @@ public sealed class SqliteTestDatabase : IAsyncDisposable
         services.AddSingleton<ICurrentUserService>(currentUser);
         services.AddInfrastructure(configuration, options => options.UseSqlite(connection));
 
-        var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+        var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
         var database = new SqliteTestDatabase(connection, provider, currentUser);
         if (initialize)
         {
