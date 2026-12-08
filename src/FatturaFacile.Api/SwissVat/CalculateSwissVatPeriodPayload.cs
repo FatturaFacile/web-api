@@ -43,7 +43,7 @@ public sealed class CalculateSwissVatPeriodPayload
             ConsiderationBasis = reader.ReadString(body, "consideration_basis").Value,
             SalesLines = Items(reader, body, "sales_lines", SaleLine),
             PurchaseLines = Items(reader, body, "purchase_lines", PurchaseLine),
-            OtherFlows = Items(reader, body, "other_flows", SaleLine),
+            OtherFlows = OtherFlowsOf(reader, body),
             ReductionsBox235 = reader.ReadDecimal(body, "reductions_box_235").Value,
         };
         return new CalculateSwissVatPeriodPayload(reader, command);
@@ -63,6 +63,19 @@ public sealed class CalculateSwissVatPeriodPayload
         var items = reader.ReadArray(body, name).Value;
         return items?.Select((item, index) => read(reader, item, string.Create(CultureInfo.InvariantCulture, $"{name}.{index}."))).ToList();
     }
+
+    /// <summary>
+    /// Reads the other flows. Laravel accepts any array here and only reads the two box keys.
+    /// </summary>
+    /// <param name="reader">The field reader.</param>
+    /// <param name="body">The request body.</param>
+    /// <returns>The amounts, when an object was sent.</returns>
+    private static SwissVatOtherFlowsData? OtherFlowsOf(JsonFieldReader reader, JsonElement body) =>
+        reader.ReadStructure(body, "other_flows").Value is { ValueKind: JsonValueKind.Object } flows
+            ? new SwissVatOtherFlowsData(
+                reader.ReadDecimal(flows, "box_900", "other_flows.box_900").Value,
+                reader.ReadDecimal(flows, "box_910", "other_flows.box_910").Value)
+            : null;
 
     private static SwissVatSaleLineData SaleLine(JsonFieldReader reader, JsonElement item, string prefix) => new(
         reader.ReadDecimal(item, "net_amount", prefix + "net_amount").Value,

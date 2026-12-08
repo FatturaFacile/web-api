@@ -10,13 +10,12 @@ using MediatR;
 namespace FatturaFacile.Application.SwissVat.Returns;
 
 /// <summary>
-/// Handles <see cref="ValidateSwissVatXmlCommand"/>: the XML of the return is built and validated; a calculated return whose XML
-/// is valid becomes "validated". A return that was not calculated is refused (422).
+/// Handles <see cref="ValidateSwissVatXmlCommand"/>: the XML of the return is built and validated without changing the return (the
+/// status is set by the calculation). A return that was not calculated is refused (422).
 /// </summary>
 /// <param name="returns">The return repository.</param>
 /// <param name="preparer">The XML preparer.</param>
-/// <param name="unitOfWork">The unit of work.</param>
-public sealed class ValidateSwissVatXmlCommandHandler(IRepository<SwissVatReturn> returns, SwissVatXmlPreparer preparer, IUnitOfWork unitOfWork)
+public sealed class ValidateSwissVatXmlCommandHandler(IRepository<SwissVatReturn> returns, SwissVatXmlPreparer preparer)
     : IRequestHandler<ValidateSwissVatXmlCommand, SuisseTaxValidationResultDto>
 {
     /// <inheritdoc/>
@@ -35,13 +34,6 @@ public sealed class ValidateSwissVatXmlCommandHandler(IRepository<SwissVatReturn
         }
 
         var document = await preparer.PrepareAsync(swissReturn, cancellationToken).ConfigureAwait(false);
-        if (document.Validation.Valid && string.Equals(swissReturn.Status, SwissVatVocabulary.ReturnCalculated, StringComparison.Ordinal))
-        {
-            swissReturn.MarkValidated();
-            returns.Update(swissReturn);
-            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
-
         return document.Validation;
     }
 }

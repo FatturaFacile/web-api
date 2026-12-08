@@ -15,4 +15,18 @@ public sealed record QuadraturaReportDto(
     bool Passed,
     IReadOnlyList<QuadraturaCheckDto> Checks,
     int BlockersCount,
-    int WarningsCount);
+    int WarningsCount)
+{
+    /// <summary>
+    /// Gets the failed checks that block the finalization.
+    /// </summary>
+    public IReadOnlyList<QuadraturaCheckDto> Blockers => Failed("blocker");
+
+    /// <summary>
+    /// Gets the failed checks that only warn.
+    /// </summary>
+    public IReadOnlyList<QuadraturaCheckDto> Warnings => Failed("warning");
+
+    private IReadOnlyList<QuadraturaCheckDto> Failed(string severity) =>
+        [.. Checks.Where(c => !c.Passed && string.Equals(c.Severity, severity, StringComparison.Ordinal))];
+}

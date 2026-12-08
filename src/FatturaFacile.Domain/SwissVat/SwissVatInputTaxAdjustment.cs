@@ -206,6 +206,20 @@ public sealed class SwissVatInputTaxAdjustment : BaseEnterpriseEntity, ITenantEn
     /// <param name="returnId">The return, or <see langword="null"/> to release the adjustment.</param>
     public void AttachToReturn(Guid? returnId) => SwissVatReturnId = returnId;
 
+    /// <summary>
+    /// Marks an approved adjustment as applied by the finalization of its return.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The adjustment is not approved.</exception>
+    public void MarkApplied()
+    {
+        if (!string.Equals(Status, SwissVatVocabulary.StatusApproved, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("Only an approved adjustment can be applied.");
+        }
+
+        Status = SwissVatVocabulary.StatusApplied;
+    }
+
     private static void Require(bool valid, string message, string parameterName)
     {
         if (!valid)

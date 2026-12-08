@@ -73,8 +73,10 @@ public static class BezugsteuerCalculator
     {
         ArgumentNullException.ThrowIfNull(settings);
         var epoch = SwissVatRateSchedule.ForDate(invoiceDate);
-        var rate = requestedRate ?? epoch.StandardRate;
-        var tax = SwissVatRateSchedule.RoundSwiss(netAmountChf * rate / 100m, string.Equals(settings.RoundingMode, SwissVatVocabulary.RoundingChf005, StringComparison.Ordinal));
+        var rate = Math.Round(requestedRate ?? epoch.StandardRate, 2, MidpointRounding.AwayFromZero);
+
+        // The acquisition tax is always rounded to 0.05, whatever the rounding mode of the returns.
+        var tax = SwissVatRateSchedule.RoundSwiss(netAmountChf * rate / 100m);
         var deductible = string.Equals(settings.AccountingMethod, SwissVatVocabulary.AccountingEffective, StringComparison.Ordinal) ? tax : 0m;
         return new BezugsteuerFigures(rate, tax, deductible, epoch.BezugsteuerBox);
     }

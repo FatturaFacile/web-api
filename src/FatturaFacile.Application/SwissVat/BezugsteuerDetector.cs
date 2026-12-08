@@ -12,11 +12,18 @@ namespace FatturaFacile.Application.SwissVat;
 /// </summary>
 public static class BezugsteuerDetector
 {
-    private static readonly string[] SoftwareKeywords =
-        ["software", "saas", "cloud", "aws", "azure", "gcp", "github", "license", "hosting", "subscription"];
-
-    private static readonly string[] ConsultingKeywords =
-        ["consulting", "consulenza", "beratung", "conseil", "advisory", "legal", "audit", "treuhand"];
+    /// <summary>
+    /// The words of each category; the first category with a matching word wins, in this order.
+    /// </summary>
+    private static readonly (BezugsteuerCategory Category, string[] Keywords)[] CategoryKeywords =
+    [
+        (BezugsteuerCategory.SoftwareCloud, ["software", "saas", "cloud", "aws", "azure", "gcp", "google cloud", "microsoft", "github", "license", "licenza", "lizenz", "hosting", "subscription", "adobe", "slack", "atlassian"]),
+        (BezugsteuerCategory.Consulting, ["consulting", "consulenza", "beratung", "conseil", "advisory", "legal", "audit", "strategy", "treuhand"]),
+        (BezugsteuerCategory.ItServices, ["it service", "development", "sviluppo", "programmierung", "maintenance", "support", "api"]),
+        (BezugsteuerCategory.Marketing, ["marketing", "ads", "advertising", "google ads", "meta", "linkedin", "seo", "pubblicit\u00e0", "werbung"]),
+        (BezugsteuerCategory.Telecom, ["telecom", "telephony", "voip", "sms", "bandwidth", "internet"]),
+        (BezugsteuerCategory.Royalties, ["royalty", "royalties", "trademark", "patent", "copyright", "brevetto"]),
+    ];
 
     /// <summary>
     /// Determines whether a supplier invoice originates outside the CH/LI domestic VAT territory without Swiss MWST charged.
@@ -49,19 +56,11 @@ public static class BezugsteuerDetector
         }
 
         var lower = description.ToLowerInvariant();
-        foreach (var kw in SoftwareKeywords)
+        foreach (var (category, keywords) in CategoryKeywords)
         {
-            if (lower.Contains(kw, StringComparison.Ordinal))
+            if (keywords.Any(keyword => lower.Contains(keyword, StringComparison.Ordinal)))
             {
-                return BezugsteuerCategory.SoftwareCloud;
-            }
-        }
-
-        foreach (var kw in ConsultingKeywords)
-        {
-            if (lower.Contains(kw, StringComparison.Ordinal))
-            {
-                return BezugsteuerCategory.Consulting;
+                return category;
             }
         }
 

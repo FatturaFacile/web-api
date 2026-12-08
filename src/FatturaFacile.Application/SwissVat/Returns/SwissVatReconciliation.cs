@@ -3,60 +3,89 @@
 // </copyright>
 
 using System.Globalization;
-using FatturaFacile.Domain.Enums;
 
 namespace FatturaFacile.Application.SwissVat.Returns;
 
 /// <summary>
-/// Compares the figures of a calculation with the VAT accounts of the general ledger: the VAT that was invoiced against the output
-/// VAT of the ledger and the input VAT of the return (without the reverse-charge tax) against the input VAT of the ledger. A
-/// difference of up to 0.05 is rounding.
+/// Builds the two schedules of the reconciliation of a return: the source movements that fed it and its AFC boxes.
 /// </summary>
 public static class SwissVatReconciliation
 {
     /// <summary>
-    /// The code of the output VAT line.
+    /// The prefix of the translation key of a box.
     /// </summary>
-    public const string OutputCode = "output_tax";
+    public const string BoxLabelPrefix = "swiss_vat.boxes.";
 
     /// <summary>
-    /// The code of the input VAT line.
-    /// </summary>
-    public const string InputCode = "input_tax";
-
-    /// <summary>
-    /// The difference that is still a match.
-    /// </summary>
-    public const decimal Tolerance = 0.05m;
-
-    /// <summary>
-    /// Builds the reconciliation lines.
+    /// Builds the source lines stored with a calculation.
     /// </summary>
     /// <param name="result">The calculation result.</param>
-    /// <param name="flow">The flows of the ledger.</param>
-    /// <returns>The output line and the input line.</returns>
-    public static IReadOnlyList<SwissVatReconciliationLineDto> Build(SwissVatCalculationResult result, SwissVatLedgerFlow flow)
+    /// <param name="salesCount">The number of sales lines.</param>
+    /// <param name="purchaseCount">The number of purchase lines.</param>
+    /// <param name="bezugsteuerCount">The number of reverse-charge entries.</param>
+    /// <param name="adjustmentCount">The number of input tax adjustments.</param>
+    /// <returns>The sales, purchases, reverse-charge and adjustment lines.</returns>
+    public static IReadOnlyList<SwissVatReconciliationLineDto> Build(
+        SwissVatCalculationResult result,
+        int salesCount,
+        int purchaseCount,
+        int bezugsteuerCount,
+        int adjustmentCount)
     {
         ArgumentNullException.ThrowIfNull(result);
-        ArgumentNullException.ThrowIfNull(flow);
-        var returnInput = result.Method == SwissVatMethod.Saldosteuersatz
-            ? result.ForfeitedInputVat
-            : Amount(result, "400") + Amount(result, "405") - result.BezugsteuerTax;
         return
         [
-            Line(OutputCode, "Invoiced VAT against the output VAT accounts", result.InvoicedVatTotal, flow.OutputTax),
-            Line(InputCode, "Input VAT against the input VAT accounts", returnInput, flow.InputTax),
+            new SwissVatReconciliationLineDto("sales", salesCount)
+            {
+                TotalTurnover = Two(result.Box200TotalTurnover),
+                InvoicedVat = Two(result.InvoicedVatTotal),
+            },
+            new SwissVatReconciliationLineDto("purchases", purchaseCount)
+            {
+                DeductibleInputVat = Two(Amount(result, "400")),
+            },
+            new SwissVatReconciliationLineDto("bezugsteuer", bezugsteuerCount)
+            {
+                Base = Two(result.BezugsteuerBase),
+                Tax = Two(result.BezugsteuerTax),
+            },
+            new SwissVatReconciliationLineDto("adjustments", adjustmentCount)
+            {
+                Box410 = Two(Amount(result, "410")),
+                Box415 = Two(Amount(result, "415")),
+                Box420 = Two(Amount(result, "420")),
+            },
+        ];
+    }
+
+    /// <summary>
+    /// Builds the box schedule of a return, in the order of the form.
+    /// </summary>
+    /// <param name="boxes">The stored boxes.</param>
+    /// <param name="labels">The localized labels by translation key; the key is used when one is missing.</param>
+    /// <returns>The box lines.</returns>
+    public static IReadOnlyList<SwissVatBoxLineDto> Schedule(IReadOnlyList<AfcBoxEntry> boxes, IReadOnlyDictionary<string, string> labels)
+    {
+        ArgumentNullException.ThrowIfNull(boxes);
+        ArgumentNullException.ThrowIfNull(labels);
+        return
+        [
+            .. boxes.Select(b => new SwissVatBoxLineDto(
+                b.Code,
+                b.Section,
+                BoxLabelPrefix + b.Code,
+                labels.GetValueOrDefault(BoxLabelPrefix + b.Code, BoxLabelPrefix + b.Code),
+                Two(b.Amount),
+                b.BaseAmount is { } baseAmount ? Two(baseAmount) : null,
+                b.RatePercent is { } rate ? Two(rate) : null,
+                b.TaxAmount is { } tax ? Two(tax) : null,
+                SourceCount: 0,
+                b.EpochBoxAlias)),
         ];
     }
 
     private static decimal Amount(SwissVatCalculationResult result, string code) =>
         result.Boxes.FirstOrDefault(b => string.Equals(b.Code, code, StringComparison.Ordinal))?.Amount ?? 0m;
-
-    private static SwissVatReconciliationLineDto Line(string code, string label, decimal returnAmount, decimal ledgerAmount)
-    {
-        var difference = Math.Round(ledgerAmount - returnAmount, 2, MidpointRounding.AwayFromZero);
-        return new SwissVatReconciliationLineDto(code, label, Two(returnAmount), Two(ledgerAmount), Two(difference), Math.Abs(difference) <= Tolerance);
-    }
 
     private static string Two(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
 }

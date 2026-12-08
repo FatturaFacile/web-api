@@ -5,19 +5,20 @@
 namespace FatturaFacile.Application.SwissVat.Returns;
 
 /// <summary>
-/// The filing flow of a Swiss VAT return ("GET /api/v1/swiss-vat/returns/{id}/flow"): which steps are done, which comes next and
-/// whether the return can be finalized.
+/// The status of the declaration flow of a return.
 /// </summary>
-/// <param name="SwissVatReturnId">The return.</param>
+/// <param name="ReturnId">The return.</param>
+/// <param name="PeriodLabel">The period.</param>
+/// <param name="Form">The ESTV form.</param>
 /// <param name="Status">The status of the return.</param>
-/// <param name="Steps">The steps, in order.</param>
-/// <param name="CurrentStep">The first step that is pending, or <see langword="null"/> when all are done.</param>
-/// <param name="CanFinalize">Whether the return can be finalized now.</param>
-/// <param name="PendingBezugsteuer">The number of reverse-charge entries of the period that await a decision.</param>
+/// <param name="CurrentStep">The first open step, if any.</param>
+/// <param name="NextAction">The action that completes the current step, if any.</param>
+/// <param name="Steps">The steps.</param>
 public sealed record SwissVatFlowDto(
-    Guid SwissVatReturnId,
+    Guid ReturnId,
+    string PeriodLabel,
+    string? Form,
     string Status,
-    IReadOnlyList<SwissVatFlowStepDto> Steps,
     string? CurrentStep,
-    bool CanFinalize,
-    int PendingBezugsteuer);
+    string? NextAction,
+    IReadOnlyList<SwissVatFlowStepDto> Steps);

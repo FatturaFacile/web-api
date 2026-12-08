@@ -25,6 +25,6 @@ public sealed class ListSwissVatReturnsQueryHandler(IRepository<SwissVatReturn> 
     private async Task<IReadOnlyList<SwissVatDeclarationDto>> HandleCoreAsync(ListSwissVatReturnsQuery query, CancellationToken cancellationToken)
     {
         var rows = await returns.ListAsync(r => query.Year == null || r.FiscalYear == query.Year, cancellationToken).ConfigureAwait(false);
-        return [.. rows.OrderByDescending(static r => r.FiscalYear).ThenByDescending(static r => r.PeriodFrom).Select(SwissVatDeclarationDto.From)];
+        return [.. rows.OrderByDescending(static r => r.PeriodTo).ThenByDescending(static r => r.PeriodFrom).Select(SwissVatDeclarationDto.From)];
     }
 }

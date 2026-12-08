@@ -37,7 +37,7 @@ public sealed class CreateBezugsteuerEntryCommandHandler(
     private async Task<SwissVatBezugsteuerDto> HandleCoreAsync(CreateBezugsteuerEntryCommand command, CancellationToken cancellationToken)
     {
         var settings = await configProvider.ValuesAsync(cancellationToken).ConfigureAwait(false);
-        var currency = (command.Currency ?? settings.DefaultCurrency).Trim().ToUpperInvariant();
+        var currency = (command.Currency ?? SwissVatVocabulary.DefaultCurrency).Trim().ToUpperInvariant();
         var isHomeCurrency = string.Equals(currency, SwissVatVocabulary.DefaultCurrency, StringComparison.Ordinal);
         if (command.ExchangeRate is null && !isHomeCurrency)
         {

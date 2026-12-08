@@ -21,4 +21,15 @@ public sealed record QuadraturaCheckDto(
     string Expected,
     string Actual,
     string Difference,
-    string MessageKey);
+    string MessageKey)
+{
+    /// <summary>
+    /// Gets the localized description of the check.
+    /// </summary>
+    public string Message { get; init; } = string.Empty;
+
+    /// <summary>
+    /// Gets the values of the placeholders of the description.
+    /// </summary>
+    public IReadOnlyDictionary<string, object?> Params { get; init; } = new Dictionary<string, object?>(StringComparer.Ordinal);
+}

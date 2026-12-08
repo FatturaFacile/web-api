@@ -22,6 +22,9 @@ namespace FatturaFacile.Application.SwissVat;
 /// <param name="SssRatePrimary">Primary Saldosteuersatz rate percentage.</param>
 /// <param name="SssRateSecondary">Secondary Saldosteuersatz rate percentage.</param>
 /// <param name="UseCommercial005Rounding">True for 0.05 CHF rounding.</param>
+/// <param name="ReductionsBox235">The reductions of the consideration reported directly in box 235.</param>
+/// <param name="OtherFlowsBox900">The amount reported directly in box 900.</param>
+/// <param name="OtherFlowsBox910">The amount reported directly in box 910.</param>
 public sealed record SwissVatCalculationInput(
     DateOnly PeriodFrom,
     DateOnly PeriodTo,
@@ -35,4 +38,7 @@ public sealed record SwissVatCalculationInput(
     decimal AdjustmentsBox420 = 0m,
     decimal? SssRatePrimary = null,
     decimal? SssRateSecondary = null,
-    bool UseCommercial005Rounding = true);
+    bool UseCommercial005Rounding = true,
+    decimal ReductionsBox235 = 0m,
+    decimal OtherFlowsBox900 = 0m,
+    decimal OtherFlowsBox910 = 0m);

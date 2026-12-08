@@ -102,6 +102,7 @@ public sealed class SwissVatBezugsteuerController(ISender mediator, ResourceMess
     [ProducesResponseType<ApiResponse<SwissVatBezugsteuerDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Confirm(Guid id, CancellationToken cancellationToken)
     {
@@ -121,6 +122,7 @@ public sealed class SwissVatBezugsteuerController(ISender mediator, ResourceMess
     [ProducesResponseType<ApiResponse<SwissVatBezugsteuerDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Exclude(Guid id, CancellationToken cancellationToken)
     {

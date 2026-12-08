@@ -126,4 +126,42 @@ public static class SwissVatRateSchedule
             ? "CHE-000.000.000 MWST"
             : $"CHE-{digits[..3]}.{digits[3..6]}.{digits[6..9]} MWST";
     }
+
+    /// <summary>
+    /// Tells whether a value starts like a UID-MWST (CHE-XXX.XXX.XXX), whatever its check digit.
+    /// </summary>
+    /// <param name="raw">The value.</param>
+    /// <returns><see langword="true"/> for the CHE format.</returns>
+    public static bool HasUidMwstFormat(string? raw)
+    {
+        var value = raw?.Trim().ToUpperInvariant() ?? string.Empty;
+        if (!value.StartsWith("CHE", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var rest = value.AsSpan(3);
+        if (rest.Length > 0 && rest[0] is '-' or '.')
+        {
+            rest = rest[1..];
+        }
+
+        for (var group = 0; group < 3; group++)
+        {
+            if (group > 0 && rest.Length > 0 && rest[0] == '.')
+            {
+                rest = rest[1..];
+            }
+
+            if (rest.Length < 3 || !char.IsAsciiDigit(rest[0]) || !char.IsAsciiDigit(rest[1]) || !char.IsAsciiDigit(rest[2]))
+            {
+                return false;
+            }
+
+            rest = rest[3..];
+        }
+
+        return true;
+    }
+
 }

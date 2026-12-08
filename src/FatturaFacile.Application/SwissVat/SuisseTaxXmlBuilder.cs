@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Xml.Linq;
+using System.Xml.Schema;
 using FatturaFacile.Domain.Enums;
 
 namespace FatturaFacile.Application.SwissVat;
@@ -27,12 +28,16 @@ public static class SuisseTaxXmlBuilder
     /// <param name="uidMwst">Company UID-MWST identifier.</param>
     /// <param name="companyName">Company legal name.</param>
     /// <param name="quadraturaPassed">Whether quadratura checks passed.</param>
-    /// <returns>The UTF-8 XML declaration string.</returns>
+    /// <param name="declarationForm">The ESTV form (050, 051 or 052); omitted from the document when empty.</param>
+    /// <param name="currency">The currency of the return.</param>
+    /// <returns>The document with its UTF-8 XML declaration.</returns>
     public static string Build(
         SwissVatCalculationResult result,
         string? uidMwst,
         string companyName,
-        bool quadraturaPassed)
+        bool quadraturaPassed,
+        string? declarationForm = null,
+        string currency = "CHF")
     {
         ArgumentNullException.ThrowIfNull(result);
 
@@ -66,6 +71,7 @@ public static class SuisseTaxXmlBuilder
         var root = new XElement(
             ECh0217Ns + "vatDeclaration",
             new XAttribute(XNamespace.Xmlns + "eCH-0217", ECh0217Ns.NamespaceName),
+            new XAttribute(XNamespace.Xmlns + "xsi", XmlSchema.InstanceNamespace),
             new XAttribute("minorVersion", "0"),
             new XElement(
                 ECh0217Ns + "header",
@@ -73,9 +79,10 @@ public static class SuisseTaxXmlBuilder
                 new XElement(ECh0217Ns + "companyName", string.IsNullOrWhiteSpace(companyName) ? "Swiss Taxpayer" : companyName),
                 new XElement(ECh0217Ns + "settlementMethod", methodWire),
                 new XElement(ECh0217Ns + "considerationBasis", basisWire),
+                string.IsNullOrEmpty(declarationForm) ? null : new XElement(ECh0217Ns + "declarationForm", declarationForm),
                 new XElement(ECh0217Ns + "periodFrom", result.PeriodFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
                 new XElement(ECh0217Ns + "periodTo", result.PeriodTo.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
-                new XElement(ECh0217Ns + "currency", "CHF"),
+                new XElement(ECh0217Ns + "currency", currency),
                 new XElement(ECh0217Ns + "quadraturaPassed", quadraturaPassed ? "true" : "false")),
             new XElement(
                 ECh0217Ns + "turnoverSection",
@@ -110,7 +117,7 @@ public static class SuisseTaxXmlBuilder
                 BoxEl("900"),
                 BoxEl("910")));
 
-        var doc = new XDocument(new XDeclaration("1.0", "utf-8", standalone: null), root);
-        return doc.ToString();
+        // XDocument.ToString leaves the declaration out.
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + root;
     }
 }

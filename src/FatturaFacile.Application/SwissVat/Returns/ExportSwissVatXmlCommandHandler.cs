@@ -14,8 +14,8 @@ namespace FatturaFacile.Application.SwissVat.Returns;
 
 /// <summary>
 /// Handles <see cref="ExportSwissVatXmlCommand"/>: the XML of a calculated return is built and validated
-/// (<see cref="SwissVatXmlPreparer"/>) and stored with its SHA-256 checksum, also when the validation finds errors (the export keeps
-/// them). A return that was not calculated is refused (422).
+/// (<see cref="SwissVatXmlPreparer"/>) and stored with its SHA-256 checksum. When the validation finds errors the attempt is stored
+/// with them and the request is refused (422), as it is for a return that was not calculated.
 /// </summary>
 /// <param name="returns">The return repository.</param>
 /// <param name="exports">The export repository.</param>
@@ -47,10 +47,12 @@ public sealed class ExportSwissVatXmlCommandHandler(
         var document = await preparer.PrepareAsync(swissReturn, cancellationToken).ConfigureAwait(false);
         var xml = document.Xml.Trim();
         var checksum = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(xml)));
-        var export = new SwissVatXmlExport(swissReturn.Id, swissReturn.AccountingMethod, swissReturn.PeriodLabel, "swiss-vat-" + swissReturn.PeriodLabel + ".xml", xml, checksum, clock.UtcNow);
+        var export = new SwissVatXmlExport(swissReturn.Id, swissReturn.AccountingMethod, swissReturn.PeriodLabel, SwissVatXmlPreparer.FileName(swissReturn.PeriodLabel), xml, checksum, clock.UtcNow);
         export.RecordValidation(document.Validation.XsdValid, document.Quadratura.Passed, SwissVatReturnJson.Serialize(document.Validation.Errors));
         await exports.AddAsync(export, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return SwissVatXmlExportDto.From(export);
+        return document.Validation.Valid
+            ? SwissVatXmlExportDto.From(export)
+            : throw SwissVatRefusals.ExportInvalid(document.Validation.Errors.Count, document.Validation.Errors[0]);
     }
 }
