@@ -71,6 +71,7 @@ public sealed class ProcurementHarness : IDisposable
 
         var services = new ServiceCollection();
         _ = services.AddSingleton(typeof(IRepository<>), typeof(InMemoryRepository<>));
+        _ = services.AddSingleton(typeof(ICrossTenantReader<>), typeof(InMemoryCrossTenantReader<>));
         _ = services.AddSingleton(TenantProvider.Object);
         _ = services.AddSingleton(CurrentUser.Object);
         _ = services.AddSingleton(Calendar.Object);

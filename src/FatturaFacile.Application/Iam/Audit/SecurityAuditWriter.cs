@@ -14,12 +14,14 @@ namespace FatturaFacile.Application.Iam.Audit;
 /// from the genesis hash. Concurrent writers of one tenant may fork the chain, which a verification reports.
 /// </summary>
 /// <param name="entries">The audit repository.</param>
+/// <param name="chain">The cross-tenant reader of the chain that is appended to.</param>
 /// <param name="tenantProvider">The tenant scope.</param>
 /// <param name="currentUser">The current user.</param>
 /// <param name="client">The client of the request.</param>
 /// <param name="clock">The clock.</param>
 public sealed class SecurityAuditWriter(
     IRepository<SecurityAuditEntry> entries,
+    ICrossTenantReader<SecurityAuditEntry> chain,
     ITenantProvider tenantProvider,
     ICurrentUserService currentUser,
     IClientInfo client,
@@ -50,15 +52,12 @@ public sealed class SecurityAuditWriter(
         if (tenantId is not null)
         {
             // The chain of a tenant is read explicitly, also when the event happens outside of a tenant request.
-            using (tenantProvider.BeginGlobalScope())
+            var count = await chain.CountAsync(e => e.TenantId == tenantId, cancellationToken).ConfigureAwait(false);
+            if (count > 0)
             {
-                var count = await entries.CountAsync(e => e.TenantId == tenantId, cancellationToken).ConfigureAwait(false);
-                if (count > 0)
-                {
-                    var last = await entries.ListAsync(e => e.TenantId == tenantId && e.Sequence == count, cancellationToken).ConfigureAwait(false);
-                    sequence = count + 1L;
-                    previousHash = last.Count > 0 ? last[0].CurrentHash : previousHash;
-                }
+                var last = await chain.ListAsync(e => e.TenantId == tenantId && e.Sequence == count, cancellationToken).ConfigureAwait(false);
+                sequence = count + 1L;
+                previousHash = last.Count > 0 ? last[0].CurrentHash : previousHash;
             }
         }
 

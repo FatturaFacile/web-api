@@ -26,6 +26,13 @@ public sealed class ScimAuthenticateAttribute : Attribute, IAsyncAuthorizationFi
         return AuthenticateAsync(context);
     }
 
+    private static ContentResult Refusal(int status, string detail) => new()
+    {
+        StatusCode = status,
+        ContentType = ScimWire.ContentType,
+        Content = JsonSerializer.Serialize(ScimWire.Error(status, detail)),
+    };
+
     private static string? BearerOf(HttpRequest request) =>
         AuthenticationHeaderValue.TryParse(request.Headers.Authorization, out var header)
         && string.Equals(header.Scheme, "Bearer", StringComparison.OrdinalIgnoreCase)
@@ -41,12 +48,13 @@ public sealed class ScimAuthenticateAttribute : Attribute, IAsyncAuthorizationFi
         if (principal is null)
         {
             context.HttpContext.Response.Headers.WWWAuthenticate = "Bearer";
-            context.Result = new ContentResult
-            {
-                StatusCode = StatusCodes.Status401Unauthorized,
-                ContentType = ScimWire.ContentType,
-                Content = JsonSerializer.Serialize(ScimWire.Error(StatusCodes.Status401Unauthorized, "The SCIM bearer token is missing, invalid, expired or revoked.")),
-            };
+            context.Result = Refusal(StatusCodes.Status401Unauthorized, "The SCIM bearer token is missing, invalid, expired or revoked.");
+            return;
+        }
+
+        if (!principal.IsTenantActive)
+        {
+            context.Result = Refusal(StatusCodes.Status403Forbidden, "The organization is not active.");
             return;
         }
 

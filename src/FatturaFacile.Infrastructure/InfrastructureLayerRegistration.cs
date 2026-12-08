@@ -109,6 +109,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped(provider => provider.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext());
 
         _ = services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
+        _ = services.AddScoped(typeof(ICrossTenantReader<>), typeof(EfCrossTenantReader<>));
         _ = services.AddScoped<IUnitOfWork, EfUnitOfWork>();
         _ = services.AddSingleton<IQueryExecutor, EfQueryExecutor>();
         _ = services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();

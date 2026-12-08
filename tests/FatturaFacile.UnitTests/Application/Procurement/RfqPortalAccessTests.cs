@@ -95,6 +95,18 @@ public sealed class RfqPortalAccessTests : IDisposable
     }
 
     [Fact]
+    public async Task OpenAsync_RejectsAnInvitationWithoutATenantAndSwitchesToNone()
+    {
+        var (token, _, _) = await _harness.PublishWithTokenAsync();
+        _harness.Repository<RfqInvitation>().Items.Single().AssignTenant(null);
+
+        var error = await Assert.ThrowsAsync<UnauthenticatedException>(() => _harness.Service<RfqPortalAccess>().OpenAsync(token, CancellationToken.None));
+
+        Assert.Equal(RfqPortalAccess.InvalidTokenCode, error.Code);
+        _harness.TenantProvider.Verify(t => t.SetTenant(It.IsAny<Guid?>()), Times.Never);
+    }
+
+    [Fact]
     public async Task OpenAsync_RejectsAnInvitationWhoseTenantIsGone()
     {
         var (token, _, tenant) = await _harness.PublishWithTokenAsync();

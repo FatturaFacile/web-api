@@ -8,6 +8,7 @@ using FatturaFacile.Application.Sales.Invoices;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Settings;
 using FatturaFacile.Infrastructure.Persistence;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.LedgerTestSupport;
 
@@ -102,12 +103,12 @@ public static class PostingLedgerSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync<IReadOnlyDictionary<string, Guid>>(async ctx =>
         {
-            var accounts = (await ctx.Set<DefaultPostingAccount>().Where(d => d.TenantId == tenantId).ToListAsync())
+            var accounts = (await ctx.Set<DefaultPostingAccount>().IgnoreQueryFilters([QueryFilterNames.Tenant]).Where(d => d.TenantId == tenantId).ToListAsync())
                 .ToDictionary(d => d.Role, d => d.AccountId, StringComparer.Ordinal);
             var codes = new Dictionary<string, string>(StringComparer.Ordinal) { ["bank"] = "1010", ["grir_clearing"] = "2010", ["grir_accrued"] = "2020" };
             foreach (var (key, code) in codes)
             {
-                accounts[key] = (await ctx.Set<LedgerAccount>().SingleAsync(a => a.TenantId == tenantId && a.AccountCode == code)).Id;
+                accounts[key] = (await ctx.Set<LedgerAccount>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(a => a.TenantId == tenantId && a.AccountCode == code)).Id;
             }
 
             return accounts;

@@ -8,6 +8,7 @@ using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Primitives;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Purchases;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -162,7 +163,7 @@ public static class ProcurementOrdersTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var rows = await ctx.Set<PurchaseOrderLine>().Where(l => l.PurchaseOrderId == orderId).OrderBy(l => l.LineNumber).ToListAsync();
+            var rows = await ctx.Set<PurchaseOrderLine>().IgnoreQueryFilters([QueryFilterNames.Tenant]).Where(l => l.PurchaseOrderId == orderId).OrderBy(l => l.LineNumber).ToListAsync();
             return rows.Select(l => (l.LineNumber, l.Description, l.QuantityOrdered, l.LineNetAmount)).ToArray();
         });
     }
@@ -178,7 +179,7 @@ public static class ProcurementOrdersTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var ids = await ctx.Set<PurchaseOrderLine>().Where(l => l.PurchaseOrderId == orderId).OrderBy(l => l.LineNumber).Select(l => l.Id).ToListAsync();
+            var ids = await ctx.Set<PurchaseOrderLine>().IgnoreQueryFilters([QueryFilterNames.Tenant]).Where(l => l.PurchaseOrderId == orderId).OrderBy(l => l.LineNumber).Select(l => l.Id).ToListAsync();
             return ids.ToArray();
         });
     }

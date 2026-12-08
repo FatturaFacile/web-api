@@ -43,7 +43,6 @@ public sealed class InvitationHandlerTests
         _invitation.Describe(Guid.NewGuid(), ["sales"]);
         _invitations.Items.Add(_invitation);
         _clock.SetupGet(c => c.UtcNow).Returns(Now);
-        _ = _tenantProvider.Setup(t => t.BeginGlobalScope()).Returns(Mock.Of<IDisposable>());
         _ = _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
         _ = _policies.Setup(p => p.ForTenantAsync(It.IsAny<Guid?>(), It.IsAny<CancellationToken>())).ReturnsAsync(SecurityPolicyValues.Default);
     }
@@ -227,7 +226,8 @@ public sealed class InvitationHandlerTests
         Assert.Equal(["password"], accept.Validate(new AcceptInvitationCommand(Token, null, string.Empty, string.Empty)).Errors.Select(e => e.PropertyName));
     }
 
-    private InvitationLookup Lookup() => new(_invitations, _tenants, _accounts.Object, _tenantProvider.Object, _clock.Object);
+    private InvitationLookup Lookup() =>
+        new(new InMemoryCrossTenantReader<TenantInvitation>(_invitations), _tenants, _accounts.Object, _tenantProvider.Object, _clock.Object);
 
     private AcceptInvitationCommandHandler Accept() =>
         new(Lookup(), _currentUser.Object, _policies.Object, _provisioner.Object, _invitations, _memberships, _audit.Object, _clock.Object, _unitOfWork.Object);

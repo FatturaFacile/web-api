@@ -85,6 +85,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] B6b `sdi` settings, sdi-channel and gateway webhook (8) + `swiss-fiscal` (4)
 - [x] B6c `swiss-ebill`: settings (4), issuers (8), participants lookup (1)
 - [x] B6d `swiss-ebill`: customers (3), dashboard (1), invoices (2), transmissions (6), webhook (1)
+- [x] FIX3 tenant isolation: flows that relied on `BeginGlobalScope()` to read across tenants (SCIM sign-in, invitations, supplier RFQ portal, tenant security policy, audit chain) now use an explicit `ICrossTenantReader<T>`; tenantless audit events and the SCIM user queries fixed (proven with an HTTP harness on SQLite; tests run in CI)
 - [ ] B6e `fiscal-engine` (11) + compute Italian stamp duty and ENASARCO on sales invoice creation
 - [ ] B6f sales invoice leftovers: send-sdi-bulk, generate-sdi-xml, send-sdi, sdi-logs, QR-bill (3), customs origin, cross-border readiness, reminders (2)
 

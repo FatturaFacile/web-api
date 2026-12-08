@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Domain.Procurement;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -50,8 +51,8 @@ public sealed class ProcurementAgreementsPersistenceTests
 
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var catalog = await ctx.Set<SupplierCatalog>().SingleAsync(c => c.Id == catalogId);
-            var price = await ctx.Set<SupplierPriceList>().SingleAsync(p => p.SupplierCatalogId == catalogId);
+            var catalog = await ctx.Set<SupplierCatalog>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(c => c.Id == catalogId);
+            var price = await ctx.Set<SupplierPriceList>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(p => p.SupplierCatalogId == catalogId);
 
             Assert.Equal(("PCE", 7, true, tenant), (catalog.Uom, catalog.LeadTimeDays, catalog.IsActive, catalog.TenantId));
             Assert.Equal((1.2345m, 10m, null), (price.UnitPrice, price.MinQuantity, price.ValidTo));
@@ -81,8 +82,8 @@ public sealed class ProcurementAgreementsPersistenceTests
 
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var contract = await ctx.Set<SupplierContract>().SingleAsync(c => c.Id == contractId);
-            var line = await ctx.Set<SupplierContractLine>().SingleAsync(l => l.SupplierContractId == contractId);
+            var contract = await ctx.Set<SupplierContract>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(c => c.Id == contractId);
+            var line = await ctx.Set<SupplierContractLine>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(l => l.SupplierContractId == contractId);
 
             Assert.Equal((1000m, 10.5m, 100m, "draft", false), (contract.TotalCommittedAmount, contract.ConsumedAmount, contract.MinimumSpendAmount, contract.Status, contract.IsLocked));
             Assert.Equal((100m, 30m, 70m), (line.CommittedQuantity, line.ReleasedQuantity, line.RemainingQuantity));
@@ -114,12 +115,12 @@ public sealed class ProcurementAgreementsPersistenceTests
 
         await db.InGlobalScopeAsync(async ctx =>
         {
-            var rule = await ctx.Set<ApprovalMatrixRule>().SingleAsync(r => r.ApprovalMatrixId == matrixId);
-            var tier = await ctx.Set<ApprovalMatrixTier>().SingleAsync(t => t.ApprovalMatrixId == matrixId);
+            var rule = await ctx.Set<ApprovalMatrixRule>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(r => r.ApprovalMatrixId == matrixId);
+            var tier = await ctx.Set<ApprovalMatrixTier>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(t => t.ApprovalMatrixId == matrixId);
             Assert.Equal((costCenter, "cost_center_id", "="), (rule.CostCenterId, rule.FieldName, rule.Operator));
             Assert.Equal((1000.5m, "CHF", "and_parallel", true), (tier.ThresholdMax, tier.Currency, tier.ApprovalType, tier.ThresholdMinInclusive));
 
-            var matrix = await ctx.Set<ApprovalMatrix>().SingleAsync(m => m.Id == matrixId);
+            var matrix = await ctx.Set<ApprovalMatrix>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(m => m.Id == matrixId);
             Assert.Equal((100, true), (matrix.Priority, matrix.IsActive));
             ctx.Set<ApprovalMatrix>().Remove(matrix);
             await ctx.SaveChangesAsync();
@@ -127,7 +128,7 @@ public sealed class ProcurementAgreementsPersistenceTests
 
         await db.InGlobalScopeAsync(async ctx =>
         {
-            Assert.False(await ctx.Set<ApprovalMatrix>().AnyAsync(m => m.Id == matrixId));
+            Assert.False(await ctx.Set<ApprovalMatrix>().IgnoreQueryFilters([QueryFilterNames.Tenant]).AnyAsync(m => m.Id == matrixId));
             Assert.True(await ctx.Set<ApprovalMatrix>().IgnoreQueryFilters().AnyAsync(m => m.Id == matrixId && m.DeletedAt != null));
         });
     }
