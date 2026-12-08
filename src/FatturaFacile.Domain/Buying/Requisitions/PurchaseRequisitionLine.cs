@@ -10,12 +10,28 @@ namespace FatturaFacile.Domain.Buying.Requisitions;
 /// <summary>
 /// A line of a purchase requisition with its conversion and sourcing progress.
 /// </summary>
-/// <param name="requisitionId">The requisition.</param>
-/// <param name="lineNumber">The position, from 1.</param>
-/// <param name="description">The description.</param>
-/// <param name="quantity">The requested quantity.</param>
-public sealed class PurchaseRequisitionLine(Guid requisitionId, int lineNumber, string description, decimal quantity) : BaseEnterpriseEntity, ITenantEntity
+public sealed class PurchaseRequisitionLine : BaseEnterpriseEntity, ITenantEntity
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PurchaseRequisitionLine"/> class.
+    /// </summary>
+    /// <param name="requisitionId">The requisition.</param>
+    /// <param name="lineNumber">The position, from 1.</param>
+    /// <param name="description">The description.</param>
+    /// <param name="quantity">The requested quantity.</param>
+    public PurchaseRequisitionLine(Guid requisitionId, int lineNumber, string description, decimal quantity)
+    {
+        PurchaseRequisitionId = requisitionId;
+        LineNumber = lineNumber;
+        Description = CatalogText.Required(description, 1000, nameof(description));
+        Quantity = quantity > 0 ? quantity : throw new ArgumentOutOfRangeException(nameof(quantity), quantity, "The quantity must be greater than zero.");
+    }
+
+    private PurchaseRequisitionLine()
+    {
+        Description = string.Empty;
+    }
+
     /// <summary>
     /// Gets the owning tenant.
     /// </summary>
@@ -24,12 +40,12 @@ public sealed class PurchaseRequisitionLine(Guid requisitionId, int lineNumber, 
     /// <summary>
     /// Gets the requisition.
     /// </summary>
-    public Guid PurchaseRequisitionId { get; } = requisitionId;
+    public Guid PurchaseRequisitionId { get; }
 
     /// <summary>
     /// Gets the position.
     /// </summary>
-    public int LineNumber { get; } = lineNumber;
+    public int LineNumber { get; }
 
     /// <summary>
     /// Gets the item type.
@@ -54,12 +70,12 @@ public sealed class PurchaseRequisitionLine(Guid requisitionId, int lineNumber, 
     /// <summary>
     /// Gets the description.
     /// </summary>
-    public string Description { get; } = CatalogText.Required(description, 1000, nameof(description));
+    public string Description { get; }
 
     /// <summary>
     /// Gets the requested quantity.
     /// </summary>
-    public decimal Quantity { get; } = quantity > 0 ? quantity : throw new ArgumentOutOfRangeException(nameof(quantity), quantity, "The quantity must be greater than zero.");
+    public decimal Quantity { get; }
 
     /// <summary>
     /// Gets the unit of measure.

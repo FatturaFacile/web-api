@@ -10,12 +10,28 @@ namespace FatturaFacile.Domain.Buying.Rfqs;
 /// <summary>
 /// A line of an RFQ.
 /// </summary>
-/// <param name="rfqId">The RFQ.</param>
-/// <param name="lineNumber">The position, from 1.</param>
-/// <param name="description">The description.</param>
-/// <param name="quantity">The quantity.</param>
-public sealed class RfqLine(Guid rfqId, int lineNumber, string description, decimal quantity) : BaseEnterpriseEntity, ITenantEntity
+public sealed class RfqLine : BaseEnterpriseEntity, ITenantEntity
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RfqLine"/> class.
+    /// </summary>
+    /// <param name="rfqId">The RFQ.</param>
+    /// <param name="lineNumber">The position, from 1.</param>
+    /// <param name="description">The description.</param>
+    /// <param name="quantity">The quantity.</param>
+    public RfqLine(Guid rfqId, int lineNumber, string description, decimal quantity)
+    {
+        RfqId = rfqId;
+        LineNumber = lineNumber;
+        Description = CatalogText.Required(description, 255, nameof(description));
+        Quantity = quantity > 0 ? quantity : throw new ArgumentOutOfRangeException(nameof(quantity), quantity, "The quantity must be greater than zero.");
+    }
+
+    private RfqLine()
+    {
+        Description = string.Empty;
+    }
+
     /// <summary>
     /// Gets the owning tenant.
     /// </summary>
@@ -24,12 +40,12 @@ public sealed class RfqLine(Guid rfqId, int lineNumber, string description, deci
     /// <summary>
     /// Gets the RFQ.
     /// </summary>
-    public Guid RfqId { get; } = rfqId;
+    public Guid RfqId { get; }
 
     /// <summary>
     /// Gets the position.
     /// </summary>
-    public int LineNumber { get; } = lineNumber;
+    public int LineNumber { get; }
 
     /// <summary>
     /// Gets the source requisition line.
@@ -54,7 +70,7 @@ public sealed class RfqLine(Guid rfqId, int lineNumber, string description, deci
     /// <summary>
     /// Gets the description.
     /// </summary>
-    public string Description { get; } = CatalogText.Required(description, 255, nameof(description));
+    public string Description { get; }
 
     /// <summary>
     /// Gets the technical specifications.
@@ -64,7 +80,7 @@ public sealed class RfqLine(Guid rfqId, int lineNumber, string description, deci
     /// <summary>
     /// Gets the quantity.
     /// </summary>
-    public decimal Quantity { get; } = quantity > 0 ? quantity : throw new ArgumentOutOfRangeException(nameof(quantity), quantity, "The quantity must be greater than zero.");
+    public decimal Quantity { get; }
 
     /// <summary>
     /// Gets the unit of measure.

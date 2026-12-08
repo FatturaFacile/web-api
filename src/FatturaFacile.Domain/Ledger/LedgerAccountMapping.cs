@@ -48,6 +48,10 @@ public sealed class LedgerAccountMapping : BaseEnterpriseEntity, ITenantEntity, 
         Apply(values);
     }
 
+    private LedgerAccountMapping()
+    {
+    }
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 

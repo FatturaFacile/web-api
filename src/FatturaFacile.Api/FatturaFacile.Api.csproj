@@ -37,4 +37,15 @@
         <InternalsVisibleTo Include="FatturaFacile.IntegrationTests" />
     </ItemGroup>
 
+    <!--
+      The OpenAPI XML comment generator emits every comment from one method. With the XML files of the referenced
+      projects its stack frame overflows a thread pool thread, so GET /openapi/v1.json killed the process: only the
+      comments of this assembly are documented.
+    -->
+    <Target Name="ExcludeReferencedXmlCommentsFromOpenApi" AfterTargets="GenerateAdditionalXmlFilesForOpenApi">
+        <ItemGroup>
+            <AdditionalFiles Remove="@(AdditionalFiles)" Condition="'%(AdditionalFiles.Extension)' == '.xml'" />
+        </ItemGroup>
+    </Target>
+
 </Project>

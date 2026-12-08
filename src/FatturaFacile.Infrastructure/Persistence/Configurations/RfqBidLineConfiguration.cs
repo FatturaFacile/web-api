@@ -21,6 +21,7 @@ public sealed class RfqBidLineConfiguration : IEntityTypeConfiguration<RfqBidLin
         _ = builder.ToTable("procurement_supplier_quote_lines");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
         _ = builder.Property(l => l.TenantId);
+        _ = builder.Property(l => l.IsNoBid);
         _ = builder.Property(l => l.Quantity).HasPrecision(12, 4);
         _ = builder.Property(l => l.UnitPrice).HasPrecision(18, 4);
         _ = builder.Property(l => l.DiscountPercent).HasPrecision(5, 2);

@@ -9,12 +9,7 @@ namespace FatturaFacile.Domain.Buying.Requisitions;
 /// <summary>
 /// An immutable entry of the approval history of a requisition (Laravel "purchase_requisition_approval_logs").
 /// </summary>
-/// <param name="requisitionId">The requisition.</param>
-/// <param name="stepLevel">The approval tier (0 for the submission and the budget check).</param>
-/// <param name="action">The action: submitted, budget_checked, approved, rejected or recalled.</param>
-/// <param name="channel">The channel: web, mobile, email_one_click or push_one_click.</param>
-/// <param name="actedAt">The instant.</param>
-public sealed class RequisitionApprovalLog(Guid requisitionId, int stepLevel, string action, string channel, DateTime actedAt) : BaseEnterpriseEntity, ITenantEntity
+public sealed class RequisitionApprovalLog : BaseEnterpriseEntity, ITenantEntity
 {
     /// <summary>The submission action.</summary>
     public const string Submitted = "submitted";
@@ -29,6 +24,29 @@ public sealed class RequisitionApprovalLog(Guid requisitionId, int stepLevel, st
     public const string Rejected = "rejected";
 
     /// <summary>
+    /// Initializes a new instance of the <see cref="RequisitionApprovalLog"/> class.
+    /// </summary>
+    /// <param name="requisitionId">The requisition.</param>
+    /// <param name="stepLevel">The approval tier (0 for the submission and the budget check).</param>
+    /// <param name="action">The action: submitted, budget_checked, approved, rejected or recalled.</param>
+    /// <param name="channel">The channel: web, mobile, email_one_click or push_one_click.</param>
+    /// <param name="actedAt">The instant.</param>
+    public RequisitionApprovalLog(Guid requisitionId, int stepLevel, string action, string channel, DateTime actedAt)
+    {
+        PurchaseRequisitionId = requisitionId;
+        ApprovalStepLevel = stepLevel;
+        Action = action;
+        Channel = channel;
+        ActedAt = actedAt;
+    }
+
+    private RequisitionApprovalLog()
+    {
+        Action = string.Empty;
+        Channel = string.Empty;
+    }
+
+    /// <summary>
     /// Gets the owning tenant.
     /// </summary>
     public Guid? TenantId { get; private set; }
@@ -36,12 +54,12 @@ public sealed class RequisitionApprovalLog(Guid requisitionId, int stepLevel, st
     /// <summary>
     /// Gets the requisition.
     /// </summary>
-    public Guid PurchaseRequisitionId { get; } = requisitionId;
+    public Guid PurchaseRequisitionId { get; }
 
     /// <summary>
     /// Gets the tier.
     /// </summary>
-    public int ApprovalStepLevel { get; } = stepLevel;
+    public int ApprovalStepLevel { get; }
 
     /// <summary>
     /// Gets the acting user.
@@ -51,12 +69,12 @@ public sealed class RequisitionApprovalLog(Guid requisitionId, int stepLevel, st
     /// <summary>
     /// Gets the action.
     /// </summary>
-    public string Action { get; } = action;
+    public string Action { get; }
 
     /// <summary>
     /// Gets the channel.
     /// </summary>
-    public string Channel { get; } = channel;
+    public string Channel { get; }
 
     /// <summary>
     /// Gets the comment.
@@ -81,7 +99,7 @@ public sealed class RequisitionApprovalLog(Guid requisitionId, int stepLevel, st
     /// <summary>
     /// Gets the instant of the action.
     /// </summary>
-    public DateTime ActedAt { get; } = actedAt;
+    public DateTime ActedAt { get; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

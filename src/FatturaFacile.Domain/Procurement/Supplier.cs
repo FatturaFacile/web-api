@@ -73,6 +73,12 @@ public sealed class Supplier : BaseEnterpriseEntity, ITenantEntity, ICompanyEnti
         CompanyName = CatalogText.Required(companyName, NameMaxLength, nameof(companyName));
     }
 
+    private Supplier()
+    {
+        SupplierCode = string.Empty;
+        CompanyName = string.Empty;
+    }
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 

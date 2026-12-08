@@ -9,14 +9,31 @@ namespace FatturaFacile.Domain.Buying.Rfqs;
 /// <summary>
 /// A line of a supplier bid, answering one RFQ line (or declining it with "no bid").
 /// </summary>
-/// <param name="bidId">The bid.</param>
-/// <param name="rfqLineId">The RFQ line.</param>
-/// <param name="isNoBid">Whether the supplier declines the line.</param>
-/// <param name="quantity">The quoted quantity.</param>
-/// <param name="unitPrice">The unit price.</param>
-/// <param name="discountPercent">The discount percentage.</param>
-public sealed class RfqBidLine(Guid bidId, Guid rfqLineId, bool isNoBid, decimal quantity, decimal unitPrice, decimal discountPercent) : BaseEnterpriseEntity, ITenantEntity
+public sealed class RfqBidLine : BaseEnterpriseEntity, ITenantEntity
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RfqBidLine"/> class.
+    /// </summary>
+    /// <param name="bidId">The bid.</param>
+    /// <param name="rfqLineId">The RFQ line.</param>
+    /// <param name="isNoBid">Whether the supplier declines the line.</param>
+    /// <param name="quantity">The quoted quantity.</param>
+    /// <param name="unitPrice">The unit price.</param>
+    /// <param name="discountPercent">The discount percentage.</param>
+    public RfqBidLine(Guid bidId, Guid rfqLineId, bool isNoBid, decimal quantity, decimal unitPrice, decimal discountPercent)
+    {
+        SupplierQuoteId = bidId;
+        RfqLineId = rfqLineId;
+        IsNoBid = isNoBid;
+        Quantity = quantity;
+        UnitPrice = isNoBid ? 0m : unitPrice;
+        DiscountPercent = isNoBid ? 0m : discountPercent;
+    }
+
+    private RfqBidLine()
+    {
+    }
+
     /// <summary>
     /// Gets the owning tenant.
     /// </summary>
@@ -25,32 +42,32 @@ public sealed class RfqBidLine(Guid bidId, Guid rfqLineId, bool isNoBid, decimal
     /// <summary>
     /// Gets the bid.
     /// </summary>
-    public Guid SupplierQuoteId { get; } = bidId;
+    public Guid SupplierQuoteId { get; }
 
     /// <summary>
     /// Gets the RFQ line.
     /// </summary>
-    public Guid RfqLineId { get; } = rfqLineId;
+    public Guid RfqLineId { get; }
 
     /// <summary>
     /// Gets a value indicating whether the line is a no-bid.
     /// </summary>
-    public bool IsNoBid { get; } = isNoBid;
+    public bool IsNoBid { get; }
 
     /// <summary>
     /// Gets the quoted quantity.
     /// </summary>
-    public decimal Quantity { get; } = quantity;
+    public decimal Quantity { get; }
 
     /// <summary>
     /// Gets the unit price.
     /// </summary>
-    public decimal UnitPrice { get; } = isNoBid ? 0m : unitPrice;
+    public decimal UnitPrice { get; }
 
     /// <summary>
     /// Gets the discount percentage.
     /// </summary>
-    public decimal DiscountPercent { get; } = isNoBid ? 0m : discountPercent;
+    public decimal DiscountPercent { get; }
 
     /// <summary>
     /// Gets the unit price after the discount.

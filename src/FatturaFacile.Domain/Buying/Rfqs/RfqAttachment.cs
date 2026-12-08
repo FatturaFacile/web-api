@@ -9,14 +9,35 @@ namespace FatturaFacile.Domain.Buying.Rfqs;
 /// <summary>
 /// A file attached to an RFQ; the content lives in the attachment store.
 /// </summary>
-/// <param name="rfqId">The RFQ.</param>
-/// <param name="fileName">The sanitized file name.</param>
-/// <param name="mimeType">The MIME type.</param>
-/// <param name="sizeBytes">The size in bytes.</param>
-/// <param name="storagePath">The storage path.</param>
-/// <param name="sha256">The SHA-256 of the content.</param>
-public sealed class RfqAttachment(Guid rfqId, string fileName, string mimeType, long sizeBytes, string storagePath, string sha256) : BaseEnterpriseEntity, ITenantEntity
+public sealed class RfqAttachment : BaseEnterpriseEntity, ITenantEntity
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RfqAttachment"/> class.
+    /// </summary>
+    /// <param name="rfqId">The RFQ.</param>
+    /// <param name="fileName">The sanitized file name.</param>
+    /// <param name="mimeType">The MIME type.</param>
+    /// <param name="sizeBytes">The size in bytes.</param>
+    /// <param name="storagePath">The storage path.</param>
+    /// <param name="sha256">The SHA-256 of the content.</param>
+    public RfqAttachment(Guid rfqId, string fileName, string mimeType, long sizeBytes, string storagePath, string sha256)
+    {
+        RfqId = rfqId;
+        FileName = fileName;
+        MimeType = mimeType;
+        FileSizeBytes = sizeBytes;
+        StoragePath = storagePath;
+        Sha256Hash = sha256;
+    }
+
+    private RfqAttachment()
+    {
+        FileName = string.Empty;
+        MimeType = string.Empty;
+        StoragePath = string.Empty;
+        Sha256Hash = string.Empty;
+    }
+
     /// <summary>
     /// Gets the owning tenant.
     /// </summary>
@@ -25,32 +46,32 @@ public sealed class RfqAttachment(Guid rfqId, string fileName, string mimeType, 
     /// <summary>
     /// Gets the RFQ.
     /// </summary>
-    public Guid RfqId { get; } = rfqId;
+    public Guid RfqId { get; }
 
     /// <summary>
     /// Gets the file name.
     /// </summary>
-    public string FileName { get; } = fileName;
+    public string FileName { get; }
 
     /// <summary>
     /// Gets the MIME type.
     /// </summary>
-    public string MimeType { get; } = mimeType;
+    public string MimeType { get; }
 
     /// <summary>
     /// Gets the size in bytes.
     /// </summary>
-    public long FileSizeBytes { get; } = sizeBytes;
+    public long FileSizeBytes { get; }
 
     /// <summary>
     /// Gets the storage path.
     /// </summary>
-    public string StoragePath { get; } = storagePath;
+    public string StoragePath { get; }
 
     /// <summary>
     /// Gets the SHA-256 of the content.
     /// </summary>
-    public string Sha256Hash { get; } = sha256;
+    public string Sha256Hash { get; }
 
     /// <summary>
     /// Gets a value indicating whether suppliers see the file.

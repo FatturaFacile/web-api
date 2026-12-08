@@ -21,6 +21,7 @@ public sealed class RfqAttachmentConfiguration : IEntityTypeConfiguration<RfqAtt
         _ = builder.ToTable("procurement_rfq_attachments");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
         _ = builder.Property(a => a.TenantId);
+        _ = builder.Property(a => a.FileSizeBytes);
         _ = builder.Property(a => a.FileName).HasMaxLength(255).IsRequired();
         _ = builder.Property(a => a.MimeType).HasMaxLength(120).IsRequired();
         _ = builder.Property(a => a.StoragePath).HasMaxLength(500).IsRequired();

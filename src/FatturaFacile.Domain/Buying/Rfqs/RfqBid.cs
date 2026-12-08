@@ -9,11 +9,25 @@ namespace FatturaFacile.Domain.Buying.Rfqs;
 /// <summary>
 /// A supplier bid on an RFQ (Laravel "procurement_supplier_quotes").
 /// </summary>
-/// <param name="rfqId">The RFQ.</param>
-/// <param name="supplierId">The bidding supplier.</param>
-/// <param name="invitationId">The invitation the bid answers.</param>
-public sealed class RfqBid(Guid rfqId, Guid supplierId, Guid invitationId) : BaseEnterpriseEntity, ITenantEntity
+public sealed class RfqBid : BaseEnterpriseEntity, ITenantEntity
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RfqBid"/> class.
+    /// </summary>
+    /// <param name="rfqId">The RFQ.</param>
+    /// <param name="supplierId">The bidding supplier.</param>
+    /// <param name="invitationId">The invitation the bid answers.</param>
+    public RfqBid(Guid rfqId, Guid supplierId, Guid invitationId)
+    {
+        RfqId = rfqId;
+        SupplierId = supplierId;
+        InvitationId = invitationId;
+    }
+
+    private RfqBid()
+    {
+    }
+
     /// <summary>
     /// Gets the owning tenant.
     /// </summary>
@@ -22,17 +36,17 @@ public sealed class RfqBid(Guid rfqId, Guid supplierId, Guid invitationId) : Bas
     /// <summary>
     /// Gets the RFQ.
     /// </summary>
-    public Guid RfqId { get; } = rfqId;
+    public Guid RfqId { get; }
 
     /// <summary>
     /// Gets the supplier.
     /// </summary>
-    public Guid SupplierId { get; } = supplierId;
+    public Guid SupplierId { get; }
 
     /// <summary>
     /// Gets the invitation.
     /// </summary>
-    public Guid InvitationId { get; } = invitationId;
+    public Guid InvitationId { get; }
 
     /// <summary>
     /// Gets the supplier quote reference.
