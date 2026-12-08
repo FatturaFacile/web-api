@@ -95,6 +95,18 @@ public sealed class EbillSettingStore(IRepository<EbillSetting> settings)
     /// <param name="setting">The tracked issuer.</param>
     public void Remove(EbillSetting setting) => settings.Remove(setting);
 
+    /// <summary>
+    /// Gets the issuer a transmission was sent with, or the default one when it no longer exists.
+    /// </summary>
+    /// <param name="issuerId">The issuer of the transmission.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The issuer, or <see langword="null"/> when the company has none.</returns>
+    public async Task<EbillSetting?> FindForTransmissionAsync(Guid? issuerId, CancellationToken cancellationToken)
+    {
+        var issuer = issuerId is { } id ? await settings.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) : null;
+        return issuer is { IsDeleted: false } ? issuer : await FindDefaultAsync(cancellationToken).ConfigureAwait(false);
+    }
+
     private async Task MakeDefaultCoreAsync(EbillSetting setting, CancellationToken cancellationToken)
     {
         var others = await settings.ListAsync(s => s.IsDefault && s.Id != setting.Id, cancellationToken).ConfigureAwait(false);

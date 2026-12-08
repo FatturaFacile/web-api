@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Exceptions;
+using FatturaFacile.Application.SwissEbill.Payload;
 using FatturaFacile.Domain.Exceptions;
 
 namespace FatturaFacile.Api.Errors;
@@ -46,6 +47,10 @@ public static class ProblemMapper
             GoneException gone => FromDomain(gone, StatusCodes.Status410Gone),
             ServiceUnavailableException unavailable => FromDomain(unavailable, StatusCodes.Status503ServiceUnavailable) with { RetryAfterSeconds = unavailable.RetryAfterSeconds },
             UpstreamFailureException upstream => FromDomain(upstream, StatusCodes.Status502BadGateway),
+            EbillPayloadInvalidException payload => FromDomain(payload, StatusCodes.Status422UnprocessableEntity) with
+            {
+                Extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { ["violations"] = payload.Violations },
+            },
             DomainException domain => FromDomain(domain, StatusCodes.Status422UnprocessableEntity),
             BadHttpRequestException badHttp => new ProblemDescriptor(badHttp.StatusCode, BadRequest, "The request is not valid."),
             _ => new ProblemDescriptor(StatusCodes.Status500InternalServerError, ServerError, "Server Error"),

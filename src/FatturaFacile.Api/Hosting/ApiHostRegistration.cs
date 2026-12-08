@@ -213,6 +213,9 @@ public static class ApiHostRegistration
 
             _ = options.AddPolicy(RateLimitingSettings.SdiWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("sdi-webhook:" + ClientAddress(context), _ => Window(settings.SdiWebhookPermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.EbillWebhookPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("ebill-webhook:" + ClientAddress(context), _ => Window(settings.EbillWebhookPermitsPerMinute)));
         });
     }
 

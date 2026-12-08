@@ -16,7 +16,8 @@ namespace FatturaFacile.Application.SwissEbill.Gateways;
 /// <param name="ApiBaseUrl">The address of the gateway.</param>
 /// <param name="ClientId">The client identifier.</param>
 /// <param name="ClientSecret">The client secret in clear.</param>
-public sealed record EbillGatewayTarget(Guid SettingId, string Protocol, string? ApiBaseUrl, string? ClientId, string ClientSecret)
+/// <param name="PrivateKeyPem">The private key that signs payloads, in clear.</param>
+public sealed record EbillGatewayTarget(Guid SettingId, string Protocol, string? ApiBaseUrl, string? ClientId, string ClientSecret, string PrivateKeyPem = "")
 {
     /// <summary>
     /// Builds the target of an issuer.
@@ -27,7 +28,7 @@ public sealed record EbillGatewayTarget(Guid SettingId, string Protocol, string?
     public static EbillGatewayTarget From(EbillSetting setting, ISecretProtector secrets)
     {
         ArgumentNullException.ThrowIfNull(setting);
-        return new EbillGatewayTarget(setting.Id, setting.ChannelProtocol, setting.ApiBaseUrl, setting.ClientId, SdiSecrets.Reveal(secrets, setting.ClientSecret));
+        return new EbillGatewayTarget(setting.Id, setting.ChannelProtocol, setting.ApiBaseUrl, setting.ClientId, SdiSecrets.Reveal(secrets, setting.ClientSecret), SdiSecrets.Reveal(secrets, setting.PrivateKeyPem));
     }
 
     /// <summary>

@@ -93,6 +93,11 @@ Send `Idempotency-Key` on any unsafe request to make retries safe: the first res
 stored for 24 hours and replayed with `Idempotent-Replayed: true`. Reusing a key for a different request is a 422
 (`idempotency_key_reused`); a concurrent duplicate is a 409 (`idempotency_in_progress`).
 
+Stored response bodies are encrypted at rest with ASP.NET Core Data Protection, because some answers carry secrets
+shown only once (eBill webhook secrets, SCIM tokens, two-factor setup keys, recovery codes, also those returned by a
+passkey registration). Replays are unchanged. The Data Protection key ring must therefore be persisted and shared by
+every instance, or stored replies of another instance cannot be read.
+
 ### Operations
 
 - `GET /health/live`: process liveness. `GET /health/ready`: database connectivity.
@@ -112,7 +117,7 @@ stored for 24 hours and replayed with `Idempotent-Replayed: true`. Reusing a key
 | `Sso:Http` | `AllowPrivateNetworks` (default false): outbound calls to identity providers refuse loopback and private addresses unless enabled for local development |
 | `Sdi` | `DefaultChannel` (channel of a tenant that chose none: `manual` or `local`), `AllowPrivateMailHosts` (default false: the certified mailbox test only reaches public addresses) |
 | `SdiStorage` | `Directory` of the FatturaPA files and receipts (default `App_Data/sdi`; must be persistent and backed up in production) |
-| `SwissEbill` | `LookupCacheHours` (default 24), `AllowSandboxSimulator` (unset: the Web API allows the simulator outside the Production environment, other hosts refuse it), `AllowPrivateGatewayHosts` (default false: eBill gateways are only reached on public addresses) |
+| `SwissEbill` | `LookupCacheHours` (default 24), `AllowSandboxSimulator` (unset: the Web API allows the simulator outside the Production environment, other hosts refuse it), `AllowPrivateGatewayHosts` (default false: eBill gateways are only reached on public addresses); `MaxPayloadBytes` (default 5000000), `WebhookToleranceSeconds` (default 300), `TrustMtlsProxyHeaders` (default false: set it only when a reverse proxy terminates mutual TLS and overwrites the two headers on every request), `MtlsVerifyHeader` (`X-SSL-Client-Verify`), `MtlsFingerprintHeader` (`X-SSL-Client-Fingerprint`); the webhook rate limit is `RateLimiting:EbillWebhookPermitsPerMinute` (default 300) |
 | `Cors` | `AllowedOrigins` (explicit list; credentials are allowed) |
 | `RateLimiting` | `PermitsPerMinute`, `AuthPermitsPerMinute`, `SdiWebhookPermitsPerMinute` (default 120, SDI gateway webhook) |
 | `ForwardedHeaders` | `KnownProxies` (TLS-terminating reverse proxies) |
@@ -706,11 +711,20 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - `swiss-fiscal/fiscal-documents` only builds the Italian document, with the limitations of the B6a writer. `camt054` refuses documents with a DTD.
   - Fiscal rule violations are 422 `swiss_fiscal_rule_violation` with an English reason inside the translated detail; field validation messages are English only.
 - swiss-ebill B6c (`swiss-ebill/settings` 4, `swiss-ebill/issuers` 8, `swiss-ebill/participants/lookup` 1; module `swiss_ebill`, GET needs read, everything else write, the lookup included as in Laravel):
-  - Not ported yet (B6d): customers, dashboard, invoices, transmissions, the webhook (the returned `webhook_url` answers 404 until then), submission, recall and status calls of the gateway, XML payload building, jobs, listeners, the status poller and the camt.054 settlement.
-  - `ebill_transmissions` only has the identifying columns, so that an issuer in use cannot be deleted; no endpoint writes it yet.
   - The sandbox / demo tenant sink-hole (Mod 105) is not ported: those tenants do not exist here. The production refusal of the simulator is driven by `SwissEbill:AllowSandboxSimulator`.
   - The HTTP gateway is written from the Laravel client and was only exercised against stubs, never against SIX Paynet or PostFinance. It differs on purpose: only public https addresses are reached and redirects are not followed, transport error texts are not repeated to the client, and the token cache key also covers the address and the secret.
-  - The provider payload signature needs the private key only at submission (B6d); the certificate and key are stored encrypted (ASP.NET Data Protection, so Laravel ciphertexts cannot be read) and not used yet.
+  - The certificate and private key are stored encrypted (ASP.NET Data Protection, so Laravel ciphertexts cannot be read); the private key signs submissions of the HTTP gateway (`X-Payload-Signature`), the certificate is not used.
   - Lookup errors are 502 `gateway_unavailable` / `gateway_error` as in Laravel. A failed connection test is a 200 with the outcome. `customer_id` of the lookup is only checked for its format, as in Laravel it is not used.
-  - The webhook secret returned by the two rotate endpoints is part of the response stored for replay when the client sends an `Idempotency-Key`.
+  - The webhook secret returned by the two rotate endpoints is part of the response stored for replay when the client sends an `Idempotency-Key`; that stored body is encrypted at rest (see "Idempotency") and is never replayed after its 24 hour lifetime (there is no purge job, so the encrypted row stays until the key is used again). The request fingerprint of the same table is still an unsalted SHA-256 of the request, bodies carrying passwords included.
   - Field validation messages are English only.
+- swiss-ebill B6d (`swiss-ebill/customers` 3, `dashboard` 1, `invoices` 2, `transmissions` 6, the anonymous webhook `webhooks/swiss-ebill/{slug}` 1; GET needs read of `swiss_ebill`, the rest write):
+  - There is no job queue. Send, revise and retry deliver within the request after the transmission is saved as `queued`; a gateway failure, transient ones included, gives `failed_technical` after one attempt (no backoff, `next_retry_at` is never set) and is retried by hand with the same gateway idempotency key. The answer is still 202. Bulk verification also runs within the request (202, one lookup per customer, so a large "all customers" run is slow) and its message no longer says it runs in the background.
+  - Not ported: the listeners (automatic send of posted invoices, rejection notification to the user, reconciliation on payment), the domain events, the automatic transmission job, the status poller command (the gateway status call is ported but nothing calls it, so status changes arrive only through the webhook), the camt.054 settlement (`settled_amount` stays 0 and `paid_reconciled` only comes from a gateway notification), the demo tenant sink-hole and the metrics.
+  - The courtesy PDF is not rendered, even when `attach_courtesy_pdf` is on (`pdf_sha256` is null).
+  - The payment slip of the payload is resolved from the tenant IBAN / QR-IBAN and the company preferences only: stored QR references of the invoice are ignored (the reference derives from the invoice number), project retention is not subtracted, debtor and character set are not validated, and the creditor keeps its structured address and real country (Laravel re-parses address lines and defaults to CH).
+  - The SOAP recall and status calls send the transaction id, which the Laravel client omitted. The HTTP gateway (submit, recall, status) was only exercised against stubs, never against SIX Paynet or PostFinance. The sandbox simulator keeps its transactions in memory, so after a restart they cannot be recalled.
+  - Webhook: JSON only; the signature is checked before the body is parsed; 1 to 200 events per call, each saved on its own; event ids are at most 120 characters. The mutual TLS headers are ignored (401) unless `SwissEbill:TrustMtlsProxyHeaders` is on.
+  - No row locks or concurrency token (Laravel `lockForUpdate`): a webhook racing a recall, or two simultaneous sends of one invoice, are not serialised. Clients should send an `Idempotency-Key`.
+  - Dashboard `from` / `to` must be `yyyy-MM-dd`; empty amounts are `{}`; the list follows the grid protocol (`per_page` at most 100) and its `search` matches transaction id, recipient id and invoice number.
+  - A 422 `payload_invalid` carries the `violations` member of the problem details.
+- Cross-tenant lookups through `IRepository` inside `ITenantProvider.BeginGlobalScope()` return no row, because the tenant query filter ignores the global scope (found while porting the eBill webhook, which uses its own directory instead; probed on `EbillSetting` only). `AuthenticateScimTokenCommandHandler`, `InvitationLookup`, `RfqPortalAccess` and `SecurityPolicyProvider` rely on that scope and need to be checked.

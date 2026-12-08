@@ -239,7 +239,7 @@ public sealed partial class Contact(string type, string country) : BaseEnterpris
     /// <summary>
     /// Gets the e-bill recipient identifier.
     /// </summary>
-    public string? EbillRecipientId { get; }
+    public string? EbillRecipientId { get; private set; }
 
     /// <summary>
     /// Gets the e-bill status ("unknown" until verified).
@@ -249,12 +249,12 @@ public sealed partial class Contact(string type, string country) : BaseEnterpris
     /// <summary>
     /// Gets the e-bill channel type.
     /// </summary>
-    public string? EbillChannelType { get; }
+    public string? EbillChannelType { get; private set; }
 
     /// <summary>
     /// Gets when the e-bill channel was verified.
     /// </summary>
-    public DateTime? EbillVerifiedAt { get; }
+    public DateTime? EbillVerifiedAt { get; private set; }
 
     /// <summary>
     /// Gets a value indicating whether e-billing is preferred when available.
@@ -513,6 +513,22 @@ public sealed partial class Contact(string type, string country) : BaseEnterpris
     /// </summary>
     /// <param name="optIn">The preference.</param>
     public void SetEbillOptIn(bool optIn) => EbillOptInPreferred = optIn;
+
+    /// <summary>
+    /// Stores what the eBill participant directory answered about the contact.
+    /// </summary>
+    /// <param name="recipientId">The participant id, <see langword="null"/> when not enrolled.</param>
+    /// <param name="status">The enrollment status.</param>
+    /// <param name="channelType">The channel.</param>
+    /// <param name="verifiedAt">When the directory was asked.</param>
+    public void RecordEbillDirectory(string? recipientId, string status, string? channelType, DateTime verifiedAt)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(status);
+        EbillRecipientId = recipientId;
+        EbillStatus = status;
+        EbillChannelType = channelType;
+        EbillVerifiedAt = verifiedAt;
+    }
 
     /// <summary>
     /// Records a successful fiscal verification.

@@ -54,6 +54,11 @@ public sealed class ProblemResponseWriter(IProblemDetailsService problemDetailsS
         details.Extensions["code"] = problem.Code;
         details.Extensions["message"] = detail;
         details.Extensions["success"] = false;
+        foreach (var (name, value) in problem.Extensions ?? new Dictionary<string, object?>(StringComparer.Ordinal))
+        {
+            details.Extensions[name] = value;
+        }
+
         return details;
     }
 

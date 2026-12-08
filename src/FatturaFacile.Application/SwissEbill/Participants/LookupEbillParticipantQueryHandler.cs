@@ -33,8 +33,7 @@ public sealed class LookupEbillParticipantQueryHandler(ParticipantDirectory dire
         }
         catch (EbillGatewayException exception)
         {
-            var code = exception.IsTransient ? EbillErrors.GatewayUnavailable : EbillErrors.GatewayError;
-            throw new UpstreamFailureException(code, exception.Message);
+            throw EbillGatewayFailures.ToUpstream(exception);
         }
     }
 }
