@@ -2,10 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Security.Cryptography;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Iam.Common;
-using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Application.Sdi.Common;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -67,17 +66,8 @@ public sealed class TestPecConnectionQueryHandler(
 
     private async Task<PecConnectionDto> HandleCoreAsync(CancellationToken cancellationToken)
     {
-        var tenantId = tenantProvider.TenantId ?? Guid.Empty;
-        var userId = currentUser.UserId ?? Guid.Empty;
-        var own = await memberships.ListAsync(m => m.TenantId == tenantId && m.UserId == userId, cancellationToken).ConfigureAwait(false);
-        if (!own.Any(m => string.Equals(m.Role, TenantRoles.Owner, StringComparison.Ordinal) || string.Equals(m.Role, TenantRoles.Admin, StringComparison.Ordinal)))
-        {
-            throw new ForbiddenAccessException();
-        }
-
-        var tenant = await tenants.GetByIdAsync(tenantId, cancellationToken).ConfigureAwait(false)
-            ?? throw EntityNotFoundException.For(nameof(Tenant), tenantId);
-        var password = Reveal(tenant.SdiPecPassword);
+        var tenant = await SdiChannelManagers.RequireTenantAsync(tenants, memberships, tenantProvider, currentUser, cancellationToken).ConfigureAwait(false);
+        var password = SdiSecrets.Reveal(secrets, tenant.SdiPecPassword);
 
         var smtp = await CheckAsync(
             Endpoint(tenant.SdiPecSmtpHost, tenant.SdiPecSmtpPort ?? DefaultSmtpPort, tenant.SdiPecUsername, password),
@@ -92,21 +82,4 @@ public sealed class TestPecConnectionQueryHandler(
         return new PecConnectionDto(smtp, imap, smtp.Ok && imap.Ok);
     }
 
-    private string Reveal(string? protectedPassword)
-    {
-        if (string.IsNullOrEmpty(protectedPassword))
-        {
-            return string.Empty;
-        }
-
-        try
-        {
-            return secrets.Unprotect(protectedPassword);
-        }
-        catch (CryptographicException)
-        {
-            // A password encrypted with a key that no longer exists cannot log in: the servers will refuse it.
-            return string.Empty;
-        }
-    }
 }

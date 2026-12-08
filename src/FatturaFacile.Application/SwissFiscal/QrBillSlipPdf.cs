@@ -1,0 +1,177 @@
+// <copyright file="QrBillSlipPdf.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Common.Models;
+using FatturaFacile.Application.Strategies.Swiss;
+using FatturaFacile.Domain.Banking;
+
+namespace FatturaFacile.Application.SwissFiscal;
+
+/// <summary>
+/// Prints the receipt and the payment part at the bottom of an A4 page (210 x 105 mm).
+/// </summary>
+public static class QrBillSlipPdf
+{
+    private const double QrSide = 46d;
+    private const double QrLeft = 67d;
+    private const double QrTop = 17d;
+
+    /// <summary>
+    /// Writes the slip.
+    /// </summary>
+    /// <param name="request">The slip.</param>
+    /// <param name="billInformation">The billing information.</param>
+    /// <param name="modules">The modules of the QR code.</param>
+    /// <param name="language">The language.</param>
+    /// <returns>The bytes of the PDF file.</returns>
+    public static byte[] Write(SwissQrBillRequest request, string? billInformation, QrCodeMatrix modules, string? language)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(modules);
+        var labels = QrBillSlipLabels.For(language);
+        var canvas = new PdfCanvas();
+        canvas.Line(0, 0.2, 210, 0.2, dashed: true);
+        canvas.Line(62, 0, 62, 105, dashed: true);
+        Receipt(canvas, request, labels);
+        PaymentPart(canvas, request, billInformation, labels);
+        Code(canvas, modules);
+        return canvas.ToPdf();
+    }
+
+    private static void Receipt(PdfCanvas canvas, SwissQrBillRequest request, QrBillSlipLabels labels)
+    {
+        var column = new Column(canvas, 5, 6, 8, 32);
+        canvas.Text(5, 8, 11, bold: true, labels.Receipt);
+        var y = column.Section(14, labels.Account, Account(request));
+        if (request.Reference.Length > 0)
+        {
+            y = column.Section(y, labels.Reference, [Reference(request)]);
+        }
+
+        _ = request.Debtor is null
+            ? column.Blank(y, labels.PayableByBlank, 50, 15)
+            : column.Section(y, labels.PayableBy, Lines(request.Debtor));
+        canvas.Text(5, 74, 6, bold: true, labels.Currency);
+        canvas.Text(20, 74, 6, bold: true, labels.Amount);
+        canvas.Text(5, 78, 8, bold: false, request.Currency);
+        canvas.Text(20, 78, 8, bold: false, Amount(request));
+        canvas.Text(34, 88, 6, bold: true, labels.Acceptance);
+    }
+
+    private static void PaymentPart(PdfCanvas canvas, SwissQrBillRequest request, string? billInformation, QrBillSlipLabels labels)
+    {
+        canvas.Text(QrLeft, 8, 11, bold: true, labels.Payment);
+        canvas.Text(QrLeft, 72, 8, bold: true, labels.Currency);
+        canvas.Text(QrLeft + 18, 72, 8, bold: true, labels.Amount);
+        canvas.Text(QrLeft, 77, 10, bold: false, request.Currency);
+        canvas.Text(QrLeft + 18, 77, 10, bold: false, Amount(request));
+
+        var column = new Column(canvas, 132, 8, 10, 38);
+        var y = column.Section(8, labels.Account, Account(request));
+        if (request.Reference.Length > 0)
+        {
+            y = column.Section(y, labels.Reference, [Reference(request)]);
+        }
+
+        var information = $"{request.UnstructuredMessage} {billInformation}".Trim();
+        if (information.Length > 0)
+        {
+            y = column.Section(y, labels.Information, [information]);
+        }
+
+        _ = request.Debtor is null
+            ? column.Blank(y, labels.PayableByBlank, 65, 20)
+            : column.Section(y, labels.PayableBy, Lines(request.Debtor));
+    }
+
+    private static void Code(PdfCanvas canvas, QrCodeMatrix modules)
+    {
+        var module = modules.Size == 0 ? 0 : QrSide / modules.Size;
+        for (var row = 0; row < modules.Size; row++)
+        {
+            for (var column = 0; column < modules.Size; column++)
+            {
+                if (modules.IsDark(row, column))
+                {
+                    canvas.Fill(QrLeft + (column * module), QrTop + (row * module), module, module);
+                }
+            }
+        }
+
+        // The Swiss cross, 7 x 7 mm in the centre of the code.
+        const double left = QrLeft + ((QrSide - 7) / 2);
+        const double top = QrTop + ((QrSide - 7) / 2);
+        canvas.Fill(left, top, 7, 7, white: true);
+        canvas.Fill(left + 0.5, top + 0.5, 6, 6);
+        canvas.Fill(left + 2.92, top + 1.55, 1.16, 3.9, white: true);
+        canvas.Fill(left + 1.55, top + 2.92, 3.9, 1.16, white: true);
+    }
+
+    private static List<string> Account(SwissQrBillRequest request) =>
+        [SwissQrBillSvgRenderer.FormatIban(request.Account), .. Lines(request.Creditor)];
+
+    private static string Reference(SwissQrBillRequest request) =>
+        string.Equals(request.ReferenceType, QrBillReferenceTypes.QrReference, StringComparison.Ordinal)
+            ? SwissQrBillSvgRenderer.FormatReference(request.ReferenceType, request.Reference)
+            : request.Reference;
+
+    private static string Amount(SwissQrBillRequest request) =>
+        request.Amount is { } amount ? SwissQrBillSvgRenderer.FormatAmount(amount) : string.Empty;
+
+    private static List<string> Lines(SwissQrBillAddress address)
+    {
+        var street = $"{address.Street} {address.HouseNumber}".Trim();
+        List<string> lines = [address.Name];
+        if (street.Length > 0)
+        {
+            lines.Add(street);
+        }
+
+        lines.Add($"{address.PostalCode} {address.Town}".Trim());
+        return lines;
+    }
+
+    private sealed record Column(PdfCanvas Canvas, double Left, int HeadingSize, int TextSize, int Width)
+    {
+        private double Leading => TextSize * 0.45;
+
+        public double Section(double top, string heading, IReadOnlyList<string> values)
+        {
+            Canvas.Text(Left, top, HeadingSize, bold: true, heading);
+            var y = top;
+            foreach (var line in values.SelectMany(value => Wrap(value, Width)))
+            {
+                y += Leading;
+                Canvas.Text(Left, y, TextSize, bold: false, line);
+            }
+
+            return y + (Leading * 1.4);
+        }
+
+        public double Blank(double top, string heading, double width, double height)
+        {
+            Canvas.Text(Left, top, HeadingSize, bold: true, heading);
+            var y = top + 1.5;
+            Canvas.Line(Left, y, Left + width, y);
+            Canvas.Line(Left, y + height, Left + width, y + height);
+            Canvas.Line(Left, y, Left, y + height);
+            Canvas.Line(Left + width, y, Left + width, y + height);
+            return y + height;
+        }
+
+        private static IEnumerable<string> Wrap(string text, int width)
+        {
+            var rest = text.Trim();
+            while (rest.Length > width)
+            {
+                var cut = rest.AsSpan(0, width + 1).LastIndexOf(' ');
+                cut = cut > 0 ? cut : width;
+                yield return rest[..cut].TrimEnd();
+                rest = rest[cut..].TrimStart();
+            }
+
+            yield return rest;
+        }
+    }
+}

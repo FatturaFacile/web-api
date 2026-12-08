@@ -1,0 +1,67 @@
+{
+  "en": {
+    "sdi.messages.channel_retrieved": "SDI channel retrieved",
+    "sdi.messages.channel_updated": "SDI channel updated",
+    "sdi.messages.poll_queued": "SDI channel read queued",
+    "sdi.messages.quarantine": "Inbound SDI messages in quarantine retrieved",
+    "sdi.messages.quarantine_retried": "Quarantined SDI message read again",
+    "sdi.messages.settings_retrieved": "SDI settings retrieved",
+    "sdi.messages.settings_saved": "SDI settings saved",
+    "swiss_fiscal.messages.vat_rates": "Swiss VAT rates retrieved",
+    "swiss_fiscal.messages.qr_bill_generated": "QR-bill generated",
+    "swiss_fiscal.messages.camt054_parsed": "Notification read",
+    "problems.swiss_fiscal_rule_violation": "The fiscal document breaks a rule: :reason"
+  },
+  "it-CH": {
+    "sdi.messages.channel_retrieved": "Canale SDI recuperato",
+    "sdi.messages.channel_updated": "Canale SDI aggiornato",
+    "sdi.messages.poll_queued": "Lettura del canale SDI messa in coda",
+    "sdi.messages.quarantine": "Messaggi SDI in quarantena recuperati",
+    "sdi.messages.quarantine_retried": "Messaggio SDI in quarantena riletto",
+    "sdi.messages.settings_retrieved": "Impostazioni SDI recuperate",
+    "sdi.messages.settings_saved": "Impostazioni SDI salvate",
+    "swiss_fiscal.messages.vat_rates": "Aliquote IVA svizzere recuperate",
+    "swiss_fiscal.messages.qr_bill_generated": "QR-fattura generata",
+    "swiss_fiscal.messages.camt054_parsed": "Notifica letta",
+    "problems.swiss_fiscal_rule_violation": "Il documento fiscale viola una regola: :reason"
+  },
+  "de-CH": {
+    "sdi.messages.channel_retrieved": "SDI-Kanal abgerufen",
+    "sdi.messages.channel_updated": "SDI-Kanal aktualisiert",
+    "sdi.messages.poll_queued": "Abruf des SDI-Kanals eingeplant",
+    "sdi.messages.quarantine": "Eingehende SDI-Nachrichten in Quarantäne abgerufen",
+    "sdi.messages.quarantine_retried": "SDI-Nachricht in Quarantäne erneut gelesen",
+    "sdi.messages.settings_retrieved": "SDI-Einstellungen abgerufen",
+    "sdi.messages.settings_saved": "SDI-Einstellungen gespeichert",
+    "swiss_fiscal.messages.vat_rates": "Schweizer MWST-Sätze abgerufen",
+    "swiss_fiscal.messages.qr_bill_generated": "QR-Rechnung erstellt",
+    "swiss_fiscal.messages.camt054_parsed": "Mitteilung gelesen",
+    "problems.swiss_fiscal_rule_violation": "Das Steuerdokument verletzt eine Regel: :reason"
+  },
+  "fr-CH": {
+    "sdi.messages.channel_retrieved": "Canal SDI récupéré",
+    "sdi.messages.channel_updated": "Canal SDI mis à jour",
+    "sdi.messages.poll_queued": "Lecture du canal SDI mise en file",
+    "sdi.messages.quarantine": "Messages SDI en quarantaine récupérés",
+    "sdi.messages.quarantine_retried": "Message SDI en quarantaine relu",
+    "sdi.messages.settings_retrieved": "Paramètres SDI récupérés",
+    "sdi.messages.settings_saved": "Paramètres SDI enregistrés",
+    "swiss_fiscal.messages.vat_rates": "Taux de TVA suisses récupérés",
+    "swiss_fiscal.messages.qr_bill_generated": "QR-facture générée",
+    "swiss_fiscal.messages.camt054_parsed": "Avis lu",
+    "problems.swiss_fiscal_rule_violation": "Le document fiscal enfreint une règle : :reason"
+  },
+  "it-IT": {
+    "sdi.messages.channel_retrieved": "Canale SDI recuperato",
+    "sdi.messages.channel_updated": "Canale SDI aggiornato",
+    "sdi.messages.poll_queued": "Lettura del canale SDI messa in coda",
+    "sdi.messages.quarantine": "Messaggi SDI in quarantena recuperati",
+    "sdi.messages.quarantine_retried": "Messaggio SDI in quarantena riletto",
+    "sdi.messages.settings_retrieved": "Impostazioni SDI recuperate",
+    "sdi.messages.settings_saved": "Impostazioni SDI salvate",
+    "swiss_fiscal.messages.vat_rates": "Aliquote IVA svizzere recuperate",
+    "swiss_fiscal.messages.qr_bill_generated": "QR-fattura generata",
+    "swiss_fiscal.messages.camt054_parsed": "Notifica letta",
+    "problems.swiss_fiscal_rule_violation": "Il documento fiscale viola una regola: :reason"
+  }
+}

@@ -4,7 +4,9 @@
 
 using System.Globalization;
 using System.Net;
+using FatturaFacile.Application.Sales.Invoices;
 using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Domain.Settings;
 using FatturaFacile.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using static FatturaFacile.IntegrationTests.Support.LedgerTestSupport;
@@ -126,16 +128,28 @@ public static class PostingLedgerSupport
     }
 
     /// <summary>
-    /// Stores the parity rate between the euro and the Swiss franc that the booking of a document in the other currency of a tenant
-    /// needs.
+    /// Stores the parity rates between the euro and the Swiss franc that the booking of a document in the other currency of a tenant
+    /// needs. A posting only accepts a rate of its day or of the five days before it, so one rate is stored every six days from
+    /// 2020 until two years from now: every date the tests use finds one.
     /// </summary>
     /// <param name="factory">The application factory.</param>
     /// <param name="tenantId">The tenant.</param>
-    /// <returns>A task that completes when the rate is saved.</returns>
+    /// <returns>A task that completes when the rates are saved.</returns>
     public static Task SeedParityRateAsync(this ApiFactory factory, Guid tenantId)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return factory.SeedExchangeRateAsync(tenantId, "EUR", "CHF", new DateOnly(2020, 1, 1), 1m);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var last = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(2);
+            for (var date = new DateOnly(2020, 1, 1); date <= last; date = date.AddDays(InvoiceExchangeRateFreezer.WindowDays + 1))
+            {
+                var row = new ExchangeRate("EUR", "CHF", date, 1m);
+                row.AssignTenant(tenantId);
+                ctx.ExchangeRates.Add(row);
+            }
+
+            return await ctx.SaveChangesAsync();
+        });
     }
 
     private static async Task<ProcurementWorld> SeedProcurementPostingWorldCoreAsync(ApiFactory factory, string label)

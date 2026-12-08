@@ -2,8 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Sdi.Common;
 using FatturaFacile.Application.Sdi.Connection;
+using FatturaFacile.Infrastructure.SwissFiscal;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -11,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace FatturaFacile.Infrastructure.Sdi;
 
 /// <summary>
-/// Registers the file store, the progressive sequence, the channels and the mailbox probe of the SDI module.
+/// Registers the file store, the progressive sequence, the channels, the mailbox probe and host check of the SDI module and the QR code encoder.
 /// </summary>
 public static class SdiInfrastructureRegistration
 {
@@ -32,6 +34,8 @@ public static class SdiInfrastructureRegistration
         services.TryAddScoped<ISdiGateway, ChannelSdiGateway>();
         services.TryAddSingleton<IP7mReader, CmsP7mReader>();
         services.TryAddScoped<IPecMailboxProbe, PecMailboxProbe>();
+        services.TryAddScoped<IPublicHostChecker, DnsPublicHostChecker>();
+        services.TryAddSingleton<IQrCodeEncoder, SwissQrCodeEncoder>();
         return services;
     }
 }

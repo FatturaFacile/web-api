@@ -113,7 +113,7 @@ stored for 24 hours and replayed with `Idempotent-Replayed: true`. Reusing a key
 | `Sdi` | `DefaultChannel` (channel of a tenant that chose none: `manual` or `local`), `AllowPrivateMailHosts` (default false: the certified mailbox test only reaches public addresses) |
 | `SdiStorage` | `Directory` of the FatturaPA files and receipts (default `App_Data/sdi`; must be persistent and backed up in production) |
 | `Cors` | `AllowedOrigins` (explicit list; credentials are allowed) |
-| `RateLimiting` | `PermitsPerMinute`, `AuthPermitsPerMinute` |
+| `RateLimiting` | `PermitsPerMinute`, `AuthPermitsPerMinute`, `SdiWebhookPermitsPerMinute` (default 120, SDI gateway webhook) |
 | `ForwardedHeaders` | `KnownProxies` (TLS-terminating reverse proxies) |
 | `Application` | `MediatRLicenseKey`, `AutoMapperLicenseKey` |
 | `Serilog` | Standard Serilog configuration |
@@ -212,8 +212,8 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 - `PUT /settings/tenant` locks the country once the tenant has posted accounting data: `EfPostedAccountingChecker` (slice B3e,
   replaces `NoPostedAccountingChecker`) looks for any invoice, passive invoice or journal entry of the tenant.
 - The `Tenant` entity maps the editable billing profile (bank details, QR-bill options, SDI code, PEC, customs numbers,
-  EORI, `settings`). The columns owned by other slices are not mapped yet: SDI mailbox and gateway state, the encrypted
-  secrets (`sdi_pec_password`, `sdi_api_credentials`, `sdi_webhook_secret`) and Ade registration.
+  EORI, `settings`) and the SDI channel, mailbox, gateway secret and Ade columns (slice B6b); `sdi_pec_last_uid` is not
+  mapped yet (nothing reads the certified mailbox).
 - A null on a mandatory tenant column (`name`, `legal_name`, `default_currency`, `default_reference_type`,
   `qr_bill_perforation`) leaves the value unchanged, where Laravel would fail with a database error. The tax regime
   (`regime_fiscale`) and the ENASARCO agent type live inside the free-form `settings`, as in Laravel.
@@ -683,7 +683,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Deliberate differences: `/{year}` must be 1 to 9999 (404 otherwise); F24 amounts above 9999999999999.99 are 422; CU reason codes longer than two characters are stored and flagged instead of failing; ENASARCO parameters are tenant rows only (no shared rows, the reference figures cover them).
 - sdi-b6a (`fpa-documents`, `sdi/*`, `italy/sdi-pec/test-connection`; SDI settings, `sdi-channel` and the webhook are B6b, the sales invoice SDI endpoints are B6f):
   - Channels: only `manual` (the identifier is the file name) and `local` (development stand-in) send; `pec` and every intermediary are refused with 502 `sdi_provider_error` and recorded as failed. No signing of outbound files.
-  - Nothing writes the tenant mailbox columns or `sdi_configurations` until B6b (the sandbox simulator and the connection test need migrated or seeded data); `encrypted_credentials` and `encrypted_certificate` are not mapped. The counter lives on the tenant; a configuration row is not created on first use.
+  - Since B6b the mailbox columns and `sdi_configurations` are written by `settings/sdi-channel` and `settings/sdi`. The file counter lives on the tenant; a configuration row is only created by the first `PUT settings/sdi`.
   - Not ported: the public administration module rules (IPA lookup, CIG/CUP obligations, split payment, NSO), withholding tax, pension fund, `sdi_extra`, vehicle data, the simplified (FSM10) builder, linked document number and project references, per line nature and `sdi_data`, attachments, `sdi_excluded`; the SDI uuid links, rejection events, PA deadline expiry and receipt polling.
   - The file is checked against the XSD before every send; the fiscal-engine preflight pipeline of Laravel is not ported (B6e).
   - The file: the ENASARCO block uses amount/base as rate and reason `R`; the street number is emitted as `NumeroCivico`; quantities keep up to 8 decimals and unit prices 4 to 8.
@@ -693,3 +693,14 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The connection test accepts SMTP ports 465/587/25 and IMAP 993/143 (STARTTLS on the non implicit ones); it has not been tried against a real certified mail provider.
   - Master data, schema and connection messages are English only; the detail of a channel refusal is in `sdi/transmissions`, not in the 502 body. `document_number` of an envelope is kept to 50 characters.
 
+- sdi-b6b (`settings/sdi-channel`, `settings/sdi`, `webhooks/sdi/gateways/{tenant}`, `swiss-fiscal`; 12 endpoints, tests compiled and run by CI only):
+  - No queue and no inbound reader: `settings/sdi-channel/poll` runs inline and only records `sdi_last_poll_at` for the `manual` and `local` channels; the certified mailbox, the intermediaries and the inbound processor are not ported, so a poll and a verified webhook (202) read no document.
+  - Quarantine: the list is ported, nothing writes quarantine rows, and retry is a stub (422 for a quarantined message of the tenant, 404 otherwise).
+  - Webhook: `openapi` (query token), `acube` (bearer) and `invoicetronic` (HMAC signature, 5 minute window) are verified; `aruba` is not ported and always answers 401. The Laravel sandbox tenant guard is not applied. `webhooks/sdi`, `webhooks/sdi/incoming-invoice` and `sdi/webhook` are not part of this slice and stay unported.
+  - Channels `pec` and the intermediaries can be chosen and configured, but sending through them is still refused (502).
+  - `GET settings/sdi` creates no row (Laravel uses `firstOrCreate`); the progressive shown is the larger of the configuration and tenant counters.
+  - Secrets are protected with ASP.NET Data Protection, so values encrypted by Laravel cannot be read after a data migration. The certificate is stored but outbound signing is not ported; `encrypted_credentials` of `sdi_configurations` is never written; `sdi_pec_first_sent_at` is never written.
+  - The mailbox host check honours `Sdi:AllowPrivateMailHosts`.
+  - QR-bill: the PDF comes from a minimal own writer (Helvetica; characters outside Latin-1 become `?`), is not byte compatible with the Laravel dompdf output and was not validated with the SIX tools. The QR encoder duplicates the desktop one, which Infrastructure.Desktop keeps to itself.
+  - `swiss-fiscal/fiscal-documents` only builds the Italian document, with the limitations of the B6a writer. `camt054` refuses documents with a DTD.
+  - Fiscal rule violations are 422 `swiss_fiscal_rule_violation` with an English reason inside the translated detail; field validation messages are English only.
