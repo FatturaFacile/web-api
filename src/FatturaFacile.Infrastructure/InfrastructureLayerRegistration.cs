@@ -39,6 +39,7 @@ using FatturaFacile.Infrastructure.Iam.Scim;
 using FatturaFacile.Infrastructure.Iam.Sso;
 using FatturaFacile.Infrastructure.Idempotency;
 using FatturaFacile.Infrastructure.Identity;
+using FatturaFacile.Infrastructure.ItalianVat;
 using FatturaFacile.Infrastructure.Ledger;
 using FatturaFacile.Infrastructure.Operations;
 using FatturaFacile.Infrastructure.Payables;
@@ -134,6 +135,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddOptions<EcbExchangeRateOptions>().Bind(configuration.GetSection(EcbExchangeRateOptions.SectionName));
         _ = services.AddHttpClient<IExchangeRateProvider, EcbExchangeRateProvider>();
         _ = services.AddPrivacyGovernanceInfrastructure(configuration);
+        _ = services.AddItalianVatInfrastructure();
 
         // Authentication and security (slice A5): secrets are protected with Data Protection, the mail transport and the
         // breach lookup have documented do-nothing defaults.

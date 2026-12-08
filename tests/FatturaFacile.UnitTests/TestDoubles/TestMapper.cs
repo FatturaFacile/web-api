@@ -30,6 +30,7 @@ public static class TestMapper
                 cfg.AddProfile<PrivacyGovernanceMappingProfile>();
                 cfg.AddProfile<IamMappingProfile>();
                 cfg.AddProfile<BankingMappingProfile>();
+                cfg.AddProfile<ItalianVatMappingProfile>();
             },
             NullLoggerFactory.Instance);
 
