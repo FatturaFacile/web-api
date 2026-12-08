@@ -21,6 +21,7 @@ using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.InvoiceMatching;
 using FatturaFacile.Application.Purchases;
 using FatturaFacile.Application.Sales;
+using FatturaFacile.Application.Sales.Tax;
 using FatturaFacile.Application.SwissVat;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -68,6 +69,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Sales.Orders",
         "FatturaFacile.Application.Sales.PaymentImports",
         "FatturaFacile.Application.Sales.Receivables",
+        "FatturaFacile.Application.Sales.Tax",
         "FatturaFacile.Application.Sales.Pricing",
         "FatturaFacile.Application.Sales.Quotes",
         "FatturaFacile.Application.Sales.Returns",
@@ -144,6 +146,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddBanking();
         _ = services.AddSwissVat();
         _ = services.AddItalianVat();
+        _ = services.AddItalianTax();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
         _ = services.AddScoped<ITenantResolver, TenantResolver>();

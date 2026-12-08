@@ -377,6 +377,21 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// </summary>
     public string? VatNature { get; private set; }
 
+    /// <summary>Gets a value indicating whether the virtual stamp duty applies.</summary>
+    public bool StampDutyApplied { get; private set; }
+
+    /// <summary>Gets the virtual stamp duty, when stored.</summary>
+    public decimal? StampDutyAmount { get; private set; }
+
+    /// <summary>Gets the commissions subject to ENASARCO.</summary>
+    public decimal? EnasarcoCommissions { get; private set; }
+
+    /// <summary>Gets the ENASARCO commissions of documents written before <see cref="EnasarcoCommissions"/>.</summary>
+    public decimal? EnasarcoBase { get; private set; }
+
+    /// <summary>Gets the ENASARCO contribution withheld.</summary>
+    public decimal EnasarcoAmount { get; private set; }
+
     /// <summary>
     /// Gets a value indicating whether the document is a self-invoice or integration (it records VAT on a purchase and
     /// never opens a receivable).
@@ -405,6 +420,18 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Stores the Italian fiscal charges of the document.</summary>
+    /// <param name="charges">The charges.</param>
+    public void RecordFiscalCharges(InvoiceFiscalCharges charges)
+    {
+        ArgumentNullException.ThrowIfNull(charges);
+        StampDutyApplied = charges.StampDutyApplied;
+        StampDutyAmount = charges.StampDutyAmount;
+        EnasarcoCommissions = charges.EnasarcoCommissions;
+        EnasarcoAmount = charges.EnasarcoAmount;
+        EnasarcoBase = charges.EnasarcoBase;
+    }
 
     /// <summary>
     /// Sets the due date.
