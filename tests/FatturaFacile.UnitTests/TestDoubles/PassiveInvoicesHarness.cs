@@ -10,10 +10,12 @@ using FatturaFacile.Application.Purchases.CostRules;
 using FatturaFacile.Application.Purchases.PassiveInvoices;
 using FatturaFacile.Application.Purchases.SupplierInvoices;
 using FatturaFacile.Application.Sales.Documents;
+using FatturaFacile.Application.Sdi.Documents;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Sdi;
 
 namespace FatturaFacile.UnitTests.TestDoubles;
 
@@ -61,7 +63,8 @@ public sealed class PassiveInvoicesHarness
             Hashes.Object,
             new SupplierCostRuleApplier(CostRules),
             Events.Object,
-            Journal.Object);
+            Journal.Object,
+            new FpaEnvelopeRecorder(new InMemoryRepository<FpaDocument>(), new InMemorySdiFileStore(), new Mock<IDateTimeProvider>().Object));
     }
 
     public Tenant Tenant { get; } = new("Acme", "Acme SA");

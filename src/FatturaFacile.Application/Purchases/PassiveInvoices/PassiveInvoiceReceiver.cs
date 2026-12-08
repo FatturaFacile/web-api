@@ -12,6 +12,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Purchases.CostRules;
 using FatturaFacile.Application.Sales.Documents;
+using FatturaFacile.Application.Sdi.Documents;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Platform;
@@ -36,6 +37,7 @@ namespace FatturaFacile.Application.Purchases.PassiveInvoices;
 /// <param name="costRules">The cost rule applier.</param>
 /// <param name="events">The document timeline.</param>
 /// <param name="journal">The ledger entry of the document.</param>
+/// <param name="envelopes">Keeps the inbound envelope of the file.</param>
 [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the reception of a document.")]
 public sealed partial class PassiveInvoiceReceiver(
     PassiveInvoiceRepositories stores,
@@ -45,7 +47,8 @@ public sealed partial class PassiveInvoiceReceiver(
     IPassiveInvoiceHashLookup hashes,
     SupplierCostRuleApplier costRules,
     IDocumentEventRecorder events,
-    IPassiveInvoiceJournalPoster journal)
+    IPassiveInvoiceJournalPoster journal,
+    FpaEnvelopeRecorder envelopes)
 {
     /// <summary>
     /// The message of the error raised when the file is addressed to another company.
@@ -235,6 +238,7 @@ public sealed partial class PassiveInvoiceReceiver(
             "received",
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["file_name"] = fileName, ["document_type"] = document.DocumentType },
             cancellationToken).ConfigureAwait(false);
+        await envelopes.RecordInboundAsync(invoice, fileName, xml, cancellationToken).ConfigureAwait(false);
         return invoice;
     }
 }

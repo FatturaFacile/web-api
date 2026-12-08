@@ -34,6 +34,16 @@ public sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
             .HasConversion(status => status.ToString().ToLowerInvariant(), value => Enum.Parse<TenantStatus>(value, ignoreCase: true));
         _ = builder.Property(t => t.IsMaintenance);
         _ = builder.Property(t => t.PlanCode).HasMaxLength(50).IsRequired();
+        _ = builder.Property(t => t.SdiChannel).HasMaxLength(30);
+        _ = builder.Property(t => t.SdiPecSmtpHost).HasMaxLength(255);
+        _ = builder.Property(t => t.SdiPecSmtpPort);
+        _ = builder.Property(t => t.SdiPecImapHost).HasMaxLength(255);
+        _ = builder.Property(t => t.SdiPecImapPort);
+        _ = builder.Property(t => t.SdiPecUsername).HasMaxLength(255);
+        _ = builder.Property(t => t.SdiPecPassword);
+        _ = builder.Property(t => t.SdiPecAddress).HasMaxLength(255);
+        _ = builder.Property(t => t.SdiPecFirstSentAt);
+        _ = builder.Property(t => t.SdiFileCounter);
         _ = builder.Property(t => t.Iban).HasMaxLength(Tenant.IbanMaxLength);
         _ = builder.Property(t => t.QrIban).HasMaxLength(Tenant.IbanMaxLength);
         _ = builder.Property(t => t.QrrPrefix).HasMaxLength(6);
