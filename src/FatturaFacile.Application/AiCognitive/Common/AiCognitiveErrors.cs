@@ -55,6 +55,21 @@ public static class AiCognitiveErrors
     /// <summary>The bank transaction was already matched.</summary>
     public const string MatchAlreadyDone = "ai_match_already_matched";
 
+    /// <summary>The chart of accounts or the VAT codes of the company are empty.</summary>
+    public const string CodingListsEmpty = "ai_coding_lists_empty";
+
+    /// <summary>The model did not return a readable coding.</summary>
+    public const string UnreadableCoding = "ai_unreadable_coding";
+
+    /// <summary>The model did not return a usable draft.</summary>
+    public const string UnreadableDraft = "ai_unreadable_draft";
+
+    /// <summary>The purpose or the language of a draft is unknown.</summary>
+    public const string DraftChoiceUnknown = "ai_unknown_draft";
+
+    /// <summary>The question could not be turned into a permitted query.</summary>
+    public const string QueryRefused = "ai_query_refused";
+
     /// <summary>Gets the problem of an unknown suggestion.</summary>
     /// <param name="id">The suggestion.</param>
     /// <returns>The exception.</returns>
@@ -128,4 +143,33 @@ public static class AiCognitiveErrors
     /// <returns>The exception.</returns>
     public static BusinessRuleViolationException AlreadyMatched() =>
         new(MatchAlreadyDone, "The bank transaction was already matched.");
+
+    /// <summary>Gets the refusal to propose a coding without accounts or VAT codes to choose from.</summary>
+    /// <returns>The exception.</returns>
+    public static BusinessRuleViolationException EmptyCodingLists() =>
+        new(CodingListsEmpty, "The chart of accounts or the VAT codes of the company are empty, so there is nothing to choose from.");
+
+    /// <summary>Gets the refusal of an unreadable coding.</summary>
+    /// <returns>The exception.</returns>
+    public static BusinessRuleViolationException UnreadableCodingAnswer() =>
+        new(UnreadableCoding, "The model did not return a readable coding.");
+
+    /// <summary>Gets the refusal of an unusable draft.</summary>
+    /// <returns>The exception.</returns>
+    public static BusinessRuleViolationException UnusableDraft() =>
+        new(UnreadableDraft, "The model did not return a usable draft.");
+
+    /// <summary>Gets the refusal of a draft with an unknown purpose or language.</summary>
+    /// <returns>The exception.</returns>
+    public static BusinessRuleViolationException UnknownDraft() =>
+        new(DraftChoiceUnknown, "Unknown draft purpose or language.");
+
+    /// <summary>Gets the refusal of a question that is no permitted query.</summary>
+    /// <param name="reason">Why the question was refused.</param>
+    /// <returns>The exception.</returns>
+    public static BusinessRuleViolationException RefusedQuery(string reason)
+    {
+        ArgumentNullException.ThrowIfNull(reason);
+        return new(QueryRefused, reason, new Dictionary<string, object?>(StringComparer.Ordinal) { ["reason"] = reason });
+    }
 }

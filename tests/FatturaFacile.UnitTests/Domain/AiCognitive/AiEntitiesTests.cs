@@ -144,4 +144,42 @@ public sealed class AiEntitiesTests
         Assert.Equal(tenant, setting.TenantId);
         Assert.True(setting.ExternalProvidersEnabled);
     }
+
+    [Fact]
+    public void Embedding_KeepsItsSourceAndIsReplacedWhenTheContentChanges()
+    {
+        var embedding = new AiEmbedding("invoice", "42", 1, "text", new string('a', 64), "[0.1,0.2]", 2);
+        var tenant = Guid.CreateVersion7();
+
+        embedding.AssignTenant(tenant);
+        embedding.Replace("new text", new string('b', 64), "[0.3]", 1, "local-hash-256");
+
+        Assert.Equal(tenant, embedding.TenantId);
+        Assert.Equal(("invoice", "42", 1), (embedding.SourceType, embedding.SourceId, embedding.ChunkIndex));
+        Assert.Equal("new text", embedding.Content);
+        Assert.Equal(new string('b', 64), embedding.ContentHash);
+        Assert.Equal("[0.3]", embedding.EmbeddingJson);
+        Assert.Equal(1, embedding.Dimension);
+        Assert.Equal("local-hash-256", embedding.Model);
+        Assert.Null(embedding.MetadataJson);
+        Assert.Equal(AiEmbedding.DefaultModel, new AiEmbedding("x", "y", 0, "c", "h", "[1]", 1).Model);
+    }
+
+    [Fact]
+    public void Embedding_RefusesIncompleteValues()
+    {
+        _ = Assert.Throws<ArgumentException>(() => new AiEmbedding(" ", "1", 0, "c", "h", "[1]", 1));
+        _ = Assert.Throws<ArgumentException>(() => new AiEmbedding("t", " ", 0, "c", "h", "[1]", 1));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new AiEmbedding("t", "1", -1, "c", "h", "[1]", 1));
+        _ = Assert.Throws<ArgumentException>(() => new AiEmbedding("t", "1", 0, " ", "h", "[1]", 1));
+        _ = Assert.Throws<ArgumentException>(() => new AiEmbedding("t", "1", 0, "c", " ", "[1]", 1));
+        _ = Assert.Throws<ArgumentException>(() => new AiEmbedding("t", "1", 0, "c", "h", " ", 1));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new AiEmbedding("t", "1", 0, "c", "h", "[1]", 0));
+        var embedding = new AiEmbedding("t", "1", 0, "c", "h", "[1]", 1);
+        _ = Assert.Throws<ArgumentException>(() => embedding.Replace(" ", "h", "[1]", 1, "m"));
+        _ = Assert.Throws<ArgumentException>(() => embedding.Replace("c", " ", "[1]", 1, "m"));
+        _ = Assert.Throws<ArgumentException>(() => embedding.Replace("c", "h", " ", 1, "m"));
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => embedding.Replace("c", "h", "[1]", 0, "m"));
+        _ = Assert.Throws<ArgumentException>(() => embedding.Replace("c", "h", "[1]", 1, " "));
+    }
 }

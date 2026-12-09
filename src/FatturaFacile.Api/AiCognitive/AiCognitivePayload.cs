@@ -4,6 +4,9 @@
 
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Application.AiCognitive.Accounting;
+using FatturaFacile.Application.AiCognitive.Copilot;
+using FatturaFacile.Application.AiCognitive.Insights;
 using FatturaFacile.Application.AiCognitive.Settings;
 using FatturaFacile.Application.AiCognitive.Suggestions;
 using FatturaFacile.Application.Messaging;
@@ -114,6 +117,107 @@ public static class AiCognitivePayload
     {
         var reader = new JsonFieldReader();
         var command = new RejectSuggestionCommand(id) { Reason = reader.ReadString(body, "reason") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the transaction to propose a coding for.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SuggestCodingCommand> CodingAsync(JsonElement body, IValidator<SuggestCodingCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SuggestCodingCommand
+        {
+            Description = reader.ReadString(body, "description"),
+            Amount = reader.ReadDecimal(body, "amount"),
+            Counterparty = reader.ReadString(body, "counterparty"),
+            SourceType = reader.ReadString(body, "source_type"),
+            SourceReference = reader.ReadString(body, "source_reference"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the request to propose reconciliation matches.</summary>
+    /// <param name="body">The body, which may be empty.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SuggestReconciliationCommand> ReconciliationAsync(JsonElement body, IValidator<SuggestReconciliationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SuggestReconciliationCommand
+        {
+            Limit = reader.ReadInt(body, "limit"),
+            WithAnomalyScan = reader.ReadBoolean(body, "with_anomaly_scan"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the request to rebuild the knowledge index.</summary>
+    /// <param name="body">The body, which may be empty.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<RebuildIndexCommand> RebuildIndexAsync(JsonElement body, IValidator<RebuildIndexCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RebuildIndexCommand
+        {
+            Limit = reader.ReadInt(body, "limit"),
+            WithAnomalyScan = reader.ReadBoolean(body, "with_anomaly_scan"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the request to generate the predictive insights.</summary>
+    /// <param name="body">The body, which may be empty.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<GenerateInsightsCommand> InsightsAsync(JsonElement body, IValidator<GenerateInsightsCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new GenerateInsightsCommand
+        {
+            Limit = reader.ReadInt(body, "limit"),
+            WithAnomalyScan = reader.ReadBoolean(body, "with_anomaly_scan"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a question for the copilot.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<QueryCopilotCommand> QueryAsync(JsonElement body, IValidator<QueryCopilotCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new QueryCopilotCommand
+        {
+            Question = reader.ReadString(body, "question"),
+            Mode = reader.ReadString(body, "mode"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the facts and the purpose of a draft.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<GenerateDraftCommand> DraftAsync(JsonElement body, IValidator<GenerateDraftCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new GenerateDraftCommand
+        {
+            Purpose = reader.ReadString(body, "purpose"),
+            Language = reader.ReadString(body, "language"),
+            Facts = reader.ReadStringMap(body, "facts"),
+            Instructions = reader.ReadString(body, "instructions"),
+        };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 

@@ -15,4 +15,7 @@ public static class AiCognitiveModule
 
     /// <summary>The configuration, the usage and the audit trail: owners and administrators (grant "ai.admin.configure").</summary>
     public const string Admin = "ai_admin";
+
+    /// <summary>The module of the contextual copilot: questions, drafts. Everyone with a role may use it.</summary>
+    public const string Copilot = "ai_copilot";
 }

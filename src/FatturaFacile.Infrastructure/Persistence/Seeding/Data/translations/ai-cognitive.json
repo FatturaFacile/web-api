@@ -22,7 +22,18 @@
         "problems.ai_support_tickets_unavailable": "I ticket di assistenza non possono ancora essere creati da un suggerimento con questa API.",
         "problems.ai_no_executor": "Nessun esecutore gestisce [:kind].",
         "problems.ai_match_gone": "La riga bancaria o la fattura dell’abbinamento non esiste più.",
-        "problems.ai_match_already_matched": "La riga bancaria è già stata abbinata."
+        "problems.ai_match_already_matched": "La riga bancaria è già stata abbinata.",
+        "ai_cognitive.messages.matches_proposed": "Abbinamenti proposti: :count.",
+        "ai_cognitive.messages.copilot_answered": "Risposta del copilota caricata.",
+        "ai_cognitive.messages.draft_generated": "Bozza generata.",
+        "ai_cognitive.messages.index_rebuilt": "Indice della conoscenza ricostruito.",
+        "ai_cognitive.messages.insights_loaded": "Approfondimenti predittivi caricati.",
+        "ai_cognitive.messages.insights_generated": "Approfondimenti generati.",
+        "problems.ai_coding_lists_empty": "Il piano dei conti o i codici IVA dell’azienda sono vuoti: non c’è nulla da scegliere.",
+        "problems.ai_unreadable_coding": "Il modello non ha restituito una contabilizzazione leggibile.",
+        "problems.ai_unreadable_draft": "Il modello non ha restituito una bozza utilizzabile.",
+        "problems.ai_unknown_draft": "Scopo o lingua della bozza sconosciuti.",
+        "problems.ai_query_refused": ":reason"
     },
     "de-CH": {
         "ai_cognitive.messages.settings_loaded": "KI-Einstellungen geladen.",
@@ -47,7 +58,18 @@
         "problems.ai_support_tickets_unavailable": "Support-Tickets können mit dieser API noch nicht aus einem Vorschlag erstellt werden.",
         "problems.ai_no_executor": "Kein Ausführer behandelt [:kind].",
         "problems.ai_match_gone": "Die Bankzeile oder die Rechnung der Zuordnung existiert nicht mehr.",
-        "problems.ai_match_already_matched": "Die Bankzeile wurde bereits zugeordnet."
+        "problems.ai_match_already_matched": "Die Bankzeile wurde bereits zugeordnet.",
+        "ai_cognitive.messages.matches_proposed": "Vorgeschlagene Zuordnungen: :count.",
+        "ai_cognitive.messages.copilot_answered": "Antwort des Copilot geladen.",
+        "ai_cognitive.messages.draft_generated": "Entwurf erstellt.",
+        "ai_cognitive.messages.index_rebuilt": "Wissensindex neu aufgebaut.",
+        "ai_cognitive.messages.insights_loaded": "Prädiktive Erkenntnisse geladen.",
+        "ai_cognitive.messages.insights_generated": "Erkenntnisse erstellt.",
+        "problems.ai_coding_lists_empty": "Der Kontenplan oder die MWST-Codes des Unternehmens sind leer: es gibt nichts zur Auswahl.",
+        "problems.ai_unreadable_coding": "Das Modell hat keine lesbare Kontierung geliefert.",
+        "problems.ai_unreadable_draft": "Das Modell hat keinen brauchbaren Entwurf geliefert.",
+        "problems.ai_unknown_draft": "Unbekannter Zweck oder unbekannte Sprache des Entwurfs.",
+        "problems.ai_query_refused": ":reason"
     },
     "fr-CH": {
         "ai_cognitive.messages.settings_loaded": "Paramètres IA chargés.",
@@ -72,7 +94,18 @@
         "problems.ai_support_tickets_unavailable": "Les tickets de support ne peuvent pas encore être créés à partir d’une suggestion avec cette API.",
         "problems.ai_no_executor": "Aucun exécuteur ne gère [:kind].",
         "problems.ai_match_gone": "La ligne bancaire ou la facture du rapprochement n’existe plus.",
-        "problems.ai_match_already_matched": "La ligne bancaire a déjà été rapprochée."
+        "problems.ai_match_already_matched": "La ligne bancaire a déjà été rapprochée.",
+        "ai_cognitive.messages.matches_proposed": "Rapprochements proposés : :count.",
+        "ai_cognitive.messages.copilot_answered": "Réponse du copilote chargée.",
+        "ai_cognitive.messages.draft_generated": "Brouillon généré.",
+        "ai_cognitive.messages.index_rebuilt": "Index de connaissances reconstruit.",
+        "ai_cognitive.messages.insights_loaded": "Analyses prédictives chargées.",
+        "ai_cognitive.messages.insights_generated": "Analyses générées.",
+        "problems.ai_coding_lists_empty": "Le plan comptable ou les codes TVA de l’entreprise sont vides : il n’y a rien à choisir.",
+        "problems.ai_unreadable_coding": "Le modèle n’a pas renvoyé d’imputation lisible.",
+        "problems.ai_unreadable_draft": "Le modèle n’a pas renvoyé de brouillon utilisable.",
+        "problems.ai_unknown_draft": "Objet ou langue du brouillon inconnus.",
+        "problems.ai_query_refused": ":reason"
     },
     "en": {
         "ai_cognitive.messages.settings_loaded": "AI settings loaded.",
@@ -97,7 +130,18 @@
         "problems.ai_support_tickets_unavailable": "Support tickets cannot be created from a suggestion by this API yet.",
         "problems.ai_no_executor": "No executor handles [:kind].",
         "problems.ai_match_gone": "The bank transaction or the invoice of the match no longer exists.",
-        "problems.ai_match_already_matched": "The bank transaction was already matched."
+        "problems.ai_match_already_matched": "The bank transaction was already matched.",
+        "ai_cognitive.messages.matches_proposed": ":count matches proposed.",
+        "ai_cognitive.messages.copilot_answered": "Copilot answer loaded.",
+        "ai_cognitive.messages.draft_generated": "Draft generated.",
+        "ai_cognitive.messages.index_rebuilt": "Knowledge index rebuilt.",
+        "ai_cognitive.messages.insights_loaded": "Predictive insights loaded.",
+        "ai_cognitive.messages.insights_generated": "Insights generated.",
+        "problems.ai_coding_lists_empty": "The chart of accounts or the VAT codes of the company are empty, so there is nothing to choose from.",
+        "problems.ai_unreadable_coding": "The model did not return a readable coding.",
+        "problems.ai_unreadable_draft": "The model did not return a usable draft.",
+        "problems.ai_unknown_draft": "Unknown draft purpose or language.",
+        "problems.ai_query_refused": ":reason"
     },
     "it-IT": {
         "ai_cognitive.messages.settings_loaded": "Impostazioni AI caricate.",
@@ -122,6 +166,17 @@
         "problems.ai_support_tickets_unavailable": "I ticket di assistenza non possono ancora essere creati da un suggerimento con questa API.",
         "problems.ai_no_executor": "Nessun esecutore gestisce [:kind].",
         "problems.ai_match_gone": "La riga bancaria o la fattura dell’abbinamento non esiste più.",
-        "problems.ai_match_already_matched": "La riga bancaria è già stata abbinata."
+        "problems.ai_match_already_matched": "La riga bancaria è già stata abbinata.",
+        "ai_cognitive.messages.matches_proposed": "Abbinamenti proposti: :count.",
+        "ai_cognitive.messages.copilot_answered": "Risposta del copilota caricata.",
+        "ai_cognitive.messages.draft_generated": "Bozza generata.",
+        "ai_cognitive.messages.index_rebuilt": "Indice della conoscenza ricostruito.",
+        "ai_cognitive.messages.insights_loaded": "Approfondimenti predittivi caricati.",
+        "ai_cognitive.messages.insights_generated": "Approfondimenti generati.",
+        "problems.ai_coding_lists_empty": "Il piano dei conti o i codici IVA dell’azienda sono vuoti: non c’è nulla da scegliere.",
+        "problems.ai_unreadable_coding": "Il modello non ha restituito una contabilizzazione leggibile.",
+        "problems.ai_unreadable_draft": "Il modello non ha restituito una bozza utilizzabile.",
+        "problems.ai_unknown_draft": "Scopo o lingua della bozza sconosciuti.",
+        "problems.ai_query_refused": ":reason"
     }
 }

@@ -1023,3 +1023,18 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The throwaway harness over the
     integration host checked the EF model and `EnsureCreated` (six `ai_*` and `tenant_ai_settings` tables), the resolution of every handler, validator
     and service, and the OpenAPI document with the nine routes.
+- `ai-cognitive` accounting, copilot and insights (slice C1i, 2/2): 7 endpoints under `/api/v1/ai`: `POST /accounting/coding` (201) and
+  `POST /accounting/reconciliation` (module `ai_review`, write level), `POST /copilot/query`, `POST /copilot/drafts` (`ai_copilot`),
+  `POST /copilot/index/rebuild` (`ai_admin`, 202), `GET /insights` (`ai_review`, `horizon_days` 1-400) and `POST /insights/generate`. New table
+  `ai_embeddings` (EF model, `EnsureCreated`; no migration, like the other modules). Deviations and unported behaviour:
+  - Embeddings are made locally (`IAiEmbedder`, feature hashing, 256 dimensions) instead of by the model gateway, so no data leaves the installation;
+    the index rebuild runs inside the request (no queue worker), answers 202 with `queued: false` and the counts, and is audited (`index_rebuilt`).
+    Support tickets are not indexed (module not migrated); contacts, invoices, quotes and the fiscal rules are.
+  - Analytics questions need the closed registry and governed executor of the `copilot` module, which is not migrated: `IGovernedQueryExecutor` has a
+    default with an empty registry that refuses every query (422 `ai_query_refused`); in `auto` mode the question falls back to the index. Replace it
+    when the copilot module lands.
+  - The cash flow bands, payment behaviour models and reorder rules belong to the `forecasting` and inventory modules: `IPredictiveSignals` has a
+    default without signals, so `cash_flow` is null and `payment_risk` empty and only churn and the anomaly guard (duplicates, supplier IBAN change, non
+    statutory VAT rates, missing QR-bill/SDI fields) produce findings. The line level VAT nature of the PHP is replaced by the invoice level nature.
+  - `facts` of a draft must be a JSON object; the other filters of the shared list request are not validated on the dashboard.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
