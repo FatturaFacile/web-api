@@ -39,14 +39,24 @@ public static class VatRegisterTable
 
         var rows = report.Lines.Select(static l => RowOf(l)).ToList();
 
-        List<string> footer = [];
-        footer.AddRange(report.RateTotals.Select(t => string.Format(
-            CultureInfo.CurrentCulture,
-            localize("VatCompliance_Pdf_RateTotal"),
-            t.VatRate.ToString("0.##", CultureInfo.CurrentCulture) + (t.Nature is null ? string.Empty : " " + t.Nature),
-            Money(t.Taxable),
-            Money(t.Vat))));
-        footer.Add(string.Format(CultureInfo.CurrentCulture, localize("VatCompliance_Pdf_Totals"), Money(report.TotalTaxable), Money(report.TotalVat), Money(report.TotalDeductible), Money(report.TotalNonDeductible)));
+        List<string> footer =
+        [
+            ..report.RateTotals.Select(t => string.Format(
+                CultureInfo.CurrentCulture,
+                localize("VatCompliance_Pdf_RateTotal"),
+                t.VatRate.ToString("0.##", CultureInfo.CurrentCulture) +
+                (t.Nature is null ? string.Empty : " " + t.Nature),
+                Money(t.Taxable),
+                Money(t.Vat))),
+
+            string.Format(
+                CultureInfo.CurrentCulture,
+                localize("VatCompliance_Pdf_Totals"),
+                Money(report.TotalTaxable),
+                Money(report.TotalVat),
+                Money(report.TotalDeductible),
+                Money(report.TotalNonDeductible)),
+        ];
 
         return new TabularPdfDocument(
             localize("VatCompliance_Kind_" + report.Kind),

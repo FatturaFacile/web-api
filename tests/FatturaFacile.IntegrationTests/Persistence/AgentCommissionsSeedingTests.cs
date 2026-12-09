@@ -1,4 +1,4 @@
-﻿// <copyright file="AgentCommissionsSeedingTests.cs" company="Fattura Facile">
+// <copyright file="AgentCommissionsSeedingTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -73,14 +73,22 @@ public sealed class AgentCommissionsSeedingTests(ApiFactory factory) : IClassFix
     public void TheLedgerMessagesExportHeadersAndProblemsAreTranslatedInEveryLocale()
     {
         var seed = SeedData.ReadCoreTranslations();
-        var keys = new List<string>
-        {
+        List<string> keys =
+        [
             "agent_commissions.messages.synced",
             "problems.agent_commissions_fiscal_parameter_not_found",
             "problems.agent_commissions_entry_not_found",
-        };
-        keys.AddRange(new[] { "year", "agent", "tax_code", "vat_number", "causal", "gross", "withholding_base", "withholding", "enasarco_agent", "statements" }.Select(k => "agent_commissions.export.cu." + k));
-        keys.AddRange(new[] { "year", "quarter", "registration", "agent", "tax_code", "mandate", "base", "agent_contribution", "company_contribution", "firr", "statements" }.Select(k => "agent_commissions.export.enasarco." + k));
+            ..new[]
+            {
+                "year", "agent", "tax_code", "vat_number", "causal", "gross", "withholding_base",
+                "withholding", "enasarco_agent", "statements"
+            }.Select(k => "agent_commissions.export.cu." + k),
+            ..new[]
+            {
+                "year", "quarter", "registration", "agent", "tax_code", "mandate", "base",
+                "agent_contribution", "company_contribution", "firr", "statements"
+            }.Select(k => "agent_commissions.export.enasarco." + k),
+        ];
 
         foreach (var locale in Locales)
         {

@@ -46,11 +46,27 @@ public sealed class SignWaiverCommandHandler(
     private static List<Person> People(SignWaiverCommand command)
     {
         var signer = command.Signer!;
-        var people = new List<Person>
-        {
-            new(signer.FullName!, IsSigner: true, signer.BirthDate, signer.HeightCm!.Value, signer.WeightKg!.Value, signer.FiscalCode, signer.Phone, signer.Email),
-        };
-        people.AddRange((command.Minors ?? []).Select(m => new Person(m.FullName!, IsSigner: false, m.BirthDate, m.HeightCm!.Value, m.WeightKg!.Value, FiscalCode: null, Phone: null, Email: null)));
+        List<Person> people;
+        people=[
+            new(
+                signer.FullName!,
+                IsSigner: true,
+                signer.BirthDate,
+                signer.HeightCm!.Value,
+                signer.WeightKg!.Value,
+                signer.FiscalCode,
+                signer.Phone,
+                signer.Email),
+            ..(command.Minors ?? []).Select(m => new Person(
+                m.FullName!,
+                IsSigner: false,
+                m.BirthDate,
+                m.HeightCm!.Value,
+                m.WeightKg!.Value,
+                FiscalCode: null,
+                Phone: null,
+                Email: null)),
+        ];
         return people;
     }
 

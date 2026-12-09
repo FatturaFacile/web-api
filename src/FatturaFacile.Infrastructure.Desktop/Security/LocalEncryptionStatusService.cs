@@ -17,7 +17,7 @@ namespace FatturaFacile.Infrastructure.Security;
 /// <param name="deviceKeys">The audit device key provider.</param>
 public sealed class LocalEncryptionStatusService(DatabasePaths paths, IKeyProtector protector, IAuditDeviceKeyProvider deviceKeys) : ILocalEncryptionStatusService
 {
-    private static readonly byte[] _sqliteHeader = "SQLite format 3\0"u8.ToArray();
+    private static readonly byte[] _sqliteHeader = [.."SQLite format 3\0"u8];
 
     /// <inheritdoc/>
     public LocalEncryptionStatus GetStatus()

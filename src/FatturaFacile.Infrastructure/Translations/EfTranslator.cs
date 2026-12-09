@@ -29,8 +29,15 @@ public sealed class EfTranslator(ApplicationDbContext context) : ITranslator
     public static IReadOnlyList<LocaleCode> FallbackChain(LocaleCode locale)
     {
         ArgumentNullException.ThrowIfNull(locale);
-        var chain = new List<LocaleCode> { locale };
-        chain.AddRange(LocaleCode.Supported.Where(l => !Equals(l, locale) && string.Equals(l.Language, locale.Language, StringComparison.Ordinal)));
+        List<LocaleCode> chain =
+        [
+            locale,
+            ..LocaleCode.Supported.Where(l => !Equals(l, locale) && string.Equals(
+                l.Language,
+                locale.Language,
+                StringComparison.Ordinal)),
+        ];
+
         if (!chain.Contains(LocaleCode.English))
         {
             chain.Add(LocaleCode.English);

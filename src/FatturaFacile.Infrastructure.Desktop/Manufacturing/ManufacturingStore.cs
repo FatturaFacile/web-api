@@ -100,11 +100,13 @@ public sealed class ManufacturingStore(FatturaFacileDbContext db, ICurrentTenant
             routing.Operations = [.. routing.Operations.OrderBy(o => o.Sequence)];
         }
 
-        List<DateTime> stamps = [];
-        stamps.AddRange(workCenters.Select(x => x.SyncedAtUtc));
-        stamps.AddRange(machines.Select(x => x.SyncedAtUtc));
-        stamps.AddRange(calendars.Select(x => x.SyncedAtUtc));
-        stamps.AddRange(routings.Select(x => x.SyncedAtUtc));
+        List<DateTime> stamps =
+        [
+            ..workCenters.Select(x => x.SyncedAtUtc),
+            ..machines.Select(x => x.SyncedAtUtc),
+            ..calendars.Select(x => x.SyncedAtUtc),
+            ..routings.Select(x => x.SyncedAtUtc),
+        ];
         DateTime? lastSynced = stamps.Count > 0 ? stamps.Max() : null;
 
         return new ManufacturingOverview(workCenters, machines, calendars, routings, oee, lastSynced);

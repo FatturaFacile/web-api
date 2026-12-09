@@ -191,8 +191,8 @@ public sealed class CreditManagementCrossCuttingTests(ApiFactory factory) : ICla
             await client.GetAtAsync($"{ReceivablesRoot}/customers/{id}/credit-limits"),
             await client.GetAtAsync($"{ReceivablesRoot}/customers/{id}/risk"),
             await client.GetAtAsync($"{ReceivablesRoot}/credit-check?customer_id={id}"),
+            ..await SendWritesAsync(client, id, id.ToString(), id.ToString(), id),
         ];
-        responses.AddRange(await SendWritesAsync(client, id, id.ToString(), id.ToString(), id));
         return responses;
     }
 

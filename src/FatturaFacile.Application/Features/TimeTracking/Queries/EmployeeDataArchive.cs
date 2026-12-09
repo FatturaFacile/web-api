@@ -80,7 +80,9 @@ internal static class EmployeeDataArchive
         List<string> lines =
         [
             $"Dati personali di {employee.FirstName} {employee.LastName} ({employee.EmployeeNumber})",
-            string.Create(CultureInfo.InvariantCulture, $"Esportati il {DateTime.Now:dd.MM.yyyy HH:mm} da FatturaFacile per {content.CompanyName}."),
+            string.Create(
+                CultureInfo.InvariantCulture,
+                $"Esportati il {DateTime.Now:dd.MM.yyyy HH:mm} da FatturaFacile per {content.CompanyName}."),
             string.Empty,
             "Diritto d'accesso e portabilità dei dati: art. 25 e 28 LPD (Svizzera), art. 15 e 20 GDPR (UE).",
             string.Empty,
@@ -89,14 +91,15 @@ internal static class EmployeeDataArchive
             "- durata-del-lavoro.json, timbrature.csv, registrazioni-giornaliere.csv: registrazione della durata del lavoro (art. 46 LL, art. 73 OLL 1)",
             "- storico-modifiche.csv: chi ha modificato le registrazioni, quando e perché",
             "- riepilogo-giornaliero.csv: ore lavorate, pause, ore teoriche e saldo per giorno",
+            content.IncludesPayroll
+                ? "- paghe.json, buste-paga.csv: buste paga, voci variabili e certificati di salario"
+                : "I dati salariali non sono inclusi: si possono richiedere all'ufficio del personale.",
+
+            string.Empty,
+            "Le registrazioni della durata del lavoro sono conservate almeno 5 anni (art. 73 cpv. 2 OLL 1) e poi eliminate automaticamente.",
+            "I file CSV usano il punto e virgola come separatore, date nel formato AAAA-MM-GG e minuti come unità di tempo.",
         ];
 
-        lines.Add(content.IncludesPayroll
-            ? "- paghe.json, buste-paga.csv: buste paga, voci variabili e certificati di salario"
-            : "I dati salariali non sono inclusi: si possono richiedere all'ufficio del personale.");
-        lines.Add(string.Empty);
-        lines.Add("Le registrazioni della durata del lavoro sono conservate almeno 5 anni (art. 73 cpv. 2 OLL 1) e poi eliminate automaticamente.");
-        lines.Add("I file CSV usano il punto e virgola come separatore, date nel formato AAAA-MM-GG e minuti come unità di tempo.");
         return string.Join(Environment.NewLine, lines);
     }
 

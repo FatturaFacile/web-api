@@ -9,7 +9,8 @@ namespace FatturaFacile.Application.Platform.Access;
 /// </summary>
 public static class RequestContextValues
 {
-    private static readonly HashSet<string> NullishTokens = new(["default", "null", "undefined"], StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> NullishTokens =
+        [with(StringComparer.OrdinalIgnoreCase), "default", "null", "undefined"];
 
     /// <summary>
     /// Normalizes the nullish values "default", "null", "undefined" and blank (case-insensitive) to <see langword="null"/>.

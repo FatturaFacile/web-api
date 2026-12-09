@@ -236,12 +236,14 @@ public sealed class ManualJournalService(
             EntryNumber = number,
             Status = needsApproval ? JournalStatuses.PendingApproval : journal.Status,
         };
-        List<JournalPostingRequest> requests = [main];
-        requests.AddRange(SiblingBooks(journal.LedgerType, request.PostToLedgers).Select(book => main with
-        {
-            EntryNumber = number + "-L" + book.ToCode(),
-            LedgerType = book.ToApiName(),
-        }));
+        List<JournalPostingRequest> requests =
+        [
+            main,
+            ..SiblingBooks(journal.LedgerType, request.PostToLedgers).Select(book => main with
+            {
+                EntryNumber = number + "-L" + book.ToCode(), LedgerType = book.ToApiName(),
+            }),
+        ];
         var written = await posting.CreateAndPostManyAsync(requests, actor.Id, cancellationToken).ConfigureAwait(false);
         var first = written[0];
         if (needsApproval)

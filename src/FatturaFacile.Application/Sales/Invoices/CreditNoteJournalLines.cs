@@ -51,16 +51,23 @@ public sealed class CreditNoteJournalLines(LedgerDefaultAccounts accounts, IRepo
         var groups = CreditedVatGroups.Of(creditNote, items, original);
         var vat = groups.Sum(g => g.Tax);
         var treatment = creditNote.SplitPayment ? VatTreatments.SplitPayment : null;
-        var lines = new List<JournalPostingLine> { SalesJournalLine.Of(creditNote, returns, groups.Sum(g => g.Net), "Revenue Reversal: " + label) };
-        lines.AddRange(groups
-            .Where(g => g.Tax > 0m)
-            .Select(g => SalesJournalLine.Of(creditNote, vatAccount, g.Tax, "VAT Reversal: " + label) with
-            {
-                VatTaxAmount = g.Tax,
-                VatBaseAmount = g.Net,
-                VatRatePercent = g.Rate,
-                VatTreatment = treatment,
-            }));
+        List<JournalPostingLine> lines =
+        [
+            SalesJournalLine.Of(
+                creditNote,
+                returns,
+                groups.Sum(g => g.Net),
+                "Revenue Reversal: " + label),
+            ..groups.Where(g => g.Tax > 0m).Select(g =>
+                SalesJournalLine.Of(creditNote, vatAccount, g.Tax, "VAT Reversal: " + label) with
+                {
+                    VatTaxAmount = g.Tax,
+                    VatBaseAmount = g.Net,
+                    VatRatePercent = g.Rate,
+                    VatTreatment = treatment,
+                }),
+
+        ];
 
         var enasarco = creditNote.EnasarcoEnabled ? creditNote.EnasarcoAmount : 0m;
         var receivable = creditNote.TotalGross - (creditNote.SplitPayment ? vat : 0m) - enasarco;

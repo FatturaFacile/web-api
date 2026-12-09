@@ -39,9 +39,18 @@ public static class CuTelematicFileBuilder
         ArgumentNullException.ThrowIfNull(certificates);
 
         var count = certificates.Count.ToString(CultureInfo.InvariantCulture);
-        List<string> records = [string.Join(Separator, "A", "CU", (year + 1).ToString(CultureInfo.InvariantCulture), taxCode, count)];
-        records.AddRange(certificates.Select(static c => RecordOf(c)));
-        records.Add(string.Join(Separator, "Z", count));
+        List<string> records =
+        [
+            string.Join(
+                Separator,
+                "A",
+                "CU",
+                (year + 1).ToString(CultureInfo.InvariantCulture),
+                taxCode,
+                count),
+            ..certificates.Select(static c => RecordOf(c)),
+            string.Join(Separator, "Z", count),
+        ];
 
         return Encoding.UTF8.GetBytes(string.Concat(records.Select(static r => r + LineEnd)));
     }
