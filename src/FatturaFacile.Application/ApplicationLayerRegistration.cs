@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Academy.Common;
+using FatturaFacile.Application.AdventureParks.Common;
 using FatturaFacile.Application.Banking;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Buying;
@@ -44,6 +45,7 @@ public static class ApplicationLayerRegistration
     public static IReadOnlyList<string> RegisteredNamespaces { get; } =
     [
         "FatturaFacile.Application.Academy",
+        "FatturaFacile.Application.AdventureParks",
         "FatturaFacile.Application.Banking.Iso20022",
         "FatturaFacile.Application.Banking.Rules",
         "FatturaFacile.Application.Banking.Statements",
@@ -164,6 +166,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddSdi();
         _ = services.AddSwissEbill();
         _ = services.AddAcademy();
+        _ = services.AddAdventureParks();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
         _ = services.AddScoped<ITenantResolver, TenantResolver>();

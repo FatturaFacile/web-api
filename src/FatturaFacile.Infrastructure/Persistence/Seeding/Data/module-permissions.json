@@ -841,6 +841,29 @@
       ]
     },
     {
+      "module": "adventure_parks_manage",
+      "read": [
+        "owner",
+        "admin",
+        "accountant",
+        "manager"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant",
+        "manager"
+      ],
+      "readGrants": [
+        "adventure_parks.write",
+        "adventure_parks.*"
+      ],
+      "writeGrants": [
+        "adventure_parks.write",
+        "adventure_parks.*"
+      ]
+    },
+    {
       "module": "dairy_cheese",
       "read": [
         "owner",
