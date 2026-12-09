@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
@@ -22,6 +23,7 @@ namespace FatturaFacile.Application.Sales.Invoices;
 /// <param name="lines">The line store.</param>
 /// <param name="fiscal">The service that derives the fiscal charges.</param>
 /// <param name="journal">The ledger poster, which creates the posting accounts first.</param>
+/// <param name="academy">The Academy ERP event publisher.</param>
 public sealed class PostInvoiceCommandHandler(
     IRepository<Invoice> invoices,
     InvoiceEmission emission,
@@ -30,7 +32,8 @@ public sealed class PostInvoiceCommandHandler(
     IUnitOfWork unitOfWork,
     InvoiceLineStore lines,
     InvoiceFiscalApplier fiscal,
-    IInvoiceJournalPoster journal)
+    IInvoiceJournalPoster journal,
+    IAcademyErpEventPublisher academy)
     : IRequestHandler<PostInvoiceCommand, InvoiceDto>
 {
     /// <summary>
@@ -79,6 +82,10 @@ public sealed class PostInvoiceCommandHandler(
         invoices.Update(invoice);
         await events.RecordAsync(DocumentTypes.Invoice, invoice.Id, "posted", payload: null, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await academy.PublishAsync(
+            AcademyErpEvents.InvoicePosted,
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["invoice_id"] = invoice.Id, ["contact_id"] = invoice.ContactId },
+            cancellationToken).ConfigureAwait(false);
         return await assembler.AssembleAsync(invoice, cancellationToken).ConfigureAwait(false);
     }
 }

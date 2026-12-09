@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.VatCompliance;
 using FatturaFacile.Domain.Entities;
@@ -16,8 +17,10 @@ namespace FatturaFacile.Application.Features.Invoicing.Commands;
 /// Initializes a new instance of the <see cref="IssueInvoiceCommandHandler"/> class.
 /// </remarks>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="academy">The Academy ERP event publisher.</param>
 public sealed class IssueInvoiceCommandHandler(
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IAcademyErpEventPublisher academy)
     : IRequestHandler<IssueInvoiceCommand, bool>
 {
     /// <inheritdoc/>
@@ -134,6 +137,11 @@ public sealed class IssueInvoiceCommandHandler(
         _ = await unitOfWork
            .SaveChangesAsync(cancellationToken)
            .ConfigureAwait(false);
+
+        await academy.PublishAsync(
+            AcademyErpEvents.InvoicePosted,
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["invoice_id"] = invoice.Id, ["contact_id"] = invoice.ContactId },
+            cancellationToken).ConfigureAwait(false);
 
         return true;
     }

@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Purchases.CostRules;
 using FatturaFacile.Application.Purchases.GoodsReceipts;
@@ -62,6 +63,9 @@ public sealed class PurchasesHarness
     public Mock<IDocumentSequence> Sequence { get; } = new();
 
     public Mock<IDocumentEventRecorder> Events { get; } = new();
+
+    /// <summary>Gets the Academy ERP event publisher.</summary>
+    public Mock<IAcademyErpEventPublisher> Academy { get; } = new();
 
     public Mock<ITenantCalendar> Calendar { get; } = new();
 
@@ -153,5 +157,5 @@ public sealed class PurchasesHarness
     public ConfirmPurchaseOrderCommandHandler ConfirmHandler() => new(Orders, Events.Object, OrderAssembler, UnitOfWork.Object);
 
     public ReceiveGoodsCommandHandler ReceiveHandler() =>
-        new(Orders, OrderItems, Receipts, ReceiptItems, Sequence.Object, Calendar.Object, Events.Object, Tenants.Object, ReceiptAssembler, UnitOfWork.Object);
+        new(Orders, OrderItems, Receipts, ReceiptItems, Sequence.Object, Calendar.Object, Events.Object, Tenants.Object, ReceiptAssembler, UnitOfWork.Object, Academy.Object);
 }

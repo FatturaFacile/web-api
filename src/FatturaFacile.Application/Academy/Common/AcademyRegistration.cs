@@ -23,6 +23,7 @@ public static class AcademyRegistration
         _ = services.AddScoped<AcademyProgressReader>();
         _ = services.AddScoped<AcademyCertificateIssuer>();
         _ = services.AddScoped<AcademyMissionCompleter>();
+        _ = services.AddScoped<IAcademyErpEventPublisher, AcademyErpEventPublisher>();
         return services;
     }
 }

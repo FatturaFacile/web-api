@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Sales.DeclarationsOfIntent;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sales.Invoices;
@@ -59,6 +60,9 @@ public sealed class InvoiceHarness
         Deferred = new DeferredInvoicer(Delivery.Notes, Delivery.NoteItems, Sales.Orders, Sales.Items, Billing, Issuer, Completion);
         DeferredRun = new DeferredInvoicingRun(Delivery.Notes, Delivery.NoteItems, Sales.Orders, Billing, Deferred);
     }
+
+    /// <summary>Gets the Academy ERP event publisher.</summary>
+    public Mock<IAcademyErpEventPublisher> Academy { get; } = new();
 
     public Guid UserId { get; } = Guid.NewGuid();
 
@@ -266,7 +270,7 @@ public sealed class InvoiceHarness
         return note;
     }
 
-    public CreateInvoiceCommandHandler CreateHandler() => new(Sales.Contacts, Issuer, Assembler, Sales.UnitOfWork.Object);
+    public CreateInvoiceCommandHandler CreateHandler() => new(Sales.Contacts, Issuer, Assembler, Sales.UnitOfWork.Object, Academy.Object);
 
     /// <summary>
     /// Creates the handler that approves an invoice.
@@ -279,7 +283,7 @@ public sealed class InvoiceHarness
     /// </summary>
     /// <returns>The handler.</returns>
     public PostInvoiceCommandHandler PostHandler() =>
-        new(Invoices, Emission, Sales.Events.Object, Assembler, Sales.UnitOfWork.Object, Lines, Fiscal, Journal.Object);
+        new(Invoices, Emission, Sales.Events.Object, Assembler, Sales.UnitOfWork.Object, Lines, Fiscal, Journal.Object, Academy.Object);
 
     public ConvertProformaCommandHandler ConvertProformaHandler() => new(Invoices, Lines, Issuer, Sales.Calendar.Object, Completion);
 }

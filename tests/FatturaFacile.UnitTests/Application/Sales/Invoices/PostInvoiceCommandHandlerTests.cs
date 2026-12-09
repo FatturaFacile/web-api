@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Sales.Invoices;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Sales;
@@ -25,6 +26,7 @@ public sealed class PostInvoiceCommandHandlerTests
         Assert.Equal((DeliveryNoteHarness.LocalNow, _invoices.UserId), (invoice.PostedAt, invoice.PostedBy));
         _invoices.Sales.Events.Verify(e => e.RecordAsync(DocumentTypes.Invoice, invoice.Id, "posted", null, It.IsAny<CancellationToken>()), Times.Once);
         _invoices.Sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _invoices.Academy.Verify(a => a.PublishAsync(AcademyErpEvents.InvoicePosted, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

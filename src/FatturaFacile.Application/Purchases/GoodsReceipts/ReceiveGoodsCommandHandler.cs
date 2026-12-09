@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Purchases.Orders;
 using FatturaFacile.Application.Sales.Documents;
@@ -30,6 +31,7 @@ namespace FatturaFacile.Application.Purchases.GoodsReceipts;
 /// <param name="tenants">The tenant provider.</param>
 /// <param name="assembler">The DTO assembler.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="academy">The Academy ERP event publisher.</param>
 public sealed class ReceiveGoodsCommandHandler(
     IRepository<PurchaseOrder> orders,
     IRepository<PurchaseOrderItem> orderLines,
@@ -40,7 +42,8 @@ public sealed class ReceiveGoodsCommandHandler(
     IDocumentEventRecorder events,
     ITenantProvider tenants,
     GoodsReceiptAssembler assembler,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IAcademyErpEventPublisher academy)
     : IRequestHandler<ReceiveGoodsCommand, GoodsReceiptDto>
 {
     private const int QuantityDecimals = 4;
@@ -131,6 +134,10 @@ public sealed class ReceiveGoodsCommandHandler(
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["goods_receipt_id"] = receipt.Id },
             cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await academy.PublishAsync(
+            AcademyErpEvents.GoodsReceived,
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["goods_receipt_id"] = receipt.Id, ["purchase_order_id"] = order.Id },
+            cancellationToken).ConfigureAwait(false);
         return await assembler.AssembleAsync(receipt, cancellationToken).ConfigureAwait(false);
     }
 }

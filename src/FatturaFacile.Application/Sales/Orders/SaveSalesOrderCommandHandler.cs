@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
@@ -23,6 +24,7 @@ namespace FatturaFacile.Application.Sales.Orders;
 /// <param name="transitions">The confirmation and cancellation service.</param>
 /// <param name="assembler">The DTO assembler.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="academy">The Academy ERP event publisher.</param>
 public sealed class SaveSalesOrderCommandHandler(
     IRepository<SalesOrder> orders,
     SalesOrderLineStore lines,
@@ -30,7 +32,8 @@ public sealed class SaveSalesOrderCommandHandler(
     IDocumentEventRecorder events,
     SalesOrderTransitions transitions,
     SalesOrderAssembler assembler,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IAcademyErpEventPublisher academy)
     : IRequestHandler<SaveSalesOrderCommand, SalesOrderDto>
 {
     /// <summary>
@@ -81,6 +84,7 @@ public sealed class SaveSalesOrderCommandHandler(
     private async Task<SalesOrderDto> HandleCoreAsync(SaveSalesOrderCommand command, CancellationToken cancellationToken)
     {
         SalesOrder order;
+        var isNew = false;
         if (command.Id is { } id)
         {
             order = await orders.GetByIdAsync(id, cancellationToken).ConfigureAwait(false)
@@ -90,9 +94,18 @@ public sealed class SaveSalesOrderCommandHandler(
         else
         {
             order = await CreateAsync(command, cancellationToken).ConfigureAwait(false);
+            isNew = true;
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (isNew)
+        {
+            await academy.PublishAsync(
+                AcademyErpEvents.SalesOrderCreated,
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["sales_order_id"] = order.Id },
+                cancellationToken).ConfigureAwait(false);
+        }
+
         return await assembler.AssembleAsync(order, cancellationToken).ConfigureAwait(false);
     }
 

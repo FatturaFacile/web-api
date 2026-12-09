@@ -3,6 +3,7 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.DTOs;
 using FatturaFacile.Application.Strategies;
@@ -22,11 +23,13 @@ namespace FatturaFacile.Application.Features.Invoicing.Commands;
 /// <param name="currentTenantService">The current tenant service.</param>
 /// <param name="strategyFactory">The country strategy factory.</param>
 /// <param name="mapper">The AutoMapper instance.</param>
+/// <param name="academy">The Academy ERP event publisher.</param>
 public sealed class CreateInvoiceCommandHandler(
     IUnitOfWork unitOfWork,
     ICurrentTenantService currentTenantService,
     ICountryStrategyFactory strategyFactory,
-    IMapper mapper) : IRequestHandler<CreateInvoiceCommand, InvoiceDto>
+    IMapper mapper,
+    IAcademyErpEventPublisher academy) : IRequestHandler<CreateInvoiceCommand, InvoiceDto>
 {
     /// <inheritdoc/>
     public Task<InvoiceDto> Handle(CreateInvoiceCommand request, CancellationToken cancellationToken)
@@ -146,6 +149,11 @@ public sealed class CreateInvoiceCommandHandler(
            .ConfigureAwait(false);
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        await academy.PublishAsync(
+            AcademyErpEvents.InvoiceDrafted,
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["invoice_id"] = invoice.Id, ["contact_id"] = invoice.ContactId },
+            cancellationToken).ConfigureAwait(false);
 
         invoice.Contact = contact;
 

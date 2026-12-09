@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Banking.Statements;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Messaging;
@@ -14,6 +15,7 @@ namespace FatturaFacile.UnitTests.Application.Banking.Statements;
 public sealed class BankStatementHandlersTests
 {
     private readonly BankingHarness _harness = new();
+    private readonly Mock<IAcademyErpEventPublisher> _academy = new();
     private readonly ReconciliationLinePager _pager = new(new FakeQueryExecutor(), TestMapper.Create());
 
     [Fact]
@@ -56,12 +58,13 @@ public sealed class BankStatementHandlersTests
         _ = _harness.AddInvoice("INV-1");
         var statement = _harness.AddStatement();
         _ = _harness.AddLine(statement, description: "INV-1");
-        var handler = new ReconcileBankStatementCommandHandler(_harness.Statements, _harness.Reconciler, _harness.Assembler, _harness.UnitOfWork.Object);
+        var handler = new ReconcileBankStatementCommandHandler(_harness.Statements, _harness.Reconciler, _harness.Assembler, _harness.UnitOfWork.Object, _academy.Object);
 
         var dto = await handler.Handle(new ReconcileBankStatementCommand(statement.Id), CancellationToken.None);
 
         Assert.Equal((BankingVocabulary.Reconciled, 1), (dto.Status, dto.ReconciledEntries));
         _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _academy.Verify(a => a.PublishAsync(AcademyErpEvents.BankReconciliationCompleted, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Once);
         _ = await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new ReconcileBankStatementCommand(Guid.NewGuid()), CancellationToken.None));
         _ = await Assert.ThrowsAsync<ArgumentNullException>(() => handler.Handle(null!, CancellationToken.None));
     }
@@ -102,6 +105,7 @@ public sealed class BankStatementHandlersTests
 
         Assert.Equal((true, "tax", "n"), (dto.Reconciled, dto.ReconciliationCategory, dto.ReconciliationNotes));
         _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _academy.Verify(a => a.PublishAsync(AcademyErpEvents.BankReconciliationCompleted, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Once);
         _ = await Assert.ThrowsAsync<ArgumentNullException>(() => handler.Handle(null!, CancellationToken.None));
     }
 

@@ -3,6 +3,7 @@
 // </copyright>
 
 using AutoMapper;
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.DTOs;
 using FatturaFacile.Domain.Common;
@@ -20,10 +21,12 @@ namespace FatturaFacile.Application.Features.Payroll.Commands;
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="currentTenantService">The current tenant service.</param>
 /// <param name="mapper">The AutoMapper instance.</param>
+/// <param name="academy">The Academy ERP event publisher.</param>
 public sealed class CreateEmployeeCommandHandler(
     IUnitOfWork unitOfWork,
     ICurrentTenantService currentTenantService,
-    IMapper mapper) : IRequestHandler<CreateEmployeeCommand, HrEmployeeDto>
+    IMapper mapper,
+    IAcademyErpEventPublisher academy) : IRequestHandler<CreateEmployeeCommand, HrEmployeeDto>
 {
     /// <inheritdoc/>
     public Task<HrEmployeeDto> Handle(
@@ -63,6 +66,11 @@ public sealed class CreateEmployeeCommandHandler(
            .ConfigureAwait(false);
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        await academy.PublishAsync(
+            AcademyErpEvents.EmployeeHired,
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["employee_id"] = employee.Id },
+            cancellationToken).ConfigureAwait(false);
 
         return mapper.Map<HrEmployeeDto>(employee);
     }

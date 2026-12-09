@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Sales.Orders;
@@ -39,6 +40,7 @@ public sealed class SalesOrderHandlersTests
         Assert.Equal(("CHF", 20m), (stored.Currency, stored.TotalNet));
         Assert.Equal(("note", "DAP", "Zurich", new DateOnly(2026, 4, 1)), (stored.Notes, stored.Incoterm, stored.IncotermPlace, stored.DueDate));
         Assert.Equal(stored.Id, dto.Id);
+        _sales.Academy.Verify(a => a.PublishAsync(AcademyErpEvents.SalesOrderCreated, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Once);
         Assert.Single(dto.Items!);
         Assert.Equal("Acme", dto.Contact!.Name);
         Assert.Empty(dto.Holds);
@@ -107,6 +109,7 @@ public sealed class SalesOrderHandlersTests
         _ = await _sales.SaveHandler().Handle(command, CancellationToken.None);
 
         Assert.Equal(["New"], _sales.Items.Items.Select(i => i.Description));
+        _sales.Academy.Verify(a => a.PublishAsync(AcademyErpEvents.SalesOrderCreated, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Never);
         Assert.Equal((contact.Id, new DateOnly(2026, 7, 1), "USD", new DateOnly(2026, 8, 1)), (order.ContactId, order.Date, order.Currency, order.DueDate));
         Assert.Equal(("n", "FOB"), (order.Notes, order.Incoterm));
         Assert.Equal(100m, order.TotalNet);

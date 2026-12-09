@@ -124,7 +124,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] C17: `debt-collection` `digital-preservation` `distribution` `dock-scheduling`
 - [ ] C18: `documents` `document-trust` `down-payments` `dynamic-multi-currency-pricing`
 - [ ] C19: `edocument-networks` `electronic-signature` `electronics-repair` `equine-vertical`
-- [ ] FU1 publish ERP events from business flows so Academy missions can complete (see README)
+- [x] FU1 publish ERP events from business flows so Academy missions can complete (see README): `IAcademyErpEventPublisher` (Application/Academy/Missions, scoped; tenant and user aware, swallows and logs failures, no-op without a tenant; the mission completion ignores non-sandbox tenants) offers `AcademyErpEventNotification` after the save of 11 handlers: `invoicing.invoice.drafted|posted` (sales CreateInvoice, which also posts a non-proforma, sales PostInvoice, desktop CreateInvoice/IssueInvoice), `sales.order.created|approved`, `procurement.purchase_order.approved`, `procurement.goods_received`, `general_ledger.journal.posted`, `general_ledger.period.closed`, `treasury.bank_reconciliation.completed`, `hr.employee.hired`, `accounting.payroll.run_finalized`. Not published (module not ported): `hr.leave.approved`, `inventory.movement_created`, `mfg.mrp.completed`; the four `academy.*` domain events have no hook and stay unraised. Unit tests (publisher + handler paths) and `AcademyErpEventsTests` (HTTP end to end) written, not run locally
 - [ ] C20: `esterometro` `events` `expense-management` `eyewear-manufacturing`
 - [ ] C21: `facility` `fiduciary-portal` `fiscal-printers` `fiscal-retail`
 - [ ] C22: `fleet` `forecasting` `foreign-vat-refund` `franchise-network`

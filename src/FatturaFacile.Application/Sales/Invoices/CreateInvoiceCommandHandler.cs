@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
@@ -19,11 +20,13 @@ namespace FatturaFacile.Application.Sales.Invoices;
 /// <param name="issuer">The service that numbers and issues a document.</param>
 /// <param name="assembler">The DTO assembler.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="academy">The Academy ERP event publisher.</param>
 public sealed class CreateInvoiceCommandHandler(
     IRepository<Contact> contacts,
     InvoiceIssuer issuer,
     InvoiceAssembler assembler,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IAcademyErpEventPublisher academy)
     : IRequestHandler<CreateInvoiceCommand, InvoiceDto>
 {
     /// <inheritdoc/>
@@ -77,6 +80,18 @@ public sealed class CreateInvoiceCommandHandler(
             drafts,
             cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await academy.PublishAsync(
+            AcademyErpEvents.InvoiceDrafted,
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["invoice_id"] = invoice.Id, ["contact_id"] = contactId },
+            cancellationToken).ConfigureAwait(false);
+        if (string.Equals(invoice.Status, InvoiceStatuses.Posted, StringComparison.Ordinal))
+        {
+            await academy.PublishAsync(
+                AcademyErpEvents.InvoicePosted,
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["invoice_id"] = invoice.Id, ["contact_id"] = contactId },
+                cancellationToken).ConfigureAwait(false);
+        }
+
         return await assembler.AssembleAsync(invoice, cancellationToken).ConfigureAwait(false);
     }
 }
