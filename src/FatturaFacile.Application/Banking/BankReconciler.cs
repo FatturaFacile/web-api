@@ -5,19 +5,20 @@
 using FatturaFacile.Application.Accounting;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Domain.Entities;
+using FatturaFacile.Domain.Ledger;
 
 namespace FatturaFacile.Application.Banking;
 
 /// <summary>
 /// Reconciles bank movements with customer invoices (QR / creditor reference or invoice number) and supplier invoices
-/// (reference, or IBAN and open amount), records the payment and posts it to the general ledger.
+/// (reference, or IBAN and open amount), records the payment and posts it to the module journal.
 /// </summary>
 /// <remarks>
 /// Initializes a new instance of the <see cref="BankReconciler"/> class.
 /// </remarks>
 /// <param name="unitOfWork">The unit of work.</param>
-/// <param name="journal">The journal writer.</param>
-public sealed class BankReconciler(IUnitOfWork unitOfWork, JournalWriter journal)
+/// <param name="journal">The module journal writer.</param>
+public sealed class BankReconciler(IUnitOfWork unitOfWork, LedgerEntryWriter journal)
 {
     /// <summary>
     /// The document type of customer invoices.
@@ -106,7 +107,7 @@ public sealed class BankReconciler(IUnitOfWork unitOfWork, JournalWriter journal
     private async Task<bool> ApplyInternalAsync(BankTransaction transaction, string documentType, Guid documentId, CancellationToken cancellationToken)
     {
         var account = await unitOfWork.Repository<BankAccount>().GetByIdAsync(transaction.BankAccountId, cancellationToken).ConfigureAwait(false);
-        var bank = account?.LedgerAccountId ?? await journal.AccountAsync(StandardAccount.Bank, cancellationToken).ConfigureAwait(false);
+        var bank = account?.LedgerAccountId ?? await journal.AccountAsync(StandardAccount.Bank, role: null, cancellationToken).ConfigureAwait(false);
         var amount = Math.Abs(transaction.Amount);
 
         if (string.Equals(documentType, CustomerInvoice, StringComparison.Ordinal))
@@ -122,8 +123,8 @@ public sealed class BankReconciler(IUnitOfWork unitOfWork, JournalWriter journal
             var due = invoice.ReceivableAmount > 0m ? invoice.ReceivableAmount : invoice.TotalGross;
             invoice.PaymentStatus = invoice.TotalPaid >= due ? "paid" : "partial";
             unitOfWork.Repository<Invoice>().Update(invoice);
-            var receivables = await journal.AccountAsync(StandardAccount.Receivables, cancellationToken).ConfigureAwait(false);
-            _ = await journal.WriteAsync("INC", transaction.BookingDate, $"Incasso fattura {invoice.InvoiceNumber}", invoice.Id, [(bank, amount, 0m), (receivables, 0m, amount)], cancellationToken).ConfigureAwait(false);
+            var receivables = await journal.AccountAsync(StandardAccount.Receivables, PostingAccountRoles.Receivables, cancellationToken).ConfigureAwait(false);
+            _ = await journal.PostAsync(new LedgerEntryRequest(JournalTypes.CustomerPaymentSource, transaction.Id, transaction.BookingDate, $"Incasso fattura {invoice.InvoiceNumber}", [new LedgerEntryLine(bank, amount, 0m), new LedgerEntryLine(receivables, 0m, amount)]) { DocumentNumber = invoice.InvoiceNumber, Currency = transaction.Currency }, cancellationToken).ConfigureAwait(false);
         }
         else
         {
@@ -137,8 +138,8 @@ public sealed class BankReconciler(IUnitOfWork unitOfWork, JournalWriter journal
             invoice.PaidAmount += amount;
             invoice.Status = invoice.PaidAmount >= invoice.TotalGross ? "Paid" : invoice.Status;
             unitOfWork.Repository<PurchaseInvoice>().Update(invoice);
-            var payables = await journal.AccountAsync(StandardAccount.Payables, cancellationToken).ConfigureAwait(false);
-            _ = await journal.WriteAsync("PAG", transaction.BookingDate, $"Pagamento fattura fornitore {invoice.DocumentNumber}", invoice.Id, [(payables, amount, 0m), (bank, 0m, amount)], cancellationToken).ConfigureAwait(false);
+            var payables = await journal.AccountAsync(StandardAccount.Payables, PostingAccountRoles.Payables, cancellationToken).ConfigureAwait(false);
+            _ = await journal.PostAsync(new LedgerEntryRequest(JournalTypes.SupplierPaymentSource, transaction.Id, transaction.BookingDate, $"Pagamento fattura fornitore {invoice.DocumentNumber}", [new LedgerEntryLine(payables, amount, 0m), new LedgerEntryLine(bank, 0m, amount)]) { DocumentNumber = invoice.DocumentNumber, Currency = transaction.Currency }, cancellationToken).ConfigureAwait(false);
         }
 
         transaction.Status = "Matched";
