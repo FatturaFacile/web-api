@@ -1,10 +1,16 @@
 name: Publish API docs
 
-# Generates the OpenAPI specification after every push to dev and publishes it as a workflow artifact
-# and as an asset of the rolling `api-docs` pre-release:
+# Starts the API in the Development environment (the OpenAPI document is mapped only there) on a throw-away SQLite
+# database, downloads /openapi/v1.json and publishes it as a workflow artifact and as an asset of the rolling
+# `api-docs` pre-release:
 #   https://github.com/FatturaFacile/web-api/releases/download/api-docs/openapi.json
-# TODO: Wire the .NET OpenAPI export command once the Api project is scaffolded.
 on:
+  push:
+    branches: [ dev ]
+    paths:
+      - 'src/**'
+      - 'Directory.Packages.props'
+      - '.github/workflows/docs-api.yml'
   workflow_dispatch:
 
 concurrency:
@@ -31,20 +37,32 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: |
-            9.0.x
-            10.0.x
+          global-json-file: global.json
 
-      - name: Build .NET Solution
+      - name: Build the API
         run: |
-          dotnet restore
-          dotnet build --no-restore -c Release -p:TreatWarningsAsErrors=true
+          dotnet restore src/FatturaFacile.Api/FatturaFacile.Api.csproj
+          dotnet build src/FatturaFacile.Api/FatturaFacile.Api.csproj --no-restore -c Release
 
-      - name: Export OpenAPI Specification
+      - name: Start the API and export the OpenAPI document
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://127.0.0.1:5080
+          Persistence__Provider: Sqlite
+          Persistence__ConnectionString: Data Source=${{ runner.temp }}/openapi.db
         run: |
-          echo "OpenAPI export step pending Api project scaffolding."
           mkdir -p docs/api
-          test -f docs/api/openapi.json || echo "{}" > docs/api/openapi.json
+          dotnet run --project src/FatturaFacile.Api/FatturaFacile.Api.csproj --no-build -c Release > "$RUNNER_TEMP/api.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5080/openapi/v1.json -o docs/api/openapi.json; then
+              echo "OpenAPI document exported"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/api.log"
+          echo "::error::The API did not serve /openapi/v1.json in time."
+          exit 1
 
       - name: Upload the workflow artifact
         uses: actions/upload-artifact@v7
@@ -52,3 +70,14 @@ jobs:
           name: api-docs
           path: docs/api/openapi.json
           retention-days: 30
+
+      - name: Update the rolling api-docs pre-release
+        if: github.event_name == 'push' || github.ref_name == 'dev'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view api-docs >/dev/null 2>&1; then
+            gh release create api-docs --prerelease --target "$GITHUB_SHA" --title "API docs" \
+              --notes "OpenAPI specification of the dev branch, refreshed on every push."
+          fi
+          gh release upload api-docs docs/api/openapi.json --clobber
