@@ -50,8 +50,11 @@ public static class VatRegisterTable
                 (t.Nature is null ? string.Empty : " "+t.Nature),Money(t.Taxable),Money(t.Vat))),
 
             string.Format(
-                CultureInfo.CurrentCulture,localize("VatCompliance_Pdf_Totals"),
-                Money(report.TotalTaxable),Money(report.TotalVat),Money(report.TotalDeductible),
+                CultureInfo.CurrentCulture,
+                localize("VatCompliance_Pdf_Totals"),
+                Money(report.TotalTaxable),
+                Money(report.TotalVat),
+                Money(report.TotalDeductible),
                 Money(report.TotalNonDeductible)),
         ];
 
