@@ -143,6 +143,8 @@ public sealed class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
         _ = builder.Property(i => i.DocumentType).HasMaxLength(10);
         _ = builder.Property(i => i.SourcePassiveInvoiceId);
         _ = builder.Property(i => i.VatNature).HasMaxLength(10);
+        _ = builder.Property(i => i.QrReference).HasMaxLength(Invoice.QrReferenceMaxLength);
+        _ = builder.HasIndex(i => i.QrReference);
         _ = builder.Ignore(i => i.IsSelfInvoice);
         _ = builder.HasIndex(i => new { i.SourcePassiveInvoiceId, i.DocumentType });
     }

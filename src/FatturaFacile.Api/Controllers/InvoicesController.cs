@@ -22,8 +22,7 @@ namespace FatturaFacile.Api.Controllers;
 /// Sales invoices of the active tenant (Laravel "InvoiceController", "InvoicePaymentController", module "invoicing"):
 /// list, creation (which issues the document, a proforma excepted), show, update of the notes, print language and due date,
 /// deletion of a document that was not issued, conversion of a proforma and the payments of an invoice. The electronic
-/// invoice (SDI), the Swiss QR-bill, the customs origin evaluation, the cross-border readiness and the payment reminders
-/// belong to slices that are not migrated yet.
+/// invoice, the Swiss QR-bill, the cross-border checks and the reminders have their own controllers.
 /// </summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The localized messages.</param>

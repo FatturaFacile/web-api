@@ -65,6 +65,28 @@ public sealed class SdiInvoiceMetadata(Guid invoiceId) : BaseEnterpriseEntity, I
     }
 
     /// <summary>
+    /// Keeps a file generated for review: the invoice stays a draft for SDI.
+    /// </summary>
+    /// <param name="format">The transmission format.</param>
+    /// <param name="fileName">The file name.</param>
+    /// <param name="xml">The file.</param>
+    public void RecordDraft(string format, string fileName, string xml)
+    {
+        RecordGenerated(format, fileName, xml);
+        SdiStatus = SdiInvoiceStatuses.Draft;
+    }
+
+    /// <summary>
+    /// Tells whether SDI already has the file or is receiving it, so that it cannot be sent again. A claim left behind by
+    /// a request that died before the channel answered is taken over once it is stale.
+    /// </summary>
+    /// <param name="now">The current instant.</param>
+    /// <returns><see langword="true"/> when the invoice cannot be sent.</returns>
+    public bool IsAlreadyTransmitted(DateTime now) =>
+        SdiInvoiceStatuses.IsLocked(SdiStatus)
+        && (!string.Equals(SdiStatus, SdiInvoiceStatuses.Sending, StringComparison.Ordinal) || SdiIdentifier is not null || IsBeingSent(now));
+
+    /// <summary>
     /// Tells whether another request is sending the invoice right now.
     /// </summary>
     /// <param name="now">The current instant.</param>

@@ -13,8 +13,10 @@ using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sales.Invoices;
 using FatturaFacile.Application.Sales.Orders;
 using FatturaFacile.Application.Sales.PaymentImports;
+using FatturaFacile.Application.Sales.QrBills;
 using FatturaFacile.Application.Sales.Quotes;
 using FatturaFacile.Application.Sales.Receivables;
+using FatturaFacile.Application.Sales.Reminders;
 using FatturaFacile.Application.Sales.Returns;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -37,6 +39,8 @@ public static class SalesRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<ITenantCalendar, TenantCalendar>();
         _ = services.AddScoped<IDocumentEventRecorder, DocumentEventRecorder>();
+        _ = services.AddScoped<InvoiceQrBillFactory>();
+        _ = services.AddScoped<PaymentReminderStores>();
         _ = services.AddScoped<QuoteLineStore>();
         _ = services.AddScoped<QuoteCostVisibility>();
         _ = services.AddScoped<QuoteAssembler>();

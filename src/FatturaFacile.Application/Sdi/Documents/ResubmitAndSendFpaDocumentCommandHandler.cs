@@ -26,7 +26,7 @@ public sealed class ResubmitAndSendFpaDocumentCommandHandler(
     IRepository<FpaDocument> documents,
     IRepository<Invoice> invoices,
     FatturaPaSourceLoader loader,
-    RejectedInvoiceTransmitter transmitter,
+    SdiInvoiceTransmitter transmitter,
     IDateTimeProvider clock,
     IMapper mapper)
     : IRequestHandler<ResubmitAndSendFpaDocumentCommand, FpaDocumentDto>
@@ -47,7 +47,7 @@ public sealed class ResubmitAndSendFpaDocumentCommandHandler(
         }
 
         var source = await loader.LoadAsync(invoiceId, cancellationToken).ConfigureAwait(false);
-        var revision = await transmitter.SendAsync(rejected, source, cancellationToken).ConfigureAwait(false);
-        return mapper.Map<FpaDocumentDto>(revision);
+        var outcome = await transmitter.ResendAsync(rejected, source, cancellationToken).ConfigureAwait(false);
+        return mapper.Map<FpaDocumentDto>(outcome.Envelope);
     }
 }

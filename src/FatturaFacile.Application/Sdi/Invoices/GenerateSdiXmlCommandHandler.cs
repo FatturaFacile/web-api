@@ -54,7 +54,15 @@ public sealed class GenerateSdiXmlCommandHandler(
             await metadataStore.AddAsync(metadata, cancellationToken).ConfigureAwait(false);
         }
 
-        metadata.RecordGenerated(source.TransmissionFormat, fileName, xml);
-        return new GeneratedSdiXmlDto(invoiceId, fileName, metadata.SdiStatus, metadata.TransmissionFormat, errors.Count == 0, errors);
+        if (request.KeepDraft)
+        {
+            metadata.RecordDraft(source.TransmissionFormat, fileName, xml);
+        }
+        else
+        {
+            metadata.RecordGenerated(source.TransmissionFormat, fileName, xml);
+        }
+
+        return new GeneratedSdiXmlDto(invoiceId, fileName, metadata.SdiStatus, metadata.TransmissionFormat, errors.Count == 0, errors) { Xml = xml };
     }
 }

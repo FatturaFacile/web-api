@@ -9,6 +9,7 @@ using FatturaFacile.Application.Sales.Orders;
 using FatturaFacile.Application.Sales.PaymentImports;
 using FatturaFacile.Application.Sales.Pricing;
 using FatturaFacile.Application.Sales.Quotes;
+using FatturaFacile.Application.Sales.Reminders;
 using FatturaFacile.Application.Sales.Returns;
 using FatturaFacile.Domain.Sales;
 
@@ -46,6 +47,7 @@ public sealed class SalesMappingProfile : Profile
             .ForCtorParam(nameof(InvoiceDto.Contact), options => options.MapFrom(_ => (InvoiceContactDto?)null))
             .ForCtorParam(nameof(InvoiceDto.Items), options => options.MapFrom(_ => (IReadOnlyList<InvoiceItemDto>?)null));
         _ = CreateMap<InvoicePayment, InvoicePaymentDto>();
+        _ = CreateMap<PaymentReminder, PaymentReminderDto>();
         _ = CreateMap<DiscountPolicyRule, DiscountPolicyRuleDto>();
         _ = CreateMap<DiscountPolicy, DiscountPolicyDto>()
             .ForCtorParam(nameof(DiscountPolicyDto.Rules), options => options.MapFrom(_ => (IReadOnlyList<DiscountPolicyRuleDto>)Array.Empty<DiscountPolicyRuleDto>()));

@@ -202,6 +202,11 @@ public sealed class ApplicationDbContext(
     public DbSet<Invoice> Invoices => Set<Invoice>();
 
     /// <summary>
+    /// Gets the payment reminders of the sales invoices.
+    /// </summary>
+    public DbSet<PaymentReminder> PaymentReminders => Set<PaymentReminder>();
+
+    /// <summary>
     /// Gets the sales invoice lines.
     /// </summary>
     public DbSet<InvoiceItem> InvoiceItems => Set<InvoiceItem>();
