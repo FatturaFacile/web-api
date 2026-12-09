@@ -9,6 +9,7 @@ using FatturaFacile.Application.AgentCommissions.Agents;
 using FatturaFacile.Application.AgentCommissions.FiscalParameters;
 using FatturaFacile.Application.AgentCommissions.Ledger;
 using FatturaFacile.Application.AgentCommissions.Rules;
+using FatturaFacile.Application.AgentCommissions.Statements;
 using FatturaFacile.Application.AgentCommissions.Zones;
 using FatturaFacile.Application.Messaging;
 using FluentValidation;
@@ -130,7 +131,90 @@ public static class AgentCommissionsPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads the agent and the period of a statement to draw up.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<GenerateStatementCommand> GenerateStatementAsync(JsonElement body, IValidator<GenerateStatementCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = WithPeriodFields(reader, body, new GenerateStatementCommand());
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the agent and the period of a statement to preview.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The query.</returns>
+    public static Task<PreviewStatementQuery> PreviewStatementAsync(JsonElement body, IValidator<PreviewStatementQuery> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var query = WithPeriodFields(reader, body, new PreviewStatementQuery());
+        return reader.EnsureTypesAsync(query, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the date of the commission invoice of a statement.</summary>
+    /// <param name="id">The statement.</param>
+    /// <param name="body">The body, which may be empty.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<PrepareSelfBillingCommand> PrepareSelfBillingAsync(Guid id, JsonElement body, IValidator<PrepareSelfBillingCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new PrepareSelfBillingCommand { Id = id, Date = reader.ReadDateOnly(body, "date") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the payment of a statement.</summary>
+    /// <param name="id">The statement.</param>
+    /// <param name="body">The body, which may be empty.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<PayStatementCommand> PayStatementAsync(Guid id, JsonElement body, IValidator<PayStatementCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new PayStatementCommand
+        {
+            Id = id,
+            Reference = reader.ReadString(body, "reference"),
+            PaidOn = reader.ReadDateOnly(body, "paid_on"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the dispatch of a statement to its agent.</summary>
+    /// <param name="id">The statement.</param>
+    /// <param name="body">The body, which may be empty.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SendStatementCommand> SendStatementAsync(Guid id, JsonElement body, IValidator<SendStatementCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SendStatementCommand
+        {
+            Id = id,
+            Recipient = reader.ReadString(body, "recipient"),
+            Locale = reader.ReadString(body, "locale"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
     private static string Path(string list, int index, string field) => $"{list}.{index.ToString(CultureInfo.InvariantCulture)}.{field}";
+
+    private static T WithPeriodFields<T>(JsonFieldReader reader, JsonElement body, T command)
+        where T : StatementPeriodFields =>
+        (T)((StatementPeriodFields)command with
+        {
+            AgentProfileId = reader.ReadGuid(body, "agent_profile_id"),
+            PeriodStart = reader.ReadDateOnly(body, "period_start"),
+            PeriodEnd = reader.ReadDateOnly(body, "period_end"),
+            PeriodType = reader.ReadString(body, "period_type"),
+        });
 
     private static T WithAgentFields<T>(JsonFieldReader reader, JsonElement body, T command)
         where T : AgentFields =>

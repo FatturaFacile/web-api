@@ -955,3 +955,48 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Tests: the unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The behaviour was
     exercised through a throwaway harness over the integration host (EF model and `EnsureCreated`, DI with validation, every endpoint, the
     examples above, roles, tenant isolation, OpenAPI); the build has 0 errors and 0 warnings.
+- `agent-commissions` statements (slice C1g, 3/3): 10 endpoints under `/api/v1/agent-commissions/statements` are ported: `GET /` (list, paged
+  with `current_page`, `last_page`, `per_page`, `total` in `meta`), `POST /preview` (the summary of a period, nothing is saved), `POST /`
+  (draw up a statement, 201), `GET /{id}` (with its lines), `POST /{id}/approve`, `POST /{id}/self-billing`, `POST /{id}/pay`,
+  `POST /{id}/send`, `POST /{id}/void` and `GET /{id}/pdf`. This completes the module and supersedes the "statements are not ported" notes of
+  the C1e and C1f entries above. The statement engine (`StatementComputer`, `AgentFiscalEngine`, `StatementLifecycle`, `StatementNumbering`)
+  follows the PHP `StatementService` and `FiscalEngine` with `decimal` (same rounding as the PHP `Dec`, half away from zero). Deviations and
+  unported behaviour:
+  - Lifecycle: draft, approved, invoiced, paid, or void while draft or approved. A transition in the wrong status is a 409 problem whose code is
+    the PHP one (`only_draft_can_be_approved`, `cannot_void`, `only_approved_can_be_invoiced`, `only_approved_can_be_paid`); the other
+    refusals are 422 (`nothing_to_settle`, `invalid_period`, `period_spans_years`, `period_overlap`, `payout_blocked`, `settled_on_salary`,
+    `no_recipient`) and an unknown statement is a 404 (`agent_commissions_statement_not_found`). The approval and the payment re-check that
+    no collection of the statement is un-reconciled since it was drawn (`payout_blocked`, with the invoice numbers in the problem
+    parameters). Voiding gives the lines back to the ledger entries and restores the yearly Enasarco/FIRR balance from the snapshot frozen in
+    `fiscal_snapshot.balance_before`.
+  - Concurrency: the PHP locked the statement, the entries and the balance with `SELECT ... FOR UPDATE`; here each command saves in one unit of
+    work without a row lock, so two simultaneous approvals of one statement are not serialised (the second one reads the
+    committed status or fails on the save). Statement numbers (`EC-year-00001`, `AF-year-00001` for the commission invoice) are the next of the
+    highest used, as in the PHP, and the unique index on `(tenant_id, number)` refuses a race.
+  - Domain events: `StatementGeneratedEvent`, `StatementApprovedEvent` and `StatementPaidEvent` are not dispatched. Nothing listened to them in
+    the PHP code base (their only subscribers were the module itself), so there is no behaviour to port.
+  - PDF: `GET /{id}/pdf` and the attachment of `POST /{id}/send` are a plain text PDF 1.4 in Helvetica (`SimplePdfWriter`, the writer of the
+    ledger exports; characters outside Latin-1 are written as `?`) with the same content as the PHP DomPDF page (title, agent, period, one row
+    per line, the summary and the ceiling note), not the styled table. Labels come from `agent_commissions.statement.*` in the language of the
+    request (for `send`, the `locale` field: it, en, de, fr), falling back to English when no locale of the chain holds a key.
+  - Mail: the platform has no mail transport, so `ICommissionStatementMailer` is registered with `TryAdd` as `UnavailableCommissionStatementMailer`:
+    `POST /{id}/send` validates the request, renders the PDF and then fails with a 503 problem (`agent_commissions_statement_mail_unavailable`) without
+    noting a dispatch. Register a real implementation to enable it (the integration tests do, with a capturing one).
+  - Commission invoice (`self-billing`): as in the PHP only the numbering and the data are prepared (`self_billing_number`, `self_billing_date`,
+    `self_billing_payload` with the lines and the VAT, withholding and net figures); no fiscal document is created or transmitted. The date
+    defaults to today (UTC). An agent paid on salary has no invoice.
+  - Authorization follows the PHP policy through the pseudo modules: reading (list, show, pdf) is `viewAny`; drawing up and previewing a statement
+    is `manage` (the PHP `GenerateStatementRequest` authorizes `manage`, so sales managers may draw one up); approve, self-billing, pay, send and void
+    are `settle` (owners, administrators, accountants, or the grants `agent_commissions.settle` and `agent_commissions.*`).
+  - The answers always carry the agent name, e-mail and settlement channel (the PHP added them only where the relation was loaded: not after
+    `approve`, `void`, `self-billing`, `pay` or `send`'s `refresh()`, nor for the create), and the lines on every single-statement answer; the list
+    leaves the lines out, as in the PHP. A statement whose agent was removed shows no agent name.
+  - The listing is paged in memory after the filters (`agent_profile_id`, `status`, `year` of the end of the period, `per_page` 1 to 200 default
+    25, `page`) like the ledger of C1f, and does not use `GridQuery`: the PHP list is a plain paginator with these four filters and no search or sort.
+  - Persistence: `agc_statement_lines` is new (entity `StatementLine`, tenant FK, indexes on `(tenant_id, statement_id)` and
+    `(tenant_id, entry_id)`); `agc_statements` and `agc_agent_year_balances` existed. `FiscalParameterResolver` gained `RequireValueAsync` (the PHP
+    `value()`, which throws "refused" when a parameter is not configured) and `BracketsAsync` (the FIRR scale).
+  - Translations (5 locales) of the six messages, the fourteen problems and the 33 PDF/mail labels are in `agent-commissions.json`.
+  - Tests: the unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The throwaway harness over the
+    integration host checked the EF model and `EnsureCreated` (`agc_statement_lines`), the resolution of every new handler, validator and service from
+    the container, and the OpenAPI document with the ten routes; the build has 0 errors and 0 warnings.

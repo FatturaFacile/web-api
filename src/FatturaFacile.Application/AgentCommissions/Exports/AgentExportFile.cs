@@ -14,4 +14,7 @@ public sealed record AgentExportFile(ReadOnlyMemory<byte> Content, string Conten
 {
     /// <summary>The media type of the CSV exports.</summary>
     public const string CsvContentType = "text/csv; charset=UTF-8";
+
+    /// <summary>The media type of the PDF documents.</summary>
+    public const string PdfContentType = "application/pdf";
 }

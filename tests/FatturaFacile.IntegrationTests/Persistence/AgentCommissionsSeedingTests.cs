@@ -29,6 +29,21 @@ public sealed class AgentCommissionsSeedingTests(ApiFactory factory) : IClassFix
                 "problems.agent_commissions_representative_invalid", "problems.agent_commissions_representative_taken", "problems.agent_commissions_parent_invalid",
                 "problems.agent_commissions_rule_agent_invalid", "problems.agent_commissions_category_invalid", "problems.agent_commissions_customer_invalid",
                 "problems.agent_commissions_zone_invalid", "problems.agent_commissions_zone_code_taken",
+                "agent_commissions.messages.statement_generated", "agent_commissions.messages.statement_approved", "agent_commissions.messages.statement_voided",
+                "agent_commissions.messages.statement_invoiced", "agent_commissions.messages.statement_paid", "agent_commissions.messages.statement_sent",
+                "problems.nothing_to_settle", "problems.invalid_period", "problems.period_spans_years", "problems.period_overlap", "problems.payout_blocked",
+                "problems.only_draft_can_be_approved", "problems.cannot_void", "problems.only_approved_can_be_invoiced", "problems.only_approved_can_be_paid",
+                "problems.settled_on_salary", "problems.no_recipient", "problems.agent_commissions_statement_not_found",
+                "problems.agent_commissions_statement_agent_invalid", "problems.agent_commissions_statement_mail_unavailable",
+                "agent_commissions.statement.title", "agent_commissions.statement.agent", "agent_commissions.statement.period", "agent_commissions.statement.invoice",
+                "agent_commissions.statement.date", "agent_commissions.statement.customer", "agent_commissions.statement.basis", "agent_commissions.statement.base",
+                "agent_commissions.statement.rate", "agent_commissions.statement.commission", "agent_commissions.statement.basis_invoiced",
+                "agent_commissions.statement.basis_collected", "agent_commissions.statement.summary", "agent_commissions.statement.own_commission",
+                "agent_commissions.statement.override_commission", "agent_commissions.statement.clawback", "agent_commissions.statement.gross_commission",
+                "agent_commissions.statement.vat", "agent_commissions.statement.enasarco_base", "agent_commissions.statement.enasarco_agent",
+                "agent_commissions.statement.enasarco_company", "agent_commissions.statement.firr", "agent_commissions.statement.withholding_base",
+                "agent_commissions.statement.withholding", "agent_commissions.statement.net_payable", "agent_commissions.statement.blocked",
+                "agent_commissions.statement.massimale_reached", "agent_commissions.statement.mail_subject", "agent_commissions.statement.mail_body",
             })
             {
                 Assert.True(entries.TryGetValue(key, out var text) && !string.IsNullOrWhiteSpace(text), $"{locale}: {key}");
