@@ -79,15 +79,45 @@ public sealed class VatSettlementPostingServiceTests
     }
 
     [Fact]
-    public async Task PostAsync_RefusesWithoutASettlementAccount()
+    public async Task PostAsync_WithoutASettlementAccountCreatesTheDefaultOne()
     {
         _ = _harness.Configure(v => v with { SettlementAccountId = null });
         _ = await _harness.PostSaleAsync(new DateOnly(2026, 3, 10), 1000m);
         var settlement = await _harness.Calculation.CalculateAsync(VatSettlementHarness.Month(3), CancellationToken.None);
 
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Posting.PostAsync(settlement, CancellationToken.None));
+        var posted = await _harness.Posting.PostAsync(settlement, CancellationToken.None);
 
-        Assert.Contains("settlement_account_id", error.Errors.Keys);
+        var created = Assert.Single(_harness.Ledger.Accounts.Items, a => string.Equals(a.AccountCode, "2210", StringComparison.Ordinal));
+        Assert.Equal(220m, Assert.Single(posted.Lines, l => l.AccountId == created.Id).CreditAmount);
+        Assert.Equal(("VAT-2026-03", JournalTypes.Adjusting), (posted.Entry.EntryNumber, posted.Entry.JournalType));
+    }
+
+    [Fact]
+    public async Task PostAsync_ALedgerThatChangedSinceTheCalculationIsAConflict()
+    {
+        var settlement = await CalculatedAsync(sale: 1000m, purchase: 500m);
+        _ = await _harness.PostSaleAsync(new DateOnly(2026, 3, 20), 100m);
+
+        var error = await Assert.ThrowsAsync<ConflictException>(() => _harness.Posting.PostAsync(settlement, CancellationToken.None));
+
+        Assert.Equal(TaxSettlementErrors.LedgerChanged, error.Code);
+    }
+
+    [Fact]
+    public async Task PostAsync_AFlatRateSettlementBooksTheAdjustmentAndTheForfeitedInputVat()
+    {
+        _ = _harness.Configure(v => v with { Regime = VatPeriodicities.RegimeNetTaxRate, SssRate1 = 6.2m });
+        _ = await _harness.PostSaleAsync(new DateOnly(2026, 3, 10), 1000m);
+        _ = await _harness.PostPurchaseAsync(new DateOnly(2026, 3, 12), 500m);
+        var settlement = await _harness.Calculation.CalculateAsync(VatSettlementHarness.Month(3), CancellationToken.None);
+
+        var posted = await _harness.Posting.PostAsync(settlement, CancellationToken.None);
+
+        var adjustment = Assert.Single(_harness.Ledger.Accounts.Items, a => string.Equals(a.AccountCode, "3805", StringComparison.Ordinal));
+        var forfeited = Assert.Single(_harness.Ledger.Accounts.Items, a => string.Equals(a.AccountCode, "6575", StringComparison.Ordinal));
+        Assert.Equal(
+            [(_harness.OutputVat.Id, 220m, 0m), (_harness.InputVat.Id, 0m, 110m), (adjustment.Id, 0m, 144.36m), (forfeited.Id, 110m, 0m), (_harness.SettlementAccount.Id, 0m, 75.64m)],
+            posted.Lines.OrderBy(l => l.LineNumber).Select(l => (l.AccountId, l.DebitAmount, l.CreditAmount)));
     }
 
     [Fact]
@@ -222,10 +252,11 @@ public sealed class VatSettlementPostingServiceTests
     }
 
     [Fact]
-    public async Task PayAsync_RefusesWithoutASettlementAccount()
+    public async Task PayAsync_RefusesASettlementAccountThatNoLongerExists()
     {
         var settlement = await PostedQuarterAsync();
         _harness.Ledger.VatSettings.Items.Clear();
+        _ = _harness.Configure(v => v with { SettlementAccountId = Guid.NewGuid() });
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Posting.PayAsync(settlement, new DateOnly(2026, 4, 16), _harness.Bank.Id, CancellationToken.None));
 

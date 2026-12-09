@@ -15,7 +15,7 @@ public sealed class ProcurementFulfilmentReturnsTests(ApiFactory factory) : ICla
     [Fact]
     public async Task Return_ByDefaultIsACreditReturnThatKeepsTheReceivedQuantity()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRet");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRet");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var received = await ReceiveNewOrderAsync(http, world.Tenant, supplier);
@@ -34,7 +34,7 @@ public sealed class ProcurementFulfilmentReturnsTests(ApiFactory factory) : ICla
     [Fact]
     public async Task Return_AsAReplacementReducesTheReceivedQuantityAndReopensTheOrder()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRetRepl");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRetRepl");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var received = await ReceiveNewOrderAsync(http, world.Tenant, supplier);
@@ -50,7 +50,7 @@ public sealed class ProcurementFulfilmentReturnsTests(ApiFactory factory) : ICla
     [Fact]
     public async Task Return_ByReceiptLineAndReceiptStoresTheReasonAndNotes()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRetByLine");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRetByLine");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var received = await ReceiveNewOrderAsync(http, world.Tenant, supplier);
@@ -68,7 +68,7 @@ public sealed class ProcurementFulfilmentReturnsTests(ApiFactory factory) : ICla
     [Fact]
     public async Task Return_OfMoreThanWhatIsLeftToReturnIsRejectedWith422()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRetOver");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRetOver");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var received = await ReceiveNewOrderAsync(http, world.Tenant, supplier);
@@ -87,7 +87,7 @@ public sealed class ProcurementFulfilmentReturnsTests(ApiFactory factory) : ICla
     [Fact]
     public async Task Return_OfGoodsThatWereNeverReceivedIsRejectedWith422()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRetNone");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRetNone");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent);
         var lineId = Assert.Single(await factory.LineIdsAsync(order));
@@ -105,7 +105,7 @@ public sealed class ProcurementFulfilmentReturnsTests(ApiFactory factory) : ICla
     [Fact]
     public async Task Return_AgainstTheReceiptOfAnotherOrderDoesNotMatchTheGoods()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRetOtherRcpt");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRetOtherRcpt");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var first = await ReceiveNewOrderAsync(http, world.Tenant, supplier);
@@ -120,7 +120,7 @@ public sealed class ProcurementFulfilmentReturnsTests(ApiFactory factory) : ICla
     [Fact]
     public async Task Return_ToAnotherSupplierOrWithAnUnknownReceiptIsRejectedWith422()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRetSupplier");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRetSupplier");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var received = await ReceiveNewOrderAsync(http, world.Tenant, supplier);
@@ -139,7 +139,7 @@ public sealed class ProcurementFulfilmentReturnsTests(ApiFactory factory) : ICla
     [Fact]
     public async Task Return_RejectsInvalidFieldsWith422()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRetBody");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRetBody");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -168,7 +168,7 @@ public sealed class ProcurementFulfilmentReturnsTests(ApiFactory factory) : ICla
     [Fact]
     public async Task Return_OfAnUnknownOrderIsRejectedWith404()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRet404");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRet404");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.PostAsJsonAsync(OrderPath(Guid.NewGuid(), "returns"), ReturnBody(Guid.NewGuid(), 1m));
@@ -179,7 +179,7 @@ public sealed class ProcurementFulfilmentReturnsTests(ApiFactory factory) : ICla
     [Fact]
     public async Task Return_WithAnIdempotencyKey_RunsOnlyOnce()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRetIdem");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRetIdem");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var received = await ReceiveNewOrderAsync(http, world.Tenant, supplier);

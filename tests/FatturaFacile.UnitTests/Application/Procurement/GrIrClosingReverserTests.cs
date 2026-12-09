@@ -100,6 +100,19 @@ public sealed class GrIrClosingReverserTests : IDisposable
     }
 
     [Fact]
+    public async Task ReverseWhenDueAsync_AReversalTheLedgerRefusesStaysPending()
+    {
+        var run = _data.AddRun("2026-11", 40m, End);
+        _harness.GrIrJournal
+            .Setup(j => j.PostReversalAsync(run, It.IsAny<DateOnly>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new RequestValidationException("Period locked."));
+
+        await _harness.Service<GrIrClosingReverser>().ReverseWhenDueAsync(run, new DateOnly(2026, 12, 1), null, CancellationToken.None);
+
+        Assert.Equal("pending", run.ReversalStatus);
+    }
+
+    [Fact]
     public async Task ReverseWhenDueAsync_LeavesAClosingThatIsNotDueOrNotPending()
     {
         var notDue = _data.AddRun("2026-11", 40m, End);

@@ -15,6 +15,7 @@ public sealed class RunGrIrClosingCommandHandlerTests : IDisposable
     public RunGrIrClosingCommandHandlerTests()
     {
         _data = new GrIrTestData(_harness);
+        _harness.Today = new DateOnly(2026, 11, 15);
     }
 
     public void Dispose() => _harness.Dispose();
@@ -31,6 +32,19 @@ public sealed class RunGrIrClosingCommandHandlerTests : IDisposable
         Assert.Equal(("posted", "40.00"), (result.Run.Status, result.Run.TotalAmount));
         Assert.Equal(_harness.ActingUser, Assert.Single(_harness.Repository<FatturaFacile.Domain.Procurement.GrIrClosingRun>().Items).RunBy);
         _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Handle_ADueReversalIsSavedAfterTheClosing()
+    {
+        _harness.Today = new DateOnly(2026, 12, 1);
+        var (order, line) = _data.AddLine(unitPrice: 10m);
+        _data.Receive(order, line, new DateOnly(2026, 11, 3), 4m);
+
+        var result = await _harness.Send(new RunGrIrClosingCommand("2026-11"));
+
+        Assert.Equal("reversed", result.Run.Status);
+        _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
     [Fact]

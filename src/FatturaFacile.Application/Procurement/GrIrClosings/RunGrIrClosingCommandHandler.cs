@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
 
@@ -29,15 +30,14 @@ public sealed class RunGrIrClosingCommandHandler(GrIrPeriodCloser closer, ICurre
 
     private async Task<RunGrIrClosingResult> HandleCoreAsync(RunGrIrClosingCommand request, CancellationToken cancellationToken)
     {
-        var result = await closer.RunAsync(request.Period!, currentUser.UserId, cancellationToken).ConfigureAwait(false);
-        if (!result.Created)
-        {
-            return result;
-        }
-
         try
         {
-            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            var result = await closer.RunAsync(request.Period!, currentUser.UserId, cancellationToken).ConfigureAwait(false);
+            if (result.Created && string.Equals(result.Run.ReversalStatus, GrIrClosingStatuses.ReversalPosted, StringComparison.Ordinal))
+            {
+                _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+
             return result;
         }
         catch (UniqueConstraintViolationException)

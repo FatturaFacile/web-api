@@ -137,17 +137,18 @@ public sealed class RecordReturnCreditNoteCommandHandlerTests : IDisposable
         _ = await Assert.ThrowsAsync<ArgumentNullException>(() => _harness.Handler<RecordReturnCreditNoteCommand, PurchaseReturnDto>().Handle(null!, CancellationToken.None));
 
     [Fact]
-    public async Task Handle_BooksTheCreditInTheLedgerAndKeepsTheEntry()
+    public async Task Handle_BooksNothingAndKeepsTheEntryOfTheReturn()
     {
         var (order, line) = Goods();
         var purchaseReturn = _harness.AddPurchaseReturn(order, line);
         var document = _harness.AddSupplierDocument(order.SupplierId);
         var entry = Guid.NewGuid();
-        _harness.PurchaseReturnJournal.Setup(j => j.PostAsync(purchaseReturn, document, It.IsAny<CancellationToken>())).ReturnsAsync(entry);
+        purchaseReturn.LinkJournalEntry(entry);
 
         _ = await Record(purchaseReturn.Id, new CreditNoteInput { PassiveInvoiceId = document.Id });
 
         Assert.Equal(entry, purchaseReturn.JournalEntryId);
+        _harness.PurchaseReturnJournal.VerifyNoOtherCalls();
     }
 
     private (PurchaseOrder Order, PurchaseOrderLine Line) Goods()

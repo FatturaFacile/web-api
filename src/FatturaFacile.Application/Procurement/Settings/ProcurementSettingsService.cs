@@ -18,6 +18,8 @@ namespace FatturaFacile.Application.Procurement.Settings;
 /// <param name="tenants">The active tenant.</param>
 public sealed class ProcurementSettingsService(IRepository<ProcurementSetting> settings, ITenantProvider tenants)
 {
+    private ProcurementSetting? _added;
+
     /// <summary>
     /// Gets the settings of the tenant, adding the default row (without saving) when it does not exist.
     /// </summary>
@@ -46,6 +48,13 @@ public sealed class ProcurementSettingsService(IRepository<ProcurementSetting> s
     private async Task<ProcurementSetting> ForTenantCoreAsync(CancellationToken cancellationToken)
     {
         var tenantId = tenants.TenantId;
+
+        // A default row added earlier in this request is not in the database yet: a second one would break the unique index.
+        if (_added is not null && _added.TenantId == tenantId)
+        {
+            return _added;
+        }
+
         var existing = (await settings.ListAsync(s => s.TenantId == tenantId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
         if (existing is not null)
         {
@@ -56,6 +65,7 @@ public sealed class ProcurementSettingsService(IRepository<ProcurementSetting> s
         var created = new ProcurementSetting();
         created.AssignTenant(tenantId);
         await settings.AddAsync(created, cancellationToken).ConfigureAwait(false);
+        _added = created;
         return created;
     }
 

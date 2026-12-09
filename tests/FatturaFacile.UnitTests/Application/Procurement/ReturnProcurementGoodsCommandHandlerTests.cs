@@ -20,6 +20,24 @@ public sealed class ReturnProcurementGoodsCommandHandlerTests : IDisposable
 
     public void Dispose() => _harness.Dispose();
 
+    /// <summary>
+    /// The entry of the returned goods is booked and linked to the return.
+    /// </summary>
+    /// <returns>The test task.</returns>
+    [Fact]
+    public async Task Handle_BooksTheReturnedGoodsAndKeepsTheEntry()
+    {
+        var (order, line, _) = Received();
+        var entry = Guid.NewGuid();
+        _harness.PurchaseReturnJournal
+            .Setup(j => j.PostAsync(It.IsAny<PurchaseReturn>(), It.IsAny<IReadOnlyList<PurchaseReturnLine>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(entry);
+
+        var dto = await _harness.Send(new ReturnProcurementGoodsCommand(order.Id, Input(Line(line.Id, 4m))));
+
+        Assert.Equal(entry, Assert.Single(_harness.Repository<PurchaseReturn>().Items, r => r.Id == dto.Id).JournalEntryId);
+    }
+
     [Fact]
     public async Task Handle_ReturnsTheGoodsForACreditAndPresentsTheReturnWithItsLines()
     {

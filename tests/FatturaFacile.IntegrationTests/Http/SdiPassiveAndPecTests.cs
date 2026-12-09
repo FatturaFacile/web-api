@@ -17,6 +17,7 @@ public sealed class SdiPassiveAndPecTests(ApiFactory factory) : IClassFixture<Ap
     public async Task PassiveImport_PreviewsThenReceivesTheInvoices_AndRecordsTheEnvelope()
     {
         var world = await factory.SeedPurchasesWorldAsync("SdiPassive");
+        await factory.UseEuroBooksAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var xml = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "SDI-1" });
 
@@ -62,6 +63,7 @@ public sealed class SdiPassiveAndPecTests(ApiFactory factory) : IClassFixture<Ap
     public async Task Integration_IssuesTheSelfInvoiceOfAForeignSupplier()
     {
         var world = await factory.SeedPurchasesWorldAsync("SdiIntegration");
+        await factory.UseEuroBooksAsync(world.Tenant);
         var received = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "SDI-INT" });
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var path = $"{SdiTestSupport.SdiRoot}/supplier-invoices/{received.Id}/generate-integration";

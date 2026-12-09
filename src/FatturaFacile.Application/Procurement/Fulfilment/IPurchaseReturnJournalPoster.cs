@@ -3,21 +3,20 @@
 // </copyright>
 
 using FatturaFacile.Domain.Procurement;
-using FatturaFacile.Domain.Purchases;
 
 namespace FatturaFacile.Application.Procurement.Fulfilment;
 
 /// <summary>
-/// Books the ledger entry of the credit note of a purchase return (see <see cref="PurchaseReturnJournalPoster"/>). The consumers depend on this abstraction.
+/// Books the entry of goods returned to a supplier (see <see cref="PurchaseReturnJournalPoster"/>). The consumers depend on this abstraction.
 /// </summary>
 public interface IPurchaseReturnJournalPoster
 {
     /// <summary>
-    /// Books the entry of the credit note of a return.
+    /// Books the entry of a purchase return.
     /// </summary>
     /// <param name="purchaseReturn">The return.</param>
-    /// <param name="document">The supplier credit note that was linked, if any.</param>
+    /// <param name="lines">Its lines.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The entry, or <see langword="null"/> when the return has no value to credit.</returns>
-    public Task<Guid?> PostAsync(PurchaseReturn purchaseReturn, PassiveInvoice? document, CancellationToken cancellationToken);
+    /// <returns>The entry, or <see langword="null"/> when the goods have no value.</returns>
+    public Task<Guid?> PostAsync(PurchaseReturn purchaseReturn, IReadOnlyList<PurchaseReturnLine> lines, CancellationToken cancellationToken);
 }

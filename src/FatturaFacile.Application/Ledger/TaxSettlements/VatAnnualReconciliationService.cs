@@ -43,7 +43,7 @@ public sealed class VatAnnualReconciliationService(
         var inputs = await reader.RowsAsync(VatSettlementCalculationService.AccountIds(values.InputVatAccountIds), first, last, cancellationToken).ConfigureAwait(false);
         var ledgerOutput = Math.Round(outputs.Sum(r => r.OutputAmount), VatSettlement.TaxDecimals, MidpointRounding.AwayFromZero);
         var ledgerInput = Math.Round(inputs.Sum(r => r.InputAmount), VatSettlement.TaxDecimals, MidpointRounding.AwayFromZero);
-        var settledOutput = found.Sum(s => s.OutputVatAmount - s.FlatRateAdjustmentAmount);
+        var settledOutput = found.Sum(s => s.OutputVatAmount + s.FlatRateAdjustmentAmount);
         var settledInput = found.Sum(s => s.InputVatAmount + s.GrossInputVatForfeited);
         var outputDifference = ledgerOutput - settledOutput;
         var inputDifference = ledgerInput - settledInput;

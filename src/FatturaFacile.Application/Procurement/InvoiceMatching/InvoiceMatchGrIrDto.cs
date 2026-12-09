@@ -5,8 +5,7 @@
 namespace FatturaFacile.Application.Procurement.InvoiceMatching;
 
 /// <summary>
-/// The GR/IR accounting of a matching run (Laravel "GrIrAccountingService::forRun"). The general ledger is not ported, so the
-/// accrual and the clearing journal entries are always empty and only the expected amounts of the run are filled.
+/// The GR/IR accounting of a matching run (Laravel "GrIrAccountingService::forRun"), read from the journal.
 /// </summary>
 /// <param name="Currency">The currency of the run.</param>
 /// <param name="ExpectedClearingAmount">The accrual the run clears.</param>
@@ -15,7 +14,7 @@ namespace FatturaFacile.Application.Procurement.InvoiceMatching;
 /// <param name="ClearedAmount">The accrual cleared by the invoice.</param>
 /// <param name="OpenBalance">The accrual still open.</param>
 /// <param name="Receipts">The accrual journal entries of the goods receipts.</param>
-/// <param name="Invoice">The journal entry of the invoice.</param>
+/// <param name="Invoice">The journal entry of the invoice, or <see langword="null"/>.</param>
 public sealed record InvoiceMatchGrIrDto(
     string? Currency,
     string ExpectedClearingAmount,
@@ -23,5 +22,5 @@ public sealed record InvoiceMatchGrIrDto(
     string AccruedAmount,
     string ClearedAmount,
     string OpenBalance,
-    IReadOnlyList<object> Receipts,
-    object? Invoice);
+    IReadOnlyList<InvoiceMatchGrIrEntryDto> Receipts,
+    InvoiceMatchGrIrEntryDto? Invoice);

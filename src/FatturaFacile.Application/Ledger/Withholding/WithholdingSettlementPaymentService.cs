@@ -11,17 +11,17 @@ namespace FatturaFacile.Application.Ledger.Withholding;
 
 /// <summary>
 /// Pays a withholding settlement (Laravel "WithholdingSettlementService::markPaid"). When a bank account is given and there is tax to
-/// pay with the F24 form, the payment entry debits the payables account (where the withheld tax was kept) against the bank
+/// pay with the F24 form, the payment entry debits the withholding payable account (where the invoices kept the tax) against the bank
 /// account, through the real <see cref="JournalPostingService"/>. The caller runs this in a transaction and saves the changes.
 /// </summary>
 /// <param name="accounts">The account repository.</param>
-/// <param name="postingAccounts">The posting account resolver.</param>
+/// <param name="defaults">The standard accounts, created on first use.</param>
 /// <param name="posting">The journal posting service.</param>
 /// <param name="periods">The fiscal period resolver.</param>
 /// <param name="actor">The acting user.</param>
 public sealed class WithholdingSettlementPaymentService(
     IRepository<LedgerAccount> accounts,
-    LedgerPostingAccounts postingAccounts,
+    LedgerDefaultAccounts defaults,
     JournalPostingService posting,
     FiscalPeriodResolver periods,
     ClosingActor actor)
@@ -68,8 +68,9 @@ public sealed class WithholdingSettlementPaymentService(
 
     private async Task<Guid> PostPaymentAsync(WithholdingSettlement settlement, DateOnly paymentDate, Guid bankAccount, CancellationToken cancellationToken)
     {
-        var payables = await postingAccounts.RequireAsync(PostingAccountRoles.Payables, cancellationToken).ConfigureAwait(false);
-        var label = "Withholding settlement payment " + settlement.PeriodLabel;
+        // The invoices booked the tax they withheld on the withholding payable account, which the F24 clears.
+        var withheld = await defaults.WithholdingPayableAsync(cancellationToken).ConfigureAwait(false);
+        var label = "Withholding payment for " + settlement.PeriodLabel;
         var period = await periods.ForDateAsync(paymentDate, cancellationToken).ConfigureAwait(false);
         var posted = await posting.CreateAndPostAsync(
             new JournalPostingRequest
@@ -81,9 +82,10 @@ public sealed class WithholdingSettlementPaymentService(
                 SourceDocumentType = JournalTypes.WithholdingSettlementPaymentSource,
                 SourceDocumentId = settlement.Id,
                 DocumentNumber = settlement.PeriodLabel,
+                EntryNumber = "WHT-PAY-" + settlement.PeriodLabel,
                 Lines =
                 [
-                    new JournalPostingLine { AccountId = payables.Id, DebitAmount = settlement.TotalF24, Currency = settlement.Currency, Description = label },
+                    new JournalPostingLine { AccountId = withheld, DebitAmount = settlement.TotalF24, Currency = settlement.Currency, Description = label },
                     new JournalPostingLine { AccountId = bankAccount, CreditAmount = settlement.TotalF24, Currency = settlement.Currency, Description = label },
                 ],
             },

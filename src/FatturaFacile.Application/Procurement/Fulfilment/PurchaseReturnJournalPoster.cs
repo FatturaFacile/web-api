@@ -5,68 +5,65 @@
 using FatturaFacile.Application.Ledger.Journals;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Procurement;
-using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.Procurement.Fulfilment;
 
 /// <summary>
-/// Books the ledger entry of the credit note of a purchase return (Laravel "ProcurementService::recordReturnCreditNote"): the supplier
-/// owes the value of the returned goods, so the entry debits the trade payables account (the line carries the supplier) and credits the
-/// purchase expense account for the total of the return, dated the day the credit note is recorded (the date of the document when one
-/// is linked). A linked supplier credit note that the ledger booked already (the posting of the received document) carries the
-/// entry itself: the return links to it and nothing is booked twice. The entry goes through <see cref="LedgerSourcePoster"/>, so it
-/// is booked once per return; a missing role account, fiscal period or lock refuses the credit note with a 422 error.
+/// Books the goods returned to a supplier (Laravel "ProcurementLedgerService::postSupplierReturn"): the GR/IR clearing accrued at
+/// receipt is debited and merchandise inventory is credited with the value the goods were received at (the unit cost of the receipt
+/// line, accounting currency), dated the return date. A
+/// missing or locked fiscal period refuses the return with a 422 error.
 /// </summary>
 /// <param name="poster">The ledger source poster.</param>
-/// <param name="roles">The default posting accounts.</param>
-/// <param name="orders">The purchase orders.</param>
-/// <param name="context">The calendar of the tenant.</param>
+/// <param name="accounts">The accounts, created on first use.</param>
+/// <param name="receiptLines">The goods receipt lines the goods came in with.</param>
 public sealed class PurchaseReturnJournalPoster(
     LedgerSourcePoster poster,
-    LedgerPostingAccounts roles,
-    IRepository<PurchaseOrder> orders,
-    FulfilmentContext context) : IPurchaseReturnJournalPoster
+    LedgerDefaultAccounts accounts,
+    IRepository<PurchaseReceiptLine> receiptLines) : IPurchaseReturnJournalPoster
 {
+    private const string EntryPrefix = "RTV-";
+
     /// <inheritdoc/>
-    public Task<Guid?> PostAsync(PurchaseReturn purchaseReturn, PassiveInvoice? document, CancellationToken cancellationToken)
+    public Task<Guid?> PostAsync(PurchaseReturn purchaseReturn, IReadOnlyList<PurchaseReturnLine> lines, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(purchaseReturn);
-        return PostCoreAsync(purchaseReturn, document, cancellationToken);
+        ArgumentNullException.ThrowIfNull(lines);
+        return PostCoreAsync(purchaseReturn, lines, cancellationToken);
     }
 
-    private async Task<Guid?> PostCoreAsync(PurchaseReturn purchaseReturn, PassiveInvoice? document, CancellationToken cancellationToken)
+    private async Task<Guid?> PostCoreAsync(PurchaseReturn purchaseReturn, IReadOnlyList<PurchaseReturnLine> lines, CancellationToken cancellationToken)
     {
-        if (document?.GlJournalEntryId is { } booked)
+        var ids = lines.Select(l => l.PurchaseReceiptLineId).OfType<Guid>().ToList();
+        var received = (await receiptLines.ListAsync(l => ids.Contains(l.Id), cancellationToken).ConfigureAwait(false)).ToDictionary(l => l.Id, l => l.UnitCost);
+        var stockValue = lines.Sum(l =>
         {
-            return booked;
-        }
-
-        if (purchaseReturn.TotalAmount <= 0m)
+            var cost = l.PurchaseReceiptLineId is { } id ? received.GetValueOrDefault(id) : null;
+            return Math.Round(l.QuantityReturned * (cost ?? l.UnitPrice), 2, MidpointRounding.AwayFromZero);
+        });
+        if (stockValue <= 0m)
         {
             return null;
         }
 
-        var payables = await roles.RequireAsync(PostingAccountRoles.Payables, cancellationToken).ConfigureAwait(false);
-        var expense = await roles.RequireAsync(PostingAccountRoles.PurchaseExpense, cancellationToken).ConfigureAwait(false);
-        var order = await orders.GetByIdAsync(purchaseReturn.PurchaseOrderId, cancellationToken).ConfigureAwait(false);
-        var currency = order?.Currency;
-        var date = document?.Date ?? await context.TodayAsync(cancellationToken).ConfigureAwait(false);
-        var label = $"Credit note of purchase return {purchaseReturn.ReturnNumber}";
-        JournalPostingLine[] lines =
+        var inventory = await accounts.InventoryAsync(cancellationToken).ConfigureAwait(false);
+        var clearing = await accounts.GrIrClearingAsync(cancellationToken).ConfigureAwait(false);
+        JournalPostingLine[] entryLines =
         [
-            new()
-            {
-                AccountId = payables.Id,
-                DebitAmount = purchaseReturn.TotalAmount,
-                Currency = currency,
-                Description = label,
-                PartnerType = "supplier",
-                PartnerId = purchaseReturn.SupplierId,
-            },
-            new() { AccountId = expense.Id, CreditAmount = purchaseReturn.TotalAmount, Currency = currency, Description = label },
+            new() { AccountId = clearing, DebitAmount = stockValue, Description = "GR/IR clearing reduced by the return" },
+            new() { AccountId = inventory, CreditAmount = stockValue, Description = "Inventory returned to supplier" },
         ];
-        var posted = await poster.PostAsync(new SourcePosting(JournalTypes.VendorCreditNoteSource, purchaseReturn.Id, date, label, lines, purchaseReturn.ReturnNumber), cancellationToken).ConfigureAwait(false);
+        var posted = await poster.PostAsync(
+            new SourcePosting(
+                JournalTypes.PurchaseReturnSource,
+                purchaseReturn.Id,
+                purchaseReturn.ReturnDate,
+                $"Return to supplier {purchaseReturn.ReturnNumber}",
+                entryLines,
+                purchaseReturn.ReturnNumber,
+                EntryPrefix + purchaseReturn.ReturnNumber),
+            cancellationToken).ConfigureAwait(false);
         return posted.Entry.Id;
     }
 }
