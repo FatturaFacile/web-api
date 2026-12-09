@@ -73,7 +73,7 @@ public static class VatSettlementCalculator
         var output = effective ? ledgerOutput : Round4(gross * flatRate / 100m);
         var deductible = effective ? ledgerInput : 0m;
         var forfeited = effective ? 0m : ledgerInput;
-        var adjustment = effective ? 0m : Round4(output - ledgerOutput);
+        var adjustment = effective ? 0m : Round4(ledgerOutput - output);
 
         var previous = input.Previous;
         if (previous is not null && string.Equals(previous.Status, VatSettlementStatuses.Calculated, StringComparison.Ordinal))

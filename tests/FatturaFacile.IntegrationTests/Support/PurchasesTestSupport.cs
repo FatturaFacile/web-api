@@ -11,6 +11,7 @@ using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Sales;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
 
@@ -235,6 +236,25 @@ public static class PurchasesTestSupport
     {
         ArgumentNullException.ThrowIfNull(client);
         return GetDataCoreAsync(client, path);
+    }
+
+    /// <summary>
+    /// Keeps the books of a tenant in euro: the FatturaPA files of the tests are in euro and a supplier document in a foreign
+    /// currency is only registered with an exchange rate, which a file does not carry.
+    /// </summary>
+    /// <param name="factory">The application factory.</param>
+    /// <param name="tenantId">The tenant.</param>
+    /// <returns>A task that completes when the tenant is saved.</returns>
+    public static Task UseEuroBooksAsync(this ApiFactory factory, Guid tenantId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var tenant = await ctx.Tenants.SingleAsync(t => t.Id == tenantId);
+            ctx.Entry(tenant).Property(t => t.DefaultCurrency).CurrentValue = "EUR";
+            _ = await ctx.SaveChangesAsync();
+            return true;
+        });
     }
 
     private static async Task<JsonElement> GetDataCoreAsync(HttpClient client, string path)

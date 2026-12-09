@@ -43,10 +43,17 @@ public sealed class OverrideCostAccountCommandHandler(
         var accountId = command.CostAccountId!.Value;
         var chosen = (command.LineIds ?? []).Select(id => Guid.Parse(id, CultureInfo.InvariantCulture)).ToHashSet();
         var stored = await lines.ListAsync(l => l.PassiveInvoiceId == invoice.Id, cancellationToken).ConfigureAwait(false);
-        var changes = new List<(PassiveInvoiceLine Line, Guid? OldAccountId)>();
+        var moves = new List<(Guid? OldAccountId, decimal Amount)>();
+
+        // A document without lines moves its whole net amount.
+        if (stored.Count == 0)
+        {
+            moves.Add((invoice.CostAccountId, invoice.TotalNet));
+        }
+
         foreach (var line in stored.Where(l => chosen.Count == 0 || chosen.Contains(l.Id)))
         {
-            changes.Add((line, line.CostAccountId ?? invoice.CostAccountId));
+            moves.Add((line.CostAccountId ?? invoice.CostAccountId, line.LineTotal));
             line.SetCostAccount(accountId, PassiveInvoiceStatuses.CostSourceManual);
             lines.Update(line);
         }
@@ -56,7 +63,7 @@ public sealed class OverrideCostAccountCommandHandler(
             invoice.SetCostAccount(accountId, PassiveInvoiceStatuses.CostSourceManual);
         }
 
-        _ = await journal.ReclassifyAsync(invoice, changes, accountId, cancellationToken).ConfigureAwait(false);
+        _ = await journal.ReclassifyAsync(invoice, moves, accountId, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await assembler.AssembleAsync(invoice, cancellationToken).ConfigureAwait(false);
     }

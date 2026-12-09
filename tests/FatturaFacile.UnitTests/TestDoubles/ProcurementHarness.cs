@@ -95,6 +95,7 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddSingleton(GrIrJournal.Object);
         _ = services.AddSingleton(LandedCostJournal.Object);
         _ = services.AddSingleton(PurchaseReturnJournal.Object);
+        _ = services.AddSingleton(GoodsReceiptJournal.Object);
         var assembly = typeof(ProcurementRegistration).Assembly;
         foreach (var type in assembly.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false } && ((t.Namespace ?? string.Empty).StartsWith("FatturaFacile.Application.Procurement.", StringComparison.Ordinal) || (t.Namespace ?? string.Empty).StartsWith("FatturaFacile.Application.Buying.Requisitions", StringComparison.Ordinal))))
         {
@@ -147,9 +148,14 @@ public sealed class ProcurementHarness : IDisposable
     public Mock<ILandedCostJournalPoster> LandedCostJournal { get; } = new();
 
     /// <summary>
-    /// Gets the ledger poster double of the credit notes of the returns: it books nothing and answers no entry.
+    /// Gets the ledger poster double of the returns to suppliers: it books nothing and answers no entry.
     /// </summary>
     public Mock<IPurchaseReturnJournalPoster> PurchaseReturnJournal { get; } = new();
+
+    /// <summary>
+    /// Gets the ledger poster double of the goods receipts: it books nothing and answers no entry.
+    /// </summary>
+    public Mock<IGoodsReceiptJournalPoster> GoodsReceiptJournal { get; } = new();
 
     public RecordingRfqNotifier Notifier { get; } = new();
 

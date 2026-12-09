@@ -14,7 +14,8 @@ namespace FatturaFacile.Application.Procurement.GrIrClosings;
 /// <summary>
 /// Month-end closing of GR/IR (Laravel "GrIrPeriodClosingService"): previews what the closing would accrue and runs it, one
 /// closing per tenant and period (running it again returns the existing one). The accrual is stored with its lines; the accrual
-/// is booked in the general ledger (see <see cref="GrIrJournalPoster"/>). When the reversal date has come the accrual is reversed at once.
+/// is booked in the general ledger (see <see cref="GrIrJournalPoster"/>) and saved with the closing in one step. When the reversal
+/// date has come the accrual is reversed at once; a reversal the ledger refuses stays pending.
 /// </summary>
 /// <param name="reader">The open-item reader.</param>
 /// <param name="accounts">The account resolver.</param>
@@ -24,6 +25,7 @@ namespace FatturaFacile.Application.Procurement.GrIrClosings;
 /// <param name="runs">The closings.</param>
 /// <param name="lines">The closing lines.</param>
 /// <param name="context">The tenant, the clock and the calendar.</param>
+/// <param name="unitOfWork">The unit of work: the closing is saved before its reversal, which reads the stored accrual.</param>
 [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the month-end closing.")]
 public sealed class GrIrPeriodCloser(
     GrIrOpenItemReader reader,
@@ -33,7 +35,8 @@ public sealed class GrIrPeriodCloser(
     GrIrClosingReverser reverser,
     IRepository<GrIrClosingRun> runs,
     IRepository<GrIrClosingLine> lines,
-    FulfilmentContext context)
+    FulfilmentContext context,
+    IUnitOfWork unitOfWork)
 {
     /// <summary>
     /// What the closing of the period would accrue, without writing anything.
@@ -45,7 +48,7 @@ public sealed class GrIrPeriodCloser(
         PreviewCoreAsync(period, cancellationToken);
 
     /// <summary>
-    /// Closes the period; the changes are saved by the caller.
+    /// Closes the period and saves the closing; the changes of an immediate reversal are saved by the caller.
     /// </summary>
     /// <param name="period">The period, as "yyyy-MM" (already validated).</param>
     /// <param name="user">The user who runs the closing.</param>
@@ -111,8 +114,10 @@ public sealed class GrIrPeriodCloser(
         var run = new GrIrClosingRun(key, end, await accounts.CurrencyAsync(tenant, cancellationToken).ConfigureAwait(false));
         run.AssignTenant(tenant);
         run.Close((set.AccountingStandard, set.ClearingAccountCode, set.AccruedAccountCode), GrIrAccrualCalculator.Total(accrual), accrual.Count, context.UtcNow, user);
-        await runs.AddAsync(run, cancellationToken).ConfigureAwait(false);
+
+        // The closing is added after the accrual: an account the posting creates is saved at once and must not take the closing with it.
         run.LinkJournalEntry(await journal.PostAccrualAsync(run, cancellationToken).ConfigureAwait(false));
+        await runs.AddAsync(run, cancellationToken).ConfigureAwait(false);
 
         var written = new List<GrIrClosingLine>();
         foreach (var line in accrual)
@@ -120,6 +125,7 @@ public sealed class GrIrPeriodCloser(
             written.Add(await AddLineAsync(run, line, tenant, cancellationToken).ConfigureAwait(false));
         }
 
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await reverser.ReverseWhenDueAsync(run, await context.TodayAsync(cancellationToken).ConfigureAwait(false), user, cancellationToken).ConfigureAwait(false);
         return new RunGrIrClosingResult(GrIrClosingPresenter.MapRun(run, written), Created: true);
     }

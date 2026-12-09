@@ -143,7 +143,7 @@ public sealed class VatSettlementCalculatorTests
 
         var figures = VatSettlementCalculator.Calculate(Input([Out(220m, 1000m)], [In(110m, 500m)], settings: settings));
 
-        Assert.Equal((VatPeriodicities.RegimeNetTaxRate, 75.64m, 0m, 110m, -144.36m, 75.64m), (figures.Regime, figures.OutputVat, figures.InputVat, figures.GrossInputVatForfeited, figures.FlatRateAdjustmentAmount, figures.PayableAmount));
+        Assert.Equal((VatPeriodicities.RegimeNetTaxRate, 75.64m, 0m, 110m, 144.36m, 75.64m), (figures.Regime, figures.OutputVat, figures.InputVat, figures.GrossInputVatForfeited, figures.FlatRateAdjustmentAmount, figures.PayableAmount));
     }
 
     [Fact]

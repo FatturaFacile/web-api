@@ -16,6 +16,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
     public async Task Index_ListsTheReceivedDocumentsWithGridSupport()
     {
         var world = await factory.SeedPurchasesWorldAsync("PassiveIndex");
+        await factory.UseEuroBooksAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         _ = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "L-1" });
         _ = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "L-2", DocumentType = "TD04" });
@@ -33,6 +34,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
     public async Task ReceiveXml_RegistersTheDocumentItsSupplierItsLinesAndItsWithholdings()
     {
         var world = await factory.SeedPurchasesWorldAsync("PassiveReceive");
+        await factory.UseEuroBooksAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var xml = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "FT-100", Withholding = true, Competence = true });
 
@@ -64,6 +66,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
     public async Task ReceiveXml_ReturnsADuplicateInsteadOfRegisteringTheSameDocumentTwice()
     {
         var world = await factory.SeedPurchasesWorldAsync("PassiveDuplicate");
+        await factory.UseEuroBooksAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var xml = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "FT-DUP" });
 
@@ -83,6 +86,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
     public async Task ReceiveXml_StoresCreditNotesAndAcceptsSignedFiles_AndTheRecipientMayBeMatchedByFiscalCode()
     {
         var world = await factory.SeedPurchasesWorldAsync("PassiveCredit");
+        await factory.UseEuroBooksAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var credit = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "NC-1", DocumentType = "TD04" });
         var byFiscalCode = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = "11111111111", Number = "FT-FC", RecipientFiscalCode = PurchasesTestSupport.TenantFiscalCode, SupplierName = "Second Supplier", SupplierVat = "22222222222" });
@@ -102,6 +106,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
     public async Task ReceiveXml_ReusesAnExistingSupplierByVatNumber()
     {
         var world = await factory.SeedPurchasesWorldAsync("PassiveSupplier");
+        await factory.UseEuroBooksAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var first = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "S-1" });
         var second = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "S-2" });
@@ -118,6 +123,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
     public async Task ReceiveXml_RefusesAFileAddressedToAnotherCompany()
     {
         var world = await factory.SeedPurchasesWorldAsync("PassiveMismatch");
+        await factory.UseEuroBooksAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var xml = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = "99999999999", Number = "FT-MIS" });
 
@@ -139,6 +145,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
     public async Task ReceiveXml_RefusesFilesThatAreNotFatturaPa(string content)
     {
         var world = await factory.SeedPurchasesWorldAsync("PassiveInvalidXml");
+        await factory.UseEuroBooksAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await client.UploadFileAsync(Root + "/receive-xml", "file", content);
@@ -152,6 +159,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
     public async Task ReceiveXml_RefusesADoctypeDeclaration()
     {
         var world = await factory.SeedPurchasesWorldAsync("PassiveDoctype");
+        await factory.UseEuroBooksAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await client.UploadFileAsync(Root + "/receive-xml", "file", "<!DOCTYPE x [<!ENTITY e \"v\">]><FatturaElettronica/>");
@@ -164,6 +172,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
     public async Task ReceiveXml_ValidatesTheUploadedFile()
     {
         var world = await factory.SeedPurchasesWorldAsync("PassiveUpload");
+        await factory.UseEuroBooksAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var xml = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "FT-UP" });
 
@@ -186,6 +195,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
     public async Task ImportSdi_RegistersTheDocumentAndMarksTheEndpointDeprecated()
     {
         var world = await factory.SeedPurchasesWorldAsync("PassiveSdi");
+        await factory.UseEuroBooksAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var xml = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "SDI-1" });
 
@@ -211,6 +221,7 @@ public sealed class PassiveInvoicesTests(ApiFactory factory) : IClassFixture<Api
     public async Task ImportSdi_ValidatesTheUploadedFile()
     {
         var world = await factory.SeedPurchasesWorldAsync("PassiveSdiInvalid");
+        await factory.UseEuroBooksAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var xml = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "SDI-2" });
 

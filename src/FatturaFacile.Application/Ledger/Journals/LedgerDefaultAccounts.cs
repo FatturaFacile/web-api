@@ -74,6 +74,72 @@ public sealed class LedgerDefaultAccounts(
     public Task<Guid> CashAsync(CancellationToken cancellationToken) =>
         EnsureAsync(new Definition("1000", "Cash (Cassa)", LedgerAccountTypes.Asset, NormalBalances.Debit), cancellationToken);
 
+    /// <summary>The configured input VAT account, else 1400.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account identifier.</returns>
+    public Task<Guid> InputVatAsync(CancellationToken cancellationToken) =>
+        ControlRoleAsync(PostingAccountRoles.InputVat, new Definition("1400", "IVA c/Acquisti (Purchase VAT)", LedgerAccountTypes.Asset, NormalBalances.Debit), cancellationToken);
+
+    /// <summary>The configured output VAT account, else 2200.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account identifier.</returns>
+    public Task<Guid> OutputVatAsync(CancellationToken cancellationToken) =>
+        ControlRoleAsync(PostingAccountRoles.OutputVat, new Definition("2200", "IVA c/Vendite (Sales Output VAT)", LedgerAccountTypes.Liability, NormalBalances.Credit), cancellationToken);
+
+    /// <summary>The configured purchase expense account, else 6000.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account identifier.</returns>
+    public Task<Guid> PurchaseExpenseAsync(CancellationToken cancellationToken) =>
+        ControlRoleAsync(PostingAccountRoles.PurchaseExpense, new Definition("6000", "Purchases and services (Acquisti e servizi)", LedgerAccountTypes.Expense, NormalBalances.Debit), cancellationToken);
+
+    /// <summary>Stamp duty expense, 6810.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account identifier.</returns>
+    public Task<Guid> StampDutyExpenseAsync(CancellationToken cancellationToken) =>
+        ByCodeAsync("6810", "Imposta di bollo (Stamp duty expense)", LedgerAccountTypes.Expense, NormalBalances.Debit, cancellationToken);
+
+    /// <summary>Withholding kept on supplier invoices and owed to the tax authority, 2230.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account identifier.</returns>
+    public Task<Guid> WithholdingPayableAsync(CancellationToken cancellationToken) =>
+        LiabilityAsync("2230", "Erario c/ritenute da versare (Withholding tax payable)", cancellationToken);
+
+    /// <summary>Contributions kept on supplier invoices and owed to the fund, 2235.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account identifier.</returns>
+    public Task<Guid> ContributionsPayableAsync(CancellationToken cancellationToken) =>
+        LiabilityAsync("2235", "Debiti v/enti previdenziali (Contributions payable)", cancellationToken);
+
+    /// <summary>The merchandise inventory of the goods movements of procurement, 1200.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account identifier.</returns>
+    public Task<Guid> InventoryAsync(CancellationToken cancellationToken) =>
+        ByCodeAsync("1200", "Merchandise Inventory Asset", LedgerAccountTypes.Asset, NormalBalances.Debit, cancellationToken);
+
+    /// <summary>The goods receipt / invoice receipt clearing account, 2010.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account identifier.</returns>
+    public Task<Guid> GrIrClearingAsync(CancellationToken cancellationToken) =>
+        LiabilityAsync("2010", "GR/IR Clearing Account", cancellationToken);
+
+    /// <summary>The liability account with a code, created when the chart lacks it.</summary>
+    /// <param name="code">The account code.</param>
+    /// <param name="name">The name of a new account.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account identifier.</returns>
+    public Task<Guid> LiabilityAsync(string code, string name, CancellationToken cancellationToken) =>
+        ByCodeAsync(code, name, LedgerAccountTypes.Liability, NormalBalances.Credit, cancellationToken);
+
+    /// <summary>The account with a code, created when the chart lacks it (Laravel "firstOrCreate" on the account code).</summary>
+    /// <param name="code">The account code.</param>
+    /// <param name="name">The name of a new account.</param>
+    /// <param name="accountType">The type of a new account.</param>
+    /// <param name="normalBalance">The normal balance of a new account.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account identifier.</returns>
+    public Task<Guid> ByCodeAsync(string code, string name, string accountType, string normalBalance, CancellationToken cancellationToken) =>
+        EnsureAsync(new Definition(code, name, accountType, normalBalance), cancellationToken);
+
     /// <summary>
     /// The ledger account of a bank movement: the active bank account with the IBAN, else the account code mapped to that IBAN in
     /// the preference "accounting.bank_accounts", else the bank account in that currency, else the default one, else 1020.

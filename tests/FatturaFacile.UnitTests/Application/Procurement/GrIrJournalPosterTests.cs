@@ -29,6 +29,7 @@ public sealed class GrIrJournalPosterTests
         Assert.Equal(entry.Id, entryId);
         Assert.Equal((JournalTypes.GrIrClosingSource, run.Id, End), (entry.SourceDocumentType, entry.SourceDocumentId, entry.PostingDate));
         Assert.Equal((40m, -40m), (_harness.NetDebit(clearing), _harness.NetDebit(accrued)));
+        Assert.Equal("GRIR-ACC-2026-11", entry.EntryNumber);
     }
 
     [Fact]
@@ -53,23 +54,14 @@ public sealed class GrIrJournalPosterTests
     }
 
     [Fact]
-    public async Task PostAccrualAsync_RefusesAClearingAccountThatIsNotInTheChart()
+    public async Task PostAccrualAsync_CreatesTheLiabilityAccountsTheChartLacks()
     {
-        _ = _harness.Ledger.AddAccount("2020", type: LedgerAccountTypes.Liability);
+        _ = await Poster().PostAccrualAsync(Run(40m), CancellationToken.None);
 
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => Poster().PostAccrualAsync(Run(40m), CancellationToken.None));
-
-        Assert.Contains("2010", Assert.Single(error.Errors["ledger"]), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task PostAccrualAsync_RefusesAnAccruedAccountThatIsNotInTheChart()
-    {
-        _ = _harness.Ledger.AddAccount("2010");
-
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => Poster().PostAccrualAsync(Run(40m), CancellationToken.None));
-
-        Assert.Contains("2020", Assert.Single(error.Errors["ledger"]), StringComparison.Ordinal);
+        var clearing = _harness.Account("2010");
+        var accrued = _harness.Account("2020");
+        Assert.Equal((LedgerAccountTypes.Liability, LedgerAccountTypes.Liability), (clearing.AccountType, accrued.AccountType));
+        Assert.Equal((40m, -40m), (_harness.NetDebit(clearing), _harness.NetDebit(accrued)));
     }
 
     [Fact]
@@ -130,5 +122,6 @@ public sealed class GrIrJournalPosterTests
         return run;
     }
 
-    private GrIrJournalPoster Poster() => new(_harness.Poster, _harness.Ledger.Accounts);
+    private GrIrJournalPoster Poster() =>
+        new(_harness.Poster, _harness.DefaultAccounts, new GrIrAccountMappingResolver(new InMemoryRepository<GrIrAccountMapping>(), _harness.Ledger.Tenants));
 }

@@ -179,7 +179,7 @@ public sealed class LedgerTaxSettlementsTests(ApiFactory factory) : IClassFixtur
     }
 
     [Fact]
-    public async Task Post_WithoutASettlementAccountIsRefusedWith422()
+    public async Task Post_WithoutASettlementAccountUsesTheStandardOne()
     {
         using var world = await SeedAsync("TsPostNoAccount");
         _ = await factory.PostSaleAsync(world, "2026-03-10", 1000m);
@@ -189,8 +189,8 @@ public sealed class LedgerTaxSettlementsTests(ApiFactory factory) : IClassFixtur
         using var post = await world.Client.PostAsJsonAsync($"{TaxSettlementsRoot}/{settlement.Id()}/post", new { });
 
         Assert.Equal(HttpStatusCode.OK, clear.StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, post.StatusCode);
-        Assert.Equal(["settlement_account_id"], await ErrorKeysAsync(post));
+        Assert.Equal(HttpStatusCode.OK, post.StatusCode);
+        Assert.Equal("VAT-2026-03", (await post.ReadJsonAsync()).GetProperty("data").GetProperty("entry_number").GetString());
     }
 
     [Fact]

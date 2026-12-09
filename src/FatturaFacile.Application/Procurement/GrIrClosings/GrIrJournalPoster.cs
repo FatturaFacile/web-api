@@ -2,24 +2,26 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Ledger.Journals;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Procurement;
-using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.Procurement.GrIrClosings;
 
 /// <summary>
-/// Books the ledger entries of a GR/IR closing (Laravel "GrIrPeriodClosingService"): the accrual debits the GR/IR clearing account
-/// and credits the accrued liability account of the closing for the accrued total, dated the last day of the period; the reversal is
-/// the storno of that entry, dated the reversal day. The accounts are the ones the closing recorded (codes of the chart of
-/// accounts); a code that is not in the chart, a missing fiscal period or a lock refuses the closing with a 422 error. Both entries
-/// go through <see cref="LedgerSourcePoster"/>, so the accrual is booked once per closing.
+/// Books the GR/IR accrual of a closed period and its reversal (Laravel "GrIrPeriodClosingService::postAccrual"): the accrual
+/// debits the clearing account and credits the accrued account of the closing (both created as liabilities when the chart lacks
+/// them), dated the last day of the period; the reversal is the storno entry of the accrual. The entries go through
+/// <see cref="LedgerSourcePoster"/>, so a closing is booked once; a missing fiscal period or lock refuses it with a 422 error.
 /// </summary>
 /// <param name="poster">The ledger source poster.</param>
-/// <param name="accounts">The chart of accounts.</param>
-public sealed class GrIrJournalPoster(LedgerSourcePoster poster, IRepository<LedgerAccount> accounts) : IGrIrJournalPoster
+/// <param name="accounts">The accounts, created on first use.</param>
+/// <param name="mapping">The names of the accounts of the accounting standard.</param>
+public sealed class GrIrJournalPoster(LedgerSourcePoster poster, LedgerDefaultAccounts accounts, GrIrAccountMappingResolver mapping) : IGrIrJournalPoster
 {
+    private const string EntryPrefix = "GRIR-ACC-";
+
     /// <inheritdoc/>
     public Task<Guid?> PostAccrualAsync(GrIrClosingRun run, CancellationToken cancellationToken)
     {
@@ -41,15 +43,25 @@ public sealed class GrIrJournalPoster(LedgerSourcePoster poster, IRepository<Led
             return null;
         }
 
-        var clearing = await RequireAsync(run.ClearingAccountCode, cancellationToken).ConfigureAwait(false);
-        var accrued = await RequireAsync(run.AccruedAccountCode, cancellationToken).ConfigureAwait(false);
-        var label = $"GR/IR accrual {run.PeriodKey}";
+        var set = await mapping.ResolveAsync(run.TenantId ?? Guid.Empty, cancellationToken).ConfigureAwait(false);
+        var clearing = await accounts.LiabilityAsync(run.ClearingAccountCode, set.ClearingAccountName, cancellationToken).ConfigureAwait(false);
+        var accrued = await accounts.LiabilityAsync(run.AccruedAccountCode, set.AccruedAccountName, cancellationToken).ConfigureAwait(false);
+        var day = run.PeriodEnd.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         JournalPostingLine[] lines =
         [
-            new() { AccountId = clearing.Id, DebitAmount = run.TotalAmount, Currency = run.Currency, Description = label },
-            new() { AccountId = accrued.Id, CreditAmount = run.TotalAmount, Currency = run.Currency, Description = label },
+            new() { AccountId = clearing, DebitAmount = run.TotalAmount, Currency = run.Currency, Description = $"GR/IR clearing moved to {run.AccruedAccountCode}" },
+            new() { AccountId = accrued, CreditAmount = run.TotalAmount, Currency = run.Currency, Description = $"Goods received not invoiced at {day}" },
         ];
-        var posted = await poster.PostAsync(new SourcePosting(JournalTypes.GrIrClosingSource, run.Id, run.PeriodEnd, label, lines, run.PeriodKey), cancellationToken).ConfigureAwait(false);
+        var posted = await poster.PostAsync(
+            new SourcePosting(
+                JournalTypes.GrIrClosingSource,
+                run.Id,
+                run.PeriodEnd,
+                $"GR/IR accrual (goods received not invoiced) {run.PeriodKey}",
+                lines,
+                run.PeriodKey,
+                EntryPrefix + run.PeriodKey),
+            cancellationToken).ConfigureAwait(false);
         return posted.Entry.Id;
     }
 
@@ -62,11 +74,7 @@ public sealed class GrIrJournalPoster(LedgerSourcePoster poster, IRepository<Led
             return null;
         }
 
-        var reversal = await poster.ReverseAsync(entryId, date, reason, cancellationToken).ConfigureAwait(false);
+        var reversal = await poster.ReverseAsync(entryId, date, reason ?? $"GR/IR accrual {run.PeriodKey}", cancellationToken).ConfigureAwait(false);
         return reversal.Entry.Id;
     }
-
-    private async Task<LedgerAccount> RequireAsync(string code, CancellationToken cancellationToken) =>
-        (await accounts.ListAsync(a => a.AccountCode == code, cancellationToken).ConfigureAwait(false)).FirstOrDefault()
-        ?? throw JournalErrors.Posting($"The GR/IR account [{code}] is not in the chart of accounts of this tenant.");
 }

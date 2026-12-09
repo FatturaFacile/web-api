@@ -29,7 +29,7 @@ public sealed class ProcurementFulfilmentAccessTests(ApiFactory factory) : IClas
     [Fact]
     public async Task DeniedUser_IsRejectedWith403OnEveryEndpoint()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulDenied");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulDenied");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent, expectedOffset: -5);
         using var denied = await factory.CreateBearerClientAsync(world.DeniedEmail);
@@ -45,7 +45,7 @@ public sealed class ProcurementFulfilmentAccessTests(ApiFactory factory) : IClas
     [Fact]
     public async Task ReadOnlyUser_CanReadTheListsButNotWrite()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulReader");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulReader");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent, expectedOffset: -5);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
@@ -74,8 +74,8 @@ public sealed class ProcurementFulfilmentAccessTests(ApiFactory factory) : IClas
     [Fact]
     public async Task OrdersOfAnotherTenant_AreInvisibleAndUntouchable()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulTenancy");
-        var foreignWorld = await factory.SeedProcurementWorldAsync("FulForeign");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulTenancy");
+        var foreignWorld = await factory.SeedProcurementPostingWorldAsync("FulForeign");
         var foreignSupplier = await factory.AddSupplierAsync(foreignWorld.Tenant, "FOR-1");
         var foreignOrder = await factory.AddProcurementOrderAsync(foreignWorld.Tenant, foreignSupplier, PurchaseOrderStatus.Sent, expectedOffset: -5);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -93,8 +93,8 @@ public sealed class ProcurementFulfilmentAccessTests(ApiFactory factory) : IClas
     [Fact]
     public async Task RunReminders_OnlyTouchesTheOrdersOfTheTenantOfTheCaller()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRunTenancy");
-        var foreignWorld = await factory.SeedProcurementWorldAsync("FulRunForeign");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRunTenancy");
+        var foreignWorld = await factory.SeedProcurementPostingWorldAsync("FulRunForeign");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var foreignSupplier = await factory.AddSupplierAsync(foreignWorld.Tenant, "FOR-1");
         var own = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent, expectedOffset: -5);

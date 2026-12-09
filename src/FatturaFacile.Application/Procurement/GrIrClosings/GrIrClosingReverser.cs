@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.Fulfilment;
 using FatturaFacile.Domain.Procurement;
@@ -35,7 +36,8 @@ public sealed class GrIrClosingReverser(IRepository<GrIrClosingRun> runs, IGrIrJ
     }
 
     /// <summary>
-    /// Reverses the accrual when its date has come; a closing that is not pending or not due is left as it is.
+    /// Reverses the accrual when its date has come; a closing that is not pending or not due is left as it is, and so is one the
+    /// ledger cannot reverse yet (the fiscal period of the next month is missing or locked).
     /// </summary>
     /// <param name="run">The tracked closing.</param>
     /// <param name="today">The current day of the tenant.</param>
@@ -47,7 +49,19 @@ public sealed class GrIrClosingReverser(IRepository<GrIrClosingRun> runs, IGrIrJ
         ArgumentNullException.ThrowIfNull(run);
         return !string.Equals(run.ReversalStatus, GrIrClosingStatuses.ReversalPending, StringComparison.Ordinal) || run.ReversalDate > today
             ? Task.CompletedTask
-            : ReverseCoreAsync(run, reason: null, reversalDate: null, user, cancellationToken);
+            : ReverseOrLeavePendingAsync(run, user, cancellationToken);
+    }
+
+    private async Task ReverseOrLeavePendingAsync(GrIrClosingRun run, Guid? user, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await ReverseCoreAsync(run, reason: null, reversalDate: null, user, cancellationToken).ConfigureAwait(false);
+        }
+        catch (RequestValidationException)
+        {
+            // The reversal stays pending; it can be posted later with the reverse route.
+        }
     }
 
     private async Task ReverseCoreAsync(GrIrClosingRun run, string? reason, DateOnly? reversalDate, Guid? user, CancellationToken cancellationToken)

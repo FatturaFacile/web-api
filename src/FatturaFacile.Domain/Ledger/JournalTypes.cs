@@ -156,7 +156,7 @@ public static class JournalTypes
     public const string VendorInvoiceSource = "vendor_invoice";
 
     /// <summary>
-    /// The source of the entry of a received supplier credit note, or of the credit note of a purchase return.
+    /// The source of the entry of a received supplier credit note.
     /// </summary>
     public const string VendorCreditNoteSource = "vendor_credit_note";
 
@@ -188,7 +188,17 @@ public static class JournalTypes
     /// <summary>
     /// The source of the accrual entry of a GR/IR closing.
     /// </summary>
-    public const string GrIrClosingSource = "grir_closing";
+    public const string GrIrClosingSource = "grir_period_closing";
+
+    /// <summary>
+    /// The source of the accrual entry of a goods receipt.
+    /// </summary>
+    public const string GoodsReceiptSource = "goods_receipt";
+
+    /// <summary>
+    /// The source of the entry of goods returned to the supplier.
+    /// </summary>
+    public const string PurchaseReturnSource = "purchase_return";
 
     /// <summary>
     /// The source of the entry of a posted landed cost.
@@ -217,6 +227,6 @@ public static class JournalTypes
     [
         "sales_invoice", "credit_note", "vendor_invoice", "vendor_credit_note", "customer_payment", "supplier_payment",
         "treasury_payment_line", "treasury_collection", "payroll_run", CommissionStatementSource, BadDebtProvisionSource,
-        GrIrClosingSource, LandedCostSource, PassiveInvoiceReclassificationSource,
+        GrIrClosingSource, LandedCostSource, PassiveInvoiceReclassificationSource, GoodsReceiptSource, PurchaseReturnSource,
     ];
 }

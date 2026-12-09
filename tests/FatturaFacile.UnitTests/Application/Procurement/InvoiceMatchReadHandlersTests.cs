@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Procurement.InvoiceMatching;
 using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Procurement;
 
 using FatturaFacile.UnitTests.TestDoubles;
@@ -47,6 +48,27 @@ public sealed class InvoiceMatchReadHandlersTests : IDisposable
         Assert.NotNull(dto.ExpectedClearingAmount);
         Assert.NotNull(dto.OpenBalance);
         Assert.NotNull(dto.Receipts);
+    }
+
+    [Fact]
+    public async Task GrIr_ReadsTheAccrualAndTheClearingFromTheJournal()
+    {
+        var (_, order, invoice, run) = await RunAsync();
+        var inventory = Account("1200");
+        var clearing = Account("2010");
+        var payables = Account("2000");
+        var receipt = new PurchaseReceipt(order, "RCV-J", new DateOnly(2026, 11, 3), Guid.NewGuid());
+        receipt.AssignTenant(_harness.Tenant);
+        _harness.Repository<PurchaseReceipt>().Items.Add(receipt);
+        Book(JournalTypes.GoodsReceiptSource, receipt.Id, new DateOnly(2026, 11, 3), (inventory, 100m, 0m), (clearing, 0m, 100m));
+        Book(JournalTypes.VendorInvoiceSource, invoice, new DateOnly(2026, 11, 9), (clearing, 60m, 0m), (payables, 0m, 60m));
+
+        var dto = await _harness.Send(new GetInvoiceMatchGrIrQuery(run.Id));
+
+        Assert.Equal(("100.00", "60.00", "40.00"), (dto.AccruedAmount, dto.ClearedAmount, dto.OpenBalance));
+        var accrual = Assert.Single(dto.Receipts, r => r.ReceiptId == receipt.Id);
+        Assert.Equal(("RCV-J", "100.00", 2), (accrual.ReceiptNumber, accrual.ClearingAmount, accrual.Lines.Count));
+        Assert.Equal("60.00", dto.Invoice!.ClearingAmount);
     }
 
     [Fact]
@@ -104,5 +126,25 @@ public sealed class InvoiceMatchReadHandlersTests : IDisposable
         _ = _data.AddReceipt(order, line, 10m);
         var (invoice, _) = _data.AddInvoice(supplier, unitPrice: price);
         return (supplier, order.Id, invoice.Id, await _harness.Send(new RunInvoiceMatchCommand(invoice.Id, order.Id)));
+    }
+
+    private LedgerAccount Account(string code)
+    {
+        var account = new LedgerAccount(code, "Account " + code, LedgerAccountTypes.Asset, NormalBalances.Debit);
+        _harness.Repository<LedgerAccount>().Items.Add(account);
+        return account;
+    }
+
+    private void Book(string source, Guid sourceId, DateOnly date, params (LedgerAccount Account, decimal Debit, decimal Credit)[] lines)
+    {
+        var entry = new JournalEntry(Guid.NewGuid(), "JE-" + source, date, date, "Entry", JournalTypes.StatutoryLedger, JournalTypes.Standard);
+        entry.LinkSource(source, sourceId, null, null, null, null);
+        _harness.Repository<JournalEntry>().Items.Add(entry);
+        var number = 0;
+        foreach (var (account, debit, credit) in lines)
+        {
+            number++;
+            _harness.Repository<JournalLine>().Items.Add(new JournalLine(entry.Id, date, number, account.Id, "Line", debit, credit, "EUR", 1m, null, null));
+        }
     }
 }

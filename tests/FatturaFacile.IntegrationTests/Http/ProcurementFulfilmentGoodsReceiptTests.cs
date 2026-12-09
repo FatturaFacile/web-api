@@ -17,7 +17,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [Fact]
     public async Task GoodsReceipt_OfAPartOfTheOrder_MovesItToPartiallyReceived()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcv");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcv");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent);
         var lineId = Assert.Single(await factory.LineIdsAsync(order));
@@ -41,7 +41,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [Fact]
     public async Task GoodsReceipt_OfTheRemainingQuantity_CompletesTheOrder()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcvFull");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcvFull");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Approved);
         var lineId = Assert.Single(await factory.LineIdsAsync(order));
@@ -62,7 +62,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [InlineData("confirmed")]
     public async Task GoodsReceipt_OfTheWholeQuantityReceivesTheOrderAtOnce(string status)
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcvWhole");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcvWhole");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, status);
         var lineId = Assert.Single(await factory.LineIdsAsync(order));
@@ -76,7 +76,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [Fact]
     public async Task GoodsReceipt_RejectedQuantitiesAreNotReceivedIntoTheOrder()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcvReject");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcvReject");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent);
         var lineId = Assert.Single(await factory.LineIdsAsync(order));
@@ -92,7 +92,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [Fact]
     public async Task GoodsReceipt_StoresTheTraceabilityAndInspectionData()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcvTrace");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcvTrace");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent);
         var lineId = Assert.Single(await factory.LineIdsAsync(order));
@@ -122,7 +122,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [Fact]
     public async Task GoodsReceipt_BeyondTheOverReceiptToleranceIsRejectedWith422()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcvOver");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcvOver");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent);
         var lineId = Assert.Single(await factory.LineIdsAsync(order));
@@ -139,7 +139,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [Fact]
     public async Task GoodsReceipt_WithinTheSupplierToleranceIsAccepted()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcvTol");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcvTol");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1", configure: s => s.SetTolerances(10m, null));
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent);
         var lineId = Assert.Single(await factory.LineIdsAsync(order));
@@ -154,7 +154,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [Fact]
     public async Task GoodsReceipt_AcceptedAndRejectedMustAddUpToTheReceivedQuantity()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcvSum");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcvSum");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent);
         var lineId = Assert.Single(await factory.LineIdsAsync(order));
@@ -169,7 +169,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [Fact]
     public async Task GoodsReceipt_ALineOfAnotherOrderIsAnError()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcvForeignLine");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcvForeignLine");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent);
         var other = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent);
@@ -192,7 +192,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [InlineData("received")]
     public async Task GoodsReceipt_IsForbiddenWhenTheOrderIsNotReceivable(string status)
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcvBad");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcvBad");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, string.Equals(status, "received", StringComparison.Ordinal) ? PurchaseOrderStatus.Sent : status);
         if (string.Equals(status, "received", StringComparison.Ordinal))
@@ -213,7 +213,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [Fact]
     public async Task GoodsReceipt_TheCreatorOfTheOrderCannotReceiveItsGoods()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcvCreator");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcvCreator");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var (_, email) = await factory.AddApproverAsync(world.Tenant);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -234,7 +234,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [Fact]
     public async Task GoodsReceipt_RejectsInvalidFieldsWith422()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcvBody");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcvBody");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent);
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -273,7 +273,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [Fact]
     public async Task GoodsReceipt_OfAnUnknownOrderIsRejectedWith404()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcv404");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcv404");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var response = await http.PostAsJsonAsync(OrderPath(Guid.NewGuid(), "goods-receipt"), ReceiptBody(Guid.NewGuid(), 1m));
@@ -284,7 +284,7 @@ public sealed class ProcurementFulfilmentGoodsReceiptTests(ApiFactory factory) :
     [Fact]
     public async Task GoodsReceipt_WithAnIdempotencyKey_RunsOnlyOnce()
     {
-        var world = await factory.SeedProcurementWorldAsync("FulRcvIdem");
+        var world = await factory.SeedProcurementPostingWorldAsync("FulRcvIdem");
         var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1");
         var order = await factory.AddProcurementOrderAsync(world.Tenant, supplier, PurchaseOrderStatus.Sent);
         var lineId = Assert.Single(await factory.LineIdsAsync(order));

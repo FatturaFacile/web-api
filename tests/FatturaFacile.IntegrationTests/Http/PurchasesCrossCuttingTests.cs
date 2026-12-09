@@ -101,6 +101,7 @@ public sealed class PurchasesCrossCuttingTests(ApiFactory factory) : IClassFixtu
     public async Task PostEndpoints_WithAnIdempotencyKey_ReplayTheStoredResponse()
     {
         var world = await factory.SeedPurchasesWorldAsync("CrossIdem");
+        await factory.UseEuroBooksAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var sent = await factory.AddOrderAsync(world.Tenant, world.Supplier, "PO-IDEM-1");
         var source = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { ExchangeRate = 1.1m });
@@ -110,7 +111,7 @@ public sealed class PurchasesCrossCuttingTests(ApiFactory factory) : IClassFixtu
         await AssertReplayAsync(key => client.PostIdempotentAsync(PurchasesTestSupport.OrdersRoot, PurchasesTestSupport.OrderBody(world.Supplier), key));
         await AssertReplayAsync(key => client.PostIdempotentAsync(PurchasesTestSupport.CostRulesRoot, new { supplier_id = world.Supplier, keyword = "idem", cost_account_id = Guid.CreateVersion7() }, key));
         await AssertReplayAsync(key => client.PostIdempotentAsync($"{PurchasesTestSupport.OrdersRoot}/{sent.Id}/receive", new { lines = new Dictionary<string, decimal> { [sent.ItemIds[0].ToString()] = 1m } }, key));
-        await AssertReplayAsync(key => client.PostIdempotentAsync($"{PurchasesTestSupport.PassiveInvoicesRoot}/scan-qr-bill", new { qr_payload = QrBillTestPayload.Build() }, key));
+        await AssertReplayAsync(key => client.PostIdempotentAsync($"{PurchasesTestSupport.PassiveInvoicesRoot}/scan-qr-bill", new { qr_payload = QrBillTestPayload.Build(), exchange_rate = 1m }, key));
         await AssertReplayAsync(key => client.PostIdempotentAsync($"{PurchasesTestSupport.PassiveInvoicesRoot}/{source.Id}/self-invoice", new { document_type = "TD16", date = "2026-03-20", tax_rate = 22m }, key));
         await AssertReplayAsync(key => client.UploadFileAsync(PurchasesTestSupport.PassiveInvoicesRoot + "/receive-xml", "file", xml, "invoice.xml", key));
         await AssertReplayAsync(key => client.UploadFileAsync(PurchasesTestSupport.PassiveInvoicesRoot + "/import-sdi", "xml_file", sdi, "invoice.xml", key));

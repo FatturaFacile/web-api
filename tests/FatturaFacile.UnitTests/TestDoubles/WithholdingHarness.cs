@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Ledger.Journals;
 using FatturaFacile.Application.Ledger.Withholding;
+using FatturaFacile.Domain.Banking;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Purchases;
 
@@ -24,7 +26,8 @@ public sealed class WithholdingHarness
         Payables = Ledger.AddAccount("2000", type: LedgerAccountTypes.Liability);
         Ledger.DefaultPostings.Items.Add(new DefaultPostingAccount(PostingAccountRoles.Payables, Payables.Id));
         Calculation = new WithholdingSettlementCalculationService(Settlements, Lines, Payments, Invoices, Withholdings, Journals.Currency, Ledger.ActorService);
-        Payment = new WithholdingSettlementPaymentService(Ledger.Accounts, Journals.PostingAccounts, Journals.Posting, Journals.Periods, Ledger.ActorService);
+        var defaults = new LedgerDefaultAccounts(Journals.PostingAccounts, Ledger.Accounts, new InMemoryRepository<BankAccount>(), Ledger.Tenants, Ledger.TenantProvider.Object, Journals.Currency, Ledger.UnitOfWork.Object);
+        Payment = new WithholdingSettlementPaymentService(Ledger.Accounts, defaults, Journals.Posting, Journals.Periods, Ledger.ActorService);
     }
 
     /// <summary>

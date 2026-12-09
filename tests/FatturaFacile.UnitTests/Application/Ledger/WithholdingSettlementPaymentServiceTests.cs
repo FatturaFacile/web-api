@@ -23,8 +23,9 @@ public sealed class WithholdingSettlementPaymentServiceTests
 
         var entry = Assert.Single(_harness.Journals.Entries.Items);
         Assert.Equal((JournalTypes.WithholdingSettlementPaymentSource, settlement.Id, PaymentDay, JournalStatuses.Posted), (entry.SourceDocumentType, entry.SourceDocumentId, entry.PostingDate, entry.Status));
+        var withheld = Assert.Single(_harness.Ledger.Accounts.Items, a => string.Equals(a.AccountCode, "2230", StringComparison.Ordinal));
         Assert.Equal(
-            [(_harness.Payables.Id, 200m, 0m), (_harness.Bank.Id, 0m, 200m)],
+            [(withheld.Id, 200m, 0m), (_harness.Bank.Id, 0m, 200m)],
             _harness.Journals.Lines.Items.OrderBy(l => l.LineNumber).Select(l => (l.AccountId, l.DebitAmount, l.CreditAmount)));
         Assert.Equal(("paid", PaymentDay, entry.Id, _harness.Ledger.UserId), (settlement.Status, settlement.PaymentDate, settlement.PaymentJournalId, settlement.PaidBy));
     }
@@ -72,12 +73,11 @@ public sealed class WithholdingSettlementPaymentServiceTests
     }
 
     [Fact]
-    public async Task PayAsync_WithoutAPayablesAccountTheEntryIsRefused()
+    public async Task PayAsync_ADateWithoutAFiscalPeriodIsRefused()
     {
-        _harness.Ledger.DefaultPostings.Items.Clear();
         var settlement = _harness.AddSettlement();
 
-        _ = await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Payment.PayAsync(settlement, PaymentDay, _harness.Bank.Id, CancellationToken.None));
+        _ = await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Payment.PayAsync(settlement, new DateOnly(2035, 4, 16), _harness.Bank.Id, CancellationToken.None));
     }
 
     [Fact]

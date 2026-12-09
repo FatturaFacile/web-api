@@ -2,36 +2,25 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Ledger.Journals;
-using FatturaFacile.Application.Procurement.Fulfilment;
-using FatturaFacile.Application.Procurement.GrIrClosings;
+using FatturaFacile.Application.Procurement.Settings;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Procurement;
-using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.Procurement.LandedCosts;
 
 /// <summary>
-/// Books the ledger entry of a posted landed cost (Laravel "LandedCostService::post"): the cost leaves the purchase expense
-/// account, where the supplier invoice of the freight, duty or insurance booked it, and is capitalised on the goods received, which
-/// the ledger carries on the GR/IR clearing account of the company (the stock valuation accounts are not ported). So the entry
-/// debits the GR/IR clearing account and credits the purchase expense account, for the amount of the cost, dated the cost date. The
-/// entry goes through <see cref="LedgerSourcePoster"/>, so it is booked once per landed cost; a missing account, fiscal period or
-/// lock refuses the posting with a 422 error.
+/// Books a landed cost (Laravel "ProcurementLedgerService::postLandedCost"): merchandise inventory is debited and the landed cost
+/// clearing account of the procurement settings, cleared later by the invoice of the carrier or customs broker, is credited, in
+/// the currency of the cost and dated its date. A missing or locked fiscal period refuses the landed cost with a 422 error.
 /// </summary>
 /// <param name="poster">The ledger source poster.</param>
-/// <param name="roles">The default posting accounts.</param>
-/// <param name="mapping">The GR/IR account mapping of the company.</param>
-/// <param name="accounts">The chart of accounts.</param>
-/// <param name="context">The tenant of the request.</param>
-public sealed class LandedCostJournalPoster(
-    LedgerSourcePoster poster,
-    LedgerPostingAccounts roles,
-    GrIrAccountMappingResolver mapping,
-    IRepository<LedgerAccount> accounts,
-    FulfilmentContext context) : ILandedCostJournalPoster
+/// <param name="accounts">The accounts, created on first use.</param>
+/// <param name="settings">The procurement settings.</param>
+public sealed class LandedCostJournalPoster(LedgerSourcePoster poster, LedgerDefaultAccounts accounts, ProcurementSettingsService settings) : ILandedCostJournalPoster
 {
+    private const string ClearingAccountName = "Landed costs clearing";
+
     /// <inheritdoc/>
     public Task<Guid?> PostAsync(LandedCost cost, CancellationToken cancellationToken)
     {
@@ -46,19 +35,24 @@ public sealed class LandedCostJournalPoster(
             return null;
         }
 
-        var expense = await roles.RequireAsync(PostingAccountRoles.PurchaseExpense, cancellationToken).ConfigureAwait(false);
-        var tenant = context.TenantId ?? throw new UnauthenticatedException();
-        var set = await mapping.ResolveAsync(tenant, cancellationToken).ConfigureAwait(false);
-        var code = set.ClearingAccountCode;
-        var clearing = (await accounts.ListAsync(a => a.AccountCode == code, cancellationToken).ConfigureAwait(false)).FirstOrDefault()
-            ?? throw JournalErrors.Posting($"The GR/IR account [{code}] is not in the chart of accounts of this tenant.");
-        var label = $"Landed cost {cost.LandedCostNumber} ({cost.CostType})";
+        var code = (await settings.ForTenantAsync(cancellationToken).ConfigureAwait(false)).LandedCostClearingAccountCode;
+        var inventory = await accounts.InventoryAsync(cancellationToken).ConfigureAwait(false);
+        var clearing = await accounts.LiabilityAsync(code, ClearingAccountName, cancellationToken).ConfigureAwait(false);
         JournalPostingLine[] lines =
         [
-            new() { AccountId = clearing.Id, DebitAmount = cost.Amount, Currency = cost.Currency, Description = label },
-            new() { AccountId = expense.Id, CreditAmount = cost.Amount, Currency = cost.Currency, Description = label },
+            new() { AccountId = inventory, DebitAmount = cost.Amount, Currency = cost.Currency, Description = "Landed cost capitalized into inventory" },
+            new() { AccountId = clearing, CreditAmount = cost.Amount, Currency = cost.Currency, Description = "Landed cost to be invoiced" },
         ];
-        var posted = await poster.PostAsync(new SourcePosting(JournalTypes.LandedCostSource, cost.Id, cost.CostDate, label, lines, cost.LandedCostNumber), cancellationToken).ConfigureAwait(false);
+        var posted = await poster.PostAsync(
+            new SourcePosting(
+                JournalTypes.LandedCostSource,
+                cost.Id,
+                cost.CostDate,
+                $"Landed cost {cost.LandedCostNumber}",
+                lines,
+                cost.LandedCostNumber,
+                cost.LandedCostNumber),
+            cancellationToken).ConfigureAwait(false);
         return posted.Entry.Id;
     }
 }

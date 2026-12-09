@@ -28,6 +28,11 @@ public static class TaxSettlementErrors
     public const string NotPosted = "ledger_tax_settlement_not_posted";
 
     /// <summary>
+    /// The code of the error raised when the ledger changed after a settlement was calculated.
+    /// </summary>
+    public const string LedgerChanged = "ledger_tax_settlement_ledger_changed";
+
+    /// <summary>
     /// The code of a VAT register type that does not exist.
     /// </summary>
     public const string RegisterTypeNotFound = "ledger_vat_register_type_not_found";
@@ -75,6 +80,13 @@ public static class TaxSettlementErrors
     /// <returns>The exception (409).</returns>
     public static ConflictException NotPostedYet(string status) =>
         new(NotPosted, $"Only a posted VAT settlement can be paid; this one is [{status}].", Status(status));
+
+    /// <summary>
+    /// Creates the refusal of a settlement whose figures no longer describe the ledger.
+    /// </summary>
+    /// <returns>The exception (409).</returns>
+    public static ConflictException LedgerChangedSince() =>
+        new(LedgerChanged, "The ledger changed after this VAT settlement was calculated: calculate it again before posting.", new Dictionary<string, object?>(StringComparer.Ordinal));
 
     /// <summary>
     /// Creates a validation refusal on a field.

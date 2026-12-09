@@ -7,6 +7,7 @@
     "problems.ledger_tax_settlement_not_found": "The VAT settlement does not exist.",
     "problems.ledger_tax_settlement_not_calculated": "Only a calculated VAT settlement can be posted; this one is [:status].",
     "problems.ledger_tax_settlement_not_posted": "Only a posted VAT settlement can be paid; this one is [:status].",
+    "problems.ledger_tax_settlement_ledger_changed": "The ledger changed after this VAT settlement was calculated: calculate it again before posting.",
     "problems.ledger_vat_register_type_not_found": "The VAT register [:type] does not exist.",
     "problems.ledger_vat_code_pack_not_found": "There is no VAT code pack for [:country]."
   },
@@ -18,6 +19,7 @@
     "problems.ledger_tax_settlement_not_found": "La liquidazione IVA non esiste.",
     "problems.ledger_tax_settlement_not_calculated": "Solo una liquidazione IVA calcolata può essere contabilizzata; questa è [:status].",
     "problems.ledger_tax_settlement_not_posted": "Solo una liquidazione IVA contabilizzata può essere pagata; questa è [:status].",
+    "problems.ledger_tax_settlement_ledger_changed": "La contabilità è cambiata dopo il calcolo di questa liquidazione IVA: ricalcolarla prima di contabilizzarla.",
     "problems.ledger_vat_register_type_not_found": "Il registro IVA [:type] non esiste.",
     "problems.ledger_vat_code_pack_not_found": "Non esiste un pacchetto di codici IVA per [:country]."
   },
@@ -29,6 +31,7 @@
     "problems.ledger_tax_settlement_not_found": "La liquidazione IVA non esiste.",
     "problems.ledger_tax_settlement_not_calculated": "Solo una liquidazione IVA calcolata può essere contabilizzata; questa è [:status].",
     "problems.ledger_tax_settlement_not_posted": "Solo una liquidazione IVA contabilizzata può essere pagata; questa è [:status].",
+    "problems.ledger_tax_settlement_ledger_changed": "La contabilità è cambiata dopo il calcolo di questa liquidazione IVA: ricalcolarla prima di contabilizzarla.",
     "problems.ledger_vat_register_type_not_found": "Il registro IVA [:type] non esiste.",
     "problems.ledger_vat_code_pack_not_found": "Non esiste un pacchetto di codici IVA per [:country]."
   },
@@ -40,6 +43,7 @@
     "problems.ledger_tax_settlement_not_found": "Die MWST-Abrechnung existiert nicht.",
     "problems.ledger_tax_settlement_not_calculated": "Nur eine berechnete MWST-Abrechnung kann verbucht werden; diese ist [:status].",
     "problems.ledger_tax_settlement_not_posted": "Nur eine verbuchte MWST-Abrechnung kann bezahlt werden; diese ist [:status].",
+    "problems.ledger_tax_settlement_ledger_changed": "Die Buchhaltung hat sich nach der Berechnung dieser MWST-Abrechnung geändert: vor dem Verbuchen neu berechnen.",
     "problems.ledger_vat_register_type_not_found": "Das MWST-Register [:type] existiert nicht.",
     "problems.ledger_vat_code_pack_not_found": "Für [:country] gibt es kein MWST-Codepaket."
   },
@@ -51,6 +55,7 @@
     "problems.ledger_tax_settlement_not_found": "Le décompte de TVA n'existe pas.",
     "problems.ledger_tax_settlement_not_calculated": "Seul un décompte de TVA calculé peut être comptabilisé ; celui-ci est [:status].",
     "problems.ledger_tax_settlement_not_posted": "Seul un décompte de TVA comptabilisé peut être payé ; celui-ci est [:status].",
+    "problems.ledger_tax_settlement_ledger_changed": "La comptabilité a changé après le calcul de ce décompte de TVA : recalculez-le avant de le comptabiliser.",
     "problems.ledger_vat_register_type_not_found": "Le registre de TVA [:type] n'existe pas.",
     "problems.ledger_vat_code_pack_not_found": "Il n'existe pas de pack de codes TVA pour [:country]."
   }

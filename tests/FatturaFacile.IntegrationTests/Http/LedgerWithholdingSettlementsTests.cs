@@ -234,7 +234,7 @@ public sealed class LedgerWithholdingSettlementsTests(ApiFactory factory) : ICla
         using var missingDate = await world.Client.PostAsJsonAsync(path, new { });
         using var badDate = await world.Client.PostAsJsonAsync(path, new { payment_date = "16/04/2026", bank_account_id = "no" });
         using var badBank = await world.Client.PostAsJsonAsync(path, new { payment_date = "2026-04-16", bank_account_id = Guid.NewGuid() });
-        using var noPayables = await world.Client.PostAsJsonAsync(path, new { payment_date = "2026-04-16", bank_account_id = world.Bank });
+        using var noPeriod = await world.Client.PostAsJsonAsync(path, new { payment_date = "2026-07-16", bank_account_id = world.Bank });
         using var unknown = await world.Client.PostAsJsonAsync($"{WithholdingSettlementsRoot}/{Guid.NewGuid()}/pay", new { payment_date = "2026-04-16" });
         _ = await world.Client.PostAsJsonAsync(path, new { payment_date = "2026-04-16" });
         using var again = await world.Client.PostAsJsonAsync(path, new { payment_date = "2026-04-17" });
@@ -242,7 +242,7 @@ public sealed class LedgerWithholdingSettlementsTests(ApiFactory factory) : ICla
         Assert.Equal(["payment_date"], await ErrorKeysAsync(missingDate));
         Assert.Equal(["bank_account_id", "payment_date"], await ErrorKeysAsync(badDate));
         Assert.Equal(["bank_account_id"], await ErrorKeysAsync(badBank));
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, noPayables.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, noPeriod.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, again.StatusCode);
     }

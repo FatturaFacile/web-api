@@ -36,6 +36,23 @@ public sealed class ReceiveProcurementGoodsCommandHandlerTests : IDisposable
         _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    /// <summary>
+    /// The accrual of the receipt is booked with its lines.
+    /// </summary>
+    /// <returns>The test task.</returns>
+    [Fact]
+    public async Task Handle_BooksTheAccrualOfTheReceipt()
+    {
+        var order = _harness.AddFulfilmentOrder();
+        var line = _harness.AddFulfilmentLine(order);
+
+        var dto = await _harness.Send(new ReceiveProcurementGoodsCommand(order.Id, Input(Line(line.Id, 4m))));
+
+        _harness.GoodsReceiptJournal.Verify(
+            j => j.PostAsync(It.Is<PurchaseReceipt>(r => r.Id == dto.Id), It.Is<IReadOnlyList<PurchaseReceiptLine>>(l => l.Count == 1), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
     [Fact]
     public async Task Handle_APartialReceiptMovesTheOrderToPartiallyReceived()
     {
