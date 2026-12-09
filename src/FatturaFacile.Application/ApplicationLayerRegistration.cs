@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Academy.Common;
 using FatturaFacile.Application.AdventureParks.Common;
+using FatturaFacile.Application.AgentCommissions.Common;
 using FatturaFacile.Application.Banking;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Buying;
@@ -46,6 +47,7 @@ public static class ApplicationLayerRegistration
     [
         "FatturaFacile.Application.Academy",
         "FatturaFacile.Application.AdventureParks",
+        "FatturaFacile.Application.AgentCommissions",
         "FatturaFacile.Application.Banking.Iso20022",
         "FatturaFacile.Application.Banking.Rules",
         "FatturaFacile.Application.Banking.Statements",
@@ -166,6 +168,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddSdi();
         _ = services.AddSwissEbill();
         _ = services.AddAcademy();
+        _ = services.AddAgentCommissions();
         _ = services.AddAdventureParks();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
