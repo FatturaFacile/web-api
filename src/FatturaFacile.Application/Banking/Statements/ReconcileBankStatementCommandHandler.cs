@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Domain.Banking;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
@@ -17,11 +18,13 @@ namespace FatturaFacile.Application.Banking.Statements;
 /// <param name="reconciler">The reconciler.</param>
 /// <param name="assembler">The DTO assembler.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="academy">The Academy ERP event publisher.</param>
 public sealed class ReconcileBankStatementCommandHandler(
     IRepository<BankStatement> statements,
     BankLineReconciler reconciler,
     BankStatementAssembler assembler,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IAcademyErpEventPublisher academy)
     : IRequestHandler<ReconcileBankStatementCommand, BankStatementDto>
 {
     /// <inheritdoc/>
@@ -37,6 +40,10 @@ public sealed class ReconcileBankStatementCommandHandler(
             ?? throw EntityNotFoundException.For(nameof(BankStatement), id);
         _ = await reconciler.ReconcileStatementAsync(id, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await academy.PublishAsync(
+            AcademyErpEvents.BankReconciliationCompleted,
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["bank_statement_id"] = statement.Id },
+            cancellationToken).ConfigureAwait(false);
         return await assembler.AssembleAsync(statement, cancellationToken).ConfigureAwait(false);
     }
 }

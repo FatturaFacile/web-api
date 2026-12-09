@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Sales.BlanketAgreements;
 using FatturaFacile.Application.Sales.Documents;
@@ -59,6 +60,9 @@ public sealed class SalesOrderHarness
     public Mock<IDocumentSequence> Sequence { get; } = new();
 
     public Mock<IDocumentEventRecorder> Events { get; } = new();
+
+    /// <summary>Gets the Academy ERP event publisher.</summary>
+    public Mock<IAcademyErpEventPublisher> Academy { get; } = new();
 
     public Mock<ITenantCalendar> Calendar { get; } = new();
 
@@ -137,7 +141,7 @@ public sealed class SalesOrderHarness
     }
 #pragma warning restore S107
 
-    public SaveSalesOrderCommandHandler SaveHandler() => new(Orders, Lines, Registrar, Events.Object, Transitions, Assembler, UnitOfWork.Object);
+    public SaveSalesOrderCommandHandler SaveHandler() => new(Orders, Lines, Registrar, Events.Object, Transitions, Assembler, UnitOfWork.Object, Academy.Object);
 
     public QuoteToSalesOrderConverter Converter() => new(Orders, Registrar, Calendar.Object, Events.Object, Transitions, Assembler, UnitOfWork.Object);
 }

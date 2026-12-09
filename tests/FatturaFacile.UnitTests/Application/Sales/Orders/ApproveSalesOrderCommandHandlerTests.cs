@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Sales.Orders;
 using FatturaFacile.Domain.Exceptions;
@@ -26,6 +27,7 @@ public sealed class ApproveSalesOrderCommandHandlerTests
         Assert.Equal(SalesOrderStatus.Approved, order.Status);
         Assert.Equal((kit.UserId, SalesFixtures.Now), (order.ApprovedBy, order.ApprovedAt));
         Assert.Equal(SalesOrderStatus.Approved, dto.Status);
+        _sales.Academy.Verify(a => a.PublishAsync(AcademyErpEvents.SalesOrderApproved, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Once);
         _sales.Events.Verify(e => e.RecordAsync(DocumentTypes.SalesOrder, order.Id, "approved", It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Once);
         _sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -50,6 +52,6 @@ public sealed class ApproveSalesOrderCommandHandlerTests
     {
         var user = new Mock<ICurrentUserService>();
         user.SetupGet(u => u.UserId).Returns(kit.UserId);
-        return new(_sales.Orders, kit.Guard, _sales.Events.Object, user.Object, _sales.Clock.Object, _sales.Assembler, _sales.UnitOfWork.Object);
+        return new(_sales.Orders, kit.Guard, _sales.Events.Object, user.Object, _sales.Clock.Object, _sales.Assembler, _sales.UnitOfWork.Object, _sales.Academy.Object);
     }
 }

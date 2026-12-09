@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Ledger.Journals;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Domain.Exceptions;
@@ -15,6 +16,7 @@ public sealed class JournalHandlersTests
     private static readonly DateOnly March = new(2026, 3, 31);
 
     private readonly JournalHarness _harness = new();
+    private readonly Mock<IAcademyErpEventPublisher> _academy = new();
     private readonly Mock<ITenantCalendar> _calendar = new();
 
     public JournalHandlersTests()
@@ -96,8 +98,9 @@ public sealed class JournalHandlersTests
     {
         var draft = await Draft();
 
-        var posted = await new PostJournalCommandHandler(_harness.Manual).Handle(new PostJournalCommand(draft.Id), CancellationToken.None);
+        var posted = await new PostJournalCommandHandler(_harness.Manual, _academy.Object).Handle(new PostJournalCommand(draft.Id), CancellationToken.None);
 
+        _academy.Verify(a => a.PublishAsync(AcademyErpEvents.JournalPosted, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Once);
         Assert.Equal((JournalStatuses.Posted, 1), (posted.Status, posted.JournalNumber));
     }
 

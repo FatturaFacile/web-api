@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -21,6 +22,7 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="loader">The loader of the related rows.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="encumbrance">The commitment of the order in the management ledger.</param>
+/// <param name="academy">The Academy ERP event publisher.</param>
 public sealed class DecideProcurementOrderCommandHandler(
     PurchaseOrderAccess access,
     ICurrentUserService currentUser,
@@ -28,7 +30,8 @@ public sealed class DecideProcurementOrderCommandHandler(
     PurchaseOrderJournal journal,
     PurchaseOrderLoader loader,
     IUnitOfWork unitOfWork,
-    PurchaseOrderEncumbrancePoster encumbrance)
+    PurchaseOrderEncumbrancePoster encumbrance,
+    IAcademyErpEventPublisher academy)
     : IRequestHandler<DecideProcurementOrderCommand, PurchaseOrderDto>
 {
     /// <inheritdoc/>
@@ -60,6 +63,14 @@ public sealed class DecideProcurementOrderCommandHandler(
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        if (request.Approve)
+        {
+            await academy.PublishAsync(
+                AcademyErpEvents.PurchaseOrderApproved,
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["purchase_order_id"] = order.Id },
+                cancellationToken).ConfigureAwait(false);
+        }
+
         return await loader.PresentAsync(order, cancellationToken).ConfigureAwait(false);
     }
 }

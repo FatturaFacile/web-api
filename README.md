@@ -778,10 +778,16 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     - The desktop host must call `AddInfrastructureServices` (it now registers the module ledger) and `AddApplicationServices` (it registers the journal posting chain with `AddDesktopLedger`); a tenant created after the host started gets its module chart from the next start, or by calling `LegacyLedgerUpgrade.RunAsync` after creating it. Nothing of this could be run on a desktop host from this repository: the WPF client lives in `C:\dev\fattura-facile\desktop` and its prima nota, trial balance and account ledger screens, which still show `ChartOfAccount` / `GeneralLedgerEntry` rows through the generic record handlers (`AddRecordHandlers<ChartOfAccount>`, `<GeneralLedgerEntry>`, `<GeneralLedgerLine>`, kept), have to be pointed at the commands and queries above. The legacy `JournalRules` posting helpers, `JournalNumbering` and the sync mapper of the legacy rows (`LedgerApiMapper.BuildJournalBody`) are kept for the legacy rows only.
     - The Windows-only `Infrastructure.Desktop` code (mapping, repositories, adapters, upgrade service) has no unit tests in `FatturaFacile.UnitTests` (it targets `net11.0-windows10.0.19041.0`); the Application services it drives are covered there, the mapping, the `AddModuleLedger` migration over a database with legacy rows and the upgrade were checked with a throwaway program, not with a test project.
 - `academy` (slice C1a): the 11 endpoints are ported. Deviations and unported behaviour:
-  - **Missions are never completed in a running system yet.** The evaluation is ported (`AcademyErpEventNotification` and its
-    handler), but no module publishes the notification: the .NET API has no ERP domain event bus. Until the flows that raise
-    the 15 awaited events publish it (several belong to modules not ported yet), no certificate is issued. Publishers should
-    publish after their own transaction is committed.
+  - **ERP events (FU1):** the business flows offer their events to the Academy through `IAcademyErpEventPublisher` (a
+    MediatR `AcademyErpEventNotification` published after the save of the handler; tenant and user aware, failures
+    logged and swallowed, no-op without a tenant, and the completion ignores non-sandbox tenants). Wired:
+    `invoicing.invoice.drafted|posted`, `sales.order.created|approved`, `procurement.purchase_order.approved`,
+    `procurement.goods_received`, `general_ledger.journal.posted`, `general_ledger.period.closed`,
+    `treasury.bank_reconciliation.completed`, `hr.employee.hired`, `accounting.payroll.run_finalized`. Still missing:
+    `hr.leave.approved`, `inventory.movement_created` and `mfg.mrp.completed` (their modules are not ported, so the
+    three missions `hr-approve-leave`, `wh-stock-movement` and `wh-run-mrp` cannot complete and their tracks issue no
+    certificate). A handler inside a transactional request publishes before the commit; the sales CreateInvoice emits
+    the invoice as posted, so it publishes both invoice events.
   - The Academy domain events (`academy.mission.started|completed`, `academy.track.completed`, `academy.certificate.issued`)
     are not raised.
   - Contextual help: a tenant article wins only when its pattern matches the route (Laravel adds the tenant bonus to

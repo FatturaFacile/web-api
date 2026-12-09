@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Ledger.FiscalPeriods;
 using FatturaFacile.Application.Ledger.FiscalYears;
 using FatturaFacile.Application.Messaging;
@@ -14,6 +15,7 @@ namespace FatturaFacile.UnitTests.Application.Ledger;
 public sealed class FiscalPeriodHandlersTests
 {
     private readonly LedgerHarness _harness = new();
+    private readonly Mock<IAcademyErpEventPublisher> _academy = new();
 
     [Fact]
     public async Task EveryHandlerRejectsANullRequest()
@@ -21,7 +23,7 @@ public sealed class FiscalPeriodHandlersTests
         await Assert.ThrowsAsync<ArgumentNullException>(() => new ListFiscalPeriodsQueryHandler(_harness.FiscalPeriods).Handle(null!, CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentNullException>(() => new GetFiscalPeriodQueryHandler(_harness.FiscalPeriods).Handle(null!, CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentNullException>(() => CreateHandler().Handle(null!, CancellationToken.None));
-        await Assert.ThrowsAsync<ArgumentNullException>(() => new CloseFiscalPeriodCommandHandler(_harness.Closing).Handle(null!, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => new CloseFiscalPeriodCommandHandler(_harness.Closing, _academy.Object).Handle(null!, CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentNullException>(() => new ReopenFiscalPeriodCommandHandler(_harness.Closing).Handle(null!, CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentNullException>(() => new GetPeriodCloseChecklistQueryHandler(_harness.FiscalPeriods, _harness.Checklist).Handle(null!, CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentNullException>(() => AddTaskHandler().Handle(null!, CancellationToken.None));
@@ -117,9 +119,10 @@ public sealed class FiscalPeriodHandlersTests
     {
         var period = _harness.AddPeriod(_harness.AddCalendarYear(), 1);
 
-        var closed = await new CloseFiscalPeriodCommandHandler(_harness.Closing).Handle(new CloseFiscalPeriodCommand(period.Id), CancellationToken.None);
+        var closed = await new CloseFiscalPeriodCommandHandler(_harness.Closing, _academy.Object).Handle(new CloseFiscalPeriodCommand(period.Id), CancellationToken.None);
         var reopened = await new ReopenFiscalPeriodCommandHandler(_harness.Closing).Handle(new ReopenFiscalPeriodCommand(period.Id), CancellationToken.None);
 
+        _academy.Verify(a => a.PublishAsync(AcademyErpEvents.PeriodClosed, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Once);
         Assert.Equal("closed", closed.Status);
         Assert.Equal("open", reopened.Status);
     }
@@ -127,7 +130,7 @@ public sealed class FiscalPeriodHandlersTests
     [Fact]
     public async Task CloseAndReopen_RejectAnUnknownPeriod()
     {
-        var close = await Assert.ThrowsAsync<EntityNotFoundException>(() => new CloseFiscalPeriodCommandHandler(_harness.Closing).Handle(new CloseFiscalPeriodCommand(Guid.NewGuid()), CancellationToken.None));
+        var close = await Assert.ThrowsAsync<EntityNotFoundException>(() => new CloseFiscalPeriodCommandHandler(_harness.Closing, _academy.Object).Handle(new CloseFiscalPeriodCommand(Guid.NewGuid()), CancellationToken.None));
         var reopen = await Assert.ThrowsAsync<EntityNotFoundException>(() => new ReopenFiscalPeriodCommandHandler(_harness.Closing).Handle(new ReopenFiscalPeriodCommand(Guid.NewGuid()), CancellationToken.None));
 
         Assert.Equal(FiscalCalendarErrors.PeriodNotFound, close.Code);

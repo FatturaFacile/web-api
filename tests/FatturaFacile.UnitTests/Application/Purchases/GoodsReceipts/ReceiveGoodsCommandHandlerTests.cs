@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Purchases.GoodsReceipts;
 using FatturaFacile.Domain.Exceptions;
@@ -25,6 +26,7 @@ public sealed class ReceiveGoodsCommandHandlerTests
         var dto = await _purchases.ReceiveHandler().Handle(new ReceiveGoodsCommand(order.Id, Lines: null, Date: null, Notes: " box "), CancellationToken.None);
 
         Assert.Equal(PurchaseOrderStatus.Received, order.Status);
+        _purchases.Academy.Verify(a => a.PublishAsync(AcademyErpEvents.GoodsReceived, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Once);
         Assert.Equal((5m, 3m), (first.QuantityReceived, second.QuantityReceived));
         var receipt = Assert.Single(_purchases.Receipts.Added);
         Assert.Equal(("goods_receipt-2026-0001", order.Id, "box", SalesFixtures.Today), (receipt.ReceiptNumber, receipt.PurchaseOrderId, receipt.Notes, receipt.Date));

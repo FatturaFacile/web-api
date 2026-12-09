@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Sales.Invoices;
@@ -26,6 +27,8 @@ public sealed class CreateInvoiceCommandHandlerTests
 
         var invoice = Assert.Single(_invoices.Invoices.Added);
         Assert.Equal(invoice.Id, dto.Id);
+        _invoices.Academy.Verify(a => a.PublishAsync(AcademyErpEvents.InvoiceDrafted, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Once);
+        _invoices.Academy.Verify(a => a.PublishAsync(AcademyErpEvents.InvoicePosted, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Once);
         Assert.Equal("INV-2026-0001", dto.InvoiceNumber);
         Assert.Equal(InvoiceStatuses.Posted, dto.Status);
         Assert.Equal(("de", "EXW", "IT"), (dto.Locale, dto.Incoterm, dto.Jurisdiction));
@@ -67,6 +70,7 @@ public sealed class CreateInvoiceCommandHandlerTests
         var dto = await _invoices.CreateHandler().Handle(command, CancellationToken.None);
 
         Assert.Equal(InvoiceStatuses.Draft, dto.Status);
+        _invoices.Academy.Verify(a => a.PublishAsync(AcademyErpEvents.InvoicePosted, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Never);
         Assert.Equal("PRO-2026-0001", dto.InvoiceNumber);
         Assert.Equal(("CH", true, true), (dto.Jurisdiction, dto.SplitPayment, dto.ReverseCharge));
         Assert.Equal((new DateOnly(2026, 8, 1), "note", "fr-CH", term, related), (dto.DueDate, dto.Notes, dto.Locale, dto.PaymentTermId, dto.RelatedInvoiceId));

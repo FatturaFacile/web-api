@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Academy.Missions;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
@@ -22,6 +23,7 @@ namespace FatturaFacile.Application.Sales.Orders;
 /// <param name="clock">The clock.</param>
 /// <param name="assembler">The DTO assembler.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="academy">The Academy ERP event publisher.</param>
 public sealed class ApproveSalesOrderCommandHandler(
     IRepository<SalesOrder> orders,
     SalesManagerGuard guard,
@@ -29,7 +31,8 @@ public sealed class ApproveSalesOrderCommandHandler(
     ICurrentUserService currentUser,
     IDateTimeProvider clock,
     SalesOrderAssembler assembler,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IAcademyErpEventPublisher academy)
     : IRequestHandler<ApproveSalesOrderCommand, SalesOrderDto>
 {
     /// <inheritdoc/>
@@ -53,6 +56,10 @@ public sealed class ApproveSalesOrderCommandHandler(
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["approved_by"] = order.ApprovedBy },
             cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await academy.PublishAsync(
+            AcademyErpEvents.SalesOrderApproved,
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["sales_order_id"] = order.Id },
+            cancellationToken).ConfigureAwait(false);
         return await assembler.AssembleAsync(order, cancellationToken).ConfigureAwait(false);
     }
 }
