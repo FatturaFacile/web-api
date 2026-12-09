@@ -4,6 +4,7 @@
 
 using System.Net;
 using System.Text.Json;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.IntegrationTests.Support;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -17,7 +18,7 @@ public sealed class SupplierCostRulesTests(ApiFactory factory) : IClassFixture<A
     {
         var world = await factory.SeedPurchasesWorldAsync("Rules");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var account = Guid.CreateVersion7();
+        var account = (await factory.PostingAccountsAsync(world.Tenant))[PostingAccountRoles.PurchaseExpense];
 
         var keyword = await client.CreateAsync(Root, new { supplier_id = world.Supplier, keyword = "fuel", cost_account_id = account });
         var wide = await client.CreateAsync(Root, new { supplier_id = world.Supplier, cost_account_id = account });
@@ -38,6 +39,7 @@ public sealed class SupplierCostRulesTests(ApiFactory factory) : IClassFixture<A
         using var empty = await client.PostAsJsonAsync(Root, new { });
         using var unknown = await client.PostAsJsonAsync(Root, new { supplier_id = Guid.CreateVersion7(), keyword = "x", cost_account_id = Guid.Empty });
         using var tooLong = await client.PostAsJsonAsync(Root, new { supplier_id = world.Supplier, keyword = new string('k', 101), cost_account_id = Guid.CreateVersion7() });
+        using var foreignAccount = await client.PostAsJsonAsync(Root, new { supplier_id = world.Supplier, keyword = "z", cost_account_id = Guid.CreateVersion7() });
         using var typed = await client.PostAsJsonAsync(Root, new { supplier_id = "x", keyword = 3, cost_account_id = "y" });
 
         var emptyBody = await empty.ReadJsonAsync();
@@ -49,6 +51,7 @@ public sealed class SupplierCostRulesTests(ApiFactory factory) : IClassFixture<A
         Assert.True(unknownBody.HasError("keyword"));
         Assert.True(unknownBody.HasError("cost_account_id"));
         Assert.True((await tooLong.ReadJsonAsync()).HasError("keyword"));
+        Assert.True((await foreignAccount.ReadJsonAsync()).HasError("cost_account_id"));
         var typedBody = await typed.ReadJsonAsync();
         Assert.True(typedBody.HasError("supplier_id"));
         Assert.True(typedBody.HasError("cost_account_id"));

@@ -11,18 +11,6 @@ namespace FatturaFacile.IntegrationTests.Persistence;
 public sealed class PurchasesStandInsTests
 {
     [Fact]
-    public async Task DeferredChartAccountLookup_AcceptsEveryNonEmptyIdentifier()
-    {
-        var lookup = new DeferredChartAccountLookup();
-
-        var known = await lookup.ExistsAsync(Guid.CreateVersion7(), CancellationToken.None);
-        var empty = await lookup.ExistsAsync(Guid.Empty, CancellationToken.None);
-
-        Assert.True(known);
-        Assert.False(empty);
-    }
-
-    [Fact]
     public async Task UnavailableSupplierPaymentFileExporter_AlwaysFailsWithTheUnavailableCode()
     {
         var exporter = new UnavailableSupplierPaymentFileExporter();

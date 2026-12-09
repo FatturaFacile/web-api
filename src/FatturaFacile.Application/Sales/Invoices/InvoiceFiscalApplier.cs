@@ -179,6 +179,13 @@ public sealed class InvoiceFiscalApplier(
         var original = creditNote.RelatedInvoiceId is { } id
             ? await invoices.GetByIdAsync(id, cancellationToken).ConfigureAwait(false)
             : null;
+        // A credit note of a split payment invoice is split payment too: the invoice left only the net on the receivable.
+        if (original is { SplitPayment: true } && !creditNote.SplitPayment)
+        {
+            creditNote.SetFiscalFlags(creditNote.Jurisdiction, splitPayment: true, creditNote.ReverseCharge);
+            creditNote.ApplyFiscalTotals(creditNote.TotalTax, creditNote.TotalGross);
+        }
+
         if (original is not { EnasarcoEnabled: true })
         {
             if (creditNote.EnasarcoEnabled)

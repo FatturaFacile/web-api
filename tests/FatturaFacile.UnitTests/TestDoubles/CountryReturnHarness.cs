@@ -20,7 +20,7 @@ public sealed class CountryReturnHarness
     /// </summary>
     public CountryReturnHarness()
     {
-        Returns = new CountryVatReturnService(Vat.Ledger.VatSettings, Vat.Reader, Vat.Journals.Currency);
+        Returns = new CountryVatReturnService(Vat.Ledger.VatSettings, Vat.Reader, Vat.Journals.Currency, Vat.Accounts);
         Book = new GeneralLedgerReader(Vat.Journals.Lines, Vat.Journals.Entries, Vat.Ledger.Accounts, Vat.Ledger.Executor);
     }
 

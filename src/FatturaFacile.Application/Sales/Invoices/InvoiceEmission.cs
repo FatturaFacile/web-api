@@ -34,13 +34,15 @@ public sealed class InvoiceEmission(
     /// <summary>
     /// Issues an invoice that is a draft or approved; nothing is saved.
     /// </summary>
-    /// <param name="invoice">The invoice, with its lines and totals.</param>
+    /// <param name="invoice">The invoice, with its totals.</param>
+    /// <param name="items">The lines of the document, which may not be saved yet.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the invoice is posted.</returns>
-    public Task EmitAsync(Invoice invoice, CancellationToken cancellationToken)
+    public Task EmitAsync(Invoice invoice, IReadOnlyList<InvoiceItem> items, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(invoice);
-        return EmitCoreAsync(invoice, cancellationToken);
+        ArgumentNullException.ThrowIfNull(items);
+        return EmitCoreAsync(invoice, items, cancellationToken);
     }
 
     /// <summary>
@@ -58,7 +60,7 @@ public sealed class InvoiceEmission(
         return rates.ResolveAsync(currency, date, cancellationToken);
     }
 
-    private async Task EmitCoreAsync(Invoice invoice, CancellationToken cancellationToken)
+    private async Task EmitCoreAsync(Invoice invoice, IReadOnlyList<InvoiceItem> items, CancellationToken cancellationToken)
     {
         await rates.FreezeAsync(invoice, cancellationToken).ConfigureAwait(false);
         if (!invoice.IsCreditNote)
@@ -67,7 +69,7 @@ public sealed class InvoiceEmission(
         }
 
         await installments.ScheduleAtIssueAsync(invoice, cancellationToken).ConfigureAwait(false);
-        invoice.LinkJournalEntry(await journal.PostAsync(invoice, cancellationToken).ConfigureAwait(false));
+        invoice.LinkJournalEntry(await journal.PostAsync(invoice, items, cancellationToken).ConfigureAwait(false));
         var now = await calendar.NowAsync(cancellationToken).ConfigureAwait(false);
         invoice.Issue(now, currentUser.UserId);
         await waitingPayments.PostAsync(invoice, cancellationToken).ConfigureAwait(false);

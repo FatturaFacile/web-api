@@ -16,7 +16,8 @@ namespace FatturaFacile.Application.Ledger.CountryReturns;
 /// <param name="settings">The VAT settings repository.</param>
 /// <param name="reader">The VAT ledger reader.</param>
 /// <param name="currency">The accounting currency.</param>
-public sealed class CountryVatReturnService(IRepository<VatTaxSetting> settings, VatLedgerReader reader, AccountingCurrency currency)
+/// <param name="vatAccounts">The accounts the VAT is read from.</param>
+public sealed class CountryVatReturnService(IRepository<VatTaxSetting> settings, VatLedgerReader reader, AccountingCurrency currency, VatAccountResolver vatAccounts)
 {
     /// <summary>
     /// Builds the return of a form over a range of days.
@@ -69,7 +70,8 @@ public sealed class CountryVatReturnService(IRepository<VatTaxSetting> settings,
 
     private async Task<CountryVatLedger> LedgerAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)
     {
-        var values = ((await settings.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).FirstOrDefault() ?? new VatTaxSetting()).ToValues();
+        var stored = ((await settings.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).FirstOrDefault() ?? new VatTaxSetting()).ToValues();
+        var values = await vatAccounts.EffectiveAsync(stored, country: null, cancellationToken).ConfigureAwait(false);
         var output = await reader.RowsAsync(VatSettlementCalculationService.AccountIds(values.OutputVatAccountIds), from, to, cancellationToken).ConfigureAwait(false);
         var input = await reader.RowsAsync(VatSettlementCalculationService.AccountIds(values.InputVatAccountIds), from, to, cancellationToken).ConfigureAwait(false);
         return new CountryVatLedger(output, input, values.OutputVatAccountIds.Count > 0 && values.InputVatAccountIds.Count > 0);

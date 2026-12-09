@@ -5,6 +5,7 @@
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.IntegrationTests.Support;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -83,7 +84,7 @@ public sealed class SupplierInvoicesTests(ApiFactory factory) : IClassFixture<Ap
         var world = await factory.SeedPurchasesWorldAsync("SupInvCost");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var invoice = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier);
-        var account = Guid.CreateVersion7();
+        var account = (await factory.PostingAccountsAsync(world.Tenant))[PostingAccountRoles.PurchaseExpense];
 
         using var response = await client.PutAtAsync($"{Root}/{invoice.Id}/cost-account", new { cost_account_id = account });
         var lines = await client.GetDataAsync($"{Root}/{invoice.Id}/lines");
@@ -101,7 +102,7 @@ public sealed class SupplierInvoicesTests(ApiFactory factory) : IClassFixture<Ap
         var world = await factory.SeedPurchasesWorldAsync("SupInvCostLines");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var invoice = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier);
-        var account = Guid.CreateVersion7();
+        var account = (await factory.PostingAccountsAsync(world.Tenant))[PostingAccountRoles.PurchaseExpense];
 
         using var response = await client.PutAtAsync($"{Root}/{invoice.Id}/cost-account", new { cost_account_id = account, line_ids = new[] { invoice.LineIds[0] } });
         var lines = (await client.GetDataAsync($"{Root}/{invoice.Id}/lines")).EnumerateArray().ToList();
@@ -124,7 +125,7 @@ public sealed class SupplierInvoicesTests(ApiFactory factory) : IClassFixture<Ap
         using var empty = await client.PutAtAsync($"{Root}/{invoice.Id}/cost-account", new { });
         using var unknownAccount = await client.PutAtAsync($"{Root}/{invoice.Id}/cost-account", new { cost_account_id = Guid.Empty });
         using var badLines = await client.PutAtAsync($"{Root}/{invoice.Id}/cost-account", new { cost_account_id = Guid.CreateVersion7(), line_ids = new[] { "nope", foreign.LineIds[0].ToString(), invoice.LineIds[0].ToString() } });
-        using var missing = await client.PutAtAsync($"{Root}/{Guid.CreateVersion7()}/cost-account", new { cost_account_id = Guid.CreateVersion7() });
+        using var missing = await client.PutAtAsync($"{Root}/{Guid.CreateVersion7()}/cost-account", new { cost_account_id = (await factory.PostingAccountsAsync(world.Tenant))[PostingAccountRoles.PurchaseExpense] });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
         Assert.True((await empty.ReadJsonAsync()).HasError("cost_account_id"));

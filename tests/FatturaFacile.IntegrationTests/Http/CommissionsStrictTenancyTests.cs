@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Net;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.IntegrationTests.Support;
 using static FatturaFacile.IntegrationTests.Support.CommissionsTestSupport;
 
@@ -71,10 +72,14 @@ public sealed class CommissionsStrictTenancyTests(ApiFactory factory) : IClassFi
         var second = await factory.SeedInvoicingWorldAsync("ComTenantSettingsB");
         using var one = await factory.CreateBearerClientAsync(first.OwnerEmail);
         using var two = await factory.CreateBearerClientAsync(second.OwnerEmail);
-        var accounts = new { expense_account_id = Guid.NewGuid(), payable_account_id = Guid.NewGuid() };
+        var mine = await factory.PostingAccountsAsync(first.Tenant);
+        var theirs = await factory.PostingAccountsAsync(second.Tenant);
+        var accounts = new { expense_account_id = mine[PostingAccountRoles.PurchaseExpense], payable_account_id = mine[PostingAccountRoles.Payables] };
 
         var created = await one.PutDataAsync(SettingsRoot, accounts);
-        var other = await two.PutDataAsync(SettingsRoot, new { expense_account_id = Guid.NewGuid(), payable_account_id = Guid.NewGuid() });
+        var other = await two.PutDataAsync(SettingsRoot, new { expense_account_id = theirs[PostingAccountRoles.PurchaseExpense], payable_account_id = theirs[PostingAccountRoles.Payables] });
+        using var foreign = await two.PutAsJsonAsync(SettingsRoot, accounts);
+        Assert.True((await foreign.ReadJsonAsync()).HasError("expense_account_id"));
         var rewritten = await one.PutDataAsync(SettingsRoot, accounts);
 
         Assert.NotEqual(created.Id(), other.Id());

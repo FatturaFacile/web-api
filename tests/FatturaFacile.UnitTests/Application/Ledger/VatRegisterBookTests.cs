@@ -41,14 +41,14 @@ public sealed class VatRegisterBookTests
     }
 
     [Fact]
-    public async Task BuildAsync_WithoutSettingsIsEmpty()
+    public async Task BuildAsync_WithoutSettingsReadsTheStandardAccounts()
     {
         _ = await _harness.PostSaleAsync(new DateOnly(2026, 3, 10), 1000m);
 
         var register = await _harness.Book.BuildAsync(VatRegisterTypes.Sales, new DateOnly(2026, 3, 1), new DateOnly(2026, 3, 31), CancellationToken.None);
 
-        Assert.Empty(register.Lines);
-        Assert.Equal((0, 0m, 0m), (register.Totals.Count, register.Totals.TaxableAmount, register.Totals.VatAmount));
+        Assert.Single(register.Lines);
+        Assert.Equal((1, 1000m, 220m), (register.Totals.Count, register.Totals.TaxableAmount, register.Totals.VatAmount));
     }
 
     [Fact]

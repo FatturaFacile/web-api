@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Sales.Receivables;
 using FatturaFacile.Application.Sales.Receivables.Analytics;
 using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Receivables;
 using FatturaFacile.Domain.Sales;
@@ -36,7 +37,7 @@ public sealed class ReceivablesAnalyticsHarness
         Blocked = new BlockedCustomerFinder(Receivables.Limits, Receivables.ProfileRepository, Receivables.Enforcement);
         Dashboard = new ReceivablesDashboardBuilder(Aging, Dso, Provisions, Receivables.Exposure, Blocked, Receivables.Overrides, Sales.Clock.Object);
         AgingReport = new ReceivablesAgingReportBuilder(Receivables.Invoices, Receivables.Contacts, Receivables.Scheduler);
-        Register = new SalesRegisterBuilder(Receivables.Invoices, InvoiceItems, Receivables.Contacts);
+        Register = new SalesRegisterBuilder(Receivables.Invoices, JournalEntries, JournalLines, Receivables.Contacts);
     }
 
     public SalesOrderHarness Sales { get; }
@@ -52,6 +53,16 @@ public sealed class ReceivablesAnalyticsHarness
     public InMemoryRepository<ReceivableProvisionPosting> Postings { get; } = new();
 
     public InMemoryRepository<InvoiceItem> InvoiceItems { get; } = new();
+
+    /// <summary>
+    /// Gets the journal entries.
+    /// </summary>
+    public InMemoryRepository<JournalEntry> JournalEntries { get; } = new();
+
+    /// <summary>
+    /// Gets the journal lines.
+    /// </summary>
+    public InMemoryRepository<JournalLine> JournalLines { get; } = new();
 
     public ReceivableAgingReader Aging { get; }
 
@@ -143,6 +154,29 @@ public sealed class ReceivablesAnalyticsHarness
         invoice.StampCreated(SalesFixtures.Now, by: null);
         Receivables.Invoices.Items.Add(invoice);
         return invoice;
+    }
+
+    /// <summary>
+    /// Adds the posted journal entry of a document with one VAT line per rate.
+    /// </summary>
+    /// <param name="invoice">The document.</param>
+    /// <param name="lines">The rate, taxable amount and tax of each line; a negative tax is booked as a debit.</param>
+    /// <returns>The entry.</returns>
+    public JournalEntry AddVatPosting(Invoice invoice, params (decimal Rate, decimal Taxable, decimal Tax)[] lines)
+    {
+        var entry = new JournalEntry(Guid.NewGuid(), "JE-" + invoice.InvoiceNumber, invoice.Date, invoice.Date, "Posting", JournalTypes.StatutoryLedger, JournalTypes.Standard);
+        var source = invoice.IsCreditNote ? JournalTypes.CreditNoteSource : JournalTypes.SalesInvoiceSource;
+        entry.LinkSource(source, invoice.Id, invoice.InvoiceNumber, batchId: null, recurringJournalId: null, workflowInstanceId: null);
+        entry.Post(SalesFixtures.Now, by: null);
+        JournalEntries.Items.Add(entry);
+        foreach (var (rate, taxable, tax) in lines)
+        {
+            var line = new JournalLine(entry.Id, invoice.Date, JournalLines.Items.Count + 1, Guid.NewGuid(), "VAT", 0m, Math.Abs(tax), invoice.Currency, 1m, 0m, Math.Abs(tax));
+            line.Vat(vatCodeId: null, taxable, tax, rate, treatment: null);
+            JournalLines.Items.Add(line);
+        }
+
+        return entry;
     }
 
     public InvoiceItem AddInvoiceItem(Invoice invoice, decimal lineTotal, decimal taxRate = 22m, string description = "Line")

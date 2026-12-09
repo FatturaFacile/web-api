@@ -116,6 +116,7 @@ public static class LedgerRegistration
         _ = services.AddScoped<AccountReportingClasses>();
         _ = services.AddScoped<CashFlowService>();
         _ = services.AddScoped<FinancialRatiosService>();
+        _ = services.AddScoped<VatAccountResolver>();
         _ = services.AddScoped<VatLedgerReader>();
         _ = services.AddScoped<VatSettlementCalculationService>();
         _ = services.AddScoped<VatSettlementPostingService>();

@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Net;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.IntegrationTests.Support;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -109,7 +110,8 @@ public sealed class PurchasesCrossCuttingTests(ApiFactory factory) : IClassFixtu
         var sdi = FatturaPaTestXml.Build(new FatturaPaSpec { RecipientVat = world.VatNumber, Number = "IDEM-2" });
 
         await AssertReplayAsync(key => client.PostIdempotentAsync(PurchasesTestSupport.OrdersRoot, PurchasesTestSupport.OrderBody(world.Supplier), key));
-        await AssertReplayAsync(key => client.PostIdempotentAsync(PurchasesTestSupport.CostRulesRoot, new { supplier_id = world.Supplier, keyword = "idem", cost_account_id = Guid.CreateVersion7() }, key));
+        var costAccount = (await factory.PostingAccountsAsync(world.Tenant))[PostingAccountRoles.PurchaseExpense];
+        await AssertReplayAsync(key => client.PostIdempotentAsync(PurchasesTestSupport.CostRulesRoot, new { supplier_id = world.Supplier, keyword = "idem", cost_account_id = costAccount }, key));
         await AssertReplayAsync(key => client.PostIdempotentAsync($"{PurchasesTestSupport.OrdersRoot}/{sent.Id}/receive", new { lines = new Dictionary<string, decimal> { [sent.ItemIds[0].ToString()] = 1m } }, key));
         await AssertReplayAsync(key => client.PostIdempotentAsync($"{PurchasesTestSupport.PassiveInvoicesRoot}/scan-qr-bill", new { qr_payload = QrBillTestPayload.Build(), exchange_rate = 1m }, key));
         await AssertReplayAsync(key => client.PostIdempotentAsync($"{PurchasesTestSupport.PassiveInvoicesRoot}/{source.Id}/self-invoice", new { document_type = "TD16", date = "2026-03-20", tax_rate = 22m }, key));

@@ -94,7 +94,7 @@ public sealed class SalesRegisterTests
     }
 
     [Fact]
-    public async Task Register_DerivesThePerRateVatLinesFromTheItems()
+    public async Task Register_ReadsThePerRateVatLinesFromThePostedEntry()
     {
         Seed();
 
@@ -105,6 +105,22 @@ public sealed class SalesRegisterTests
         Assert.Equal([40m, 60m], mixed.Vat.Select(v => v.Taxable));
         Assert.Equal([1.6m, 13.2m], mixed.Vat.Select(v => v.Tax));
         Assert.Empty(register.Documents[3].Vat);
+    }
+
+    [Fact]
+    public async Task Register_CountsTheOutputSideOfASelfInvoiceOnly()
+    {
+        var self = _harness.AddInvoice(_acme, "AF-1", gross: 122m, tax: 22m, date: Today.AddDays(-3));
+        self.MarkSelfInvoice("TD16", Guid.NewGuid(), null);
+        var entry = _harness.AddVatPosting(self, (22m, 100m, 22m));
+        var input = new FatturaFacile.Domain.Ledger.JournalLine(entry.Id, self.Date, 2, Guid.NewGuid(), "VAT", 22m, 0m, "EUR", 1m, 22m, 0m);
+        input.Vat(vatCodeId: null, 100m, 22m, 22m, treatment: null);
+        _harness.JournalLines.Items.Add(input);
+
+        var row = Assert.Single((await Run()).Documents);
+
+        var vat = Assert.Single(row.Vat);
+        Assert.Equal((22m, 100m, 22m), (vat.Rate, vat.Taxable, vat.Tax));
     }
 
     [Fact]
@@ -179,12 +195,11 @@ public sealed class SalesRegisterTests
     private void Seed()
     {
         var plain = _harness.AddInvoice(_acme, "INV-R1", gross: 122m, tax: 22m, date: Today.AddDays(-20));
-        _ = _harness.AddInvoiceItem(plain, 100m);
+        _ = _harness.AddVatPosting(plain, (22m, 100m, 22m));
         var mixed = _harness.AddInvoice(_acme, "INV-R2", gross: 114.8m, tax: 14.8m, date: Today.AddDays(-20));
-        _ = _harness.AddInvoiceItem(mixed, 60m);
-        _ = _harness.AddInvoiceItem(mixed, 40m, 4m);
+        _ = _harness.AddVatPosting(mixed, (22m, 36m, 7.92m), (22m, 24m, 5.28m), (4m, 40m, 1.6m));
         var note = _harness.AddInvoice(_beta, "CN-R3", InvoiceTypes.CreditNote, gross: 61m, tax: 11m, date: Today.AddDays(-10));
-        _ = _harness.AddInvoiceItem(note, 50m);
+        _ = _harness.AddVatPosting(note, (22m, 50m, 11m));
         var deposit = _harness.AddInvoice(_beta, "INV-R4", gross: 50m, tax: 0m, date: Today.AddDays(-5), currency: "USD");
         deposit.MarkDeposit();
         deposit.SetExchangeRate(0.92m, "manual");

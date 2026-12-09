@@ -34,6 +34,10 @@ public sealed class LedgerVatCodeConfiguration : IEntityTypeConfiguration<Ledger
         _ = builder.Property(c => c.IsActive);
         _ = builder.Property(c => c.SssRatePercent).HasPrecision(5, 2);
         _ = builder.Property(c => c.EstvBox).HasMaxLength(LedgerVatCode.NatureMaxLength);
+        _ = builder.Property(c => c.SalesTaxAccountId).HasColumnName("gl_sales_tax_account_id");
+        _ = builder.Property(c => c.PurchaseTaxAccountId).HasColumnName("gl_purchase_tax_account_id");
+        _ = builder.HasOne<LedgerAccount>().WithMany().HasForeignKey(c => c.SalesTaxAccountId).OnDelete(DeleteBehavior.SetNull);
+        _ = builder.HasOne<LedgerAccount>().WithMany().HasForeignKey(c => c.PurchaseTaxAccountId).OnDelete(DeleteBehavior.SetNull);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(c => c.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(c => new { c.TenantId, c.Code }).IsUnique().HasFilter("deleted_at IS NULL");

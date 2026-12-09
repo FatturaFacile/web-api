@@ -431,12 +431,9 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
 
     /// <summary>
     /// Gets what the customer has to pay: the gross total, less the withheld ENASARCO contribution and, under split payment,
-    /// less the VAT (Laravel "amountDue").
+    /// less the VAT (Laravel "amountDue"). A self-invoice opens no item with the counterparty, so nothing is due on it.
     /// </summary>
-    public decimal AmountDue => Math.Round(
-        TotalGross - (EnasarcoEnabled ? EnasarcoAmount : 0m) - (SplitPayment ? TotalTax : 0m),
-        2,
-        MidpointRounding.AwayFromZero);
+    public decimal AmountDue => IsSelfInvoice && !IsCreditNote ? 0m : Payable();
 
     /// <summary>
     /// Gets what is left to collect (Laravel "outstandingAmount").
@@ -870,5 +867,12 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
         return trimmed.Length == 3
             ? trimmed.ToUpperInvariant()
             : throw new ArgumentOutOfRangeException(nameof(currency), currency, "The currency must be a three-letter ISO 4217 code.");
+    }
+
+    private decimal Payable()
+    {
+        var withheld = EnasarcoEnabled ? EnasarcoAmount : 0m;
+        var splitVat = SplitPayment ? TotalTax : 0m;
+        return Math.Round(TotalGross - withheld - splitVat, 2, MidpointRounding.AwayFromZero);
     }
 }

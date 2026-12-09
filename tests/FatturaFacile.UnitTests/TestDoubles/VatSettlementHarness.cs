@@ -29,12 +29,18 @@ public sealed class VatSettlementHarness
         Expense = Ledger.AddAccount("6000", type: LedgerAccountTypes.Expense);
         Reader = new VatLedgerReader(Journals.Lines, Journals.Entries, Ledger.Accounts, Ledger.Executor);
         Calendar = new StatementCalendar(Ledger.FiscalPeriods, Ledger.FiscalYears);
-        Calculation = new VatSettlementCalculationService(Settlements, Ledger.VatSettings, Ledger.Tenants, Ledger.TenantProvider.Object, Calendar, Reader, Journals.Currency, Ledger.ActorService);
+        Accounts = new VatAccountResolver(Ledger.VatSettings, VatCodes, Ledger.Accounts, Ledger.Tenants, Ledger.TenantProvider.Object);
+        Calculation = new VatSettlementCalculationService(Settlements, Ledger.VatSettings, Ledger.Tenants, Ledger.TenantProvider.Object, Calendar, Reader, Journals.Currency, Ledger.ActorService, Accounts);
         var defaults = new LedgerDefaultAccounts(Journals.PostingAccounts, Ledger.Accounts, new InMemoryRepository<BankAccount>(), Ledger.Tenants, Ledger.TenantProvider.Object, Journals.Currency, Ledger.UnitOfWork.Object);
-        Posting = new VatSettlementPostingService(Ledger.VatSettings, Ledger.Accounts, Reader, Journals.Posting, Journals.Periods, Ledger.ActorService, defaults);
-        Annual = new VatAnnualReconciliationService(Settlements, Ledger.VatSettings, Reader, Journals.Currency);
-        Book = new VatRegisterBook(Ledger.VatSettings, Reader);
+        Posting = new VatSettlementPostingService(Ledger.Accounts, Reader, Journals.Posting, Journals.Periods, Ledger.ActorService, defaults, Accounts);
+        Annual = new VatAnnualReconciliationService(Settlements, Ledger.VatSettings, Reader, Journals.Currency, Accounts);
+        Book = new VatRegisterBook(Ledger.VatSettings, Reader, Accounts);
     }
+
+    /// <summary>
+    /// Gets the resolver of the VAT accounts.
+    /// </summary>
+    public VatAccountResolver Accounts { get; }
 
     /// <summary>
     /// Gets the journal harness (fiscal year 2026, the debit account "1100" and the revenue account "4000").

@@ -19,7 +19,6 @@ using FatturaFacile.Application.Iam.TwoFactor;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.Platform.Access;
-using FatturaFacile.Application.Purchases.CostRules;
 using FatturaFacile.Application.Purchases.PassiveInvoices;
 using FatturaFacile.Application.Purchases.PaymentFiles;
 using FatturaFacile.Application.Sales.BoundedContext;
@@ -130,7 +129,6 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IPostedAccountingChecker, EfPostedAccountingChecker>();
         services.TryAddScoped<IDocumentUsageCounter, EfDocumentUsageCounter>();
         _ = services.AddScoped<IPassiveInvoiceHashLookup, EfPassiveInvoiceHashLookup>();
-        services.TryAddScoped<IChartAccountLookup, DeferredChartAccountLookup>();
         services.TryAddScoped<IAccountPostingChecker, EfAccountPostingChecker>();
         services.TryAddScoped<ILedgerReferenceLookup, LedgerReferenceLookup>();
         services.TryAddScoped<ISupplierPaymentFileExporter, UnavailableSupplierPaymentFileExporter>();

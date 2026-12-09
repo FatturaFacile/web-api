@@ -53,6 +53,7 @@ public static class ProcurementRegistration
         _ = services.AddScoped<PurchaseOrderLineWriter>();
         _ = services.AddScoped<PurchaseOrderWriter>();
         _ = services.AddScoped<PurchaseOrderApprovalPlanner>();
+        _ = services.AddScoped<PurchaseOrderEncumbrancePoster>();
         _ = services.AddScoped<PurchaseOrderJournal>();
         _ = services.AddScoped<SupplierOrderEligibility>();
         _ = services.AddScoped<FulfilmentContext>();

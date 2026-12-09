@@ -120,6 +120,7 @@ public sealed class LedgerSourcePoster(
                 DocumentNumber = source.DocumentNumber,
                 EntryNumber = source.EntryNumber,
                 JournalType = source.JournalType,
+                LedgerType = source.LedgerType,
                 Lines = source.Lines,
             },
             actor.Id,

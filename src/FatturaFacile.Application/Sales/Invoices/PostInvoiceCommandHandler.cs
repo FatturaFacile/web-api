@@ -21,7 +21,7 @@ namespace FatturaFacile.Application.Sales.Invoices;
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="lines">The line store.</param>
 /// <param name="fiscal">The service that derives the fiscal charges.</param>
-/// <param name="accounts">The ledger accounts of the fiscal charges.</param>
+/// <param name="journal">The ledger poster, which creates the posting accounts first.</param>
 public sealed class PostInvoiceCommandHandler(
     IRepository<Invoice> invoices,
     InvoiceEmission emission,
@@ -30,7 +30,7 @@ public sealed class PostInvoiceCommandHandler(
     IUnitOfWork unitOfWork,
     InvoiceLineStore lines,
     InvoiceFiscalApplier fiscal,
-    InvoiceFiscalAccounts accounts)
+    IInvoiceJournalPoster journal)
     : IRequestHandler<PostInvoiceCommand, InvoiceDto>
 {
     /// <summary>
@@ -74,8 +74,8 @@ public sealed class PostInvoiceCommandHandler(
 
         var stored = await lines.ListAsync(invoice.Id, cancellationToken).ConfigureAwait(false);
         await fiscal.ApplyAsync(invoice, [.. stored.Select(i => new InvoiceTaxLine(i.TaxRate, i.LineTotal))], cancellationToken).ConfigureAwait(false);
-        await accounts.EnsureAsync(invoice, cancellationToken).ConfigureAwait(false);
-        await emission.EmitAsync(invoice, cancellationToken).ConfigureAwait(false);
+        await journal.PrepareAsync(invoice, stored, cancellationToken).ConfigureAwait(false);
+        await emission.EmitAsync(invoice, stored, cancellationToken).ConfigureAwait(false);
         invoices.Update(invoice);
         await events.RecordAsync(DocumentTypes.Invoice, invoice.Id, "posted", payload: null, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

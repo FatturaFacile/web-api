@@ -26,6 +26,7 @@ namespace FatturaFacile.Application.Ledger.TaxSettlements;
 /// <param name="reader">The VAT ledger reader.</param>
 /// <param name="currency">The accounting currency.</param>
 /// <param name="actor">The acting user.</param>
+/// <param name="vatAccounts">The accounts the VAT is read from.</param>
 [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the calculation: the settings, the ledger lines, the calendar and the settlements it reads and writes.")]
 public sealed class VatSettlementCalculationService(
     IRepository<VatSettlement> settlements,
@@ -35,7 +36,8 @@ public sealed class VatSettlementCalculationService(
     StatementCalendar calendar,
     VatLedgerReader reader,
     AccountingCurrency currency,
-    ClosingActor actor)
+    ClosingActor actor,
+    VatAccountResolver vatAccounts)
 {
     private const string DefaultCountry = "IT";
     private const string SwissCountry = "CH";
@@ -100,6 +102,7 @@ public sealed class VatSettlementCalculationService(
 
     private async Task<VatSettlementFigures> FiguresAsync(VatPeriodRange range, VatTaxSettingValues values, string country, CancellationToken cancellationToken)
     {
+        values = await vatAccounts.EffectiveAsync(values, country, cancellationToken).ConfigureAwait(false);
         var outputRows = await reader.RowsAsync(AccountIds(values.OutputVatAccountIds), range.From, range.To, cancellationToken).ConfigureAwait(false);
         var inputRows = await reader.RowsAsync(AccountIds(values.InputVatAccountIds), range.From, range.To, cancellationToken).ConfigureAwait(false);
         var from = range.From;

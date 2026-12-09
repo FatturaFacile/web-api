@@ -23,6 +23,7 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="journal">The event log of the purchase orders.</param>
 /// <param name="loader">The loader of the related rows.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="encumbrance">The commitment of the order in the management ledger.</param>
 public sealed class SubmitProcurementOrderCommandHandler(
     PurchaseOrderAccess access,
     IRepository<PurchaseOrderLine> lines,
@@ -31,7 +32,8 @@ public sealed class SubmitProcurementOrderCommandHandler(
     IDateTimeProvider clock,
     PurchaseOrderJournal journal,
     PurchaseOrderLoader loader,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    PurchaseOrderEncumbrancePoster encumbrance)
     : IRequestHandler<SubmitProcurementOrderCommand, PurchaseOrderDto>
 {
     /// <inheritdoc/>
@@ -61,6 +63,7 @@ public sealed class SubmitProcurementOrderCommandHandler(
         {
             order.Approve(now, currentUser.UserId);
             await journal.RecordAsync(order.Id, "approved", payload: null, cancellationToken).ConfigureAwait(false);
+            await encumbrance.CommitAsync(order, cancellationToken).ConfigureAwait(false);
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

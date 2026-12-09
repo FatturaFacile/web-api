@@ -16,21 +16,21 @@ namespace FatturaFacile.Application.Ledger.TaxSettlements;
 /// acquisition tax, and the payment entry debits the settlement account against the bank account. The caller runs this in a
 /// transaction and saves the changes. The entries go through the real <see cref="JournalPostingService"/>.
 /// </summary>
-/// <param name="settings">The VAT settings repository.</param>
 /// <param name="accounts">The account repository.</param>
 /// <param name="reader">The VAT ledger reader.</param>
 /// <param name="posting">The journal posting service.</param>
 /// <param name="periods">The fiscal period resolver.</param>
 /// <param name="actor">The acting user.</param>
 /// <param name="defaults">The standard accounts, created on first use.</param>
+/// <param name="vatAccounts">The accounts the VAT is read from.</param>
 public sealed class VatSettlementPostingService(
-    IRepository<VatTaxSetting> settings,
     IRepository<LedgerAccount> accounts,
     VatLedgerReader reader,
     JournalPostingService posting,
     FiscalPeriodResolver periods,
     ClosingActor actor,
-    LedgerDefaultAccounts defaults)
+    LedgerDefaultAccounts defaults,
+    VatAccountResolver vatAccounts)
 {
 
     /// <summary>
@@ -89,7 +89,7 @@ public sealed class VatSettlementPostingService(
             throw TaxSettlementErrors.NotCalculatedYet(settlement.Status);
         }
 
-        var values = await ValuesAsync(cancellationToken).ConfigureAwait(false);
+        var values = await vatAccounts.EffectiveAsync(await vatAccounts.SettingsAsync(cancellationToken).ConfigureAwait(false), settlement.Country, cancellationToken).ConfigureAwait(false);
         var settlementAccount = await SettlementAccountAsync(values, cancellationToken).ConfigureAwait(false);
         var label = $"VAT settlement {settlement.SettlementPeriod}";
         var outputs = await reader.RowsAsync(VatSettlementCalculationService.AccountIds(values.OutputVatAccountIds), settlement.PeriodFrom, settlement.PeriodTo, cancellationToken).ConfigureAwait(false);
@@ -189,6 +189,11 @@ public sealed class VatSettlementPostingService(
             throw TaxSettlementErrors.NotPostedYet(settlement.Status);
         }
 
+        if (settlement.PayableAmount <= 0m || settlement.BelowMinimumPayment)
+        {
+            throw TaxSettlementErrors.Refuse("payable_amount", "There is no amount to pay.");
+        }
+
         Guid? journalId = null;
         if (bankAccountId is { } bank)
         {
@@ -197,10 +202,7 @@ public sealed class VatSettlementPostingService(
                 throw TaxSettlementErrors.Refuse("bank_account_id", "The selected bank account id is invalid.");
             }
 
-            if (settlement.PayableAmount > 0m)
-            {
-                journalId = await PostPaymentAsync(settlement, paymentDate, bank, cancellationToken).ConfigureAwait(false);
-            }
+            journalId = await PostPaymentAsync(settlement, paymentDate, bank, cancellationToken).ConfigureAwait(false);
         }
 
         settlement.MarkPaid(paymentDate, actor.UtcNow, actor.Id, journalId);
@@ -208,7 +210,7 @@ public sealed class VatSettlementPostingService(
 
     private async Task<Guid> PostPaymentAsync(VatSettlement settlement, DateOnly paymentDate, Guid bankAccount, CancellationToken cancellationToken)
     {
-        var values = await ValuesAsync(cancellationToken).ConfigureAwait(false);
+        var values = await vatAccounts.SettingsAsync(cancellationToken).ConfigureAwait(false);
         var settlementAccount = await SettlementAccountAsync(values, cancellationToken).ConfigureAwait(false);
         var label = $"VAT settlement payment {settlement.SettlementPeriod}";
         var amount = settlement.PayableAmount;
@@ -231,9 +233,6 @@ public sealed class VatSettlementPostingService(
             cancellationToken).ConfigureAwait(false);
         return posted.Entry.Id;
     }
-
-    private async Task<VatTaxSettingValues> ValuesAsync(CancellationToken cancellationToken) =>
-        ((await settings.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).FirstOrDefault() ?? new VatTaxSetting()).ToValues();
 
     /// <summary>
     /// The configured interest expense account, else the standard one (Laravel "VatAccountResolver"), created on first use.

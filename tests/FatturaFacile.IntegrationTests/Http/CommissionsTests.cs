@@ -150,8 +150,9 @@ public sealed class CommissionsTests(ApiFactory factory) : IClassFixture<ApiFact
     {
         var world = await factory.SeedInvoicingWorldAsync("ComSettings");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var expense = Guid.NewGuid();
-        var payable = Guid.NewGuid();
+        var ledger = await factory.PostingAccountsAsync(world.Tenant);
+        var expense = ledger[PostingAccountRoles.PurchaseExpense];
+        var payable = ledger[PostingAccountRoles.Payables];
 
         using var empty = await client.PutAsJsonAsync(SettingsRoot, new { });
         using var malformed = await client.PutAsJsonAsync(SettingsRoot, new { expense_account_id = "x", payable_account_id = payable });

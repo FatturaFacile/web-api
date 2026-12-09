@@ -247,6 +247,20 @@ public sealed class InvoiceFiscalApplierTests
     }
 
     [Fact]
+    public async Task ApplyAsync_MakesTheCreditNoteOfASplitPaymentInvoiceSplitPaymentToo()
+    {
+        var original = Sale();
+        original.SetFiscalFlags(Invoice.JurisdictionItaly, splitPayment: true, reverseCharge: false);
+        _harness.Invoices.Items.Add(original);
+        var note = Sale(type: InvoiceTypes.CreditNote);
+        note.SetSources(quoteId: null, salesOrderId: null, deliveryNoteId: null, proformaId: null, original.Id);
+
+        await ApplyAsync(note, (22m, 100m));
+
+        Assert.True(note.SplitPayment);
+    }
+
+    [Fact]
     public async Task ApplyAsync_PutsNoStampDutyOnACreditNote()
     {
         var note = Sale(type: InvoiceTypes.CreditNote, vatNature: "N2.2");
