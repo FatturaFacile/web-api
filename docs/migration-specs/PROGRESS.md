@@ -93,7 +93,15 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] B6f sales invoice leftovers: send-sdi-bulk, generate-sdi-xml, send-sdi, sdi-logs, QR-bill (3), customs origin, cross-border readiness, reminders (2)
 
 ## Phase C - All remaining modules (batches of 3-5 related specs)
-- [ ] C1: `academy` `adventure-parks` `agent-commissions` `ai-cognitive`
+- [x] C1a `academy` (11 endpoints; no module publishes ERP events to the mission evaluation yet, see README Known gaps)
+- [ ] C1b `adventure-parks` 1/3 (15, under `/api/v1/adventure-parks`): `ppe` (9: list, create, alerts, batch, show, update, delete, inspections list/create), `courses/daily-opening-check` (2), `workshops` (4). None implemented in code
+- [ ] C1c `adventure-parks` 2/3 (15): `tickets` (9: list, create, by-code, show, assign-ppe, return-ppe, briefing, start-course, no-show), `slots` (5, including `slots/availability`), `lookups` (1). None implemented in code
+- [ ] C1d `adventure-parks` 3/3 (13): `school-bookings` (9: list, create, quote, show, update, delete, confirm, complete, generate-fattura-pa), `public/*` anonymous (3: size-recommendation, waiver/{token}, waiver/{token}/sign), `dashboard` (1). None implemented in code
+- [ ] C1e `agent-commissions` 1/3 (15, under `/api/v1/agent-commissions`): `agents` (5), `representatives/available` (1), `zones` (4), `rules` (5, including `rules/resolve`). No route of this module is implemented. B1d serves different routes (`/api/v1/invoicing/{commission-settings,commission-statements,commissions/accrue,sales-targets,sales-teams}`) and already has `SalesRepresentative`, `SalesCommission` and `SalesCommissionStatement`: check what the PHP shares before adding tables
+- [ ] C1f `agent-commissions` 2/3 (10): `ledger` (2) + `sync` (1), `fiscal-parameters` (3), `lookups` (1), `enasarco/overview` (1), `exports/{cu,enasarco}` (2). Not implemented; B3l ENASARCO (`Application/Ledger/Enasarco`) and B5f CU are related code to reuse
+- [ ] C1g `agent-commissions` 3/3 (10): `statements` (list, create, preview, show, approve, pay, pdf, self-billing, send, void). Not implemented
+- [ ] C1h `ai-cognitive` 1/2 (9, under `/api/v1/ai`): `settings` (3: show, providers/{provider}, rules/{workflow}), `suggestions` (5: list, extract, show, approve, reject), `usage-audit` (1). No `/api/v1/ai` route is implemented (`Application/AiCopilot` and `Copilot` are legacy desktop code not registered by the API)
+- [ ] C1i `ai-cognitive` 2/2 (7): `accounting/{coding,reconciliation}` (2), `copilot/{query,drafts,index/rebuild}` (3), `insights` (2: dashboard, generate). Not implemented
 - [ ] C2: `ai-governance` `ai-orchestrator` `analytical-accounting` `analytics`
 - [ ] C3: `analytics-dss` `app-portal` `app-v1-admin` `app-v1-audit`
 - [ ] C4: `app-v1-cpq` `app-v1-dashboard` `app-v1-ecommerce` `app-v1-inventory`

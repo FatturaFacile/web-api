@@ -1,0 +1,1551 @@
+{
+    "tracks": [
+        {
+            "code": "swiss-accounting-kmu",
+            "difficulty": "beginner",
+            "sort_order": 1,
+            "translations": {
+                "it-CH": {
+                    "title": "Contabilità svizzera per PMI",
+                    "description": "Dal primo giornale alla riconciliazione bancaria con il piano contabile svizzero per PMI.",
+                    "certificate_heading": "Certificato di completamento",
+                    "certificate_awarded_to": "Rilasciato a",
+                    "certificate_body": "ha completato con successo il percorso formativo",
+                    "certificate_verify_label": "Verifica l'autenticità con il codice QR o all'indirizzo seguente"
+                },
+                "it-IT": {
+                    "title": "Contabilità svizzera per PMI",
+                    "description": "Dal primo giornale alla riconciliazione bancaria con il piano contabile svizzero per PMI.",
+                    "certificate_heading": "Certificato di completamento",
+                    "certificate_awarded_to": "Rilasciato a",
+                    "certificate_body": "ha completato con successo il percorso formativo",
+                    "certificate_verify_label": "Verifica l'autenticità con il codice QR o all'indirizzo seguente"
+                },
+                "de-CH": {
+                    "title": "Schweizer Buchhaltung für KMU",
+                    "description": "Vom ersten Journalbuchungssatz bis zum Bankabgleich mit dem Schweizer KMU-Kontenrahmen.",
+                    "certificate_heading": "Abschlusszertifikat",
+                    "certificate_awarded_to": "Verliehen an",
+                    "certificate_body": "hat den Lernpfad erfolgreich abgeschlossen",
+                    "certificate_verify_label": "Echtheit per QR-Code oder unter der folgenden Adresse prüfen"
+                },
+                "fr-CH": {
+                    "title": "Comptabilité suisse pour PME",
+                    "description": "De la première écriture au rapprochement bancaire avec le plan comptable suisse pour PME.",
+                    "certificate_heading": "Certificat d'achèvement",
+                    "certificate_awarded_to": "Décerné à",
+                    "certificate_body": "a terminé avec succès le parcours de formation",
+                    "certificate_verify_label": "Vérifiez l'authenticité avec le code QR ou à l'adresse suivante"
+                },
+                "en": {
+                    "title": "Swiss accounting for SMEs",
+                    "description": "From the first journal entry to bank reconciliation with the Swiss SME chart of accounts.",
+                    "certificate_heading": "Certificate of Completion",
+                    "certificate_awarded_to": "Awarded to",
+                    "certificate_body": "has successfully completed the learning track",
+                    "certificate_verify_label": "Verify authenticity with the QR code or at the address below"
+                }
+            },
+            "missions": [
+                {
+                    "code": "ch-post-first-journal",
+                    "difficulty": "beginner",
+                    "sequence": 1,
+                    "xp_reward": 100,
+                    "badge_code": "first-journal",
+                    "verification_rule": {
+                        "target_event": "general_ledger.journal.posted",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/general-ledger/journals",
+                            "selector": "[data-tour=\"journal-post\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Premi «Registra» per contabilizzare la scrittura.",
+                                "it-IT": "Premi «Registra» per contabilizzare la scrittura.",
+                                "de-CH": "Klicken Sie auf «Verbuchen», um die Buchung zu erfassen.",
+                                "fr-CH": "Cliquez sur «Comptabiliser» pour enregistrer l'écriture.",
+                                "en": "Press “Post” to book the entry."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Registra la prima scrittura",
+                            "description": "Crea e registra una scrittura di giornale nel tenant sandbox."
+                        },
+                        "it-IT": {
+                            "title": "Registra la prima scrittura",
+                            "description": "Crea e registra una scrittura di giornale nel tenant sandbox."
+                        },
+                        "de-CH": {
+                            "title": "Erste Buchung erfassen",
+                            "description": "Erstellen und verbuchen Sie einen Journalbuchungssatz im Sandbox-Mandanten."
+                        },
+                        "fr-CH": {
+                            "title": "Comptabiliser la première écriture",
+                            "description": "Créez et comptabilisez une écriture de journal dans le tenant sandbox."
+                        },
+                        "en": {
+                            "title": "Post your first journal entry",
+                            "description": "Create and post a journal entry in the sandbox tenant."
+                        }
+                    }
+                },
+                {
+                    "code": "ch-issue-first-invoice",
+                    "difficulty": "beginner",
+                    "sequence": 2,
+                    "xp_reward": 100,
+                    "badge_code": "first-invoice",
+                    "verification_rule": {
+                        "target_event": "invoicing.invoice.posted",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/sales/invoices",
+                            "selector": "[data-tour=\"invoice-post\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Compila il cliente e le righe, poi emetti la fattura.",
+                                "it-IT": "Compila il cliente e le righe, poi emetti la fattura.",
+                                "de-CH": "Erfassen Sie Kunde und Positionen und stellen Sie die Rechnung aus.",
+                                "fr-CH": "Saisissez le client et les lignes, puis émettez la facture.",
+                                "en": "Fill in the customer and lines, then issue the invoice."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Emetti la prima fattura con QR",
+                            "description": "Emetti una fattura cliente nel tenant sandbox."
+                        },
+                        "it-IT": {
+                            "title": "Emetti la prima fattura con QR",
+                            "description": "Emetti una fattura cliente nel tenant sandbox."
+                        },
+                        "de-CH": {
+                            "title": "Erste Rechnung mit QR-Zahlteil",
+                            "description": "Stellen Sie im Sandbox-Mandanten eine Kundenrechnung aus."
+                        },
+                        "fr-CH": {
+                            "title": "Émettre la première facture avec QR",
+                            "description": "Émettez une facture client dans le tenant sandbox."
+                        },
+                        "en": {
+                            "title": "Issue your first QR invoice",
+                            "description": "Issue a customer invoice in the sandbox tenant."
+                        }
+                    }
+                },
+                {
+                    "code": "ch-reconcile-bank",
+                    "difficulty": "intermediate",
+                    "sequence": 3,
+                    "xp_reward": 150,
+                    "badge_code": "bank-reconciler",
+                    "verification_rule": {
+                        "target_event": "treasury.bank_reconciliation.completed",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/treasury",
+                            "selector": "[data-tour=\"reconcile\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Abbina i movimenti alle fatture aperte.",
+                                "it-IT": "Abbina i movimenti alle fatture aperte.",
+                                "de-CH": "Ordnen Sie die Bewegungen den offenen Rechnungen zu.",
+                                "fr-CH": "Associez les mouvements aux factures ouvertes.",
+                                "en": "Match the movements to open invoices."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Riconcilia un estratto conto",
+                            "description": "Importa un estratto conto e completa la riconciliazione."
+                        },
+                        "it-IT": {
+                            "title": "Riconcilia un estratto conto",
+                            "description": "Importa un estratto conto e completa la riconciliazione."
+                        },
+                        "de-CH": {
+                            "title": "Kontoauszug abgleichen",
+                            "description": "Importieren Sie einen Kontoauszug und schliessen Sie den Abgleich ab."
+                        },
+                        "fr-CH": {
+                            "title": "Rapprocher un relevé bancaire",
+                            "description": "Importez un relevé et terminez le rapprochement."
+                        },
+                        "en": {
+                            "title": "Reconcile a bank statement",
+                            "description": "Import a statement and complete the reconciliation."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "code": "italian-fatturapa-and-iva",
+            "difficulty": "intermediate",
+            "sort_order": 2,
+            "translations": {
+                "it-CH": {
+                    "title": "FatturaPA e IVA italiana",
+                    "description": "Fatturazione elettronica via SdI, nature IVA e liquidazione periodica.",
+                    "certificate_heading": "Certificato di completamento",
+                    "certificate_awarded_to": "Rilasciato a",
+                    "certificate_body": "ha completato con successo il percorso formativo",
+                    "certificate_verify_label": "Verifica l'autenticità con il codice QR o all'indirizzo seguente"
+                },
+                "it-IT": {
+                    "title": "FatturaPA e IVA italiana",
+                    "description": "Fatturazione elettronica via SdI, nature IVA e liquidazione periodica.",
+                    "certificate_heading": "Certificato di completamento",
+                    "certificate_awarded_to": "Rilasciato a",
+                    "certificate_body": "ha completato con successo il percorso formativo",
+                    "certificate_verify_label": "Verifica l'autenticità con il codice QR o all'indirizzo seguente"
+                },
+                "de-CH": {
+                    "title": "FatturaPA und italienische MwSt",
+                    "description": "Elektronische Rechnungsstellung über SdI, MwSt-Naturen und periodische Abrechnung.",
+                    "certificate_heading": "Abschlusszertifikat",
+                    "certificate_awarded_to": "Verliehen an",
+                    "certificate_body": "hat den Lernpfad erfolgreich abgeschlossen",
+                    "certificate_verify_label": "Echtheit per QR-Code oder unter der folgenden Adresse prüfen"
+                },
+                "fr-CH": {
+                    "title": "FatturaPA et TVA italienne",
+                    "description": "Facturation électronique via SdI, natures de TVA et liquidation périodique.",
+                    "certificate_heading": "Certificat d'achèvement",
+                    "certificate_awarded_to": "Décerné à",
+                    "certificate_body": "a terminé avec succès le parcours de formation",
+                    "certificate_verify_label": "Vérifiez l'authenticité avec le code QR ou à l'adresse suivante"
+                },
+                "en": {
+                    "title": "Italian FatturaPA and VAT",
+                    "description": "E-invoicing through SdI, VAT natures and periodic VAT settlement.",
+                    "certificate_heading": "Certificate of Completion",
+                    "certificate_awarded_to": "Awarded to",
+                    "certificate_body": "has successfully completed the learning track",
+                    "certificate_verify_label": "Verify authenticity with the QR code or at the address below"
+                }
+            },
+            "missions": [
+                {
+                    "code": "it-draft-invoice",
+                    "difficulty": "beginner",
+                    "sequence": 1,
+                    "xp_reward": 100,
+                    "badge_code": "invoice-drafter",
+                    "verification_rule": {
+                        "target_event": "invoicing.invoice.drafted",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/sales/invoices",
+                            "selector": "[data-tour=\"invoice-save-draft\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Scegli il tipo documento e salva la bozza.",
+                                "it-IT": "Scegli il tipo documento e salva la bozza.",
+                                "de-CH": "Wählen Sie den Dokumenttyp und speichern Sie den Entwurf.",
+                                "fr-CH": "Choisissez le type de document et enregistrez le brouillon.",
+                                "en": "Choose the document type and save the draft."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Prepara una bozza di fattura",
+                            "description": "Salva una fattura in bozza con il tipo documento TD01."
+                        },
+                        "it-IT": {
+                            "title": "Prepara una bozza di fattura",
+                            "description": "Salva una fattura in bozza con il tipo documento TD01."
+                        },
+                        "de-CH": {
+                            "title": "Rechnungsentwurf erstellen",
+                            "description": "Speichern Sie eine Rechnung als Entwurf mit Dokumenttyp TD01."
+                        },
+                        "fr-CH": {
+                            "title": "Préparer un brouillon de facture",
+                            "description": "Enregistrez une facture en brouillon avec le type TD01."
+                        },
+                        "en": {
+                            "title": "Prepare a draft invoice",
+                            "description": "Save a draft invoice with document type TD01."
+                        }
+                    }
+                },
+                {
+                    "code": "it-post-invoice",
+                    "difficulty": "intermediate",
+                    "sequence": 2,
+                    "xp_reward": 150,
+                    "badge_code": "sdi-sender",
+                    "verification_rule": {
+                        "target_event": "invoicing.invoice.posted",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/sales/invoices",
+                            "selector": "[data-tour=\"invoice-send-sdi\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Emetti la fattura e controlla lo stato SdI.",
+                                "it-IT": "Emetti la fattura e controlla lo stato SdI.",
+                                "de-CH": "Stellen Sie die Rechnung aus und prüfen Sie den SdI-Status.",
+                                "fr-CH": "Émettez la facture et vérifiez le statut SdI.",
+                                "en": "Issue the invoice and check its SdI status."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Emetti e invia al SdI",
+                            "description": "Emetti la fattura nel sandbox: il canale SdI è simulato."
+                        },
+                        "it-IT": {
+                            "title": "Emetti e invia al SdI",
+                            "description": "Emetti la fattura nel sandbox: il canale SdI è simulato."
+                        },
+                        "de-CH": {
+                            "title": "Ausstellen und an SdI senden",
+                            "description": "Stellen Sie die Rechnung im Sandbox aus: der SdI-Kanal wird simuliert."
+                        },
+                        "fr-CH": {
+                            "title": "Émettre et envoyer au SdI",
+                            "description": "Émettez la facture dans le sandbox: le canal SdI est simulé."
+                        },
+                        "en": {
+                            "title": "Issue and send to SdI",
+                            "description": "Issue the invoice in the sandbox: the SdI channel is simulated."
+                        }
+                    }
+                },
+                {
+                    "code": "it-close-vat-period",
+                    "difficulty": "advanced",
+                    "sequence": 3,
+                    "xp_reward": 200,
+                    "badge_code": "vat-closer",
+                    "verification_rule": {
+                        "target_event": "general_ledger.period.closed",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/general-ledger/close",
+                            "selector": "[data-tour=\"period-close\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Verifica la liquidazione e chiudi il periodo.",
+                                "it-IT": "Verifica la liquidazione e chiudi il periodo.",
+                                "de-CH": "Prüfen Sie die Abrechnung und schliessen Sie die Periode.",
+                                "fr-CH": "Vérifiez la liquidation et clôturez la période.",
+                                "en": "Check the settlement and close the period."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Chiudi un periodo IVA",
+                            "description": "Chiudi il periodo contabile dopo la liquidazione IVA."
+                        },
+                        "it-IT": {
+                            "title": "Chiudi un periodo IVA",
+                            "description": "Chiudi il periodo contabile dopo la liquidazione IVA."
+                        },
+                        "de-CH": {
+                            "title": "MwSt-Periode abschliessen",
+                            "description": "Schliessen Sie die Buchungsperiode nach der MwSt-Abrechnung."
+                        },
+                        "fr-CH": {
+                            "title": "Clôturer une période de TVA",
+                            "description": "Clôturez la période comptable après la liquidation de la TVA."
+                        },
+                        "en": {
+                            "title": "Close a VAT period",
+                            "description": "Close the accounting period after the VAT settlement."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "code": "warehouse-and-mrp-mastery",
+            "difficulty": "intermediate",
+            "sort_order": 3,
+            "translations": {
+                "it-CH": {
+                    "title": "Magazzino e MRP",
+                    "description": "Movimenti di magazzino, ricevimento merci e pianificazione dei fabbisogni.",
+                    "certificate_heading": "Certificato di completamento",
+                    "certificate_awarded_to": "Rilasciato a",
+                    "certificate_body": "ha completato con successo il percorso formativo",
+                    "certificate_verify_label": "Verifica l'autenticità con il codice QR o all'indirizzo seguente"
+                },
+                "it-IT": {
+                    "title": "Magazzino e MRP",
+                    "description": "Movimenti di magazzino, ricevimento merci e pianificazione dei fabbisogni.",
+                    "certificate_heading": "Certificato di completamento",
+                    "certificate_awarded_to": "Rilasciato a",
+                    "certificate_body": "ha completato con successo il percorso formativo",
+                    "certificate_verify_label": "Verifica l'autenticità con il codice QR o all'indirizzo seguente"
+                },
+                "de-CH": {
+                    "title": "Lager und MRP",
+                    "description": "Lagerbewegungen, Wareneingang und Materialbedarfsplanung.",
+                    "certificate_heading": "Abschlusszertifikat",
+                    "certificate_awarded_to": "Verliehen an",
+                    "certificate_body": "hat den Lernpfad erfolgreich abgeschlossen",
+                    "certificate_verify_label": "Echtheit per QR-Code oder unter der folgenden Adresse prüfen"
+                },
+                "fr-CH": {
+                    "title": "Entrepôt et MRP",
+                    "description": "Mouvements de stock, réception des marchandises et planification des besoins.",
+                    "certificate_heading": "Certificat d'achèvement",
+                    "certificate_awarded_to": "Décerné à",
+                    "certificate_body": "a terminé avec succès le parcours de formation",
+                    "certificate_verify_label": "Vérifiez l'authenticité avec le code QR ou à l'adresse suivante"
+                },
+                "en": {
+                    "title": "Warehouse and MRP mastery",
+                    "description": "Stock movements, goods receipt and material requirements planning.",
+                    "certificate_heading": "Certificate of Completion",
+                    "certificate_awarded_to": "Awarded to",
+                    "certificate_body": "has successfully completed the learning track",
+                    "certificate_verify_label": "Verify authenticity with the QR code or at the address below"
+                }
+            },
+            "missions": [
+                {
+                    "code": "wh-stock-movement",
+                    "difficulty": "beginner",
+                    "sequence": 1,
+                    "xp_reward": 100,
+                    "badge_code": "stock-mover",
+                    "verification_rule": {
+                        "target_event": "inventory.movement_created",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/inventory/stock",
+                            "selector": "[data-tour=\"stock-move\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Scegli articolo, magazzino e quantità.",
+                                "it-IT": "Scegli articolo, magazzino e quantità.",
+                                "de-CH": "Wählen Sie Artikel, Lager und Menge.",
+                                "fr-CH": "Choisissez l'article, l'entrepôt et la quantité.",
+                                "en": "Choose the item, warehouse and quantity."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Registra un movimento di magazzino",
+                            "description": "Crea un movimento di carico o scarico nel sandbox."
+                        },
+                        "it-IT": {
+                            "title": "Registra un movimento di magazzino",
+                            "description": "Crea un movimento di carico o scarico nel sandbox."
+                        },
+                        "de-CH": {
+                            "title": "Lagerbewegung erfassen",
+                            "description": "Erstellen Sie im Sandbox eine Zu- oder Abgangsbewegung."
+                        },
+                        "fr-CH": {
+                            "title": "Enregistrer un mouvement de stock",
+                            "description": "Créez un mouvement d'entrée ou de sortie dans le sandbox."
+                        },
+                        "en": {
+                            "title": "Record a stock movement",
+                            "description": "Create a receipt or issue movement in the sandbox."
+                        }
+                    }
+                },
+                {
+                    "code": "wh-goods-receipt",
+                    "difficulty": "intermediate",
+                    "sequence": 2,
+                    "xp_reward": 150,
+                    "badge_code": "receiver",
+                    "verification_rule": {
+                        "target_event": "procurement.goods_received",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/purchases/orders",
+                            "selector": "[data-tour=\"goods-receipt\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Apri l'ordine e conferma le quantità ricevute.",
+                                "it-IT": "Apri l'ordine e conferma le quantità ricevute.",
+                                "de-CH": "Öffnen Sie die Bestellung und bestätigen Sie die erhaltenen Mengen.",
+                                "fr-CH": "Ouvrez la commande et confirmez les quantités reçues.",
+                                "en": "Open the order and confirm the received quantities."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Ricevi la merce di un ordine",
+                            "description": "Registra il ricevimento merci di un ordine d'acquisto."
+                        },
+                        "it-IT": {
+                            "title": "Ricevi la merce di un ordine",
+                            "description": "Registra il ricevimento merci di un ordine d'acquisto."
+                        },
+                        "de-CH": {
+                            "title": "Ware einer Bestellung annehmen",
+                            "description": "Erfassen Sie den Wareneingang einer Bestellung."
+                        },
+                        "fr-CH": {
+                            "title": "Réceptionner les marchandises d'une commande",
+                            "description": "Enregistrez la réception des marchandises d'une commande d'achat."
+                        },
+                        "en": {
+                            "title": "Receive the goods of an order",
+                            "description": "Record the goods receipt of a purchase order."
+                        }
+                    }
+                },
+                {
+                    "code": "wh-run-mrp",
+                    "difficulty": "advanced",
+                    "sequence": 3,
+                    "xp_reward": 250,
+                    "badge_code": "mrp-planner",
+                    "verification_rule": {
+                        "target_event": "mfg.mrp.completed",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/manufacturing/mrp",
+                            "selector": "[data-tour=\"mrp-run\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Avvia il calcolo e apri le proposte generate.",
+                                "it-IT": "Avvia il calcolo e apri le proposte generate.",
+                                "de-CH": "Starten Sie den Lauf und öffnen Sie die Vorschläge.",
+                                "fr-CH": "Lancez le calcul et ouvrez les propositions.",
+                                "en": "Start the run and open the proposals."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Esegui il calcolo MRP",
+                            "description": "Avvia una pianificazione MRP e controlla le proposte."
+                        },
+                        "it-IT": {
+                            "title": "Esegui il calcolo MRP",
+                            "description": "Avvia una pianificazione MRP e controlla le proposte."
+                        },
+                        "de-CH": {
+                            "title": "MRP-Lauf ausführen",
+                            "description": "Starten Sie eine MRP-Planung und prüfen Sie die Vorschläge."
+                        },
+                        "fr-CH": {
+                            "title": "Lancer le calcul MRP",
+                            "description": "Lancez une planification MRP et contrôlez les propositions."
+                        },
+                        "en": {
+                            "title": "Run the MRP calculation",
+                            "description": "Start an MRP run and review the proposals."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "code": "hr-and-payroll-ch-it",
+            "difficulty": "intermediate",
+            "sort_order": 4,
+            "translations": {
+                "it-CH": {
+                    "title": "HR e paghe CH/IT",
+                    "description": "Assunzioni, assenze e chiusura del ciclo paga in Svizzera e in Italia.",
+                    "certificate_heading": "Certificato di completamento",
+                    "certificate_awarded_to": "Rilasciato a",
+                    "certificate_body": "ha completato con successo il percorso formativo",
+                    "certificate_verify_label": "Verifica l'autenticità con il codice QR o all'indirizzo seguente"
+                },
+                "it-IT": {
+                    "title": "HR e paghe CH/IT",
+                    "description": "Assunzioni, assenze e chiusura del ciclo paga in Svizzera e in Italia.",
+                    "certificate_heading": "Certificato di completamento",
+                    "certificate_awarded_to": "Rilasciato a",
+                    "certificate_body": "ha completato con successo il percorso formativo",
+                    "certificate_verify_label": "Verifica l'autenticità con il codice QR o all'indirizzo seguente"
+                },
+                "de-CH": {
+                    "title": "HR und Lohn CH/IT",
+                    "description": "Anstellungen, Absenzen und Lohnlauf in der Schweiz und in Italien.",
+                    "certificate_heading": "Abschlusszertifikat",
+                    "certificate_awarded_to": "Verliehen an",
+                    "certificate_body": "hat den Lernpfad erfolgreich abgeschlossen",
+                    "certificate_verify_label": "Echtheit per QR-Code oder unter der folgenden Adresse prüfen"
+                },
+                "fr-CH": {
+                    "title": "RH et paie CH/IT",
+                    "description": "Embauches, absences et clôture de la paie en Suisse et en Italie.",
+                    "certificate_heading": "Certificat d'achèvement",
+                    "certificate_awarded_to": "Décerné à",
+                    "certificate_body": "a terminé avec succès le parcours de formation",
+                    "certificate_verify_label": "Vérifiez l'authenticité avec le code QR ou à l'adresse suivante"
+                },
+                "en": {
+                    "title": "HR and payroll CH/IT",
+                    "description": "Hiring, leave and the payroll run in Switzerland and Italy.",
+                    "certificate_heading": "Certificate of Completion",
+                    "certificate_awarded_to": "Awarded to",
+                    "certificate_body": "has successfully completed the learning track",
+                    "certificate_verify_label": "Verify authenticity with the QR code or at the address below"
+                }
+            },
+            "missions": [
+                {
+                    "code": "hr-hire-employee",
+                    "difficulty": "beginner",
+                    "sequence": 1,
+                    "xp_reward": 100,
+                    "badge_code": "hr-starter",
+                    "verification_rule": {
+                        "target_event": "hr.employee.hired",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/hr/employees",
+                            "selector": "[data-tour=\"employee-hire\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Inserisci i dati contrattuali e conferma.",
+                                "it-IT": "Inserisci i dati contrattuali e conferma.",
+                                "de-CH": "Erfassen Sie die Vertragsdaten und bestätigen Sie.",
+                                "fr-CH": "Saisissez les données contractuelles et confirmez.",
+                                "en": "Enter the contract data and confirm."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Assumi un dipendente",
+                            "description": "Registra l'assunzione di un dipendente nel sandbox."
+                        },
+                        "it-IT": {
+                            "title": "Assumi un dipendente",
+                            "description": "Registra l'assunzione di un dipendente nel sandbox."
+                        },
+                        "de-CH": {
+                            "title": "Mitarbeitenden anstellen",
+                            "description": "Erfassen Sie die Anstellung einer Person im Sandbox."
+                        },
+                        "fr-CH": {
+                            "title": "Embaucher un employé",
+                            "description": "Enregistrez l'embauche d'un employé dans le sandbox."
+                        },
+                        "en": {
+                            "title": "Hire an employee",
+                            "description": "Record the hiring of an employee in the sandbox."
+                        }
+                    }
+                },
+                {
+                    "code": "hr-approve-leave",
+                    "difficulty": "intermediate",
+                    "sequence": 2,
+                    "xp_reward": 100,
+                    "badge_code": "leave-approver",
+                    "verification_rule": {
+                        "target_event": "hr.leave.approved",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/hr/employees",
+                            "selector": "[data-tour=\"leave-approve\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Apri la richiesta e premi «Approva».",
+                                "it-IT": "Apri la richiesta e premi «Approva».",
+                                "de-CH": "Öffnen Sie das Gesuch und klicken Sie auf «Genehmigen».",
+                                "fr-CH": "Ouvrez la demande et cliquez sur «Approuver».",
+                                "en": "Open the request and press “Approve”."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Approva una richiesta di assenza",
+                            "description": "Approva una richiesta di ferie o assenza."
+                        },
+                        "it-IT": {
+                            "title": "Approva una richiesta di assenza",
+                            "description": "Approva una richiesta di ferie o assenza."
+                        },
+                        "de-CH": {
+                            "title": "Absenzgesuch genehmigen",
+                            "description": "Genehmigen Sie ein Ferien- oder Absenzgesuch."
+                        },
+                        "fr-CH": {
+                            "title": "Approuver une demande d'absence",
+                            "description": "Approuvez une demande de vacances ou d'absence."
+                        },
+                        "en": {
+                            "title": "Approve a leave request",
+                            "description": "Approve a vacation or absence request."
+                        }
+                    }
+                },
+                {
+                    "code": "hr-finalize-payroll",
+                    "difficulty": "advanced",
+                    "sequence": 3,
+                    "xp_reward": 250,
+                    "badge_code": "payroll-pro",
+                    "verification_rule": {
+                        "target_event": "accounting.payroll.run_finalized",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/hr/payroll",
+                            "selector": "[data-tour=\"payroll-finalize\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Controlla i cedolini e finalizza il ciclo.",
+                                "it-IT": "Controlla i cedolini e finalizza il ciclo.",
+                                "de-CH": "Prüfen Sie die Lohnabrechnungen und schliessen Sie den Lauf ab.",
+                                "fr-CH": "Contrôlez les fiches de paie et finalisez le cycle.",
+                                "en": "Review the payslips and finalise the run."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Finalizza un ciclo paga",
+                            "description": "Calcola e finalizza un ciclo paga nel sandbox."
+                        },
+                        "it-IT": {
+                            "title": "Finalizza un ciclo paga",
+                            "description": "Calcola e finalizza un ciclo paga nel sandbox."
+                        },
+                        "de-CH": {
+                            "title": "Lohnlauf abschliessen",
+                            "description": "Berechnen und schliessen Sie einen Lohnlauf im Sandbox ab."
+                        },
+                        "fr-CH": {
+                            "title": "Finaliser un cycle de paie",
+                            "description": "Calculez et finalisez un cycle de paie dans le sandbox."
+                        },
+                        "en": {
+                            "title": "Finalise a payroll run",
+                            "description": "Calculate and finalise a payroll run in the sandbox."
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "code": "erp-developer-architecture",
+            "difficulty": "advanced",
+            "sort_order": 5,
+            "translations": {
+                "it-CH": {
+                    "title": "Architettura ERP per sviluppatori",
+                    "description": "Il flusso ordine-acquisto dal punto di vista degli eventi di dominio.",
+                    "certificate_heading": "Certificato di completamento",
+                    "certificate_awarded_to": "Rilasciato a",
+                    "certificate_body": "ha completato con successo il percorso formativo",
+                    "certificate_verify_label": "Verifica l'autenticità con il codice QR o all'indirizzo seguente"
+                },
+                "it-IT": {
+                    "title": "Architettura ERP per sviluppatori",
+                    "description": "Il flusso ordine-acquisto dal punto di vista degli eventi di dominio.",
+                    "certificate_heading": "Certificato di completamento",
+                    "certificate_awarded_to": "Rilasciato a",
+                    "certificate_body": "ha completato con successo il percorso formativo",
+                    "certificate_verify_label": "Verifica l'autenticità con il codice QR o all'indirizzo seguente"
+                },
+                "de-CH": {
+                    "title": "ERP-Architektur für Entwickler",
+                    "description": "Der Auftrags-Einkaufs-Fluss aus Sicht der Domänenereignisse.",
+                    "certificate_heading": "Abschlusszertifikat",
+                    "certificate_awarded_to": "Verliehen an",
+                    "certificate_body": "hat den Lernpfad erfolgreich abgeschlossen",
+                    "certificate_verify_label": "Echtheit per QR-Code oder unter der folgenden Adresse prüfen"
+                },
+                "fr-CH": {
+                    "title": "Architecture ERP pour développeurs",
+                    "description": "Le flux commande-achat du point de vue des événements de domaine.",
+                    "certificate_heading": "Certificat d'achèvement",
+                    "certificate_awarded_to": "Décerné à",
+                    "certificate_body": "a terminé avec succès le parcours de formation",
+                    "certificate_verify_label": "Vérifiez l'authenticité avec le code QR ou à l'adresse suivante"
+                },
+                "en": {
+                    "title": "ERP developer architecture",
+                    "description": "The order-to-purchase flow seen through domain events.",
+                    "certificate_heading": "Certificate of Completion",
+                    "certificate_awarded_to": "Awarded to",
+                    "certificate_body": "has successfully completed the learning track",
+                    "certificate_verify_label": "Verify authenticity with the QR code or at the address below"
+                }
+            },
+            "missions": [
+                {
+                    "code": "dev-create-sales-order",
+                    "difficulty": "intermediate",
+                    "sequence": 1,
+                    "xp_reward": 100,
+                    "badge_code": "event-watcher",
+                    "verification_rule": {
+                        "target_event": "sales.order.created",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/sales/orders",
+                            "selector": "[data-tour=\"order-create\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Salva l'ordine: l'evento viene pubblicato sul bus.",
+                                "it-IT": "Salva l'ordine: l'evento viene pubblicato sul bus.",
+                                "de-CH": "Speichern Sie den Auftrag: das Ereignis wird auf dem Bus publiziert.",
+                                "fr-CH": "Enregistrez la commande: l'événement est publié sur le bus.",
+                                "en": "Save the order: the event is published on the bus."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Crea un ordine cliente",
+                            "description": "Crea un ordine e osserva l'evento di dominio sales.order.created."
+                        },
+                        "it-IT": {
+                            "title": "Crea un ordine cliente",
+                            "description": "Crea un ordine e osserva l'evento di dominio sales.order.created."
+                        },
+                        "de-CH": {
+                            "title": "Kundenauftrag erstellen",
+                            "description": "Erstellen Sie einen Auftrag und beobachten Sie das Domänenereignis sales.order.created."
+                        },
+                        "fr-CH": {
+                            "title": "Créer une commande client",
+                            "description": "Créez une commande et observez l'événement de domaine sales.order.created."
+                        },
+                        "en": {
+                            "title": "Create a sales order",
+                            "description": "Create an order and watch the sales.order.created domain event."
+                        }
+                    }
+                },
+                {
+                    "code": "dev-approve-sales-order",
+                    "difficulty": "advanced",
+                    "sequence": 2,
+                    "xp_reward": 150,
+                    "badge_code": "workflow-builder",
+                    "verification_rule": {
+                        "target_event": "sales.order.approved",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/sales/orders",
+                            "selector": "[data-tour=\"order-approve\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Approva l'ordine e segui le reazioni a valle.",
+                                "it-IT": "Approva l'ordine e segui le reazioni a valle.",
+                                "de-CH": "Genehmigen Sie den Auftrag und verfolgen Sie die Folgereaktionen.",
+                                "fr-CH": "Approuvez la commande et suivez les réactions en aval.",
+                                "en": "Approve the order and follow the downstream reactions."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Approva l'ordine",
+                            "description": "Fai avanzare il workflow di approvazione dell'ordine."
+                        },
+                        "it-IT": {
+                            "title": "Approva l'ordine",
+                            "description": "Fai avanzare il workflow di approvazione dell'ordine."
+                        },
+                        "de-CH": {
+                            "title": "Auftrag genehmigen",
+                            "description": "Führen Sie den Genehmigungsworkflow des Auftrags weiter."
+                        },
+                        "fr-CH": {
+                            "title": "Approuver la commande",
+                            "description": "Faites avancer le workflow d'approbation de la commande."
+                        },
+                        "en": {
+                            "title": "Approve the order",
+                            "description": "Move the order approval workflow forward."
+                        }
+                    }
+                },
+                {
+                    "code": "dev-approve-purchase-order",
+                    "difficulty": "advanced",
+                    "sequence": 3,
+                    "xp_reward": 200,
+                    "badge_code": "integrator",
+                    "verification_rule": {
+                        "target_event": "procurement.purchase_order.approved",
+                        "predicate": "",
+                        "sandbox_only": true
+                    },
+                    "tour_steps": [
+                        {
+                            "route": "/purchases/orders",
+                            "selector": "[data-tour=\"po-approve\"]",
+                            "placement": "bottom",
+                            "texts": {
+                                "it-CH": "Approva l'ordine d'acquisto per completare il percorso.",
+                                "it-IT": "Approva l'ordine d'acquisto per completare il percorso.",
+                                "de-CH": "Genehmigen Sie die Bestellung, um den Pfad abzuschliessen.",
+                                "fr-CH": "Approuvez la commande d'achat pour terminer le parcours.",
+                                "en": "Approve the purchase order to finish the track."
+                            }
+                        }
+                    ],
+                    "translations": {
+                        "it-CH": {
+                            "title": "Approva un ordine d'acquisto",
+                            "description": "Chiudi il cerchio: approva un ordine d'acquisto in un altro modulo."
+                        },
+                        "it-IT": {
+                            "title": "Approva un ordine d'acquisto",
+                            "description": "Chiudi il cerchio: approva un ordine d'acquisto in un altro modulo."
+                        },
+                        "de-CH": {
+                            "title": "Bestellung genehmigen",
+                            "description": "Schliessen Sie den Kreis: genehmigen Sie eine Bestellung in einem anderen Modul."
+                        },
+                        "fr-CH": {
+                            "title": "Approuver une commande d'achat",
+                            "description": "Bouclez la boucle: approuvez une commande d'achat dans un autre module."
+                        },
+                        "en": {
+                            "title": "Approve a purchase order",
+                            "description": "Close the loop: approve a purchase order in another module."
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "help_articles": [
+        {
+            "route_pattern": "/dashboard",
+            "locale": "it-CH",
+            "title": "Cruscotto",
+            "body_markdown": "Il cruscotto riassume fatturato, incassi aperti e attività del giorno. Usa il filtro periodo per cambiare l'intervallo.",
+            "field_tooltips": {
+                "period": "Intervallo di date dei dati mostrati."
+            }
+        },
+        {
+            "route_pattern": "/dashboard",
+            "locale": "it-IT",
+            "title": "Cruscotto",
+            "body_markdown": "Il cruscotto riassume fatturato, incassi aperti e attività del giorno. Usa il filtro periodo per cambiare l'intervallo.",
+            "field_tooltips": {
+                "period": "Intervallo di date dei dati mostrati."
+            }
+        },
+        {
+            "route_pattern": "/dashboard",
+            "locale": "de-CH",
+            "title": "Dashboard",
+            "body_markdown": "Das Dashboard fasst Umsatz, offene Forderungen und Aufgaben des Tages zusammen. Mit dem Periodenfilter ändern Sie den Zeitraum.",
+            "field_tooltips": {
+                "period": "Datumsbereich der angezeigten Daten."
+            }
+        },
+        {
+            "route_pattern": "/dashboard",
+            "locale": "fr-CH",
+            "title": "Tableau de bord",
+            "body_markdown": "Le tableau de bord résume le chiffre d'affaires, les encaissements ouverts et les tâches du jour. Le filtre de période change l'intervalle.",
+            "field_tooltips": {
+                "period": "Plage de dates des données affichées."
+            }
+        },
+        {
+            "route_pattern": "/dashboard",
+            "locale": "en",
+            "title": "Dashboard",
+            "body_markdown": "The dashboard summarises revenue, open receivables and today's tasks. Use the period filter to change the range.",
+            "field_tooltips": {
+                "period": "Date range of the data shown."
+            }
+        },
+        {
+            "route_pattern": "/sales/invoices",
+            "locale": "it-CH",
+            "title": "Fatture",
+            "body_markdown": "Elenco delle fatture di vendita con stato di pagamento e, in Italia, stato SdI. Filtra per cliente, stato o data.",
+            "field_tooltips": {
+                "status": "Bozza, emessa, pagata o scaduta.",
+                "customer": "Filtra per cliente.",
+                "total_paid": "Somma degli incassi già registrati."
+            }
+        },
+        {
+            "route_pattern": "/sales/invoices",
+            "locale": "it-IT",
+            "title": "Fatture",
+            "body_markdown": "Elenco delle fatture di vendita con stato di pagamento e, in Italia, stato SdI. Filtra per cliente, stato o data.",
+            "field_tooltips": {
+                "status": "Bozza, emessa, pagata o scaduta.",
+                "customer": "Filtra per cliente.",
+                "total_paid": "Somma degli incassi già registrati."
+            }
+        },
+        {
+            "route_pattern": "/sales/invoices",
+            "locale": "de-CH",
+            "title": "Rechnungen",
+            "body_markdown": "Liste der Verkaufsrechnungen mit Zahlungsstatus und, in Italien, SdI-Status. Filtern nach Kunde, Status oder Datum.",
+            "field_tooltips": {
+                "status": "Entwurf, ausgestellt, bezahlt oder überfällig.",
+                "customer": "Nach Kunde filtern.",
+                "total_paid": "Summe der bereits erfassten Zahlungen."
+            }
+        },
+        {
+            "route_pattern": "/sales/invoices",
+            "locale": "fr-CH",
+            "title": "Factures",
+            "body_markdown": "Liste des factures de vente avec statut de paiement et, en Italie, statut SdI. Filtrez par client, statut ou date.",
+            "field_tooltips": {
+                "status": "Brouillon, émise, payée ou échue.",
+                "customer": "Filtrer par client.",
+                "total_paid": "Somme des encaissements déjà enregistrés."
+            }
+        },
+        {
+            "route_pattern": "/sales/invoices",
+            "locale": "en",
+            "title": "Invoices",
+            "body_markdown": "List of sales invoices with payment status and, in Italy, SdI status. Filter by customer, status or date.",
+            "field_tooltips": {
+                "status": "Draft, issued, paid or overdue.",
+                "customer": "Filter by customer.",
+                "total_paid": "Sum of the payments already recorded."
+            }
+        },
+        {
+            "route_pattern": "/sales/billing/plans",
+            "locale": "it-CH",
+            "title": "Piani di fatturazione",
+            "body_markdown": "Pianifica la fatturazione di un ordine di vendita in tranche: ogni riga ha un nome, una data prevista e una percentuale o un importo. Le tranche non ancora fatturate restano modificabili.",
+            "field_tooltips": {
+                "name": "Nome della tranche, ad esempio \"Acconto\" o \"Saldo\".",
+                "target_date": "Data prevista di emissione della fattura.",
+                "percentage": "Quota dell'ordine fatturata in questa tranche.",
+                "amount": "Importo della tranche; in alternativa alla percentuale."
+            }
+        },
+        {
+            "route_pattern": "/sales/billing/plans",
+            "locale": "it-IT",
+            "title": "Piani di fatturazione",
+            "body_markdown": "Pianifica la fatturazione di un ordine di vendita in tranche: ogni riga ha un nome, una data prevista e una percentuale o un importo. Le tranche non ancora fatturate restano modificabili.",
+            "field_tooltips": {
+                "name": "Nome della tranche, ad esempio \"Acconto\" o \"Saldo\".",
+                "target_date": "Data prevista di emissione della fattura.",
+                "percentage": "Quota dell'ordine fatturata in questa tranche.",
+                "amount": "Importo della tranche; in alternativa alla percentuale."
+            }
+        },
+        {
+            "route_pattern": "/sales/billing/plans",
+            "locale": "de-CH",
+            "title": "Rechnungspläne",
+            "body_markdown": "Planen Sie die Fakturierung eines Verkaufsauftrags in Tranchen: Jede Zeile hat einen Namen, ein Zieldatum und einen Prozentsatz oder Betrag. Noch nicht fakturierte Tranchen bleiben bearbeitbar.",
+            "field_tooltips": {
+                "name": "Name der Tranche, zum Beispiel \"Anzahlung\" oder \"Schlusszahlung\".",
+                "target_date": "Geplantes Datum der Rechnungsstellung.",
+                "percentage": "Anteil des Auftrags, der mit dieser Tranche fakturiert wird.",
+                "amount": "Betrag der Tranche; alternativ zum Prozentsatz."
+            }
+        },
+        {
+            "route_pattern": "/sales/billing/plans",
+            "locale": "fr-CH",
+            "title": "Plans de facturation",
+            "body_markdown": "Planifiez la facturation d'une commande client par tranches : chaque ligne a un nom, une date prévue et un pourcentage ou un montant. Les tranches pas encore facturées restent modifiables.",
+            "field_tooltips": {
+                "name": "Nom de la tranche, par exemple \"Acompte\" ou \"Solde\".",
+                "target_date": "Date prévue d'émission de la facture.",
+                "percentage": "Part de la commande facturée dans cette tranche.",
+                "amount": "Montant de la tranche ; en alternative au pourcentage."
+            }
+        },
+        {
+            "route_pattern": "/sales/billing/plans",
+            "locale": "en",
+            "title": "Billing plans",
+            "body_markdown": "Schedule the billing of a sales order in instalments: each line has a name, a target date and a percentage or an amount. Instalments that are not yet invoiced stay editable.",
+            "field_tooltips": {
+                "name": "Instalment name, for example \"Deposit\" or \"Balance\".",
+                "target_date": "Planned invoicing date.",
+                "percentage": "Share of the order invoiced in this instalment.",
+                "amount": "Instalment amount; an alternative to the percentage."
+            }
+        },
+        {
+            "route_pattern": "/crm/clients",
+            "locale": "it-CH",
+            "title": "Contatti",
+            "body_markdown": "Anagrafica di clienti, fornitori e altri contatti. Cerca per nome, partita IVA o numero IDI/UID.",
+            "field_tooltips": {
+                "search": "Cerca per nome, email o partita IVA.",
+                "vat_number": "Partita IVA o numero IVA/UID del contatto.",
+                "sdi_code": "Codice destinatario a 7 caratteri per la fatturazione elettronica; 0000000 se si usa la PEC."
+            }
+        },
+        {
+            "route_pattern": "/crm/clients",
+            "locale": "it-IT",
+            "title": "Contatti",
+            "body_markdown": "Anagrafica di clienti, fornitori e altri contatti. Cerca per nome, partita IVA o numero IDI/UID.",
+            "field_tooltips": {
+                "search": "Cerca per nome, email o partita IVA.",
+                "vat_number": "Partita IVA o numero IVA/UID del contatto.",
+                "sdi_code": "Codice destinatario a 7 caratteri per la fatturazione elettronica; 0000000 se si usa la PEC."
+            }
+        },
+        {
+            "route_pattern": "/crm/clients",
+            "locale": "de-CH",
+            "title": "Kontakte",
+            "body_markdown": "Stammdaten von Kunden, Lieferanten und weiteren Kontakten. Suche nach Name, MwSt-Nummer oder UID.",
+            "field_tooltips": {
+                "search": "Suche nach Name, E-Mail oder MwSt-Nummer.",
+                "vat_number": "MwSt- oder UID-Nummer des Kontakts.",
+                "sdi_code": "Siebenstelliger Empfängercode für die E-Rechnung; 0000000 bei Zustellung per PEC."
+            }
+        },
+        {
+            "route_pattern": "/crm/clients",
+            "locale": "fr-CH",
+            "title": "Contacts",
+            "body_markdown": "Fichier des clients, fournisseurs et autres contacts. Recherchez par nom, numéro de TVA ou IDE/UID.",
+            "field_tooltips": {
+                "search": "Recherche par nom, e-mail ou numéro de TVA.",
+                "vat_number": "Numéro de TVA ou IDE/UID du contact.",
+                "sdi_code": "Code destinataire à 7 caractères pour la facturation électronique; 0000000 si la PEC est utilisée."
+            }
+        },
+        {
+            "route_pattern": "/crm/clients",
+            "locale": "en",
+            "title": "Contacts",
+            "body_markdown": "Master data of customers, suppliers and other contacts. Search by name, VAT number or UID.",
+            "field_tooltips": {
+                "search": "Search by name, email or VAT number.",
+                "vat_number": "VAT or UID number of the contact.",
+                "sdi_code": "Seven-character recipient code for e-invoicing; 0000000 when delivered by PEC."
+            }
+        },
+        {
+            "route_pattern": "/catalog",
+            "locale": "it-CH",
+            "title": "Articoli",
+            "body_markdown": "Catalogo di prodotti e servizi con prezzi, unità di misura e aliquote IVA predefinite.",
+            "field_tooltips": {
+                "sku": "Codice univoco dell'articolo nel tenant."
+            }
+        },
+        {
+            "route_pattern": "/catalog",
+            "locale": "it-IT",
+            "title": "Articoli",
+            "body_markdown": "Catalogo di prodotti e servizi con prezzi, unità di misura e aliquote IVA predefinite.",
+            "field_tooltips": {
+                "sku": "Codice univoco dell'articolo nel tenant."
+            }
+        },
+        {
+            "route_pattern": "/catalog",
+            "locale": "de-CH",
+            "title": "Artikel",
+            "body_markdown": "Katalog von Produkten und Dienstleistungen mit Preisen, Einheiten und Standard-MwSt-Sätzen.",
+            "field_tooltips": {
+                "sku": "Eindeutiger Artikelcode im Mandanten."
+            }
+        },
+        {
+            "route_pattern": "/catalog",
+            "locale": "fr-CH",
+            "title": "Articles",
+            "body_markdown": "Catalogue de produits et services avec prix, unités de mesure et taux de TVA par défaut.",
+            "field_tooltips": {
+                "sku": "Code unique de l'article dans le tenant."
+            }
+        },
+        {
+            "route_pattern": "/catalog",
+            "locale": "en",
+            "title": "Products",
+            "body_markdown": "Catalogue of products and services with prices, units of measure and default VAT rates.",
+            "field_tooltips": {
+                "sku": "Unique item code within the tenant."
+            }
+        },
+        {
+            "route_pattern": "/inventory/stock",
+            "locale": "it-CH",
+            "title": "Giacenze di magazzino",
+            "body_markdown": "Quantità disponibili, riservate e in arrivo per articolo e magazzino. I movimenti aggiornano le giacenze in tempo reale.",
+            "field_tooltips": {
+                "warehouse_id": "Magazzino di cui vedere le giacenze.",
+                "reserved": "Quantità impegnata da ordini non ancora evasi."
+            }
+        },
+        {
+            "route_pattern": "/inventory/stock",
+            "locale": "it-IT",
+            "title": "Giacenze di magazzino",
+            "body_markdown": "Quantità disponibili, riservate e in arrivo per articolo e magazzino. I movimenti aggiornano le giacenze in tempo reale.",
+            "field_tooltips": {
+                "warehouse_id": "Magazzino di cui vedere le giacenze.",
+                "reserved": "Quantità impegnata da ordini non ancora evasi."
+            }
+        },
+        {
+            "route_pattern": "/inventory/stock",
+            "locale": "de-CH",
+            "title": "Lagerbestand",
+            "body_markdown": "Verfügbare, reservierte und erwartete Mengen je Artikel und Lager. Bewegungen aktualisieren den Bestand in Echtzeit.",
+            "field_tooltips": {
+                "warehouse_id": "Lager, dessen Bestand angezeigt wird.",
+                "reserved": "Durch noch nicht ausgelieferte Aufträge gebundene Menge."
+            }
+        },
+        {
+            "route_pattern": "/inventory/stock",
+            "locale": "fr-CH",
+            "title": "Stocks",
+            "body_markdown": "Quantités disponibles, réservées et attendues par article et entrepôt. Les mouvements mettent à jour les stocks en temps réel.",
+            "field_tooltips": {
+                "warehouse_id": "Entrepôt dont les stocks sont affichés.",
+                "reserved": "Quantité engagée par des commandes non encore livrées."
+            }
+        },
+        {
+            "route_pattern": "/inventory/stock",
+            "locale": "en",
+            "title": "Stock levels",
+            "body_markdown": "Available, reserved and incoming quantities per item and warehouse. Movements update stock in real time.",
+            "field_tooltips": {
+                "warehouse_id": "Warehouse whose stock is shown.",
+                "reserved": "Quantity committed to orders not yet shipped."
+            }
+        },
+        {
+            "route_pattern": "/purchases/orders",
+            "locale": "it-CH",
+            "title": "Ordini d'acquisto",
+            "body_markdown": "Ordini ai fornitori, con approvazione e ricevimento merci. Il confronto a tre vie verifica ordine, ricevimento e fattura.",
+            "field_tooltips": {
+                "supplier_id": "Fornitore a cui è indirizzato l'ordine.",
+                "expected_date": "Data di consegna attesa."
+            }
+        },
+        {
+            "route_pattern": "/purchases/orders",
+            "locale": "it-IT",
+            "title": "Ordini d'acquisto",
+            "body_markdown": "Ordini ai fornitori, con approvazione e ricevimento merci. Il confronto a tre vie verifica ordine, ricevimento e fattura.",
+            "field_tooltips": {
+                "supplier_id": "Fornitore a cui è indirizzato l'ordine.",
+                "expected_date": "Data di consegna attesa."
+            }
+        },
+        {
+            "route_pattern": "/purchases/orders",
+            "locale": "de-CH",
+            "title": "Einkaufsbestellungen",
+            "body_markdown": "Bestellungen bei Lieferanten mit Genehmigung und Wareneingang. Der Drei-Wege-Abgleich prüft Bestellung, Eingang und Rechnung.",
+            "field_tooltips": {
+                "supplier_id": "Lieferant, an den die Bestellung geht.",
+                "expected_date": "Erwartetes Lieferdatum."
+            }
+        },
+        {
+            "route_pattern": "/purchases/orders",
+            "locale": "fr-CH",
+            "title": "Commandes d'achat",
+            "body_markdown": "Commandes aux fournisseurs, avec approbation et réception. Le rapprochement à trois voies contrôle commande, réception et facture.",
+            "field_tooltips": {
+                "supplier_id": "Fournisseur destinataire de la commande.",
+                "expected_date": "Date de livraison attendue."
+            }
+        },
+        {
+            "route_pattern": "/purchases/orders",
+            "locale": "en",
+            "title": "Purchase orders",
+            "body_markdown": "Orders to suppliers, with approval and goods receipt. The three-way match checks order, receipt and invoice.",
+            "field_tooltips": {
+                "supplier_id": "Supplier the order is sent to.",
+                "expected_date": "Expected delivery date."
+            }
+        },
+        {
+            "route_pattern": "/general-ledger/journals",
+            "locale": "it-CH",
+            "title": "Giornale contabile",
+            "body_markdown": "Scritture di prima nota in partita doppia. Dare e avere devono quadrare prima della registrazione; una scrittura registrata si storna, non si modifica.",
+            "field_tooltips": {
+                "account_id": "Conto del piano contabile (PMI svizzero o piano italiano).",
+                "entry_date": "Data di competenza della scrittura."
+            }
+        },
+        {
+            "route_pattern": "/general-ledger/journals",
+            "locale": "it-IT",
+            "title": "Giornale contabile",
+            "body_markdown": "Scritture di prima nota in partita doppia. Dare e avere devono quadrare prima della registrazione; una scrittura registrata si storna, non si modifica.",
+            "field_tooltips": {
+                "account_id": "Conto del piano contabile (PMI svizzero o piano italiano).",
+                "entry_date": "Data di competenza della scrittura."
+            }
+        },
+        {
+            "route_pattern": "/general-ledger/journals",
+            "locale": "de-CH",
+            "title": "Journal",
+            "body_markdown": "Buchungssätze in doppelter Buchhaltung. Soll und Haben müssen vor dem Verbuchen aufgehen; eine verbuchte Buchung wird storniert, nicht geändert.",
+            "field_tooltips": {
+                "account_id": "Konto des Kontenplans (Schweizer KMU oder italienischer Plan).",
+                "entry_date": "Buchungsdatum der Buchung."
+            }
+        },
+        {
+            "route_pattern": "/general-ledger/journals",
+            "locale": "fr-CH",
+            "title": "Journal comptable",
+            "body_markdown": "Écritures en partie double. Débit et crédit doivent s'équilibrer avant la comptabilisation; une écriture comptabilisée se contre-passe, elle ne se modifie pas.",
+            "field_tooltips": {
+                "account_id": "Compte du plan comptable (PME suisse ou plan italien).",
+                "entry_date": "Date comptable de l'écriture."
+            }
+        },
+        {
+            "route_pattern": "/general-ledger/journals",
+            "locale": "en",
+            "title": "General journal",
+            "body_markdown": "Double-entry journal entries. Debits and credits must balance before posting; a posted entry is reversed, not edited.",
+            "field_tooltips": {
+                "account_id": "Account of the chart of accounts (Swiss SME or Italian plan).",
+                "entry_date": "Accounting date of the entry."
+            }
+        },
+        {
+            "route_pattern": "/hr/employees",
+            "locale": "it-CH",
+            "title": "Dipendenti",
+            "body_markdown": "Anagrafica del personale con contratti, reparti e assenze. I dati retributivi sono visibili solo ai ruoli autorizzati.",
+            "field_tooltips": {
+                "hire_date": "Data di assunzione: da qui decorrono ferie e anzianità."
+            }
+        },
+        {
+            "route_pattern": "/hr/employees",
+            "locale": "it-IT",
+            "title": "Dipendenti",
+            "body_markdown": "Anagrafica del personale con contratti, reparti e assenze. I dati retributivi sono visibili solo ai ruoli autorizzati.",
+            "field_tooltips": {
+                "hire_date": "Data di assunzione: da qui decorrono ferie e anzianità."
+            }
+        },
+        {
+            "route_pattern": "/hr/employees",
+            "locale": "de-CH",
+            "title": "Mitarbeitende",
+            "body_markdown": "Personalstamm mit Verträgen, Abteilungen und Absenzen. Lohndaten sehen nur berechtigte Rollen.",
+            "field_tooltips": {
+                "hire_date": "Eintrittsdatum: ab hier laufen Ferien und Dienstjahre."
+            }
+        },
+        {
+            "route_pattern": "/hr/employees",
+            "locale": "fr-CH",
+            "title": "Employés",
+            "body_markdown": "Fichier du personnel avec contrats, départements et absences. Les données salariales ne sont visibles que des rôles autorisés.",
+            "field_tooltips": {
+                "hire_date": "Date d'embauche: les vacances et l'ancienneté courent à partir d'ici."
+            }
+        },
+        {
+            "route_pattern": "/hr/employees",
+            "locale": "en",
+            "title": "Employees",
+            "body_markdown": "Staff records with contracts, departments and leave. Pay data is visible to authorised roles only.",
+            "field_tooltips": {
+                "hire_date": "Hire date: leave and seniority run from here."
+            }
+        },
+        {
+            "route_pattern": "/hr/payroll",
+            "locale": "it-CH",
+            "title": "Cicli paga",
+            "body_markdown": "Ogni ciclo calcola i cedolini del periodo. Controlla le anteprime, poi finalizza: un ciclo finalizzato genera le scritture contabili e può essere riaperto solo da un amministratore.",
+            "field_tooltips": {
+                "period": "Mese o periodo di paga del ciclo."
+            }
+        },
+        {
+            "route_pattern": "/hr/payroll",
+            "locale": "it-IT",
+            "title": "Cicli paga",
+            "body_markdown": "Ogni ciclo calcola i cedolini del periodo. Controlla le anteprime, poi finalizza: un ciclo finalizzato genera le scritture contabili e può essere riaperto solo da un amministratore.",
+            "field_tooltips": {
+                "period": "Mese o periodo di paga del ciclo."
+            }
+        },
+        {
+            "route_pattern": "/hr/payroll",
+            "locale": "de-CH",
+            "title": "Lohnläufe",
+            "body_markdown": "Jeder Lauf berechnet die Lohnabrechnungen der Periode. Prüfen Sie die Vorschau und schliessen Sie ab: ein abgeschlossener Lauf erzeugt die Buchungen und kann nur von einer Administration wieder geöffnet werden.",
+            "field_tooltips": {
+                "period": "Lohnmonat oder -periode des Laufs."
+            }
+        },
+        {
+            "route_pattern": "/hr/payroll",
+            "locale": "fr-CH",
+            "title": "Cycles de paie",
+            "body_markdown": "Chaque cycle calcule les fiches de paie de la période. Contrôlez les aperçus puis finalisez: un cycle finalisé génère les écritures et ne peut être rouvert que par un administrateur.",
+            "field_tooltips": {
+                "period": "Mois ou période de paie du cycle."
+            }
+        },
+        {
+            "route_pattern": "/hr/payroll",
+            "locale": "en",
+            "title": "Payroll runs",
+            "body_markdown": "Each run calculates the payslips of the period. Review the previews, then finalise: a finalised run creates the accounting entries and only an administrator can reopen it.",
+            "field_tooltips": {
+                "period": "Pay month or period of the run."
+            }
+        },
+        {
+            "route_pattern": "/treasury",
+            "locale": "it-CH",
+            "title": "Banca e riconciliazione",
+            "body_markdown": "Importa gli estratti conto (CAMT.053, CBI) e abbina i movimenti a fatture e pagamenti. I movimenti non abbinati restano in sospeso.",
+            "field_tooltips": {
+                "statement_file": "File dell'estratto conto in formato CAMT.053 o CBI."
+            }
+        },
+        {
+            "route_pattern": "/treasury",
+            "locale": "it-IT",
+            "title": "Banca e riconciliazione",
+            "body_markdown": "Importa gli estratti conto (CAMT.053, CBI) e abbina i movimenti a fatture e pagamenti. I movimenti non abbinati restano in sospeso.",
+            "field_tooltips": {
+                "statement_file": "File dell'estratto conto in formato CAMT.053 o CBI."
+            }
+        },
+        {
+            "route_pattern": "/treasury",
+            "locale": "de-CH",
+            "title": "Bank und Abgleich",
+            "body_markdown": "Importieren Sie Kontoauszüge (CAMT.053, CBI) und ordnen Sie Bewegungen Rechnungen und Zahlungen zu. Nicht zugeordnete Bewegungen bleiben offen.",
+            "field_tooltips": {
+                "statement_file": "Kontoauszugsdatei im Format CAMT.053 oder CBI."
+            }
+        },
+        {
+            "route_pattern": "/treasury",
+            "locale": "fr-CH",
+            "title": "Banque et rapprochement",
+            "body_markdown": "Importez les relevés (CAMT.053, CBI) et associez les mouvements aux factures et paiements. Les mouvements non associés restent en suspens.",
+            "field_tooltips": {
+                "statement_file": "Fichier du relevé au format CAMT.053 ou CBI."
+            }
+        },
+        {
+            "route_pattern": "/treasury",
+            "locale": "en",
+            "title": "Bank and reconciliation",
+            "body_markdown": "Import bank statements (CAMT.053, CBI) and match movements to invoices and payments. Unmatched movements stay pending.",
+            "field_tooltips": {
+                "statement_file": "Statement file in CAMT.053 or CBI format."
+            }
+        },
+        {
+            "route_pattern": "/*",
+            "locale": "it-CH",
+            "title": "Guida di questa schermata",
+            "body_markdown": "Usa il menu laterale per cambiare area e la ricerca globale per trovare documenti e contatti.\n\n- Le scritture e i documenti registrati non si modificano: si stornano o si correggono con una nota di credito.\n- Svizzera: IVA (MWST), QR-Bill e QR-IBAN. Italia: IVA, FatturaPA e SdI.\n- Nell'Academy trovi percorsi guidati e missioni pratiche in un tenant sandbox.",
+            "field_tooltips": {}
+        },
+        {
+            "route_pattern": "/*",
+            "locale": "it-IT",
+            "title": "Guida di questa schermata",
+            "body_markdown": "Usa il menu laterale per cambiare area e la ricerca globale per trovare documenti e contatti.\n\n- Le scritture e i documenti registrati non si modificano: si stornano o si correggono con una nota di credito.\n- Svizzera: IVA (MWST), QR-Bill e QR-IBAN. Italia: IVA, FatturaPA e SdI.\n- Nell'Academy trovi percorsi guidati e missioni pratiche in un tenant sandbox.",
+            "field_tooltips": {}
+        },
+        {
+            "route_pattern": "/*",
+            "locale": "de-CH",
+            "title": "Hilfe zu diesem Bildschirm",
+            "body_markdown": "Wechseln Sie über das Seitenmenü den Bereich und finden Sie Belege und Kontakte mit der globalen Suche.\n\n- Verbuchte Buchungen und Belege werden nicht geändert: Sie werden storniert oder mit einer Gutschrift korrigiert.\n- Schweiz: MWST, QR-Rechnung und QR-IBAN. Italien: MwSt, FatturaPA und SdI.\n- In der Academy finden Sie geführte Lernpfade und praktische Missionen in einem Sandbox-Mandanten.",
+            "field_tooltips": {}
+        },
+        {
+            "route_pattern": "/*",
+            "locale": "fr-CH",
+            "title": "Aide pour cet écran",
+            "body_markdown": "Changez de domaine avec le menu latéral et retrouvez documents et contacts avec la recherche globale.\n\n- Les écritures et documents comptabilisés ne se modifient pas : on les extourne ou on les corrige par une note de crédit.\n- Suisse : TVA, facture QR et QR-IBAN. Italie : TVA, FatturaPA et SdI.\n- Dans l'Académie, vous trouvez des parcours guidés et des missions pratiques dans un tenant sandbox.",
+            "field_tooltips": {}
+        },
+        {
+            "route_pattern": "/*",
+            "locale": "en",
+            "title": "Help for this screen",
+            "body_markdown": "Use the side menu to switch area and the global search to find documents and contacts.\n\n- Posted entries and documents are not edited: they are reversed or corrected with a credit note.\n- Switzerland: VAT (MWST), QR-bill and QR-IBAN. Italy: VAT, FatturaPA and SdI.\n- The Academy offers guided tracks and hands-on missions in a sandbox tenant.",
+            "field_tooltips": {}
+        }
+    ]
+}

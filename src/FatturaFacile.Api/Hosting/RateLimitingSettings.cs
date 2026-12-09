@@ -35,6 +35,11 @@ public sealed class RateLimitingSettings
     public const string EbillWebhookPolicy = "ebill-webhook";
 
     /// <summary>
+    /// The policy of the anonymous Academy certificate verification.
+    /// </summary>
+    public const string AcademyVerificationPolicy = "academy-verify";
+
+    /// <summary>
     /// Gets or sets the requests per minute of an authenticated user or anonymous client address.
     /// </summary>
     public int PermitsPerMinute { get; set; } = 600;
@@ -58,4 +63,9 @@ public sealed class RateLimitingSettings
     /// Gets or sets the Swiss eBill webhook calls per minute and client address (Laravel "throttle:300,1").
     /// </summary>
     public int EbillWebhookPermitsPerMinute { get; set; } = 300;
+
+    /// <summary>
+    /// Gets or sets the certificate verifications per minute and client address (Laravel "throttle:30,1").
+    /// </summary>
+    public int AcademyVerificationPermitsPerMinute { get; set; } = 30;
 }
