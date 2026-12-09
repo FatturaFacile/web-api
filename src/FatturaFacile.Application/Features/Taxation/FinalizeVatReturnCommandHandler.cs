@@ -6,6 +6,7 @@ using System.Globalization;
 using FatturaFacile.Application.Accounting;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Domain.Entities;
+using FatturaFacile.Domain.Ledger;
 using MediatR;
 
 namespace FatturaFacile.Application.Features.Taxation;
@@ -17,8 +18,8 @@ namespace FatturaFacile.Application.Features.Taxation;
 /// Initializes a new instance of the <see cref="FinalizeVatReturnCommandHandler"/> class.
 /// </remarks>
 /// <param name="unitOfWork">The unit of work.</param>
-/// <param name="journal">The journal writer.</param>
-public sealed class FinalizeVatReturnCommandHandler(IUnitOfWork unitOfWork, JournalWriter journal) : IRequestHandler<FinalizeVatReturnCommand, bool>
+/// <param name="journal">The module journal writer.</param>
+public sealed class FinalizeVatReturnCommandHandler(IUnitOfWork unitOfWork, LedgerEntryWriter journal) : IRequestHandler<FinalizeVatReturnCommand, bool>
 {
     /// <inheritdoc/>
     public Task<bool> Handle(FinalizeVatReturnCommand request, CancellationToken cancellationToken)
@@ -39,14 +40,16 @@ public sealed class FinalizeVatReturnCommandHandler(IUnitOfWork unitOfWork, Jour
 
         if (vatReturn.InputVat != 0m)
         {
-            var outputAccount = await journal.AccountAsync(StandardAccount.OutputVat, cancellationToken).ConfigureAwait(false);
-            var inputAccount = await journal.AccountAsync(StandardAccount.InputVat, cancellationToken).ConfigureAwait(false);
-            _ = await journal.WriteAsync(
-                "IVA",
-                vatReturn.PeriodTo,
-                string.Create(CultureInfo.InvariantCulture, $"Liquidazione IVA {vatReturn.PeriodFrom:dd.MM.yyyy} - {vatReturn.PeriodTo:dd.MM.yyyy}"),
-                vatReturn.Id,
-                [(outputAccount, vatReturn.InputVat, 0m), (inputAccount, 0m, vatReturn.InputVat)],
+            var outputAccount = await journal.AccountAsync(StandardAccount.OutputVat, PostingAccountRoles.OutputVat, cancellationToken).ConfigureAwait(false);
+            var inputAccount = await journal.AccountAsync(StandardAccount.InputVat, PostingAccountRoles.InputVat, cancellationToken).ConfigureAwait(false);
+            var description = string.Create(CultureInfo.InvariantCulture, $"Liquidazione IVA {vatReturn.PeriodFrom:dd.MM.yyyy} - {vatReturn.PeriodTo:dd.MM.yyyy}");
+            _ = await journal.PostAsync(
+                new LedgerEntryRequest(
+                    JournalTypes.VatReturnSource,
+                    vatReturn.Id,
+                    vatReturn.PeriodTo,
+                    description,
+                    [new LedgerEntryLine(outputAccount, vatReturn.InputVat, 0m), new LedgerEntryLine(inputAccount, 0m, vatReturn.InputVat)]),
                 cancellationToken).ConfigureAwait(false);
         }
 

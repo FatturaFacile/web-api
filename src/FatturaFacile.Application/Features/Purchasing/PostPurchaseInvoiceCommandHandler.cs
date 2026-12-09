@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Accounting;
 using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Domain.Entities;
+using FatturaFacile.Domain.Ledger;
 using MediatR;
 
 namespace FatturaFacile.Application.Features.Purchasing;
@@ -17,8 +18,8 @@ namespace FatturaFacile.Application.Features.Purchasing;
 /// Initializes a new instance of the <see cref="PostPurchaseInvoiceCommandHandler"/> class.
 /// </remarks>
 /// <param name="unitOfWork">The unit of work.</param>
-/// <param name="journal">The journal writer.</param>
-public sealed class PostPurchaseInvoiceCommandHandler(IUnitOfWork unitOfWork, JournalWriter journal) : IRequestHandler<PostPurchaseInvoiceCommand, bool>
+/// <param name="journal">The module journal writer.</param>
+public sealed class PostPurchaseInvoiceCommandHandler(IUnitOfWork unitOfWork, LedgerEntryWriter journal) : IRequestHandler<PostPurchaseInvoiceCommand, bool>
 {
     /// <inheritdoc/>
     public Task<bool> Handle(PostPurchaseInvoiceCommand request, CancellationToken cancellationToken)
@@ -38,25 +39,27 @@ public sealed class PostPurchaseInvoiceCommandHandler(IUnitOfWork unitOfWork, Jo
         }
 
         var lines = await unitOfWork.Repository<PurchaseInvoiceLine>().FindAsync(l => l.PurchaseInvoiceId == id, cancellationToken).ConfigureAwait(false);
-        var defaultExpense = await journal.AccountAsync(StandardAccount.Purchases, cancellationToken).ConfigureAwait(false);
-        var inputVat = await journal.AccountAsync(StandardAccount.InputVat, cancellationToken).ConfigureAwait(false);
-        var payables = await journal.AccountAsync(StandardAccount.Payables, cancellationToken).ConfigureAwait(false);
+        var defaultExpense = await journal.AccountAsync(StandardAccount.Purchases, PostingAccountRoles.PurchaseExpense, cancellationToken).ConfigureAwait(false);
+        var inputVat = await journal.AccountAsync(StandardAccount.InputVat, PostingAccountRoles.InputVat, cancellationToken).ConfigureAwait(false);
+        var payables = await journal.AccountAsync(StandardAccount.Payables, PostingAccountRoles.Payables, cancellationToken).ConfigureAwait(false);
 
-        List<(Guid AccountId, decimal Debit, decimal Credit)> postings = [];
+        List<LedgerEntryLine> postings = [];
 
         foreach (var group in lines.GroupBy(l => l.AccountId ?? defaultExpense))
         {
             var deductible = group.Sum(static l => Math.Round(l.VatAmount * l.DeductiblePercent / 100m, 2, MidpointRounding.AwayFromZero));
             var expense = group.Sum(static l => l.NetAmount + l.VatAmount) - deductible;
-            postings.Add((group.Key, expense, 0m));
+            postings.Add(new LedgerEntryLine(group.Key, expense, 0m));
         }
 
-        postings.Add((inputVat, invoice.DeductibleVat, 0m));
-        postings.Add((payables, 0m, invoice.TotalGross));
+        postings.Add(new LedgerEntryLine(inputVat, invoice.DeductibleVat, 0m));
+        postings.Add(new LedgerEntryLine(payables, 0m, invoice.TotalGross));
 
-        var entry = await journal.WriteAsync("AC", invoice.RegistrationDate, $"Fattura fornitore {invoice.DocumentNumber}", invoice.Id, postings, cancellationToken).ConfigureAwait(false);
+        var posted = await journal.PostAsync(
+            new LedgerEntryRequest(JournalTypes.VendorInvoiceSource, invoice.Id, invoice.RegistrationDate, $"Fattura fornitore {invoice.DocumentNumber}", postings) { DocumentNumber = invoice.DocumentNumber, Currency = invoice.Currency },
+            cancellationToken).ConfigureAwait(false);
         invoice.Status = "Posted";
-        invoice.JournalEntryId = entry.Id;
+        invoice.JournalEntryId = posted.Entry.Id;
         unitOfWork.Repository<PurchaseInvoice>().Update(invoice);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;

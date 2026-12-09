@@ -216,6 +216,16 @@ public static class JournalTypes
     public const string PassiveInvoiceReclassificationSource = "vendor_invoice_reclassification";
 
     /// <summary>
+    /// The source of the depreciation entry of a fixed asset year.
+    /// </summary>
+    public const string FixedAssetDepreciationSource = "fixed_asset_depreciation";
+
+    /// <summary>
+    /// The source of the settlement entry of a finalised VAT return.
+    /// </summary>
+    public const string VatReturnSource = "vat_return";
+
+    /// <summary>
     /// Gets the journal types a user may choose.
     /// </summary>
     public static IReadOnlyList<string> Manual { get; } = [Standard, Reversing, Opening, Recurring, Adjusting];
@@ -233,5 +243,6 @@ public static class JournalTypes
         "sales_invoice", "credit_note", "vendor_invoice", "vendor_credit_note", "customer_payment", "supplier_payment",
         "treasury_payment_line", "treasury_collection", "payroll_run", CommissionStatementSource, BadDebtProvisionSource,
         GrIrClosingSource, LandedCostSource, PassiveInvoiceReclassificationSource, GoodsReceiptSource, PurchaseReturnSource,
+        FixedAssetDepreciationSource, VatReturnSource,
     ];
 }
