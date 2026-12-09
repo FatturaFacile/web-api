@@ -46,8 +46,8 @@ public sealed class SignWaiverCommandHandler(
     private static List<Person> People(SignWaiverCommand command)
     {
         var signer = command.Signer!;
-        List<Person> people = [
-            new(
+        return   [
+            new Person(
                 signer.FullName!,
                 IsSigner: true,
                 signer.BirthDate,
@@ -66,7 +66,6 @@ public sealed class SignWaiverCommandHandler(
                 Phone: null,
                 Email: null)),
         ];
-        return people;
     }
 
     private async Task<SignedWaiverDto> HandleCoreAsync(SignWaiverCommand command, CancellationToken cancellationToken)
