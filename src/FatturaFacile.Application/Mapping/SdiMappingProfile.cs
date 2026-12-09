@@ -6,6 +6,7 @@ using System.Text.Json;
 using AutoMapper;
 using FatturaFacile.Application.Sdi.Channels;
 using FatturaFacile.Application.Sdi.Documents;
+using FatturaFacile.Application.Sdi.Invoices;
 using FatturaFacile.Domain.Sdi;
 
 namespace FatturaFacile.Application.Mapping;
@@ -34,6 +35,10 @@ public sealed class SdiMappingProfile : Profile
             .ForMember(target => target.Type, options => options.Ignore())
             .ForMember(target => target.ErrorCodes, options => options.Ignore());
         _ = CreateMap<SdiInboundLog, SdiInboundLogDto>();
+        _ = CreateMap<SdiInvoiceMetadata, InvoiceSdiMetadataDto>();
+        _ = CreateMap<SdiOutboundLog, SdiOutboundLogDto>()
+            .ForCtorParam(nameof(SdiOutboundLogDto.Response), options => options.MapFrom((source, _) => Json(source.Response)))
+            .ForMember(target => target.Response, options => options.Ignore());
     }
 
     private static JsonElement? Json(string? text) => text is null ? null : JsonElement.Parse(text);

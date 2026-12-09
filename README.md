@@ -280,9 +280,8 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   Not ported: withholding, cassa and the SDI/PA fields (read-only columns; stamp duty and ENASARCO are computed since
   B6e), ledger posting, exchange-rate freezing beyond the stored rate, the application of a credit note to its
   original invoice, e-mail and PDF. `invoices.position` style extras: `invoice_items.position` is an extra column.
-  Still unported sales endpoints (phase B6): invoices `send-sdi-bulk`, `generate-sdi-xml`, `send-sdi`, `sdi-logs`,
-  QR-bill (`GET`, `generate`, `download`), `evaluate-customs-origin`, `cross-border-readiness` and `reminders`
-  (`GET`, `POST`). `Sales.DeliveryNotes`
+  The SDI, QR-bill, customs, readiness and reminder routes of the invoices are ported in B6f (see below).
+  `Sales.DeliveryNotes`
   was missing from the registered MediatR namespaces and is now listed with `Sales.Invoices`; the A2e namespaces
   (`Sales.Kpis`, `Sales.PaymentImports`, `Sales.Pricing`, `Sales.Returns`) are listed too.
 - `sales` leftovers (sub-slice A2e) are done: `discount-policies` (index, store, show, update, destroy; writes need the
@@ -295,8 +294,8 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   discount rule `customer_group_id` is refused (422), and a product that no price list prices gets list price 0 with
   source `none` (the product sale price, the margin guardrail and the pricing trace are not ported). Returns do not
   move stock when received. Payment imports match an open invoice only when its number appears in the remittance text or
-  the reference of the credit (SCOR/QR-bill reference matching needs the B6 QR-bill slice and the eBill resolvers are
-  not ported); a credit in another currency or above the outstanding amount stays unmatched with a note; the fee the bank
+  the reference of the credit (the QR-bill reference is stored on the invoice since B6f but the matcher does not use it
+  yet, and the eBill resolvers are not ported); a credit in another currency or above the outstanding amount stays unmatched with a note; the fee the bank
   withheld is booked as a separate `bank_fee` payment; the ledger posting of receipts is not ported.
 - `purchases` (sub-slice A3) is done: `purchases/orders` (index, store, show, update, `confirm`, `receive`),
   `purchases/goods-receipts` (index, show), `purchases/requests` (index), `purchases/cost-rules` (index, store, destroy),
@@ -424,7 +423,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   (about 45 endpoints: commissions,
   cpq-configurations, ddt-invoices, dossiers, franchising-affiliates, gdo-rebates, leads, marketing-campaigns, opportunities,
   orders, portal-transactions, pricing-guardrails, quotes, reverse-returns, subscriptions, surveys, tenders, van-routes,
-  welfare-conventions). Invoice reminders also stay with the phase B6 and B3 items above.
+  welfare-conventions). Invoice reminders are ported in B6f.
 - Unported `app-v1-core` endpoints (142, all belong to later phases or to modules that are not migrated; none was started in
   slice A4). Stock and inventory (later phase): `GET|POST inventory/products`, `GET|PUT|DELETE inventory/products/{id}`,
   `GET inventory/stock-levels`, `POST inventory/stock-adjustments`, `GET inventory/delivery-notes` and the point of sale
@@ -733,9 +732,18 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The annual ceiling is serialised by the number series while a document is issued, not when two stored drafts of one principal are posted at once (Laravel takes an advisory lock).
   - Applying a credit note and the receivable reconciliation use the amount due of the credit note. Credit exposure figures still use the gross total. The legacy `Domain.Entities.Invoice` stack (`Features/Invoicing`, report builder, bank reconciler) is untouched.
   - The accounts `2240`, `6810` and `6470` are created on first use when the chart lacks them.
-  - fiscal-engine: the tax resolution of a supply (`resolveTax`) and the RFC 3161 timestamp bridge are not ported. The Swiss VAT features do not read `fiscal_rules`, and the SDI send keeps its own XSD check instead of calling the preflight pipeline. The pagoPA and XBRL schemas are structural profiles, not official schemas. XSD messages are the .NET ones, not the libxml ones.
+  - fiscal-engine: the tax resolution of a supply (`resolveTax`) and the RFC 3161 timestamp bridge are not ported. The Swiss VAT features do not read `fiscal_rules`,. Since B6f a non public administration SDI send goes through the preflight pipeline (FPA12 keeps the direct XSD check). The pagoPA and XBRL schemas are structural profiles, not official schemas. XSD messages are the .NET ones, not the libxml ones.
   - fiscal-engine rules: an update compares `valid_to` with the stored `valid_from` and runs the overlap check with the resulting `is_active` (Laravel looked at the payload only). The overlap check takes no lock. The preflight switch is the `FiscalEngine` configuration section (`PreflightEnabled`, `DisabledSchemas`).
 - Tenant isolation and cross-tenant reads (FIX3):
   - `ITenantProvider.BeginGlobalScope()` only concerns writes (Laravel `runAsGlobal`); it never lifts the tenant query filter. Code that must find or read another tenant's rows injects `ICrossTenantReader<T>` (Laravel `withoutGlobalScopes`), which lifts the tenant filter only: soft-deleted rows stay hidden, also where Laravel would have read them (invitations, RFQs). Its predicate is the only isolation, and `CrossTenantReaderUsageTests` lists the reviewed callers.
   - Security audit events raised while no tenant is active (the account routes under `auth/` do not resolve a tenant context) are stored without a tenant, so no tenant sees them in its audit list. Which tenant Laravel records for them was not checked.
   - A SCIM token of a suspended or archived organization gets 403, as in Laravel. Invitation, RFQ portal and eBill webhook calls do not check the organization status.
+- sales invoice leftovers (B6f; 11 endpoints under `sales/invoices`: `send-sdi-bulk`, `{id}/generate-sdi-xml`, `{id}/send-sdi`, `{id}/sdi-logs`, `{id}/qr-bill`, `{id}/generate-qr-bill`, `{id}/download-qr-bill`, `{id}/evaluate-customs-origin`, `{id}/cross-border-readiness`, `{id}/reminders` GET and POST; tests compiled and run by CI only):
+  - Still unported sales invoice routes of Laravel, outside this slice: `sales/invoices/{id}/italian-translation-print` (platform localization) and `documents/{type}/{id}/pdf|email|emails|locale` for invoices.
+  - No audit ledger: `SDI_SENT` and the `audit.access` entries (EXPORTED) are not recorded; the document events `sent_to_sdi`, `sdi_send_failed` and `reminder_queued` are.
+  - SDI: the channel limits of B6a apply (only `manual` and `local` send). The send rules are shared with `fpa-documents/{id}/resubmit-and-send`. Not ported: public administration rules and SDI uuid links. Per invoice bulk errors are English only. An invoice of another tenant is reported as not found (Laravel has a separate "forbidden" outcome). The bulk request runs inline, one invoice after the other.
+  - `generate-sdi-xml` differs from the PHP on purpose: the file name comes from the SDI progressive sequence (the PHP derives it from the invoice number, which SDI can see twice) and an invoice SDI already has is refused with 422 `sdi_already_sent` instead of being reset to draft.
+  - QR-bill: `invoice_qr_bill_data` (per invoice QR-IBAN and SCOR reference) and the project retention are not migrated, so the amount is total minus paid. `invoices.qr_reference` is stored on first use, also by a GET (as Laravel). Validation violations are the Italian messages of the existing payload builder. The SVG and PNG are drawn by own code (not byte compatible with sprain/swiss-qr-bill) and were not validated with the SIX tools. The three routes return no PDF, as in Laravel.
+  - Customs origin: the product master is not migrated, so the preferred agreement of the products is ignored.
+  - Cross-border readiness: without the product master a line is a goods line when it names a product or a TARIC code, the product tariff code and origin are not used as fallback, and every goods line reports `net_weight_missing`: a cross-border document with goods is never `ready`.
+  - Reminders are only stored as `queued`: there is no mail transport and no queue, so nothing is sent, the PDF attachment is not built, and the daily `invoices:send-reminders` run is not ported. The Laravel fallback creditor address (a fabricated Zurich address when the company has none) is not reproduced: such a reminder has `qr_bill_attached = false`. Validation messages of the reminders are English only.

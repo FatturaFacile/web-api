@@ -27,7 +27,7 @@ public static class SdiRegistration
         _ = services.AddScoped<FpaEnvelopeRecorder>();
         _ = services.AddScoped<SdiNotificationProcessor>();
         _ = services.AddScoped<SdiTransmissionStores>();
-        _ = services.AddScoped<RejectedInvoiceTransmitter>();
+        _ = services.AddScoped<SdiInvoiceTransmitter>();
         _ = services.AddScoped<SdiChannelPoller>();
         return services;
     }

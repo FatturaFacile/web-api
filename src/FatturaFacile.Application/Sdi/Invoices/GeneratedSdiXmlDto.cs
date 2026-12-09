@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json.Serialization;
+
 namespace FatturaFacile.Application.Sdi.Invoices;
 
 /// <summary>
@@ -13,4 +15,11 @@ namespace FatturaFacile.Application.Sdi.Invoices;
 /// <param name="TransmissionFormat">The transmission format.</param>
 /// <param name="Valid">Whether the file honours the schema.</param>
 /// <param name="SchemaErrors">The schema violations.</param>
-public sealed record GeneratedSdiXmlDto(Guid InvoiceId, string FileName, string SdiStatus, string TransmissionFormat, bool Valid, IReadOnlyList<string> SchemaErrors);
+public sealed record GeneratedSdiXmlDto(Guid InvoiceId, string FileName, string SdiStatus, string TransmissionFormat, bool Valid, IReadOnlyList<string> SchemaErrors)
+{
+    /// <summary>
+    /// Gets the file itself, only returned by the sales route.
+    /// </summary>
+    [JsonIgnore]
+    public string Xml { get; init; } = string.Empty;
+}

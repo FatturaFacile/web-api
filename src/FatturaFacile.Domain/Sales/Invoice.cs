@@ -47,6 +47,11 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     public const int BankIbanMaxLength = 34;
 
     /// <summary>
+    /// The maximum length of the payment reference of the QR-bill.
+    /// </summary>
+    public const int QrReferenceMaxLength = 27;
+
+    /// <summary>
     /// The Italian jurisdiction.
     /// </summary>
     public const string JurisdictionItaly = "IT";
@@ -359,6 +364,11 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// Gets the NSO order identifier (owned by the public administration slice, not ported yet).
     /// </summary>
     public string? NsoOrderId { get; }
+
+    /// <summary>
+    /// Gets the payment reference printed on the QR-bill, once one was produced.
+    /// </summary>
+    public string? QrReference { get; private set; }
 
     /// <summary>
     /// Gets the FatturaPA document type of a self-invoice or integration (TD16 to TD29), or <see langword="null"/> for a
@@ -680,6 +690,29 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// Marks the invoice as a down-payment invoice.
     /// </summary>
     public void MarkDeposit() => IsDeposit = true;
+
+    /// <summary>
+    /// Keeps the reference printed on the QR-bill, so that the credit that quotes it can be matched to the invoice.
+    /// </summary>
+    /// <param name="reference">The QR or creditor reference, without spaces.</param>
+    public void RememberQrReference(string reference)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(reference);
+        QrReference = CatalogText.Required(reference, QrReferenceMaxLength, nameof(reference));
+    }
+
+    /// <summary>
+    /// Records the outcome of the preferential origin evaluation.
+    /// </summary>
+    /// <param name="freeTradeAgreementId">The agreement that applies, when any.</param>
+    /// <param name="declarationText">The origin declaration, when one may be written.</param>
+    /// <param name="dutyExemptionEligible">Whether the goods qualify for the preferential duty.</param>
+    public void ApplyOriginDeclaration(Guid? freeTradeAgreementId, string? declarationText, bool dutyExemptionEligible)
+    {
+        FreeTradeAgreementId = freeTradeAgreementId;
+        OriginDeclarationText = CatalogText.Optional(declarationText, int.MaxValue, nameof(declarationText));
+        DutyExemptionEligible = dutyExemptionEligible;
+    }
 
     /// <summary>
     /// Records the delivery state of the latest eBill transmission; the issued document itself does not change.
