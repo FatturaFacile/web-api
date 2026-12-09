@@ -49,6 +49,11 @@ public static class AiJson
     public static JsonObject? ToObject(JsonElement element) =>
         element.ValueKind == JsonValueKind.Object ? JsonNode.Parse(element.GetRawText()) as JsonObject : null;
 
+    /// <summary>Copies a JSON node into an immutable element.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The element, or <see langword="null"/> for a missing node.</returns>
+    public static JsonElement? ToElement(JsonNode? node) => node is null ? null : JsonSerializer.SerializeToElement(node);
+
     /// <summary>Builds a JSON array of strings.</summary>
     /// <param name="values">The values.</param>
     /// <returns>The array.</returns>

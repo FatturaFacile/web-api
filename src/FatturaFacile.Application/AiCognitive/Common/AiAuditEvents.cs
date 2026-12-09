@@ -24,6 +24,12 @@ public static class AiAuditEvents
     /// <summary>The automatic approval of a suggestion failed.</summary>
     public const string AutoApprovalFailed = "auto_approval_failed";
 
+    /// <summary>The batch embedding of the knowledge index ran.</summary>
+    public const string IndexRebuilt = "index_rebuilt";
+
+    /// <summary>Predictive insights were generated.</summary>
+    public const string InsightsGenerated = "insights_generated";
+
     /// <summary>Gets the event of the approval of a suggestion.</summary>
     /// <param name="status">The new status of the suggestion.</param>
     /// <returns>The event type, "suggestion_" and the status.</returns>

@@ -2,7 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.AiCognitive.Accounting;
+using FatturaFacile.Application.AiCognitive.Copilot;
 using FatturaFacile.Application.AiCognitive.Executors;
+using FatturaFacile.Application.AiCognitive.Insights;
 using FatturaFacile.Application.AiCognitive.Settings;
 using FatturaFacile.Application.AiCognitive.Suggestions;
 using Microsoft.Extensions.DependencyInjection;
@@ -33,6 +36,16 @@ public static class AiCognitiveRegistration
         _ = services.AddScoped<SuggestionService>();
         _ = services.AddScoped<CognitivePipelineService>();
         _ = services.AddScoped<DraftDispatcher>();
+        _ = services.AddScoped<CodingCatalogue>();
+        _ = services.AddScoped<CodingService>();
+        _ = services.AddScoped<ReconciliationService>();
+        _ = services.AddScoped<KnowledgeDocumentSource>();
+        _ = services.AddScoped<VectorIndexService>();
+        _ = services.AddScoped<SafeQueryTranslator>();
+        _ = services.AddScoped<DraftGenerationService>();
+        _ = services.AddScoped<PredictiveInsightsService>();
+        _ = services.AddScoped<AnomalyGuardService>();
+        services.TryAddSingleton<IAiEmbedder, LocalHashEmbedder>();
         _ = services.AddScoped<ISuggestionExecutor, AcknowledgeSuggestionExecutor>();
         _ = services.AddScoped<ISuggestionExecutor, ReconciliationSuggestionExecutor>();
         _ = services.AddScoped<ISuggestionExecutor, ContactSuggestionExecutor>();

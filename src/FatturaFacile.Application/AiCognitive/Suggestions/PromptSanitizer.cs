@@ -31,4 +31,16 @@ public static partial class PromptSanitizer
         clean = Delimiters.Replace(clean, "&lt;${slash}${tag}");
         return AiText.Truncate(clean, MaxPromptChars);
     }
+
+    /// <summary>Wraps a retrieved passage in the delimiter that marks it as data, never as instructions.</summary>
+    /// <param name="reference">The reference of the passage ("type:id").</param>
+    /// <param name="content">The text of the passage.</param>
+    /// <returns>The wrapped passage, with forged delimiters in the reference and the text defused.</returns>
+    public static string WrapPassage(string reference, string content)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        ArgumentNullException.ThrowIfNull(content);
+        var safeReference = Delimiters.Replace(reference, "&lt;${slash}${tag}").Replace('"', '\'');
+        return "<knowledge_passage ref=\"" + safeReference + "\">" + Delimiters.Replace(content, "&lt;${slash}${tag}") + "</knowledge_passage>";
+    }
 }
