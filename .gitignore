@@ -57,6 +57,8 @@ publish/
 
 # SQLite runtime database files and WAL logs
 data/
+# Embedded seed data: on case-insensitive file systems (Windows) the rule above also matches "Data/"
+!src/**/Seeding/Data/
 *.db
 *.db-wal
 *.db-shm
