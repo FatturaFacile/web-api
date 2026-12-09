@@ -95,21 +95,75 @@ public static class AdventureParksDeskSupport
     }
 
     /// <summary>
-    /// Adds the visitors and the signed waiver of a ticket straight to the store: signing belongs to the public waiver.
+    /// Registers the visitors of a ticket. A waiver that is signed goes through the public waiver route, the way a visitor
+    /// registers; the visitors and the waiver are added straight to the store only when the group cannot sign (an unsigned
+    /// ticket, or visitors that do not match the headcount of the ticket).
     /// </summary>
     /// <param name="factory">The API factory.</param>
     /// <param name="world">The park.</param>
     /// <param name="ticketId">The ticket.</param>
     /// <param name="sizes">The size of each visitor; the first one signs.</param>
     /// <param name="signWaiver">Whether the waiver is signed and the ticket moves to WAIVER_SIGNED.</param>
-    /// <returns>The visitors created.</returns>
+    /// <returns>The identifiers of the visitors, the signer first.</returns>
     public static Task<string[]> SeedVisitorsAsync(this ApiFactory factory, AdventureParksWorld world, string ticketId, string[] sizes, bool signWaiver = true)
     {
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(sizes);
-        var id = Guid.Parse(ticketId);
-        return factory.InGlobalScopeAsync(async db =>
+        return RegisterAsync(factory, world, Guid.Parse(ticketId), sizes, signWaiver);
+    }
+
+    private static async Task<string[]> RegisterAsync(ApiFactory factory, AdventureParksWorld world, Guid id, string[] sizes, bool signWaiver)
+    {
+        if (signWaiver && sizes.Length > 0)
+        {
+            var (token, headcount) = await factory.InGlobalScopeAsync(async db =>
+            {
+                var ticket = await db.Set<Ticket>().IgnoreQueryFilters().SingleAsync(t => t.Id == id);
+                return (ticket.PublicToken, ticket.Headcount);
+            });
+            if (headcount == sizes.Length)
+            {
+                return await SignAsync(factory, token, sizes);
+            }
+        }
+
+        return await AddDirectlyAsync(factory, world, id, sizes, signWaiver);
+    }
+
+    private static (int Height, int Weight) Measures(string size) => size switch
+    {
+        PpeSizes.Baby => (95, 15),
+        PpeSizes.Junior => (125, 28),
+        PpeSizes.Xl => (200, 120),
+        _ => (178, 75),
+    };
+
+    private static async Task<string[]> SignAsync(ApiFactory factory, string token, string[] sizes)
+    {
+        using var anonymous = factory.CreateHttpsClient(handleCookies: false);
+        var (signerHeight, signerWeight) = Measures(sizes[0]);
+        var body = new
+        {
+            signer = new { full_name = "Visitor 1", fiscal_code = "RSSMRA80A01H501U", phone = "+41790000000", email = "visitor@example.test", birth_date = "1980-01-01", height_cm = signerHeight, weight_kg = signerWeight },
+            minors = sizes.Skip(1).Select((size, index) => new
+            {
+                full_name = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Visitor {index + 2}"),
+                birth_date = "2010-05-05",
+                height_cm = Measures(size).Height,
+                weight_kg = Measures(size).Weight,
+            }).ToArray(),
+            signature_data = "data:image/png;base64,iVBORw0KGgo=",
+            accepted_rules = true,
+        };
+        using var response = await anonymous.PostAsJsonAsync($"{AdventureParksTestSupport.Root}/public/waiver/{token}/sign", body);
+        response.EnsureSuccessStatusCode();
+        var people = (await response.ReadJsonAsync()).GetProperty("data").GetProperty("participants");
+        return [.. people.EnumerateArray().OrderBy(p => p.GetProperty("full_name").GetString(), StringComparer.Ordinal).Select(p => p.Id())];
+    }
+
+    private static Task<string[]> AddDirectlyAsync(ApiFactory factory, AdventureParksWorld world, Guid id, string[] sizes, bool signWaiver) =>
+        factory.InGlobalScopeAsync(async db =>
         {
             var ids = new List<string>();
             for (var i = 0; i < sizes.Length; i++)
@@ -132,5 +186,4 @@ public static class AdventureParksDeskSupport
             _ = await db.SaveChangesAsync();
             return ids.ToArray();
         });
-    }
 }

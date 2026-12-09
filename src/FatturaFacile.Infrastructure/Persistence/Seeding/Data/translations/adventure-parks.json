@@ -284,7 +284,18 @@
         "problems.adventure_parks_participant_not_found": "Il partecipante non è su questo biglietto.",
         "problems.ticket_not_found": "Nessuna prenotazione corrisponde a questo codice.",
         "problems.adventure_parks_slot_not_found": "Turno non trovato.",
-        "problems.adventure_parks_slot_invalid": "Il turno selezionato non è valido."
+        "problems.adventure_parks_slot_invalid": "Il turno selezionato non è valido.",
+        "problems.headcount_mismatch": "La manleva copre :given persone ma la prenotazione ne ha :expected.",
+        "problems.waiver_already_signed": "La manleva di questa prenotazione è già firmata.",
+        "problems.booking_locked": "Solo una prenotazione in bozza può essere eliminata.",
+        "problems.already_invoiced": "La prenotazione è già stata fatturata.",
+        "problems.booking_not_confirmed": "Conferma la prenotazione prima di fatturarla.",
+        "problems.workshop_not_found": "Il laboratorio non è disponibile.",
+        "problems.picnic_capacity_exceeded": "L'area picnic è piena in quel giorno: :taken posti su :capacity occupati, :requested richiesti.",
+        "problems.adventure_parks_school_booking_not_found": "Prenotazione scolastica non trovata.",
+        "problems.adventure_parks_contact_invalid": "Il contatto cliente selezionato non è valido.",
+        "adventure_parks.invoice.free_teachers": "Docenti accompagnatori (gratuiti)",
+        "adventure_parks.invoice.wording": "Visita alla fattoria didattica di :institute del :date, :students studenti."
     },
     "de-CH": {
         "adventure_parks.messages.saved": "Daten gespeichert.",
@@ -571,7 +582,18 @@
         "problems.adventure_parks_participant_not_found": "Der Teilnehmer gehört nicht zu diesem Ticket.",
         "problems.ticket_not_found": "Keine Buchung passt zu diesem Code.",
         "problems.adventure_parks_slot_not_found": "Zeitfenster nicht gefunden.",
-        "problems.adventure_parks_slot_invalid": "Das ausgewählte Zeitfenster ist ungültig."
+        "problems.adventure_parks_slot_invalid": "Das ausgewählte Zeitfenster ist ungültig.",
+        "problems.headcount_mismatch": "Der Haftungsverzicht deckt :given Personen ab, die Buchung hat aber :expected.",
+        "problems.waiver_already_signed": "Der Haftungsverzicht dieser Buchung ist bereits unterschrieben.",
+        "problems.booking_locked": "Nur eine Buchung im Entwurf kann gelöscht werden.",
+        "problems.already_invoiced": "Die Buchung wurde bereits fakturiert.",
+        "problems.booking_not_confirmed": "Bestätigen Sie die Buchung, bevor Sie sie fakturieren.",
+        "problems.workshop_not_found": "Der Workshop ist nicht verfügbar.",
+        "problems.picnic_capacity_exceeded": "Der Picknickplatz ist an diesem Tag voll: :taken von :capacity Plätzen belegt, :requested angefragt.",
+        "problems.adventure_parks_school_booking_not_found": "Schulbuchung nicht gefunden.",
+        "problems.adventure_parks_contact_invalid": "Der ausgewählte Kundenkontakt ist ungültig.",
+        "adventure_parks.invoice.free_teachers": "Begleitlehrpersonen (kostenlos)",
+        "adventure_parks.invoice.wording": "Besuch des Lernbauernhofs von :institute am :date, :students Schüler."
     },
     "fr-CH": {
         "adventure_parks.messages.saved": "Données enregistrées.",
@@ -858,7 +880,18 @@
         "problems.adventure_parks_participant_not_found": "Le participant n'est pas sur ce billet.",
         "problems.ticket_not_found": "Aucune réservation ne correspond à ce code.",
         "problems.adventure_parks_slot_not_found": "Créneau introuvable.",
-        "problems.adventure_parks_slot_invalid": "Le créneau sélectionné n'est pas valide."
+        "problems.adventure_parks_slot_invalid": "Le créneau sélectionné n'est pas valide.",
+        "problems.headcount_mismatch": "La décharge couvre :given personnes mais la réservation en compte :expected.",
+        "problems.waiver_already_signed": "La décharge de cette réservation est déjà signée.",
+        "problems.booking_locked": "Seule une réservation en brouillon peut être supprimée.",
+        "problems.already_invoiced": "La réservation a déjà été facturée.",
+        "problems.booking_not_confirmed": "Confirmez la réservation avant de la facturer.",
+        "problems.workshop_not_found": "L'atelier n'est pas disponible.",
+        "problems.picnic_capacity_exceeded": "L'aire de pique-nique est pleine ce jour-là : :taken places sur :capacity occupées, :requested demandées.",
+        "problems.adventure_parks_school_booking_not_found": "Réservation scolaire introuvable.",
+        "problems.adventure_parks_contact_invalid": "Le contact client sélectionné n'est pas valide.",
+        "adventure_parks.invoice.free_teachers": "Enseignants accompagnateurs (gratuits)",
+        "adventure_parks.invoice.wording": "Visite de la ferme pédagogique de :institute le :date, :students élèves."
     },
     "en": {
         "adventure_parks.messages.saved": "Data saved.",
@@ -1145,7 +1178,18 @@
         "problems.adventure_parks_participant_not_found": "The participant is not on this ticket.",
         "problems.ticket_not_found": "No booking matches this code.",
         "problems.adventure_parks_slot_not_found": "Slot not found.",
-        "problems.adventure_parks_slot_invalid": "The selected slot id is invalid."
+        "problems.adventure_parks_slot_invalid": "The selected slot id is invalid.",
+        "problems.headcount_mismatch": "The waiver covers :given people but the booking has :expected.",
+        "problems.waiver_already_signed": "The waiver of this booking is already signed.",
+        "problems.booking_locked": "Only a draft booking can be deleted.",
+        "problems.already_invoiced": "The booking has already been invoiced.",
+        "problems.booking_not_confirmed": "Confirm the booking before invoicing it.",
+        "problems.workshop_not_found": "The workshop is not available.",
+        "problems.picnic_capacity_exceeded": "The picnic area is full on that day: :taken of :capacity seats taken, :requested requested.",
+        "problems.adventure_parks_school_booking_not_found": "School booking not found.",
+        "problems.adventure_parks_contact_invalid": "The selected customer contact id is invalid.",
+        "adventure_parks.invoice.free_teachers": "Accompanying teachers (free of charge)",
+        "adventure_parks.invoice.wording": "Educational farm visit of :institute on :date, :students students."
     },
     "it-IT": {
         "adventure_parks.messages.saved": "Dati salvati.",
@@ -1432,6 +1476,17 @@
         "problems.adventure_parks_participant_not_found": "Il partecipante non è su questo biglietto.",
         "problems.ticket_not_found": "Nessuna prenotazione corrisponde a questo codice.",
         "problems.adventure_parks_slot_not_found": "Turno non trovato.",
-        "problems.adventure_parks_slot_invalid": "Il turno selezionato non è valido."
+        "problems.adventure_parks_slot_invalid": "Il turno selezionato non è valido.",
+        "problems.headcount_mismatch": "La manleva copre :given persone ma la prenotazione ne ha :expected.",
+        "problems.waiver_already_signed": "La manleva di questa prenotazione è già firmata.",
+        "problems.booking_locked": "Solo una prenotazione in bozza può essere eliminata.",
+        "problems.already_invoiced": "La prenotazione è già stata fatturata.",
+        "problems.booking_not_confirmed": "Conferma la prenotazione prima di fatturarla.",
+        "problems.workshop_not_found": "Il laboratorio non è disponibile.",
+        "problems.picnic_capacity_exceeded": "L'area picnic è piena in quel giorno: :taken posti su :capacity occupati, :requested richiesti.",
+        "problems.adventure_parks_school_booking_not_found": "Prenotazione scolastica non trovata.",
+        "problems.adventure_parks_contact_invalid": "Il contatto cliente selezionato non è valido.",
+        "adventure_parks.invoice.free_teachers": "Docenti accompagnatori (gratuiti)",
+        "adventure_parks.invoice.wording": "Visita alla fattoria didattica di :institute del :date, :students studenti."
     }
 }

@@ -219,6 +219,9 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.AcademyVerificationPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("academy-verify:" + ClientAddress(context), _ => Window(settings.AcademyVerificationPermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.ParkWaiverPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("park-waiver:" + ClientAddress(context), _ => Window(settings.ParkWaiverPermitsPerMinute)));
+
             _ = options.AddPolicy(RateLimitingSettings.EbillWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("ebill-webhook:" + ClientAddress(context), _ => Window(settings.EbillWebhookPermitsPerMinute)));
         });

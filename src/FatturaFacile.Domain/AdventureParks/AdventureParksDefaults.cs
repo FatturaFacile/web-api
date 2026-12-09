@@ -30,6 +30,9 @@ public static class AdventureParksDefaults
     /// <summary>Seats of the picnic area.</summary>
     public const int PicnicCapacity = 60;
 
+    /// <summary>VAT rate in percent of the invoice of a school trip.</summary>
+    public const decimal SchoolVatRate = 10m;
+
     /// <summary>Version of the legal text of the waiver.</summary>
     public const string WaiverVersionId = "v1";
 

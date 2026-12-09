@@ -330,6 +330,22 @@ public sealed class TicketDomainTests
         Assert.Equal(1, broken.RentalCycleCount);
     }
 
+    [Fact]
+    public void MarkWaiverSigned_RequiresEveryoneOfTheTicketAndMovesItOn()
+    {
+        var ticket = NewTicket(headcount: 3);
+
+        var refusal = Assert.Throws<AdventureParksRuleException>(() => ticket.MarkWaiverSigned(2));
+        Assert.Equal("headcount_mismatch", refusal.Code);
+        Assert.Equal((3, 2), ((int)refusal.Parameters["expected"]!, (int)refusal.Parameters["given"]!));
+        Assert.Equal(TicketStatuses.Booked, ticket.Status);
+
+        ticket.MarkWaiverSigned(3);
+
+        Assert.Equal(TicketStatuses.WaiverSigned, ticket.Status);
+        Assert.Throws<AdventureParksRuleException>(() => ticket.MarkWaiverSigned(3));
+    }
+
     private static Ticket NewTicket(string start = "09:30", string end = "11:30", int headcount = 2) =>
         new(new SlotTemplate(start, end, "RED"), Monday, "PK-260615-ABCDE", "token", "Mario", headcount);
 }

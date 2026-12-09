@@ -5,6 +5,8 @@
 using FatturaFacile.Application;
 using FatturaFacile.Application.AdventureParks.Common;
 using FatturaFacile.Application.AdventureParks.Ppe;
+using FatturaFacile.Application.AdventureParks.SchoolBookings;
+using FatturaFacile.Application.AdventureParks.Waivers;
 using FatturaFacile.Application.AdventureParks.Workshops;
 using FatturaFacile.Domain.Exceptions;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,7 +25,9 @@ public sealed class AdventureParksRegistrationTests
         Assert.Contains(services, d => d.ServiceType == typeof(PpeLookup) && d.Lifetime == ServiceLifetime.Scoped);
         Assert.Contains(services, d => d.ServiceType == typeof(WorkshopCatalogue));
         Assert.Contains(services, d => d.ServiceType == typeof(IPpeUsageChecker) && d.ImplementationType == typeof(PpeAssignmentUsageChecker));
-        Assert.Contains(services, d => d.ServiceType == typeof(IWorkshopUsageChecker) && d.ImplementationType == typeof(NoSchoolBookingUsageChecker));
+        Assert.Contains(services, d => d.ServiceType == typeof(IWorkshopUsageChecker) && d.ImplementationType == typeof(SchoolBookingUsageChecker));
+        Assert.Contains(services, d => d.ServiceType == typeof(ISchoolInvoiceIssuer) && d.ImplementationType == typeof(SchoolInvoiceIssuer));
+        Assert.Contains(services, d => d.ServiceType == typeof(WaiverAccess));
         Assert.Throws<ArgumentNullException>(() => AdventureParksRegistration.AddAdventureParks(null!));
     }
 
