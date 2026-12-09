@@ -51,8 +51,7 @@ public sealed class InvoiceHarness
         Emission = new InvoiceEmission(Rates, Declarations, Installments, Journal.Object, new WaitingInvoicePayments(Payments, PaymentJournal.Object, Sales.UnitOfWork.Object), Sales.Calendar.Object, CurrentUser.Object);
         Enasarco = new EnasarcoYearService(EnasarcoLimits, EnasarcoParameters, Invoices, Tenants, Sales.Tenants.Object);
         Fiscal = new InvoiceFiscalApplier(Invoices, Tenants, Sales.Tenants.Object, Enasarco);
-        FiscalAccounts = new InvoiceFiscalAccounts(LedgerAccounts, Sales.UnitOfWork.Object);
-        Issuer = new InvoiceIssuer(Invoices, Lines, Sales.Sequence.Object, Sales.Calendar.Object, Emission, Fiscal, FiscalAccounts);
+        Issuer = new InvoiceIssuer(Invoices, Lines, Sales.Sequence.Object, Sales.Calendar.Object, Emission, Fiscal, Journal.Object);
         Billing = new InvoiceBilling(Sales.Orders, Sales.Items, Invoices, InvoiceItems);
         Completion = new InvoiceCompletion(Sales.Events.Object, Assembler, Sales.UnitOfWork.Object);
         OrderInvoicer = new SalesOrderInvoicer(Sales.Orders, Sales.Lines, Invoices, Billing, Issuer, Completion, BillingPlans);
@@ -80,11 +79,6 @@ public sealed class InvoiceHarness
     public InMemoryRepository<EnasarcoParameter> EnasarcoParameters { get; } = new();
 
     /// <summary>
-    /// Gets the ledger accounts the fiscal charges are booked on.
-    /// </summary>
-    public InMemoryRepository<LedgerAccount> LedgerAccounts { get; } = new();
-
-    /// <summary>
     /// Gets the ENASARCO service.
     /// </summary>
     public EnasarcoYearService Enasarco { get; }
@@ -93,11 +87,6 @@ public sealed class InvoiceHarness
     /// Gets the service that derives stamp duty and ENASARCO.
     /// </summary>
     public InvoiceFiscalApplier Fiscal { get; }
-
-    /// <summary>
-    /// Gets the accounts of the fiscal charges.
-    /// </summary>
-    public InvoiceFiscalAccounts FiscalAccounts { get; }
 
     public InMemoryRepository<InvoiceItem> InvoiceItems { get; } = new();
 
@@ -290,7 +279,7 @@ public sealed class InvoiceHarness
     /// </summary>
     /// <returns>The handler.</returns>
     public PostInvoiceCommandHandler PostHandler() =>
-        new(Invoices, Emission, Sales.Events.Object, Assembler, Sales.UnitOfWork.Object, Lines, Fiscal, FiscalAccounts);
+        new(Invoices, Emission, Sales.Events.Object, Assembler, Sales.UnitOfWork.Object, Lines, Fiscal, Journal.Object);
 
     public ConvertProformaCommandHandler ConvertProformaHandler() => new(Invoices, Lines, Issuer, Sales.Calendar.Object, Completion);
 }

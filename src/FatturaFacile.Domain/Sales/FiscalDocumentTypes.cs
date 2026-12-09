@@ -43,6 +43,8 @@ public static class FiscalDocumentTypes
 
     private static readonly string[] SameParty = ["TD21", "TD27"];
 
+    private static readonly string[] Integrations = ["TD16", "TD17", "TD18", "TD19", "TD22"];
+
     /// <summary>
     /// Gets every document type code, in schema order.
     /// </summary>
@@ -82,6 +84,22 @@ public static class FiscalDocumentTypes
     /// <param name="code">The code.</param>
     /// <returns><see langword="true"/> for a self-invoice or an integration.</returns>
     public static bool IsSelfInvoice(string code) => SwapsParties(code) || SameParty.Contains(code, StringComparer.Ordinal);
+
+    /// <summary>
+    /// Determines whether a self-invoice integrates a purchase: its VAT is both recoverable and due (Laravel
+    /// "SelfInvoiceLedgerTreatment::Integration").
+    /// </summary>
+    /// <param name="code">The code.</param>
+    /// <returns><see langword="true"/> for TD16 to TD19 and TD22.</returns>
+    public static bool IsIntegration(string? code) => code is not null && Integrations.Contains(code, StringComparer.Ordinal);
+
+    /// <summary>
+    /// Determines whether a self-invoice states VAT the company owes and cannot recover (Laravel
+    /// "SelfInvoiceLedgerTreatment::VatCost").
+    /// </summary>
+    /// <param name="code">The code.</param>
+    /// <returns><see langword="true"/> for TD21 and TD27.</returns>
+    public static bool IsVatCost(string? code) => code is not null && SameParty.Contains(code, StringComparer.Ordinal);
 
     /// <summary>
     /// Determines whether the document can be derived from a received supplier invoice.

@@ -16,11 +16,13 @@ namespace FatturaFacile.Application.Ledger.TaxSettlements;
 /// <param name="settings">The VAT settings repository.</param>
 /// <param name="reader">The VAT ledger reader.</param>
 /// <param name="currency">The accounting currency.</param>
+/// <param name="vatAccounts">The accounts the VAT is read from.</param>
 public sealed class VatAnnualReconciliationService(
     IRepository<VatSettlement> settlements,
     IRepository<VatTaxSetting> settings,
     VatLedgerReader reader,
-    AccountingCurrency currency)
+    AccountingCurrency currency,
+    VatAccountResolver vatAccounts)
 {
     private const decimal Tolerance = 0.01m;
 
@@ -32,7 +34,10 @@ public sealed class VatAnnualReconciliationService(
     /// <returns>The reconciliation.</returns>
     public async Task<VatAnnualReconciliationDto> ReconcileAsync(int year, CancellationToken cancellationToken)
     {
-        var values = ((await settings.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).FirstOrDefault() ?? new VatTaxSetting()).ToValues();
+        var stored = ((await settings.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).FirstOrDefault() ?? new VatTaxSetting()).ToValues();
+
+        // The annual reconciliation is the Swiss one: its standard accounts apply (Laravel resolves them for "CH").
+        var values = await vatAccounts.EffectiveAsync(stored, "CH", cancellationToken).ConfigureAwait(false);
         var periodicity = values.Periodicity ?? VatPeriodicities.Monthly;
         var found = (await settlements.ListAsync(s => s.Year == year, cancellationToken).ConfigureAwait(false)).OrderBy(s => s.PeriodFrom).ToList();
         var expected = VatPeriodRange.MaxPeriod(periodicity);

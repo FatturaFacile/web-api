@@ -118,8 +118,29 @@ public sealed class LedgerVatCode : BaseEnterpriseEntity, ITenantEntity
     /// </summary>
     public string? EstvBox { get; private set; }
 
+    /// <summary>
+    /// Gets the output VAT account of the code, if it has its own.
+    /// </summary>
+    public Guid? SalesTaxAccountId { get; private set; }
+
+    /// <summary>
+    /// Gets the input VAT account of the code, if it has its own.
+    /// </summary>
+    public Guid? PurchaseTaxAccountId { get; private set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>
+    /// Sets the tax accounts of the code.
+    /// </summary>
+    /// <param name="salesTaxAccountId">The output VAT account.</param>
+    /// <param name="purchaseTaxAccountId">The input VAT account.</param>
+    public void SetTaxAccounts(Guid? salesTaxAccountId, Guid? purchaseTaxAccountId)
+    {
+        SalesTaxAccountId = salesTaxAccountId;
+        PurchaseTaxAccountId = purchaseTaxAccountId;
+    }
 
     /// <summary>
     /// Sets the treatment of the code.

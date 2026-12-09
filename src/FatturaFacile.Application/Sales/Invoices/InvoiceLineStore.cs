@@ -59,17 +59,38 @@ public sealed class InvoiceLineStore(IRepository<InvoiceItem> items, ITenantProv
     }
 
     /// <summary>
-    /// Tracks the lines of a new invoice without changing its totals.
+    /// Builds the lines of an invoice without tracking them, so the document can be checked before anything is staged.
     /// </summary>
     /// <param name="invoice">The invoice.</param>
     /// <param name="drafts">The resolved lines.</param>
-    /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A task that completes when the lines are tracked.</returns>
-    public Task StageAsync(Invoice invoice, IReadOnlyList<InvoiceLineDraft> drafts, CancellationToken cancellationToken)
+    /// <returns>The lines in their order.</returns>
+    public IReadOnlyList<InvoiceItem> Compose(Invoice invoice, IReadOnlyList<InvoiceLineDraft> drafts)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         ArgumentNullException.ThrowIfNull(drafts);
-        return StageCoreAsync(invoice, drafts, cancellationToken);
+        var lineNets = DocumentTotalsCalculator.LineNets([.. drafts.Select(d => d.ToPricedLine())]);
+        var tenant = invoice.TenantId ?? tenants.TenantId;
+        return
+        [
+            .. drafts.Select((draft, index) =>
+            {
+                var item = Build(invoice.Id, tenant, draft, lineNets[index]);
+                item.SetPosition(index);
+                return item;
+            }),
+        ];
+    }
+
+    /// <summary>
+    /// Tracks the lines of a new invoice without changing its totals.
+    /// </summary>
+    /// <param name="composed">The lines built by <see cref="Compose"/>.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the lines are tracked.</returns>
+    public Task StageAsync(IReadOnlyList<InvoiceItem> composed, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(composed);
+        return StageCoreAsync(composed, cancellationToken);
     }
 
     private static InvoiceItem Build(Guid invoiceId, Guid? tenant, InvoiceLineDraft draft, decimal lineNet)
@@ -85,21 +106,17 @@ public sealed class InvoiceLineStore(IRepository<InvoiceItem> items, ITenantProv
         return item;
     }
 
-    private async Task StageCoreAsync(Invoice invoice, IReadOnlyList<InvoiceLineDraft> drafts, CancellationToken cancellationToken)
+    private async Task StageCoreAsync(IReadOnlyList<InvoiceItem> composed, CancellationToken cancellationToken)
     {
-        var lineNets = DocumentTotalsCalculator.LineNets([.. drafts.Select(d => d.ToPricedLine())]);
-        var tenant = invoice.TenantId ?? tenants.TenantId;
-        for (var index = 0; index < drafts.Count; index++)
+        foreach (var item in composed)
         {
-            var item = Build(invoice.Id, tenant, drafts[index], lineNets[index]);
-            item.SetPosition(index);
             await items.AddAsync(item, cancellationToken).ConfigureAwait(false);
         }
     }
 
     private async Task<DocumentTotals> WriteCoreAsync(Invoice invoice, IReadOnlyList<InvoiceLineDraft> drafts, CancellationToken cancellationToken)
     {
-        await StageCoreAsync(invoice, drafts, cancellationToken).ConfigureAwait(false);
+        await StageCoreAsync(Compose(invoice, drafts), cancellationToken).ConfigureAwait(false);
         _ = Price(invoice, drafts);
         return DocumentTotalsCalculator.Calculate([.. drafts.Select(d => d.ToPricedLine())]);
     }

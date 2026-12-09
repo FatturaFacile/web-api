@@ -220,14 +220,15 @@ public sealed class VatSettlementPostingServiceTests
     }
 
     [Fact]
-    public async Task PayAsync_ASettlementWithNothingToPayPostsNoPayment()
+    public async Task PayAsync_RefusesASettlementWithNothingToPay()
     {
         var settlement = await CalculatedAsync(sale: 0m, purchase: 1000m);
         _ = await _harness.Posting.PostAsync(settlement, CancellationToken.None);
 
-        await _harness.Posting.PayAsync(settlement, new DateOnly(2026, 4, 16), _harness.Bank.Id, CancellationToken.None);
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Posting.PayAsync(settlement, new DateOnly(2026, 4, 16), _harness.Bank.Id, CancellationToken.None));
 
-        Assert.Equal((VatSettlementStatuses.Paid, null), (settlement.Status, settlement.PaymentJournalId));
+        Assert.Contains("payable_amount", error.Errors.Keys);
+        Assert.Equal(VatSettlementStatuses.Posted, settlement.Status);
     }
 
     [Fact]

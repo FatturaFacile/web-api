@@ -376,8 +376,7 @@ public sealed class ReceivablesAnalyticsTests(ApiFactory factory) : IClassFixtur
             Assert.Equal(("TD01", "EUR", "1.000000"), (r.GetProperty("document_type").GetString(), r.GetProperty("currency").GetString(), r.GetProperty("exchange_rate").GetString()));
             Assert.Equal(("100.00", "22.00", "122.00"), (r.GetProperty("total_net").GetString(), r.GetProperty("total_tax").GetString(), r.GetProperty("total_gross").GetString()));
             Assert.Equal(JsonValueKind.Null, r.GetProperty("journal_entry_id").ValueKind);
-            var vat = Assert.Single(r.GetProperty("vat").EnumerateArray());
-            Assert.Equal(("22.00", "100.00", "22.00"), (vat.GetProperty("rate").GetString(), vat.GetProperty("taxable").GetString(), vat.GetProperty("tax").GetString()));
+            Assert.Equal(0, r.GetProperty("vat").GetArrayLength());
         });
         Assert.Equal(JsonValueKind.Null, rows[0].GetProperty("customer_vat_number").ValueKind);
         Assert.Equal("CHE123456789", rows[1].GetProperty("customer_vat_number").GetString());

@@ -14,7 +14,8 @@ namespace FatturaFacile.Application.Ledger.TaxSettlements;
 /// </summary>
 /// <param name="settings">The VAT settings repository.</param>
 /// <param name="reader">The VAT ledger reader.</param>
-public sealed class VatRegisterBook(IRepository<VatTaxSetting> settings, VatLedgerReader reader)
+/// <param name="vatAccounts">The accounts the VAT is read from.</param>
+public sealed class VatRegisterBook(IRepository<VatTaxSetting> settings, VatLedgerReader reader, VatAccountResolver vatAccounts)
 {
     /// <summary>
     /// Builds a register.
@@ -32,7 +33,8 @@ public sealed class VatRegisterBook(IRepository<VatTaxSetting> settings, VatLedg
 
     private async Task<VatRegisterDto> BuildCoreAsync(string type, DateOnly first, DateOnly last, CancellationToken cancellationToken)
     {
-        var values = ((await settings.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).FirstOrDefault() ?? new VatTaxSetting()).ToValues();
+        var stored = ((await settings.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).FirstOrDefault() ?? new VatTaxSetting()).ToValues();
+        var values = await vatAccounts.EffectiveAsync(stored, country: null, cancellationToken).ConfigureAwait(false);
         var sales = string.Equals(type, VatRegisterTypes.Sales, StringComparison.Ordinal);
         var ids = VatSettlementCalculationService.AccountIds(sales ? values.OutputVatAccountIds : values.InputVatAccountIds);
         var rows = await reader.RowsAsync(ids, first, last, cancellationToken).ConfigureAwait(false);

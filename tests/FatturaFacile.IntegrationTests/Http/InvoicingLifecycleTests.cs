@@ -72,7 +72,7 @@ public sealed class InvoicingLifecycleTests(ApiFactory factory) : IClassFixture<
     }
 
     [Fact]
-    public async Task Post_WithoutTheReceivablesAccount_IsRefusedAndTheInvoiceStaysADraft()
+    public async Task Post_WithoutAConfiguredReceivablesAccount_BooksOnTheStandardOne()
     {
         var world = await factory.SeedInvoicingWorldAsync("LifecycleNoReceivables");
         var contact = await factory.AddContactAsync(world.Tenant, "Acme");
@@ -85,10 +85,9 @@ public sealed class InvoicingLifecycleTests(ApiFactory factory) : IClassFixture<
         var journals = await client.ReadDataAsync(LedgerTestSupport.JournalsRoot);
 
         Assert.Equal(HttpStatusCode.OK, cleared.StatusCode);
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
-        Assert.Contains("receivables", (await response.ReadJsonAsync()).GetProperty("errors").GetProperty("ledger")[0].GetString(), StringComparison.Ordinal);
-        Assert.Equal("draft", shown.GetProperty("status").GetString());
-        Assert.Equal(0, journals.GetArrayLength());
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("posted", shown.GetProperty("status").GetString());
+        Assert.Equal(1, journals.GetArrayLength());
     }
 
     [Fact]

@@ -19,13 +19,15 @@ namespace FatturaFacile.Application.Procurement.PurchaseOrders;
 /// <param name="journal">The event log of the purchase orders.</param>
 /// <param name="loader">The loader of the related rows.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="encumbrance">The commitment of the order in the management ledger.</param>
 public sealed class CancelProcurementOrderCommandHandler(
     PurchaseOrderAccess access,
     IRepository<PurchaseOrderLine> lines,
     PurchaseOrderContractConsumption consumption,
     PurchaseOrderJournal journal,
     PurchaseOrderLoader loader,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    PurchaseOrderEncumbrancePoster encumbrance)
     : IRequestHandler<CancelProcurementOrderCommand, PurchaseOrderDto>
 {
     /// <summary>
@@ -54,6 +56,7 @@ public sealed class CancelProcurementOrderCommandHandler(
         var reason = ProcurementInputs.Text(request.Reason) ?? DefaultReason;
         var payload = new Dictionary<string, object?>(StringComparer.Ordinal) { ["reason"] = reason };
         await journal.RecordAsync(order.Id, "cancelled", payload, cancellationToken).ConfigureAwait(false);
+        await encumbrance.ReleaseAsync(order, reason, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await loader.PresentAsync(order, cancellationToken).ConfigureAwait(false);
     }

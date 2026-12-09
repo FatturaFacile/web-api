@@ -12,10 +12,21 @@ namespace FatturaFacile.Application.Sales.Invoices;
 public interface IInvoiceJournalPoster
 {
     /// <summary>
-    /// Books the entry of a document that is being issued.
+    /// Creates the posting accounts the entry of a document needs. Creating an account saves the pending changes, so this runs
+    /// before the lines of a new document are staged.
     /// </summary>
-    /// <param name="invoice">The document, with its totals, exchange rate and due date.</param>
+    /// <param name="invoice">The document.</param>
+    /// <param name="items">The lines of the document.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The entry, or <see langword="null"/> when the document books nothing.</returns>
-    public Task<Guid?> PostAsync(Invoice invoice, CancellationToken cancellationToken);
+    /// <returns>A task that completes when the accounts exist.</returns>
+    public Task PrepareAsync(Invoice invoice, IReadOnlyList<InvoiceItem> items, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Books the ledger entry of an issued document; nothing is booked for a document that moves no amount.
+    /// </summary>
+    /// <param name="invoice">The document.</param>
+    /// <param name="items">The lines of the document, which may not be saved yet.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The journal entry, or <see langword="null"/> when nothing was booked.</returns>
+    public Task<Guid?> PostAsync(Invoice invoice, IReadOnlyList<InvoiceItem> items, CancellationToken cancellationToken);
 }

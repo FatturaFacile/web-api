@@ -58,7 +58,8 @@ public sealed class CountryVatReturnServiceTests
         var vatReturn = await _harness.Returns.BuildAsync(CountryVatForms.Ca3, March, EndOfMarch, 0m, CancellationToken.None);
 
         Assert.Equal(CountryVatReturnFactory.NotConfigured, Assert.Single(vatReturn.Warnings));
-        Assert.Equal((0m, 0m), (vatReturn.OutputVat, vatReturn.InputVat));
+        // The output side falls back to the standard account 2200; no standard input account exists.
+        Assert.Equal((220m, 0m), (vatReturn.OutputVat, vatReturn.InputVat));
     }
 
     [Fact]

@@ -23,7 +23,7 @@ public sealed class InvoiceEmissionTests
         var declaration = _invoices.AddDeclaration(invoice.ContactId);
         invoice.LinkDeclaration(declaration.Id);
 
-        await _invoices.Emission.EmitAsync(invoice, CancellationToken.None);
+        await _invoices.Emission.EmitAsync(invoice, [], CancellationToken.None);
 
         Assert.Equal((1m, InvoiceExchangeRateSources.AccountingCurrency), (invoice.ExchangeRate, invoice.ExchangeRateSource));
         Assert.Equal(400m, declaration.ConsumedAmount);
@@ -38,7 +38,7 @@ public sealed class InvoiceEmissionTests
         var declaration = _invoices.AddDeclaration(Guid.NewGuid());
         creditNote.LinkDeclaration(declaration.Id);
 
-        await _invoices.Emission.EmitAsync(creditNote, CancellationToken.None);
+        await _invoices.Emission.EmitAsync(creditNote, [], CancellationToken.None);
 
         Assert.Equal(0m, declaration.ConsumedAmount);
         Assert.Equal(InvoiceStatuses.Posted, creditNote.Status);
@@ -49,7 +49,7 @@ public sealed class InvoiceEmissionTests
     {
         var invoice = Draft(net: 100m, currency: "CHF");
 
-        var error = await Assert.ThrowsAsync<BusinessRuleViolationException>(() => _invoices.Emission.EmitAsync(invoice, CancellationToken.None));
+        var error = await Assert.ThrowsAsync<BusinessRuleViolationException>(() => _invoices.Emission.EmitAsync(invoice, [], CancellationToken.None));
 
         Assert.Equal(InvoiceExchangeRateFreezer.MissingCode, error.Code);
         Assert.Equal(InvoiceStatuses.Draft, invoice.Status);
@@ -61,7 +61,7 @@ public sealed class InvoiceEmissionTests
         var invoice = Draft(net: 100m);
         invoice.LinkDeclaration(Guid.NewGuid());
 
-        await Assert.ThrowsAsync<RequestValidationException>(() => _invoices.Emission.EmitAsync(invoice, CancellationToken.None));
+        await Assert.ThrowsAsync<RequestValidationException>(() => _invoices.Emission.EmitAsync(invoice, [], CancellationToken.None));
 
         Assert.Equal(InvoiceStatuses.Draft, invoice.Status);
         Assert.Empty(_invoices.InvoiceInstallments.Added);
@@ -69,7 +69,7 @@ public sealed class InvoiceEmissionTests
 
     [Fact]
     public async Task Emit_NullInvoice_Throws() =>
-        await Assert.ThrowsAsync<ArgumentNullException>(() => _invoices.Emission.EmitAsync(null!, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => _invoices.Emission.EmitAsync(null!, [], CancellationToken.None));
 
     [Fact]
     public async Task EnsureRate_AcceptsAKnownRate()
@@ -102,9 +102,9 @@ public sealed class InvoiceEmissionTests
     {
         var invoice = Draft(net: 400m);
         var entry = Guid.NewGuid();
-        _invoices.Journal.Setup(j => j.PostAsync(invoice, It.IsAny<CancellationToken>())).ReturnsAsync(entry);
+        _invoices.Journal.Setup(j => j.PostAsync(invoice, It.IsAny<IReadOnlyList<InvoiceItem>>(), It.IsAny<CancellationToken>())).ReturnsAsync(entry);
 
-        await _invoices.Emission.EmitAsync(invoice, CancellationToken.None);
+        await _invoices.Emission.EmitAsync(invoice, [], CancellationToken.None);
 
         Assert.Equal((InvoiceStatuses.Posted, entry), (invoice.Status, invoice.JournalEntryId));
     }
@@ -113,9 +113,9 @@ public sealed class InvoiceEmissionTests
     public async Task Emit_ARefusedLedgerPostingLeavesTheInvoiceADraft()
     {
         var invoice = Draft(net: 100m);
-        _invoices.Journal.Setup(j => j.PostAsync(invoice, It.IsAny<CancellationToken>())).ThrowsAsync(new RequestValidationException("Period closed."));
+        _invoices.Journal.Setup(j => j.PostAsync(invoice, It.IsAny<IReadOnlyList<InvoiceItem>>(), It.IsAny<CancellationToken>())).ThrowsAsync(new RequestValidationException("Period closed."));
 
-        await Assert.ThrowsAsync<RequestValidationException>(() => _invoices.Emission.EmitAsync(invoice, CancellationToken.None));
+        await Assert.ThrowsAsync<RequestValidationException>(() => _invoices.Emission.EmitAsync(invoice, [], CancellationToken.None));
 
         Assert.Equal((InvoiceStatuses.Draft, null), (invoice.Status, invoice.PostedAt));
         Assert.Null(invoice.JournalEntryId);

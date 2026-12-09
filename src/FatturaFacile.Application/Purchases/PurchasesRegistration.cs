@@ -26,6 +26,7 @@ public static class PurchasesRegistration
     public static IServiceCollection AddPurchases(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+        _ = services.AddScoped<IChartAccountLookup, LedgerChartAccountLookup>();
         _ = services.AddScoped<PurchaseOrderLineStore>();
         _ = services.AddScoped<PurchaseOrderAssembler>();
         _ = services.AddScoped<GoodsReceiptAssembler>();

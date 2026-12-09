@@ -64,7 +64,7 @@ public sealed class LedgerVatRegistersTests(ApiFactory factory) : IClassFixture<
     }
 
     [Fact]
-    public async Task Show_WithoutVatSettingsListsNothing()
+    public async Task Show_WithoutVatSettingsReadsTheStandardAccounts()
     {
         using var world = await factory.SeedVatWorldAsync("VrNoSettings", configureSettings: false);
         _ = await factory.PostSaleAsync(world, "2026-03-10", 1000m);
@@ -72,8 +72,8 @@ public sealed class LedgerVatRegistersTests(ApiFactory factory) : IClassFixture<
         using var response = await world.Client.GetAtAsync(VatRegistersRoot + "/sales" + March);
         var json = await response.ReadJsonAsync();
 
-        Assert.Equal(0, json.GetProperty("data").GetArrayLength());
-        Assert.Equal(0, json.GetProperty("totals").GetProperty("count").GetInt32());
+        Assert.Equal(1, json.GetProperty("data").GetArrayLength());
+        Assert.Equal(1, json.GetProperty("totals").GetProperty("count").GetInt32());
     }
 
     [Fact]

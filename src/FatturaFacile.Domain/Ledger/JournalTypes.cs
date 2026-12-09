@@ -201,6 +201,11 @@ public static class JournalTypes
     public const string PurchaseReturnSource = "purchase_return";
 
     /// <summary>
+    /// The source of the commitment of an approved purchase order, booked in the management ledger.
+    /// </summary>
+    public const string PurchaseOrderSource = "purchase_order";
+
+    /// <summary>
     /// The source of the entry of a posted landed cost.
     /// </summary>
     public const string LandedCostSource = "landed_cost";

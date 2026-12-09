@@ -6,8 +6,7 @@ namespace FatturaFacile.Application.Purchases.CostRules;
 
 /// <summary>
 /// Answers whether an account of the chart of accounts exists for the active tenant (Laravel
-/// "Rule::exists('chart_of_accounts')" scoped to the tenant). The chart of accounts belongs to the general ledger slice,
-/// which is not ported yet: the infrastructure registers a stand-in until it is.
+/// "Rule::exists('chart_of_accounts')" scoped to the tenant), see <see cref="LedgerChartAccountLookup"/>.
 /// </summary>
 public interface IChartAccountLookup
 {

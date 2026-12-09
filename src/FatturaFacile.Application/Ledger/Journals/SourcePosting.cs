@@ -28,6 +28,11 @@ public sealed record SourcePosting(
     private const int NumberSuffixLength = 10;
 
     /// <summary>
+    /// Gets the ledger the entry is booked in; the statutory one unless stated.
+    /// </summary>
+    public string LedgerType { get; init; } = Domain.Ledger.JournalTypes.StatutoryLedger;
+
+    /// <summary>
     /// Builds a random entry number with the prefix of a module, as Laravel does ("PAY-", "COMMISSION-").
     /// </summary>
     /// <param name="prefix">The prefix, without the separator.</param>

@@ -24,7 +24,7 @@ namespace FatturaFacile.Application.Sales.Invoices;
 /// <param name="calendar">The calendar of the active tenant.</param>
 /// <param name="emission">The service that issues a document.</param>
 /// <param name="fiscal">The service that derives the fiscal charges.</param>
-/// <param name="accounts">The ledger accounts of the fiscal charges.</param>
+/// <param name="journal">The ledger poster, which creates the posting accounts before anything is staged.</param>
 public sealed class InvoiceIssuer(
     IRepository<Invoice> invoices,
     InvoiceLineStore lines,
@@ -32,7 +32,7 @@ public sealed class InvoiceIssuer(
     ITenantCalendar calendar,
     InvoiceEmission emission,
     InvoiceFiscalApplier fiscal,
-    InvoiceFiscalAccounts accounts)
+    IInvoiceJournalPoster journal)
 {
     /// <summary>
     /// The error key of a credit note that goes beyond its invoice.
@@ -136,12 +136,17 @@ public sealed class InvoiceIssuer(
             await AssertWithinOriginalAsync(invoice, relatedId, cancellationToken).ConfigureAwait(false);
         }
 
-        await accounts.EnsureAsync(invoice, cancellationToken).ConfigureAwait(false);
-        await lines.StageAsync(invoice, drafts, cancellationToken).ConfigureAwait(false);
+        var composed = lines.Compose(invoice, drafts);
+        if (!invoice.IsProforma)
+        {
+            await journal.PrepareAsync(invoice, composed, cancellationToken).ConfigureAwait(false);
+        }
+
+        await lines.StageAsync(composed, cancellationToken).ConfigureAwait(false);
 
         if (!invoice.IsProforma)
         {
-            await emission.EmitAsync(invoice, cancellationToken).ConfigureAwait(false);
+            await emission.EmitAsync(invoice, composed, cancellationToken).ConfigureAwait(false);
         }
 
         await invoices.AddAsync(invoice, cancellationToken).ConfigureAwait(false);

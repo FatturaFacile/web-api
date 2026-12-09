@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Net;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.IntegrationTests.Support;
 
 namespace FatturaFacile.IntegrationTests.Http;
@@ -40,7 +41,7 @@ public sealed class PurchasesTenantIsolationTests(ApiFactory factory) : IClassFi
         using var update = await intruder.PutAtAsync($"{PurchasesTestSupport.OrdersRoot}/{order.Id}", new { notes = "Hijack" });
         using var confirm = await intruder.PostAtAsync($"{PurchasesTestSupport.OrdersRoot}/{order.Id}/confirm");
         using var receiveForeign = await intruder.PostAsJsonAsync($"{PurchasesTestSupport.OrdersRoot}/{order.Id}/receive", new { });
-        using var costAccount = await intruder.PutAtAsync(invoicePath + "/cost-account", new { cost_account_id = Guid.CreateVersion7() });
+        using var costAccount = await intruder.PutAtAsync(invoicePath + "/cost-account", new { cost_account_id = (await factory.PostingAccountsAsync(other.Tenant))[PostingAccountRoles.PurchaseExpense] });
         using var competence = await intruder.PutAtAsync($"{invoicePath}/lines/{invoice.LineIds[0]}/competence", new { });
         using var markPaid = await intruder.PostAtAsync(invoicePath + "/mark-paid");
         using var selfInvoice = await intruder.PostAsJsonAsync($"{PurchasesTestSupport.PassiveInvoicesRoot}/{invoice.Id}/self-invoice", new { document_type = "TD16", date = "2026-03-20", tax_rate = 22m });

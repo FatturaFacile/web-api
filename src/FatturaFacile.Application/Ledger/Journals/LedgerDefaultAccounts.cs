@@ -48,6 +48,12 @@ public sealed class LedgerDefaultAccounts(
     public Task<Guid> PayablesAsync(CancellationToken cancellationToken) =>
         ControlRoleAsync(PostingAccountRoles.Payables, new Definition("2000", "Accounts Payable (Debiti v/Fornitori)", LedgerAccountTypes.Liability, NormalBalances.Credit, SupplierType), cancellationToken);
 
+    /// <summary>The revenue of a sales line: the configured sales revenue account, else 4000.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account identifier.</returns>
+    public Task<Guid> SalesRevenueAsync(CancellationToken cancellationToken) =>
+        ControlRoleAsync(PostingAccountRoles.SalesRevenue, new Definition("4000", "Sales Revenue (Ricavi delle Vendite)", LedgerAccountTypes.Revenue, NormalBalances.Credit), cancellationToken);
+
     /// <summary>Bank charges, 6800.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The account identifier.</returns>
@@ -197,9 +203,23 @@ public sealed class LedgerDefaultAccounts(
         return tenant is null ? null : MappedCode(tenant, iban);
     }
 
-    private async Task<Guid> ControlRoleAsync(string role, Definition fallback, CancellationToken cancellationToken) =>
-        (await roles.FindAsync(role, cancellationToken).ConfigureAwait(false))?.Id
-        ?? await EnsureAsync(fallback, cancellationToken).ConfigureAwait(false);
+    private async Task<Guid> ControlRoleAsync(string role, Definition fallback, CancellationToken cancellationToken)
+    {
+        if (await roles.FindAsync(role, cancellationToken).ConfigureAwait(false) is not { } configured)
+        {
+            return await EnsureAsync(fallback, cancellationToken).ConfigureAwait(false);
+        }
+
+        // A configured control account is flagged as the default ones are, so open items and partner balances work on it.
+        if (fallback.Reconciliation is { } type
+            && (!configured.IsReconciliationAccount || !string.Equals(configured.ReconciliationType, type, StringComparison.Ordinal))
+            && await accounts.GetByIdAsync(configured.Id, cancellationToken).ConfigureAwait(false) is { } tracked)
+        {
+            tracked.SetReconciliation(isReconciliation: true, type);
+        }
+
+        return configured.Id;
+    }
 
     private async Task<Guid> EnsureAsync(Definition definition, CancellationToken cancellationToken)
     {

@@ -47,9 +47,10 @@ public sealed class LedgerCountryReturnsTests(ApiFactory factory) : IClassFixtur
     }
 
     [Fact]
-    public async Task Ustva_WithoutVatSettingsWarnsThatTheAccountsAreMissing()
+    public async Task Ustva_WithoutVatSettingsOrStandardAccountsWarnsThatTheAccountsAreMissing()
     {
         using var world = await factory.SeedVatWorldAsync("CrUstvaNoSettings", configureSettings: false);
+        await factory.SetTenantAsync(world.World.Tenant, "DE", null, null);
         _ = await factory.PostSaleAsync(world, "2026-03-10", 1000m, 19m);
 
         using var response = await world.Client.GetAtAsync(UstvaRoot + March);
