@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.AdventureParks.Ppe;
 using FatturaFacile.Application.AgentCommissions.Statements;
+using FatturaFacile.Application.AiCognitive.Common;
 using FatturaFacile.Application.Catalog.CustomsTaric;
 using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Crm.Insights;
@@ -33,6 +34,7 @@ using FatturaFacile.Application.Settings.TenantUsers;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Infrastructure.AdventureParks;
 using FatturaFacile.Infrastructure.AgentCommissions;
+using FatturaFacile.Infrastructure.AiCognitive;
 using FatturaFacile.Infrastructure.Catalog;
 using FatturaFacile.Infrastructure.Crm;
 using FatturaFacile.Infrastructure.Iam;
@@ -125,6 +127,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IContactLedger, EfContactLedger>();
         services.TryAddScoped<IStatementMailer, UnavailableStatementMailer>();
         services.TryAddScoped<ICommissionStatementMailer, UnavailableCommissionStatementMailer>();
+        services.TryAddScoped<IAiProviderGateway, UnavailableAiProviderGateway>();
         _ = services.AddReceivablesInfrastructure();
         _ = services.AddPayablesInfrastructure();
         _ = services.AddProcurementInfrastructure(configuration);

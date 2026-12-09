@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Academy.Common;
 using FatturaFacile.Application.AdventureParks.Common;
 using FatturaFacile.Application.AgentCommissions.Common;
+using FatturaFacile.Application.AiCognitive.Common;
 using FatturaFacile.Application.Banking;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Buying;
@@ -48,6 +49,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Academy",
         "FatturaFacile.Application.AdventureParks",
         "FatturaFacile.Application.AgentCommissions",
+        "FatturaFacile.Application.AiCognitive",
         "FatturaFacile.Application.Banking.Iso20022",
         "FatturaFacile.Application.Banking.Rules",
         "FatturaFacile.Application.Banking.Statements",
@@ -131,6 +133,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<BankingMappingProfile>();
             cfg.AddProfile<ItalianVatMappingProfile>();
             cfg.AddProfile<SdiMappingProfile>();
+            cfg.AddProfile<AiCognitiveMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -169,6 +172,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddSwissEbill();
         _ = services.AddAcademy();
         _ = services.AddAgentCommissions();
+        _ = services.AddAiCognitive();
         _ = services.AddAdventureParks();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
