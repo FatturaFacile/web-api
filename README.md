@@ -794,14 +794,34 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Role semantics: PHP "manage" (owner, admin, accountant, manager, or the grants `adventure_parks.write` / `adventure_parks.*`) versus
     "operate" (also operator) is modelled by the `adventure_parks_manage` pseudo module (seeded in `module-permissions.json`), checked
     declaratively before validation. Inspections and daily checks need only the `adventure_parks` module.
-  - PPE delete: refusal while the status is IN_USE is ported; the check for an item out on a ticket is the
-    `IPpeUsageChecker` seam (`NoPpeAssignmentUsageChecker` says never) until the tickets (C1c) exist. Workshop delete has the same
-    seam for school bookings (`IWorkshopUsageChecker`, C1d).
+  - PPE delete: refusal while the status is IN_USE is ported; the check for an item out on a ticket is `PpeAssignmentUsageChecker`
+    (an assignment without a return, slice C1c). Workshop delete keeps the seam for school bookings (`NoSchoolBookingUsageChecker`,
+    `IWorkshopUsageChecker`, C1d).
   - Serial codes are unique per tenant among live rows (filtered unique index on `deleted_at IS NULL`); batch numbering also
     skips the serials of deleted items (`IPpeSerialRegistry`). Spec and PHP disagree on batch body fields: only prefix, count and
     the shared fields are read. Serial taken and an inverted height or weight range are 422 field errors.
   - PPE list: category, size and status filter in the database; the case-insensitive search and the serial ordering are in memory.
   - Workshops: a standard (global) workshop cannot be deleted; updating one creates (once) or reuses the company copy of the same code,
     which then replaces the standard row in the list. Price is rounded to 2 decimals. Four standard workshops are seeded (it, en, de, fr).
-  - Not ported: the waiver templates and anything of tickets, slots, school bookings, public routes and dashboard (C1c, C1d).
+  - Not ported: the waiver templates and anything of school bookings, public routes and dashboard (C1d).
   - Translations (5 locales) for messages, problems and the frontend dictionary are in `adventure-parks.json`.
+- `adventure-parks` tickets, slots and lookups (slice C1c): the 15 endpoints are ported (`slots` 5 including `slots/availability`,
+  `tickets` 9, `lookups` 1). Deviations and unported behaviour:
+  - Slot writes need the manage grant; booking and the dressing desk (assign-ppe, return-ppe, briefing, start-course, no-show) need
+    only write access to the `adventure_parks` module, so an operator can run the desk.
+  - Booking is not race-safe: the PHP `lockForUpdate` on the harness stock has no equivalent, so two simultaneous bookings can
+    both pass the stock check. Idempotency-Key still protects a retried request.
+  - A slot whose end is not after its start is a 422 `slot_invalid` (the PHP raises an `InvalidArgumentException`, a 500). On update
+    only the sent time is replaced and compared with the stored one. A null `wristband_color` on update is ignored. A missing colour on
+    create takes the first palette colour not used by another slot (then wraps). Colours are checked against the default palette,
+    not the park palette.
+  - Problem codes `adventure_parks_invalid_transition` and `adventure_parks_participant_not_found` carry the module prefix because the
+    unprefixed keys already belong to the eBill module. An unknown ticket id is 404 `ticket_not_found`; an unknown slot of a booking is
+    the 422 field error `adventure_parks_slot_invalid` on `slot_id`.
+  - Ticket lines are listed by size order and participants by signer then name; the booking code is unique per tenant (collision check
+    filtered by tenant, retried until free; that retry loop has no test because a collision cannot be forced).
+  - `assign-ppe` is not wrapped in the pipeline transaction, on purpose: an item found past its life is blocked and that status change
+    must survive the refusal.
+  - The park configuration (`ParkConfig`) is read only here: no endpoint writes it, so the defaults apply until C1d or a later slice.
+  - Not ported: signing the waiver and the public waiver page, participant registration (so the desk tests seed participants and the
+    waiver directly in the store), the dashboard and school bookings (C1d).

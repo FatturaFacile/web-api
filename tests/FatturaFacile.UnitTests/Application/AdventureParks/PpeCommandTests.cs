@@ -242,13 +242,6 @@ public sealed class PpeCommandTests
     }
 
     [Fact]
-    public async Task TheDefaultUsageCheckerKnowsNothingIsOut()
-    {
-        Assert.False(await new NoPpeAssignmentUsageChecker().IsOutAsync(Guid.CreateVersion7(), default));
-        await Task.CompletedTask;
-    }
-
-    [Fact]
     public async Task Inspection_IsRecordedAndAppliedToTheItem()
     {
         var harness = new AdventureParksHarness();

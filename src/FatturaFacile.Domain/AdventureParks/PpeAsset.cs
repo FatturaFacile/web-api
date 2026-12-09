@@ -126,6 +126,61 @@ public sealed class PpeAsset : BaseEnterpriseEntity, ITenantEntity
         return IsInspectionOverdueOn(date) ? PpeBlockReasons.InspectionOverdue : statusReason;
     }
 
+    /// <summary>
+    /// Tells whether the item counts in the stock of a day: it is in the park (available or out with a visitor) and its life and
+    /// inspection are valid that day. A harness that is out with a visitor is booked by that ticket, not missing.
+    /// </summary>
+    /// <param name="date">The day.</param>
+    /// <returns><see langword="true"/> when it counts.</returns>
+    public bool CountsAsStockOn(DateOnly date) =>
+        (HasStatus(PpeStatuses.Available) || HasStatus(PpeStatuses.InUse)) && !IsLifespanExpiredOn(date) && !IsInspectionOverdueOn(date);
+
+    /// <summary>Hands the item out; the blocking rules apply on the day of the hand-out.</summary>
+    /// <param name="date">The day.</param>
+    /// <exception cref="AdventureParksRuleException">The item is blocked.</exception>
+    public void Assign(DateOnly date)
+    {
+        if (BlockedReason(date) is { } reason)
+        {
+            throw BlockedException(reason);
+        }
+
+        Status = PpeStatuses.InUse;
+        FirstUseDate ??= date;
+    }
+
+    /// <summary>
+    /// Takes the item back: one more rental cycle, the hours of use added up, and the item is available again unless its life
+    /// or its inspection ran out in the meantime.
+    /// </summary>
+    /// <param name="usageHours">The hours of use.</param>
+    /// <param name="date">The day.</param>
+    public void Release(decimal usageHours, DateOnly date)
+    {
+        RentalCycleCount++;
+        CumulativeUsageHours = Math.Round(CumulativeUsageHours + Math.Max(0m, usageHours), 2, MidpointRounding.AwayFromZero);
+        if (HasStatus(PpeStatuses.InUse))
+        {
+            Status = PpeStatuses.Available;
+            _ = SyncStatus(date);
+        }
+    }
+
+    /// <summary>Builds the refusal to hand the item out.</summary>
+    /// <param name="reason">One of <see cref="PpeBlockReasons"/>.</param>
+    /// <returns>The exception.</returns>
+    public AdventureParksRuleException BlockedException(string reason) =>
+        new(
+            "ppe_blocked",
+            $"The PPE cannot be handed out: {reason}.",
+            new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["serial_code"] = SerialCode,
+                ["category"] = Category,
+                ["reason"] = reason,
+                ["status"] = Status,
+            });
+
     /// <summary>Blocks an available or rented item whose lifespan or inspection ran out.</summary>
     /// <param name="date">The day.</param>
     /// <returns><see langword="true"/> when the status changed.</returns>

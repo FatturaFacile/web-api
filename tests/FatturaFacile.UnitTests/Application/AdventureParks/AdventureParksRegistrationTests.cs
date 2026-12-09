@@ -22,7 +22,7 @@ public sealed class AdventureParksRegistrationTests
 
         Assert.Contains(services, d => d.ServiceType == typeof(PpeLookup) && d.Lifetime == ServiceLifetime.Scoped);
         Assert.Contains(services, d => d.ServiceType == typeof(WorkshopCatalogue));
-        Assert.Contains(services, d => d.ServiceType == typeof(IPpeUsageChecker) && d.ImplementationType == typeof(NoPpeAssignmentUsageChecker));
+        Assert.Contains(services, d => d.ServiceType == typeof(IPpeUsageChecker) && d.ImplementationType == typeof(PpeAssignmentUsageChecker));
         Assert.Contains(services, d => d.ServiceType == typeof(IWorkshopUsageChecker) && d.ImplementationType == typeof(NoSchoolBookingUsageChecker));
         Assert.Throws<ArgumentNullException>(() => AdventureParksRegistration.AddAdventureParks(null!));
     }
