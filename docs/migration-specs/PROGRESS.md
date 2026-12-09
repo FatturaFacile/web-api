@@ -102,60 +102,639 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] C1g `agent-commissions` 3/3 (10 endpoints under `/api/v1/agent-commissions/statements`): list, create, preview, show, approve, pay, pdf, self-billing, send, void; the statement engine (period sweep of the ledger, Enasarco with ceiling and floor, FIRR by bracket, withholding, VAT, yearly balance, numbering `EC-`/`AF-`, status guards, payout block, void with balance restore) matches the PHP `StatementService` and `FiscalEngine`; the PDF is a plain text PDF (`SimplePdfWriter`), `send` fails with 503 until a mail transport replaces the default `ICommissionStatementMailer`, the domain events and row locks are not ported, and new table `agc_statement_lines` (see README Known gaps)
 - [x] C1h `ai-cognitive` 1/2 (9 endpoints under `/api/v1/ai`): `settings` (3: show, providers/{provider}, rules/{workflow}), `suggestions` (5: list, extract, show, approve, reject), `usage-audit` (1). The model gateway is behind `IAiProviderGateway` with a refusing default (no adapter shipped), credentials are encrypted and never returned, the audit hash chain and the per-kind executors are ported; see README Known gaps
 - [x] C1i `ai-cognitive` 2/2 (7): `accounting/{coding,reconciliation}` (2), `copilot/{query,drafts,index/rebuild}` (3), `insights` (2: dashboard, generate). Done (see README known gaps)
-- [ ] C2: `ai-governance` `ai-orchestrator` `analytical-accounting` `analytics` (in progress, see the sub-items)
   - [x] C2a `ai-orchestrator` 9/9 under `/api/v1/ai-orchestrator`: `routing-policies` (index, update, test-connectivity), `residency`, `budget-cap`, `telemetry/consumption`, `dispatch`, `rag/embeddings/upsert`, `rag/search`. Done (see README known gaps: no vendor driver installed, no semantic cache)
-  - [ ] C2b `ai-governance` (27 endpoints, split into two slices if needed)
-  - [ ] C2c `analytical-accounting`
-  - [ ] C2d `analytics`
-- [ ] C3: `analytics-dss` `app-portal` `app-v1-admin` `app-v1-audit`
-- [ ] C4: `app-v1-cpq` `app-v1-dashboard` `app-v1-ecommerce` `app-v1-inventory`
-- [ ] C5: `app-v1-mobile` `app-v1-recurring-contracts` `app-v1-reports` `app-v1-scim`
-- [ ] C6: `app-v1-system` `artisanal-gelato` `aruba-einvoicing` `asset-management`
-- [ ] C7: `assistant` `associations` `attendance-tracking` `beekeeping`
-- [ ] C8: `bills-portfolio` `bonded-warehouses` `budgeting` `bulk-operations`
-- [ ] C9: `business-intelligence` `certified-mail-nlp-gateway` `childcare` `cmms`
-- [ ] C10: `collaboration` `collaboration-workspace` `collection-remittances` `communication`
-- [ ] C11: `configurator` `consignment-stock` `construction-trades` `contracts`
-- [ ] C12: `controlling` `conversational-portal-ai-bot` `copilot` `core-system`
-- [ ] C13: `corporate-conventions` `corporate-group` `corporate-insurance` `cpq-configurator`
-- [ ] C14: `credit-management` `crisis-monitoring` `customer-satisfaction` `custom-fields`
-- [ ] C15: `customs` `cutting-optimizer` `dairy-cheese-manufacturing` `dangerous-goods`
-- [ ] C16: `data-export` `data-migration` `data-residency` `debt-and-leasing`
-- [ ] C17: `debt-collection` `digital-preservation` `distribution` `dock-scheduling`
-- [ ] C18: `documents` `document-trust` `down-payments` `dynamic-multi-currency-pricing`
-- [ ] C19: `edocument-networks` `electronic-signature` `electronics-repair` `equine-vertical`
 - [x] FU1 publish ERP events from business flows so Academy missions can complete (see README): `IAcademyErpEventPublisher` (Application/Academy/Missions, scoped; tenant and user aware, swallows and logs failures, no-op without a tenant; the mission completion ignores non-sandbox tenants) offers `AcademyErpEventNotification` after the save of 11 handlers: `invoicing.invoice.drafted|posted` (sales CreateInvoice, which also posts a non-proforma, sales PostInvoice, desktop CreateInvoice/IssueInvoice), `sales.order.created|approved`, `procurement.purchase_order.approved`, `procurement.goods_received`, `general_ledger.journal.posted`, `general_ledger.period.closed`, `treasury.bank_reconciliation.completed`, `hr.employee.hired`, `accounting.payroll.run_finalized`. Not published (module not ported): `hr.leave.approved`, `inventory.movement_created`, `mfg.mrp.completed`; the four `academy.*` domain events have no hook and stay unraised. Unit tests (publisher + handler paths) and `AcademyErpEventsTests` (HTTP end to end) written, not run locally
-- [ ] C20: `esterometro` `events` `expense-management` `eyewear-manufacturing`
-- [ ] C21: `facility` `fiduciary-portal` `fiscal-printers` `fiscal-retail`
-- [ ] C22: `fleet` `forecasting` `foreign-vat-refund` `franchise-network`
-- [ ] C23: `fx-hedging-treasury` `gdo-trade-terms` `goods-receiving` `governance`
-- [ ] C24: `grants-innovation` `green-care` `group-consolidation` `health-expenses`
-- [ ] C25: `hospitality` `hse` `human-resources` `industrial-cost-accounting`
-- [ ] C26: `industrial-eam` `industrial-iot` `industrial-laundry` `integrations`
-- [ ] C27: `intellectual-property` `intercompany` `international-tax-engine` `intrastat`
-- [ ] C28: `inventory` `italian-payroll` `job-cost-allocation` `kpi-dashboards`
-- [ ] C29: `lease-accounting` `leave-management` `liquidity-planning` `logistics`
-- [ ] C30: `manufacturing` `manufacturing-costing` `marketing-automation` `marketplace`
-- [ ] C31: `master-data-management` `master-production-schedule` `mcp-server` `mrp-planning`
-- [ ] C32: `multi-branch` `multi-country-tax-engine` `multi-echelon-inventory` `notary-vertical`
-- [ ] C33: `nutrition-practice` `observability` `ocr-extraction` `olive-mill-and-grain-mill`
-- [ ] C34: `omnichannel-messaging` `open-api-invoice` `outpatient-surgery-clinic` `packaging-compliance`
-- [ ] C35: `pago-pa-ebill-hub` `passenger-transport` `payroll` `planning`
-- [ ] C36: `platform` `platform-scalability` `plm` `plugin-marketplace`
-- [ ] C37: `pool-wellness` `pos-terminal` `practice-management` `pricing`
-- [ ] C38: `print-designer` `private-school-management` `private-security-vigilance` `product-catalog`
-- [ ] C39: `project-portfolio` `projects` `public-administration` `quality`
-- [ ] C40: `quality-inspection` `quality-maintenance` `quoting` `rebates`
-- [ ] C41: `resource-planning` `returnable-transport-items` `returns` `rma-engine`
-- [ ] C42: `sandbox-provisioning` `scrap-metal-trading` `service-management` `shift-planning`
-- [ ] C43: `siem-access-logs` `ski-outdoor-school` `software-msp-operations` `solar-om`
-- [ ] C44: `statistical-surveys` `statutory-financials` `strategic-financial-planning` `subcontracting`
-- [ ] C45: `subscription-billing` `supplier-catalog` `supplier-master` `supplier-portal`
-- [ ] C46: `sustainability` `talent-learning` `tax-payment-compliance` `tender-management`
-- [ ] C47: `time-travel` `transfer-pricing` `transportation` `travel-expense`
-- [ ] C48: `treasury` `universal-bank-statement-importer` `university-sis` `van-sales-and-field-force`
-- [ ] C49: `visitors` `voice-assistants` `withholding-recipients` `wms`
-- [ ] C50: `workflow` `workshop` `workspace-sync`
+
+- Remaining Phase C is reordered (2026-12-09): Tier 1 (T1-*, core horizontal ERP/finance/operations/compliance) first, then Tier 2 (T2-*, verticals and add-ons). Slices hold at most ~15 endpoints; `module k/n` means one part of a large module. C2a (ai-orchestrator) is done.
+### Tier 1
+- [ ] T1-1: `ai-governance 1/2`
+- [ ] T1-2: `ai-governance 2/2`
+- [ ] T1-3: `app-v1-admin`
+- [ ] T1-4: `app-v1-audit`
+- [ ] T1-5: `app-v1-cpq 1/2`
+- [ ] T1-6: `app-v1-cpq 2/2`
+- [ ] T1-7: `app-v1-dashboard` `app-v1-ecommerce`
+- [ ] T1-8: `app-v1-inventory`
+- [ ] T1-9: `app-v1-mobile 1/2`
+- [ ] T1-10: `app-v1-mobile 2/2`
+- [ ] T1-11: `app-v1-recurring-contracts 1/2`
+- [ ] T1-12: `app-v1-recurring-contracts 2/2`
+- [ ] T1-13: `app-v1-reports`
+- [ ] T1-14: `app-v1-scim 1/2`
+- [ ] T1-15: `app-v1-scim 2/2`
+- [ ] T1-16: `app-v1-system`
+- [ ] T1-17: `inventory 1/15`
+- [ ] T1-18: `inventory 2/15`
+- [ ] T1-19: `inventory 3/15`
+- [ ] T1-20: `inventory 4/15`
+- [ ] T1-21: `inventory 5/15`
+- [ ] T1-22: `inventory 6/15`
+- [ ] T1-23: `inventory 7/15`
+- [ ] T1-24: `inventory 8/15`
+- [ ] T1-25: `inventory 9/15`
+- [ ] T1-26: `inventory 10/15`
+- [ ] T1-27: `inventory 11/15`
+- [ ] T1-28: `inventory 12/15`
+- [ ] T1-29: `inventory 13/15`
+- [ ] T1-30: `inventory 14/15`
+- [ ] T1-31: `inventory 15/15`
+- [ ] T1-32: `wms 1/14`
+- [ ] T1-33: `wms 2/14`
+- [ ] T1-34: `wms 3/14`
+- [ ] T1-35: `wms 4/14`
+- [ ] T1-36: `wms 5/14`
+- [ ] T1-37: `wms 6/14`
+- [ ] T1-38: `wms 7/14`
+- [ ] T1-39: `wms 8/14`
+- [ ] T1-40: `wms 9/14`
+- [ ] T1-41: `wms 10/14`
+- [ ] T1-42: `wms 11/14`
+- [ ] T1-43: `wms 12/14`
+- [ ] T1-44: `wms 13/14`
+- [ ] T1-45: `wms 14/14`
+- [ ] T1-46: `goods-receiving 1/2`
+- [ ] T1-47: `goods-receiving 2/2`
+- [ ] T1-48: `returns 1/4`
+- [ ] T1-49: `returns 2/4`
+- [ ] T1-50: `returns 3/4`
+- [ ] T1-51: `returns 4/4`
+- [ ] T1-52: `rma-engine 1/2`
+- [ ] T1-53: `rma-engine 2/2`
+- [ ] T1-54: `pricing 1/2`
+- [ ] T1-55: `pricing 2/2`
+- [ ] T1-56: `quoting 1/2`
+- [ ] T1-57: `quoting 2/2`
+- [ ] T1-58: `contracts 1/6`
+- [ ] T1-59: `contracts 2/6`
+- [ ] T1-60: `contracts 3/6`
+- [ ] T1-61: `contracts 4/6`
+- [ ] T1-62: `contracts 5/6`
+- [ ] T1-63: `contracts 6/6`
+- [ ] T1-64: `subscription-billing 1/3`
+- [ ] T1-65: `subscription-billing 2/3`
+- [ ] T1-66: `subscription-billing 3/3`
+- [ ] T1-67: `down-payments`
+- [ ] T1-68: `rebates 1/3`
+- [ ] T1-69: `rebates 2/3`
+- [ ] T1-70: `rebates 3/3`
+- [ ] T1-71: `treasury 1/11`
+- [ ] T1-72: `treasury 2/11`
+- [ ] T1-73: `treasury 3/11`
+- [ ] T1-74: `treasury 4/11`
+- [ ] T1-75: `treasury 5/11`
+- [ ] T1-76: `treasury 6/11`
+- [ ] T1-77: `treasury 7/11`
+- [ ] T1-78: `treasury 8/11`
+- [ ] T1-79: `treasury 9/11`
+- [ ] T1-80: `treasury 10/11`
+- [ ] T1-81: `treasury 11/11`
+- [ ] T1-82: `bills-portfolio 1/3`
+- [ ] T1-83: `bills-portfolio 2/3`
+- [ ] T1-84: `bills-portfolio 3/3`
+- [ ] T1-85: `collection-remittances 1/2`
+- [ ] T1-86: `collection-remittances 2/2`
+- [ ] T1-87: `credit-management 1/4`
+- [ ] T1-88: `credit-management 2/4`
+- [ ] T1-89: `credit-management 3/4`
+- [ ] T1-90: `credit-management 4/4`
+- [ ] T1-91: `debt-collection 1/3`
+- [ ] T1-92: `debt-collection 2/3`
+- [ ] T1-93: `debt-collection 3/3`
+- [ ] T1-94: `liquidity-planning 1/2`
+- [ ] T1-95: `liquidity-planning 2/2`
+- [ ] T1-96: `fx-hedging-treasury 1/4`
+- [ ] T1-97: `fx-hedging-treasury 2/4`
+- [ ] T1-98: `fx-hedging-treasury 3/4`
+- [ ] T1-99: `fx-hedging-treasury 4/4`
+- [ ] T1-100: `asset-management 1/4`
+- [ ] T1-101: `asset-management 2/4`
+- [ ] T1-102: `asset-management 3/4`
+- [ ] T1-103: `asset-management 4/4`
+- [ ] T1-104: `lease-accounting`
+- [ ] T1-105: `analytical-accounting 1/3`
+- [ ] T1-106: `analytical-accounting 2/3`
+- [ ] T1-107: `analytical-accounting 3/3`
+- [ ] T1-108: `controlling 1/3`
+- [ ] T1-109: `controlling 2/3`
+- [ ] T1-110: `controlling 3/3`
+- [ ] T1-111: `budgeting 1/4`
+- [ ] T1-112: `budgeting 2/4`
+- [ ] T1-113: `budgeting 3/4`
+- [ ] T1-114: `budgeting 4/4`
+- [ ] T1-115: `industrial-cost-accounting 1/2`
+- [ ] T1-116: `industrial-cost-accounting 2/2`
+- [ ] T1-117: `manufacturing-costing 1/2`
+- [ ] T1-118: `manufacturing-costing 2/2`
+- [ ] T1-119: `manufacturing 1/9`
+- [ ] T1-120: `manufacturing 2/9`
+- [ ] T1-121: `manufacturing 3/9`
+- [ ] T1-122: `manufacturing 4/9`
+- [ ] T1-123: `manufacturing 5/9`
+- [ ] T1-124: `manufacturing 6/9`
+- [ ] T1-125: `manufacturing 7/9`
+- [ ] T1-126: `manufacturing 8/9`
+- [ ] T1-127: `manufacturing 9/9`
+- [ ] T1-128: `mrp-planning`
+- [ ] T1-129: `master-production-schedule`
+- [ ] T1-130: `plm 1/3`
+- [ ] T1-131: `plm 2/3`
+- [ ] T1-132: `plm 3/3`
+- [ ] T1-133: `quality 1/6`
+- [ ] T1-134: `quality 2/6`
+- [ ] T1-135: `quality 3/6`
+- [ ] T1-136: `quality 4/6`
+- [ ] T1-137: `quality 5/6`
+- [ ] T1-138: `quality 6/6`
+- [ ] T1-139: `quality-inspection 1/3`
+- [ ] T1-140: `quality-inspection 2/3`
+- [ ] T1-141: `quality-inspection 3/3`
+- [ ] T1-142: `quality-maintenance 1/5`
+- [ ] T1-143: `quality-maintenance 2/5`
+- [ ] T1-144: `quality-maintenance 3/5`
+- [ ] T1-145: `quality-maintenance 4/5`
+- [ ] T1-146: `quality-maintenance 5/5`
+- [ ] T1-147: `cmms 1/4`
+- [ ] T1-148: `cmms 2/4`
+- [ ] T1-149: `cmms 3/4`
+- [ ] T1-150: `cmms 4/4`
+- [ ] T1-151: `projects 1/10`
+- [ ] T1-152: `projects 2/10`
+- [ ] T1-153: `projects 3/10`
+- [ ] T1-154: `projects 4/10`
+- [ ] T1-155: `projects 5/10`
+- [ ] T1-156: `projects 6/10`
+- [ ] T1-157: `projects 7/10`
+- [ ] T1-158: `projects 8/10`
+- [ ] T1-159: `projects 9/10`
+- [ ] T1-160: `projects 10/10`
+- [ ] T1-161: `project-portfolio 1/2`
+- [ ] T1-162: `project-portfolio 2/2`
+- [ ] T1-163: `resource-planning 1/2`
+- [ ] T1-164: `resource-planning 2/2`
+- [ ] T1-165: `human-resources 1/17`
+- [ ] T1-166: `human-resources 2/17`
+- [ ] T1-167: `human-resources 3/17`
+- [ ] T1-168: `human-resources 4/17`
+- [ ] T1-169: `human-resources 5/17`
+- [ ] T1-170: `human-resources 6/17`
+- [ ] T1-171: `human-resources 7/17`
+- [ ] T1-172: `human-resources 8/17`
+- [ ] T1-173: `human-resources 9/17`
+- [ ] T1-174: `human-resources 10/17`
+- [ ] T1-175: `human-resources 11/17`
+- [ ] T1-176: `human-resources 12/17`
+- [ ] T1-177: `human-resources 13/17`
+- [ ] T1-178: `human-resources 14/17`
+- [ ] T1-179: `human-resources 15/17`
+- [ ] T1-180: `human-resources 16/17`
+- [ ] T1-181: `human-resources 17/17`
+- [ ] T1-182: `attendance-tracking 1/3`
+- [ ] T1-183: `attendance-tracking 2/3`
+- [ ] T1-184: `attendance-tracking 3/3`
+- [ ] T1-185: `leave-management 1/3`
+- [ ] T1-186: `leave-management 2/3`
+- [ ] T1-187: `leave-management 3/3`
+- [ ] T1-188: `shift-planning 1/2`
+- [ ] T1-189: `shift-planning 2/2`
+- [ ] T1-190: `travel-expense 1/3`
+- [ ] T1-191: `travel-expense 2/3`
+- [ ] T1-192: `travel-expense 3/3`
+- [ ] T1-193: `expense-management 1/3`
+- [ ] T1-194: `expense-management 2/3`
+- [ ] T1-195: `expense-management 3/3`
+- [ ] T1-196: `payroll 1/8`
+- [ ] T1-197: `payroll 2/8`
+- [ ] T1-198: `payroll 3/8`
+- [ ] T1-199: `payroll 4/8`
+- [ ] T1-200: `payroll 5/8`
+- [ ] T1-201: `payroll 6/8`
+- [ ] T1-202: `payroll 7/8`
+- [ ] T1-203: `payroll 8/8`
+- [ ] T1-204: `italian-payroll 1/2`
+- [ ] T1-205: `italian-payroll 2/2`
+- [ ] T1-206: `documents 1/5`
+- [ ] T1-207: `documents 2/5`
+- [ ] T1-208: `documents 3/5`
+- [ ] T1-209: `documents 4/5`
+- [ ] T1-210: `documents 5/5`
+- [ ] T1-211: `document-trust 1/3`
+- [ ] T1-212: `document-trust 2/3`
+- [ ] T1-213: `document-trust 3/3`
+- [ ] T1-214: `digital-preservation 1/2`
+- [ ] T1-215: `digital-preservation 2/2`
+- [ ] T1-216: `electronic-signature 1/3`
+- [ ] T1-217: `electronic-signature 2/3`
+- [ ] T1-218: `electronic-signature 3/3`
+- [ ] T1-219: `print-designer 1/2`
+- [ ] T1-220: `print-designer 2/2`
+- [ ] T1-221: `ocr-extraction`
+- [ ] T1-222: `aruba-einvoicing 1/3`
+- [ ] T1-223: `aruba-einvoicing 2/3`
+- [ ] T1-224: `aruba-einvoicing 3/3`
+- [ ] T1-225: `pago-pa-ebill-hub 1/3`
+- [ ] T1-226: `pago-pa-ebill-hub 2/3`
+- [ ] T1-227: `pago-pa-ebill-hub 3/3`
+- [ ] T1-228: `esterometro 1/2`
+- [ ] T1-229: `esterometro 2/2`
+- [ ] T1-230: `intrastat 1/2`
+- [ ] T1-231: `intrastat 2/2`
+- [ ] T1-232: `customs 1/6`
+- [ ] T1-233: `customs 2/6`
+- [ ] T1-234: `customs 3/6`
+- [ ] T1-235: `customs 4/6`
+- [ ] T1-236: `customs 5/6`
+- [ ] T1-237: `customs 6/6`
+- [ ] T1-238: `international-tax-engine 1/2`
+- [ ] T1-239: `international-tax-engine 2/2`
+- [ ] T1-240: `multi-country-tax-engine`
+- [ ] T1-241: `tax-payment-compliance 1/3`
+- [ ] T1-242: `tax-payment-compliance 2/3`
+- [ ] T1-243: `tax-payment-compliance 3/3`
+- [ ] T1-244: `withholding-recipients 1/2`
+- [ ] T1-245: `withholding-recipients 2/2`
+- [ ] T1-246: `health-expenses`
+- [ ] T1-247: `multi-branch 1/3`
+- [ ] T1-248: `multi-branch 2/3`
+- [ ] T1-249: `multi-branch 3/3`
+- [ ] T1-250: `intercompany 1/4`
+- [ ] T1-251: `intercompany 2/4`
+- [ ] T1-252: `intercompany 3/4`
+- [ ] T1-253: `intercompany 4/4`
+- [ ] T1-254: `group-consolidation 1/3`
+- [ ] T1-255: `group-consolidation 2/3`
+- [ ] T1-256: `group-consolidation 3/3`
+- [ ] T1-257: `corporate-group 1/2`
+- [ ] T1-258: `corporate-group 2/2`
+- [ ] T1-259: `transfer-pricing 1/4`
+- [ ] T1-260: `transfer-pricing 2/4`
+- [ ] T1-261: `transfer-pricing 3/4`
+- [ ] T1-262: `transfer-pricing 4/4`
+- [ ] T1-263: `statutory-financials 1/2`
+- [ ] T1-264: `statutory-financials 2/2`
+- [ ] T1-265: `analytics 1/3`
+- [ ] T1-266: `analytics 2/3`
+- [ ] T1-267: `analytics 3/3`
+- [ ] T1-268: `analytics-dss`
+- [ ] T1-269: `business-intelligence 1/3`
+- [ ] T1-270: `business-intelligence 2/3`
+- [ ] T1-271: `business-intelligence 3/3`
+- [ ] T1-272: `kpi-dashboards`
+- [ ] T1-273: `forecasting`
+- [ ] T1-274: `master-data-management`
+- [ ] T1-275: `custom-fields 1/3`
+- [ ] T1-276: `custom-fields 2/3`
+- [ ] T1-277: `custom-fields 3/3`
+- [ ] T1-278: `workflow 1/4`
+- [ ] T1-279: `workflow 2/4`
+- [ ] T1-280: `workflow 3/4`
+- [ ] T1-281: `workflow 4/4`
+- [ ] T1-282: `bulk-operations 1/2`
+- [ ] T1-283: `bulk-operations 2/2`
+- [ ] T1-284: `data-export`
+- [ ] T1-285: `data-migration`
+- [ ] T1-286: `integrations 1/3`
+- [ ] T1-287: `integrations 2/3`
+- [ ] T1-288: `integrations 3/3`
+- [ ] T1-289: `open-api-invoice 1/5`
+- [ ] T1-290: `open-api-invoice 2/5`
+- [ ] T1-291: `open-api-invoice 3/5`
+- [ ] T1-292: `open-api-invoice 4/5`
+- [ ] T1-293: `open-api-invoice 5/5`
+- [ ] T1-294: `omnichannel-messaging 1/3`
+- [ ] T1-295: `omnichannel-messaging 2/3`
+- [ ] T1-296: `omnichannel-messaging 3/3`
+- [ ] T1-297: `communication 1/3`
+- [ ] T1-298: `communication 2/3`
+- [ ] T1-299: `communication 3/3`
+- [ ] T1-300: `collaboration 1/2`
+- [ ] T1-301: `collaboration 2/2`
+- [ ] T1-302: `collaboration-workspace 1/2`
+- [ ] T1-303: `collaboration-workspace 2/2`
+- [ ] T1-304: `governance 1/4`
+- [ ] T1-305: `governance 2/4`
+- [ ] T1-306: `governance 3/4`
+- [ ] T1-307: `governance 4/4`
+- [ ] T1-308: `siem-access-logs`
+- [ ] T1-309: `observability 1/3`
+- [ ] T1-310: `observability 2/3`
+- [ ] T1-311: `observability 3/3`
+- [ ] T1-312: `platform 1/6`
+- [ ] T1-313: `platform 2/6`
+- [ ] T1-314: `platform 3/6`
+- [ ] T1-315: `platform 4/6`
+- [ ] T1-316: `platform 5/6`
+- [ ] T1-317: `platform 6/6`
+- [ ] T1-318: `platform-scalability`
+- [ ] T1-319: `core-system 1/2`
+- [ ] T1-320: `core-system 2/2`
+- [ ] T1-321: `pos-terminal 1/2`
+- [ ] T1-322: `pos-terminal 2/2`
+- [ ] T1-323: `fiscal-printers 1/2`
+- [ ] T1-324: `fiscal-printers 2/2`
+- [ ] T1-325: `fiscal-retail 1/4`
+- [ ] T1-326: `fiscal-retail 2/4`
+- [ ] T1-327: `fiscal-retail 3/4`
+- [ ] T1-328: `fiscal-retail 4/4`
+### Tier 2
+- [ ] T2-1: `app-portal 1/3`
+- [ ] T2-2: `app-portal 2/3`
+- [ ] T2-3: `app-portal 3/3`
+- [ ] T2-4: `artisanal-gelato 1/2`
+- [ ] T2-5: `artisanal-gelato 2/2`
+- [ ] T2-6: `assistant`
+- [ ] T2-7: `associations 1/20`
+- [ ] T2-8: `associations 2/20`
+- [ ] T2-9: `associations 3/20`
+- [ ] T2-10: `associations 4/20`
+- [ ] T2-11: `associations 5/20`
+- [ ] T2-12: `associations 6/20`
+- [ ] T2-13: `associations 7/20`
+- [ ] T2-14: `associations 8/20`
+- [ ] T2-15: `associations 9/20`
+- [ ] T2-16: `associations 10/20`
+- [ ] T2-17: `associations 11/20`
+- [ ] T2-18: `associations 12/20`
+- [ ] T2-19: `associations 13/20`
+- [ ] T2-20: `associations 14/20`
+- [ ] T2-21: `associations 15/20`
+- [ ] T2-22: `associations 16/20`
+- [ ] T2-23: `associations 17/20`
+- [ ] T2-24: `associations 18/20`
+- [ ] T2-25: `associations 19/20`
+- [ ] T2-26: `associations 20/20`
+- [ ] T2-27: `beekeeping 1/4`
+- [ ] T2-28: `beekeeping 2/4`
+- [ ] T2-29: `beekeeping 3/4`
+- [ ] T2-30: `beekeeping 4/4`
+- [ ] T2-31: `bonded-warehouses 1/2`
+- [ ] T2-32: `bonded-warehouses 2/2`
+- [ ] T2-33: `certified-mail-nlp-gateway 1/2`
+- [ ] T2-34: `certified-mail-nlp-gateway 2/2`
+- [ ] T2-35: `childcare 1/4`
+- [ ] T2-36: `childcare 2/4`
+- [ ] T2-37: `childcare 3/4`
+- [ ] T2-38: `childcare 4/4`
+- [ ] T2-39: `configurator 1/2`
+- [ ] T2-40: `configurator 2/2`
+- [ ] T2-41: `consignment-stock 1/2`
+- [ ] T2-42: `consignment-stock 2/2`
+- [ ] T2-43: `construction-trades 1/4`
+- [ ] T2-44: `construction-trades 2/4`
+- [ ] T2-45: `construction-trades 3/4`
+- [ ] T2-46: `construction-trades 4/4`
+- [ ] T2-47: `conversational-portal-ai-bot 1/4`
+- [ ] T2-48: `conversational-portal-ai-bot 2/4`
+- [ ] T2-49: `conversational-portal-ai-bot 3/4`
+- [ ] T2-50: `conversational-portal-ai-bot 4/4`
+- [ ] T2-51: `copilot`
+- [ ] T2-52: `corporate-conventions 1/3`
+- [ ] T2-53: `corporate-conventions 2/3`
+- [ ] T2-54: `corporate-conventions 3/3`
+- [ ] T2-55: `corporate-insurance 1/3`
+- [ ] T2-56: `corporate-insurance 2/3`
+- [ ] T2-57: `corporate-insurance 3/3`
+- [ ] T2-58: `cpq-configurator 1/3`
+- [ ] T2-59: `cpq-configurator 2/3`
+- [ ] T2-60: `cpq-configurator 3/3`
+- [ ] T2-61: `crisis-monitoring`
+- [ ] T2-62: `customer-satisfaction 1/3`
+- [ ] T2-63: `customer-satisfaction 2/3`
+- [ ] T2-64: `customer-satisfaction 3/3`
+- [ ] T2-65: `cutting-optimizer 1/3`
+- [ ] T2-66: `cutting-optimizer 2/3`
+- [ ] T2-67: `cutting-optimizer 3/3`
+- [ ] T2-68: `dairy-cheese-manufacturing 1/4`
+- [ ] T2-69: `dairy-cheese-manufacturing 2/4`
+- [ ] T2-70: `dairy-cheese-manufacturing 3/4`
+- [ ] T2-71: `dairy-cheese-manufacturing 4/4`
+- [ ] T2-72: `dangerous-goods 1/2`
+- [ ] T2-73: `dangerous-goods 2/2`
+- [ ] T2-74: `data-residency`
+- [ ] T2-75: `debt-and-leasing 1/4`
+- [ ] T2-76: `debt-and-leasing 2/4`
+- [ ] T2-77: `debt-and-leasing 3/4`
+- [ ] T2-78: `debt-and-leasing 4/4`
+- [ ] T2-79: `distribution 1/4`
+- [ ] T2-80: `distribution 2/4`
+- [ ] T2-81: `distribution 3/4`
+- [ ] T2-82: `distribution 4/4`
+- [ ] T2-83: `dock-scheduling 1/3`
+- [ ] T2-84: `dock-scheduling 2/3`
+- [ ] T2-85: `dock-scheduling 3/3`
+- [ ] T2-86: `dynamic-multi-currency-pricing 1/3`
+- [ ] T2-87: `dynamic-multi-currency-pricing 2/3`
+- [ ] T2-88: `dynamic-multi-currency-pricing 3/3`
+- [ ] T2-89: `edocument-networks`
+- [ ] T2-90: `electronics-repair 1/4`
+- [ ] T2-91: `electronics-repair 2/4`
+- [ ] T2-92: `electronics-repair 3/4`
+- [ ] T2-93: `electronics-repair 4/4`
+- [ ] T2-94: `equine-vertical 1/3`
+- [ ] T2-95: `equine-vertical 2/3`
+- [ ] T2-96: `equine-vertical 3/3`
+- [ ] T2-97: `events 1/2`
+- [ ] T2-98: `events 2/2`
+- [ ] T2-99: `eyewear-manufacturing 1/4`
+- [ ] T2-100: `eyewear-manufacturing 2/4`
+- [ ] T2-101: `eyewear-manufacturing 3/4`
+- [ ] T2-102: `eyewear-manufacturing 4/4`
+- [ ] T2-103: `facility 1/5`
+- [ ] T2-104: `facility 2/5`
+- [ ] T2-105: `facility 3/5`
+- [ ] T2-106: `facility 4/5`
+- [ ] T2-107: `facility 5/5`
+- [ ] T2-108: `fiduciary-portal 1/2`
+- [ ] T2-109: `fiduciary-portal 2/2`
+- [ ] T2-110: `fleet 1/5`
+- [ ] T2-111: `fleet 2/5`
+- [ ] T2-112: `fleet 3/5`
+- [ ] T2-113: `fleet 4/5`
+- [ ] T2-114: `fleet 5/5`
+- [ ] T2-115: `foreign-vat-refund 1/3`
+- [ ] T2-116: `foreign-vat-refund 2/3`
+- [ ] T2-117: `foreign-vat-refund 3/3`
+- [ ] T2-118: `franchise-network 1/4`
+- [ ] T2-119: `franchise-network 2/4`
+- [ ] T2-120: `franchise-network 3/4`
+- [ ] T2-121: `franchise-network 4/4`
+- [ ] T2-122: `gdo-trade-terms 1/3`
+- [ ] T2-123: `gdo-trade-terms 2/3`
+- [ ] T2-124: `gdo-trade-terms 3/3`
+- [ ] T2-125: `grants-innovation 1/4`
+- [ ] T2-126: `grants-innovation 2/4`
+- [ ] T2-127: `grants-innovation 3/4`
+- [ ] T2-128: `grants-innovation 4/4`
+- [ ] T2-129: `green-care 1/4`
+- [ ] T2-130: `green-care 2/4`
+- [ ] T2-131: `green-care 3/4`
+- [ ] T2-132: `green-care 4/4`
+- [ ] T2-133: `hospitality 1/4`
+- [ ] T2-134: `hospitality 2/4`
+- [ ] T2-135: `hospitality 3/4`
+- [ ] T2-136: `hospitality 4/4`
+- [ ] T2-137: `hse 1/2`
+- [ ] T2-138: `hse 2/2`
+- [ ] T2-139: `industrial-eam 1/4`
+- [ ] T2-140: `industrial-eam 2/4`
+- [ ] T2-141: `industrial-eam 3/4`
+- [ ] T2-142: `industrial-eam 4/4`
+- [ ] T2-143: `industrial-iot 1/2`
+- [ ] T2-144: `industrial-iot 2/2`
+- [ ] T2-145: `industrial-laundry 1/2`
+- [ ] T2-146: `industrial-laundry 2/2`
+- [ ] T2-147: `intellectual-property 1/4`
+- [ ] T2-148: `intellectual-property 2/4`
+- [ ] T2-149: `intellectual-property 3/4`
+- [ ] T2-150: `intellectual-property 4/4`
+- [ ] T2-151: `job-cost-allocation 1/2`
+- [ ] T2-152: `job-cost-allocation 2/2`
+- [ ] T2-153: `logistics 1/5`
+- [ ] T2-154: `logistics 2/5`
+- [ ] T2-155: `logistics 3/5`
+- [ ] T2-156: `logistics 4/5`
+- [ ] T2-157: `logistics 5/5`
+- [ ] T2-158: `marketing-automation 1/3`
+- [ ] T2-159: `marketing-automation 2/3`
+- [ ] T2-160: `marketing-automation 3/3`
+- [ ] T2-161: `marketplace 1/2`
+- [ ] T2-162: `marketplace 2/2`
+- [ ] T2-163: `mcp-server`
+- [ ] T2-164: `multi-echelon-inventory 1/3`
+- [ ] T2-165: `multi-echelon-inventory 2/3`
+- [ ] T2-166: `multi-echelon-inventory 3/3`
+- [ ] T2-167: `notary-vertical 1/3`
+- [ ] T2-168: `notary-vertical 2/3`
+- [ ] T2-169: `notary-vertical 3/3`
+- [ ] T2-170: `nutrition-practice 1/4`
+- [ ] T2-171: `nutrition-practice 2/4`
+- [ ] T2-172: `nutrition-practice 3/4`
+- [ ] T2-173: `nutrition-practice 4/4`
+- [ ] T2-174: `olive-mill-and-grain-mill 1/3`
+- [ ] T2-175: `olive-mill-and-grain-mill 2/3`
+- [ ] T2-176: `olive-mill-and-grain-mill 3/3`
+- [ ] T2-177: `outpatient-surgery-clinic 1/3`
+- [ ] T2-178: `outpatient-surgery-clinic 2/3`
+- [ ] T2-179: `outpatient-surgery-clinic 3/3`
+- [ ] T2-180: `packaging-compliance 1/2`
+- [ ] T2-181: `packaging-compliance 2/2`
+- [ ] T2-182: `passenger-transport 1/4`
+- [ ] T2-183: `passenger-transport 2/4`
+- [ ] T2-184: `passenger-transport 3/4`
+- [ ] T2-185: `passenger-transport 4/4`
+- [ ] T2-186: `planning 1/3`
+- [ ] T2-187: `planning 2/3`
+- [ ] T2-188: `planning 3/3`
+- [ ] T2-189: `plugin-marketplace`
+- [ ] T2-190: `pool-wellness 1/3`
+- [ ] T2-191: `pool-wellness 2/3`
+- [ ] T2-192: `pool-wellness 3/3`
+- [ ] T2-193: `practice-management 1/3`
+- [ ] T2-194: `practice-management 2/3`
+- [ ] T2-195: `practice-management 3/3`
+- [ ] T2-196: `private-school-management 1/2`
+- [ ] T2-197: `private-school-management 2/2`
+- [ ] T2-198: `private-security-vigilance 1/4`
+- [ ] T2-199: `private-security-vigilance 2/4`
+- [ ] T2-200: `private-security-vigilance 3/4`
+- [ ] T2-201: `private-security-vigilance 4/4`
+- [ ] T2-202: `product-catalog 1/2`
+- [ ] T2-203: `product-catalog 2/2`
+- [ ] T2-204: `public-administration`
+- [ ] T2-205: `returnable-transport-items 1/4`
+- [ ] T2-206: `returnable-transport-items 2/4`
+- [ ] T2-207: `returnable-transport-items 3/4`
+- [ ] T2-208: `returnable-transport-items 4/4`
+- [ ] T2-209: `sandbox-provisioning`
+- [ ] T2-210: `scrap-metal-trading 1/2`
+- [ ] T2-211: `scrap-metal-trading 2/2`
+- [ ] T2-212: `service-management 1/13`
+- [ ] T2-213: `service-management 2/13`
+- [ ] T2-214: `service-management 3/13`
+- [ ] T2-215: `service-management 4/13`
+- [ ] T2-216: `service-management 5/13`
+- [ ] T2-217: `service-management 6/13`
+- [ ] T2-218: `service-management 7/13`
+- [ ] T2-219: `service-management 8/13`
+- [ ] T2-220: `service-management 9/13`
+- [ ] T2-221: `service-management 10/13`
+- [ ] T2-222: `service-management 11/13`
+- [ ] T2-223: `service-management 12/13`
+- [ ] T2-224: `service-management 13/13`
+- [ ] T2-225: `ski-outdoor-school 1/4`
+- [ ] T2-226: `ski-outdoor-school 2/4`
+- [ ] T2-227: `ski-outdoor-school 3/4`
+- [ ] T2-228: `ski-outdoor-school 4/4`
+- [ ] T2-229: `software-msp-operations 1/6`
+- [ ] T2-230: `software-msp-operations 2/6`
+- [ ] T2-231: `software-msp-operations 3/6`
+- [ ] T2-232: `software-msp-operations 4/6`
+- [ ] T2-233: `software-msp-operations 5/6`
+- [ ] T2-234: `software-msp-operations 6/6`
+- [ ] T2-235: `solar-om 1/3`
+- [ ] T2-236: `solar-om 2/3`
+- [ ] T2-237: `solar-om 3/3`
+- [ ] T2-238: `statistical-surveys 1/2`
+- [ ] T2-239: `statistical-surveys 2/2`
+- [ ] T2-240: `strategic-financial-planning 1/2`
+- [ ] T2-241: `strategic-financial-planning 2/2`
+- [ ] T2-242: `subcontracting 1/2`
+- [ ] T2-243: `subcontracting 2/2`
+- [ ] T2-244: `supplier-catalog 1/3`
+- [ ] T2-245: `supplier-catalog 2/3`
+- [ ] T2-246: `supplier-catalog 3/3`
+- [ ] T2-247: `supplier-master 1/2`
+- [ ] T2-248: `supplier-master 2/2`
+- [ ] T2-249: `supplier-portal 1/12`
+- [ ] T2-250: `supplier-portal 2/12`
+- [ ] T2-251: `supplier-portal 3/12`
+- [ ] T2-252: `supplier-portal 4/12`
+- [ ] T2-253: `supplier-portal 5/12`
+- [ ] T2-254: `supplier-portal 6/12`
+- [ ] T2-255: `supplier-portal 7/12`
+- [ ] T2-256: `supplier-portal 8/12`
+- [ ] T2-257: `supplier-portal 9/12`
+- [ ] T2-258: `supplier-portal 10/12`
+- [ ] T2-259: `supplier-portal 11/12`
+- [ ] T2-260: `supplier-portal 12/12`
+- [ ] T2-261: `sustainability 1/5`
+- [ ] T2-262: `sustainability 2/5`
+- [ ] T2-263: `sustainability 3/5`
+- [ ] T2-264: `sustainability 4/5`
+- [ ] T2-265: `sustainability 5/5`
+- [ ] T2-266: `talent-learning 1/5`
+- [ ] T2-267: `talent-learning 2/5`
+- [ ] T2-268: `talent-learning 3/5`
+- [ ] T2-269: `talent-learning 4/5`
+- [ ] T2-270: `talent-learning 5/5`
+- [ ] T2-271: `tender-management 1/3`
+- [ ] T2-272: `tender-management 2/3`
+- [ ] T2-273: `tender-management 3/3`
+- [ ] T2-274: `time-travel`
+- [ ] T2-275: `transportation 1/5`
+- [ ] T2-276: `transportation 2/5`
+- [ ] T2-277: `transportation 3/5`
+- [ ] T2-278: `transportation 4/5`
+- [ ] T2-279: `transportation 5/5`
+- [ ] T2-280: `universal-bank-statement-importer 1/2`
+- [ ] T2-281: `universal-bank-statement-importer 2/2`
+- [ ] T2-282: `university-sis 1/6`
+- [ ] T2-283: `university-sis 2/6`
+- [ ] T2-284: `university-sis 3/6`
+- [ ] T2-285: `university-sis 4/6`
+- [ ] T2-286: `university-sis 5/6`
+- [ ] T2-287: `university-sis 6/6`
+- [ ] T2-288: `van-sales-and-field-force 1/2`
+- [ ] T2-289: `van-sales-and-field-force 2/2`
+- [ ] T2-290: `visitors 1/2`
+- [ ] T2-291: `visitors 2/2`
+- [ ] T2-292: `voice-assistants 1/2`
+- [ ] T2-293: `voice-assistants 2/2`
+- [ ] T2-294: `workshop 1/5`
+- [ ] T2-295: `workshop 2/5`
+- [ ] T2-296: `workshop 3/5`
+- [ ] T2-297: `workshop 4/5`
+- [ ] T2-298: `workshop 5/5`
+- [ ] T2-299: `workspace-sync`
 
 ## Phase D - Angular 22 frontend alignment (`C:\dev\fattura-facile\web-frontend`)
 - [x] D1 Cookie auth (`POST /login?useCookies=true`, `withCredentials`, `X-XSRF-TOKEN`, drop localStorage/sessionStorage tokens); align services, DTOs, pagination, ProblemDetails with `/api/v1/...`
