@@ -1038,3 +1038,22 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     statutory VAT rates, missing QR-bill/SDI fields) produce findings. The line level VAT nature of the PHP is replaced by the invoice level nature.
   - `facts` of a draft must be a JSON object; the other filters of the shared list request are not validated on the dashboard.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+- `ai-orchestrator` routing administration (slice C2a, 1/2 of C2): 6 of the 9 endpoints under `/api/v1/ai-orchestrator` (module `ai_orchestrator`, read for
+  GET and write otherwise): `GET /routing-policies` (policies in `data`; capabilities, missing capabilities, provider catalogue, residency modes and
+  currencies in `meta`), `PUT /routing-policies/{capability}` (route constrained to the five capabilities, so another value is a plain 404 like Laravel
+  `whereIn`), `POST /routing-policies/test-connectivity`, `PUT /residency`, `PUT /budget-cap`, `GET /telemetry/consumption`. New tables
+  `tenant_ai_provider_routings` and `ai_invocation_telemetries` (EF model, `EnsureCreated`; no migration, like the other modules). API keys are protected
+  by `ISecretProtector` (`RoutingKeyVault`), never returned (`has_api_key`, `api_key_last4` only). Residency violations are 403, the other domain
+  rules 422, a missing policy 404; the codes are translated under `problems.ai_orch_*` in five locales. Unported or deviating:
+  - Still to do for C2 (so C2 stays unticked): `POST /dispatch`, `POST /rag/embeddings/upsert` and `POST /rag/search` of `ai-orchestrator` (provider
+    drivers, PII redaction vault, semantic cache, budget guard and the RAG vector store), and the whole of `ai-governance` (28 endpoints),
+    `analytical-accounting` (38) and `analytics` (36); none of them exists in this API yet.
+  - `test-connectivity` goes through `IAiProviderProbe`; the infrastructure default `UnavailableAiProviderProbe` never leaves the installation and
+    answers `reachable: false, error_code: "probe_unavailable"` (a hosted provider without a key still answers `api_key_required` without any call).
+    A deployment replaces it with the vendor drivers.
+  - The consumption report folds the rows of the period in memory (portable SQLite needs no decimal aggregation); the PHP aggregates in the database.
+    The semantic cache flush after a policy change is not needed yet because the cache is not ported. `ai_orchestrator_invoke` is defined in the
+    permission seed but no endpoint uses it until `dispatch` and `rag/search` are ported.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally; a throwaway host (outside the repo)
+    checked that the EF model builds, `EnsureCreated` creates both tables, the services resolve and the OpenAPI document lists the six routes, and
+    smoke-called every endpoint (which caught and fixed a concurrency error when new policies were saved with `Update`).
