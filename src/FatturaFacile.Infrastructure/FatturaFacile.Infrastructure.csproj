@@ -32,6 +32,7 @@
 
     <ItemGroup>
         <EmbeddedResource Include="Persistence\Seeding\Data\module-permissions.json" LogicalName="FatturaFacile.Infrastructure.Seeding.module-permissions.json" />
+        <EmbeddedResource Include="Persistence\Seeding\Data\academy-content.json" LogicalName="FatturaFacile.Infrastructure.Seeding.academy-content.json" />
         <EmbeddedResource Include="Persistence\Seeding\Data\chart-templates.json" LogicalName="FatturaFacile.Infrastructure.Seeding.chart-templates.json" />
         <EmbeddedResource Include="Persistence\Seeding\Data\core-translations.json" LogicalName="FatturaFacile.Infrastructure.Seeding.core-translations.json" />
         <EmbeddedResource Include="Persistence\Seeding\Data\translations\*.json" LogicalName="FatturaFacile.Infrastructure.Seeding.translations.%(Filename)%(Extension)" />

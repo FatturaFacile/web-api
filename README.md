@@ -774,3 +774,19 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Purchase orders: approval books 6990 / 3990 in the management ledger in the order currency (Laravel books the figure as accounting currency). A refused commitment (no open period, no rate) is logged and does not block the approval (Laravel books it from a queued listener). Cancelling reverses only a commitment that was booked (Laravel also books a release for orders that never had one).
   - VAT accounts: settings plus the new `vat_codes.gl_sales_tax_account_id` / `gl_purchase_tax_account_id` columns (no endpoint writes them, as in Laravel), else the standard codes of the country. This applies to settlement calculation and posting, VAT registers, the annual reconciliation and the national VAT returns. Paying a settlement with nothing to pay or below the minimum answers 422.
   - Not done (tracker B3p4): the legacy desktop handlers that use `Accounting/JournalWriter` (purchase invoice, depreciation, VAT return, bank reconciliation). Their entities are mapped only by `Infrastructure.Desktop`, so the API model cannot run them and they never write beside the module journal in the API.
+- `academy` (slice C1a): the 11 endpoints are ported. Deviations and unported behaviour:
+  - **Missions are never completed in a running system yet.** The evaluation is ported (`AcademyErpEventNotification` and its
+    handler), but no module publishes the notification: the .NET API has no ERP domain event bus. Until the flows that raise
+    the 15 awaited events publish it (several belong to modules not ported yet), no certificate is issued. Publishers should
+    publish after their own transaction is committed.
+  - The Academy domain events (`academy.mission.started|completed`, `academy.track.completed`, `academy.certificate.issued`)
+    are not raised.
+  - Contextual help: a tenant article wins only when its pattern matches the route (Laravel adds the tenant bonus to
+    non-matching ones too, so any tenant article would win).
+  - Classroom cohort: `track_ids` must be visible to the tenant (Laravel accepts a track of another tenant); `due_date` is
+    `Y-m-d`; an unknown join code is 404 (the spec lists 422).
+  - Certificate PDF: written without a PDF library (A4 landscape, Helvetica, vector QR code), so the layout differs from the
+    DomPDF one and characters outside Latin-1 print as `?`. The verification address uses the scheme and host of the request.
+  - The per-route throttle of the authenticated routes (60 per minute) is covered by the global limiter only; the public
+    verification keeps 30 per minute (`RateLimiting:AcademyVerificationPermitsPerMinute`).
+  - `locale` of the mission endpoints is read from the query string only.
