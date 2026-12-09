@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.SwissEbill.Payload;
+using FatturaFacile.Domain.AdventureParks;
 using FatturaFacile.Domain.Exceptions;
 
 namespace FatturaFacile.Api.Errors;
@@ -50,6 +51,11 @@ public static class ProblemMapper
             EbillPayloadInvalidException payload => FromDomain(payload, StatusCodes.Status422UnprocessableEntity) with
             {
                 Extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { ["violations"] = payload.Violations },
+            },
+            AdventureParksRuleException park => FromDomain(park, StatusCodes.Status422UnprocessableEntity) with
+            {
+                Errors = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) { [park.Code] = [park.Message] },
+                Extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { ["context"] = park.Parameters },
             },
             DomainException domain => FromDomain(domain, StatusCodes.Status422UnprocessableEntity),
             BadHttpRequestException badHttp => new ProblemDescriptor(badHttp.StatusCode, BadRequest, "The request is not valid."),

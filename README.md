@@ -790,3 +790,18 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The per-route throttle of the authenticated routes (60 per minute) is covered by the global limiter only; the public
     verification keeps 30 per minute (`RateLimiting:AcademyVerificationPermitsPerMinute`).
   - `locale` of the mission endpoints is read from the query string only.
+- `adventure-parks` ppe, daily opening check and workshops (slice C1b): the 15 endpoints are ported. Deviations and unported behaviour:
+  - Role semantics: PHP "manage" (owner, admin, accountant, manager, or the grants `adventure_parks.write` / `adventure_parks.*`) versus
+    "operate" (also operator) is modelled by the `adventure_parks_manage` pseudo module (seeded in `module-permissions.json`), checked
+    declaratively before validation. Inspections and daily checks need only the `adventure_parks` module.
+  - PPE delete: refusal while the status is IN_USE is ported; the check for an item out on a ticket is the
+    `IPpeUsageChecker` seam (`NoPpeAssignmentUsageChecker` says never) until the tickets (C1c) exist. Workshop delete has the same
+    seam for school bookings (`IWorkshopUsageChecker`, C1d).
+  - Serial codes are unique per tenant among live rows (filtered unique index on `deleted_at IS NULL`); batch numbering also
+    skips the serials of deleted items (`IPpeSerialRegistry`). Spec and PHP disagree on batch body fields: only prefix, count and
+    the shared fields are read. Serial taken and an inverted height or weight range are 422 field errors.
+  - PPE list: category, size and status filter in the database; the case-insensitive search and the serial ordering are in memory.
+  - Workshops: a standard (global) workshop cannot be deleted; updating one creates (once) or reuses the company copy of the same code,
+    which then replaces the standard row in the list. Price is rounded to 2 decimals. Four standard workshops are seeded (it, en, de, fr).
+  - Not ported: the waiver templates and anything of tickets, slots, school bookings, public routes and dashboard (C1c, C1d).
+  - Translations (5 locales) for messages, problems and the frontend dictionary are in `adventure-parks.json`.

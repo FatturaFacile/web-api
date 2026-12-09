@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.AdventureParks.Ppe;
 using FatturaFacile.Application.Catalog.CustomsTaric;
 using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Crm.Insights;
@@ -29,6 +30,7 @@ using FatturaFacile.Application.Settings.ExchangeRates;
 using FatturaFacile.Application.Settings.TenantSettings;
 using FatturaFacile.Application.Settings.TenantUsers;
 using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Infrastructure.AdventureParks;
 using FatturaFacile.Infrastructure.Catalog;
 using FatturaFacile.Infrastructure.Crm;
 using FatturaFacile.Infrastructure.Iam;
@@ -108,6 +110,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped(provider => provider.GetRequiredService<IDbContextFactory<ApplicationDbContext>>().CreateDbContext());
 
         _ = services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
+        _ = services.AddScoped<IPpeSerialRegistry, EfPpeSerialRegistry>();
         _ = services.AddScoped(typeof(ICrossTenantReader<>), typeof(EfCrossTenantReader<>));
         _ = services.AddScoped<IUnitOfWork, EfUnitOfWork>();
         _ = services.AddSingleton<IQueryExecutor, EfQueryExecutor>();
@@ -175,6 +178,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, AccountingTemplateSeeder>();
         _ = services.AddScoped<IDataSeeder, FiscalRuleSeeder>();
         _ = services.AddScoped<IDataSeeder, AcademyContentSeeder>();
+        _ = services.AddScoped<IDataSeeder, AdventureParksWorkshopSeeder>();
         _ = services.AddScoped<IDataSeeder, DevelopmentDataSeeder>();
         _ = services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
         return services;
