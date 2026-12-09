@@ -26,7 +26,7 @@ public sealed class SupplierRegistrarTests : IDisposable
     {
         var metadata = new Dictionary<string, JsonElement> { ["locale"] = JsonElement.Parse("\"de\"") };
 
-        Assert.Equal("{\"locale\":\"de\"}", SupplierRegistrar.MetadataJson(metadata));
+        Assert.Equal(/*lang=json,strict*/ "{\"locale\":\"de\"}", SupplierRegistrar.MetadataJson(metadata));
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class SupplierRegistrarTests : IDisposable
 
         Assert.Equal(("CHF", "NET60", "DAP", 2500m, "A"), (supplier.Currency, supplier.PaymentTermsCode, supplier.Incoterms, supplier.CreditLimit, supplier.Rating));
         Assert.Equal(category.Id, supplier.SupplierCategoryId);
-        Assert.Equal("{\"language\":\"fr\"}", supplier.Metadata);
+        Assert.Equal(/*lang=json,strict*/ "{\"language\":\"fr\"}", supplier.Metadata);
         Assert.True(supplier.IsApprovedVendor);
         Assert.Equal(SupplierStatuses.Active, supplier.Status);
     }

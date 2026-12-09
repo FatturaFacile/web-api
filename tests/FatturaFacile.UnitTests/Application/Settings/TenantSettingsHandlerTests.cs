@@ -90,7 +90,7 @@ public sealed class TenantSettingsHandlerTests
             CustomsApprovedExporterNumber = Set<string?>("CUS"),
             RexExporterNumber = Set<string?>("REX"),
             EoriNumber = Set<string?>("IT12345678901"),
-            Settings = Set<IReadOnlyDictionary<string, JsonElement>?>(Map("""{ "regime_fiscale": "RF01" }""")),
+            Settings = Set<IReadOnlyDictionary<string, JsonElement>?>(Map(/*lang=json,strict*/ """{ "regime_fiscale": "RF01" }""")),
         };
 
         var dto = await UpdateHandler().Handle(command, CancellationToken.None);
@@ -186,11 +186,11 @@ public sealed class TenantSettingsHandlerTests
     public async Task Update_Settings_AreMergedAndTheReservedKeysSurvive()
     {
         await UpdateHandler().Handle(
-            new UpdateTenantSettingsCommand { Settings = Set<IReadOnlyDictionary<string, JsonElement>?>(Map("""{ "a": 1, "preferences": { "x": 1 } }""")) },
+            new UpdateTenantSettingsCommand { Settings = Set<IReadOnlyDictionary<string, JsonElement>?>(Map(/*lang=json,strict*/ """{ "a": 1, "preferences": { "x": 1 } }""")) },
             CancellationToken.None);
 
         var dto = await UpdateHandler().Handle(
-            new UpdateTenantSettingsCommand { Settings = Set<IReadOnlyDictionary<string, JsonElement>?>(Map("""{ "b": 2, "security": { "two_factor": true } }""")) },
+            new UpdateTenantSettingsCommand { Settings = Set<IReadOnlyDictionary<string, JsonElement>?>(Map(/*lang=json,strict*/ """{ "b": 2, "security": { "two_factor": true } }""")) },
             CancellationToken.None);
 
         Assert.Equal(["a", "b"], dto.Settings!.Keys.Order(StringComparer.Ordinal));
@@ -264,11 +264,11 @@ public sealed class TenantSettingsHandlerTests
             CustomsApprovedExporterNumber = Set<string?>(new string('c', 50)),
             RexExporterNumber = Set<string?>(new string('r', 50)),
             EoriNumber = Set<string?>("CHE123456788"),
-            Settings = Set<IReadOnlyDictionary<string, JsonElement>?>(Map("""{ "regime_fiscale": "RF20", "enasarco_agent_type": "multi_mandate", "free": [1] }""")),
+            Settings = Set<IReadOnlyDictionary<string, JsonElement>?>(Map(/*lang=json,strict*/ """{ "regime_fiscale": "RF20", "enasarco_agent_type": "multi_mandate", "free": [1] }""")),
         })).IsValid);
         Assert.True((await validator.ValidateAsync(new UpdateTenantSettingsCommand
         {
-            Settings = Set<IReadOnlyDictionary<string, JsonElement>?>(Map("""{ "regime_fiscale": null, "enasarco_agent_type": null }""")),
+            Settings = Set<IReadOnlyDictionary<string, JsonElement>?>(Map(/*lang=json,strict*/ """{ "regime_fiscale": null, "enasarco_agent_type": null }""")),
             QrIban = Set<string?>(null),
             VatNumber = Set<string?>(null),
         })).IsValid);
@@ -296,7 +296,7 @@ public sealed class TenantSettingsHandlerTests
             CustomsApprovedExporterNumber = Set<string?>(new string('c', 51)),
             RexExporterNumber = Set<string?>(new string('r', 51)),
             EoriNumber = Set<string?>("XX"),
-            Settings = Set<IReadOnlyDictionary<string, JsonElement>?>(Map("""{ "regime_fiscale": "RF03", "enasarco_agent_type": 5 }""")),
+            Settings = Set<IReadOnlyDictionary<string, JsonElement>?>(Map(/*lang=json,strict*/ """{ "regime_fiscale": "RF03", "enasarco_agent_type": 5 }""")),
         };
 
         var result = await Validator().ValidateAsync(command);

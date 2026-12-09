@@ -27,7 +27,7 @@ public sealed class MatchBankLinePayloadTests
     [Fact]
     public async Task EnsureTypes_RejectsAnInvoiceThatIsNotAnIdentifier()
     {
-        var payload = MatchBankLinePayload.Parse(Json("""{"invoice_id":"abc"}"""));
+        var payload = MatchBankLinePayload.Parse(Json(/*lang=json,strict*/ """{"invoice_id":"abc"}"""));
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => payload.EnsureTypesAsync(Guid.NewGuid(), new InlineValidator<MatchBankLineCommand>(), CancellationToken.None));
 

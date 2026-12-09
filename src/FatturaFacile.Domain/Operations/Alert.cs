@@ -11,7 +11,7 @@ namespace FatturaFacile.Domain.Operations;
 /// An operational or fiscal alert of a tenant (table "alerts"): global, or attached to a contact or document. A new
 /// alert is active, informational and global.
 /// </summary>
-/// <param name="title">The title (trimmed, at most <see cref="Alert.TitleMaxLength"/> characters).</param>
+/// <param name="title">The title (trimmed, at most <see cref="TitleMaxLength"/> characters).</param>
 public sealed class Alert(string title) : BaseEnterpriseEntity, ITenantEntity
 {
     /// <summary>

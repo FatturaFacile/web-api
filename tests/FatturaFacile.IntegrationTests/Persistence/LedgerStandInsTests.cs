@@ -77,8 +77,8 @@ public sealed class LedgerStandInsTests(ApiFactory factory) : IClassFixture<ApiF
     {
         await using var scope = factory.Services.CreateAsyncScope();
         using var global = scope.ServiceProvider.GetRequiredService<ITenantProvider>().BeginGlobalScope();
-        var periods = scope.ServiceProvider.GetRequiredService<FatturaFacile.Domain.Repositories.IRepository<FiscalPeriod>>();
-        var unit = scope.ServiceProvider.GetRequiredService<FatturaFacile.Domain.Repositories.IUnitOfWork>();
+        var periods = scope.ServiceProvider.GetRequiredService<Domain.Repositories.IRepository<FiscalPeriod>>();
+        var unit = scope.ServiceProvider.GetRequiredService<Domain.Repositories.IUnitOfWork>();
         var period = new FiscalPeriod(Guid.NewGuid(), 1, "January", new DateOnly(2026, 1, 1), new DateOnly(2026, 1, 31));
         await periods.AddAsync(period, CancellationToken.None);
         _ = await unit.SaveChangesAsync(CancellationToken.None);

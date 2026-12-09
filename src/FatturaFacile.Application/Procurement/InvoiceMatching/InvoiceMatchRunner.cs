@@ -36,7 +36,7 @@ public sealed class InvoiceMatchRunner(
     /// <param name="actorId">Who ran the match.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The current run of the invoice.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The invoice, or the named order of its supplier, does not exist, or the invoice is a credit note.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The invoice, or the named order of its supplier, does not exist, or the invoice is a credit note.</exception>
     public Task<InvoiceMatchingRun> RunAsync(Guid invoiceId, Guid? purchaseOrderId, string trigger, Guid? actorId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(trigger);

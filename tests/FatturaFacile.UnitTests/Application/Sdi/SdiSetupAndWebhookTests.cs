@@ -125,7 +125,7 @@ public sealed class SdiSetupAndWebhookTests
     [InlineData(301, false)]
     public void Verifier_ChecksTheInvoicetronicSignatureAndItsAge(int offset, bool expected)
     {
-        var call = Signed("{\"a\":1}", offset);
+        var call = Signed(/*lang=json,strict*/ "{\"a\":1}", offset);
 
         Assert.Equal(expected, SdiWebhookVerifier.IsGenuine(SdiChannels.Invoicetronic, Secret, call, SdiSettingsHarness.Now));
     }

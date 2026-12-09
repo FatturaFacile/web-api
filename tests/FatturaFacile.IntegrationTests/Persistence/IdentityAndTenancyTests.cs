@@ -52,7 +52,7 @@ public sealed class IdentityAndTenancyTests
         userManager.Setup(m => m.GetUserIdAsync(user)).ReturnsAsync(user.Id.ToString());
         userManager.Setup(m => m.GetUserNameAsync(user)).ReturnsAsync(user.UserName);
         var sessionId = Guid.CreateVersion7();
-        var sessions = new Mock<FatturaFacile.Application.Iam.Sessions.IUserSessionRegistry>();
+        var sessions = new Mock<Application.Iam.Sessions.IUserSessionRegistry>();
         sessions.Setup(r => r.OpenAsync(user.Id, It.IsAny<Guid?>(), It.IsAny<CancellationToken>())).ReturnsAsync(sessionId);
         var factory = new ApplicationUserClaimsPrincipalFactory(userManager.Object, Options.Create(new IdentityOptions()), sessions.Object);
 

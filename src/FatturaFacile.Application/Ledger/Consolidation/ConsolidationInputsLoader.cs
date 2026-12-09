@@ -51,7 +51,7 @@ public sealed class ConsolidationInputsLoader(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The inputs.</returns>
     /// <exception cref="Domain.Exceptions.EntityNotFoundException">The fiscal period does not exist.</exception>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">A member is not accessible any more.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">A member is not accessible any more.</exception>
     /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">An exchange rate is missing.</exception>
     public Task<ConsolidationInputs> LoadAsync(ConsolidationGroup group, Guid fiscalPeriodId, CancellationToken cancellationToken)
     {

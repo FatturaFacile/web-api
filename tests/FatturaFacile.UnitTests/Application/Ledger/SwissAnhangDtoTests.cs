@@ -38,11 +38,11 @@ public sealed class SwissAnhangDtoTests
         note.SetLeasingCommitmentsDetails("Lease");
         note.SetPensionFundLiabilitiesAmount(0m);
         note.SetPensionFundLiabilitiesDetails("Fund");
-        note.SetFireInsuranceValues("""[{"asset":"Hall","value":100}]""");
+        note.SetFireInsuranceValues(/*lang=json,strict*/ """[{"asset":"Hall","value":100}]""");
         note.SetSubsequentEvents("None");
         note.SetAuditorFeesAudit(7m);
         note.SetAuditorFeesOther(1m);
-        note.SetExtraDisclosures("""{"a":1}""");
+        note.SetExtraDisclosures(/*lang=json,strict*/ """{"a":1}""");
 
         var dto = SwissAnhangDto.From(note);
 

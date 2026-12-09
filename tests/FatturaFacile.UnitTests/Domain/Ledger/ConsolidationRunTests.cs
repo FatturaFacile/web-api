@@ -65,9 +65,9 @@ public sealed class ConsolidationRunTests
     {
         var run = New();
 
-        run.Snapshot("[1]", "[2]", "[3]", "[4]", "{\"a\":1}", "{\"b\":2}");
+        run.Snapshot("[1]", "[2]", "[3]", "[4]", /*lang=json,strict*/ "{\"a\":1}", /*lang=json,strict*/ "{\"b\":2}");
 
-        Assert.Equal(("[1]", "[2]", "[3]", "[4]", "{\"a\":1}", "{\"b\":2}"), (run.MembersSnapshotJson, run.MappingsSnapshotJson, run.RatesJson, run.WarningsJson, run.TotalsJson, run.InputsSnapshotJson));
+        Assert.Equal(("[1]", "[2]", "[3]", "[4]", /*lang=json,strict*/ "{\"a\":1}", /*lang=json,strict*/ "{\"b\":2}"), (run.MembersSnapshotJson, run.MappingsSnapshotJson, run.RatesJson, run.WarningsJson, run.TotalsJson, run.InputsSnapshotJson));
     }
 
     [Theory]

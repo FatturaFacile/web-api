@@ -20,7 +20,7 @@ public sealed class SwissVatReturnMappingTests
     {
         Assert.Empty(SwissVatReturnJson.ReadBoxes(null));
         Assert.Empty(SwissVatReturnJson.ReadBoxes("{}"));
-        Assert.Empty(SwissVatReturnJson.ReadBoxes("{\"boxes\":1}"));
+        Assert.Empty(SwissVatReturnJson.ReadBoxes(/*lang=json,strict*/ "{\"boxes\":1}"));
         Assert.Equal(0, SwissVatReturnJson.Document(" ", "[]").GetArrayLength());
         Assert.Throws<ArgumentNullException>(() => SwissVatReturnJson.ToResult(null!));
         Assert.Throws<ArgumentNullException>(() => SwissVatReturnJson.AfcBoxes(null!, "050"));

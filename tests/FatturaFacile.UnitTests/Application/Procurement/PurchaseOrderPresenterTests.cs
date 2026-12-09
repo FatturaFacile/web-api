@@ -130,7 +130,7 @@ public sealed class PurchaseOrderPresenterTests
     public void Map_KeepsANonEmptyShippingObject()
     {
         var order = NewOrder();
-        order.SetCommercialTerms(paymentTermsCode: null, incoterms: null, "{\"city\":\"Lugano\"}");
+        order.SetCommercialTerms(paymentTermsCode: null, incoterms: null, /*lang=json,strict*/ "{\"city\":\"Lugano\"}");
 
         var dto = Map(order);
 
@@ -142,7 +142,7 @@ public sealed class PurchaseOrderPresenterTests
     public void Map_KeepsANonEmptyShippingList()
     {
         var order = NewOrder();
-        order.SetCommercialTerms(paymentTermsCode: null, incoterms: null, "[{\"city\":\"Lugano\"}]");
+        order.SetCommercialTerms(paymentTermsCode: null, incoterms: null, /*lang=json,strict*/ "[{\"city\":\"Lugano\"}]");
 
         var dto = Map(order);
 

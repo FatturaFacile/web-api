@@ -37,12 +37,12 @@ public sealed class ReceivablesCoreSettingsTests
     }
 
     [Theory]
-    [InlineData("""{ "credit_check_mode": "warn" }""", "warn")]
-    [InlineData("""{ "credit_check_mode": "off" }""", "off")]
-    [InlineData("""{ "credit_check_mode": "block" }""", "block")]
-    [InlineData("""{ "credit_check_mode": "strange" }""", "block")]
-    [InlineData("""{ "credit_check_mode": 5 }""", "block")]
-    [InlineData("""{ "other": true }""", "block")]
+    [InlineData(/*lang=json,strict*/ """{ "credit_check_mode": "warn" }""", "warn")]
+    [InlineData(/*lang=json,strict*/ """{ "credit_check_mode": "off" }""", "off")]
+    [InlineData(/*lang=json,strict*/ """{ "credit_check_mode": "block" }""", "block")]
+    [InlineData(/*lang=json,strict*/ """{ "credit_check_mode": "strange" }""", "block")]
+    [InlineData(/*lang=json,strict*/ """{ "credit_check_mode": 5 }""", "block")]
+    [InlineData(/*lang=json,strict*/ """{ "other": true }""", "block")]
     public async Task Settings_ReadTheCreditCheckModeAndFallBackToBlock(string preferences, string expected)
     {
         _scenario.SetSalesPreferences(preferences);
@@ -51,11 +51,11 @@ public sealed class ReceivablesCoreSettingsTests
     }
 
     [Theory]
-    [InlineData("""{ "credit_block_overdue_days": 45 }""", 45)]
-    [InlineData("""{ "credit_block_overdue_days": "30" }""", 30)]
-    [InlineData("""{ "credit_block_overdue_days": "soon" }""", null)]
-    [InlineData("""{ "credit_block_overdue_days": 1.5 }""", null)]
-    [InlineData("""{ "credit_block_overdue_days": true }""", null)]
+    [InlineData(/*lang=json,strict*/ """{ "credit_block_overdue_days": 45 }""", 45)]
+    [InlineData(/*lang=json,strict*/ """{ "credit_block_overdue_days": "30" }""", 30)]
+    [InlineData(/*lang=json,strict*/ """{ "credit_block_overdue_days": "soon" }""", null)]
+    [InlineData(/*lang=json,strict*/ """{ "credit_block_overdue_days": 1.5 }""", null)]
+    [InlineData(/*lang=json,strict*/ """{ "credit_block_overdue_days": true }""", null)]
     public async Task Settings_ReadTheOverdueThreshold(string preferences, int? expected)
     {
         _scenario.SetSalesPreferences(preferences);

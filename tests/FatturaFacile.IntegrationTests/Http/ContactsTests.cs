@@ -279,7 +279,7 @@ public sealed class ContactsTests(ApiFactory factory) : IClassFixture<ApiFactory
     {
         var world = await factory.SeedCrmWorldAsync("Contacts");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        const string body = """{ "type": 5, "country": "CH", "is_public_administration": "maybe", "share_capital": "x", "registry_last_verified_at": "yesterday", "payment_terms_days": "abc", "price_list_id": "nope", "address": { "street": 5 }, "email": 7 }""";
+        const string body = /*lang=json,strict*/ """{ "type": 5, "country": "CH", "is_public_administration": "maybe", "share_capital": "x", "registry_last_verified_at": "yesterday", "payment_terms_days": "abc", "price_list_id": "nope", "address": { "street": 5 }, "email": 7 }""";
 
         using var response = await client.PostAsync(new Uri(Path, UriKind.Relative), new StringContent(body, Encoding.UTF8, "application/json"));
         using var notAnObject = await client.PostAsJsonAsync(Path, new { type = "customer", country = "CH", address = "x" });

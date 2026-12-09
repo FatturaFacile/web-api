@@ -20,7 +20,7 @@ public interface IProcurementApiClient
     /// <param name="route">The route relative to the API root, with its query.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The body of the answer.</returns>
-    /// <exception cref="System.Net.Http.HttpRequestException">The server could not be reached or refused the request.</exception>
+    /// <exception cref="HttpRequestException">The server could not be reached or refused the request.</exception>
     public Task<string> GetAsync(string route, CancellationToken cancellationToken);
 
     /// <summary>

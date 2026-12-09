@@ -40,7 +40,7 @@ public sealed class DocumentFlowResolver(
     /// <param name="id">The document.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The documents of the flow.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The document does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The document does not exist.</exception>
     public Task<DocumentFlowScope> ResolveAsync(string type, Guid id, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(type);

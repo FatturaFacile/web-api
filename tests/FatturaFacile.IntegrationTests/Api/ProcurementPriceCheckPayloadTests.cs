@@ -48,7 +48,7 @@ public sealed class ProcurementPriceCheckPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsOfTheFieldsAndTheLines()
     {
-        var body = Json("""{ "purchase_order_id": 5, "tolerance_percent": "x", "lines": [ { "code": 1, "unit_price": "y" } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "purchase_order_id": 5, "tolerance_percent": "x", "lines": [ { "code": 1, "unit_price": "y" } ] }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => PriceCheckPayload.Parse(body).EnsureAsync(new PassThrough(), CancellationToken.None));
 

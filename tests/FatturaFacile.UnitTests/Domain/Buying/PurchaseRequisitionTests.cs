@@ -98,10 +98,10 @@ public sealed class PurchaseRequisitionTests
         var requisition = new PurchaseRequisition("PR-1", Guid.NewGuid());
 
         requisition.SetTotal(125.5m);
-        requisition.RecordBudgetCheck("{\"a\":1}");
+        requisition.RecordBudgetCheck(/*lang=json,strict*/ "{\"a\":1}");
         requisition.AcknowledgeBudgetWarning();
 
-        Assert.Equal((125.5m, "{\"a\":1}", true), (requisition.TotalEstimatedAmount, requisition.BudgetCheckSnapshot, requisition.BudgetWarningAcknowledged));
+        Assert.Equal((125.5m, /*lang=json,strict*/ "{\"a\":1}", true), (requisition.TotalEstimatedAmount, requisition.BudgetCheckSnapshot, requisition.BudgetWarningAcknowledged));
     }
 
     [Fact]

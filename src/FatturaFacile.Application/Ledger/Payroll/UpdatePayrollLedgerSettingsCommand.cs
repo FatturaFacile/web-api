@@ -13,7 +13,7 @@ namespace FatturaFacile.Application.Ledger.Payroll;
 public sealed record UpdatePayrollLedgerSettingsCommand : ICommand<PayrollLedgerSettingsDto>, ITransactionalRequest
 {
     /// <summary>
-    /// Gets the accounts that were sent, by field name (see <see cref="FatturaFacile.Domain.Ledger.PayrollAccountFields"/>); a null value clears the field.
+    /// Gets the accounts that were sent, by field name (see <see cref="Domain.Ledger.PayrollAccountFields"/>); a null value clears the field.
     /// </summary>
     public IReadOnlyDictionary<string, Guid?> Accounts { get; init; } = new Dictionary<string, Guid?>(StringComparer.Ordinal);
 

@@ -27,7 +27,7 @@ namespace FatturaFacile.UnitTests.Application.SwissEbill;
 public sealed class SwissEbillWebhookTests
 {
     private const string Secret = "0123456789abcdef0123456789abcdef";
-    private const string Delivered = """{"event_id":"e1","type":"delivered","six_transaction_id":"TX-1"}""";
+    private const string Delivered = /*lang=json,strict*/ """{"event_id":"e1","type":"delivered","six_transaction_id":"TX-1"}""";
 
     [Fact]
     public async Task Call_IsAppliedOnceAndLedgered()
@@ -48,9 +48,9 @@ public sealed class SwissEbillWebhookTests
     [Theory]
     [InlineData("nope")]
     [InlineData("[]")]
-    [InlineData("""{"events":[]}""")]
-    [InlineData("""{"events":[1]}""")]
-    [InlineData("""{"event_id":"e1","type":"unheard_of","six_transaction_id":"TX-1"}""")]
+    [InlineData(/*lang=json,strict*/ """{"events":[]}""")]
+    [InlineData(/*lang=json,strict*/ """{"events":[1]}""")]
+    [InlineData(/*lang=json,strict*/ """{"event_id":"e1","type":"unheard_of","six_transaction_id":"TX-1"}""")]
     public async Task Call_WithAnUnreadableBodyIsRefused(string body)
     {
         var flow = Arrange(out _);
@@ -103,7 +103,7 @@ public sealed class SwissEbillWebhookTests
         var flow = Arrange(out _);
         flow.Setting.SetWebhook(EbillWebhookAuthModes.JwsHs256, mtlsFingerprint: null);
         var body = Encoding.UTF8.GetBytes(Delivered);
-        var header = Base64Url.EncodeToString("""{"alg":"HS256"}"""u8);
+        var header = Base64Url.EncodeToString(/*lang=json,strict*/ """{"alg":"HS256"}"""u8);
         var payload = Base64Url.EncodeToString(body);
         var signature = Base64Url.EncodeToString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(Secret), Encoding.UTF8.GetBytes(header + "." + payload)));
 
@@ -112,7 +112,7 @@ public sealed class SwissEbillWebhookTests
         Assert.True(Genuine($"{header}.{payload}.{signature}"));
         Assert.True(Genuine($"{header}..{signature}"));
         Assert.False(Genuine($"{header}.b3RoZXI.{signature}"));
-        Assert.False(Genuine($"{Base64Url.EncodeToString("""{"alg":"none"}"""u8)}.{payload}."));
+        Assert.False(Genuine($"{Base64Url.EncodeToString(/*lang=json,strict*/ """{"alg":"none"}"""u8)}.{payload}."));
         Assert.False(Genuine($"!!.{payload}.{signature}"));
         Assert.False(Genuine("one.two"));
     }
@@ -138,17 +138,17 @@ public sealed class SwissEbillWebhookTests
     {
         var now = new DateTime(2026, 3, 5, 0, 0, 0, DateTimeKind.Utc);
         var mapped = EbillNotificationMapper.Map(
-            Parse("""{"eventId":7,"eventType":"DECLINED","reasonCode":"X","reasonText":"no","timestamp":"1767225600","paymentDate":"2026-04-01"}"""),
+            Parse(/*lang=json,strict*/ """{"eventId":7,"eventType":"DECLINED","reasonCode":"X","reasonText":"no","timestamp":"1767225600","paymentDate":"2026-04-01"}"""),
             "TX-1",
             now)!;
 
         Assert.Equal(("7", EbillNotificationTypes.Rejected, "TX-1", "X", "no"), (mapped.EventId, mapped.Type, mapped.TransactionId, mapped.RejectionCode, mapped.RejectionReason));
         Assert.Equal(new DateOnly(2026, 4, 1), mapped.ScheduledPaymentDate);
         Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1_767_225_600).UtcDateTime, mapped.OccurredAt);
-        Assert.Equal(now, EbillNotificationMapper.Map(Parse("""{"id":"a","status":"paid","occurred_at":"soon"}"""), "TX-1", now)!.OccurredAt);
-        Assert.Null(EbillNotificationMapper.Map(Parse("""{"id":"a","status":"paid"}"""), fallbackTransactionId: null, now));
-        Assert.Null(EbillNotificationMapper.Map(Parse("""{"status":"paid"}"""), "TX-1", now));
-        Assert.Null(EbillNotificationMapper.Map(Parse("""{"id":"a"}"""), "TX-1", now));
+        Assert.Equal(now, EbillNotificationMapper.Map(Parse(/*lang=json,strict*/ """{"id":"a","status":"paid","occurred_at":"soon"}"""), "TX-1", now)!.OccurredAt);
+        Assert.Null(EbillNotificationMapper.Map(Parse(/*lang=json,strict*/ """{"id":"a","status":"paid"}"""), fallbackTransactionId: null, now));
+        Assert.Null(EbillNotificationMapper.Map(Parse(/*lang=json,strict*/ """{"status":"paid"}"""), "TX-1", now));
+        Assert.Null(EbillNotificationMapper.Map(Parse(/*lang=json,strict*/ """{"id":"a"}"""), "TX-1", now));
     }
 
     private static JsonObject Parse(string json) => JsonNode.Parse(json)!.AsObject();

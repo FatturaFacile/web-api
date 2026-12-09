@@ -65,7 +65,8 @@ public sealed class ItalianTaxHandlerTests
     public async Task Resolver_AppliesTheTenantDefaults()
     {
         _harness.SetFiscalPreferences(
-            """{"default_fund":{"type":"tc04","percent":"4","vat_rate":10,"natura":"n4","withholding_applies":1},"default_withholding":{"rate":20},"enasarco_enabled":true,"stamp_duty_charge_mode":"issuer"}""");
+            /*lang=json,strict*/
+                                 """{"default_fund":{"type":"tc04","percent":"4","vat_rate":10,"natura":"n4","withholding_applies":1},"default_withholding":{"rate":20},"enasarco_enabled":true,"stamp_duty_charge_mode":"issuer"}""");
 
         var input = await _harness.Resolver.ResolveAsync(new PreviewItalianFiscalQuery { Items = [Item] }, CancellationToken.None);
 
@@ -77,7 +78,7 @@ public sealed class ItalianTaxHandlerTests
     [Fact]
     public async Task Resolver_LetsTheRequestOverrideAndDisableTheDefaults()
     {
-        _harness.SetFiscalPreferences("""{"regime_fiscale":"rf19","default_fund":{"enabled":false},"default_withholding":{"rate":20},"enasarco_enabled":true}""");
+        _harness.SetFiscalPreferences(/*lang=json,strict*/ """{"regime_fiscale":"rf19","default_fund":{"enabled":false},"default_withholding":{"rate":20},"enasarco_enabled":true}""");
         var request = new PreviewItalianFiscalQuery
         {
             Items = [Item],

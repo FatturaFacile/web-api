@@ -46,8 +46,7 @@ public sealed class SignWaiverCommandHandler(
     private static List<Person> People(SignWaiverCommand command)
     {
         var signer = command.Signer!;
-        List<Person> people;
-        people=[
+        List<Person> people = [
             new(
                 signer.FullName!,
                 IsSigner: true,
@@ -57,7 +56,7 @@ public sealed class SignWaiverCommandHandler(
                 signer.FiscalCode,
                 signer.Phone,
                 signer.Email),
-            ..(command.Minors ?? []).Select(m => new Person(
+            .. (command.Minors ?? []).Select(m => new Person(
                 m.FullName!,
                 IsSigner: false,
                 m.BirthDate,

@@ -38,7 +38,7 @@ public sealed class LetteringPayloadTests
     [Fact]
     public async Task Read_ReportsAnItemThatIsNotATextAndAMalformedDate()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => LetteringPayload.ReadAsync(Json("""{ "journal_line_ids": ["a", 5], "lettered_on": "soon" }"""), new Pass(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => LetteringPayload.ReadAsync(Json(/*lang=json,strict*/ """{ "journal_line_ids": ["a", 5], "lettered_on": "soon" }"""), new Pass(), CancellationToken.None));
 
         Assert.Equal(["journal_line_ids.1", "lettered_on"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

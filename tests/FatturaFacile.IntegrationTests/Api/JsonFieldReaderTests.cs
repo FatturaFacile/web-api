@@ -24,7 +24,7 @@ public sealed class JsonFieldReaderTests
     public void AbsentNullAndBlankFields_AreDistinguished()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "a": null, "b": "  ", "c": " text " }""");
+        var body = Json(/*lang=json,strict*/ """{ "a": null, "b": "  ", "c": " text " }""");
 
         var absent = reader.ReadString(body, "missing");
         var nullValue = reader.ReadString(body, "a");
@@ -68,7 +68,7 @@ public sealed class JsonFieldReaderTests
     public void Dates_AreConvertedToUtc()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "iso": "2026-03-01T10:00:00+02:00", "plain": "2026-03-01", "bad": "yesterday", "number": 1, "none": "" }""");
+        var body = Json(/*lang=json,strict*/ """{ "iso": "2026-03-01T10:00:00+02:00", "plain": "2026-03-01", "bad": "yesterday", "number": 1, "none": "" }""");
 
         Assert.Equal(new DateTime(2026, 3, 1, 8, 0, 0, DateTimeKind.Utc), reader.ReadDate(body, "iso").Value);
         Assert.Equal(new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc), reader.ReadDate(body, "plain").Value);
@@ -82,7 +82,7 @@ public sealed class JsonFieldReaderTests
     public void Booleans_AcceptTrueFalseAndOneZero()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "t": true, "f": false, "one": 1, "zero": 0, "sone": "1", "szero": "0", "maybe": "maybe", "two": 2, "obj": {}, "none": null }""");
+        var body = Json(/*lang=json,strict*/ """{ "t": true, "f": false, "one": 1, "zero": 0, "sone": "1", "szero": "0", "maybe": "maybe", "two": 2, "obj": {}, "none": null }""");
 
         Assert.True(reader.ReadBoolean(body, "t").Value);
         Assert.False(reader.ReadBoolean(body, "f").Value);
@@ -103,7 +103,7 @@ public sealed class JsonFieldReaderTests
     {
         var reader = new JsonFieldReader();
 
-        _ = reader.ReadString(Json("""{ "title": 5 }"""), "title");
+        _ = reader.ReadString(Json(/*lang=json,strict*/ """{ "title": 5 }"""), "title");
 
         Assert.Equal("The title field must be a string.", reader.TypeErrors["title"].Single());
     }
@@ -135,7 +135,7 @@ public sealed class JsonFieldReaderTests
     public void EnsureTypes_MergesTypeErrorsWithRuleErrors_KeepingTheTypeErrorOfAField()
     {
         var reader = new JsonFieldReader();
-        _ = reader.ReadString(Json("""{ "primary_color": 7 }"""), "primary_color");
+        _ = reader.ReadString(Json(/*lang=json,strict*/ """{ "primary_color": 7 }"""), "primary_color");
         var command = new SaveDocumentTemplateCommand("receipt") { PrimaryColor = new Optional<string?>("red") };
 
         var error = Assert.Throws<RequestValidationException>(() => reader.EnsureTypes(command, new SaveDocumentTemplateCommandValidator()));
@@ -169,7 +169,7 @@ public sealed class JsonFieldReaderTests
     [Fact]
     public void AlertPayload_CollectsTypeErrors_AndEnsureTypesFails()
     {
-        var payload = AlertPayload.Parse(Json("""{ "title": 5, "is_active": "maybe" }"""));
+        var payload = AlertPayload.Parse(Json(/*lang=json,strict*/ """{ "title": 5, "is_active": "maybe" }"""));
 
         var error = Assert.Throws<RequestValidationException>(() => payload.EnsureTypes(payload.ToCreateCommand(), new CreateAlertCommandValidator()));
 
@@ -181,7 +181,7 @@ public sealed class JsonFieldReaderTests
     [Fact]
     public void AlertPayload_EnsureTypesWithoutErrors_ReturnsTheCommand()
     {
-        var payload = AlertPayload.Parse(Json("""{ "title": "ok" }"""));
+        var payload = AlertPayload.Parse(Json(/*lang=json,strict*/ """{ "title": "ok" }"""));
         var command = payload.ToCreateCommand();
 
         Assert.Same(command, payload.EnsureTypes(command, new CreateAlertCommandValidator()));
@@ -191,7 +191,7 @@ public sealed class JsonFieldReaderTests
     [Fact]
     public void DocumentTemplatePayload_ReadsTheFields_AndBuildsTheCommand()
     {
-        var payload = DocumentTemplatePayload.Parse(Json("""{ "logo_base64": "abc", "primary_color": "#112233", "secondary_color": null, "footer_text": " f " }"""));
+        var payload = DocumentTemplatePayload.Parse(Json(/*lang=json,strict*/ """{ "logo_base64": "abc", "primary_color": "#112233", "secondary_color": null, "footer_text": " f " }"""));
 
         var command = payload.ToCommand("quote");
 
@@ -207,7 +207,7 @@ public sealed class JsonFieldReaderTests
     [Fact]
     public void DocumentTemplatePayload_TypeErrorsFailEnsureTypes()
     {
-        var payload = DocumentTemplatePayload.Parse(Json("""{ "footer_text": 5 }"""));
+        var payload = DocumentTemplatePayload.Parse(Json(/*lang=json,strict*/ """{ "footer_text": 5 }"""));
 
         _ = Assert.Throws<RequestValidationException>(() => payload.EnsureTypes(payload.ToCommand("invoice"), new SaveDocumentTemplateCommandValidator()));
         Assert.Single(payload.TypeErrors);
@@ -217,7 +217,7 @@ public sealed class JsonFieldReaderTests
     public void ReadObject_ReturnsDetachedCopiesAndDistinguishesAbsentNullAndWrongTypes()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "map": { "a": 1, "b": { "c": [true] } }, "none": null, "text": "x", "list": [1] }""");
+        var body = Json(/*lang=json,strict*/ """{ "map": { "a": 1, "b": { "c": [true] } }, "none": null, "text": "x", "list": [1] }""");
 
         var map = reader.ReadObject(body, "map");
         var absent = reader.ReadObject(body, "missing");
@@ -252,7 +252,7 @@ public sealed class JsonFieldReaderTests
     public async Task EnsureTypesAsync_MergesTypeErrorsWithAsyncRuleErrors()
     {
         var reader = new JsonFieldReader();
-        _ = reader.ReadString(Json("""{ "primary_color": 7 }"""), "primary_color");
+        _ = reader.ReadString(Json(/*lang=json,strict*/ """{ "primary_color": 7 }"""), "primary_color");
         var command = new SaveDocumentTemplateCommand("receipt") { PrimaryColor = new Optional<string?>("red") };
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => reader.EnsureTypesAsync(command, new SaveDocumentTemplateCommandValidator(), CancellationToken.None));
@@ -265,7 +265,8 @@ public sealed class JsonFieldReaderTests
     public void TenantSettingsPayload_ReadsEveryField_AndBuildsTheCommand()
     {
         var payload = TenantSettingsPayload.Parse(Json(
-            """{ "name": " N ", "legal_name": "L", "fiscal_code": "F", "vat_number": "V", "uid_number": "U", "country": "CH", "default_currency": "CHF", "iban": "I", "qr_iban": "Q", "qrr_prefix": "1", "default_reference_type": "QRR", "qr_bill_perforation": "NONE", "sdi_code": "S", "pec_email": "p@p.it", "customs_approved_exporter_number": "C", "rex_exporter_number": "R", "eori_number": null, "settings": { "k": 1 } }"""));
+            /*lang=json,strict*/
+                                 """{ "name": " N ", "legal_name": "L", "fiscal_code": "F", "vat_number": "V", "uid_number": "U", "country": "CH", "default_currency": "CHF", "iban": "I", "qr_iban": "Q", "qrr_prefix": "1", "default_reference_type": "QRR", "qr_bill_perforation": "NONE", "sdi_code": "S", "pec_email": "p@p.it", "customs_approved_exporter_number": "C", "rex_exporter_number": "R", "eori_number": null, "settings": { "k": 1 } }"""));
 
         var command = payload.ToCommand();
 
@@ -294,7 +295,7 @@ public sealed class JsonFieldReaderTests
     [Fact]
     public async Task TenantSettingsPayload_TypeErrorsFailEnsureTypesAsync()
     {
-        var payload = TenantSettingsPayload.Parse(Json("""{ "name": 5, "settings": "x" }"""));
+        var payload = TenantSettingsPayload.Parse(Json(/*lang=json,strict*/ """{ "name": 5, "settings": "x" }"""));
         var command = payload.ToCommand();
         var validator = new UpdateTenantSettingsCommandValidator(new Mock<IRepository<Tenant>>().Object, new Mock<ITenantProvider>().Object, new Mock<ITranslator>().Object);
 

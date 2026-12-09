@@ -44,7 +44,7 @@ public sealed class JournalPayloadTests
     public async Task Journal_ReportsTheTypeErrorsOfTheFieldsAndOfTheLinesAtOnce()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            JournalPayload.Parse(Json("""{ "posting_date": "soon", "fiscal_period_id": 3, "lines": [ { "account_id": "x", "debit_amount": "abc" }, { "credit_amount": [] } ] }"""))
+            JournalPayload.Parse(Json(/*lang=json,strict*/ """{ "posting_date": "soon", "fiscal_period_id": 3, "lines": [ { "account_id": "x", "debit_amount": "abc" }, { "credit_amount": [] } ] }"""))
                 .EnsureTypesAsync(new Pass<CreateJournalCommand>(), CancellationToken.None));
 
         Assert.Equal(
@@ -56,7 +56,7 @@ public sealed class JournalPayloadTests
     public async Task Journal_LinesThatAreNotAnArrayAreReported()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            JournalPayload.Parse(Json("""{ "lines": "none" }""")).EnsureTypesAsync(new Pass<CreateJournalCommand>(), CancellationToken.None));
+            JournalPayload.Parse(Json(/*lang=json,strict*/ """{ "lines": "none" }""")).EnsureTypesAsync(new Pass<CreateJournalCommand>(), CancellationToken.None));
 
         Assert.Equal(["lines"], error.Errors.Keys);
     }
@@ -65,7 +65,7 @@ public sealed class JournalPayloadTests
     public async Task Reason_ReadsTheReasonAndTheReversalDate()
     {
         var id = Guid.NewGuid();
-        var payload = JournalReasonPayload.Parse(Json("""{ "reason": "Wrong", "reversal_date": "2026-04-01" }"""));
+        var payload = JournalReasonPayload.Parse(Json(/*lang=json,strict*/ """{ "reason": "Wrong", "reversal_date": "2026-04-01" }"""));
 
         var reject = await payload.ToRejectAsync(id, new Pass<RejectJournalCommand>(), CancellationToken.None);
         var reverse = await payload.ToReverseAsync(id, new Pass<ReverseJournalCommand>(), CancellationToken.None);
@@ -77,7 +77,7 @@ public sealed class JournalPayloadTests
     [Fact]
     public async Task Reason_ReportsTypeErrors()
     {
-        var payload = JournalReasonPayload.Parse(Json("""{ "reason": 5, "reversal_date": "x" }"""));
+        var payload = JournalReasonPayload.Parse(Json(/*lang=json,strict*/ """{ "reason": 5, "reversal_date": "x" }"""));
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => payload.ToReverseAsync(Guid.NewGuid(), new Pass<ReverseJournalCommand>(), CancellationToken.None));
 
@@ -91,7 +91,7 @@ public sealed class JournalPayloadTests
         var body = $$"""{ "name": "Rent", "description": "Monthly rent", "frequency": "monthly", "start_date": "2026-01-31", "end_date": "2026-12-31", "reverse_next_day": true, "lines": [ { "account_id": "{{account}}", "debit_amount": 10 } ] }""";
 
         var command = await RecurringJournalPayload.Parse(Json(body)).EnsureTypesAsync(new Pass<CreateRecurringJournalCommand>(), CancellationToken.None);
-        var status = await RecurringJournalPayload.ToStatusAsync(Guid.NewGuid(), Json("""{ "status": "paused" }"""), new Pass<ChangeRecurringJournalStatusCommand>(), CancellationToken.None);
+        var status = await RecurringJournalPayload.ToStatusAsync(Guid.NewGuid(), Json(/*lang=json,strict*/ """{ "status": "paused" }"""), new Pass<ChangeRecurringJournalStatusCommand>(), CancellationToken.None);
 
         Assert.Equal(("Rent", "monthly", new DateOnly(2026, 1, 31), true), (command.Name, command.Frequency, command.StartDate, command.ReverseNextDay));
         Assert.Equal(account, Assert.Single(command.Lines!).AccountId);
@@ -102,9 +102,9 @@ public sealed class JournalPayloadTests
     public async Task Recurring_ReportsTypeErrors()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            RecurringJournalPayload.Parse(Json("""{ "name": 1, "start_date": "x", "reverse_next_day": "maybe" }""")).EnsureTypesAsync(new Pass<CreateRecurringJournalCommand>(), CancellationToken.None));
+            RecurringJournalPayload.Parse(Json(/*lang=json,strict*/ """{ "name": 1, "start_date": "x", "reverse_next_day": "maybe" }""")).EnsureTypesAsync(new Pass<CreateRecurringJournalCommand>(), CancellationToken.None));
         var status = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            RecurringJournalPayload.ToStatusAsync(Guid.NewGuid(), Json("""{ "status": 1 }"""), new Pass<ChangeRecurringJournalStatusCommand>(), CancellationToken.None));
+            RecurringJournalPayload.ToStatusAsync(Guid.NewGuid(), Json(/*lang=json,strict*/ """{ "status": 1 }"""), new Pass<ChangeRecurringJournalStatusCommand>(), CancellationToken.None));
 
         Assert.Equal(["name", "reverse_next_day", "start_date"], error.Errors.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(["status"], status.Errors.Keys);
@@ -113,16 +113,16 @@ public sealed class JournalPayloadTests
     [Fact]
     public void AsOf_ReadsTheDateAndIgnoresAMissingOne()
     {
-        Assert.Equal(new DateOnly(2026, 5, 1), LedgerAsOfPayload.Read(Json("""{ "as_of": "2026-05-01" }""")));
+        Assert.Equal(new DateOnly(2026, 5, 1), LedgerAsOfPayload.Read(Json(/*lang=json,strict*/ """{ "as_of": "2026-05-01" }""")));
         Assert.Null(LedgerAsOfPayload.Read(Json("{}")));
-        Assert.Null(LedgerAsOfPayload.Read(Json("""{ "as_of": null }""")));
-        Assert.Throws<RequestValidationException>(() => LedgerAsOfPayload.Read(Json("""{ "as_of": "May" }""")));
+        Assert.Null(LedgerAsOfPayload.Read(Json(/*lang=json,strict*/ """{ "as_of": null }""")));
+        Assert.Throws<RequestValidationException>(() => LedgerAsOfPayload.Read(Json(/*lang=json,strict*/ """{ "as_of": "May" }""")));
     }
 
     [Fact]
     public void BalanceLines_AreLenient()
     {
-        var lines = BalanceLinesPayload.Read(Json("""{ "lines": [ { "debit_amount": "5", "credit_amount": "x", "exchange_rate": 0.9, "currency": "USD" }, 7, { "debit_amount": true } ] }"""));
+        var lines = BalanceLinesPayload.Read(Json(/*lang=json,strict*/ """{ "lines": [ { "debit_amount": "5", "credit_amount": "x", "exchange_rate": 0.9, "currency": "USD" }, 7, { "debit_amount": true } ] }"""));
 
         Assert.Equal(3, lines.Count);
         Assert.Equal((5m, 0m, 0.9m, "USD"), (lines[0].Debit, lines[0].Credit, lines[0].ExchangeRate, lines[0].Currency));
@@ -134,7 +134,7 @@ public sealed class JournalPayloadTests
 
     [Theory]
     [InlineData("{}")]
-    [InlineData("""{ "lines": 5 }""")]
+    [InlineData(/*lang=json,strict*/ """{ "lines": 5 }""")]
     [InlineData("[]")]
     public void BalanceLines_WithoutAnArrayAreEmpty(string body) =>
         Assert.Empty(BalanceLinesPayload.Read(Json(body)));

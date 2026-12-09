@@ -50,14 +50,14 @@ public sealed class AdventureParksSlotTests(ApiFactory factory) : IClassFixture<
 
     [Theory]
     [InlineData("{}", new[] { "start_time", "end_time" })]
-    [InlineData("""{"start_time":"9:30","end_time":"11:30"}""", new[] { "start_time" })]
-    [InlineData("""{"start_time":"11:30","end_time":"09:30"}""", new[] { "end_time" })]
-    [InlineData("""{"start_time":"09:30","end_time":"09:30"}""", new[] { "end_time" })]
-    [InlineData("""{"start_time":"09:30","end_time":"11:30","wristband_color":"BLACK"}""", new[] { "wristband_color" })]
-    [InlineData("""{"start_time":"09:30","end_time":"11:30","weekdays":[0,8]}""", new[] { "weekdays.0", "weekdays.1" })]
-    [InlineData("""{"start_time":"09:30","end_time":"11:30","weekdays":[3,3]}""", new[] { "weekdays.1" })]
-    [InlineData("""{"start_time":"09:30","end_time":"11:30","weekdays":[1,2,3,4,5,6,7,1]}""", new[] { "weekdays", "weekdays.7" })]
-    [InlineData("""{"start_time":"09:30","end_time":"11:30","is_active":null}""", new[] { "is_active" })]
+    [InlineData(/*lang=json,strict*/ """{"start_time":"9:30","end_time":"11:30"}""", new[] { "start_time" })]
+    [InlineData(/*lang=json,strict*/ """{"start_time":"11:30","end_time":"09:30"}""", new[] { "end_time" })]
+    [InlineData(/*lang=json,strict*/ """{"start_time":"09:30","end_time":"09:30"}""", new[] { "end_time" })]
+    [InlineData(/*lang=json,strict*/ """{"start_time":"09:30","end_time":"11:30","wristband_color":"BLACK"}""", new[] { "wristband_color" })]
+    [InlineData(/*lang=json,strict*/ """{"start_time":"09:30","end_time":"11:30","weekdays":[0,8]}""", new[] { "weekdays.0", "weekdays.1" })]
+    [InlineData(/*lang=json,strict*/ """{"start_time":"09:30","end_time":"11:30","weekdays":[3,3]}""", new[] { "weekdays.1" })]
+    [InlineData(/*lang=json,strict*/ """{"start_time":"09:30","end_time":"11:30","weekdays":[1,2,3,4,5,6,7,1]}""", new[] { "weekdays", "weekdays.7" })]
+    [InlineData(/*lang=json,strict*/ """{"start_time":"09:30","end_time":"11:30","is_active":null}""", new[] { "is_active" })]
     public async Task Create_RejectsInvalidInput(string json, string[] fields)
     {
         var world = await factory.SeedAdventureParksWorldAsync("SlotInvalid");

@@ -13,11 +13,11 @@ public sealed class SwissVatConfigTests
     [Fact]
     public void Constructor_KeepsTheSettingsAndRoundTripsThem()
     {
-        var values = Defaults with { UidMwst = " CHE-1 ", SssRatePrimary = 6.234m, DefaultCurrency = "eur", Canton = "ZH", GlAccountsJson = "{\"a\":1}", BezugsteuerThresholdChf = 99.999m };
+        var values = Defaults with { UidMwst = " CHE-1 ", SssRatePrimary = 6.234m, DefaultCurrency = "eur", Canton = "ZH", GlAccountsJson = /*lang=json,strict*/ "{\"a\":1}", BezugsteuerThresholdChf = 99.999m };
 
         var config = new SwissVatConfig(values);
 
-        Assert.Equal(("CHE-1", 6.23m, "EUR", "ZH", 100m, "{\"a\":1}"), (config.UidMwst, config.SssRatePrimary, config.DefaultCurrency, config.Canton, config.BezugsteuerThresholdChf, config.GlAccountsJson));
+        Assert.Equal(("CHE-1", 6.23m, "EUR", "ZH", 100m, /*lang=json,strict*/ "{\"a\":1}"), (config.UidMwst, config.SssRatePrimary, config.DefaultCurrency, config.Canton, config.BezugsteuerThresholdChf, config.GlAccountsJson));
         Assert.Equal(config.ToValues(), new SwissVatConfig(config.ToValues()).ToValues());
         Assert.Null(config.TenantId);
     }

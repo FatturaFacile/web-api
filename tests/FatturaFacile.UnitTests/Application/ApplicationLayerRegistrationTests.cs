@@ -192,7 +192,7 @@ public sealed class ApplicationLayerRegistrationTests
 
     [Fact]
     public void IsRegistered_TypeOutsideApplication_IsFalse() =>
-        Assert.False(ApplicationLayerRegistration.IsRegistered(typeof(FatturaFacile.UnitTests.Application.Platform.Access.BranchScopeTests)));
+        Assert.False(ApplicationLayerRegistration.IsRegistered(typeof(Platform.Access.BranchScopeTests)));
 
     [Fact]
     public void IsRegistered_NullType_Throws() =>

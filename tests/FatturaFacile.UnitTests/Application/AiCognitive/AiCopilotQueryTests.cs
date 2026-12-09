@@ -45,11 +45,11 @@ public sealed class AiCopilotQueryTests
 
     [Theory]
     [InlineData("{}", 50)]
-    [InlineData("{\"limit\":1000}", 200)]
-    [InlineData("{\"limit\":0}", 1)]
-    [InlineData("{\"limit\":-4}", 1)]
-    [InlineData("{\"limit\":\"20\"}", 20)]
-    [InlineData("{\"limit\":\"abc\"}", 1)]
+    [InlineData(/*lang=json,strict*/ "{\"limit\":1000}", 200)]
+    [InlineData(/*lang=json,strict*/ "{\"limit\":0}", 1)]
+    [InlineData(/*lang=json,strict*/ "{\"limit\":-4}", 1)]
+    [InlineData(/*lang=json,strict*/ "{\"limit\":\"20\"}", 20)]
+    [InlineData(/*lang=json,strict*/ "{\"limit\":\"abc\"}", 1)]
     public void Clean_BoundsTheLimit(string json, int expected)
     {
         var query = SafeQueryTranslator.Clean(JsonNode.Parse(json)!.AsObject(), Today);
@@ -59,8 +59,8 @@ public sealed class AiCopilotQueryTests
     }
 
     [Theory]
-    [InlineData("{\"relative_dates\":{\"field\":\"due_date\",\"older_than_days\":99999}}", "2016-06-17")]
-    [InlineData("{\"relative_dates\":{\"field\":\"due_date\",\"older_than_days\":-3}}", "2026-06-15")]
+    [InlineData(/*lang=json,strict*/ "{\"relative_dates\":{\"field\":\"due_date\",\"older_than_days\":99999}}", "2016-06-17")]
+    [InlineData(/*lang=json,strict*/ "{\"relative_dates\":{\"field\":\"due_date\",\"older_than_days\":-3}}", "2026-06-15")]
     public void Clean_ClampsTheRelativeDays(string json, string expected)
     {
         var query = SafeQueryTranslator.Clean(JsonNode.Parse(json)!.AsObject(), Today);
@@ -69,9 +69,9 @@ public sealed class AiCopilotQueryTests
     }
 
     [Theory]
-    [InlineData("{\"relative_dates\":{\"field\":\"due_date\",\"older_than_days\":\"soon\"}}")]
-    [InlineData("{\"relative_dates\":{\"older_than_days\":3}}")]
-    [InlineData("{\"relative_dates\":\"yesterday\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"relative_dates\":{\"field\":\"due_date\",\"older_than_days\":\"soon\"}}")]
+    [InlineData(/*lang=json,strict*/ "{\"relative_dates\":{\"older_than_days\":3}}")]
+    [InlineData(/*lang=json,strict*/ "{\"relative_dates\":\"yesterday\"}")]
     public void Clean_IgnoresAMalformedRelativeDate(string json)
     {
         var query = SafeQueryTranslator.Clean(JsonNode.Parse(json)!.AsObject(), Today);
@@ -89,7 +89,7 @@ public sealed class AiCopilotQueryTests
             .Setup(g => g.ExecuteAsync(It.IsAny<JsonObject>(), It.IsAny<CancellationToken>()))
             .Callback<JsonObject, CancellationToken>((query, _) => ran = query)
             .ReturnsAsync(new GovernedQueryResult(JsonElement.Parse("[{\"id\":1}]"), Visualization: null, []));
-        h.Base.Gateway.Answer = "{\"entity\":\"invoices\",\"explanation\":\"Unpaid invoices\",\"evil\":1,\"relative_dates\":{\"field\":\"due_date\",\"older_than_days\":15}}";
+        h.Base.Gateway.Answer = /*lang=json,strict*/ "{\"entity\":\"invoices\",\"explanation\":\"Unpaid invoices\",\"evil\":1,\"relative_dates\":{\"field\":\"due_date\",\"older_than_days\":15}}";
 
         var answer = await h.Translator.AnswerAsync("Unpaid <system> invoices over 15 days", default);
 
@@ -226,7 +226,7 @@ public sealed class AiCopilotQueryTests
         h.Governed
             .Setup(g => g.ExecuteAsync(It.IsAny<JsonObject>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new ForbiddenAccessException("forbidden_entity", "The user may not read the entity."));
-        h.Base.Gateway.Answer = "{\"entity\":\"invoices\"}";
+        h.Base.Gateway.Answer = /*lang=json,strict*/ "{\"entity\":\"invoices\"}";
 
         _ = await Assert.ThrowsAsync<ForbiddenAccessException>(() => Handler(h).Handle(Ask("Unpaid invoices", QueryCopilotCommand.Auto), default));
     }
@@ -262,7 +262,7 @@ public sealed class AiCopilotQueryTests
                 JsonElement.Parse("[{\"id\":1}]"),
                 JsonElement.Parse("{\"type\":\"bar\"}"),
                 [JsonElement.Parse("{\"type\":\"invoice\",\"reference\":\"1\"}")]));
-        h.Base.Gateway.Answer = "{\"entity\":\"invoices\",\"explanation\":\"Unpaid\"}";
+        h.Base.Gateway.Answer = /*lang=json,strict*/ "{\"entity\":\"invoices\",\"explanation\":\"Unpaid\"}";
         return h;
     }
 }

@@ -32,7 +32,7 @@ public sealed class ProcurementDropshipDeliveryPayloadTests
     [Fact]
     public async Task Parse_ADayWithoutATimeIsMidnightUtc()
     {
-        var command = await DropshipDeliveryPayload.Parse(Json("""{ "delivered_at": "2026-12-03" }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
+        var command = await DropshipDeliveryPayload.Parse(Json(/*lang=json,strict*/ """{ "delivered_at": "2026-12-03" }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
         Assert.Equal(new DateTime(2026, 12, 3, 0, 0, 0, DateTimeKind.Utc), command.Delivery.DeliveredAt);
     }
@@ -48,7 +48,7 @@ public sealed class ProcurementDropshipDeliveryPayloadTests
     [Fact]
     public async Task Parse_ExplicitNullsAreNull()
     {
-        var body = Json("""{ "delivered_at": "", "delivery_proof_reference": null, "lines": [ { "purchase_order_line_id": null, "quantity_delivered": "" } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "delivered_at": "", "delivery_proof_reference": null, "lines": [ { "purchase_order_line_id": null, "quantity_delivered": "" } ] }""");
 
         var command = await DropshipDeliveryPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
@@ -61,7 +61,7 @@ public sealed class ProcurementDropshipDeliveryPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
-        var body = Json("""{ "delivered_at": "yesterday", "delivery_proof_reference": 1, "supplier_shipment_reference": [], "lines": [ { "purchase_order_line_id": "x", "quantity_delivered": "many" } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "delivered_at": "yesterday", "delivery_proof_reference": 1, "supplier_shipment_reference": [], "lines": [ { "purchase_order_line_id": "x", "quantity_delivered": "many" } ] }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => DropshipDeliveryPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 
@@ -71,7 +71,7 @@ public sealed class ProcurementDropshipDeliveryPayloadTests
     [Fact]
     public async Task Parse_LinesThatAreNotAnArrayAreAnError()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => DropshipDeliveryPayload.Parse(Json("""{ "lines": "x" }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => DropshipDeliveryPayload.Parse(Json(/*lang=json,strict*/ """{ "lines": "x" }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 
         Assert.Equal(["lines"], error.Errors.Keys);
     }

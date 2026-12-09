@@ -94,12 +94,12 @@ public sealed class InvoiceMatchPresenterTests : IDisposable
     {
         var actor = Guid.NewGuid();
         var resolution = new InvoiceMatchResolution(Guid.NewGuid(), Guid.NewGuid(), "override", _harness.Now);
-        resolution.Describe(InvoiceMatchStatuses.BlockedDiscrepancy, InvoiceMatchStatuses.OverrideApproved, "Agreed", actor, "{\"a\":1}");
+        resolution.Describe(InvoiceMatchStatuses.BlockedDiscrepancy, InvoiceMatchStatuses.OverrideApproved, "Agreed", actor, /*lang=json,strict*/ "{\"a\":1}");
 
         var dto = InvoiceMatchPresenter.MapResolution(resolution, "Anna");
 
         Assert.Equal(("override", InvoiceMatchStatuses.BlockedDiscrepancy, InvoiceMatchStatuses.OverrideApproved, "Agreed"), (dto.Action, dto.FromStatus, dto.ToStatus, dto.Reason));
-        Assert.Equal(((Guid?)actor, "Anna", "{\"a\":1}", _harness.Now), (dto.ActorId, dto.ActorName, dto.Context, dto.ResolvedAt));
+        Assert.Equal(((Guid?)actor, "Anna", /*lang=json,strict*/ "{\"a\":1}", _harness.Now), (dto.ActorId, dto.ActorName, dto.Context, dto.ResolvedAt));
     }
 
     [Fact]

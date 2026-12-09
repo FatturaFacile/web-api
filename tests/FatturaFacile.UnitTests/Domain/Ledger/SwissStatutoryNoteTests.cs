@@ -119,11 +119,11 @@ public sealed class SwissStatutoryNoteTests
     {
         var note = new SwissStatutoryNote(Guid.NewGuid());
 
-        note.SetFireInsuranceValues("""[{"asset":"Building","value":100}]""");
-        note.SetExtraDisclosures("""{"note":"x"}""");
+        note.SetFireInsuranceValues(/*lang=json,strict*/ """[{"asset":"Building","value":100}]""");
+        note.SetExtraDisclosures(/*lang=json,strict*/ """{"note":"x"}""");
 
-        Assert.Equal("""[{"asset":"Building","value":100}]""", note.FireInsuranceValuesJson);
-        Assert.Equal("""{"note":"x"}""", note.ExtraDisclosuresJson);
+        Assert.Equal(/*lang=json,strict*/ """[{"asset":"Building","value":100}]""", note.FireInsuranceValuesJson);
+        Assert.Equal(/*lang=json,strict*/ """{"note":"x"}""", note.ExtraDisclosuresJson);
 
         note.SetFireInsuranceValues(null);
         note.SetExtraDisclosures(null);

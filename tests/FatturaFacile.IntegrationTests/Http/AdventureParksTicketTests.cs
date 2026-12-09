@@ -129,8 +129,8 @@ public sealed class AdventureParksTicketTests(ApiFactory factory) : IClassFixtur
 
     [Theory]
     [InlineData("{}", new[] { "slot_id", "slot_date", "contact_name", "lines" })]
-    [InlineData("""{"slot_id":"x","slot_date":"bad","contact_name":"A","contact_email":"nope","payment_status":"Z","lines":[{"size":"HUGE","quantity":0},{"quantity":201},5]}""", new[] { "slot_id", "slot_date", "contact_email", "payment_status", "lines.0.size", "lines.0.quantity", "lines.1.size", "lines.1.quantity" })]
-    [InlineData("""{"slot_id":"00000000-0000-7000-8000-000000000001","slot_date":"2030-01-01","contact_name":"A","lines":[]}""", new[] { "lines" })]
+    [InlineData(/*lang=json,strict*/ """{"slot_id":"x","slot_date":"bad","contact_name":"A","contact_email":"nope","payment_status":"Z","lines":[{"size":"HUGE","quantity":0},{"quantity":201},5]}""", new[] { "slot_id", "slot_date", "contact_email", "payment_status", "lines.0.size", "lines.0.quantity", "lines.1.size", "lines.1.quantity" })]
+    [InlineData(/*lang=json,strict*/ """{"slot_id":"00000000-0000-7000-8000-000000000001","slot_date":"2030-01-01","contact_name":"A","lines":[]}""", new[] { "lines" })]
     public async Task Book_RejectsInvalidInput(string json, string[] fields)
     {
         var world = await factory.SeedAdventureParksWorldAsync("TicketInvalid");

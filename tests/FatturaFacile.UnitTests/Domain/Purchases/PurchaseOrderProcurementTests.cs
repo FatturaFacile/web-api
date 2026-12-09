@@ -153,9 +153,9 @@ public sealed class PurchaseOrderProcurementTests
     {
         var order = NewOrder();
 
-        order.SetCommercialTerms(" NET30 ", " EXW ", "[{\"city\":\"Lugano\"}]");
+        order.SetCommercialTerms(" NET30 ", " EXW ", /*lang=json,strict*/ "[{\"city\":\"Lugano\"}]");
 
-        Assert.Equal(("NET30", "EXW", "[{\"city\":\"Lugano\"}]"), (order.PaymentTermsCode, order.Incoterms, order.ShippingAddress));
+        Assert.Equal(("NET30", "EXW", /*lang=json,strict*/ "[{\"city\":\"Lugano\"}]"), (order.PaymentTermsCode, order.Incoterms, order.ShippingAddress));
     }
 
     [Fact]

@@ -26,7 +26,7 @@ public sealed class TenantCalendarTests
     [Fact]
     public async Task Today_UsesTheTimeZoneOfTheCompanyPreferences()
     {
-        var tenant = AddTenant("""{ "timezone": "Pacific/Auckland" }""");
+        var tenant = AddTenant(/*lang=json,strict*/ """{ "timezone": "Pacific/Auckland" }""");
         _provider.SetupGet(p => p.TenantId).Returns(tenant.Id);
 
         var today = await CreateCalendar().TodayAsync(CancellationToken.None);
@@ -35,9 +35,9 @@ public sealed class TenantCalendarTests
     }
 
     [Theory]
-    [InlineData("""{ "timezone": "Not/AZone" }""")]
-    [InlineData("""{ "timezone": 5 }""")]
-    [InlineData("""{ "city": "Lugano" }""")]
+    [InlineData(/*lang=json,strict*/ """{ "timezone": "Not/AZone" }""")]
+    [InlineData(/*lang=json,strict*/ """{ "timezone": 5 }""")]
+    [InlineData(/*lang=json,strict*/ """{ "city": "Lugano" }""")]
     [InlineData(null)]
     public async Task Today_WithoutAValidTimeZone_IsTheUtcDate(string? company)
     {
@@ -69,7 +69,7 @@ public sealed class TenantCalendarTests
     [Fact]
     public async Task Now_IsTheLocalTimeOfTheTimeZoneOfTheCompanyPreferences()
     {
-        var tenant = AddTenant("""{ "timezone": "Pacific/Auckland" }""");
+        var tenant = AddTenant(/*lang=json,strict*/ """{ "timezone": "Pacific/Auckland" }""");
         _provider.SetupGet(p => p.TenantId).Returns(tenant.Id);
 
         var now = await CreateCalendar().NowAsync(CancellationToken.None);

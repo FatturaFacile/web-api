@@ -63,7 +63,7 @@ public sealed class GrIrPeriodCloser(
     /// <param name="period">The period, as "yyyy-MM" (already validated).</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The existing closing with its lines, never reported as created.</returns>
-    /// <exception cref="Exceptions.RequestValidationException">No closing exists for the period after all (422).</exception>
+    /// <exception cref="RequestValidationException">No closing exists for the period after all (422).</exception>
     public Task<RunGrIrClosingResult> ExistingAsync(string period, CancellationToken cancellationToken) =>
         ExistingCoreAsync(period, cancellationToken);
 

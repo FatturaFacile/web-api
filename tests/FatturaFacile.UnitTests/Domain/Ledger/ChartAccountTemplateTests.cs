@@ -25,12 +25,12 @@ public sealed class ChartAccountTemplateTests
     {
         var template = new ChartAccountTemplate("fr_pcg");
 
-        template.Refresh("pcg", "FR", "EUR", "{\"a\":1}", "[1]", "[2]", isActive: false);
+        template.Refresh("pcg", "FR", "EUR", /*lang=json,strict*/ "{\"a\":1}", "[1]", "[2]", isActive: false);
 
         Assert.Equal("pcg", template.Standard);
         Assert.Equal("FR", template.Country);
         Assert.Equal("EUR", template.Currency);
-        Assert.Equal("{\"a\":1}", template.TextsJson);
+        Assert.Equal(/*lang=json,strict*/ "{\"a\":1}", template.TextsJson);
         Assert.Equal("[1]", template.NodesJson);
         Assert.Equal("[2]", template.DefaultMappingsJson);
         Assert.False(template.IsActive);

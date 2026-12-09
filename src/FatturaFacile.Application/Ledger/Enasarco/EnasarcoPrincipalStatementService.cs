@@ -47,7 +47,7 @@ public sealed class EnasarcoPrincipalStatementService(
     /// <param name="otherAgentTypes">Other agent types whose parameters must exist as well.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>Every statement of the quarter, the earlier ones included.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The parameters of an agent type are missing, or no fiscal period contains the end of the quarter.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The parameters of an agent type are missing, or no fiscal period contains the end of the quarter.</exception>
     public Task<IReadOnlyList<EnasarcoPrincipalStatement>> GenerateAsync(int year, int quarter, string agentType, IReadOnlyList<string> otherAgentTypes, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(agentType);

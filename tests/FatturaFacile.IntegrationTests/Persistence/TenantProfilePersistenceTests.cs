@@ -12,7 +12,7 @@ public sealed class TenantProfilePersistenceTests
     [Fact]
     public void JsonMapConverter_RoundTripsTheSettings()
     {
-        var map = Map("""{ "a": 1, "nested": { "b": [true, null] } }""");
+        var map = Map(/*lang=json,strict*/ """{ "a": 1, "nested": { "b": [true, null] } }""");
 
         var json = (string)JsonColumnConversions.JsonMapConverter.ConvertToProvider(map)!;
         var back = (IReadOnlyDictionary<string, JsonElement>)JsonColumnConversions.JsonMapConverter.ConvertFromProvider(json)!;
@@ -30,13 +30,13 @@ public sealed class TenantProfilePersistenceTests
     public void JsonMapComparer_ComparesByContentAndSnapshotsDeeply()
     {
         var comparer = JsonColumnConversions.JsonMapComparer;
-        var left = Map("""{ "a": 1 }""");
+        var left = Map(/*lang=json,strict*/ """{ "a": 1 }""");
 
         var snapshot = comparer.Snapshot(left)!;
 
-        Assert.True(comparer.Equals(left, Map("""{ "a": 1 }""")));
-        Assert.False(comparer.Equals(left, Map("""{ "a": 2 }""")));
-        Assert.Equal(comparer.GetHashCode(left), comparer.GetHashCode(Map("""{ "a": 1 }""")));
+        Assert.True(comparer.Equals(left, Map(/*lang=json,strict*/ """{ "a": 1 }""")));
+        Assert.False(comparer.Equals(left, Map(/*lang=json,strict*/ """{ "a": 2 }""")));
+        Assert.Equal(comparer.GetHashCode(left), comparer.GetHashCode(Map(/*lang=json,strict*/ """{ "a": 1 }""")));
         Assert.NotSame(left, snapshot);
         Assert.Equal(1, snapshot["a"].GetInt32());
     }

@@ -31,7 +31,7 @@ public sealed class ItalianVatAnnualService(
     /// <param name="year">The year.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The reconciliation.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The year was not calculated.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The year was not calculated.</exception>
     public async Task<ItalianVatAnnualReconciliation> FindAsync(int year, CancellationToken cancellationToken) =>
         await ExistingAsync(year, cancellationToken).ConfigureAwait(false) ?? throw ItalianVatRefusals.AnnualMissing(year);
 
@@ -39,7 +39,7 @@ public sealed class ItalianVatAnnualService(
     /// <param name="year">The year.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The reconciliation.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The year is finalized.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The year is finalized.</exception>
     public async Task<ItalianVatAnnualReconciliation> CalculateAsync(int year, CancellationToken cancellationToken)
     {
         var existing = await ExistingAsync(year, cancellationToken).ConfigureAwait(false);

@@ -17,7 +17,7 @@ public sealed class AiCopilotHttpTests(AiGatewayFactory factory) : IClassFixture
 {
     private const string Root = AiCognitiveTestSupport.Root;
 
-    private const string CodingAnswer = "{\"account_code\":\"6500\",\"vat_code\":\"MWST81\",\"cost_center_code\":\"CC1\",\"overall_confidence\":0.9,\"reasoning\":\"Office supplies\"}";
+    private const string CodingAnswer = /*lang=json,strict*/ "{\"account_code\":\"6500\",\"vat_code\":\"MWST81\",\"cost_center_code\":\"CC1\",\"overall_confidence\":0.9,\"reasoning\":\"Office supplies\"}";
 
     private static readonly object CodingBody = new { description = "Papeterie Muller office paper", amount = 120.5, counterparty = "Papeterie Muller", source_type = "bank_transaction", source_reference = "tx-1" };
 
@@ -149,7 +149,7 @@ public sealed class AiCopilotHttpTests(AiGatewayFactory factory) : IClassFixture
         Assert.Equal(HttpStatusCode.Accepted, foreignRebuild.StatusCode);
         Assert.Equal(2, await factory.CountAuditAsync(world.Tenant, AiAuditEvents.IndexRebuilt));
 
-        factory.Gateway.Answer = "{\"answer\":\"Delivered.\",\"used_refs\":[]}";
+        factory.Gateway.Answer = /*lang=json,strict*/ "{\"answer\":\"Delivered.\",\"used_refs\":[]}";
         var question = new { question = "ZEBRAFISH7781 special delivery invoice", mode = "knowledge" };
         using var own = await sales.PostAsJsonAsync(Root + "/copilot/query", question);
         using var theirs = await foreign.PostAsJsonAsync(Root + "/copilot/query", question);
@@ -189,7 +189,7 @@ public sealed class AiCopilotHttpTests(AiGatewayFactory factory) : IClassFixture
         using var sales = await factory.CreateBearerClientAsync(world.SalesEmail);
         var body = new { purpose = "payment_reminder", language = "de-CH", facts = new { customer = "Mario Rossi", amount = "CHF 100" }, instructions = "short" };
 
-        factory.Gateway.Answer = "{\"subject\":\"Zahlungserinnerung\",\"body\":\"Guten Tag\"}";
+        factory.Gateway.Answer = /*lang=json,strict*/ "{\"subject\":\"Zahlungserinnerung\",\"body\":\"Guten Tag\"}";
         using var ok = await sales.PostAsJsonAsync(Root + "/copilot/drafts", body);
         factory.Gateway.Answer = "{}";
         using var unusable = await sales.PostAsJsonAsync(Root + "/copilot/drafts", body);

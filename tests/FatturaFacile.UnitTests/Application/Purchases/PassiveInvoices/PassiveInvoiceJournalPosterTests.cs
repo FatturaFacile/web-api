@@ -199,7 +199,7 @@ public sealed class PassiveInvoiceJournalPosterTests
     {
         var accounts = Roles();
         var invoice = Invoice(net: 100m, tax: 22m);
-        invoice.SetWithholdings("""[{"type":"RT01","amount":"20.00"},{"type":"RT03","amount":4}]""");
+        invoice.SetWithholdings(/*lang=json,strict*/ """[{"type":"RT01","amount":"20.00"},{"type":"RT03","amount":4}]""");
 
         _ = await Poster().PostAsync(invoice, [Line(invoice, 100m)], CancellationToken.None);
 

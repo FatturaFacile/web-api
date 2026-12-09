@@ -41,7 +41,7 @@ public sealed class PayrollSettingsPayloadTests
     [Fact]
     public async Task Parse_KeepsANullWageTypeMap()
     {
-        var command = await PayrollSettingsPayload.Parse(Json("""{ "wage_type_accounts": null }""")).EnsureTypesAsync(new Pass(), CancellationToken.None);
+        var command = await PayrollSettingsPayload.Parse(Json(/*lang=json,strict*/ """{ "wage_type_accounts": null }""")).EnsureTypesAsync(new Pass(), CancellationToken.None);
 
         Assert.True(command.WageTypeAccounts.HasValue);
         Assert.Null(command.WageTypeAccounts.Value);
@@ -50,7 +50,7 @@ public sealed class PayrollSettingsPayloadTests
     [Fact]
     public async Task Parse_KeepsABlankWageTypeEntryAsNull()
     {
-        var command = await PayrollSettingsPayload.Parse(Json("""{ "wage_type_accounts": { "TFR": "" } }""")).EnsureTypesAsync(new Pass(), CancellationToken.None);
+        var command = await PayrollSettingsPayload.Parse(Json(/*lang=json,strict*/ """{ "wage_type_accounts": { "TFR": "" } }""")).EnsureTypesAsync(new Pass(), CancellationToken.None);
 
         Assert.Null(command.WageTypeAccounts.Value!["TFR"]);
     }
@@ -59,7 +59,7 @@ public sealed class PayrollSettingsPayloadTests
     public async Task Parse_ReportsEveryTypeErrorAtOnce()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => PayrollSettingsPayload
-            .Parse(Json("""{ "salary_expense_account_id": "nope", "tax_payable_account_id": 5, "wage_type_accounts": { "TFR": "x", "OK": null } }"""))
+            .Parse(Json(/*lang=json,strict*/ """{ "salary_expense_account_id": "nope", "tax_payable_account_id": 5, "wage_type_accounts": { "TFR": "x", "OK": null } }"""))
             .EnsureTypesAsync(new Pass(), CancellationToken.None));
 
         Assert.Equal(["salary_expense_account_id", "tax_payable_account_id", "wage_type_accounts.TFR"], error.Errors.Keys.Order(StringComparer.Ordinal));
@@ -69,7 +69,7 @@ public sealed class PayrollSettingsPayloadTests
     public async Task Parse_AWageTypeMapThatIsNotAnObjectIsATypeError()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => PayrollSettingsPayload
-            .Parse(Json("""{ "wage_type_accounts": "x" }"""))
+            .Parse(Json(/*lang=json,strict*/ """{ "wage_type_accounts": "x" }"""))
             .EnsureTypesAsync(new Pass(), CancellationToken.None));
 
         Assert.Equal("wage_type_accounts", Assert.Single(error.Errors.Keys));

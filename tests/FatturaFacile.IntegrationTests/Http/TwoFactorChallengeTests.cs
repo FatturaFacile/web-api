@@ -212,14 +212,14 @@ public sealed class TwoFactorChallengeTests(ChallengeFlowFactory factory) : ICla
         using var enable = await owner.PostAsJsonAsync(Base + "/enable", new { current_password = TestData.Password });
         var enableBody = await enable.ReadJsonAsync();
         using var wrong = await owner.PostAsJsonAsync(Base + "/confirm", new { code = "000000" });
-        var code = factory.Mailer.LastToken(enrolment.Email, FatturaFacile.Application.Iam.Common.AuthMailKind.TwoFactorCode);
+        var code = factory.Mailer.LastToken(enrolment.Email, Application.Iam.Common.AuthMailKind.TwoFactorCode);
         using var confirm = await owner.PostAsJsonAsync(Base + "/confirm", new { code });
         using var again = await owner.PostAsJsonAsync(Base + "/enable", new { current_password = TestData.Password });
 
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
         var token = await StartAsync(anonymous, enrolment.Email);
         using var send = await anonymous.PostAsJsonAsync(AuthFlowSupport.TwoFactorBase + "/challenge/email", new { challenge_token = token });
-        var loginCode = factory.Mailer.LastToken(enrolment.Email, FatturaFacile.Application.Iam.Common.AuthMailKind.TwoFactorCode);
+        var loginCode = factory.Mailer.LastToken(enrolment.Email, Application.Iam.Common.AuthMailKind.TwoFactorCode);
         using var answer = await anonymous.PostAsJsonAsync("/api/v1/auth/two-factor-challenge", new { challenge_token = token, email_code = loginCode });
 
         Assert.Equal(HttpStatusCode.OK, enable.StatusCode);
@@ -239,7 +239,7 @@ public sealed class TwoFactorChallengeTests(ChallengeFlowFactory factory) : ICla
         using var owner = await factory.CreateBearerClientAsync(enrolment.Email);
         const string Base = AuthFlowSupport.TwoFactorBase + "/email";
         using var enable = await owner.PostAsJsonAsync(Base + "/enable", new { current_password = TestData.Password });
-        using var confirm = await owner.PostAsJsonAsync(Base + "/confirm", new { code = factory.Mailer.LastToken(enrolment.Email, FatturaFacile.Application.Iam.Common.AuthMailKind.TwoFactorCode) });
+        using var confirm = await owner.PostAsJsonAsync(Base + "/confirm", new { code = factory.Mailer.LastToken(enrolment.Email, Application.Iam.Common.AuthMailKind.TwoFactorCode) });
 
         using var invalid = await Delete(owner, Base, new { code = "000000" });
         using var removed = await Delete(owner, Base, new { code = TotpCodes.Current(enrolment.Secret) });
@@ -316,7 +316,7 @@ public sealed class TwoFactorChallengeTests(ChallengeFlowFactory factory) : ICla
         using var member = await factory.CreateBearerClientAsync(world.MemberEmail);
         var key = Guid.NewGuid().ToString("N");
         var body = new { current_password = TestData.Password };
-        var before = factory.Mailer.To(world.MemberEmail, FatturaFacile.Application.Iam.Common.AuthMailKind.TwoFactorCode).Count;
+        var before = factory.Mailer.To(world.MemberEmail, Application.Iam.Common.AuthMailKind.TwoFactorCode).Count;
 
         using var first = await member.PostIdempotentAsync(AuthFlowSupport.TwoFactorBase + "/email/enable", body, key);
         using var second = await member.PostIdempotentAsync(AuthFlowSupport.TwoFactorBase + "/email/enable", body, key);
@@ -324,7 +324,7 @@ public sealed class TwoFactorChallengeTests(ChallengeFlowFactory factory) : ICla
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
         Assert.Equal("true", second.Headers.GetValues("Idempotent-Replayed").Single());
-        Assert.Equal(before + 1, factory.Mailer.To(world.MemberEmail, FatturaFacile.Application.Iam.Common.AuthMailKind.TwoFactorCode).Count);
+        Assert.Equal(before + 1, factory.Mailer.To(world.MemberEmail, Application.Iam.Common.AuthMailKind.TwoFactorCode).Count);
     }
 
     [Fact]

@@ -16,7 +16,7 @@ public sealed class QuoteHelpersTests
     {
         Assert.Null(ConfigurationSnapshots.Parse(null));
         Assert.Null(ConfigurationSnapshots.Parse(" "));
-        Assert.Equal(3, ConfigurationSnapshots.Parse("""{ "a": 3 }""")!.Value.GetProperty("a").GetInt32());
+        Assert.Equal(3, ConfigurationSnapshots.Parse(/*lang=json,strict*/ """{ "a": 3 }""")!.Value.GetProperty("a").GetInt32());
     }
 
     [Fact]
@@ -25,7 +25,7 @@ public sealed class QuoteHelpersTests
         Assert.Null(ConfigurationSnapshots.Serialize(null));
         Assert.Null(ConfigurationSnapshots.Serialize(JsonElement.Parse("null")));
         Assert.Null(ConfigurationSnapshots.Serialize(JsonElement.Parse("5")));
-        Assert.Equal("""{"a":1}""", ConfigurationSnapshots.Serialize(JsonElement.Parse("""{"a":1}""")));
+        Assert.Equal(/*lang=json,strict*/ """{"a":1}""", ConfigurationSnapshots.Serialize(JsonElement.Parse("""{"a":1}""")));
         Assert.Equal("[1,2]", ConfigurationSnapshots.Serialize(JsonElement.Parse("[1,2]")));
     }
 

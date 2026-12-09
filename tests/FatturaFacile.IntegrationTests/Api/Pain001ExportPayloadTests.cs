@@ -35,7 +35,7 @@ public sealed class Pain001ExportPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            Pain001ExportPayload.Parse(Json("""{ "invoice_ids": "x", "version": 9, "scheme": 1, "execution_date": "no", "bank_account_id": "no" }""")).EnsureTypesAsync(new Pass(), CancellationToken.None));
+            Pain001ExportPayload.Parse(Json(/*lang=json,strict*/ """{ "invoice_ids": "x", "version": 9, "scheme": 1, "execution_date": "no", "bank_account_id": "no" }""")).EnsureTypesAsync(new Pass(), CancellationToken.None));
 
         Assert.Equal(["bank_account_id", "execution_date", "invoice_ids", "scheme", "version"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

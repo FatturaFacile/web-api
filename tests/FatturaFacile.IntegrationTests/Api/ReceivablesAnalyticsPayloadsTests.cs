@@ -14,7 +14,7 @@ public sealed class ReceivablesAnalyticsPayloadsTests
     [Fact]
     public void Rates_ReadsTheMapOfPercentages()
     {
-        var body = Json("""{ "rates": { "current": 1.5, "31_60": "10" } }""");
+        var body = Json(/*lang=json,strict*/ """{ "rates": { "current": 1.5, "31_60": "10" } }""");
 
         var command = AnalyticsProvisionRatesPayload.Parse(body).EnsureTypes(new SaveProvisionRatesCommandValidator());
 
@@ -34,7 +34,7 @@ public sealed class ReceivablesAnalyticsPayloadsTests
     [Fact]
     public void Rates_WithNonNumericValues_ReportsEveryFieldAtOnce()
     {
-        var body = Json("""{ "rates": { "current": "abc", "1_30": 500 } }""");
+        var body = Json(/*lang=json,strict*/ """{ "rates": { "current": "abc", "1_30": 500 } }""");
 
         var exception = Assert.Throws<RequestValidationException>(() => AnalyticsProvisionRatesPayload.Parse(body).EnsureTypes(new SaveProvisionRatesCommandValidator()));
 
@@ -44,7 +44,7 @@ public sealed class ReceivablesAnalyticsPayloadsTests
     [Fact]
     public void Post_ReadsTheDayAndTheCurrency()
     {
-        var command = AnalyticsProvisionPostPayload.Parse(Json("""{ "as_of": "2026-06-30", "currency": "chf" }""")).EnsureTypes(new PostBadDebtProvisionCommandValidator());
+        var command = AnalyticsProvisionPostPayload.Parse(Json(/*lang=json,strict*/ """{ "as_of": "2026-06-30", "currency": "chf" }""")).EnsureTypes(new PostBadDebtProvisionCommandValidator());
 
         Assert.Equal((new DateOnly(2026, 6, 30), "chf"), (command.AsOf.Value, command.Currency.Value));
     }
@@ -61,7 +61,7 @@ public sealed class ReceivablesAnalyticsPayloadsTests
     [Fact]
     public void Post_WithABadDateAndABadCurrency_ReportsBoth()
     {
-        var body = Json("""{ "as_of": "tomorrow", "currency": "EU" }""");
+        var body = Json(/*lang=json,strict*/ """{ "as_of": "tomorrow", "currency": "EU" }""");
 
         var exception = Assert.Throws<RequestValidationException>(() => AnalyticsProvisionPostPayload.Parse(body).EnsureTypes(new PostBadDebtProvisionCommandValidator()));
 

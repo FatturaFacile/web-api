@@ -70,14 +70,14 @@ public sealed class AiEntitiesTests
         var user = Guid.CreateVersion7();
         var created = Guid.CreateVersion7();
 
-        suggestion.Approve(status, user, Noon, "fine", "{\"a\":1}", "contacts", created);
+        suggestion.Approve(status, user, Noon, "fine", /*lang=json,strict*/ "{\"a\":1}", "contacts", created);
 
         Assert.Equal(status, suggestion.Status);
         Assert.False(suggestion.IsOpen);
         Assert.Equal(user, suggestion.DecidedBy);
         Assert.Equal(Noon, suggestion.DecidedAt);
         Assert.Equal("fine", suggestion.DecisionFeedback);
-        Assert.Equal("{\"a\":1}", suggestion.FinalPayloadJson);
+        Assert.Equal(/*lang=json,strict*/ "{\"a\":1}", suggestion.FinalPayloadJson);
         Assert.Equal("contacts", suggestion.ResultingEntityType);
         Assert.Equal(created, suggestion.ResultingEntityId);
     }

@@ -17,7 +17,7 @@ public sealed class ProcurementPurchaseOrderDispatchPayloadTests
     [Fact]
     public async Task Parse_ReadsTheChannelAndTheRecipient()
     {
-        var command = await PurchaseOrderDispatchPayload.Parse(Json("""{ "channel": " email ", "recipient": "  buyer@supplier.test " }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
+        var command = await PurchaseOrderDispatchPayload.Parse(Json(/*lang=json,strict*/ """{ "channel": " email ", "recipient": "  buyer@supplier.test " }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
         Assert.Equal((Route, "email", "buyer@supplier.test"), (command.Id, command.Input.Channel, command.Input.Recipient));
     }
@@ -43,7 +43,7 @@ public sealed class ProcurementPurchaseOrderDispatchPayloadTests
     [Fact]
     public async Task Parse_ExplicitNullsAndBlankTextAreNull()
     {
-        var command = await PurchaseOrderDispatchPayload.Parse(Json("""{ "channel": null, "recipient": "   " }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
+        var command = await PurchaseOrderDispatchPayload.Parse(Json(/*lang=json,strict*/ """{ "channel": null, "recipient": "   " }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
         Assert.Null(command.Input.Channel);
         Assert.Null(command.Input.Recipient);
@@ -52,7 +52,7 @@ public sealed class ProcurementPurchaseOrderDispatchPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseOrderDispatchPayload.Parse(Json("""{ "channel": 5, "recipient": [] }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseOrderDispatchPayload.Parse(Json(/*lang=json,strict*/ """{ "channel": 5, "recipient": [] }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 
         Assert.Equal(["channel", "recipient"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

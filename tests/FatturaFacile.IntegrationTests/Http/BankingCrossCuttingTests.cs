@@ -196,7 +196,7 @@ public sealed class BankingCrossCuttingTests(ApiFactory factory) : IClassFixture
         var request = new HttpRequestMessage(endpoint.Method, endpoint.Path);
         if (endpoint.Upload)
         {
-            request.Content = new MultipartFormDataContent { { new ByteArrayContent([.."<a/>"u8]), "file", "statement.xml" } };
+            request.Content = new MultipartFormDataContent { { new ByteArrayContent([.. "<a/>"u8]), "file", "statement.xml" } };
         }
         else if (endpoint.Body is not null)
         {

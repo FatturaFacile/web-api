@@ -16,7 +16,7 @@ public sealed class CategorizeBankLinePayloadTests
     public async Task EnsureTypes_CarriesTheLineAndTheFieldsOfTheBody()
     {
         var line = Guid.NewGuid();
-        var payload = CategorizeBankLinePayload.Parse(Json("""{"category":"tax","ledger_account_code":"6100","notes":"n"}"""));
+        var payload = CategorizeBankLinePayload.Parse(Json(/*lang=json,strict*/ """{"category":"tax","ledger_account_code":"6100","notes":"n"}"""));
 
         var command = await payload.EnsureTypesAsync(line, new InlineValidator<CategorizeBankLineCommand>(), CancellationToken.None);
 
@@ -26,7 +26,7 @@ public sealed class CategorizeBankLinePayloadTests
     [Fact]
     public async Task EnsureTypes_RejectsAWrongTypeAsAValidationError()
     {
-        var payload = CategorizeBankLinePayload.Parse(Json("""{"category":5}"""));
+        var payload = CategorizeBankLinePayload.Parse(Json(/*lang=json,strict*/ """{"category":5}"""));
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => payload.EnsureTypesAsync(Guid.NewGuid(), new InlineValidator<CategorizeBankLineCommand>(), CancellationToken.None));
 

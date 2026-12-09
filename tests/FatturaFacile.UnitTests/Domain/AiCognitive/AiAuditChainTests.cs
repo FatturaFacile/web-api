@@ -19,7 +19,7 @@ public sealed class AiAuditChainTests
     {
         var actor = Guid.CreateVersion7();
 
-        var entry = AiAuditTrail.Create(Tenant, 1, "suggestion_created", Noon, previousHash: null, new AiAuditDetails(actor, "ai_suggestion", "abc", "ollama", "llama", 0.955m, "{\"kind\":\"contact\"}"));
+        var entry = AiAuditTrail.Create(Tenant, 1, "suggestion_created", Noon, previousHash: null, new AiAuditDetails(actor, "ai_suggestion", "abc", "ollama", "llama", 0.955m, /*lang=json,strict*/ "{\"kind\":\"contact\"}"));
 
         Assert.Equal(new DateTime(2026, 6, 15, 12, 0, 30, DateTimeKind.Utc), entry.CreatedAt);
         Assert.Equal(0.96m, entry.Confidence);
@@ -47,13 +47,13 @@ public sealed class AiAuditChainTests
     {
         var empty = AiAuditTrail.Create(Tenant, 1, "x", Noon, null, new AiAuditDetails(PayloadJson: "{}"));
         var none = AiAuditTrail.Create(Tenant, 1, "x", Noon, null, new AiAuditDetails());
-        var nested = AiAuditTrail.Create(Tenant, 1, "x", Noon, null, new AiAuditDetails(PayloadJson: "{\"a\":{},\"b\":[1,{\"c\":\"é/\"}]}"));
+        var nested = AiAuditTrail.Create(Tenant, 1, "x", Noon, null, new AiAuditDetails(PayloadJson: /*lang=json,strict*/ "{\"a\":{},\"b\":[1,{\"c\":\"é/\"}]}"));
         var blank = AiAuditTrail.Create(Tenant, 1, "x", Noon, null, new AiAuditDetails(PayloadJson: " "));
 
         Assert.Equal(empty.Hash, none.Hash);
         Assert.Equal(empty.Hash, blank.Hash);
         Assert.NotEqual(empty.Hash, nested.Hash);
-        Assert.Equal(nested.Hash, AiAuditTrail.Create(Tenant, 1, "x", Noon, null, new AiAuditDetails(PayloadJson: "{\"a\":{},\"b\":[1,{\"c\":\"é/\"}]}")).Hash);
+        Assert.Equal(nested.Hash, AiAuditTrail.Create(Tenant, 1, "x", Noon, null, new AiAuditDetails(PayloadJson: /*lang=json,strict*/ "{\"a\":{},\"b\":[1,{\"c\":\"é/\"}]}")).Hash);
         _ = Assert.Throws<ArgumentNullException>(() => AiAuditHasher.Hash(null!, Tenant, null));
     }
 

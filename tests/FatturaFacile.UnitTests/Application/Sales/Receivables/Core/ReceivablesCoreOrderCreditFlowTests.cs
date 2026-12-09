@@ -50,7 +50,7 @@ public sealed class ReceivablesCoreOrderCreditFlowTests
     [Fact]
     public async Task Confirm_InWarnModeConfirmsWithAWarning()
     {
-        _scenario.SetSalesPreferences("""{ "credit_check_mode": "warn" }""");
+        _scenario.SetSalesPreferences(/*lang=json,strict*/ """{ "credit_check_mode": "warn" }""");
         _ = _scenario.AddLimit(100m);
         var order = _scenario.AddOrder(SalesOrderStatus.Draft, 100m);
 
@@ -65,7 +65,7 @@ public sealed class ReceivablesCoreOrderCreditFlowTests
     [Fact]
     public async Task Confirm_WithTheCheckSwitchedOffIsNotChecked()
     {
-        _scenario.SetSalesPreferences("""{ "credit_check_mode": "off" }""");
+        _scenario.SetSalesPreferences(/*lang=json,strict*/ """{ "credit_check_mode": "off" }""");
         _ = _scenario.AddLimit(1m);
         var order = _scenario.AddOrder(SalesOrderStatus.Draft, 100m);
 

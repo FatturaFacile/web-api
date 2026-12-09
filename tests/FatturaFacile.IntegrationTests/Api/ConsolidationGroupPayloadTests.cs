@@ -16,7 +16,7 @@ public sealed class ConsolidationGroupPayloadTests
     public async Task Save_ReadsEveryField()
     {
         var id = Guid.NewGuid();
-        const string Body = """{ "name": " Group ", "group_currency": "eur", "translation_reserve_code": "T", "consolidation_difference_code": "D", "equity_method_result_code": "R", "equity_method_reserve_code": "S", "elimination_difference_policy": "keep_difference", "goodwill_method": "straight_line", "goodwill_amortisation_years": 10, "require_account_mapping": true, "synthetic_accounts": { "goodwill": "GW", "deferred_tax": null }, "deferred_tax_on_unrealised_profit": false, "unrealised_profit_tax_rate": "24.5", "fair_value_first_year_rule": "full_year", "negative_goodwill_treatment": "immediate_income", "goodwill_translation": "closing", "is_active": false, "notes": "N" }""";
+        const string Body = /*lang=json,strict*/ """{ "name": " Group ", "group_currency": "eur", "translation_reserve_code": "T", "consolidation_difference_code": "D", "equity_method_result_code": "R", "equity_method_reserve_code": "S", "elimination_difference_policy": "keep_difference", "goodwill_method": "straight_line", "goodwill_amortisation_years": 10, "require_account_mapping": true, "synthetic_accounts": { "goodwill": "GW", "deferred_tax": null }, "deferred_tax_on_unrealised_profit": false, "unrealised_profit_tax_rate": "24.5", "fair_value_first_year_rule": "full_year", "negative_goodwill_treatment": "immediate_income", "goodwill_translation": "closing", "is_active": false, "notes": "N" }""";
 
         var command = await ConsolidationGroupPayload.ReadSaveAsync(id, Json(Body), new Pass(), CancellationToken.None);
 
@@ -44,7 +44,7 @@ public sealed class ConsolidationGroupPayloadTests
     {
         var command = await ConsolidationGroupPayload.ReadSaveAsync(
             Guid.NewGuid(),
-            Json("""{ "name": null, "goodwill_amortisation_years": null, "unrealised_profit_tax_rate": "", "synthetic_accounts": null, "notes": null }"""),
+            Json(/*lang=json,strict*/ """{ "name": null, "goodwill_amortisation_years": null, "unrealised_profit_tax_rate": "", "synthetic_accounts": null, "notes": null }"""),
             new Pass(),
             CancellationToken.None);
 
@@ -62,7 +62,7 @@ public sealed class ConsolidationGroupPayloadTests
     [Fact]
     public async Task Save_ReportsEveryTypeErrorAtOnce()
     {
-        const string Body = """{ "name": 1, "group_currency": 2, "translation_reserve_code": [], "goodwill_method": 3, "goodwill_amortisation_years": "x", "require_account_mapping": "maybe", "deferred_tax_on_unrealised_profit": "maybe", "unrealised_profit_tax_rate": "abc", "is_active": "maybe", "notes": {} }""";
+        const string Body = /*lang=json,strict*/ """{ "name": 1, "group_currency": 2, "translation_reserve_code": [], "goodwill_method": 3, "goodwill_amortisation_years": "x", "require_account_mapping": "maybe", "deferred_tax_on_unrealised_profit": "maybe", "unrealised_profit_tax_rate": "abc", "is_active": "maybe", "notes": {} }""";
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => ConsolidationGroupPayload.ReadSaveAsync(null, Json(Body), new Pass(), CancellationToken.None));
 
@@ -85,8 +85,8 @@ public sealed class ConsolidationGroupPayloadTests
     [Fact]
     public async Task Save_ReportsASyntheticAccountsThatIsNotAnObjectOrHasNonStringValues()
     {
-        var notObject = await Assert.ThrowsAsync<RequestValidationException>(() => ConsolidationGroupPayload.ReadSaveAsync(null, Json("""{ "synthetic_accounts": [] }"""), new Pass(), CancellationToken.None));
-        var badValue = await Assert.ThrowsAsync<RequestValidationException>(() => ConsolidationGroupPayload.ReadSaveAsync(null, Json("""{ "synthetic_accounts": { "goodwill": 5 } }"""), new Pass(), CancellationToken.None));
+        var notObject = await Assert.ThrowsAsync<RequestValidationException>(() => ConsolidationGroupPayload.ReadSaveAsync(null, Json(/*lang=json,strict*/ """{ "synthetic_accounts": [] }"""), new Pass(), CancellationToken.None));
+        var badValue = await Assert.ThrowsAsync<RequestValidationException>(() => ConsolidationGroupPayload.ReadSaveAsync(null, Json(/*lang=json,strict*/ """{ "synthetic_accounts": { "goodwill": 5 } }"""), new Pass(), CancellationToken.None));
 
         Assert.Equal(["synthetic_accounts"], notObject.Errors.Keys);
         Assert.Equal(["synthetic_accounts.goodwill"], badValue.Errors.Keys);

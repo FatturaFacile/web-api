@@ -51,7 +51,7 @@ public sealed class ChartTemplateReaderTests
     public void Read_AppliesTheDefaultsOfAMinimalNode()
     {
         var template = new ChartAccountTemplate("x");
-        template.Refresh("x", "CH", "CHF", "{}", """[{"code":5}]""", """[{"source_code":"1","target_code":"2","target_standard":"s","allocation_percentage":12.5}]""", isActive: true);
+        template.Refresh("x", "CH", "CHF", "{}", /*lang=json,strict*/ """[{"code":5}]""", /*lang=json,strict*/ """[{"source_code":"1","target_code":"2","target_standard":"s","allocation_percentage":12.5}]""", isActive: true);
 
         var definition = ChartTemplateReader.Read(template);
 
@@ -70,7 +70,7 @@ public sealed class ChartTemplateReaderTests
     public void Read_FallsBackToFullAllocationWhenTheValueIsNotANumber()
     {
         var template = new ChartAccountTemplate("x");
-        template.Refresh("x", "CH", "CHF", "{}", "[]", """[{"source_code":"1","target_code":"2","target_standard":"s","allocation_percentage":"abc"}]""", isActive: true);
+        template.Refresh("x", "CH", "CHF", "{}", "[]", /*lang=json,strict*/ """[{"source_code":"1","target_code":"2","target_standard":"s","allocation_percentage":"abc"}]""", isActive: true);
 
         var definition = ChartTemplateReader.Read(template);
 
@@ -81,7 +81,7 @@ public sealed class ChartTemplateReaderTests
     public void Read_ToleratesMissingMappingsAndNonObjectStructures()
     {
         var template = new ChartAccountTemplate("x");
-        template.Refresh("x", "CH", "CHF", """["not an object"]""", """{"not":"an array"}""", defaultMappingsJson: null, isActive: true);
+        template.Refresh("x", "CH", "CHF", """["not an object"]""", /*lang=json,strict*/ """{"not":"an array"}""", defaultMappingsJson: null, isActive: true);
 
         var definition = ChartTemplateReader.Read(template);
 
@@ -94,7 +94,7 @@ public sealed class ChartTemplateReaderTests
     public void Read_IgnoresNonObjectTextEntries()
     {
         var template = new ChartAccountTemplate("x");
-        template.Refresh("x", "CH", "CHF", """{"it":"flat","en":{"name":"Plan"}}""", "[]", "[]", isActive: true);
+        template.Refresh("x", "CH", "CHF", /*lang=json,strict*/ """{"it":"flat","en":{"name":"Plan"}}""", "[]", "[]", isActive: true);
 
         var definition = ChartTemplateReader.Read(template);
 

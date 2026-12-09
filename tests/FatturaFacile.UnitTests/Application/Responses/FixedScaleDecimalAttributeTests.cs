@@ -26,7 +26,7 @@ public sealed class FixedScaleDecimalAttributeTests
     {
         var json = JsonSerializer.Serialize(new Sample(1.5m, null, 2m));
 
-        Assert.Equal("{\"Rate\":\"1.5000\",\"Optional\":null,\"Plain\":2}", json);
+        Assert.Equal(/*lang=json,strict*/ "{\"Rate\":\"1.5000\",\"Optional\":null,\"Plain\":2}", json);
     }
 
     [Fact]

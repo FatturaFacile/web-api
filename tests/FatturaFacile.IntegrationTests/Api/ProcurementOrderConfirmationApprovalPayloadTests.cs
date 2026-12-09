@@ -18,18 +18,18 @@ public sealed class ProcurementOrderConfirmationApprovalPayloadTests
     [Fact]
     public async Task Parse_ReadsThePriceFlagAndTheNotes()
     {
-        var command = await OrderConfirmationApprovalPayload.Parse(Json("""{ "apply_price": true, "notes": "  Agreed " }""")).EnsureAsync(Route, Confirmation, new PassThrough(), CancellationToken.None);
+        var command = await OrderConfirmationApprovalPayload.Parse(Json(/*lang=json,strict*/ """{ "apply_price": true, "notes": "  Agreed " }""")).EnsureAsync(Route, Confirmation, new PassThrough(), CancellationToken.None);
 
         Assert.Equal((Route, Confirmation, true, "Agreed"), (command.Id, command.ConfirmationId, command.ApplyPrice, command.Notes));
     }
 
     [Theory]
-    [InlineData("""{ "apply_price": "1" }""", true)]
-    [InlineData("""{ "apply_price": 1 }""", true)]
-    [InlineData("""{ "apply_price": "0" }""", false)]
-    [InlineData("""{ "apply_price": false }""", false)]
-    [InlineData("""{ "apply_price": null }""", false)]
-    [InlineData("""{ "apply_price": "" }""", false)]
+    [InlineData(/*lang=json,strict*/ """{ "apply_price": "1" }""", true)]
+    [InlineData(/*lang=json,strict*/ """{ "apply_price": 1 }""", true)]
+    [InlineData(/*lang=json,strict*/ """{ "apply_price": "0" }""", false)]
+    [InlineData(/*lang=json,strict*/ """{ "apply_price": false }""", false)]
+    [InlineData(/*lang=json,strict*/ """{ "apply_price": null }""", false)]
+    [InlineData(/*lang=json,strict*/ """{ "apply_price": "" }""", false)]
     [InlineData("{}", false)]
     public async Task Parse_ReadsTheBooleanForms(string json, bool expected)
     {
@@ -59,7 +59,7 @@ public sealed class ProcurementOrderConfirmationApprovalPayloadTests
     [Fact]
     public async Task Parse_BlankNotesAreNull()
     {
-        var command = await OrderConfirmationApprovalPayload.Parse(Json("""{ "notes": "   " }""")).EnsureAsync(Route, Confirmation, new PassThrough(), CancellationToken.None);
+        var command = await OrderConfirmationApprovalPayload.Parse(Json(/*lang=json,strict*/ """{ "notes": "   " }""")).EnsureAsync(Route, Confirmation, new PassThrough(), CancellationToken.None);
 
         Assert.Null(command.Notes);
     }
@@ -67,7 +67,7 @@ public sealed class ProcurementOrderConfirmationApprovalPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => OrderConfirmationApprovalPayload.Parse(Json("""{ "apply_price": "maybe", "notes": [] }""")).EnsureAsync(Route, Confirmation, new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => OrderConfirmationApprovalPayload.Parse(Json(/*lang=json,strict*/ """{ "apply_price": "maybe", "notes": [] }""")).EnsureAsync(Route, Confirmation, new PassThrough(), CancellationToken.None));
 
         Assert.Equal(["apply_price", "notes"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

@@ -35,7 +35,7 @@ public sealed class ProcurementInvoiceMatchRunPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => InvoiceMatchRunPayload.Parse(Json("""{ "passive_invoice_id": 5, "purchase_order_id": "x" }""")).EnsureAsync(new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => InvoiceMatchRunPayload.Parse(Json(/*lang=json,strict*/ """{ "passive_invoice_id": 5, "purchase_order_id": "x" }""")).EnsureAsync(new PassThrough(), CancellationToken.None));
 
         Assert.Equal(["passive_invoice_id", "purchase_order_id"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

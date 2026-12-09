@@ -81,12 +81,12 @@ public sealed class AgentCommissionsSeedingTests(ApiFactory factory) : IClassFix
             ..new[]
             {
                 "year", "agent", "tax_code", "vat_number", "causal", "gross", "withholding_base",
-                "withholding", "enasarco_agent", "statements"
+                "withholding", "enasarco_agent", "statements",
             }.Select(k => "agent_commissions.export.cu." + k),
             ..new[]
             {
                 "year", "quarter", "registration", "agent", "tax_code", "mandate", "base",
-                "agent_contribution", "company_contribution", "firr", "statements"
+                "agent_contribution", "company_contribution", "firr", "statements",
             }.Select(k => "agent_commissions.export.enasarco." + k),
         ];
 

@@ -35,7 +35,7 @@ public sealed class RfqPayloadTests
     [Fact]
     public async Task Create_FallsBackToTheLegacyNames()
     {
-        var body = Json("""{ "title": "T", "currency": "USD", "lines": [ { "description": "L", "quantity": 1, "uom": "BOX" } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "title": "T", "currency": "USD", "lines": [ { "description": "L", "quantity": 1, "uom": "BOX" } ] }""");
 
         var command = await RfqPayload.ParseCreateAsync(body, new PassThrough<CreateRfqCommand>(), CancellationToken.None);
 
@@ -48,7 +48,7 @@ public sealed class RfqPayloadTests
     [Fact]
     public async Task Create_ReportsTheTypeErrorsByField()
     {
-        var body = Json("""{ "title": 5, "sealed_bidding": "maybe", "supplier_ids": "x", "lines": "y", "evaluation_weights": { "price_weight": "heavy" } }""");
+        var body = Json(/*lang=json,strict*/ """{ "title": 5, "sealed_bidding": "maybe", "supplier_ids": "x", "lines": "y", "evaluation_weights": { "price_weight": "heavy" } }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => RfqPayload.ParseCreateAsync(body, new PassThrough<CreateRfqCommand>(), CancellationToken.None));
 
@@ -84,7 +84,7 @@ public sealed class RfqPayloadTests
     public async Task Update_TellsAbsentFieldsFromExplicitNulls()
     {
         var absent = await RfqPayload.ParseUpdateAsync(Route, Json("{}"), new PassThrough<UpdateRfqCommand>(), CancellationToken.None);
-        var present = await RfqPayload.ParseUpdateAsync(Route, Json("""{ "title": null, "currency": "CHF", "submission_deadline": null }"""), new PassThrough<UpdateRfqCommand>(), CancellationToken.None);
+        var present = await RfqPayload.ParseUpdateAsync(Route, Json(/*lang=json,strict*/ """{ "title": null, "currency": "CHF", "submission_deadline": null }"""), new PassThrough<UpdateRfqCommand>(), CancellationToken.None);
 
         Assert.Equal(Route, absent.Id);
         Assert.False(absent.Title.HasValue);

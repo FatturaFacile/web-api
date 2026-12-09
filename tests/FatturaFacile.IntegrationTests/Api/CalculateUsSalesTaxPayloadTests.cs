@@ -35,7 +35,7 @@ public sealed class CalculateUsSalesTaxPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            CalculateUsSalesTaxPayload.Parse(Json("""{ "state": 1, "date": "x", "taxable_amount": "a", "shipping_amount": "b", "county": 2, "city": 3, "zip": 4, "customer_id": "c" }""")).ToQueryAsync(new Pass(), CancellationToken.None));
+            CalculateUsSalesTaxPayload.Parse(Json(/*lang=json,strict*/ """{ "state": 1, "date": "x", "taxable_amount": "a", "shipping_amount": "b", "county": 2, "city": 3, "zip": 4, "customer_id": "c" }""")).ToQueryAsync(new Pass(), CancellationToken.None));
 
         Assert.Equal(["city", "county", "customer_id", "date", "shipping_amount", "state", "taxable_amount", "zip"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

@@ -40,7 +40,7 @@ public sealed class ThreeWayMatchRecorder(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The log.</returns>
     /// <exception cref="EntityNotFoundException">The purchase order does not exist.</exception>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The receipt, the invoice or the supplier do not belong to the order.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The receipt, the invoice or the supplier do not belong to the order.</exception>
     public Task<ThreeWayMatchLog> ExecuteAsync(ExecuteThreeWayMatchCommand request, Guid? approvedBy, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);

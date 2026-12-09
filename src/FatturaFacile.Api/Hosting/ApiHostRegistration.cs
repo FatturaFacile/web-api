@@ -137,7 +137,7 @@ public static class ApiHostRegistration
         _ = services.AddScoped<ISamlServiceProviderUrls, HttpSamlServiceProviderUrls>();
 
         _ = services.AddScoped<IAuthorizationHandler, ModuleAccessHandler>();
-        _ = services.AddSingleton<Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler, ProblemAuthorizationResultHandler>();
+        _ = services.AddSingleton<IAuthorizationMiddlewareResultHandler, ProblemAuthorizationResultHandler>();
         _ = services.AddAuthorizationBuilder()
             .AddPolicy(AuthorizationPolicies.PlatformAdmin, policy => policy
                 .RequireAuthenticatedUser()
@@ -149,7 +149,7 @@ public static class ApiHostRegistration
         _ = services.AddProblemDetails();
         _ = services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
         _ = services.AddScoped<ProblemResponseWriter>();
-        _ = services.AddScoped<FatturaFacile.Api.Operations.ResourceMessages>();
+        _ = services.AddScoped<Operations.ResourceMessages>();
     }
 
     private static void AddWebApi(IServiceCollection services)

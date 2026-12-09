@@ -16,7 +16,7 @@ public sealed class UsTaxJurisdictionPayloadTests
     public async Task Parse_ReadsEveryFieldAndTheId()
     {
         var id = Guid.NewGuid();
-        var payload = UsTaxJurisdictionPayload.Parse(Json("""{ "code": "US-CA-LA", "name": "Los Angeles", "state": "CA", "level": "county", "county": "Los Angeles", "city": "LA", "zip_prefix": "900", "is_active": false }"""));
+        var payload = UsTaxJurisdictionPayload.Parse(Json(/*lang=json,strict*/ """{ "code": "US-CA-LA", "name": "Los Angeles", "state": "CA", "level": "county", "county": "Los Angeles", "city": "LA", "zip_prefix": "900", "is_active": false }"""));
 
         var command = await payload.ToCommandAsync(id, new Pass(), CancellationToken.None);
 
@@ -36,7 +36,7 @@ public sealed class UsTaxJurisdictionPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            UsTaxJurisdictionPayload.Parse(Json("""{ "code": 1, "name": 2, "state": 3, "level": 4, "county": 5, "city": 6, "zip_prefix": 7, "is_active": "x" }""")).ToCommandAsync(id: null, new Pass(), CancellationToken.None));
+            UsTaxJurisdictionPayload.Parse(Json(/*lang=json,strict*/ """{ "code": 1, "name": 2, "state": 3, "level": 4, "county": 5, "city": 6, "zip_prefix": 7, "is_active": "x" }""")).ToCommandAsync(id: null, new Pass(), CancellationToken.None));
 
         Assert.Equal(["city", "code", "county", "is_active", "level", "name", "state", "zip_prefix"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

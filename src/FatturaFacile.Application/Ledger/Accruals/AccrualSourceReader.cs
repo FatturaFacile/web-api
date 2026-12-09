@@ -44,13 +44,11 @@ public sealed class AccrualSourceReader(
     /// <returns>The lines of the sales invoices, the supplier invoices and the journals, in that order.</returns>
     public async Task<IReadOnlyList<AccrualSourceLine>> ReadAsync(CancellationToken cancellationToken)
     {
-        List<AccrualSourceLine> result =
-        [
+        return (List<AccrualSourceLine>)[
             ..await SalesLinesAsync(cancellationToken).ConfigureAwait(false),
             ..await PassiveLinesAsync(cancellationToken).ConfigureAwait(false),
             ..await JournalLinesAsync(cancellationToken).ConfigureAwait(false),
         ];
-        return result;
     }
 
     private static decimal Net(decimal lineTotal, decimal? rate) =>

@@ -38,7 +38,7 @@ public sealed class PaymentRunLifecycle(
     /// <param name="id">The run.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked run.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The run does not exist for the tenant.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The run does not exist for the tenant.</exception>
     public async Task<PayablePaymentRun> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await runs.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw PayableErrors.RunNotFound();
 
@@ -49,7 +49,7 @@ public sealed class PaymentRunLifecycle(
     /// <param name="actorId">Who submits it.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The run awaiting approval.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The run is not a draft, an item is held or an item changed.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The run is not a draft, an item is held or an item changed.</exception>
     public async Task<PayablePaymentRun> SubmitAsync(Guid runId, Guid? actorId, CancellationToken cancellationToken)
     {
         var run = await FindAsync(runId, cancellationToken).ConfigureAwait(false);
@@ -66,8 +66,8 @@ public sealed class PaymentRunLifecycle(
     /// <param name="approverId">The CFO.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The authorized run.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The approver prepared or submitted the run.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The run is not waiting for approval, an item is held or changed.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The approver prepared or submitted the run.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The run is not waiting for approval, an item is held or changed.</exception>
     public async Task<PayablePaymentRun> ApproveAsync(Guid runId, Guid approverId, CancellationToken cancellationToken)
     {
         var run = await FindAsync(runId, cancellationToken).ConfigureAwait(false);
@@ -96,7 +96,7 @@ public sealed class PaymentRunLifecycle(
     /// <param name="reason">Why.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The rejected run.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The run is not waiting for approval.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The run is not waiting for approval.</exception>
     public async Task<PayablePaymentRun> RejectAsync(Guid runId, Guid rejectedBy, string reason, CancellationToken cancellationToken)
     {
         var run = await FindAsync(runId, cancellationToken).ConfigureAwait(false);
@@ -112,7 +112,7 @@ public sealed class PaymentRunLifecycle(
     /// <param name="runId">The run.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The draft run.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The run is not waiting for approval.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The run is not waiting for approval.</exception>
     public async Task<PayablePaymentRun> RecallAsync(Guid runId, CancellationToken cancellationToken)
     {
         var run = await FindAsync(runId, cancellationToken).ConfigureAwait(false);
@@ -128,7 +128,7 @@ public sealed class PaymentRunLifecycle(
     /// <param name="actorId">Who cancels it.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The cancelled run.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The run is already executed, rejected or cancelled.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The run is already executed, rejected or cancelled.</exception>
     public Task<PayablePaymentRun> CancelAsync(Guid runId, Guid? actorId, CancellationToken cancellationToken) =>
         CancelAsync(runId, actorId, reason: null, cancellationToken);
 
@@ -140,7 +140,7 @@ public sealed class PaymentRunLifecycle(
     /// <param name="reason">Why, or <see langword="null"/>.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The cancelled run.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The run is already executed, rejected or cancelled.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The run is already executed, rejected or cancelled.</exception>
     public async Task<PayablePaymentRun> CancelAsync(Guid runId, Guid? actorId, string? reason, CancellationToken cancellationToken)
     {
         var run = await FindAsync(runId, cancellationToken).ConfigureAwait(false);

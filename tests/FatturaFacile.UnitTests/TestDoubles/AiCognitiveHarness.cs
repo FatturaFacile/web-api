@@ -110,7 +110,7 @@ public sealed class AiCognitiveHarness
 
     public AiProviderPresenter Presenter => new(TestMapper.Create(), Vault);
 
-    public CognitiveSuggestion AddSuggestion(string kind = SuggestionKinds.Contact, string payload = "{\"company_name\":\"Rossi\"}", decimal confidence = 0.9m, Action<CognitiveSuggestion>? configure = null)
+    public CognitiveSuggestion AddSuggestion(string kind = SuggestionKinds.Contact, string payload = /*lang=json,strict*/ "{\"company_name\":\"Rossi\"}", decimal confidence = 0.9m, Action<CognitiveSuggestion>? configure = null)
     {
         var suggestion = new CognitiveSuggestion(kind, "email", payload, confidence) { Fingerprint = "f" + Suggestions.Items.Count.ToString(CultureInfo.InvariantCulture) };
         suggestion.AssignTenant(TenantId);

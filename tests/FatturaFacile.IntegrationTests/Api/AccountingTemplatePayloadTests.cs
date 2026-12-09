@@ -16,7 +16,7 @@ public sealed class AccountingTemplatePayloadTests
     public async Task Parse_ReadsEveryField()
     {
         var id = Guid.NewGuid();
-        var payload = AccountingTemplatePayload.Parse(Json("""{ "code": "T1", "category": "payroll", "journal_type": "adjusting", "ledger_type": "tax", "is_active": false, "names": { "it": "a", "de": "b", "fr": "c", "en": "d" }, "descriptions": { "en": "x" }, "parameters": [ { "key": "amount", "type": "amount" } ], "lines": [ { "account": "$a", "side": "debit", "amount": "amount", "description": "n" } ] }"""), "it");
+        var payload = AccountingTemplatePayload.Parse(Json(/*lang=json,strict*/ """{ "code": "T1", "category": "payroll", "journal_type": "adjusting", "ledger_type": "tax", "is_active": false, "names": { "it": "a", "de": "b", "fr": "c", "en": "d" }, "descriptions": { "en": "x" }, "parameters": [ { "key": "amount", "type": "amount" } ], "lines": [ { "account": "$a", "side": "debit", "amount": "amount", "description": "n" } ] }"""), "it");
 
         var command = await payload.EnsureTypesAsync(id, new Pass(), CancellationToken.None);
 
@@ -44,7 +44,7 @@ public sealed class AccountingTemplatePayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            AccountingTemplatePayload.Parse(Json("""{ "code": 1, "is_active": "x", "names": "n", "lines": [ { "account": 1 } ], "parameters": [ { "key": 2 } ] }"""), "en").EnsureTypesAsync(null, new Pass(), CancellationToken.None));
+            AccountingTemplatePayload.Parse(Json(/*lang=json,strict*/ """{ "code": 1, "is_active": "x", "names": "n", "lines": [ { "account": 1 } ], "parameters": [ { "key": 2 } ] }"""), "en").EnsureTypesAsync(null, new Pass(), CancellationToken.None));
 
         Assert.Contains("code", error.Errors.Keys);
         Assert.Contains("is_active", error.Errors.Keys);

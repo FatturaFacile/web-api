@@ -51,7 +51,7 @@ public sealed class AlertValidatorTests
     [InlineData(null, false)]
     public void Severity_MustBeKnownWhenSupplied(string? severity, bool valid)
     {
-        var command = new CreateAlertCommand { Title = Set<string?>("ok"), Severity = Set<string?>(severity) };
+        var command = new CreateAlertCommand { Title = Set<string?>("ok"), Severity = Set(severity) };
 
         Assert.Equal(valid, new CreateAlertCommandValidator().Validate(command).IsValid);
     }

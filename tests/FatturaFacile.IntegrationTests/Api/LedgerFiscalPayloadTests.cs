@@ -17,7 +17,7 @@ public sealed class LedgerFiscalPayloadTests
     [Fact]
     public async Task FiscalYear_ReadsEveryFieldAsADay()
     {
-        var command = await FiscalYearPayload.Parse(Json("""{ "year_code": "FY2026", "start_date": "2026-01-01", "end_date": "2026-12-31" }""")).EnsureTypesAsync(new Pass<CreateFiscalYearCommand>(), CancellationToken.None);
+        var command = await FiscalYearPayload.Parse(Json(/*lang=json,strict*/ """{ "year_code": "FY2026", "start_date": "2026-01-01", "end_date": "2026-12-31" }""")).EnsureTypesAsync(new Pass<CreateFiscalYearCommand>(), CancellationToken.None);
 
         Assert.Equal(("FY2026", new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31)), (command.YearCode.Value, command.StartDate.Value, command.EndDate.Value));
     }
@@ -26,7 +26,7 @@ public sealed class LedgerFiscalPayloadTests
     public async Task FiscalYear_AnEmptyObjectLeavesEveryFieldUnsetAndAnExplicitNullIsKept()
     {
         var empty = await FiscalYearPayload.Parse(Json("{}")).EnsureTypesAsync(new Pass<CreateFiscalYearCommand>(), CancellationToken.None);
-        var nulls = await FiscalYearPayload.Parse(Json("""{ "start_date": null }""")).EnsureTypesAsync(new Pass<CreateFiscalYearCommand>(), CancellationToken.None);
+        var nulls = await FiscalYearPayload.Parse(Json(/*lang=json,strict*/ """{ "start_date": null }""")).EnsureTypesAsync(new Pass<CreateFiscalYearCommand>(), CancellationToken.None);
 
         Assert.False(empty.StartDate.HasValue);
         Assert.False(empty.YearCode.HasValue);
@@ -38,7 +38,7 @@ public sealed class LedgerFiscalPayloadTests
     public async Task FiscalYear_ReportsEveryTypeErrorAtOnce()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            FiscalYearPayload.Parse(Json("""{ "year_code": 5, "start_date": "yesterday", "end_date": [] }""")).EnsureTypesAsync(new Pass<CreateFiscalYearCommand>(), CancellationToken.None));
+            FiscalYearPayload.Parse(Json(/*lang=json,strict*/ """{ "year_code": 5, "start_date": "yesterday", "end_date": [] }""")).EnsureTypesAsync(new Pass<CreateFiscalYearCommand>(), CancellationToken.None));
 
         Assert.Equal(["end_date", "start_date", "year_code"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }
@@ -58,7 +58,7 @@ public sealed class LedgerFiscalPayloadTests
     public async Task FiscalPeriod_ReportsEveryTypeErrorAtOnce()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            FiscalPeriodPayload.Parse(Json("""{ "fiscal_year_id": "nope", "period_number": "one", "period_name": 5, "start_date": "x", "end_date": "y" }""")).EnsureTypesAsync(new Pass<CreateFiscalPeriodCommand>(), CancellationToken.None));
+            FiscalPeriodPayload.Parse(Json(/*lang=json,strict*/ """{ "fiscal_year_id": "nope", "period_number": "one", "period_name": 5, "start_date": "x", "end_date": "y" }""")).EnsureTypesAsync(new Pass<CreateFiscalPeriodCommand>(), CancellationToken.None));
 
         Assert.Equal(["end_date", "fiscal_year_id", "period_name", "period_number", "start_date"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }
@@ -68,8 +68,8 @@ public sealed class LedgerFiscalPayloadTests
     {
         var id = Guid.NewGuid();
 
-        var reopen = await FiscalYearActionPayload.Parse(Json("""{ "reason": "Audit" }""")).ToReopenAsync(id, new Pass<ReopenFiscalYearCommand>(), CancellationToken.None);
-        var approve = await FiscalYearActionPayload.Parse(Json("""{ "resolution_reference": "AGM-1" }""")).ToApproveAsync(id, new Pass<ApproveFiscalYearAgmCommand>(), CancellationToken.None);
+        var reopen = await FiscalYearActionPayload.Parse(Json(/*lang=json,strict*/ """{ "reason": "Audit" }""")).ToReopenAsync(id, new Pass<ReopenFiscalYearCommand>(), CancellationToken.None);
+        var approve = await FiscalYearActionPayload.Parse(Json(/*lang=json,strict*/ """{ "resolution_reference": "AGM-1" }""")).ToApproveAsync(id, new Pass<ApproveFiscalYearAgmCommand>(), CancellationToken.None);
         var empty = await FiscalYearActionPayload.Parse(Json("{}")).ToApproveAsync(id, new Pass<ApproveFiscalYearAgmCommand>(), CancellationToken.None);
 
         Assert.Equal((id, "Audit"), (reopen.Id, reopen.Reason.Value));
@@ -81,9 +81,9 @@ public sealed class LedgerFiscalPayloadTests
     public async Task FiscalYearAction_ReportsWrongTypes()
     {
         var reopen = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            FiscalYearActionPayload.Parse(Json("""{ "reason": 5 }""")).ToReopenAsync(Guid.NewGuid(), new Pass<ReopenFiscalYearCommand>(), CancellationToken.None));
+            FiscalYearActionPayload.Parse(Json(/*lang=json,strict*/ """{ "reason": 5 }""")).ToReopenAsync(Guid.NewGuid(), new Pass<ReopenFiscalYearCommand>(), CancellationToken.None));
         var approve = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            FiscalYearActionPayload.Parse(Json("""{ "resolution_reference": [] }""")).ToApproveAsync(Guid.NewGuid(), new Pass<ApproveFiscalYearAgmCommand>(), CancellationToken.None));
+            FiscalYearActionPayload.Parse(Json(/*lang=json,strict*/ """{ "resolution_reference": [] }""")).ToApproveAsync(Guid.NewGuid(), new Pass<ApproveFiscalYearAgmCommand>(), CancellationToken.None));
 
         Assert.Equal(["reason"], reopen.Errors.Keys);
         Assert.Equal(["resolution_reference"], approve.Errors.Keys);
@@ -95,8 +95,8 @@ public sealed class LedgerFiscalPayloadTests
         var period = Guid.NewGuid();
         var task = Guid.NewGuid();
 
-        var add = await PeriodCloseTaskPayload.Parse(Json("""{ "title": "Sign off", "description": "Look", "is_blocking": false }""")).ToAddAsync(period, new Pass<AddPeriodCloseTaskCommand>(), CancellationToken.None);
-        var status = await PeriodCloseTaskPayload.Parse(Json("""{ "status": "waived", "note": "Not needed" }""")).ToStatusAsync(period, task, new Pass<UpdatePeriodCloseTaskStatusCommand>(), CancellationToken.None);
+        var add = await PeriodCloseTaskPayload.Parse(Json(/*lang=json,strict*/ """{ "title": "Sign off", "description": "Look", "is_blocking": false }""")).ToAddAsync(period, new Pass<AddPeriodCloseTaskCommand>(), CancellationToken.None);
+        var status = await PeriodCloseTaskPayload.Parse(Json(/*lang=json,strict*/ """{ "status": "waived", "note": "Not needed" }""")).ToStatusAsync(period, task, new Pass<UpdatePeriodCloseTaskStatusCommand>(), CancellationToken.None);
 
         Assert.Equal((period, "Sign off", "Look", false), (add.Id, add.Title.Value, add.Description.Value, add.IsBlocking.Value));
         Assert.Equal((period, task, "waived", "Not needed"), (status.Id, status.TaskId, status.Status.Value, status.Note.Value));
@@ -106,21 +106,21 @@ public sealed class LedgerFiscalPayloadTests
     public async Task PeriodCloseTask_ReportsWrongTypes()
     {
         var add = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            PeriodCloseTaskPayload.Parse(Json("""{ "title": 5, "description": [], "is_blocking": "yes" }""")).ToAddAsync(Guid.NewGuid(), new Pass<AddPeriodCloseTaskCommand>(), CancellationToken.None));
+            PeriodCloseTaskPayload.Parse(Json(/*lang=json,strict*/ """{ "title": 5, "description": [], "is_blocking": "yes" }""")).ToAddAsync(Guid.NewGuid(), new Pass<AddPeriodCloseTaskCommand>(), CancellationToken.None));
         var status = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            PeriodCloseTaskPayload.Parse(Json("""{ "status": 1, "note": [] }""")).ToStatusAsync(Guid.NewGuid(), Guid.NewGuid(), new Pass<UpdatePeriodCloseTaskStatusCommand>(), CancellationToken.None));
+            PeriodCloseTaskPayload.Parse(Json(/*lang=json,strict*/ """{ "status": 1, "note": [] }""")).ToStatusAsync(Guid.NewGuid(), Guid.NewGuid(), new Pass<UpdatePeriodCloseTaskStatusCommand>(), CancellationToken.None));
 
         Assert.Equal(["description", "is_blocking", "title"], add.Errors.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(["note", "status"], status.Errors.Keys.Order(StringComparer.Ordinal));
     }
 
     [Theory]
-    [InlineData("""{ "ledger": "tax" }""", null, "tax")]
-    [InlineData("""{ "ledger": "tax" }""", "ifrs", "tax")]
+    [InlineData(/*lang=json,strict*/ """{ "ledger": "tax" }""", null, "tax")]
+    [InlineData(/*lang=json,strict*/ """{ "ledger": "tax" }""", "ifrs", "tax")]
     [InlineData("{}", "  ifrs ", "ifrs")]
     [InlineData("{}", " ", null)]
     [InlineData("{}", null, null)]
-    [InlineData("""{ "ledger": null }""", "ifrs", null)]
+    [InlineData(/*lang=json,strict*/ """{ "ledger": null }""", "ifrs", null)]
     public async Task ClosingWorkflow_TakesTheLedgerFromTheBodyBeforeTheQuery(string body, string? query, string? expected)
     {
         var id = Guid.NewGuid();
@@ -136,7 +136,7 @@ public sealed class LedgerFiscalPayloadTests
     public async Task ClosingWorkflow_ReportsAWrongLedgerType()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            ClosingWorkflowPayload.Parse(Json("""{ "ledger": 5 }"""), queryLedger: null).ToRunAsync(Guid.NewGuid(), 1, new Pass<RunClosingStageCommand>(), CancellationToken.None));
+            ClosingWorkflowPayload.Parse(Json(/*lang=json,strict*/ """{ "ledger": 5 }"""), queryLedger: null).ToRunAsync(Guid.NewGuid(), 1, new Pass<RunClosingStageCommand>(), CancellationToken.None));
 
         Assert.Equal(["ledger"], error.Errors.Keys);
     }

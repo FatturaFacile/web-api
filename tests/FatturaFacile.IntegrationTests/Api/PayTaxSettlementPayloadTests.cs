@@ -36,7 +36,7 @@ public sealed class PayTaxSettlementPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            PayTaxSettlementPayload.Parse(Json("""{ "payment_date": "16/04/2026", "bank_account_id": "no" }""")).ToCommandAsync(Guid.NewGuid(), new Pass(), CancellationToken.None));
+            PayTaxSettlementPayload.Parse(Json(/*lang=json,strict*/ """{ "payment_date": "16/04/2026", "bank_account_id": "no" }""")).ToCommandAsync(Guid.NewGuid(), new Pass(), CancellationToken.None));
 
         Assert.Equal(["bank_account_id", "payment_date"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

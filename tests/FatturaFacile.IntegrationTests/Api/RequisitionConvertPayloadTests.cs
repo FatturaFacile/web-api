@@ -38,7 +38,7 @@ public sealed class RequisitionConvertPayloadTests
     [Fact]
     public async Task ParseAsync_TakesADateOnlyDeadlineAsMidnightAndKeepsMissingFieldsEmpty()
     {
-        var command = await RequisitionConvertPayload.ParseAsync(Json("""{ "target_type": "po", "submission_deadline": "2030-01-15" }"""), new PassThrough(), CancellationToken.None);
+        var command = await RequisitionConvertPayload.ParseAsync(Json(/*lang=json,strict*/ """{ "target_type": "po", "submission_deadline": "2030-01-15" }"""), new PassThrough(), CancellationToken.None);
 
         Assert.Equal(new DateTime(2030, 1, 15, 0, 0, 0, DateTimeKind.Utc), command.SubmissionDeadline);
         Assert.Null(command.SupplierId);
@@ -70,7 +70,7 @@ public sealed class RequisitionConvertPayloadTests
     [Fact]
     public async Task ParseAsync_ReportsTypeMistakesPerField()
     {
-        var body = Json("""
+        var body = Json(/*lang=json,strict*/ """
             { "target_type": 5, "supplier_id": "nope", "submission_deadline": "soon", "expected_delivery_date": "later",
               "consolidate_matching_items": "yes", "items": [ { "requisition_line_id": "bad", "quantity": "many" } ] }
             """);

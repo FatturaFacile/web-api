@@ -15,7 +15,7 @@ namespace FatturaFacile.UnitTests.Application.Ledger;
 
 public sealed class PostPayrollRunCommandHandlerTests
 {
-    private const string Payload = """{"year":2026,"month":3,"totals":{"payout_amount":"100"},"amounts_by_code":{"1000":"100"},"kinds":{"1000":"Earning"},"payslip_count":1}""";
+    private const string Payload = /*lang=json,strict*/ """{"year":2026,"month":3,"totals":{"payout_amount":"100"},"amounts_by_code":{"1000":"100"},"kinds":{"1000":"Earning"},"payslip_count":1}""";
 
     private readonly JournalHarness _harness = new();
     private readonly InMemoryRepository<PayrollLedgerSetting> _settings = new();

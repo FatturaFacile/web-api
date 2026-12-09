@@ -40,7 +40,7 @@ public sealed class AccrualPayloadTests
     [Fact]
     public async Task Store_ReportsEveryTypeErrorAtOnce()
     {
-        const string body = """{ "accrual_type": 5, "total_amount": "many", "coverage_start": "yesterday", "income_statement_account_id": "nope", "cost_center_id": 1 }""";
+        const string body = /*lang=json,strict*/ """{ "accrual_type": 5, "total_amount": "many", "coverage_start": "yesterday", "income_statement_account_id": "nope", "cost_center_id": 1 }""";
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => AccrualPayload.ReadStoreAsync(Json(body), new Pass<CreateAccrualCommand>(), CancellationToken.None));
 
@@ -63,7 +63,7 @@ public sealed class AccrualPayloadTests
     public async Task Preview_ReportsTheTypeErrors()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            AccrualPayload.ReadPreviewAsync(Json("""{ "total_amount": "x", "year": "2026.5", "document_date": 3 }"""), new Pass<PreviewAccrualQuery>(), CancellationToken.None));
+            AccrualPayload.ReadPreviewAsync(Json(/*lang=json,strict*/ """{ "total_amount": "x", "year": "2026.5", "document_date": 3 }"""), new Pass<PreviewAccrualQuery>(), CancellationToken.None));
 
         Assert.Equal(["document_date", "total_amount", "year"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }
@@ -96,7 +96,7 @@ public sealed class AccrualPayloadTests
     [Fact]
     public async Task Closing_NullSelectionsReadAsNull()
     {
-        var command = await AccrualPayload.ReadClosingAsync(Json("""{ "item_keys": null, "balance_sheet_accounts": null, "auto_generate_reversals": null }"""), new Pass<GenerateAccrualClosingEntriesCommand>(), CancellationToken.None);
+        var command = await AccrualPayload.ReadClosingAsync(Json(/*lang=json,strict*/ """{ "item_keys": null, "balance_sheet_accounts": null, "auto_generate_reversals": null }"""), new Pass<GenerateAccrualClosingEntriesCommand>(), CancellationToken.None);
 
         Assert.Null(command.ItemKeys);
         Assert.Null(command.BalanceSheetAccounts);
@@ -106,7 +106,7 @@ public sealed class AccrualPayloadTests
     [Fact]
     public async Task Closing_ReportsTheTypeErrorsOfTheSelectionAndTheAccounts()
     {
-        const string body = """{ "item_keys": [ { "source_type": 1, "source_line_id": "nope" } ], "balance_sheet_accounts": { "prepaid_expense": "nope" }, "auto_generate_reversals": "maybe" }""";
+        const string body = /*lang=json,strict*/ """{ "item_keys": [ { "source_type": 1, "source_line_id": "nope" } ], "balance_sheet_accounts": { "prepaid_expense": "nope" }, "auto_generate_reversals": "maybe" }""";
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => AccrualPayload.ReadClosingAsync(Json(body), new Pass<GenerateAccrualClosingEntriesCommand>(), CancellationToken.None));
 
@@ -117,7 +117,7 @@ public sealed class AccrualPayloadTests
     public async Task Closing_ASelectionThatIsNotAListIsAnError()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            AccrualPayload.ReadClosingAsync(Json("""{ "item_keys": 5, "balance_sheet_accounts": "x" }"""), new Pass<GenerateAccrualClosingEntriesCommand>(), CancellationToken.None));
+            AccrualPayload.ReadClosingAsync(Json(/*lang=json,strict*/ """{ "item_keys": 5, "balance_sheet_accounts": "x" }"""), new Pass<GenerateAccrualClosingEntriesCommand>(), CancellationToken.None));
 
         Assert.Equal(["balance_sheet_accounts", "item_keys"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }
@@ -138,7 +138,7 @@ public sealed class AccrualPayloadTests
     [Fact]
     public async Task Reversals_WithoutTheOptionalFieldsReadNulls()
     {
-        var command = await AccrualPayload.ReadReversalsAsync(Json("""{ "accrual_ids": null }"""), new Pass<GenerateAccrualReversalsCommand>(), CancellationToken.None);
+        var command = await AccrualPayload.ReadReversalsAsync(Json(/*lang=json,strict*/ """{ "accrual_ids": null }"""), new Pass<GenerateAccrualReversalsCommand>(), CancellationToken.None);
 
         Assert.Null(command.AccrualIds);
         Assert.Null(command.ReversalDate);
@@ -150,7 +150,7 @@ public sealed class AccrualPayloadTests
         var malformed = await Assert.ThrowsAsync<RequestValidationException>(() =>
             AccrualPayload.ReadReversalsAsync(Json($$"""{ "accrual_ids": ["{{Guid.NewGuid()}}", "nope", 5] }"""), new Pass<GenerateAccrualReversalsCommand>(), CancellationToken.None));
         var notAList = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            AccrualPayload.ReadReversalsAsync(Json("""{ "accrual_ids": "x", "reversal_date": "soon" }"""), new Pass<GenerateAccrualReversalsCommand>(), CancellationToken.None));
+            AccrualPayload.ReadReversalsAsync(Json(/*lang=json,strict*/ """{ "accrual_ids": "x", "reversal_date": "soon" }"""), new Pass<GenerateAccrualReversalsCommand>(), CancellationToken.None));
 
         Assert.Equal(["accrual_ids.1", "accrual_ids.2"], malformed.Errors.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(["accrual_ids", "reversal_date"], notAList.Errors.Keys.Order(StringComparer.Ordinal));

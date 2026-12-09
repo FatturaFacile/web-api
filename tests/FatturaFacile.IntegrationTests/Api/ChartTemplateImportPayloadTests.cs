@@ -15,7 +15,7 @@ public sealed class ChartTemplateImportPayloadTests
     [Fact]
     public async Task Parse_ReadsTheFlagAndTheLocale()
     {
-        var payload = ChartTemplateImportPayload.Parse(Json("""{ "include_default_mappings": false, "locale": "de" }"""));
+        var payload = ChartTemplateImportPayload.Parse(Json(/*lang=json,strict*/ """{ "include_default_mappings": false, "locale": "de" }"""));
 
         var command = await payload.EnsureTypesAsync("ch_kmu_pme", "it", new Pass(), CancellationToken.None);
 
@@ -34,7 +34,7 @@ public sealed class ChartTemplateImportPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            ChartTemplateImportPayload.Parse(Json("""{ "include_default_mappings": "x", "locale": 3 }""")).EnsureTypesAsync("fr_pcg", "fr", new Pass(), CancellationToken.None));
+            ChartTemplateImportPayload.Parse(Json(/*lang=json,strict*/ """{ "include_default_mappings": "x", "locale": 3 }""")).EnsureTypesAsync("fr_pcg", "fr", new Pass(), CancellationToken.None));
 
         Assert.Equal(["include_default_mappings", "locale"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

@@ -56,7 +56,7 @@ public static class ItalianVatCuTelematicFile
     /// <param name="certifications">The certifications, in file order.</param>
     /// <param name="createdAt">The creation instant.</param>
     /// <returns>The file.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The file does not validate.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The file does not validate.</exception>
     public static ItalianVatExportFile Build(ItalianVatCuSender sender, int year, IReadOnlyList<ItalianVatCuCertification> certifications, DateTime createdAt)
     {
         var issues = Preflight(sender, certifications);

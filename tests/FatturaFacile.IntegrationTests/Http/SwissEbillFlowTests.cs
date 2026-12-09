@@ -170,7 +170,7 @@ public sealed class SwissEbillFlowTests(ApiFactory factory) : IClassFixture<ApiF
         using var elsewhere = await anonymous.PostEbillWebhookAsync("/api/v1/webhooks/swiss-ebill/" + new string('a', 40), secret, failed);
         using var shortSlug = await anonymous.PostEbillWebhookAsync("/api/v1/webhooks/swiss-ebill/abc", secret, failed);
         using var unreadable = await anonymous.PostEbillWebhookAsync(path, secret, "nope");
-        using var unknown = await anonymous.PostEbillWebhookAsync(path, secret, """{"event_id":"e0","type":"delivered","six_transaction_id":"none"}""");
+        using var unknown = await anonymous.PostEbillWebhookAsync(path, secret, /*lang=json,strict*/ """{"event_id":"e0","type":"delivered","six_transaction_id":"none"}""");
         using var applied = await anonymous.PostEbillWebhookAsync(path, secret, failed);
         using var duplicate = await anonymous.PostEbillWebhookAsync(path, secret, failed);
         using var impossible = await anonymous.PostEbillWebhookAsync(path, secret, $$"""{"event_id":"e2","type":"delivered","six_transaction_id":"{{transaction}}"}""");

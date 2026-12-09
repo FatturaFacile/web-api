@@ -40,7 +40,7 @@ public sealed class ConsolidationInputPayloadTests
     public async Task AccountMapping_ReportsEveryTypeErrorAtOnce()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            ConsolidationInputPayload.ReadAccountMappingAsync(Guid.NewGuid(), Json("""{ "member_tenant_id": 1, "account_id": "x", "group_account_code": 2, "group_account_name": [] }"""), new PassMapping(), CancellationToken.None));
+            ConsolidationInputPayload.ReadAccountMappingAsync(Guid.NewGuid(), Json(/*lang=json,strict*/ """{ "member_tenant_id": 1, "account_id": "x", "group_account_code": 2, "group_account_name": [] }"""), new PassMapping(), CancellationToken.None));
 
         Assert.Equal(["account_id", "group_account_code", "group_account_name", "member_tenant_id"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }
@@ -67,7 +67,7 @@ public sealed class ConsolidationInputPayloadTests
         var group = Guid.NewGuid();
 
         var empty = await ConsolidationInputPayload.ReadAcquisitionAsync(group, Json("{}"), new PassAcquisition(), CancellationToken.None);
-        var nothing = await ConsolidationInputPayload.ReadAcquisitionAsync(group, Json("""{ "fair_value_adjustments": null }"""), new PassAcquisition(), CancellationToken.None);
+        var nothing = await ConsolidationInputPayload.ReadAcquisitionAsync(group, Json(/*lang=json,strict*/ """{ "fair_value_adjustments": null }"""), new PassAcquisition(), CancellationToken.None);
 
         Assert.Equal(new CreateConsolidationAcquisitionCommand(group), empty);
         Assert.Null(nothing.FairValueAdjustments);
@@ -76,7 +76,7 @@ public sealed class ConsolidationInputPayloadTests
     [Fact]
     public async Task Acquisition_ReportsEveryTypeErrorAtOnce()
     {
-        const string Body = """{ "member_tenant_id": 1, "acquisition_date": "nope", "cost": "a", "net_assets_at_acquisition": "b", "acquired_percentage": "c", "expected_future_charges": "d", "provision_release_years": "e", "input_currency": 5, "recognise_deferred_tax": "maybe", "deferred_tax_rate": "f" }""";
+        const string Body = /*lang=json,strict*/ """{ "member_tenant_id": 1, "acquisition_date": "nope", "cost": "a", "net_assets_at_acquisition": "b", "acquired_percentage": "c", "expected_future_charges": "d", "provision_release_years": "e", "input_currency": 5, "recognise_deferred_tax": "maybe", "deferred_tax_rate": "f" }""";
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => ConsolidationInputPayload.ReadAcquisitionAsync(Guid.NewGuid(), Json(Body), new PassAcquisition(), CancellationToken.None));
 
@@ -99,7 +99,7 @@ public sealed class ConsolidationInputPayloadTests
     [Fact]
     public async Task Acquisition_ReportsAdjustmentTypeErrorsUnderTheIndexOfTheRow()
     {
-        const string Body = """{ "fair_value_adjustments": [ { "account_code": "ok", "account_type": "asset", "amount": 1 }, { "account_code": 1, "account_name": 2, "account_type": 3, "amount": "x", "useful_life_years": "y" } ] }""";
+        const string Body = /*lang=json,strict*/ """{ "fair_value_adjustments": [ { "account_code": "ok", "account_type": "asset", "amount": 1 }, { "account_code": 1, "account_name": 2, "account_type": 3, "amount": "x", "useful_life_years": "y" } ] }""";
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => ConsolidationInputPayload.ReadAcquisitionAsync(Guid.NewGuid(), Json(Body), new PassAcquisition(), CancellationToken.None));
 
@@ -118,7 +118,7 @@ public sealed class ConsolidationInputPayloadTests
     public async Task Acquisition_ReportsAdjustmentsThatAreNotAnArray()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            ConsolidationInputPayload.ReadAcquisitionAsync(Guid.NewGuid(), Json("""{ "fair_value_adjustments": "x" }"""), new PassAcquisition(), CancellationToken.None));
+            ConsolidationInputPayload.ReadAcquisitionAsync(Guid.NewGuid(), Json(/*lang=json,strict*/ """{ "fair_value_adjustments": "x" }"""), new PassAcquisition(), CancellationToken.None));
 
         Assert.Equal(["fair_value_adjustments"], error.Errors.Keys);
     }
@@ -128,7 +128,7 @@ public sealed class ConsolidationInputPayloadTests
     {
         var acquisition = Guid.NewGuid();
 
-        var command = await ConsolidationInputPayload.ReadImpairmentAsync(acquisition, Json("""{ "fiscal_year": "2026", "amount": "12.5" }"""), new PassImpairment(), CancellationToken.None);
+        var command = await ConsolidationInputPayload.ReadImpairmentAsync(acquisition, Json(/*lang=json,strict*/ """{ "fiscal_year": "2026", "amount": "12.5" }"""), new PassImpairment(), CancellationToken.None);
 
         Assert.Equal(acquisition, command.AcquisitionId);
         Assert.Equal((2026, 12.5m), (command.FiscalYear, command.Amount));
@@ -148,7 +148,7 @@ public sealed class ConsolidationInputPayloadTests
     public async Task Impairment_ReportsEveryTypeErrorAtOnce()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            ConsolidationInputPayload.ReadImpairmentAsync(Guid.NewGuid(), Json("""{ "fiscal_year": "x", "amount": "y" }"""), new PassImpairment(), CancellationToken.None));
+            ConsolidationInputPayload.ReadImpairmentAsync(Guid.NewGuid(), Json(/*lang=json,strict*/ """{ "fiscal_year": "x", "amount": "y" }"""), new PassImpairment(), CancellationToken.None));
 
         Assert.Equal(["amount", "fiscal_year"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }
@@ -180,7 +180,7 @@ public sealed class ConsolidationInputPayloadTests
     public async Task Dividend_ReportsEveryTypeErrorAtOnce()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            ConsolidationInputPayload.ReadDividendAsync(Guid.NewGuid(), Json("""{ "payer_tenant_id": 1, "receiver_tenant_id": "x", "dividend_date": "nope", "amount": "y", "income_account_id": 2, "equity_account_id": [] }"""), new PassDividend(), CancellationToken.None));
+            ConsolidationInputPayload.ReadDividendAsync(Guid.NewGuid(), Json(/*lang=json,strict*/ """{ "payer_tenant_id": 1, "receiver_tenant_id": "x", "dividend_date": "nope", "amount": "y", "income_account_id": 2, "equity_account_id": [] }"""), new PassDividend(), CancellationToken.None));
 
         Assert.Equal(["amount", "dividend_date", "equity_account_id", "income_account_id", "payer_tenant_id", "receiver_tenant_id"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }
@@ -213,7 +213,7 @@ public sealed class ConsolidationInputPayloadTests
     [Fact]
     public async Task Transaction_ReportsEveryTypeErrorAtOnce()
     {
-        const string body = """{ "relation_id": 1, "seller_tenant_id": "x", "buyer_tenant_id": 2, "asset_type": 3, "description": [], "transaction_date": "nope", "currency": 4, "sale_price": "a", "seller_cost": "b", "margin_amount": "c", "remaining_percentage": "d", "opening_remaining_percentage": "e", "useful_life_years": "f", "asset_account_id": 5, "profit_account_id": 6, "depreciation_account_id": 7 }""";
+        const string body = /*lang=json,strict*/ """{ "relation_id": 1, "seller_tenant_id": "x", "buyer_tenant_id": 2, "asset_type": 3, "description": [], "transaction_date": "nope", "currency": 4, "sale_price": "a", "seller_cost": "b", "margin_amount": "c", "remaining_percentage": "d", "opening_remaining_percentage": "e", "useful_life_years": "f", "asset_account_id": 5, "profit_account_id": 6, "depreciation_account_id": 7 }""";
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
             ConsolidationInputPayload.ReadTransactionAsync(Guid.NewGuid(), Json(body), new PassTransaction(), CancellationToken.None));

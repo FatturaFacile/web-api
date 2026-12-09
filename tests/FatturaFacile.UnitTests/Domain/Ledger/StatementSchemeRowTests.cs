@@ -39,7 +39,7 @@ public sealed class StatementSchemeRowTests
             Definition(rowType: StatementSchemeRules.Subtotal, prefixes: [], formula: [new StatementFormulaOperand("R1", 1), new StatementFormulaOperand("R2", null)]));
 
         Assert.Equal([new StatementFormulaOperand("R1", 1), new StatementFormulaOperand("R2", null)], row.Formula);
-        Assert.Equal("[{\"row\":\"R1\",\"sign\":1},{\"row\":\"R2\"}]", row.FormulaJson);
+        Assert.Equal(/*lang=json,strict*/ "[{\"row\":\"R1\",\"sign\":1},{\"row\":\"R2\"}]", row.FormulaJson);
     }
 
     [Fact]

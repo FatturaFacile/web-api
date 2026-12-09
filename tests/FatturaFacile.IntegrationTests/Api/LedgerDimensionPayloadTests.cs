@@ -17,7 +17,7 @@ public sealed class LedgerDimensionPayloadTests
     {
         var id = Guid.NewGuid();
 
-        var command = await LedgerDimensionPayload.Parse(Json("""{ "code": " CC-1 ", "name": "Marketing", "is_active": false }"""), DimensionKind.ProfitCenter)
+        var command = await LedgerDimensionPayload.Parse(Json(/*lang=json,strict*/ """{ "code": " CC-1 ", "name": "Marketing", "is_active": false }"""), DimensionKind.ProfitCenter)
             .EnsureTypesAsync(id, new Pass(), CancellationToken.None);
 
         Assert.Equal((DimensionKind.ProfitCenter, id), (command.Kind, command.Id));
@@ -38,7 +38,7 @@ public sealed class LedgerDimensionPayloadTests
     [Fact]
     public async Task Parse_KeepsAnExplicitNull()
     {
-        var command = await LedgerDimensionPayload.Parse(Json("""{ "code": null, "is_active": null }"""), DimensionKind.CostCenter).EnsureTypesAsync(id: null, new Pass(), CancellationToken.None);
+        var command = await LedgerDimensionPayload.Parse(Json(/*lang=json,strict*/ """{ "code": null, "is_active": null }"""), DimensionKind.CostCenter).EnsureTypesAsync(id: null, new Pass(), CancellationToken.None);
 
         Assert.True(command.Code.HasValue);
         Assert.Null(command.Code.Value);
@@ -50,7 +50,7 @@ public sealed class LedgerDimensionPayloadTests
     public async Task Parse_ReportsEveryTypeErrorAtOnce()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            LedgerDimensionPayload.Parse(Json("""{ "code": 5, "name": [], "is_active": "maybe" }"""), DimensionKind.CostCenter).EnsureTypesAsync(id: null, new Pass(), CancellationToken.None));
+            LedgerDimensionPayload.Parse(Json(/*lang=json,strict*/ """{ "code": 5, "name": [], "is_active": "maybe" }"""), DimensionKind.CostCenter).EnsureTypesAsync(id: null, new Pass(), CancellationToken.None));
 
         Assert.Equal(["code", "is_active", "name"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

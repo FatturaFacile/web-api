@@ -10,7 +10,7 @@ namespace FatturaFacile.Domain.Catalog;
 /// <summary>
 /// A product category of a tenant, optionally nested under a parent category (table "product_categories").
 /// </summary>
-/// <param name="name">The name (trimmed, at most <see cref="ProductCategory.NameMaxLength"/> characters).</param>
+/// <param name="name">The name (trimmed, at most <see cref="NameMaxLength"/> characters).</param>
 public sealed class ProductCategory(string name) : BaseEnterpriseEntity, ITenantEntity
 {
     /// <summary>

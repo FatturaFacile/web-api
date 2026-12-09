@@ -36,7 +36,7 @@ public sealed class ProcurementPurchaseReceiptPayloadTests
     [Fact]
     public async Task Parse_NeverReadsTheOverToleranceApprovalFromTheBody()
     {
-        var command = await PurchaseReceiptPayload.Parse(Json("""{ "over_tolerance_approved": true }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
+        var command = await PurchaseReceiptPayload.Parse(Json(/*lang=json,strict*/ """{ "over_tolerance_approved": true }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
         Assert.False(command.Input.OverToleranceApproved);
     }
@@ -44,7 +44,7 @@ public sealed class ProcurementPurchaseReceiptPayloadTests
     [Fact]
     public async Task Parse_NonStringSerialNumbersAreWrittenAsText()
     {
-        var command = await PurchaseReceiptPayload.Parse(Json("""{ "lines": [ { "serial_numbers": ["A", 7, true, null] } ] }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
+        var command = await PurchaseReceiptPayload.Parse(Json(/*lang=json,strict*/ """{ "lines": [ { "serial_numbers": ["A", 7, true, null] } ] }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
         Assert.Equal(["A", "7", "True", string.Empty], Assert.Single(command.Input.Lines!).SerialNumbers);
     }
@@ -77,7 +77,7 @@ public sealed class ProcurementPurchaseReceiptPayloadTests
     [Fact]
     public async Task Parse_ExplicitNullsAndBlankTextAreNull()
     {
-        var body = Json("""{ "supplier_delivery_note_ref": " ", "received_date": null, "warehouse_id": "", "inspection_required": null, "lines": [ { "purchase_order_line_id": null, "quantity_received": "", "serial_numbers": null, "lot_number": "  " } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "supplier_delivery_note_ref": " ", "received_date": null, "warehouse_id": "", "inspection_required": null, "lines": [ { "purchase_order_line_id": null, "quantity_received": "", "serial_numbers": null, "lot_number": "  " } ] }""");
 
         var command = await PurchaseReceiptPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
@@ -95,7 +95,7 @@ public sealed class ProcurementPurchaseReceiptPayloadTests
     [Fact]
     public async Task Parse_NeverReadsTheOverToleranceApprovalLikeLaravel()
     {
-        var body = Json("""{ "over_tolerance_approved": true, "lines": [ { "over_tolerance_approved": true } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "over_tolerance_approved": true, "lines": [ { "over_tolerance_approved": true } ] }""");
 
         var command = await PurchaseReceiptPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
@@ -105,7 +105,7 @@ public sealed class ProcurementPurchaseReceiptPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsOfTheHeaderByField()
     {
-        var body = Json("""{ "supplier_delivery_note_ref": 1, "received_date": "01/02/2026", "warehouse_id": "x", "inspection_required": "maybe", "inspection_status": [], "notes": 5, "receipt_number": {}, "lines": "x" }""");
+        var body = Json(/*lang=json,strict*/ """{ "supplier_delivery_note_ref": 1, "received_date": "01/02/2026", "warehouse_id": "x", "inspection_required": "maybe", "inspection_status": [], "notes": 5, "receipt_number": {}, "lines": "x" }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseReceiptPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 
@@ -115,7 +115,7 @@ public sealed class ProcurementPurchaseReceiptPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsOfALineByIndexedField()
     {
-        var body = Json("""{ "lines": [ { "purchase_order_line_id": "x", "quantity_received": "abc", "quantity_accepted": [], "quantity_rejected": {}, "serial_numbers": "A", "warehouse_bin_id": "y", "lot_number": 1, "serial_number": 2, "warehouse_location_id": "z", "rejection_reason": 3 } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "lines": [ { "purchase_order_line_id": "x", "quantity_received": "abc", "quantity_accepted": [], "quantity_rejected": {}, "serial_numbers": "A", "warehouse_bin_id": "y", "lot_number": 1, "serial_number": 2, "warehouse_location_id": "z", "rejection_reason": 3 } ] }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseReceiptPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 

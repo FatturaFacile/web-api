@@ -45,9 +45,9 @@ public sealed class OidcClientsTests
     }
 
     [Theory]
-    [InlineData("""{"issuer":"https://other.test","authorization_endpoint":"https://idp.test/a","token_endpoint":"https://idp.test/t","jwks_uri":"https://idp.test/j"}""")]
-    [InlineData("""{"issuer":"https://idp.test","token_endpoint":"https://idp.test/t","jwks_uri":"https://idp.test/j"}""")]
-    [InlineData("""{"issuer":"https://idp.test","authorization_endpoint":"http://idp.test/a","token_endpoint":"https://idp.test/t","jwks_uri":"https://idp.test/j"}""")]
+    [InlineData(/*lang=json,strict*/ """{"issuer":"https://other.test","authorization_endpoint":"https://idp.test/a","token_endpoint":"https://idp.test/t","jwks_uri":"https://idp.test/j"}""")]
+    [InlineData(/*lang=json,strict*/ """{"issuer":"https://idp.test","token_endpoint":"https://idp.test/t","jwks_uri":"https://idp.test/j"}""")]
+    [InlineData(/*lang=json,strict*/ """{"issuer":"https://idp.test","authorization_endpoint":"http://idp.test/a","token_endpoint":"https://idp.test/t","jwks_uri":"https://idp.test/j"}""")]
     [InlineData("not json")]
     public async Task Discovery_RefusesInvalidDocuments(string body)
     {
@@ -121,7 +121,7 @@ public sealed class OidcClientsTests
     {
         var rejected = new OidcTokenClient(Http(TokenHandler(Token(), HttpStatusCode.BadRequest)));
         var down = new OidcTokenClient(Http(TokenHandler(Token(), HttpStatusCode.BadGateway)));
-        var noToken = new OidcTokenClient(Http(new RoutedHttpHandler(request => request.Method == HttpMethod.Post ? Json("""{"access_token":"x"}""") : Json("{}"))));
+        var noToken = new OidcTokenClient(Http(new RoutedHttpHandler(request => request.Method == HttpMethod.Post ? Json(/*lang=json,strict*/ """{"access_token":"x"}""") : Json("{}"))));
         var notJson = new OidcTokenClient(Http(new RoutedHttpHandler(_ => Json("<html/>"))));
         var noKeys = new OidcTokenClient(Http(new RoutedHttpHandler(request => request.Method == HttpMethod.Post ? Json(IdTokenBody(Token())) : new HttpResponseMessage(HttpStatusCode.NotFound))));
         var badKeys = new OidcTokenClient(Http(new RoutedHttpHandler(request => request.Method == HttpMethod.Post ? Json(IdTokenBody(Token())) : Json("not json"))));
@@ -148,11 +148,11 @@ public sealed class OidcClientsTests
     [Fact]
     public async Task UnavailableValidator_RefusesEveryResponse()
     {
-        var context = new FatturaFacile.Application.Iam.Saml.SamlResponseContext(
+        var context = new Application.Iam.Saml.SamlResponseContext(
             "r",
             "e",
             [],
-            new FatturaFacile.Application.Iam.Saml.SamlServiceProviderUrls("a", "b", "c", "d"),
+            new Application.Iam.Saml.SamlServiceProviderUrls("a", "b", "c", "d"),
             "id",
             null,
             null,

@@ -26,7 +26,7 @@ public sealed class AiDraftTests
     public async Task Draft_ReturnsTheTrimmedSubjectAndBodyWithoutSendingAnything()
     {
         var h = new AiCopilotHarness();
-        h.Base.Gateway.Answer = "{\"subject\":\"  Payment reminder  \",\"body\":\"  Dear Mario,\\nplease pay.  \"}";
+        h.Base.Gateway.Answer = /*lang=json,strict*/ "{\"subject\":\"  Payment reminder  \",\"body\":\"  Dear Mario,\\nplease pay.  \"}";
 
         var draft = await h.Drafts.DraftAsync(h.Base.UserId, DraftGenerationService.PaymentReminder, "de-CH", Facts, "Keep it short", default);
 
@@ -75,9 +75,9 @@ public sealed class AiDraftTests
 
     [Theory]
     [InlineData("not json")]
-    [InlineData("{\"subject\":\"only subject\"}")]
-    [InlineData("{\"subject\":1,\"body\":\"b\"}")]
-    [InlineData("{\"subject\":\"s\",\"body\":{}}")]
+    [InlineData(/*lang=json,strict*/ "{\"subject\":\"only subject\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"subject\":1,\"body\":\"b\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"subject\":\"s\",\"body\":{}}")]
     public async Task Draft_RefusesAnUnusableAnswer(string answer)
     {
         var h = new AiCopilotHarness();
@@ -104,7 +104,7 @@ public sealed class AiDraftTests
     public async Task DraftHandler_PassesTheCommandToTheService()
     {
         var h = new AiCopilotHarness();
-        h.Base.Gateway.Answer = "{\"subject\":\"Hello\",\"body\":\"World\"}";
+        h.Base.Gateway.Answer = /*lang=json,strict*/ "{\"subject\":\"Hello\",\"body\":\"World\"}";
         var handler = new GenerateDraftCommandHandler(h.Drafts, h.Base.User.Object);
         var command = Valid();
 

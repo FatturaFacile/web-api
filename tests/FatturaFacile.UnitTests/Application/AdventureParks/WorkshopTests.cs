@@ -240,10 +240,10 @@ public sealed class WorkshopTests
         Assert.True((await validator.ValidateAsync(NewWorkshop(new string('c', 40)) with { DurationMinutes = new Optional<int?>(720), MaxParticipants = new Optional<int?>(500), PricePerStudent = new Optional<decimal?>(9999m) })).IsValid);
         Assert.Equal(
             ["code", "description_translations.it", "duration_minutes", "is_active", "max_participants", "name_translations.it", "price_per_student"],
-            await FailuresAsync<CreateWorkshopCommand>(validator, invalid));
-        Assert.Equal(["code", "duration_minutes", "max_participants", "price_per_student"], await FailuresAsync<CreateWorkshopCommand>(validator, new CreateWorkshopCommand()));
-        Assert.Equal(["code"], await FailuresAsync<CreateWorkshopCommand>(validator, NewWorkshop(new string('c', 41))));
-        Assert.Equal(["price_per_student"], await FailuresAsync<CreateWorkshopCommand>(validator, NewWorkshop() with { PricePerStudent = new Optional<decimal?>(-0.01m) }));
+            await FailuresAsync(validator, invalid));
+        Assert.Equal(["code", "duration_minutes", "max_participants", "price_per_student"], await FailuresAsync(validator, new CreateWorkshopCommand()));
+        Assert.Equal(["code"], await FailuresAsync(validator, NewWorkshop(new string('c', 41))));
+        Assert.Equal(["price_per_student"], await FailuresAsync(validator, NewWorkshop() with { PricePerStudent = new Optional<decimal?>(-0.01m) }));
     }
 
     [Fact]
@@ -251,10 +251,10 @@ public sealed class WorkshopTests
     {
         var validator = new UpdateWorkshopCommandValidator();
 
-        Assert.Empty(await FailuresAsync<UpdateWorkshopCommand>(validator, new UpdateWorkshopCommand()));
-        Assert.Empty(await FailuresAsync<UpdateWorkshopCommand>(validator, new UpdateWorkshopCommand { Code = new Optional<string?>(value: null), IsActive = new Optional<bool?>(true) }));
-        Assert.Equal(["code"], await FailuresAsync<UpdateWorkshopCommand>(validator, new UpdateWorkshopCommand { Code = new Optional<string?>("OTHER") }));
+        Assert.Empty(await FailuresAsync(validator, new UpdateWorkshopCommand()));
+        Assert.Empty(await FailuresAsync(validator, new UpdateWorkshopCommand { Code = new Optional<string?>(value: null), IsActive = new Optional<bool?>(true) }));
+        Assert.Equal(["code"], await FailuresAsync(validator, new UpdateWorkshopCommand { Code = new Optional<string?>("OTHER") }));
         var emptied = new UpdateWorkshopCommand { DurationMinutes = new Optional<int?>(value: null), MaxParticipants = new Optional<int?>(value: null), PricePerStudent = new Optional<decimal?>(value: null) };
-        Assert.Equal(["duration_minutes", "max_participants", "price_per_student"], await FailuresAsync<UpdateWorkshopCommand>(validator, emptied));
+        Assert.Equal(["duration_minutes", "max_participants", "price_per_student"], await FailuresAsync(validator, emptied));
     }
 }

@@ -13,7 +13,7 @@ namespace FatturaFacile.UnitTests.Application.Procurement;
 
 public sealed class PurchaseOrderLineWriterTests : IDisposable
 {
-    private const string CascadeKeyJson = """{"default_discount_cascade":[10,10]}""";
+    private const string CascadeKeyJson = /*lang=json,strict*/ """{"default_discount_cascade":[10,10]}""";
     private const string ContractLineField = "lines.0.supplier_contract_line_id";
 
     private readonly ProcurementHarness _harness = new();
@@ -300,7 +300,7 @@ public sealed class PurchaseOrderLineWriterTests : IDisposable
     public async Task Write_RefusesANonNumericStepOfTheSupplierDefault()
     {
         var (supplier, order) = Order();
-        supplier.SetMetadata("""{"default_discount_cascade":["abc",10]}""");
+        supplier.SetMetadata(/*lang=json,strict*/ """{"default_discount_cascade":["abc",10]}""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => Writer().WriteAsync(order, supplier, contract: null, [Line(1m, 1m)], CancellationToken.None));
 
@@ -330,7 +330,7 @@ public sealed class PurchaseOrderLineWriterTests : IDisposable
     public void DefaultCascadeOf_ReadsTheStepsOfTheMetadata()
     {
         var supplier = _harness.AddSupplier();
-        supplier.SetMetadata("""{"default_discount_cascade":[10,"5.5"]}""");
+        supplier.SetMetadata(/*lang=json,strict*/ """{"default_discount_cascade":[10,"5.5"]}""");
 
         Assert.Equal([10m, 5.5m], PurchaseOrderLineWriter.DefaultCascadeOf(supplier));
     }
@@ -339,7 +339,7 @@ public sealed class PurchaseOrderLineWriterTests : IDisposable
     [InlineData("{}")]
     [InlineData("not json")]
     [InlineData("[1,2]")]
-    [InlineData("""{"default_discount_cascade":"x"}""")]
+    [InlineData(/*lang=json,strict*/ """{"default_discount_cascade":"x"}""")]
     public void DefaultCascadeOf_ReturnsNullWithoutAUsableCascade(string metadata)
     {
         var supplier = _harness.AddSupplier();
@@ -352,7 +352,7 @@ public sealed class PurchaseOrderLineWriterTests : IDisposable
     public void DefaultCascadeOf_MarksTheStepsThatAreNotNumbers()
     {
         var supplier = _harness.AddSupplier();
-        supplier.SetMetadata("""{"default_discount_cascade":["abc",null,10]}""");
+        supplier.SetMetadata(/*lang=json,strict*/ """{"default_discount_cascade":["abc",null,10]}""");
 
         Assert.Equal([-1m, -1m, 10m], PurchaseOrderLineWriter.DefaultCascadeOf(supplier));
     }

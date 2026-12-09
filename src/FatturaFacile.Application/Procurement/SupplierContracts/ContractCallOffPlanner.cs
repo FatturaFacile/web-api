@@ -31,7 +31,7 @@ public static class ContractCallOffPlanner
     /// <param name="input">The request, already validated.</param>
     /// <param name="today">Today, the default order date.</param>
     /// <returns>The draft order.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">A rule of the agreement is broken (422).</exception>
+    /// <exception cref="Exceptions.RequestValidationException">A rule of the agreement is broken (422).</exception>
     public static CallOffOrderDraft Plan(SupplierContract contract, IReadOnlyDictionary<Guid, SupplierContractLine> contractLines, ContractCallOffInput input, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(contract);

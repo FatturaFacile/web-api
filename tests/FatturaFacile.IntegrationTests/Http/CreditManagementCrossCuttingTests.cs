@@ -184,8 +184,7 @@ public sealed class CreditManagementCrossCuttingTests(ApiFactory factory) : ICla
 
     private static async Task<List<HttpResponseMessage>> SendEveryEndpointAsync(HttpClient client, Guid id)
     {
-        List<HttpResponseMessage> responses =
-        [
+        return [
             await client.GetAtAsync($"{CustomerCreditRoot}/{id}"),
             await client.GetAtAsync($"{ReceivablesRoot}/customers/{id}/credit"),
             await client.GetAtAsync($"{ReceivablesRoot}/customers/{id}/credit-limits"),
@@ -193,7 +192,6 @@ public sealed class CreditManagementCrossCuttingTests(ApiFactory factory) : ICla
             await client.GetAtAsync($"{ReceivablesRoot}/credit-check?customer_id={id}"),
             ..await SendWritesAsync(client, id, id.ToString(), id.ToString(), id),
         ];
-        return responses;
     }
 
     private static async Task<List<HttpResponseMessage>> SendWritesAsync(HttpClient client, Guid customer, string limitId, string overrideId, Guid holdId) =>

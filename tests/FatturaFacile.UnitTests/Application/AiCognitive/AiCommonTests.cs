@@ -16,7 +16,7 @@ public sealed class AiCommonTests
     [Fact]
     public void Json_ReadsStoredTextAndFallsBackToEmptyValues()
     {
-        Assert.Equal("{\"a\":1}", AiJson.ObjectOrEmpty("{\"a\":1}").GetRawText());
+        Assert.Equal(/*lang=json,strict*/ "{\"a\":1}", AiJson.ObjectOrEmpty(/*lang=json,strict*/ "{\"a\":1}").GetRawText());
         Assert.Equal("{}", AiJson.ObjectOrEmpty(null).GetRawText());
         Assert.Equal("{}", AiJson.ObjectOrEmpty("[1]").GetRawText());
         Assert.Equal("{}", AiJson.ObjectOrEmpty("not json").GetRawText());
@@ -25,13 +25,13 @@ public sealed class AiCommonTests
         Assert.Equal("[]", AiJson.ArrayOrEmpty("{}").GetRawText());
         Assert.Null(AiJson.ObjectOrNull(null));
         Assert.Null(AiJson.ObjectOrNull("[]"));
-        Assert.Equal("{\"b\":2}", AiJson.ObjectOrNull("{\"b\":2}")!.Value.GetRawText());
+        Assert.Equal(/*lang=json,strict*/ "{\"b\":2}", AiJson.ObjectOrNull(/*lang=json,strict*/ "{\"b\":2}")!.Value.GetRawText());
     }
 
     [Fact]
     public void Json_ConvertsBetweenElementsAndObjects()
     {
-        var parsed = AiJson.ToObject("{\"a\":{\"b\":1}}");
+        var parsed = AiJson.ToObject(/*lang=json,strict*/ "{\"a\":{\"b\":1}}");
         using var document = JsonDocument.Parse("{\"x\":true}");
 
         Assert.Equal(1, parsed["a"]!["b"]!.GetValue<int>());
@@ -42,7 +42,7 @@ public sealed class AiCommonTests
         using var array = JsonDocument.Parse("[1]");
         Assert.Null(AiJson.ToObject(array.RootElement));
         Assert.Equal("null", AiJson.Write(null));
-        Assert.Equal("{\"name\":\"Zürich/Bern\"}", AiJson.Write(new JsonObject { ["name"] = "Zürich/Bern" }));
+        Assert.Equal(/*lang=json,strict*/ "{\"name\":\"Zürich/Bern\"}", AiJson.Write(new JsonObject { ["name"] = "Zürich/Bern" }));
         Assert.Equal("[\"a\",\"b\"]", AiJson.Write(AiJson.Strings(["a", "b"])));
         _ = Assert.Throws<ArgumentNullException>(() => AiJson.Strings(null!));
     }
@@ -50,7 +50,7 @@ public sealed class AiCommonTests
     [Fact]
     public void Answer_IsReadFromPlainOrFencedJson()
     {
-        Assert.Equal(1, AiAnswerReader.ReadObject("{\"a\":1}")!["a"]!.GetValue<int>());
+        Assert.Equal(1, AiAnswerReader.ReadObject(/*lang=json,strict*/ "{\"a\":1}")!["a"]!.GetValue<int>());
         Assert.Equal(2, AiAnswerReader.ReadObject("```json\n{\"a\":2}\n```")!["a"]!.GetValue<int>());
         Assert.Equal(3, AiAnswerReader.ReadObject("Here:\n```\n{\"a\":3}\n```\nDone")!["a"]!.GetValue<int>());
         Assert.Null(AiAnswerReader.ReadObject("[1,2]"));
@@ -62,7 +62,7 @@ public sealed class AiCommonTests
     [Fact]
     public void CompletionResult_AddsTheTokensAndReadsItsJson()
     {
-        var result = new AiCompletionResult("{\"ok\":true}", "openai", "gpt", PromptTokens: 7, CompletionTokens: 3);
+        var result = new AiCompletionResult(/*lang=json,strict*/ "{\"ok\":true}", "openai", "gpt", PromptTokens: 7, CompletionTokens: 3);
 
         Assert.Equal(10, result.TotalTokens);
         Assert.True(result.Json()!["ok"]!.GetValue<bool>());
@@ -232,8 +232,8 @@ public sealed class AiCommonTests
     {
         var h = new AiCognitiveHarness();
 
-        var first = await h.Auditor.RecordAsync("a", new AiAuditDetails(PayloadJson: "{\"n\":1}"), default);
-        var second = await h.Auditor.RecordAsync("b", new AiAuditDetails(PayloadJson: "{\"n\":2}"), default);
+        var first = await h.Auditor.RecordAsync("a", new AiAuditDetails(PayloadJson: /*lang=json,strict*/ "{\"n\":1}"), default);
+        var second = await h.Auditor.RecordAsync("b", new AiAuditDetails(PayloadJson: /*lang=json,strict*/ "{\"n\":2}"), default);
         var chain = await h.Auditor.VerifyAsync(default);
 
         Assert.Equal(1, first.Sequence);

@@ -44,7 +44,7 @@ public static class LipeXsdValidator
 
         try
         {
-            using var stream = new MemoryStream([..xml]);
+            using var stream = new MemoryStream([.. xml]);
             using var reader = XmlReader.Create(stream, settings);
             while (reader.Read())
             {

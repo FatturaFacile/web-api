@@ -15,7 +15,7 @@ public sealed class StatementSchemePayloadTests
     [Fact]
     public async Task Parse_ReadsTheSchemeItsRowsPrefixesAndFormulas()
     {
-        const string Body = """{ "name": "Income", "statement_type": "income_statement", "description": " Layout ", "rows": [ { "code": "R1", "label": "Revenue", "row_type": "accounts", "sign": -1, "account_prefixes": ["3", " 4 "] }, { "code": "T", "label": "Total", "row_type": "subtotal", "sign": "1", "formula": [ { "row": "R1", "sign": 1 }, { "row": "R1" } ] } ] }""";
+        const string Body = /*lang=json,strict*/ """{ "name": "Income", "statement_type": "income_statement", "description": " Layout ", "rows": [ { "code": "R1", "label": "Revenue", "row_type": "accounts", "sign": -1, "account_prefixes": ["3", " 4 "] }, { "code": "T", "label": "Total", "row_type": "subtotal", "sign": "1", "formula": [ { "row": "R1", "sign": 1 }, { "row": "R1" } ] } ] }""";
 
         var command = await StatementSchemePayload.Parse(Json(Body)).EnsureTypesAsync(new Pass(), CancellationToken.None);
 
@@ -44,7 +44,7 @@ public sealed class StatementSchemePayloadTests
     [Fact]
     public async Task Parse_ARowThatIsNotAnObjectHasNoFields()
     {
-        var command = await StatementSchemePayload.Parse(Json("""{ "rows": [ 5, { "code": "R1" } ] }""")).EnsureTypesAsync(new Pass(), CancellationToken.None);
+        var command = await StatementSchemePayload.Parse(Json(/*lang=json,strict*/ """{ "rows": [ 5, { "code": "R1" } ] }""")).EnsureTypesAsync(new Pass(), CancellationToken.None);
 
         var rows = command.Rows.Value!;
         Assert.Null(rows[0].Code);
@@ -54,7 +54,7 @@ public sealed class StatementSchemePayloadTests
     [Fact]
     public async Task Parse_ReportsEveryTypeErrorUnderItsRowKey()
     {
-        const string Body = """{ "name": 5, "rows": [ { "code": 1, "label": [], "row_type": 2, "sign": "x", "account_prefixes": ["ok", 3], "formula": [ { "row": 4, "sign": "y" } ] }, { "code": "R2", "account_prefixes": "3", "formula": "x" } ] }""";
+        const string Body = /*lang=json,strict*/ """{ "name": 5, "rows": [ { "code": 1, "label": [], "row_type": 2, "sign": "x", "account_prefixes": ["ok", 3], "formula": [ { "row": 4, "sign": "y" } ] }, { "code": "R2", "account_prefixes": "3", "formula": "x" } ] }""";
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => StatementSchemePayload.Parse(Json(Body)).EnsureTypesAsync(new Pass(), CancellationToken.None));
 
@@ -77,7 +77,7 @@ public sealed class StatementSchemePayloadTests
     [Fact]
     public async Task Parse_RowsThatAreNotAnArrayAreATypeError()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => StatementSchemePayload.Parse(Json("""{ "rows": "x" }""")).EnsureTypesAsync(new Pass(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => StatementSchemePayload.Parse(Json(/*lang=json,strict*/ """{ "rows": "x" }""")).EnsureTypesAsync(new Pass(), CancellationToken.None));
 
         Assert.Equal("rows", Assert.Single(error.Errors.Keys));
     }
@@ -85,7 +85,7 @@ public sealed class StatementSchemePayloadTests
     [Fact]
     public async Task Parse_KeepsANullRowsField()
     {
-        var command = await StatementSchemePayload.Parse(Json("""{ "rows": null }""")).EnsureTypesAsync(new Pass(), CancellationToken.None);
+        var command = await StatementSchemePayload.Parse(Json(/*lang=json,strict*/ """{ "rows": null }""")).EnsureTypesAsync(new Pass(), CancellationToken.None);
 
         Assert.True(command.Rows.HasValue);
         Assert.Null(command.Rows.Value);

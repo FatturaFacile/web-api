@@ -14,7 +14,8 @@ namespace FatturaFacile.UnitTests.Application.AiCognitive;
 public sealed class CognitivePipelineTests
 {
     private const string ContactAnswer =
-        "{\"company_name\":\"Rossi SA\",\"email\":\"info@rossi.ch\",\"country\":\"CH\",\"overall_confidence\":0.91,\"field_confidences\":{\"company_name\":0.9}}";
+        /*lang=json,strict*/
+                             "{\"company_name\":\"Rossi SA\",\"email\":\"info@rossi.ch\",\"country\":\"CH\",\"overall_confidence\":0.91,\"field_confidences\":{\"company_name\":0.9}}";
 
     private const string Source = "Please create the customer Rossi SA, info@rossi.ch, Switzerland.";
 
@@ -111,7 +112,7 @@ public sealed class CognitivePipelineTests
         var quote = await h.Pipeline.RunAsync(h.UserId, SuggestionKinds.SalesQuote, "rfq", Source, "rfq-1", default);
         h.Gateway.Answer = "{\"supplier\":{\"company_name\":\"Bianchi\"}," + lines + "}";
         var order = await h.Pipeline.RunAsync(h.UserId, SuggestionKinds.PurchaseOrder, "email", Source, "po-1", default);
-        h.Gateway.Answer = "{\"title\":\"Printer broken\",\"description\":\"It does not print\",\"priority\":\"high\",\"overall_confidence\":0.8}";
+        h.Gateway.Answer = /*lang=json,strict*/ "{\"title\":\"Printer broken\",\"description\":\"It does not print\",\"priority\":\"high\",\"overall_confidence\":0.8}";
         var ticket = await h.Pipeline.RunAsync(h.UserId, SuggestionKinds.SupportTicket, "support_ticket", Source, "t-1", default);
 
         Assert.Equal(SuggestionPriorities.Low, quote.Priority);

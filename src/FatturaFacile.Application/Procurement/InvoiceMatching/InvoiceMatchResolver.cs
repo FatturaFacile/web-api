@@ -33,7 +33,7 @@ public sealed class InvoiceMatchResolver(
     /// <param name="request">The reason, the expected credit and who asks.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The run after the action.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The run does not block the invoice.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The run does not block the invoice.</exception>
     public Task<InvoiceMatchingRun> RequestCreditNoteAsync(InvoiceMatchingRun run, ResolutionRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);
@@ -50,7 +50,7 @@ public sealed class InvoiceMatchResolver(
     /// <param name="actorId">Who asks.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The new current run.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The run does not block the invoice.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The run does not block the invoice.</exception>
     public Task<InvoiceMatchingRun> RematchAsync(InvoiceMatchingRun run, string? reason, Guid? actorId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);
@@ -65,7 +65,7 @@ public sealed class InvoiceMatchResolver(
     /// <param name="request">The reason and who asks.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The run after the action.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The run does not block the invoice or a line is not a discrepancy of it.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The run does not block the invoice or a line is not a discrepancy of it.</exception>
     public Task<InvoiceMatchingRun> ResolvePartiallyAsync(InvoiceMatchingRun run, IReadOnlyList<Guid> lineIds, ResolutionRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);
@@ -82,7 +82,7 @@ public sealed class InvoiceMatchResolver(
     /// <param name="request">The reason and who overrides.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The run after the override.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The run does not block the invoice or the reason is empty.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The run does not block the invoice or the reason is empty.</exception>
     public Task<InvoiceMatchingRun> OverrideAsync(InvoiceMatchingRun run, ResolutionRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);

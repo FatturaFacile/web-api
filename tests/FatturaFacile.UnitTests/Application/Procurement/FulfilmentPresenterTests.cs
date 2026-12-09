@@ -22,7 +22,7 @@ public sealed class FulfilmentPresenterTests : IDisposable
         var at = new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc);
         var user = Guid.NewGuid();
         var dispatch = new PurchaseOrderDispatch(order.Id, "email", "EMAIL-PO-1-ABCD1234", at);
-        dispatch.Describe("buyer@acme.test", user, """{"po_status":"sent"}""");
+        dispatch.Describe("buyer@acme.test", user, /*lang=json,strict*/ """{"po_status":"sent"}""");
 
         var dto = FulfilmentPresenter.MapDispatch(dispatch);
 

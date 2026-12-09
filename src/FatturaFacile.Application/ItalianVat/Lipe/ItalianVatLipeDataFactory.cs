@@ -20,7 +20,7 @@ public static class ItalianVatLipeDataFactory
     /// <param name="tenant">The company.</param>
     /// <param name="settings">The VAT settings.</param>
     /// <returns>The module.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The company has no Italian VAT number.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The company has no Italian VAT number.</exception>
     public static ItalianVatLipeModuleData Create(VatSettlement settlement, Tenant tenant, VatTaxSetting settings)
     {
         ArgumentNullException.ThrowIfNull(settlement);

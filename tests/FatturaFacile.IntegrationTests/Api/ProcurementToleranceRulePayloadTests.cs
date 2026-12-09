@@ -41,7 +41,7 @@ public sealed class ProcurementToleranceRulePayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => ToleranceRulePayload.Parse(Json("""{ "name": 1, "priority": "x", "price_tolerance_percent": "y", "is_active": "z" }""")).EnsureCreateAsync(new Pass<CreateToleranceRuleCommand>(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => ToleranceRulePayload.Parse(Json(/*lang=json,strict*/ """{ "name": 1, "priority": "x", "price_tolerance_percent": "y", "is_active": "z" }""")).EnsureCreateAsync(new Pass<CreateToleranceRuleCommand>(), CancellationToken.None));
 
         Assert.Equal(["is_active", "name", "price_tolerance_percent", "priority"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

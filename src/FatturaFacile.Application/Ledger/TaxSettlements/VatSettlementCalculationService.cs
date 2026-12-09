@@ -59,8 +59,8 @@ public sealed class VatSettlementCalculationService(
     /// <param name="command">The period.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The settlement.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The fiscal period does not exist.</exception>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The settlement of the period is posted already.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The fiscal period does not exist.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The settlement of the period is posted already.</exception>
     public Task<VatSettlement> CalculateAsync(CalculateTaxSettlementCommand command, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
@@ -75,7 +75,7 @@ public sealed class VatSettlementCalculationService(
     /// <param name="period">The number of the month, quarter or half.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The calculated settlement, which is not saved, with the VAT basis of the jurisdiction.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The number of the period does not exist for the periodicity.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The number of the period does not exist for the periodicity.</exception>
     public Task<VatPeriodCalculation> PreviewAsync(string periodType, int year, int period, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(periodType);

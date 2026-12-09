@@ -23,7 +23,7 @@ public sealed class SupplierAccess(IRepository<Supplier> suppliers, IRepository<
     /// <param name="id">The supplier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked supplier.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The supplier does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The supplier does not exist.</exception>
     public Task<Supplier> RequireAsync(Guid id, CancellationToken cancellationToken) => RequireCoreAsync(id, cancellationToken);
 
     /// <summary>
@@ -32,8 +32,8 @@ public sealed class SupplierAccess(IRepository<Supplier> suppliers, IRepository<
     /// <param name="id">The supplier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked supplier.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The supplier does not exist.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The supplier is locked.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The supplier does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The supplier is locked.</exception>
     public Task<Supplier> RequireEditableAsync(Guid id, CancellationToken cancellationToken) => RequireEditableCoreAsync(id, cancellationToken);
 
     /// <summary>

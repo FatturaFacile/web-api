@@ -42,7 +42,7 @@ public sealed class PayableSettlementPoster(
     /// <param name="run">The date, number and paying bank account of the run.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The task of the settlement.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The supplier document of the item is missing.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The supplier document of the item is missing.</exception>
     public Task PayInvoiceAsync(PayableOpenItem item, PayablePaymentRunItem row, IReadOnlyList<PayablePaymentRunOffset> offsets, IReadOnlyDictionary<Guid, PayableOpenItem> itemsById, PaymentRunStamp run, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(item);

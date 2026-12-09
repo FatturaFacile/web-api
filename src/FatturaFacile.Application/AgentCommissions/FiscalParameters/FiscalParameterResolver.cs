@@ -57,7 +57,7 @@ public sealed class FiscalParameterResolver(IRepository<FiscalParameter> paramet
     /// <param name="year">The year.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The value.</returns>
-    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">No parameter applies or it holds no value.</exception>
+    /// <exception cref="BusinessRuleViolationException">No parameter applies or it holds no value.</exception>
     public async Task<decimal> RequireValueAsync(string code, string? mandate, int year, CancellationToken cancellationToken) =>
         await ValueOrNullAsync(code, mandate, year, cancellationToken).ConfigureAwait(false)
         ?? throw new BusinessRuleViolationException(

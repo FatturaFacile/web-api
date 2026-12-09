@@ -18,7 +18,7 @@ public sealed class ProcurementOrderConfirmationRejectionPayloadTests
     [Fact]
     public async Task Parse_ReadsTheTrimmedReason()
     {
-        var command = await OrderConfirmationRejectionPayload.Parse(Json("""{ "reason": "  Prices too high " }""")).EnsureAsync(Route, Confirmation, new PassThrough(), CancellationToken.None);
+        var command = await OrderConfirmationRejectionPayload.Parse(Json(/*lang=json,strict*/ """{ "reason": "  Prices too high " }""")).EnsureAsync(Route, Confirmation, new PassThrough(), CancellationToken.None);
 
         Assert.Equal((Route, Confirmation, "Prices too high"), (command.Id, command.ConfirmationId, command.Reason));
     }
@@ -40,8 +40,8 @@ public sealed class ProcurementOrderConfirmationRejectionPayloadTests
     }
 
     [Theory]
-    [InlineData("""{ "reason": null }""")]
-    [InlineData("""{ "reason": "   " }""")]
+    [InlineData(/*lang=json,strict*/ """{ "reason": null }""")]
+    [InlineData(/*lang=json,strict*/ """{ "reason": "   " }""")]
     public async Task Parse_ANullOrBlankReasonIsNull(string json)
     {
         var command = await OrderConfirmationRejectionPayload.Parse(Json(json)).EnsureAsync(Route, Confirmation, new PassThrough(), CancellationToken.None);
@@ -52,7 +52,7 @@ public sealed class ProcurementOrderConfirmationRejectionPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorOfTheReason()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => OrderConfirmationRejectionPayload.Parse(Json("""{ "reason": 5 }""")).EnsureAsync(Route, Confirmation, new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => OrderConfirmationRejectionPayload.Parse(Json(/*lang=json,strict*/ """{ "reason": 5 }""")).EnsureAsync(Route, Confirmation, new PassThrough(), CancellationToken.None));
 
         Assert.Equal(["reason"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

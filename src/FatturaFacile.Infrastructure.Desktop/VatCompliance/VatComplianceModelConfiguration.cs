@@ -142,7 +142,7 @@ public static class VatComplianceModelConfiguration
     }
 
     private static void Key<T>(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<T> builder)
-        where T : class, FatturaFacile.Domain.Common.ITenantScopedEntity
+        where T : class, Domain.Common.ITenantScopedEntity
     {
         _ = builder.HasKey(x => x.Id);
         _ = builder.Property(x => x.Id).HasColumnName("id").HasMaxLength(GuidLength);

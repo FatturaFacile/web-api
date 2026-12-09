@@ -45,9 +45,9 @@ public sealed class PurchaseOrderDispatchTests
         var dispatch = new PurchaseOrderDispatch(Guid.NewGuid(), "email", "REF", At);
         var user = Guid.NewGuid();
 
-        dispatch.Describe(" buyer@acme.test ", user, "{\"po_status\":\"sent\"}");
+        dispatch.Describe(" buyer@acme.test ", user, /*lang=json,strict*/ "{\"po_status\":\"sent\"}");
 
-        Assert.Equal(("buyer@acme.test", user, "{\"po_status\":\"sent\"}"), (dispatch.Recipient, dispatch.DispatchedBy, dispatch.Metadata));
+        Assert.Equal(("buyer@acme.test", user, /*lang=json,strict*/ "{\"po_status\":\"sent\"}"), (dispatch.Recipient, dispatch.DispatchedBy, dispatch.Metadata));
         dispatch.Describe(" ", null, null);
         Assert.Null(dispatch.Recipient);
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => dispatch.Describe(new string('x', PurchaseOrderDispatch.RecipientMaxLength + 1), null, null));

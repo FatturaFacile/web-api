@@ -42,7 +42,7 @@ public sealed class ItalianVatSectionProvider(IRepository<ItalianVatSection> sec
     /// <param name="id">The sectional identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The sectional.</returns>
-    /// <exception cref="Domain.Exceptions.EntityNotFoundException">It does not exist.</exception>
+    /// <exception cref="EntityNotFoundException">It does not exist.</exception>
     public async Task<ItalianVatSection> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await sections.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw ItalianVatRefusals.SectionMissing();
 

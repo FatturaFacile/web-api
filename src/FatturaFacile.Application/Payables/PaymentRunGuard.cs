@@ -32,7 +32,7 @@ public sealed class PaymentRunGuard(
     /// <param name="expectedStatus">The status every item of the run must have.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked items of the run, oldest due date first.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">An item is held, not approved or changed.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">An item is held, not approved or changed.</exception>
     public async Task<IReadOnlyList<PayableOpenItem>> EnsurePayableAsync(PayablePaymentRun run, string expectedStatus, CancellationToken cancellationToken)
     {
         var rows = (await runItems.ListAsync(r => r.PaymentRunId == run.Id, cancellationToken).ConfigureAwait(false)).ToDictionary(r => r.OpenItemId);

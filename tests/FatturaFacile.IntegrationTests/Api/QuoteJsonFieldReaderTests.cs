@@ -13,7 +13,7 @@ public sealed class QuoteJsonFieldReaderTests
     public void ReadStructure_KeepsObjectsAndArraysAndNullsAndFlagsScalars()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "obj": { "a": 1 }, "arr": [1], "nothing": null, "scalar": 5 }""");
+        var body = Json(/*lang=json,strict*/ """{ "obj": { "a": 1 }, "arr": [1], "nothing": null, "scalar": 5 }""");
 
         var obj = reader.ReadStructure(body, "obj");
         var arr = reader.ReadStructure(body, "arr");
@@ -38,7 +38,7 @@ public sealed class QuoteJsonFieldReaderTests
     public void ReadDecimalList_ParsesNumbersAndNumericStringsAndFlagsTheRest()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "ok": [1, "2.5", " 3 "], "bad": [1, "x", true, null], "nothing": null, "text": "x" }""");
+        var body = Json(/*lang=json,strict*/ """{ "ok": [1, "2.5", " 3 "], "bad": [1, "x", true, null], "nothing": null, "text": "x" }""");
 
         var ok = reader.ReadDecimalList(body, "ok");
         var absent = reader.ReadDecimalList(body, "missing");

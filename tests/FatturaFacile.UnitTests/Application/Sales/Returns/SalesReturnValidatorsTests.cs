@@ -156,7 +156,7 @@ public sealed class SalesReturnValidatorsTests
 
     private static CreateSalesReturnCommand ValidCreate(Guid? note) => new()
     {
-        DeliveryNoteId = Set<Guid?>(note),
+        DeliveryNoteId = Set(note),
         Reason = Set<string?>("Broken"),
         Notes = Set<string?>("Please"),
         Items = Set<IReadOnlyList<SalesReturnLineInput>?>([Line()]),

@@ -14,7 +14,7 @@ namespace FatturaFacile.Infrastructure.Security;
 public static class DpapiKeyStore
 {
     private static readonly byte[]
-        _entropy = [.."FatturaFacile.FieldEncryption.v1"u8];
+        _entropy = [.. "FatturaFacile.FieldEncryption.v1"u8];
 
     /// <summary>
     /// Gets the default key file path (%LOCALAPPDATA%\FatturaFacile\field-encryption.key).

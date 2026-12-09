@@ -14,7 +14,7 @@ namespace FatturaFacile.UnitTests.Application.Ledger;
 
 public sealed class ExportTaxSettlementSwissXmlQueryHandlerTests
 {
-    private const string Boxes = "[{\"code\":\"399\",\"amount\":\"81.00\"}]";
+    private const string Boxes = /*lang=json,strict*/ "[{\"code\":\"399\",\"amount\":\"81.00\"}]";
 
     private readonly VatSettlementHarness _harness = new();
 

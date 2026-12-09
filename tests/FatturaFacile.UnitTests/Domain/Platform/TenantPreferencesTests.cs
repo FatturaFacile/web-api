@@ -28,7 +28,7 @@ public sealed class TenantPreferencesTests
     [Fact]
     public void UpdatePreferences_StoresOnlyTheTouchedGroupAndReturnsIt()
     {
-        var stored = _tenant.UpdatePreferences("company", Values("""{ "city": "Lugano", "country": "CH" }"""));
+        var stored = _tenant.UpdatePreferences("company", Values(/*lang=json,strict*/ """{ "city": "Lugano", "country": "CH" }"""));
 
         Assert.Equal("Lugano", stored.GetProperty("city").GetString());
         Assert.Equal("Lugano", _tenant.Preferences()["company"].GetProperty("city").GetString());
@@ -40,10 +40,10 @@ public sealed class TenantPreferencesTests
     [Fact]
     public void UpdatePreferences_NullRemovesAnOption_AndAnEmptyGroupReturnsAnEmptyArray()
     {
-        _ = _tenant.UpdatePreferences("company", Values("""{ "city": "Lugano", "street": "Via 1" }"""));
+        _ = _tenant.UpdatePreferences("company", Values(/*lang=json,strict*/ """{ "city": "Lugano", "street": "Via 1" }"""));
 
-        var partial = _tenant.UpdatePreferences("company", Values("""{ "city": null }"""));
-        var empty = _tenant.UpdatePreferences("company", Values("""{ "street": null }"""));
+        var partial = _tenant.UpdatePreferences("company", Values(/*lang=json,strict*/ """{ "city": null }"""));
+        var empty = _tenant.UpdatePreferences("company", Values(/*lang=json,strict*/ """{ "street": null }"""));
 
         Assert.False(partial.TryGetProperty("city", out _));
         Assert.Equal("Via 1", partial.GetProperty("street").GetString());
@@ -54,9 +54,9 @@ public sealed class TenantPreferencesTests
     [Fact]
     public void UpdatePreferences_NestedOptions_AreMergedAndNullsRemoveKeys()
     {
-        _ = _tenant.UpdatePreferences("banking", Values("""{ "reconciliation": { "auto_match_tolerance_amount": 1, "allow_partial_reconciliation": true }, "ledger_defaults": { "tax_account_code": "2200" } }"""));
+        _ = _tenant.UpdatePreferences("banking", Values(/*lang=json,strict*/ """{ "reconciliation": { "auto_match_tolerance_amount": 1, "allow_partial_reconciliation": true }, "ledger_defaults": { "tax_account_code": "2200" } }"""));
 
-        var merged = _tenant.UpdatePreferences("banking", Values("""{ "reconciliation": { "max_fee_deduction_amount": 5, "allow_partial_reconciliation": null }, "ledger_defaults": { "tax_account_code": null } }"""));
+        var merged = _tenant.UpdatePreferences("banking", Values(/*lang=json,strict*/ """{ "reconciliation": { "max_fee_deduction_amount": 5, "allow_partial_reconciliation": null }, "ledger_defaults": { "tax_account_code": null } }"""));
 
         var reconciliation = merged.GetProperty("reconciliation");
         Assert.Equal(1, reconciliation.GetProperty("auto_match_tolerance_amount").GetInt32());
@@ -68,9 +68,9 @@ public sealed class TenantPreferencesTests
     [Fact]
     public void UpdatePreferences_BankAccounts_AreKeyedByTheNormalizedIban()
     {
-        _ = _tenant.UpdatePreferences("accounting", Values("""{ "bank_accounts": { "ch93 0076 2011 6238 5295 7": "1021" } }"""));
+        _ = _tenant.UpdatePreferences("accounting", Values(/*lang=json,strict*/ """{ "bank_accounts": { "ch93 0076 2011 6238 5295 7": "1021" } }"""));
 
-        var stored = _tenant.UpdatePreferences("accounting", Values("""{ "bank_accounts": { "CH9300762011623852957": "1022", "de89 3704 0044 0532 0130 00": "1023" } }"""));
+        var stored = _tenant.UpdatePreferences("accounting", Values(/*lang=json,strict*/ """{ "bank_accounts": { "CH9300762011623852957": "1022", "de89 3704 0044 0532 0130 00": "1023" } }"""));
 
         var accounts = stored.GetProperty("bank_accounts");
         Assert.Equal("1022", accounts.GetProperty("CH9300762011623852957").GetString());
@@ -81,9 +81,9 @@ public sealed class TenantPreferencesTests
     [Fact]
     public void UpdatePreferences_ANestedKeyWithAScalar_ReplacesTheStoredObject()
     {
-        _ = _tenant.UpdatePreferences("accounting", Values("""{ "accounts": { "bank_account_code": "1020" } }"""));
+        _ = _tenant.UpdatePreferences("accounting", Values(/*lang=json,strict*/ """{ "accounts": { "bank_account_code": "1020" } }"""));
 
-        var stored = _tenant.UpdatePreferences("accounting", Values("""{ "accounts": "text" }"""));
+        var stored = _tenant.UpdatePreferences("accounting", Values(/*lang=json,strict*/ """{ "accounts": "text" }"""));
 
         Assert.Equal("text", stored.GetProperty("accounts").GetString());
     }
@@ -91,12 +91,12 @@ public sealed class TenantPreferencesTests
     [Fact]
     public void UpdatePreferences_FiscalRegime_IsMirroredToTheSettings()
     {
-        _ = _tenant.UpdatePreferences("fiscal", Values("""{ "regime_fiscale": "RF19", "enasarco_enabled": true }"""));
+        _ = _tenant.UpdatePreferences("fiscal", Values(/*lang=json,strict*/ """{ "regime_fiscale": "RF19", "enasarco_enabled": true }"""));
         var mirrored = _tenant.Settings!["regime_fiscale"].GetString();
 
-        _ = _tenant.UpdatePreferences("fiscal", Values("""{ "stamp_duty_charge_mode": "issuer" }"""));
+        _ = _tenant.UpdatePreferences("fiscal", Values(/*lang=json,strict*/ """{ "stamp_duty_charge_mode": "issuer" }"""));
         var untouched = _tenant.Settings["regime_fiscale"].GetString();
-        _ = _tenant.UpdatePreferences("fiscal", Values("""{ "regime_fiscale": null }"""));
+        _ = _tenant.UpdatePreferences("fiscal", Values(/*lang=json,strict*/ """{ "regime_fiscale": null }"""));
 
         Assert.Equal("RF19", mirrored);
         Assert.Equal("RF19", untouched);
@@ -106,7 +106,7 @@ public sealed class TenantPreferencesTests
     [Fact]
     public void UpdatePreferences_OtherGroups_DoNotMirrorTheRegime()
     {
-        _ = _tenant.UpdatePreferences("company", Values("""{ "regime_fiscale": "RF01" }"""));
+        _ = _tenant.UpdatePreferences("company", Values(/*lang=json,strict*/ """{ "regime_fiscale": "RF01" }"""));
 
         Assert.False(_tenant.Settings!.ContainsKey("regime_fiscale"));
     }
@@ -114,12 +114,12 @@ public sealed class TenantPreferencesTests
     [Fact]
     public void UpdatePreferences_KeepsTheOtherSettingsAndTheUnknownStoredGroups()
     {
-        _tenant.MergeSettings(Values("""{ "branding": { "default_theme": "dark" } }"""));
+        _tenant.MergeSettings(Values(/*lang=json,strict*/ """{ "branding": { "default_theme": "dark" } }"""));
         typeof(Tenant).GetProperty(nameof(Tenant.Settings))!.SetValue(
             _tenant,
-            Values("""{ "branding": { "default_theme": "dark" }, "security": { "two_factor": true }, "preferences": { "legacy_group": { "x": 1 }, "company": { "city": "Old" } } }"""));
+            Values(/*lang=json,strict*/ """{ "branding": { "default_theme": "dark" }, "security": { "two_factor": true }, "preferences": { "legacy_group": { "x": 1 }, "company": { "city": "Old" } } }"""));
 
-        _ = _tenant.UpdatePreferences("email", Values("""{ "sender_name": "Acme" }"""));
+        _ = _tenant.UpdatePreferences("email", Values(/*lang=json,strict*/ """{ "sender_name": "Acme" }"""));
 
         var settings = _tenant.Settings!;
         Assert.Equal("dark", settings["branding"].GetProperty("default_theme").GetString());

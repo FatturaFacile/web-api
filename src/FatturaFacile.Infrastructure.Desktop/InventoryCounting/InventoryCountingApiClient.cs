@@ -129,7 +129,7 @@ public sealed class InventoryCountingApiClient(ISyncApiClient transport) : IInve
     {
         ArgumentNullException.ThrowIfNull(lineIds);
 
-        JsonArray ids = [..lineIds];
+        JsonArray ids = [.. lineIds];
 
         return ActionAsync(HttpMethod.Post, SessionPath(sessionId, "recount"), new JsonObject { ["line_ids"] = ids }, cancellationToken);
     }

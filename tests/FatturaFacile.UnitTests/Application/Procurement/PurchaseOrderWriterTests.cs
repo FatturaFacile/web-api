@@ -63,7 +63,7 @@ public sealed class PurchaseOrderWriterTests : IDisposable
             ProjectId = ProcurementOpt.G(project),
             PaymentTermsCode = Text("NET60"),
             Incoterms = Text("FOB"),
-            ShippingAddress = Text("""{"city":"Zurich"}"""),
+            ShippingAddress = Text(/*lang=json,strict*/ """{"city":"Zurich"}"""),
             PurchaseRequisitionId = ProcurementOpt.G(requisition),
         };
 
@@ -71,7 +71,7 @@ public sealed class PurchaseOrderWriterTests : IDisposable
 
         Assert.Equal(("subcontract", "EUR", 1.1m, TestDays.Of("2026-11-30"), "ECB"), (order.OrderType, order.Currency, order.ExchangeRate, order.ExchangeRateDate, order.ExchangeRateSource));
         Assert.Equal((branch, department, costCenter, project), (order.BranchId, order.DepartmentId, order.CostCenterId, order.ProjectId));
-        Assert.Equal(("NET60", "FOB", """{"city":"Zurich"}""", requisition), (order.PaymentTermsCode, order.Incoterms, order.ShippingAddress, order.PurchaseRequisitionId));
+        Assert.Equal(("NET60", "FOB", /*lang=json,strict*/ """{"city":"Zurich"}""", requisition), (order.PaymentTermsCode, order.Incoterms, order.ShippingAddress, order.PurchaseRequisitionId));
     }
 
     [Fact]
@@ -183,7 +183,7 @@ public sealed class PurchaseOrderWriterTests : IDisposable
             ProjectId = ProcurementOpt.G(project),
             PaymentTermsCode = Text("NET45"),
             Incoterms = Text("FOB"),
-            ShippingAddress = Text("""{"city":"Bern"}"""),
+            ShippingAddress = Text(/*lang=json,strict*/ """{"city":"Bern"}"""),
             Notes = Text("Updated"),
         };
 
@@ -192,7 +192,7 @@ public sealed class PurchaseOrderWriterTests : IDisposable
         Assert.Equal((TestDays.Of("2026-12-10"), TestDays.Of("2026-12-20"), "CHF"), (order.Date, order.ExpectedDeliveryDate, order.Currency));
         Assert.Equal((2m, TestDays.Of("2026-12-09"), "ECB"), (order.ExchangeRate, order.ExchangeRateDate, order.ExchangeRateSource));
         Assert.Equal((branch, department, costCenter, project), (order.BranchId, order.DepartmentId, order.CostCenterId, order.ProjectId));
-        Assert.Equal(("NET45", "FOB", """{"city":"Bern"}""", "Updated"), (order.PaymentTermsCode, order.Incoterms, order.ShippingAddress, order.Notes));
+        Assert.Equal(("NET45", "FOB", /*lang=json,strict*/ """{"city":"Bern"}""", "Updated"), (order.PaymentTermsCode, order.Incoterms, order.ShippingAddress, order.Notes));
         Assert.Single(_harness.Repository<PurchaseOrderLine>().Items);
         var (DocumentType, DocumentId, Name, Payload) = Assert.Single(_harness.Events);
         Assert.Equal("updated", Name);

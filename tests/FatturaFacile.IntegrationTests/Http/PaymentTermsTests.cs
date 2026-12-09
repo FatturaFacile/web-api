@@ -206,7 +206,7 @@ public sealed class PaymentTermsTests(ApiFactory factory) : IClassFixture<ApiFac
     {
         var world = await factory.SeedCatalogWorldAsync("Terms");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        const string body = """
+        const string body = /*lang=json,strict*/ """
             { "code": 5, "name": "", "installments": [ { "percent": "abc", "days": 10 }, { "percent": 0, "days": 999 }, { "days": "x" }, 7 ] }
             """;
 

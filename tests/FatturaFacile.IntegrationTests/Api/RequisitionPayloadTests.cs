@@ -47,7 +47,7 @@ public sealed class RequisitionPayloadTests
     [Fact]
     public async Task LegacyPayload_ReadsTheLegacyFieldNames()
     {
-        var body = Json("""
+        var body = Json(/*lang=json,strict*/ """
             {
               "title": "Legacy", "required_by_date": "2030-02-01", "urgency": "medium",
               "requested_delivery_date": "2031-01-01",
@@ -78,7 +78,7 @@ public sealed class RequisitionPayloadTests
     [Fact]
     public async Task NullFields_AreSuppliedAsNull()
     {
-        var command = await RequisitionPayload.Parse(Json("""{ "title": null, "notes": "", "cost_center_id": null }"""), legacy: false).EnsureTypesAsync(null, new PassThrough(), CancellationToken.None);
+        var command = await RequisitionPayload.Parse(Json(/*lang=json,strict*/ """{ "title": null, "notes": "", "cost_center_id": null }"""), legacy: false).EnsureTypesAsync(null, new PassThrough(), CancellationToken.None);
 
         Assert.True(command.Title.HasValue);
         Assert.Null(command.Title.Value);
@@ -89,7 +89,7 @@ public sealed class RequisitionPayloadTests
     [Fact]
     public async Task TypeMistakes_AreReportedPerField()
     {
-        var body = Json("""
+        var body = Json(/*lang=json,strict*/ """
             { "title": 5, "cost_center_id": "nope", "requested_delivery_date": "01/03/2030",
               "lines": [ { "description": "d", "quantity": "many", "estimated_unit_price": "x", "catalog_item_id": "bad" } ] }
             """);
@@ -107,7 +107,7 @@ public sealed class RequisitionPayloadTests
     [Fact]
     public async Task LegacyTypeMistakes_UseTheLegacyKeys()
     {
-        var body = Json("""{ "lines": [ { "description": "d", "quantity_requested": "many", "uom": 3 } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "lines": [ { "description": "d", "quantity_requested": "many", "uom": 3 } ] }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => RequisitionPayload.Parse(body, legacy: true).EnsureTypesAsync(null, new PassThrough(), CancellationToken.None));
 
@@ -120,7 +120,7 @@ public sealed class RequisitionPayloadTests
     {
         var reader = new JsonFieldReader();
 
-        var lines = RequisitionPayload.ReadLines(reader, Json("""{ "lines": [ { "quantity": 3, "estimated_unit_price": 10 } ] }"""), legacy: false);
+        var lines = RequisitionPayload.ReadLines(reader, Json(/*lang=json,strict*/ """{ "lines": [ { "quantity": 3, "estimated_unit_price": 10 } ] }"""), legacy: false);
 
         var line = Assert.Single(lines.Value!);
         Assert.Equal((3m, 10m), (line.Quantity, line.EstimatedUnitPrice));

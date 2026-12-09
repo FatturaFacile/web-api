@@ -22,7 +22,7 @@ public sealed class SbcBuilderRulesTests
     [Fact]
     public void Commission_AccruesEachTierOnItsSlice()
     {
-        var tiers = Tiers("[{\"up_to\":50000,\"rate_pct\":5},{\"up_to\":150000,\"rate_pct\":7},{\"up_to\":null,\"rate_pct\":9}]");
+        var tiers = Tiers(/*lang=json,strict*/ "[{\"up_to\":50000,\"rate_pct\":5},{\"up_to\":150000,\"rate_pct\":7},{\"up_to\":null,\"rate_pct\":9}]");
 
         Assert.Equal(2500m, CalculateCommissionBuilder.GrossCommission(50_000m, tiers));
         Assert.Equal(2500m + 700m, CalculateCommissionBuilder.GrossCommission(60_000m, tiers));
@@ -35,7 +35,7 @@ public sealed class SbcBuilderRulesTests
     [Fact]
     public void GdoRebate_ResolvesTheHighestReachedTier()
     {
-        var tiers = Tiers("[{\"min_volume\":100000,\"rate_pct\":2.5},{\"min_volume\":250000,\"rate_pct\":4},{\"min_volume\":500000,\"rate_pct\":6}]");
+        var tiers = Tiers(/*lang=json,strict*/ "[{\"min_volume\":100000,\"rate_pct\":2.5},{\"min_volume\":250000,\"rate_pct\":4},{\"min_volume\":500000,\"rate_pct\":6}]");
 
         Assert.Equal(0m, StoreGdoRebateAgreementBuilder.ResolveRate(99_999m, tiers));
         Assert.Equal(2.5m, StoreGdoRebateAgreementBuilder.ResolveRate(100_000m, tiers));

@@ -16,7 +16,7 @@ namespace FatturaFacile.IntegrationTests.SwissEbill;
 
 public sealed class SwissEbillGatewayTests : IDisposable
 {
-    private const string Token = """{"access_token":"tok","expires_in":600}""";
+    private const string Token = /*lang=json,strict*/ """{"access_token":"tok","expires_in":600}""";
 
     private static readonly EbillGatewayTarget Rest = new(Guid.CreateVersion7(), EbillProtocols.RestJsonXml, "https://gw.example/api/", "cid", "sec&ret");
 
@@ -31,10 +31,11 @@ public sealed class SwissEbillGatewayTests : IDisposable
         var answers = new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["token"] = Token,
-            ["ping"] = """{"message":"pong","environment":"test"}""",
+            ["ping"] = /*lang=json,strict*/ """{"message":"pong","environment":"test"}""",
         };
         using var client = Client(url => (200, answers.GetValueOrDefault(
             url.Split('/')[^1],
+            /*lang=json,strict*/
             """{"participant":{"participantId":123,"enrollmentStatus":"WEIRD","channelType":"B2B","name":" N "}}""")));
         var gateway = new HttpEbillGateway(client, _cache);
 
@@ -63,7 +64,7 @@ public sealed class SwissEbillGatewayTests : IDisposable
     [Fact]
     public async Task Rest_ReportsAServerFailureAsTransient()
     {
-        using var client = Client(url => url.EndsWith("/oauth/token", StringComparison.Ordinal) ? (200, Token) : (500, """{"error":"boom","message":"down"}"""));
+        using var client = Client(url => url.EndsWith("/oauth/token", StringComparison.Ordinal) ? (200, Token) : (500, /*lang=json,strict*/ """{"error":"boom","message":"down"}"""));
         var gateway = new HttpEbillGateway(client, _cache);
 
         var test = await gateway.TestConnectionAsync(Rest, default);

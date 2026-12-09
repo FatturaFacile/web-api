@@ -32,7 +32,7 @@ public sealed class ProcurementAgreementPayloadsTests
     [Fact]
     public async Task Catalog_AnAbsentFieldIsNotPresentAndAnExplicitNullIs()
     {
-        var command = await CatalogPayload(Json("""{ "description": null }""")).EnsureCreateAsync(new PassThrough<CreateSupplierCatalogCommand>(), CancellationToken.None);
+        var command = await CatalogPayload(Json(/*lang=json,strict*/ """{ "description": null }""")).EnsureCreateAsync(new PassThrough<CreateSupplierCatalogCommand>(), CancellationToken.None);
 
         Assert.False(command.Input.Name.HasValue);
         Assert.True(command.Input.Description.HasValue);
@@ -42,7 +42,7 @@ public sealed class ProcurementAgreementPayloadsTests
     [Fact]
     public async Task Catalog_ReportsTheTypeErrorsByField()
     {
-        var body = Json("""{ "supplier_id": "not-a-guid", "supplier_part_number": 5, "lead_time_days": "soon", "minimum_order_quantity": "x", "is_active": "yes", "name": [] }""");
+        var body = Json(/*lang=json,strict*/ """{ "supplier_id": "not-a-guid", "supplier_part_number": 5, "lead_time_days": "soon", "minimum_order_quantity": "x", "is_active": "yes", "name": [] }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => CatalogPayload(body).EnsureCreateAsync(new PassThrough<CreateSupplierCatalogCommand>(), CancellationToken.None));
 
@@ -52,7 +52,7 @@ public sealed class ProcurementAgreementPayloadsTests
     [Fact]
     public async Task Price_ReadsTheTierAndTheRouteCatalog()
     {
-        var body = Json("""{ "currency": "chf", "min_quantity": 10, "unit_price": "1.25", "valid_from": "2026-01-01", "valid_to": null }""");
+        var body = Json(/*lang=json,strict*/ """{ "currency": "chf", "min_quantity": 10, "unit_price": "1.25", "valid_from": "2026-01-01", "valid_to": null }""");
 
         var command = await SupplierPricePayload.Parse(body).EnsureAsync(Route, new PassThrough<AddSupplierPriceCommand>(), CancellationToken.None);
 
@@ -64,7 +64,7 @@ public sealed class ProcurementAgreementPayloadsTests
     [Fact]
     public async Task Price_ReportsTheTypeErrorsByField()
     {
-        var body = Json("""{ "currency": 3, "min_quantity": "many", "unit_price": {}, "valid_from": "01/02/2026", "valid_to": "x" }""");
+        var body = Json(/*lang=json,strict*/ """{ "currency": 3, "min_quantity": "many", "unit_price": {}, "valid_from": "01/02/2026", "valid_to": "x" }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => SupplierPricePayload.Parse(body).EnsureAsync(Route, new PassThrough<AddSupplierPriceCommand>(), CancellationToken.None));
 
@@ -92,7 +92,7 @@ public sealed class ProcurementAgreementPayloadsTests
     [Fact]
     public async Task Contract_ReportsTheTypeErrorsByField()
     {
-        var body = Json("""{ "supplier_id": 1, "contract_number": 2, "starts_at": "tomorrow", "ends_at": 5, "total_committed_amount": "lots", "alert_threshold_percent": [] }""");
+        var body = Json(/*lang=json,strict*/ """{ "supplier_id": 1, "contract_number": 2, "starts_at": "tomorrow", "ends_at": 5, "total_committed_amount": "lots", "alert_threshold_percent": [] }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => SupplierContractPayload.Parse(body).EnsureCreateAsync(new PassThrough<CreateSupplierContractCommand>(), CancellationToken.None));
 
@@ -114,7 +114,7 @@ public sealed class ProcurementAgreementPayloadsTests
     [Fact]
     public async Task ContractLine_ReportsTheTypeErrorsByField()
     {
-        var body = Json("""{ "supplier_catalog_id": "x", "description": 1, "unit_price": "free", "price_valid_from": "soon" }""");
+        var body = Json(/*lang=json,strict*/ """{ "supplier_catalog_id": "x", "description": 1, "unit_price": "free", "price_valid_from": "soon" }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => SupplierContractLinePayload.Parse(body).EnsureAsync(Route, new PassThrough<AddSupplierContractLineCommand>(), CancellationToken.None));
 
@@ -141,7 +141,7 @@ public sealed class ProcurementAgreementPayloadsTests
     [Fact]
     public async Task CallOff_ReportsTheTypeErrorsOfTheLinesWithTheirIndex()
     {
-        var body = Json("""{ "expected_delivery_date": "2026-12-20", "lines": [ { "supplier_contract_line_id": "x", "quantity_ordered": "many", "expected_delivery_date": "soon" } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "expected_delivery_date": "2026-12-20", "lines": [ { "supplier_contract_line_id": "x", "quantity_ordered": "many", "expected_delivery_date": "soon" } ] }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => ContractCallOffPayload.Parse(body).EnsureAsync(Route, new PassThrough<CreateContractCallOffCommand>(), CancellationToken.None));
 
@@ -151,7 +151,7 @@ public sealed class ProcurementAgreementPayloadsTests
     [Fact]
     public async Task CallOff_AnInvalidLinesFieldIsReported()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => ContractCallOffPayload.Parse(Json("""{ "lines": 5, "notes": 4 }""")).EnsureAsync(Route, new PassThrough<CreateContractCallOffCommand>(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => ContractCallOffPayload.Parse(Json(/*lang=json,strict*/ """{ "lines": 5, "notes": 4 }""")).EnsureAsync(Route, new PassThrough<CreateContractCallOffCommand>(), CancellationToken.None));
 
         Assert.Contains("lines", error.Errors.Keys);
         Assert.Contains("notes", error.Errors.Keys);
@@ -173,7 +173,7 @@ public sealed class ProcurementAgreementPayloadsTests
     [Fact]
     public async Task InvoiceMatrix_IgnoresTheTargetAndTheCurrency()
     {
-        var body = Json("""{ "target": "purchase_order", "name": "Spend", "tiers": [ { "tier_level": 2, "approver_type": "user", "approver_value": "u", "currency": "chf" } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "target": "purchase_order", "name": "Spend", "tiers": [ { "tier_level": 2, "approver_type": "user", "approver_value": "u", "currency": "chf" } ] }""");
 
         var command = await ApprovalMatrixPayload.Parse(body, procurement: false).EnsureInvoiceAsync(new PassThrough<CreateInvoiceApprovalMatrixCommand>(), CancellationToken.None);
 
@@ -185,7 +185,7 @@ public sealed class ProcurementAgreementPayloadsTests
     [Fact]
     public async Task Matrix_ReportsTheTypeErrorsOfTheTiersWithTheirIndex()
     {
-        var body = Json("""{ "target": 1, "name": 2, "tiers": [ { "tier_level": "one", "approver_type": 3, "approver_value": 4, "threshold_min": "x", "threshold_max": [], "currency": 5 } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "target": 1, "name": 2, "tiers": [ { "tier_level": "one", "approver_type": 3, "approver_value": 4, "threshold_min": "x", "threshold_max": [], "currency": 5 } ] }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => ApprovalMatrixPayload.Parse(body, procurement: true).EnsureProcurementAsync(new PassThrough<CreateProcurementApprovalMatrixCommand>(), CancellationToken.None));
 

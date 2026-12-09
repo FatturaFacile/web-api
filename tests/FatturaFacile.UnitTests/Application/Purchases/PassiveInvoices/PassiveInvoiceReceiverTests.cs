@@ -34,7 +34,7 @@ public sealed class PassiveInvoiceReceiverTests
         Assert.Equal("invoice.xml", invoice.SdiFileName);
         Assert.Equal(xml, invoice.XmlPayload);
         Assert.Equal(new DateOnly(2026, 7, 10), invoice.DueDate);
-        Assert.Equal("""[{"type":"RT01","amount":"20.00","rate":"20.00","reason":"A","taxable":"100.00"}]""", invoice.Withholdings);
+        Assert.Equal(/*lang=json,strict*/ """[{"type":"RT01","amount":"20.00","rate":"20.00","reason":"A","taxable":"100.00"}]""", invoice.Withholdings);
         Assert.Equal(PassiveInvoiceReceiver.HashOf(invoice.SupplierId, FatturaPaReader.Parse(xml).Documents[0]), invoice.DocumentHash);
 
         var supplier = Assert.Single(_harness.Contacts.Added);

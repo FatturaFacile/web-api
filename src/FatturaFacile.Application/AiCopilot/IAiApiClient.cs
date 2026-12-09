@@ -15,7 +15,7 @@ public interface IAiApiClient
     public bool IsAuthenticated { get; }
 
     /// <summary>
-    /// Fetches the open suggestion queue. Failures surface as <see cref="System.Net.Http.HttpRequestException"/>
+    /// Fetches the open suggestion queue. Failures surface as <see cref="HttpRequestException"/>
     /// whose status code is set for HTTP errors (403 when the user lacks the ai_review module).
     /// </summary>
     /// <param name="perPage">The page size.</param>

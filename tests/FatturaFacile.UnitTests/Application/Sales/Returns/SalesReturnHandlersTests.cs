@@ -346,8 +346,8 @@ public sealed class SalesReturnHandlersTests
 
     private static CreateSalesReturnCommand Create(Guid? note = null, Guid? invoice = null) => new()
     {
-        DeliveryNoteId = Set<Guid?>(note),
-        InvoiceId = Set<Guid?>(invoice),
+        DeliveryNoteId = Set(note),
+        InvoiceId = Set(invoice),
         Reason = Set<string?>("Broken"),
         Items = Set<IReadOnlyList<SalesReturnLineInput>?>([new SalesReturnLineInput(Guid.NewGuid(), null, 1m, null, null)]),
     };

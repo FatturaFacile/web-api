@@ -11,7 +11,7 @@ namespace FatturaFacile.Domain.Catalog;
 /// A sales price list of a tenant (table "price_lists"): validity window, channel, rounding and an optional parent list
 /// the prices fall back to with a percentage adjustment.
 /// </summary>
-/// <param name="name">The name (trimmed, at most <see cref="PriceList.NameMaxLength"/> characters).</param>
+/// <param name="name">The name (trimmed, at most <see cref="NameMaxLength"/> characters).</param>
 /// <param name="currency">The ISO 4217 currency code (three letters).</param>
 public sealed class PriceList(string name, string currency) : BaseEnterpriseEntity, ITenantEntity
 {
