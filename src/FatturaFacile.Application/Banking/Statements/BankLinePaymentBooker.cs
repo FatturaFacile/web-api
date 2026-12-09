@@ -17,8 +17,8 @@ namespace FatturaFacile.Application.Banking.Statements;
 /// <summary>
 /// Books a bank statement line as the payment of an invoice and undoes it again (Laravel "BankReconciliationService"): a credit
 /// is a receipt of a customer invoice, a debit a payment of a supplier invoice. The payment keeps the id of the line, the paid
-/// total and status of the invoice follow it, and, when the cash side is a known ledger account, the entry is booked through the
-/// receipt and payment posters. Nothing is saved.
+/// total and status of the invoice follow it, and the entry is booked through the receipt and payment posters once the invoice is
+/// in the ledger. Business changes are not saved here (the ledger may save a standard account it creates).
 /// </summary>
 /// <param name="repositories">The repositories of the invoices and of their payments.</param>
 /// <param name="supplierRecorder">The supplier payment recorder.</param>
@@ -39,6 +39,7 @@ public sealed class BankLinePaymentBooker(
     private const string InvoiceField = "invoice_id";
     private const string AmountField = "amount";
     private const int ReferenceMaxLength = 100;
+    private const string UndoReason = "Bank statement line unmatched";
 
     /// <summary>
     /// Books a credit as a receipt of a customer invoice.
@@ -134,16 +135,14 @@ public sealed class BankLinePaymentBooker(
         var open = invoice.OutstandingAmount;
         var paid = DocumentTotalsCalculator.Round(Payable(line, open, handling));
         var payment = await AddInvoicePaymentAsync(line, invoice, paid, bankFee: false, cancellationToken).ConfigureAwait(false);
-        if (bank is { } ledgerAccount)
-        {
-            payment.SetBankAccount(ledgerAccount);
-            payment.LinkJournalEntry(await invoiceJournal.PostAsync(invoice, payment, ledgerAccount, cancellationToken).ConfigureAwait(false));
-        }
+        payment.SetBankAccount(bank);
+        payment.LinkJournalEntry(await invoiceJournal.PostAsync(invoice, payment, bank, cancellationToken).ConfigureAwait(false));
 
         var rest = DocumentTotalsCalculator.Round(open - paid);
         if (string.Equals(handling, BankingVocabulary.DifferenceWriteOff, StringComparison.Ordinal) && rest > 0m)
         {
-            _ = await AddInvoicePaymentAsync(line, invoice, rest, bankFee: true, cancellationToken).ConfigureAwait(false);
+            var fee = await AddInvoicePaymentAsync(line, invoice, rest, bankFee: true, cancellationToken).ConfigureAwait(false);
+            fee.LinkJournalEntry(await invoiceJournal.PostAsync(invoice, fee, bankAccountId: null, cancellationToken).ConfigureAwait(false));
         }
 
         return paid;
@@ -184,13 +183,14 @@ public sealed class BankLinePaymentBooker(
         var payment = await supplierRecorder.RecordAsync(invoice, paid, line.BookingDate, SupplierPayment.PaymentType, Note(line), cancellationToken).ConfigureAwait(false);
         payment.SetDetails(invoice.Currency, Reference(line), Note(line));
         payment.LinkStatementLine(line.Id);
-        _ = await supplierJournal.PostAsync(invoice, payment, bank, cancellationToken).ConfigureAwait(false);
+        _ = await supplierJournal.PostAsync(invoice, payment, bank, iban: null, cancellationToken).ConfigureAwait(false);
 
         var rest = DocumentTotalsCalculator.Round(open - paid);
         if (string.Equals(handling, BankingVocabulary.DifferenceWriteOff, StringComparison.Ordinal) && rest > 0m)
         {
             var writeOff = await supplierRecorder.RecordAsync(invoice, rest, line.BookingDate, SupplierPayment.CashDiscountType, "Write-off of the difference (bank statement)", cancellationToken).ConfigureAwait(false);
             writeOff.LinkStatementLine(line.Id);
+            _ = await supplierJournal.PostAsync(invoice, writeOff, bankLedgerAccountId: null, iban: null, cancellationToken).ConfigureAwait(false);
         }
 
         await events.RecordAsync(
@@ -208,7 +208,7 @@ public sealed class BankLinePaymentBooker(
         var receipts = await repositories.InvoicePayments.ListAsync(p => p.BankStatementLineId == line.Id, cancellationToken).ConfigureAwait(false);
         foreach (var receipt in receipts)
         {
-            await ReverseAsync(JournalTypes.CustomerPaymentSource, receipt.Id, today, cancellationToken).ConfigureAwait(false);
+            await ledger.ReverseSourceAsync(JournalTypes.CustomerPaymentSource, receipt.Id, receipt.PaidAt, today, UndoReason, cancellationToken).ConfigureAwait(false);
             var invoice = await repositories.Invoices.GetByIdAsync(receipt.InvoiceId, cancellationToken).ConfigureAwait(false);
             if (invoice is not null)
             {
@@ -222,7 +222,7 @@ public sealed class BankLinePaymentBooker(
         var payments = await repositories.SupplierPayments.ListAsync(p => p.BankStatementLineId == line.Id, cancellationToken).ConfigureAwait(false);
         foreach (var payment in payments)
         {
-            await ReverseAsync(JournalTypes.SupplierPaymentSource, payment.Id, today, cancellationToken).ConfigureAwait(false);
+            await ledger.ReverseSourceAsync(JournalTypes.SupplierPaymentSource, payment.Id, payment.PaidAt, today, UndoReason, cancellationToken).ConfigureAwait(false);
         }
 
         foreach (var invoiceId in payments.Select(static p => p.PassiveInvoiceId).Distinct())
@@ -243,15 +243,6 @@ public sealed class BankLinePaymentBooker(
         foreach (var payment in payments)
         {
             repositories.SupplierPayments.Remove(payment);
-        }
-    }
-
-    private async Task ReverseAsync(string sourceType, Guid sourceId, DateOnly date, CancellationToken cancellationToken)
-    {
-        var entry = await ledger.FindAsync(sourceType, sourceId, cancellationToken).ConfigureAwait(false);
-        if (entry is not null)
-        {
-            _ = await ledger.ReverseAsync(entry.Id, date, "Bank statement line unmatched", cancellationToken).ConfigureAwait(false);
         }
     }
 }

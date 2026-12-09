@@ -65,6 +65,40 @@ public sealed class LedgerSourcePoster(
     public Task<PostedJournal> ReverseAsync(Guid journalId, DateOnly date, string? reason, CancellationToken cancellationToken) =>
         posting.ReverseAsync(journalId, date, reason, actor.Id, cancellationToken);
 
+    /// <summary>
+    /// Reverses the entry of a source document that is being undone (Laravel "PaymentLedgerService::reverse"): on its own date, or
+    /// today when no open period contains that date any more. A document that booked nothing, or whose entry is reversed already,
+    /// is left alone.
+    /// </summary>
+    /// <param name="sourceType">The source document type.</param>
+    /// <param name="sourceId">The source document.</param>
+    /// <param name="documentDate">The date of the source document.</param>
+    /// <param name="today">Today in the calendar of the tenant.</param>
+    /// <param name="reason">The reason of the reversal.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The task of the reversal.</returns>
+    /// <exception cref="Exceptions.RequestValidationException">Neither date falls in a period that accepts the reversal.</exception>
+    public async Task ReverseSourceAsync(string sourceType, Guid sourceId, DateOnly documentDate, DateOnly today, string reason, CancellationToken cancellationToken)
+    {
+        var entry = await FindAsync(sourceType, sourceId, cancellationToken).ConfigureAwait(false);
+        if (entry is not { IsPosted: true })
+        {
+            return;
+        }
+
+        var date = documentDate;
+        try
+        {
+            _ = await periods.ForDateAsync(documentDate, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exceptions.RequestValidationException)
+        {
+            date = today;
+        }
+
+        _ = await ReverseAsync(entry.Id, date, reason, cancellationToken).ConfigureAwait(false);
+    }
+
     private async Task<PostedJournal> PostCoreAsync(SourcePosting source, CancellationToken cancellationToken)
     {
         var existing = await FindAsync(source.SourceType, source.SourceId, cancellationToken).ConfigureAwait(false);
@@ -84,6 +118,8 @@ public sealed class LedgerSourcePoster(
                 SourceDocumentType = source.SourceType,
                 SourceDocumentId = source.SourceId,
                 DocumentNumber = source.DocumentNumber,
+                EntryNumber = source.EntryNumber,
+                JournalType = source.JournalType,
                 Lines = source.Lines,
             },
             actor.Id,

@@ -183,7 +183,7 @@ public static class JournalTypes
     /// <summary>
     /// The source of the adjusting entry of the bad debt provision.
     /// </summary>
-    public const string BadDebtProvisionSource = "bad_debt_provision";
+    public const string BadDebtProvisionSource = "receivable_provision";
 
     /// <summary>
     /// The source of the accrual entry of a GR/IR closing.

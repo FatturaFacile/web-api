@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Payables;
+using FatturaFacile.Domain.Banking;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Payables;
 using FatturaFacile.Domain.Purchases;
@@ -404,27 +405,26 @@ public sealed class PaymentRunHandlerTests : IDisposable
         Assert.Contains("\"reason\":\"disputed\"", PaymentRunWriter.ExcludedJson([new PlannedExclusion(Guid.NewGuid(), "A-1", Guid.NewGuid(), "disputed")]), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Every payment of a run is posted on its own, with the IBAN of the bank account of the run.
+    /// </summary>
+    /// <returns>The task of the test.</returns>
     [Fact]
-    public async Task Execute_BooksWhatTheRunSettledInTheLedger()
+    public async Task Execute_BooksEveryPaymentWithTheIbanOfTheRun()
     {
+        var bank = new BankAccount("Bank", "CH9300762011623852957");
+        _harness.Repository<BankAccount>().Items.Add(bank);
         var supplier = _harness.AddSupplier("Acme");
         var invoice = _harness.AddInvoice(supplier.Id, "A-1", 100m);
-        var posted = Guid.NewGuid();
-        invoice.LinkJournalEntry(posted);
-        IReadOnlyList<SettledPayable>? settled = null;
-        _harness.Journal
-            .Setup(j => j.PostAsync(It.IsAny<PayablePaymentRun>(), It.IsAny<IReadOnlyList<SettledPayable>>(), It.IsAny<CancellationToken>()))
-            .Callback((PayablePaymentRun _, IReadOnlyList<SettledPayable> rows, CancellationToken _) => settled = rows)
-            .ReturnsAsync((Guid?)null);
-        var run = await _harness.CreateRunAsync();
+        var run = await _harness.CreateRunAsync(PayablesHarness.RunCriteria(bankAccount: bank.Id));
         _ = await _harness.Send(new SubmitPaymentRunCommand(run.Id));
         _harness.ActingUser = Guid.NewGuid();
         _ = await _harness.Send(new ApprovePaymentRunCommand(run.Id));
 
         _ = await _harness.Send(new ExecutePaymentRunCommand(run.Id));
 
-        var row = Assert.Single(settled!);
-        Assert.Equal((supplier.Id, (Guid?)posted, 100m), (row.SupplierId, row.InvoiceJournalEntryId, row.Cash + row.Skonto));
+        var payment = Assert.Single(_harness.Repository<SupplierPayment>().Items);
+        _harness.Journal.Verify(j => j.PostAsync(invoice, payment, null, bank.Iban, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     private static PayableBatchCriteria Criteria() => new("EUR", new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 1), IncludeSkonto: true, SupplierIds: null, ItemIds: null, SetOffIds: null);

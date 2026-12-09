@@ -5,6 +5,7 @@
 using System.Globalization;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Ledger.Journals;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Ledger;
 
 namespace FatturaFacile.Application.Sales.Commissions;
@@ -29,6 +30,8 @@ public sealed class LedgerCommissionJournalPoster(LedgerSourcePoster poster) : I
     /// </summary>
     public const string MissingPayableAccountReason = "Commission posting refused: configure the commissions payable account.";
 
+    private const string RefusedPrefix = "Commission posting refused: ";
+
     /// <inheritdoc/>
     public Task<CommissionPostingResult> PostAsync(CommissionJournalRequest request, CancellationToken cancellationToken)
     {
@@ -48,22 +51,31 @@ public sealed class LedgerCommissionJournalPoster(LedgerSourcePoster poster) : I
             return CommissionPostingResult.Refuse(MissingPayableAccountReason);
         }
 
-        var label = string.Create(CultureInfo.InvariantCulture, $"Commission statement {request.PeriodStart:yyyy-MM-dd} to {request.PostingDate:yyyy-MM-dd}");
+        var label = string.Create(CultureInfo.InvariantCulture, $"Commissions {request.PeriodStart:yyyy-MM-dd} / {request.PostingDate:yyyy-MM-dd}");
+
+        // A negative statement (credit notes above the sales) books the opposite sides.
+        var isNegative = request.Amount < 0m;
+        var value = Math.Round(Math.Abs(request.Amount), 2, MidpointRounding.AwayFromZero);
         JournalPostingLine[] lines =
         [
-            new() { AccountId = expense, DebitAmount = request.Amount, Currency = request.Currency, Description = label },
-            new() { AccountId = payable, CreditAmount = request.Amount, Currency = request.Currency, Description = label },
+            new() { AccountId = expense, DebitAmount = isNegative ? 0m : value, CreditAmount = isNegative ? value : 0m, Currency = request.Currency, Description = "Commission expense" },
+            new() { AccountId = payable, DebitAmount = isNegative ? value : 0m, CreditAmount = isNegative ? 0m : value, Currency = request.Currency, Description = "Commissions payable" },
         ];
         try
         {
             var posted = await poster.PostAsync(
-                new SourcePosting(JournalTypes.CommissionStatementSource, request.StatementId, request.PostingDate, label, lines),
+                new SourcePosting(JournalTypes.CommissionStatementSource, request.StatementId, request.PostingDate, label, lines, label, SourcePosting.NewEntryNumber("COMMISSION")),
                 cancellationToken).ConfigureAwait(false);
             return CommissionPostingResult.Booked(posted.Entry.Id);
         }
         catch (RequestValidationException refused)
         {
-            return CommissionPostingResult.Refuse("Commission posting refused: " + PostingRefusal.Reason(refused));
+            return CommissionPostingResult.Refuse(RefusedPrefix + PostingRefusal.Reason(refused));
+        }
+        catch (BusinessRuleViolationException refused)
+        {
+            // No exchange rate for the currency of the statement: the statement waits, the approval stands.
+            return CommissionPostingResult.Refuse(RefusedPrefix + refused.Message);
         }
     }
 }

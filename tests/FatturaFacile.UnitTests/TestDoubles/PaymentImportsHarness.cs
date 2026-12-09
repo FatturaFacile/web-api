@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Banking.Statements;
 using FatturaFacile.Application.Sales.PaymentImports;
 using FatturaFacile.Domain.Sales;
 
@@ -16,13 +15,11 @@ public sealed class PaymentImportsHarness
     public PaymentImportsHarness()
     {
         Matcher = new PaymentImportMatcher(Invoices.Invoices);
-        Booker = new PaymentImportBooker(Invoices.Invoices, Invoices.Payments, Invoices.Sales.Events.Object, Invoices.Sales.Calendar.Object, BankAccounts.Object, Invoices.PaymentJournal.Object);
+        Booker = new PaymentImportBooker(Invoices.Invoices, Invoices.Payments, Invoices.Sales.Events.Object, Invoices.Sales.Calendar.Object, Invoices.PaymentJournal.Object);
         Assembler = new PaymentImportAssembler(Lines, TestMapper.Create());
     }
 
     public InvoiceHarness Invoices { get; } = new();
-
-    public Mock<IBankLedgerAccountResolver> BankAccounts { get; } = new();
 
     public InMemoryRepository<PaymentImport> Imports { get; } = new();
 

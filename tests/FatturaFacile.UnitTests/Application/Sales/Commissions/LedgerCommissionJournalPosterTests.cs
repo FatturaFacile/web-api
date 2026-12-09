@@ -28,6 +28,38 @@ public sealed class LedgerCommissionJournalPosterTests
     }
 
     [Fact]
+    public async Task PostAsync_NamesTheEntryAfterThePeriodAndNumbersIt()
+    {
+        _ = await Poster().PostAsync(Request(Guid.NewGuid()), CancellationToken.None);
+
+        var entry = Assert.Single(_harness.Journals.Entries.Items);
+        Assert.Equal(("Commissions 2026-01-01 / 2026-03-31", "Commissions 2026-01-01 / 2026-03-31"), (entry.Description, entry.DocumentNumber));
+        Assert.StartsWith("COMMISSION-", entry.EntryNumber, StringComparison.Ordinal);
+        Assert.Equal(["Commission expense", "Commissions payable"], _harness.Journals.Lines.Items.OrderBy(l => l.LineNumber).Select(l => l.Description));
+        Assert.NotNull(entry.JournalNumber);
+    }
+
+    [Fact]
+    public async Task PostAsync_ANegativeStatementBooksTheOppositeSides()
+    {
+        var result = await Poster().PostAsync(Request(Guid.NewGuid()) with { Amount = -40.004m }, CancellationToken.None);
+
+        Assert.False(result.IsRefused);
+        Assert.Equal(40m, _harness.Journals.Lines.Items.Single(l => l.AccountId == _harness.Journals.Debit.Id).CreditAmount);
+        Assert.Equal(40m, _harness.Journals.Lines.Items.Single(l => l.AccountId == _harness.Journals.Credit.Id).DebitAmount);
+    }
+
+    [Fact]
+    public async Task PostAsync_KeepsTheStatementWaitingWithoutAnExchangeRate()
+    {
+        var result = await Poster().PostAsync(Request(Guid.NewGuid()) with { Currency = "JPY" }, CancellationToken.None);
+
+        Assert.True(result.IsRefused);
+        Assert.Contains("exchange rate", result.RefusalReason, StringComparison.Ordinal);
+        Assert.Empty(_harness.Journals.Entries.Items);
+    }
+
+    [Fact]
     public async Task PostAsync_BooksAStatementOnlyOnce()
     {
         var statement = Guid.NewGuid();

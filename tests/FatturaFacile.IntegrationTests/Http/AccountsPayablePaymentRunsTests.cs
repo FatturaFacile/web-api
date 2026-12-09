@@ -187,12 +187,13 @@ public sealed class AccountsPayablePaymentRunsTests(ApiFactory factory) : IClass
         var journals = await owner.ReadDataAsync(LedgerTestSupport.JournalsRoot);
 
         Assert.Equal(HttpStatusCode.OK, execute.StatusCode);
-        var entry = Assert.Single(journals.EnumerateArray(), j => string.Equals(j.GetProperty("source_document_type").GetString(), "supplier_payment", StringComparison.Ordinal));
-        Assert.Equal(id, entry.GetProperty("source_document_id").GetString());
+        var entries = journals.EnumerateArray().Where(j => string.Equals(j.GetProperty("source_document_type").GetString(), "supplier_payment", StringComparison.Ordinal)).ToList();
+        Assert.Equal(2, entries.Count);
+        Assert.All(entries, e => Assert.StartsWith("PAY-", e.GetProperty("entry_number").GetString(), StringComparison.Ordinal));
     }
 
     [Fact]
-    public async Task Execute_WithoutTheBankAccountOfTheRun_IsRefusedAndTheRunStaysAuthorized()
+    public async Task Execute_WithoutTheBankAccountOfTheRun_BooksOnTheStandardBankAccount()
     {
         var world = await factory.SeedPayablesWorldAsync("ApRunNoBank");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
@@ -202,11 +203,9 @@ public sealed class AccountsPayablePaymentRunsTests(ApiFactory factory) : IClass
         _ = await cfo.RunActionAsync(id, "approve");
 
         using var execute = await owner.RunActionAsync(id, "execute");
-        var shown = await owner.ReadDataAsync($"{Runs}/{id}");
 
-        Assert.Equal(HttpStatusCode.UnprocessableEntity, execute.StatusCode);
-        Assert.True((await execute.ReadJsonAsync()).HasError("bank_account_id"));
-        Assert.Equal("authorized", shown.GetProperty("status").GetString());
+        Assert.Equal(HttpStatusCode.OK, execute.StatusCode);
+        Assert.Equal(2, await factory.CountEntriesAsync(world.Tenant, "supplier_payment"));
     }
 
     [Fact]

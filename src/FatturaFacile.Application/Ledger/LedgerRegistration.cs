@@ -67,6 +67,8 @@ public static class LedgerRegistration
         _ = services.AddScoped<JournalSubledgerWriter>();
         _ = services.AddScoped<JournalPostingService>();
         _ = services.AddScoped<LedgerSourcePoster>();
+        _ = services.AddScoped<LedgerDefaultAccounts>();
+        _ = services.AddScoped<RealisedExchange>();
         _ = services.AddScoped<LedgerBalanceReader>();
         _ = services.AddScoped<ManualJournalService>();
         _ = services.AddScoped<RecurringJournalService>();

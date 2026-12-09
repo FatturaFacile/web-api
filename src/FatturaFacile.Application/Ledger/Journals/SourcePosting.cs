@@ -13,10 +13,25 @@ namespace FatturaFacile.Application.Ledger.Journals;
 /// <param name="Description">The description of the entry.</param>
 /// <param name="Lines">The lines of the entry.</param>
 /// <param name="DocumentNumber">The number of the source document, if any.</param>
+/// <param name="EntryNumber">The entry number; a generated "JE-" number when not given.</param>
+/// <param name="JournalType">The journal type.</param>
 public sealed record SourcePosting(
     string SourceType,
     Guid SourceId,
     DateOnly Date,
     string Description,
     IReadOnlyList<JournalPostingLine> Lines,
-    string? DocumentNumber = null);
+    string? DocumentNumber = null,
+    string? EntryNumber = null,
+    string JournalType = Domain.Ledger.JournalTypes.Standard)
+{
+    private const int NumberSuffixLength = 10;
+
+    /// <summary>
+    /// Builds a random entry number with the prefix of a module, as Laravel does ("PAY-", "COMMISSION-").
+    /// </summary>
+    /// <param name="prefix">The prefix, without the separator.</param>
+    /// <returns>The entry number.</returns>
+    public static string NewEntryNumber(string prefix) =>
+        prefix + "-" + Guid.NewGuid().ToString("N")[^NumberSuffixLength..].ToUpperInvariant();
+}

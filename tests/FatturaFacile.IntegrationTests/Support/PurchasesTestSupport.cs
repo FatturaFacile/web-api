@@ -142,6 +142,11 @@ public static class PurchasesTestSupport
             invoice.SetTerms(new DateOnly(2026, 4, 5), exchangeRate);
             invoice.SetAmounts(net * 1.22m, net, net * 0.22m, 0m, 0m, 0m);
             invoice.SetSource(hash, "seed.xml", null, null);
+            if (spec.Posted)
+            {
+                invoice.LinkJournalEntry(Guid.CreateVersion7());
+            }
+
             if (paid > 0m)
             {
                 invoice.ApplyPaid(paid);

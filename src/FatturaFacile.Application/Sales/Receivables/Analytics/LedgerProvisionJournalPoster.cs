@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Globalization;
+using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Ledger.Journals;
 using FatturaFacile.Domain.Ledger;
 
@@ -16,8 +17,26 @@ namespace FatturaFacile.Application.Sales.Receivables.Analytics;
 /// </summary>
 /// <param name="poster">The ledger source poster.</param>
 /// <param name="accounts">The default posting accounts.</param>
-public sealed class LedgerProvisionJournalPoster(LedgerSourcePoster poster, LedgerPostingAccounts accounts) : IProvisionJournalPoster
+/// <param name="periods">The fiscal period resolver.</param>
+public sealed class LedgerProvisionJournalPoster(LedgerSourcePoster poster, LedgerPostingAccounts accounts, FiscalPeriodResolver periods) : IProvisionJournalPoster
 {
+    private const string ErrorField = "accounts";
+
+    /// <inheritdoc/>
+    public async Task EnsureReadyAsync(DateOnly asOf, CancellationToken cancellationToken)
+    {
+        try
+        {
+            _ = await accounts.RequireAsync(PostingAccountRoles.BadDebtExpense, cancellationToken).ConfigureAwait(false);
+            _ = await accounts.RequireAsync(PostingAccountRoles.BadDebtProvision, cancellationToken).ConfigureAwait(false);
+            _ = await periods.ForDateAsync(asOf, cancellationToken).ConfigureAwait(false);
+        }
+        catch (RequestValidationException refused)
+        {
+            throw RequestValidationException.ForField(ErrorField, PostingRefusal.Reason(refused));
+        }
+    }
+
     /// <inheritdoc/>
     public Task<Guid?> PostAsync(ProvisionJournalRequest request, CancellationToken cancellationToken)
     {
@@ -31,14 +50,16 @@ public sealed class LedgerProvisionJournalPoster(LedgerSourcePoster poster, Ledg
         var provision = await accounts.RequireAsync(PostingAccountRoles.BadDebtProvision, cancellationToken).ConfigureAwait(false);
         var amount = Math.Abs(request.AdjustmentAmount);
         var increase = request.AdjustmentAmount > 0m;
-        var label = string.Create(CultureInfo.InvariantCulture, $"Bad debt provision as of {request.AsOf:yyyy-MM-dd}");
+        var label = string.Create(CultureInfo.InvariantCulture, $"Bad debt provision at {request.AsOf:yyyy-MM-dd} ({(increase ? "increase" : "release")})");
+        var debited = increase ? expense.Id : provision.Id;
+        var credited = increase ? provision.Id : expense.Id;
         JournalPostingLine[] lines =
         [
-            new() { AccountId = expense.Id, DebitAmount = increase ? amount : 0m, CreditAmount = increase ? 0m : amount, Currency = request.Currency, Description = label },
-            new() { AccountId = provision.Id, DebitAmount = increase ? 0m : amount, CreditAmount = increase ? amount : 0m, Currency = request.Currency, Description = label },
+            new() { AccountId = debited, DebitAmount = amount, Currency = request.Currency, Description = label },
+            new() { AccountId = credited, CreditAmount = amount, Currency = request.Currency, Description = label },
         ];
         var posted = await poster.PostAsync(
-            new SourcePosting(JournalTypes.BadDebtProvisionSource, request.PostingId, request.AsOf, label, lines),
+            new SourcePosting(JournalTypes.BadDebtProvisionSource, request.PostingId, request.AsOf, label, lines, JournalType: JournalTypes.Adjusting),
             cancellationToken).ConfigureAwait(false);
         return posted.Entry.Id;
     }

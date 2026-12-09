@@ -125,32 +125,31 @@ public sealed class PaymentImportBookerTests
     }
 
     [Fact]
-    public async Task Book_PostsTheReceiptToTheDefaultBankLedgerAccount()
+    public async Task Book_PostsTheReceiptAndTheFeeAndKeepsTheEntries()
     {
-        var bank = Guid.NewGuid();
         var entry = Guid.NewGuid();
-        _harness.BankAccounts.Setup(b => b.DefaultLedgerAccountAsync(It.IsAny<CancellationToken>())).ReturnsAsync(bank);
         _harness.Invoices.PaymentJournal
-            .Setup(j => j.PostAsync(It.IsAny<Invoice>(), It.IsAny<InvoicePayment>(), bank, It.IsAny<CancellationToken>()))
+            .Setup(j => j.PostAsync(It.IsAny<Invoice>(), It.IsAny<InvoicePayment>(), null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(entry);
         var invoice = _harness.Invoices.AddInvoice(gross: 122m);
 
-        Assert.True(await _harness.Booker.BookAsync(invoice, PaymentImportsHarness.NewLine(122m), null, CancellationToken.None));
+        Assert.True(await _harness.Booker.BookAsync(invoice, PaymentImportsHarness.NewLine(120m, fee: 2m), null, CancellationToken.None));
 
-        var payment = Assert.Single(_harness.Invoices.Payments.Added);
-        Assert.Equal((bank, entry), (payment.BankAccountId, payment.JournalEntryId));
+        Assert.Equal(2, _harness.Invoices.Payments.Added.Count);
+        Assert.All(_harness.Invoices.Payments.Added, p => Assert.Equal((null, entry), (p.BankAccountId, p.JournalEntryId)));
     }
 
     [Fact]
-    public async Task Record_PostsAManualReceiptToTheDefaultBankLedgerAccount()
+    public async Task Record_PostsAManualReceiptAndKeepsTheEntry()
     {
-        var bank = Guid.NewGuid();
-        _harness.BankAccounts.Setup(b => b.DefaultLedgerAccountAsync(It.IsAny<CancellationToken>())).ReturnsAsync(bank);
+        var entry = Guid.NewGuid();
+        _harness.Invoices.PaymentJournal
+            .Setup(j => j.PostAsync(It.IsAny<Invoice>(), It.IsAny<InvoicePayment>(), null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(entry);
         var invoice = _harness.Invoices.AddInvoice(gross: 122m);
 
-        var payment = await _harness.Booker.RecordAsync(invoice, PaymentImportsHarness.NewLine(50m), null, CancellationToken.None);
+        var payment = await _harness.Booker.RecordAsync(invoice, PaymentImportsHarness.NewLine(122m), null, CancellationToken.None);
 
-        Assert.Equal(bank, payment.BankAccountId);
-        _harness.Invoices.PaymentJournal.Verify(j => j.PostAsync(invoice, payment, bank, It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(entry, payment.JournalEntryId);
     }
 }

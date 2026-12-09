@@ -5,7 +5,6 @@
 using System.Linq.Expressions;
 using System.Reflection;
 using FatturaFacile.Application.Abstractions;
-using FatturaFacile.Application.Banking.Statements;
 using FatturaFacile.Application.Purchases.CostRules;
 using FatturaFacile.Application.Purchases.PassiveInvoices;
 using FatturaFacile.Application.Purchases.SupplierInvoices;
@@ -105,8 +104,6 @@ public sealed class PassiveInvoicesHarness
     /// </summary>
     public Mock<IPassiveInvoiceJournalPoster> Journal { get; } = new();
 
-    public Mock<IBankLedgerAccountResolver> BankAccounts { get; } = new();
-
     public Mock<ISupplierPaymentJournalPoster> PaymentJournal { get; } = new();
 
     public Mock<IUnitOfWork> UnitOfWork { get; } = new();
@@ -179,7 +176,7 @@ public sealed class PassiveInvoicesHarness
     }
 
     public MarkSupplierInvoicePaidCommandHandler MarkPaidHandler() =>
-        new(Invoices, Recorder, Calendar.Object, Events.Object, Assembler, UnitOfWork.Object, BankAccounts.Object, PaymentJournal.Object);
+        new(Invoices, Recorder, Calendar.Object, Events.Object, Assembler, UnitOfWork.Object, PaymentJournal.Object);
 
     public ReceivePassiveInvoiceCommandHandler ReceiveHandler() => new(Receiver, Assembler, UnitOfWork.Object);
 

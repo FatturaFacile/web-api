@@ -296,7 +296,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   move stock when received. Payment imports match an open invoice only when its number appears in the remittance text or
   the reference of the credit (the QR-bill reference is stored on the invoice since B6f but the matcher does not use it
   yet, and the eBill resolvers are not ported); a credit in another currency or above the outstanding amount stays unmatched with a note; the fee the bank
-  withheld is booked as a separate `bank_fee` payment; the ledger posting of receipts is not ported.
+  withheld is booked as a separate `bank_fee` payment; receipts are booked in the ledger since B3p1.
 - `purchases` (sub-slice A3) is done: `purchases/orders` (index, store, show, update, `confirm`, `receive`),
   `purchases/goods-receipts` (index, show), `purchases/requests` (index), `purchases/cost-rules` (index, store, destroy),
   `purchases/supplier-invoices` (index with `supplier_id`, `document_type` and `payment_status`, show, `lines`,
@@ -316,7 +316,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   the cost account is only checked to be a non-empty id (`DeferredChartAccountLookup`, replace when the chart of accounts is
   ported); `export-pain001` validates the request and then answers 503 `payment_file_export_unavailable`
   (`UnavailableSupplierPaymentFileExporter`, the treasury module is not ported; its response shape is inferred); not ported:
-  the ledger postings (passive invoice posting, cost reclassification journal entry, payment ledger), the SDI envelope
+  the ledger postings (passive invoice posting, cost reclassification journal entry, payment ledger; booked in later slices, the payment ledger since B3p1), the SDI envelope
   record, the three-way match and the approval, compliance and eligibility gates (every document is `not_required`, so the
   payment-blocked branch is unreachable through the API), the stock movement of a receipt, the full `user` and supplier
   relations of orders and the `AuditSensitiveAccess` audit on the passive-invoices list. `Application.Purchases` is listed in
@@ -442,7 +442,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   Receivable items and the customer ledger are synchronized lazily from the invoices when they are read (Laravel writes them
   when an invoice is posted). Documented stubs: statement `pdf` and `xlsx` answer 503 `statement_export_unavailable`
   (`ICustomerStatementExporter`), `statement/send` only stores a queued `customer_statement_dispatches` row (no mail
-  transport), the provision posting creates no journal entry (`IProvisionJournalPoster`, ledger is phase B3), and the VAT
+  transport), the provision posting is booked in the ledger since B3p1, and the VAT
   lines of `sales-register` are derived from the invoice items instead of the posted journal (`journal_entry_id` is null).
   Aging bounds are the defaults 30, 60, 90 and 120 days (there is no `receivables` preference group). Credit write
   endpoints require a credit manager (owner, admin, accountant or sales_manager membership). Validation messages of a few
@@ -450,8 +450,8 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   untouched and share type names with the new `Sales.Receivables.Credit` namespace.
 - The OpenAPI document is not split per API version: `Asp.Versioning.OpenApi` still requires Microsoft.OpenApi 2.x.
 - Invoicing slice B1d is done. Commissions (`/api/v1/invoicing` `commission-settings`, `commission-statements` with `approve`,
-  `paid` and `post`, `commissions/accrue`, `sales-targets` with `attainment`, `sales-teams`): the ledger accrual is a stub
-  (`UnpostedCommissionJournalPoster` books no journal entry, replaced in B3) and account validation uses the deferred
+  `paid` and `post`, `commissions/accrue`, `sales-targets` with `attainment`, `sales-teams`): the ledger accrual is real since B3p1
+  and account validation still uses the deferred
   `IChartAccountLookup`. Sales representatives have no create or update endpoint (as in Laravel); `invoices.sales_rep_id` is
   read-only; `sales_commissions` has a composite unique index `(invoice_id, sales_representative_id)` (idempotent per representative, multi-agent invoices allowed); a concurrent double accrual rolls back the batch instead of skipping the invoice. Document routes
   (`invoicing/{quotes,orders,delivery-notes,invoices}`): the quote approval workflow engine is not ported (approval is always
@@ -513,9 +513,9 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   `data` payload is as in Laravel; paged lists carry the Laravel `meta` keys); the aging export answers 503
   `payables_aging_export_unavailable` until an `IPayablesAgingExporter` is registered (the default is a stub, as for the
   customer statement); `ISupplierComplianceGate` lets every supplier through (the qualification module is not ported); the
-  treasury busy check (payment proposals and batches) is not ported; no general ledger posting of the payments (phase B3);
-  no pessimistic row locks (the request transaction of the unit of work is used instead); `bank_account_id` and the
-  ledger IBAN option are ignored; the item and batch grids sort and filter on a fixed column set (`status` and
+  treasury busy check (payment proposals and batches) is not ported; the payments are booked in the ledger since B3p1;
+  no pessimistic row locks (the request transaction of the unit of work is used instead);
+  `bank_account_id` supplies the ledger IBAN since B3p1; the item and batch grids sort and filter on a fixed column set (`status` and
   `document_type` are plain filters because the client names differ from the stored ones: `in_proposal` is `in_batch`,
   `pending_cfo_approval` is `pending_approval`, `authorized` is `approved` for runs); the default currency is the tenant
   one, so a tenant in CHF must pass `currency=EUR` to see euro invoices; AutoMapper is not used (explicit presenters, as in
@@ -544,7 +544,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   `items`, `transfers` and `offsets` only outside the list). Decisions: approve and reject need `accounts_payable_approval`
   (write) only, as the spec lists, `preview` and `parse` need read access; the criteria honour `bank_account_id`, `net_credit_notes`,
   `notes` and the execution date (B2a fixed them), and `bank_account_id` is only checked as a UUID because the treasury bank
-  accounts are not ported (the account is stored but not used by the executor, which posts no ledger entry anyway); removing an
+  accounts are not ported (since B3p1 the executor reads its IBAN to find the bank ledger account); removing an
   invoice releases every item, flushes, then plans the remaining invoices again with the credit notes of the same suppliers
   (the rows are soft-deleted, not force-deleted), a run left without invoices is cancelled and a held item is reported in
   `excluded`; cancel appends the reason to the notes and to the item history (`removed_from_run` is the new item event); the
@@ -747,3 +747,12 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Customs origin: the product master is not migrated, so the preferred agreement of the products is ignored.
   - Cross-border readiness: without the product master a line is a goods line when it names a product or a TARIC code, the product tariff code and origin are not used as fallback, and every goods line reports `net_weight_missing`: a cross-border document with goods is never `ready`.
   - Reminders are only stored as `queued`: there is no mail transport and no queue, so nothing is sent, the PDF attachment is not built, and the daily `invoices:send-reminders` run is not ported. The Laravel fallback creditor address (a fabricated Zurich address when the company has none) is not reproduced: such a reminder has `qr_bill_attached = false`. Validation messages of the reminders are English only.
+- journal posting of money movements and accruals (B3p1: commissions, bad debt provisions, customer receipts, supplier payments including payables batches and payment runs):
+  - As in Laravel, each payment of a run books its own entry (`supplier_payment`, source = the payment). A receipt or payment of a document that is not in the ledger books nothing; receipts that waited are booked when the invoice is issued. Supplier documents are only booked at reception here, so there is no later catch-up for supplier payments (Laravel `postWaitingSupplierPayments`, due when a later posting path is ported).
+  - Roles without a configured account fall back to the standard accounts (1000, 1020, 1100, 2000, 4090, 6800, 6960), created on first use. Unlike Laravel, a configured receivables or payables account is not re-flagged as a reconciliation account.
+  - `bank_account_id` of `sales/invoices/{id}/payments` stays a ledger account (existing contract of this API, Laravel has no such field); bank matching passes the ledger account of the statement bank, which Laravel leaves to the resolver.
+  - The bad debt provision of a foreign currency is converted at the reference date. Laravel books the foreign figure as accounting currency; converting was kept on purpose, so a later release at another rate can leave an exchange residue on the provision account.
+  - Entry descriptions are English only (Laravel translates the provision description). The `PaymentAllocated` event for the currency engine, the customer ledger event of a receipt and the Treasury payment batches and collections (`treasury_payment_line`, `treasury_collection`) are not ported.
+  - No row locks: a concurrent double posting is stopped by the unique libro giornale number (the second request fails and rolls back), not by a lock.
+  - Commission account validation still uses the deferred `IChartAccountLookup`; an account of another company is refused by the journal itself with its own message.
+  - Test support fixed on the way: `SeedBankingLedgerAsync` no longer seeds a ledger twice. Bank statement auto reconciliation failed with an entity tracking conflict and now works on the tracked line.
