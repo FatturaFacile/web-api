@@ -1000,3 +1000,26 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Tests: the unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The throwaway harness over the
     integration host checked the EF model and `EnsureCreated` (`agc_statement_lines`), the resolution of every new handler, validator and service from
     the container, and the OpenAPI document with the ten routes; the build has 0 errors and 0 warnings.
+- `ai-cognitive` settings, suggestions and usage audit (slice C1h, 1/2): 9 endpoints under `/api/v1/ai` are ported: `GET /settings`,
+  `PUT /settings/providers/{provider}`, `PUT /settings/rules/{workflow}` (module `ai_admin`, owner and admin); `GET /suggestions` (GridQuery plus `status`,
+  `kind`, `priority`, meta `open_by_kind`), `GET /suggestions/{id}`, `POST /suggestions/extract` (201), `POST /suggestions/{id}/approve`,
+  `POST /suggestions/{id}/reject` (module `ai_review`, writes need the write level); `GET /usage-audit` (`ai_admin`, `from`, `to`, `event_type`,
+  `verify_chain`). `Application/AiCopilot` and `Copilot` stay desktop-only and are untouched. Deviations and unported behaviour:
+  - No model adapter is shipped. The model sits behind `IAiProviderGateway`; the default `UnavailableAiProviderGateway` answers 409 `ai_no_provider`
+    when the company has no enabled provider and 503 `ai_gateway_unavailable` otherwise. The gateway features of the PHP (circuit breaker, quota and 429,
+    PII masking, usage logging, response cache, per-tenant prompt templates in `ai_prompt_templates`, embeddings table) are not ported; the built-in
+    prompts are used. The `expireStale` job is not ported (suggestions carry `expires_at` only).
+  - Provider credentials are encrypted with the platform `ISecretProtector` (Data Protection), not in the Laravel format, and are never returned
+    (`has_api_key` only). The extra credential keys are limited to `deployment`, `embedding_deployment` and `api_version`.
+  - Approval executes per kind: acknowledge (alerts and predictions), bank reconciliation (`BankStatementLine.MatchDocument`), contact
+    (`SaveContactCommand`, country required), sales quote (`SaveQuoteCommand`) and purchase order (`CreateProcurementOrderCommand`, expected delivery
+    +14 days, default currency EUR). `support_ticket` approval is refused with 422 `ai_support_tickets_unavailable` because no helpdesk ticket API
+    exists yet. `edited_payload` must be a JSON object. Auto approval falls back to a pending suggestion with a note when the executor refuses.
+  - The audit hash chain (SHA-256 of the JSON array, empty object written as `[]`, timestamp to the second) is ported; the formatting of whole floats
+    in the JSON may differ from PHP, so chains written by the Laravel app are not guaranteed to verify. The sequence race is resolved by a unique
+    index (the loser retries the request). `tenant_ai_settings` (owned by the Documents module in Laravel) is defined here read-only.
+  - VAT matching of contacts is done in memory over the tenant's contacts. `locale` is accepted by `extract` but not used. There is no per-route
+    throttle (the global rate limiter applies).
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The throwaway harness over the
+    integration host checked the EF model and `EnsureCreated` (six `ai_*` and `tenant_ai_settings` tables), the resolution of every handler, validator
+    and service, and the OpenAPI document with the nine routes.

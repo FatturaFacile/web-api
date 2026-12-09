@@ -31,6 +31,7 @@ public static class TestMapper
                 cfg.AddProfile<IamMappingProfile>();
                 cfg.AddProfile<BankingMappingProfile>();
                 cfg.AddProfile<ItalianVatMappingProfile>();
+                cfg.AddProfile<AiCognitiveMappingProfile>();
             },
             NullLoggerFactory.Instance);
 
