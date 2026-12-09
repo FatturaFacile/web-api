@@ -36,6 +36,7 @@ public sealed class AgentCommissionsRulesController(ISender mediator, ResourceMe
     /// <returns>The rules by priority and name.</returns>
     [HttpGet("", Name = "agent-commissions.rules.index")]
     [ModuleAccess(AgentCommissionsModule.Name)]
+    [ModuleAccess(AgentCommissionsModule.View)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<RuleDto>>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Index([FromQuery(Name = "agent_profile_id")] string? agentProfileId, CancellationToken cancellationToken)
@@ -54,6 +55,7 @@ public sealed class AgentCommissionsRulesController(ISender mediator, ResourceMe
     /// <returns>The winning rule or the fallback rate, and the zones of the customer.</returns>
     [HttpGet("resolve", Name = "agent-commissions.rules.resolve")]
     [ModuleAccess(AgentCommissionsModule.Name)]
+    [ModuleAccess(AgentCommissionsModule.View)]
     [ProducesResponseType<ApiResponse<ResolvedRuleDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -77,6 +79,7 @@ public sealed class AgentCommissionsRulesController(ISender mediator, ResourceMe
     /// <returns>The rule.</returns>
     [HttpPost("", Name = "agent-commissions.rules.store")]
     [ModuleAccess(AgentCommissionsModule.Name, ModuleAccessLevel.Write)]
+    [ModuleAccess(AgentCommissionsModule.Manage, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<RuleDto>>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
@@ -96,6 +99,7 @@ public sealed class AgentCommissionsRulesController(ISender mediator, ResourceMe
     /// <returns>The updated rule.</returns>
     [HttpPut("{id:guid}", Name = "agent-commissions.rules.update")]
     [ModuleAccess(AgentCommissionsModule.Name, ModuleAccessLevel.Write)]
+    [ModuleAccess(AgentCommissionsModule.Manage, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<RuleDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -114,6 +118,7 @@ public sealed class AgentCommissionsRulesController(ISender mediator, ResourceMe
     /// <returns>An empty answer.</returns>
     [HttpDelete("{id:guid}", Name = "agent-commissions.rules.destroy")]
     [ModuleAccess(AgentCommissionsModule.Name, ModuleAccessLevel.Write)]
+    [ModuleAccess(AgentCommissionsModule.Manage, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

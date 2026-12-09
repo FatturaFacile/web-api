@@ -3,9 +3,13 @@
 // </copyright>
 
 using FatturaFacile.Application.AgentCommissions.Agents;
+using FatturaFacile.Application.AgentCommissions.Exports;
+using FatturaFacile.Application.AgentCommissions.FiscalParameters;
+using FatturaFacile.Application.AgentCommissions.Ledger;
 using FatturaFacile.Application.AgentCommissions.Rules;
 using FatturaFacile.Application.AgentCommissions.Zones;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace FatturaFacile.Application.AgentCommissions.Common;
 
@@ -28,6 +32,16 @@ public static class AgentCommissionsRegistration
         _ = services.AddScoped<RuleTierWriter>();
         _ = services.AddScoped<ZoneResolver>();
         _ = services.AddScoped<RuleResolver>();
+        _ = services.AddScoped<FiscalParameterResolver>();
+        _ = services.AddScoped<LedgerReader>();
+        _ = services.AddScoped<InvoiceCollections>();
+        _ = services.AddScoped<CommissionAgentDirectory>();
+        _ = services.AddScoped<CommissionLinePlanner>();
+        _ = services.AddScoped<CommissionAccruer>();
+        _ = services.AddScoped<CommissionEligibilityService>();
+        _ = services.AddScoped<CommissionAccrualService>();
+        _ = services.AddScoped<ComplianceExportService>();
+        services.TryAddScoped<IProductCategoryLookup, NoProductCategoryLookup>();
         return services;
     }
 }

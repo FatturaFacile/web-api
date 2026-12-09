@@ -180,6 +180,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<IDataSeeder, AcademyContentSeeder>();
         _ = services.AddScoped<IDataSeeder, AdventureParksWorkshopSeeder>();
         _ = services.AddScoped<IDataSeeder, AdventureParksWaiverSeeder>();
+        _ = services.AddScoped<IDataSeeder, FiscalParameterSeeder>();
         _ = services.AddScoped<IDataSeeder, DevelopmentDataSeeder>();
         _ = services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
         return services;

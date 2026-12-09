@@ -874,7 +874,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     accountant_readonly and sales_manager, write for the same without accountant_readonly). The PHP policy method `manage` is the module
     write level here and `viewAny` its read level. The pseudo module for the `settle` policy (approval and payment of statements, fiscal
     parameters, exports) is added with C1f and C1g. The module write grants include `agent_commissions.settle` (as `config/permissions.php`
-    does), which the PHP policy `manage` did not list: a member with only that grant can also maintain conditions.
+    does), which the PHP policy `manage` did not list: C1f tightens it (see the C1f entry).
   - Bodies are read with `JsonFieldReader` (absent, null and value differ; JSON type errors come together with the rule errors). `exists`
     and `unique` rules of the form requests are checked by the handler after the format rules pass (field error `errors.<field>` with a
     stable code: `agent_commissions_representative_invalid`, `agent_commissions_representative_taken`, `agent_commissions_parent_invalid`,
@@ -906,3 +906,52 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Tests: the unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The behaviour was
     exercised through a throwaway harness over the integration host (EF model and `EnsureCreated`, DI with validation, every route, roles,
     tenant isolation, Idempotency-Key, soft delete and recreate, OpenAPI).
+- `agent-commissions` ledger, sync, fiscal parameters, lookups, ENASARCO overview and exports (slice C1f, 2/3): 10 endpoints under
+  `/api/v1/agent-commissions` are ported: `ledger` (2: list, show), `sync` (1), `fiscal-parameters` (3: list, save, delete), `lookups` (1),
+  `enasarco/overview` (1) and `exports/{cu,enasarco}` (2, CSV). The statements (C1g) are not ported. The accrual and eligibility maths
+  follow the PHP (`CommissionAccrualService`, `CommissionEligibilityService`) with `decimal` (same rounding as the PHP `Dec`, half away from
+  zero); the numbers below were driven through a throwaway harness over the integration host. Deviations and unported behaviour:
+  - Invoice, payment and bank line observers are not ported: the PHP accrued commissions from model events (invoice issued, credit note
+    issued, payment recorded, bank line reconciled or un-reconciled). Here `POST /sync` does the same work on demand: with `from` and `to` it
+    accrues the invoices issued in the period (and re-evaluates their credit notes, collections and reconciliations) and always refreshes
+    the open invoices (those whose commission is not fully released); without a period only the open invoices are refreshed. A reconciliation
+    undone on an invoice that is no longer open shows only when a period that contains it is synchronised. Nothing runs on its own.
+  - Product category rules never match: the `products` table is not modelled yet, so `IProductCategoryLookup` is a stub
+    (`NoProductCategoryLookup`) that returns no category, so a rule that names a product category never matches. Replace the registration
+    (it uses `TryAddScoped`) when products are ported.
+  - Money rules checked with examples (CHF): 5.5 percent fallback rate on lines 1000.00 and 333.33 gives 55.00 and 18.33; a credit note of
+    half the gross credits 27.50 and 9.17 (payable 27.50 and 9.16, `credit_note` movements -27.50 and -9.17); the tiered rule 0-1000 at 3 percent
+    and 1000+ at 5 percent on lines 800 and 700 gives 24.00 and 31.00 (effective rate 4.4286, the base is cumulative over the year); a fixed
+    10.00 over lines 100, 200 and 300 gives 1.67, 3.33 and 5.00 (the last line takes the remainder); a parent with `share_of_commission`
+    20 on a 1000 line at 10 percent gives 80.00 and 20.00 (rate 20.0000), with `additional_rate` 2.5 it earns 2.5 percent of the base on top;
+    on the collected basis the commission is released in proportion to the reconciled payments (`partially_eligible`, `release`, `reversal`
+    when a reconciliation is undone). A `credit_note`, `release` or `reversal` movement is dated with the day of the synchronisation.
+  - The fixed amount of a rule spread over lines whose bases add up to zero (a sale and a return of the same value) would divide by zero in
+    the PHP and fail the whole synchronisation; here every line but the last gets nothing and the last gets the whole amount.
+  - The statement entity and the `agc_statements` table exist only because the exports and the overview read them; they are filled by
+    C1g. `agc_entries`, `agc_entry_movements`, `agc_agent_year_balances` and `agc_fiscal_parameters` are new. The year balances are also
+    written by C1g (statement approval), so the overview shows zeros until then.
+  - Authorization: the pseudo modules `agent_commissions_view`, `agent_commissions_manage` and `agent_commissions_settle` (seeded in
+    `module-permissions.json`, as `adventure_parks_manage` before them) express the three PHP policy methods, and a route needs both
+    `agent_commissions` and the pseudo module. Reads (ledger, lookups, overview, fiscal parameters list) are `viewAny`; `sync` and the C1e
+    agent, zone and rule routes are `manage`; saving or deleting a fiscal parameter and the two exports are `settle`. This tightens C1e: a
+    member who only holds the grant `agent_commissions.settle` (and no role that reads the module) can no longer read or change agents, zones
+    and rules, as the PHP policy `manage` did not list `settle`; the settle-only member can still save fiscal parameters and download the
+    exports. `agent_commissions.write` keeps reading and changing everything except the `settle` routes.
+  - Messages follow the PHP defaults, so they differ between routes: the ledger list and the overview answer "OK", the single entry, the
+    lookups and the fiscal list "Operation successful", saving and deleting the usual "saved" and "deleted", the sync a dedicated message
+    (`agent_commissions.messages.synced`). The ledger is paged in memory after the filters are applied, and `meta.totals` is computed over the whole
+    selection, not over the page. The fiscal list puts rows without a year last (PostgreSQL order).
+  - Query strings: dates are `Y-m-d` only, `per_page` is 1 to 200, and the ledger `search` is a literal "contains" over the invoice number (the
+    PHP `LIKE` did not escape `%` and `_`). A bank statement line that was soft-deleted is not counted as reconciled.
+  - Exports: UTF-8 CSV with byte order mark, `;` delimiter and the Laravel `fputcsv` quoting (a field is enclosed when it holds `;`, a quote,
+    a backslash, a line break, a tab or a space); every cell is neutralised against spreadsheet formulas. The header language is the
+    requested `locale` (it, en, de, fr; any other value falls back to Italian) or, when absent, the language of the request. The CU file lists
+    the statements paid in the year (one row per agent, causal `Q` for a single mandate and `R` for a multi mandate); the ENASARCO file lists the
+    statements of the year by quarter.
+  - Translations (5 locales) for the new message, problems and CSV headers are in `agent-commissions.json`. The statutory defaults of the
+    fiscal parameters (2024) are seeded by `FiscalParameterSeeder` (order 77); a company override is a row with its tenant and is never
+    refreshed by the seeder.
+  - Tests: the unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The behaviour was
+    exercised through a throwaway harness over the integration host (EF model and `EnsureCreated`, DI with validation, every endpoint, the
+    examples above, roles, tenant isolation, OpenAPI); the build has 0 errors and 0 warnings.

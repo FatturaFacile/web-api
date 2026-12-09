@@ -1,4 +1,4 @@
-// <copyright file="AgentCommissionsCrossCuttingTests.cs" company="Fattura Facile">
+﻿// <copyright file="AgentCommissionsCrossCuttingTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -21,6 +21,11 @@ public sealed class AgentCommissionsCrossCuttingTests(ApiFactory factory) : ICla
         "/rules",
         "/agents/" + SomeId,
         "/rules/resolve?agent_profile_id=" + SomeId,
+        "/ledger",
+        "/ledger/" + SomeId,
+        "/lookups",
+        "/enasarco/overview",
+        "/fiscal-parameters",
     ];
 
     public static TheoryData<string, string> WritePaths { get; } = new()
@@ -34,6 +39,9 @@ public sealed class AgentCommissionsCrossCuttingTests(ApiFactory factory) : ICla
         { "POST", "/rules" },
         { "PUT", "/rules/" + SomeId },
         { "DELETE", "/rules/" + SomeId },
+        { "POST", "/sync" },
+        { "PUT", "/fiscal-parameters" },
+        { "DELETE", "/fiscal-parameters/" + SomeId },
     };
 
     [Fact]
@@ -41,19 +49,19 @@ public sealed class AgentCommissionsCrossCuttingTests(ApiFactory factory) : ICla
     {
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
 
-        foreach (var path in new[] { "/agents", "/agents/" + SomeId, "/representatives/available", "/zones", "/rules", "/rules/resolve" })
+        foreach (var path in new[] { "/agents", "/agents/" + SomeId, "/representatives/available", "/zones", "/rules", "/rules/resolve", "/ledger", "/ledger/" + SomeId, "/lookups", "/enasarco/overview", "/fiscal-parameters", "/exports/cu", "/exports/enasarco" })
         {
             using var response = await anonymous.GetAtAsync(Root + path);
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
 
-        foreach (var path in new[] { "/agents", "/zones", "/rules" })
+        foreach (var path in new[] { "/agents", "/zones", "/rules", "/sync" })
         {
             using var response = await anonymous.PostAsJsonAsync(Root + path, new { });
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
 
-        foreach (var path in new[] { "/agents/" + SomeId, "/zones/" + SomeId, "/rules/" + SomeId })
+        foreach (var path in new[] { "/agents/" + SomeId, "/zones/" + SomeId, "/rules/" + SomeId, "/fiscal-parameters/" + SomeId })
         {
             using var update = await anonymous.PutAsJsonAsync(Root + path, new { });
             using var delete = await anonymous.DeleteAtAsync(Root + path);
@@ -131,6 +139,10 @@ public sealed class AgentCommissionsCrossCuttingTests(ApiFactory factory) : ICla
         Assert.Equal(419, (int)withoutToken.StatusCode);
         Assert.Equal(419, (int)withoutTokenUpdate.StatusCode);
         Assert.Equal(419, (int)withoutTokenDelete.StatusCode);
+        using var withoutTokenSync = await client.PostAsJsonAsync(Root + "/sync", new { });
+        using var withoutTokenSave = await client.PutAsJsonAsync(Root + "/fiscal-parameters", new { code = "vat_rate", value = 8 });
+        Assert.Equal(419, (int)withoutTokenSync.StatusCode);
+        Assert.Equal(419, (int)withoutTokenSave.StatusCode);
         Assert.Equal(HttpStatusCode.Created, withToken.StatusCode);
     }
 

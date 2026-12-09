@@ -6,6 +6,8 @@ using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.AgentCommissions.Agents;
+using FatturaFacile.Application.AgentCommissions.FiscalParameters;
+using FatturaFacile.Application.AgentCommissions.Ledger;
 using FatturaFacile.Application.AgentCommissions.Rules;
 using FatturaFacile.Application.AgentCommissions.Zones;
 using FatturaFacile.Application.Messaging;
@@ -90,6 +92,41 @@ public static class AgentCommissionsPayload
     {
         var reader = new JsonFieldReader();
         var command = WithRuleFields(reader, body, new UpdateRuleCommand { Id = id });
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the period of a ledger synchronisation.</summary>
+    /// <param name="body">The body, which may be empty.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SyncCommissionsCommand> SyncAsync(JsonElement body, IValidator<SyncCommissionsCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SyncCommissionsCommand
+        {
+            From = reader.ReadDateOnly(body, "from"),
+            To = reader.ReadDateOnly(body, "to"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the override of a fiscal parameter.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SaveFiscalParameterCommand> SaveFiscalParameterAsync(JsonElement body, IValidator<SaveFiscalParameterCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SaveFiscalParameterCommand
+        {
+            Code = reader.ReadString(body, "code"),
+            MandateType = reader.ReadString(body, "mandate_type"),
+            Year = reader.ReadInt(body, "year"),
+            Value = reader.ReadDecimal(body, "value"),
+            Payload = reader.ReadStructure(body, "payload"),
+        };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 

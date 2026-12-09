@@ -20,6 +20,12 @@ public static class AgentCommissionsErrors
     /// <summary>The commission rule does not exist.</summary>
     public const string RuleNotFound = "agent_commissions_rule_not_found";
 
+    /// <summary>The fiscal parameter override does not exist.</summary>
+    public const string FiscalParameterNotFound = "agent_commissions_fiscal_parameter_not_found";
+
+    /// <summary>The ledger entry does not exist.</summary>
+    public const string EntryNotFound = "agent_commissions_entry_not_found";
+
     /// <summary>The sales representative of a profile does not exist.</summary>
     public const string RepresentativeInvalid = "agent_commissions_representative_invalid";
 
@@ -64,6 +70,14 @@ public static class AgentCommissionsErrors
     /// <summary>Gets the problem of an unknown rule.</summary>
     /// <returns>The exception.</returns>
     public static EntityNotFoundException Rule() => new(RuleNotFound, "Commission rule not found.", parameters: null);
+
+    /// <summary>Gets the problem of an unknown fiscal parameter override.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException FiscalParameter() => new(FiscalParameterNotFound, "Fiscal parameter not found.", parameters: null);
+
+    /// <summary>Gets the problem of an unknown ledger entry.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException Entry() => new(EntryNotFound, "Ledger entry not found.", parameters: null);
 
     /// <summary>Gets the problem of a reference to a record that does not exist.</summary>
     /// <param name="code">The code of the problem.</param>
