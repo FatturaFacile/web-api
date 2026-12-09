@@ -17,10 +17,12 @@ namespace FatturaFacile.Application.Accounting;
 /// <param name="poster">The module journal poster.</param>
 /// <param name="postingAccounts">The posting accounts chosen by the tenant.</param>
 /// <param name="accounts">The ledger account repository.</param>
+/// <param name="calendar">The desktop fiscal calendar, which opens the fiscal year of a posting date when it is not open yet.</param>
 public sealed class LedgerEntryWriter(
     LedgerSourcePoster poster,
     LedgerPostingAccounts postingAccounts,
-    IRepository<LedgerAccount> accounts)
+    IRepository<LedgerAccount> accounts,
+    DesktopFiscalCalendar calendar)
 {
     /// <summary>
     /// Returns the account of a standard account: the one the tenant chose for the posting role when there is one, otherwise the
@@ -37,8 +39,8 @@ public sealed class LedgerEntryWriter(
     }
 
     /// <summary>
-    /// Books the entry of a source document through the module journal (not saved: the caller saves). A source document books
-    /// once: repeating the call returns the entry that exists.
+    /// Books the entry of a source document through the module journal (the caller saves the entry; the fiscal year of the date is
+    /// opened and saved when it does not exist yet). A source document books once: repeating the call returns the entry that exists.
     /// </summary>
     /// <param name="request">The posting.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -47,6 +49,23 @@ public sealed class LedgerEntryWriter(
     public Task<PostedJournal> PostAsync(LedgerEntryRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return PostCoreAsync(request, cancellationToken);
+    }
+
+    private static string EntryPrefix(string sourceType) => sourceType switch
+    {
+        JournalTypes.VendorInvoiceSource => "AC",
+        JournalTypes.FixedAssetDepreciationSource => "AMM",
+        JournalTypes.VatReturnSource => "IVA",
+        JournalTypes.CustomerPaymentSource => "INC",
+        JournalTypes.SupplierPaymentSource => "PAG",
+        _ => "JE",
+    };
+
+    private async Task<PostedJournal> PostCoreAsync(LedgerEntryRequest request, CancellationToken cancellationToken)
+    {
+        var date = DateOnly.FromDateTime(request.Date);
+        await calendar.EnsureOpenAsync(date, cancellationToken).ConfigureAwait(false);
 
         var lines = request.Lines
             .Where(static l => l.Debit != 0m || l.Credit != 0m)
@@ -60,27 +79,17 @@ public sealed class LedgerEntryWriter(
             })
             .ToList();
 
-        return poster.PostAsync(
+        return await poster.PostAsync(
             new SourcePosting(
                 request.SourceType,
                 request.SourceId,
-                DateOnly.FromDateTime(request.Date),
+                date,
                 request.Description,
                 lines,
                 request.DocumentNumber,
                 SourcePosting.NewEntryNumber(EntryPrefix(request.SourceType))),
-            cancellationToken);
+            cancellationToken).ConfigureAwait(false);
     }
-
-    private static string EntryPrefix(string sourceType) => sourceType switch
-    {
-        JournalTypes.VendorInvoiceSource => "AC",
-        JournalTypes.FixedAssetDepreciationSource => "AMM",
-        JournalTypes.VatReturnSource => "IVA",
-        JournalTypes.CustomerPaymentSource => "INC",
-        JournalTypes.SupplierPaymentSource => "PAG",
-        _ => "JE",
-    };
 
     private async Task<Guid> AccountCoreAsync(StandardAccount account, string? role, CancellationToken cancellationToken)
     {

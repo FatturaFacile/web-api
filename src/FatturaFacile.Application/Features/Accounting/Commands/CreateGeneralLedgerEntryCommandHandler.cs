@@ -2,85 +2,49 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using AutoMapper;
-using FatturaFacile.Application.Common.Interfaces;
+using FatturaFacile.Application.Accounting;
 using FatturaFacile.Application.DTOs;
-using FatturaFacile.Domain.Common;
-using FatturaFacile.Domain.Entities;
+using FatturaFacile.Domain.Accounting;
+using FatturaFacile.Domain.Repositories;
 using MediatR;
 
 namespace FatturaFacile.Application.Features.Accounting.Commands;
 
 /// <summary>
-/// Handler for <see cref="CreateGeneralLedgerEntryCommand"/>.
+/// Handler for <see cref="CreateGeneralLedgerEntryCommand"/>: stores the entry as a draft in the module journal.
 /// </summary>
-/// <remarks>
-/// Initializes a new instance of the
-/// <see cref="CreateGeneralLedgerEntryCommandHandler"/> class.
-/// </remarks>
+/// <param name="journal">The desktop prima nota on the module journal.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-/// <param name="currentTenantService">The current tenant service.</param>
-/// <param name="mapper">The AutoMapper instance.</param>
-public sealed class CreateGeneralLedgerEntryCommandHandler(
-    IUnitOfWork unitOfWork,
-    ICurrentTenantService currentTenantService,
-    IMapper mapper)
+public sealed class CreateGeneralLedgerEntryCommandHandler(DesktopJournal journal, IUnitOfWork unitOfWork)
     : IRequestHandler<CreateGeneralLedgerEntryCommand, GeneralLedgerEntryDto>
 {
     /// <inheritdoc/>
-    public Task<GeneralLedgerEntryDto> Handle(
-        CreateGeneralLedgerEntryCommand request,
-        CancellationToken cancellationToken)
+    public Task<GeneralLedgerEntryDto> Handle(CreateGeneralLedgerEntryCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        return HandleInternalAsync(
-            request,
-            cancellationToken);
+        return HandleInternalAsync(request, cancellationToken);
     }
 
-    private async Task<GeneralLedgerEntryDto> HandleInternalAsync(
-        CreateGeneralLedgerEntryCommand request,
-        CancellationToken cancellationToken)
+    private async Task<GeneralLedgerEntryDto> HandleInternalAsync(CreateGeneralLedgerEntryCommand request, CancellationToken cancellationToken)
     {
-        GeneralLedgerEntry entry = new()
-        {
-            TenantId = currentTenantService.TenantId,
-            EntryNumber = request.EntryNumber,
-            PostingDate = request.PostingDate,
-            DocumentDate = request.DocumentDate,
-            Description = request.Description,
-            SourceDocumentType = request.SourceDocumentType ?? "manual",
-            ReferenceId = request.ReferenceId,
-            IsLocked = false,
-        };
-
-        var lineNumber = 1;
-
-        foreach (var lineDto in request.Lines)
-        {
-            GeneralLedgerLine line = new()
+        var created = await journal.CreateAsync(
+            new DesktopJournalRequest(
+                request.PostingDate,
+                request.Description,
+                LedgerBook.Statutory,
+                [.. request.Lines.Select(static l => new JournalLineInput(l.AccountId, l.Debit, l.Credit, l.Description, l.CostCenterId))],
+                PostImmediately: false,
+                request.SourceDocumentType ?? "manual")
             {
-                GeneralLedgerEntryId = entry.Id,
-                AccountId = lineDto.AccountId,
-                LineNumber = lineNumber++,
-                Debit = lineDto.Debit,
-                Credit = lineDto.Credit,
-                Description = lineDto.Description ?? request.Description,
-            };
+                DocumentDate = request.DocumentDate,
+                EntryNumber = request.EntryNumber,
+                ReferenceId = request.ReferenceId,
+            },
+            cancellationToken).ConfigureAwait(false);
 
-            entry.Lines.Add(line);
-        }
+        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        await unitOfWork
-            .Repository<GeneralLedgerEntry>()
-            .AddAsync(entry, cancellationToken)
-            .ConfigureAwait(false);
-
-        _ = await unitOfWork
-            .SaveChangesAsync(cancellationToken)
-            .ConfigureAwait(false);
-
-        return mapper.Map<GeneralLedgerEntryDto>(entry);
+        return created;
     }
 }

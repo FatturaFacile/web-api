@@ -22,7 +22,10 @@ public sealed class DesktopStore : IUnitOfWork
     /// </summary>
     public DesktopStore()
     {
-        Writer = new LedgerEntryWriter(Posting.Poster, Posting.Journals.PostingAccounts, Posting.Ledger.Accounts);
+        Calendar = new DesktopFiscalCalendar(Posting.Ledger.FiscalPeriods, Posting.Ledger.Opener);
+        Writer = new LedgerEntryWriter(Posting.Poster, Posting.Journals.PostingAccounts, Posting.Ledger.Accounts, Calendar);
+        Journal = new DesktopJournal(Posting.Journals.Entries, Posting.Journals.Lines, Posting.Ledger.Accounts, Posting.Journals.Posting, Calendar, Posting.Journals.Periods, Posting.Ledger.ActorService);
+        Migrator = new LegacyLedgerMigrator(this, Posting.Ledger.Accounts, Posting.Journals.Entries, Posting.Journals.Posting, Calendar, Posting.Journals.Periods, Posting.Ledger.UnitOfWork.Object, Posting.Ledger.ActorService);
         Reconciler = new BankReconciler(this, Writer);
     }
 
@@ -30,6 +33,21 @@ public sealed class DesktopStore : IUnitOfWork
     /// Gets the module journal harness.
     /// </summary>
     public PostingHarness Posting { get; } = new();
+
+    /// <summary>
+    /// Gets the desktop fiscal calendar.
+    /// </summary>
+    public DesktopFiscalCalendar Calendar { get; }
+
+    /// <summary>
+    /// Gets the desktop prima nota under test.
+    /// </summary>
+    public DesktopJournal Journal { get; }
+
+    /// <summary>
+    /// Gets the legacy ledger migrator under test.
+    /// </summary>
+    public LegacyLedgerMigrator Migrator { get; }
 
     /// <summary>
     /// Gets the writer under test.

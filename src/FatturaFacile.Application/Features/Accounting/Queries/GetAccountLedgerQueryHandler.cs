@@ -3,18 +3,18 @@
 // </copyright>
 
 using FatturaFacile.Application.Accounting;
-using FatturaFacile.Application.Common.Interfaces;
-using FatturaFacile.Domain.Entities;
+using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Domain.Repositories;
 using MediatR;
 
 namespace FatturaFacile.Application.Features.Accounting.Queries;
 
 /// <summary>
-/// Builds the account ledger of an account from the posted entries of the ledger book.
+/// Builds the account ledger of an account from the posted entries of the module journal for the ledger book.
 /// </summary>
-/// <param name="entries">The entries repository.</param>
-/// <param name="accounts">The chart of accounts repository.</param>
-public sealed class GetAccountLedgerQueryHandler(IRepository<GeneralLedgerEntry> entries, IRepository<ChartOfAccount> accounts) : IRequestHandler<GetAccountLedgerQuery, AccountLedgerResult?>
+/// <param name="journal">The desktop prima nota on the module journal.</param>
+/// <param name="accounts">The ledger account repository.</param>
+public sealed class GetAccountLedgerQueryHandler(DesktopJournal journal, IRepository<LedgerAccount> accounts) : IRequestHandler<GetAccountLedgerQuery, AccountLedgerResult?>
 {
     /// <inheritdoc/>
     public Task<AccountLedgerResult?> Handle(GetAccountLedgerQuery request, CancellationToken cancellationToken)
@@ -27,15 +27,7 @@ public sealed class GetAccountLedgerQueryHandler(IRepository<GeneralLedgerEntry>
             return Task.FromResult<AccountLedgerResult?>(null);
         }
 
-        var end = request.To.Date.AddDays(1);
-        var ledger = request.Ledger;
-        var accountId = request.AccountId;
-
-        var movements = entries.Query()
-            .Where(e => e.IsLocked && e.DeletedAt == null && e.LedgerType == ledger && e.PostingDate < end)
-            .SelectMany(e => e.Lines.Where(l => l.AccountId == accountId), (e, l) => new { e.Id, e.EntryNumber, e.PostingDate, l.Description, EntryDescription = e.Description, l.Debit, l.Credit })
-            .ToList()
-            .Select(static x => new AccountMovement(x.Id, x.EntryNumber, x.PostingDate, x.Description ?? x.EntryDescription, x.Debit, x.Credit));
+        var movements = journal.Movements(request.AccountId, request.Ledger, request.To);
 
         return Task.FromResult<AccountLedgerResult?>(AccountLedgerCalculator.Calculate(account, movements, request.From, request.To, request.Page, request.PerPage));
     }

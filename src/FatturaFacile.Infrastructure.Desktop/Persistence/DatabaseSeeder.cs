@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Accounting;
 using FatturaFacile.Domain.Entities;
+using FatturaFacile.Domain.Ledger;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.Infrastructure.Persistence;
@@ -278,6 +280,20 @@ public static class DatabaseSeeder
             },
         };
         await context.ChartOfAccounts.AddRangeAsync(accounts, cancellationToken).ConfigureAwait(false);
+
+        // The module chart of each seeded tenant (the journal of the desktop books on it); the legacy chart above stays the source the
+        // legacy ledger upgrade copies missing accounts from.
+        foreach (var tenantId in new[] { itTenantId, chTenantId })
+        {
+            foreach (var account in accounts)
+            {
+                LedgerAccount moduleAccount = new(account.Code!, account.Name, LegacyLedgerMigrator.ResolveAccountType(account), LegacyLedgerMigrator.MapNormalBalance(account.NormalBalance));
+                moduleAccount.AssignTenant(tenantId);
+                moduleAccount.SetStandard(account.Standard);
+                moduleAccount.SetCurrency(account.Currency);
+                _ = await context.Set<LedgerAccount>().AddAsync(moduleAccount, cancellationToken).ConfigureAwait(false);
+            }
+        }
 
         // Payment Methods
         var payMethods = new[]
