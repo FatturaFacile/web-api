@@ -12,7 +12,11 @@ namespace FatturaFacile.Application.Copilot;
 /// </summary>
 public static class CopilotLocale
 {
-    private static readonly HashSet<string> Accepted = new(["it", "de", "fr", "en", "it-CH", "de-CH", "fr-CH", "it-IT"], StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> Accepted =
+    [
+        with(StringComparer.OrdinalIgnoreCase), "it", "de", "fr", "en", "it-CH", "de-CH", "fr-CH",
+        "it-IT",
+    ];
 
     /// <summary>
     /// Maps a culture to an API locale, falling back to the two letter language and then to "en".

@@ -22,7 +22,7 @@ public static class MemberBalanceBuilder
     /// Builds the balances and the adjustments of the members.
     /// </summary>
     /// <param name="workspace">The workspace of the run.</param>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The group needs a mapping for every account and an account has none.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The group needs a mapping for every account and an account has none.</exception>
     public static void Build(ConsolidationWorkspace workspace)
     {
         ArgumentNullException.ThrowIfNull(workspace);

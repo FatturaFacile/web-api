@@ -108,7 +108,7 @@ public sealed class SaveBlanketAgreementCommandHandlerTests
     public async Task Create_FillsTheDefaultsOfTheLines()
     {
         var product = Guid.NewGuid();
-        const string schedule = "[{\"date\":\"2026-07-01\",\"quantity\":5}]";
+        const string schedule = /*lang=json,strict*/ "[{\"date\":\"2026-07-01\",\"quantity\":5}]";
         var command = Create(
             Guid.NewGuid(),
             lines:

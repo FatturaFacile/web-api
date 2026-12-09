@@ -12,7 +12,7 @@ namespace FatturaFacile.UnitTests.Application.Ledger;
 
 public sealed class SwissSettlementDocumentsTests
 {
-    private const string Boxes = "[{\"code\":\"200\",\"amount\":\"1220.00\"},{\"code\":\"399\",\"amount\":\"81.50\"},{\"code\":\"999\",\"amount\":\"5.00\"}]";
+    private const string Boxes = /*lang=json,strict*/ "[{\"code\":\"200\",\"amount\":\"1220.00\"},{\"code\":\"399\",\"amount\":\"81.50\"},{\"code\":\"999\",\"amount\":\"5.00\"}]";
 
     [Fact]
     public void Boxes_ReadsTheStoredBoxesWithTheirLabels()

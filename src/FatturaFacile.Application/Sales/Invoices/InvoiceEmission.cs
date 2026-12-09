@@ -53,7 +53,7 @@ public sealed class InvoiceEmission(
     /// <param name="date">The date of the document.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the rate is known.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">No rate can be found.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">No rate can be found.</exception>
     public Task EnsureRateAsync(string currency, DateOnly date, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(currency);

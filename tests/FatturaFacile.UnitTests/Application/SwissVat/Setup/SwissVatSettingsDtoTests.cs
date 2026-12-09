@@ -29,7 +29,7 @@ public sealed class SwissVatSettingsDtoTests
     [Fact]
     public void From_ShowsTheStoredRowWithFormattedRatesAndTheMapping()
     {
-        var config = new SwissVatConfig(SwissVatConfigValues.Defaults with { SssRatePrimary = 6.2m, SssRateSecondary = 1.3m, SssSectorPrimary = "a", GlAccountsJson = "{\"vat\":\"1170\"}", UidMwst = "CHE-1", Canton = "ZH" });
+        var config = new SwissVatConfig(SwissVatConfigValues.Defaults with { SssRatePrimary = 6.2m, SssRateSecondary = 1.3m, SssSectorPrimary = "a", GlAccountsJson = /*lang=json,strict*/ "{\"vat\":\"1170\"}", UidMwst = "CHE-1", Canton = "ZH" });
 
         var dto = SwissVatSettingsDto.From(config);
 

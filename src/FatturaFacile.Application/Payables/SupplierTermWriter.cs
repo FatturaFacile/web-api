@@ -23,7 +23,7 @@ public sealed class SupplierTermWriter(IRepository<PayableSupplierTerm> terms, I
     /// <param name="input">The validated body, which carries the supplier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked agreement.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The clause carries no discount or the discount is not usable.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The clause carries no discount or the discount is not usable.</exception>
     public Task<PayableSupplierTerm> CreateAsync(SupplierTermInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -37,8 +37,8 @@ public sealed class SupplierTermWriter(IRepository<PayableSupplierTerm> terms, I
     /// <param name="input">The validated body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked agreement.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The agreement does not exist for the tenant.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The clause carries no discount or the discount is not usable.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The agreement does not exist for the tenant.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The clause carries no discount or the discount is not usable.</exception>
     public Task<PayableSupplierTerm> UpdateAsync(Guid id, SupplierTermInput input, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);

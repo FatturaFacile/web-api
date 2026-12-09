@@ -16,7 +16,7 @@ public sealed class SwissVatTaxCodePayloadTests
     public async Task TaxCodePayload_ReadsEveryFieldAndTheId()
     {
         var id = Guid.NewGuid();
-        var payload = SwissVatTaxCodePayload.Parse(Json("""{ "code": "S81", "name": "Standard", "description": "d", "rate_type": "standard", "exemption_type": "none", "rate_percent": 8.1, "afc_box": "303", "is_bezugsteuer": true, "is_input_tax_deductible": false, "sss_sector_code": "x", "effective_from": "2024-01-01", "effective_to": "2025-12-31", "is_active": false }"""));
+        var payload = SwissVatTaxCodePayload.Parse(Json(/*lang=json,strict*/ """{ "code": "S81", "name": "Standard", "description": "d", "rate_type": "standard", "exemption_type": "none", "rate_percent": 8.1, "afc_box": "303", "is_bezugsteuer": true, "is_input_tax_deductible": false, "sss_sector_code": "x", "effective_from": "2024-01-01", "effective_to": "2025-12-31", "is_active": false }"""));
 
         var command = await payload.ToCommandAsync(id, new Pass<SaveSwissVatTaxCodeCommand>(), CancellationToken.None);
 
@@ -29,7 +29,7 @@ public sealed class SwissVatTaxCodePayloadTests
     public async Task TaxCodePayload_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            SwissVatTaxCodePayload.Parse(Json("""{ "code": 1, "rate_percent": "x", "is_active": "x", "effective_from": "no" }""")).ToCommandAsync(id: null, new Pass<SaveSwissVatTaxCodeCommand>(), CancellationToken.None));
+            SwissVatTaxCodePayload.Parse(Json(/*lang=json,strict*/ """{ "code": 1, "rate_percent": "x", "is_active": "x", "effective_from": "no" }""")).ToCommandAsync(id: null, new Pass<SaveSwissVatTaxCodeCommand>(), CancellationToken.None));
 
         Assert.Equal(["code", "effective_from", "is_active", "rate_percent"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

@@ -19,7 +19,7 @@ public static class EbillUid
     public static string? Normalize(string? value)
     {
         var normalized = Contact.NormalizeIdentifier(value);
-        return normalized is not null && Crm.FiscalIdentifiers.IsValidSwissUid(normalized)
+        return normalized is not null && FiscalIdentifiers.IsValidSwissUid(normalized)
             ? $"CHE-{normalized[3..6]}.{normalized[6..9]}.{normalized[9..12]}"
             : null;
     }

@@ -38,10 +38,10 @@ public sealed class UpdatePreferencesCommandValidatorTests
     }
 
     [Theory]
-    [InlineData("""{ "default_payment_term_id": null }""")]
-    [InlineData("""{ "default_payment_term_id": 5 }""")]
-    [InlineData("""{ "default_payment_term_id": "not-a-guid" }""")]
-    [InlineData("""{ "other": "x" }""")]
+    [InlineData(/*lang=json,strict*/ """{ "default_payment_term_id": null }""")]
+    [InlineData(/*lang=json,strict*/ """{ "default_payment_term_id": 5 }""")]
+    [InlineData(/*lang=json,strict*/ """{ "default_payment_term_id": "not-a-guid" }""")]
+    [InlineData(/*lang=json,strict*/ """{ "other": "x" }""")]
     public async Task NonGuidValues_SkipTheExistenceCheck(string json)
     {
         var result = await _validator.ValidateAsync(Command("invoice", JsonElement.Parse(json)));

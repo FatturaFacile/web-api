@@ -48,7 +48,7 @@ public sealed class RenewBlanketAgreementCommandHandlerTests
         var first = _harness.AddLine(source, "Widget", 1, 100m, 10m, 10m, calledOff: 40m);
         first.SetProduct(product);
         first.SetUom("KG");
-        first.SetDeliverySchedule("[{\"date\":\"2026-09-01\"}]");
+        first.SetDeliverySchedule(/*lang=json,strict*/ "[{\"date\":\"2026-09-01\"}]");
         _ = _harness.AddLine(source, "Gadget", 2, 50m, 20m);
         source.SetCommitted(1300m);
         source.AddCalledOff(360m);

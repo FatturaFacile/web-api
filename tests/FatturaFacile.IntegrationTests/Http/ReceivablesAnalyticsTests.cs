@@ -145,12 +145,12 @@ public sealed class ReceivablesAnalyticsTests(ApiFactory factory) : IClassFixtur
 
     [Theory]
     [InlineData("{}", "rates")]
-    [InlineData("{\"rates\":null}", "rates")]
-    [InlineData("{\"rates\":{}}", "rates")]
-    [InlineData("{\"rates\":\"text\"}", "rates")]
-    [InlineData("{\"rates\":{\"31_60\":101}}", "rates.31_60")]
-    [InlineData("{\"rates\":{\"current\":-0.5}}", "rates.current")]
-    [InlineData("{\"rates\":{\"31_60\":\"abc\"}}", "rates.31_60")]
+    [InlineData(/*lang=json,strict*/ "{\"rates\":null}", "rates")]
+    [InlineData(/*lang=json,strict*/ "{\"rates\":{}}", "rates")]
+    [InlineData(/*lang=json,strict*/ "{\"rates\":\"text\"}", "rates")]
+    [InlineData(/*lang=json,strict*/ "{\"rates\":{\"31_60\":101}}", "rates.31_60")]
+    [InlineData(/*lang=json,strict*/ "{\"rates\":{\"current\":-0.5}}", "rates.current")]
+    [InlineData(/*lang=json,strict*/ "{\"rates\":{\"31_60\":\"abc\"}}", "rates.31_60")]
     public async Task SaveRates_RejectsInvalidBodies(string body, string field)
     {
         using var seed = await ReceivablesAnalyticsWorld.SeedAsync(factory, "RaRatesBad");
@@ -238,9 +238,9 @@ public sealed class ReceivablesAnalyticsTests(ApiFactory factory) : IClassFixtur
     }
 
     [Theory]
-    [InlineData("{\"currency\":\"EU\"}", "currency")]
-    [InlineData("{\"as_of\":\"not-a-date\"}", "as_of")]
-    [InlineData("{\"as_of\":5}", "as_of")]
+    [InlineData(/*lang=json,strict*/ "{\"currency\":\"EU\"}", "currency")]
+    [InlineData(/*lang=json,strict*/ "{\"as_of\":\"not-a-date\"}", "as_of")]
+    [InlineData(/*lang=json,strict*/ "{\"as_of\":5}", "as_of")]
     public async Task Post_RejectsInvalidBodies(string body, string field)
     {
         using var seed = await ReceivablesAnalyticsWorld.SeedAsync(factory, "RaPostBad");

@@ -34,7 +34,7 @@ public sealed class ProcurementGoodsReceiptInspectionPayloadTests
     public async Task Parse_AnAbsentOrNullResultsFieldLeavesTheListEmpty()
     {
         var absent = await GoodsReceiptInspectionPayload.Parse(Json("{}")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
-        var empty = await GoodsReceiptInspectionPayload.Parse(Json("""{ "results": null }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
+        var empty = await GoodsReceiptInspectionPayload.Parse(Json(/*lang=json,strict*/ """{ "results": null }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
         var array = await GoodsReceiptInspectionPayload.Parse(Json("[1]")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
         Assert.Null(absent.Input.Results);
@@ -45,7 +45,7 @@ public sealed class ProcurementGoodsReceiptInspectionPayloadTests
     [Fact]
     public async Task Parse_BlankValuesBecomeMissingValues()
     {
-        var body = Json("""{ "results": [ { "purchase_receipt_line_id": "", "quantity_released": "", "notes": "  " } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "results": [ { "purchase_receipt_line_id": "", "quantity_released": "", "notes": "  " } ] }""");
 
         var command = await GoodsReceiptInspectionPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
@@ -56,7 +56,7 @@ public sealed class ProcurementGoodsReceiptInspectionPayloadTests
     [Fact]
     public async Task Parse_ReportsAResultsFieldThatIsNotAnArray()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => GoodsReceiptInspectionPayload.Parse(Json("""{ "results": "x" }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => GoodsReceiptInspectionPayload.Parse(Json(/*lang=json,strict*/ """{ "results": "x" }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 
         Assert.Equal(["results"], error.Errors.Keys);
     }
@@ -64,7 +64,7 @@ public sealed class ProcurementGoodsReceiptInspectionPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsOfAResultByIndexedField()
     {
-        var body = Json("""{ "results": [ { "purchase_receipt_line_id": "x", "quantity_released": "abc", "notes": 3 } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "results": [ { "purchase_receipt_line_id": "x", "quantity_released": "abc", "notes": 3 } ] }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => GoodsReceiptInspectionPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 

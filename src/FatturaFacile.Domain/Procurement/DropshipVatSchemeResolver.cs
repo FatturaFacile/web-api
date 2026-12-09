@@ -140,7 +140,7 @@ public static class DropshipVatSchemeResolver
         DropshipVatSchemes.IntraEuSupply => ByBuyer<string?>(buyer, "art. 41 DL 331/93", swiss: "art. 138 Dir. 2006/112/EC", other: "art. 138 Dir. 2006/112/EC"),
         DropshipVatSchemes.Import => ByBuyer<string?>(buyer, "art. 67 DPR 633/72", swiss: "art. 52 MWSTG", other: "art. 201 Dir. 2006/112/EC"),
         DropshipVatSchemes.Export => ByBuyer<string?>(buyer, "art. 8 DPR 633/72", swiss: "art. 23 MWSTG", other: "art. 146 Dir. 2006/112/EC"),
-        DropshipVatSchemes.OutOfScope => ByBuyer<string?>(buyer, "art. 7-bis DPR 633/72", swiss: "art. 1 MWSTG", other: null),
+        DropshipVatSchemes.OutOfScope => ByBuyer(buyer, "art. 7-bis DPR 633/72", swiss: "art. 1 MWSTG", other: null),
         _ => null,
     };
 

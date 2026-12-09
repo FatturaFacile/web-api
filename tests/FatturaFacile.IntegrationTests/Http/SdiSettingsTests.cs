@@ -222,7 +222,7 @@ public sealed class SdiSettingsTests(ApiFactory factory) : IClassFixture<ApiFact
 
     private static Task<HttpResponseMessage> SendKeyedAsync(HttpClient client, object body)
     {
-        var request = new HttpRequestMessage(HttpMethod.Put, Channel) { Content = System.Net.Http.Json.JsonContent.Create(body) };
+        var request = new HttpRequestMessage(HttpMethod.Put, Channel) { Content = JsonContent.Create(body) };
         request.Headers.Add("Idempotency-Key", "sdi-channel-1");
         return client.SendAsync(request);
     }

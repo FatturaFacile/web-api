@@ -175,7 +175,7 @@ public sealed class AiHandlerTests
     public async Task ExtractHandler_RunsThePipelineForTheCaller()
     {
         var h = new AiCognitiveHarness();
-        h.Gateway.Answer = "{\"company_name\":\"Rossi SA\",\"overall_confidence\":0.9}";
+        h.Gateway.Answer = /*lang=json,strict*/ "{\"company_name\":\"Rossi SA\",\"overall_confidence\":0.9}";
         var handler = new ExtractSuggestionCommandHandler(h.Pipeline, h.User.Object, TestMapper.Create());
         var command = new ExtractSuggestionCommand
         {

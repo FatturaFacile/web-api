@@ -15,7 +15,7 @@ public sealed class PurchasePricingPayloadTests
     [Fact]
     public async Task Parse_ReadsEveryField()
     {
-        var body = Json("""{ "quantity": "2.5", "unit_price": 10, "discount_cascade": [10, "5"], "uom_conversion_factor": 12, "exchange_rate": 1.1, "tax_rate": "22" }""");
+        var body = Json(/*lang=json,strict*/ """{ "quantity": "2.5", "unit_price": 10, "discount_cascade": [10, "5"], "uom_conversion_factor": 12, "exchange_rate": 1.1, "tax_rate": "22" }""");
 
         var query = await PurchasePricingPayload.Parse(body).EnsureAsync(new PassThrough(), CancellationToken.None);
 
@@ -28,7 +28,7 @@ public sealed class PurchasePricingPayloadTests
     public async Task Parse_AnAbsentFieldIsNotPresentAndAnExplicitNullIs()
     {
         var absent = await PurchasePricingPayload.Parse(Json("{}")).EnsureAsync(new PassThrough(), CancellationToken.None);
-        var nulls = await PurchasePricingPayload.Parse(Json("""{ "tax_rate": null, "discount_cascade": null }""")).EnsureAsync(new PassThrough(), CancellationToken.None);
+        var nulls = await PurchasePricingPayload.Parse(Json(/*lang=json,strict*/ """{ "tax_rate": null, "discount_cascade": null }""")).EnsureAsync(new PassThrough(), CancellationToken.None);
 
         Assert.False(absent.Input.TaxRate.HasValue);
         Assert.False(absent.Input.DiscountCascade.HasValue);
@@ -41,7 +41,7 @@ public sealed class PurchasePricingPayloadTests
     [Fact]
     public async Task Parse_AnEmptyCascadeIsAPresentEmptyList()
     {
-        var query = await PurchasePricingPayload.Parse(Json("""{ "discount_cascade": [] }""")).EnsureAsync(new PassThrough(), CancellationToken.None);
+        var query = await PurchasePricingPayload.Parse(Json(/*lang=json,strict*/ """{ "discount_cascade": [] }""")).EnsureAsync(new PassThrough(), CancellationToken.None);
 
         Assert.True(query.Input.DiscountCascade.HasValue);
         Assert.Empty(query.Input.DiscountCascade.Value!);
@@ -50,7 +50,7 @@ public sealed class PurchasePricingPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsByFieldAndCascadeIndex()
     {
-        var body = Json("""{ "quantity": "x", "unit_price": true, "discount_cascade": [1, "x", {}], "uom_conversion_factor": [], "exchange_rate": "fast", "tax_rate": {} }""");
+        var body = Json(/*lang=json,strict*/ """{ "quantity": "x", "unit_price": true, "discount_cascade": [1, "x", {}], "uom_conversion_factor": [], "exchange_rate": "fast", "tax_rate": {} }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchasePricingPayload.Parse(body).EnsureAsync(new PassThrough(), CancellationToken.None));
 
@@ -61,7 +61,7 @@ public sealed class PurchasePricingPayloadTests
     [Fact]
     public async Task Parse_ACascadeThatIsNotAListIsReported()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchasePricingPayload.Parse(Json("""{ "discount_cascade": "10" }""")).EnsureAsync(new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchasePricingPayload.Parse(Json(/*lang=json,strict*/ """{ "discount_cascade": "10" }""")).EnsureAsync(new PassThrough(), CancellationToken.None));
 
         Assert.Equal(["discount_cascade"], error.Errors.Keys);
     }

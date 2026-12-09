@@ -20,7 +20,7 @@ public interface IReceivablesApiClient
     /// <param name="route">The route relative to the API root, with its query.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The body of the answer.</returns>
-    /// <exception cref="System.Net.Http.HttpRequestException">The server could not be reached or refused the request.</exception>
+    /// <exception cref="HttpRequestException">The server could not be reached or refused the request.</exception>
     public Task<string> GetAsync(string route, CancellationToken cancellationToken);
 
     /// <summary>
@@ -30,7 +30,7 @@ public interface IReceivablesApiClient
     /// <param name="fileName">The name to give the file.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The file.</returns>
-    /// <exception cref="System.Net.Http.HttpRequestException">The server could not be reached or refused the request.</exception>
+    /// <exception cref="HttpRequestException">The server could not be reached or refused the request.</exception>
     public Task<ReceivablesFile> DownloadAsync(string route, string fileName, CancellationToken cancellationToken);
 
     /// <summary>

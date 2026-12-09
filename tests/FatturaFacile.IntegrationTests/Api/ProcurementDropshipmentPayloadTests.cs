@@ -53,7 +53,7 @@ public sealed class ProcurementDropshipmentPayloadTests
     [Fact]
     public async Task Parse_ExplicitNullsAndBlankTextAreNull()
     {
-        var body = Json("""{ "sales_order_id": null, "currency": " ", "delivery_address": null, "lines": null }""");
+        var body = Json(/*lang=json,strict*/ """{ "sales_order_id": null, "currency": " ", "delivery_address": null, "lines": null }""");
 
         var command = await DropshipmentPayload.Parse(body).EnsureAsync(new PassThrough(), CancellationToken.None);
 
@@ -66,7 +66,7 @@ public sealed class ProcurementDropshipmentPayloadTests
     [Fact]
     public async Task Parse_AnAddressThatIsAListHasNoParts()
     {
-        var command = await DropshipmentPayload.Parse(Json("""{ "delivery_address": [1, 2] }""")).EnsureAsync(new PassThrough(), CancellationToken.None);
+        var command = await DropshipmentPayload.Parse(Json(/*lang=json,strict*/ """{ "delivery_address": [1, 2] }""")).EnsureAsync(new PassThrough(), CancellationToken.None);
 
         var address = command.Input.DeliveryAddress!;
         Assert.Null(address.Street);
@@ -76,7 +76,7 @@ public sealed class ProcurementDropshipmentPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsOfTheHeaderByField()
     {
-        var body = Json("""{ "sales_order_id": "x", "supplier_id": "y", "expected_delivery_date": "20/12/2026", "currency": 1, "exchange_rate": "abc", "notes": [], "delivery_address": "Rome", "lines": "x" }""");
+        var body = Json(/*lang=json,strict*/ """{ "sales_order_id": "x", "supplier_id": "y", "expected_delivery_date": "20/12/2026", "currency": 1, "exchange_rate": "abc", "notes": [], "delivery_address": "Rome", "lines": "x" }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => DropshipmentPayload.Parse(body).EnsureAsync(new PassThrough(), CancellationToken.None));
 
@@ -86,7 +86,7 @@ public sealed class ProcurementDropshipmentPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsOfTheAddressAndTheLinesByIndexedField()
     {
-        var body = Json("""{ "delivery_address": { "name": 1, "street": 2, "house_number": 3, "postal_code": 4, "city": 5, "region": 6, "country_code": 7, "phone": 8, "email": 9, "delivery_notes": 10 }, "lines": [ { "sales_order_item_id": "x", "supplier_catalog_id": "y", "unit_price": "abc", "uom": 1, "base_uom": 2, "uom_conversion_factor": [], "discount_cascade": "x" } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "delivery_address": { "name": 1, "street": 2, "house_number": 3, "postal_code": 4, "city": 5, "region": 6, "country_code": 7, "phone": 8, "email": 9, "delivery_notes": 10 }, "lines": [ { "sales_order_item_id": "x", "supplier_catalog_id": "y", "unit_price": "abc", "uom": 1, "base_uom": 2, "uom_conversion_factor": [], "discount_cascade": "x" } ] }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => DropshipmentPayload.Parse(body).EnsureAsync(new PassThrough(), CancellationToken.None));
 

@@ -28,7 +28,7 @@ public sealed class GrIrClosingReverser(IRepository<GrIrClosingRun> runs, IGrIrJ
     /// <param name="user">The user who reverses it, or <see langword="null"/> for the automatic reversal.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the closing is reversed.</returns>
-    /// <exception cref="Exceptions.RequestValidationException">The closing has no accrual to reverse, was already reversed, the date is not after the period end or the ledger refuses the reversal (422).</exception>
+    /// <exception cref="RequestValidationException">The closing has no accrual to reverse, was already reversed, the date is not after the period end or the ledger refuses the reversal (422).</exception>
     public Task ReverseAsync(GrIrClosingRun run, string? reason, DateOnly? reversalDate, Guid? user, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(run);

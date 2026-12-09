@@ -62,9 +62,9 @@ public sealed class RequisitionHttpTests
     [Fact]
     public void ReadString_ReadsStringFieldsOfAnObjectBodyOnly()
     {
-        Assert.Equal("web", RequisitionHttp.ReadString(Json("""{ "channel": "web" }"""), "channel"));
-        Assert.Null(RequisitionHttp.ReadString(Json("""{ "channel": 5 }"""), "channel"));
-        Assert.Null(RequisitionHttp.ReadString(Json("""{ "other": "x" }"""), "channel"));
+        Assert.Equal("web", RequisitionHttp.ReadString(Json(/*lang=json,strict*/ """{ "channel": "web" }"""), "channel"));
+        Assert.Null(RequisitionHttp.ReadString(Json(/*lang=json,strict*/ """{ "channel": 5 }"""), "channel"));
+        Assert.Null(RequisitionHttp.ReadString(Json(/*lang=json,strict*/ """{ "other": "x" }"""), "channel"));
         Assert.Null(RequisitionHttp.ReadString(Json("""["channel"]"""), "channel"));
         Assert.Null(RequisitionHttp.ReadString(null, "channel"));
     }
@@ -72,9 +72,9 @@ public sealed class RequisitionHttpTests
     [Fact]
     public void Flag_IsTrueOnlyForABooleanTrueInAnObjectBody()
     {
-        Assert.True(RequisitionHttp.Flag(Json("""{ "ack": true }"""), "ack"));
-        Assert.False(RequisitionHttp.Flag(Json("""{ "ack": false }"""), "ack"));
-        Assert.False(RequisitionHttp.Flag(Json("""{ "ack": "true" }"""), "ack"));
+        Assert.True(RequisitionHttp.Flag(Json(/*lang=json,strict*/ """{ "ack": true }"""), "ack"));
+        Assert.False(RequisitionHttp.Flag(Json(/*lang=json,strict*/ """{ "ack": false }"""), "ack"));
+        Assert.False(RequisitionHttp.Flag(Json(/*lang=json,strict*/ """{ "ack": "true" }"""), "ack"));
         Assert.False(RequisitionHttp.Flag(Json("{}"), "ack"));
         Assert.False(RequisitionHttp.Flag(Json("[true]"), "ack"));
         Assert.False(RequisitionHttp.Flag(null, "ack"));

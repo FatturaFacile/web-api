@@ -35,9 +35,9 @@ public sealed class PaymentRunEditor(
     /// <param name="actorId">Who edits the run.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked run.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The run is not a draft.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The run or the item does not exist.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The row is a credit note offset.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The run is not a draft.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The run or the item does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The row is a credit note offset.</exception>
     public Task<PayablePaymentRun> RemoveItemAsync(Guid runId, Guid openItemId, Guid? actorId, CancellationToken cancellationToken) =>
         RemoveItemCoreAsync(runId, openItemId, actorId, cancellationToken);
 

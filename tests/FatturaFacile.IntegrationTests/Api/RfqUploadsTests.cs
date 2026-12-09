@@ -47,7 +47,7 @@ public sealed class RfqUploadsTests
         var form = new FormCollection(new Dictionary<string, StringValues>(StringComparer.Ordinal)
         {
             ["action"] = "submit",
-            ["lines"] = """[{"rfq_line_id":"x","unit_price":5}]""",
+            ["lines"] = /*lang=json,strict*/ """[{"rfq_line_id":"x","unit_price":5}]""",
         });
 
         var json = RfqUploads.ToJson(form);

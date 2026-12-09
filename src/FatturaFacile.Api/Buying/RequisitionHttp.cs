@@ -88,7 +88,7 @@ public static class RequisitionHttp
     /// <param name="result">The grid result.</param>
     /// <param name="message">The message.</param>
     /// <returns>The envelope.</returns>
-    public static object Envelope<T>(FatturaFacile.Application.Grid.GridResult<T> result, string message)
+    public static object Envelope<T>(Application.Grid.GridResult<T> result, string message)
     {
         ArgumentNullException.ThrowIfNull(result);
         return result.IsValues ? ApiResponse.Values(result.Values!) : ApiResponse.Paged(result.Page!, message);

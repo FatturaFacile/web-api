@@ -38,7 +38,7 @@ public sealed class BudgetPayloadTests
     public async Task Store_ReportsEveryTypeErrorAtOnce()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            BudgetPayload.ReadStoreAsync(Json("""{ "fiscal_year_id": 5, "name": 1, "notes": [] }"""), new Pass<CreateLedgerBudgetCommand>(), CancellationToken.None));
+            BudgetPayload.ReadStoreAsync(Json(/*lang=json,strict*/ """{ "fiscal_year_id": 5, "name": 1, "notes": [] }"""), new Pass<CreateLedgerBudgetCommand>(), CancellationToken.None));
 
         Assert.Equal(["fiscal_year_id", "name", "notes"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }
@@ -62,7 +62,7 @@ public sealed class BudgetPayloadTests
     public async Task Lines_WithoutALineListReadNull()
     {
         var absent = await BudgetPayload.ReadLinesAsync(Guid.NewGuid(), Json("{}"), new Pass<SetLedgerBudgetLinesCommand>(), CancellationToken.None);
-        var nothing = await BudgetPayload.ReadLinesAsync(Guid.NewGuid(), Json("""{ "lines": null }"""), new Pass<SetLedgerBudgetLinesCommand>(), CancellationToken.None);
+        var nothing = await BudgetPayload.ReadLinesAsync(Guid.NewGuid(), Json(/*lang=json,strict*/ """{ "lines": null }"""), new Pass<SetLedgerBudgetLinesCommand>(), CancellationToken.None);
 
         Assert.Null(absent.Lines);
         Assert.Null(nothing.Lines);
@@ -72,9 +72,9 @@ public sealed class BudgetPayloadTests
     public async Task Lines_ReportTheTypeErrorsUnderTheIndexOfTheLine()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            BudgetPayload.ReadLinesAsync(Guid.NewGuid(), Json("""{ "lines": [ { "account_id": "nope", "cost_center_id": 1, "period_number": "x", "amount": "y" } ] }"""), new Pass<SetLedgerBudgetLinesCommand>(), CancellationToken.None));
+            BudgetPayload.ReadLinesAsync(Guid.NewGuid(), Json(/*lang=json,strict*/ """{ "lines": [ { "account_id": "nope", "cost_center_id": 1, "period_number": "x", "amount": "y" } ] }"""), new Pass<SetLedgerBudgetLinesCommand>(), CancellationToken.None));
         var notAList = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            BudgetPayload.ReadLinesAsync(Guid.NewGuid(), Json("""{ "lines": "x" }"""), new Pass<SetLedgerBudgetLinesCommand>(), CancellationToken.None));
+            BudgetPayload.ReadLinesAsync(Guid.NewGuid(), Json(/*lang=json,strict*/ """{ "lines": "x" }"""), new Pass<SetLedgerBudgetLinesCommand>(), CancellationToken.None));
 
         Assert.Equal(["lines.0.account_id", "lines.0.amount", "lines.0.cost_center_id", "lines.0.period_number"], error.Errors.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(["lines"], notAList.Errors.Keys);

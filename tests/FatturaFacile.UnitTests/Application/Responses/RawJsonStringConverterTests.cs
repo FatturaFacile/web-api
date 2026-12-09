@@ -14,9 +14,9 @@ public sealed class RawJsonStringConverterTests
     [Fact]
     public void Write_EmitsTheJsonTextAsRawJson()
     {
-        var json = JsonSerializer.Serialize(new Holder("""[{"type":"RT01"}]"""));
+        var json = JsonSerializer.Serialize(new Holder(/*lang=json,strict*/ """[{"type":"RT01"}]"""));
 
-        Assert.Equal("""{"Value":[{"type":"RT01"}]}""", json);
+        Assert.Equal(/*lang=json,strict*/ """{"Value":[{"type":"RT01"}]}""", json);
     }
 
     [Theory]
@@ -24,7 +24,7 @@ public sealed class RawJsonStringConverterTests
     [InlineData("")]
     [InlineData("   ")]
     public void Write_EmitsNullForMissingOrBlankText(string? text) =>
-        Assert.Equal("""{"Value":null}""", JsonSerializer.Serialize(new Holder(text)));
+        Assert.Equal(/*lang=json,strict*/ """{"Value":null}""", JsonSerializer.Serialize(new Holder(text)));
 
     [Fact]
     public void Write_NullWriter_Throws()
@@ -40,7 +40,7 @@ public sealed class RawJsonStringConverterTests
         var withValue = JsonSerializer.Deserialize<Holder>("""{"Value": {"a": 1}}""");
         var withNull = JsonSerializer.Deserialize<Holder>("""{"Value": null}""");
 
-        Assert.Equal("""{"a": 1}""", withValue!.Value);
+        Assert.Equal(/*lang=json,strict*/ """{"a": 1}""", withValue!.Value);
         Assert.Null(withNull!.Value);
     }
 
@@ -49,7 +49,7 @@ public sealed class RawJsonStringConverterTests
     {
         var harness = new PassiveInvoicesHarness();
         var invoice = harness.AddInvoice();
-        invoice.SetWithholdings("""[{"type":"RT01","amount":"20.00"}]""");
+        invoice.SetWithholdings(/*lang=json,strict*/ """[{"type":"RT01","amount":"20.00"}]""");
         var dto = harness.Mapper.Map<PassiveInvoiceDto>(invoice);
 
         var json = JsonSerializer.Serialize(dto);

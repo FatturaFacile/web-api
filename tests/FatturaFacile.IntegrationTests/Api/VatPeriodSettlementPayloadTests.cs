@@ -15,7 +15,7 @@ public sealed class VatPeriodSettlementPayloadTests
     [Fact]
     public async Task ToPreviewAsync_ReadsThePeriod()
     {
-        var query = await VatPeriodSettlementPayload.Parse(Json("""{ "period_type": "quarterly", "year": 2026, "period": 2 }""")).ToPreviewAsync(new PassPreview(), CancellationToken.None);
+        var query = await VatPeriodSettlementPayload.Parse(Json(/*lang=json,strict*/ """{ "period_type": "quarterly", "year": 2026, "period": 2 }""")).ToPreviewAsync(new PassPreview(), CancellationToken.None);
 
         Assert.Equal(("quarterly", 2026, 2), (query.PeriodType, query.Year, query.Period));
     }
@@ -23,7 +23,7 @@ public sealed class VatPeriodSettlementPayloadTests
     [Fact]
     public async Task ToLockAsync_ReadsThePeriod()
     {
-        var command = await VatPeriodSettlementPayload.Parse(Json("""{ "period_type": "monthly", "year": 2026, "period": 3 }""")).ToLockAsync(new PassLock(), CancellationToken.None);
+        var command = await VatPeriodSettlementPayload.Parse(Json(/*lang=json,strict*/ """{ "period_type": "monthly", "year": 2026, "period": 3 }""")).ToLockAsync(new PassLock(), CancellationToken.None);
 
         Assert.Equal(("monthly", 2026, 3), (command.PeriodType, command.Year, command.Period));
     }
@@ -40,7 +40,7 @@ public sealed class VatPeriodSettlementPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            VatPeriodSettlementPayload.Parse(Json("""{ "period_type": 1, "year": "x", "period": "y" }""")).ToPreviewAsync(new PassPreview(), CancellationToken.None));
+            VatPeriodSettlementPayload.Parse(Json(/*lang=json,strict*/ """{ "period_type": 1, "year": "x", "period": "y" }""")).ToPreviewAsync(new PassPreview(), CancellationToken.None));
 
         Assert.Equal(["period", "period_type", "year"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

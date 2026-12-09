@@ -42,7 +42,7 @@ public sealed class VatTaxSettingPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            VatTaxSettingPayload.Parse(Json("""{ "periodicity": 1, "sss_rate_1": "x", "flat_tax_rates": 5, "settlement_account_id": "no", "output_vat_account_ids": "no", "carry_over_below_minimum": "x", "lipe_advance_amount": "y" }""")).EnsureTypesAsync(new Pass(), CancellationToken.None));
+            VatTaxSettingPayload.Parse(Json(/*lang=json,strict*/ """{ "periodicity": 1, "sss_rate_1": "x", "flat_tax_rates": 5, "settlement_account_id": "no", "output_vat_account_ids": "no", "carry_over_below_minimum": "x", "lipe_advance_amount": "y" }""")).EnsureTypesAsync(new Pass(), CancellationToken.None));
 
         Assert.Contains("periodicity", error.Errors.Keys);
         Assert.Contains("sss_rate_1", error.Errors.Keys);

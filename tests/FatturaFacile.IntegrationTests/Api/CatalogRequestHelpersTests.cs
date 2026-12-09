@@ -48,7 +48,7 @@ public sealed class CatalogRequestHelpersTests
     public void Select_MapsTheElementsWithTheirIndex()
     {
         var reader = new JsonFieldReader();
-        var array = reader.ReadArray(Json("""{ "items": [10, 20, 30] }"""), "items");
+        var array = reader.ReadArray(Json(/*lang=json,strict*/ """{ "items": [10, 20, 30] }"""), "items");
 
         var mapped = array.Select((element, index) => element.GetInt32() * (index + 1));
 
@@ -59,7 +59,7 @@ public sealed class CatalogRequestHelpersTests
     public void Select_KeepsAnAbsentArrayAbsentAndANullArrayNull()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "none": null, "empty": [] }""");
+        var body = Json(/*lang=json,strict*/ """{ "none": null, "empty": [] }""");
 
         var absent = reader.ReadArray(body, "missing").Select((element, _) => element.GetRawText());
         var none = reader.ReadArray(body, "none").Select((element, _) => element.GetRawText());

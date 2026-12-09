@@ -41,7 +41,7 @@ public sealed class PaymentRunExecutor(
     /// <param name="moment">When.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The executed run.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The run is not authorized, an item is held or changed.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The run is not authorized, an item is held or changed.</exception>
     public async Task<PayablePaymentRun> ExecuteAsync(Guid runId, Guid? actorId, DateTime moment, CancellationToken cancellationToken)
     {
         var run = await lifecycle.FindAsync(runId, cancellationToken).ConfigureAwait(false);

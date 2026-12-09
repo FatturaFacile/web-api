@@ -21,6 +21,6 @@ public interface IGovernedQueryExecutor
     /// <param name="query">The query, already cleaned to the keys of the query language.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The data.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The query is not permitted.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The query is not permitted.</exception>
     public Task<GovernedQueryResult> ExecuteAsync(JsonObject query, CancellationToken cancellationToken);
 }

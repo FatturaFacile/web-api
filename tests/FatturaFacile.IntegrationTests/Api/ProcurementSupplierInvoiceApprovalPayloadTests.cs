@@ -33,7 +33,7 @@ public sealed class ProcurementSupplierInvoiceApprovalPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrors()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => SupplierInvoiceApprovalPayload.Parse(Json("""{ "cost_center_id": "x" }""")).EnsureAsync(Route, CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => SupplierInvoiceApprovalPayload.Parse(Json(/*lang=json,strict*/ """{ "cost_center_id": "x" }""")).EnsureAsync(Route, CancellationToken.None));
 
         Assert.Equal(["cost_center_id"], error.Errors.Keys);
     }

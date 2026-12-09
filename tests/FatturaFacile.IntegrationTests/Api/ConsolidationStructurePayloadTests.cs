@@ -40,7 +40,7 @@ public sealed class ConsolidationStructurePayloadTests
     [Fact]
     public async Task Member_ReportsEveryTypeErrorAtOnce()
     {
-        const string Body = """{ "member_tenant_id": 1, "ownership_percentage": "x", "consolidation_method": 2, "holder_tenant_id": "nope", "fiscal_year_offset_months": "y", "consolidation_basis": [], "tax_rate": "z" }""";
+        const string Body = /*lang=json,strict*/ """{ "member_tenant_id": 1, "ownership_percentage": "x", "consolidation_method": 2, "holder_tenant_id": "nope", "fiscal_year_offset_months": "y", "consolidation_basis": [], "tax_rate": "z" }""";
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => ConsolidationStructurePayload.ReadMemberAsync(Guid.NewGuid(), null, Json(Body), new PassMember(), CancellationToken.None));
 
@@ -77,7 +77,7 @@ public sealed class ConsolidationStructurePayloadTests
     [Fact]
     public async Task Relation_ReportsEveryTypeErrorAtOnce()
     {
-        const string Body = """{ "entity_a_tenant_id": 1, "entity_b_tenant_id": "x", "tolerance_amount": "y", "currency": 5, "description": [] }""";
+        const string Body = /*lang=json,strict*/ """{ "entity_a_tenant_id": 1, "entity_b_tenant_id": "x", "tolerance_amount": "y", "currency": 5, "description": [] }""";
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => ConsolidationStructurePayload.ReadRelationAsync(Guid.NewGuid(), Json(Body), new PassRelation(), CancellationToken.None));
 
@@ -112,7 +112,7 @@ public sealed class ConsolidationStructurePayloadTests
     public async Task Mapping_ReportsEveryTypeErrorAtOnce()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            ConsolidationStructurePayload.ReadMappingAsync(Guid.NewGuid(), Json("""{ "mapping_type": 1, "account_a_id": "x", "account_b_id": 2 }"""), new PassMapping(), CancellationToken.None));
+            ConsolidationStructurePayload.ReadMappingAsync(Guid.NewGuid(), Json(/*lang=json,strict*/ """{ "mapping_type": 1, "account_a_id": "x", "account_b_id": 2 }"""), new PassMapping(), CancellationToken.None));
 
         Assert.Equal(["account_a_id", "account_b_id", "mapping_type"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

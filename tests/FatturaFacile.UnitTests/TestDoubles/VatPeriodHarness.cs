@@ -16,7 +16,7 @@ public sealed class VatPeriodHarness
     /// <summary>
     /// The snapshot of a calculation that the periods of the harness carry.
     /// </summary>
-    public const string Calculation = """{"status":"calculated","payable_amount":"110.00","flag":true,"details":null,"rate_breakdown":[{"rate":"22.00"}],"nested":{"first_value":1}}""";
+    public const string Calculation = /*lang=json,strict*/ """{"status":"calculated","payable_amount":"110.00","flag":true,"details":null,"rate_breakdown":[{"rate":"22.00"}],"nested":{"first_value":1}}""";
 
     /// <summary>
     /// Initializes a new instance of the <see cref="VatPeriodHarness"/> class.

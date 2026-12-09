@@ -100,7 +100,7 @@ public sealed class ProcurementPurchaseOrdersPricingTests(ApiFactory factory) : 
     public async Task Discounts_TheSupplierDefaultCascadeAppliesUnlessTheLineNamesItsOwn()
     {
         var world = await factory.SeedProcurementWorldAsync("PoDefaultCascade");
-        var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1", configure: s => s.SetMetadata("""{ "default_discount_cascade": [10, 5] }"""));
+        var supplier = await factory.AddSupplierAsync(world.Tenant, "SUP-1", configure: s => s.SetMetadata(/*lang=json,strict*/ """{ "default_discount_cascade": [10, 5] }"""));
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         var inherited = await CreateAndReadLineAsync(http, supplier, new { description = "A", quantity_ordered = 10, unit_price = 100, tax_rate = 0 });

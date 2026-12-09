@@ -25,7 +25,7 @@ public interface IManufacturingApiGateway
     public Task<ManufacturingSendOutcome> SendAsync(ManufacturingRequest request, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Fetches one page of a list resource. Network failures surface as <see cref="System.Net.Http.HttpRequestException"/>.
+    /// Fetches one page of a list resource. Network failures surface as <see cref="HttpRequestException"/>.
     /// </summary>
     /// <param name="resource">The resource route.</param>
     /// <param name="updatedSince">Only rows updated at or after this instant (the server may ignore it).</param>
@@ -35,7 +35,7 @@ public interface IManufacturingApiGateway
     public Task<ManufacturingPage> GetPageAsync(string resource, DateTime? updatedSince, int page, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Fetches the "data" object of a single resource. Network failures surface as <see cref="System.Net.Http.HttpRequestException"/>.
+    /// Fetches the "data" object of a single resource. Network failures surface as <see cref="HttpRequestException"/>.
     /// </summary>
     /// <param name="route">The relative route.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

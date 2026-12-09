@@ -30,7 +30,7 @@ public sealed class FakePasskeyService : IPasskeyService
     {
         var credentialId = credential.GetProperty("id").GetString()!;
         var known = _ceremonies.TryRemove(ceremonyId, out var owner) && owner == userId && !string.Equals(credentialId, "bad", StringComparison.Ordinal);
-        return Task.FromResult<PasskeyRegistration?>(known ? new PasskeyRegistration(credentialId, "AAAA", 1, null) : null);
+        return Task.FromResult(known ? new PasskeyRegistration(credentialId, "AAAA", 1, null) : null);
     }
 
     public Task<PasskeyChallenge> BeginLoginAsync(CancellationToken cancellationToken)

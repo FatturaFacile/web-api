@@ -50,7 +50,7 @@ public sealed class VatPeriodSettlementService(
     /// <param name="period">The number of the month, quarter or half.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The locked period.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The period is locked already.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The period is locked already.</exception>
     public Task<VatSettlementPeriod> LockAsync(string periodType, int year, int period, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(periodType);

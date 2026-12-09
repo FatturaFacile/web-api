@@ -21,7 +21,7 @@ public sealed class SupplierCatalogAccess(IRepository<SupplierCatalog> catalogs,
     /// <param name="id">The entry.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked entry.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The entry does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The entry does not exist.</exception>
     public Task<SupplierCatalog> RequireAsync(Guid id, CancellationToken cancellationToken) => RequireCoreAsync(id, cancellationToken);
 
     /// <summary>

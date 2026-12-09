@@ -15,7 +15,7 @@ public sealed class PreloadUsSalesTaxPayloadTests
     [Fact]
     public async Task Parse_ReadsTheStates()
     {
-        var command = await PreloadUsSalesTaxPayload.Parse(Json("""{ "states": ["CA", "TX"] }""")).ToCommandAsync(new Pass(), CancellationToken.None);
+        var command = await PreloadUsSalesTaxPayload.Parse(Json(/*lang=json,strict*/ """{ "states": ["CA", "TX"] }""")).ToCommandAsync(new Pass(), CancellationToken.None);
 
         Assert.Equal(["CA", "TX"], command.States);
     }
@@ -32,7 +32,7 @@ public sealed class PreloadUsSalesTaxPayloadTests
     public async Task Parse_ReportsTheTypeErrorOfTheStates()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            PreloadUsSalesTaxPayload.Parse(Json("""{ "states": "CA" }""")).ToCommandAsync(new Pass(), CancellationToken.None));
+            PreloadUsSalesTaxPayload.Parse(Json(/*lang=json,strict*/ """{ "states": "CA" }""")).ToCommandAsync(new Pass(), CancellationToken.None));
 
         Assert.Contains("states", error.Errors.Keys);
     }

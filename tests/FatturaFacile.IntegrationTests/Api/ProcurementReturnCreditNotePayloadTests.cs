@@ -37,7 +37,7 @@ public sealed class ProcurementReturnCreditNotePayloadTests
     [Fact]
     public async Task Parse_BlankValuesBecomeMissingValues()
     {
-        var command = await ReturnCreditNotePayload.Parse(Json("""{ "passive_invoice_id": "", "credit_note_reference": "  " }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
+        var command = await ReturnCreditNotePayload.Parse(Json(/*lang=json,strict*/ """{ "passive_invoice_id": "", "credit_note_reference": "  " }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
         Assert.Equal((null, null), (command.Input.PassiveInvoiceId, command.Input.CreditNoteReference));
     }
@@ -45,7 +45,7 @@ public sealed class ProcurementReturnCreditNotePayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => ReturnCreditNotePayload.Parse(Json("""{ "passive_invoice_id": "x", "credit_note_reference": 5 }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => ReturnCreditNotePayload.Parse(Json(/*lang=json,strict*/ """{ "passive_invoice_id": "x", "credit_note_reference": 5 }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 
         Assert.Equal(["credit_note_reference", "passive_invoice_id"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

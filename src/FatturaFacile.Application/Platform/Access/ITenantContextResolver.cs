@@ -16,6 +16,6 @@ public interface ITenantContextResolver
     /// <param name="request">The raw context of the request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The validated context.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.DomainException">The context is missing, invalid or not allowed.</exception>
+    /// <exception cref="Domain.Exceptions.DomainException">The context is missing, invalid or not allowed.</exception>
     public Task<TenantContext> ResolveAsync(TenantContextRequest request, CancellationToken cancellationToken = default);
 }

@@ -16,6 +16,6 @@ public interface ISupplierComplianceGate
     /// <param name="supplierId">The supplier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the supplier may be paid.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The supplier cannot be paid.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The supplier cannot be paid.</exception>
     public Task AssertCanBePaidAsync(Guid supplierId, CancellationToken cancellationToken);
 }

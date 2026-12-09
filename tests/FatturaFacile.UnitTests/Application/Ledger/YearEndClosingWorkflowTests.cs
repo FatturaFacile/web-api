@@ -59,7 +59,7 @@ public sealed class YearEndClosingWorkflowTests
         var year = _harness.AddCalendarYear();
         var journalId = Guid.NewGuid();
         var user = Guid.NewGuid();
-        _harness.YearStages.Items.Add(new YearEndClosingStage(year.Id, "statutory", 1, journalEntryId: null, "{\"periods_closed\":12,\"periods_total\":12}", user, _harness.Now));
+        _harness.YearStages.Items.Add(new YearEndClosingStage(year.Id, "statutory", 1, journalEntryId: null, /*lang=json,strict*/ "{\"periods_closed\":12,\"periods_total\":12}", user, _harness.Now));
         _harness.YearStages.Items.Add(new YearEndClosingStage(year.Id, "statutory", 2, journalId, summaryJson: null, user, _harness.Now));
 
         var status = await _harness.Workflow.StatusAsync(year.Id, LedgerBook.Statutory, CancellationToken.None);
@@ -114,7 +114,7 @@ public sealed class YearEndClosingWorkflowTests
     public async Task ExecuteAsync_ReturnsACompletedStageAsRecordedWithoutRunningItAgain()
     {
         var year = _harness.AddCalendarYear();
-        _harness.YearStages.Items.Add(new YearEndClosingStage(year.Id, "statutory", 1, journalEntryId: null, "{\"periods_closed\":0}", Guid.NewGuid(), _harness.Now));
+        _harness.YearStages.Items.Add(new YearEndClosingStage(year.Id, "statutory", 1, journalEntryId: null, /*lang=json,strict*/ "{\"periods_closed\":0}", Guid.NewGuid(), _harness.Now));
 
         var result = await _harness.Workflow.ExecuteAsync(year.Id, LedgerBook.Statutory, 1, CancellationToken.None);
 

@@ -9,8 +9,8 @@ namespace FatturaFacile.Domain.Catalog;
 /// <summary>
 /// A unit of measure (table "units_of_measure"): shared rows have no tenant and are read-only for tenant users.
 /// </summary>
-/// <param name="code">The code (trimmed, at most <see cref="UnitOfMeasure.CodeMaxLength"/> characters).</param>
-/// <param name="name">The name (trimmed, at most <see cref="UnitOfMeasure.NameMaxLength"/> characters).</param>
+/// <param name="code">The code (trimmed, at most <see cref="CodeMaxLength"/> characters).</param>
+/// <param name="name">The name (trimmed, at most <see cref="NameMaxLength"/> characters).</param>
 public sealed class UnitOfMeasure(string code, string name) : BaseEnterpriseEntity, IGlobalRecordEntity
 {
     /// <summary>

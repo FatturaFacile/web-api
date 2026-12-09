@@ -15,7 +15,7 @@ public sealed class GenerateEnasarcoPrincipalStatementsPayloadTests
     [Fact]
     public async Task Parse_ReadsEveryField()
     {
-        var payload = GenerateEnasarcoPrincipalStatementsPayload.Parse(Json("""{ "year": 2026, "quarter": 2, "agent_type": "single_mandate", "agent_types": ["single_mandate", "multi_mandate"] }"""));
+        var payload = GenerateEnasarcoPrincipalStatementsPayload.Parse(Json(/*lang=json,strict*/ """{ "year": 2026, "quarter": 2, "agent_type": "single_mandate", "agent_types": ["single_mandate", "multi_mandate"] }"""));
 
         var command = await payload.ToCommandAsync(new Pass(), CancellationToken.None);
 
@@ -35,7 +35,7 @@ public sealed class GenerateEnasarcoPrincipalStatementsPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            GenerateEnasarcoPrincipalStatementsPayload.Parse(Json("""{ "year": "x", "quarter": "y", "agent_type": 1, "agent_types": "z" }""")).ToCommandAsync(new Pass(), CancellationToken.None));
+            GenerateEnasarcoPrincipalStatementsPayload.Parse(Json(/*lang=json,strict*/ """{ "year": "x", "quarter": "y", "agent_type": 1, "agent_types": "z" }""")).ToCommandAsync(new Pass(), CancellationToken.None));
 
         Assert.Equal(["agent_type", "agent_types", "quarter", "year"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

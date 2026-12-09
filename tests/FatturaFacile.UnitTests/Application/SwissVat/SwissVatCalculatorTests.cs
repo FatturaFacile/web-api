@@ -41,7 +41,8 @@ public sealed class SwissVatCalculatorTests
                 Entry(500m, 40.5m, BezugsteuerStatus.Detected),
                 Entry(500m, 40.5m, BezugsteuerStatus.Excluded),
                 Entry(100m, 8.1m, BezugsteuerStatus.Declared),
-            ]) with { AdjustmentsBox410 = 10m, AdjustmentsBox415 = 5m, AdjustmentsBox420 = 2m, });
+            ]) with
+        { AdjustmentsBox410 = 10m, AdjustmentsBox415 = 5m, AdjustmentsBox420 = 2m, });
 
         Assert.Equal((1322m, 122m, 1200m), (result.Box200TotalTurnover, result.Box289TotalDeductions, result.Box299TaxableTurnover));
         Assert.Equal((50m, 20m, 10m, 30m, 7m, 5m), (Amount(result, "220"), Amount(result, "221"), Amount(result, "225"), Amount(result, "230"), Amount(result, "235"), Amount(result, "280")));
@@ -129,7 +130,8 @@ public sealed class SwissVatCalculatorTests
         var result = SwissVatCalculator.Calculate(Input(
             [new(1000m, 8.1m), new(100m, 8.1m, SssRate: 5.3m), new(100m, 8.1m, SssRate: 3m)],
             purchases: [new(100m, 8.1m)],
-            method: SwissVatMethod.Saldosteuersatz) with { SssRatePrimary = 6.2m, AdjustmentsBox415 = 5m, });
+            method: SwissVatMethod.Saldosteuersatz) with
+        { SssRatePrimary = 6.2m, AdjustmentsBox415 = 5m, });
 
         Assert.Equal((1297.2m, 1297.2m), (result.Box200TotalTurnover, result.Box299TaxableTurnover));
         Assert.Equal((1081m, 67.02m, "322"), Rate(result, "323"));

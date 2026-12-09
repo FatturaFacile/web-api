@@ -105,9 +105,9 @@ public sealed class PurchaseOrderDropshipTests
     {
         var dropship = New();
 
-        dropship.IssueDdt("DRO-2026-0001", Moment, "{\"number\":\"DRO-2026-0001\"}");
+        dropship.IssueDdt("DRO-2026-0001", Moment, /*lang=json,strict*/ "{\"number\":\"DRO-2026-0001\"}");
 
-        Assert.Equal((DropshipStatuses.DdtIssued, "DRO-2026-0001", Moment, "{\"number\":\"DRO-2026-0001\"}"), (dropship.Status, dropship.DdtNumber, dropship.DdtIssuedAt, dropship.DdtPayload));
+        Assert.Equal((DropshipStatuses.DdtIssued, "DRO-2026-0001", Moment, /*lang=json,strict*/ "{\"number\":\"DRO-2026-0001\"}"), (dropship.Status, dropship.DdtNumber, dropship.DdtIssuedAt, dropship.DdtPayload));
     }
 
     [Fact]

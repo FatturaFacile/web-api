@@ -34,8 +34,8 @@ public sealed class PayableItemHolds(
     /// <param name="reason">The audited reason.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked item, on hold.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The item does not exist for the tenant.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The item is already held or settled.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The item does not exist for the tenant.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The item is already held or settled.</exception>
     public async Task<PayableOpenItem> HoldAsync(Guid itemId, bool dispute, string reason, CancellationToken cancellationToken)
     {
         // The balance may have changed outside the module (a bank reconciliation): refresh it before testing it.
@@ -64,8 +64,8 @@ public sealed class PayableItemHolds(
     /// <param name="reason">The audited reason.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked item, released.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The item does not exist for the tenant.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The item is not held.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The item does not exist for the tenant.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The item is not held.</exception>
     public async Task<PayableOpenItem> ReleaseAsync(Guid itemId, string? reason, CancellationToken cancellationToken)
     {
         var item = await reader.FindItemAsync(itemId, cancellationToken).ConfigureAwait(false);

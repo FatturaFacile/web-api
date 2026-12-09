@@ -34,7 +34,7 @@ public sealed class LedgerAccountPayloadTests
     [Fact]
     public async Task Parse_DistinguishesAbsentFromNull()
     {
-        var command = await LedgerAccountPayload.Parse(Json("""{ "description": null }""")).EnsureTypesAsync(Guid.NewGuid(), new Pass(), CancellationToken.None);
+        var command = await LedgerAccountPayload.Parse(Json(/*lang=json,strict*/ """{ "description": null }""")).EnsureTypesAsync(Guid.NewGuid(), new Pass(), CancellationToken.None);
 
         Assert.True(command.Description.HasValue);
         Assert.Null(command.Description.Value);
@@ -46,7 +46,7 @@ public sealed class LedgerAccountPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            LedgerAccountPayload.Parse(Json("""{ "account_code": 1, "is_postable": "x", "parent_account_id": "nope", "allowed_currencies": "EUR" }""")).EnsureTypesAsync(null, new Pass(), CancellationToken.None));
+            LedgerAccountPayload.Parse(Json(/*lang=json,strict*/ """{ "account_code": 1, "is_postable": "x", "parent_account_id": "nope", "allowed_currencies": "EUR" }""")).EnsureTypesAsync(null, new Pass(), CancellationToken.None));
 
         Assert.Equal(["account_code", "allowed_currencies", "is_postable", "parent_account_id"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

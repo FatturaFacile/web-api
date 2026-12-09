@@ -93,10 +93,10 @@ public sealed class RfqRecipientResolverTests : IDisposable
     }
 
     [Theory]
-    [InlineData("{\"locale\":\"FR\"}", "fr")]
-    [InlineData("{\"locale\":\"es\",\"language\":\"de\"}", "de")]
-    [InlineData("{\"language\":\"en\"}", "en")]
-    [InlineData("{\"locale\":\"it\",\"language\":\"fr\"}", "it")]
+    [InlineData(/*lang=json,strict*/ "{\"locale\":\"FR\"}", "fr")]
+    [InlineData(/*lang=json,strict*/ "{\"locale\":\"es\",\"language\":\"de\"}", "de")]
+    [InlineData(/*lang=json,strict*/ "{\"language\":\"en\"}", "en")]
+    [InlineData(/*lang=json,strict*/ "{\"locale\":\"it\",\"language\":\"fr\"}", "it")]
     public async Task ResolveAsync_PrefersTheLanguageOfTheMetadataOfTheSupplier(string metadata, string expected)
     {
         var supplier = _harness.AddSupplier();
@@ -108,9 +108,9 @@ public sealed class RfqRecipientResolverTests : IDisposable
 
     [Theory]
     [InlineData("{}")]
-    [InlineData("{\"locale\":\"es\"}")]
-    [InlineData("{\"locale\":5}")]
-    [InlineData("{\"locale\":null}")]
+    [InlineData(/*lang=json,strict*/ "{\"locale\":\"es\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"locale\":5}")]
+    [InlineData(/*lang=json,strict*/ "{\"locale\":null}")]
     [InlineData("[]")]
     [InlineData("\"de\"")]
     [InlineData("not json")]

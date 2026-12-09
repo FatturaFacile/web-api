@@ -76,7 +76,7 @@ public sealed class ReceivablesCoreProjectionTests
     {
         var posting = new ReceivableProvisionPosting(Day, "EUR", 10m, 4m);
         var without = ReceivableProjection.ToDto(posting);
-        posting.SetBreakdown("""[{"bucket":"1_30"}]""");
+        posting.SetBreakdown(/*lang=json,strict*/ """[{"bucket":"1_30"}]""");
         var with = ReceivableProjection.ToDto(posting);
 
         Assert.Null(without.Breakdown);

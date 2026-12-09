@@ -17,9 +17,9 @@ public sealed class GridQueryTests
         var query = new GridQuery(_executor);
         var columns = GridRows.Columns();
 
-        await Assert.ThrowsAsync<ArgumentNullException>(() => query.ExecuteAsync<GridRow, string?>(null!, columns, GridRequest.Default, q => q.Select(r => r.Name)));
-        await Assert.ThrowsAsync<ArgumentNullException>(() => query.ExecuteAsync<GridRow, string?>(GridRows.Query(), null!, GridRequest.Default, q => q.Select(r => r.Name)));
-        await Assert.ThrowsAsync<ArgumentNullException>(() => query.ExecuteAsync<GridRow, string?>(GridRows.Query(), columns, null!, q => q.Select(r => r.Name)));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => query.ExecuteAsync(null!, columns, GridRequest.Default, q => q.Select(r => r.Name)));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => query.ExecuteAsync(GridRows.Query(), null!, GridRequest.Default, q => q.Select(r => r.Name)));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => query.ExecuteAsync(GridRows.Query(), columns, null!, q => q.Select(r => r.Name)));
         await Assert.ThrowsAsync<ArgumentNullException>(() => query.ExecuteAsync<GridRow, string?>(GridRows.Query(), columns, GridRequest.Default, null!));
     }
 

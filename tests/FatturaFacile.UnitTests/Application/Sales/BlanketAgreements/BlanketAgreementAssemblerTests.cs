@@ -81,7 +81,7 @@ public sealed class BlanketAgreementAssemblerTests
         var renewed = Guid.NewGuid();
         agreement.LinkRenewal(renewed);
         var line = _harness.AddLine(agreement, "Widget", 1, 100m, 10m, 10m, 22m, 25m);
-        line.SetDeliverySchedule("[{\"date\":\"2026-09-01\"}]");
+        line.SetDeliverySchedule(/*lang=json,strict*/ "[{\"date\":\"2026-09-01\"}]");
 
         var dto = _harness.Assembler.Assemble(agreement, [line], "Acme", SalesFixtures.Today);
 
@@ -151,8 +151,8 @@ public sealed class BlanketAgreementAssemblerTests
     }
 
     [Theory]
-    [InlineData("[{\"date\":\"2026-09-01\",\"quantity\":5}]", JsonValueKind.Array)]
-    [InlineData("{\"weekly\":true}", JsonValueKind.Object)]
+    [InlineData(/*lang=json,strict*/ "[{\"date\":\"2026-09-01\",\"quantity\":5}]", JsonValueKind.Array)]
+    [InlineData(/*lang=json,strict*/ "{\"weekly\":true}", JsonValueKind.Object)]
     [InlineData("\"text\"", JsonValueKind.String)]
     [InlineData("42", JsonValueKind.Number)]
     public void Mapper_ParsesTheStoredDeliverySchedule(string stored, JsonValueKind expected)
@@ -201,7 +201,7 @@ public sealed class BlanketAgreementAssemblerTests
     [Fact]
     public void Schedule_ValidJson_IsKeptAfterTheDocumentIsDisposed()
     {
-        var parsed = BlanketAgreementSchedule.Parse("[{\"date\":\"2026-09-01\",\"quantity\":5}]");
+        var parsed = BlanketAgreementSchedule.Parse(/*lang=json,strict*/ "[{\"date\":\"2026-09-01\",\"quantity\":5}]");
 
         Assert.Equal(JsonValueKind.Array, parsed!.Value.ValueKind);
         Assert.Equal(5, parsed.Value[0].GetProperty("quantity").GetInt32());

@@ -101,8 +101,8 @@ public sealed class BlanketAgreementLineTests
     {
         var line = Create();
 
-        line.SetDeliverySchedule("[{\"date\":\"2026-07-01\"}]");
-        Assert.Equal("[{\"date\":\"2026-07-01\"}]", line.DeliverySchedule);
+        line.SetDeliverySchedule(/*lang=json,strict*/ "[{\"date\":\"2026-07-01\"}]");
+        Assert.Equal(/*lang=json,strict*/ "[{\"date\":\"2026-07-01\"}]", line.DeliverySchedule);
 
         line.SetDeliverySchedule("  ");
         Assert.Null(line.DeliverySchedule);

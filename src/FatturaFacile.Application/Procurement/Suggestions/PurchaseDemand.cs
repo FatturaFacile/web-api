@@ -9,7 +9,7 @@ namespace FatturaFacile.Application.Procurement.Suggestions;
 /// <summary>
 /// A quantity of an item that has to be bought, as seen by a demand source (a reorder rule, the planned orders of the MRP).
 /// </summary>
-/// <param name="Source">The demand source (see <see cref="FatturaFacile.Domain.Procurement.PurchaseSuggestionSources"/>).</param>
+/// <param name="Source">The demand source (see <see cref="Domain.Procurement.PurchaseSuggestionSources"/>).</param>
 /// <param name="SourceId">The record of the source; one open suggestion exists per source record.</param>
 /// <param name="StockItemId">The stock item.</param>
 /// <param name="WarehouseId">The warehouse that needs the item.</param>

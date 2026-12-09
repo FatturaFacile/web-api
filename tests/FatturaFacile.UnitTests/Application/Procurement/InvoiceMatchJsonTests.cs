@@ -24,7 +24,7 @@ public sealed class InvoiceMatchJsonTests
     public void Details_ReturnsAnEmptyArrayWithoutValues()
     {
         Assert.Equal("[]", InvoiceMatchJson.Details(new Dictionary<string, object?>()));
-        Assert.Equal("{\"a\":1}", InvoiceMatchJson.Details(new Dictionary<string, object?> { ["a"] = 1 }));
+        Assert.Equal(/*lang=json,strict*/ "{\"a\":1}", InvoiceMatchJson.Details(new Dictionary<string, object?> { ["a"] = 1 }));
     }
 
     [Fact]

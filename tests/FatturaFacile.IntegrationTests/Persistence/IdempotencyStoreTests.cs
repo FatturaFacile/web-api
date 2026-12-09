@@ -42,7 +42,7 @@ public sealed class IdempotencyStoreTests
     }
 
     [Theory]
-    [InlineData("{\"data\":{\"webhook_secret\":\"one-time-secret\"}}")]
+    [InlineData(/*lang=json,strict*/ "{\"data\":{\"webhook_secret\":\"one-time-secret\"}}")]
     [InlineData("")]
     public async Task Store_KeepsResponseBodiesEncryptedAtRest(string body)
     {
@@ -74,14 +74,14 @@ public sealed class IdempotencyStoreTests
         {
             userId = (await TestData.AddUserAsync(ctx, "idem@test.local")).Id;
             var legacy = new IdempotencyRecord(userId, tenantId: null, "key-1", "POST", "/x", "hash", DateTime.UtcNow.AddHours(1));
-            legacy.Complete(200, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), "{\"data\":1}");
+            legacy.Complete(200, new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), /*lang=json,strict*/ "{\"data\":1}");
             _ = ctx.IdempotencyRecords.Add(legacy);
             _ = await ctx.SaveChangesAsync();
         });
         await using var scope = db.CreateScope();
         var store = scope.ServiceProvider.GetRequiredService<IIdempotencyStore>();
 
-        Assert.Equal("{\"data\":1}", (await store.FindAsync(userId, "key-1", CancellationToken.None))!.ResponseBody);
+        Assert.Equal(/*lang=json,strict*/ "{\"data\":1}", (await store.FindAsync(userId, "key-1", CancellationToken.None))!.ResponseBody);
     }
 
     [Fact]

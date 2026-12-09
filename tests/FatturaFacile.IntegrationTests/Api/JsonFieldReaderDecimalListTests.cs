@@ -13,7 +13,7 @@ public sealed class JsonFieldReaderDecimalListTests
     public void ReadDecimalList_WithAnErrorKey_ReportsTheItemsUnderTheKeyAndTheIndex()
     {
         var reader = new JsonFieldReader();
-        var line = Json("""{ "discount_cascade": [10, "x", 5, true] }""");
+        var line = Json(/*lang=json,strict*/ """{ "discount_cascade": [10, "x", 5, true] }""");
 
         var list = reader.ReadDecimalList(line, "discount_cascade", "lines.2.discount_cascade");
 
@@ -27,7 +27,7 @@ public sealed class JsonFieldReaderDecimalListTests
     {
         var reader = new JsonFieldReader();
 
-        var list = reader.ReadDecimalList(Json("""{ "discount_cascade": "10" }"""), "discount_cascade", "lines.0.discount_cascade");
+        var list = reader.ReadDecimalList(Json(/*lang=json,strict*/ """{ "discount_cascade": "10" }"""), "discount_cascade", "lines.0.discount_cascade");
 
         Assert.False(list.HasValue);
         Assert.Equal(["lines.0.discount_cascade"], reader.TypeErrors.Keys);
@@ -38,7 +38,7 @@ public sealed class JsonFieldReaderDecimalListTests
     {
         var reader = new JsonFieldReader();
 
-        var list = reader.ReadDecimalList(Json("""{ "steps": [1, null] }"""), "steps");
+        var list = reader.ReadDecimalList(Json(/*lang=json,strict*/ """{ "steps": [1, null] }"""), "steps");
 
         Assert.Equal([1m], list.Value);
         Assert.Equal(["steps.1"], reader.TypeErrors.Keys);
@@ -48,7 +48,7 @@ public sealed class JsonFieldReaderDecimalListTests
     public void ReadDecimalList_WithAnErrorKey_KeepsAbsentAndNullAndGoodListsFree()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "nothing": null, "ok": [1, "2.5", " 3 "] }""");
+        var body = Json(/*lang=json,strict*/ """{ "nothing": null, "ok": [1, "2.5", " 3 "] }""");
 
         var absent = reader.ReadDecimalList(body, "missing", "lines.0.missing");
         var nothing = reader.ReadDecimalList(body, "nothing", "lines.0.nothing");

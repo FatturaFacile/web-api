@@ -162,7 +162,7 @@ public sealed class FreeTradeAgreementsTests(ApiFactory factory) : IClassFixture
     {
         var world = await factory.SeedCatalogWorldAsync("Fta");
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        const string body = """{ "code": 5, "name": { "it": 5, "en": "ok" }, "partner_countries": [ 1, "CH", "IT" ], "proof_types": [ "A", 2, { } ], "declaration_templates": "x", "declaration_templates_no_auth": [ ] }""";
+        const string body = /*lang=json,strict*/ """{ "code": 5, "name": { "it": 5, "en": "ok" }, "partner_countries": [ 1, "CH", "IT" ], "proof_types": [ "A", 2, { } ], "declaration_templates": "x", "declaration_templates_no_auth": [ ] }""";
 
         using var response = await client.PostAsync(new Uri(Path, UriKind.Relative), new StringContent(body, Encoding.UTF8, "application/json"));
         using var notAList = await client.PostAsJsonAsync(Path, new { code = NewCode(), partner_countries = "CH", proof_types = new { a = 1 } });

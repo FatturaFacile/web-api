@@ -79,7 +79,7 @@ public sealed class IdempotencyMiddlewareTests
             context.Response.StatusCode = 201;
             context.Response.Headers.Location = "/x/1";
             context.Response.ContentType = "application/json";
-            await context.Response.WriteAsync("{\"ok\":true}", context.RequestAborted);
+            await context.Response.WriteAsync(/*lang=json,strict*/ "{\"ok\":true}", context.RequestAborted);
         });
         var httpContext = CreateContext("POST", "k");
 
@@ -89,8 +89,8 @@ public sealed class IdempotencyMiddlewareTests
         Assert.NotNull(completed);
         Assert.Equal(201, completed.ResponseStatus);
         Assert.Equal("/x/1", completed.ResponseHeaders["Location"]);
-        Assert.Equal("{\"ok\":true}", completed.ResponseBody);
-        Assert.Equal("{\"ok\":true}", ReadBody(httpContext));
+        Assert.Equal(/*lang=json,strict*/ "{\"ok\":true}", completed.ResponseBody);
+        Assert.Equal(/*lang=json,strict*/ "{\"ok\":true}", ReadBody(httpContext));
     }
 
     [Fact]

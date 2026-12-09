@@ -15,7 +15,7 @@ public sealed class SaveEnasarcoParameterPayloadTests
     [Fact]
     public async Task Parse_ReadsEveryField()
     {
-        var payload = SaveEnasarcoParameterPayload.Parse(Json("""{ "year": 2026, "agent_type": "single_mandate", "rate_percent": 17.5, "agent_share_percent": 50, "annual_ceiling": 40000, "minimum_contribution": 400, "source": "Circular" }"""));
+        var payload = SaveEnasarcoParameterPayload.Parse(Json(/*lang=json,strict*/ """{ "year": 2026, "agent_type": "single_mandate", "rate_percent": 17.5, "agent_share_percent": 50, "annual_ceiling": 40000, "minimum_contribution": 400, "source": "Circular" }"""));
 
         var command = await payload.ToCommandAsync(new Pass(), CancellationToken.None);
 
@@ -34,7 +34,7 @@ public sealed class SaveEnasarcoParameterPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            SaveEnasarcoParameterPayload.Parse(Json("""{ "year": "x", "agent_type": 1, "rate_percent": "a", "agent_share_percent": "b", "annual_ceiling": "c", "minimum_contribution": "d", "source": 2 }""")).ToCommandAsync(new Pass(), CancellationToken.None));
+            SaveEnasarcoParameterPayload.Parse(Json(/*lang=json,strict*/ """{ "year": "x", "agent_type": 1, "rate_percent": "a", "agent_share_percent": "b", "annual_ceiling": "c", "minimum_contribution": "d", "source": 2 }""")).ToCommandAsync(new Pass(), CancellationToken.None));
 
         Assert.Equal(["agent_share_percent", "agent_type", "annual_ceiling", "minimum_contribution", "rate_percent", "source", "year"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

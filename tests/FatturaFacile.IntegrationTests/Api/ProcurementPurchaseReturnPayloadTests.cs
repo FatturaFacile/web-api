@@ -56,7 +56,7 @@ public sealed class ProcurementPurchaseReturnPayloadTests
     [Fact]
     public async Task Parse_ExplicitNullsAndBlankTextAreNull()
     {
-        var body = Json("""{ "purchase_receipt_id": null, "supplier_id": "", "return_date": " ", "reason": "  ", "lines": [ { "purchase_order_line_id": null, "quantity_returned": "", "unit_price": null, "reason": " " } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "purchase_receipt_id": null, "supplier_id": "", "return_date": " ", "reason": "  ", "lines": [ { "purchase_order_line_id": null, "quantity_returned": "", "unit_price": null, "reason": " " } ] }""");
 
         var command = await PurchaseReturnPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
@@ -74,7 +74,7 @@ public sealed class ProcurementPurchaseReturnPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsOfTheHeaderByField()
     {
-        var body = Json("""{ "purchase_receipt_id": "x", "supplier_id": "y", "return_date": "03/12/2026", "return_type": 5, "reason": [], "notes": {}, "lines": "x" }""");
+        var body = Json(/*lang=json,strict*/ """{ "purchase_receipt_id": "x", "supplier_id": "y", "return_date": "03/12/2026", "return_type": 5, "reason": [], "notes": {}, "lines": "x" }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseReturnPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 
@@ -84,7 +84,7 @@ public sealed class ProcurementPurchaseReturnPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsOfALineByIndexedField()
     {
-        var body = Json("""{ "lines": [ { "purchase_order_line_id": "x", "purchase_receipt_line_id": "y", "quantity_returned": "abc", "unit_price": [], "reason": 1 } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "lines": [ { "purchase_order_line_id": "x", "purchase_receipt_line_id": "y", "quantity_returned": "abc", "unit_price": [], "reason": 1 } ] }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseReturnPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 

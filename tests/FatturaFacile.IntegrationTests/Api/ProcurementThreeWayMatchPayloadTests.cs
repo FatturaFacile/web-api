@@ -39,7 +39,7 @@ public sealed class ProcurementThreeWayMatchPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => ThreeWayMatchPayload.Parse(Json("""{ "purchase_order_id": 1, "invoice_total_amount": "x" }""")).EnsureExecuteAsync(new Pass<ExecuteThreeWayMatchCommand>(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => ThreeWayMatchPayload.Parse(Json(/*lang=json,strict*/ """{ "purchase_order_id": 1, "invoice_total_amount": "x" }""")).EnsureExecuteAsync(new Pass<ExecuteThreeWayMatchCommand>(), CancellationToken.None));
 
         Assert.Equal(["invoice_total_amount", "purchase_order_id"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

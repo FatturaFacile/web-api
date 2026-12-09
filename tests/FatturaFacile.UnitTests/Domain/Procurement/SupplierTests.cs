@@ -92,9 +92,9 @@ public sealed class SupplierTests
     {
         var supplier = new Supplier(Guid.NewGuid(), "SUP-1", "Acme");
 
-        supplier.SetMetadata("{\"a\":1}");
+        supplier.SetMetadata(/*lang=json,strict*/ "{\"a\":1}");
 
-        Assert.Equal("{\"a\":1}", supplier.Metadata);
+        Assert.Equal(/*lang=json,strict*/ "{\"a\":1}", supplier.Metadata);
         Assert.Throws<ArgumentException>(() => supplier.SetMetadata(" "));
     }
 

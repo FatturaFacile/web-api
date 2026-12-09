@@ -33,7 +33,7 @@ public sealed class DocumentEventRecorderTests
         Assert.Equal(document, entry.EventableId);
         Assert.Equal("signed", entry.EventName);
         Assert.Equal(user, entry.UserId);
-        Assert.Equal("{\"signed_by\":\"Jane\"}", entry.Payload);
+        Assert.Equal(/*lang=json,strict*/ "{\"signed_by\":\"Jane\"}", entry.Payload);
     }
 
     [Fact]

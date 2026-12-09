@@ -13,7 +13,7 @@ namespace FatturaFacile.IntegrationTests.Http;
 
 public sealed class LedgerPayrollPostingsTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
-    private const string Payload = """{"year":2026,"month":3,"totals":{"payout_amount":"100"},"amounts_by_code":{"1000":"100"},"kinds":{"1000":"Earning"},"payslip_count":1}""";
+    private const string Payload = /*lang=json,strict*/ """{"year":2026,"month":3,"totals":{"payout_amount":"100"},"amounts_by_code":{"1000":"100"},"kinds":{"1000":"Earning"},"payslip_count":1}""";
 
     [Fact]
     public async Task Post_PostsAWaitingRunAndRepeatingItChangesNothing()

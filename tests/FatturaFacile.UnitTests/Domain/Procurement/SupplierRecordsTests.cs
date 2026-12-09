@@ -78,9 +78,9 @@ public sealed class SupplierRecordsTests
         scorecard.AssignCompany(Guid.NewGuid());
         Assert.Equal((100m, "low", "{}"), (scorecard.OtifPercentage, scorecard.RiskLevel, scorecard.ScorecardData));
 
-        scorecard.Record(94.996m, isAvlActive: false, "{\"a\":1}");
+        scorecard.Record(94.996m, isAvlActive: false, /*lang=json,strict*/ "{\"a\":1}");
 
-        Assert.Equal((95m, "medium", false, "{\"a\":1}", 0, 0m, 100m), (scorecard.OtifPercentage, scorecard.RiskLevel, scorecard.IsAvlActive, scorecard.ScorecardData, scorecard.DefectPpm, scorecard.CostSavingsAmount, scorecard.ComplianceScore));
+        Assert.Equal((95m, "medium", false, /*lang=json,strict*/ "{\"a\":1}", 0, 0m, 100m), (scorecard.OtifPercentage, scorecard.RiskLevel, scorecard.IsAvlActive, scorecard.ScorecardData, scorecard.DefectPpm, scorecard.CostSavingsAmount, scorecard.ComplianceScore));
         Assert.Throws<ArgumentException>(() => scorecard.Record(1m, isAvlActive: true, " "));
     }
 }

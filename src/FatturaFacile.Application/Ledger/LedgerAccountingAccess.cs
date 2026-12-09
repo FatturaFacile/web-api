@@ -26,7 +26,7 @@ public sealed class LedgerAccountingAccess(IRepository<TenantMembership> members
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the user has the access.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The user has no accounting access in the tenant.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The user has no accounting access in the tenant.</exception>
     public async Task EnsureAsync(CancellationToken cancellationToken)
     {
         if (currentUser.UserId is not { } userId || tenants.TenantId is not { } tenantId)

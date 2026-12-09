@@ -17,7 +17,7 @@ public sealed class ProcurementDropshipTransportPayloadTests
     [Fact]
     public async Task Parse_ReadsEveryField()
     {
-        var body = Json("""{ "carrier": " DHL ", "tracking_number": "T-1", "packages": "3", "gross_weight": 12.5, "transport_by": "supplier", "shipment_date": "2026-12-03" }""");
+        var body = Json(/*lang=json,strict*/ """{ "carrier": " DHL ", "tracking_number": "T-1", "packages": "3", "gross_weight": 12.5, "transport_by": "supplier", "shipment_date": "2026-12-03" }""");
 
         var command = await DropshipTransportPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
@@ -37,7 +37,7 @@ public sealed class ProcurementDropshipTransportPayloadTests
     [Fact]
     public async Task Parse_ExplicitNullsAreNull()
     {
-        var command = await DropshipTransportPayload.Parse(Json("""{ "carrier": null, "packages": "", "shipment_date": null }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
+        var command = await DropshipTransportPayload.Parse(Json(/*lang=json,strict*/ """{ "carrier": null, "packages": "", "shipment_date": null }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
         Assert.Equal(new DropshipTransportInput(), command.Transport);
     }
@@ -45,7 +45,7 @@ public sealed class ProcurementDropshipTransportPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
-        var body = Json("""{ "carrier": 1, "tracking_number": 2, "packages": "1.5", "gross_weight": "heavy", "transport_by": [], "shipment_date": "03/12/2026" }""");
+        var body = Json(/*lang=json,strict*/ """{ "carrier": 1, "tracking_number": 2, "packages": "1.5", "gross_weight": "heavy", "transport_by": [], "shipment_date": "03/12/2026" }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => DropshipTransportPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 

@@ -25,7 +25,7 @@ public static class TaxSettlementLipeBuilder
     /// <param name="tenant">The company.</param>
     /// <param name="settings">The VAT settings.</param>
     /// <returns>The XML file.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The periodicity is semiannual or the company has no VAT number.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The periodicity is semiannual or the company has no VAT number.</exception>
     public static LedgerExportFile Build(VatSettlement settlement, Tenant tenant, VatTaxSettingValues settings)
     {
         ArgumentNullException.ThrowIfNull(settlement);

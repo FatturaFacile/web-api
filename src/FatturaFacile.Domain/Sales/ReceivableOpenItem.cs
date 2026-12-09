@@ -186,7 +186,7 @@ public sealed class ReceivableOpenItem(Guid customerId, Guid? invoiceId, int seq
     /// </summary>
     /// <param name="today">The reference day.</param>
     /// <returns>The record, without allocations.</returns>
-    public Receivables.ReceivableItem ToCalculatorItem(DateOnly today) => new(
+    public ReceivableItem ToCalculatorItem(DateOnly today) => new(
         Id,
         CustomerId,
         InvoiceId,

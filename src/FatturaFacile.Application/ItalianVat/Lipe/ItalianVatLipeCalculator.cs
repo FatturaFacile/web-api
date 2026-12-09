@@ -19,7 +19,7 @@ public static class ItalianVatLipeCalculator
     /// <param name="year">The year.</param>
     /// <param name="quarter">The quarter.</param>
     /// <returns>The settlements in period order.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The quarter is not completely settled.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The quarter is not completely settled.</exception>
     public static IReadOnlyList<VatSettlement> Covering(IEnumerable<VatSettlement> settlements, int year, int quarter)
     {
         ArgumentNullException.ThrowIfNull(settlements);

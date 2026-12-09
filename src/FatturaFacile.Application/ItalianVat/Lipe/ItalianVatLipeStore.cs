@@ -25,7 +25,7 @@ public sealed class ItalianVatLipeStore(
     /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The communication.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The communication does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The communication does not exist.</exception>
     public async Task<ItalianVatLipeCommunication> FindAsync(Guid id, CancellationToken cancellationToken) =>
         await communications.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw ItalianVatRefusals.LipeMissing();
 

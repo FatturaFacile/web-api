@@ -176,9 +176,9 @@ public sealed class TenantProfileTests
     {
         var tenant = new Tenant("Acme", "Acme SA");
 
-        tenant.MergeSettings(Map("""{ "regime_fiscale": "RF01", "preferences": { "x": 1 }, "security": { "two_factor": true } }"""));
+        tenant.MergeSettings(Map(/*lang=json,strict*/ """{ "regime_fiscale": "RF01", "preferences": { "x": 1 }, "security": { "two_factor": true } }"""));
         var first = tenant.Settings!.Keys.Order(StringComparer.Ordinal).ToArray();
-        tenant.MergeSettings(Map("""{ "regime_fiscale": "RF02", "extra": [1, 2] }"""));
+        tenant.MergeSettings(Map(/*lang=json,strict*/ """{ "regime_fiscale": "RF02", "extra": [1, 2] }"""));
 
         Assert.Equal(["regime_fiscale"], first);
         Assert.Equal("RF02", tenant.Settings["regime_fiscale"].GetString());
@@ -191,9 +191,9 @@ public sealed class TenantProfileTests
     public void MergeSettings_KeepsTheReservedKeysAlreadyStored()
     {
         var tenant = new Tenant("Acme", "Acme SA");
-        typeof(Tenant).GetProperty(nameof(Tenant.Settings))!.SetValue(tenant, Map("""{ "preferences": { "kept": true } }"""));
+        typeof(Tenant).GetProperty(nameof(Tenant.Settings))!.SetValue(tenant, Map(/*lang=json,strict*/ """{ "preferences": { "kept": true } }"""));
 
-        tenant.MergeSettings(Map("""{ "preferences": { "replaced": true }, "other": 1 }"""));
+        tenant.MergeSettings(Map(/*lang=json,strict*/ """{ "preferences": { "replaced": true }, "other": 1 }"""));
 
         Assert.True(tenant.Settings!["preferences"].GetProperty("kept").GetBoolean());
         Assert.Equal(1, tenant.Settings["other"].GetInt32());

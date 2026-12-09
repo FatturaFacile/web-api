@@ -71,7 +71,7 @@ public sealed class ProcurementPurchaseOrdersPersistenceTests
             order.SetDeliveryDueDate(Day.AddDays(20));
             order.SetExchange(1.234567m, Day.AddDays(-1), "ecb");
             order.SetDimensions(branch, department, costCenter, project);
-            order.SetCommercialTerms("NET30", "EXW", """{"city":"Zurich"}""");
+            order.SetCommercialTerms("NET30", "EXW", /*lang=json,strict*/ """{"city":"Zurich"}""");
             order.SetNotes("Rush");
             order.LinkSources(agreement.Id, purchaseRequisitionId: null);
             order.SetTotals(100m, 10m, 110m);
@@ -91,7 +91,7 @@ public sealed class ProcurementPurchaseOrdersPersistenceTests
             Assert.Equal((Day.AddDays(20), Day.AddDays(20)), (order.DeliveryDueDate, order.ExpectedDeliveryDate));
             Assert.Equal((1.234567m, Day.AddDays(-1), "ecb"), (order.ExchangeRate, order.ExchangeRateDate, order.ExchangeRateSource));
             Assert.Equal((branch, department, costCenter, project), (order.BranchId, order.DepartmentId, order.CostCenterId, order.ProjectId));
-            Assert.Equal(("NET30", "EXW", """{"city":"Zurich"}""", "Rush"), (order.PaymentTermsCode, order.Incoterms, order.ShippingAddress, order.Notes));
+            Assert.Equal(("NET30", "EXW", /*lang=json,strict*/ """{"city":"Zurich"}""", "Rush"), (order.PaymentTermsCode, order.Incoterms, order.ShippingAddress, order.Notes));
             Assert.Equal((100m, 10m, 110m, 100m, 10m, 110m), (order.TotalNet, order.TotalTax, order.TotalGross, order.NetAmount, order.TaxAmount, order.TotalAmount));
             Assert.Equal((false, submitted, submitted, approver, sentAt), (order.IsLocked, order.SubmittedAt, order.ApprovedAt, order.ApprovedBy, order.SentAt));
             Assert.NotNull(order.SupplierContractId);

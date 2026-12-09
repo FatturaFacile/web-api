@@ -28,7 +28,7 @@ public sealed class ProcurementPurchaseOrderDecisionPayloadTests
     [Fact]
     public async Task Reject_CarriesTheRejectDecision()
     {
-        var command = await PurchaseOrderDecisionPayload.Parse(Json("""{ "reason": "Too expensive" }""")).EnsureAsync(Route, approve: false, new PassThrough(), CancellationToken.None);
+        var command = await PurchaseOrderDecisionPayload.Parse(Json(/*lang=json,strict*/ """{ "reason": "Too expensive" }""")).EnsureAsync(Route, approve: false, new PassThrough(), CancellationToken.None);
 
         Assert.Equal((Route, false, "Too expensive"), (command.Id, command.Approve, command.Input.Reason.Value));
     }
@@ -54,7 +54,7 @@ public sealed class ProcurementPurchaseOrderDecisionPayloadTests
     [Fact]
     public async Task ExplicitNullsAndBlankTextAreNullValuesThatArePresent()
     {
-        var command = await PurchaseOrderDecisionPayload.Parse(Json("""{ "reason": null, "notes": "   ", "delegate_to_user_id": "" }""")).EnsureAsync(Route, approve: true, new PassThrough(), CancellationToken.None);
+        var command = await PurchaseOrderDecisionPayload.Parse(Json(/*lang=json,strict*/ """{ "reason": null, "notes": "   ", "delegate_to_user_id": "" }""")).EnsureAsync(Route, approve: true, new PassThrough(), CancellationToken.None);
 
         Assert.True(command.Input.Reason.HasValue);
         Assert.Null(command.Input.Reason.Value);
@@ -67,7 +67,7 @@ public sealed class ProcurementPurchaseOrderDecisionPayloadTests
     [Fact]
     public async Task TheTypeErrorsAreReportedByField()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseOrderDecisionPayload.Parse(Json("""{ "reason": 1, "notes": [], "delegate_to_user_id": "x" }""")).EnsureAsync(Route, approve: true, new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseOrderDecisionPayload.Parse(Json(/*lang=json,strict*/ """{ "reason": 1, "notes": [], "delegate_to_user_id": "x" }""")).EnsureAsync(Route, approve: true, new PassThrough(), CancellationToken.None));
 
         Assert.Equal(["delegate_to_user_id", "notes", "reason"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

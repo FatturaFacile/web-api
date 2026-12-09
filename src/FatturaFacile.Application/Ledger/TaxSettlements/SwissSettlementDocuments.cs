@@ -34,7 +34,7 @@ public static class SwissSettlementDocuments
     /// </summary>
     /// <param name="settlement">The settlement.</param>
     /// <returns>The boxes: code, label and amount.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The settlement has no Swiss boxes.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The settlement has no Swiss boxes.</exception>
     public static IReadOnlyList<SwissBox> Boxes(VatSettlement settlement)
     {
         ArgumentNullException.ThrowIfNull(settlement);

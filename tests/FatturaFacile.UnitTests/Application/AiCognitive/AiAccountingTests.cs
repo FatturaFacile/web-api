@@ -16,7 +16,7 @@ namespace FatturaFacile.UnitTests.Application.AiCognitive;
 
 public sealed class AiAccountingTests
 {
-    private const string FullAnswer = "{\"account_code\":\"6500\",\"vat_code\":\"MWST81\",\"cost_center_code\":\"CC1\",\"field_confidences\":{\"account\":0.95,\"vat\":0.9,\"cost_center\":0.8},\"overall_confidence\":0.92,\"reasoning\":\"Office supplies\"}";
+    private const string FullAnswer = /*lang=json,strict*/ "{\"account_code\":\"6500\",\"vat_code\":\"MWST81\",\"cost_center_code\":\"CC1\",\"field_confidences\":{\"account\":0.95,\"vat\":0.9,\"cost_center\":0.8},\"overall_confidence\":0.92,\"reasoning\":\"Office supplies\"}";
 
     private static readonly CodingRequest Request = new("Papeterie Muller office paper", 120m, "Papeterie Muller", "bank_transaction", "tx-1");
 
@@ -61,7 +61,7 @@ public sealed class AiAccountingTests
     public async Task Coding_TreatsACodeOutsideTheListsAsNoAnswer()
     {
         var h = Seeded();
-        h.Base.Gateway.Answer = "{\"account_code\":\"9999\",\"vat_code\":\"MWST81\",\"cost_center_code\":\"NOPE\",\"overall_confidence\":0.9}";
+        h.Base.Gateway.Answer = /*lang=json,strict*/ "{\"account_code\":\"9999\",\"vat_code\":\"MWST81\",\"cost_center_code\":\"NOPE\",\"overall_confidence\":0.9}";
 
         var suggestion = await h.Coding.SuggestAsync(null, Request, default);
 
@@ -79,7 +79,7 @@ public sealed class AiAccountingTests
     public async Task Coding_WithoutCostCentersOrAmountOrCounterpartyStillWorks()
     {
         var h = Seeded();
-        h.Base.Gateway.Answer = "{\"account_code\":\"6500\",\"vat_code\":\"MWST81\",\"overall_confidence\":0.9}";
+        h.Base.Gateway.Answer = /*lang=json,strict*/ "{\"account_code\":\"6500\",\"vat_code\":\"MWST81\",\"overall_confidence\":0.9}";
 
         var suggestion = await h.Coding.SuggestAsync(null, new CodingRequest("A plain description", Amount: null, Counterparty: null, "document", SourceReference: null), default);
 
@@ -95,12 +95,12 @@ public sealed class AiAccountingTests
         var italian = new AiCopilotHarness("it");
         _ = italian.AddAccount("6500", "Office supplies");
         _ = italian.AddVatCode("IVA22", 22m, "IT");
-        italian.Base.Gateway.Answer = "{\"account_code\":\"6500\",\"vat_code\":\"IVA22\",\"overall_confidence\":0.9}";
+        italian.Base.Gateway.Answer = /*lang=json,strict*/ "{\"account_code\":\"6500\",\"vat_code\":\"IVA22\",\"overall_confidence\":0.9}";
         var unknown = new AiCopilotHarness();
         unknown.Tenants.Items.Clear();
         _ = unknown.AddAccount("6500", "Office supplies");
         _ = unknown.AddVatCode("MWST81", 8.1m);
-        unknown.Base.Gateway.Answer = "{\"account_code\":\"6500\",\"vat_code\":\"MWST81\",\"overall_confidence\":0.9}";
+        unknown.Base.Gateway.Answer = /*lang=json,strict*/ "{\"account_code\":\"6500\",\"vat_code\":\"MWST81\",\"overall_confidence\":0.9}";
 
         var it = await italian.Coding.SuggestAsync(null, Request, default);
         var ch = await unknown.Coding.SuggestAsync(null, Request, default);

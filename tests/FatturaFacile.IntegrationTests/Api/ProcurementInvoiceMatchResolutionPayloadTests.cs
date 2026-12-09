@@ -43,7 +43,7 @@ public sealed class ProcurementInvoiceMatchResolutionPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => InvoiceMatchResolutionPayload.Parse(Json("""{ "reason": 5, "expected_credit_amount": "x", "line_ids": "y" }""")).EnsureCreditNoteAsync(Route, new Pass<RequestInvoiceMatchCreditNoteCommand>(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => InvoiceMatchResolutionPayload.Parse(Json(/*lang=json,strict*/ """{ "reason": 5, "expected_credit_amount": "x", "line_ids": "y" }""")).EnsureCreditNoteAsync(Route, new Pass<RequestInvoiceMatchCreditNoteCommand>(), CancellationToken.None));
 
         Assert.Equal(["expected_credit_amount", "line_ids", "reason"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

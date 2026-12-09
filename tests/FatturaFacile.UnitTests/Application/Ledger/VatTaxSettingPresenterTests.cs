@@ -33,7 +33,7 @@ public sealed class VatTaxSettingPresenterTests
             Periodicity = "monthly",
             SssRate1 = 4m,
             SssRate2 = 7.5m,
-            FlatTaxRatesJson = "{\"a\":1}",
+            FlatTaxRatesJson = /*lang=json,strict*/ "{\"a\":1}",
             SettlementAccountId = settlement,
             OutputVatAccountIds = ["x"],
             LipeProrataPercent = 80m,
@@ -42,7 +42,7 @@ public sealed class VatTaxSettingPresenterTests
 
         var dto = VatTaxSettingPresenter.ToDto(setting);
 
-        Assert.Equal(("monthly", "4.00", "7.50", "{\"a\":1}"), (dto.Periodicity, dto.SssRate1, dto.SssRate2, dto.FlatTaxRates));
+        Assert.Equal(("monthly", "4.00", "7.50", /*lang=json,strict*/ "{\"a\":1}"), (dto.Periodicity, dto.SssRate1, dto.SssRate2, dto.FlatTaxRates));
         Assert.Equal(settlement, dto.SettlementAccountId);
         Assert.Equal(["x"], dto.OutputVatAccountIds);
         Assert.Equal(("80.00", "12.50"), (dto.LipeProrataPercent, dto.LipeAdvanceAmount));

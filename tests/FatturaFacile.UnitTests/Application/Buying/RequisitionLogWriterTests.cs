@@ -19,13 +19,13 @@ public sealed class RequisitionLogWriterTests : IDisposable
     {
         var requisition = _harness.AddRequisition();
         var actor = Guid.NewGuid();
-        var entry = new RequisitionLogEntry(2, actor, RequisitionApprovalLog.Rejected, "mobile", "Too much", "10.0.0.1", "Agent/1.0", "{\"k\":1}");
+        var entry = new RequisitionLogEntry(2, actor, RequisitionApprovalLog.Rejected, "mobile", "Too much", "10.0.0.1", "Agent/1.0", /*lang=json,strict*/ "{\"k\":1}");
 
         await Writer().AppendAsync(requisition, entry, CancellationToken.None);
 
         var log = Assert.Single(_harness.Repository<RequisitionApprovalLog>().Items);
         Assert.Equal((requisition.Id, 2, RequisitionApprovalLog.Rejected, "mobile", _harness.Now, _harness.Tenant), (log.PurchaseRequisitionId, log.ApprovalStepLevel, log.Action, log.Channel, log.ActedAt, log.TenantId));
-        Assert.Equal((actor, "Too much", "10.0.0.1", "Agent/1.0", "{\"k\":1}"), (log.ApproverUserId, log.Comment, log.IpAddress, log.UserAgent, log.Metadata));
+        Assert.Equal((actor, "Too much", "10.0.0.1", "Agent/1.0", /*lang=json,strict*/ "{\"k\":1}"), (log.ApproverUserId, log.Comment, log.IpAddress, log.UserAgent, log.Metadata));
     }
 
     [Fact]

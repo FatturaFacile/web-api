@@ -34,8 +34,8 @@ public sealed class WithholdingSettlementPaymentService(
     /// <param name="bankAccountId">The bank account of the ledger the payment leaves, if any.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the settlement is marked as paid.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The settlement is not calculated.</exception>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The bank account, the payables account or the period is not valid.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The settlement is not calculated.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The bank account, the payables account or the period is not valid.</exception>
     public Task PayAsync(WithholdingSettlement settlement, DateOnly paymentDate, Guid? bankAccountId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(settlement);

@@ -41,7 +41,7 @@ public sealed class ReceivablesCoreEvaluatorTests
     [Fact]
     public async Task Evaluate_AnInvoiceOlderThanTheThresholdBlocksTheCustomer()
     {
-        _scenario.SetSalesPreferences("""{ "credit_block_overdue_days": 5 }""");
+        _scenario.SetSalesPreferences(/*lang=json,strict*/ """{ "credit_block_overdue_days": 5 }""");
         _ = _scenario.AddInvoice("INV-1", gross: 122m, due: Day.AddDays(-10));
 
         var profile = await Harness.Evaluator.EvaluateAsync(_scenario.Customer, excludeOrderId: null, CancellationToken.None);
@@ -76,7 +76,7 @@ public sealed class ReceivablesCoreEvaluatorTests
     [Fact]
     public async Task CheckOrder_ModeOffApprovesWithoutChecking()
     {
-        _scenario.SetSalesPreferences("""{ "credit_check_mode": "off" }""");
+        _scenario.SetSalesPreferences(/*lang=json,strict*/ """{ "credit_check_mode": "off" }""");
         _ = _scenario.AddLimit(10m);
         var order = _scenario.AddOrder(SalesOrderStatus.Draft, 100m);
 

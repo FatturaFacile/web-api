@@ -12,7 +12,7 @@ namespace FatturaFacile.IntegrationTests.Api;
 
 public sealed class BankReconciliationRulePayloadTests
 {
-    private const string Full = "{\"name\":\"Fees\",\"priority\":3,\"is_active\":false,\"direction\":\"debit\",\"expected_amount\":10.5,\"amount_tolerance\":1,\"min_amount\":1,\"max_amount\":20,\"reference_contains\":\"r\",\"description_contains\":\"d\",\"counterparty_iban\":\"CH93\",\"counterparty_name_contains\":\"n\",\"category\":\"tax\",\"ledger_account_code\":\"6100\"}";
+    private const string Full = /*lang=json,strict*/ "{\"name\":\"Fees\",\"priority\":3,\"is_active\":false,\"direction\":\"debit\",\"expected_amount\":10.5,\"amount_tolerance\":1,\"min_amount\":1,\"max_amount\":20,\"reference_contains\":\"r\",\"description_contains\":\"d\",\"counterparty_iban\":\"CH93\",\"counterparty_name_contains\":\"n\",\"category\":\"tax\",\"ledger_account_code\":\"6100\"}";
 
     [Fact]
     public async Task EnsureCreate_CarriesEveryFieldOfTheBody()
@@ -29,7 +29,7 @@ public sealed class BankReconciliationRulePayloadTests
     public async Task EnsureUpdate_KeepsAbsentFieldsAbsentAndCarriesTheId()
     {
         var id = Guid.NewGuid();
-        var payload = BankReconciliationRulePayload.Parse(Json("""{"priority":9,"direction":null}"""));
+        var payload = BankReconciliationRulePayload.Parse(Json(/*lang=json,strict*/ """{"priority":9,"direction":null}"""));
 
         var command = await payload.EnsureUpdateAsync(id, new InlineValidator<UpdateBankReconciliationRuleCommand>(), CancellationToken.None);
 
@@ -41,7 +41,7 @@ public sealed class BankReconciliationRulePayloadTests
     [Fact]
     public async Task Ensure_RejectsAWrongTypeAsAValidationError()
     {
-        var payload = BankReconciliationRulePayload.Parse(Json("""{"name":"Fees","category":"tax","priority":"abc","expected_amount":"x"}"""));
+        var payload = BankReconciliationRulePayload.Parse(Json(/*lang=json,strict*/ """{"name":"Fees","category":"tax","priority":"abc","expected_amount":"x"}"""));
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => payload.EnsureCreateAsync(new InlineValidator<CreateBankReconciliationRuleCommand>(), CancellationToken.None));
 

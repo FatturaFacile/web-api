@@ -14,7 +14,7 @@ public sealed class SupplierScorecardDtoTests
     public void From_CopiesTheScorecardAndParsesItsData()
     {
         var card = new SupplierScorecard(Guid.NewGuid(), 2026, 2);
-        card.Record(72.5m, isAvlActive: false, "{\"total_orders\":4}");
+        card.Record(72.5m, isAvlActive: false, /*lang=json,strict*/ "{\"total_orders\":4}");
 
         var dto = SupplierScorecardDto.From(card);
 

@@ -139,13 +139,13 @@ public sealed class BlanketAgreementLineStoreTests
 
         await _harness.Store.WriteAsync(
             agreement,
-            [new BlanketAgreementLineInput(product, "Widget", "KG", 3m, 10m, 5m, 22m, null, "[{\"date\":\"2026-09-01\"}]")],
+            [new BlanketAgreementLineInput(product, "Widget", "KG", 3m, 10m, 5m, 22m, null, /*lang=json,strict*/ "[{\"date\":\"2026-09-01\"}]")],
             null,
             replace: false,
             CancellationToken.None);
 
         var line = Assert.Single(_harness.Lines.Added);
-        Assert.Equal((product, "KG", 5m, 22m, "[{\"date\":\"2026-09-01\"}]"), (line.ProductId, line.UnitOfMeasure, line.DiscountPercent, line.TaxRate, line.DeliverySchedule));
+        Assert.Equal((product, "KG", 5m, 22m, /*lang=json,strict*/ "[{\"date\":\"2026-09-01\"}]"), (line.ProductId, line.UnitOfMeasure, line.DiscountPercent, line.TaxRate, line.DeliverySchedule));
         Assert.Equal(28.5m, line.TargetAmount);
     }
 

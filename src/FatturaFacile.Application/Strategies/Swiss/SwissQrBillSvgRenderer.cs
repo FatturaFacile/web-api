@@ -199,9 +199,10 @@ public static class SwissQrBillSvgRenderer
 
     private static List<string> AccountLines(SwissQrBillRequest request)
     {
-        List<string> lines = [FormatIban(request.Account)];
-        lines.AddRange(AddressLines(request.Creditor));
-        return lines;
+        return [
+            FormatIban(request.Account),
+            ..AddressLines(request.Creditor),
+        ];
     }
 
     private static List<string> AddressLines(SwissQrBillAddress address)

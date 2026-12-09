@@ -13,7 +13,7 @@ public sealed class DecimalMapJsonFieldReaderTests
     public void ReadDecimalMap_ParsesObjectsInOrderWithNumbersAndNumericStrings()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "lines": { "b": 1, "a": "2.5", "c": " 3 " } }""");
+        var body = Json(/*lang=json,strict*/ """{ "lines": { "b": 1, "a": "2.5", "c": " 3 " } }""");
 
         var lines = reader.ReadDecimalMap(body, "lines");
 
@@ -28,8 +28,8 @@ public sealed class DecimalMapJsonFieldReaderTests
     {
         var reader = new JsonFieldReader();
 
-        var lines = reader.ReadDecimalMap(Json("""{ "lines": [4, "5"] }"""), "lines");
-        var empty = reader.ReadDecimalMap(Json("""{ "lines": [] }"""), "lines");
+        var lines = reader.ReadDecimalMap(Json(/*lang=json,strict*/ """{ "lines": [4, "5"] }"""), "lines");
+        var empty = reader.ReadDecimalMap(Json(/*lang=json,strict*/ """{ "lines": [] }"""), "lines");
 
         Assert.Equal(["0", "1"], lines.Value!.Keys);
         Assert.Equal([4m, 5m], lines.Value.Values);
@@ -40,7 +40,7 @@ public sealed class DecimalMapJsonFieldReaderTests
     public void ReadDecimalMap_KeepsAbsentAndNullAndFlagsTheRest()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "nothing": null, "text": "x", "bad": { "a": "x", "b": true, "c": null, "d": 1 }, "badList": [1, "x"] }""");
+        var body = Json(/*lang=json,strict*/ """{ "nothing": null, "text": "x", "bad": { "a": "x", "b": true, "c": null, "d": 1 }, "badList": [1, "x"] }""");
 
         var absent = reader.ReadDecimalMap(body, "missing");
         var nothing = reader.ReadDecimalMap(body, "nothing");

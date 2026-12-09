@@ -30,7 +30,7 @@ public sealed class AccountingTemplateRunPayloadTests
     public async Task ForPreview_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            AccountingTemplateRunPayload.ForPreview(Json("""{ "amount": "x", "tax_rate": true, "cost_center_id": "nope", "accounts": 5 }""")).ToPreviewAsync(Guid.NewGuid(), new PassPreview(), CancellationToken.None));
+            AccountingTemplateRunPayload.ForPreview(Json(/*lang=json,strict*/ """{ "amount": "x", "tax_rate": true, "cost_center_id": "nope", "accounts": 5 }""")).ToPreviewAsync(Guid.NewGuid(), new PassPreview(), CancellationToken.None));
 
         Assert.Equal(["accounts", "amount", "cost_center_id", "tax_rate"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }
@@ -53,7 +53,7 @@ public sealed class AccountingTemplateRunPayloadTests
     public async Task ForPosting_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            AccountingTemplateRunPayload.ForPosting(Json("""{ "posting_date": "no", "description": 1, "status": 2, "fiscal_period_id": "no", "post_to_ledgers": "01" }""")).ToPostAsync(Guid.NewGuid(), "en", new PassPost(), CancellationToken.None));
+            AccountingTemplateRunPayload.ForPosting(Json(/*lang=json,strict*/ """{ "posting_date": "no", "description": 1, "status": 2, "fiscal_period_id": "no", "post_to_ledgers": "01" }""")).ToPostAsync(Guid.NewGuid(), "en", new PassPost(), CancellationToken.None));
 
         Assert.Contains("posting_date", error.Errors.Keys);
         Assert.Contains("fiscal_period_id", error.Errors.Keys);

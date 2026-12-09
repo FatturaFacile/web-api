@@ -37,7 +37,7 @@ public static class CrmApiExtensions
         var body = isDefault is null
             ? (object)new { type, street = "Via Roma", postal_code = "6900", city = "Lugano", country = "CH" }
             : new { type, street = "Via Roma", postal_code = "6900", city = "Lugano", country = "CH", is_default = isDefault };
-        var created = await client.CreateAsync($"{CrmApiExtensions.Contacts}/{contactId}/addresses", body);
+        var created = await client.CreateAsync($"{Contacts}/{contactId}/addresses", body);
         return created.Id();
     }
 
@@ -46,7 +46,7 @@ public static class CrmApiExtensions
         var body = isPrimary is null
             ? (object)new { last_name = lastName }
             : new { last_name = lastName, is_primary = isPrimary };
-        var created = await client.CreateAsync($"{CrmApiExtensions.Contacts}/{contactId}/persons", body);
+        var created = await client.CreateAsync($"{Contacts}/{contactId}/persons", body);
         return created.Id();
     }
 }

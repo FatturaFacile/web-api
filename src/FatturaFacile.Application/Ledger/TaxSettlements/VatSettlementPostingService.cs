@@ -39,8 +39,8 @@ public sealed class VatSettlementPostingService(
     /// <param name="settlement">The settlement.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The entry with its lines.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The settlement is not calculated, or the ledger changed since.</exception>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The accounts or the period are not ready, or there is no VAT to settle.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The settlement is not calculated, or the ledger changed since.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The accounts or the period are not ready, or there is no VAT to settle.</exception>
     public Task<PostedJournal> PostAsync(VatSettlement settlement, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(settlement);
@@ -55,8 +55,8 @@ public sealed class VatSettlementPostingService(
     /// <param name="bankAccountId">The bank account of the ledger the payment leaves, if any.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the settlement is marked as paid.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The settlement is not posted.</exception>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The bank account, the settlement account or the period is not valid.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The settlement is not posted.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The bank account, the settlement account or the period is not valid.</exception>
     public Task PayAsync(VatSettlement settlement, DateOnly paymentDate, Guid? bankAccountId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(settlement);

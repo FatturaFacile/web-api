@@ -47,7 +47,7 @@ public sealed class PurchaseOrderConfiguration : IEntityTypeConfiguration<Purcha
         _ = builder.HasOne<Contact>().WithMany().HasForeignKey(o => o.SupplierId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<Company>().WithMany().HasForeignKey(o => o.CompanyId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasOne<SupplierContract>().WithMany().HasForeignKey(o => o.SupplierContractId).OnDelete(DeleteBehavior.SetNull);
-        _ = builder.HasOne<FatturaFacile.Domain.Buying.Requisitions.PurchaseRequisition>().WithMany().HasForeignKey(o => o.PurchaseRequisitionId).OnDelete(DeleteBehavior.SetNull);
+        _ = builder.HasOne<Domain.Buying.Requisitions.PurchaseRequisition>().WithMany().HasForeignKey(o => o.PurchaseRequisitionId).OnDelete(DeleteBehavior.SetNull);
 
         _ = builder.HasIndex(o => o.Status);
         _ = builder.HasIndex(o => o.OrderNumber);

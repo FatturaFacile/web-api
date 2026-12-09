@@ -21,7 +21,7 @@ public sealed class SupplierContractAccess(IRepository<SupplierContract> contrac
     /// <param name="id">The contract.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked contract.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The contract does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The contract does not exist.</exception>
     public Task<SupplierContract> RequireAsync(Guid id, CancellationToken cancellationToken) => RequireCoreAsync(id, cancellationToken);
 
     /// <summary>
@@ -30,8 +30,8 @@ public sealed class SupplierContractAccess(IRepository<SupplierContract> contrac
     /// <param name="id">The contract.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked contract.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The contract does not exist.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The contract is locked.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The contract does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The contract is locked.</exception>
     public Task<SupplierContract> RequireEditableAsync(Guid id, CancellationToken cancellationToken) => RequireEditableCoreAsync(id, cancellationToken);
 
     private async Task<SupplierContract> RequireCoreAsync(Guid id, CancellationToken cancellationToken) =>

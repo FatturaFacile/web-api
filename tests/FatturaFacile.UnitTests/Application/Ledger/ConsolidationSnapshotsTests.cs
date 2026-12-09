@@ -126,7 +126,7 @@ public sealed class ConsolidationSnapshotsTests
     {
         var figures = new Dictionary<string, object>(StringComparer.Ordinal) { ["total_assets"] = "1.0000", ["is_balanced"] = true };
 
-        Assert.Equal("""{"total_assets":"1.0000","is_balanced":true}""", ConsolidationSnapshots.Totals(figures));
+        Assert.Equal(/*lang=json,strict*/ """{"total_assets":"1.0000","is_balanced":true}""", ConsolidationSnapshots.Totals(figures));
     }
 
     [Fact]

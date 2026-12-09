@@ -33,7 +33,7 @@ public sealed class ReconciliationPayloadTests
     [Fact]
     public async Task Read_ReportsFieldsThatAreNotText()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => ReconciliationPayload.ReadAsync(Json("""{ "reconciliation_type": 1, "fiscal_period_id": [] }"""), new Pass(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => ReconciliationPayload.ReadAsync(Json(/*lang=json,strict*/ """{ "reconciliation_type": 1, "fiscal_period_id": [] }"""), new Pass(), CancellationToken.None));
 
         Assert.Equal(["fiscal_period_id", "reconciliation_type"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

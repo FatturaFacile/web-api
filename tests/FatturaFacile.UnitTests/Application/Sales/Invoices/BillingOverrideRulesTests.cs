@@ -94,7 +94,7 @@ public sealed class BillingOverrideRulesTests
     public void NullArguments_Throw()
     {
         Assert.Throws<ArgumentNullException>(() => BillingOverrideRules.AddOverrideRules<Probe>(null!, c => c.Overrides));
-        Assert.Throws<ArgumentNullException>(() => _validator.AddOverrideRules<Probe>(null!));
+        Assert.Throws<ArgumentNullException>(() => _validator.AddOverrideRules(null!));
     }
 
     private static Optional<T> Set<T>(T value) => new(value);

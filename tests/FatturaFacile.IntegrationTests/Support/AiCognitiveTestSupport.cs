@@ -32,7 +32,7 @@ public static class AiCognitiveTestSupport
     /// <param name="payloadJson">The proposed payload.</param>
     /// <param name="status">A status other than pending to store, when the suggestion must be closed.</param>
     /// <returns>The identifier.</returns>
-    public static Task<Guid> AddAiSuggestionAsync(this ApiFactory factory, Guid tenantId, string kind = SuggestionKinds.Contact, string payloadJson = "{\"company_name\":\"Rossi SA\",\"country\":\"CH\"}", string? status = null)
+    public static Task<Guid> AddAiSuggestionAsync(this ApiFactory factory, Guid tenantId, string kind = SuggestionKinds.Contact, string payloadJson = /*lang=json,strict*/ "{\"company_name\":\"Rossi SA\",\"country\":\"CH\"}", string? status = null)
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async context =>

@@ -9,7 +9,7 @@ namespace FatturaFacile.Domain.Catalog;
 /// <summary>
 /// A product brand of a tenant (table "product_brands").
 /// </summary>
-/// <param name="name">The name (trimmed, at most <see cref="ProductBrand.NameMaxLength"/> characters).</param>
+/// <param name="name">The name (trimmed, at most <see cref="NameMaxLength"/> characters).</param>
 public sealed class ProductBrand(string name) : BaseEnterpriseEntity, ITenantEntity
 {
     /// <summary>

@@ -35,7 +35,7 @@ public sealed class ApprovalMatrixReader(IRepository<ApprovalMatrix> matrices, I
     /// <param name="storedTypes">The stored classes of the documents the matrix has to govern.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked matrix.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The matrix does not exist, is of another tenant or governs another document.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The matrix does not exist, is of another tenant or governs another document.</exception>
     public Task<ApprovalMatrix> RequireAsync(Guid id, IReadOnlyCollection<string> storedTypes, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(storedTypes);

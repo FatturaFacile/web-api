@@ -35,7 +35,7 @@ public sealed class ProcurementInvoiceMatchBatchPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => InvoiceMatchBatchPayload.Parse(Json("""{ "supplier_id": 1, "limit": "x", "include_unreferenced": "maybe" }""")).EnsureAsync(new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => InvoiceMatchBatchPayload.Parse(Json(/*lang=json,strict*/ """{ "supplier_id": 1, "limit": "x", "include_unreferenced": "maybe" }""")).EnsureAsync(new PassThrough(), CancellationToken.None));
 
         Assert.Equal(["include_unreferenced", "limit", "supplier_id"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

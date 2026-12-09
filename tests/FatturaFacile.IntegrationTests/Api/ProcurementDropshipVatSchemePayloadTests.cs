@@ -19,7 +19,7 @@ public sealed class ProcurementDropshipVatSchemePayloadTests
     [Fact]
     public async Task Parse_ReadsTheSchemeAndTheReason()
     {
-        var command = await DropshipVatSchemePayload.Parse(Json("""{ "vat_scheme": " export ", "reason": " Agreed " }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
+        var command = await DropshipVatSchemePayload.Parse(Json(/*lang=json,strict*/ """{ "vat_scheme": " export ", "reason": " Agreed " }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
         Assert.Equal((Route, "export", "Agreed"), (command.Id, command.VatScheme, command.Reason));
     }
@@ -36,7 +36,7 @@ public sealed class ProcurementDropshipVatSchemePayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => DropshipVatSchemePayload.Parse(Json("""{ "vat_scheme": 1, "reason": [] }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => DropshipVatSchemePayload.Parse(Json(/*lang=json,strict*/ """{ "vat_scheme": 1, "reason": [] }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 
         Assert.Equal(["reason", "vat_scheme"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

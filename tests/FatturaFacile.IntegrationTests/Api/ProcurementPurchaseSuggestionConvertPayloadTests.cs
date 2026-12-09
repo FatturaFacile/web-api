@@ -26,7 +26,7 @@ public sealed class ProcurementPurchaseSuggestionConvertPayloadTests
     [Fact]
     public async Task Parse_ATextThatIsNotAGuidBecomesTheEmptyGuid()
     {
-        var command = await PurchaseSuggestionConvertPayload.Parse(Json("""{ "suggestion_ids": ["nope"] }""")).EnsureAsync(new PassThrough(), CancellationToken.None);
+        var command = await PurchaseSuggestionConvertPayload.Parse(Json(/*lang=json,strict*/ """{ "suggestion_ids": ["nope"] }""")).EnsureAsync(new PassThrough(), CancellationToken.None);
 
         Assert.Equal([Guid.Empty], command.SuggestionIds);
     }
@@ -42,7 +42,7 @@ public sealed class ProcurementPurchaseSuggestionConvertPayloadTests
     [Fact]
     public async Task Parse_ReportsATypeErrorOnTheIds()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseSuggestionConvertPayload.Parse(Json("""{ "suggestion_ids": 5 }""")).EnsureAsync(new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseSuggestionConvertPayload.Parse(Json(/*lang=json,strict*/ """{ "suggestion_ids": 5 }""")).EnsureAsync(new PassThrough(), CancellationToken.None));
 
         Assert.Contains("suggestion_ids", error.Errors.Keys);
     }

@@ -9,7 +9,8 @@ namespace FatturaFacile.Application.Platform.Access;
 /// </summary>
 public static class RequestMethods
 {
-    private static readonly HashSet<string> SafeMethods = new(["GET", "HEAD", "OPTIONS", "TRACE"], StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> SafeMethods =
+        [with(StringComparer.OrdinalIgnoreCase), "GET", "HEAD", "OPTIONS", "TRACE"];
 
     /// <summary>
     /// Determines whether a method is safe (read-only): GET, HEAD, OPTIONS or TRACE.

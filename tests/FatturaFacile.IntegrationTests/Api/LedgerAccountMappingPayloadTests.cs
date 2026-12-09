@@ -42,7 +42,7 @@ public sealed class LedgerAccountMappingPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            LedgerAccountMappingPayload.Parse(Json("""{ "source_account_id": "nope", "is_bidirectional": "x", "allocation_percentage": "y", "notes": 1 }""")).EnsureTypesAsync(null, new Pass(), CancellationToken.None));
+            LedgerAccountMappingPayload.Parse(Json(/*lang=json,strict*/ """{ "source_account_id": "nope", "is_bidirectional": "x", "allocation_percentage": "y", "notes": 1 }""")).EnsureTypesAsync(null, new Pass(), CancellationToken.None));
 
         Assert.Equal(["allocation_percentage", "is_bidirectional", "notes", "source_account_id"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

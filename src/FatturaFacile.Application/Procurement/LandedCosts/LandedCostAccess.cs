@@ -20,7 +20,7 @@ public sealed class LandedCostAccess(IRepository<LandedCost> costs, IRepository<
     /// <param name="id">The landed cost.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked landed cost.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The landed cost does not exist (404).</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The landed cost does not exist (404).</exception>
     public Task<LandedCost> RequireAsync(Guid id, CancellationToken cancellationToken) => RequireCoreAsync(id, cancellationToken);
 
     /// <summary>

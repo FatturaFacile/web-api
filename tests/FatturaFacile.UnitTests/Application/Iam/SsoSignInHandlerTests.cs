@@ -191,7 +191,7 @@ public sealed class SsoSignInHandlerTests
             provider.SetClientSecret("enc:secret");
         }
 
-        provider.Configure(ready ? ["example.test"] : [], "groups", """{"finance":"accountant"}""", "member", sync, jit, enabled);
+        provider.Configure(ready ? ["example.test"] : [], "groups", /*lang=json,strict*/ """{"finance":"accountant"}""", "member", sync, jit, enabled);
         _providers.Items.Add(provider);
     }
 }

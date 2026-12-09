@@ -38,7 +38,7 @@ public sealed class DropshipmentPresenterTests
     {
         var dropship = New();
         dropship.ApplyVat(DropshipVatSchemeResolver.Resolve("IT", "IT", "DE", "DE"), DropshipVatSchemes.SourceAuto);
-        dropship.IssueDdt("DRO-1", Moment, "{\"number\":\"DRO-1\"}");
+        dropship.IssueDdt("DRO-1", Moment, /*lang=json,strict*/ "{\"number\":\"DRO-1\"}");
         dropship.RecordDelivery(true, Moment, "POD", "SHIP", Moment, "DSB-1");
 
         var dto = DropshipmentPresenter.Map(dropship);

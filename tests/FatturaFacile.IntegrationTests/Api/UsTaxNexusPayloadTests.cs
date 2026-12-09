@@ -16,7 +16,7 @@ public sealed class UsTaxNexusPayloadTests
     public async Task Parse_ReadsEveryFieldAndTheId()
     {
         var id = Guid.NewGuid();
-        var payload = UsTaxNexusPayload.Parse(Json("""{ "state": "TX", "nexus_type": "economic", "established_on": "2026-01-01", "ended_on": "2026-06-30", "registration_number": "R-1", "sales_threshold": 100000.5, "transactions_threshold": 200 }"""));
+        var payload = UsTaxNexusPayload.Parse(Json(/*lang=json,strict*/ """{ "state": "TX", "nexus_type": "economic", "established_on": "2026-01-01", "ended_on": "2026-06-30", "registration_number": "R-1", "sales_threshold": 100000.5, "transactions_threshold": 200 }"""));
 
         var command = await payload.ToCommandAsync(id, new Pass(), CancellationToken.None);
 
@@ -36,7 +36,7 @@ public sealed class UsTaxNexusPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            UsTaxNexusPayload.Parse(Json("""{ "state": 1, "nexus_type": 2, "established_on": "x", "ended_on": "y", "registration_number": 3, "sales_threshold": "z", "transactions_threshold": "w" }""")).ToCommandAsync(id: null, new Pass(), CancellationToken.None));
+            UsTaxNexusPayload.Parse(Json(/*lang=json,strict*/ """{ "state": 1, "nexus_type": 2, "established_on": "x", "ended_on": "y", "registration_number": 3, "sales_threshold": "z", "transactions_threshold": "w" }""")).ToCommandAsync(id: null, new Pass(), CancellationToken.None));
 
         Assert.Equal(["ended_on", "established_on", "nexus_type", "registration_number", "sales_threshold", "state", "transactions_threshold"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

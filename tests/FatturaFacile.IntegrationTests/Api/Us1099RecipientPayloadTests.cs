@@ -38,7 +38,7 @@ public sealed class Us1099RecipientPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            Us1099RecipientPayload.Parse(Json("""{ "name": 1, "business_name": 2, "contact_id": "x", "tin_type": 3, "tin": 4, "address_line": 5, "city": 6, "state": 7, "zip": 8, "default_form": 9, "is_exempt": "v", "w9_received_on": "z" }""")).ToCommandAsync(id: null, new Pass(), CancellationToken.None));
+            Us1099RecipientPayload.Parse(Json(/*lang=json,strict*/ """{ "name": 1, "business_name": 2, "contact_id": "x", "tin_type": 3, "tin": 4, "address_line": 5, "city": 6, "state": 7, "zip": 8, "default_form": 9, "is_exempt": "v", "w9_received_on": "z" }""")).ToCommandAsync(id: null, new Pass(), CancellationToken.None));
 
         Assert.Equal(["address_line", "business_name", "city", "contact_id", "default_form", "is_exempt", "name", "state", "tin", "tin_type", "w9_received_on", "zip"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

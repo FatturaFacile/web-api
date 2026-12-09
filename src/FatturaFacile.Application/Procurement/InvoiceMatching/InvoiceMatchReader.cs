@@ -35,7 +35,7 @@ public sealed class InvoiceMatchReader(
     /// <param name="id">The run.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked run.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The run does not exist or belongs to another tenant.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The run does not exist or belongs to another tenant.</exception>
     public Task<InvoiceMatchingRun> RequireAsync(Guid id, CancellationToken cancellationToken) => RequireCoreAsync(id, cancellationToken);
 
     /// <summary>
@@ -67,7 +67,7 @@ public sealed class InvoiceMatchReader(
 
     private async Task<InvoiceMatchingRun> RequireCoreAsync(Guid id, CancellationToken cancellationToken) =>
         await runs.GetByIdAsync(id, cancellationToken).ConfigureAwait(false)
-        ?? throw FatturaFacile.Domain.Exceptions.EntityNotFoundException.For(nameof(InvoiceMatchingRun), id);
+        ?? throw Domain.Exceptions.EntityNotFoundException.For(nameof(InvoiceMatchingRun), id);
 
     private async Task<IReadOnlyList<InvoiceMatchRunDto>> PresentCoreAsync(IReadOnlyList<InvoiceMatchingRun> rows, bool withDetail, CancellationToken cancellationToken)
     {

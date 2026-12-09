@@ -15,7 +15,7 @@ public sealed class CalculateWithholdingSettlementPayloadTests
     [Fact]
     public async Task Parse_ReadsTheYearAndTheMonth()
     {
-        var command = await CalculateWithholdingSettlementPayload.Parse(Json("""{ "year": 2026, "month": 3 }""")).ToCommandAsync(new Pass(), CancellationToken.None);
+        var command = await CalculateWithholdingSettlementPayload.Parse(Json(/*lang=json,strict*/ """{ "year": 2026, "month": 3 }""")).ToCommandAsync(new Pass(), CancellationToken.None);
 
         Assert.Equal((2026, 3), (command.Year, command.Month));
     }
@@ -32,7 +32,7 @@ public sealed class CalculateWithholdingSettlementPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            CalculateWithholdingSettlementPayload.Parse(Json("""{ "year": "x", "month": "y" }""")).ToCommandAsync(new Pass(), CancellationToken.None));
+            CalculateWithholdingSettlementPayload.Parse(Json(/*lang=json,strict*/ """{ "year": "x", "month": "y" }""")).ToCommandAsync(new Pass(), CancellationToken.None));
 
         Assert.Equal(["month", "year"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

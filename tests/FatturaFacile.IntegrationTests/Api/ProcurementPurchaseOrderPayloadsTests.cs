@@ -82,7 +82,7 @@ public sealed class ProcurementPurchaseOrderPayloadsTests
     public async Task Create_AnAbsentFieldIsNotPresentAndAnExplicitNullIs()
     {
         var absent = await PurchaseOrderPayload.Parse(Json("{}")).EnsureCreateAsync(new PassThrough<CreateProcurementOrderCommand>(), CancellationToken.None);
-        var nulls = await PurchaseOrderPayload.Parse(Json("""{ "notes": null, "lines": null, "shipping_address": null, "supplier_id": "", "exchange_rate": "  " }""")).EnsureCreateAsync(new PassThrough<CreateProcurementOrderCommand>(), CancellationToken.None);
+        var nulls = await PurchaseOrderPayload.Parse(Json(/*lang=json,strict*/ """{ "notes": null, "lines": null, "shipping_address": null, "supplier_id": "", "exchange_rate": "  " }""")).EnsureCreateAsync(new PassThrough<CreateProcurementOrderCommand>(), CancellationToken.None);
 
         Assert.False(absent.Input.Notes.HasValue);
         Assert.False(absent.Input.Lines.HasValue);
@@ -102,17 +102,17 @@ public sealed class ProcurementPurchaseOrderPayloadsTests
     [Fact]
     public async Task Create_KeepsTheShippingAddressAsRawJsonWhetherItIsAnObjectOrAList()
     {
-        var asObject = await PurchaseOrderPayload.Parse(Json("""{ "shipping_address": {"city":"Zurich","zip":"8000"} }""")).EnsureCreateAsync(new PassThrough<CreateProcurementOrderCommand>(), CancellationToken.None);
-        var asList = await PurchaseOrderPayload.Parse(Json("""{ "shipping_address": [{"city":"A"},{"city":"B"}] }""")).EnsureCreateAsync(new PassThrough<CreateProcurementOrderCommand>(), CancellationToken.None);
+        var asObject = await PurchaseOrderPayload.Parse(Json(/*lang=json,strict*/ """{ "shipping_address": {"city":"Zurich","zip":"8000"} }""")).EnsureCreateAsync(new PassThrough<CreateProcurementOrderCommand>(), CancellationToken.None);
+        var asList = await PurchaseOrderPayload.Parse(Json(/*lang=json,strict*/ """{ "shipping_address": [{"city":"A"},{"city":"B"}] }""")).EnsureCreateAsync(new PassThrough<CreateProcurementOrderCommand>(), CancellationToken.None);
 
-        Assert.Equal("""{"city":"Zurich","zip":"8000"}""", asObject.Input.ShippingAddress.Value);
-        Assert.Equal("""[{"city":"A"},{"city":"B"}]""", asList.Input.ShippingAddress.Value);
+        Assert.Equal(/*lang=json,strict*/ """{"city":"Zurich","zip":"8000"}""", asObject.Input.ShippingAddress.Value);
+        Assert.Equal(/*lang=json,strict*/ """[{"city":"A"},{"city":"B"}]""", asList.Input.ShippingAddress.Value);
     }
 
     [Fact]
     public async Task Create_ReportsTheHeaderTypeErrorsByField()
     {
-        var body = Json("""
+        var body = Json(/*lang=json,strict*/ """
             {
               "supplier_id": "not-a-guid", "po_number": 5, "order_date": "01/12/2026", "expected_delivery_date": 5, "order_type": [],
               "currency": 3, "exchange_rate": "fast", "exchange_rate_date": "x", "exchange_rate_source": {}, "supplier_contract_id": 1,
@@ -131,7 +131,7 @@ public sealed class ProcurementPurchaseOrderPayloadsTests
     [Fact]
     public async Task Create_ReportsTheLineTypeErrorsWithTheirIndex()
     {
-        var body = Json("""
+        var body = Json(/*lang=json,strict*/ """
             {
               "lines": [
                 { "quantity_ordered": 1 },
@@ -155,7 +155,7 @@ public sealed class ProcurementPurchaseOrderPayloadsTests
     [Fact]
     public async Task Create_ALineDiscountCascadeThatIsNotAListIsReportedUnderTheLineKey()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseOrderPayload.Parse(Json("""{ "lines": [ { "discount_cascade": "10" } ] }""")).EnsureCreateAsync(new PassThrough<CreateProcurementOrderCommand>(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseOrderPayload.Parse(Json(/*lang=json,strict*/ """{ "lines": [ { "discount_cascade": "10" } ] }""")).EnsureCreateAsync(new PassThrough<CreateProcurementOrderCommand>(), CancellationToken.None));
 
         Assert.Equal(["lines.0.discount_cascade"], error.Errors.Keys);
     }
@@ -163,7 +163,7 @@ public sealed class ProcurementPurchaseOrderPayloadsTests
     [Fact]
     public async Task Create_ALinesFieldThatIsNotAnArrayIsReported()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseOrderPayload.Parse(Json("""{ "lines": { "description": "X" } }""")).EnsureCreateAsync(new PassThrough<CreateProcurementOrderCommand>(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => PurchaseOrderPayload.Parse(Json(/*lang=json,strict*/ """{ "lines": { "description": "X" } }""")).EnsureCreateAsync(new PassThrough<CreateProcurementOrderCommand>(), CancellationToken.None));
 
         Assert.Equal(["lines"], error.Errors.Keys);
     }
@@ -171,7 +171,7 @@ public sealed class ProcurementPurchaseOrderPayloadsTests
     [Fact]
     public async Task Create_ALineThatIsNotAnObjectReadsAsAnEmptyLine()
     {
-        var command = await PurchaseOrderPayload.Parse(Json("""{ "lines": [5, null] }""")).EnsureCreateAsync(new PassThrough<CreateProcurementOrderCommand>(), CancellationToken.None);
+        var command = await PurchaseOrderPayload.Parse(Json(/*lang=json,strict*/ """{ "lines": [5, null] }""")).EnsureCreateAsync(new PassThrough<CreateProcurementOrderCommand>(), CancellationToken.None);
 
         var lines = command.Input.Lines.Value!;
         Assert.Equal(2, lines.Count);

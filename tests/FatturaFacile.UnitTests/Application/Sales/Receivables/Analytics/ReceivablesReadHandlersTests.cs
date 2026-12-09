@@ -283,7 +283,7 @@ public sealed class ReceivablesReadHandlersTests
     public async Task Postings_ExposeTheBreakdownAsJson()
     {
         var posting = _harness.AddPosting(ReceivablesAnalyticsHarness.Today, 5m, 0m);
-        posting.SetBreakdown("[{\"key\":\"current\"}]");
+        posting.SetBreakdown(/*lang=json,strict*/ "[{\"key\":\"current\"}]");
 
         var list = await _harness.PostingsHandler().Handle(new ListProvisionPostingsQuery(), CancellationToken.None);
 

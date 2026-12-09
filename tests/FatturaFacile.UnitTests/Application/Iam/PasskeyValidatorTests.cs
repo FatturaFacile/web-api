@@ -11,12 +11,12 @@ public sealed class PasskeyValidatorTests
 {
     public static TheoryData<string, bool> Shapes => new()
     {
-        { "{\"id\":\"abc\",\"response\":{}}", true },
-        { "{\"id\":\"\",\"response\":{}}", false },
-        { "{\"id\":5,\"response\":{}}", false },
-        { "{\"response\":{}}", false },
-        { "{\"id\":\"abc\"}", false },
-        { "{\"id\":\"abc\",\"response\":\"x\"}", false },
+        { /*lang=json,strict*/ "{\"id\":\"abc\",\"response\":{}}", true },
+        { /*lang=json,strict*/ "{\"id\":\"\",\"response\":{}}", false },
+        { /*lang=json,strict*/ "{\"id\":5,\"response\":{}}", false },
+        { /*lang=json,strict*/ "{\"response\":{}}", false },
+        { /*lang=json,strict*/ "{\"id\":\"abc\"}", false },
+        { /*lang=json,strict*/ "{\"id\":\"abc\",\"response\":\"x\"}", false },
         { "[]", false },
     };
 
@@ -35,9 +35,9 @@ public sealed class PasskeyValidatorTests
         var validator = new RegisterPasskeyCommandValidator();
 
         var empty = validator.Validate(new RegisterPasskeyCommand(null, null, default));
-        var tooLong = validator.Validate(new RegisterPasskeyCommand(Guid.NewGuid(), new string('x', 121), Parse("{\"id\":\"a\",\"response\":{}}")));
-        var emptyGuid = validator.Validate(new RegisterPasskeyCommand(Guid.Empty, "Key", Parse("{\"id\":\"a\",\"response\":{}}")));
-        var valid = validator.Validate(new RegisterPasskeyCommand(Guid.NewGuid(), "Key", Parse("{\"id\":\"a\",\"response\":{}}")));
+        var tooLong = validator.Validate(new RegisterPasskeyCommand(Guid.NewGuid(), new string('x', 121), Parse(/*lang=json,strict*/ "{\"id\":\"a\",\"response\":{}}")));
+        var emptyGuid = validator.Validate(new RegisterPasskeyCommand(Guid.Empty, "Key", Parse(/*lang=json,strict*/ "{\"id\":\"a\",\"response\":{}}")));
+        var valid = validator.Validate(new RegisterPasskeyCommand(Guid.NewGuid(), "Key", Parse(/*lang=json,strict*/ "{\"id\":\"a\",\"response\":{}}")));
 
         Assert.Equal(["ceremony_id", "name", "credential"], empty.Errors.Select(e => e.PropertyName).Distinct());
         Assert.Equal(["name"], tooLong.Errors.Select(e => e.PropertyName));
@@ -61,7 +61,7 @@ public sealed class PasskeyValidatorTests
         var validator = new PasskeyLoginCommandValidator();
 
         var empty = validator.Validate(new PasskeyLoginCommand(null, default, null));
-        var valid = validator.Validate(new PasskeyLoginCommand(Guid.NewGuid(), Parse("{\"id\":\"a\",\"response\":{}}"), null));
+        var valid = validator.Validate(new PasskeyLoginCommand(Guid.NewGuid(), Parse(/*lang=json,strict*/ "{\"id\":\"a\",\"response\":{}}"), null));
 
         Assert.Equal(["ceremony_id", "credential"], empty.Errors.Select(e => e.PropertyName).Distinct());
         Assert.True(valid.IsValid);

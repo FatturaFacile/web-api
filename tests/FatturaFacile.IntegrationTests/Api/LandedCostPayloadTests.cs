@@ -47,7 +47,7 @@ public sealed class LandedCostPayloadTests
     [Fact]
     public async Task Parse_ExplicitNullsAndBlankTextAreNull()
     {
-        var body = Json("""{ "cost_type": " ", "amount": "", "cost_date": null, "passive_invoice_id": "", "purchase_receipt_ids": null }""");
+        var body = Json(/*lang=json,strict*/ """{ "cost_type": " ", "amount": "", "cost_date": null, "passive_invoice_id": "", "purchase_receipt_ids": null }""");
 
         var command = await LandedCostPayload.Parse(body).EnsureAsync(new PassThrough(), CancellationToken.None);
 
@@ -61,7 +61,7 @@ public sealed class LandedCostPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
-        var body = Json("""{ "cost_type": 1, "allocation_method": [], "amount": "abc", "currency": 5, "cost_date": "01/02/2026", "description": {}, "passive_invoice_id": "x", "supplier_id": "y", "purchase_receipt_ids": [1, "ok"] }""");
+        var body = Json(/*lang=json,strict*/ """{ "cost_type": 1, "allocation_method": [], "amount": "abc", "currency": 5, "cost_date": "01/02/2026", "description": {}, "passive_invoice_id": "x", "supplier_id": "y", "purchase_receipt_ids": [1, "ok"] }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => LandedCostPayload.Parse(body).EnsureAsync(new PassThrough(), CancellationToken.None));
 
@@ -71,7 +71,7 @@ public sealed class LandedCostPayloadTests
     [Fact]
     public async Task Parse_AReceiptListThatIsNotAnArrayIsATypeError()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => LandedCostPayload.Parse(Json("""{ "purchase_receipt_ids": "x" }""")).EnsureAsync(new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => LandedCostPayload.Parse(Json(/*lang=json,strict*/ """{ "purchase_receipt_ids": "x" }""")).EnsureAsync(new PassThrough(), CancellationToken.None));
 
         Assert.Equal("purchase_receipt_ids", Assert.Single(error.Errors.Keys));
     }

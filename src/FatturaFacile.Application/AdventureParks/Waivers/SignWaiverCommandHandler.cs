@@ -46,12 +46,26 @@ public sealed class SignWaiverCommandHandler(
     private static List<Person> People(SignWaiverCommand command)
     {
         var signer = command.Signer!;
-        var people = new List<Person>
-        {
-            new(signer.FullName!, IsSigner: true, signer.BirthDate, signer.HeightCm!.Value, signer.WeightKg!.Value, signer.FiscalCode, signer.Phone, signer.Email),
-        };
-        people.AddRange((command.Minors ?? []).Select(m => new Person(m.FullName!, IsSigner: false, m.BirthDate, m.HeightCm!.Value, m.WeightKg!.Value, FiscalCode: null, Phone: null, Email: null)));
-        return people;
+        return   [
+            new Person(
+                signer.FullName!,
+                IsSigner: true,
+                signer.BirthDate,
+                signer.HeightCm!.Value,
+                signer.WeightKg!.Value,
+                signer.FiscalCode,
+                signer.Phone,
+                signer.Email),
+            .. (command.Minors ?? []).Select(m => new Person(
+                m.FullName!,
+                IsSigner: false,
+                m.BirthDate,
+                m.HeightCm!.Value,
+                m.WeightKg!.Value,
+                FiscalCode: null,
+                Phone: null,
+                Email: null)),
+        ];
     }
 
     private async Task<SignedWaiverDto> HandleCoreAsync(SignWaiverCommand command, CancellationToken cancellationToken)

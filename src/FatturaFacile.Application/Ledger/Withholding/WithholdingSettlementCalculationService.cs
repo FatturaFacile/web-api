@@ -44,7 +44,7 @@ public sealed class WithholdingSettlementCalculationService(
     /// <param name="month">The month (1 to 12).</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The settlement with its lines.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.RequestValidationException">The settlement of the month is paid already.</exception>
+    /// <exception cref="Exceptions.RequestValidationException">The settlement of the month is paid already.</exception>
     public Task<CalculatedWithholdingSettlement> CalculateAsync(int year, int month, CancellationToken cancellationToken) =>
         CalculateCoreAsync(year, month, cancellationToken);
 

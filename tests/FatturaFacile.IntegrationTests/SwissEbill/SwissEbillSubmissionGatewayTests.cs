@@ -17,7 +17,7 @@ namespace FatturaFacile.IntegrationTests.SwissEbill;
 /// </summary>
 public sealed class SwissEbillSubmissionGatewayTests : IDisposable
 {
-    private const string Token = """{"access_token":"tok","expires_in":600}""";
+    private const string Token = /*lang=json,strict*/ """{"access_token":"tok","expires_in":600}""";
     private const string Xml = "<a/>";
 
     private static readonly EbillGatewayTarget Rest = new(Guid.CreateVersion7(), EbillProtocols.RestJsonXml, "https://gw.example/api", "cid", "secret");
@@ -33,7 +33,7 @@ public sealed class SwissEbillSubmissionGatewayTests : IDisposable
     public async Task Rest_SubmitsTheXmlWithItsHeadersAndSignature()
     {
         using var key = RSA.Create(2048);
-        using var client = Client("""{"transactionId":"T-1","submitted_at":"2026-03-05T10:00:00Z"}""");
+        using var client = Client(/*lang=json,strict*/ """{"transactionId":"T-1","submitted_at":"2026-03-05T10:00:00Z"}""");
 
         var receipt = await new HttpEbillGateway(client, _cache).SubmitAsync(Rest with { PrivateKeyPem = key.ExportPkcs8PrivateKeyPem() }, Submission, default);
 
@@ -60,7 +60,8 @@ public sealed class SwissEbillSubmissionGatewayTests : IDisposable
     public async Task Rest_RecallsAndReadsTheEventsInOrder()
     {
         using var client = Client(
-            """{"events":[{"id":"2","type":"approved","timestamp":"2026-03-06T00:00:00Z"},{"id":"1","type":"delivered","timestamp":"2026-03-05T00:00:00Z"},{"type":"noise"}]}""");
+            /*lang=json,strict*/
+                                 """{"events":[{"id":"2","type":"approved","timestamp":"2026-03-06T00:00:00Z"},{"id":"1","type":"delivered","timestamp":"2026-03-05T00:00:00Z"},{"type":"noise"}]}""");
         var gateway = new HttpEbillGateway(client, _cache);
 
         await gateway.RecallAsync(Rest, "T 1", default);

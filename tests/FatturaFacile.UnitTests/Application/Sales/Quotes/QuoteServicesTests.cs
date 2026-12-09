@@ -22,7 +22,7 @@ public sealed class QuoteServicesTests
         var product = Guid.NewGuid();
         QuoteLineInput[] inputs =
         [
-            SalesFixtures.Line(quantity: 2m, unitPrice: 50m, taxRate: 22m, discount: 10m, description: "First", cost: 30m, labor: 5m, product: product, snapshot: """{"cost":1}"""),
+            SalesFixtures.Line(quantity: 2m, unitPrice: 50m, taxRate: 22m, discount: 10m, description: "First", cost: 30m, labor: 5m, product: product, snapshot: /*lang=json,strict*/ """{"cost":1}"""),
             SalesFixtures.Line(quantity: 1m, unitPrice: 33.33m, taxRate: 22m, description: "Second"),
         ];
 
@@ -38,7 +38,7 @@ public sealed class QuoteServicesTests
         Assert.All(rows, r => Assert.Equal(_sales.TenantId, r.TenantId));
         Assert.All(rows, r => Assert.Equal(quote.Id, r.QuoteId));
         Assert.Equal((10m, 90m, 30m, 5m, product), (rows[0].DiscountPercentage, rows[0].LineTotal, rows[0].CostPrice, rows[0].LaborCost, rows[0].ProductId));
-        Assert.Equal("""{"cost":1}""", rows[0].ConfigurationSnapshot);
+        Assert.Equal(/*lang=json,strict*/ """{"cost":1}""", rows[0].ConfigurationSnapshot);
         Assert.Equal((0m, 33.33m, 0m, 0m), (rows[1].DiscountPercentage, rows[1].LineTotal, rows[1].CostPrice, rows[1].LaborCost));
         Assert.True(rows[1].IsSelected);
         Assert.False(rows[1].IsOptional);
@@ -121,7 +121,7 @@ public sealed class QuoteServicesTests
         var item = _sales.AddItem(quote, "Line", quantity: 2m, unitPrice: 10m, taxRate: 8m);
         item.SetCosts(3m, 1m);
         item.SetOptional(isOptional: true, isSelected: false);
-        item.SetConfigurationSnapshot("""{"a":1}""");
+        item.SetConfigurationSnapshot(/*lang=json,strict*/ """{"a":1}""");
         item.SetProduct(Guid.NewGuid());
 
         var input = QuoteLineStore.ToInput(item);
@@ -172,7 +172,7 @@ public sealed class QuoteServicesTests
         var quote = _sales.AddQuote(contact: contact.Id);
         var item = _sales.AddItem(quote);
         item.SetCosts(40m, 10m);
-        item.SetConfigurationSnapshot("""{"cost":5,"color":"red"}""");
+        item.SetConfigurationSnapshot(/*lang=json,strict*/ """{"cost":5,"color":"red"}""");
 
         var dto = await _sales.Assembler.AssembleAsync(quote, CancellationToken.None);
 
@@ -191,7 +191,7 @@ public sealed class QuoteServicesTests
         var quote = _sales.AddQuote();
         var item = _sales.AddItem(quote);
         item.SetCosts(40m, 10m);
-        item.SetConfigurationSnapshot("""{"cost":5,"margin":2,"color":"red"}""");
+        item.SetConfigurationSnapshot(/*lang=json,strict*/ """{"cost":5,"margin":2,"color":"red"}""");
 
         var dto = await _sales.Assembler.AssembleAsync(quote, CancellationToken.None);
 

@@ -17,7 +17,7 @@ public sealed class ConsolidationRunDtoTests
     {
         var group = _harness.AddGroup();
         var run = _harness.AddRun(group, version: 3);
-        run.Snapshot("[{\"tenant_id\":\"x\"}]", "[]", "[{\"currency\":\"CHF\"}]", "[\"careful\"]", "{\"net_income\":\"1.0000\"}", "{}");
+        run.Snapshot(/*lang=json,strict*/ "[{\"tenant_id\":\"x\"}]", "[]", /*lang=json,strict*/ "[{\"currency\":\"CHF\"}]", "[\"careful\"]", /*lang=json,strict*/ "{\"net_income\":\"1.0000\"}", "{}");
 
         var dto = ConsolidationRunDto.From(run, adjustments: null);
 

@@ -35,7 +35,7 @@ public sealed class OpenItemPresenterTests
     {
         var entry = new PayableOpenItemEvent(Guid.NewGuid(), PayableOpenItemEvent.Released, new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc));
         var actor = Guid.NewGuid();
-        entry.Describe("disputed", "open", "Checked", actor, "{\"held_reason\":\"dispute\"}");
+        entry.Describe("disputed", "open", "Checked", actor, /*lang=json,strict*/ "{\"held_reason\":\"dispute\"}");
 
         var dto = OpenItemPresenter.MapEvent(entry);
 

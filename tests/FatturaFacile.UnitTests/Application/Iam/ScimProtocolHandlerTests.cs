@@ -340,7 +340,7 @@ public sealed class ScimProtocolHandlerTests
         var result = ScimUserPatcher.Apply(
             current,
             [
-                Operation("replace", null, "{\"displayName\":\"New Name\",\"active\":\"False\",\"emails\":[{\"value\":\"b@x.test\"}],\"unknown\":1}"),
+                Operation("replace", null, /*lang=json,strict*/ "{\"displayName\":\"New Name\",\"active\":\"False\",\"emails\":[{\"value\":\"b@x.test\"}],\"unknown\":1}"),
                 Operation("add", "userName", "\"c@x.test\""),
                 Operation("replace", "emails[type eq \"work\"].value", "\"d@x.test\""),
                 Operation("remove", "displayName", null),
@@ -361,7 +361,7 @@ public sealed class ScimProtocolHandlerTests
         var current = new ScimUserDraft("a@x.test", "a@x.test", "A", Active: false);
 
         var enabled = ScimUserPatcher.Apply(current, [Operation("replace", "active", "true")]);
-        var garbage = ScimUserPatcher.Apply(current, [Operation("replace", "active", "7"), Operation("replace", "emails", "{\"value\":\"o@x.test\"}"), Operation("replace", "emails", "7")]);
+        var garbage = ScimUserPatcher.Apply(current, [Operation("replace", "active", "7"), Operation("replace", "emails", /*lang=json,strict*/ "{\"value\":\"o@x.test\"}"), Operation("replace", "emails", "7")]);
 
         Assert.True(enabled.Active);
         Assert.False(garbage.Active);

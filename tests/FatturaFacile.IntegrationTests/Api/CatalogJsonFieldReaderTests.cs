@@ -14,7 +14,7 @@ public sealed class CatalogJsonFieldReaderTests
     public void ReadArray_ReturnsDetachedElements_AndDistinguishesAbsentNullAndWrongTypes()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "list": [1, "two", { "three": 3 }], "empty": [], "none": null, "text": "x", "map": { "a": 1 } }""");
+        var body = Json(/*lang=json,strict*/ """{ "list": [1, "two", { "three": 3 }], "empty": [], "none": null, "text": "x", "map": { "a": 1 } }""");
 
         var list = reader.ReadArray(body, "list");
         var empty = reader.ReadArray(body, "empty");
@@ -54,7 +54,7 @@ public sealed class CatalogJsonFieldReaderTests
     public void ReadStringList_TrimsTheItems_AndReportsTheItemsOfAnotherType()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "codes": [" CH ", "IT", 5, null, { }], "none": null, "text": "x", "clean": [] }""");
+        var body = Json(/*lang=json,strict*/ """{ "codes": [" CH ", "IT", 5, null, { }], "none": null, "text": "x", "clean": [] }""");
 
         var codes = reader.ReadStringList(body, "codes");
         var none = reader.ReadStringList(body, "none");
@@ -78,7 +78,7 @@ public sealed class CatalogJsonFieldReaderTests
     {
         var reader = new JsonFieldReader();
 
-        _ = reader.ReadStringList(Json("""{ "partner_countries": [1] }"""), "partner_countries");
+        _ = reader.ReadStringList(Json(/*lang=json,strict*/ """{ "partner_countries": [1] }"""), "partner_countries");
 
         Assert.Equal("The partner countries.0 field must be a string.", reader.TypeErrors["partner_countries.0"].Single());
     }
@@ -87,7 +87,7 @@ public sealed class CatalogJsonFieldReaderTests
     public void ReadStringMap_KeepsStringsAndNulls_AndReportsOtherValues()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "name": { "it": " Accordo ", "en": null, "de": 5, "fr": [], "es": true }, "none": null, "list": ["x"], "empty": {} }""");
+        var body = Json(/*lang=json,strict*/ """{ "name": { "it": " Accordo ", "en": null, "de": 5, "fr": [], "es": true }, "none": null, "list": ["x"], "empty": {} }""");
 
         var name = reader.ReadStringMap(body, "name");
         var none = reader.ReadStringMap(body, "none");
@@ -111,7 +111,7 @@ public sealed class CatalogJsonFieldReaderTests
     public void ReadDateOnly_AcceptsOnlyTheExactFormat()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "ok": "2026-03-01", "leap": "2028-02-29", "padded": "2026-3-1", "impossible": "2026-02-30", "iso": "2026-03-01T00:00:00Z", "slash": "01/03/2026", "number": 20260301, "blank": "  ", "none": null }""");
+        var body = Json(/*lang=json,strict*/ """{ "ok": "2026-03-01", "leap": "2028-02-29", "padded": "2026-3-1", "impossible": "2026-02-30", "iso": "2026-03-01T00:00:00Z", "slash": "01/03/2026", "number": 20260301, "blank": "  ", "none": null }""");
 
         var ok = reader.ReadDateOnly(body, "ok");
         var leap = reader.ReadDateOnly(body, "leap");
@@ -138,19 +138,19 @@ public sealed class CatalogJsonFieldReaderTests
     {
         var reader = new JsonFieldReader();
 
-        _ = reader.ReadDateOnly(Json("""{ "valid_from": "x" }"""), "valid_from");
+        _ = reader.ReadDateOnly(Json(/*lang=json,strict*/ """{ "valid_from": "x" }"""), "valid_from");
 
         Assert.Equal("The valid from field must match the format Y-m-d.", reader.TypeErrors["valid_from"].Single());
     }
 
     [Theory]
-    [InlineData("""{ "v": 12 }""", "12")]
-    [InlineData("""{ "v": 12.5 }""", "12.5")]
-    [InlineData("""{ "v": -0.25 }""", "-0.25")]
-    [InlineData("""{ "v": "7.125" }""", "7.125")]
-    [InlineData("""{ "v": " 3 " }""", "3")]
-    [InlineData("""{ "v": "1e2" }""", "100")]
-    [InlineData("""{ "v": 1E2 }""", "100")]
+    [InlineData(/*lang=json,strict*/ """{ "v": 12 }""", "12")]
+    [InlineData(/*lang=json,strict*/ """{ "v": 12.5 }""", "12.5")]
+    [InlineData(/*lang=json,strict*/ """{ "v": -0.25 }""", "-0.25")]
+    [InlineData(/*lang=json,strict*/ """{ "v": "7.125" }""", "7.125")]
+    [InlineData(/*lang=json,strict*/ """{ "v": " 3 " }""", "3")]
+    [InlineData(/*lang=json,strict*/ """{ "v": "1e2" }""", "100")]
+    [InlineData(/*lang=json,strict*/ """{ "v": 1E2 }""", "100")]
     public void ReadDecimal_AcceptsNumbersAndNumericStrings(string json, string expected)
     {
         var reader = new JsonFieldReader();
@@ -162,12 +162,12 @@ public sealed class CatalogJsonFieldReaderTests
     }
 
     [Theory]
-    [InlineData("""{ "v": "abc" }""")]
-    [InlineData("""{ "v": "1,5" }""")]
-    [InlineData("""{ "v": true }""")]
-    [InlineData("""{ "v": { } }""")]
-    [InlineData("""{ "v": [1] }""")]
-    [InlineData("""{ "v": 1e40 }""")]
+    [InlineData(/*lang=json,strict*/ """{ "v": "abc" }""")]
+    [InlineData(/*lang=json,strict*/ """{ "v": "1,5" }""")]
+    [InlineData(/*lang=json,strict*/ """{ "v": true }""")]
+    [InlineData(/*lang=json,strict*/ """{ "v": { } }""")]
+    [InlineData(/*lang=json,strict*/ """{ "v": [1] }""")]
+    [InlineData(/*lang=json,strict*/ """{ "v": 1e40 }""")]
     public void ReadDecimal_ReportsAnythingElse(string json)
     {
         var reader = new JsonFieldReader();
@@ -182,7 +182,7 @@ public sealed class CatalogJsonFieldReaderTests
     public void ReadDecimal_DistinguishesAbsentNullAndBlank()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "none": null, "blank": " " }""");
+        var body = Json(/*lang=json,strict*/ """{ "none": null, "blank": " " }""");
 
         Assert.False(reader.ReadDecimal(body, "missing").HasValue);
         Assert.True(reader.ReadDecimal(body, "none").HasValue);
@@ -194,12 +194,12 @@ public sealed class CatalogJsonFieldReaderTests
     }
 
     [Theory]
-    [InlineData("""{ "v": 12 }""", 12)]
-    [InlineData("""{ "v": 0 }""", 0)]
-    [InlineData("""{ "v": -4 }""", -4)]
-    [InlineData("""{ "v": "7" }""", 7)]
-    [InlineData("""{ "v": " -3 " }""", -3)]
-    [InlineData("""{ "v": "+5" }""", 5)]
+    [InlineData(/*lang=json,strict*/ """{ "v": 12 }""", 12)]
+    [InlineData(/*lang=json,strict*/ """{ "v": 0 }""", 0)]
+    [InlineData(/*lang=json,strict*/ """{ "v": -4 }""", -4)]
+    [InlineData(/*lang=json,strict*/ """{ "v": "7" }""", 7)]
+    [InlineData(/*lang=json,strict*/ """{ "v": " -3 " }""", -3)]
+    [InlineData(/*lang=json,strict*/ """{ "v": "+5" }""", 5)]
     public void ReadInt_AcceptsWholeNumbersAndDigitStrings(string json, int expected)
     {
         var reader = new JsonFieldReader();
@@ -211,13 +211,13 @@ public sealed class CatalogJsonFieldReaderTests
     }
 
     [Theory]
-    [InlineData("""{ "v": 5.5 }""")]
-    [InlineData("""{ "v": "5.5" }""")]
-    [InlineData("""{ "v": "1e2" }""")]
-    [InlineData("""{ "v": 3000000000 }""")]
-    [InlineData("""{ "v": "abc" }""")]
-    [InlineData("""{ "v": true }""")]
-    [InlineData("""{ "v": { } }""")]
+    [InlineData(/*lang=json,strict*/ """{ "v": 5.5 }""")]
+    [InlineData(/*lang=json,strict*/ """{ "v": "5.5" }""")]
+    [InlineData(/*lang=json,strict*/ """{ "v": "1e2" }""")]
+    [InlineData(/*lang=json,strict*/ """{ "v": 3000000000 }""")]
+    [InlineData(/*lang=json,strict*/ """{ "v": "abc" }""")]
+    [InlineData(/*lang=json,strict*/ """{ "v": true }""")]
+    [InlineData(/*lang=json,strict*/ """{ "v": { } }""")]
     public void ReadInt_ReportsAnythingElse(string json)
     {
         var reader = new JsonFieldReader();
@@ -232,7 +232,7 @@ public sealed class CatalogJsonFieldReaderTests
     public void ReadInt_DistinguishesAbsentNullAndBlank()
     {
         var reader = new JsonFieldReader();
-        var body = Json("""{ "none": null, "blank": "" }""");
+        var body = Json(/*lang=json,strict*/ """{ "none": null, "blank": "" }""");
 
         Assert.False(reader.ReadInt(body, "missing").HasValue);
         Assert.True(reader.ReadInt(body, "none").HasValue);
@@ -247,7 +247,7 @@ public sealed class CatalogJsonFieldReaderTests
     public void NestedReaders_ReportUnderTheErrorKeyOfTheItem()
     {
         var reader = new JsonFieldReader();
-        var item = Json("""{ "price": "x", "days": 1.5, "product_id": "nope", "type": 5, "valid_from": "x", "paid": "maybe" }""");
+        var item = Json(/*lang=json,strict*/ """{ "price": "x", "days": 1.5, "product_id": "nope", "type": 5, "valid_from": "x", "paid": "maybe" }""");
 
         _ = reader.ReadDecimal(item, "price", "items.1.price");
         _ = reader.ReadInt(item, "days", "items.1.days");

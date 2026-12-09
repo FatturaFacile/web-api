@@ -47,7 +47,7 @@ public sealed class ListOrderDispatchesQueryHandlerTests : IDisposable
     {
         var order = _harness.AddFulfilmentOrder(PurchaseOrderStatus.Sent);
         var dispatch = _harness.AddDispatch(order);
-        dispatch.Describe("buyer@acme.test", _harness.ActingUser, "{\"po_status\":\"sent\"}");
+        dispatch.Describe("buyer@acme.test", _harness.ActingUser, /*lang=json,strict*/ "{\"po_status\":\"sent\"}");
 
         var row = Assert.Single(await _harness.Send(new ListOrderDispatchesQuery(order.Id)));
 

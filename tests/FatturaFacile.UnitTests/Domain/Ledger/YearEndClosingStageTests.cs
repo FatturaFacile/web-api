@@ -21,10 +21,10 @@ public sealed class YearEndClosingStageTests
         var journalId = Guid.NewGuid();
         var user = Guid.NewGuid();
 
-        var stage = new YearEndClosingStage(yearId, "statutory", number, journalId, "{\"lines\":2}", user, Instant);
+        var stage = new YearEndClosingStage(yearId, "statutory", number, journalId, /*lang=json,strict*/ "{\"lines\":2}", user, Instant);
 
         Assert.Equal((yearId, "statutory", number, key), (stage.FiscalYearId, stage.LedgerType, stage.Stage, stage.StageKey));
-        Assert.Equal((journalId, "{\"lines\":2}", user, Instant), (stage.JournalEntryId, stage.SummaryJson, stage.ExecutedBy, stage.ExecutedAt));
+        Assert.Equal((journalId, /*lang=json,strict*/ "{\"lines\":2}", user, Instant), (stage.JournalEntryId, stage.SummaryJson, stage.ExecutedBy, stage.ExecutedAt));
     }
 
     [Theory]

@@ -12,7 +12,7 @@ namespace FatturaFacile.Infrastructure.Security;
 /// </summary>
 public sealed class DpapiKeyProtector : IKeyProtector
 {
-    private static readonly byte[] _entropy = "FatturaFacile.AuditDeviceKey.v1"u8.ToArray();
+    private static readonly byte[] _entropy = [.. "FatturaFacile.AuditDeviceKey.v1"u8];
 
     /// <inheritdoc/>
     public string Scheme => "DPAPI-CurrentUser";

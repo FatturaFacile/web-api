@@ -140,11 +140,13 @@ public sealed class ProcurementDropshipmentsAccessTests(ApiFactory factory) : IC
 
     private static async Task<HttpStatusCode[]> SendWritesAsync(HttpClient client, Guid id)
     {
-        var responses = new List<HttpResponseMessage>
-        {
-            await client.PostAsJsonAsync(DropshipmentsRoot, CreateBody(Guid.NewGuid(), Guid.NewGuid(), [Guid.NewGuid()])),
-        };
-        responses.AddRange(await SendWriteResponsesAsync(client, id));
+        List<HttpResponseMessage> responses =
+        [
+            await client.PostAsJsonAsync(
+                DropshipmentsRoot,
+                CreateBody(Guid.NewGuid(), Guid.NewGuid(), [Guid.NewGuid()])),
+            ..await SendWriteResponsesAsync(client, id),
+        ];
         return Statuses(responses);
     }
 

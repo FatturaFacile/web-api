@@ -12,7 +12,7 @@ public sealed class AiCognitiveFlowTests(AiGatewayFactory factory) : IClassFixtu
 {
     private const string Root = AiCognitiveTestSupport.Root;
 
-    private const string ContactAnswer = "{\"company_name\":\"Rossi SA\",\"country\":\"CH\",\"email\":\"info@rossi.test\",\"overall_confidence\":0.9}";
+    private const string ContactAnswer = /*lang=json,strict*/ "{\"company_name\":\"Rossi SA\",\"country\":\"CH\",\"email\":\"info@rossi.test\",\"overall_confidence\":0.9}";
 
     private static readonly object ExtractBody = new { kind = "contact", source_type = "email", text = "Please create the customer Rossi SA in Zurich." };
 
@@ -165,7 +165,7 @@ public sealed class AiCognitiveFlowTests(AiGatewayFactory factory) : IClassFixtu
     public async Task Approve_OfAnIncompleteProposal_IsRefusedAndKeepsTheSuggestionOpen()
     {
         var world = await factory.SeedAiWorldAsync("ApproveIncomplete");
-        var suggestion = await factory.AddAiSuggestionAsync(world.Tenant, payloadJson: "{\"company_name\":\"No Country SA\"}");
+        var suggestion = await factory.AddAiSuggestionAsync(world.Tenant, payloadJson: /*lang=json,strict*/ "{\"company_name\":\"No Country SA\"}");
         using var sales = await factory.CreateBearerClientAsync(world.SalesEmail);
 
         using var response = await sales.PostAsJsonAsync($"{Root}/suggestions/{suggestion}/approve", new { });

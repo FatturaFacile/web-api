@@ -18,7 +18,7 @@ public static class ItalianVatProRataCalculator
     /// <param name="deductibleOperations">The operations that give the right to deduct.</param>
     /// <param name="totalOperations">All the operations.</param>
     /// <returns>The percentage, from 0 to 100.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The operations are inconsistent.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The operations are inconsistent.</exception>
     public static int Percentage(decimal deductibleOperations, decimal totalOperations)
     {
         if (totalOperations <= 0m)

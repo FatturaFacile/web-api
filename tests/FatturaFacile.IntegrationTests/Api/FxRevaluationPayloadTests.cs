@@ -17,7 +17,7 @@ public sealed class FxRevaluationPayloadTests
     [Fact]
     public async Task Run_ReadsTheDateAndTheCurrency()
     {
-        var command = await FxRevaluationPayload.ReadRunAsync(Json("""{ "revaluation_date": "2026-12-31", "currency": " usd " }"""), new Pass(), CancellationToken.None);
+        var command = await FxRevaluationPayload.ReadRunAsync(Json(/*lang=json,strict*/ """{ "revaluation_date": "2026-12-31", "currency": " usd " }"""), new Pass(), CancellationToken.None);
 
         Assert.Equal((new DateOnly(2026, 12, 31), "usd"), (command.RevaluationDate, command.Currency));
     }
@@ -33,7 +33,7 @@ public sealed class FxRevaluationPayloadTests
     [Fact]
     public async Task Run_ReportsTheTypeErrors()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => FxRevaluationPayload.ReadRunAsync(Json("""{ "revaluation_date": "soon", "currency": 3 }"""), new Pass(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => FxRevaluationPayload.ReadRunAsync(Json(/*lang=json,strict*/ """{ "revaluation_date": "soon", "currency": 3 }"""), new Pass(), CancellationToken.None));
 
         Assert.Equal(["currency", "revaluation_date"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

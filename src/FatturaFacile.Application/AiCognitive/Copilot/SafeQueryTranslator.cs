@@ -81,7 +81,7 @@ public sealed class SafeQueryTranslator(IAiProviderGateway gateway, IGovernedQue
     /// <param name="question">The question.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The query and its data.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The question cannot be turned into a permitted query.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The question cannot be turned into a permitted query.</exception>
     public Task<AnalyticsAnswer> AnswerAsync(string question, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(question);

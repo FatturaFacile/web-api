@@ -35,7 +35,7 @@ public sealed class CalculateTaxSettlementPayloadTests
     public async Task Parse_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            CalculateTaxSettlementPayload.Parse(Json("""{ "fiscal_period_id": "no", "period_type": 1, "year": "x", "period": "y" }""")).ToCommandAsync(new Pass(), CancellationToken.None));
+            CalculateTaxSettlementPayload.Parse(Json(/*lang=json,strict*/ """{ "fiscal_period_id": "no", "period_type": 1, "year": "x", "period": "y" }""")).ToCommandAsync(new Pass(), CancellationToken.None));
 
         Assert.Equal(["fiscal_period_id", "period", "period_type", "year"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

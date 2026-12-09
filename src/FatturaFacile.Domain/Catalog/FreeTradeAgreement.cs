@@ -10,7 +10,7 @@ namespace FatturaFacile.Domain.Catalog;
 /// A free trade agreement (table "free_trade_agreements"): reference data shared by every tenant with the partner
 /// countries, the accepted origin proofs and the declaration texts by locale.
 /// </summary>
-/// <param name="code">The code (trimmed, at most <see cref="FreeTradeAgreement.CodeMaxLength"/> characters).</param>
+/// <param name="code">The code (trimmed, at most <see cref="CodeMaxLength"/> characters).</param>
 public sealed class FreeTradeAgreement(string code) : BaseEnterpriseEntity
 {
     /// <summary>

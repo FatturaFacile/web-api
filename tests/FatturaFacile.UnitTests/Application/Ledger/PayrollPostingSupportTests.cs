@@ -35,7 +35,7 @@ public sealed class PayrollPostingSupportTests
     [Fact]
     public void Payload_ReadsTheRunTheClosingLeft()
     {
-        var payload = PayrollPostingPayload.Parse("""{"year":2026,"month":3,"totals":{"payout_amount":"1234.50"},"amounts_by_code":{"1000":"1500.00","9050":300},"kinds":{"1000":"Earning","9050":"Deduction"},"payslip_count":4}""");
+        var payload = PayrollPostingPayload.Parse(/*lang=json,strict*/ """{"year":2026,"month":3,"totals":{"payout_amount":"1234.50"},"amounts_by_code":{"1000":"1500.00","9050":300},"kinds":{"1000":"Earning","9050":"Deduction"},"payslip_count":4}""");
 
         Assert.Equal((2026, 3, 1234.50m, 4), (payload.Year, payload.Month, payload.PayoutAmount, payload.PayslipCount));
         Assert.Equal([new KeyValuePair<string, decimal>("1000", 1500m), new KeyValuePair<string, decimal>("9050", 300m)], payload.AmountsByCode);
@@ -60,7 +60,7 @@ public sealed class PayrollPostingSupportTests
     [Fact]
     public void Payload_IgnoresValuesOfTheWrongType()
     {
-        var payload = PayrollPostingPayload.Parse("""{"year":"x","totals":{"payout_amount":true},"amounts_by_code":{"1000":"abc","2000":[1]},"kinds":{"1000":5,"2000":"Earning"}}""");
+        var payload = PayrollPostingPayload.Parse(/*lang=json,strict*/ """{"year":"x","totals":{"payout_amount":true},"amounts_by_code":{"1000":"abc","2000":[1]},"kinds":{"1000":5,"2000":"Earning"}}""");
 
         Assert.Null(payload.Year);
         Assert.Equal(0m, payload.PayoutAmount);
@@ -106,7 +106,7 @@ public sealed class PayrollPostingSupportTests
     [Fact]
     public void PostingDto_ShowsThePayloadAsJson()
     {
-        var posting = new PayrollLedgerPosting(Guid.NewGuid(), new DateOnly(2026, 3, 31), "EUR", """{"year":2026}""");
+        var posting = new PayrollLedgerPosting(Guid.NewGuid(), new DateOnly(2026, 3, 31), "EUR", /*lang=json,strict*/ """{"year":2026}""");
 
         var dto = PayrollLedgerPostingDto.From(posting);
 
@@ -152,7 +152,7 @@ public sealed class PayrollPostingSupportTests
     [Fact]
     public async Task GetReconciliationHandler_RejectsAMissingRequest()
     {
-        var handler = new GetReconciliationQueryHandler(new FatturaFacile.UnitTests.TestDoubles.InMemoryRepository<ReconciliationRun>());
+        var handler = new GetReconciliationQueryHandler(new TestDoubles.InMemoryRepository<ReconciliationRun>());
 
         await Assert.ThrowsAsync<ArgumentNullException>(() => handler.Handle(null!, CancellationToken.None));
     }
@@ -160,7 +160,7 @@ public sealed class PayrollPostingSupportTests
     [Fact]
     public async Task GetReconciliationHandler_AnUnknownRunIsA404()
     {
-        var handler = new GetReconciliationQueryHandler(new FatturaFacile.UnitTests.TestDoubles.InMemoryRepository<ReconciliationRun>());
+        var handler = new GetReconciliationQueryHandler(new TestDoubles.InMemoryRepository<ReconciliationRun>());
 
         await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new GetReconciliationQuery(Guid.NewGuid()), CancellationToken.None));
     }

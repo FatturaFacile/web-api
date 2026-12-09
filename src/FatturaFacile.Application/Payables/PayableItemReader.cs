@@ -31,7 +31,7 @@ public sealed class PayableItemReader(
     /// <param name="today">The reference day.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked item with its figures.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The item does not exist for the tenant.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The item does not exist for the tenant.</exception>
     public async Task<PayableItemRow> FindAsync(Guid id, DateOnly today, CancellationToken cancellationToken)
     {
         var item = await FindItemAsync(id, cancellationToken).ConfigureAwait(false);
@@ -45,7 +45,7 @@ public sealed class PayableItemReader(
     /// <param name="id">The item.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked item.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The item does not exist for the tenant.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The item does not exist for the tenant.</exception>
     public async Task<PayableOpenItem> FindItemAsync(Guid id, CancellationToken cancellationToken)
     {
         var item = await items.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw PayableErrors.ItemNotFound();

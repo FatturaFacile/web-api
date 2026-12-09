@@ -15,7 +15,7 @@ public sealed class SwissVatConfigPayloadTests
     [Fact]
     public async Task ConfigPayload_ReadsEveryField()
     {
-        var payload = SwissVatConfigPayload.Parse(Json("""{ "uid_mwst": "CHE-1", "accounting_method": "saldosteuersatz", "consideration_basis": "received", "reporting_frequency": "monthly", "sss_rate_primary": 6.2, "sss_rate_secondary": 1.3, "sss_sector_primary": "a", "sss_sector_secondary": "b", "rounding_mode": "standard_001", "auto_detect_bezugsteuer": false, "bezugsteuer_threshold_chf": 500, "default_currency": "EUR", "canton": "ZH", "gl_accounts": {"vat": "1170"} }"""));
+        var payload = SwissVatConfigPayload.Parse(Json(/*lang=json,strict*/ """{ "uid_mwst": "CHE-1", "accounting_method": "saldosteuersatz", "consideration_basis": "received", "reporting_frequency": "monthly", "sss_rate_primary": 6.2, "sss_rate_secondary": 1.3, "sss_sector_primary": "a", "sss_sector_secondary": "b", "rounding_mode": "standard_001", "auto_detect_bezugsteuer": false, "bezugsteuer_threshold_chf": 500, "default_currency": "EUR", "canton": "ZH", "gl_accounts": {"vat": "1170"} }"""));
 
         var command = await payload.ToCommandAsync(new Pass<SaveSwissVatConfigCommand>(), CancellationToken.None);
 
@@ -28,7 +28,7 @@ public sealed class SwissVatConfigPayloadTests
     public async Task ConfigPayload_ReportsTheTypeErrorsByField()
     {
         var error = await Assert.ThrowsAsync<RequestValidationException>(() =>
-            SwissVatConfigPayload.Parse(Json("""{ "accounting_method": 1, "sss_rate_primary": "x", "auto_detect_bezugsteuer": "x", "gl_accounts": "x" }""")).ToCommandAsync(new Pass<SaveSwissVatConfigCommand>(), CancellationToken.None));
+            SwissVatConfigPayload.Parse(Json(/*lang=json,strict*/ """{ "accounting_method": 1, "sss_rate_primary": "x", "auto_detect_bezugsteuer": "x", "gl_accounts": "x" }""")).ToCommandAsync(new Pass<SaveSwissVatConfigCommand>(), CancellationToken.None));
 
         Assert.Equal(["accounting_method", "auto_detect_bezugsteuer", "gl_accounts", "sss_rate_primary"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }

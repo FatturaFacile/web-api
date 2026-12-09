@@ -5,7 +5,7 @@
 namespace FatturaFacile.Application.ResourcePlanning;
 
 /// <summary>
-/// Typed port to the Mod 079 endpoints of the web-api (/api/v1/resource-planning). Reads throw <see cref="System.Net.Http.HttpRequestException"/>
+/// Typed port to the Mod 079 endpoints of the web-api (/api/v1/resource-planning). Reads throw <see cref="HttpRequestException"/>
 /// on a failing status; writes return the violations of the server in a <see cref="PlanningCommandOutcome{T}"/>.
 /// </summary>
 public interface IResourcePlanningApiClient

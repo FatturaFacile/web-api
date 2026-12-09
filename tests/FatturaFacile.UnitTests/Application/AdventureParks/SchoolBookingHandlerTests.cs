@@ -222,10 +222,10 @@ public sealed class SchoolBookingHandlerTests
         Assert.True((await update.ValidateAsync(new UpdateSchoolBookingCommand { InstituteName = valid.InstituteName, IpaOfficeCode = valid.IpaOfficeCode, CigCode = valid.CigCode, VisitDate = valid.VisitDate, StartTime = valid.StartTime, EndTime = valid.EndTime, WorkshopIds = valid.WorkshopIds, PayingStudents = valid.PayingStudents })).IsValid);
         Assert.Equal(
             ["cig_code", "end_time", "institute_name", "ipa_office_code", "paying_students", "start_time", "visit_date", "workshop_ids"],
-            await WorkshopTests.FailuresAsync<CreateSchoolBookingCommand>(create, empty));
+            await WorkshopTests.FailuresAsync(create, empty));
         Assert.Equal(
             ["accompanying_teachers", "cig_code", "cup_code", "disabled_students", "end_time", "institute_name", "ipa_office_code", "mechanographic_code", "paying_students", "picnic_reserved", "split_payment", "workshop_ids.0", "workshop_ids.1"],
-            await WorkshopTests.FailuresAsync<CreateSchoolBookingCommand>(create, broken));
+            await WorkshopTests.FailuresAsync(create, broken));
     }
 
     [Fact]
@@ -235,10 +235,10 @@ public sealed class SchoolBookingHandlerTests
         var workshopIds = Enumerable.Range(0, 20).Select(_ => Guid.CreateVersion7().ToString()).ToList();
 
         Assert.True((await validator.ValidateAsync(NewBooking() with { SplitPayment = new Optional<bool?>(false), CigCode = new Optional<string?>(value: null), PayingStudents = new Optional<int?>(2000), DisabledStudents = new Optional<int?>(2000), AccompanyingTeachers = new Optional<int?>(500), WorkshopIds = new Optional<IReadOnlyList<string>?>(workshopIds) })).IsValid);
-        Assert.Equal(["end_time", "start_time"], await WorkshopTests.FailuresAsync<CreateSchoolBookingCommand>(validator, NewBooking() with { StartTime = new Optional<string?>("9am"), EndTime = new Optional<string?>("25:00") }));
-        Assert.Equal(["workshop_ids"], await WorkshopTests.FailuresAsync<CreateSchoolBookingCommand>(validator, NewBooking() with { WorkshopIds = new Optional<IReadOnlyList<string>?>([]) }));
-        Assert.Equal(["workshop_ids"], await WorkshopTests.FailuresAsync<CreateSchoolBookingCommand>(validator, NewBooking() with { WorkshopIds = new Optional<IReadOnlyList<string>?>([.. workshopIds, Guid.CreateVersion7().ToString()]) }));
-        Assert.Equal(["paying_students"], await WorkshopTests.FailuresAsync<CreateSchoolBookingCommand>(validator, NewBooking() with { PayingStudents = new Optional<int?>(2001) }));
+        Assert.Equal(["end_time", "start_time"], await WorkshopTests.FailuresAsync(validator, NewBooking() with { StartTime = new Optional<string?>("9am"), EndTime = new Optional<string?>("25:00") }));
+        Assert.Equal(["workshop_ids"], await WorkshopTests.FailuresAsync(validator, NewBooking() with { WorkshopIds = new Optional<IReadOnlyList<string>?>([]) }));
+        Assert.Equal(["workshop_ids"], await WorkshopTests.FailuresAsync(validator, NewBooking() with { WorkshopIds = new Optional<IReadOnlyList<string>?>([.. workshopIds, Guid.CreateVersion7().ToString()]) }));
+        Assert.Equal(["paying_students"], await WorkshopTests.FailuresAsync(validator, NewBooking() with { PayingStudents = new Optional<int?>(2001) }));
     }
 
     [Fact]

@@ -47,7 +47,7 @@ public sealed class AccountsPayableOpenItemsTests(ApiFactory factory) : IClassFi
     {
         var world = await factory.SeedPayablesWorldAsync("ApiOiFilter");
         using var http = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var other = await factory.AddContactAsync(world.Tenant, "Other supplier", FatturaFacile.Domain.Crm.ContactTypes.Supplier);
+        var other = await factory.AddContactAsync(world.Tenant, "Other supplier", Domain.Crm.ContactTypes.Supplier);
         _ = await factory.AddPassiveInvoiceAsync(world.Tenant, other, new PassiveInvoiceSeed { Number = "OTHER-1", Net = 50m });
 
         var all = await ReadDataAsync(http, Ap + "/open-items");

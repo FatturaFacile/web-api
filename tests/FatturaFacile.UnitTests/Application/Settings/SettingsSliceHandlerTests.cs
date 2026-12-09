@@ -183,7 +183,7 @@ public sealed class SettingsSliceHandlerTests
     {
         var handler = new UpdatePreferencesCommandHandler(_tenants, _provider.Object, _unitOfWork.Object);
 
-        var stored = await handler.Handle(new UpdatePreferencesCommand("company", Json("""{ "city": " Lugano ", "junk": 1 }""")), CancellationToken.None);
+        var stored = await handler.Handle(new UpdatePreferencesCommand("company", Json(/*lang=json,strict*/ """{ "city": " Lugano ", "junk": 1 }""")), CancellationToken.None);
 
         Assert.Equal("Lugano", stored.GetProperty("city").GetString());
         Assert.False(stored.TryGetProperty("junk", out _));
@@ -208,8 +208,8 @@ public sealed class SettingsSliceHandlerTests
     {
         var validator = new UpdatePreferencesCommandValidator(new InMemoryRepository<FatturaFacile.Domain.Catalog.PaymentTerm>());
 
-        var invalid = await validator.ValidateAsync(new UpdatePreferencesCommand("invoice", Json("""{ "reminder_max_level": 9, "footer_text": 1 }""")));
-        var valid = await validator.ValidateAsync(new UpdatePreferencesCommand("invoice", Json("""{ "reminder_max_level": 2 }""")));
+        var invalid = await validator.ValidateAsync(new UpdatePreferencesCommand("invoice", Json(/*lang=json,strict*/ """{ "reminder_max_level": 9, "footer_text": 1 }""")));
+        var valid = await validator.ValidateAsync(new UpdatePreferencesCommand("invoice", Json(/*lang=json,strict*/ """{ "reminder_max_level": 2 }""")));
 
         Assert.Equal(["footer_text", "reminder_max_level"], invalid.Errors.Select(e => e.PropertyName).Order(StringComparer.Ordinal));
         Assert.True(valid.IsValid);

@@ -67,7 +67,7 @@ public sealed class IssueDebitNoteCommandValidator : AbstractValidator<IssueDebi
             }));
     }
 
-    private static void CheckDebitLines(IReadOnlyList<InvoiceLineInput> items, FluentValidation.ValidationContext<IssueDebitNoteCommand> context)
+    private static void CheckDebitLines(IReadOnlyList<InvoiceLineInput> items, ValidationContext<IssueDebitNoteCommand> context)
     {
         for (var index = 0; index < items.Count; index++)
         {

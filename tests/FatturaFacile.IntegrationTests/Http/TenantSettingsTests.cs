@@ -141,10 +141,10 @@ public sealed class TenantSettingsTests(ApiFactory factory) : IClassFixture<ApiF
     }
 
     [Theory]
-    [InlineData("""{ "settings": "text" }""", "settings")]
-    [InlineData("""{ "country": null }""", "country")]
-    [InlineData("""{ "pec_email": 7 }""", "pec_email")]
-    [InlineData("""{ "vat_number": 7 }""", "vat_number")]
+    [InlineData(/*lang=json,strict*/ """{ "settings": "text" }""", "settings")]
+    [InlineData(/*lang=json,strict*/ """{ "country": null }""", "country")]
+    [InlineData(/*lang=json,strict*/ """{ "pec_email": 7 }""", "pec_email")]
+    [InlineData(/*lang=json,strict*/ """{ "vat_number": 7 }""", "vat_number")]
     public async Task Put_WrongShapes_AreValidationProblems(string json, string field)
     {
         var world = await SeedAsync();

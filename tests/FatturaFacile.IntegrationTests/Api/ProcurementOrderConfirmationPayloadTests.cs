@@ -52,7 +52,7 @@ public sealed class ProcurementOrderConfirmationPayloadTests
     [Fact]
     public async Task Parse_ExplicitNullsAndBlankTextAreNull()
     {
-        var body = Json("""{ "confirmation_number": "  ", "confirmed_at": null, "notes": "", "lines": [ { "purchase_order_line_id": null, "confirmed_quantity": "", "confirmed_unit_price": null, "variance_reason": "  " } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "confirmation_number": "  ", "confirmed_at": null, "notes": "", "lines": [ { "purchase_order_line_id": null, "confirmed_quantity": "", "confirmed_unit_price": null, "variance_reason": "  " } ] }""");
 
         var command = await OrderConfirmationPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
@@ -70,7 +70,7 @@ public sealed class ProcurementOrderConfirmationPayloadTests
     [Fact]
     public async Task Parse_ANullLinesFieldIsNoLines()
     {
-        var command = await OrderConfirmationPayload.Parse(Json("""{ "lines": null }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
+        var command = await OrderConfirmationPayload.Parse(Json(/*lang=json,strict*/ """{ "lines": null }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None);
 
         Assert.Null(command.Input.Lines);
     }
@@ -78,7 +78,7 @@ public sealed class ProcurementOrderConfirmationPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsOfTheHeaderByField()
     {
-        var error = await Assert.ThrowsAsync<RequestValidationException>(() => OrderConfirmationPayload.Parse(Json("""{ "confirmation_number": 1, "confirmed_at": [], "confirmed_delivery_date": {}, "notes": 5, "lines": "x" }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => OrderConfirmationPayload.Parse(Json(/*lang=json,strict*/ """{ "confirmation_number": 1, "confirmed_at": [], "confirmed_delivery_date": {}, "notes": 5, "lines": "x" }""")).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 
         Assert.Equal(["confirmation_number", "confirmed_at", "confirmed_delivery_date", "lines", "notes"], error.Errors.Keys.Order(StringComparer.Ordinal));
     }
@@ -86,7 +86,7 @@ public sealed class ProcurementOrderConfirmationPayloadTests
     [Fact]
     public async Task Parse_ReportsTheTypeErrorsOfALineByIndexedField()
     {
-        var body = Json("""{ "lines": [ { "purchase_order_line_id": "x", "confirmed_quantity": "abc" }, { "confirmed_unit_price": [], "confirmed_delivery_date": 5, "variance_reason": 7 } ] }""");
+        var body = Json(/*lang=json,strict*/ """{ "lines": [ { "purchase_order_line_id": "x", "confirmed_quantity": "abc" }, { "confirmed_unit_price": [], "confirmed_delivery_date": 5, "variance_reason": 7 } ] }""");
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => OrderConfirmationPayload.Parse(body).EnsureAsync(Route, new PassThrough(), CancellationToken.None));
 

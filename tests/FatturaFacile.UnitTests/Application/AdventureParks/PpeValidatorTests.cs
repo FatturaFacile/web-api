@@ -52,8 +52,8 @@ public sealed class PpeValidatorTests
     [Fact]
     public async Task Create_RequiresTheSerialCodeTheCategoryAndTheEndOfTheLifespan()
     {
-        var failures = await FailuresAsync<CreatePpeCommand>(new CreatePpeCommandValidator(), new CreatePpeCommand());
-        var blank = await FailuresAsync<CreatePpeCommand>(new CreatePpeCommandValidator(), Valid() with { SerialCode = new Optional<string?>("  ") });
+        var failures = await FailuresAsync(new CreatePpeCommandValidator(), new CreatePpeCommand());
+        var blank = await FailuresAsync(new CreatePpeCommandValidator(), Valid() with { SerialCode = new Optional<string?>("  ") });
 
         Assert.Equal(["category", "manufacturer_max_lifespan_date", "serial_code"], failures);
         Assert.Equal(["serial_code"], blank);
@@ -80,7 +80,7 @@ public sealed class PpeValidatorTests
             SerialCode = new Optional<string?>(new string('s', 61)),
         };
 
-        var failures = await FailuresAsync<CreatePpeCommand>(new CreatePpeCommandValidator(), command);
+        var failures = await FailuresAsync(new CreatePpeCommandValidator(), command);
 
         Assert.Equal(
             ["batch_number", "brand", "category", "cumulative_usage_hours", "max_height_cm", "max_weight_kg", "min_height_cm", "min_weight_kg", "model", "notes", "rental_cycle_count", "serial_code", "size", "status"],
@@ -92,10 +92,10 @@ public sealed class PpeValidatorTests
     {
         var validator = new CreatePpeCommandValidator();
 
-        var hours = await FailuresAsync<CreatePpeCommand>(validator, Valid() with { CumulativeUsageHours = new Optional<decimal?>(100_000_000m) });
-        var heights = await FailuresAsync<CreatePpeCommand>(validator, Valid() with { MinHeightCm = new Optional<int?>(150), MaxHeightCm = new Optional<int?>(149) });
-        var weights = await FailuresAsync<CreatePpeCommand>(validator, Valid() with { MinWeightKg = new Optional<int?>(90), MaxWeightKg = new Optional<int?>(80) });
-        var onlyMaximum = await FailuresAsync<CreatePpeCommand>(validator, Valid() with { MaxHeightCm = new Optional<int?>(100) });
+        var hours = await FailuresAsync(validator, Valid() with { CumulativeUsageHours = new Optional<decimal?>(100_000_000m) });
+        var heights = await FailuresAsync(validator, Valid() with { MinHeightCm = new Optional<int?>(150), MaxHeightCm = new Optional<int?>(149) });
+        var weights = await FailuresAsync(validator, Valid() with { MinWeightKg = new Optional<int?>(90), MaxWeightKg = new Optional<int?>(80) });
+        var onlyMaximum = await FailuresAsync(validator, Valid() with { MaxHeightCm = new Optional<int?>(100) });
 
         Assert.Equal(["cumulative_usage_hours"], hours);
         Assert.Equal(["max_height_cm"], heights);
@@ -108,8 +108,8 @@ public sealed class PpeValidatorTests
     {
         var validator = new UpdatePpeCommandValidator();
 
-        var none = await FailuresAsync<UpdatePpeCommand>(validator, new UpdatePpeCommand());
-        var emptied = await FailuresAsync<UpdatePpeCommand>(
+        var none = await FailuresAsync(validator, new UpdatePpeCommand());
+        var emptied = await FailuresAsync(
             validator,
             new UpdatePpeCommand
             {
@@ -117,7 +117,7 @@ public sealed class PpeValidatorTests
                 Category = new Optional<string?>(value: null),
                 ManufacturerMaxLifespanDate = new Optional<DateOnly?>(value: null),
             });
-        var cleared = await FailuresAsync<UpdatePpeCommand>(
+        var cleared = await FailuresAsync(
             validator,
             new UpdatePpeCommand { Brand = new Optional<string?>(value: null), MinHeightCm = new Optional<int?>(value: null), Size = new Optional<string?>(value: null) });
 
@@ -153,8 +153,8 @@ public sealed class PpeValidatorTests
     {
         var validator = new CreatePpeBatchCommandValidator();
 
-        var empty = await FailuresAsync<CreatePpeBatchCommand>(validator, new CreatePpeBatchCommand());
-        var longPrefix = await FailuresAsync<CreatePpeBatchCommand>(
+        var empty = await FailuresAsync(validator, new CreatePpeBatchCommand());
+        var longPrefix = await FailuresAsync(
             validator,
             new CreatePpeBatchCommand
             {
@@ -186,17 +186,17 @@ public sealed class PpeValidatorTests
         var daily = new RecordPpeInspectionCommand { InspectionType = InspectionTypes.DailyVisual, Outcome = InspectionOutcomes.Pass, InspectedOn = new DateOnly(2026, 6, 15) };
 
         Assert.True((await validator.ValidateAsync(daily)).IsValid);
-        Assert.Equal(["inspector_license_number"], await FailuresAsync<RecordPpeInspectionCommand>(validator, daily with { InspectionType = InspectionTypes.AnnualEn365 }));
+        Assert.Equal(["inspector_license_number"], await FailuresAsync(validator, daily with { InspectionType = InspectionTypes.AnnualEn365 }));
         Assert.True((await validator.ValidateAsync(daily with { InspectionType = InspectionTypes.AnnualEn365, InspectorLicenseNumber = "CP-1" })).IsValid);
-        Assert.Equal(["inspector_license_number"], await FailuresAsync<RecordPpeInspectionCommand>(validator, daily with { InspectorLicenseNumber = new string('l', 61) }));
+        Assert.Equal(["inspector_license_number"], await FailuresAsync(validator, daily with { InspectorLicenseNumber = new string('l', 61) }));
     }
 
     [Fact]
     public async Task Inspection_RefusesInvalidFieldsAndChecklists()
     {
         var validator = new RecordPpeInspectionCommandValidator();
-        var empty = await FailuresAsync<RecordPpeInspectionCommand>(validator, new RecordPpeInspectionCommand());
-        var invalid = await FailuresAsync<RecordPpeInspectionCommand>(
+        var empty = await FailuresAsync(validator, new RecordPpeInspectionCommand());
+        var invalid = await FailuresAsync(
             validator,
             new RecordPpeInspectionCommand
             {
@@ -209,7 +209,7 @@ public sealed class PpeValidatorTests
                 NextDueDate = new DateOnly(2026, 6, 14),
                 Checklist = [new ChecklistItemInput(null, null), new ChecklistItemInput(new string('k', 61), Ok: true), new ChecklistItemInput("fine", Ok: false)],
             });
-        var tooLong = await FailuresAsync<RecordPpeInspectionCommand>(
+        var tooLong = await FailuresAsync(
             validator,
             new RecordPpeInspectionCommand
             {

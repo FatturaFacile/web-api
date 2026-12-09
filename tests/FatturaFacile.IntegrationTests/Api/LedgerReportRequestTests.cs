@@ -27,7 +27,7 @@ public sealed class LedgerReportRequestTests
 
     [Fact]
     public void TrialBalance_WithoutParametersReadsNulls() =>
-        Assert.Equal(new FatturaFacile.Application.Ledger.Reports.GetTrialBalanceReportQuery(), LedgerReportRequest.ReadTrialBalance(new QueryCollection()));
+        Assert.Equal(new Application.Ledger.Reports.GetTrialBalanceReportQuery(), LedgerReportRequest.ReadTrialBalance(new QueryCollection()));
 
     [Fact]
     public void TrialBalance_ReportsEveryTypeError()
@@ -58,7 +58,7 @@ public sealed class LedgerReportRequestTests
         var none = LedgerReportRequest.ReadIncomeStatement(new QueryCollection());
 
         Assert.Equal(["from", "project_id"], error.Errors.Keys.Order(StringComparer.Ordinal));
-        Assert.Equal(new FatturaFacile.Application.Ledger.Reports.GetIncomeStatementReportQuery(), none);
+        Assert.Equal(new Application.Ledger.Reports.GetIncomeStatementReportQuery(), none);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class LedgerReportRequestTests
 
         Assert.Equal((new DateOnly(2026, 3, 31), new DateOnly(2025, 3, 31), "eur"), (query.AsOf, query.CompareAsOf, query.PresentationCurrency));
         Assert.Equal(["as_of", "compare_as_of"], error.Errors.Keys.Order(StringComparer.Ordinal));
-        Assert.Equal(new FatturaFacile.Application.Ledger.Reports.GetBalanceSheetReportQuery(), none);
+        Assert.Equal(new Application.Ledger.Reports.GetBalanceSheetReportQuery(), none);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class LedgerReportRequestTests
         var none = LedgerReportRequest.ReadAccountLedger(new QueryCollection());
 
         Assert.Equal(["account_id", "cost_center_id", "from", "page", "per_page", "profit_center_id", "project_id", "to"], error.Errors.Keys.Order(StringComparer.Ordinal));
-        Assert.Equal(new FatturaFacile.Application.Ledger.Reports.GetAccountLedgerReportQuery(), none);
+        Assert.Equal(new Application.Ledger.Reports.GetAccountLedgerReportQuery(), none);
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public sealed class LedgerReportRequestTests
 
         Assert.Equal(("project", new DateOnly(2026, 1, 1), new DateOnly(2026, 3, 31)), (query.Dimension, query.From, query.To));
         Assert.Equal(["from", "to"], error.Errors.Keys.Order(StringComparer.Ordinal));
-        Assert.Equal(new FatturaFacile.Application.Ledger.Reports.GetDimensionReportQuery(), none);
+        Assert.Equal(new Application.Ledger.Reports.GetDimensionReportQuery(), none);
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public sealed class LedgerReportRequestTests
 
         Assert.Equal((new DateOnly(2026, 1, 1), new DateOnly(2026, 3, 31), "json"), (query.From, query.To, query.Format));
         Assert.Equal(["from", "to"], error.Errors.Keys.Order(StringComparer.Ordinal));
-        Assert.Equal(new FatturaFacile.Application.Ledger.AuditTrail.ExportAuditTrailQuery(), none);
+        Assert.Equal(new Application.Ledger.AuditTrail.ExportAuditTrailQuery(), none);
     }
 
     private static QueryCollection Query(params (string Key, string Value)[] pairs) =>
