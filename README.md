@@ -859,3 +859,50 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Tests: the unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The behaviour was
     exercised through a throwaway harness over the integration host (EF model, DI, the anonymous flow, every school booking route,
     roles, tenant isolation, the invoice and its PA fields, OpenAPI).
+- `agent-commissions` agents, zones and rules (slice C1e, 1/3): 15 endpoints under `/api/v1/agent-commissions` are ported: `agents` (5: list,
+  create, show, update, delete), `representatives/available` (1), `zones` (4), `rules` (5, including `rules/resolve`). The ledger, the
+  fiscal parameters, ENASARCO overview, exports (C1f) and the statements (C1g) are not ported. Deviations and unported behaviour:
+  - Relation with the B1d routes (`/api/v1/invoicing/{commission-settings,commission-statements,commissions/accrue,sales-targets,sales-teams}`):
+    they are two route families over one table only. The PHP module "agent-commissions" (Mod 041) reads `sales_representatives` and nothing
+    else of the invoicing commissions (`sales_commissions`, `sales_commission_statements` are not touched), so `agc_agent_profiles.sales_representative_id`
+    points at the representative that B1d already maps (`SalesRepresentative`), and the module keeps its own tables (`agc_zones`,
+    `agc_agent_profiles`, `agc_commission_rules`, `agc_commission_rule_tiers` now; `agc_entries`, `agc_entry_movements`,
+    `agc_agent_year_balances`, `agc_fiscal_parameters`, `agc_statements`, `agc_statement_lines` with C1f and C1g). No representative is
+    created, changed or deleted by these routes (`representatives/available` only lists the ones without a profile); the B1d journal poster
+    (`ICommissionJournalPoster`) is not involved. The ENASARCO code of B3l (`Application/Ledger/Enasarco`) is the one C1f reuses.
+  - Authorization: the whole family needs the `agent_commissions` module (already seeded, read for owner, admin, accountant,
+    accountant_readonly and sales_manager, write for the same without accountant_readonly). The PHP policy method `manage` is the module
+    write level here and `viewAny` its read level. The pseudo module for the `settle` policy (approval and payment of statements, fiscal
+    parameters, exports) is added with C1f and C1g. The module write grants include `agent_commissions.settle` (as `config/permissions.php`
+    does), which the PHP policy `manage` did not list: a member with only that grant can also maintain conditions.
+  - Bodies are read with `JsonFieldReader` (absent, null and value differ; JSON type errors come together with the rule errors). `exists`
+    and `unique` rules of the form requests are checked by the handler after the format rules pass (field error `errors.<field>` with a
+    stable code: `agent_commissions_representative_invalid`, `agent_commissions_representative_taken`, `agent_commissions_parent_invalid`,
+    `agent_commissions_rule_agent_invalid`, `agent_commissions_category_invalid`, `agent_commissions_customer_invalid`,
+    `agent_commissions_zone_invalid`, `agent_commissions_zone_code_taken`), so a request that breaks both kinds shows the format errors first.
+    The business refusals keep the PHP codes (422 `invalid_parent`, `invalid_tiers`, `rate_required`); a missing record is a 404 with
+    `agent_commissions_{agent,zone,rule}_not_found`. Dates are `Y-m-d` only (Laravel `date` accepts more formats).
+  - Payloads: decimals are text with the Laravel scale (`"5.5000"` rates, `"10.56"` amounts, `"7.50"` representative rate). The key
+    `zone` of a rule and the keys `representative` and `parent_name` of an agent are always present (null when empty); the PHP omitted
+    `zone` after create, update and in `rules/resolve` (relation not loaded). `rules/resolve` returns `{rule, fallback_rate, zone_ids}`;
+    the fallback is the profile default rate (4 decimals), else the representative default rate (2 decimals), else `"0"`.
+  - Lists are not paginated, like PHP: agents by creation then id, rules by priority, name, id, zones by code (ordinal comparison; PHP used
+    the database collation), available representatives by name. `is_active` filters like `FILTER_VALIDATE_BOOLEAN` (1, true, on, yes are
+    true, any other text false); a blank filter is ignored; `rules?agent_profile_id=` with a value that is not a UUID matches nothing.
+  - Rules: tiers are sent as `tiers[{threshold_from, threshold_to, rate}]`, sorted by start, rounded (2 and 4 decimals) and replaced as a
+    whole (null or empty removes them). A fixed rule stores rate 0 when the request sends `rate: null` (the PHP insert would hit the
+    NOT NULL column). On update the rate check uses the values the rule will have (stored values for the fields not sent), like PHP.
+    Deleting a rule or a zone soft-deletes its tiers or detaches and deactivates its rules, as in PHP; deleting an agent profile leaves its
+    rules and sub-agents as they are (PHP did the same).
+  - Uniqueness: one live profile per sales representative and one live zone code per company are enforced with filtered unique indexes
+    (`deleted_at IS NULL`); the PHP index also counted deleted rows, so recreating a deleted profile or zone code failed with a 500.
+  - Resolution (`RuleResolver`, `ZoneResolver`, reusable by the accrual of C1f): matching rule = active, agent's or general, every set
+    dimension equal, inside the inclusive validity window; winner = lowest priority, highest specificity (customer 4, category 2, zone 1),
+    agent over general, lowest UUID text. The zones of a customer come from the default (else billing first) address and the contact
+    country; they are not memoised (PHP kept a per-request memo and a `flush()` that C1f may need). `TieredRateCalculator` is ported in full
+    for C1f; C1e uses only `IsContiguous`.
+  - Translations (5 locales) for the messages (`saved`, `deleted`, `loaded`) and the problems are in `agent-commissions.json`; the keys of
+    the statements, exports and mail come with C1f and C1g.
+  - Tests: the unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The behaviour was
+    exercised through a throwaway harness over the integration host (EF model and `EnsureCreated`, DI with validation, every route, roles,
+    tenant isolation, Idempotency-Key, soft delete and recreate, OpenAPI).
