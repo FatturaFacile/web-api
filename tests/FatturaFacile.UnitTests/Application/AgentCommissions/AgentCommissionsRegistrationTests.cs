@@ -9,6 +9,7 @@ using FatturaFacile.Application.AgentCommissions.Exports;
 using FatturaFacile.Application.AgentCommissions.FiscalParameters;
 using FatturaFacile.Application.AgentCommissions.Ledger;
 using FatturaFacile.Application.AgentCommissions.Rules;
+using FatturaFacile.Application.AgentCommissions.Statements;
 using FatturaFacile.Application.AgentCommissions.Zones;
 using FatturaFacile.Domain.Exceptions;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,7 +31,8 @@ public sealed class AgentCommissionsRegistrationTests
             typeof(RuleTierWriter), typeof(ZoneCatalogue), typeof(ZoneResolver), typeof(RuleResolver),
             typeof(FiscalParameterResolver), typeof(LedgerReader), typeof(InvoiceCollections), typeof(CommissionAgentDirectory),
             typeof(CommissionLinePlanner), typeof(CommissionAccruer), typeof(CommissionEligibilityService), typeof(CommissionAccrualService),
-            typeof(ComplianceExportService),
+            typeof(ComplianceExportService), typeof(AgentFiscalEngine), typeof(StatementReader), typeof(StatementComputer),
+            typeof(StatementNumbering), typeof(StatementLifecycle), typeof(StatementPdfRenderer),
         })
         {
             Assert.Contains(services, d => d.ServiceType == type && d.Lifetime == ServiceLifetime.Scoped);

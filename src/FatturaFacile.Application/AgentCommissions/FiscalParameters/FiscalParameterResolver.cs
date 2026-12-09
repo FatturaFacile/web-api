@@ -2,7 +2,11 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
+using System.Text.Json;
+using FatturaFacile.Application.AgentCommissions.Statements;
 using FatturaFacile.Domain.AgentCommissions;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.AgentCommissions.FiscalParameters;
@@ -16,6 +20,9 @@ namespace FatturaFacile.Application.AgentCommissions.FiscalParameters;
 /// <param name="parameters">The fiscal parameters.</param>
 public sealed class FiscalParameterResolver(IRepository<FiscalParameter> parameters)
 {
+    /// <summary>The code of the problem of a parameter that is not configured (the PHP exception has the default code "refused").</summary>
+    public const string MissingCode = "refused";
+
     /// <summary>Finds the parameter that applies.</summary>
     /// <param name="code">The code.</param>
     /// <param name="mandate">The Enasarco mandate of the agent, or <see langword="null"/>.</param>
@@ -43,4 +50,38 @@ public sealed class FiscalParameterResolver(IRepository<FiscalParameter> paramet
     /// <returns>The value, or <see langword="null"/> when no parameter applies or it holds no value.</returns>
     public async Task<decimal?> ValueOrNullAsync(string code, string? mandate, int year, CancellationToken cancellationToken) =>
         (await FindAsync(code, mandate, year, cancellationToken).ConfigureAwait(false))?.Value;
+
+    /// <summary>Gets the numeric value of the parameter that applies, which must exist (Laravel "FiscalParameterResolver::value").</summary>
+    /// <param name="code">The code.</param>
+    /// <param name="mandate">The Enasarco mandate of the agent, or <see langword="null"/>.</param>
+    /// <param name="year">The year.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The value.</returns>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">No parameter applies or it holds no value.</exception>
+    public async Task<decimal> RequireValueAsync(string code, string? mandate, int year, CancellationToken cancellationToken) =>
+        await ValueOrNullAsync(code, mandate, year, cancellationToken).ConfigureAwait(false)
+        ?? throw new BusinessRuleViolationException(
+            MissingCode,
+            $"Fiscal parameter [{code}] is not configured for {year.ToString(CultureInfo.InvariantCulture)}.");
+
+    /// <summary>Gets the brackets of the parameter that applies (the FIRR scale), ordered as stored.</summary>
+    /// <param name="code">The code.</param>
+    /// <param name="mandate">The Enasarco mandate of the agent, or <see langword="null"/>.</param>
+    /// <param name="year">The year.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The brackets; none when no parameter applies or its payload is empty.</returns>
+    public async Task<IReadOnlyList<FirrBracket>> BracketsAsync(string code, string? mandate, int year, CancellationToken cancellationToken)
+    {
+        var payload = (await FindAsync(code, mandate, year, cancellationToken).ConfigureAwait(false))?.Payload;
+        var brackets = new List<FirrBracket>();
+        if (payload is { ValueKind: JsonValueKind.Array } array)
+        {
+            for (var index = 0; index < array.GetArrayLength(); index++)
+            {
+                brackets.Add(FirrBracket.From(array[index]));
+            }
+        }
+
+        return brackets;
+    }
 }

@@ -7,6 +7,7 @@ using FatturaFacile.Application.AgentCommissions.Exports;
 using FatturaFacile.Application.AgentCommissions.FiscalParameters;
 using FatturaFacile.Application.AgentCommissions.Ledger;
 using FatturaFacile.Application.AgentCommissions.Rules;
+using FatturaFacile.Application.AgentCommissions.Statements;
 using FatturaFacile.Application.AgentCommissions.Zones;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -41,6 +42,12 @@ public static class AgentCommissionsRegistration
         _ = services.AddScoped<CommissionEligibilityService>();
         _ = services.AddScoped<CommissionAccrualService>();
         _ = services.AddScoped<ComplianceExportService>();
+        _ = services.AddScoped<AgentFiscalEngine>();
+        _ = services.AddScoped<StatementReader>();
+        _ = services.AddScoped<StatementComputer>();
+        _ = services.AddScoped<StatementNumbering>();
+        _ = services.AddScoped<StatementLifecycle>();
+        _ = services.AddScoped<StatementPdfRenderer>();
         services.TryAddScoped<IProductCategoryLookup, NoProductCategoryLookup>();
         return services;
     }

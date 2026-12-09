@@ -129,4 +129,32 @@ public sealed class CommissionEntry : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Stores how much of the entry was paid in statements.</summary>
     /// <param name="settledAmount">The paid amount.</param>
     public void RecordSettled(decimal settledAmount) => SettledAmount = settledAmount;
+
+    /// <summary>
+    /// Adds the part of the entry that a statement pays. The entry becomes settled when everything that is eligible, and the whole
+    /// effective commission, has been paid (Laravel "StatementService::settledStatus").
+    /// </summary>
+    /// <param name="amount">The amount of the statement line, negative for a clawback.</param>
+    public void AddStatementPayment(decimal amount)
+    {
+        var settled = CommissionMath.Round(SettledAmount + amount);
+        SettledAmount = settled;
+        if (settled == EligibleAmount && EligibleAmount == EffectiveAmount && settled != 0m)
+        {
+            Status = EntryStatuses.Settled;
+        }
+    }
+
+    /// <summary>
+    /// Takes back the part of the entry that a voided statement paid; a settled entry becomes eligible again.
+    /// </summary>
+    /// <param name="amount">The amount of the statement line.</param>
+    public void RemoveStatementPayment(decimal amount)
+    {
+        SettledAmount = CommissionMath.Round(SettledAmount - amount);
+        if (string.Equals(Status, EntryStatuses.Settled, StringComparison.Ordinal))
+        {
+            Status = EntryStatuses.Eligible;
+        }
+    }
 }

@@ -9,8 +9,8 @@ namespace FatturaFacile.Domain.AgentCommissions;
 
 /// <summary>
 /// A commission statement of an agent for a period (table "agc_statements"): the commissions released in the period with the
-/// Enasarco, FIRR, withholding and VAT figures of the settlement. The compliance exports read the statements; the statement
-/// routes belong to the next slice.
+/// Enasarco, FIRR, withholding and VAT figures of the settlement. The lines are <see cref="StatementLine"/> rows. The lifecycle is
+/// draft, approved, invoiced, paid, or void while it is draft or approved.
 /// </summary>
 public sealed class Statement : BaseEnterpriseEntity, ITenantEntity
 {
@@ -143,4 +143,51 @@ public sealed class Statement : BaseEnterpriseEntity, ITenantEntity
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Approves the statement for payment.</summary>
+    /// <param name="approvedBy">The user who approves it.</param>
+    /// <param name="approvedAt">The instant of the approval.</param>
+    public void Approve(Guid? approvedBy, DateTime approvedAt)
+    {
+        Status = StatementStatuses.Approved;
+        ApprovedBy = approvedBy;
+        ApprovedAt = approvedAt;
+    }
+
+    /// <summary>Voids the statement.</summary>
+    public void Void() => Status = StatementStatuses.Void;
+
+    /// <summary>Stores the number, the date and the data of the commission invoice (the self-billing document) and marks the statement invoiced.</summary>
+    /// <param name="number">The number of the document.</param>
+    /// <param name="date">The date of the document.</param>
+    /// <param name="payload">The data of the document.</param>
+    public void MarkInvoiced(string number, DateOnly date, JsonElement payload)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(number);
+        Status = StatementStatuses.Invoiced;
+        SelfBillingNumber = number;
+        SelfBillingDate = date;
+        SelfBillingPayload = payload;
+    }
+
+    /// <summary>Marks the statement paid.</summary>
+    /// <param name="paidAt">When the money was paid.</param>
+    /// <param name="reference">The payment reference, when there is one.</param>
+    public void MarkPaid(DateTime paidAt, string? reference)
+    {
+        Status = StatementStatuses.Paid;
+        PaidAt = paidAt;
+        PaymentReference = reference;
+    }
+
+    /// <summary>Notes that the statement was e-mailed to the agent.</summary>
+    /// <param name="recipient">The address it was sent to.</param>
+    /// <param name="sentAt">The instant it was sent.</param>
+    public void RecordDispatch(string recipient, DateTime sentAt)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(recipient);
+        SentAt = sentAt;
+        SentTo = recipient;
+        SentCount++;
+    }
 }
