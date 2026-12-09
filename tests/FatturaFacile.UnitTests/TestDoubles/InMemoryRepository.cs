@@ -20,6 +20,8 @@ public sealed class InMemoryRepository<TEntity>(params IEnumerable<TEntity> enti
 
     public IList<TEntity> Added { get; } = [];
 
+    public IList<TEntity> Updated { get; } = [];
+
     public IQueryable<TEntity> Query() => Items.AsQueryable();
 
     public Task<TEntity?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
@@ -44,10 +46,7 @@ public sealed class InMemoryRepository<TEntity>(params IEnumerable<TEntity> enti
         return Task.CompletedTask;
     }
 
-    public void Update(TEntity entity)
-    {
-        // Entities are tracked by reference: nothing to do.
-    }
+    public void Update(TEntity entity) => Updated.Add(entity);
 
     public void Remove(TEntity entity) => Items.Remove(entity);
 }

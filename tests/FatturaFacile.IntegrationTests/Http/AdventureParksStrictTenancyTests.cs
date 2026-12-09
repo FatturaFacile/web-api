@@ -14,6 +14,11 @@ public sealed class AdventureParksStrictTenancyTests(TenantContextTests.StrictFa
     [InlineData("/api/v1/adventure-parks/ppe/alerts")]
     [InlineData("/api/v1/adventure-parks/workshops")]
     [InlineData("/api/v1/adventure-parks/courses/daily-opening-check")]
+    [InlineData("/api/v1/adventure-parks/slots")]
+    [InlineData("/api/v1/adventure-parks/slots/availability")]
+    [InlineData("/api/v1/adventure-parks/tickets")]
+    [InlineData("/api/v1/adventure-parks/tickets/by-code/ABC")]
+    [InlineData("/api/v1/adventure-parks/lookups")]
     public async Task MissingRequestContext_IsABadRequest(string path)
     {
         using var client = await factory.CreateHttpsClient(handleCookies: false).AuthorizeAsync(ApiFactory.AdminEmail);
@@ -24,12 +29,16 @@ public sealed class AdventureParksStrictTenancyTests(TenantContextTests.StrictFa
         Assert.Equal("missing_request_context", await response.ProblemCodeAsync());
     }
 
-    [Fact]
-    public async Task MissingRequestContext_AlsoBlocksWrites()
+    [Theory]
+    [InlineData("/api/v1/adventure-parks/ppe")]
+    [InlineData("/api/v1/adventure-parks/slots")]
+    [InlineData("/api/v1/adventure-parks/tickets")]
+    [InlineData("/api/v1/adventure-parks/tickets/00000000-0000-7000-8000-000000000001/no-show")]
+    public async Task MissingRequestContext_AlsoBlocksWrites(string path)
     {
         using var client = await factory.CreateHttpsClient(handleCookies: false).AuthorizeAsync(ApiFactory.AdminEmail);
 
-        using var response = await client.PostAsJsonAsync("/api/v1/adventure-parks/ppe", new { });
+        using var response = await client.PostAsJsonAsync(path, new { });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("missing_request_context", await response.ProblemCodeAsync());

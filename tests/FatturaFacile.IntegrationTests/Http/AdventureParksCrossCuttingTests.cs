@@ -17,6 +17,10 @@ public sealed class AdventureParksCrossCuttingTests(ApiFactory factory) : IClass
         "/ppe/alerts",
         "/workshops",
         "/courses/daily-opening-check",
+        "/slots",
+        "/slots/availability",
+        "/tickets",
+        "/lookups",
     ];
 
     public static TheoryData<string, string> WritePaths { get; } = new()
@@ -30,6 +34,15 @@ public sealed class AdventureParksCrossCuttingTests(ApiFactory factory) : IClass
         { "POST", "/workshops" },
         { "PUT", "/workshops/00000000-0000-7000-8000-000000000001" },
         { "DELETE", "/workshops/00000000-0000-7000-8000-000000000001" },
+        { "POST", "/slots" },
+        { "PUT", "/slots/00000000-0000-7000-8000-000000000001" },
+        { "DELETE", "/slots/00000000-0000-7000-8000-000000000001" },
+        { "POST", "/tickets" },
+        { "POST", "/tickets/00000000-0000-7000-8000-000000000001/assign-ppe" },
+        { "POST", "/tickets/00000000-0000-7000-8000-000000000001/return-ppe" },
+        { "POST", "/tickets/00000000-0000-7000-8000-000000000001/briefing" },
+        { "POST", "/tickets/00000000-0000-7000-8000-000000000001/start-course" },
+        { "POST", "/tickets/00000000-0000-7000-8000-000000000001/no-show" },
     };
 
     public static TheoryData<string, string> ManagePaths { get; } = new()
@@ -41,6 +54,9 @@ public sealed class AdventureParksCrossCuttingTests(ApiFactory factory) : IClass
         { "POST", "/workshops" },
         { "PUT", "/workshops/00000000-0000-7000-8000-000000000001" },
         { "DELETE", "/workshops/00000000-0000-7000-8000-000000000001" },
+        { "POST", "/slots" },
+        { "PUT", "/slots/00000000-0000-7000-8000-000000000001" },
+        { "DELETE", "/slots/00000000-0000-7000-8000-000000000001" },
     };
 
     [Fact]
@@ -49,19 +65,19 @@ public sealed class AdventureParksCrossCuttingTests(ApiFactory factory) : IClass
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
         var id = Guid.CreateVersion7();
 
-        foreach (var path in new[] { "/ppe", "/ppe/alerts", $"/ppe/{id}", $"/ppe/{id}/inspections", "/workshops", "/courses/daily-opening-check" })
+        foreach (var path in new[] { "/ppe", "/ppe/alerts", $"/ppe/{id}", $"/ppe/{id}/inspections", "/workshops", "/courses/daily-opening-check", "/slots", "/slots/availability", "/tickets", $"/tickets/{id}", "/tickets/by-code/ABC", "/lookups" })
         {
             using var response = await anonymous.GetAtAsync(Root + path);
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
 
-        foreach (var path in new[] { "/ppe", "/ppe/batch", $"/ppe/{id}/inspections", "/courses/daily-opening-check", "/workshops" })
+        foreach (var path in new[] { "/ppe", "/ppe/batch", $"/ppe/{id}/inspections", "/courses/daily-opening-check", "/workshops", "/slots", "/tickets", $"/tickets/{id}/assign-ppe", $"/tickets/{id}/return-ppe", $"/tickets/{id}/briefing", $"/tickets/{id}/start-course", $"/tickets/{id}/no-show" })
         {
             using var response = await anonymous.PostAsJsonAsync(Root + path, new { });
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
 
-        foreach (var path in new[] { $"/ppe/{id}", $"/workshops/{id}" })
+        foreach (var path in new[] { $"/ppe/{id}", $"/workshops/{id}", $"/slots/{id}" })
         {
             using var update = await anonymous.PutAsJsonAsync(Root + path, new { });
             using var delete = await anonymous.DeleteAtAsync(Root + path);
@@ -150,8 +166,15 @@ public sealed class AdventureParksCrossCuttingTests(ApiFactory factory) : IClass
         request.Headers.Add(ApiClientExtensions.XsrfHeader, token);
         using var withToken = await client.SendAsync(request);
 
+        using var withoutTokenTicket = await client.PostAsJsonAsync(Root + "/tickets", new { });
+        using var withoutTokenSlot = await client.PutAsJsonAsync($"{Root}/slots/{Guid.CreateVersion7()}", new { });
+        using var withoutTokenDesk = await client.PostAsJsonAsync($"{Root}/tickets/{Guid.CreateVersion7()}/start-course", new { });
+
         Assert.Equal(419, (int)withoutToken.StatusCode);
         Assert.Equal(419, (int)withoutTokenDelete.StatusCode);
+        Assert.Equal(419, (int)withoutTokenTicket.StatusCode);
+        Assert.Equal(419, (int)withoutTokenSlot.StatusCode);
+        Assert.Equal(419, (int)withoutTokenDesk.StatusCode);
         Assert.Equal(HttpStatusCode.Created, withToken.StatusCode);
     }
 
