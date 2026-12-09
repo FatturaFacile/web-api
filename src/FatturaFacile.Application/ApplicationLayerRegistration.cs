@@ -6,6 +6,7 @@ using FatturaFacile.Application.Academy.Common;
 using FatturaFacile.Application.AdventureParks.Common;
 using FatturaFacile.Application.AgentCommissions.Common;
 using FatturaFacile.Application.AiCognitive.Common;
+using FatturaFacile.Application.AiOrchestrator.Common;
 using FatturaFacile.Application.Banking;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Buying;
@@ -50,6 +51,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.AdventureParks",
         "FatturaFacile.Application.AgentCommissions",
         "FatturaFacile.Application.AiCognitive",
+        "FatturaFacile.Application.AiOrchestrator",
         "FatturaFacile.Application.Banking.Iso20022",
         "FatturaFacile.Application.Banking.Rules",
         "FatturaFacile.Application.Banking.Statements",
@@ -173,6 +175,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAcademy();
         _ = services.AddAgentCommissions();
         _ = services.AddAiCognitive();
+        _ = services.AddAiOrchestrator();
         _ = services.AddAdventureParks();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();

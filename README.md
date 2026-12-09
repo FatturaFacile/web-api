@@ -1038,3 +1038,37 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     statutory VAT rates, missing QR-bill/SDI fields) produce findings. The line level VAT nature of the PHP is replaced by the invoice level nature.
   - `facts` of a draft must be a JSON object; the other filters of the shared list request are not validated on the dashboard.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+- `ai-orchestrator` (slice C2a of C2): all 9 endpoints under `/api/v1/ai-orchestrator`. Administration (module `ai_orchestrator`, read for GET and write
+  otherwise): `GET /routing-policies` (policies in `data`; capabilities, missing capabilities, provider catalogue, residency modes and currencies in
+  `meta`), `PUT /routing-policies/{capability}` (route constrained to the five capabilities, so another value is a plain 404 like Laravel `whereIn`),
+  `POST /routing-policies/test-connectivity`, `PUT /residency`, `PUT /budget-cap`, `GET /telemetry/consumption`, and `POST /rag/embeddings/upsert`
+  (write). Invocation (module `ai_orchestrator_invoke`, read): `POST /dispatch` (prompt, vision or embedding call routed by the policy of the capability)
+  and `POST /rag/search` (similarity search over the chunks the caller may read). New tables `tenant_ai_provider_routings`, `ai_invocation_telemetries` and
+  `rag_vector_document_chunks` (EF model, `EnsureCreated`; no migration, like the other modules). API keys are protected by `ISecretProtector`
+  (`RoutingKeyVault`), never returned (`has_api_key`, `api_key_last4` only). Residency violations are 403, an exhausted budget 402 (new
+  `PaymentRequiredException`), a provider that is down 503 (`Retry-After`), a provider that refuses or answers badly 502, a missing policy 404 and the
+  other domain rules 422; the codes are translated under `problems.ai_orch_*` in five locales. The orchestrator (`UnifiedAiOrchestrator`) applies the policy,
+  the residency mode, the monthly budget (a spent budget degrades a hosted primary to a local model, or stops with 402), the PII guardrail
+  (`AiPrivacyGuardrail`: IBAN mod 97, e-mail, AHV, UID, Partita IVA, Codice Fiscale, Swiss and Italian phones, caller entities; reversible through a per
+  call `PiiRedactionVault`) before a hosted call, the failover to the fallback on a transient failure, and writes a telemetry row for every outcome,
+  the stopped ones included (no prompt, no answer). `Idempotency-Key` on `dispatch` and `rag/embeddings/upsert` replays the stored answer without a second
+  model call. Unported or deviating:
+  - No vendor driver is installed: `IAiProviderDriver` (chat/vision and embeddings) has the default `UnavailableAiProviderDriver`, which never leaves the
+    installation and fails every call as 503 `ai_orch_provider_unavailable`, so `dispatch`, `rag/embeddings/upsert` and `rag/search` answer 503 until a
+    deployment registers the drivers of the vendors (OpenAI, Gemini, Claude, GitHub Models, Ollama, vLLM of the PHP). The HTTP tests use a scripted driver.
+  - `test-connectivity` goes through `IAiProviderProbe`; the infrastructure default `UnavailableAiProviderProbe` answers `reachable: false,
+    error_code: "probe_unavailable"` (a hosted provider without a key still answers `api_key_required` without any call). A deployment replaces it too.
+  - The semantic cache of deterministic answers of the PHP is not ported: `cache_hit` is always false and no policy change needs to flush it.
+  - The RAG vectors are stored as JSON text in `rag_vector_document_chunks.embedding_json` (the PHP has a pgvector column on PostgreSQL), padded with zeros
+    to 1536 dimensions; the cosine similarity of the newest 5000 candidates is computed in memory after the tenant and permission filters have run in the
+    query. A record's chunks are updated in place, the surplus ones are soft deleted. The text is cut by characters (UTF-16 units) like the PHP `mb_*`
+    functions, not by tokens. The permission filter of the PHP `LIKE` for module wildcards is a `StartsWith` here (case sensitivity follows the database).
+  - `ai_orchestrator_invoke` is read for `owner`, `admin`, `accountant`, sales and operations roles; `rag/embeddings/upsert` needs write on `ai_orchestrator`
+    (owner, admin), as the other routes of the administration do. The search of an owner or administrator reads every chunk of the company, a member
+    only the open ones and those of the grants of the membership (`payroll.view`, `payroll.*`, `*`); a suspended membership reads the open ones.
+  - The consumption report folds the rows of the period in memory (portable SQLite needs no decimal aggregation); the PHP aggregates in the database. Prices
+    and exchange rates are the indicative ones of `config/ai_orchestrator.php`.
+  - Still to do for C2 (so C2 stays unticked in `PROGRESS.md`): `ai-governance` (C2b, 27 endpoints), `analytical-accounting` (C2c) and `analytics` (C2d);
+    none of them exists in this API yet.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. A bug found while doing the slice and fixed:
+    `PUT /residency` and `PUT /budget-cap` changed detached policies without tracking them, so they only saved when the policies were new.

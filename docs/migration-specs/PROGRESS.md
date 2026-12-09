@@ -102,7 +102,11 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] C1g `agent-commissions` 3/3 (10 endpoints under `/api/v1/agent-commissions/statements`): list, create, preview, show, approve, pay, pdf, self-billing, send, void; the statement engine (period sweep of the ledger, Enasarco with ceiling and floor, FIRR by bracket, withholding, VAT, yearly balance, numbering `EC-`/`AF-`, status guards, payout block, void with balance restore) matches the PHP `StatementService` and `FiscalEngine`; the PDF is a plain text PDF (`SimplePdfWriter`), `send` fails with 503 until a mail transport replaces the default `ICommissionStatementMailer`, the domain events and row locks are not ported, and new table `agc_statement_lines` (see README Known gaps)
 - [x] C1h `ai-cognitive` 1/2 (9 endpoints under `/api/v1/ai`): `settings` (3: show, providers/{provider}, rules/{workflow}), `suggestions` (5: list, extract, show, approve, reject), `usage-audit` (1). The model gateway is behind `IAiProviderGateway` with a refusing default (no adapter shipped), credentials are encrypted and never returned, the audit hash chain and the per-kind executors are ported; see README Known gaps
 - [x] C1i `ai-cognitive` 2/2 (7): `accounting/{coding,reconciliation}` (2), `copilot/{query,drafts,index/rebuild}` (3), `insights` (2: dashboard, generate). Done (see README known gaps)
-- [ ] C2: `ai-governance` `ai-orchestrator` `analytical-accounting` `analytics`
+- [ ] C2: `ai-governance` `ai-orchestrator` `analytical-accounting` `analytics` (in progress, see the sub-items)
+  - [x] C2a `ai-orchestrator` 9/9 under `/api/v1/ai-orchestrator`: `routing-policies` (index, update, test-connectivity), `residency`, `budget-cap`, `telemetry/consumption`, `dispatch`, `rag/embeddings/upsert`, `rag/search`. Done (see README known gaps: no vendor driver installed, no semantic cache)
+  - [ ] C2b `ai-governance` (27 endpoints, split into two slices if needed)
+  - [ ] C2c `analytical-accounting`
+  - [ ] C2d `analytics`
 - [ ] C3: `analytics-dss` `app-portal` `app-v1-admin` `app-v1-audit`
 - [ ] C4: `app-v1-cpq` `app-v1-dashboard` `app-v1-ecommerce` `app-v1-inventory`
 - [ ] C5: `app-v1-mobile` `app-v1-recurring-contracts` `app-v1-reports` `app-v1-scim`
