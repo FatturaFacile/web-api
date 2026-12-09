@@ -2,28 +2,28 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Common.Interfaces;
-using FatturaFacile.Domain.Entities;
+using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.Accounting;
 
 /// <summary>
-/// Reads the chart of accounts as the lightweight records the report calculators work on.
+/// Reads the module chart of accounts as the lightweight records the report calculators work on.
 /// </summary>
 public static class LedgerAccounts
 {
     /// <summary>
     /// Loads the accounts visible to the active tenant.
     /// </summary>
-    /// <param name="repository">The chart of accounts repository.</param>
+    /// <param name="repository">The ledger account repository.</param>
     /// <returns>The accounts.</returns>
-    public static IReadOnlyList<LedgerAccountInfo> Load(IRepository<ChartOfAccount> repository)
+    public static IReadOnlyList<LedgerAccountInfo> Load(IRepository<LedgerAccount> repository)
     {
         ArgumentNullException.ThrowIfNull(repository);
 
-        return repository.Query().ToList().ConvertAll(static a => new LedgerAccountInfo(
+        return repository.Query().Where(a => a.DeletedAt == null).ToList().ConvertAll(static a => new LedgerAccountInfo(
             a.Id,
-            a.Code ?? a.AccountCode ?? string.Empty,
+            a.AccountCode,
             a.Name,
             a.AccountType,
             a.NormalBalance));

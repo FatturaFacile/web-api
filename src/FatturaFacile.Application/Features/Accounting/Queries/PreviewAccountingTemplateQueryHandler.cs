@@ -3,17 +3,17 @@
 // </copyright>
 
 using FatturaFacile.Application.Accounting;
-using FatturaFacile.Application.Common.Interfaces;
-using FatturaFacile.Domain.Entities;
+using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Domain.Repositories;
 using MediatR;
 
 namespace FatturaFacile.Application.Features.Accounting.Queries;
 
 /// <summary>
-/// Hydrates a template against the local chart of accounts.
+/// Hydrates a template against the module chart of accounts.
 /// </summary>
-/// <param name="accounts">The chart of accounts repository.</param>
-public sealed class PreviewAccountingTemplateQueryHandler(IRepository<ChartOfAccount> accounts) : IRequestHandler<PreviewAccountingTemplateQuery, TemplatePreview>
+/// <param name="accounts">The ledger account repository.</param>
+public sealed class PreviewAccountingTemplateQueryHandler(IRepository<LedgerAccount> accounts) : IRequestHandler<PreviewAccountingTemplateQuery, TemplatePreview>
 {
     /// <inheritdoc/>
     public Task<TemplatePreview> Handle(PreviewAccountingTemplateQuery request, CancellationToken cancellationToken)

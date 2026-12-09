@@ -43,6 +43,7 @@ using FatturaFacile.Infrastructure.InventoryCounting;
 using FatturaFacile.Infrastructure.Manufacturing;
 using FatturaFacile.Infrastructure.Mes;
 using FatturaFacile.Infrastructure.Persistence;
+using FatturaFacile.Infrastructure.Persistence.Interceptors;
 using FatturaFacile.Infrastructure.Procurement;
 using FatturaFacile.Infrastructure.ProjectBilling;
 using FatturaFacile.Infrastructure.ProjectEvm;
@@ -116,11 +117,17 @@ public static class InfrastructureServiceRegistration
             var interceptor = sp.GetRequiredService<TenantSaveChangesInterceptor>();
             var syncInterceptor = sp.GetRequiredService<SyncChangeCaptureInterceptor>();
             _ = options.UseSqlite(connectionString)
-                   .AddInterceptors(interceptor, syncInterceptor);
+                   .AddInterceptors(
+                       interceptor,
+                       syncInterceptor,
+                       sp.GetRequiredService<UuidV7Interceptor>(),
+                       sp.GetRequiredService<TenantStampingInterceptor>(),
+                       sp.GetRequiredService<AuditableEntityInterceptor>());
         });
 
         AddSync(services, configuration);
         AddManufacturing(services, databasePath);
+        _ = services.AddModuleLedger();
 
         _ = services.AddScoped<IDssSnapshotStore, DssSnapshotStore>();
         _ = services.AddScoped<IDssApiClient, DssApiClient>();

@@ -216,13 +216,28 @@ public sealed class LegacyDesktopPostingTests : IDisposable
     }
 
     [Fact]
-    public async Task Writer_RefusesAPostingOutsideTheOpenFiscalYear()
+    public async Task Writer_OpensTheFiscalYearOfAPostingOutsideTheOpenYears()
     {
         var bank = await _store.Writer.AccountAsync(StandardAccount.Bank, role: null);
         var payables = await _store.Writer.AccountAsync(StandardAccount.Payables, role: null);
         var outside = new DateTime(2031, 1, 1, 0, 0, 0, DateTimeKind.Unspecified);
 
-        _ = await Assert.ThrowsAsync<RequestValidationException>(() => _store.Writer.PostAsync(new LedgerEntryRequest(JournalTypes.VatReturnSource, Guid.NewGuid(), outside, "Outside", [new LedgerEntryLine(bank, 5m, 0m), new LedgerEntryLine(payables, 0m, 5m)])));
+        var posted = await _store.Writer.PostAsync(new LedgerEntryRequest(JournalTypes.VatReturnSource, Guid.NewGuid(), outside, "Outside", [new LedgerEntryLine(bank, 5m, 0m), new LedgerEntryLine(payables, 0m, 5m)]));
+
+        Assert.Equal(new DateOnly(2031, 1, 1), posted.Entry.PostingDate);
+        Assert.Contains(_store.Posting.Ledger.FiscalYears.Items, y => string.Equals(y.YearCode, "FY2031", StringComparison.Ordinal));
+        Assert.Equal(12, _store.Posting.Ledger.FiscalPeriods.Items.Count(p => p.StartDate.Year == 2031));
+    }
+
+    [Fact]
+    public async Task Writer_RefusesAPostingInAClosedPeriod()
+    {
+        var bank = await _store.Writer.AccountAsync(StandardAccount.Bank, role: null);
+        var payables = await _store.Writer.AccountAsync(StandardAccount.Payables, role: null);
+        _ = _store.Posting.Ledger.AddCalendarYear(2024, closed: true);
+        var closed = new DateTime(2024, 5, 1, 0, 0, 0, DateTimeKind.Unspecified);
+
+        _ = await Assert.ThrowsAsync<RequestValidationException>(() => _store.Writer.PostAsync(new LedgerEntryRequest(JournalTypes.VatReturnSource, Guid.NewGuid(), closed, "Closed", [new LedgerEntryLine(bank, 5m, 0m), new LedgerEntryLine(payables, 0m, 5m)])));
         Assert.Empty(_store.Posting.Journals.Entries.Items);
     }
 

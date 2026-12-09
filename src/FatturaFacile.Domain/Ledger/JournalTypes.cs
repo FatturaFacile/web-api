@@ -226,6 +226,12 @@ public static class JournalTypes
     public const string VatReturnSource = "vat_return";
 
     /// <summary>
+    /// The source of the entries migrated from the legacy desktop general ledger rows (the source document identifier is the
+    /// identifier of the legacy entry).
+    /// </summary>
+    public const string LegacyGeneralLedgerSource = "legacy_general_ledger";
+
+    /// <summary>
     /// Gets the journal types a user may choose.
     /// </summary>
     public static IReadOnlyList<string> Manual { get; } = [Standard, Reversing, Opening, Recurring, Adjusting];

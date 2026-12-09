@@ -92,6 +92,7 @@ public static class ApplicationServiceRegistration
         _ = services.AddTransient<ItalianPayrollRunBuilder>();
         _ = services.AddTransient<WorkingTimeCalculator>();
         _ = services.AddTransient<TimeAccess>();
+        _ = services.AddDesktopLedger();
         _ = services.AddTransient<LedgerEntryWriter>();
         _ = services.AddTransient<BankReconciler>();
         _ = services.AddTransient<PurchaseInvoiceImporter>();

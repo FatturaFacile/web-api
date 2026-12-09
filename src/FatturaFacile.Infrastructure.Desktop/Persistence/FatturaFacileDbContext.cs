@@ -453,6 +453,25 @@ public class FatturaFacileDbContext(
     /// </summary>
     public DbSet<CopilotMessageEntity> CopilotMessages => Set<CopilotMessageEntity>();
 
+    /// <summary>
+    /// Gets the active tenant; read by the tenant query filter of the module ledger entities for each query.
+    /// </summary>
+    public Guid? CurrentTenantId => currentTenantService.TenantId;
+
+    /// <summary>
+    /// Gets a value indicating whether the company query filter of the module ledger entities restricts the rows (the desktop has no company scope).
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Read by name on the context instance by the query filters of the module ledger.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Meziantou.Analyzer", "MA0041:Make property static", Justification = "Read by name on the context instance by the query filters of the module ledger.")]
+    public bool IsCompanyScoped => false;
+
+    /// <summary>
+    /// Gets the companies visible through the company query filter of the module ledger entities (none: the desktop has no company scope).
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Read by name on the context instance by the query filters of the module ledger.")]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Meziantou.Analyzer", "MA0041:Make property static", Justification = "Read by name on the context instance by the query filters of the module ledger.")]
+    public IList<Guid> CompanyScopeIds => [];
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -463,6 +482,7 @@ public class FatturaFacileDbContext(
         ConfigureInvoicingEntities(modelBuilder);
         ConfigureSalesDocuments(modelBuilder);
         ConfigureAccountingEntities(modelBuilder);
+        ModuleLedgerModel.Configure(modelBuilder, this);
         ConfigureInventoryAndHrEntities(modelBuilder);
         modelBuilder.ConfigureSync(currentTenantService);
         modelBuilder.ConfigureDss();
@@ -1136,7 +1156,7 @@ public class FatturaFacileDbContext(
 
         _ = modelBuilder.Entity<ChartOfAccount>(b =>
         {
-            _ = b.ToTable("chart_of_accounts");
+            _ = b.ToTable("legacy_chart_of_accounts");
             _ = b.HasKey(a => a.Id);
             _ = b.Property(a => a.Id).HasColumnName("id").HasMaxLength(36);
             _ = b.Property(a => a.TenantId).HasColumnName("tenant_id").HasMaxLength(36);

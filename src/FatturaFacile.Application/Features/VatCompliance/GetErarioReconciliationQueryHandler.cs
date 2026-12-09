@@ -2,9 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.VatCompliance;
 using FatturaFacile.Domain.Entities;
+using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Domain.Repositories;
 using MediatR;
 
 namespace FatturaFacile.Application.Features.VatCompliance;
@@ -13,7 +14,14 @@ namespace FatturaFacile.Application.Features.VatCompliance;
 /// Handles <see cref="GetErarioReconciliationQuery"/>.
 /// </summary>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class GetErarioReconciliationQueryHandler(IUnitOfWork unitOfWork) : IRequestHandler<GetErarioReconciliationQuery, ErarioReconciliation>
+/// <param name="accounts">The ledger account repository.</param>
+/// <param name="entries">The journal entry repository.</param>
+/// <param name="lines">The journal line repository.</param>
+public sealed class GetErarioReconciliationQueryHandler(
+    FatturaFacile.Application.Common.Interfaces.IUnitOfWork unitOfWork,
+    IRepository<LedgerAccount> accounts,
+    IRepository<JournalEntry> entries,
+    IRepository<JournalLine> lines) : IRequestHandler<GetErarioReconciliationQuery, ErarioReconciliation>
 {
     /// <inheritdoc/>
     public Task<ErarioReconciliation> Handle(GetErarioReconciliationQuery request, CancellationToken cancellationToken)
@@ -27,7 +35,7 @@ public sealed class GetErarioReconciliationQueryHandler(IUnitOfWork unitOfWork) 
     {
         var returns = await unitOfWork.Repository<VatReturn>().FindAsync(r => r.Country == "IT" && r.PeriodFrom.Year == year, cancellationToken).ConfigureAwait(false);
         var settlements = await unitOfWork.Repository<VatSettlementSnapshot>().FindAsync(s => s.Year == year, cancellationToken).ConfigureAwait(false);
-        var ledger = await ErarioLedgerReader.ReadAsync(unitOfWork, year, cancellationToken).ConfigureAwait(false);
+        var ledger = await ErarioLedgerReader.ReadAsync(accounts, entries, lines, year, cancellationToken).ConfigureAwait(false);
 
         return ErarioReconciler.Reconcile(year, returns, settlements, ledger.AccountFound, ledger.Between);
     }

@@ -2,22 +2,19 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using AutoMapper;
 using FatturaFacile.Application.Accounting;
-using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.DTOs;
-using FatturaFacile.Domain.Entities;
+using FatturaFacile.Domain.Repositories;
 using MediatR;
 
 namespace FatturaFacile.Application.Features.Accounting.Commands;
 
 /// <summary>
-/// Posts a draft entry after checking the double-entry rules.
+/// Handler for <see cref="PostJournalEntryCommand"/>: posts the draft entry of the module journal.
 /// </summary>
+/// <param name="journal">The desktop prima nota on the module journal.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-/// <param name="mapper">The mapper.</param>
-/// <param name="time">The clock.</param>
-public sealed class PostJournalEntryCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, TimeProvider time) : IRequestHandler<PostJournalEntryCommand, GeneralLedgerEntryDto>
+public sealed class PostJournalEntryCommandHandler(DesktopJournal journal, IUnitOfWork unitOfWork) : IRequestHandler<PostJournalEntryCommand, GeneralLedgerEntryDto>
 {
     /// <inheritdoc/>
     public Task<GeneralLedgerEntryDto> Handle(PostJournalEntryCommand request, CancellationToken cancellationToken)
@@ -29,15 +26,9 @@ public sealed class PostJournalEntryCommandHandler(IUnitOfWork unitOfWork, IMapp
 
     private async Task<GeneralLedgerEntryDto> HandleInternalAsync(PostJournalEntryCommand request, CancellationToken cancellationToken)
     {
-        var entry = await unitOfWork.Repository<GeneralLedgerEntry>().GetByIdAsync(request.EntryId, cancellationToken).ConfigureAwait(false)
-            ?? throw new KeyNotFoundException("Journal entry not found.");
-
-        // Loading the lines attaches them to the tracked entry.
-        _ = await unitOfWork.Repository<GeneralLedgerLine>().FindAsync(l => l.GeneralLedgerEntryId == entry.Id, cancellationToken).ConfigureAwait(false);
-
-        JournalRules.Post(entry, time.GetUtcNow().UtcDateTime);
+        var posted = await journal.PostAsync(request.EntryId, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
-        return mapper.Map<GeneralLedgerEntryDto>(entry);
+        return posted;
     }
 }

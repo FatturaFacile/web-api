@@ -46,6 +46,16 @@ Executes on every `SaveChanges[Async]` invocation:
 
 ---
 
+## 📒 Module ledger on the desktop (B3p4)
+
+The desktop books into the same ledger model the web application uses (chart of accounts, fiscal years and periods, journal entries and lines, subledgers, posting accounts, ledger settings, exchange rates):
+- `Persistence/ModuleLedgerModel.cs` maps those entities on `FatturaFacileDbContext` with the `Infrastructure` configurations, cuts off the platform tenant, cost center and profit center tables, and adds the tenant, company and soft delete query filters. The legacy `ChartOfAccount` is mapped to `legacy_chart_of_accounts` (migration `AddModuleLedger`); the legacy `general_ledger_*` tables stay as the archive.
+- `Accounting/ModuleLedgerRegistration.cs` (`AddModuleLedger`, called by `AddInfrastructureServices`) registers `DesktopLedgerRepository<>`, `DesktopLedgerUnitOfWork`, `DesktopTenantProvider`, `DesktopCurrentUser`, `DesktopTenantRepository` (the platform tenant built read-only from the legacy tenant row), the module interceptors (UUIDv7, tenant stamping, audit) and the legacy ledger upgrade.
+- `Accounting/LegacyLedgerUpgrade.cs` runs the Application `LegacyLedgerMigrator` for every tenant (the session tenant is switched and restored); `LegacyLedgerUpgradeHostedService` runs it when the host starts. Call `LegacyLedgerUpgrade.RunAsync` after creating a tenant.
+- The Application side (`AddDesktopLedger`, called by `AddApplicationServices`) registers the journal posting chain, `DesktopJournal` (prima nota, trial balance, account ledger) and `DesktopFiscalCalendar` (opens the calendar year of a posting date).
+
+---
+
 ## 🔒 Hardware Security (Windows Hello)
 
 `WindowsHelloAuthenticationService` interacts with the native Windows Runtime (WinRT) `Windows.Security.Credentials.UI.UserConsentVerifier`:
