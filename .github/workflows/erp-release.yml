@@ -15,31 +15,16 @@ permissions:
   contents: write
   packages: write
 
-env:
-  DOTNET_NOLOGO: true
-  DOTNET_CLI_TELEMETRY_OPTOUT: true
+# NuGet packages of the release are built and published by publish-nuget.yml (same v* tag).
 
 jobs:
   release:
-    name: Build & Publish Release Artifacts
+    name: Build & Publish Release Image
     runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout Codebase
         uses: actions/checkout@v7
-
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: |
-            9.0.x
-            10.0.x
-
-      - name: Restore, Build & Pack NuGet Artifacts
-        run: |
-          dotnet restore
-          dotnet build --no-restore -c Release -p:TreatWarningsAsErrors=true
-          dotnet pack --no-build -c Release -o ./artifacts
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4
@@ -65,6 +50,4 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.vars.outputs.tag }}
-          files: artifacts/*.nupkg
-          fail_on_unmatched_files: false
           generate_release_notes: true

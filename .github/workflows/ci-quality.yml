@@ -1,79 +1,36 @@
 name: Backend Quality & Merge Gates
 
+# Format, build and tests (with the coverage gate) are run by erp-ci.yml. This workflow adds the NuGet vulnerability
+# audit: on pull requests that touch dependencies, on pushes to main and weekly (Mondays 04:00 UTC).
 on:
   pull_request:
     branches: [ main, dev ]
     paths:
-      - 'src/**'
-      - 'tests/**'
-      - '**/*.csproj'
-      - '**/*.sln'
-      - '**/*.slnx'
+      - 'src/**/*.csproj'
+      - 'tests/**/*.csproj'
       - 'Directory.Build.props'
       - 'Directory.Packages.props'
+      - 'global.json'
       - '.github/workflows/ci-quality.yml'
   push:
     branches: [ main ]
   schedule:
-    # Weekly security audit every Monday at 04:00 UTC
     - cron: '0 4 * * 1'
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  EnableWindowsTargeting: true
 
 jobs:
-  backend-quality:
-    name: Format, Build & Coverage Gate (>= 90%)
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout Codebase
-        uses: actions/checkout@v7
-
-      - name: Setup .NET SDK
-        uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: |
-            9.0.x
-            10.0.x
-
-      - name: Restore Dependencies
-        run: dotnet restore
-
-      - name: Verify Formatting (dotnet format)
-        run: dotnet format --verify-no-changes
-
-      - name: Build (TreatWarningsAsErrors)
-        run: dotnet build --no-restore -c Release -p:TreatWarningsAsErrors=true
-
-      - name: Execute Tests with Coverlet Coverage
-        run: >
-          dotnet test --no-build -c Release
-          --collect:"XPlat Code Coverage"
-          --results-directory TestResults
-
-      - name: Enforce 90% Minimum Coverage
-        run: |
-          python3 - <<'EOF'
-          import glob, sys, xml.etree.ElementTree as ET
-
-          files = glob.glob("TestResults/**/coverage.cobertura.xml", recursive=True)
-          if not files:
-              print("::error::No coverage.cobertura.xml files found.")
-              sys.exit(1)
-
-          total_valid = sum(int(ET.parse(f).getroot().attrib.get("lines-valid", 0)) for f in files)
-          total_covered = sum(int(ET.parse(f).getroot().attrib.get("lines-covered", 0)) for f in files)
-          pct = (total_covered / total_valid) * 100.0 if total_valid else 0.0
-          print(f"Line coverage: {pct:.2f}% ({total_covered}/{total_valid})")
-          if pct < 90.0:
-              sys.exit(1)
-          EOF
-
   security-audit:
     name: NuGet Vulnerability Audit
     runs-on: ubuntu-24.04
@@ -84,22 +41,25 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: |
-            9.0.x
-            10.0.x
+          global-json-file: global.json
 
       - name: Restore Dependencies
-        run: dotnet restore
+        run: dotnet restore FatturaFacile.Api.slnx
 
+      # dotnet list does not fail on findings: grep the report and fail when a package is flagged
       - name: Check for Vulnerable NuGet Packages
-        run: dotnet list package --vulnerable --include-transitive
+        run: |
+          dotnet list FatturaFacile.Api.slnx package --vulnerable --include-transitive 2>&1 | tee audit.txt
+          if grep -q "has the following vulnerable packages" audit.txt; then
+            echo "::error::Vulnerable NuGet packages found (see the log)."
+            exit 1
+          fi
 
       - name: Generate Security Report Artifact (Weekly Cron)
         if: github.event_name == 'schedule'
         run: |
           mkdir -p reports
-          dotnet list package --vulnerable --include-transitive --format json > reports/nuget-security-audit.json || true
-        continue-on-error: true
+          dotnet list FatturaFacile.Api.slnx package --vulnerable --include-transitive --format json > reports/nuget-security-audit.json || true
 
       - name: Upload Security Artifact
         if: github.event_name == 'schedule'
