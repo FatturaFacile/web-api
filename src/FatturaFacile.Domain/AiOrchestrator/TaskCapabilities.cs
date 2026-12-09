@@ -40,4 +40,9 @@ public static class TaskCapabilities
     /// <param name="capability">The capability.</param>
     /// <returns><see langword="true"/> for the embeddings.</returns>
     public static bool IsEmbedding(string capability) => string.Equals(capability, TextEmbeddingsRag, StringComparison.Ordinal);
+
+    /// <summary>Determines whether a capability needs at least one image or PDF.</summary>
+    /// <param name="capability">The capability.</param>
+    /// <returns><see langword="true"/> for the document reading.</returns>
+    public static bool NeedsVision(string capability) => string.Equals(capability, DocumentVisionOcr, StringComparison.Ordinal);
 }

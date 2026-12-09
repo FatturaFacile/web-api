@@ -9,6 +9,7 @@ using FatturaFacile.Application.AiCognitive.Common;
 using FatturaFacile.Application.AiCognitive.Copilot;
 using FatturaFacile.Application.AiCognitive.Insights;
 using FatturaFacile.Application.AiOrchestrator.Connectivity;
+using FatturaFacile.Application.AiOrchestrator.Orchestration;
 using FatturaFacile.Application.Catalog.CustomsTaric;
 using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Crm.Insights;
@@ -135,6 +136,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<IGovernedQueryExecutor, UnavailableGovernedQueryExecutor>();
         services.TryAddScoped<IPredictiveSignals, NoPredictiveSignals>();
         services.TryAddScoped<IAiProviderProbe, UnavailableAiProviderProbe>();
+        services.TryAddScoped<IAiProviderDriver, UnavailableAiProviderDriver>();
         _ = services.AddReceivablesInfrastructure();
         _ = services.AddPayablesInfrastructure();
         _ = services.AddProcurementInfrastructure(configuration);

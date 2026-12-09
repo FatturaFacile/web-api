@@ -51,4 +51,50 @@ public static class AiOrchestratorTestSupport
             return 0;
         });
     }
+
+    /// <summary>Configures the routing of a capability through the API.</summary>
+    /// <param name="client">The client of an administrator.</param>
+    /// <param name="capability">The capability.</param>
+    /// <param name="body">The body of the request.</param>
+    /// <returns>A task that completes when the policy is saved.</returns>
+    public static Task SetPolicyAsync(this HttpClient client, string capability, object body)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        return SavePolicyAsync(client, capability, body);
+    }
+
+    /// <summary>Changes the data residency mode of a stored policy without the checks of the API.</summary>
+    /// <param name="factory">The factory.</param>
+    /// <param name="tenantId">The company.</param>
+    /// <param name="capability">The capability.</param>
+    /// <param name="mode">The mode.</param>
+    /// <returns>A task that completes when the mode is saved.</returns>
+    public static Task ForceResidencyAsync(this ApiFactory factory, Guid tenantId, string capability, string mode)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async context => await context.Set<TenantAiProviderRouting>()
+            .IgnoreQueryFilters()
+            .Where(p => p.TenantId == tenantId && p.TaskCapability == capability)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.DataResidencyMode, mode)));
+    }
+
+    /// <summary>Reads the statuses of the telemetry rows of a company, oldest first.</summary>
+    /// <param name="factory">The factory.</param>
+    /// <param name="tenantId">The company.</param>
+    /// <returns>The statuses with their error codes.</returns>
+    public static Task<IReadOnlyList<(string Status, string? ErrorCode)>> TelemetryOfAsync(this ApiFactory factory, Guid tenantId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync<IReadOnlyList<(string Status, string? ErrorCode)>>(async context =>
+        {
+            var rows = await context.Set<AiInvocationTelemetry>().IgnoreQueryFilters().Where(r => r.TenantId == tenantId).OrderBy(r => r.CreatedAt).ToListAsync();
+            return rows.ConvertAll(r => (r.Status, r.ErrorCode));
+        });
+    }
+
+    private static async Task SavePolicyAsync(HttpClient client, string capability, object body)
+    {
+        using var response = await client.PutAsJsonAsync($"{Root}/routing-policies/{capability}", body);
+        Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
+    }
 }

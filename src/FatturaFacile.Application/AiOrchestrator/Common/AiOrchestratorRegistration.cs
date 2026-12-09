@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.AiOrchestrator.Orchestration;
 using FatturaFacile.Application.AiOrchestrator.Policies;
+using FatturaFacile.Application.AiOrchestrator.Rag;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.AiOrchestrator.Common;
@@ -24,6 +26,12 @@ public static class AiOrchestratorRegistration
         _ = services.AddScoped<RoutingKeyVault>();
         _ = services.AddScoped<RoutingPolicyBootstrapper>();
         _ = services.AddScoped<RoutingPolicyPresenter>();
+        _ = services.AddScoped<RoutingEndpoints>();
+        _ = services.AddScoped<BudgetGuard>();
+        _ = services.AddScoped<TelemetryRecorder>();
+        _ = services.AddScoped<IUnifiedAiOrchestrator, UnifiedAiOrchestrator>();
+        _ = services.AddScoped<RagChunkStore>();
+        _ = services.AddScoped<RagAccessResolver>();
         return services;
     }
 }

@@ -38,6 +38,13 @@ public sealed class RoutingPolicyBootstrapper(IRepository<TenantAiProviderRoutin
     {
         var existing = (await policies.ListAsync(cancellationToken: cancellationToken).ConfigureAwait(false)).ToList();
         var sibling = existing.Count > 0 ? existing[0] : null;
+
+        // The repository returns detached rows: tracking them as modified is what lets the caller change them and save.
+        foreach (var policy in existing)
+        {
+            policies.Update(policy);
+        }
+
         foreach (var capability in TaskCapabilities.All)
         {
             if (existing.Exists(p => string.Equals(p.TaskCapability, capability, StringComparison.Ordinal)))

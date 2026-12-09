@@ -45,6 +45,7 @@ public static class ProblemMapper
             EntityNotFoundException notFound => FromDomain(notFound, StatusCodes.Status404NotFound),
             ConflictException conflict => FromDomain(conflict, StatusCodes.Status409Conflict),
             UniqueConstraintViolationException unique => new ProblemDescriptor(StatusCodes.Status409Conflict, UniqueConstraintViolationException.ProblemCode, unique.Message),
+            PaymentRequiredException payment => FromDomain(payment, StatusCodes.Status402PaymentRequired),
             GoneException gone => FromDomain(gone, StatusCodes.Status410Gone),
             ServiceUnavailableException unavailable => FromDomain(unavailable, StatusCodes.Status503ServiceUnavailable) with { RetryAfterSeconds = unavailable.RetryAfterSeconds },
             UpstreamFailureException upstream => FromDomain(upstream, StatusCodes.Status502BadGateway),
