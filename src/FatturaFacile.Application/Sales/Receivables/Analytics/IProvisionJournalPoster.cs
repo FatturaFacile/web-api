@@ -11,6 +11,15 @@ namespace FatturaFacile.Application.Sales.Receivables.Analytics;
 public interface IProvisionJournalPoster
 {
     /// <summary>
+    /// Checks that the provision accounts are set and that an open period contains the date, even when nothing will be posted.
+    /// </summary>
+    /// <param name="asOf">The reference date.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The task of the check.</returns>
+    /// <exception cref="Exceptions.RequestValidationException">The accounts or the period refuse the posting (error on "accounts").</exception>
+    public Task EnsureReadyAsync(DateOnly asOf, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Books the entry of a provision adjustment.
     /// </summary>
     /// <param name="request">The adjustment to book.</param>

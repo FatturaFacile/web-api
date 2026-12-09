@@ -34,8 +34,8 @@ public sealed class BankingHarness
         Repositories = new BankingRepositories(Statements, Lines, Rules, Invoices, InvoicePayments, PassiveInvoices, SupplierPayments);
         Resolver = new BankLedgerAccountResolver(Accounts);
         Recorder = new SupplierPaymentRecorder(SupplierPayments, Tenants.Object);
-        SupplierJournal = new SupplierPaymentJournalPoster(Posting.Poster, Posting.Journals.PostingAccounts);
-        InvoiceJournal = new InvoicePaymentJournalPoster(Posting.Poster, Posting.Journals.PostingAccounts);
+        SupplierJournal = new SupplierPaymentJournalPoster(Posting.Poster, Posting.DefaultAccounts, Posting.Exchange, PassiveInvoices);
+        InvoiceJournal = new InvoicePaymentJournalPoster(Posting.Poster, Posting.DefaultAccounts, Posting.Exchange);
         Booker = new BankLinePaymentBooker(Repositories, Recorder, InvoiceJournal, SupplierJournal, Posting.Poster, Events.Object, Calendar.Object);
         Categories = new BankLineCategoryPoster(Posting.Ledger.Accounts, Posting.Poster);
         Matcher = new BankLineMatcher(Invoices, PassiveInvoices);
@@ -152,6 +152,7 @@ public sealed class BankingHarness
     {
         var invoice = new Invoice(Guid.NewGuid(), number, type, BookingDate, currency);
         invoice.SetTotals(gross, 0m, gross, 0m, gross);
+        invoice.LinkJournalEntry(Guid.NewGuid());
         Invoices.Items.Add(invoice);
         return invoice;
     }
@@ -161,6 +162,7 @@ public sealed class BankingHarness
         var invoice = new PassiveInvoice(Guid.NewGuid(), number, BookingDate);
         invoice.SetKind(documentType, "EUR");
         invoice.SetAmounts(total, total, 0m, 0m, 0m, 0m);
+        invoice.LinkJournalEntry(Guid.NewGuid());
         PassiveInvoices.Items.Add(invoice);
         return invoice;
     }

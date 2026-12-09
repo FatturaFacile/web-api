@@ -36,27 +36,14 @@ public sealed class MarkSupplierInvoicePaidCommandHandlerTests
     }
 
     [Fact]
-    public async Task MarkPaid_PostsThePaymentToTheDefaultBankLedgerAccount()
+    public async Task MarkPaid_LetsTheLedgerChooseTheBankOfThePayment()
     {
-        var bank = Guid.NewGuid();
-        _harness.BankAccounts.Setup(b => b.DefaultLedgerAccountAsync(It.IsAny<CancellationToken>())).ReturnsAsync(bank);
         var invoice = _harness.AddInvoice(total: 122m);
 
         _ = await _harness.MarkPaidHandler().Handle(new MarkSupplierInvoicePaidCommand(invoice.Id), CancellationToken.None);
 
         var payment = Assert.Single(_harness.AddedPayments);
-        _harness.PaymentJournal.Verify(j => j.PostAsync(invoice, payment, bank, It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    public async Task MarkPaid_WithoutABankLedgerAccountPassesNoAccountToThePoster()
-    {
-        _harness.BankAccounts.Setup(b => b.DefaultLedgerAccountAsync(It.IsAny<CancellationToken>())).ReturnsAsync((Guid?)null);
-        var invoice = _harness.AddInvoice(total: 122m);
-
-        _ = await _harness.MarkPaidHandler().Handle(new MarkSupplierInvoicePaidCommand(invoice.Id), CancellationToken.None);
-
-        _harness.PaymentJournal.Verify(j => j.PostAsync(invoice, It.IsAny<SupplierPayment>(), null, It.IsAny<CancellationToken>()), Times.Once);
+        _harness.PaymentJournal.Verify(j => j.PostAsync(invoice, payment, null, null, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

@@ -61,7 +61,8 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] B3c `general-ledger`: statement-schemes (3), cost-centers (3), profit-centers (3), payroll-settings (2)
 - [x] B3d `general-ledger`: fiscal-years (9), fiscal-periods (8)
 - [x] B3e `general-ledger`: journals (9), recurring-journals (5), scheduled-journals (1), journal-book (1) + real IPostedAccountingChecker (replace NoPostedAccountingChecker)
-- [ ] B3p wire real journal posting into modules that still use stand-ins (ICommissionJournalPoster, IProvisionJournalPoster, payables batches/payment runs, procurement GR/IR closings, landed costs, purchase-return credit notes, invoicing/passive-invoice posting, receivables, VAT settlements); update their tests (do after B3l so VAT settlements exist)
+- [x] B3p1 journal posting of commissions, bad debt provisions, customer receipts, supplier payments, payables batches and payment runs (PHP parity: accounts, FX difference, idempotency, reversal, closed periods); unused stand-in posters removed
+- [ ] B3p2 verify and complete the remaining postings against PHP: GR/IR closings, landed costs, purchase-return credit notes (and the supplier return entry), invoicing and credit note posting, passive invoice posting and cost reclassification (plus `postWaitingSupplierPayments`), VAT settlements; other stand-ins: GR/IR accounting of invoice matching (`GetInvoiceMatchGrIrQueryHandler`, `NoGrIrInvoicedQuantities`), `sales-register` VAT lines not read from the journal, `DeferredChartAccountLookup`, legacy `Accounting/JournalWriter` handlers (purchase invoice, depreciation, VAT return) writing outside the module journal
 - [x] B3f `general-ledger`: accruals (8), fx-revaluations (2), letterings (3), reconciliations (3), payroll-postings (2)
 - [x] B3g `general-ledger`: budgets (8), reports (5), audit-trail (1)
 - [x] B3h `general-ledger`: financial-statements (10) incl. swiss-anhang, fec (1)

@@ -8,6 +8,7 @@ using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Payables;
 using FatturaFacile.Application.Platform.Access;
+using FatturaFacile.Application.Purchases.SupplierInvoices;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sales.Receivables;
 using FatturaFacile.Domain.Crm;
@@ -102,7 +103,7 @@ public sealed class PayablesHarness : IDisposable
     /// <summary>
     /// Gets the ledger poster double of the payment runs: it books nothing and answers no entry.
     /// </summary>
-    public Mock<IPaymentRunJournalPoster> Journal { get; } = new();
+    public Mock<ISupplierPaymentJournalPoster> Journal { get; } = new();
 
     public Mock<IPayablesAgingExporter> Exporter { get; } = new();
 

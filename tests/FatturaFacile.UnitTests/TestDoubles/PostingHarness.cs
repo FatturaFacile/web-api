@@ -3,7 +3,9 @@
 // </copyright>
 
 using FatturaFacile.Application.Ledger.Journals;
+using FatturaFacile.Domain.Banking;
 using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.UnitTests.TestDoubles;
 
@@ -19,7 +21,37 @@ public sealed class PostingHarness
     public PostingHarness()
     {
         Poster = new LedgerSourcePoster(Journals.Entries, Journals.Posting, Journals.Periods, Ledger.ActorService);
+        UnitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        DefaultAccounts = new LedgerDefaultAccounts(
+            Journals.PostingAccounts,
+            Ledger.Accounts,
+            BankAccounts,
+            Ledger.Tenants,
+            Ledger.TenantProvider.Object,
+            Journals.Currency,
+            UnitOfWork.Object);
+        Exchange = new RealisedExchange(Journals.Currency, Journals.PostingAccounts, Journals.Posting);
     }
+
+    /// <summary>
+    /// Gets the bank accounts the money accounts are resolved from.
+    /// </summary>
+    public InMemoryRepository<BankAccount> BankAccounts { get; } = new();
+
+    /// <summary>
+    /// Gets the unit of work of the money accounts.
+    /// </summary>
+    public Mock<IUnitOfWork> UnitOfWork { get; } = new();
+
+    /// <summary>
+    /// Gets the accounts of the money movements.
+    /// </summary>
+    public LedgerDefaultAccounts DefaultAccounts { get; }
+
+    /// <summary>
+    /// Gets the realised exchange difference service.
+    /// </summary>
+    public RealisedExchange Exchange { get; }
 
     /// <summary>
     /// Gets the journal harness.
@@ -49,6 +81,13 @@ public sealed class PostingHarness
         Ledger.DefaultPostings.Items.Add(new DefaultPostingAccount(role, account.Id));
         return account;
     }
+
+    /// <summary>
+    /// Finds the account with a code, such as a standard account created on first use.
+    /// </summary>
+    /// <param name="code">The account code.</param>
+    /// <returns>The account.</returns>
+    public LedgerAccount Account(string code) => Ledger.Accounts.Items.Single(a => string.Equals(a.AccountCode, code, StringComparison.Ordinal));
 
     /// <summary>
     /// Reads the net debit (debit minus credit) booked on an account.

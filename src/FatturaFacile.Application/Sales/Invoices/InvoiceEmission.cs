@@ -19,6 +19,7 @@ namespace FatturaFacile.Application.Sales.Invoices;
 /// <param name="declarations">The declaration of intent consumer.</param>
 /// <param name="installments">The payment schedule.</param>
 /// <param name="journal">The ledger entry of the document.</param>
+/// <param name="waitingPayments">The receipts that waited for the document to reach the ledger.</param>
 /// <param name="calendar">The calendar of the active tenant.</param>
 /// <param name="currentUser">The current user.</param>
 public sealed class InvoiceEmission(
@@ -26,6 +27,7 @@ public sealed class InvoiceEmission(
     DeclarationOfIntentConsumer declarations,
     InvoiceInstallmentScheduler installments,
     IInvoiceJournalPoster journal,
+    WaitingInvoicePayments waitingPayments,
     ITenantCalendar calendar,
     ICurrentUserService currentUser)
 {
@@ -68,5 +70,6 @@ public sealed class InvoiceEmission(
         invoice.LinkJournalEntry(await journal.PostAsync(invoice, cancellationToken).ConfigureAwait(false));
         var now = await calendar.NowAsync(cancellationToken).ConfigureAwait(false);
         invoice.Issue(now, currentUser.UserId);
+        await waitingPayments.PostAsync(invoice, cancellationToken).ConfigureAwait(false);
     }
 }

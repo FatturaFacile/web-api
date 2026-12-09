@@ -16,7 +16,7 @@ public sealed class BankingPostingTests(ApiFactory factory) : IClassFixture<ApiF
         var world = await factory.SeedPurchasesWorldAsync("BankPostMarkPaid");
         var accounts = await factory.SeedBankingLedgerAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var invoice = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "BP-1", ExchangeRate = 1m });
+        var invoice = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "BP-1", ExchangeRate = 1m, Posted = true });
 
         using var response = await client.PostAtAsync($"{PurchasesTestSupport.SupplierInvoicesRoot}/{invoice.Id}/mark-paid");
 
@@ -27,10 +27,9 @@ public sealed class BankingPostingTests(ApiFactory factory) : IClassFixture<ApiF
     }
 
     [Fact]
-    public async Task MarkPaid_PostsNothingWhenTheBankAccountHasNoLedgerLink()
+    public async Task MarkPaid_PostsNothingForADocumentThatIsNotInTheLedger()
     {
         var world = await factory.SeedPurchasesWorldAsync("BankPostUnlinked");
-        _ = await factory.SeedPostingLedgerAsync(world.Tenant);
         _ = await factory.AddBankAccountAsync(world.Tenant, ledgerAccountId: null);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var invoice = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "BP-2", ExchangeRate = 1m });
@@ -39,6 +38,19 @@ public sealed class BankingPostingTests(ApiFactory factory) : IClassFixture<ApiF
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(0, await factory.CountEntriesAsync(world.Tenant, JournalTypes.SupplierPaymentSource));
+    }
+
+    [Fact]
+    public async Task MarkPaid_UsesTheStandardBankAccountWhenNoBankAccountIsLinked()
+    {
+        var world = await factory.SeedPurchasesWorldAsync("BankPostStandard");
+        using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var invoice = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "BP-4", ExchangeRate = 1m, Posted = true });
+
+        using var response = await client.PostAtAsync($"{PurchasesTestSupport.SupplierInvoicesRoot}/{invoice.Id}/mark-paid");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(1, await factory.CountEntriesAsync(world.Tenant, JournalTypes.SupplierPaymentSource));
     }
 
     [Fact]
@@ -62,7 +74,7 @@ public sealed class BankingPostingTests(ApiFactory factory) : IClassFixture<ApiF
         var world = await factory.SeedPurchasesWorldAsync("BankPostDebit");
         var accounts = await factory.SeedBankingLedgerAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
-        var invoice = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "BP-3", ExchangeRate = 1m });
+        var invoice = await factory.AddPassiveInvoiceAsync(world.Tenant, world.Supplier, new PassiveInvoiceSeed { Number = "BP-3", ExchangeRate = 1m, Posted = true });
 
         var statement = await client.ImportStatementAsync(BankingTestSupport.BuildCamt(BankingTestSupport.Iban, CamtEntry.Debit(122m, "Transfer BP-3")));
         var line = statement.GetProperty("lines").EnumerateArray().Single();

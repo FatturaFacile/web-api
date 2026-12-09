@@ -97,7 +97,7 @@ public static class PayablesTestSupport
         var supplier = await factory.AddContactAsync(world.Tenant, "Supplier " + suffix, ContactTypes.Supplier, configure: contact => contact.SetBanking("CH9300762011623852957", null));
         for (var index = 0; index < invoices; index++)
         {
-            _ = await factory.AddPassiveInvoiceAsync(world.Tenant, supplier, new PassiveInvoiceSeed { Number = "INV-" + suffix + "-" + index.ToString(CultureInfo.InvariantCulture), Net = 100m + (index * 100m) });
+            _ = await factory.AddPassiveInvoiceAsync(world.Tenant, supplier, new PassiveInvoiceSeed { Number = "INV-" + suffix + "-" + index.ToString(CultureInfo.InvariantCulture), Net = 100m + (index * 100m), Posted = true });
         }
 
         return world with { Supplier = supplier };

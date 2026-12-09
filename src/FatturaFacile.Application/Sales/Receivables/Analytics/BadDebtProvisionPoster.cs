@@ -34,6 +34,7 @@ public sealed class BadDebtProvisionPoster(
     public async Task<ProvisionPostOutcome> PostAsync(DateOnly asOf, string? currency, CancellationToken cancellationToken)
     {
         var calculation = await provisions.CalculateAsync(asOf, customerId: null, currency, cancellationToken).ConfigureAwait(false);
+        await journal.EnsureReadyAsync(asOf, cancellationToken).ConfigureAwait(false);
         var booked = await postings.ListAsync(p => p.Currency == calculation.Currency, cancellationToken).ConfigureAwait(false);
         var previous = ReceivablesMath.Round(booked.Sum(p => p.AdjustmentAmount));
         var total = calculation.TotalProvision;

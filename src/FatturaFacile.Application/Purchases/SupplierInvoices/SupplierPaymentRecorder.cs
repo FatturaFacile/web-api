@@ -12,12 +12,14 @@ namespace FatturaFacile.Application.Purchases.SupplierInvoices;
 /// <summary>
 /// Registers payments made to a supplier and keeps the paid total and the payment status of the received document in line
 /// with them (Laravel "RecordSupplierPayment"). Only the amount imputed to the supply counts: a bank fee is a separate bank
-/// cost of the company and never reduces the debt. The ledger posting of the payment is not ported.
+/// cost of the company and never reduces the debt. The caller books the payment through "ISupplierPaymentJournalPoster".
 /// </summary>
 /// <param name="payments">The payment repository.</param>
 /// <param name="tenants">The tenant provider.</param>
 public sealed class SupplierPaymentRecorder(IRepository<SupplierPayment> payments, ITenantProvider tenants)
 {
+    private readonly List<SupplierPayment> _added = [];
+
     /// <summary>
     /// Refuses to pay a credit note, a document blocked by the approval workflow or by the three-way match.
     /// </summary>
@@ -89,9 +91,14 @@ public sealed class SupplierPaymentRecorder(IRepository<SupplierPayment> payment
         payment.AssignTenant(invoice.TenantId ?? tenants.TenantId);
         payment.SetDetails(invoice.Currency, reference: null, notes);
         await payments.AddAsync(payment, cancellationToken).ConfigureAwait(false);
+        _added.Add(payment);
 
+        // The stored list misses the payments of this request that are not saved yet.
         var stored = await payments.ListAsync(p => p.PassiveInvoiceId == invoice.Id, cancellationToken).ConfigureAwait(false);
-        var paid = stored.Where(p => !string.Equals(p.Type, SupplierPayment.BankFeeType, StringComparison.Ordinal)).Sum(p => p.Amount) + (imputed ? amount : 0m);
+        var paid = stored.Concat(_added.Where(p => p.PassiveInvoiceId == invoice.Id))
+            .DistinctBy(static p => p.Id)
+            .Where(p => !string.Equals(p.Type, SupplierPayment.BankFeeType, StringComparison.Ordinal))
+            .Sum(p => p.Amount);
         invoice.ApplyPaid(Math.Round(paid, 2, MidpointRounding.AwayFromZero));
         return payment;
     }

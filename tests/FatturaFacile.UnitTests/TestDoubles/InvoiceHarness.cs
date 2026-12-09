@@ -48,7 +48,7 @@ public sealed class InvoiceHarness
         Rates = new InvoiceExchangeRateFreezer(Tenants, Sales.Tenants.Object, ExchangeRates);
         Declarations = new DeclarationOfIntentConsumer(DeclarationRepository);
         Installments = new InvoiceInstallmentScheduler(PaymentTerms, PaymentTermInstallments, InvoiceInstallments, Sales.Tenants.Object);
-        Emission = new InvoiceEmission(Rates, Declarations, Installments, Journal.Object, Sales.Calendar.Object, CurrentUser.Object);
+        Emission = new InvoiceEmission(Rates, Declarations, Installments, Journal.Object, new WaitingInvoicePayments(Payments, PaymentJournal.Object, Sales.UnitOfWork.Object), Sales.Calendar.Object, CurrentUser.Object);
         Enasarco = new EnasarcoYearService(EnasarcoLimits, EnasarcoParameters, Invoices, Tenants, Sales.Tenants.Object);
         Fiscal = new InvoiceFiscalApplier(Invoices, Tenants, Sales.Tenants.Object, Enasarco);
         FiscalAccounts = new InvoiceFiscalAccounts(LedgerAccounts, Sales.UnitOfWork.Object);

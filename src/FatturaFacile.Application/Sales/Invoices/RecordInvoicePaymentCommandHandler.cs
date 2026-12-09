@@ -62,12 +62,14 @@ public sealed class RecordInvoicePaymentCommandHandler(
         payment.SetDetails(command.PaymentMethod.Value, command.Reference.Value, command.Notes.Value);
         payment.SetBankAccount(command.BankAccountId.Value);
         await payments.AddAsync(payment, cancellationToken).ConfigureAwait(false);
-        payment.LinkJournalEntry(await journal.PostAsync(invoice, payment, payment.BankAccountId, cancellationToken).ConfigureAwait(false));
 
         var collected = (await payments.ListAsync(p => p.InvoiceId == invoice.Id, cancellationToken).ConfigureAwait(false)).Sum(p => p.Amount)
             + (await creditApplications.ListAsync(a => a.TargetInvoiceId == invoice.Id, cancellationToken).ConfigureAwait(false)).Sum(a => a.AppliedAmount);
         invoice.ApplyCollected(DocumentTotalsCalculator.Round(collected + amount));
         invoices.Update(invoice);
+
+        // Posted after the total above: posting may save the payment, which would then be counted twice.
+        payment.LinkJournalEntry(await journal.PostAsync(invoice, payment, payment.BankAccountId, cancellationToken).ConfigureAwait(false));
         await events.RecordAsync(
             DocumentTypes.Invoice,
             invoice.Id,

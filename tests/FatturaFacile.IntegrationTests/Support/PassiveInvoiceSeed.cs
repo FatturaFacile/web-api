@@ -24,4 +24,9 @@ public sealed record PassiveInvoiceSeed
     public int Lines { get; init; } = 2;
 
     public decimal? ExchangeRate { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the document is in the ledger, so that its payments are posted.
+    /// </summary>
+    public bool Posted { get; init; }
 }

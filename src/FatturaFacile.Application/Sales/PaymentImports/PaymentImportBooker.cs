@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Banking.Statements;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sales.Invoices;
@@ -15,23 +14,20 @@ namespace FatturaFacile.Application.Sales.PaymentImports;
 /// Books the credits of a bank statement as payments of invoices (Laravel "ImportBankPayments::book", "matchManually" and
 /// "recordWithheldFee" over "RecordPayment"): a payment cannot be recorded on a proforma or above the outstanding balance, the
 /// paid total and the payment status of the invoice follow, and the fee the bank kept out of the credit closes the invoice as
-/// a separate "bank_fee" payment. When the company has a default bank account that is linked to a ledger account, the receipt is
-/// booked through <see cref="IInvoicePaymentJournalPoster"/> (debit the bank, credit the receivables of the customer); the
-/// statement does not name its account, so the default bank account is the cash side. A ledger refusal (closed period, missing
-/// role account) is not swallowed as a note: it rejects the whole request.
+/// a separate "bank_fee" payment. Both are booked through <see cref="IInvoicePaymentJournalPoster"/> (the bank or the bank
+/// charges against the receivables of the customer) once the invoice is in the ledger. A ledger refusal (closed period, missing
+/// exchange account) is not swallowed as a note: it rejects the whole request.
 /// </summary>
 /// <param name="invoices">The invoice repository.</param>
 /// <param name="payments">The payment repository.</param>
 /// <param name="events">The document timeline.</param>
 /// <param name="calendar">The calendar of the active tenant.</param>
-/// <param name="bankAccounts">The bank ledger account resolver.</param>
 /// <param name="journal">The ledger entry of a receipt.</param>
 public sealed class PaymentImportBooker(
     IRepository<Invoice> invoices,
     IRepository<InvoicePayment> payments,
     IDocumentEventRecorder events,
     ITenantCalendar calendar,
-    IBankLedgerAccountResolver bankAccounts,
     IInvoicePaymentJournalPoster journal)
 {
     private const int ReferenceMaxLength = InvoicePayment.ReferenceMaxLength;
@@ -81,16 +77,8 @@ public sealed class PaymentImportBooker(
         return payment;
     }
 
-    private async Task PostReceiptAsync(Invoice invoice, InvoicePayment payment, CancellationToken cancellationToken)
-    {
-        if (await bankAccounts.DefaultLedgerAccountAsync(cancellationToken).ConfigureAwait(false) is not { } bank)
-        {
-            return;
-        }
-
-        payment.SetBankAccount(bank);
-        payment.LinkJournalEntry(await journal.PostAsync(invoice, payment, bank, cancellationToken).ConfigureAwait(false));
-    }
+    private async Task PostReceiptAsync(Invoice invoice, InvoicePayment payment, CancellationToken cancellationToken) =>
+        payment.LinkJournalEntry(await journal.PostAsync(invoice, payment, bankAccountId: null, cancellationToken).ConfigureAwait(false));
 
     private async Task<bool> BookCoreAsync(Invoice invoice, PaymentImportLine line, string? entryReference, CancellationToken cancellationToken)
     {
@@ -101,10 +89,11 @@ public sealed class PaymentImportBooker(
         }
 
         InvoicePayment payment;
+        InvoicePayment? fee;
         try
         {
             payment = await RecordCoreAsync(invoice, line, line.Amount, bankFee: false, entryReference, cancellationToken).ConfigureAwait(false);
-            await RecordWithheldFeeAsync(invoice, line, entryReference, cancellationToken).ConfigureAwait(false);
+            fee = await RecordWithheldFeeAsync(invoice, line, entryReference, cancellationToken).ConfigureAwait(false);
         }
         catch (RequestValidationException exception)
         {
@@ -113,22 +102,21 @@ public sealed class PaymentImportBooker(
         }
 
         await PostReceiptAsync(invoice, payment, cancellationToken).ConfigureAwait(false);
+        if (fee is not null)
+        {
+            await PostReceiptAsync(invoice, fee, cancellationToken).ConfigureAwait(false);
+        }
+
         line.Match(invoice.Id, payment.Id);
         return true;
     }
 
-    private async Task RecordWithheldFeeAsync(Invoice invoice, PaymentImportLine line, string? entryReference, CancellationToken cancellationToken)
+    private async Task<InvoicePayment?> RecordWithheldFeeAsync(Invoice invoice, PaymentImportLine line, string? entryReference, CancellationToken cancellationToken)
     {
-        if (line.FeeAmount <= 0)
-        {
-            return;
-        }
-
         var balance = invoice.OutstandingAmount;
-        if (balance > 0)
-        {
-            _ = await RecordCoreAsync(invoice, line, Math.Min(line.FeeAmount, balance), bankFee: true, entryReference, cancellationToken).ConfigureAwait(false);
-        }
+        return line.FeeAmount <= 0 || balance <= 0
+            ? null
+            : await RecordCoreAsync(invoice, line, Math.Min(line.FeeAmount, balance), bankFee: true, entryReference, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<InvoicePayment> RecordCoreAsync(Invoice target, PaymentImportLine line, decimal rawAmount, bool bankFee, string? entryReference, CancellationToken cancellationToken)

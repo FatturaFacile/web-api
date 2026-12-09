@@ -52,8 +52,10 @@ public sealed class BankLineReconciler(
             .ToList();
         var bank = await LedgerAccountOfAsync(statement, cancellationToken).ConfigureAwait(false);
         var reconciled = 0;
-        foreach (var line in open)
+        foreach (var listed in open)
         {
+            // The list is untracked and the import still tracks the lines it added: work on the tracked instance.
+            var line = await repositories.Lines.GetByIdAsync(listed.Id, cancellationToken).ConfigureAwait(false) ?? listed;
             if (await ReconcileLineAsync(line, activeRules, bank, cancellationToken).ConfigureAwait(false))
             {
                 reconciled++;

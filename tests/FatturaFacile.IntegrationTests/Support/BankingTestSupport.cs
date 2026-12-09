@@ -191,7 +191,9 @@ public static class BankingTestSupport
 
     private static async Task<IReadOnlyDictionary<string, Guid>> SeedBankingLedgerCoreAsync(ApiFactory factory, Guid tenantId)
     {
-        var accounts = await factory.SeedPostingLedgerAsync(tenantId);
+        // Some worlds open the ledger already: seeding it twice would duplicate the account codes.
+        var opened = await factory.InGlobalScopeAsync(ctx => ctx.Set<LedgerAccount>().IgnoreQueryFilters().AnyAsync(a => a.TenantId == tenantId && a.AccountCode == "1010"));
+        var accounts = opened ? await factory.PostingAccountsAsync(tenantId) : await factory.SeedPostingLedgerAsync(tenantId);
         _ = await factory.AddBankAccountAsync(tenantId, accounts["bank"]);
         return accounts;
     }

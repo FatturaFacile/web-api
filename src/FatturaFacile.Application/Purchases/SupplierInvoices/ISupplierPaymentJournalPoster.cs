@@ -18,7 +18,8 @@ public interface ISupplierPaymentJournalPoster
     /// <param name="invoice">The received document the payment settles.</param>
     /// <param name="payment">The payment.</param>
     /// <param name="bankLedgerAccountId">The ledger account of the bank that paid, if known.</param>
+    /// <param name="iban">The IBAN of the bank that paid, used to find its ledger account when none is given.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The entry, or <see langword="null"/> when the payment books nothing.</returns>
-    public Task<Guid?> PostAsync(PassiveInvoice invoice, SupplierPayment payment, Guid? bankLedgerAccountId, CancellationToken cancellationToken);
+    public Task<Guid?> PostAsync(PassiveInvoice invoice, SupplierPayment payment, Guid? bankLedgerAccountId, string? iban, CancellationToken cancellationToken);
 }

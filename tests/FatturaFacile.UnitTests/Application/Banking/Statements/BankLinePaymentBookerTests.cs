@@ -34,12 +34,25 @@ public sealed class BankLinePaymentBookerTests
     }
 
     [Fact]
-    public async Task BookInvoice_PostsNothingWithoutABankLedgerAccount()
+    public async Task BookInvoice_PostsToTheStandardBankAccountWhenTheLedgerAccountIsUnknown()
     {
         var invoice = _harness.AddInvoice();
         var line = _harness.AddLine(_harness.AddStatement());
 
         _ = await _harness.Booker.BookInvoiceAsync(line, invoice, BankingVocabulary.DifferenceNone, bankLedgerAccountId: null, CancellationToken.None);
+
+        Assert.NotNull(Assert.Single(_harness.InvoicePayments.Items).JournalEntryId);
+        Assert.Equal(60m, _harness.Posting.NetDebit(_harness.Posting.Account("1020")));
+    }
+
+    [Fact]
+    public async Task BookInvoice_PostsNothingWhileTheInvoiceIsNotInTheLedger()
+    {
+        var invoice = _harness.AddInvoice();
+        invoice.LinkJournalEntry(null);
+        var line = _harness.AddLine(_harness.AddStatement());
+
+        _ = await _harness.Booker.BookInvoiceAsync(line, invoice, BankingVocabulary.DifferenceNone, _harness.Bank.Id, CancellationToken.None);
 
         Assert.Null(Assert.Single(_harness.InvoicePayments.Items).JournalEntryId);
         Assert.Empty(_harness.Posting.Journals.Entries.Items);
@@ -147,7 +160,10 @@ public sealed class BankLinePaymentBookerTests
 
         Assert.Equal(2, _harness.SupplierPayments.Items.Count);
         Assert.Contains(_harness.SupplierPayments.Items, p => string.Equals(p.Type, SupplierPayment.CashDiscountType, StringComparison.Ordinal) && p.Amount == 22m && p.BankStatementLineId == line.Id);
-        Assert.Empty(_harness.Posting.Journals.Entries.Items);
+        Assert.Equal(2, _harness.Posting.Journals.Entries.Items.Count);
+        Assert.Equal(122m, _harness.Posting.NetDebit(_harness.Payables));
+        Assert.Equal(-22m, _harness.Posting.NetDebit(_harness.Posting.Account("4090")));
+        Assert.Equal((122m, PassiveInvoiceStatuses.Paid), (invoice.TotalPaid, invoice.PaymentStatus));
     }
 
     [Fact]
