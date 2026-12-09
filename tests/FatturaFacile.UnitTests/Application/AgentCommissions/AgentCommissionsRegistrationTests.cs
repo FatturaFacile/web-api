@@ -1,10 +1,13 @@
-// <copyright file="AgentCommissionsRegistrationTests.cs" company="Fattura Facile">
+﻿// <copyright file="AgentCommissionsRegistrationTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
 using FatturaFacile.Application;
 using FatturaFacile.Application.AgentCommissions.Agents;
 using FatturaFacile.Application.AgentCommissions.Common;
+using FatturaFacile.Application.AgentCommissions.Exports;
+using FatturaFacile.Application.AgentCommissions.FiscalParameters;
+using FatturaFacile.Application.AgentCommissions.Ledger;
 using FatturaFacile.Application.AgentCommissions.Rules;
 using FatturaFacile.Application.AgentCommissions.Zones;
 using FatturaFacile.Domain.Exceptions;
@@ -25,11 +28,15 @@ public sealed class AgentCommissionsRegistrationTests
         {
             typeof(AgentCommissionReferences), typeof(AgentReader), typeof(AgentParentGuard), typeof(RuleReader),
             typeof(RuleTierWriter), typeof(ZoneCatalogue), typeof(ZoneResolver), typeof(RuleResolver),
+            typeof(FiscalParameterResolver), typeof(LedgerReader), typeof(InvoiceCollections), typeof(CommissionAgentDirectory),
+            typeof(CommissionLinePlanner), typeof(CommissionAccruer), typeof(CommissionEligibilityService), typeof(CommissionAccrualService),
+            typeof(ComplianceExportService),
         })
         {
             Assert.Contains(services, d => d.ServiceType == type && d.Lifetime == ServiceLifetime.Scoped);
         }
 
+        Assert.Contains(services, d => d.ServiceType == typeof(IProductCategoryLookup) && d.ImplementationType == typeof(NoProductCategoryLookup));
         Assert.Throws<ArgumentNullException>(() => AgentCommissionsRegistration.AddAgentCommissions(null!));
     }
 

@@ -38,6 +38,7 @@ public sealed class AgentCommissionsAgentsController(ISender mediator, ResourceM
     /// <returns>The profiles, the oldest first.</returns>
     [HttpGet("agents", Name = "agent-commissions.agents.index")]
     [ModuleAccess(AgentCommissionsModule.Name)]
+    [ModuleAccess(AgentCommissionsModule.View)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<AgentDto>>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Index(
@@ -54,6 +55,7 @@ public sealed class AgentCommissionsAgentsController(ISender mediator, ResourceM
     /// <returns>The representatives by name.</returns>
     [HttpGet("representatives/available", Name = "agent-commissions.representatives.available")]
     [ModuleAccess(AgentCommissionsModule.Name)]
+    [ModuleAccess(AgentCommissionsModule.View)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<AgentRepresentativeDto>>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Representatives(CancellationToken cancellationToken)
@@ -69,6 +71,7 @@ public sealed class AgentCommissionsAgentsController(ISender mediator, ResourceM
     /// <returns>The profile.</returns>
     [HttpPost("agents", Name = "agent-commissions.agents.store")]
     [ModuleAccess(AgentCommissionsModule.Name, ModuleAccessLevel.Write)]
+    [ModuleAccess(AgentCommissionsModule.Manage, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<AgentDto>>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
@@ -85,6 +88,7 @@ public sealed class AgentCommissionsAgentsController(ISender mediator, ResourceM
     /// <returns>The profile with its representative and its parent.</returns>
     [HttpGet("agents/{id:guid}", Name = "agent-commissions.agents.show")]
     [ModuleAccess(AgentCommissionsModule.Name)]
+    [ModuleAccess(AgentCommissionsModule.View)]
     [ProducesResponseType<ApiResponse<AgentDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -102,6 +106,7 @@ public sealed class AgentCommissionsAgentsController(ISender mediator, ResourceM
     /// <returns>The updated profile.</returns>
     [HttpPut("agents/{id:guid}", Name = "agent-commissions.agents.update")]
     [ModuleAccess(AgentCommissionsModule.Name, ModuleAccessLevel.Write)]
+    [ModuleAccess(AgentCommissionsModule.Manage, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<AgentDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -119,6 +124,7 @@ public sealed class AgentCommissionsAgentsController(ISender mediator, ResourceM
     /// <returns>An empty answer.</returns>
     [HttpDelete("agents/{id:guid}", Name = "agent-commissions.agents.destroy")]
     [ModuleAccess(AgentCommissionsModule.Name, ModuleAccessLevel.Write)]
+    [ModuleAccess(AgentCommissionsModule.Manage, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

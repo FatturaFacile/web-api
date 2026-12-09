@@ -35,6 +35,7 @@ public sealed class AgentCommissionsZonesController(ISender mediator, ResourceMe
     /// <returns>The zones by code.</returns>
     [HttpGet("", Name = "agent-commissions.zones.index")]
     [ModuleAccess(AgentCommissionsModule.Name)]
+    [ModuleAccess(AgentCommissionsModule.View)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<ZoneDto>>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -51,6 +52,7 @@ public sealed class AgentCommissionsZonesController(ISender mediator, ResourceMe
     /// <returns>The zone.</returns>
     [HttpPost("", Name = "agent-commissions.zones.store")]
     [ModuleAccess(AgentCommissionsModule.Name, ModuleAccessLevel.Write)]
+    [ModuleAccess(AgentCommissionsModule.Manage, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<ZoneDto>>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
@@ -70,6 +72,7 @@ public sealed class AgentCommissionsZonesController(ISender mediator, ResourceMe
     /// <returns>The updated zone.</returns>
     [HttpPut("{id:guid}", Name = "agent-commissions.zones.update")]
     [ModuleAccess(AgentCommissionsModule.Name, ModuleAccessLevel.Write)]
+    [ModuleAccess(AgentCommissionsModule.Manage, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<ZoneDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -88,6 +91,7 @@ public sealed class AgentCommissionsZonesController(ISender mediator, ResourceMe
     /// <returns>An empty answer.</returns>
     [HttpDelete("{id:guid}", Name = "agent-commissions.zones.destroy")]
     [ModuleAccess(AgentCommissionsModule.Name, ModuleAccessLevel.Write)]
+    [ModuleAccess(AgentCommissionsModule.Manage, ModuleAccessLevel.Write)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
