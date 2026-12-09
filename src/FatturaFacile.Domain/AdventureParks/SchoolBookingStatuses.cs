@@ -5,7 +5,7 @@
 namespace FatturaFacile.Domain.AdventureParks;
 
 /// <summary>
-/// States of a school booking (listed by the lookups; the bookings themselves belong to a later slice).
+/// States of a school booking: DRAFT, CONFIRMED, COMPLETED and INVOICED.
 /// </summary>
 public static class SchoolBookingStatuses
 {

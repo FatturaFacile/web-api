@@ -54,4 +54,51 @@ public sealed class AdventureParksSeedingTests(ApiFactory factory) : IClassFixtu
 
         Assert.Equal(6m, price);
     }
+
+    [Fact]
+    public async Task TheWaiverTextsAreSeededInFourLanguages_AndSeedingAgainChangesNothing()
+    {
+        using var client = factory.CreateHttpsClient();
+
+        var (first, second, rows) = await factory.InGlobalScopeAsync(async context =>
+        {
+            var seeder = new AdventureParksWaiverSeeder(context);
+            await seeder.SeedAsync(CancellationToken.None);
+            var before = await context.Set<WaiverTemplate>().IgnoreQueryFilters().CountAsync(t => t.TenantId == null);
+            await seeder.SeedAsync(CancellationToken.None);
+            var all = await context.Set<WaiverTemplate>().IgnoreQueryFilters().Where(t => t.TenantId == null).ToListAsync();
+            return (before, all.Count, all);
+        });
+
+        Assert.Equal(4, first);
+        Assert.Equal(4, second);
+        Assert.Equal(76, new AdventureParksWaiverSeeder(null!).Order);
+        Assert.Equal(["de", "en", "fr", "it"], [.. rows.Select(r => r.Locale).Order(StringComparer.Ordinal)]);
+        Assert.All(rows, row =>
+        {
+            Assert.Equal(AdventureParksDefaults.WaiverVersionId, row.VersionId);
+            Assert.False(string.IsNullOrWhiteSpace(row.Title));
+            Assert.NotEmpty(row.Paragraphs);
+            Assert.NotEmpty(row.Rules);
+        });
+    }
+
+    [Fact]
+    public async Task TheSeederRestoresAChangedWaiverText()
+    {
+        using var client = factory.CreateHttpsClient();
+
+        var (original, restored) = await factory.InGlobalScopeAsync(async context =>
+        {
+            var german = await context.Set<WaiverTemplate>().IgnoreQueryFilters().SingleAsync(t => t.TenantId == null && t.Locale == "de");
+            var title = german.Title;
+            german.Title = "Changed";
+            await context.SaveChangesAsync();
+            await new AdventureParksWaiverSeeder(context).SeedAsync(CancellationToken.None);
+            var again = await context.Set<WaiverTemplate>().IgnoreQueryFilters().SingleAsync(t => t.TenantId == null && t.Locale == "de");
+            return (title, again.Title);
+        });
+
+        Assert.Equal(original, restored);
+    }
 }

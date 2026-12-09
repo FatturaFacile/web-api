@@ -153,6 +153,26 @@ public sealed class InvoiceTests
         Assert.Null(invoice.JournalEntryId);
     }
 
+    [Fact]
+    public void SetPublicAdministrationReference_StoresTheOrderReferenceAndTheCodes()
+    {
+        var invoice = Create();
+
+        invoice.SetPublicAdministrationReference("order", "MIEE12345A", new DateOnly(2026, 6, 15), "CUP0000000000001", "ABCDE12345");
+
+        Assert.Equal(("order", "MIEE12345A", new DateOnly(2026, 6, 15)), (invoice.PaReferenceBlock, invoice.PaReferenceId, invoice.PaReferenceDate));
+        Assert.Equal(("CUP0000000000001", "ABCDE12345"), (invoice.PaCup, invoice.PaCig));
+
+        invoice.SetPublicAdministrationReference(null, " ", null, null, null);
+
+        Assert.Null(invoice.PaReferenceBlock);
+        Assert.Null(invoice.PaReferenceId);
+        Assert.Null(invoice.PaReferenceDate);
+        Assert.Null(invoice.PaCup);
+        Assert.Null(invoice.PaCig);
+        Assert.ThrowsAny<ArgumentException>(() => invoice.SetPublicAdministrationReference(new string('x', 256), null, null, null, null));
+    }
+
     private static Invoice Create(string type = InvoiceTypes.Standard)
     {
         var invoice = new Invoice(Guid.CreateVersion7(), "INV-2026-0001", type, new DateOnly(2026, 3, 1), "eur");

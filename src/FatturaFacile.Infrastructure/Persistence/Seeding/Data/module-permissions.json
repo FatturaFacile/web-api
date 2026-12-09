@@ -864,6 +864,27 @@
       ]
     },
     {
+      "module": "adventure_parks_invoice",
+      "read": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "write": [
+        "owner",
+        "admin",
+        "accountant"
+      ],
+      "readGrants": [
+        "adventure_parks.invoice",
+        "adventure_parks.*"
+      ],
+      "writeGrants": [
+        "adventure_parks.invoice",
+        "adventure_parks.*"
+      ]
+    },
+    {
       "module": "dairy_cheese",
       "read": [
         "owner",

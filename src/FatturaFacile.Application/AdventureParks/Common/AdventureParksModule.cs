@@ -12,6 +12,9 @@ public static class AdventureParksModule
     /// <summary>Reading and the operations of the dressing desk.</summary>
     public const string Name = "adventure_parks";
 
-    /// <summary>The configuration, the equipment register and the workshops, reserved to managers.</summary>
+    /// <summary>The configuration, the equipment register, the workshops and the school bookings, reserved to managers.</summary>
     public const string Manage = "adventure_parks_manage";
+
+    /// <summary>The electronic invoice of a school trip, reserved to owners, administrators and accountants.</summary>
+    public const string Invoice = "adventure_parks_invoice";
 }

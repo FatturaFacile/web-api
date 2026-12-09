@@ -795,15 +795,15 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     "operate" (also operator) is modelled by the `adventure_parks_manage` pseudo module (seeded in `module-permissions.json`), checked
     declaratively before validation. Inspections and daily checks need only the `adventure_parks` module.
   - PPE delete: refusal while the status is IN_USE is ported; the check for an item out on a ticket is `PpeAssignmentUsageChecker`
-    (an assignment without a return, slice C1c). Workshop delete keeps the seam for school bookings (`NoSchoolBookingUsageChecker`,
-    `IWorkshopUsageChecker`, C1d).
+    (an assignment without a return, slice C1c). A workshop that a school booking holds cannot be
+    deleted (`SchoolBookingUsageChecker`, `IWorkshopUsageChecker`, slice C1d).
   - Serial codes are unique per tenant among live rows (filtered unique index on `deleted_at IS NULL`); batch numbering also
     skips the serials of deleted items (`IPpeSerialRegistry`). Spec and PHP disagree on batch body fields: only prefix, count and
     the shared fields are read. Serial taken and an inverted height or weight range are 422 field errors.
   - PPE list: category, size and status filter in the database; the case-insensitive search and the serial ordering are in memory.
   - Workshops: a standard (global) workshop cannot be deleted; updating one creates (once) or reuses the company copy of the same code,
     which then replaces the standard row in the list. Price is rounded to 2 decimals. Four standard workshops are seeded (it, en, de, fr).
-  - Not ported: the waiver templates and anything of school bookings, public routes and dashboard (C1d).
+  - The waiver templates, the school bookings, the public routes and the dashboard came with slice C1d.
   - Translations (5 locales) for messages, problems and the frontend dictionary are in `adventure-parks.json`.
 - `adventure-parks` tickets, slots and lookups (slice C1c): the 15 endpoints are ported (`slots` 5 including `slots/availability`,
   `tickets` 9, `lookups` 1). Deviations and unported behaviour:
@@ -822,6 +822,40 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     filtered by tenant, retried until free; that retry loop has no test because a collision cannot be forced).
   - `assign-ppe` is not wrapped in the pipeline transaction, on purpose: an item found past its life is blocked and that status change
     must survive the refusal.
-  - The park configuration (`ParkConfig`) is read only here: no endpoint writes it, so the defaults apply until C1d or a later slice.
-  - Not ported: signing the waiver and the public waiver page, participant registration (so the desk tests seed participants and the
-    waiver directly in the store), the dashboard and school bookings (C1d).
+  - The park configuration (`ParkConfig`) is read only: the PHP has no route that writes it (so none of the 43 routes of the module
+    is a ParkConfig write) and the defaults apply until a row is seeded by other means.
+  - Signing the waiver, the public waiver page, participant registration, the dashboard and school bookings came with slice C1d; the
+    desk tests now register their visitors through the public sign route (see below).
+- `adventure-parks` school bookings, public waiver and dashboard (slice C1d): the last 13 endpoints are ported, so all 43 routes of the
+  module exist (`school-bookings` 9, `public/*` 3, `dashboard` 1, plus the 30 of C1b and C1c). Deviations and unported behaviour:
+  - School bookings: reads need the `adventure_parks` module; writes also need the manage grant (`adventure_parks_manage`). Generating
+    the invoice needs write access to the new pseudo module `adventure_parks_invoice` (owner, admin, accountant, or the grants
+    `adventure_parks.invoice` / `adventure_parks.*`): a manager can run the bookings but not invoice them.
+  - The body is read with `JsonFieldReader` (absent, null and value are different; type errors are reported together with the rule
+    errors). `workshop_ids` of the quote is read as `workshop_ids`, `workshop_ids[]` or `workshop_ids[n]`. The quote takes its numbers as
+    text, so `x` is a 422 `must be an integer` like in Laravel. Money is computed in cents; the VAT rate of a booking is 10.
+  - The picnic capacity check (sum of the seats of the other bookings of the day against the park capacity) is not locked: two
+    simultaneous requests can both pass it, like the booking of C1c.
+  - `generate-fattura-pa` creates the invoice through the standard invoice issuer, so it is **posted at once** (the PHP left a draft
+    for the user to review). It needs an accounting currency rate and an open fiscal period like any other invoice. The customer contact
+    is the one of the booking or a found-or-created customer whose SDI code is the IPA office code; the invoice carries the CIG, the CUP
+    and the order reference (block `order`, the mechanographic code, the visit date), the split payment flag and one line per workshop
+    for the paying students plus the charged teachers, then a free-of-charge line for the free teachers. The texts come from the
+    translator (`adventure_parks.invoice.*`) with an English fallback. The booking is locked once invoiced (update 422
+    `already_invoiced`, delete 422 `booking_locked`). A completed visit can still be invoiced.
+  - Public routes are anonymous, outside CSRF, and throttled to 30 requests a minute per client address (`park-waiver` policy,
+    `RateLimiting:ParkWaiverPermitsPerMinute`). The sign route validates before it looks up the token, as a Laravel form request does, so
+    an unknown token with a bad body is a 422 and with a good body a 404 `ticket_not_found`. The token resolves the company across tenants
+    (`ICrossTenantReader`, then `SetTenant`), like the RFQ portal.
+  - Signing: the number of people (signer plus minors) must equal the headcount of the ticket (422 `headcount_mismatch`); a second
+    signature is 422 `waiver_already_signed`. Each person gets the harness size of the booked lines that fits the measures best (exact
+    size first, then the closest). The minors are stored as participants flagged minor; the IP address and the user agent (cut at 500
+    characters) are kept with the waiver. The size recommendation follows the size table (first range that holds both measures, XL as the
+    fallback).
+  - The waiver texts (it, en, de, fr, version v1) are seeded as global rows (`AdventureParksWaiverSeeder`, idempotent, restores edits);
+    a company text of the same version and locale wins; a missing locale falls back to English, then Italian, then any text.
+  - Dashboard: the day defaults to today; the alerts count items blocked, with an overdue inspection and expiring within the alert window;
+    `PpeAlertScanner` is shared with `ppe/alerts`.
+  - Tests: the unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The behaviour was
+    exercised through a throwaway harness over the integration host (EF model, DI, the anonymous flow, every school booking route,
+    roles, tenant isolation, the invoice and its PA fields, OpenAPI).

@@ -72,6 +72,21 @@ public static class AdventureParksErrors
     /// <summary>The ticket has no signed waiver.</summary>
     public const string WaiverMissing = "waiver_missing";
 
+    /// <summary>The school booking does not exist.</summary>
+    public const string SchoolBookingNotFound = "adventure_parks_school_booking_not_found";
+
+    /// <summary>The customer contact of a school booking does not exist.</summary>
+    public const string ContactSelectionInvalid = "adventure_parks_contact_invalid";
+
+    /// <summary>A workshop of a school booking is unknown or inactive.</summary>
+    public const string WorkshopUnavailable = "workshop_not_found";
+
+    /// <summary>The picnic area of the day is full.</summary>
+    public const string PicnicCapacityExceeded = "picnic_capacity_exceeded";
+
+    /// <summary>The waiver of the booking is signed already.</summary>
+    public const string WaiverAlreadySigned = "waiver_already_signed";
+
     /// <summary>Builds the unknown slot problem.</summary>
     /// <returns>The exception.</returns>
     public static EntityNotFoundException Slot() => new(SlotNotFound, "Slot not found.", parameters: null);
@@ -85,6 +100,10 @@ public static class AdventureParksErrors
     /// <returns>The exception.</returns>
     public static EntityNotFoundException Ticket(string? code = null) =>
         new(TicketNotFound, "No booking matches this code.", code is null ? null : Context("code", code));
+
+    /// <summary>Builds the problem of a public link that opens no booking.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException InvalidLink() => new(TicketNotFound, "The booking link is not valid.", parameters: null);
 
     /// <summary>Builds the problem of a participant who is not on the ticket.</summary>
     /// <param name="participantId">The participant.</param>
@@ -193,6 +212,38 @@ public static class AdventureParksErrors
     /// <param name="code">The code.</param>
     /// <returns>The exception.</returns>
     public static AdventureParksRuleException Booked(string code) => new(WorkshopInUse, "The workshop is used by a school booking.", Context("code", code));
+
+    /// <summary>Builds the unknown school booking problem.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException SchoolBooking() => new(SchoolBookingNotFound, "School booking not found.", parameters: null);
+
+    /// <summary>Builds the unknown customer contact problem of a school booking.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException ContactSelection() =>
+        new(ContactSelectionInvalid, "customer_contact_id", "The selected customer contact id is invalid.");
+
+    /// <summary>Builds the refusal of a workshop that is unknown or inactive.</summary>
+    /// <param name="workshopId">The workshop.</param>
+    /// <returns>The exception.</returns>
+    public static AdventureParksRuleException WorkshopNotAvailable(Guid workshopId) =>
+        new(WorkshopUnavailable, "The workshop is not available.", Context("workshop_id", workshopId));
+
+    /// <summary>Builds the refusal of a picnic reservation that does not fit the day.</summary>
+    /// <param name="capacity">The seats of the area.</param>
+    /// <param name="taken">The seats taken by the other bookings.</param>
+    /// <param name="requested">The seats asked for.</param>
+    /// <returns>The exception.</returns>
+    public static AdventureParksRuleException PicnicFull(int capacity, int taken, int requested) =>
+        new(
+            PicnicCapacityExceeded,
+            "The picnic area is full on that day.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["capacity"] = capacity, ["taken"] = taken, ["requested"] = requested });
+
+    /// <summary>Builds the refusal to sign a waiver twice.</summary>
+    /// <param name="bookingCode">The booking.</param>
+    /// <returns>The exception.</returns>
+    public static AdventureParksRuleException AlreadySigned(string bookingCode) =>
+        new(WaiverAlreadySigned, "The waiver of this booking is already signed.", Context("booking_code", bookingCode));
 
     private static Dictionary<string, object?> Context(string key, object value) => new(StringComparer.Ordinal) { [key] = value };
 }

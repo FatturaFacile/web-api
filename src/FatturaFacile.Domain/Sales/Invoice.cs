@@ -326,14 +326,14 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     public DateTime? EbillLastEventAt { get; private set; }
 
     /// <summary>
-    /// Gets the CIG of the public administration (owned by the public administration slice, not ported yet).
+    /// Gets the CIG of the public administration (written by the school bookings of the adventure parks; the rest of the public administration module is not ported yet).
     /// </summary>
-    public string? PaCig { get; }
+    public string? PaCig { get; private set; }
 
     /// <summary>
-    /// Gets the CUP of the public administration (owned by the public administration slice, not ported yet).
+    /// Gets the CUP of the public administration (written by the school bookings of the adventure parks).
     /// </summary>
-    public string? PaCup { get; }
+    public string? PaCup { get; private set; }
 
     /// <summary>
     /// Gets the reason the CIG is exempt (owned by the public administration slice, not ported yet).
@@ -346,19 +346,19 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     public string? PaSplitPaymentExemption { get; }
 
     /// <summary>
-    /// Gets the type of the order reference block (owned by the public administration slice, not ported yet).
+    /// Gets the type of the order reference block ("order" for a school trip).
     /// </summary>
-    public string? PaReferenceBlock { get; }
+    public string? PaReferenceBlock { get; private set; }
 
     /// <summary>
-    /// Gets the identifier of the order reference (owned by the public administration slice, not ported yet).
+    /// Gets the identifier of the order reference.
     /// </summary>
-    public string? PaReferenceId { get; }
+    public string? PaReferenceId { get; private set; }
 
     /// <summary>
     /// Gets the date of the order reference (owned by the public administration slice, not ported yet).
     /// </summary>
-    public DateOnly? PaReferenceDate { get; }
+    public DateOnly? PaReferenceDate { get; private set; }
 
     /// <summary>
     /// Gets the NSO order identifier (owned by the public administration slice, not ported yet).
@@ -681,6 +681,24 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
         DeliveryNoteId = deliveryNoteId;
         ProformaId = proformaId;
         RelatedInvoiceId = relatedInvoiceId;
+    }
+
+    /// <summary>
+    /// Sets the order reference an invoice to the public administration carries (DatiOrdineAcquisto): the document identifier and
+    /// date, the CUP and the CIG.
+    /// </summary>
+    /// <param name="block">The type of the reference block ("order").</param>
+    /// <param name="referenceId">The identifier of the referenced document.</param>
+    /// <param name="referenceDate">The date of the referenced document.</param>
+    /// <param name="cup">The CUP, or <see langword="null"/>.</param>
+    /// <param name="cig">The CIG, or <see langword="null"/>.</param>
+    public void SetPublicAdministrationReference(string? block, string? referenceId, DateOnly? referenceDate, string? cup, string? cig)
+    {
+        PaReferenceBlock = CatalogText.Optional(block, ShortTextMaxLength, nameof(block));
+        PaReferenceId = CatalogText.Optional(referenceId, ShortTextMaxLength, nameof(referenceId));
+        PaReferenceDate = referenceDate;
+        PaCup = CatalogText.Optional(cup, ShortTextMaxLength, nameof(cup));
+        PaCig = CatalogText.Optional(cig, ShortTextMaxLength, nameof(cig));
     }
 
     /// <summary>

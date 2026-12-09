@@ -21,6 +21,9 @@ public sealed class AdventureParksCrossCuttingTests(ApiFactory factory) : IClass
         "/slots/availability",
         "/tickets",
         "/lookups",
+        "/dashboard",
+        "/school-bookings",
+        "/school-bookings/quote?paying_students=10",
     ];
 
     public static TheoryData<string, string> WritePaths { get; } = new()
@@ -43,6 +46,12 @@ public sealed class AdventureParksCrossCuttingTests(ApiFactory factory) : IClass
         { "POST", "/tickets/00000000-0000-7000-8000-000000000001/briefing" },
         { "POST", "/tickets/00000000-0000-7000-8000-000000000001/start-course" },
         { "POST", "/tickets/00000000-0000-7000-8000-000000000001/no-show" },
+        { "POST", "/school-bookings" },
+        { "PUT", "/school-bookings/00000000-0000-7000-8000-000000000001" },
+        { "DELETE", "/school-bookings/00000000-0000-7000-8000-000000000001" },
+        { "POST", "/school-bookings/00000000-0000-7000-8000-000000000001/confirm" },
+        { "POST", "/school-bookings/00000000-0000-7000-8000-000000000001/complete" },
+        { "POST", "/school-bookings/00000000-0000-7000-8000-000000000001/generate-fattura-pa" },
     };
 
     public static TheoryData<string, string> ManagePaths { get; } = new()
@@ -57,6 +66,11 @@ public sealed class AdventureParksCrossCuttingTests(ApiFactory factory) : IClass
         { "POST", "/slots" },
         { "PUT", "/slots/00000000-0000-7000-8000-000000000001" },
         { "DELETE", "/slots/00000000-0000-7000-8000-000000000001" },
+        { "POST", "/school-bookings" },
+        { "PUT", "/school-bookings/00000000-0000-7000-8000-000000000001" },
+        { "DELETE", "/school-bookings/00000000-0000-7000-8000-000000000001" },
+        { "POST", "/school-bookings/00000000-0000-7000-8000-000000000001/confirm" },
+        { "POST", "/school-bookings/00000000-0000-7000-8000-000000000001/complete" },
     };
 
     [Fact]
@@ -65,19 +79,19 @@ public sealed class AdventureParksCrossCuttingTests(ApiFactory factory) : IClass
         using var anonymous = factory.CreateHttpsClient(handleCookies: false);
         var id = Guid.CreateVersion7();
 
-        foreach (var path in new[] { "/ppe", "/ppe/alerts", $"/ppe/{id}", $"/ppe/{id}/inspections", "/workshops", "/courses/daily-opening-check", "/slots", "/slots/availability", "/tickets", $"/tickets/{id}", "/tickets/by-code/ABC", "/lookups" })
+        foreach (var path in new[] { "/ppe", "/ppe/alerts", $"/ppe/{id}", $"/ppe/{id}/inspections", "/workshops", "/courses/daily-opening-check", "/slots", "/slots/availability", "/tickets", $"/tickets/{id}", "/tickets/by-code/ABC", "/lookups", "/dashboard", "/school-bookings", $"/school-bookings/{id}", "/school-bookings/quote" })
         {
             using var response = await anonymous.GetAtAsync(Root + path);
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
 
-        foreach (var path in new[] { "/ppe", "/ppe/batch", $"/ppe/{id}/inspections", "/courses/daily-opening-check", "/workshops", "/slots", "/tickets", $"/tickets/{id}/assign-ppe", $"/tickets/{id}/return-ppe", $"/tickets/{id}/briefing", $"/tickets/{id}/start-course", $"/tickets/{id}/no-show" })
+        foreach (var path in new[] { "/ppe", "/ppe/batch", $"/ppe/{id}/inspections", "/courses/daily-opening-check", "/workshops", "/slots", "/tickets", $"/tickets/{id}/assign-ppe", $"/tickets/{id}/return-ppe", $"/tickets/{id}/briefing", $"/tickets/{id}/start-course", $"/tickets/{id}/no-show", "/school-bookings", $"/school-bookings/{id}/confirm", $"/school-bookings/{id}/complete", $"/school-bookings/{id}/generate-fattura-pa" })
         {
             using var response = await anonymous.PostAsJsonAsync(Root + path, new { });
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
 
-        foreach (var path in new[] { $"/ppe/{id}", $"/workshops/{id}", $"/slots/{id}" })
+        foreach (var path in new[] { $"/ppe/{id}", $"/workshops/{id}", $"/slots/{id}", $"/school-bookings/{id}" })
         {
             using var update = await anonymous.PutAsJsonAsync(Root + path, new { });
             using var delete = await anonymous.DeleteAtAsync(Root + path);
@@ -169,12 +183,16 @@ public sealed class AdventureParksCrossCuttingTests(ApiFactory factory) : IClass
         using var withoutTokenTicket = await client.PostAsJsonAsync(Root + "/tickets", new { });
         using var withoutTokenSlot = await client.PutAsJsonAsync($"{Root}/slots/{Guid.CreateVersion7()}", new { });
         using var withoutTokenDesk = await client.PostAsJsonAsync($"{Root}/tickets/{Guid.CreateVersion7()}/start-course", new { });
+        using var withoutTokenSchool = await client.PostAsJsonAsync(Root + "/school-bookings", new { });
+        using var withoutTokenInvoice = await client.PostAsJsonAsync($"{Root}/school-bookings/{Guid.CreateVersion7()}/generate-fattura-pa", new { });
 
         Assert.Equal(419, (int)withoutToken.StatusCode);
         Assert.Equal(419, (int)withoutTokenDelete.StatusCode);
         Assert.Equal(419, (int)withoutTokenTicket.StatusCode);
         Assert.Equal(419, (int)withoutTokenSlot.StatusCode);
         Assert.Equal(419, (int)withoutTokenDesk.StatusCode);
+        Assert.Equal(419, (int)withoutTokenSchool.StatusCode);
+        Assert.Equal(419, (int)withoutTokenInvoice.StatusCode);
         Assert.Equal(HttpStatusCode.Created, withToken.StatusCode);
     }
 
@@ -207,6 +225,26 @@ public sealed class AdventureParksCrossCuttingTests(ApiFactory factory) : IClass
         Assert.Equal(await first.Content.ReadAsStringAsync(), await replay.Content.ReadAsStringAsync());
         Assert.Equal(HttpStatusCode.UnprocessableEntity, reused.StatusCode);
         Assert.Equal("idempotency_key_reused", await reused.ProblemCodeAsync());
+    }
+
+    [Fact]
+    public async Task TheSchoolInvoice_IsReservedToTheAccountingRoles()
+    {
+        var world = await factory.SeedAdventureParksWorldAsync("InvoiceRole");
+        var path = $"{Root}/school-bookings/{Guid.CreateVersion7()}/generate-fattura-pa";
+
+        foreach (var email in new[] { world.OperatorEmail, world.ManagerEmail, world.GrantedEmail })
+        {
+            using var client = await factory.CreateBearerClientAsync(email);
+            using var response = await client.PostAsJsonAsync(path, new { });
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+            Assert.Equal("module_access_denied", await response.ProblemCodeAsync());
+            Assert.Contains("adventure_parks_invoice", (await response.ReadJsonAsync()).GetProperty("message").GetString(), StringComparison.Ordinal);
+        }
+
+        using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        using var allowed = await owner.PostAsJsonAsync(path, new { });
+        Assert.Equal(HttpStatusCode.NotFound, allowed.StatusCode);
     }
 
     private static HttpRequestMessage Request(string method, string path) =>

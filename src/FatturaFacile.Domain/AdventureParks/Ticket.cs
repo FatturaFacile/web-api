@@ -155,6 +155,24 @@ public sealed class Ticket : BaseEnterpriseEntity, ITenantEntity
         }
     }
 
+    /// <summary>
+    /// Records the signed waiver. Every participant must be on the ticket: the headcount of the booking is the signer plus the minors.
+    /// </summary>
+    /// <param name="participants">The people the waiver covers.</param>
+    /// <exception cref="AdventureParksRuleException">The waiver covers another number of people, or the life cycle forbids it.</exception>
+    public void MarkWaiverSigned(int participants)
+    {
+        if (participants != Headcount)
+        {
+            throw new AdventureParksRuleException(
+                "headcount_mismatch",
+                string.Create(System.Globalization.CultureInfo.InvariantCulture, $"The waiver covers {participants} people but the ticket has {Headcount}."),
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["expected"] = Headcount, ["given"] = participants });
+        }
+
+        TransitionTo(TicketStatuses.WaiverSigned);
+    }
+
     /// <summary>Marks every participant as holding a harness.</summary>
     public void Equip() => TransitionTo(TicketStatuses.Equipped);
 

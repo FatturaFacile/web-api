@@ -6,10 +6,14 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.AdventureParks.Common;
 using FatturaFacile.Application.AdventureParks.DailyChecks;
 using FatturaFacile.Application.AdventureParks.Ppe;
+using FatturaFacile.Application.AdventureParks.SchoolBookings;
 using FatturaFacile.Application.AdventureParks.Slots;
 using FatturaFacile.Application.AdventureParks.Tickets;
+using FatturaFacile.Application.AdventureParks.Waivers;
 using FatturaFacile.Application.AdventureParks.Workshops;
 using FatturaFacile.Domain.AdventureParks;
+using FatturaFacile.Domain.Crm;
+using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.UnitTests.TestDoubles;
@@ -33,6 +37,9 @@ public sealed class AdventureParksHarness
         Slotting = new SlotLookup(Slots);
         Availability = new SlotAvailability(Slotting, Assets, Tickets, Lines, Settings);
         Reader = new TicketReader(Tickets, Lines, Participants, Assignments, Assets, Waivers);
+        SchoolReader = new SchoolBookingReader(SchoolBookings, SchoolWorkshops, Workshops);
+        Planner = new SchoolBookingPlanner(Catalogue, Settings, SchoolBookings, SchoolWorkshops, Contacts);
+        Access = new WaiverAccess(new InMemoryCrossTenantReader<Ticket>(Tickets), Reader, TenantRecords, Tenants.Object);
     }
 
     public static DateOnly Today { get; } = new(2026, 6, 15);
@@ -75,6 +82,16 @@ public sealed class AdventureParksHarness
 
     public InMemoryRepository<ParkConfig> Configs { get; } = new();
 
+    public InMemoryRepository<SchoolBooking> SchoolBookings { get; } = new();
+
+    public InMemoryRepository<SchoolBookingWorkshop> SchoolWorkshops { get; } = new();
+
+    public InMemoryRepository<WaiverTemplate> Templates { get; } = new();
+
+    public InMemoryRepository<Contact> Contacts { get; } = new();
+
+    public InMemoryRepository<Tenant> TenantRecords { get; } = new();
+
     public FakePpeSerialRegistry Serials { get; }
 
     public PpeLookup Lookup { get; }
@@ -92,6 +109,12 @@ public sealed class AdventureParksHarness
     public SlotAvailability Availability { get; }
 
     public TicketReader Reader { get; }
+
+    public SchoolBookingReader SchoolReader { get; }
+
+    public SchoolBookingPlanner Planner { get; }
+
+    public WaiverAccess Access { get; }
 
     public static Action<PpeAsset> Sized(string size, string? status = null, DateOnly? nextInspection = null) =>
         asset =>
@@ -178,6 +201,44 @@ public sealed class AdventureParksHarness
 
         Assignments.Items.Add(assignment);
         return assignment;
+    }
+
+    public SchoolBooking AddSchoolBooking(DateOnly? visit = null, string status = SchoolBookingStatuses.Draft, int paying = 20, bool picnic = false, int seats = 0, params EducationalWorkshop[] workshops)
+    {
+        var booking = new SchoolBooking("Scuola Manzoni", "UF1234", visit ?? Today, "09:00", "13:00", paying) { PicnicReserved = picnic, CigCode = "ABCDE12345" };
+        booking.AssignTenant(TenantId);
+        booking.ApplyQuote(new SchoolQuote(0, 0, seats, 100m));
+        if (!string.Equals(status, SchoolBookingStatuses.Draft, StringComparison.Ordinal))
+        {
+            booking.Confirm();
+        }
+
+        if (string.Equals(status, SchoolBookingStatuses.Completed, StringComparison.Ordinal))
+        {
+            booking.Complete();
+        }
+
+        SchoolBookings.Items.Add(booking);
+        foreach (var workshop in workshops)
+        {
+            var line = new SchoolBookingWorkshop(booking.Id, workshop.Id, paying, workshop.PricePerStudent);
+            line.AssignTenant(TenantId);
+            SchoolWorkshops.Items.Add(line);
+        }
+
+        return booking;
+    }
+
+    public WaiverTemplate AddTemplate(string locale, string title, bool own = false, string version = "v1")
+    {
+        var template = new WaiverTemplate(version, locale) { Title = title, Paragraphs = [title + " p1"], Rules = [title + " r1"] };
+        if (own)
+        {
+            template.AssignTenant(TenantId);
+        }
+
+        Templates.Items.Add(template);
+        return template;
     }
 
     private static void Force(Ticket ticket, string status)

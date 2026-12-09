@@ -210,8 +210,16 @@ public sealed class WorkshopTests
     }
 
     [Fact]
-    public async Task TheDefaultUsageCheckerKnowsNoWorkshopIsBooked() =>
-        Assert.False(await new NoSchoolBookingUsageChecker().IsUsedAsync(Guid.CreateVersion7(), default));
+    public async Task TheUsageCheckerSeesAWorkshopBookedByASchool()
+    {
+        var harness = new AdventureParksHarness();
+        var workshop = harness.AddWorkshop("PONY", own: true);
+        _ = harness.AddSchoolBooking(workshops: workshop);
+        var checker = new SchoolBookingUsageChecker(harness.SchoolWorkshops);
+
+        Assert.True(await checker.IsUsedAsync(workshop.Id, default));
+        Assert.False(await checker.IsUsedAsync(Guid.CreateVersion7(), default));
+    }
 
     [Fact]
     public async Task Create_ValidatesTheCodeAndTheNumbers()
