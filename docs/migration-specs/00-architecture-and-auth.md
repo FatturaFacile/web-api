@@ -1,12 +1,12 @@
 # 00 — Architettura, Sicurezza, Multi-Tenancy e Autenticazione
 
-Questo documento descrive l'architettura trasversale del backend Laravel (`C:\dev\fattura-facile\web-api`) per il porting 1:1 in C# .NET 11: pipeline middleware, guard di autenticazione, multi-tenancy e global scope, policy e permessi, trait condivisi, gestione eccezioni HTTP, payload standard (envelope, paginazione, RFC 7807, 422), rate limiting e flussi di autenticazione.
+Questo documento descrive l'architettura trasversale del backend PHP legacy (`C:\dev\fattura-facile\web-api`) per il porting 1:1 in C# .NET 11: pipeline middleware, guard di autenticazione, multi-tenancy e global scope, policy e permessi, trait condivisi, gestione eccezioni HTTP, payload standard (envelope, paginazione, RFC 7807, 422), rate limiting e flussi di autenticazione.
 
 ---
 
 ## 1. Stack e Struttura Modulare
 
-- **Runtime**: PHP `^8.6` (`declare(strict_types=1)`), Laravel `^13.17`, Sanctum, Spatie Permission (`HasRoles` su `User`), L5-Swagger / Dedoc Scramble.
+- **Runtime**: PHP `^8.6` (`declare(strict_types=1)`), Sanctum, Spatie Permission (`HasRoles` su `User`), L5-Swagger / Dedoc Scramble.
 - **Database**: SQLite (dev/test) e PostgreSQL (CI/prod) con SQL portabile. Chiavi primarie UUIDv7 (`string(36)`).
 - **Organizzazione**:
   - `app/`: core HTTP, Middleware, Policies, Models (`User`, `Tenant`, documenti core), Services, Responses (`ApiResponse`), Support (`GridQuery`).
@@ -187,7 +187,7 @@ Definita in `bootstrap/app.php`.
    - **Deleghe temporanee**: `AccessDelegations::delegatorAllows()` permette a un delegato di agire con i permessi del delegante nel periodo attivo della delega.
    - **Company-scoped Role Assignments** (`RoleAssignment` in `Modules\Platform\Identity`): se un utente ha assegnazioni limitate a specifiche `company_id` e nessuna globale (`company_id = null`), `EnsureCompanyAccess` nega l'accesso con `403 company_access_revoked` quando `X-Company-Id` non è tra quelle assegnate.
 2. **Spatie Permission (`HasRoles` su `User`)**: utilizzato per ruoli/permessi di sistema dove applicabile.
-3. **Policy Laravel (`App\Policies\*` e `Modules\*\Policies\*`)**:
+3. **Policy legacy (`App\Policies\*` e `Modules\*\Policies\*`)**:
    - Registrate in `AppServiceProvider`: `InvoicePolicy`, `QuotePolicy`, `DeliveryNotePolicy`, `SalesReturnPolicy`, `DiscountPolicyPolicy`, `SalesOrderPolicy`, `WorkOrderPolicy`, `ContactPolicy`, `PaymentPolicy`, `AppointmentPolicy`, `ServiceReportPolicy`, `ExpensePolicy` (oltre alle policy interne ai moduli).
    - Usano `ResolvesTenantMembership` (`isMember`, `hasRoleOrPermission`, `isOwnRecord`, `isVisibleRecord`).
    - Gate espliciti: `customs.manage`, `viewApiDocs` (`is_platform_admin` o email in `config('docs.allowed_emails')`).
@@ -277,7 +277,7 @@ Tutte le rotte `api/*` forzano JSON (`$exceptions->shouldRenderJsonWhen(...)` in
 *(Il campo `invalid_params` è presente solo se non vuoto.)*
 
 2. **401 Unauthenticated**:
-   - Laravel `AuthenticationException` (token/sessione assente o scaduta):
+   - `AuthenticationException` (token/sessione assente o scaduta):
      ```json
      { "message": "Unauthenticated." }
      ```
@@ -298,7 +298,7 @@ Tutte le rotte `api/*` forzano JSON (`$exceptions->shouldRenderJsonWhen(...)` in
    - Altri `code` 403 da `AuthProblem`: `company_access_revoked`, `mfa_required`, `mfa_cannot_be_disabled`, `conditional_access_denied`, `mfa_method_not_allowed`.
 
 4. **404 Not Found**:
-   - `ModelNotFoundException` / `NotFoundHttpException`: JSON standard Laravel `{"message": "..."}` con status `404` (oppure `problemDetailsResponse` quando esplicitato nel controller/middleware come `IdentifyTenant`).
+   - `ModelNotFoundException` / `NotFoundHttpException`: JSON standard del framework `{"message": "..."}` con status `404` (oppure `problemDetailsResponse` quando esplicitato nel controller/middleware come `IdentifyTenant`).
 
 5. **422 Unprocessable Entity (Validazione)**:
    - Gestito da `LocalizedAttributeValidator` (nomi attributi tradotti da `lang/<locale>/validation_attributes.php`):
@@ -317,7 +317,7 @@ Tutte le rotte `api/*` forzano JSON (`$exceptions->shouldRenderJsonWhen(...)` in
 
 7. **429 Too Many Requests / 500 Internal Server Error**:
    - `429`: Throttle exceeded (`Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`).
-   - `500`: JSON standard Laravel (`{"message": "Server Error"}` con `APP_DEBUG=false`).
+   - `500`: JSON standard del framework (`{"message": "Server Error"}` con `APP_DEBUG=false`).
 
 ### 7.4 Header di Ottimizzazione e Sicurezza Applicativi
 
