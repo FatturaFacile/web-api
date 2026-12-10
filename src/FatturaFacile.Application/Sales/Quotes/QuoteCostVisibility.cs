@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
 
@@ -37,5 +38,19 @@ public sealed class QuoteCostVisibility(IRepository<TenantMembership> membership
         var rows = await memberships.ListAsync(m => m.TenantId == tenantId && m.UserId == userId, cancellationToken).ConfigureAwait(false);
         var role = rows.Select(m => m.Role).FirstOrDefault();
         return role is not null && CostVisibleRoles.Contains(role, StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// Refuses the request when the caller may not see the costs of the quotes (policy "viewCost").
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the caller is allowed.</returns>
+    /// <exception cref="ForbiddenAccessException">The role of the caller does not see costs.</exception>
+    public async Task EnsureCanViewCostAsync(CancellationToken cancellationToken)
+    {
+        if (!await CanViewCostAsync(cancellationToken).ConfigureAwait(false))
+        {
+            throw new ForbiddenAccessException();
+        }
     }
 }

@@ -1195,6 +1195,49 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The two lists are plain lists as in Laravel (no grid protocol). `QuoteApprovalEvaluator` (evaluate, is-cleared) and `MarginCalculator` are ported here because
     the signature needs them; submit, approve, reject and the margin simulator come with part 2.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+- `app-v1-cpq` part 2 of 2 (slice T1-6, the remaining 10 of the 22 endpoints, so the module is complete). Done here, all under `/api/v1/sales/quotes/{id}` and module
+  `invoicing` (write access for the POSTs): `GET approvals`, `POST approvals/submit`, `POST approvals/approve`, `POST approvals/reject`, `GET cpq`, `GET diff/{otherId}`,
+  `GET margin`, `GET preview-pdf`, `GET revisions` and `POST simulate` (new `QuoteCpqController`; the signature links of the same Laravel controller stay in
+  `QuoteSignatureLinksController`).
+  - `GET cpq` is the same quote resource as `GET /sales/quotes/{id}` (lines, snapshots, optional lines; cost, labor cost and margin of the lines only for the roles
+    that see costs); the Laravel custom fields of the quote (`CustomFieldPresenter`) are not part of it. `GET margin` and `POST simulate` answer 403 to the roles that do
+    not see costs (owner, admin, sales manager, accountant); `simulate` never writes anything and is a POST only because it takes a body.
+  - Approval ladder: `submit` replaces the pending requests with one per active tier up to the highest level breached and moves the quote to pending approval
+    (a quote within standard terms is left as it is and the list is empty; an accepted or invoiced quote answers 403, a quote that cannot go to pending approval
+    answers 422 on `status`). `approve` and `reject` decide the lowest pending level: owners and administrators decide every level, a sales manager only the levels
+    of the role `sales_manager` (422 on `quote` otherwise or when nothing is pending); the last approval approves the quote, a rejection closes every other pending
+    level and rejects the quote. `rejection_reason` is required on reject and ignored (but validated, max 2000) on approve. The route works without the workflow
+    engine of Laravel `Workflow` (not ported), exactly as the older `/invoicing/quotes/{id}/submit-for-approval` route does.
+  - `GET approvals` leaves the cost and margin `figures` out for the roles that do not see costs; `cleared` is the same rule that blocks the signature links.
+  - `GET revisions` lists the whole group of the quote (also when called on a revision), oldest first; the first revision is number 1 (Laravel showed Rev 0).
+    `GET diff/{otherId}` answers 422 on `quote` when the two quotes are not revisions of the same quote; cost and margin totals, `cost_price`/`labor_cost` changes and
+    the cost keys of the configuration snapshots are left out for the roles that do not see costs. Numbers are decimals, not bcmath strings.
+  - `GET preview-pdf?locale=it|de|fr|en&show_technical_details=true|false|1|0` renders with the same `QuotePdfRenderer` as the public page (plain text PDF, no print
+    template), without the signature certificate; `locale` is required (422), the file is served inline.
+  - `simulate` modes `discount_percent`, `target_margin_percent`, `target_total_price`; `value` max is 100 (percentages) or 999999999999 (price). The bcmath scale
+    (6 and 8 digits, truncation) is replaced by decimal arithmetic with a final rounding to two decimals, so a result can differ from Laravel by one cent.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+- `app-v1-dashboard` and `app-v1-ecommerce` (slice T1-7): 13 endpoints, none of which existed in this API. Dashboard (any authenticated user of the tenant, no module):
+  `GET /dashboard/available-widgets`, `GET /dashboard/data?widgets=a,b` (an unknown widget is a 422 on `widgets`; a widget that fails answers `error` instead of `data`),
+  `GET|PUT /dashboard/layout` (personal layout per user and tenant, `widgets_layout[]` of `widget_id`, `x`, `y`, `w`, `h`, `settings` on a 12 column grid; the factory
+  layout until saved) and `POST /dashboard/layout/reset`. The six widgets are `revenue_kpi`, `cash_flow_trend`, `overdue_invoices`, `low_stock_alert`,
+  `ecommerce_sync_status` and `top_selling_products`. E-commerce (module `integrations`, write level on every mutation): `GET|POST /ecommerce/channels` (grid; the
+  webhook secret is shown once, in the creation answer), `GET|PUT|PATCH|DELETE /ecommerce/channels/{id}`, `POST .../sync` (`filters`: `orders`, `stock`, `products`;
+  default orders and stock) and `POST .../test-connection`; the shop calls `POST /webhooks/ecommerce/{channel}` (anonymous, rate limit policy `ecommerce-webhook`,
+  300 per minute, signature of the platform as the only credential, replay protection by body hash and delivery id). Credentials and webhook secrets are stored
+  protected (`ISecretProtector`) and never returned (only `credential_keys`). Outbound calls go through a guarded client (public addresses only, no redirects;
+  `Ecommerce:AllowPrivateNetworks` for local development). New tables `dashboard_layouts`, `ecommerce_channels` and `ecommerce_mappings` (EF model, `EnsureCreated`; no
+  migration). `ProcessEcommerceWebhookCommandHandler` is a new reviewed reader of `ICrossTenantReader` (the channel id in the path is the tenant routing).
+  - Deviations and gaps:
+    - Products, variants and stock are not migrated yet: `IEcommerceCatalog` and `ILowStockReader` are placeholders (`DeferredEcommerceCatalog`,
+      `DeferredLowStockReader`). So a pull imports orders with their lines described by name only (no SKU match, no stock movement), the `products` and `stock`
+      filters of a sync push nothing, `low_stock_alert` is empty and `top_selling_products` has no SKU. Replace the two registrations when the catalog arrives.
+    - `stock` is reported `queued` as in Laravel but runs inline; there is no queue. Empty settings are stored and returned as `{}` (Laravel serialises `[]`).
+    - The replay store is in memory (`MemoryWebhookClaimStore`): a clustered deployment needs a shared `IWebhookClaimStore`. A delivery that fails is released so the
+      shop can retry it.
+    - A failure of one widget is caught per widget; a failure that leaves the `DbContext` faulted would still fail the following widgets of the same request.
+    - Shipping lines of an imported order are described with the translated `ecommerce.order.shipping` text, not with the Laravel product lookup.
+  - Tests: unit and HTTP integration tests (including the three drivers against a scripted HTTP handler) were written but, by the rules of this migration, not run locally.
 - `app-v1-inventory` (T1-8, 9 endpoints) is ported on a deliberately minimal inventory model, because the `inventory` module itself is not migrated yet:
   - `CatalogProduct` (table `products`: SKU, barcode, prices, tax rate, parent/variant link, option attributes, `discontinue_on_zero_stock`, `min_stock`) and `StockMovement`
     (table `stock_movements`: signed in/out/adjustment ledger, stock = sum of signed movements, read through `ProductStockReader`). The `inventory`, `wms` and `product-catalog` slices extend
