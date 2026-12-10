@@ -1177,3 +1177,25 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The two lists are plain lists as in Laravel (no grid protocol). `QuoteApprovalEvaluator` (evaluate, is-cleared) and `MarginCalculator` are ported here because
     the signature needs them; submit, approve, reject and the margin simulator come with part 2.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+- `app-v1-cpq` part 2 of 2 (slice T1-6, the remaining 10 of the 22 endpoints, so the module is complete). Done here, all under `/api/v1/sales/quotes/{id}` and module
+  `invoicing` (write access for the POSTs): `GET approvals`, `POST approvals/submit`, `POST approvals/approve`, `POST approvals/reject`, `GET cpq`, `GET diff/{otherId}`,
+  `GET margin`, `GET preview-pdf`, `GET revisions` and `POST simulate` (new `QuoteCpqController`; the signature links of the same Laravel controller stay in
+  `QuoteSignatureLinksController`).
+  - `GET cpq` is the same quote resource as `GET /sales/quotes/{id}` (lines, snapshots, optional lines; cost, labor cost and margin of the lines only for the roles
+    that see costs); the Laravel custom fields of the quote (`CustomFieldPresenter`) are not part of it. `GET margin` and `POST simulate` answer 403 to the roles that do
+    not see costs (owner, admin, sales manager, accountant); `simulate` never writes anything and is a POST only because it takes a body.
+  - Approval ladder: `submit` replaces the pending requests with one per active tier up to the highest level breached and moves the quote to pending approval
+    (a quote within standard terms is left as it is and the list is empty; an accepted or invoiced quote answers 403, a quote that cannot go to pending approval
+    answers 422 on `status`). `approve` and `reject` decide the lowest pending level: owners and administrators decide every level, a sales manager only the levels
+    of the role `sales_manager` (422 on `quote` otherwise or when nothing is pending); the last approval approves the quote, a rejection closes every other pending
+    level and rejects the quote. `rejection_reason` is required on reject and ignored (but validated, max 2000) on approve. The route works without the workflow
+    engine of Laravel `Workflow` (not ported), exactly as the older `/invoicing/quotes/{id}/submit-for-approval` route does.
+  - `GET approvals` leaves the cost and margin `figures` out for the roles that do not see costs; `cleared` is the same rule that blocks the signature links.
+  - `GET revisions` lists the whole group of the quote (also when called on a revision), oldest first; the first revision is number 1 (Laravel showed Rev 0).
+    `GET diff/{otherId}` answers 422 on `quote` when the two quotes are not revisions of the same quote; cost and margin totals, `cost_price`/`labor_cost` changes and
+    the cost keys of the configuration snapshots are left out for the roles that do not see costs. Numbers are decimals, not bcmath strings.
+  - `GET preview-pdf?locale=it|de|fr|en&show_technical_details=true|false|1|0` renders with the same `QuotePdfRenderer` as the public page (plain text PDF, no print
+    template), without the signature certificate; `locale` is required (422), the file is served inline.
+  - `simulate` modes `discount_percent`, `target_margin_percent`, `target_total_price`; `value` max is 100 (percentages) or 999999999999 (price). The bcmath scale
+    (6 and 8 digits, truncation) is replaced by decimal arithmetic with a final rounding to two decimals, so a result can differ from Laravel by one cent.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
