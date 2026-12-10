@@ -1501,3 +1501,23 @@ Author: [Davide Nava](https://github.com/davide-nava)
     `AssertDocumentAllowedAsync` yet); the `ForeignCurrencyMarginGate` contract of the multi-currency pricing module (issue 455) does not exist; `sales/pricing/price` and the quote and order lines still do not use the
     resolution engine; the promotion `rules` JSON is not validated beyond the keys above.
   - Tests: unit (cascade and math, promotions, engine, guardrail, handlers, validators, entities) and HTTP integration tests were written but, by the rules of this migration, not run locally.
+
+### Contract lifecycle management (T1-58, `contracts 1/6`)
+
+`ClmClauseTemplatesController`, `ClmContractsController` and `ClmLinkedRecordsController` (module `contracts`, write access for the unsafe verbs) port the first 17 routes of
+the contract lifecycle management: the clause library (`GET|POST /clm/clause-templates`, `PUT|DELETE /clm/clause-templates/{id}`; the global templates with no tenant are
+read-only), the register (`GET|POST /clm/contracts`, `GET /clm/contracts/{id}`, `PUT /clm/contracts/{id}`, `GET /clm/contracts/cancellation-radar`), the versions
+(`POST .../versions`), the e-signature workflow (`POST .../send-signature`, `.../signatures/primary`, `.../signatures/double-art-1341`), `POST .../termination-notice`,
+`POST .../renew-index` and the linked records (`POST .../links`, `DELETE .../links/{linkId}`). The contract number is `CTR-YYYY-NNNN`; the notice deadline is the end date minus
+the notice days (none for perpetual contracts) and feeds the 30/60/90-day radar buckets. New tables: `clm_clause_templates`, `clm_contract_agreements`,
+`clm_contract_agreement_clauses`, `clm_contract_obligations`, `clm_contract_versions`, `clm_contract_linked_records`, `clm_contract_signatures`.
+  - Gaps:
+    - T1-59 continues with the five `clm/obligations` routes (compliance, create, update, complete, waive) and then the `contract-authoring/*` routes in spec order. The obligation
+      entity and table exist because the detail view and the radar read them; there is no write path yet.
+    - The document management bridge is not ported: no DMS document is created (`dms_document_id` stays null) and the version snapshot is only a SHA-256 sealed JSON.
+    - There is no e-signature provider: `signature_envelope_id` stays null and both signatures are recorded by the API caller.
+    - The Laravel event bus, the escalation entity (`clm_contract_escalations`) and the deadline jobs are not ported. The renewal calls the indexation propagation directly, and it
+      reprices the blanket supplier contracts only; linked subscriptions are read (ARR/MRR) but not repriced.
+    - The contract number has no transaction lock, the unique index rejects a collision. The latest published index percentage reads `PriceIndexRate` (`swiss_ipc`, `istat_foi`).
+    - `POST .../signatures/double-art-1341` exists in the legacy routes but not in the spec table; it is implemented here.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.

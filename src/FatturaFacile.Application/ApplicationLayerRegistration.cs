@@ -13,6 +13,7 @@ using FatturaFacile.Application.Banking;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Buying;
 using FatturaFacile.Application.Catalog;
+using FatturaFacile.Application.Clm;
 using FatturaFacile.Application.Crm;
 using FatturaFacile.Application.Dashboard;
 using FatturaFacile.Application.Ecommerce;
@@ -78,6 +79,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Inventory",
         "FatturaFacile.Application.ItalianVat",
         "FatturaFacile.Application.Ledger",
+        "FatturaFacile.Application.Clm",
         "FatturaFacile.Application.Operations",
         "FatturaFacile.Application.Payables",
         "FatturaFacile.Application.Platform",
@@ -209,6 +211,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddRecurringContracts();
         _ = services.AddPricing();
         _ = services.AddReports();
+        _ = services.AddClm();
         _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
