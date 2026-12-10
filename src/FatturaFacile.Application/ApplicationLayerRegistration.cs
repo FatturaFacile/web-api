@@ -31,6 +31,7 @@ using FatturaFacile.Application.Privacy.Governance;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.InvoiceMatching;
 using FatturaFacile.Application.Purchases;
+using FatturaFacile.Application.RecurringContracts;
 using FatturaFacile.Application.Sales;
 using FatturaFacile.Application.Sales.Tax;
 using FatturaFacile.Application.Sdi;
@@ -78,6 +79,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Privacy",
         "FatturaFacile.Application.Procurement",
         "FatturaFacile.Application.Purchases",
+        "FatturaFacile.Application.RecurringContracts",
         "FatturaFacile.Application.Sales.BillingPlans",
         "FatturaFacile.Application.Sales.BoundedContext",
         "FatturaFacile.Application.Sales.BlanketAgreements",
@@ -193,6 +195,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAdventureParks();
         _ = services.AddDashboard();
         _ = services.AddEcommerce();
+        _ = services.AddRecurringContracts();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
         _ = services.AddScoped<ITenantResolver, TenantResolver>();

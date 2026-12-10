@@ -1238,3 +1238,24 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     - A failure of one widget is caught per widget; a failure that leaves the `DbContext` faulted would still fail the following widgets of the same request.
     - Shipping lines of an imported order are described with the translated `ecommerce.order.shipping` text, not with the Laravel product lookup.
   - Tests: unit and HTTP integration tests (including the three drivers against a scripted HTTP handler) were written but, by the rules of this migration, not run locally.
+- `app-v1-recurring-contracts` part 1 of 2 (slice T1-11): 8 of the 18 endpoints, none of which existed in this API (nothing in `billing-plans`, `sbc-subscriptions`
+  or the ledger recurring journals covers them; those are different tables). Module `invoicing` (read for GET, write otherwise): `GET|POST /recurring-contracts` (grid
+  with `per_page` 15 plus the legacy filters `status`, `contract_type`, `customer_id`, `due_before`, `renewing_within_days`, `search`), `GET /recurring-contracts/metrics`
+  (counts, MRR and ARR per currency), `GET|PUT|DELETE /recurring-contracts/{id}`, `GET|POST /price-indices` (grid with `per_page` 24, newest month first; the POST is an
+  upsert per index and month and always answers 200). A contract is written with its lines and its optional indexation clause in one transaction; a `PUT` replaces the
+  lines when `lines` is sent and merges the clause into the active one. New tables `recurring_contracts`, `recurring_contract_lines`, `contract_indexation_clauses`,
+  `contract_indexation_logs` and `price_index_rates` (EF model, `EnsureCreated`; no migration). Amounts are decimal strings and use truncating arithmetic like PHP bcmath.
+  - Still to do in part 2 (T1-12), 10 endpoints: `POST /recurring-contracts/{id}/{activate,suspend,cancel,renew,apply-indexation,bill-now}`,
+    `GET /recurring-billing/preview`, `GET|POST /recurring-billing/runs`, `GET /recurring-billing/runs/{id}`. The entity `ContractIndexationLog` and the
+    `ContractIndexationClause` / `RecurringContract` fields `LastAdjustedAt`, `LastBilledDate`, `CancelledAt` and `CancellationReason` are read-only for now (part 2 adds
+    the mutators); the billing run tables are not created yet.
+  - Deviations and gaps:
+    - `GET /recurring-contracts/{id}` and the `PUT` answer include `indexation_logs`; the list and the `POST` answer omit it, as in Laravel. The `billingRunItems.invoice`
+      the Laravel show loads is not part of its resource and is not returned.
+    - A `PUT` ignores explicit nulls on fields that cannot be null (`status`, `next_billing_date`, `auto_renew`, `notice_period_days`); Laravel would fail with a database error.
+      `lines` sent as an empty array on a `PUT` removes every line, as in Laravel (a `POST` needs at least one). `vat_rate_id` is a plain UUID with no existence check, like
+      the Laravel rule. A new contract gets the number `CTR-` plus 8 random hexadecimal characters when none is sent.
+    - The list filters `customer_id`, `due_before` and `renewing_within_days` are validated (422 when malformed); Laravel passed them to the query as they came. The text
+      search is case-insensitive over number, title and customer company name.
+    - `DELETE` is a soft delete that keeps the lines, the clause and the history; the answer is 200 with a message, like Laravel.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.

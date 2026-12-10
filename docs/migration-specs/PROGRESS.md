@@ -117,7 +117,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-8: `app-v1-inventory`
 - [ ] T1-9: `app-v1-mobile 1/2`
 - [ ] T1-10: `app-v1-mobile 2/2`
-- [ ] T1-11: `app-v1-recurring-contracts 1/2`
+- [x] T1-11: `app-v1-recurring-contracts 1/2` (8 of the 18 endpoints, none existed before: `GET|POST /recurring-contracts`, `GET /recurring-contracts/metrics`, `GET|PUT|DELETE /recurring-contracts/{id}`, `GET|POST /price-indices`. Part 2 (T1-12) must still do the other 10: `POST /recurring-contracts/{id}/activate`, `/suspend`, `/cancel`, `/renew`, `/apply-indexation`, `/bill-now`, `GET /recurring-billing/preview`, `GET|POST /recurring-billing/runs`, `GET /recurring-billing/runs/{id}`; the entities `RecurringContract`, `RecurringContractLine`, `ContractIndexationClause`, `ContractIndexationLog` and `PriceIndexRate` already exist; see README Known gaps)
 - [ ] T1-12: `app-v1-recurring-contracts 2/2`
 - [ ] T1-13: `app-v1-reports`
 - [ ] T1-14: `app-v1-scim 1/2`
