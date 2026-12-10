@@ -1,0 +1,53 @@
+// <copyright file="InventoryQuery.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Domain.Exceptions;
+
+namespace FatturaFacile.Api.Inventory;
+
+/// <summary>
+/// Reads the typed filters of the inventory list endpoints from the query string.
+/// </summary>
+public static class InventoryQuery
+{
+    /// <summary>
+    /// Reads an optional UUID filter.
+    /// </summary>
+    /// <param name="query">The query string.</param>
+    /// <param name="name">The parameter name.</param>
+    /// <returns>The UUID (null when absent or blank) and whether the client sent the filter.</returns>
+    /// <exception cref="FieldRuleViolationException">The value is not a UUID.</exception>
+    public static (Guid? Value, bool Requested) Uuid(IQueryCollection query, string name)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(name);
+        var raw = Text(query, name);
+        if (raw is null)
+        {
+            return (null, false);
+        }
+
+        return System.Guid.TryParseExact(raw, "D", out var id)
+            ? (id, true)
+            : throw new FieldRuleViolationException(
+                "invalid_uuid",
+                name,
+                $"The {name.Replace('_', ' ')} field must be a valid UUID.",
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["attribute"] = name.Replace('_', ' ') });
+    }
+
+    /// <summary>
+    /// Reads an optional text filter.
+    /// </summary>
+    /// <param name="query">The query string.</param>
+    /// <param name="name">The parameter name.</param>
+    /// <returns>The trimmed value, or null when absent or blank.</returns>
+    public static string? Text(IQueryCollection query, string name)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(name);
+        var raw = query[name].ToString().Trim();
+        return raw.Length == 0 ? null : raw;
+    }
+}

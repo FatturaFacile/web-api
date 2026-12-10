@@ -24,6 +24,7 @@ using FatturaFacile.Application.Iam.Pii;
 using FatturaFacile.Application.Iam.Policies;
 using FatturaFacile.Application.Iam.Scim;
 using FatturaFacile.Application.Iam.TwoFactor;
+using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Application.Inventory.Variants;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.Operations.Alerts;
@@ -110,6 +111,7 @@ public static class InfrastructureLayerRegistration
         ArgumentNullException.ThrowIfNull(configuration);
 
         _ = services.AddOptions<PersistenceOptions>().Bind(configuration.GetSection(PersistenceOptions.SectionName));
+        _ = services.AddOptions<InventoryOptions>().Bind(configuration.GetSection(InventoryOptions.SectionName));
 
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IDateTimeProvider, SystemDateTimeProvider>();

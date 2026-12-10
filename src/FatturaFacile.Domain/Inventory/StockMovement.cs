@@ -7,14 +7,15 @@ using FatturaFacile.Domain.Primitives;
 namespace FatturaFacile.Domain.Inventory;
 
 /// <summary>
-/// One entry of the stock ledger of a catalogue product (table "stock_movements"): the stock of a product is the sum of its
-/// signed movements. This is the minimal ledger the inventory API reads; the inventory module slices extend it with bins, lots,
-/// serial numbers and valuation.
+/// One entry of the stock ledger (table "stock_movements"): the stock of a catalogue product is the sum of its signed
+/// movements, and the double-entry movements of the inventory module (stock item, source and destination bin, lot, valuation)
+/// are recorded in the same table. A movement of a stock item that is linked to a catalogue product carries that product too,
+/// so the stock of the product keeps adding up.
 /// </summary>
-/// <param name="productId">The product.</param>
-/// <param name="type">The movement type: "in", "out" or "adjustment".</param>
-/// <param name="quantity">The quantity: positive for "in" and "out", signed for "adjustment".</param>
-public sealed class StockMovement(Guid productId, string type, decimal quantity) : BaseEnterpriseEntity, ITenantEntity
+/// <param name="productId">The catalogue product, if any.</param>
+/// <param name="type">The movement type: "in", "out", "adjustment" or "transfer".</param>
+/// <param name="quantity">The quantity: positive for "in", "out" and "transfer", signed for "adjustment".</param>
+public sealed class StockMovement(Guid? productId, string type, decimal quantity) : BaseEnterpriseEntity, ITenantEntity
 {
     /// <summary>
     /// The type of a movement that adds stock.
@@ -32,9 +33,29 @@ public sealed class StockMovement(Guid productId, string type, decimal quantity)
     public const string Adjustment = "adjustment";
 
     /// <summary>
+    /// The type of a movement between two bins; it does not change the stock of the product.
+    /// </summary>
+    public const string Transfer = "transfer";
+
+    /// <summary>
+    /// The detailed movement type of a stock-in adjustment.
+    /// </summary>
+    public const string AdjustmentIn = "ADJUSTMENT_IN";
+
+    /// <summary>
+    /// The detailed movement type of a stock-out adjustment.
+    /// </summary>
+    public const string AdjustmentOut = "ADJUSTMENT_OUT";
+
+    /// <summary>
     /// The maximum length of a type.
     /// </summary>
     public const int TypeMaxLength = 20;
+
+    /// <summary>
+    /// The maximum length of the detailed movement type.
+    /// </summary>
+    public const int MovementTypeMaxLength = 50;
 
     /// <summary>
     /// The maximum length of a reference type.
@@ -47,9 +68,9 @@ public sealed class StockMovement(Guid productId, string type, decimal quantity)
     public Guid? TenantId { get; private set; }
 
     /// <summary>
-    /// Gets the product.
+    /// Gets the catalogue product, if any.
     /// </summary>
-    public Guid ProductId { get; } = productId;
+    public Guid? ProductId { get; } = productId;
 
     /// <summary>
     /// Gets the warehouse, if known.
@@ -87,9 +108,69 @@ public sealed class StockMovement(Guid productId, string type, decimal quantity)
     public string? Notes { get; private set; }
 
     /// <summary>
-    /// Gets the effect of the movement on the stock: negative for an "out".
+    /// Gets the stock item of a double-entry movement.
     /// </summary>
-    public decimal SignedQuantity => string.Equals(Type, Out, StringComparison.Ordinal) ? -Quantity : Quantity;
+    public Guid? StockItemId { get; private set; }
+
+    /// <summary>
+    /// Gets the bin the stock left, if any.
+    /// </summary>
+    public Guid? SourceLocationId { get; private set; }
+
+    /// <summary>
+    /// Gets the bin the stock entered, if any.
+    /// </summary>
+    public Guid? DestinationLocationId { get; private set; }
+
+    /// <summary>
+    /// Gets the lot, if any.
+    /// </summary>
+    public Guid? LotId { get; private set; }
+
+    /// <summary>
+    /// Gets the unit of measure of a double-entry movement.
+    /// </summary>
+    public string? Uom { get; private set; }
+
+    /// <summary>
+    /// Gets the valuation of the whole movement (quantity times unit cost).
+    /// </summary>
+    public decimal TotalValuation { get; private set; }
+
+    /// <summary>
+    /// Gets the detailed movement type ("ADJUSTMENT_IN", "ADJUSTMENT_OUT", ...), if any.
+    /// </summary>
+    public string? MovementType { get; private set; }
+
+    /// <summary>
+    /// Gets the type of the document that originated a double-entry movement.
+    /// </summary>
+    public string? OriginDocumentType { get; private set; }
+
+    /// <summary>
+    /// Gets the document that originated a double-entry movement.
+    /// </summary>
+    public Guid? OriginDocumentId { get; private set; }
+
+    /// <summary>
+    /// Gets the user that executed the movement.
+    /// </summary>
+    public Guid? ExecutedByUserId { get; private set; }
+
+    /// <summary>
+    /// Gets when the movement was executed.
+    /// </summary>
+    public DateTime? ExecutedAt { get; private set; }
+
+    /// <summary>
+    /// Gets the effect of the movement on the stock of the product: negative for an "out", zero for a "transfer".
+    /// </summary>
+    public decimal SignedQuantity => Type switch
+    {
+        Out => -Quantity,
+        Transfer => 0m,
+        _ => Quantity,
+    };
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -113,5 +194,41 @@ public sealed class StockMovement(Guid productId, string type, decimal quantity)
         ReferenceType = referenceType;
         ReferenceId = referenceId;
         Notes = notes;
+    }
+
+    /// <summary>
+    /// Records the double-entry facts of the movement.
+    /// </summary>
+    /// <param name="stockItemId">The stock item.</param>
+    /// <param name="sourceBinId">The bin the stock left, if any.</param>
+    /// <param name="destinationBinId">The bin the stock entered, if any.</param>
+    /// <param name="lotId">The lot, if any.</param>
+    /// <param name="uom">The unit of measure.</param>
+    /// <param name="totalValuation">The valuation of the movement.</param>
+    /// <param name="movementType">The detailed movement type.</param>
+    public void RecordDoubleEntry(Guid stockItemId, Guid? sourceBinId, Guid? destinationBinId, Guid? lotId, string? uom, decimal totalValuation, string movementType)
+    {
+        StockItemId = stockItemId;
+        SourceLocationId = sourceBinId;
+        DestinationLocationId = destinationBinId;
+        LotId = lotId;
+        Uom = uom;
+        TotalValuation = totalValuation;
+        MovementType = movementType;
+    }
+
+    /// <summary>
+    /// Records the document and the actor behind a double-entry movement.
+    /// </summary>
+    /// <param name="originType">The type of the originating document.</param>
+    /// <param name="originId">The originating document.</param>
+    /// <param name="userId">The user that executed the movement.</param>
+    /// <param name="executedAt">When the movement was executed.</param>
+    public void Execute(string? originType, Guid? originId, Guid? userId, DateTime executedAt)
+    {
+        OriginDocumentType = originType;
+        OriginDocumentId = originId;
+        ExecutedByUserId = userId;
+        ExecutedAt = executedAt;
     }
 }

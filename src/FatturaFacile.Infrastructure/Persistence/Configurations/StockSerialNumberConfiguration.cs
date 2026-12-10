@@ -1,0 +1,38 @@
+// <copyright file="StockSerialNumberConfiguration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Domain.Inventory;
+using FatturaFacile.Domain.Platform;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace FatturaFacile.Infrastructure.Persistence.Configurations;
+
+/// <summary>
+/// Maps <see cref="StockSerialNumber"/> to "stock_serial_numbers".
+/// </summary>
+public sealed class StockSerialNumberConfiguration : IEntityTypeConfiguration<StockSerialNumber>
+{
+    /// <inheritdoc/>
+    public void Configure(EntityTypeBuilder<StockSerialNumber> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        _ = builder.ToTable("stock_serial_numbers");
+        EnterpriseEntityMapping.MapEnterpriseColumns(builder);
+
+        _ = builder.Property(s => s.TenantId);
+        _ = builder.Property(s => s.StockItemId).IsRequired();
+        _ = builder.Property(s => s.SerialNumber).HasMaxLength(StockSerialNumber.SerialNumberMaxLength).IsRequired();
+        _ = builder.Property(s => s.Status).HasMaxLength(50).IsRequired();
+        _ = builder.Property(s => s.CurrentWarehouseBinId);
+        _ = builder.Property(s => s.LotId);
+
+        _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(s => s.TenantId).OnDelete(DeleteBehavior.Cascade);
+        _ = builder.HasOne<StockItem>().WithMany().HasForeignKey(s => s.StockItemId).OnDelete(DeleteBehavior.Cascade);
+        _ = builder.HasOne<WarehouseBin>().WithMany().HasForeignKey(s => s.CurrentWarehouseBinId).OnDelete(DeleteBehavior.SetNull);
+        _ = builder.HasOne<StockLot>().WithMany().HasForeignKey(s => s.LotId).OnDelete(DeleteBehavior.SetNull);
+        _ = builder.HasIndex(s => new { s.TenantId, s.StockItemId, s.SerialNumber });
+        _ = builder.HasIndex(s => new { s.TenantId, s.SerialNumber, s.Status });
+    }
+}

@@ -101,6 +101,11 @@ public static class DocumentTypes
     /// </summary>
     public const string DropshipDdt = "dropship_ddt";
 
+    /// <summary>
+    /// The document type of a stock adjustment of the inventory module.
+    /// </summary>
+    public const string InventoryAdjustment = "inventory_adjustment";
+
     private static readonly Dictionary<string, string> DefaultPrefixes = new(StringComparer.Ordinal)
     {
         [Invoice] = "INV-",
@@ -117,6 +122,7 @@ public static class DocumentTypes
         [Rfq] = "RFQ-",
         [PurchaseReturn] = "RTV-",
         [LandedCost] = "LC-",
+        [InventoryAdjustment] = "ADJ-",
     };
 
     /// <summary>

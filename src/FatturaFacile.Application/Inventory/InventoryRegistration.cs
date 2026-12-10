@@ -2,8 +2,14 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Inventory.Abc;
+using FatturaFacile.Application.Inventory.Adjustments;
+using FatturaFacile.Application.Inventory.Availability;
 using FatturaFacile.Application.Inventory.Barcodes;
+using FatturaFacile.Application.Inventory.Bins;
 using FatturaFacile.Application.Inventory.Labels;
+using FatturaFacile.Application.Inventory.Scanning;
+using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Application.Inventory.Stock;
 using FatturaFacile.Application.Inventory.Variants;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,7 +17,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace FatturaFacile.Application.Inventory;
 
 /// <summary>
-/// Registers the services of the inventory handlers (barcodes, labels, product variants, stock levels).
+/// Registers the services of the inventory handlers (barcodes, labels, product variants, stock levels, ABC classification,
+/// stock adjustments, availability, barcode scanning and bins).
 /// </summary>
 public static class InventoryRegistration
 {
@@ -28,6 +35,17 @@ public static class InventoryRegistration
         _ = services.AddScoped<ProductStockReader>();
         _ = services.AddScoped<LabelPresetRegistry>();
         _ = services.AddScoped<LabelLayoutResolver>();
+        _ = services.AddScoped<InventoryManagerAccess>();
+        _ = services.AddScoped<BinLocator>();
+        _ = services.AddScoped<StockLedgerPoster>();
+        _ = services.AddScoped<AbcHistory>();
+        _ = services.AddScoped<AbcClassificationService>();
+        _ = services.AddScoped<InventoryAdjustmentPoster>();
+        _ = services.AddScoped<StockAllocationPlanner>();
+        _ = services.AddScoped<StockSnapshotBuilder>();
+        _ = services.AddScoped<BarcodeLookupService>();
+        _ = services.AddScoped<BarcodeScanner>();
+        _ = services.AddScoped<WarehouseCapacityService>();
         return services;
     }
 }
