@@ -28,6 +28,7 @@ using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.Payables;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
+using FatturaFacile.Application.Pricing;
 using FatturaFacile.Application.Privacy.Compliance;
 using FatturaFacile.Application.Privacy.Governance;
 using FatturaFacile.Application.Procurement.Common;
@@ -79,6 +80,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Operations",
         "FatturaFacile.Application.Payables",
         "FatturaFacile.Application.Platform",
+        "FatturaFacile.Application.Pricing",
         "FatturaFacile.Application.Privacy",
         "FatturaFacile.Application.Procurement",
         "FatturaFacile.Application.Purchases",
@@ -202,6 +204,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddDashboard();
         _ = services.AddEcommerce();
         _ = services.AddRecurringContracts();
+        _ = services.AddPricing();
         _ = services.AddReports();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();

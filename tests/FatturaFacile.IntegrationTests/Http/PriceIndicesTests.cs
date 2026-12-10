@@ -40,7 +40,10 @@ public sealed class PriceIndicesTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Equal(first.Id(), second.Id());
         Assert.Equal("121.2500", second.GetProperty("index_value").GetString());
         Assert.Equal(JsonValueKind.Null, second.GetProperty("published_at").ValueKind);
-        Assert.Equal(1, (await DataAsync(list)).GetArrayLength());
+        var stored = await DataAsync(list);
+        Assert.Equal(1, stored.GetArrayLength());
+        Assert.Equal("121.2500", stored[0].GetProperty("index_value").GetString());
+        Assert.Equal(JsonValueKind.Null, stored[0].GetProperty("published_at").ValueKind);
     }
 
     [Fact]

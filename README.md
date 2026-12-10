@@ -1411,3 +1411,25 @@ Author: [Davide Nava](https://github.com/davide-nava)
     - `ApplicationLayerRegistrationTests.RegisteredNamespaces_...` already lists only part of the registered namespaces (it was stale before this slice) and was not changed.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The `ListAsync` of `IRepository` is not tracked: the upsert
     of `POST /price-indices` (T1-11) modifies an untracked entity and never saves it on the update path; the handlers of this slice load the entity with `GetByIdAsync` first.
+  Fixed in slice T1-54: the upsert of `POST /price-indices` now calls `Update` on the existing rate (regression test in `PriceIndicesTests` and `UpsertPriceIndexRateCommandHandlerTests`); the other
+  handlers of the recurring contracts area (writer, lifecycle, indexation, billing) were checked and already call `Update` for every entity they load with `ListAsync`.
+- `pricing` part 1 (slice T1-54): 16 of the 25 endpoints of the module, none of which existed in this API; module `pricing` guards all of them (read: owner, admin, accountant, accountant_readonly,
+  external_fiduciary, sales, sales_manager, procurement_manager; write: owner, admin, accountant, sales_manager). New tables `customer_special_prices`, `margin_policies` and `price_list_histories` (EF model,
+  `EnsureCreated`; no migration). Done: `GET|POST /pricing/price-lists/{listId}/items`, `POST .../items/bulk`, `PUT|DELETE .../items/{id}` (the existing `PriceListItem` entity, the list must belong to the company,
+  otherwise 404; the bulk save matches by product, minimum quantity and validity start, applies the rows in order and answers `{created, updated}`), `GET /pricing/price-history`,
+  `GET|POST /pricing/special-prices`, `GET|PUT|PATCH|DELETE /pricing/special-prices/{id}`, `GET|POST /pricing/margin-policies`, `GET|PUT|PATCH|DELETE /pricing/margin-policies/{id}`.
+  The lists are grids (`GridRequestReader`: `page`, `per_page` 50 for the items and 25 for the rest, max 200, `grid_values`) with the legacy filters (`product_id`; `price_list_id`, `price_list_item_id`,
+  `product_id`; `customer_id`, `product_id`, `currency`; `scope`, `scope_id`); the stores answer 201 and the deletes 204 as in Laravel. Every change of a price, a discount cascade or a discount mode
+  of a list item or a special price writes an immutable `price_list_histories` row (old and new price and cascade, `effective_at`, the user, the request `reason`; a deletion has the reason "deleted", a bulk
+  save "bulk update" when no reason is sent; an update that changes none of the three writes nothing). The history is written by the handlers (`PriceHistoryRecorder`) in place of the Laravel observers, also by the
+  existing `POST|PUT /catalog/price-lists` when it saves items (a `created` row per item, as `createMany` did; the legacy mass delete of the old items writes none). The history list shows the newest change
+  first and `changed_by_name`.
+  - Decisions: a `PUT` validates only the fields it sends (as `forMethod` did) and a sent `valid_to` needs a `valid_from` in the same request (Laravel `after_or_equal`); `scope_id` of a margin policy is required unless
+    the scope sent in the same request is `GLOBAL`, so a `PUT` of a non-global policy must repeat `scope` and `scope_id` (the legacy rule); a decimal comma in a cascade ("10,5+5") is accepted and stored with a point;
+    `max_quantity` is checked against `min_quantity` only when both are sent, otherwise the item rule (the maximum cannot be below the minimum, default 1) answers 422; the product of an item or a special price is
+    checked with `IProductLookup` (the products table is not ported, so any well-formed identifier is accepted and the history and the prices keep the product id without a foreign key).
+  - Not done, left to T1-55 (9 endpoints): `GET|POST /pricing/promotions`, `GET|PUT|PATCH|DELETE /pricing/promotions/{id}`, `POST /pricing/resolve` (the price resolution engine: price lists, special prices, promotions and
+    cascades, `DiscountCascade`, `PriceRounder`) and `GET /pricing/margin-overrides`, `POST /pricing/margin-overrides/approve`, `GET /pricing/margin-overrides/check/{documentType}/{documentId}` (`MarginGuardrail`,
+    `MarginOverrideApproval`, `PricingPolicy::approveMargin`). The `promotions` and `margin_override_approvals` tables and the `ForeignCurrencyMarginGate` contract do not exist yet. The margin policies written here are
+    stored but nothing enforces them until T1-55.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.

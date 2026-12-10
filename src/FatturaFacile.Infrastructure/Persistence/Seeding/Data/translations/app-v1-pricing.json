@@ -1,0 +1,47 @@
+{
+  "en": {
+    "problems.price_list_item_not_found": "The price list item does not exist.",
+    "problems.special_price_not_found": "The special price does not exist.",
+    "problems.margin_policy_not_found": "The margin policy does not exist.",
+    "api.labels.price_list_item": "Price list item",
+    "api.labels.price_history": "Price history",
+    "api.labels.special_price": "Special price",
+    "api.labels.margin_policy": "Margin policy"
+  },
+  "it-CH": {
+    "problems.price_list_item_not_found": "La voce del listino non esiste.",
+    "problems.special_price_not_found": "Il prezzo speciale non esiste.",
+    "problems.margin_policy_not_found": "La politica di margine non esiste.",
+    "api.labels.price_list_item": "Voce del listino",
+    "api.labels.price_history": "Storico prezzi",
+    "api.labels.special_price": "Prezzo speciale",
+    "api.labels.margin_policy": "Politica di margine"
+  },
+  "de-CH": {
+    "problems.price_list_item_not_found": "Der Preislistenposten existiert nicht.",
+    "problems.special_price_not_found": "Der Sonderpreis existiert nicht.",
+    "problems.margin_policy_not_found": "Die Margenrichtlinie existiert nicht.",
+    "api.labels.price_list_item": "Preislistenposten",
+    "api.labels.price_history": "Preisverlauf",
+    "api.labels.special_price": "Sonderpreis",
+    "api.labels.margin_policy": "Margenrichtlinie"
+  },
+  "fr-CH": {
+    "problems.price_list_item_not_found": "La ligne de la liste de prix n'existe pas.",
+    "problems.special_price_not_found": "Le prix spécial n'existe pas.",
+    "problems.margin_policy_not_found": "La politique de marge n'existe pas.",
+    "api.labels.price_list_item": "Ligne de liste de prix",
+    "api.labels.price_history": "Historique des prix",
+    "api.labels.special_price": "Prix spécial",
+    "api.labels.margin_policy": "Politique de marge"
+  },
+  "it-IT": {
+    "problems.price_list_item_not_found": "La voce del listino non esiste.",
+    "problems.special_price_not_found": "Il prezzo speciale non esiste.",
+    "problems.margin_policy_not_found": "La politica di margine non esiste.",
+    "api.labels.price_list_item": "Voce del listino",
+    "api.labels.price_history": "Storico prezzi",
+    "api.labels.special_price": "Prezzo speciale",
+    "api.labels.margin_policy": "Politica di margine"
+  }
+}

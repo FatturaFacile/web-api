@@ -4,6 +4,7 @@
 
 using AutoMapper;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Pricing.History;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Repositories;
@@ -17,12 +18,14 @@ namespace FatturaFacile.Application.Catalog.PriceLists;
 /// <param name="priceLists">The price list repository.</param>
 /// <param name="items">The item repository.</param>
 /// <param name="tenants">The tenant provider.</param>
+/// <param name="history">The price history recorder.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="mapper">The mapper.</param>
 public sealed class SavePriceListCommandHandler(
     IRepository<PriceList> priceLists,
     IRepository<PriceListItem> items,
     ITenantProvider tenants,
+    PriceHistoryRecorder history,
     IUnitOfWork unitOfWork,
     IMapper mapper)
     : IRequestHandler<SavePriceListCommand, PriceListDto>
@@ -135,6 +138,7 @@ public sealed class SavePriceListCommandHandler(
             item.SetDiscount(input.DiscountCascade, input.DiscountMode);
             item.SetValidity(ToDate(input.ValidFrom), ToDate(input.ValidTo));
             await items.AddAsync(item, cancellationToken).ConfigureAwait(false);
+            await history.ItemCreatedAsync(item, reason: null, cancellationToken).ConfigureAwait(false);
             created.Add(item);
         }
 

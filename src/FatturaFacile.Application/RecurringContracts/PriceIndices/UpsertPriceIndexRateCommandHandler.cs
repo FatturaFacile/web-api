@@ -29,14 +29,21 @@ public sealed class UpsertPriceIndexRateCommandHandler(
     {
         var type = command.IndexType.Value!;
         var period = command.Period.Value!;
+        var value = command.IndexValue.Value!.Value;
         var rate = (await rates.ListAsync(r => r.IndexType == type && r.Period == period, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
-        if (rate is null)
+        var exists = rate is not null;
+        rate ??= new PriceIndexRate(type, period, value);
+        rate.Revise(value, command.PublishedAt.Value, command.SourceReference.Value);
+        if (exists)
         {
-            rate = new PriceIndexRate(type, period, command.IndexValue.Value!.Value);
+            // ListAsync returns untracked rows: the revision of an existing rate is persisted only by an explicit update.
+            rates.Update(rate);
+        }
+        else
+        {
             await rates.AddAsync(rate, cancellationToken).ConfigureAwait(false);
         }
 
-        rate.Revise(command.IndexValue.Value!.Value, command.PublishedAt.Value, command.SourceReference.Value);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return PriceIndexRatePresenter.Present(rate);
     }

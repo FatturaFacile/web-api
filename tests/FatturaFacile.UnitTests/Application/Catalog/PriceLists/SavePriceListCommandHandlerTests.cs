@@ -5,8 +5,10 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Catalog.PriceLists;
 using FatturaFacile.Application.Messaging;
+using FatturaFacile.Application.Pricing.History;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Pricing;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.UnitTests.TestDoubles;
 
@@ -19,6 +21,7 @@ public sealed class SavePriceListCommandHandlerTests
     private static readonly DateTime To = new(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc);
     private readonly InMemoryRepository<PriceList> _lists = new();
     private readonly InMemoryRepository<PriceListItem> _items = new();
+    private readonly InMemoryRepository<PriceListHistory> _history = new();
     private readonly Mock<ITenantProvider> _tenants = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
 
@@ -84,6 +87,11 @@ public sealed class SavePriceListCommandHandlerTests
         var created = Assert.Single(_items.Added);
         Assert.Equal(Tenant, created.TenantId);
         Assert.Equal(stored.Id, created.PriceListId);
+        var recorded = Assert.Single(_history.Added);
+        Assert.Equal(item.Id, recorded.PriceListItemId);
+        Assert.Equal(9.9m, recorded.NewPrice);
+        Assert.Null(recorded.OldPrice);
+        Assert.Equal("10+5", recorded.NewDiscountCascade);
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -260,6 +268,6 @@ public sealed class SavePriceListCommandHandlerTests
             }
         }
 
-        return new SavePriceListCommandHandler(_lists, _items, _tenants.Object, _unitOfWork.Object, TestMapper.Create());
+        return new SavePriceListCommandHandler(_lists, _items, _tenants.Object, new PriceHistoryRecorder(_history, Mock.Of<ICurrentUserService>(), Mock.Of<IDateTimeProvider>()), _unitOfWork.Object, TestMapper.Create());
     }
 }
