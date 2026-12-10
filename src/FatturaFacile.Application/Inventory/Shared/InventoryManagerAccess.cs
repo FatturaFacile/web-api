@@ -19,10 +19,28 @@ public sealed class InventoryManagerAccess(IRepository<TenantMembership> members
 {
     private static readonly string[] ManagerRoles = [TenantRoles.Owner, TenantRoles.Admin];
 
+    private static readonly string[] FinanceRoles = [TenantRoles.Owner, TenantRoles.Accountant];
+
     /// <summary>
     /// Gets the current user, which the handlers record as the author of a change.
     /// </summary>
     public Guid? UserId => currentUser.UserId;
+
+    /// <summary>
+    /// Tells whether the current user is an owner or accountant of the active tenant: the finance approver of a count.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><see langword="true"/> for a finance approver.</returns>
+    public async Task<bool> IsFinanceApproverAsync(CancellationToken cancellationToken)
+    {
+        if (currentUser.UserId is not { } userId || tenants.TenantId is not { } tenantId)
+        {
+            return false;
+        }
+
+        var rows = await memberships.ListAsync(m => m.TenantId == tenantId && m.UserId == userId, cancellationToken).ConfigureAwait(false);
+        return rows.Any(m => !m.IsSuspended && FinanceRoles.Contains(m.Role, StringComparer.Ordinal));
+    }
 
     /// <summary>
     /// Tells whether the current user is an owner or admin of the active tenant.

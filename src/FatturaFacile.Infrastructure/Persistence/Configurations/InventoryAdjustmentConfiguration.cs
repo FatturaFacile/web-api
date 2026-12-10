@@ -35,6 +35,9 @@ public sealed class InventoryAdjustmentConfiguration : IEntityTypeConfiguration<
         _ = builder.Property(a => a.JournalEntryId);
         _ = builder.Property(a => a.GlPostedAt);
         _ = builder.Property(a => a.Notes).HasMaxLength(InventoryAdjustment.NotesMaxLength);
+        _ = builder.Property(a => a.DecisionReason).HasMaxLength(InventoryAdjustment.DecisionReasonMaxLength);
+        _ = builder.Property(a => a.DecisionNotes).HasMaxLength(InventoryAdjustment.NotesMaxLength);
+        _ = builder.Property(a => a.DelegatedToUserId);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(a => a.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<Warehouse>().WithMany().HasForeignKey(a => a.WarehouseId).OnDelete(DeleteBehavior.Restrict);

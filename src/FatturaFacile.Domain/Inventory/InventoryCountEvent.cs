@@ -21,6 +21,51 @@ public sealed class InventoryCountEvent(Guid sessionId, string eventName, Guid? 
     public const string SessionOpened = "session_opened";
 
     /// <summary>
+    /// The event of a cancelled session.
+    /// </summary>
+    public const string SessionCancelled = "session_cancelled";
+
+    /// <summary>
+    /// The event of a frozen session.
+    /// </summary>
+    public const string StockFrozen = "stock_frozen";
+
+    /// <summary>
+    /// The event of a released freeze.
+    /// </summary>
+    public const string StockUnfrozen = "stock_unfrozen";
+
+    /// <summary>
+    /// The event of an assignment.
+    /// </summary>
+    public const string Assigned = "assigned";
+
+    /// <summary>
+    /// The event of a line sent back for a recount.
+    /// </summary>
+    public const string RecountRequested = "recount_requested";
+
+    /// <summary>
+    /// The event of the differences sent to approval.
+    /// </summary>
+    public const string DifferencesSubmitted = "differences_submitted";
+
+    /// <summary>
+    /// The event of an approved level.
+    /// </summary>
+    public const string LevelApproved = "level_approved";
+
+    /// <summary>
+    /// The event of a rejected level.
+    /// </summary>
+    public const string LevelRejected = "level_rejected";
+
+    /// <summary>
+    /// The event of the differences posted to the stock.
+    /// </summary>
+    public const string DifferencesPosted = "differences_posted";
+
+    /// <summary>
     /// The maximum length of an event name.
     /// </summary>
     public const int EventMaxLength = 100;

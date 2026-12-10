@@ -11,6 +11,8 @@ public sealed class InventoryCountsTests(ApiFactory factory) : IClassFixture<Api
 {
     private const string Root = InventoryTestSupport.Root + "/counts";
 
+    private static readonly string Today = DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
     [Fact]
     public async Task Create_OpensASessionWithTheSnapshotLines_AndListsIt()
     {
@@ -18,7 +20,7 @@ public sealed class InventoryCountsTests(ApiFactory factory) : IClassFixture<Api
         var stock = await factory.SeedStockAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var created = await client.PostAsJsonAsync(Root, new { warehouse_id = stock.Warehouse, count_type = "full_physical", is_blind = true, notes = "Year end" });
+        using var created = await client.PostAsJsonAsync(Root, new { warehouse_id = stock.Warehouse, scheduled_date = Today, count_type = "full_physical", is_blind = true, notes = "Year end" });
         var data = (await created.ReadJsonAsync()).GetProperty("data");
         using var list = await client.GetAtAsync($"{Root}?warehouse_id={stock.Warehouse}");
         using var filtered = await client.GetAtAsync($"{Root}?warehouse_id={Guid.NewGuid()}");
@@ -39,9 +41,9 @@ public sealed class InventoryCountsTests(ApiFactory factory) : IClassFixture<Api
         var stock = await factory.SeedStockAsync(world.Tenant);
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
-        using var bins = await client.PostAsJsonAsync(Root, new { warehouse_id = stock.Warehouse, count_type = "spot_check", bin_ids = new[] { stock.Bin }, freezes_stock = true });
-        using var backdated = await client.PostAsJsonAsync(Root, new { warehouse_id = stock.Warehouse, count_type = "full_physical", effective_at = DateTime.UtcNow.AddDays(-2) });
-        using var future = await client.PostAsJsonAsync(Root, new { warehouse_id = stock.Warehouse, count_type = "full_physical", effective_at = DateTime.UtcNow.AddDays(5) });
+        using var bins = await client.PostAsJsonAsync(Root, new { warehouse_id = stock.Warehouse, scheduled_date = Today, count_type = "spot_check", bin_ids = new[] { stock.Bin }, freezes_stock = true });
+        using var backdated = await client.PostAsJsonAsync(Root, new { warehouse_id = stock.Warehouse, scheduled_date = Today, count_type = "full_physical", effective_at = DateTime.UtcNow.AddDays(-2) });
+        using var future = await client.PostAsJsonAsync(Root, new { warehouse_id = stock.Warehouse, scheduled_date = Today, count_type = "full_physical", effective_at = DateTime.UtcNow.AddDays(5) });
 
         Assert.Equal(HttpStatusCode.Created, bins.StatusCode);
         Assert.Equal(HttpStatusCode.Created, backdated.StatusCode);
@@ -56,9 +58,9 @@ public sealed class InventoryCountsTests(ApiFactory factory) : IClassFixture<Api
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
         using var empty = await client.PostAsJsonAsync(Root, new { });
-        using var badType = await client.PostAsJsonAsync(Root, new { warehouse_id = stock.Warehouse, count_type = "nope" });
-        using var unknownWarehouse = await client.PostAsJsonAsync(Root, new { warehouse_id = Guid.NewGuid(), count_type = "full_physical" });
-        using var unknownUser = await client.PostAsJsonAsync(Root, new { warehouse_id = stock.Warehouse, count_type = "full_physical", assigned_to = Guid.NewGuid() });
+        using var badType = await client.PostAsJsonAsync(Root, new { warehouse_id = stock.Warehouse, scheduled_date = Today, count_type = "nope" });
+        using var unknownWarehouse = await client.PostAsJsonAsync(Root, new { warehouse_id = Guid.NewGuid(), scheduled_date = Today, count_type = "full_physical" });
+        using var unknownUser = await client.PostAsJsonAsync(Root, new { warehouse_id = stock.Warehouse, scheduled_date = Today, count_type = "full_physical", assigned_to = Guid.NewGuid() });
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, badType.StatusCode);

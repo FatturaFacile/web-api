@@ -9,6 +9,7 @@ using FatturaFacile.Application.Inventory.Barcodes;
 using FatturaFacile.Application.Inventory.Bins;
 using FatturaFacile.Application.Inventory.Book;
 using FatturaFacile.Application.Inventory.Carriers;
+using FatturaFacile.Application.Inventory.Counts;
 using FatturaFacile.Application.Inventory.Labels;
 using FatturaFacile.Application.Inventory.Scanning;
 using FatturaFacile.Application.Inventory.Shared;
@@ -54,6 +55,13 @@ public static class InventoryRegistration
         _ = services.AddScoped<InventoryBookBuilder>();
         _ = services.AddScoped<CarrierCredentialVault>();
         _ = services.AddScoped<CarrierCallPreparer>();
+        _ = services.AddScoped<CountPolicyReader>();
+        _ = services.AddScoped<InventoryCountLoader>();
+        _ = services.AddScoped<InventoryCountGuard>();
+        _ = services.AddScoped<InventoryCountAudit>();
+        _ = services.AddScoped<InventoryCountRecorder>();
+        _ = services.AddScoped<InventoryCountApprovalFlow>();
+        _ = services.AddScoped<InventoryCountAdjustmentLink>();
         return services;
     }
 }

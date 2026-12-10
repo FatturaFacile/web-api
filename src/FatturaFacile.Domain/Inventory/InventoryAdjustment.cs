@@ -43,6 +43,11 @@ public sealed class InventoryAdjustment(Guid warehouseId, string adjustmentNumbe
     public const int NotesMaxLength = 2000;
 
     /// <summary>
+    /// The maximum length of the reason of a decision.
+    /// </summary>
+    public const int DecisionReasonMaxLength = 1000;
+
+    /// <summary>
     /// The reasons an adjustment can have.
     /// </summary>
     public static readonly IReadOnlyList<string> Reasons = ["cycle_count_variance", "damage_loss", "obsolete_write_off", "found_stock", "scrap"];
@@ -117,8 +122,36 @@ public sealed class InventoryAdjustment(Guid warehouseId, string adjustmentNumbe
     /// </summary>
     public string? Notes { get; private set; }
 
+    /// <summary>
+    /// Gets the reason sent with the approval or rejection.
+    /// </summary>
+    public string? DecisionReason { get; private set; }
+
+    /// <summary>
+    /// Gets the notes sent with the approval or rejection.
+    /// </summary>
+    public string? DecisionNotes { get; private set; }
+
+    /// <summary>
+    /// Gets the user the decision was delegated to.
+    /// </summary>
+    public Guid? DelegatedToUserId { get; private set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>
+    /// Stores what the approver sent with the decision.
+    /// </summary>
+    /// <param name="reason">The reason.</param>
+    /// <param name="notes">The notes.</param>
+    /// <param name="delegatedTo">The user the decision is delegated to.</param>
+    public void RecordDecision(string? reason, string? notes, Guid? delegatedTo)
+    {
+        DecisionReason = reason;
+        DecisionNotes = notes;
+        DelegatedToUserId = delegatedTo;
+    }
 
     /// <summary>
     /// Scopes the adjustment to a company.
