@@ -125,6 +125,8 @@ every instance, or stored replies of another instance cannot be read.
 | `Passkeys` | `RelyingPartyId` (default `localhost`), `RelyingPartyName`, `Origins` (default `https://localhost`), `CeremonyLifetimeSeconds` (300): set the real SPA domain and exact origins in production |
 | `Sso:Http` | `AllowPrivateNetworks` (default false): outbound calls to identity providers refuse loopback and private addresses unless enabled for local development |
 | `Sdi` | `DefaultChannel` (channel of a tenant that chose none: `manual` or `local`), `AllowPrivateMailHosts` (default false: the certified mailbox test only reaches public addresses) |
+| `Backup` | `Directory` of the tenant backup archives (default `App_Data/backups`; must be persistent), `Retention` (7), `SafetyRetention` (3), `RpoHours` (24), `RtoMinutes` (240), `EncryptionEnabled` (true) |
+| `Bootstrap` | `Secret`: expected in the `X-Bootstrap-Secret` header of `GET /system/bootstrap-support`; empty keeps the route closed |
 | `SdiStorage` | `Directory` of the FatturaPA files and receipts (default `App_Data/sdi`; must be persistent and backed up in production) |
 | `SwissEbill` | `LookupCacheHours` (default 24), `AllowSandboxSimulator` (unset: the Web API allows the simulator outside the Production environment, other hosts refuse it), `AllowPrivateGatewayHosts` (default false: eBill gateways are only reached on public addresses); `MaxPayloadBytes` (default 5000000), `WebhookToleranceSeconds` (default 300), `TrustMtlsProxyHeaders` (default false: set it only when a reverse proxy terminates mutual TLS and overwrites the two headers on every request), `MtlsVerifyHeader` (`X-SSL-Client-Verify`), `MtlsFingerprintHeader` (`X-SSL-Client-Fingerprint`); the webhook rate limit is `RateLimiting:EbillWebhookPermitsPerMinute` (default 300) |
 | `Cors` | `AllowedOrigins` (explicit list; credentials are allowed) |
@@ -1333,6 +1335,40 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Payslip publishing requires the target user to be a member of the tenant (stricter than the Laravel `exists:users` rule); the revoke-all-on-termination listener is not ported.
   - Nested validation error keys use the `entities[0].entity_name` form; the admin device list uses the grid protocol (default page size 50).
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+- `app-v1-system` (slice T1-16, 9 endpoints, none existed before): `GET|POST /system/backups`, `POST /system/backups/restore-upload`, `GET /system/backups/status`,
+  `GET|DELETE /system/backups/{id}`, `GET /system/backups/{id}/download`, `POST /system/backups/{id}/restore` (module `system`, read for GET, write otherwise; `store`,
+  `restore-upload`, `download` and `restore` carry the `sensitive-system` rate limit, 10 per minute and user, `RateLimiting:SensitiveSystemPermitsPerMinute`) and the anonymous
+  `GET /system/bootstrap-support` (secret in the `X-Bootstrap-Secret` header compared in constant time, 5 per minute and address, `RateLimiting:SupportBootstrapPermitsPerMinute`;
+  closed with 403 while `Bootstrap:Secret` is empty). New table `tenant_backups` (EF model, `EnsureCreated`; no migration), entity `TenantBackup`.
+  - The archive is a ZIP with `data.json` (every row of every tenant table, exported as stored through ADO.NET with parameters), `manifest.json` (row counts per table and the
+    SHA-256 of the data) and `manifest.sig` (ASP.NET Core Data Protection signature of the manifest). The tables and their insertion order come from the EF relational model
+    (`TenantTablePlanner`): the tables with a `tenant_id` column plus the child tables reachable through a single column foreign key. Excluded: `tenants`, `tenant_user`,
+    `roles`, `role_assignments`, `tenant_access_requests`, `tenant_backups`, `user_sessions`, `mobile_device_sessions`, `idempotency_keys`, `privacy_consent_ledger`,
+    `privacy_sensitive_access_logs` and every table starting with `audit_`, `enterprise_audit`, `security_audit` or `ai_audit` (append-only evidence and identity stay
+    untouched). Secret columns (`password`, `token`, `*_secret`, `*_token`, `credentials`, ...) are never exported and a table whose secret column is not nullable is left out.
+  - The stored archive is encrypted with Data Protection (`FFBK1` header) unless `Backup:EncryptionEnabled` is false; the download is the plain ZIP and `restore-upload`
+    accepts the plain ZIP or the stored encrypted file. Keys: the Data Protection key ring must be persistent and shared by every node, otherwise archives and signatures made
+    before a key loss cannot be opened. `restore` verifies signature, tenant, checksum, tables, columns, row counts and the tenant column of every row before touching anything,
+    takes a `pre-restore-safety-{timestamp}.zip` snapshot (kept by `Backup:SafetyRetention`), puts the tenant in maintenance (`IsMaintenance`, unsafe methods answer 503 for
+    others) and replaces the data in one transaction, children deleted first and parents inserted first; self referencing tables are inserted parent first; SQLite defers
+    the foreign keys, PostgreSQL does not, so a cycle between two tables (not a self reference) fails the restore and rolls it back.
+  - Deviations and gaps:
+    - There is no queue worker, so `POST /system/backups` builds the archive inside the request: the 202 answer already carries `completed` or `failed` (Laravel answers
+      `pending` and generates it in `GenerateTenantBackupJob`). The archive is held in memory (limit 512 MB per entry, 25 MB for an upload).
+    - Files stored by the tenant (attachments, signatures, SDI and payslip files) are not part of the archive (`files` is empty in the manifest and `files` in the restore summary
+      is 0); there is no common file store yet. Derived figures are not recalculated (`recalculated` 0), no rows are skipped (`skipped_rows` 0), and the audit ledger is neither
+      exported nor restored.
+    - The scheduled daily backup, the retention command, the restore drill and the hourly RPO check of Laravel are not ported (no scheduler); `status` computes the same
+      states (`never`, `failing`, `stale`, `ok`) from the stored backups.
+    - A table with a foreign key from an excluded table that is not removed by the restore (none is known today) would make the restore fail and roll back.
+    - `download_url` is the relative path `/api/v1/system/backups/{id}/download` (Laravel builds an absolute URL); the list answers at most 200 rows per page (the grid
+      reader caps `per_page`, Laravel allowed 1000).
+    - The support account of the bootstrap is created through `IInvitationAccountGateway` without a tenant (a `NewAccountRequest` with an empty `TenantId`), its random
+      24 character password is handed to `IAuthMailer` as an `AuthMailKind.SupportBootstrapped` message; the default mailer only logs that a message was discarded, so until a
+      real mail transport is registered nobody receives the password (reset it with the password reset flow). The request runs in a transaction, so a mailer that throws
+      leaves no account behind, like Laravel.
+  - Tests: unit tests (service, handlers, validator, status states, restore service, bootstrap, password generator) and HTTP integration tests (lifecycle, retention, restore and
+    restore-upload round trips, forged and altered archives for every refusal code, states, guards, rate limits, bootstrap) were written but, by the rules of this migration, not run locally.
 
 ---
 

@@ -227,6 +227,12 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.ParkWaiverPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("park-waiver:" + ClientAddress(context), _ => Window(settings.ParkWaiverPermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.SensitiveSystemPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("sensitive-system:" + PartitionKey(context), _ => Window(settings.SensitiveSystemPermitsPerMinute)));
+
+            _ = options.AddPolicy(RateLimitingSettings.SupportBootstrapPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("support-bootstrap:" + ClientAddress(context), _ => Window(settings.SupportBootstrapPermitsPerMinute)));
+
             _ = options.AddPolicy(RateLimitingSettings.QuoteSignaturePolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("quote-signature:" + ClientAddress(context), _ => Window(settings.QuoteSignaturePermitsPerMinute)));
 

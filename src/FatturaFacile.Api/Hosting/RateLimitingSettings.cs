@@ -60,6 +60,16 @@ public sealed class RateLimitingSettings
     public const string ReportTrackingPolicy = "report-tracking";
 
     /// <summary>
+    /// The policy of the sensitive system routes (backups and restores; Laravel "sensitive-system").
+    /// </summary>
+    public const string SensitiveSystemPolicy = "sensitive-system";
+
+    /// <summary>
+    /// The policy of the support account bootstrap (Laravel "throttle:5,1").
+    /// </summary>
+    public const string SupportBootstrapPolicy = "support-bootstrap";
+
+    /// <summary>
     /// Gets or sets the requests per minute of an authenticated user or anonymous client address.
     /// </summary>
     public int PermitsPerMinute { get; set; } = 600;
@@ -108,4 +118,14 @@ public sealed class RateLimitingSettings
     /// Gets or sets the scheduled report tracking requests per minute and client address (Laravel "throttle:120,1").
     /// </summary>
     public int ReportTrackingPermitsPerMinute { get; set; } = 120;
+
+    /// <summary>
+    /// Gets or sets the sensitive system requests per minute and user (Laravel "sensitive-system").
+    /// </summary>
+    public int SensitiveSystemPermitsPerMinute { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets the support account bootstrap requests per minute and client address (Laravel "throttle:5,1").
+    /// </summary>
+    public int SupportBootstrapPermitsPerMinute { get; set; } = 5;
 }
