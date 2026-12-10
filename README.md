@@ -1081,3 +1081,31 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     none of them exists in this API yet.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. A bug found while doing the slice and fixed:
     `PUT /residency` and `PUT /budget-cap` changed detached policies without tracking them, so they only saved when the policies were new.
+- `app-v1-audit` (slice T1-4): all 10 endpoints of the probative audit ledger (Mod 005), none of which existed in this API. Reads (module `audit_trail`,
+  owners, administrators and members holding `audit.view`): `GET /settings/audit-logs` (newest first, cursor page: `data[]` + `meta.next_cursor`/`limit`; filters
+  `from`/`to` (window of at most 366 days), `actor`, `action`, `resource_type`, `company_id`, `channel`, `category`, `ip`), `GET /settings/audit-logs/integrity`,
+  `GET /settings/audit-logs/archive` (list of the restores, or the archived entries of `restore_id`, with `verify=1` the verification of their chain) and
+  `GET /audit/history/{resourceType}/{resourceId}` (any member who may read the module of the record type: Invoice and Payment `invoicing`, Contact `crm`,
+  User `system`; another type is a 403). `POST /settings/audit-logs/integrity/verify` needs module `audit_verify` (`audit.verify`) and the three export
+  endpoints (`POST /exports`, `GET /exports/{id}`, `GET /exports/{id}/download`) module `audit_export` (`audit.export`): both modules are new keys of
+  `module-permissions.json`. `PUT/PATCH/POST/DELETE` on `/settings/audit-logs/{entry}` and on the history path are answered with 405 `audit_ledger_immutable`
+  and `Allow: GET`. New tables `enterprise_audit_ledger`, `enterprise_audit_ledger_archive`, `audit_checkpoints`, `audit_integrity_runs` and `audit_exports`
+  (EF model, `EnsureCreated`; no migration). The ledger is append only and chained per company with a keyed hash: `IAuditLedger` (`AuditLedgerWriter`) appends
+  an entry to the unit of work of the caller (sequence, HMAC-SHA256 of the canonical JSON of the entry plus the previous hash, HKDF-derived per-tenant key);
+  the keys come from `AuditLedger:MasterKeys:{version}` (a missing key is an error unless `AuditLedger:AllowDevelopmentFallbackKey` is true, which
+  `appsettings.Development.json` and the test factory set). Export packages are zips (`entries.csv`, `entries.json`, `manifest.json`) stored under
+  `AuditStorage:Directory` (default `App_Data/audit`), signed with an HMAC of their SHA-256 (`X-Audit-Package-SHA256`/`-Signature` on the download).
+  - Deviations and gaps:
+    - The ledger writer is not yet wired into the business flows: the only entries written today are the ones of the ledger itself (`AUDIT_INTEGRITY_VERIFIED`,
+      `AUDIT_EXPORT_REQUESTED`, `AUDIT_EXPORT_DOWNLOADED`). Other slices call `IAuditLedger.AppendAsync` to record theirs (the Laravel observers for invoices,
+      contacts, payments and users have no counterpart yet), so a history is empty until they do.
+    - Verification and export run inside the request (no background queue): `POST /integrity/verify` and `POST /exports` still answer 202 as Laravel does, but the
+      returned run/export is already `completed` (or `failed`, `error: export_failed`). A run that stays queued or running for 120 minutes stops blocking a new one.
+    - Not migrated: the pseudonym map for the right to erasure (`audit_subject_map`: an entry with an `actor_ref` shows `[erased subject]`, the actor of the other
+      entries is resolved to the user name), the per-tenant key rotation table (`audit_key_versions`; one active version from the options), the daily and period
+      checkpoint jobs and the external anchoring (checkpoints are read and checked, nothing creates them yet), the alert gateway when a chain is broken, the PDF
+      summary of an export, and the version 1 (plain SHA-256) hash of the oldest Laravel entries: only keyed version 2 entries verify, so rows imported from
+      Laravel with `hash_version` 1 would be reported as altered.
+    - `ip_address` keeps the truncated address (last IPv4 octet / last 80 bits of IPv6); `download_url` is the relative path, not an absolute URL; an export is
+      refused (stored as failed) above 100000 entries; the throttles `10,1`/`20,1` of Laravel are not applied.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
