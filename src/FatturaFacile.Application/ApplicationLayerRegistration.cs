@@ -36,6 +36,7 @@ using FatturaFacile.Application.Privacy.Governance;
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.InvoiceMatching;
 using FatturaFacile.Application.Purchases;
+using FatturaFacile.Application.Quoting;
 using FatturaFacile.Application.RecurringContracts;
 using FatturaFacile.Application.Reports;
 using FatturaFacile.Application.Sales;
@@ -211,6 +212,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddEcommerce();
         _ = services.AddRecurringContracts();
         _ = services.AddPricing();
+        _ = services.AddQuoting();
         _ = services.AddReports();
         _ = services.AddClm();
         _ = services.AddContractAuthoring();

@@ -8,6 +8,7 @@ using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Pricing;
+using FatturaFacile.Domain.Quoting;
 using FatturaFacile.Domain.Sales;
 
 namespace FatturaFacile.UnitTests.TestDoubles;
@@ -45,6 +46,10 @@ public sealed class PricingEngineHarness
 
     public InMemoryRepository<SalesOrderItem> OrderItems { get; } = new();
 
+    public InMemoryRepository<CpqQuote> CpqQuotes { get; } = new();
+
+    public InMemoryRepository<CpqQuoteLine> CpqQuoteLines { get; } = new();
+
     public InMemoryRepository<TenantMembership> Memberships { get; } = new();
 
     public MarginGuardrail Guardrail => new(Policies, Stock, Approvals, Products);
@@ -53,7 +58,7 @@ public sealed class PricingEngineHarness
 
     public PriceResolutionEngine Engine => new(Lists, Items, Specials, Products, Evaluator, Guardrail);
 
-    public MarginDocumentLoader Documents => new(Quotes, QuoteItems, Orders, OrderItems);
+    public MarginDocumentLoader Documents => new(Quotes, QuoteItems, Orders, OrderItems, CpqQuotes, CpqQuoteLines);
 
     public static MarginDocument Document(CatalogProduct product, decimal unitPrice, decimal discount = 0m, decimal cost = 0m, Guid? priceList = null) =>
         new(Guid.NewGuid(), priceList, [new MarginDocumentLine(product.Id, unitPrice, discount, cost)]);

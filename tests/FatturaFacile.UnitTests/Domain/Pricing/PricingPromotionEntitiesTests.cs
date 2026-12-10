@@ -104,7 +104,7 @@ public sealed class PricingPromotionEntitiesTests
         Assert.False(PromotionTypes.IsValid("free_gift"));
         Assert.False(PromotionTypes.IsValid(null));
         Assert.Equal(["WITH_VAT_RECOURSE", "WITHOUT_VAT_RECOURSE"], PromotionVatTreatments.All);
-        Assert.Equal(["sales_quote", "sales_order"], MarginDocumentTypes.All);
+        Assert.Equal(["sales_quote", "sales_order", "cpq_quote"], MarginDocumentTypes.All);
         Assert.True(MarginDocumentTypes.IsValid("sales_quote"));
         Assert.False(MarginDocumentTypes.IsValid("quote"));
         Assert.False(MarginDocumentTypes.IsValid(null));

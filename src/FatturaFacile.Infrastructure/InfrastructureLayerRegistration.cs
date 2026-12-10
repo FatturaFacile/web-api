@@ -71,6 +71,7 @@ using FatturaFacile.Infrastructure.Persistence.Seeding;
 using FatturaFacile.Infrastructure.Privacy;
 using FatturaFacile.Infrastructure.Procurement;
 using FatturaFacile.Infrastructure.Purchases;
+using FatturaFacile.Infrastructure.Quoting;
 using FatturaFacile.Infrastructure.Receivables;
 using FatturaFacile.Infrastructure.Sales;
 using FatturaFacile.Infrastructure.Sdi;
@@ -156,6 +157,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddReceivablesInfrastructure();
         _ = services.AddPayablesInfrastructure();
         _ = services.AddProcurementInfrastructure(configuration);
+        _ = services.AddQuotingInfrastructure(configuration);
         _ = services.AddMobileInfrastructure(configuration);
         _ = services.AddTenantBackupsInfrastructure(configuration);
         _ = services.AddScoped<ITaricCodeSearch, EfTaricCodeSearch>();

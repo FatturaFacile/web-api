@@ -15,6 +15,7 @@ namespace FatturaFacile.UnitTests.Application.Sales.Quotes;
 public sealed class QuoteApprovalHandlersTests
 {
     private readonly SalesHarness _sales = new();
+    private readonly PricingEngineHarness _pricing = new();
 
     [Fact]
     public async Task Submit_MovesADraftToPendingApprovalInManualMode()
@@ -179,7 +180,7 @@ public sealed class QuoteApprovalHandlersTests
         new(_sales.Quotes, CreateGuard(), _sales.Events.Object, _sales.Assembler, _sales.UnitOfWork.Object);
 
     private AcceptQuoteCommandHandler CreateAcceptHandler() =>
-        new(_sales.Quotes, _sales.Rules, _sales.Events.Object, _sales.Clock.Object, _sales.Assembler, _sales.UnitOfWork.Object);
+        new(_sales.Quotes, _sales.Rules, _pricing.Documents, _pricing.Guardrail, _sales.Events.Object, _sales.Clock.Object, _sales.Assembler, _sales.UnitOfWork.Object);
 
     private SalesManagerGuard CreateGuard() => new(_sales.Memberships, _sales.User.Object, _sales.Tenants.Object);
 }

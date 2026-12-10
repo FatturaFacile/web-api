@@ -311,7 +311,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   reserved or closed orders) and the delete guard (delivered or invoiced quantities) follow the legacy backend. Converting a quote
   creates the order dated today on the company calendar, due in 30 days, priced from every quote line and confirmed;
   the quote ends accepted with `converted_to_order_id` (422 on the field `quote` when it was already converted). Not
-  ported yet: the credit check, margin guardrail, declaration of intent and blanket agreement hooks of the
+  ported yet: the credit check, declaration of intent and blanket agreement hooks of the
   confirmation (an order is confirmed with `credit_status` `not_checked`; `credit_hold_id` is null and `holds` empty),
   stock reservations (`availability` and `reserve` exist as documented stubs, see sub-slice A2e; cancelling only marks
   `inventory_status` as `released`), the credit, ATP, blanket-agreement and branch columns of `sales_orders`,
@@ -524,8 +524,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   `IChartAccountLookup`. Sales representatives have no create or update endpoint (as in the legacy backend); `invoices.sales_rep_id` is
   read-only; `sales_commissions` has a composite unique index `(invoice_id, sales_representative_id)` (idempotent per representative, multi-agent invoices allowed); a concurrent double accrual rolls back the batch instead of skipping the invoice. Document routes
   (`invoicing/{quotes,orders,delivery-notes,invoices}`): the quote approval workflow engine is not ported (approval is always
-  manual: `approval_mode` "manual", `workflow_instance_id` null) and the margin guardrail is not enforced on approve or
-  accept. Dispatching or confirming a delivery note records the transition only (stock movement, lot/serial traceability and
+  manual: `approval_mode` "manual", `workflow_instance_id` null) and the margin guardrail is enforced on accept only (T1-56), not on approve. Dispatching or confirming a delivery note records the transition only (stock movement, lot/serial traceability and
   the credit block are deferred, as are the granular `delivery_notes.*` permissions). `document_kind` of the invoice list is not
   ported and status, contact and type filters work as grid column filters only. `/api/v1/sales-orders` workspace routes
   `atp-check`, `reevaluate-atp` and `generate-replenishment` are documented stubs (every line is promisable, nothing is stored,
@@ -1503,8 +1502,7 @@ Author: [Davide Nava](https://github.com/davide-nava)
   - Decisions: the Laravel `module.access` middleware treats every non-GET method as a write, so `POST /pricing/resolve` needs the write access of the module (the `sales` and read-only roles get 403, as in Laravel);
     the products of the resolution are the catalogue products (`CatalogProduct`), so unlike the items and the special prices of T1-54 an unknown product is a 422 `lines.N.product_id`; `pay_qty` without a `buy_qty`
     is refused; the unique code is checked case-sensitively.
-  - Not done: the guardrail is not wired into the confirmation of the quotes and orders (`MarginGuardrail.assertDocumentAllowed` was called by the Laravel quote and order modules; those handlers do not call
-    `AssertDocumentAllowedAsync` yet); the `ForeignCurrencyMarginGate` contract of the multi-currency pricing module (issue 455) does not exist; `sales/pricing/price` and the quote and order lines still do not use the
+  - Not done: (the guardrail is wired into the sales quote accept, the sales order confirm and the CPQ issue since T1-56); the `ForeignCurrencyMarginGate` contract of the multi-currency pricing module (issue 455) does not exist; `sales/pricing/price` and the quote and order lines still do not use the
     resolution engine; the promotion `rules` JSON is not validated beyond the keys above.
   - Tests: unit (cascade and math, promotions, engine, guardrail, handlers, validators, entities) and HTTP integration tests were written but, by the rules of this migration, not run locally.
 
@@ -1553,3 +1551,23 @@ New tables: `contract_clauses`, `contract_clause_versions`, `contract_clause_fal
     - The code of a clause is not checked for uniqueness on a change, like in the legacy request (only the create is).
     - T1-60 starts at `GET /contract-authoring/contracts/{kind}/{id}/signature-requests`.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+- `quoting` part 1 (slice T1-56): 11 endpoints of the interactive quote (CPQ) module, none of which existed in this API; module `cpq_quotes` (read: GET; write: POST and PUT, the roles that may write modules)
+  and `cpq_quotes_admin` for `approve-and-issue`. New tables `cpq_quotes`, `cpq_quote_sections`, `cpq_quote_lines`, `cpq_audit_events`, `cpq_signature_envelopes` and `cpq_comments` (EF model, `EnsureCreated`;
+  no migration). Done: `GET|POST /cpq/quotes` (grid of revisions, newest first, 25 per page, filters `status`, `contact_id`, `sales_rep_id`, `expiring_before`, `root_quote_id`, `per_page` up to 100),
+  `GET|PUT /cpq/quotes/{id}`, `POST /cpq/quotes/{id}/reorder`, `POST /cpq/quotes/{id}/issue`, `POST /cpq/quotes/{id}/approve-and-issue`, `GET /cpq/quotes/{id}/compare/{otherId}`,
+  `POST /cpq/quotes/{id}/convert-to-order`, `POST /cpq/quotes/{id}/convert-to-invoice` and `GET /cpq/quotes/{id}/documents/{kind}` (`proposal` or `certificate`).
+  - Numbers: `OFF-YYYY-NNNNN.RR` (prefix `Quoting:NumberPrefix`, year sequence of the revision-1 quotes, revision suffix). A revision is editable only in `draft` and `pending_approval`; anything else answers
+    422 `quote_revision_immutable`. Lines are `product`, `service_fixed`, `service_time_and_material`, `text_note` or `subtotal`; selection modes `mandatory`, `optional`, `alternative_group`; tier prices are kept as JSON.
+    Pricing follows PHP bcmath (truncate at 8 decimals, round half away from zero; CHF cash rounding at 0.05).
+  - Issue: refused without lines; a margin below the quote's own minimum parks the quote in `pending_approval` (audit event `approval_requested`, no link) unless `approve-and-issue` (manager module) is used; the
+    pricing margin guardrail then judges the document type `cpq_quote` (422 `margin_override_required` until a manager approves it through `POST /pricing/margin-overrides/approve`); earlier open revisions of the
+    same chain become `superseded`; the revision is frozen with its canonical snapshot and SHA-256, a public link (`Quoting:PortalUrl` plus a random token, only its hash is stored) and an optional 6-digit PIN
+    (`use_pin`, hashed, returned once). Every step writes a hash-chained row in `cpq_audit_events` (`QuoteAuditTrail`, verifiable).
+  - Conversion: the order (`SalesOrderRegistrar`) or the invoice (`InvoiceIssuer`, with `down_payment_percent` an advance-payment invoice per VAT rate) is built from the accepted selection of the frozen
+    snapshot; repeating a conversion returns the same document, the other target is refused (422 `cpq_already_converted_to_*`), and a quote that is not accepted, without a customer record or without billable line is 422.
+  - Margin guardrail wiring: `MarginGuardrail.AssertDocumentAllowedAsync` is now called by the accept handler of the sales quotes (`sales_quote`), by the confirm handler of the sales orders (`sales_order`) and by
+    the CPQ issue (`cpq_quote`).
+  - Not done: the price resolution engine is not used by the CPQ lines (like Laravel, they carry explicit prices); the Laravel `ForeignCurrencyMarginGate` currency semantics (the pricing guardrail ignores the
+    currency); the `QuoteIssued` e-mail to the customer; the signed proposal PDF and the audit certificate are only served (`documents/{kind}`), they are produced by the public signing flow of T1-57;
+    revisions, the public proposal routes and the signature envelopes endpoints are T1-57.
+  - Tests: unit (pricing calculator, snapshot, differ, billable lines, audit trail, handlers, validators, entities) and HTTP integration tests were written but, by the rules of this migration, not run locally.
