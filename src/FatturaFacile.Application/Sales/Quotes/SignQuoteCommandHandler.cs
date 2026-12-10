@@ -40,7 +40,7 @@ public sealed class SignQuoteCommandHandler(
         var quote = await quotes.GetByIdAsync(command.Id, cancellationToken).ConfigureAwait(false)
             ?? throw EntityNotFoundException.For(nameof(Quote), command.Id);
         QuoteLifecycleRules.AssertSignable(quote);
-        quote.Sign(command.SignedBy!, command.SignatureBase64!, clock.UtcNow);
+        quote.Sign(command.SignedBy!, command.SignatureBase64, clock.UtcNow);
         await events.RecordAsync(
             DocumentTypes.Quote,
             quote.Id,

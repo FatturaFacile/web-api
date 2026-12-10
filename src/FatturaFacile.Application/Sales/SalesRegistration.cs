@@ -6,6 +6,7 @@ using FatturaFacile.Application.Sales.BillingPlans;
 using FatturaFacile.Application.Sales.BlanketAgreements;
 using FatturaFacile.Application.Sales.BoundedContext;
 using FatturaFacile.Application.Sales.Commissions;
+using FatturaFacile.Application.Sales.Cpq;
 using FatturaFacile.Application.Sales.CreditNotes;
 using FatturaFacile.Application.Sales.DeclarationsOfIntent;
 using FatturaFacile.Application.Sales.DeliveryNotes;
@@ -47,6 +48,10 @@ public static class SalesRegistration
         _ = services.AddScoped<QuoteLifecycleRules>();
         _ = services.AddScoped<QuoteReviser>();
         _ = services.AddScoped<QuoteConversionGuard>();
+        _ = services.AddScoped<QuoteRoleGate>();
+        _ = services.AddScoped<QuoteApprovalEvaluator>();
+        _ = services.AddScoped<QuoteSignatureLinks>();
+        _ = services.AddScoped<QuotePdfRenderer>();
         _ = services.AddScoped<SalesOrderLineStore>();
         _ = services.AddScoped<SalesOrderAssembler>();
         _ = services.AddScoped<SalesOrderRegistrar>();

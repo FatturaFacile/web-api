@@ -227,6 +227,21 @@ public sealed class ApplicationDbContext(
     public DbSet<InvoiceCreditApplication> InvoiceCreditApplications => Set<InvoiceCreditApplication>();
 
     /// <summary>
+    /// Gets the approval tiers of the quotes.
+    /// </summary>
+    public DbSet<QuoteApprovalTier> QuoteApprovalTiers => Set<QuoteApprovalTier>();
+
+    /// <summary>
+    /// Gets the approval requests of the quotes.
+    /// </summary>
+    public DbSet<QuoteApprovalRequest> QuoteApprovalRequests => Set<QuoteApprovalRequest>();
+
+    /// <summary>
+    /// Gets the signature links of the quotes.
+    /// </summary>
+    public DbSet<QuoteSignatureRequest> QuoteSignatureRequests => Set<QuoteSignatureRequest>();
+
+    /// <summary>
     /// Gets the discount policies.
     /// </summary>
     public DbSet<DiscountPolicy> DiscountPolicies => Set<DiscountPolicy>();
