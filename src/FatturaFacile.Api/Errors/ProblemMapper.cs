@@ -48,6 +48,7 @@ public static class ProblemMapper
             PaymentRequiredException payment => FromDomain(payment, StatusCodes.Status402PaymentRequired),
             GoneException gone => FromDomain(gone, StatusCodes.Status410Gone),
             PreconditionRequiredException precondition => FromDomain(precondition, StatusCodes.Status428PreconditionRequired),
+            TooManyRequestsException tooMany => FromDomain(tooMany, StatusCodes.Status429TooManyRequests) with { RetryAfterSeconds = tooMany.RetryAfterSeconds },
             ServiceUnavailableException unavailable => FromDomain(unavailable, StatusCodes.Status503ServiceUnavailable) with { RetryAfterSeconds = unavailable.RetryAfterSeconds },
             UpstreamFailureException upstream => FromDomain(upstream, StatusCodes.Status502BadGateway),
             EbillPayloadInvalidException payload => FromDomain(payload, StatusCodes.Status422UnprocessableEntity) with
