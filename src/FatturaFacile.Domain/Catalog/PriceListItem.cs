@@ -35,12 +35,12 @@ public sealed class PriceListItem(Guid priceListId, Guid? tenantId, Guid product
     /// <summary>
     /// Gets the product.
     /// </summary>
-    public Guid ProductId { get; } = productId;
+    public Guid ProductId { get; private set; } = productId;
 
     /// <summary>
     /// Gets the unit price.
     /// </summary>
-    public decimal Price { get; } = price >= 0
+    public decimal Price { get; private set; } = price >= 0
         ? price
         : throw new ArgumentOutOfRangeException(nameof(price), price, "The price cannot be negative.");
 
@@ -73,6 +73,20 @@ public sealed class PriceListItem(Guid priceListId, Guid? tenantId, Guid product
     /// Gets the last day of validity, when limited.
     /// </summary>
     public DateOnly? ValidTo { get; private set; }
+
+    /// <summary>
+    /// Changes the product and the unit price of the item.
+    /// </summary>
+    /// <param name="product">The product.</param>
+    /// <param name="newPrice">The unit price (not negative).</param>
+    /// <exception cref="ArgumentOutOfRangeException">The price is negative.</exception>
+    public void Reprice(Guid product, decimal newPrice)
+    {
+        Price = newPrice >= 0
+            ? newPrice
+            : throw new ArgumentOutOfRangeException(nameof(newPrice), newPrice, "The price cannot be negative.");
+        ProductId = product;
+    }
 
     /// <summary>
     /// Sets the quantity range; a missing minimum restores 1.
