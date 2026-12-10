@@ -7,6 +7,7 @@ using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Clm.ClauseTemplates;
 using FatturaFacile.Application.Clm.Contracts;
+using FatturaFacile.Application.Clm.Obligations;
 using FatturaFacile.Application.Messaging;
 using FluentValidation;
 
@@ -78,6 +79,45 @@ public static class ClmPayload
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
+
+    /// <summary>Reads a new obligation.</summary>
+    /// <param name="contractId">The contract.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreateClmObligationCommand> CreateObligationAsync(Guid contractId, JsonElement body, IValidator<CreateClmObligationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = WithObligationFields(reader, body, new CreateClmObligationCommand(contractId));
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the change of an obligation.</summary>
+    /// <param name="id">The obligation.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpdateClmObligationCommand> UpdateObligationAsync(Guid id, JsonElement body, IValidator<UpdateClmObligationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = WithObligationFields(reader, body, new UpdateClmObligationCommand(id));
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    private static T WithObligationFields<T>(JsonFieldReader reader, JsonElement body, T command)
+        where T : ClmObligationFields =>
+        command with
+        {
+            Title = reader.ReadString(body, "title"),
+            Description = reader.ReadString(body, "description"),
+            ObligationType = reader.ReadString(body, "obligation_type"),
+            OwnerUserId = reader.ReadGuid(body, "owner_user_id"),
+            DueDate = reader.ReadDateOnly(body, "due_date"),
+            RecurrenceRule = reader.ReadString(body, "recurrence_rule"),
+            Status = reader.ReadString(body, "status"),
+        };
 
     private static T WithTemplateFields<T>(JsonFieldReader reader, JsonElement body, T command)
         where T : ClmClauseTemplateFields =>

@@ -1512,12 +1512,38 @@ read-only), the register (`GET|POST /clm/contracts`, `GET /clm/contracts/{id}`, 
 the notice days (none for perpetual contracts) and feeds the 30/60/90-day radar buckets. New tables: `clm_clause_templates`, `clm_contract_agreements`,
 `clm_contract_agreement_clauses`, `clm_contract_obligations`, `clm_contract_versions`, `clm_contract_linked_records`, `clm_contract_signatures`.
   - Gaps:
-    - T1-59 continues with the five `clm/obligations` routes (compliance, create, update, complete, waive) and then the `contract-authoring/*` routes in spec order. The obligation
-      entity and table exist because the detail view and the radar read them; there is no write path yet.
+    - The five `clm/obligations` routes are done in T1-59 (see below).
     - The document management bridge is not ported: no DMS document is created (`dms_document_id` stays null) and the version snapshot is only a SHA-256 sealed JSON.
     - There is no e-signature provider: `signature_envelope_id` stays null and both signatures are recorded by the API caller.
     - The Laravel event bus, the escalation entity (`clm_contract_escalations`) and the deadline jobs are not ported. The renewal calls the indexation propagation directly, and it
       reprices the blanket supplier contracts only; linked subscriptions are read (ARR/MRR) but not repriced.
     - The contract number has no transaction lock, the unique index rejects a collision. The latest published index percentage reads `PriceIndexRate` (`swiss_ipc`, `istat_foi`).
     - `POST .../signatures/double-art-1341` exists in the legacy routes but not in the spec table; it is implemented here.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+
+### Contract obligations and contract authoring (T1-59, `contracts 2/6`)
+
+`ClmObligationsController`, `ContractAuthoringClausesController`, `ContractAuthoringCommentsController` and `ContractAuthoringRoundsController` (module `contracts`, write access for the unsafe verbs)
+port 16 more routes of the contracts group, none of which existed before: the five obligation routes (`GET /clm/obligations/compliance`, `POST /clm/contracts/{id}/obligations`,
+`PUT /clm/obligations/{obligationId}`, `POST .../complete`, `POST .../waive`) and, in spec order, the clause library of the contract authoring (`GET|POST /contract-authoring/clauses`,
+`GET|PUT /contract-authoring/clauses/{id}`, `POST .../{id}/versions`, `POST .../{id}/status`, `POST .../{id}/fallbacks`, `DELETE .../{id}/fallbacks/{fallbackId}`), the review comment
+resolution (`POST /contract-authoring/contract-comments/{id}/resolve`) and the negotiation rounds (`GET|POST /contract-authoring/contracts/{kind}/{id}/rounds`, kind `customer` or `supplier`).
+New tables: `contract_clauses`, `contract_clause_versions`, `contract_clause_fallbacks`, `contract_document_versions`, `contract_comments`, `contract_negotiation_rounds`
+(`clm_contract_obligations` came with T1-58).
+  - Rules ported: an update of an obligation changes only the fields that are sent and filled (a null keeps the value); completing a closed or waived obligation is 422; completing an obligation
+    with an iCal rule (`FREQ=DAILY|WEEKLY|MONTHLY|QUARTERLY|YEARLY`, `INTERVAL`, `UNTIL`; `COUNT` is read and ignored like in the legacy code) creates the next pending occurrence pointing back
+    through `parent_obligation_id` unless the rule has ended; waiving never spawns. The compliance rate is completed / (total - waived) in percent (100 with no obligation); the counters follow
+    `contract_id` and `owner_user_id`, the list follows every filter and is a grid page (`page`, `per_page`, `sort`, `grid_values`). A clause is created with version 1 in state draft with a
+    code unique in the company; the wording changes only through new versions; approving needs a version, a retired clause is final and takes no versions; a fallback takes the next free rank or
+    the rank sent (1 to 50) unless another fallback holds it. A contract has one open negotiation round at a time and the numbers grow by one. An unparsable rule is a 422 on `recurrence_rule`
+    (the legacy code failed with a 500).
+  - Gaps:
+    - Customer contracts are the legacy `service_contracts` of the service management module, which is not ported: `IServiceContractLookup` defaults to `PendingServiceContractLookup`, so the
+      rounds of kind `customer` answer 404 until that module registers a real lookup (supplier contracts work). Nothing creates a `contract_document_versions` row or a comment yet: the
+      `contract-comments/{id}/resolve` route works on rows the next slices create (T1-60 adds the version and comment routes).
+    - The overdue state of an obligation is only stored: the legacy deadline job that flips pending obligations to `Overdue`, notifies the owner and raises the events is not ported.
+    - The fallback rank and the round and version numbers have no transaction lock (the legacy `TransactionLock`): the unique indexes on the version and round numbers reject a collision, the fallback rank is
+      only checked.
+    - The code of a clause is not checked for uniqueness on a change, like in the legacy request (only the create is).
+    - T1-60 starts at `GET /contract-authoring/contracts/{kind}/{id}/signature-requests`.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.

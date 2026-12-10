@@ -71,6 +71,21 @@ public static class ClmErrors
     /// <summary>The code of a record of another module that does not exist.</summary>
     public const string LinkedRecordUnknownCode = "clm_linked_record_unknown";
 
+    /// <summary>The code of an obligation that does not exist.</summary>
+    public const string ObligationNotFoundCode = "clm_obligation_not_found";
+
+    /// <summary>The code of an obligation that was completed or waived already.</summary>
+    public const string ObligationAlreadyClosedCode = "clm_obligation_already_closed";
+
+    /// <summary>Gets the error of an obligation that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException ObligationNotFound() => new(ObligationNotFoundCode, "The obligation does not exist.", parameters: null);
+
+    /// <summary>Gets the error of an obligation that is closed already.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException ObligationAlreadyClosed() =>
+        new(ObligationAlreadyClosedCode, "The obligation is already completed or waived.");
+
     /// <summary>Gets the error of a contract that does not exist in the company.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException ContractNotFound() => new(ContractNotFoundCode, "The contract does not exist.", parameters: null);
