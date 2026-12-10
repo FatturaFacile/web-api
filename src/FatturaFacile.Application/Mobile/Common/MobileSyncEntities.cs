@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Mobile.Sync;
+
 namespace FatturaFacile.Application.Mobile.Common;
 
 /// <summary>
@@ -10,9 +12,5 @@ namespace FatturaFacile.Application.Mobile.Common;
 public static class MobileSyncEntities
 {
     /// <summary>Gets the names of the entities of the offline sync.</summary>
-    public static IReadOnlyList<string> Names { get; } =
-    [
-        "products", "warehouses", "contacts", "work_orders", "appointments", "expenses", "time_entries", "work_sites",
-        "employee_shifts", "payslip_documents",
-    ];
+    public static IReadOnlyList<string> Names { get; } = [.. MobileSyncCatalog.All.Select(e => e.Name)];
 }

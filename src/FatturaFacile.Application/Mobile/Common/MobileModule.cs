@@ -18,4 +18,13 @@ public static class MobileModule
 
     /// <summary>The publication of payslips and tax documents (Laravel ability "manage-payslips").</summary>
     public const string PayslipsAdmin = "mobile_payslips_admin";
+
+    /// <summary>The management of the geofenced work sites (Laravel ability "manage-work-sites").</summary>
+    public const string WorkSitesAdmin = "mobile_work_sites_admin";
+
+    /// <summary>The planning of the shifts of the employees (Laravel ability "manage-shifts").</summary>
+    public const string ShiftsAdmin = "mobile_shifts_admin";
+
+    /// <summary>The look at the attendance of the other employees (Laravel ability "view-all-attendance").</summary>
+    public const string AttendanceAdmin = "mobile_attendance_admin";
 }

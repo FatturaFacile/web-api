@@ -5,8 +5,8 @@
 namespace FatturaFacile.Application.Mobile.Common;
 
 /// <summary>
-/// The attendance data of the bootstrap payload: the open clock-in, the work sites and the upcoming shifts. They belong to the
-/// work site and shift endpoints of the second part of the module; until then the default adapter reports nothing.
+/// The attendance data of the bootstrap payload: the open clock-in, the work sites and the upcoming shifts. The default adapter
+/// reads the work sites and the shifts of the company; a clock-in module can replace it to report the open entry as well.
 /// </summary>
 public interface IMobileAttendanceSource
 {

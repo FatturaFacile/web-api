@@ -17,4 +17,5 @@ namespace FatturaFacile.IntegrationTests.Support;
 /// <param name="DeniedEmail">A member whose access to the mobile module is denied.</param>
 /// <param name="PayrollEmail">A member allowed to publish payslips.</param>
 /// <param name="StrangerEmail">The owner of the foreign tenant.</param>
-public sealed record MobileWorld(Guid TenantId, Guid ForeignTenantId, Guid OwnerId, string OwnerEmail, Guid MemberId, string MemberEmail, string ReaderEmail, string DeniedEmail, string PayrollEmail, string StrangerEmail);
+/// <param name="StrangerId">The identifier of the owner of the foreign tenant.</param>
+public sealed record MobileWorld(Guid TenantId, Guid ForeignTenantId, Guid OwnerId, string OwnerEmail, Guid MemberId, string MemberEmail, string ReaderEmail, string DeniedEmail, string PayrollEmail, string StrangerEmail, Guid StrangerId);
