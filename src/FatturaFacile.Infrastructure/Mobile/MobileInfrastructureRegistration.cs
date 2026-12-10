@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Mobile.Common;
+using FatturaFacile.Application.Mobile.Sync;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -27,7 +28,7 @@ public static class MobileInfrastructureRegistration
         services.TryAddScoped<IMobilePushGateway, LogMobilePushGateway>();
         services.TryAddScoped<IPayslipFileStore, FileSystemPayslipFileStore>();
         services.TryAddScoped<IMobileApprovalGateway, UnavailableMobileApprovalGateway>();
-        services.TryAddScoped<IMobileAttendanceSource, EmptyMobileAttendanceSource>();
+        services.TryAddScoped<IMobileSyncReader, EfMobileSyncReader>();
         return services;
     }
 }

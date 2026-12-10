@@ -3385,6 +3385,63 @@
       ]
     },
     {
+      "module": "mobile_work_sites_admin",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "mobile.manage_work_sites",
+        "mobile.*"
+      ],
+      "writeGrants": [
+        "mobile.manage_work_sites",
+        "mobile.*"
+      ]
+    },
+    {
+      "module": "mobile_shifts_admin",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "mobile.manage_shifts",
+        "mobile.*"
+      ],
+      "writeGrants": [
+        "mobile.manage_shifts",
+        "mobile.*"
+      ]
+    },
+    {
+      "module": "mobile_attendance_admin",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "mobile.view_all_attendance",
+        "mobile.*"
+      ],
+      "writeGrants": [
+        "mobile.view_all_attendance",
+        "mobile.*"
+      ]
+    },
+    {
       "module": "tax_engine",
       "read": [
         "owner",

@@ -44,7 +44,7 @@ public static class MobileTestSupport
             await TestData.AddMembershipAsync(ctx, tenant.Id, denied.Id, TenantRoles.Member, "deny:" + MobileModule.Name);
             await TestData.AddMembershipAsync(ctx, tenant.Id, payroll.Id, TenantRoles.Member, "mobile.manage_payslips");
             await TestData.AddMembershipAsync(ctx, foreign.Id, stranger.Id, TenantRoles.Owner);
-            return new MobileWorld(tenant.Id, foreign.Id, owner.Id, owner.Email!, member.Id, member.Email!, reader.Email!, denied.Email!, payroll.Email!, stranger.Email!);
+            return new MobileWorld(tenant.Id, foreign.Id, owner.Id, owner.Email!, member.Id, member.Email!, reader.Email!, denied.Email!, payroll.Email!, stranger.Email!, stranger.Id);
         });
     }
 

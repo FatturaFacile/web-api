@@ -6,6 +6,7 @@ using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.Mobile.Devices;
+using FatturaFacile.Application.Mobile.Sync;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Domain.Iam;
 using FatturaFacile.Domain.Mobile;
@@ -93,6 +94,12 @@ public sealed class MobileHarness
     public InMemoryRepository<MobileOfflineCacheManifest> Manifests { get; } = new();
 
     public InMemoryRepository<PayslipDocument> Documents { get; } = new();
+
+    public InMemoryRepository<WorkSite> Sites { get; } = new();
+
+    public InMemoryRepository<EmployeeShift> Shifts { get; } = new();
+
+    public Mock<IMobileSyncReader> SyncReader { get; } = new();
 
     public InMemoryRepository<UserSession> Sessions { get; } = new();
 
