@@ -1104,8 +1104,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   the transparency register `GET /audit-logs` (grid protocol, newest first; filters `status`, `hitl_status`, `feature_code`, `data_sensitivity_class`,
   `provider_used`, `user_id`, `requires_hitl`, `from`, `to`, `q`), `GET /audit-logs/export` (CSV file by default, `format=json` for the rows plus the
   chain check), `GET /audit-logs/verify`, `GET /audit-logs/{id}`; the token budgets `GET|POST /budgets`, `PUT|DELETE /budgets/{id}` and
-  `GET /finops/summary`; the human review `POST /hitl/{auditLogId}/approve|reject`; and `GET|PUT /policy`. Part 2 (slice T1-2, still to do, 14 endpoints) is
-  `me/opt-out` (2), `opt-outs` (4: list, create, status, delete), `options` (1), `playground/test-redaction` (1) and `routing-policies` (6: CRUD and test).
+  `GET /finops/summary`; the human review `POST /hitl/{auditLogId}/approve|reject`; and `GET|PUT /policy`. Part 2 (slice T1-2, 14 endpoints) is described in the next entry.
   New tables `ai_audit_logs`, `ai_token_budgets`, `ai_token_ledgers` and `tenant_ai_policies` (EF model, `EnsureCreated`; no migration). The register is
   append only and hash chained per tenant exactly like the PHP (`AuditHashChain`: SHA-256 of the previous hash and the JSON of the 17 immutable fields; the
   review fields are not hashed), so a record whose content changed shows `content_intact: false` and `verify` reports the first broken sequence. A review
@@ -1116,8 +1115,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The Laravel policy has five abilities (`view`, `manage_budgets`, `review_hitl`, `manage_policies`, `manage_opt_outs`). The module access of this API only
     knows read and write, so any member holding one of the write grants of the module (for instance `ai_governance.manage_budgets`) can also change the policy
     or review a result, and a read grant (`ai_governance.view`) reads everything. Owners and administrators (and `ai_governance.*`) behave as in the PHP.
-  - `GET /policy` seeds the safe defaults like the PHP, but not the baseline routing rules (`ensurePresets`), because the routing policies and their table
-    belong to part 2; the presets will be created there.
+  - `GET /policy` seeds the safe defaults like the PHP and, since part 2, also the baseline routing rules (see the next entry).
   - The list endpoints use the grid protocol (`page`, `per_page` up to 200, `sort_by`, column filters) instead of the PHP `page`/`per_page` (max 100) with a
     `current_page`/`last_page` meta; a filter the register cannot read (malformed `user_id`, `requires_hitl`, `from`, `to`) is a 422 instead of being ignored.
     `to` accepts a day (inclusive) or a date and time. The CSV export is capped at 100000 rows (the PHP streams without a limit), the JSON export at 10000.
@@ -1129,6 +1127,26 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     pattern must be a PCRE-style delimited expression (`/.../i`) that compiles as a .NET regular expression, so PCRE-only syntax is refused.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. Pre-existing and left alone:
     `ApplicationLayerRegistrationTests.RegisteredNamespaces_Are...` lists an older set of namespaces than `RegisteredNamespaces`.
+- `ai-governance` part 2/2 (slice T1-2, completes the module: 27 of 27 endpoints) under `/api/v1/ai-governance`:
+  the self-service objection `GET|PUT /me/opt-out` and `GET /opt-outs/status` and the choices `GET /options` (module `ai_governance_self`, open to every
+  member), the objection register `GET|POST /opt-outs` and `DELETE /opt-outs/{id}`, the redaction sandbox `POST /playground/test-redaction` and the routing
+  rules `GET|POST /routing-policies`, `GET|PUT|DELETE /routing-policies/{id}` and `POST /routing-policies/{id}/test` (module `ai_governance`, read for GET
+  and the sandbox, write otherwise). New tables `ai_opt_outs` and `tenant_llm_routing_policies` (EF model, `EnsureCreated`; no migration); translations in
+  the 5 locales of `ai-governance.json`. The PII detector and redactor, the sovereignty rule and the router are ported to Domain/Application. Unported or deviating:
+  - The routing test (`POST /routing-policies/{id}/test`) goes through `IRoutingProbe`, whose only implementation is `UnavailableRoutingProbe`: every probe
+    answers `ok: false` with the error `probe_unavailable` until the LLM adapters (Ollama, vLLM, Azure, Vertex, Anthropic, OpenAI) are ported.
+    The gateway (`AiGatewayService`) and the redaction vault are still not wired to any request path, so nothing writes the audit register yet.
+  - The baseline presets (`ensurePresets`) are created the first time a company reads its policy, the routing list or the sandbox, when it never had a rule
+    (deleted rules count, so deleting all of them does not bring the presets back): one local Ollama rule per class and an inactive cloud rule for the
+    public and internal classes. `POST /routing-policies` does not create them, like the PHP.
+  - The company name dictionary of the sandbox (customers, suppliers, members) is read on every call; the PHP caches it encrypted for ten minutes.
+  - The abilities are still read/write only (`manage_opt_outs` is a write grant of `ai_governance`). The opt-out list uses the grid protocol with the filters
+    `subject_type`, `subject_id` and `active`; the routing list is a plain list (`data_sensitivity_class`, `feature_module`, `is_active`). A filter that cannot
+    be read is a 422. An objection for a subject outside the company is a 422 `subject_not_found`.
+  - Routing rules: the API key is stored through `ISecretProtector` and never returned (`has_api_key`). On update the provider used to check the endpoint is
+    the one of the request only (the PHP also looks at the stored rule). Unsafe routes are 422 `unsafe_primary_route`, `unsafe_fallback_route` or
+    `cloud_provider_not_local`.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
 - `app-v1-audit` (slice T1-4): all 10 endpoints of the probative audit ledger (Mod 005), none of which existed in this API. Reads (module `audit_trail`,
   owners, administrators and members holding `audit.view`): `GET /settings/audit-logs` (newest first, cursor page: `data[]` + `meta.next_cursor`/`limit`; filters
   `from`/`to` (window of at most 366 days), `actor`, `action`, `resource_type`, `company_id`, `channel`, `category`, `ip`), `GET /settings/audit-logs/integrity`,
