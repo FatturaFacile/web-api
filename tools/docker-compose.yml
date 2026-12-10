@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:latest
+    container_name: postgres_dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fatturafacile
+      POSTGRES_PASSWORD: fatturafacile
+      POSTGRES_DB: fatturafacile
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - C:/dev/postgres_data:/var/lib/postgresql/data
