@@ -3,6 +3,8 @@
 // </copyright>
 
 using FatturaFacile.Application.AiGovernance.AuditLogs;
+using FatturaFacile.Application.AiGovernance.OptOuts;
+using FatturaFacile.Application.AiGovernance.RoutingPolicies;
 
 namespace FatturaFacile.Api.AiGovernance;
 
@@ -28,6 +30,24 @@ public static class AiGovernanceQueries
             Value(query, "from"),
             Value(query, "to"),
             Value(query, "q"));
+    }
+
+    /// <summary>Reads the filters of the opt-out registry from the query string.</summary>
+    /// <param name="query">The query string.</param>
+    /// <returns>The filters; an absent or blank filter is null.</returns>
+    public static OptOutFilter OptOuts(IQueryCollection query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return new OptOutFilter(Value(query, "subject_type"), Value(query, "subject_id"), Value(query, "active"));
+    }
+
+    /// <summary>Reads the filters of the routing rules from the query string.</summary>
+    /// <param name="query">The query string.</param>
+    /// <returns>The list request; an absent or blank filter is null.</returns>
+    public static ListRoutingPoliciesQuery RoutingPolicies(IQueryCollection query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return new ListRoutingPoliciesQuery(Value(query, "data_sensitivity_class"), Value(query, "feature_module"), Value(query, "is_active"));
     }
 
     /// <summary>Reads one value of the query string.</summary>

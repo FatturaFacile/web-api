@@ -4,6 +4,7 @@
 
 using System.Globalization;
 using System.Text.RegularExpressions;
+using FatturaFacile.Domain.AiGovernance;
 
 namespace FatturaFacile.Application.AiGovernance.Common;
 
@@ -24,11 +25,23 @@ public static partial class AiGovernanceDefaults
     /// <summary>The most rows of a CSV export of the register.</summary>
     public const int CsvExportLimit = 100_000;
 
+    /// <summary>The most rows of every table the dictionary of names reads.</summary>
+    public const int NameDictionaryMaxRows = 20_000;
+
+    /// <summary>The shortest name the dictionary keeps.</summary>
+    public const int NameMinLength = 3;
+
     /// <summary>The format of a billing period.</summary>
     public const string PeriodFormat = "yyyy-MM";
 
     [GeneratedRegex(@"^\d{4}-(?<month>0[1-9]|1[0-2])$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
     private static partial Regex PeriodPattern { get; }
+
+    /// <summary>Gets the action category of a feature (Laravel "ai_governance.feature_action_category"): the accounting assistant acts on accounting; every other feature on none.</summary>
+    /// <param name="featureCode">The feature.</param>
+    /// <returns>The action category.</returns>
+    public static string ActionCategoryOf(string featureCode) =>
+        string.Equals(featureCode, FeatureCodes.AccountingAssistant, StringComparison.Ordinal) ? ActionCategories.Accounting : ActionCategories.None;
 
     /// <summary>Resolves the billing period of a request: the given "YYYY-MM", or the current month when it is missing or malformed.</summary>
     /// <param name="period">The requested period.</param>

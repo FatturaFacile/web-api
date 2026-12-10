@@ -83,6 +83,81 @@ public static class AiGovernanceTestSupport
         });
     }
 
+    /// <summary>Stores an objection of a company.</summary>
+    /// <param name="factory">The factory.</param>
+    /// <param name="tenantId">The company.</param>
+    /// <param name="subjectType">The kind of subject.</param>
+    /// <param name="subjectId">The subject.</param>
+    /// <param name="configure">Changes the default objection.</param>
+    /// <returns>The identifier of the objection.</returns>
+    public static Task<Guid> AddOptOutAsync(this ApiFactory factory, Guid tenantId, string subjectType, Guid subjectId, Action<AiOptOut>? configure = null)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async context =>
+        {
+            var optOut = new AiOptOut { SubjectType = subjectType, SubjectId = subjectId, OptedOutAt = DateTime.UtcNow };
+            configure?.Invoke(optOut);
+            optOut.AssignTenant(tenantId);
+            _ = context.Add(optOut);
+            _ = await context.SaveChangesAsync();
+            return optOut.Id;
+        });
+    }
+
+    /// <summary>Stores a routing rule of a company.</summary>
+    /// <param name="factory">The factory.</param>
+    /// <param name="tenantId">The company.</param>
+    /// <param name="configure">Changes the default rule: internal data on a local model in Switzerland.</param>
+    /// <returns>The identifier of the rule.</returns>
+    public static Task<Guid> AddRoutingRuleAsync(this ApiFactory factory, Guid tenantId, Action<TenantLlmRoutingPolicy>? configure = null)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async context =>
+        {
+            var rule = new TenantLlmRoutingPolicy { DataSensitivityClass = DataSensitivityClasses.Internal, PrimaryProvider = LlmProviders.Ollama, ModelName = "llama3", RegionCode = RegionCodes.Ch, IsSovereignLocal = true, ZeroDataRetention = true };
+            configure?.Invoke(rule);
+            rule.AssignTenant(tenantId);
+            _ = context.Add(rule);
+            _ = await context.SaveChangesAsync();
+            return rule.Id;
+        });
+    }
+
+    /// <summary>Counts the routing rules of a company, the deleted ones included.</summary>
+    /// <param name="factory">The factory.</param>
+    /// <param name="tenantId">The company.</param>
+    /// <param name="includeDeleted">Whether the deleted rules count.</param>
+    /// <returns>The number of rules.</returns>
+    public static Task<int> CountRoutingRulesAsync(this ApiFactory factory, Guid tenantId, bool includeDeleted = false)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(context =>
+        {
+            var rules = context.Set<TenantLlmRoutingPolicy>().IgnoreQueryFilters().Where(r => r.TenantId == tenantId);
+            return (includeDeleted ? rules : rules.Where(r => r.DeletedAt == null)).CountAsync();
+        });
+    }
+
+    /// <summary>Reads the stored key of a routing rule.</summary>
+    /// <param name="factory">The factory.</param>
+    /// <param name="id">The rule.</param>
+    /// <returns>The encrypted key, or null.</returns>
+    public static Task<string?> ReadEncryptedKeyAsync(this ApiFactory factory, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async context => (await context.Set<TenantLlmRoutingPolicy>().IgnoreQueryFilters().SingleAsync(r => r.Id == id)).EncryptedApiKey);
+    }
+
+    /// <summary>Counts the active objections of a company.</summary>
+    /// <param name="factory">The factory.</param>
+    /// <param name="tenantId">The company.</param>
+    /// <returns>The number of objections that are not revoked.</returns>
+    public static Task<int> CountActiveOptOutsAsync(this ApiFactory factory, Guid tenantId)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(context => context.Set<AiOptOut>().IgnoreQueryFilters().CountAsync(o => o.TenantId == tenantId && o.RevokedAt == null && o.DeletedAt == null));
+    }
+
     /// <summary>Sends a request with an idempotency key.</summary>
     /// <param name="client">The client.</param>
     /// <param name="method">The method.</param>
