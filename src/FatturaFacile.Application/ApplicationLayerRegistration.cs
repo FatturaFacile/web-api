@@ -77,6 +77,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Sales.BillingPlans",
         "FatturaFacile.Application.Sales.BoundedContext",
         "FatturaFacile.Application.Sales.BlanketAgreements",
+        "FatturaFacile.Application.Sales.Cpq",
         "FatturaFacile.Application.Sales.CrossBorder",
         "FatturaFacile.Application.Sales.DeliveryNotes",
         "FatturaFacile.Application.Sales.Documents",

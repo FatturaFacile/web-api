@@ -322,10 +322,10 @@ public sealed class Quote(Guid contactId, string quoteNumber, DateOnly date, str
     /// Records the signature of the customer and accepts the quote.
     /// </summary>
     /// <param name="signedBy">The name of the signer.</param>
-    /// <param name="signatureData">The signature image (base64 PNG).</param>
+    /// <param name="signatureData">The signature image (base64 PNG), or null for a typed signature.</param>
     /// <param name="at">The signing time.</param>
     /// <exception cref="BusinessRuleViolationException">The quote cannot be accepted from its status.</exception>
-    public void Sign(string signedBy, string signatureData, DateTime at)
+    public void Sign(string signedBy, string? signatureData, DateTime at)
     {
         var signer = CatalogText.Required(signedBy, ShortTextMaxLength, nameof(signedBy));
         ChangeStatus(QuoteStatus.Accepted);
