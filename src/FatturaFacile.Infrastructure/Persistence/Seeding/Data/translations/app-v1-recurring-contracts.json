@@ -1,0 +1,27 @@
+{
+  "en": {
+    "problems.recurring_contract_not_found": "The recurring contract does not exist.",
+    "api.labels.recurring_contract": "Recurring contract",
+    "api.labels.price_index_rate": "Price index rate"
+  },
+  "it-CH": {
+    "problems.recurring_contract_not_found": "Il contratto ricorrente non esiste.",
+    "api.labels.recurring_contract": "Contratto ricorrente",
+    "api.labels.price_index_rate": "Tasso dell'indice dei prezzi"
+  },
+  "de-CH": {
+    "problems.recurring_contract_not_found": "Der wiederkehrende Vertrag existiert nicht.",
+    "api.labels.recurring_contract": "Wiederkehrender Vertrag",
+    "api.labels.price_index_rate": "Preisindexwert"
+  },
+  "fr-CH": {
+    "problems.recurring_contract_not_found": "Le contrat récurrent n'existe pas.",
+    "api.labels.recurring_contract": "Contrat récurrent",
+    "api.labels.price_index_rate": "Valeur de l'indice des prix"
+  },
+  "it-IT": {
+    "problems.recurring_contract_not_found": "Il contratto ricorrente non esiste.",
+    "api.labels.recurring_contract": "Contratto ricorrente",
+    "api.labels.price_index_rate": "Tasso dell'indice dei prezzi"
+  }
+}
