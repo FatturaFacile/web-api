@@ -41,6 +41,33 @@ public sealed class InventoryManagerAccess(IRepository<TenantMembership> members
     }
 
     /// <summary>
+    /// Tells whether the current user holds a permission in the active tenant: an owner or admin holds every permission, another
+    /// member needs the permission itself, "*" or the wildcard of its module ("inventory.*").
+    /// </summary>
+    /// <param name="permission">The permission, for example "inventory.book.export".</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><see langword="true"/> when the user holds the permission.</returns>
+    public async Task<bool> HoldsAsync(string permission, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(permission);
+        if (currentUser.UserId is not { } userId || tenants.TenantId is not { } tenantId)
+        {
+            return false;
+        }
+
+        var rows = await memberships.ListAsync(m => m.TenantId == tenantId && m.UserId == userId, cancellationToken).ConfigureAwait(false);
+        var accepted = new List<string> { "*", permission };
+        var parts = permission.Split('.');
+        for (var length = parts.Length - 1; length > 0; length--)
+        {
+            accepted.Add($"{string.Join('.', parts.Take(length))}.*");
+        }
+
+        return rows.Any(m => !m.IsSuspended
+            && (ManagerRoles.Contains(m.Role, StringComparer.Ordinal) || m.Permissions.Any(granted => accepted.Contains(granted, StringComparer.Ordinal))));
+    }
+
+    /// <summary>
     /// Fails with a 403 unless the current user is a manager.
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>

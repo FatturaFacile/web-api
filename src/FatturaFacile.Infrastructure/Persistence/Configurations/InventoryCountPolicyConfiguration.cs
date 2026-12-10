@@ -26,6 +26,24 @@ public sealed class InventoryCountPolicyConfiguration : IEntityTypeConfiguration
         _ = builder.Property(p => p.AbcBShare).HasPrecision(5, 2);
         _ = builder.Property(p => p.AbcPeriodDays);
         _ = builder.Property(p => p.NewItemClass).HasMaxLength(1).IsRequired();
+        _ = builder.Property(p => p.IntervalDaysA);
+        _ = builder.Property(p => p.IntervalDaysB);
+        _ = builder.Property(p => p.IntervalDaysC);
+        _ = builder.Property(p => p.BlindByDefault);
+        _ = builder.Property(p => p.RevealFirstCountOnRecount);
+        _ = builder.Property(p => p.RecountThresholdPercent).HasPrecision(12, 2);
+        _ = builder.Property(p => p.RecountThresholdValue).HasPrecision(18, 2);
+        _ = builder.Property(p => p.MaxRecountRounds);
+        _ = builder.Property(p => p.ApprovalMode).HasMaxLength(20).IsRequired();
+        _ = builder.Property(p => p.AutoApproveWithinTolerance);
+        _ = builder.Property(p => p.Level1ThresholdPercent).HasPrecision(12, 2);
+        _ = builder.Property(p => p.Level1ThresholdValue).HasPrecision(18, 2);
+        _ = builder.Property(p => p.Level2ThresholdPercent).HasPrecision(12, 2);
+        _ = builder.Property(p => p.Level2ThresholdValue).HasPrecision(18, 2);
+        _ = builder.Property(p => p.EnforceSegregationOfDuties);
+        _ = builder.Property(p => p.InventoryAccountCode).HasMaxLength(InventoryCountPolicy.AccountCodeMaxLength).IsRequired();
+        _ = builder.Property(p => p.GainAccountCode).HasMaxLength(InventoryCountPolicy.AccountCodeMaxLength).IsRequired();
+        _ = builder.Property(p => p.LossAccountCode).HasMaxLength(InventoryCountPolicy.AccountCodeMaxLength).IsRequired();
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(p => p.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(p => p.TenantId);
