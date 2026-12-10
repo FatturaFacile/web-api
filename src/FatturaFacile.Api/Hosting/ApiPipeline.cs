@@ -5,6 +5,7 @@
 using FatturaFacile.Api.Health;
 using FatturaFacile.Api.Idempotency;
 using FatturaFacile.Api.Middleware;
+using FatturaFacile.Api.Mobile;
 using FatturaFacile.Api.Security;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Infrastructure.Identity;
@@ -53,6 +54,7 @@ public static class ApiPipeline
         _ = app.UseRateLimiter();
         _ = app.UseMiddleware<CsrfProtectionMiddleware>();
         _ = app.UseMiddleware<TenantContextMiddleware>();
+        _ = app.UseMiddleware<MobileDeviceMiddleware>();
         _ = app.UseAuthorization();
         _ = app.UseMiddleware<IdempotencyMiddleware>();
 

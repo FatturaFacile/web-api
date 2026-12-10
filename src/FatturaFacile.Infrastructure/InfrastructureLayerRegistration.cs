@@ -56,6 +56,7 @@ using FatturaFacile.Infrastructure.Idempotency;
 using FatturaFacile.Infrastructure.Identity;
 using FatturaFacile.Infrastructure.ItalianVat;
 using FatturaFacile.Infrastructure.Ledger;
+using FatturaFacile.Infrastructure.Mobile;
 using FatturaFacile.Infrastructure.Operations;
 using FatturaFacile.Infrastructure.Payables;
 using FatturaFacile.Infrastructure.Persistence;
@@ -147,6 +148,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddReceivablesInfrastructure();
         _ = services.AddPayablesInfrastructure();
         _ = services.AddProcurementInfrastructure(configuration);
+        _ = services.AddMobileInfrastructure(configuration);
         _ = services.AddScoped<ITaricCodeSearch, EfTaricCodeSearch>();
         _ = services.AddScoped<IDocumentSequence, EfDocumentSequence>();
         _ = services.AddScoped<ISbcFigures, EfSbcFigures>();
