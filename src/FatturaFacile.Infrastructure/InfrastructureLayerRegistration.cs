@@ -46,6 +46,7 @@ using FatturaFacile.Infrastructure.AiOrchestrator;
 using FatturaFacile.Infrastructure.AuditLedger;
 using FatturaFacile.Infrastructure.Catalog;
 using FatturaFacile.Infrastructure.Crm;
+using FatturaFacile.Infrastructure.Ecommerce;
 using FatturaFacile.Infrastructure.Iam;
 using FatturaFacile.Infrastructure.Iam.Challenge;
 using FatturaFacile.Infrastructure.Iam.Passkeys;
@@ -178,6 +179,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddScoped<ITwoFactorGateway, TwoFactorGateway>();
         _ = services.AddPasskeys(configuration);
         _ = services.AddSsoInfrastructure(configuration);
+        _ = services.AddEcommerceInfrastructure(configuration);
         _ = services.AddScoped<IMfaDirectory, MfaDirectory>();
         _ = services.AddScoped<IScimUserDirectory, ScimUserDirectory>();
 

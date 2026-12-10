@@ -14,6 +14,8 @@ using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Buying;
 using FatturaFacile.Application.Catalog;
 using FatturaFacile.Application.Crm;
+using FatturaFacile.Application.Dashboard;
+using FatturaFacile.Application.Ecommerce;
 using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Iam;
@@ -63,6 +65,8 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Buying.Requisitions",
         "FatturaFacile.Application.Catalog",
         "FatturaFacile.Application.Crm",
+        "FatturaFacile.Application.Dashboard",
+        "FatturaFacile.Application.Ecommerce",
         "FatturaFacile.Application.FiscalEngine",
         "FatturaFacile.Application.Iam",
         "FatturaFacile.Application.Inventory",
@@ -187,6 +191,8 @@ public static class ApplicationLayerRegistration
         _ = services.AddAiGovernance();
         _ = services.AddAuditLedger();
         _ = services.AddAdventureParks();
+        _ = services.AddDashboard();
+        _ = services.AddEcommerce();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
         _ = services.AddScoped<ITenantResolver, TenantResolver>();
