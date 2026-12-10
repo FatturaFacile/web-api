@@ -61,14 +61,11 @@ public sealed class ProductBarcodeAndStockTests
     }
 
     [Fact]
-    public void Handler_NullRequest_Throws()
+    public async Task Handler_NullRequest_Throws()
     {
         var handler = Handler(new InMemoryRepository<CatalogProduct>());
 
-        Assert.Throws<ArgumentNullException>(() =>
-        {
-            _ = handler.Handle(null!, CancellationToken.None);
-        });
+        _ = await Assert.ThrowsAsync<ArgumentNullException>(async () => await handler.Handle(null!, CancellationToken.None));
     }
 
     [Theory]

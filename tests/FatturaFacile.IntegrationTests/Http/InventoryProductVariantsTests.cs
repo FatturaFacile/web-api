@@ -5,6 +5,7 @@
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -233,7 +234,7 @@ public sealed class InventoryProductVariantsTests(ApiFactory factory) : IClassFi
         using var nullAttributes = await client.PutAsJsonAsync(path, new { attributes = (object?)null });
         using var nullActive = await client.PutAsJsonAsync(path, new { is_active = (bool?)null });
         using var nullFlag = await client.PutAsJsonAsync(path, new { discontinue_on_zero_stock = (bool?)null });
-        using var invalidAttributes = await client.PutAsJsonAsync(path, new { attributes = new { size = "" } });
+        using var invalidAttributes = await client.PutAsJsonAsync(path, new { attributes = new { size = string.Empty } });
         using var nothing = await client.PutAsJsonAsync(path, new { });
         using var unknown = await client.PutAsJsonAsync($"{Products}/variants/{Guid.CreateVersion7()}", new { price = 1 });
 
@@ -353,7 +354,7 @@ public sealed class InventoryProductVariantsTests(ApiFactory factory) : IClassFi
         using var tooManyCombinations = await client.PostAsJsonAsync(path, new { attributes = new { a = seven, b = seven, c = seven } });
         using var badModifier = await client.PostAsJsonAsync(path, new { attributes = new { size = new[] { "S" } }, price_modifier = new { type = "double", value = "x" } });
         using var missingModifierValue = await client.PostAsJsonAsync(path, new { attributes = new { size = new[] { "S" } }, price_modifier = new { type = "fixed" } });
-        using var hugeModifier = await client.PostAsJsonAsync(path, new { attributes = new { size = new[] { "S" } }, price_modifier = new { type = "fixed", value = 2000000 } });
+        using var hugeModifier = await client.PostAsJsonAsync(path, new { attributes = new { size = new[] { "S" } }, price_modifier = new { type = "fixed", value = 2_000_000 } });
         using var tooLowPercent = await client.PostAsJsonAsync(path, new { attributes = new { size = new[] { "S" } }, price_modifier = new { type = "percent", value = -150 } });
         using var negativePrice = await client.PostAsJsonAsync(path, new { attributes = new { size = new[] { "S" } }, price_modifier = new { type = "fixed", value = -11 } });
         using var badBarcodeType = await client.PostAsJsonAsync(path, new { attributes = new { size = new[] { "S" } }, barcode_type = "qrcode" });

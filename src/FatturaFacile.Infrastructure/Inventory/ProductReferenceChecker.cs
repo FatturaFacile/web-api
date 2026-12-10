@@ -52,12 +52,12 @@ public sealed class ProductReferenceChecker(ApplicationDbContext context) : IPro
     /// <param name="productId">The product.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns><see langword="true"/> when a row references the product.</returns>
-    public async Task<bool> AnyAsync<TEntity>(string property, Type propertyType, Guid productId, CancellationToken cancellationToken)
+    public Task<bool> AnyAsync<TEntity>(string property, Type propertyType, Guid productId, CancellationToken cancellationToken)
         where TEntity : class
     {
         var parameter = Expression.Parameter(typeof(TEntity), "e");
         var value = Expression.Call(typeof(EF), nameof(EF.Property), [propertyType], parameter, Expression.Constant(property));
         var predicate = Expression.Lambda<Func<TEntity, bool>>(Expression.Equal(value, Expression.Constant(productId, propertyType)), parameter);
-        return await context.Set<TEntity>().IgnoreQueryFilters().AnyAsync(predicate, cancellationToken).ConfigureAwait(false);
+        return context.Set<TEntity>().IgnoreQueryFilters().AnyAsync(predicate, cancellationToken);
     }
 }

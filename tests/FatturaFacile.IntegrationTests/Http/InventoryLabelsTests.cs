@@ -14,22 +14,10 @@ public sealed partial class InventoryLabelsTests(ApiFactory factory) : IClassFix
     private const string Presets = InventoryTestSupport.Root + "/labels/presets";
     private const string Print = InventoryTestSupport.Root + "/labels/print";
 
-    private const string CustomPresets = """
-        {
-          "default_preset": "mine",
-          "custom_presets": {
-            "mine": {
-              "name": "My sheet",
-              "page_width_mm": 100, "page_height_mm": 100,
-              "margin_top_mm": 5, "margin_right_mm": 5, "margin_bottom_mm": 5, "margin_left_mm": 5,
-              "rows": 2, "cols": 2, "label_width_mm": 40, "label_height_mm": 40, "gap_x_mm": 5, "gap_y_mm": 5,
-              "defaults": { "show_price": false, "barcode_type": "qrcode", "font_size_pt": 9, "show_name": true, "show_sku": false, "show_barcode": true, "price_includes_tax": false }
-            },
-            "thermal_50x30": { "name": "Cannot override a system preset" },
-            "broken": "not an object"
-          }
-        }
-        """;
+    private const string CustomPresets = """{ "default_preset": "mine", "custom_presets": { "mine": { "name": "My sheet", "page_width_mm": 100, "page_height_mm": 100, "margin_top_mm": 5, "margin_right_mm": 5, "margin_bottom_mm": 5, "margin_left_mm": 5, "rows": 2, "cols": 2, "label_width_mm": 40, "label_height_mm": 40, "gap_x_mm": 5, "gap_y_mm": 5, "defaults": { "show_price": false, "barcode_type": "qrcode", "font_size_pt": 9, "show_name": true, "show_sku": false, "show_barcode": true, "price_includes_tax": false } }, "thermal_50x30": { "name": "Cannot override a system preset" }, "broken": "not an object" } }""";
+
+    [GeneratedRegex("/Type /Page /", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex PageCount { get; }
 
     [Fact]
     public async Task Presets_ListTheFactoryAndTheCustomPresetsOfTheTenant()
@@ -91,7 +79,7 @@ public sealed partial class InventoryLabelsTests(ApiFactory factory) : IClassFix
         Assert.Matches("^Labels-\\d{8}-\\d{6}\\.pdf$", response.Content.Headers.ContentDisposition.FileName!.Trim('"'));
         Assert.StartsWith("%PDF-1.4", pdf, StringComparison.Ordinal);
         Assert.EndsWith("%%EOF\n", pdf, StringComparison.Ordinal);
-        Assert.Equal(2, PageCount().Matches(pdf).Count);
+        Assert.Equal(2, PageCount.Count(pdf));
         Assert.Contains("(SKU: SHIRT)", pdf, StringComparison.Ordinal);
         Assert.Contains("(21.61 CHF", pdf, StringComparison.Ordinal);
     }
@@ -110,7 +98,7 @@ public sealed partial class InventoryLabelsTests(ApiFactory factory) : IClassFix
 
         Assert.Equal("inline", inline.Content.Headers.ContentDisposition!.DispositionType);
         Assert.Equal("attachment", download.Content.Headers.ContentDisposition!.DispositionType);
-        Assert.Equal(2, PageCount().Matches(pdf).Count);
+        Assert.Equal(2, PageCount.Count(pdf));
     }
 
     [Fact]
@@ -150,11 +138,11 @@ public sealed partial class InventoryLabelsTests(ApiFactory factory) : IClassFix
         var keyPdf = Encoding.Latin1.GetString(await byKey.Content.ReadAsByteArrayAsync());
         var customPdf = Encoding.Latin1.GetString(await custom.Content.ReadAsByteArrayAsync());
         Assert.Equal(HttpStatusCode.OK, fallbackToDefault.StatusCode);
-        Assert.Equal(2, PageCount().Matches(defaultPdf).Count);
+        Assert.Equal(2, PageCount.Count(defaultPdf));
         Assert.DoesNotContain("SKU:", defaultPdf, StringComparison.Ordinal);
         Assert.Contains("SKU: CUS", keyPdf, StringComparison.Ordinal);
         Assert.Contains("(10.00 CHF", keyPdf, StringComparison.Ordinal);
-        Assert.Equal(3, PageCount().Matches(customPdf).Count);
+        Assert.Equal(3, PageCount.Count(customPdf));
         Assert.Contains("(10.00 CHF", customPdf, StringComparison.Ordinal);
     }
 
@@ -169,7 +157,7 @@ public sealed partial class InventoryLabelsTests(ApiFactory factory) : IClassFix
         {
             var body = new { preset = "thermal_50x30", items = new[] { new { product_id = global, quantity = 1 } }, content_options = new { barcode_type = type, show_name = false } };
             using var response = await client.PostAsJsonAsync(Print, body);
-            if (type == "ean13")
+            if (string.Equals(type, "ean13", StringComparison.Ordinal))
             {
                 Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
                 var error = (await response.ReadJsonAsync()).GetProperty("errors").GetProperty("items.0.product_id")[0].GetString();
@@ -302,7 +290,4 @@ public sealed partial class InventoryLabelsTests(ApiFactory factory) : IClassFix
         gap_x_mm = 0,
         gap_y_mm = 0,
     };
-
-    [GeneratedRegex("/Type /Page /", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
-    private static partial Regex PageCount();
 }

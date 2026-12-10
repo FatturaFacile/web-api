@@ -33,6 +33,8 @@ public sealed class InventoryLabelsController(ISender mediator, ResourceMessages
     /// </summary>
     public const string Module = "inventory";
 
+    private static readonly string[] Truthy = ["1", "true", "on", "yes"];
+
     /// <summary>
     /// Lists the factory presets plus the custom presets of the current tenant.
     /// </summary>
@@ -71,5 +73,5 @@ public sealed class InventoryLabelsController(ISender mediator, ResourceMessages
     }
 
     private static bool InlineRequested(string? inline) =>
-        inline is not null && inline.Trim().ToLowerInvariant() is "1" or "true" or "on" or "yes";
+        Truthy.Contains(inline?.Trim() ?? string.Empty, StringComparer.OrdinalIgnoreCase);
 }

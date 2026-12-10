@@ -6,6 +6,7 @@ using System.Text.Json;
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Platform;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
 

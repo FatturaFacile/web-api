@@ -58,18 +58,13 @@ public sealed class GenerateVariantsPayload
     private static Optional<PriceModifier?> ReadModifier(JsonFieldReader reader, JsonElement body)
     {
         var modifier = reader.ReadStructure(body, "price_modifier");
-        if (!modifier.HasValue)
-        {
-            return default;
-        }
-
-        if (modifier.Value is not { ValueKind: JsonValueKind.Object } section || section.GetPropertyCount() == 0)
-        {
-            return new Optional<PriceModifier?>(value: null);
-        }
-
-        return new Optional<PriceModifier?>(new PriceModifier(
-            reader.ReadString(section, "type", "price_modifier.type").Value,
-            reader.ReadDecimal(section, "value", "price_modifier.value").Value));
+        return modifier.HasValue ? ModifierOf(reader, modifier.Value) : default;
     }
+
+    private static Optional<PriceModifier?> ModifierOf(JsonFieldReader reader, JsonElement? value) =>
+        value is { ValueKind: JsonValueKind.Object } section && section.GetPropertyCount() > 0
+            ? new Optional<PriceModifier?>(new PriceModifier(
+                reader.ReadString(section, "type", "price_modifier.type").Value,
+                reader.ReadDecimal(section, "value", "price_modifier.value").Value))
+            : new Optional<PriceModifier?>(value: null);
 }

@@ -10,6 +10,7 @@ using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Inventory.Variants;
 using FatturaFacile.Application.Responses;
+using FatturaFacile.Domain.Enums;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -96,7 +97,7 @@ public sealed class InventoryProductVariantsController(ISender mediator, Resourc
     /// </summary>
     /// <param name="variantId">The variant.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The variant.</returns>
+    /// <returns>The variant and its stock.</returns>
     [HttpGet("variants/{variantId:guid}", Name = "inventory.products.variants.show")]
     [ModuleAccess(Module)]
     [ProducesResponseType<ApiResponse<ProductVariantDto>>(StatusCodes.Status200OK)]

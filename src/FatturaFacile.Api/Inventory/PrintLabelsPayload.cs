@@ -67,51 +67,41 @@ public sealed class PrintLabelsPayload
     private static Optional<LabelLayoutInput?> ReadLayout(JsonFieldReader reader, JsonElement body)
     {
         var layout = reader.ReadStructure(body, "layout");
-        if (!layout.HasValue)
-        {
-            return default;
-        }
-
-        if (layout.Value is not { ValueKind: JsonValueKind.Object } geometry)
-        {
-            return new Optional<LabelLayoutInput?>(value: null);
-        }
-
-        return new Optional<LabelLayoutInput?>(new LabelLayoutInput(
-            reader.ReadDecimal(geometry, "page_width_mm", "layout.page_width_mm").Value,
-            reader.ReadDecimal(geometry, "page_height_mm", "layout.page_height_mm").Value,
-            reader.ReadDecimal(geometry, "margin_top_mm", "layout.margin_top_mm").Value,
-            reader.ReadDecimal(geometry, "margin_right_mm", "layout.margin_right_mm").Value,
-            reader.ReadDecimal(geometry, "margin_bottom_mm", "layout.margin_bottom_mm").Value,
-            reader.ReadDecimal(geometry, "margin_left_mm", "layout.margin_left_mm").Value,
-            reader.ReadInt(geometry, "rows", "layout.rows").Value,
-            reader.ReadInt(geometry, "cols", "layout.cols").Value,
-            reader.ReadDecimal(geometry, "label_width_mm", "layout.label_width_mm").Value,
-            reader.ReadDecimal(geometry, "label_height_mm", "layout.label_height_mm").Value,
-            reader.ReadDecimal(geometry, "gap_x_mm", "layout.gap_x_mm").Value,
-            reader.ReadDecimal(geometry, "gap_y_mm", "layout.gap_y_mm").Value));
+        return layout.HasValue ? LayoutOf(reader, layout.Value) : default;
     }
+
+    private static Optional<LabelLayoutInput?> LayoutOf(JsonFieldReader reader, JsonElement? value) =>
+        value is { ValueKind: JsonValueKind.Object } geometry
+            ? new Optional<LabelLayoutInput?>(new LabelLayoutInput(
+                reader.ReadDecimal(geometry, "page_width_mm", "layout.page_width_mm").Value,
+                reader.ReadDecimal(geometry, "page_height_mm", "layout.page_height_mm").Value,
+                reader.ReadDecimal(geometry, "margin_top_mm", "layout.margin_top_mm").Value,
+                reader.ReadDecimal(geometry, "margin_right_mm", "layout.margin_right_mm").Value,
+                reader.ReadDecimal(geometry, "margin_bottom_mm", "layout.margin_bottom_mm").Value,
+                reader.ReadDecimal(geometry, "margin_left_mm", "layout.margin_left_mm").Value,
+                reader.ReadInt(geometry, "rows", "layout.rows").Value,
+                reader.ReadInt(geometry, "cols", "layout.cols").Value,
+                reader.ReadDecimal(geometry, "label_width_mm", "layout.label_width_mm").Value,
+                reader.ReadDecimal(geometry, "label_height_mm", "layout.label_height_mm").Value,
+                reader.ReadDecimal(geometry, "gap_x_mm", "layout.gap_x_mm").Value,
+                reader.ReadDecimal(geometry, "gap_y_mm", "layout.gap_y_mm").Value))
+            : new Optional<LabelLayoutInput?>(value: null);
 
     private static Optional<LabelContentOptionsInput?> ReadContentOptions(JsonFieldReader reader, JsonElement body)
     {
         var options = reader.ReadStructure(body, "content_options");
-        if (!options.HasValue)
-        {
-            return default;
-        }
-
-        if (options.Value is not { ValueKind: JsonValueKind.Object } section)
-        {
-            return new Optional<LabelContentOptionsInput?>(value: null);
-        }
-
-        return new Optional<LabelContentOptionsInput?>(new LabelContentOptionsInput(
-            reader.ReadBoolean(section, "show_name", "content_options.show_name").Value,
-            reader.ReadBoolean(section, "show_sku", "content_options.show_sku").Value,
-            reader.ReadBoolean(section, "show_price", "content_options.show_price").Value,
-            reader.ReadBoolean(section, "price_includes_tax", "content_options.price_includes_tax").Value,
-            reader.ReadBoolean(section, "show_barcode", "content_options.show_barcode").Value,
-            reader.ReadString(section, "barcode_type", "content_options.barcode_type").Value,
-            reader.ReadDecimal(section, "font_size_pt", "content_options.font_size_pt").Value));
+        return options.HasValue ? OptionsOf(reader, options.Value) : default;
     }
+
+    private static Optional<LabelContentOptionsInput?> OptionsOf(JsonFieldReader reader, JsonElement? value) =>
+        value is { ValueKind: JsonValueKind.Object } section
+            ? new Optional<LabelContentOptionsInput?>(new LabelContentOptionsInput(
+                reader.ReadBoolean(section, "show_name", "content_options.show_name").Value,
+                reader.ReadBoolean(section, "show_sku", "content_options.show_sku").Value,
+                reader.ReadBoolean(section, "show_price", "content_options.show_price").Value,
+                reader.ReadBoolean(section, "price_includes_tax", "content_options.price_includes_tax").Value,
+                reader.ReadBoolean(section, "show_barcode", "content_options.show_barcode").Value,
+                reader.ReadString(section, "barcode_type", "content_options.barcode_type").Value,
+                reader.ReadDecimal(section, "font_size_pt", "content_options.font_size_pt").Value))
+            : new Optional<LabelContentOptionsInput?>(value: null);
 }
