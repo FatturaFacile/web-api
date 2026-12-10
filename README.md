@@ -1157,3 +1157,23 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     - `ip_address` keeps the truncated address (last IPv4 octet / last 80 bits of IPv6); `download_url` is the relative path, not an absolute URL; an export is
       refused (stored as failed) above 100000 entries; the throttles `10,1`/`20,1` of Laravel are not applied.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+- `app-v1-cpq` part 1 of 2 (slice T1-5, 12 of the 22 endpoints; part 2 is slice T1-6). Done here: the approval ladder `GET/POST /api/v1/sales/quote-approval-tiers` and
+  `PUT/DELETE /api/v1/sales/quote-approval-tiers/{id}` (owner and administrator write, module `invoicing`; DELETE answers 204), the signature links of the company
+  `POST /sales/quotes/{id}/signature-links`, `GET /sales/quotes/{id}/signature-requests`, `POST .../signature-requests/{requestId}/revoke`,
+  `GET .../signature-requests/{requestId}/verify`, and the anonymous customer pages `GET /api/v1/public/quote-signatures/{token}`, `.../pdf`, `POST .../sign` and
+  `.../request-changes` (rate limited, `RateLimiting:QuoteSignaturePermitsPerMinute`, default 30 per client address). Part 2 (T1-6) holds the remaining 10:
+  `quotes/{id}/approvals` (list, submit, approve, reject), `cpq`, `diff/{otherId}`, `margin`, `preview-pdf`, `revisions` and `simulate`.
+  - The Laravel files for the quote itself (`/sales/quotes`, convert, revise, sign by the company) were already ported by earlier slices and are not touched; the
+    new tables are `quote_approval_tiers`, `quote_approval_requests` (read here to decide whether a quote is cleared, written by part 2) and
+    `quote_signature_requests`. `Quote.Sign` now accepts a null image: a typed signature keeps no image on the quote.
+  - A link that is unknown, revoked, already used or expired answers 422 on the field `token` (as the Laravel service does), not 404 as the generated spec says.
+  - The front end address of the `url` returned with a new link comes from the setting `App:FrontendUrl` (empty: only the relative `path` `/quote-signature/{token}`).
+  - The token is shown once and only its SHA-256 is stored; with an `Idempotency-Key` the replayed response of a creation repeats the same token.
+  - The PDF is produced by the shared `SimplePdfWriter` (plain text, no layout, no logo or print template) with labels from the backend translations
+    (`sales.cpq_pdf.*`, five locales); the Laravel `DocumentPdfService` layout and the `print_template_id` are not ported. The audit certificate is appended to the
+    PDF generated right after the signature and its SHA-256 is stored as `pdf_hash`.
+  - Money and percentages are decimals (not bcmath strings), rounded half away from zero to two decimals: the approval thresholds reported in the triggers use the
+    same two-decimal text as Laravel. Locks (`lockForUpdate`) are replaced by the transaction of the command.
+  - The two lists are plain lists as in Laravel (no grid protocol). `QuoteApprovalEvaluator` (evaluate, is-cleared) and `MarginCalculator` are ported here because
+    the signature needs them; submit, approve, reject and the margin simulator come with part 2.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
