@@ -1,12 +1,12 @@
 # Migration progress tracker
 
-Source of truth for the Laravel -> .NET 11 migration. Specs live in `docs/migration-specs/modules/`. The orchestrator
+Source of truth for the PHP -> .NET 11 migration. Specs live in `docs/migration-specs/modules/`. The orchestrator
 spawns one sub-agent per unchecked item, verifies `dotnet build FatturaFacile.Api.slnx --no-incremental` (0 errors,
 0 warnings), then ticks the item and updates README "Known gaps".
 
 ## Workspace paths
 - **Active .NET 11 API repository**: `C:\dev\fattura-facile\web-api` (solution `FatturaFacile.Api.slnx`, projects in `src/` and `tests/`)
-- **Legacy PHP/Laravel reference (read-only)**: `C:\dev\fattura-facile\_web-api_laravel`
+- **Legacy PHP reference (read-only)**: `C:\dev\fattura-facile\_web-api_laravel`
 - **Angular 22 frontend**: `C:\dev\fattura-facile\web-frontend`
 
 ## Already completed
@@ -63,7 +63,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] B3e `general-ledger`: journals (9), recurring-journals (5), scheduled-journals (1), journal-book (1) + real IPostedAccountingChecker (replace NoPostedAccountingChecker)
 - [x] B3p1 journal posting of commissions, bad debt provisions, customer receipts, supplier payments, payables batches and payment runs (PHP parity: accounts, FX difference, idempotency, reversal, closed periods); unused stand-in posters removed
 - [x] B3p2 supplier side and tax postings checked against PHP: goods receipt accrual, supplier return, return credit note (books nothing), landed costs, GR/IR closings and the GR/IR view of invoice matching, passive invoice posting (GR/IR clearing, withholding, contributions, split payment, stamp duty, FX) and cost reclassification, VAT settlement entries (flat rate, interest, standard accounts) and the withholding F24 payment
-- [x] B3p3 sales invoice, credit note and self-invoice posting as Laravel (stamp duty, ENASARCO, split payment, customer advances, rounding), `sales-register` VAT lines from the journal, real `IChartAccountLookup`, purchase order encumbrance (management ledger), VAT accounts from the VAT codes or standard codes and the refusal to pay a settlement with nothing to pay
+- [x] B3p3 sales invoice, credit note and self-invoice posting as the legacy backend (stamp duty, ENASARCO, split payment, customer advances, rounding), `sales-register` VAT lines from the journal, real `IChartAccountLookup`, purchase order encumbrance (management ledger), VAT accounts from the VAT codes or standard codes and the refusal to pay a settlement with nothing to pay
 - [x] B3p4 legacy desktop `Accounting/JournalWriter` users now on the module ledger: the purchase invoice, depreciation, VAT return and `BankReconciler` book through `LedgerEntryWriter` into the module journal (sources `vendor_invoice`, `fixed_asset_depreciation`, `vat_return`, `customer_payment`, `supplier_payment`); the prima nota commands, trial balance, account ledger, chart query and `ErarioLedgerReader` read/write the module chart and journal (`Accounting/DesktopJournal`, `DesktopLedgerRegistration.AddDesktopLedger`); `Infrastructure.Desktop` maps the module ledger (reusing the `Infrastructure` configurations, `legacy_chart_of_accounts` for the legacy chart, migration `AddModuleLedger`), has the module repositories, unit of work and tenant/user adapters, opens the fiscal year of a posting date (`DesktopFiscalCalendar`) and migrates the legacy `chart_of_accounts` / `general_ledger_*` rows idempotently (`LegacyLedgerMigrator`, run for every tenant at host start by `LegacyLedgerUpgradeHostedService`); unit tests written (Application side), not run; the mapping, the migration over legacy rows and the upgrade were checked with a throwaway program. Residual: the WPF repo (`C:\dev\fattura-facile\desktop`) still has to point its prima nota, trial balance and account ledger screens at the new commands/queries and call `AddInfrastructureServices`/`AddApplicationServices` (see README Known gaps, `general-ledger`); not merged into dev yet (branch `feat/b3p4`)
 - [x] B3f `general-ledger`: accruals (8), fx-revaluations (2), letterings (3), reconciliations (3), payroll-postings (2)
 - [x] B3g `general-ledger`: budgets (8), reports (5), audit-trail (1)

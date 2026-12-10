@@ -10,7 +10,7 @@ Mappa esaustiva estratta da `database/schema/sqlite-schema.sql`, dai Model Eloqu
 
 ## 1. Convenzioni Globali Schema
 
-- **Primary Key**: `varchar` (UUIDv7, 36 char) su quasi tutte le tabelle di dominio; `integer primary key autoincrement` su tabelle tecniche Laravel/Spatie.
+- **Primary Key**: `varchar` (UUIDv7, 36 char) su quasi tutte le tabelle di dominio; `integer primary key autoincrement` su tabelle tecniche del framework/Spatie.
 - **Multi-tenancy**: `tenant_id` (nullable `varchar` UUIDv7, indicizzato/FK verso `tenants.id`). Righe `tenant_id IS NULL` consentite in lettura solo per model con `AllowsGlobalRecords`.
 - **Multi-company / Multi-branch**: `company_id` (nullable `varchar` UUIDv7 verso `companies`/`legal_entities`) e `branch_id` dove applicabile.
 - **Soft Deletes**: colonna `deleted_at datetime` gestita dal trait `SoftDeletes`.
