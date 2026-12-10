@@ -1313,10 +1313,8 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   upsert per index and month and always answers 200). A contract is written with its lines and its optional indexation clause in one transaction; a `PUT` replaces the
   lines when `lines` is sent and merges the clause into the active one. New tables `recurring_contracts`, `recurring_contract_lines`, `contract_indexation_clauses`,
   `contract_indexation_logs` and `price_index_rates` (EF model, `EnsureCreated`; no migration). Amounts are decimal strings and use truncating arithmetic like PHP bcmath.
-  - Still to do in part 2 (T1-12), 10 endpoints: `POST /recurring-contracts/{id}/{activate,suspend,cancel,renew,apply-indexation,bill-now}`,
-    `GET /recurring-billing/preview`, `GET|POST /recurring-billing/runs`, `GET /recurring-billing/runs/{id}`. The entity `ContractIndexationLog` and the
-    `ContractIndexationClause` / `RecurringContract` fields `LastAdjustedAt`, `LastBilledDate`, `CancelledAt` and `CancellationReason` are read-only for now (part 2 adds
-    the mutators); the billing run tables are not created yet.
+  - Part 2 (T1-12) added the other 10 endpoints, see the next entry; the mutators of `ContractIndexationLog`, `LastAdjustedAt`, `LastBilledDate`, `CancelledAt` and
+    `CancellationReason` and the billing run tables exist since then.
   - Deviations and gaps:
     - `GET /recurring-contracts/{id}` and the `PUT` answer include `indexation_logs`; the list and the `POST` answer omit it, as in Laravel. The `billingRunItems.invoice`
       the Laravel show loads is not part of its resource and is not returned.
@@ -1353,3 +1351,28 @@ Author: [Davide Nava](https://github.com/davide-nava)
   - `POST /inventory/labels/print` is a read-only POST available at read level (as in Laravel) and returns a binary PDF; the generic idempotency middleware stores bodies as text, so
     replaying it with an `Idempotency-Key` would return a corrupted PDF: do not send the header on this endpoint.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+- `app-v1-recurring-contracts` part 2 of 2 (slice T1-12): the other 10 endpoints, module `invoicing` (write level for POST, read for GET), all wrapped in the usual
+  `{success, message, data}` envelope (Laravel answered with the bare resource): `POST /recurring-contracts/{id}/activate|suspend|cancel|renew|apply-indexation|bill-now`,
+  `GET /recurring-billing/preview`, `GET|POST /recurring-billing/runs` (grid with `per_page` 15, newest first; the POST answers 201) and `GET /recurring-billing/runs/{id}`.
+  New tables `recurring_billing_runs` and `recurring_billing_run_items` (EF model, `EnsureCreated`; no migration; the idempotency key is unique per company). Billing is ported
+  from `PeriodicBillingBatchProcessor`: a cycle is the contract period from `next_billing_date` (in advance) or from the day after `last_billed_date` (in arrears), month ends are
+  clamped like Carbon `addMonthNoOverflow`, the idempotency key is `contract:{id}:{start}:{end}`, a cycle that already has a successful item is skipped (item `skipped`, contract
+  dates still advance), a contract past its end date is extended by `renewal_period_months` when it auto-renews and set to `expired` otherwise, and the run closes as
+  `completed`, `partial_failure` or `failed`. Indexation, proration and cycle amounts use truncating arithmetic like PHP bcmath (`IndexationMath`, `ProrationCalculator`).
+  - Invoices come from the sales invoice engine (`InvoiceIssuer`): number from the gapless series, payment schedule, exchange rate frozen, ledger entry; the notes, line
+    descriptions and due date (payment term days, else 30) are the Laravel ones.
+  - Deviations and gaps:
+    - The invoice engine always issues the document, so a generated invoice is `posted` even when `invoice_auto_issue` is false (Laravel left it a draft); the flag is kept on the contract.
+      The invoice total is the engine's (rounded to 2 decimals), not the 4-decimal bcmath sum of the cycle; the preview still shows the bcmath amounts. A contract in a currency that
+      has no exchange rate against the accounting currency of the company fails (`exchange_rate_missing`): in a run it is a `failed` item, on `bill-now` a 422/409.
+    - Laravel wrapped each contract of a run in its own database transaction. The unit of work has no savepoints, so a run is one transaction; the checks that can fail (lines, exchange
+      rate) are made before anything is staged, so a failed contract leaves nothing behind, but an unexpected exception aborts the whole run (rolled back).
+    - Like Laravel the lifecycle actions and `bill-now` do not look at the current status (a cancelled contract can be activated or billed). `bill-now` is refused (422, key `contract`)
+      when the cycle was already billed or the contract has no lines, where Laravel would have failed on the unique key or built an empty invoice. `apply-indexation` answers 422 (Laravel
+      threw a 500) when the contract has no active clause (`indexation_clause`) or the rate is of another index (`price_index_rate_id`).
+    - Proration modes are ported in full, but, as in Laravel, the batch always bills a whole cycle, so they never reduce an amount. The scheduled run (`run_type` `scheduled`) has no
+      scheduler here (the artisan command is not ported); only the manual run and `bill-now` exist. `GET /recurring-billing/runs` returns the items with contract, customer and invoice
+      filled in (Laravel left them null on the list).
+    - `cutoff_date` is validated as `yyyy-MM-dd` (422), `contract_ids` must be UUIDs of contracts of the company (`contract_ids.N`).
+  - Tests: unit tests (billing periods, proration, indexation maths and service, lifecycle and billing handlers, validators) and HTTP integration tests (the 10 endpoints, the real
+    invoice engine, idempotency, access and tenant isolation) were written but, by the rules of this migration, not run locally.

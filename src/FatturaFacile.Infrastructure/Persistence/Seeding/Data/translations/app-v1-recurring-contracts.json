@@ -1,27 +1,52 @@
 {
   "en": {
     "problems.recurring_contract_not_found": "The recurring contract does not exist.",
+    "problems.billing_run_not_found": "The billing run does not exist.",
     "api.labels.recurring_contract": "Recurring contract",
-    "api.labels.price_index_rate": "Price index rate"
+    "api.labels.price_index_rate": "Price index rate",
+    "api.labels.billing_run": "Billing run",
+    "recurring_contracts.messages.invoice_generated": "Invoice generated successfully for recurring contract.",
+    "recurring_contracts.messages.indexation_applied": "Indexation applied successfully.",
+    "recurring_contracts.messages.billing_preview": "Billing preview retrieved successfully."
   },
   "it-CH": {
     "problems.recurring_contract_not_found": "Il contratto ricorrente non esiste.",
+    "problems.billing_run_not_found": "L'esecuzione di fatturazione non esiste.",
     "api.labels.recurring_contract": "Contratto ricorrente",
-    "api.labels.price_index_rate": "Tasso dell'indice dei prezzi"
+    "api.labels.price_index_rate": "Tasso dell'indice dei prezzi",
+    "api.labels.billing_run": "Esecuzione di fatturazione",
+    "recurring_contracts.messages.invoice_generated": "Fattura generata con successo per il contratto ricorrente.",
+    "recurring_contracts.messages.indexation_applied": "Indicizzazione applicata con successo.",
+    "recurring_contracts.messages.billing_preview": "Anteprima di fatturazione recuperata con successo."
   },
   "de-CH": {
     "problems.recurring_contract_not_found": "Der wiederkehrende Vertrag existiert nicht.",
+    "problems.billing_run_not_found": "Der Abrechnungslauf existiert nicht.",
     "api.labels.recurring_contract": "Wiederkehrender Vertrag",
-    "api.labels.price_index_rate": "Preisindexwert"
+    "api.labels.price_index_rate": "Preisindexwert",
+    "api.labels.billing_run": "Abrechnungslauf",
+    "recurring_contracts.messages.invoice_generated": "Rechnung für den wiederkehrenden Vertrag erfolgreich erstellt.",
+    "recurring_contracts.messages.indexation_applied": "Indexierung erfolgreich angewendet.",
+    "recurring_contracts.messages.billing_preview": "Abrechnungsvorschau erfolgreich abgerufen."
   },
   "fr-CH": {
     "problems.recurring_contract_not_found": "Le contrat récurrent n'existe pas.",
+    "problems.billing_run_not_found": "L'exécution de facturation n'existe pas.",
     "api.labels.recurring_contract": "Contrat récurrent",
-    "api.labels.price_index_rate": "Valeur de l'indice des prix"
+    "api.labels.price_index_rate": "Valeur de l'indice des prix",
+    "api.labels.billing_run": "Exécution de facturation",
+    "recurring_contracts.messages.invoice_generated": "Facture générée avec succès pour le contrat récurrent.",
+    "recurring_contracts.messages.indexation_applied": "Indexation appliquée avec succès.",
+    "recurring_contracts.messages.billing_preview": "Aperçu de facturation récupéré avec succès."
   },
   "it-IT": {
     "problems.recurring_contract_not_found": "Il contratto ricorrente non esiste.",
+    "problems.billing_run_not_found": "L'esecuzione di fatturazione non esiste.",
     "api.labels.recurring_contract": "Contratto ricorrente",
-    "api.labels.price_index_rate": "Tasso dell'indice dei prezzi"
+    "api.labels.price_index_rate": "Tasso dell'indice dei prezzi",
+    "api.labels.billing_run": "Esecuzione di fatturazione",
+    "recurring_contracts.messages.invoice_generated": "Fattura generata con successo per il contratto ricorrente.",
+    "recurring_contracts.messages.indexation_applied": "Indicizzazione applicata con successo.",
+    "recurring_contracts.messages.billing_preview": "Anteprima di fatturazione recuperata con successo."
   }
 }

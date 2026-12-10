@@ -69,7 +69,7 @@ public sealed class RecurringContract(Guid customerId, string contractNumber, st
     public DateOnly NextBillingDate { get; private set; } = startDate;
 
     /// <summary>Gets the day of the last invoice.</summary>
-    public DateOnly? LastBilledDate { get; }
+    public DateOnly? LastBilledDate { get; private set; }
 
     /// <summary>Gets a value indicating whether the contract renews itself at its end.</summary>
     public bool AutoRenew { get; private set; }
@@ -96,10 +96,10 @@ public sealed class RecurringContract(Guid customerId, string contractNumber, st
     public string? Notes { get; private set; }
 
     /// <summary>Gets why the contract was cancelled.</summary>
-    public string? CancellationReason { get; }
+    public string? CancellationReason { get; private set; }
 
     /// <summary>Gets when the contract was cancelled.</summary>
-    public DateTime? CancelledAt { get; }
+    public DateTime? CancelledAt { get; private set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -156,6 +156,33 @@ public sealed class RecurringContract(Guid customerId, string contractNumber, st
         AutoRenew = autoRenew;
         RenewalPeriodMonths = months;
         NoticePeriodDays = noticeDays;
+    }
+
+    /// <summary>Cancels the contract and keeps why and when.</summary>
+    /// <param name="reason">The reason, or null.</param>
+    /// <param name="at">When the contract was cancelled.</param>
+    public void Cancel(string? reason, DateTime at)
+    {
+        Status = RecurringContractStatuses.Cancelled;
+        CancellationReason = reason;
+        CancelledAt = at;
+    }
+
+    /// <summary>Extends the contract by a renewal: the end moves and the contract is active again.</summary>
+    /// <param name="newEnd">The new last day.</param>
+    public void Renew(DateOnly newEnd)
+    {
+        EndDate = newEnd;
+        Status = RecurringContractStatuses.Active;
+    }
+
+    /// <summary>Records that a cycle was invoiced and moves the next invoice day.</summary>
+    /// <param name="lastBilled">The last day of the cycle that was invoiced.</param>
+    /// <param name="nextBilling">The next day an invoice is due.</param>
+    public void RecordBilling(DateOnly lastBilled, DateOnly nextBilling)
+    {
+        LastBilledDate = lastBilled;
+        NextBillingDate = nextBilling;
     }
 
     /// <summary>Sets the currency of the invoices.</summary>
