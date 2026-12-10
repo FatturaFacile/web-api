@@ -33,4 +33,9 @@ public enum AuthMailKind
     /// The access request of the user was rejected; the token carries no value.
     /// </summary>
     AccessRejected = 4,
+
+    /// <summary>
+    /// The support account was created; the token is its initial password and must never be logged.
+    /// </summary>
+    SupportBootstrapped = 5,
 }

@@ -122,7 +122,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-13: `app-v1-reports`
 - [ ] T1-14: `app-v1-scim 1/2`
 - [ ] T1-15: `app-v1-scim 2/2`
-- [ ] T1-16: `app-v1-system`
+- [x] T1-16: `app-v1-system` (all 9 endpoints, none existed before: `GET|POST /system/backups`, `POST /system/backups/restore-upload`, `GET /system/backups/status`, `GET|DELETE /system/backups/{id}`, `GET /system/backups/{id}/download`, `POST /system/backups/{id}/restore`, anonymous `GET /system/bootstrap-support`; new table `tenant_backups`; the archive is a signed ZIP of the tenant rows built from the EF model, encrypted at rest with Data Protection; generation is synchronous (no queue), tenant files and the scheduled backup/drill are not ported; `AuthMailKind.SupportBootstrapped` and an empty-tenant `NewAccountRequest` added; tests written, not run; see README Known gaps)
 - [ ] T1-17: `inventory 1/15`
 - [ ] T1-18: `inventory 2/15`
 - [ ] T1-19: `inventory 3/15`

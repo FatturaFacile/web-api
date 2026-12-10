@@ -39,7 +39,7 @@ public sealed class InvitationAccountGateway(UserManager<ApplicationUser> users,
             FirstName = request.FirstName,
             LastName = request.LastName,
             IsActive = true,
-            ActiveTenantId = request.TenantId,
+            ActiveTenantId = request.TenantId == Guid.Empty ? null : request.TenantId,
             PasswordChangedAt = clock.UtcNow,
         };
         var result = await users.CreateAsync(user, request.Password).ConfigureAwait(false);

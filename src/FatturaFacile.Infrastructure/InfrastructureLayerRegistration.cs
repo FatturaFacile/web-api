@@ -74,6 +74,7 @@ using FatturaFacile.Infrastructure.Sdi;
 using FatturaFacile.Infrastructure.Settings;
 using FatturaFacile.Infrastructure.SwissEbill;
 using FatturaFacile.Infrastructure.Tenancy;
+using FatturaFacile.Infrastructure.TenantBackups;
 using FatturaFacile.Infrastructure.Translations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -152,6 +153,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddPayablesInfrastructure();
         _ = services.AddProcurementInfrastructure(configuration);
         _ = services.AddMobileInfrastructure(configuration);
+        _ = services.AddTenantBackupsInfrastructure(configuration);
         _ = services.AddScoped<ITaricCodeSearch, EfTaricCodeSearch>();
         _ = services.AddScoped<IDocumentSequence, EfDocumentSequence>();
         _ = services.AddScoped<ISbcFigures, EfSbcFigures>();

@@ -39,6 +39,7 @@ using FatturaFacile.Application.Sales.Tax;
 using FatturaFacile.Application.Sdi;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
+using FatturaFacile.Application.TenantBackups;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -82,6 +83,8 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Procurement",
         "FatturaFacile.Application.Purchases",
         "FatturaFacile.Application.RecurringContracts",
+        "FatturaFacile.Application.SupportBootstrap",
+        "FatturaFacile.Application.TenantBackups",
         "FatturaFacile.Application.Sales.BillingPlans",
         "FatturaFacile.Application.Sales.BoundedContext",
         "FatturaFacile.Application.Sales.BlanketAgreements",
@@ -200,6 +203,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddDashboard();
         _ = services.AddEcommerce();
         _ = services.AddRecurringContracts();
+        _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
         _ = services.AddScoped<ITenantResolver, TenantResolver>();
