@@ -1081,3 +1081,32 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     none of them exists in this API yet.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. A bug found while doing the slice and fixed:
     `PUT /residency` and `PUT /budget-cap` changed detached policies without tracking them, so they only saved when the policies were new.
+- `ai-governance` part 1/2 (slice T1-1): 13 of the 27 endpoints under `/api/v1/ai-governance` (module `ai_governance`, read for GET and write otherwise):
+  the transparency register `GET /audit-logs` (grid protocol, newest first; filters `status`, `hitl_status`, `feature_code`, `data_sensitivity_class`,
+  `provider_used`, `user_id`, `requires_hitl`, `from`, `to`, `q`), `GET /audit-logs/export` (CSV file by default, `format=json` for the rows plus the
+  chain check), `GET /audit-logs/verify`, `GET /audit-logs/{id}`; the token budgets `GET|POST /budgets`, `PUT|DELETE /budgets/{id}` and
+  `GET /finops/summary`; the human review `POST /hitl/{auditLogId}/approve|reject`; and `GET|PUT /policy`. Part 2 (slice T1-2, still to do, 14 endpoints) is
+  `me/opt-out` (2), `opt-outs` (4: list, create, status, delete), `options` (1), `playground/test-redaction` (1) and `routing-policies` (6: CRUD and test).
+  New tables `ai_audit_logs`, `ai_token_budgets`, `ai_token_ledgers` and `tenant_ai_policies` (EF model, `EnsureCreated`; no migration). The register is
+  append only and hash chained per tenant exactly like the PHP (`AuditHashChain`: SHA-256 of the previous hash and the JSON of the 17 immutable fields; the
+  review fields are not hashed), so a record whose content changed shows `content_intact: false` and `verify` reports the first broken sequence. A review
+  is decided once (409 `hitl_not_pending`), a rejection needs notes (422 `hitl_notes_required`). Unported or deviating:
+  - Nothing in this API writes the register or the ledger yet: the AI gateway (`AiGatewayService`, sovereign router, LLM adapters, PII vault) belongs to
+    part 2 or later. `AiAuditLogger.RecordAsync` and `AiTokenLedger.Create` are ready for it and are what the tests use to seed data; until then the register,
+    the FinOps summary and the budget usage are empty in a real installation.
+  - The Laravel policy has five abilities (`view`, `manage_budgets`, `review_hitl`, `manage_policies`, `manage_opt_outs`). The module access of this API only
+    knows read and write, so any member holding one of the write grants of the module (for instance `ai_governance.manage_budgets`) can also change the policy
+    or review a result, and a read grant (`ai_governance.view`) reads everything. Owners and administrators (and `ai_governance.*`) behave as in the PHP.
+  - `GET /policy` seeds the safe defaults like the PHP, but not the baseline routing rules (`ensurePresets`), because the routing policies and their table
+    belong to part 2; the presets will be created there.
+  - The list endpoints use the grid protocol (`page`, `per_page` up to 200, `sort_by`, column filters) instead of the PHP `page`/`per_page` (max 100) with a
+    `current_page`/`last_page` meta; a filter the register cannot read (malformed `user_id`, `requires_hitl`, `from`, `to`) is a 422 instead of being ignored.
+    `to` accepts a day (inclusive) or a date and time. The CSV export is capped at 100000 rows (the PHP streams without a limit), the JSON export at 10000.
+  - Budgets: `monthly_token_limit` is read as a whole number up to 100000000000 (a `bigint`); `user_id` must be a member of the company (422 `user_id`); the
+    budget scope, the alert threshold (the alert event itself is emitted by the gateway, part 2 or later) and the usage per currency follow the PHP; the usage
+    is computed in memory from the ledger rows of the period (no decimal aggregation in portable SQLite). Exchange rate CHF per EUR is the reference 0.94 of
+    `config/ai_governance.php`. The FinOps summary converts the costs to the default currency of the company (CHF when it is neither CHF nor EUR).
+  - Policy: `pii_entity_rules` replaces the whole rule set (a kind that is not sent goes back to enabled without patterns, like `normaliseRules`); a custom
+    pattern must be a PCRE-style delimited expression (`/.../i`) that compiles as a .NET regular expression, so PCRE-only syntax is refused.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. Pre-existing and left alone:
+    `ApplicationLayerRegistrationTests.RegisteredNamespaces_Are...` lists an older set of namespaces than `RegisteredNamespaces`.
