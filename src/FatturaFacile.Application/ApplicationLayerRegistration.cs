@@ -17,6 +17,7 @@ using FatturaFacile.Application.Crm;
 using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Iam;
+using FatturaFacile.Application.Inventory;
 using FatturaFacile.Application.ItalianVat;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.Mapping;
@@ -187,6 +188,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAiGovernance();
         _ = services.AddAuditLedger();
         _ = services.AddAdventureParks();
+        _ = services.AddInventory();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
         _ = services.AddScoped<ITenantResolver, TenantResolver>();

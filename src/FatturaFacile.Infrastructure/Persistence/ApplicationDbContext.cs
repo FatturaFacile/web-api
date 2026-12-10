@@ -117,6 +117,11 @@ public sealed class ApplicationDbContext(
     public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
 
     /// <summary>
+    /// Gets the catalogue products and their variants.
+    /// </summary>
+    public DbSet<CatalogProduct> CatalogProducts => Set<CatalogProduct>();
+
+    /// <summary>
     /// Gets the units of measure.
     /// </summary>
     public DbSet<UnitOfMeasure> UnitsOfMeasure => Set<UnitOfMeasure>();
@@ -550,6 +555,11 @@ public sealed class ApplicationDbContext(
     /// Gets the warehouses.
     /// </summary>
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();
+
+    /// <summary>
+    /// Gets the stock ledger movements.
+    /// </summary>
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
 
     /// <summary>
     /// Gets the supplier cost rules.
