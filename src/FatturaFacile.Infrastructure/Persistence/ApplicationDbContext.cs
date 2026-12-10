@@ -562,6 +562,81 @@ public sealed class ApplicationDbContext(
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
 
     /// <summary>
+    /// Gets the stock item categories.
+    /// </summary>
+    public DbSet<StockItemCategory> StockItemCategories => Set<StockItemCategory>();
+
+    /// <summary>
+    /// Gets the stock items.
+    /// </summary>
+    public DbSet<StockItem> StockItems => Set<StockItem>();
+
+    /// <summary>
+    /// Gets the stock lots.
+    /// </summary>
+    public DbSet<StockLot> StockLots => Set<StockLot>();
+
+    /// <summary>
+    /// Gets the stock serial numbers.
+    /// </summary>
+    public DbSet<StockSerialNumber> StockSerialNumbers => Set<StockSerialNumber>();
+
+    /// <summary>
+    /// Gets the warehouse zones.
+    /// </summary>
+    public DbSet<WarehouseZone> WarehouseZones => Set<WarehouseZone>();
+
+    /// <summary>
+    /// Gets the warehouse aisles.
+    /// </summary>
+    public DbSet<WarehouseAisle> WarehouseAisles => Set<WarehouseAisle>();
+
+    /// <summary>
+    /// Gets the warehouse racks.
+    /// </summary>
+    public DbSet<WarehouseRack> WarehouseRacks => Set<WarehouseRack>();
+
+    /// <summary>
+    /// Gets the warehouse bins.
+    /// </summary>
+    public DbSet<WarehouseBin> WarehouseBins => Set<WarehouseBin>();
+
+    /// <summary>
+    /// Gets the stock quants.
+    /// </summary>
+    public DbSet<StockQuant> StockQuants => Set<StockQuant>();
+
+    /// <summary>
+    /// Gets the inventory adjustments.
+    /// </summary>
+    public DbSet<InventoryAdjustment> InventoryAdjustments => Set<InventoryAdjustment>();
+
+    /// <summary>
+    /// Gets the lines of the inventory adjustments.
+    /// </summary>
+    public DbSet<InventoryAdjustmentLine> InventoryAdjustmentLines => Set<InventoryAdjustmentLine>();
+
+    /// <summary>
+    /// Gets the ABC classification runs.
+    /// </summary>
+    public DbSet<InventoryAbcRun> InventoryAbcRuns => Set<InventoryAbcRun>();
+
+    /// <summary>
+    /// Gets the ranked items of the ABC classification runs.
+    /// </summary>
+    public DbSet<InventoryAbcRunItem> InventoryAbcRunItems => Set<InventoryAbcRunItem>();
+
+    /// <summary>
+    /// Gets the manual ABC class decisions.
+    /// </summary>
+    public DbSet<InventoryAbcOverride> InventoryAbcOverrides => Set<InventoryAbcOverride>();
+
+    /// <summary>
+    /// Gets the counting policies.
+    /// </summary>
+    public DbSet<InventoryCountPolicy> InventoryCountPolicies => Set<InventoryCountPolicy>();
+
+    /// <summary>
     /// Gets the supplier cost rules.
     /// </summary>
     public DbSet<SupplierCostRule> SupplierCostRules => Set<SupplierCostRule>();

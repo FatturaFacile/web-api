@@ -45,9 +45,9 @@ public sealed class ProductStockReader(IRepository<StockMovement> movements)
         }
 
         var ids = productIds.ToArray();
-        var rows = await movements.ListAsync(m => ids.Contains(m.ProductId), cancellationToken).ConfigureAwait(false);
+        var rows = await movements.ListAsync(m => m.ProductId != null && ids.Contains(m.ProductId.Value), cancellationToken).ConfigureAwait(false);
         return rows
-            .GroupBy(m => m.ProductId)
+            .GroupBy(m => m.ProductId!.Value)
             .ToDictionary(group => group.Key, group => group.Sum(m => m.SignedQuantity));
     }
 }
