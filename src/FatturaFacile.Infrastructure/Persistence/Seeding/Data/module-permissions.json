@@ -471,6 +471,44 @@
       ]
     },
     {
+      "module": "audit_export",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "audit.export",
+        "audit.*"
+      ],
+      "writeGrants": [
+        "audit.export",
+        "audit.*"
+      ]
+    },
+    {
+      "module": "audit_verify",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "audit.verify",
+        "audit.*"
+      ],
+      "writeGrants": [
+        "audit.verify",
+        "audit.*"
+      ]
+    },
+    {
       "module": "ledger",
       "read": [
         "owner",

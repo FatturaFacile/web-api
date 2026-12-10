@@ -41,6 +41,7 @@ using FatturaFacile.Infrastructure.AdventureParks;
 using FatturaFacile.Infrastructure.AgentCommissions;
 using FatturaFacile.Infrastructure.AiCognitive;
 using FatturaFacile.Infrastructure.AiOrchestrator;
+using FatturaFacile.Infrastructure.AuditLedger;
 using FatturaFacile.Infrastructure.Catalog;
 using FatturaFacile.Infrastructure.Crm;
 using FatturaFacile.Infrastructure.Iam;
@@ -158,6 +159,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddPrivacyGovernanceInfrastructure(configuration);
         _ = services.AddItalianVatInfrastructure();
         _ = services.AddSdiInfrastructure(configuration);
+        _ = services.AddAuditLedgerInfrastructure(configuration);
         _ = services.AddSwissEbillInfrastructure(configuration);
 
         // Authentication and security (slice A5): secrets are protected with Data Protection, the mail transport and the

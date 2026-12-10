@@ -8,6 +8,7 @@ using FatturaFacile.Application.AgentCommissions.Common;
 using FatturaFacile.Application.AiCognitive.Common;
 using FatturaFacile.Application.AiGovernance.Common;
 using FatturaFacile.Application.AiOrchestrator.Common;
+using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Banking;
 using FatturaFacile.Application.Behaviors;
 using FatturaFacile.Application.Buying;
@@ -55,6 +56,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.AiCognitive",
         "FatturaFacile.Application.AiGovernance",
         "FatturaFacile.Application.AiOrchestrator",
+        "FatturaFacile.Application.AuditLedger",
         "FatturaFacile.Application.Banking.Iso20022",
         "FatturaFacile.Application.Banking.Rules",
         "FatturaFacile.Application.Banking.Statements",
@@ -139,6 +141,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<ItalianVatMappingProfile>();
             cfg.AddProfile<SdiMappingProfile>();
             cfg.AddProfile<AiCognitiveMappingProfile>();
+            cfg.AddProfile<AuditLedgerMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -181,6 +184,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAiCognitive();
         _ = services.AddAiOrchestrator();
         _ = services.AddAiGovernance();
+        _ = services.AddAuditLedger();
         _ = services.AddAdventureParks();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();

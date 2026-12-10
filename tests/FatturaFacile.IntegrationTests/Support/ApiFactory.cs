@@ -62,6 +62,8 @@ public class ApiFactory : WebApplicationFactory<Program>
             ["Persistence:DevelopmentAdmin:Email"] = AdminEmail,
             ["Persistence:DevelopmentAdmin:Password"] = TestData.Password,
             ["Tenancy:RequireRequestContext"] = "false",
+            ["AuditLedger:AllowDevelopmentFallbackKey"] = "true",
+            ["AuditStorage:Directory"] = Path.Combine(Path.GetTempPath(), "fatturafacile-tests-audit", Guid.NewGuid().ToString("N")),
             ["RateLimiting:PermitsPerMinute"] = "100000",
             ["RateLimiting:AuthPermitsPerMinute"] = "100000",
             ["RateLimiting:RfqPortalPermitsPerMinute"] = "100000",
