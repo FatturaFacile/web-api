@@ -1157,3 +1157,24 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     - `ip_address` keeps the truncated address (last IPv4 octet / last 80 bits of IPv6); `download_url` is the relative path, not an absolute URL; an export is
       refused (stored as failed) above 100000 entries; the throttles `10,1`/`20,1` of Laravel are not applied.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+- `app-v1-dashboard` and `app-v1-ecommerce` (slice T1-7): 13 endpoints, none of which existed in this API. Dashboard (any authenticated user of the tenant, no module):
+  `GET /dashboard/available-widgets`, `GET /dashboard/data?widgets=a,b` (an unknown widget is a 422 on `widgets`; a widget that fails answers `error` instead of `data`),
+  `GET|PUT /dashboard/layout` (personal layout per user and tenant, `widgets_layout[]` of `widget_id`, `x`, `y`, `w`, `h`, `settings` on a 12 column grid; the factory
+  layout until saved) and `POST /dashboard/layout/reset`. The six widgets are `revenue_kpi`, `cash_flow_trend`, `overdue_invoices`, `low_stock_alert`,
+  `ecommerce_sync_status` and `top_selling_products`. E-commerce (module `integrations`, write level on every mutation): `GET|POST /ecommerce/channels` (grid; the
+  webhook secret is shown once, in the creation answer), `GET|PUT|PATCH|DELETE /ecommerce/channels/{id}`, `POST .../sync` (`filters`: `orders`, `stock`, `products`;
+  default orders and stock) and `POST .../test-connection`; the shop calls `POST /webhooks/ecommerce/{channel}` (anonymous, rate limit policy `ecommerce-webhook`,
+  300 per minute, signature of the platform as the only credential, replay protection by body hash and delivery id). Credentials and webhook secrets are stored
+  protected (`ISecretProtector`) and never returned (only `credential_keys`). Outbound calls go through a guarded client (public addresses only, no redirects;
+  `Ecommerce:AllowPrivateNetworks` for local development). New tables `dashboard_layouts`, `ecommerce_channels` and `ecommerce_mappings` (EF model, `EnsureCreated`; no
+  migration). `ProcessEcommerceWebhookCommandHandler` is a new reviewed reader of `ICrossTenantReader` (the channel id in the path is the tenant routing).
+  - Deviations and gaps:
+    - Products, variants and stock are not migrated yet: `IEcommerceCatalog` and `ILowStockReader` are placeholders (`DeferredEcommerceCatalog`,
+      `DeferredLowStockReader`). So a pull imports orders with their lines described by name only (no SKU match, no stock movement), the `products` and `stock`
+      filters of a sync push nothing, `low_stock_alert` is empty and `top_selling_products` has no SKU. Replace the two registrations when the catalog arrives.
+    - `stock` is reported `queued` as in Laravel but runs inline; there is no queue. Empty settings are stored and returned as `{}` (Laravel serialises `[]`).
+    - The replay store is in memory (`MemoryWebhookClaimStore`): a clustered deployment needs a shared `IWebhookClaimStore`. A delivery that fails is released so the
+      shop can retry it.
+    - A failure of one widget is caught per widget; a failure that leaves the `DbContext` faulted would still fail the following widgets of the same request.
+    - Shipping lines of an imported order are described with the translated `ecommerce.order.shipping` text, not with the Laravel product lookup.
+  - Tests: unit and HTTP integration tests (including the three drivers against a scripted HTTP handler) were written but, by the rules of this migration, not run locally.

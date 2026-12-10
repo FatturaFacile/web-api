@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Ecommerce.Webhooks;
 using FatturaFacile.Application.Iam.Audit;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Invitations;
@@ -22,6 +23,7 @@ public sealed class CrossTenantReaderUsageTests
         [
             nameof(AuthenticateScimTokenCommandHandler),
             nameof(InvitationLookup),
+            nameof(ProcessEcommerceWebhookCommandHandler),
             nameof(ProcessEbillWebhookCommandHandler),
             nameof(RfqPortalAccess),
             nameof(SecurityAuditWriter),
