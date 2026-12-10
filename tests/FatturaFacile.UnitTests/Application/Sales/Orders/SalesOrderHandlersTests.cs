@@ -15,6 +15,7 @@ namespace FatturaFacile.UnitTests.Application.Sales.Orders;
 public sealed class SalesOrderHandlersTests
 {
     private readonly SalesOrderHarness _sales = new();
+    private readonly PricingEngineHarness _pricing = new();
 
     [Fact]
     public async Task Save_Create_NumbersTheOrderStoresItsLinesAndRecordsTheEvent()
@@ -451,7 +452,7 @@ public sealed class SalesOrderHandlersTests
 
     private DeleteSalesOrderCommandHandler CreateDeleteHandler() => new(_sales.Orders, _sales.Lines, _sales.UnitOfWork.Object);
 
-    private ConfirmSalesOrderCommandHandler CreateConfirmHandler() => new(_sales.Orders, _sales.Transitions, _sales.Assembler, _sales.UnitOfWork.Object);
+    private ConfirmSalesOrderCommandHandler CreateConfirmHandler() => new(_sales.Orders, _pricing.Documents, _pricing.Guardrail, _sales.Transitions, _sales.Assembler, _sales.UnitOfWork.Object);
 
     private CancelSalesOrderCommandHandler CreateCancelHandler() => new(_sales.Orders, _sales.Transitions, _sales.Assembler, _sales.UnitOfWork.Object);
 }
