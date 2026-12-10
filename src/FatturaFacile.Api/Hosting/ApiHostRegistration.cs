@@ -222,6 +222,9 @@ public static class ApiHostRegistration
             _ = options.AddPolicy(RateLimitingSettings.ParkWaiverPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("park-waiver:" + ClientAddress(context), _ => Window(settings.ParkWaiverPermitsPerMinute)));
 
+            _ = options.AddPolicy(RateLimitingSettings.QuoteSignaturePolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter("quote-signature:" + ClientAddress(context), _ => Window(settings.QuoteSignaturePermitsPerMinute)));
+
             _ = options.AddPolicy(RateLimitingSettings.EbillWebhookPolicy, context =>
                 RateLimitPartition.GetFixedWindowLimiter("ebill-webhook:" + ClientAddress(context), _ => Window(settings.EbillWebhookPermitsPerMinute)));
             _ = options.AddPolicy(RateLimitingSettings.EcommerceWebhookPolicy, context =>

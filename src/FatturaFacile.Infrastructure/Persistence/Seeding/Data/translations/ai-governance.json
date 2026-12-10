@@ -10,7 +10,17 @@
         "ai_governance.messages.chain_verified": "La catena di hash del registro è stata verificata.",
         "ai_governance.messages.exported": "Il registro è stato esportato.",
         "problems.hitl_not_pending": "Questo risultato AI non è in attesa di una decisione umana.",
-        "problems.hitl_notes_required": "Spiega perché il risultato AI viene rifiutato."
+        "problems.hitl_notes_required": "Spiega perché il risultato AI viene rifiutato.",
+        "ai_governance.messages.opt_out_saved": "L'opposizione è stata registrata.",
+        "ai_governance.messages.opt_out_revoked": "L'opposizione è stata revocata.",
+        "ai_governance.messages.redaction_tested": "La redazione è stata verificata.",
+        "ai_governance.messages.routing_saved": "La regola di instradamento è stata salvata.",
+        "ai_governance.messages.routing_deleted": "La regola di instradamento è stata rimossa.",
+        "ai_governance.messages.routing_tested": "La regola di instradamento è stata verificata.",
+        "problems.subject_not_found": "Il soggetto non appartiene all'azienda.",
+        "problems.unsafe_primary_route": "Questa regola invierebbe dati di questa classe a un modello non sovrano.",
+        "problems.unsafe_fallback_route": "Il fallback di questa regola invierebbe dati di questa classe a un modello non sovrano.",
+        "problems.cloud_provider_not_local": "Un provider cloud non può essere indicato come in esecuzione sull'infrastruttura dell'azienda."
     },
     "de-CH": {
         "ai_governance.messages.listed": "Liste erfolgreich abgerufen.",
@@ -23,7 +33,17 @@
         "ai_governance.messages.chain_verified": "Die Hash-Kette des Registers wurde geprüft.",
         "ai_governance.messages.exported": "Das Register wurde exportiert.",
         "problems.hitl_not_pending": "Dieses KI-Ergebnis wartet nicht auf eine menschliche Entscheidung.",
-        "problems.hitl_notes_required": "Begründe, warum das KI-Ergebnis abgelehnt wird."
+        "problems.hitl_notes_required": "Begründe, warum das KI-Ergebnis abgelehnt wird.",
+        "ai_governance.messages.opt_out_saved": "Der Widerspruch wurde erfasst.",
+        "ai_governance.messages.opt_out_revoked": "Der Widerspruch wurde widerrufen.",
+        "ai_governance.messages.redaction_tested": "Die Schwärzung wurde geprüft.",
+        "ai_governance.messages.routing_saved": "Die Routing-Regel wurde gespeichert.",
+        "ai_governance.messages.routing_deleted": "Die Routing-Regel wurde entfernt.",
+        "ai_governance.messages.routing_tested": "Die Routing-Regel wurde geprüft.",
+        "problems.subject_not_found": "Die Person gehört nicht zum Unternehmen.",
+        "problems.unsafe_primary_route": "Diese Regel würde Daten dieser Klasse an ein nicht souveränes Modell senden.",
+        "problems.unsafe_fallback_route": "Der Fallback dieser Regel würde Daten dieser Klasse an ein nicht souveränes Modell senden.",
+        "problems.cloud_provider_not_local": "Ein Cloud-Anbieter kann nicht als auf der Infrastruktur des Unternehmens betrieben markiert werden."
     },
     "fr-CH": {
         "ai_governance.messages.listed": "Liste récupérée avec succès.",
@@ -36,7 +56,17 @@
         "ai_governance.messages.chain_verified": "La chaîne de hachage du registre a été vérifiée.",
         "ai_governance.messages.exported": "Le registre a été exporté.",
         "problems.hitl_not_pending": "Ce résultat de l’IA n’attend pas de décision humaine.",
-        "problems.hitl_notes_required": "Explique pourquoi le résultat de l’IA est rejeté."
+        "problems.hitl_notes_required": "Explique pourquoi le résultat de l’IA est rejeté.",
+        "ai_governance.messages.opt_out_saved": "L'opposition a été enregistrée.",
+        "ai_governance.messages.opt_out_revoked": "L'opposition a été révoquée.",
+        "ai_governance.messages.redaction_tested": "La rédaction a été testée.",
+        "ai_governance.messages.routing_saved": "La règle de routage a été enregistrée.",
+        "ai_governance.messages.routing_deleted": "La règle de routage a été supprimée.",
+        "ai_governance.messages.routing_tested": "La règle de routage a été testée.",
+        "problems.subject_not_found": "La personne n'appartient pas à l'entreprise.",
+        "problems.unsafe_primary_route": "Cette règle enverrait des données de cette classe à un modèle non souverain.",
+        "problems.unsafe_fallback_route": "Le repli de cette règle enverrait des données de cette classe à un modèle non souverain.",
+        "problems.cloud_provider_not_local": "Un fournisseur cloud ne peut pas être indiqué comme exécuté sur l'infrastructure de l'entreprise."
     },
     "en": {
         "ai_governance.messages.listed": "List retrieved successfully.",
@@ -49,7 +79,17 @@
         "ai_governance.messages.chain_verified": "The hash chain of the register was verified.",
         "ai_governance.messages.exported": "The register was exported.",
         "problems.hitl_not_pending": "This AI result is not waiting for a human decision.",
-        "problems.hitl_notes_required": "Explain why the AI result is rejected."
+        "problems.hitl_notes_required": "Explain why the AI result is rejected.",
+        "ai_governance.messages.opt_out_saved": "The objection was saved.",
+        "ai_governance.messages.opt_out_revoked": "The objection was revoked.",
+        "ai_governance.messages.redaction_tested": "The redaction was tested.",
+        "ai_governance.messages.routing_saved": "The routing rule was saved.",
+        "ai_governance.messages.routing_deleted": "The routing rule was removed.",
+        "ai_governance.messages.routing_tested": "The routing rule was tested.",
+        "problems.subject_not_found": "The subject was not found in the company.",
+        "problems.unsafe_primary_route": "This rule would send data of this class to a model that is not sovereign.",
+        "problems.unsafe_fallback_route": "The fallback of this rule would send data of this class to a model that is not sovereign.",
+        "problems.cloud_provider_not_local": "A cloud provider cannot be marked as running on the infrastructure of the company."
     },
     "it-IT": {
         "ai_governance.messages.listed": "Elenco recuperato con successo.",
@@ -62,6 +102,16 @@
         "ai_governance.messages.chain_verified": "La catena di hash del registro è stata verificata.",
         "ai_governance.messages.exported": "Il registro è stato esportato.",
         "problems.hitl_not_pending": "Questo risultato AI non è in attesa di una decisione umana.",
-        "problems.hitl_notes_required": "Spiega perché il risultato AI viene rifiutato."
+        "problems.hitl_notes_required": "Spiega perché il risultato AI viene rifiutato.",
+        "ai_governance.messages.opt_out_saved": "L'opposizione è stata registrata.",
+        "ai_governance.messages.opt_out_revoked": "L'opposizione è stata revocata.",
+        "ai_governance.messages.redaction_tested": "La redazione è stata verificata.",
+        "ai_governance.messages.routing_saved": "La regola di instradamento è stata salvata.",
+        "ai_governance.messages.routing_deleted": "La regola di instradamento è stata rimossa.",
+        "ai_governance.messages.routing_tested": "La regola di instradamento è stata verificata.",
+        "problems.subject_not_found": "Il soggetto non appartiene all'azienda.",
+        "problems.unsafe_primary_route": "Questa regola invierebbe dati di questa classe a un modello non sovrano.",
+        "problems.unsafe_fallback_route": "Il fallback di questa regola invierebbe dati di questa classe a un modello non sovrano.",
+        "problems.cloud_provider_not_local": "Un provider cloud non può essere indicato come in esecuzione sull'infrastruttura dell'azienda."
     }
 }
