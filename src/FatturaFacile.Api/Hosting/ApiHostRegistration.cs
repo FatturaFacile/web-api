@@ -12,12 +12,14 @@ using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Errors;
 using FatturaFacile.Api.Health;
 using FatturaFacile.Api.Localization;
+using FatturaFacile.Api.Mobile;
 using FatturaFacile.Api.Security;
 using FatturaFacile.Application;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.Iam.Common;
 using FatturaFacile.Application.Iam.Saml;
+using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.SwissEbill.Common;
 using FatturaFacile.Domain.ValueObjects;
@@ -100,6 +102,9 @@ public static class ApiHostRegistration
         _ = services.AddScoped<IUserConfirmation<ApplicationUser>, ActiveUserConfirmation>();
         _ = services.Replace(ServiceDescriptor.Scoped<IUserStore<ApplicationUser>, ProtectedUserStore>());
         _ = services.AddScoped<IClientInfo, HttpClientInfo>();
+        _ = services.AddScoped<ICurrentDevice, HttpCurrentDevice>();
+        _ = services.AddScoped<IMobileTokenIssuer, MobileBearerTokenIssuer>();
+        _ = services.AddScoped<IMobileCredentialGateway, IdentityMobileCredentialGateway>();
 
         // A password change or a reset rotates the security stamp: cookie sessions must notice at the next request.
         _ = services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);

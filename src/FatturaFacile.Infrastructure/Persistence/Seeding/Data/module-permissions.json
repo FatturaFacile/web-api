@@ -4,7 +4,14 @@
   ],
   "readOnlySafeRoutes": [
     "olive-mill.settlements.preview",
-    "crisis-monitoring.stress-test"
+    "crisis-monitoring.stress-test",
+    "mobile.devices.register",
+    "mobile.devices.biometric",
+    "mobile.devices.manifest.update",
+    "mobile.devices.push-token",
+    "mobile.devices.wipe-ack",
+    "mobile.devices.revoke",
+    "mobile.approvals.decide"
   ],
   "modules": [
     {
@@ -3327,6 +3334,55 @@
       ],
       "readGrants": [],
       "writeGrants": []
+    },
+    {
+      "module": "mobile",
+      "read": [
+        "*"
+      ],
+      "write": [
+        "*"
+      ],
+      "readGrants": [],
+      "writeGrants": []
+    },
+    {
+      "module": "mobile_devices_admin",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "mobile.manage_devices",
+        "mobile.*"
+      ],
+      "writeGrants": [
+        "mobile.manage_devices",
+        "mobile.*"
+      ]
+    },
+    {
+      "module": "mobile_payslips_admin",
+      "read": [
+        "owner",
+        "admin"
+      ],
+      "write": [
+        "owner",
+        "admin"
+      ],
+      "readGrants": [
+        "mobile.manage_payslips",
+        "mobile.*"
+      ],
+      "writeGrants": [
+        "mobile.manage_payslips",
+        "mobile.*"
+      ]
     },
     {
       "module": "tax_engine",

@@ -25,7 +25,7 @@ public sealed class CorsSettings
     public static IReadOnlyList<string> AllowedHeaders { get; } =
     [
         "Accept", "Authorization", "Content-Type", "Idempotency-Key", "X-Branch-Id", "X-Company-Id", "X-Correlation-Id",
-        "X-Language-Code", "X-Requested-With", "X-Tenant-Id", "X-User-Id", "X-XSRF-TOKEN",
+        "X-Device-Id", "X-Language-Code", "X-Requested-With", "X-Tenant-Id", "X-User-Id", "X-XSRF-TOKEN",
     ];
 
     /// <summary>
@@ -33,7 +33,7 @@ public sealed class CorsSettings
     /// </summary>
     public static IReadOnlyList<string> ExposedHeaders { get; } =
     [
-        "Content-Disposition", "Idempotent-Replayed", "Location", "Retry-After", "X-Correlation-Id", "api-supported-versions",
+        "Content-Disposition", "Idempotent-Replayed", "Location", "Retry-After", "X-Correlation-Id", "X-Mobile-Wipe", "api-supported-versions",
     ];
 
     /// <summary>

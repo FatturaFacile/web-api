@@ -47,6 +47,7 @@ public static class ProblemMapper
             UniqueConstraintViolationException unique => new ProblemDescriptor(StatusCodes.Status409Conflict, UniqueConstraintViolationException.ProblemCode, unique.Message),
             PaymentRequiredException payment => FromDomain(payment, StatusCodes.Status402PaymentRequired),
             GoneException gone => FromDomain(gone, StatusCodes.Status410Gone),
+            PreconditionRequiredException precondition => FromDomain(precondition, StatusCodes.Status428PreconditionRequired),
             ServiceUnavailableException unavailable => FromDomain(unavailable, StatusCodes.Status503ServiceUnavailable) with { RetryAfterSeconds = unavailable.RetryAfterSeconds },
             UpstreamFailureException upstream => FromDomain(upstream, StatusCodes.Status502BadGateway),
             EbillPayloadInvalidException payload => FromDomain(payload, StatusCodes.Status422UnprocessableEntity) with

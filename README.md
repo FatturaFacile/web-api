@@ -1238,3 +1238,13 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     - A failure of one widget is caught per widget; a failure that leaves the `DbContext` faulted would still fail the following widgets of the same request.
     - Shipping lines of an imported order are described with the translated `ecommerce.order.shipping` text, not with the Laravel product lookup.
   - Tests: unit and HTTP integration tests (including the three drivers against a scripted HTTP handler) were written but, by the rules of this migration, not run locally.
+- `app-v1-mobile` part 1/2 (slice T1-9) is ported except for the items below:
+  - Approvals: the workflow engine (`app-v1-workflow`) is not migrated yet, so `GET /mobile/approvals` and `POST /mobile/approvals/{stepId}/decision` run on `IMobileApprovalGateway`; the default `UnavailableMobileApprovalGateway` returns an empty inbox and a 404 for every decision. Replace the adapter when the workflow slice lands.
+  - Bootstrap attendance comes from `IMobileAttendanceSource`; the default `EmptyMobileAttendanceSource` reports nothing until work sites and shifts (T1-10) exist.
+  - Push: `IMobilePushGateway` defaults to `LogMobilePushGateway` (log only, no FCM or APNs relay), so wipe and new-document pushes are not delivered yet.
+  - PKCE: authorization codes live in `IMemoryCache` (single node; a multi-node deployment needs a shared `IPkceCodeStore`). The access token is issued at the `/token` step (not at authorize) and the device is bound to the token through the `ff:sid` session claim instead of the Sanctum `access_token_id`.
+  - Mobile authorize enforces the same checks as `/auth/login` (active, e-mail confirmed, lockout, second factor challenge); SSO-only and password-expiry policies are not applied.
+  - Payslip publishing requires the target user to be a member of the tenant (stricter than the Laravel `exists:users` rule); the revoke-all-on-termination listener is not ported.
+  - Nested validation error keys use the `entities[0].entity_name` form; the admin device list uses the grid protocol (default page size 50).
+  - Part 2 (T1-10) still has to do the other 14 routes: payslips list/download/read-receipt, `receipts/parse`, shifts (3), sync entities and delta, tenants, work-sites (4).
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.

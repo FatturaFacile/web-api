@@ -22,6 +22,7 @@ using FatturaFacile.Application.Iam;
 using FatturaFacile.Application.ItalianVat;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.Mapping;
+using FatturaFacile.Application.Mobile.Common;
 using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.Payables;
 using FatturaFacile.Application.Platform.Access;
@@ -189,6 +190,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAiCognitive();
         _ = services.AddAiOrchestrator();
         _ = services.AddAiGovernance();
+        _ = services.AddMobile();
         _ = services.AddAuditLedger();
         _ = services.AddAdventureParks();
         _ = services.AddDashboard();
