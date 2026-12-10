@@ -56,9 +56,10 @@ public sealed class PricingCrossCuttingTests(ApiFactory factory) : IClassFixture
         var item = (await owner.CreateAsync(PricingItemsTests.Root(list), new { product_id = Guid.CreateVersion7(), price = 1 })).Id();
         var special = (await owner.CreateAsync(SpecialPrices(), SpecialPricesTests.Valid(customer))).Id();
         var policy = (await owner.CreateAsync(MarginPolicies(), new { scope = "GLOBAL", min_margin_percent = 1 })).Id();
+        var promotion = (await owner.CreateAsync(Promotions(), PromotionsTests.Valid("RO-" + Guid.NewGuid().ToString("N")[..6]))).Id();
         using var client = await factory.CreateBearerClientAsync(world.ReaderEmail);
 
-        foreach (var path in new[] { PricingItemsTests.Root(list), $"{Pricing}/price-history", SpecialPrices(), $"{SpecialPrices()}/{special}", MarginPolicies(), $"{MarginPolicies()}/{policy}" })
+        foreach (var path in new[] { PricingItemsTests.Root(list), $"{Pricing}/price-history", SpecialPrices(), $"{SpecialPrices()}/{special}", MarginPolicies(), $"{MarginPolicies()}/{policy}", Promotions(), $"{Promotions()}/{promotion}", MarginOverrides(), $"{MarginOverrides()}/check/sales_quote/{Guid.CreateVersion7()}" })
         {
             using var response = await client.GetAtAsync(path);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -76,6 +77,11 @@ public sealed class PricingCrossCuttingTests(ApiFactory factory) : IClassFixture
             await client.PostAsJsonAsync(MarginPolicies(), new { scope = "GLOBAL", min_margin_percent = 1 }),
             await client.PutAsJsonAsync($"{MarginPolicies()}/{policy}", new { scope = "GLOBAL", min_margin_percent = 2 }),
             await client.DeleteAtAsync($"{MarginPolicies()}/{policy}"),
+            await client.PostAsJsonAsync(Promotions(), PromotionsTests.Valid("RO-NEW")),
+            await client.PatchAsJsonAsync($"{Promotions()}/{promotion}", new { name = "x" }),
+            await client.DeleteAtAsync($"{Promotions()}/{promotion}"),
+            await client.PostAsJsonAsync(Pricing + "/resolve", new { currency = "EUR" }),
+            await client.PostAsJsonAsync(MarginOverrides() + "/approve", new { document_type = "sales_quote", document_id = Guid.CreateVersion7() }),
         };
         foreach (var response in writes)
         {
@@ -93,9 +99,11 @@ public sealed class PricingCrossCuttingTests(ApiFactory factory) : IClassFixture
 
         using var store = await client.PostAsJsonAsync(SpecialPrices(), SpecialPricesTests.Valid(customer));
         using var policy = await client.PostAsJsonAsync(MarginPolicies(), new { scope = "GLOBAL", min_margin_percent = 1 });
+        using var promotion = await client.PostAsJsonAsync(Promotions(), PromotionsTests.Valid("ACC-" + Guid.NewGuid().ToString("N")[..6]));
 
         Assert.Equal(HttpStatusCode.Created, store.StatusCode);
         Assert.Equal(HttpStatusCode.Created, policy.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, promotion.StatusCode);
     }
 
     [Fact]
@@ -110,8 +118,11 @@ public sealed class PricingCrossCuttingTests(ApiFactory factory) : IClassFixture
         using var special = await client.PostAsJsonAsync(SpecialPrices(), new { });
         using var policy = await client.PatchAsJsonAsync($"{MarginPolicies()}/{Guid.CreateVersion7()}", new { });
         using var delete = await client.DeleteAtAsync($"{SpecialPrices()}/{Guid.CreateVersion7()}");
+        using var promotion = await client.PostAsJsonAsync(Promotions(), new { });
+        using var resolve = await client.PostAsJsonAsync(Pricing + "/resolve", new { });
+        using var approve = await client.PostAsJsonAsync(MarginOverrides() + "/approve", new { });
 
-        foreach (var response in new[] { item, bulk, special, policy, delete })
+        foreach (var response in new[] { item, bulk, special, policy, delete, promotion, resolve, approve })
         {
             Assert.Equal(419, (int)response.StatusCode);
         }
@@ -143,6 +154,10 @@ public sealed class PricingCrossCuttingTests(ApiFactory factory) : IClassFixture
 
     private static string MarginPolicies() => Pricing + "/margin-policies";
 
+    private static string Promotions() => Pricing + "/promotions";
+
+    private static string MarginOverrides() => Pricing + "/margin-overrides";
+
     private static string[] ReadPaths() =>
     [
         PricingItemsTests.Root(Guid.CreateVersion7().ToString()),
@@ -151,5 +166,9 @@ public sealed class PricingCrossCuttingTests(ApiFactory factory) : IClassFixture
         $"{SpecialPrices()}/{Guid.CreateVersion7()}",
         MarginPolicies(),
         $"{MarginPolicies()}/{Guid.CreateVersion7()}",
+        Promotions(),
+        $"{Promotions()}/{Guid.CreateVersion7()}",
+        MarginOverrides(),
+        $"{MarginOverrides()}/check/sales_quote/{Guid.CreateVersion7()}",
     ];
 }

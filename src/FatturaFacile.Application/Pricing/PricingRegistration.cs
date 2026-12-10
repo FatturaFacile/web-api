@@ -4,6 +4,9 @@
 
 using FatturaFacile.Application.Pricing.History;
 using FatturaFacile.Application.Pricing.Items;
+using FatturaFacile.Application.Pricing.Margin;
+using FatturaFacile.Application.Pricing.Promotions;
+using FatturaFacile.Application.Pricing.Resolution;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Pricing;
@@ -21,6 +24,11 @@ public static class PricingRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<PriceHistoryRecorder>();
         _ = services.AddScoped<PriceListItemRules>();
+        _ = services.AddScoped<PromotionRulesChecker>();
+        _ = services.AddScoped<PromotionEvaluator>();
+        _ = services.AddScoped<PriceResolutionEngine>();
+        _ = services.AddScoped<MarginGuardrail>();
+        _ = services.AddScoped<MarginDocumentLoader>();
         return services;
     }
 }
