@@ -21,6 +21,7 @@ using FatturaFacile.Application.Mapping;
 using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.Payables;
 using FatturaFacile.Application.Platform.Access;
+using FatturaFacile.Application.Platform.Admin;
 using FatturaFacile.Application.Privacy.Compliance;
 using FatturaFacile.Application.Privacy.Governance;
 using FatturaFacile.Application.Procurement.Common;
@@ -173,6 +174,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddSdi();
         _ = services.AddSwissEbill();
         _ = services.AddAcademy();
+        _ = services.AddPlatformAdmin();
         _ = services.AddAgentCommissions();
         _ = services.AddAiCognitive();
         _ = services.AddAiOrchestrator();

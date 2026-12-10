@@ -109,7 +109,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 ### Tier 1
 - [ ] T1-1: `ai-governance 1/2`
 - [ ] T1-2: `ai-governance 2/2`
-- [ ] T1-3: `app-v1-admin`
+- [x] T1-3: `app-v1-admin` (11 endpoints, none existed before: `/api/v1/admin` access-options, users, tenants, users/{userId}/tenants (list, PUT, DELETE), tenants/{id}/plan and tenant-access-requests (list, approve, move, reject) under the `PlatformAdmin` policy; new `tenant_access_requests` table; custom roles, SoD guard and request creation at registration are not ported, see README Known gaps)
 - [ ] T1-4: `app-v1-audit`
 - [ ] T1-5: `app-v1-cpq 1/2`
 - [ ] T1-6: `app-v1-cpq 2/2`

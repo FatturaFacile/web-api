@@ -47,6 +47,11 @@ public sealed class ApplicationDbContext(
     public DbSet<TenantMembership> TenantMemberships => Set<TenantMembership>();
 
     /// <summary>
+    /// Gets the requests of users to join a company, decided by the platform administrators.
+    /// </summary>
+    public DbSet<TenantAccessRequest> TenantAccessRequests => Set<TenantAccessRequest>();
+
+    /// <summary>
     /// Gets the companies.
     /// </summary>
     public DbSet<Company> Companies => Set<Company>();
