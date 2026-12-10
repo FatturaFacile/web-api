@@ -11,6 +11,7 @@ using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace FatturaFacile.IntegrationTests.Persistence;
 
@@ -36,6 +37,21 @@ public sealed class SeedingTests
         Assert.Equal(SeedData.ReadModulePermissions().Modules.Count * 2, first.Modules);
         Assert.Equal(SeedData.ReadCoreTranslations().Sum(l => l.Value.Count), first.Translations);
         Assert.Equal(first, second);
+
+        await db.InGlobalScopeAsync(async ctx =>
+        {
+            var locales = await ctx.Translations
+                .IgnoreQueryFilters()
+                .Where(t => t.TenantId == null && t.DeletedAt == null)
+                .Select(t => t.Locale)
+                .Distinct()
+                .ToListAsync();
+            Assert.Contains("it-CH", locales);
+            Assert.Contains("de-CH", locales);
+            Assert.Contains("fr-CH", locales);
+            Assert.Contains("en", locales);
+            Assert.Contains("it-IT", locales);
+        });
     }
 
     [Fact]
@@ -142,6 +158,75 @@ public sealed class SeedingTests
         Assert.Throws<ArgumentNullException>(() => services.AddInfrastructure(null!));
         Assert.Throws<ArgumentNullException>(() => InfrastructureLayerRegistration.AddInfrastructureHealthChecks(null!));
         await Assert.ThrowsAsync<ArgumentNullException>(() => InfrastructureLayerRegistration.InitializeDatabaseAsync(null!));
+    }
+
+    [Fact]
+    public async Task Registration_WithPostgreSqlAndMigrateMode_ResolvesInitializerAndAllSeedersInScope()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>(StringComparer.Ordinal)
+            {
+                ["Persistence:Provider"] = "PostgreSql",
+                ["Persistence:ConnectionString"] = "Host=localhost;Port=1;Database=unused;Timeout=1",
+                ["Persistence:Initialization"] = "Migrate",
+            })
+            .Build();
+        var recordingLogger = new RecordingLogger<DatabaseInitializer>();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<ILogger<DatabaseInitializer>>(recordingLogger);
+        services.AddInfrastructure(configuration);
+        await using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+
+        await using var scope = provider.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var initializer = scope.ServiceProvider.GetRequiredService<IDatabaseInitializer>();
+        var seeders = scope.ServiceProvider.GetServices<IDataSeeder>().ToList();
+
+        Assert.Equal("Npgsql.EntityFrameworkCore.PostgreSQL", context.Database.ProviderName);
+        Assert.IsType<DatabaseInitializer>(initializer);
+        Assert.Contains(seeders, s => s is SystemRoleSeeder);
+        Assert.Contains(seeders, s => s is ModulePermissionSeeder);
+        Assert.Contains(seeders, s => s is TranslationSeeder);
+        Assert.Contains(seeders, s => s is DevelopmentDataSeeder);
+
+        _ = await Assert.ThrowsAnyAsync<Exception>(() => provider.InitializeDatabaseAsync());
+        Assert.Contains(recordingLogger.Entries, entry => entry.Level == LogLevel.Information && entry.Message.Contains("Npgsql.EntityFrameworkCore.PostgreSQL", StringComparison.Ordinal));
+        Assert.Contains(recordingLogger.Entries, entry => entry.Level == LogLevel.Error && entry.Message.Contains("Database initialization failed", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Initialize_LogsStructuredStepsAndRejectsUnsupportedMode()
+    {
+        await using var db = await SqliteTestDatabase.CreateAsync(initialize: false);
+        var recordingLogger = new RecordingLogger<DatabaseInitializer>();
+
+        await using var scope = db.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var seeders = scope.ServiceProvider.GetServices<IDataSeeder>();
+        var tenantProvider = scope.ServiceProvider.GetRequiredService<FatturaFacile.Application.Abstractions.ITenantProvider>();
+        var initializer = new DatabaseInitializer(
+            context,
+            seeders,
+            tenantProvider,
+            Microsoft.Extensions.Options.Options.Create(new PersistenceOptions { Initialization = DatabaseInitializationMode.EnsureCreated }),
+            recordingLogger);
+
+        await initializer.InitializeAsync();
+
+        Assert.Contains(recordingLogger.Entries, entry => entry.Level == LogLevel.Information && entry.Message.Contains("Starting database initialization", StringComparison.Ordinal));
+        Assert.Contains(recordingLogger.Entries, entry => entry.Level == LogLevel.Information && entry.Message.Contains("Seeder TranslationSeeder completed", StringComparison.Ordinal));
+        Assert.Contains(recordingLogger.Entries, entry => entry.Level == LogLevel.Information && entry.Message.Contains("Database initialization completed", StringComparison.Ordinal));
+
+        var invalidInitializer = new DatabaseInitializer(
+            context,
+            seeders,
+            tenantProvider,
+            Microsoft.Extensions.Options.Options.Create(new PersistenceOptions { Initialization = (DatabaseInitializationMode)999 }),
+            recordingLogger);
+
+        _ = await Assert.ThrowsAsync<InvalidOperationException>(() => invalidInitializer.InitializeAsync());
+        Assert.Contains(recordingLogger.Entries, entry => entry.Level == LogLevel.Error && entry.Message.Contains("Database initialization failed", StringComparison.Ordinal));
     }
 
     private static async Task<(int Roles, int Modules, int Translations)> CountsAsync(SqliteTestDatabase db)

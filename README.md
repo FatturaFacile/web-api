@@ -1,12 +1,21 @@
 # Fattura Facile API
 
-.NET 11 REST API of Fattura Facile (`C:\dev\fattura-facile\web-api`, organized with `src/` and `tests/`), migrated from the legacy Laravel backend (`C:\dev\fattura-facile\_web-api_laravel`, read-only reference). It serves two clients:
+Latest .NET REST API of Fattura Facile (`C:\dev\fattura-facile\web-api`, organized with `src/` and `tests/`), migrated from the legacy Laravel backend (`C:\dev\fattura-facile\_web-api_laravel`, read-only reference). It serves two clients:
 
-- the **Angular 22 SPA** (`C:\dev\fattura-facile\web-frontend`), authenticated with an HttpOnly session cookie plus double-submit CSRF protection;
+- the **Angular SPA** (`C:\dev\fattura-facile\web-frontend`), authenticated with an HttpOnly session cookie plus double-submit CSRF protection;
 - the **WPF desktop client**, authenticated with bearer access/refresh tokens.
 
 The Domain, Application and Infrastructure layers ship as NuGet packages, so the WPF client reuses the same entities,
 CQRS handlers, access rules and EF Core persistence.
+
+## Tech Stack
+
+- **Runtime & Framework**: Latest .NET & ASP.NET Core (Clean Architecture, Minimal Hosting, OpenAPI)
+- **Persistence**: Entity Framework Core with **SQLite** (local development & integration tests) and **PostgreSQL** (`Npgsql.EntityFrameworkCore.PostgreSQL`, production/staging)
+- **CQRS & Mapping**: MediatR, FluentValidation, AutoMapper
+- **Authentication & Security**: ASP.NET Core Identity (cookie + bearer tokens, 2FA/TOTP, WebAuthn passkeys via Fido2NetLib, OIDC/SAML SSO, SCIM 2.0, CSRF antiforgery, Data Protection)
+- **Observability**: Serilog structured logging with `X-Correlation-Id` propagation, health checks (`/health/live`, `/health/ready`)
+- **Testing & Quality**: xUnit, Moq, Coverlet, `TreatWarningsAsErrors` with full analyzer suite
 
 ## Solution layout
 
@@ -126,6 +135,65 @@ every instance, or stored replies of another instance cannot be read.
 
 Development (`appsettings.Development.json`) uses a local SQLite file, seeds a demo tenant and a platform administrator
 (credentials in that file, development only) and relaxes the tenant headers requirement.
+
+## Database Providers, Startup Migrations & Seeding
+
+`ApplicationDbContext` supports both **SQLite** (local development and integration tests) and **PostgreSQL** (production and staging) without provider-specific model assumptions.
+
+### Switching Between SQLite and PostgreSQL
+
+Configure the `Persistence` section in `appsettings.json`, `appsettings.Development.json`, or via environment variables (`Persistence__*`):
+
+```json
+{
+  "Persistence": {
+    "Provider": "Sqlite",
+    "ConnectionString": "Data Source=fatturafacile.dev.db",
+    "Initialization": "EnsureCreated",
+    "SeedDevelopmentData": true
+  }
+}
+```
+
+For **PostgreSQL** (for example via environment variables in production/containers):
+
+```bash
+Persistence__Provider=PostgreSql
+Persistence__ConnectionString="Host=localhost;Port=5432;Database=fatturafacile;Username=postgres;Password=your-password"
+Persistence__Initialization=Migrate
+Persistence__SeedDevelopmentData=false
+```
+
+- `Persistence:Provider`: `Sqlite` or `PostgreSql`.
+- `Persistence:ConnectionString`: Provider-specific connection string.
+- `Persistence:Initialization`:
+  - `Migrate`: Automatically checks `GetPendingMigrationsAsync()` on startup and applies pending EF Core migrations safely via `Database.MigrateAsync()`.
+  - `EnsureCreated`: Creates the schema directly from the EF Core model when no migrations are present (used in local development and tests).
+  - `None`: Leaves schema management to an external process; only seeders run.
+
+### Automatic Startup Initialization & Idempotent Seeding
+
+On startup, `Program.cs` invokes `await app.Services.InitializeDatabaseAsync()`, which creates a dedicated `IServiceScope` (`CreateAsyncScope()`), resolves `IDatabaseInitializer`, and executes:
+
+1. **Schema preparation** (`EnsureCreatedAsync`, `GetPendingMigrationsAsync` + `MigrateAsync`, or `None`) with structured Serilog logging and fail-fast error logging if initialization fails.
+2. **Idempotent seeders** in deterministic order inside a global tenant scope, inserting only missing records without duplicating existing data:
+   - `SystemRoleSeeder` & `ModulePermissionSeeder`: global system roles and RBAC module access rules.
+   - `TranslationSeeder`: core and slice localization entries for all supported locales (`it-CH`, `de-CH`, `fr-CH`, `en`, `it-IT`).
+   - Domain reference seeders: `ChartAccountTemplateSeeder`, `AccountingTemplateSeeder`, `FiscalRuleSeeder`, `AcademyContentSeeder`, `AdventureParksWorkshopSeeder`, `AdventureParksWaiverSeeder`, `FiscalParameterSeeder`.
+   - `DevelopmentDataSeeder`: optional demo tenant, company, branch, and platform admin user (only when `Persistence:SeedDevelopmentData` is `true` and `Persistence:DevelopmentAdmin` credentials are provided).
+
+## Local Development & Authentication Setup
+
+1. **Prerequisites**: Install the latest .NET SDK.
+2. **Run the API locally (SQLite)**:
+   ```powershell
+   dotnet run --project src/FatturaFacile.Api
+   ```
+   The `Development` profile (`appsettings.Development.json`) automatically creates `fatturafacile.dev.db`, seeds all reference/translation data, and creates the development administrator (`admin@fatturafacile.test`).
+3. **Authentication**:
+   - **SPA (cookie + CSRF)**: Call `GET /api/v1/auth/csrf-cookie`, then `POST /api/v1/auth/login?useCookies=true` with the `X-XSRF-TOKEN` header.
+   - **Desktop / API clients (bearer)**: Call `POST /api/v1/auth/login` to receive `accessToken` and `refreshToken`, and send `Authorization: Bearer <token>`.
+   - **OpenAPI**: Available in `Development` at `GET /openapi/v1.json`.
 
 ## Build, test, pack
 
@@ -1268,3 +1336,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - Nested validation error keys use the `entities[0].entity_name` form; the admin device list uses the grid protocol (default page size 50).
   - Part 2 (T1-10) still has to do the other 14 routes: payslips list/download/read-receipt, `receipts/parse`, shifts (3), sync entities and delta, tenants, work-sites (4).
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+
+---
+
+Author: [Davide Nava](https://github.com/davide-nava)
