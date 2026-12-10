@@ -662,6 +662,21 @@ public sealed class ApplicationDbContext(
     public DbSet<InventoryCountEvent> InventoryCountEvents => Set<InventoryCountEvent>();
 
     /// <summary>
+    /// Gets the counts recorded on the lines of the inventory count sessions.
+    /// </summary>
+    public DbSet<InventoryCountEntry> InventoryCountEntries => Set<InventoryCountEntry>();
+
+    /// <summary>
+    /// Gets the approval levels of the differences of the inventory count sessions.
+    /// </summary>
+    public DbSet<InventoryCountApproval> InventoryCountApprovals => Set<InventoryCountApproval>();
+
+    /// <summary>
+    /// Gets the cycle count plans.
+    /// </summary>
+    public DbSet<CycleCountPlan> CycleCountPlans => Set<CycleCountPlan>();
+
+    /// <summary>
     /// Gets the supplier cost rules.
     /// </summary>
     public DbSet<SupplierCostRule> SupplierCostRules => Set<SupplierCostRule>();

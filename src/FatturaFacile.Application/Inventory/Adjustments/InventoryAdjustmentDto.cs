@@ -21,6 +21,9 @@ namespace FatturaFacile.Application.Inventory.Adjustments;
 /// <param name="ApprovedAt">When the adjustment was approved.</param>
 /// <param name="JournalEntryId">The journal entry of the cost impact.</param>
 /// <param name="GlPostedAt">When the cost impact was posted to the general ledger.</param>
+/// <param name="DecisionReason">The reason sent with the approval or rejection.</param>
+/// <param name="DecisionNotes">The notes sent with the approval or rejection.</param>
+/// <param name="DelegatedToUserId">The user the decision was delegated to.</param>
 /// <param name="Warehouse">The warehouse with its details, when loaded.</param>
 /// <param name="CreatedAt">When the adjustment was created.</param>
 public sealed record InventoryAdjustmentDto(
@@ -36,6 +39,9 @@ public sealed record InventoryAdjustmentDto(
     DateTime? ApprovedAt,
     Guid? JournalEntryId,
     DateTime? GlPostedAt,
+    string? DecisionReason,
+    string? DecisionNotes,
+    Guid? DelegatedToUserId,
     InventoryWarehouseDto? Warehouse,
     DateTime? CreatedAt)
 {
@@ -61,6 +67,9 @@ public sealed record InventoryAdjustmentDto(
             adjustment.ApprovedAt,
             adjustment.JournalEntryId,
             adjustment.GlPostedAt,
+            adjustment.DecisionReason,
+            adjustment.DecisionNotes,
+            adjustment.DelegatedToUserId,
             warehouse is null ? null : InventoryWarehouseDto.From(warehouse),
             adjustment.CreatedAt);
     }

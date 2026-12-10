@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Inventory.Counts;
 using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Inventory;
@@ -15,8 +16,9 @@ namespace FatturaFacile.Application.Inventory.Adjustments;
 /// adjustment must wait for approval and the user must be a manager.
 /// </summary>
 /// <param name="adjustments">The adjustments.</param>
+/// <param name="link">The count the adjustment may carry the differences of.</param>
 /// <param name="access">The manager check.</param>
-public sealed class RejectInventoryAdjustmentCommandHandler(IRepository<InventoryAdjustment> adjustments, InventoryManagerAccess access)
+public sealed class RejectInventoryAdjustmentCommandHandler(IRepository<InventoryAdjustment> adjustments, InventoryCountAdjustmentLink link, InventoryManagerAccess access)
     : IRequestHandler<RejectInventoryAdjustmentCommand, InventoryAdjustmentDto>
 {
     /// <inheritdoc/>
@@ -36,8 +38,11 @@ public sealed class RejectInventoryAdjustmentCommandHandler(IRepository<Inventor
             throw InventoryErrors.AdjustmentDecisionNotAllowed();
         }
 
+        await link.EnsureNotManagedByLevelsAsync(adjustment.Id, cancellationToken).ConfigureAwait(false);
         adjustment.Reject();
+        adjustment.RecordDecision(command.Reason.Value, command.Notes.Value, command.DelegateToUserId.Value);
         adjustments.Update(adjustment);
+        await link.ReopenAsync(adjustment.Id, cancellationToken).ConfigureAwait(false);
         return InventoryAdjustmentDto.From(adjustment, warehouse: null);
     }
 }

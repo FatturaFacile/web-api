@@ -50,7 +50,9 @@ public sealed class InventoryCountTests
         line.RequestRecount("Large gap", Now);
         line.SetSystemValue(20m);
 
-        Assert.Equal((8m, -2m, -4m), (line.CountedQuantity, line.DiscrepancyQuantity, line.DiscrepancyValuation));
+        Assert.Null(line.CountedQuantity);
+        Assert.Null(line.CountedByUserId);
+        Assert.Equal((0m, 0m), (line.DiscrepancyQuantity, line.DiscrepancyValuation));
         Assert.True(line.RecountRequired);
         Assert.Equal((1, 8m, "Large gap"), (line.RecountCount, line.FirstCountedQuantity, line.RecountReason));
         Assert.Equal(20m, line.SystemValue);

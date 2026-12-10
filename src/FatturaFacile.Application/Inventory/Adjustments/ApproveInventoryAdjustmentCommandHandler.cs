@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Inventory.Counts;
 using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Inventory;
@@ -18,12 +19,14 @@ namespace FatturaFacile.Application.Inventory.Adjustments;
 /// <param name="adjustments">The adjustments.</param>
 /// <param name="lines">The adjustment lines.</param>
 /// <param name="poster">The adjustment poster.</param>
+/// <param name="link">The count the adjustment may carry the differences of.</param>
 /// <param name="access">The manager check.</param>
 /// <param name="clock">The clock.</param>
 public sealed class ApproveInventoryAdjustmentCommandHandler(
     IRepository<InventoryAdjustment> adjustments,
     IRepository<InventoryAdjustmentLine> lines,
     InventoryAdjustmentPoster poster,
+    InventoryCountAdjustmentLink link,
     InventoryManagerAccess access,
     IDateTimeProvider clock)
     : IRequestHandler<ApproveInventoryAdjustmentCommand, InventoryAdjustmentDto>
@@ -47,10 +50,14 @@ public sealed class ApproveInventoryAdjustmentCommandHandler(
             throw InventoryErrors.AdjustmentDecisionNotAllowed();
         }
 
+        await link.EnsureNotManagedByLevelsAsync(adjustment.Id, cancellationToken).ConfigureAwait(false);
         var submitted = await lines.ListAsync(l => l.InventoryAdjustmentId == adjustment.Id, cancellationToken).ConfigureAwait(false);
-        adjustment.Approve(userId, clock.UtcNow);
+        var now = clock.UtcNow;
+        adjustment.Approve(userId, now);
+        adjustment.RecordDecision(command.Reason.Value, command.Notes.Value, command.DelegateToUserId.Value);
         adjustments.Update(adjustment);
         await poster.PostAsync(adjustment, submitted, userId, cancellationToken).ConfigureAwait(false);
+        await link.ReconcileAsync(adjustment.Id, userId, now, cancellationToken).ConfigureAwait(false);
         return InventoryAdjustmentDto.From(adjustment, warehouse: null);
     }
 }

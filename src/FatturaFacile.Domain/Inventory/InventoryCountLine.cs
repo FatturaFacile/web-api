@@ -156,6 +156,12 @@ public sealed class InventoryCountLine(Guid sessionId, Guid warehouseBinId, Guid
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reason);
         FirstCountedQuantity ??= CountedQuantity;
+        CountedQuantity = null;
+        DiscrepancyQuantity = 0m;
+        DiscrepancyValuation = 0m;
+        VariancePercentage = null;
+        CountedByUserId = null;
+        CountedAt = null;
         RecountCount++;
         RecountRequired = true;
         RecountReason = reason;

@@ -277,4 +277,94 @@ public sealed class InventoryCountSession(Guid warehouseId, string sessionNumber
         ArgumentException.ThrowIfNullOrWhiteSpace(scope);
         FreezeScope = scope;
     }
+
+    /// <summary>
+    /// Gets a value indicating whether counts can still be recorded: the session is in progress and no workflow locked it.
+    /// </summary>
+    /// <returns><see langword="true"/> when the counters can work.</returns>
+    public bool AcceptsCounts() => string.Equals(Status, InProgress, StringComparison.Ordinal) && !IsLocked;
+
+    /// <summary>
+    /// Gets a value indicating whether the session is still open: its counts may change and its freeze holds.
+    /// </summary>
+    /// <returns><see langword="true"/> when in progress or waiting for approval.</returns>
+    public bool IsOpen() => string.Equals(Status, InProgress, StringComparison.Ordinal) || string.Equals(Status, PendingApproval, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Assigns the session to the user who counts it.
+    /// </summary>
+    /// <param name="assignee">The counter, or <see langword="null"/> to clear the assignment.</param>
+    public void Assign(Guid? assignee) => AssignedTo = assignee;
+
+    /// <summary>
+    /// Freezes the stock of the session from <paramref name="at"/> on.
+    /// </summary>
+    /// <param name="at">When the freeze starts.</param>
+    public void FreezeNow(DateTime at)
+    {
+        FreezesStock = true;
+        FrozenAt = at;
+    }
+
+    /// <summary>
+    /// Releases the stock freeze.
+    /// </summary>
+    public void Unfreeze() => FreezesStock = false;
+
+    /// <summary>
+    /// Cancels the session: nothing is posted and the freeze ends.
+    /// </summary>
+    /// <param name="at">When it was cancelled.</param>
+    public void Cancel(DateTime at)
+    {
+        Status = Cancelled;
+        CompletedAt = at;
+    }
+
+    /// <summary>
+    /// Submits the differences: the session is reconciled at once, or waits for the approval of the adjustment.
+    /// </summary>
+    /// <param name="adjustmentId">The adjustment that carries the differences.</param>
+    /// <param name="mode">The approval mode of the policy.</param>
+    /// <param name="levels">The approval levels the differences need (0 when none).</param>
+    /// <param name="pending">Whether the differences wait for an approval.</param>
+    /// <param name="approvedBy">The approver, when nothing needs approval.</param>
+    /// <param name="at">When the differences were submitted.</param>
+    public void SubmitDifferences(Guid adjustmentId, string mode, int levels, bool pending, Guid? approvedBy, DateTime at)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(mode);
+
+        Status = pending ? PendingApproval : Reconciled;
+        CompletedAt = at;
+        InventoryAdjustmentId = adjustmentId;
+        ApprovedBy = approvedBy;
+        ApprovedAt = pending ? null : at;
+        ApprovalLevelRequired = levels;
+        ApprovalMode = mode;
+    }
+
+    /// <summary>
+    /// Reconciles the session once its differences are approved and posted.
+    /// </summary>
+    /// <param name="approvedBy">The last approver.</param>
+    /// <param name="at">When the differences were approved.</param>
+    public void Reconcile(Guid? approvedBy, DateTime at)
+    {
+        Status = Reconciled;
+        IsLocked = false;
+        ApprovedBy = approvedBy;
+        ApprovedAt = at;
+    }
+
+    /// <summary>
+    /// Puts a rejected session back in progress, to be recounted and submitted again.
+    /// </summary>
+    public void ReturnToCounting()
+    {
+        Status = InProgress;
+        IsLocked = false;
+        InventoryAdjustmentId = null;
+        CompletedAt = null;
+        ApprovalLevelRequired = 0;
+    }
 }
