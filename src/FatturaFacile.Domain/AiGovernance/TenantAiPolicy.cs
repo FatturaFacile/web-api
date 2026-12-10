@@ -68,6 +68,17 @@ public sealed class TenantAiPolicy : BaseEnterpriseEntity, ITenantEntity
         return regions.Count == 0 ? ["CH", "EU"] : regions;
     }
 
+    /// <summary>Determines whether the result of an action category waits for a human decision.</summary>
+    /// <param name="actionCategory">The action category.</param>
+    /// <returns>True when the policy requires the review of the category.</returns>
+    public bool RequiresHitlFor(string actionCategory) => actionCategory switch
+    {
+        ActionCategories.Accounting => RequireHitlForAccounting,
+        ActionCategories.Tax => RequireHitlForTax,
+        ActionCategories.Hr => RequireHitlForHr,
+        _ => false,
+    };
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }
