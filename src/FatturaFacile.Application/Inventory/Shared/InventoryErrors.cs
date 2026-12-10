@@ -3,6 +3,7 @@
 // </copyright>
 
 using System.Globalization;
+using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Domain.Exceptions;
 
 namespace FatturaFacile.Application.Inventory.Shared;
@@ -37,6 +38,185 @@ public static class InventoryErrors
     /// The code of the refusal of ABC shares that do not satisfy 0 &lt; A &lt; B &lt;= 100.
     /// </summary>
     public const string InvalidAbcShares = "invalid_abc_shares";
+
+    /// <summary>
+    /// The code of the refusal of the inventory book export to a user without the permission.
+    /// </summary>
+    public const string BookExportDenied = "inventory_book_export_denied";
+
+    /// <summary>
+    /// The code of the refusal of an inventory book of a fiscal year that does not exist.
+    /// </summary>
+    public const string FiscalYearNotFound = "inventory_fiscal_year_not_found";
+
+    /// <summary>
+    /// The code of the refusal of an inventory book dated outside its fiscal year.
+    /// </summary>
+    public const string AsOfOutsideYear = "inventory_as_of_outside_year";
+
+    /// <summary>
+    /// The code of the refusal of an inventory book of a period that is not closed.
+    /// </summary>
+    public const string PeriodNotClosed = "inventory_period_not_closed";
+
+    /// <summary>
+    /// The code of the refusal to edit a carrier shared by every tenant.
+    /// </summary>
+    public const string CarrierShared = "inventory_carrier_shared";
+
+    /// <summary>
+    /// The code of the refusal to use a carrier that is not active.
+    /// </summary>
+    public const string CarrierInactive = "inventory_carrier_inactive";
+
+    /// <summary>
+    /// The code of the refusal to quote the rates of a carrier that offers none.
+    /// </summary>
+    public const string CarrierNoRates = "inventory_carrier_no_rates";
+
+    /// <summary>
+    /// The code of the refusal to call a carrier whose connection settings are incomplete.
+    /// </summary>
+    public const string CarrierCredentialMissing = "inventory_carrier_credential_missing";
+
+    /// <summary>
+    /// The code of the refusal to use a carrier whose driver is not available.
+    /// </summary>
+    public const string CarrierDriverUnavailable = "inventory_carrier_driver_unavailable";
+
+    /// <summary>
+    /// The code of the refusal to call a carrier that has no contract number.
+    /// </summary>
+    public const string CarrierContractMissing = "inventory_carrier_contract_missing";
+
+    /// <summary>
+    /// The code of the failure of a carrier that cannot be reached or refuses the login.
+    /// </summary>
+    public const string CarrierUnreachable = "inventory_carrier_unreachable";
+
+    /// <summary>
+    /// Creates the refusal of an export of the inventory book to a user without the "inventory.book.export" permission.
+    /// </summary>
+    /// <returns>The error (403).</returns>
+    public static ForbiddenAccessException BookExportNotAllowed() =>
+        new(BookExportDenied, "This action is unauthorized.");
+
+    /// <summary>
+    /// Creates the refusal of an inventory book of a fiscal year the tenant does not have.
+    /// </summary>
+    /// <param name="year">The year.</param>
+    /// <returns>The error (422).</returns>
+    public static FieldRuleViolationException YearNotFound(int year) =>
+        new(
+            FiscalYearNotFound,
+            "year",
+            string.Format(CultureInfo.InvariantCulture, "Fiscal year {0} not found.", year),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["year"] = year.ToString(CultureInfo.InvariantCulture) });
+
+    /// <summary>
+    /// Creates the refusal of a valuation date outside the fiscal year of the inventory book.
+    /// </summary>
+    /// <param name="year">The year.</param>
+    /// <param name="start">The first day of the fiscal year.</param>
+    /// <param name="end">The last day of the fiscal year.</param>
+    /// <returns>The error (422).</returns>
+    public static FieldRuleViolationException DateOutsideYear(int year, DateOnly start, DateOnly end) =>
+        new(
+            AsOfOutsideYear,
+            "as_of",
+            string.Format(CultureInfo.InvariantCulture, "The as_of date must fall within fiscal year {0} ({1:yyyy-MM-dd} - {2:yyyy-MM-dd}).", year, start, end),
+            new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["year"] = year.ToString(CultureInfo.InvariantCulture),
+                ["start"] = start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                ["end"] = end.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            });
+
+    /// <summary>
+    /// Creates the refusal of an inventory book whose period is not closed although a closed one was required.
+    /// </summary>
+    /// <param name="date">The valuation date.</param>
+    /// <returns>The error (409).</returns>
+    public static ConflictException NotClosed(DateOnly date) =>
+        new(
+            PeriodNotClosed,
+            string.Format(CultureInfo.InvariantCulture, "The period containing {0:yyyy-MM-dd} is not closed yet.", date),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["date"] = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
+
+    /// <summary>
+    /// Creates the refusal to edit a carrier that every tenant shares.
+    /// </summary>
+    /// <returns>The error (422).</returns>
+    public static BusinessRuleViolationException SharedCarrier() =>
+        new(CarrierShared, "A shared carrier cannot be edited.");
+
+    /// <summary>
+    /// Creates the refusal to use a carrier that is not active.
+    /// </summary>
+    /// <param name="code">The code of the carrier.</param>
+    /// <returns>The error (422).</returns>
+    public static BusinessRuleViolationException InactiveCarrier(string code) =>
+        new(
+            CarrierInactive,
+            string.Format(CultureInfo.InvariantCulture, "Carrier [{0}] is not active.", code),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = code });
+
+    /// <summary>
+    /// Creates the refusal to quote the rates of a carrier whose driver has no rating API.
+    /// </summary>
+    /// <param name="code">The code of the carrier.</param>
+    /// <returns>The error (422).</returns>
+    public static BusinessRuleViolationException NoRates(string code) =>
+        new(
+            CarrierNoRates,
+            string.Format(CultureInfo.InvariantCulture, "Carrier [{0}] does not offer rates.", code),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = code });
+
+    /// <summary>
+    /// Creates the refusal to call a carrier whose connection settings lack a required key.
+    /// </summary>
+    /// <param name="code">The code of the carrier.</param>
+    /// <param name="key">The missing key.</param>
+    /// <returns>The error (422).</returns>
+    public static BusinessRuleViolationException MissingCredential(string code, string key) =>
+        new(
+            CarrierCredentialMissing,
+            string.Format(CultureInfo.InvariantCulture, "Carrier [{0}] has no [{1}] in its credentials.", code, key),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = code, ["key"] = key });
+
+    /// <summary>
+    /// Creates the refusal to use a carrier whose driver is not available.
+    /// </summary>
+    /// <param name="driver">The driver code.</param>
+    /// <returns>The error (422).</returns>
+    public static BusinessRuleViolationException DriverUnavailable(string driver) =>
+        new(
+            CarrierDriverUnavailable,
+            string.Format(CultureInfo.InvariantCulture, "Carrier driver [{0}] is not available.", driver),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["driver"] = driver });
+
+    /// <summary>
+    /// Creates the refusal to call a carrier that has no contract number, which its API needs as account.
+    /// </summary>
+    /// <param name="code">The code of the carrier.</param>
+    /// <param name="brand">The name of the carrier.</param>
+    /// <returns>The error (422).</returns>
+    public static BusinessRuleViolationException MissingContract(string code, string brand) =>
+        new(
+            CarrierContractMissing,
+            string.Format(CultureInfo.InvariantCulture, "Carrier [{0}] has no contract number, which {1} needs as account.", code, brand),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = code, ["brand"] = brand });
+
+    /// <summary>
+    /// Creates the failure of a carrier that cannot be reached or refuses the stored credentials.
+    /// </summary>
+    /// <param name="code">The code of the carrier.</param>
+    /// <returns>The error (502).</returns>
+    public static UpstreamFailureException CarrierDown(string code) =>
+        new(
+            CarrierUnreachable,
+            string.Format(CultureInfo.InvariantCulture, "Carrier [{0}] cannot be reached or refused the credentials.", code),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = code });
 
     /// <summary>
     /// Creates the refusal of a user that is not an inventory manager (owner or admin of the tenant).

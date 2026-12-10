@@ -637,6 +637,31 @@ public sealed class ApplicationDbContext(
     public DbSet<InventoryCountPolicy> InventoryCountPolicies => Set<InventoryCountPolicy>();
 
     /// <summary>
+    /// Gets the stored exports of the inventory book.
+    /// </summary>
+    public DbSet<InventoryBookExport> InventoryBookExports => Set<InventoryBookExport>();
+
+    /// <summary>
+    /// Gets the shipping carriers.
+    /// </summary>
+    public DbSet<ShippingCarrier> ShippingCarriers => Set<ShippingCarrier>();
+
+    /// <summary>
+    /// Gets the inventory count sessions.
+    /// </summary>
+    public DbSet<InventoryCountSession> InventoryCountSessions => Set<InventoryCountSession>();
+
+    /// <summary>
+    /// Gets the lines of the inventory count sessions.
+    /// </summary>
+    public DbSet<InventoryCountLine> InventoryCountLines => Set<InventoryCountLine>();
+
+    /// <summary>
+    /// Gets the audit trail of the inventory count sessions.
+    /// </summary>
+    public DbSet<InventoryCountEvent> InventoryCountEvents => Set<InventoryCountEvent>();
+
+    /// <summary>
     /// Gets the supplier cost rules.
     /// </summary>
     public DbSet<SupplierCostRule> SupplierCostRules => Set<SupplierCostRule>();

@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
+using System.Text.Json;
 using FatturaFacile.Domain.Exceptions;
 
 namespace FatturaFacile.Api.Inventory;
@@ -50,4 +52,39 @@ public static class InventoryQuery
         var raw = query[name].ToString().Trim();
         return raw.Length == 0 ? null : raw;
     }
+
+    /// <summary>
+    /// Reads an optional whole-number filter.
+    /// </summary>
+    /// <param name="query">The query string.</param>
+    /// <param name="name">The parameter name.</param>
+    /// <returns>The number, or <see langword="null"/> when absent or blank.</returns>
+    /// <exception cref="FieldRuleViolationException">The value is not a whole number.</exception>
+    public static int? WholeNumber(IQueryCollection query, string name)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(name);
+        var raw = Text(query, name);
+        return raw is null ? null : ParseWhole(raw, name);
+    }
+
+    /// <summary>
+    /// Turns the query string into a JSON object of text values, so that the query can be read like a request body.
+    /// </summary>
+    /// <param name="query">The query string.</param>
+    /// <returns>The JSON object.</returns>
+    public static JsonElement AsObject(IQueryCollection query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return JsonSerializer.SerializeToElement(query.ToDictionary(pair => pair.Key, pair => pair.Value.ToString(), StringComparer.Ordinal));
+    }
+
+    private static int ParseWhole(string raw, string name) =>
+        int.TryParse(raw, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number)
+            ? number
+            : throw new FieldRuleViolationException(
+                "invalid_integer",
+                name,
+                $"The {name.Replace('_', ' ')} field must be an integer.",
+                new Dictionary<string, object?>(StringComparer.Ordinal) { ["attribute"] = name.Replace('_', ' ') });
 }

@@ -7,6 +7,8 @@ using FatturaFacile.Application.Inventory.Adjustments;
 using FatturaFacile.Application.Inventory.Availability;
 using FatturaFacile.Application.Inventory.Barcodes;
 using FatturaFacile.Application.Inventory.Bins;
+using FatturaFacile.Application.Inventory.Book;
+using FatturaFacile.Application.Inventory.Carriers;
 using FatturaFacile.Application.Inventory.Labels;
 using FatturaFacile.Application.Inventory.Scanning;
 using FatturaFacile.Application.Inventory.Shared;
@@ -18,7 +20,7 @@ namespace FatturaFacile.Application.Inventory;
 
 /// <summary>
 /// Registers the services of the inventory handlers (barcodes, labels, product variants, stock levels, ABC classification,
-/// stock adjustments, availability, barcode scanning and bins).
+/// stock adjustments, availability, barcode scanning, bins, the inventory book, the carriers and the counts).
 /// </summary>
 public static class InventoryRegistration
 {
@@ -46,6 +48,12 @@ public static class InventoryRegistration
         _ = services.AddScoped<BarcodeLookupService>();
         _ = services.AddScoped<BarcodeScanner>();
         _ = services.AddScoped<WarehouseCapacityService>();
+        _ = services.AddScoped<StockBalanceReader>();
+        _ = services.AddScoped<InventoryBookCatalog>();
+        _ = services.AddScoped<InventoryBookLedger>();
+        _ = services.AddScoped<InventoryBookBuilder>();
+        _ = services.AddScoped<CarrierCredentialVault>();
+        _ = services.AddScoped<CarrierCallPreparer>();
         return services;
     }
 }

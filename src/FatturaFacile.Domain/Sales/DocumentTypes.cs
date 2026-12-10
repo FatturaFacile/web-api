@@ -106,6 +106,11 @@ public static class DocumentTypes
     /// </summary>
     public const string InventoryAdjustment = "inventory_adjustment";
 
+    /// <summary>
+    /// The document type of a physical count session of the inventory module.
+    /// </summary>
+    public const string InventoryCount = "inventory_count";
+
     private static readonly Dictionary<string, string> DefaultPrefixes = new(StringComparer.Ordinal)
     {
         [Invoice] = "INV-",
@@ -123,6 +128,7 @@ public static class DocumentTypes
         [PurchaseReturn] = "RTV-",
         [LandedCost] = "LC-",
         [InventoryAdjustment] = "ADJ-",
+        [InventoryCount] = "CNT-",
     };
 
     /// <summary>
