@@ -1,0 +1,67 @@
+{
+    "it-CH": {
+        "ai_governance.messages.listed": "Elenco recuperato con successo.",
+        "ai_governance.messages.loaded": "Dati recuperati con successo.",
+        "ai_governance.messages.policy_saved": "La policy di governance AI è stata salvata.",
+        "ai_governance.messages.budget_saved": "Il budget è stato salvato.",
+        "ai_governance.messages.budget_deleted": "Il budget è stato rimosso.",
+        "ai_governance.messages.hitl_approved": "Il risultato AI è stato approvato.",
+        "ai_governance.messages.hitl_rejected": "Il risultato AI è stato rifiutato.",
+        "ai_governance.messages.chain_verified": "La catena di hash del registro è stata verificata.",
+        "ai_governance.messages.exported": "Il registro è stato esportato.",
+        "problems.hitl_not_pending": "Questo risultato AI non è in attesa di una decisione umana.",
+        "problems.hitl_notes_required": "Spiega perché il risultato AI viene rifiutato."
+    },
+    "de-CH": {
+        "ai_governance.messages.listed": "Liste erfolgreich abgerufen.",
+        "ai_governance.messages.loaded": "Daten erfolgreich abgerufen.",
+        "ai_governance.messages.policy_saved": "Die KI-Governance-Richtlinie wurde gespeichert.",
+        "ai_governance.messages.budget_saved": "Das Budget wurde gespeichert.",
+        "ai_governance.messages.budget_deleted": "Das Budget wurde entfernt.",
+        "ai_governance.messages.hitl_approved": "Das KI-Ergebnis wurde freigegeben.",
+        "ai_governance.messages.hitl_rejected": "Das KI-Ergebnis wurde abgelehnt.",
+        "ai_governance.messages.chain_verified": "Die Hash-Kette des Registers wurde geprüft.",
+        "ai_governance.messages.exported": "Das Register wurde exportiert.",
+        "problems.hitl_not_pending": "Dieses KI-Ergebnis wartet nicht auf eine menschliche Entscheidung.",
+        "problems.hitl_notes_required": "Begründe, warum das KI-Ergebnis abgelehnt wird."
+    },
+    "fr-CH": {
+        "ai_governance.messages.listed": "Liste récupérée avec succès.",
+        "ai_governance.messages.loaded": "Données récupérées avec succès.",
+        "ai_governance.messages.policy_saved": "La politique de gouvernance de l’IA a été enregistrée.",
+        "ai_governance.messages.budget_saved": "Le budget a été enregistré.",
+        "ai_governance.messages.budget_deleted": "Le budget a été supprimé.",
+        "ai_governance.messages.hitl_approved": "Le résultat de l’IA a été approuvé.",
+        "ai_governance.messages.hitl_rejected": "Le résultat de l’IA a été rejeté.",
+        "ai_governance.messages.chain_verified": "La chaîne de hachage du registre a été vérifiée.",
+        "ai_governance.messages.exported": "Le registre a été exporté.",
+        "problems.hitl_not_pending": "Ce résultat de l’IA n’attend pas de décision humaine.",
+        "problems.hitl_notes_required": "Explique pourquoi le résultat de l’IA est rejeté."
+    },
+    "en": {
+        "ai_governance.messages.listed": "List retrieved successfully.",
+        "ai_governance.messages.loaded": "Data retrieved successfully.",
+        "ai_governance.messages.policy_saved": "The AI governance policy was saved.",
+        "ai_governance.messages.budget_saved": "The budget was saved.",
+        "ai_governance.messages.budget_deleted": "The budget was removed.",
+        "ai_governance.messages.hitl_approved": "The AI result was approved.",
+        "ai_governance.messages.hitl_rejected": "The AI result was rejected.",
+        "ai_governance.messages.chain_verified": "The hash chain of the register was verified.",
+        "ai_governance.messages.exported": "The register was exported.",
+        "problems.hitl_not_pending": "This AI result is not waiting for a human decision.",
+        "problems.hitl_notes_required": "Explain why the AI result is rejected."
+    },
+    "it-IT": {
+        "ai_governance.messages.listed": "Elenco recuperato con successo.",
+        "ai_governance.messages.loaded": "Dati recuperati con successo.",
+        "ai_governance.messages.policy_saved": "La policy di governance AI è stata salvata.",
+        "ai_governance.messages.budget_saved": "Il budget è stato salvato.",
+        "ai_governance.messages.budget_deleted": "Il budget è stato rimosso.",
+        "ai_governance.messages.hitl_approved": "Il risultato AI è stato approvato.",
+        "ai_governance.messages.hitl_rejected": "Il risultato AI è stato rifiutato.",
+        "ai_governance.messages.chain_verified": "La catena di hash del registro è stata verificata.",
+        "ai_governance.messages.exported": "Il registro è stato esportato.",
+        "problems.hitl_not_pending": "Questo risultato AI non è in attesa di una decisione umana.",
+        "problems.hitl_notes_required": "Spiega perché il risultato AI viene rifiutato."
+    }
+}
