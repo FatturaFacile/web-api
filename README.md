@@ -1340,3 +1340,16 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 ---
 
 Author: [Davide Nava](https://github.com/davide-nava)
+- `app-v1-inventory` (T1-8, 9 endpoints) is ported on a deliberately minimal inventory model, because the `inventory` module itself is not migrated yet:
+  - `CatalogProduct` (table `products`: SKU, barcode, prices, tax rate, parent/variant link, option attributes, `discontinue_on_zero_stock`, `min_stock`) and `StockMovement`
+    (table `stock_movements`: signed in/out/adjustment ledger, stock = sum of signed movements, read through `ProductStockReader`). The `inventory`, `wms` and `product-catalog` slices extend
+    these entities (bins, lots, serials, valuation, images, categories) instead of replacing them.
+  - Variants are soft-deleted (Laravel force-deleted them); the delete is refused with 422 `variant_has_references` when any mapped entity with a `ProductId`, `FinishedProductId` or
+    `RawProductId` references the variant (`ProductReferenceChecker`). The ecommerce mappings of Laravel are not migrated. The `array_filter` quirk of Laravel (price 0, min_stock 0 and
+    `is_active=false` ignored on create) is not replicated: explicit values are honoured. Variant SKUs and internal barcodes derive from SHA-256 instead of md5. A variant used as
+    the parent of a new variant answers 404 (`parent_is_variant` is therefore unreachable).
+  - Barcodes and label PDFs use dependency-free generators: EAN-13, EAN-8, Code 39, Code 128 (subset B only, no subset C compression) and QR through `IQrCodeEncoder`; PNG and PDF 1.4 are
+    written by hand. Validation messages of the barcode, variant and label requests are English literals; domain failures are translated through the `labels.errors.*`/`problems.*` keys.
+  - `POST /inventory/labels/print` is a read-only POST available at read level (as in Laravel) and returns a binary PDF; the generic idempotency middleware stores bodies as text, so
+    replaying it with an `Idempotency-Key` would return a corrupted PDF: do not send the header on this endpoint.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.

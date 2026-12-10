@@ -24,6 +24,7 @@ using FatturaFacile.Application.Iam.Pii;
 using FatturaFacile.Application.Iam.Policies;
 using FatturaFacile.Application.Iam.Scim;
 using FatturaFacile.Application.Iam.TwoFactor;
+using FatturaFacile.Application.Inventory.Variants;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.Platform.Access;
@@ -54,6 +55,7 @@ using FatturaFacile.Infrastructure.Iam.Scim;
 using FatturaFacile.Infrastructure.Iam.Sso;
 using FatturaFacile.Infrastructure.Idempotency;
 using FatturaFacile.Infrastructure.Identity;
+using FatturaFacile.Infrastructure.Inventory;
 using FatturaFacile.Infrastructure.ItalianVat;
 using FatturaFacile.Infrastructure.Ledger;
 using FatturaFacile.Infrastructure.Mobile;
@@ -126,6 +128,7 @@ public static class InfrastructureLayerRegistration
 
         _ = services.AddScoped(typeof(IRepository<>), typeof(EfRepository<>));
         _ = services.AddScoped<IPpeSerialRegistry, EfPpeSerialRegistry>();
+        _ = services.AddScoped<IProductReferenceChecker, ProductReferenceChecker>();
         _ = services.AddScoped(typeof(ICrossTenantReader<>), typeof(EfCrossTenantReader<>));
         _ = services.AddScoped<IUnitOfWork, EfUnitOfWork>();
         _ = services.AddSingleton<IQueryExecutor, EfQueryExecutor>();

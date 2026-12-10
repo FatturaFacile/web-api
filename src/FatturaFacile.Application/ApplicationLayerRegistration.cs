@@ -19,6 +19,7 @@ using FatturaFacile.Application.Ecommerce;
 using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Iam;
+using FatturaFacile.Application.Inventory;
 using FatturaFacile.Application.ItalianVat;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.Mapping;
@@ -195,6 +196,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddMobile();
         _ = services.AddAuditLedger();
         _ = services.AddAdventureParks();
+        _ = services.AddInventory();
         _ = services.AddDashboard();
         _ = services.AddEcommerce();
         _ = services.AddRecurringContracts();
