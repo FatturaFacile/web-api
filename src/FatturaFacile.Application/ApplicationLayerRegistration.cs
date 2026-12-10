@@ -6,6 +6,7 @@ using FatturaFacile.Application.Academy.Common;
 using FatturaFacile.Application.AdventureParks.Common;
 using FatturaFacile.Application.AgentCommissions.Common;
 using FatturaFacile.Application.AiCognitive.Common;
+using FatturaFacile.Application.AiGovernance.Common;
 using FatturaFacile.Application.AiOrchestrator.Common;
 using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Banking;
@@ -22,6 +23,7 @@ using FatturaFacile.Application.Mapping;
 using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.Payables;
 using FatturaFacile.Application.Platform.Access;
+using FatturaFacile.Application.Platform.Admin;
 using FatturaFacile.Application.Privacy.Compliance;
 using FatturaFacile.Application.Privacy.Governance;
 using FatturaFacile.Application.Procurement.Common;
@@ -52,6 +54,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.AdventureParks",
         "FatturaFacile.Application.AgentCommissions",
         "FatturaFacile.Application.AiCognitive",
+        "FatturaFacile.Application.AiGovernance",
         "FatturaFacile.Application.AiOrchestrator",
         "FatturaFacile.Application.AuditLedger",
         "FatturaFacile.Application.Banking.Iso20022",
@@ -176,9 +179,11 @@ public static class ApplicationLayerRegistration
         _ = services.AddSdi();
         _ = services.AddSwissEbill();
         _ = services.AddAcademy();
+        _ = services.AddPlatformAdmin();
         _ = services.AddAgentCommissions();
         _ = services.AddAiCognitive();
         _ = services.AddAiOrchestrator();
+        _ = services.AddAiGovernance();
         _ = services.AddAuditLedger();
         _ = services.AddAdventureParks();
         _ = services.AddInvoiceMatchingPayablesBridge();

@@ -26,6 +26,7 @@ using FatturaFacile.Application.Iam.TwoFactor;
 using FatturaFacile.Application.Ledger;
 using FatturaFacile.Application.Operations.Alerts;
 using FatturaFacile.Application.Platform.Access;
+using FatturaFacile.Application.Platform.Admin;
 using FatturaFacile.Application.Purchases.PassiveInvoices;
 using FatturaFacile.Application.Purchases.PaymentFiles;
 using FatturaFacile.Application.Sales.BoundedContext;
@@ -152,6 +153,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<ILedgerReferenceLookup, LedgerReferenceLookup>();
         services.TryAddScoped<ISupplierPaymentFileExporter, UnavailableSupplierPaymentFileExporter>();
         _ = services.AddScoped<IMemberDirectory, MemberDirectory>();
+        _ = services.AddScoped<IPlatformAdminDirectory, PlatformAdminDirectory>();
         _ = services.AddOptions<EcbExchangeRateOptions>().Bind(configuration.GetSection(EcbExchangeRateOptions.SectionName));
         _ = services.AddHttpClient<IExchangeRateProvider, EcbExchangeRateProvider>();
         _ = services.AddPrivacyGovernanceInfrastructure(configuration);

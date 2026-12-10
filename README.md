@@ -1081,6 +1081,54 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     none of them exists in this API yet.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. A bug found while doing the slice and fixed:
     `PUT /residency` and `PUT /budget-cap` changed detached policies without tracking them, so they only saved when the policies were new.
+- `app-v1-admin` (slice T1-3, 11 endpoints under `/api/v1/admin`, policy `PlatformAdmin`: 401 anonymous, 403 for a company user, no tenant context):
+  `GET access-options`, `GET users` (`search`, `page`, `per_page` 1-100, default 25, pagination meta), `GET tenants` (same, default 50, items only like the
+  PHP), `GET users/{userId}/tenants`, `PUT`/`DELETE users/{userId}/tenants/{tenantId}` (role and `modules` as a module to level map; returns the remaining
+  access of the user; 409 `last_owner` when the last active owner would be demoted or removed), `PUT tenants/{id}/plan` (`plan_code`, `max_users`,
+  `max_custom_roles`, audited as `access.plan.changed` with before and after), `GET tenant-access-requests` (grid protocol, `status` defaults to pending,
+  only users with a verified e-mail, oldest first) and `POST tenant-access-requests/{id}/approve|move|reject` (409 `access_request_not_decidable` when it
+  was decided or the e-mail is not verified). The plan catalogue (starter, standard, professional, enterprise) is `AdminAccessCatalog`, the Laravel
+  `config/access.php`. New table `tenant_access_requests` (`TenantAccessRequest`, EF model, `EnsureCreated`). Unported or deviating:
+  - Custom roles (`tenant_custom_roles`) and the segregation-of-duties guard (`SodAssignmentGuard`, 409 `Segregation of Duties Conflict`) do not exist in this
+    API yet: `custom_role_id` accepts only `null` (a UUID is a 422), `custom_roles` of the plan description is always 0 and no SoD review runs on `PUT
+    users/{userId}/tenants/{tenantId}`. The plan `max_users` limit is described but, as in the PHP admin path, not enforced here (invitations do not check it yet).
+  - Nothing creates a `TenantAccessRequest` yet: the self-service registration of this API still creates the tenant directly (`RegisterTenantCommandHandler`),
+    so the requests are only created by data load or a later registration slice. Approving a request creates the tenant like the registration does; the first
+    fiscal year and the default workflow definitions that the PHP seeds are not created.
+  - `email_verified_at` of the requester is derived from `EmailConfirmed` (the Identity user has no verification timestamp): it shows the last update of the
+    account. The decision mail goes through `IAuthMailer` with the new kinds `AccessApproved` and `AccessRejected` (the default mailer only logs it).
+  - The tax identifier lookup of an approval (`TaxIdentifier`) normalizes Italian, Swiss, German, French, Spanish and US numbers like the PHP and compares them in
+    memory over the active tenants; there is no row lock (`lockForUpdate`), two concurrent decisions on the same request are serialized by the transaction only.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+- `ai-governance` part 1/2 (slice T1-1): 13 of the 27 endpoints under `/api/v1/ai-governance` (module `ai_governance`, read for GET and write otherwise):
+  the transparency register `GET /audit-logs` (grid protocol, newest first; filters `status`, `hitl_status`, `feature_code`, `data_sensitivity_class`,
+  `provider_used`, `user_id`, `requires_hitl`, `from`, `to`, `q`), `GET /audit-logs/export` (CSV file by default, `format=json` for the rows plus the
+  chain check), `GET /audit-logs/verify`, `GET /audit-logs/{id}`; the token budgets `GET|POST /budgets`, `PUT|DELETE /budgets/{id}` and
+  `GET /finops/summary`; the human review `POST /hitl/{auditLogId}/approve|reject`; and `GET|PUT /policy`. Part 2 (slice T1-2, still to do, 14 endpoints) is
+  `me/opt-out` (2), `opt-outs` (4: list, create, status, delete), `options` (1), `playground/test-redaction` (1) and `routing-policies` (6: CRUD and test).
+  New tables `ai_audit_logs`, `ai_token_budgets`, `ai_token_ledgers` and `tenant_ai_policies` (EF model, `EnsureCreated`; no migration). The register is
+  append only and hash chained per tenant exactly like the PHP (`AuditHashChain`: SHA-256 of the previous hash and the JSON of the 17 immutable fields; the
+  review fields are not hashed), so a record whose content changed shows `content_intact: false` and `verify` reports the first broken sequence. A review
+  is decided once (409 `hitl_not_pending`), a rejection needs notes (422 `hitl_notes_required`). Unported or deviating:
+  - Nothing in this API writes the register or the ledger yet: the AI gateway (`AiGatewayService`, sovereign router, LLM adapters, PII vault) belongs to
+    part 2 or later. `AiAuditLogger.RecordAsync` and `AiTokenLedger.Create` are ready for it and are what the tests use to seed data; until then the register,
+    the FinOps summary and the budget usage are empty in a real installation.
+  - The Laravel policy has five abilities (`view`, `manage_budgets`, `review_hitl`, `manage_policies`, `manage_opt_outs`). The module access of this API only
+    knows read and write, so any member holding one of the write grants of the module (for instance `ai_governance.manage_budgets`) can also change the policy
+    or review a result, and a read grant (`ai_governance.view`) reads everything. Owners and administrators (and `ai_governance.*`) behave as in the PHP.
+  - `GET /policy` seeds the safe defaults like the PHP, but not the baseline routing rules (`ensurePresets`), because the routing policies and their table
+    belong to part 2; the presets will be created there.
+  - The list endpoints use the grid protocol (`page`, `per_page` up to 200, `sort_by`, column filters) instead of the PHP `page`/`per_page` (max 100) with a
+    `current_page`/`last_page` meta; a filter the register cannot read (malformed `user_id`, `requires_hitl`, `from`, `to`) is a 422 instead of being ignored.
+    `to` accepts a day (inclusive) or a date and time. The CSV export is capped at 100000 rows (the PHP streams without a limit), the JSON export at 10000.
+  - Budgets: `monthly_token_limit` is read as a whole number up to 100000000000 (a `bigint`); `user_id` must be a member of the company (422 `user_id`); the
+    budget scope, the alert threshold (the alert event itself is emitted by the gateway, part 2 or later) and the usage per currency follow the PHP; the usage
+    is computed in memory from the ledger rows of the period (no decimal aggregation in portable SQLite). Exchange rate CHF per EUR is the reference 0.94 of
+    `config/ai_governance.php`. The FinOps summary converts the costs to the default currency of the company (CHF when it is neither CHF nor EUR).
+  - Policy: `pii_entity_rules` replaces the whole rule set (a kind that is not sent goes back to enabled without patterns, like `normaliseRules`); a custom
+    pattern must be a PCRE-style delimited expression (`/.../i`) that compiles as a .NET regular expression, so PCRE-only syntax is refused.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. Pre-existing and left alone:
+    `ApplicationLayerRegistrationTests.RegisteredNamespaces_Are...` lists an older set of namespaces than `RegisteredNamespaces`.
 - `app-v1-audit` (slice T1-4): all 10 endpoints of the probative audit ledger (Mod 005), none of which existed in this API. Reads (module `audit_trail`,
   owners, administrators and members holding `audit.view`): `GET /settings/audit-logs` (newest first, cursor page: `data[]` + `meta.next_cursor`/`limit`; filters
   `from`/`to` (window of at most 366 days), `actor`, `action`, `resource_type`, `company_id`, `channel`, `category`, `ip`), `GET /settings/audit-logs/integrity`,
