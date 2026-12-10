@@ -60,6 +60,18 @@ public sealed class QuoteRoleGate(IRepository<TenantMembership> memberships, ICu
     }
 
     /// <summary>
+    /// Refuses the request when the user may not decide an approval request ("decideApproval").
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The role of the user.</returns>
+    /// <exception cref="ForbiddenAccessException">The role of the user cannot decide approvals.</exception>
+    public async Task<string> EnsureApproverAsync(CancellationToken cancellationToken)
+    {
+        var role = await CurrentRoleAsync(cancellationToken).ConfigureAwait(false);
+        return role is not null && ApproverRoles.Contains(role, StringComparer.Ordinal) ? role : throw new ForbiddenAccessException();
+    }
+
+    /// <summary>
     /// Gets the role of the current user in the active tenant.
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>

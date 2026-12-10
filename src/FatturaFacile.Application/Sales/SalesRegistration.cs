@@ -50,6 +50,7 @@ public static class SalesRegistration
         _ = services.AddScoped<QuoteConversionGuard>();
         _ = services.AddScoped<QuoteRoleGate>();
         _ = services.AddScoped<QuoteApprovalEvaluator>();
+        _ = services.AddScoped<QuoteApprovalLadder>();
         _ = services.AddScoped<QuoteSignatureLinks>();
         _ = services.AddScoped<QuotePdfRenderer>();
         _ = services.AddScoped<SalesOrderLineStore>();
