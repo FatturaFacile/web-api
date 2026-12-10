@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Clm.Contracts;
 using FatturaFacile.Application.Clm.Links;
+using FatturaFacile.Application.Clm.Obligations;
 
 namespace FatturaFacile.Api.Clm;
 
@@ -47,6 +48,26 @@ internal static class ClmCommandBinding
     /// <param name="id">The contract of the route.</param>
     /// <returns>The command.</returns>
     public static RecordClmTerminationNoticeCommand With(RecordClmTerminationNoticeCommand body, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        return body with { Id = id };
+    }
+
+    /// <summary>Puts the obligation of the route on a completion command.</summary>
+    /// <param name="body">The bound body.</param>
+    /// <param name="id">The obligation of the route.</param>
+    /// <returns>The command.</returns>
+    public static CompleteClmObligationCommand With(CompleteClmObligationCommand body, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        return body with { Id = id };
+    }
+
+    /// <summary>Puts the obligation of the route on a waiver command.</summary>
+    /// <param name="body">The bound body.</param>
+    /// <param name="id">The obligation of the route.</param>
+    /// <returns>The command.</returns>
+    public static WaiveClmObligationCommand With(WaiveClmObligationCommand body, Guid id)
     {
         ArgumentNullException.ThrowIfNull(body);
         return body with { Id = id };

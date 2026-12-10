@@ -1,0 +1,25 @@
+// <copyright file="ContractAuthoringRegistration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.ContractAuthoring.Common;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FatturaFacile.Application.ContractAuthoring;
+
+/// <summary>
+/// Registers the services of the contract authoring tools.
+/// </summary>
+public static class ContractAuthoringRegistration
+{
+    /// <summary>Adds the contract authoring services.</summary>
+    /// <param name="services">The services.</param>
+    /// <returns>The same collection, for chaining.</returns>
+    public static IServiceCollection AddContractAuthoring(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        _ = services.AddScoped<ContractAuthoringCatalogue>();
+        _ = services.AddScoped<IServiceContractLookup, PendingServiceContractLookup>();
+        return services;
+    }
+}
