@@ -55,7 +55,7 @@ public sealed class ContractIndexationClause(Guid recurringContractId, string in
     public DateOnly NextAdjustmentDate { get; private set; } = nextAdjustmentDate;
 
     /// <summary>Gets when the prices were last adjusted.</summary>
-    public DateTime? LastAdjustedAt { get; }
+    public DateTime? LastAdjustedAt { get; private set; }
 
     /// <summary>Gets a value indicating whether the clause is in force.</summary>
     public bool IsActive { get; } = true;
@@ -74,6 +74,17 @@ public sealed class ContractIndexationClause(Guid recurringContractId, string in
         BaseIndexValue = baseValue;
         BaseIndexPeriod = CatalogText.Required(basePeriod, 7, nameof(basePeriod));
         NextAdjustmentDate = nextAdjustment;
+    }
+
+    /// <summary>Moves the base of the clause to an index value that was applied to the prices.</summary>
+    /// <param name="baseValue">The index value that is the new base.</param>
+    /// <param name="basePeriod">The month of the new base.</param>
+    /// <param name="nextAdjustment">The next adjustment day.</param>
+    /// <param name="at">When the prices were adjusted.</param>
+    public void RecordAdjustment(decimal baseValue, string basePeriod, DateOnly nextAdjustment, DateTime at)
+    {
+        Revise(IndexType, baseValue, basePeriod, nextAdjustment);
+        LastAdjustedAt = at;
     }
 
     /// <summary>Replaces how often and by how much the prices follow the index.</summary>

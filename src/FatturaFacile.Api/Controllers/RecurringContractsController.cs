@@ -9,19 +9,23 @@ using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.RecurringContracts;
 using FatturaFacile.Api.Tenancy;
+using FatturaFacile.Application.RecurringContracts.Billing;
 using FatturaFacile.Application.RecurringContracts.Contracts;
+using FatturaFacile.Application.RecurringContracts.Indexation;
+using FatturaFacile.Application.RecurringContracts.Lifecycle;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FatturaFacile.Api.Controllers;
 
 /// <summary>
 /// The recurring contracts of the tenant, module "invoicing" (Laravel "RecurringContractController"): read for GET, write
-/// otherwise. The lifecycle actions (activate, suspend, cancel, renew), the indexation and the immediate billing belong to the
-/// second part of the slice.
+/// otherwise. Besides the CRUD and the metrics it has the lifecycle actions (activate, suspend, cancel, renew), the indexation
+/// and the immediate billing.
 /// </summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The translated messages.</param>
@@ -171,5 +175,139 @@ public sealed class RecurringContractsController(ISender mediator, ResourceMessa
         _ = await mediator.Send(new DeleteRecurringContractCommand(id), cancellationToken).ConfigureAwait(false);
         var message = await messages.ForResourceAsync("deleted", Resource, cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success<object>(data: null, message));
+    }
+
+    /// <summary>Activates a contract: it is billed from now on. Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="id">The contract.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The contract after the change.</returns>
+    [HttpPost("{id:guid}/activate", Name = "recurring-contracts.activate")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<RecurringContractDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Activate(Guid id, CancellationToken cancellationToken)
+    {
+        var contract = await mediator.Send(new ActivateRecurringContractCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.ForResourceAsync("updated", Resource, cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(contract, message));
+    }
+
+    /// <summary>Suspends a contract: it is not billed until it is activated again. Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="id">The contract.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The contract after the change.</returns>
+    [HttpPost("{id:guid}/suspend", Name = "recurring-contracts.suspend")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<RecurringContractDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Suspend(Guid id, CancellationToken cancellationToken)
+    {
+        var contract = await mediator.Send(new SuspendRecurringContractCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.ForResourceAsync("updated", Resource, cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(contract, message));
+    }
+
+    /// <summary>
+    /// Cancels a contract, keeping the optional "cancellation_reason" and the time. Send an "Idempotency-Key" header to make
+    /// retries safe.
+    /// </summary>
+    /// <param name="id">The contract.</param>
+    /// <param name="body">The body, which may be empty.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The contract after the change.</returns>
+    [HttpPost("{id:guid}/cancel", Name = "recurring-contracts.cancel")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<RecurringContractDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Cancel(
+        Guid id,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body,
+        [FromServices] IValidator<CancelRecurringContractCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var command = await RecurringContractsPayload.CancelAsync(id, JsonBody.OrEmpty(body), validator, cancellationToken).ConfigureAwait(false);
+        var contract = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.ForResourceAsync("updated", Resource, cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(contract, message));
+    }
+
+    /// <summary>
+    /// Renews a contract by hand: the end moves by "renewal_months" (the renewal period of the contract, or 12, when absent) and
+    /// the contract is active again. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The contract.</param>
+    /// <param name="body">The body, which may be empty.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The contract after the change.</returns>
+    [HttpPost("{id:guid}/renew", Name = "recurring-contracts.renew")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<RecurringContractDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Renew(
+        Guid id,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body,
+        [FromServices] IValidator<RenewRecurringContractCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var command = await RecurringContractsPayload.RenewAsync(id, JsonBody.OrEmpty(body), validator, cancellationToken).ConfigureAwait(false);
+        var contract = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.ForResourceAsync("updated", Resource, cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(contract, message));
+    }
+
+    /// <summary>
+    /// Applies a published price index rate ("price_index_rate_id") to the contract: the unit prices follow the change, the clause
+    /// moves its base and the change is logged. The answer is 200 with the log. Send an "Idempotency-Key" header to make retries
+    /// safe.
+    /// </summary>
+    /// <param name="id">The contract.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The indexation log.</returns>
+    [HttpPost("{id:guid}/apply-indexation", Name = "recurring-contracts.apply-indexation")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<IndexationLogDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ApplyIndexation(
+        Guid id,
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body,
+        [FromServices] IValidator<ApplyContractIndexationCommand> validator,
+        CancellationToken cancellationToken)
+    {
+        var command = await RecurringContractsPayload.IndexationAsync(id, JsonBody.OrEmpty(body), validator, cancellationToken).ConfigureAwait(false);
+        var log = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("recurring_contracts.messages.indexation_applied", "Indexation applied successfully.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(log, message));
+    }
+
+    /// <summary>
+    /// Invoices the next cycle of the contract at once, in a manual billing run of its own. The invoice is generated by the sales
+    /// invoice engine. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The contract.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The invoice that was generated.</returns>
+    [HttpPost("{id:guid}/bill-now", Name = "recurring-contracts.bill-now")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<BillNowResultDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> BillNow(Guid id, CancellationToken cancellationToken)
+    {
+        var invoice = await mediator.Send(new BillContractNowCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("recurring_contracts.messages.invoice_generated", "Invoice generated successfully for recurring contract.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(invoice, message));
     }
 }

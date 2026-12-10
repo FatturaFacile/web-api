@@ -38,7 +38,7 @@ public sealed class RecurringContractLine(Guid recurringContractId, string descr
     public decimal Quantity { get; } = quantity;
 
     /// <summary>Gets the unit price.</summary>
-    public decimal UnitPrice { get; } = unitPrice;
+    public decimal UnitPrice { get; private set; } = unitPrice;
 
     /// <summary>Gets the discount in percent.</summary>
     public decimal DiscountPercent { get; private set; }
@@ -54,6 +54,10 @@ public sealed class RecurringContractLine(Guid recurringContractId, string descr
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Replaces the unit price (an indexation changes it).</summary>
+    /// <param name="newUnitPrice">The new unit price.</param>
+    public void Reprice(decimal newUnitPrice) => UnitPrice = newUnitPrice;
 
     /// <summary>Sets the optional parts of the line.</summary>
     /// <param name="productId">The product, or null.</param>

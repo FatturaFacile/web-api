@@ -23,6 +23,15 @@ public sealed class RecurringContractPresenter(
     IRepository<ContractIndexationLog> logs,
     IRepository<Contact> contacts)
 {
+    /// <summary>Builds the view of an applied indexation.</summary>
+    /// <param name="log">The log row.</param>
+    /// <returns>The view.</returns>
+    public static IndexationLogDto PresentLog(ContractIndexationLog log)
+    {
+        ArgumentNullException.ThrowIfNull(log);
+        return ToDto(log);
+    }
+
     /// <summary>Builds the view of a contract.</summary>
     /// <param name="contract">The contract.</param>
     /// <param name="includeLogs">Whether the indexation history is part of the view.</param>

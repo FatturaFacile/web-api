@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.RecurringContracts.Billing;
 using FatturaFacile.Application.RecurringContracts.Contracts;
+using FatturaFacile.Application.RecurringContracts.Indexation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.RecurringContracts;
@@ -21,6 +23,10 @@ public static class RecurringContractsRegistration
         _ = services.AddScoped<RecurringContractCatalogue>();
         _ = services.AddScoped<RecurringContractPresenter>();
         _ = services.AddScoped<RecurringContractWriter>();
+        _ = services.AddScoped<ContractIndexationService>();
+        _ = services.AddScoped<ContractInvoiceFactory>();
+        _ = services.AddScoped<RecurringBillingService>();
+        _ = services.AddScoped<BillingRunPresenter>();
         return services;
     }
 }

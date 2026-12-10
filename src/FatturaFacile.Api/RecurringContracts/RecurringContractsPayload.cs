@@ -6,7 +6,10 @@ using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Messaging;
+using FatturaFacile.Application.RecurringContracts.Billing;
 using FatturaFacile.Application.RecurringContracts.Contracts;
+using FatturaFacile.Application.RecurringContracts.Indexation;
+using FatturaFacile.Application.RecurringContracts.Lifecycle;
 using FatturaFacile.Application.RecurringContracts.PriceIndices;
 using FluentValidation;
 
@@ -57,6 +60,61 @@ public static class RecurringContractsPayload
             IndexValue = reader.ReadDecimal(body, "index_value"),
             PublishedAt = reader.ReadDateOnly(body, "published_at"),
             SourceReference = reader.ReadString(body, "source_reference"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the cancellation of a contract.</summary>
+    /// <param name="id">The contract.</param>
+    /// <param name="body">The body, which may be empty.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CancelRecurringContractCommand> CancelAsync(Guid id, JsonElement body, IValidator<CancelRecurringContractCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CancelRecurringContractCommand(id) { CancellationReason = reader.ReadString(body, "cancellation_reason") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the renewal of a contract.</summary>
+    /// <param name="id">The contract.</param>
+    /// <param name="body">The body, which may be empty.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<RenewRecurringContractCommand> RenewAsync(Guid id, JsonElement body, IValidator<RenewRecurringContractCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RenewRecurringContractCommand(id) { RenewalMonths = reader.ReadInt(body, "renewal_months") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the indexation of a contract.</summary>
+    /// <param name="id">The contract.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ApplyContractIndexationCommand> IndexationAsync(Guid id, JsonElement body, IValidator<ApplyContractIndexationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ApplyContractIndexationCommand(id) { PriceIndexRateId = reader.ReadGuid(body, "price_index_rate_id") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a manual billing run.</summary>
+    /// <param name="body">The body, which may be empty.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<RunBillingCommand> RunAsync(JsonElement body, IValidator<RunBillingCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RunBillingCommand
+        {
+            CutoffDate = reader.ReadDateOnly(body, "cutoff_date"),
+            ContractIds = reader.ReadStringList(body, "contract_ids"),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
