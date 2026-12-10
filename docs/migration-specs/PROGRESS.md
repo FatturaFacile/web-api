@@ -164,7 +164,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-55: `pricing 2/2`
 - [ ] T1-56: `quoting 1/2`
 - [ ] T1-57: `quoting 2/2`
-- [ ] T1-58: `contracts 1/6`
+- [x] T1-58: `contracts 1/6` (17 routes, none existed before: `GET|POST /clm/clause-templates`, `PUT|DELETE /clm/clause-templates/{id}`, `GET|POST /clm/contracts`, `GET /clm/contracts/cancellation-radar`, `GET|PUT /clm/contracts/{id}`, `POST /clm/contracts/{id}/{versions,send-signature,signatures/primary,signatures/double-art-1341,termination-notice,renew-index}`, `POST /clm/contracts/{id}/links`, `DELETE /clm/contracts/{id}/links/{linkId}`. T1-59 must start at the 5 `clm/obligations` routes (compliance, `POST contracts/{id}/obligations`, update, complete, waive) and then the `contract-authoring/*` routes in spec order. Gaps, see README Known gaps: DMS bridge, e-signature envelope, escalations and events not ported; tests written, not run)
 - [ ] T1-59: `contracts 2/6`
 - [ ] T1-60: `contracts 3/6`
 - [ ] T1-61: `contracts 4/6`
