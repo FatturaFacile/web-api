@@ -107,10 +107,10 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 
 - Remaining Phase C is reordered (2026-12-09): Tier 1 (T1-*, core horizontal ERP/finance/operations/compliance) first, then Tier 2 (T2-*, verticals and add-ons). Slices hold at most ~15 endpoints; `module k/n` means one part of a large module. C2a (ai-orchestrator) is done.
 ### Tier 1
-- [ ] T1-1: `ai-governance 1/2`
-- [ ] T1-2: `ai-governance 2/2`
+- [x] T1-1: `ai-governance 1/2` (13 of 27 endpoints under `/api/v1/ai-governance`: `audit-logs` (4: list, export, verify, show), `budgets` (4) + `finops/summary` (1), `hitl/{auditLogId}/approve|reject` (2), `policy` (2: show, update); see README Known gaps)
+- [ ] T1-2: `ai-governance 2/2` (14 endpoints left: `me/opt-out` (2), `opt-outs` (4: list, create, status, delete), `options` (1), `playground/test-redaction` (1), `routing-policies` (6: list, create, show, update, delete, test); reuse `AiAuditLogger`, `TenantAiPolicy` and `ai-governance.json`, add `ai_governance_self` routes and the baseline routing presets `GET /policy` still lacks)
 - [x] T1-3: `app-v1-admin` (11 endpoints, none existed before: `/api/v1/admin` access-options, users, tenants, users/{userId}/tenants (list, PUT, DELETE), tenants/{id}/plan and tenant-access-requests (list, approve, move, reject) under the `PlatformAdmin` policy; new `tenant_access_requests` table; custom roles, SoD guard and request creation at registration are not ported, see README Known gaps)
-- [ ] T1-4: `app-v1-audit`
+- [x] T1-4: `app-v1-audit` (10/10 endpoints, none existed before): `GET /settings/audit-logs` (cursor search), `GET /audit/history/{resourceType}/{resourceId}`, `GET /settings/audit-logs/integrity`, `POST /settings/audit-logs/integrity/verify`, `GET /settings/audit-logs/archive`, `POST/GET /settings/audit-logs/exports`, `GET /settings/audit-logs/exports/{id}` and `/download`, and the append-only 405 refusals on `/settings/audit-logs/{entry}` and the history path. New HMAC-chained ledger (`IAuditLedger`), archive, checkpoints, verification runs and signed export packages; see README "Known gaps" (writer not yet wired into other slices, no background queue, no erasure map or key rotation)
 - [ ] T1-5: `app-v1-cpq 1/2`
 - [ ] T1-6: `app-v1-cpq 2/2`
 - [ ] T1-7: `app-v1-dashboard` `app-v1-ecommerce`

@@ -1100,3 +1100,60 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The tax identifier lookup of an approval (`TaxIdentifier`) normalizes Italian, Swiss, German, French, Spanish and US numbers like the PHP and compares them in
     memory over the active tenants; there is no row lock (`lockForUpdate`), two concurrent decisions on the same request are serialized by the transaction only.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+- `ai-governance` part 1/2 (slice T1-1): 13 of the 27 endpoints under `/api/v1/ai-governance` (module `ai_governance`, read for GET and write otherwise):
+  the transparency register `GET /audit-logs` (grid protocol, newest first; filters `status`, `hitl_status`, `feature_code`, `data_sensitivity_class`,
+  `provider_used`, `user_id`, `requires_hitl`, `from`, `to`, `q`), `GET /audit-logs/export` (CSV file by default, `format=json` for the rows plus the
+  chain check), `GET /audit-logs/verify`, `GET /audit-logs/{id}`; the token budgets `GET|POST /budgets`, `PUT|DELETE /budgets/{id}` and
+  `GET /finops/summary`; the human review `POST /hitl/{auditLogId}/approve|reject`; and `GET|PUT /policy`. Part 2 (slice T1-2, still to do, 14 endpoints) is
+  `me/opt-out` (2), `opt-outs` (4: list, create, status, delete), `options` (1), `playground/test-redaction` (1) and `routing-policies` (6: CRUD and test).
+  New tables `ai_audit_logs`, `ai_token_budgets`, `ai_token_ledgers` and `tenant_ai_policies` (EF model, `EnsureCreated`; no migration). The register is
+  append only and hash chained per tenant exactly like the PHP (`AuditHashChain`: SHA-256 of the previous hash and the JSON of the 17 immutable fields; the
+  review fields are not hashed), so a record whose content changed shows `content_intact: false` and `verify` reports the first broken sequence. A review
+  is decided once (409 `hitl_not_pending`), a rejection needs notes (422 `hitl_notes_required`). Unported or deviating:
+  - Nothing in this API writes the register or the ledger yet: the AI gateway (`AiGatewayService`, sovereign router, LLM adapters, PII vault) belongs to
+    part 2 or later. `AiAuditLogger.RecordAsync` and `AiTokenLedger.Create` are ready for it and are what the tests use to seed data; until then the register,
+    the FinOps summary and the budget usage are empty in a real installation.
+  - The Laravel policy has five abilities (`view`, `manage_budgets`, `review_hitl`, `manage_policies`, `manage_opt_outs`). The module access of this API only
+    knows read and write, so any member holding one of the write grants of the module (for instance `ai_governance.manage_budgets`) can also change the policy
+    or review a result, and a read grant (`ai_governance.view`) reads everything. Owners and administrators (and `ai_governance.*`) behave as in the PHP.
+  - `GET /policy` seeds the safe defaults like the PHP, but not the baseline routing rules (`ensurePresets`), because the routing policies and their table
+    belong to part 2; the presets will be created there.
+  - The list endpoints use the grid protocol (`page`, `per_page` up to 200, `sort_by`, column filters) instead of the PHP `page`/`per_page` (max 100) with a
+    `current_page`/`last_page` meta; a filter the register cannot read (malformed `user_id`, `requires_hitl`, `from`, `to`) is a 422 instead of being ignored.
+    `to` accepts a day (inclusive) or a date and time. The CSV export is capped at 100000 rows (the PHP streams without a limit), the JSON export at 10000.
+  - Budgets: `monthly_token_limit` is read as a whole number up to 100000000000 (a `bigint`); `user_id` must be a member of the company (422 `user_id`); the
+    budget scope, the alert threshold (the alert event itself is emitted by the gateway, part 2 or later) and the usage per currency follow the PHP; the usage
+    is computed in memory from the ledger rows of the period (no decimal aggregation in portable SQLite). Exchange rate CHF per EUR is the reference 0.94 of
+    `config/ai_governance.php`. The FinOps summary converts the costs to the default currency of the company (CHF when it is neither CHF nor EUR).
+  - Policy: `pii_entity_rules` replaces the whole rule set (a kind that is not sent goes back to enabled without patterns, like `normaliseRules`); a custom
+    pattern must be a PCRE-style delimited expression (`/.../i`) that compiles as a .NET regular expression, so PCRE-only syntax is refused.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. Pre-existing and left alone:
+    `ApplicationLayerRegistrationTests.RegisteredNamespaces_Are...` lists an older set of namespaces than `RegisteredNamespaces`.
+- `app-v1-audit` (slice T1-4): all 10 endpoints of the probative audit ledger (Mod 005), none of which existed in this API. Reads (module `audit_trail`,
+  owners, administrators and members holding `audit.view`): `GET /settings/audit-logs` (newest first, cursor page: `data[]` + `meta.next_cursor`/`limit`; filters
+  `from`/`to` (window of at most 366 days), `actor`, `action`, `resource_type`, `company_id`, `channel`, `category`, `ip`), `GET /settings/audit-logs/integrity`,
+  `GET /settings/audit-logs/archive` (list of the restores, or the archived entries of `restore_id`, with `verify=1` the verification of their chain) and
+  `GET /audit/history/{resourceType}/{resourceId}` (any member who may read the module of the record type: Invoice and Payment `invoicing`, Contact `crm`,
+  User `system`; another type is a 403). `POST /settings/audit-logs/integrity/verify` needs module `audit_verify` (`audit.verify`) and the three export
+  endpoints (`POST /exports`, `GET /exports/{id}`, `GET /exports/{id}/download`) module `audit_export` (`audit.export`): both modules are new keys of
+  `module-permissions.json`. `PUT/PATCH/POST/DELETE` on `/settings/audit-logs/{entry}` and on the history path are answered with 405 `audit_ledger_immutable`
+  and `Allow: GET`. New tables `enterprise_audit_ledger`, `enterprise_audit_ledger_archive`, `audit_checkpoints`, `audit_integrity_runs` and `audit_exports`
+  (EF model, `EnsureCreated`; no migration). The ledger is append only and chained per company with a keyed hash: `IAuditLedger` (`AuditLedgerWriter`) appends
+  an entry to the unit of work of the caller (sequence, HMAC-SHA256 of the canonical JSON of the entry plus the previous hash, HKDF-derived per-tenant key);
+  the keys come from `AuditLedger:MasterKeys:{version}` (a missing key is an error unless `AuditLedger:AllowDevelopmentFallbackKey` is true, which
+  `appsettings.Development.json` and the test factory set). Export packages are zips (`entries.csv`, `entries.json`, `manifest.json`) stored under
+  `AuditStorage:Directory` (default `App_Data/audit`), signed with an HMAC of their SHA-256 (`X-Audit-Package-SHA256`/`-Signature` on the download).
+  - Deviations and gaps:
+    - The ledger writer is not yet wired into the business flows: the only entries written today are the ones of the ledger itself (`AUDIT_INTEGRITY_VERIFIED`,
+      `AUDIT_EXPORT_REQUESTED`, `AUDIT_EXPORT_DOWNLOADED`). Other slices call `IAuditLedger.AppendAsync` to record theirs (the Laravel observers for invoices,
+      contacts, payments and users have no counterpart yet), so a history is empty until they do.
+    - Verification and export run inside the request (no background queue): `POST /integrity/verify` and `POST /exports` still answer 202 as Laravel does, but the
+      returned run/export is already `completed` (or `failed`, `error: export_failed`). A run that stays queued or running for 120 minutes stops blocking a new one.
+    - Not migrated: the pseudonym map for the right to erasure (`audit_subject_map`: an entry with an `actor_ref` shows `[erased subject]`, the actor of the other
+      entries is resolved to the user name), the per-tenant key rotation table (`audit_key_versions`; one active version from the options), the daily and period
+      checkpoint jobs and the external anchoring (checkpoints are read and checked, nothing creates them yet), the alert gateway when a chain is broken, the PDF
+      summary of an export, and the version 1 (plain SHA-256) hash of the oldest Laravel entries: only keyed version 2 entries verify, so rows imported from
+      Laravel with `hash_version` 1 would be reported as altered.
+    - `ip_address` keeps the truncated address (last IPv4 octet / last 80 bits of IPv6); `download_url` is the relative path, not an absolute URL; an export is
+      refused (stored as failed) above 100000 entries; the throttles `10,1`/`20,1` of Laravel are not applied.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
