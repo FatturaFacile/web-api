@@ -55,6 +55,11 @@ public sealed class RateLimitingSettings
     public const string QuoteSignaturePolicy = "quote-signature";
 
     /// <summary>
+    /// The policy of the anonymous open and click tracking and unsubscribe routes of the scheduled report mails.
+    /// </summary>
+    public const string ReportTrackingPolicy = "report-tracking";
+
+    /// <summary>
     /// Gets or sets the requests per minute of an authenticated user or anonymous client address.
     /// </summary>
     public int PermitsPerMinute { get; set; } = 600;
@@ -98,4 +103,9 @@ public sealed class RateLimitingSettings
     /// Gets or sets the public quote signature requests per minute and client address (Laravel "throttle:30,1").
     /// </summary>
     public int QuoteSignaturePermitsPerMinute { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets the scheduled report tracking requests per minute and client address (Laravel "throttle:120,1").
+    /// </summary>
+    public int ReportTrackingPermitsPerMinute { get; set; } = 120;
 }

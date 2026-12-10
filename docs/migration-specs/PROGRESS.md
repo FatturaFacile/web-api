@@ -119,7 +119,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-10: `app-v1-mobile 2/2`
 - [x] T1-11: `app-v1-recurring-contracts 1/2` (8 of the 18 endpoints, none existed before: `GET|POST /recurring-contracts`, `GET /recurring-contracts/metrics`, `GET|PUT|DELETE /recurring-contracts/{id}`, `GET|POST /price-indices`. Part 2 (T1-12) must still do the other 10: `POST /recurring-contracts/{id}/activate`, `/suspend`, `/cancel`, `/renew`, `/apply-indexation`, `/bill-now`, `GET /recurring-billing/preview`, `GET|POST /recurring-billing/runs`, `GET /recurring-billing/runs/{id}`; the entities `RecurringContract`, `RecurringContractLine`, `ContractIndexationClause`, `ContractIndexationLog` and `PriceIndexRate` already exist; see README Known gaps)
 - [ ] T1-12: `app-v1-recurring-contracts 2/2`
-- [ ] T1-13: `app-v1-reports`
+- [x] T1-13: `app-v1-reports` (all 14 endpoints, none existed before: `GET|POST /email-blacklist`, `DELETE /email-blacklist/{id}`, `GET|PUT /notification-preferences`, `GET|PUT /tenant-report-settings`, `GET /reports/daily-summary/{preview,audit-logs}`, `POST /reports/daily-summary/{send-now,send-test}` and the public signed `GET /reports/track/{open,click}/{delivery}`, `GET|POST /reports/unsubscribe/{preference}`. Gaps, see README Known gaps: the daily summary sections are an extension point (`IDailySummarySection`) with no implementation yet, and `send-now`/`send-test` only queue the delivery because no mail worker exists)
 - [ ] T1-14: `app-v1-scim 1/2`
 - [ ] T1-15: `app-v1-scim 2/2`
 - [ ] T1-16: `app-v1-system`

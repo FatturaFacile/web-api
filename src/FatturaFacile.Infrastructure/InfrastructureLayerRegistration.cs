@@ -31,6 +31,7 @@ using FatturaFacile.Application.Platform.Access;
 using FatturaFacile.Application.Platform.Admin;
 using FatturaFacile.Application.Purchases.PassiveInvoices;
 using FatturaFacile.Application.Purchases.PaymentFiles;
+using FatturaFacile.Application.Reports.Links;
 using FatturaFacile.Application.Sales.BoundedContext;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sales.Quotes;
@@ -167,6 +168,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddOptions<EcbExchangeRateOptions>().Bind(configuration.GetSection(EcbExchangeRateOptions.SectionName));
         _ = services.AddHttpClient<IExchangeRateProvider, EcbExchangeRateProvider>();
         _ = services.AddPrivacyGovernanceInfrastructure(configuration);
+        _ = services.AddOptions<ReportLinkOptions>().Bind(configuration.GetSection(ReportLinkOptions.SectionName));
         _ = services.AddItalianVatInfrastructure();
         _ = services.AddSdiInfrastructure(configuration);
         _ = services.AddAuditLedgerInfrastructure(configuration);
