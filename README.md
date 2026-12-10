@@ -1081,3 +1081,22 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     none of them exists in this API yet.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. A bug found while doing the slice and fixed:
     `PUT /residency` and `PUT /budget-cap` changed detached policies without tracking them, so they only saved when the policies were new.
+- `app-v1-admin` (slice T1-3, 11 endpoints under `/api/v1/admin`, policy `PlatformAdmin`: 401 anonymous, 403 for a company user, no tenant context):
+  `GET access-options`, `GET users` (`search`, `page`, `per_page` 1-100, default 25, pagination meta), `GET tenants` (same, default 50, items only like the
+  PHP), `GET users/{userId}/tenants`, `PUT`/`DELETE users/{userId}/tenants/{tenantId}` (role and `modules` as a module to level map; returns the remaining
+  access of the user; 409 `last_owner` when the last active owner would be demoted or removed), `PUT tenants/{id}/plan` (`plan_code`, `max_users`,
+  `max_custom_roles`, audited as `access.plan.changed` with before and after), `GET tenant-access-requests` (grid protocol, `status` defaults to pending,
+  only users with a verified e-mail, oldest first) and `POST tenant-access-requests/{id}/approve|move|reject` (409 `access_request_not_decidable` when it
+  was decided or the e-mail is not verified). The plan catalogue (starter, standard, professional, enterprise) is `AdminAccessCatalog`, the Laravel
+  `config/access.php`. New table `tenant_access_requests` (`TenantAccessRequest`, EF model, `EnsureCreated`). Unported or deviating:
+  - Custom roles (`tenant_custom_roles`) and the segregation-of-duties guard (`SodAssignmentGuard`, 409 `Segregation of Duties Conflict`) do not exist in this
+    API yet: `custom_role_id` accepts only `null` (a UUID is a 422), `custom_roles` of the plan description is always 0 and no SoD review runs on `PUT
+    users/{userId}/tenants/{tenantId}`. The plan `max_users` limit is described but, as in the PHP admin path, not enforced here (invitations do not check it yet).
+  - Nothing creates a `TenantAccessRequest` yet: the self-service registration of this API still creates the tenant directly (`RegisterTenantCommandHandler`),
+    so the requests are only created by data load or a later registration slice. Approving a request creates the tenant like the registration does; the first
+    fiscal year and the default workflow definitions that the PHP seeds are not created.
+  - `email_verified_at` of the requester is derived from `EmailConfirmed` (the Identity user has no verification timestamp): it shows the last update of the
+    account. The decision mail goes through `IAuthMailer` with the new kinds `AccessApproved` and `AccessRejected` (the default mailer only logs it).
+  - The tax identifier lookup of an approval (`TaxIdentifier`) normalizes Italian, Swiss, German, French, Spanish and US numbers like the PHP and compares them in
+    memory over the active tenants; there is no row lock (`lockForUpdate`), two concurrent decisions on the same request are serialized by the transaction only.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.

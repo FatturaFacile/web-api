@@ -23,4 +23,14 @@ public enum AuthMailKind
     /// A one-time second factor code (the token is the code itself).
     /// </summary>
     TwoFactorCode = 2,
+
+    /// <summary>
+    /// The access request of the user was approved; the token carries no value.
+    /// </summary>
+    AccessApproved = 3,
+
+    /// <summary>
+    /// The access request of the user was rejected; the token carries no value.
+    /// </summary>
+    AccessRejected = 4,
 }

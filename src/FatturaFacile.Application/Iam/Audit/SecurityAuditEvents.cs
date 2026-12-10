@@ -104,6 +104,26 @@ public static class SecurityAuditEvents
     /// </summary>
     public const string DelegationRevoked = "access.delegation.revoked";
 
+    /// <summary>
+    /// The plan or the people limits of a tenant were changed by a platform administrator.
+    /// </summary>
+    public const string AccessPlanChanged = "access.plan.changed";
+
+    /// <summary>
+    /// A tenant access request was approved by a platform administrator.
+    /// </summary>
+    public const string AccessRequestApproved = "access.request.approved";
+
+    /// <summary>
+    /// A tenant access request was moved to an existing tenant by a platform administrator.
+    /// </summary>
+    public const string AccessRequestMoved = "access.request.moved";
+
+    /// <summary>
+    /// A tenant access request was rejected by a platform administrator.
+    /// </summary>
+    public const string AccessRequestRejected = "access.request.rejected";
+
     /// <summary>The OIDC provider of the tenant was configured.</summary>
     public const string SsoConfigured = "security.sso.configured";
 
@@ -183,6 +203,10 @@ public static class SecurityAuditEvents
         InvitationAccepted,
         DelegationCreated,
         DelegationRevoked,
+        AccessPlanChanged,
+        AccessRequestApproved,
+        AccessRequestMoved,
+        AccessRequestRejected,
         SsoConfigured,
         SsoRemoved,
         SamlConfigured,
