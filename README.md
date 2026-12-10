@@ -1473,8 +1473,31 @@ Author: [Davide Nava](https://github.com/davide-nava)
     the scope sent in the same request is `GLOBAL`, so a `PUT` of a non-global policy must repeat `scope` and `scope_id` (the legacy rule); a decimal comma in a cascade ("10,5+5") is accepted and stored with a point;
     `max_quantity` is checked against `min_quantity` only when both are sent, otherwise the item rule (the maximum cannot be below the minimum, default 1) answers 422; the product of an item or a special price is
     checked with `IProductLookup` (the products table is not ported, so any well-formed identifier is accepted and the history and the prices keep the product id without a foreign key).
-  - Not done, left to T1-55 (9 endpoints): `GET|POST /pricing/promotions`, `GET|PUT|PATCH|DELETE /pricing/promotions/{id}`, `POST /pricing/resolve` (the price resolution engine: price lists, special prices, promotions and
-    cascades, `DiscountCascade`, `PriceRounder`) and `GET /pricing/margin-overrides`, `POST /pricing/margin-overrides/approve`, `GET /pricing/margin-overrides/check/{documentType}/{documentId}` (`MarginGuardrail`,
-    `MarginOverrideApproval`, `PricingPolicy::approveMargin`). The `promotions` and `margin_override_approvals` tables and the `ForeignCurrencyMarginGate` contract do not exist yet. The margin policies written here are
-    stored but nothing enforces them until T1-55.
+  - Left to T1-55 (done, see below): the 9 remaining endpoints, the price resolution engine and the margin guardrail.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+- `pricing` part 2 (slice T1-55): the 9 remaining endpoints of the module, none of which existed in this API; same `pricing` module guard (read: GET; write: POST, PUT, PATCH and DELETE, owner, admin, accountant,
+  sales_manager). New tables `promotions` and `margin_override_approvals` (EF model, `EnsureCreated`; no migration). Done: `GET|POST /pricing/promotions`, `GET|PUT|PATCH|DELETE /pricing/promotions/{id}` (grid, 25 per
+  page, filters `type` and `is_active`), `POST /pricing/resolve`, `GET /pricing/margin-overrides` (grid, filter `document_id`, latest approval first), `POST /pricing/margin-overrides/approve` (201) and
+  `GET /pricing/margin-overrides/check/{documentType}/{documentId}` (`sales_quote` or `sales_order`, anything else or a missing document is 404).
+  - Promotions: `code` (40, unique among the live promotions of the company, a promotion keeps its own code on update), `name` (160), `type` (BUY_X_GET_Y, FREE_GIFT, BUNDLE_DISCOUNT, CART_VALUE_TIER), `rules` (a JSON
+    object kept exactly as sent; the keys the Laravel request validates are checked: `rules.product_id`, `trigger_product_id`, `gift_product_id` and `product_ids.*` must be catalogue products of the company,
+    `vat_treatment`, `buy_qty` integer >= 2, `pay_qty` integer >= 1 and below `buy_qty`, `discount_percent` 0-100, `tiers.*.min_amount` and `discount_percent`), `valid_from`/`valid_to` (dates, the end needs the start),
+    `is_stackable` (false) and `is_active` (true). The dates are written as midnight UTC like the special prices.
+  - `POST /pricing/resolve` (`PriceResolutionEngine`, `PromotionEvaluator`, `DiscountCascade`, `PricingMath`): body `customer_id`, `currency` (required, 3 letters), `channel` (DEFAULT, B2B, RETAIL, ECOMMERCE), `date`
+    (today) and `lines` (1 to 200, `product_id`, `quantity` > 0, `manual_discount_cascade`). The base price is the first of: a customer special price with a fixed price, the price list of the document (an internal
+    entry point for the quote and order integration, not exposed by the endpoint), the price list of the customer, the active price lists of the channel (priority), the default price lists, the catalogue sale price;
+    a price list without an item for the quantity band falls back to its parent list with the percentage adjustments; then the cascade of the item or special price, the manual cascade, the rounding of the list (the
+    rounding of the first list of the channel when the price did not come from a list), the promotions on the whole cart and the margin of every line. Amounts are decimal strings with four decimals (two for
+    percentages), truncated at every step like the BC Math of the Laravel engine; every line has the rule `trace`.
+  - Margin guardrail (`MarginGuardrail`): the most specific policy wins (product, price list, category, global); the margin is `(net - cost) / net`, the cost the cost recorded on the line, else the last purchase
+    cost of the product (`cost_price`) or, with the `AVERAGE_COST` basis, the moving average cost of the stock item with the same SKU; below the minimum is BLOCKED (`block_on_violation`) or WARNING, within five points
+    above it is a WARNING. `check` answers the worst verdict, the lowest margin, every line and `has_approval`. `approve` needs a document that is BLOCKED (else 422 on `document_id`) and an owner, an
+    administrator, the role of the policy (`requires_approval_role`) or the permission `pricing.approve` (else 403); it stores the lowest margin and the threshold with the user and the time.
+    `MarginGuardrail.AssertDocumentAllowedAsync` (a blocked document needs an approval whose margin it still meets) is implemented and tested.
+  - Decisions: the Laravel `module.access` middleware treats every non-GET method as a write, so `POST /pricing/resolve` needs the write access of the module (the `sales` and read-only roles get 403, as in Laravel);
+    the products of the resolution are the catalogue products (`CatalogProduct`), so unlike the items and the special prices of T1-54 an unknown product is a 422 `lines.N.product_id`; `pay_qty` without a `buy_qty`
+    is refused; the unique code is checked case-sensitively.
+  - Not done: the guardrail is not wired into the confirmation of the quotes and orders (`MarginGuardrail.assertDocumentAllowed` was called by the Laravel quote and order modules; those handlers do not call
+    `AssertDocumentAllowedAsync` yet); the `ForeignCurrencyMarginGate` contract of the multi-currency pricing module (issue 455) does not exist; `sales/pricing/price` and the quote and order lines still do not use the
+    resolution engine; the promotion `rules` JSON is not validated beyond the keys above.
+  - Tests: unit (cascade and math, promotions, engine, guardrail, handlers, validators, entities) and HTTP integration tests were written but, by the rules of this migration, not run locally.

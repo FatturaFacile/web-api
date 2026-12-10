@@ -6,7 +6,14 @@
     "api.labels.price_list_item": "Price list item",
     "api.labels.price_history": "Price history",
     "api.labels.special_price": "Special price",
-    "api.labels.margin_policy": "Margin policy"
+    "api.labels.margin_policy": "Margin policy",
+    "problems.promotion_not_found": "The promotion does not exist.",
+    "problems.margin_document_not_found": "The quote or order does not exist.",
+    "problems.margin_override_not_required": "The document is not below the margin threshold: no override is needed.",
+    "problems.margin_override_required": "The margin is below the minimum: a margin override approval is required.",
+    "api.labels.promotion": "Promotion",
+    "api.labels.margin_override": "Margin override",
+    "api.labels.price_resolution": "Price resolution"
   },
   "it-CH": {
     "problems.price_list_item_not_found": "La voce del listino non esiste.",
@@ -15,7 +22,14 @@
     "api.labels.price_list_item": "Voce del listino",
     "api.labels.price_history": "Storico prezzi",
     "api.labels.special_price": "Prezzo speciale",
-    "api.labels.margin_policy": "Politica di margine"
+    "api.labels.margin_policy": "Politica di margine",
+    "problems.promotion_not_found": "La promozione non esiste.",
+    "problems.margin_document_not_found": "Il preventivo o l'ordine non esiste.",
+    "problems.margin_override_not_required": "Il documento non è sotto la soglia di margine: non serve alcuna deroga.",
+    "problems.margin_override_required": "Il margine è sotto il minimo: serve l'approvazione di una deroga al margine.",
+    "api.labels.promotion": "Promozione",
+    "api.labels.margin_override": "Deroga al margine",
+    "api.labels.price_resolution": "Risoluzione del prezzo"
   },
   "de-CH": {
     "problems.price_list_item_not_found": "Der Preislistenposten existiert nicht.",
@@ -24,7 +38,14 @@
     "api.labels.price_list_item": "Preislistenposten",
     "api.labels.price_history": "Preisverlauf",
     "api.labels.special_price": "Sonderpreis",
-    "api.labels.margin_policy": "Margenrichtlinie"
+    "api.labels.margin_policy": "Margenrichtlinie",
+    "problems.promotion_not_found": "Die Aktion existiert nicht.",
+    "problems.margin_document_not_found": "Das Angebot oder der Auftrag existiert nicht.",
+    "problems.margin_override_not_required": "Das Dokument liegt nicht unter der Margenschwelle: Es ist keine Ausnahmegenehmigung nötig.",
+    "problems.margin_override_required": "Die Marge liegt unter dem Minimum: Eine Genehmigung der Margenausnahme ist erforderlich.",
+    "api.labels.promotion": "Aktion",
+    "api.labels.margin_override": "Margenausnahme",
+    "api.labels.price_resolution": "Preisermittlung"
   },
   "fr-CH": {
     "problems.price_list_item_not_found": "La ligne de la liste de prix n'existe pas.",
@@ -33,7 +54,14 @@
     "api.labels.price_list_item": "Ligne de liste de prix",
     "api.labels.price_history": "Historique des prix",
     "api.labels.special_price": "Prix spécial",
-    "api.labels.margin_policy": "Politique de marge"
+    "api.labels.margin_policy": "Politique de marge",
+    "problems.promotion_not_found": "La promotion n'existe pas.",
+    "problems.margin_document_not_found": "Le devis ou la commande n'existe pas.",
+    "problems.margin_override_not_required": "Le document n'est pas sous le seuil de marge : aucune dérogation n'est nécessaire.",
+    "problems.margin_override_required": "La marge est inférieure au minimum : l'approbation d'une dérogation de marge est requise.",
+    "api.labels.promotion": "Promotion",
+    "api.labels.margin_override": "Dérogation de marge",
+    "api.labels.price_resolution": "Résolution du prix"
   },
   "it-IT": {
     "problems.price_list_item_not_found": "La voce del listino non esiste.",
@@ -42,6 +70,13 @@
     "api.labels.price_list_item": "Voce del listino",
     "api.labels.price_history": "Storico prezzi",
     "api.labels.special_price": "Prezzo speciale",
-    "api.labels.margin_policy": "Politica di margine"
+    "api.labels.margin_policy": "Politica di margine",
+    "problems.promotion_not_found": "La promozione non esiste.",
+    "problems.margin_document_not_found": "Il preventivo o l'ordine non esiste.",
+    "problems.margin_override_not_required": "Il documento non è sotto la soglia di margine: non serve alcuna deroga.",
+    "problems.margin_override_required": "Il margine è sotto il minimo: serve l'approvazione di una deroga al margine.",
+    "api.labels.promotion": "Promozione",
+    "api.labels.margin_override": "Deroga al margine",
+    "api.labels.price_resolution": "Risoluzione del prezzo"
   }
 }
