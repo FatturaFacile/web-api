@@ -18,6 +18,7 @@ using FatturaFacile.Application.ContractAuthoring;
 using FatturaFacile.Application.ContractRegister;
 using FatturaFacile.Application.Crm;
 using FatturaFacile.Application.Dashboard;
+using FatturaFacile.Application.DownPayments;
 using FatturaFacile.Application.Ecommerce;
 using FatturaFacile.Application.FiscalEngine;
 using FatturaFacile.Application.GoodsReceiving;
@@ -79,6 +80,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Catalog",
         "FatturaFacile.Application.Crm",
         "FatturaFacile.Application.Dashboard",
+        "FatturaFacile.Application.DownPayments",
         "FatturaFacile.Application.Ecommerce",
         "FatturaFacile.Application.FiscalEngine",
         "FatturaFacile.Application.GoodsReceiving",
@@ -219,6 +221,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAdventureParks();
         _ = services.AddInventory();
         _ = services.AddDashboard();
+        _ = services.AddDownPayments();
         _ = services.AddEcommerce();
         _ = services.AddRecurringContracts();
         _ = services.AddPricing();
