@@ -1545,11 +1545,29 @@ New tables: `contract_clauses`, `contract_clause_versions`, `contract_clause_fal
     (the legacy code failed with a 500).
   - Gaps:
     - Customer contracts are the legacy `service_contracts` of the service management module, which is not ported: `IServiceContractLookup` defaults to `PendingServiceContractLookup`, so the
-      rounds of kind `customer` answer 404 until that module registers a real lookup (supplier contracts work). Nothing creates a `contract_document_versions` row or a comment yet: the
-      `contract-comments/{id}/resolve` route works on rows the next slices create (T1-60 adds the version and comment routes).
+      rounds of kind `customer` answer 404 until that module registers a real lookup (supplier contracts work). The
+      `contract-comments/{id}/resolve` route works on the rows T1-60 creates.
     - The overdue state of an obligation is only stored: the legacy deadline job that flips pending obligations to `Overdue`, notifies the owner and raises the events is not ported.
     - The fallback rank and the round and version numbers have no transaction lock (the legacy `TransactionLock`): the unique indexes on the version and round numbers reject a collision, the fallback rank is
       only checked.
     - The code of a clause is not checked for uniqueness on a change, like in the legacy request (only the create is).
-    - T1-60 starts at `GET /contract-authoring/contracts/{kind}/{id}/signature-requests`.
+    - T1-60 (below) took the versions, comments and signature reads.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+
+### Contract signatures and document versions (T1-60, `contracts 3/6`)
+
+`ContractAuthoringSignaturesController`, `ContractAuthoringVersionsController`, `ContractAuthoringDocumentVersionsController` and `ContractAuthoringNegotiationRoundsController` (module `contracts`,
+write access for the unsafe verbs) port 12 more routes, none of which existed before: `GET /contract-authoring/signature-providers`,
+`GET|POST /contract-authoring/contracts/{kind}/{id}/signature-requests`, `GET /contract-authoring/signature-requests/{id}`, `GET|POST /contract-authoring/contracts/{kind}/{id}/versions`,
+`POST .../versions/from-template`, `GET .../versions/compare?from=&to=`, `GET /contract-authoring/document-versions/{id}`, `GET|POST /contract-authoring/document-versions/{id}/comments` and
+`POST /contract-authoring/negotiation-rounds/{id}/close`. New tables: `contract_templates`, `contract_template_clauses`, `contract_signature_requests`, `contract_signers`,
+`contract_signature_events`.
+  - Rules ported: a version gets the next number of its contract, a SHA-256 of its text, the open negotiation round and the current user; compare answers a line diff (equal, added, removed) of
+    two version numbers; a version from a template assembles the active clauses in position order (optional ones only when included, a fallback wording when a rank is chosen) and replaces
+    the `{{variable}}` placeholders (a missing required variable is 422). A signature request needs 1 to the maximum number of signers with different e-mail addresses, in sequential or
+    parallel order; the signing tokens are never part of an answer. Closing a round takes an outcome and a closed round cannot be closed again.
+  - Gaps:
+    - The template CRUD and preview (`/contract-authoring/templates*`) and the signature actions (`send`, `sign`, `decline`, `cancel`) are left for T1-61; until then a signature request
+      stays in its first state and no provider is called.
+    - Customer contracts still answer 404 (service management is not ported), the version and round numbers have no transaction lock (the unique indexes reject a collision).
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The T1-58 clause template delete answers 200 with the usual envelope, and its test now expects 200 instead of 204.

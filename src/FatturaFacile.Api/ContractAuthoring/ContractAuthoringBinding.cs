@@ -3,7 +3,10 @@
 // </copyright>
 
 using FatturaFacile.Application.ContractAuthoring.Clauses;
+using FatturaFacile.Application.ContractAuthoring.Comments;
 using FatturaFacile.Application.ContractAuthoring.Rounds;
+using FatturaFacile.Application.ContractAuthoring.Signatures;
+using FatturaFacile.Application.ContractAuthoring.Versions;
 
 namespace FatturaFacile.Api.ContractAuthoring;
 
@@ -48,6 +51,59 @@ internal static class ContractAuthoringBinding
     /// <param name="id">The contract of the route.</param>
     /// <returns>The command.</returns>
     public static OpenContractRoundCommand With(OpenContractRoundCommand body, string kind, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        return body with { Kind = kind, ContractId = id };
+    }
+
+    /// <summary>Puts the kind and the contract of the route on a version command.</summary>
+    /// <param name="body">The bound body.</param>
+    /// <param name="kind">The kind of contract of the route.</param>
+    /// <param name="id">The contract of the route.</param>
+    /// <returns>The command.</returns>
+    public static CreateContractVersionCommand With(CreateContractVersionCommand body, string kind, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        return body with { Kind = kind, ContractId = id };
+    }
+
+    /// <summary>Puts the kind and the contract of the route on a template assembly command.</summary>
+    /// <param name="body">The bound body.</param>
+    /// <param name="kind">The kind of contract of the route.</param>
+    /// <param name="id">The contract of the route.</param>
+    /// <returns>The command.</returns>
+    public static CreateContractVersionFromTemplateCommand With(CreateContractVersionFromTemplateCommand body, string kind, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        return body with { Kind = kind, ContractId = id };
+    }
+
+    /// <summary>Puts the version of the route on a comment command.</summary>
+    /// <param name="body">The bound body.</param>
+    /// <param name="id">The version of the route.</param>
+    /// <returns>The command.</returns>
+    public static CreateContractCommentCommand With(CreateContractCommentCommand body, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        return body with { VersionId = id };
+    }
+
+    /// <summary>Puts the round of the route on a close command.</summary>
+    /// <param name="body">The bound body.</param>
+    /// <param name="id">The round of the route.</param>
+    /// <returns>The command.</returns>
+    public static CloseContractRoundCommand With(CloseContractRoundCommand body, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        return body with { Id = id };
+    }
+
+    /// <summary>Puts the kind and the contract of the route on a signature request command.</summary>
+    /// <param name="body">The bound body.</param>
+    /// <param name="kind">The kind of contract of the route.</param>
+    /// <param name="id">The contract of the route.</param>
+    /// <returns>The command.</returns>
+    public static CreateContractSignatureRequestCommand With(CreateContractSignatureRequestCommand body, string kind, Guid id)
     {
         ArgumentNullException.ThrowIfNull(body);
         return body with { Kind = kind, ContractId = id };

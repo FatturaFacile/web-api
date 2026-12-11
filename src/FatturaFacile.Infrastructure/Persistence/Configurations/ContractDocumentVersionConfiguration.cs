@@ -31,7 +31,7 @@ public sealed class ContractDocumentVersionConfiguration : IEntityTypeConfigurat
         _ = builder.Property(v => v.Variables);
         _ = builder.Property(v => v.RoundId);
         _ = builder.Property(v => v.AuthorId);
-        _ = builder.Property(v => v.Notes).HasMaxLength(255);
+        _ = builder.Property(v => v.Notes).HasMaxLength(ContractDocumentVersion.NotesMaxLength);
         _ = builder.Property(v => v.BodyHash).HasMaxLength(64).IsRequired();
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(v => v.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(v => new { v.ContractKind, v.ContractId, v.VersionNo }).IsUnique();

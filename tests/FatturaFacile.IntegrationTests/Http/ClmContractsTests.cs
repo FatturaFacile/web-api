@@ -49,7 +49,7 @@ public sealed class ClmContractsTests(ApiFactory factory) : IClassFixture<ApiFac
 
         using var deleted = await client.DeleteAtAsync($"{Templates}/{template.Id()}");
         using var again = await client.DeleteAtAsync($"{Templates}/{template.Id()}");
-        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
     }
 
