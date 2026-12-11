@@ -37,6 +37,36 @@ public sealed class StockItem(Guid categoryId, string sku, string name) : BaseEn
     public const string TrackingNone = "none";
 
     /// <summary>
+    /// The maximum length of a unit of measure.
+    /// </summary>
+    public const int UomMaxLength = 20;
+
+    /// <summary>
+    /// The maximum length of a description.
+    /// </summary>
+    public const int DescriptionMaxLength = 2000;
+
+    /// <summary>
+    /// The tracking types.
+    /// </summary>
+    public static readonly IReadOnlyList<string> TrackingTypes = [TrackingNone, "lot", "serial"];
+
+    /// <summary>
+    /// The picking strategies.
+    /// </summary>
+    public static readonly IReadOnlyList<string> PickingStrategies = ["fifo", "fefo", "lifo"];
+
+    /// <summary>
+    /// The shelf-life tracking modes.
+    /// </summary>
+    public static readonly IReadOnlyList<string> ShelfLifeModes = [TrackingNone, "fifo", "fefo", "fefo_strict"];
+
+    /// <summary>
+    /// The dates an expiry can be based on.
+    /// </summary>
+    public static readonly IReadOnlyList<string> ExpiryBases = ["expiry_date", "best_before_date"];
+
+    /// <summary>
     /// The ABC classes.
     /// </summary>
     public static readonly IReadOnlyList<string> AbcClasses = ["A", "B", "C"];
@@ -54,7 +84,7 @@ public sealed class StockItem(Guid categoryId, string sku, string name) : BaseEn
     /// <summary>
     /// Gets the category.
     /// </summary>
-    public Guid CategoryId { get; } = categoryId;
+    public Guid CategoryId { get; private set; } = categoryId;
 
     /// <summary>
     /// Gets the catalogue product the item is linked to, if any.
@@ -64,12 +94,12 @@ public sealed class StockItem(Guid categoryId, string sku, string name) : BaseEn
     /// <summary>
     /// Gets the stock keeping unit.
     /// </summary>
-    public string Sku { get; } = sku;
+    public string Sku { get; private set; } = sku;
 
     /// <summary>
     /// Gets the name.
     /// </summary>
-    public string Name { get; } = name;
+    public string Name { get; private set; } = name;
 
     /// <summary>
     /// Gets the description.
@@ -161,8 +191,80 @@ public sealed class StockItem(Guid categoryId, string sku, string name) : BaseEn
     /// </summary>
     public DateTime? AbcClassifiedAt { get; private set; }
 
+    /// <summary>
+    /// Gets the shelf life in days of a new lot, if any.
+    /// </summary>
+    public int? ShelfLifeDays { get; private set; }
+
+    /// <summary>
+    /// Gets the share (percent) of the shelf life a lot must still have to be accepted, if any.
+    /// </summary>
+    public decimal? DefaultMinResidualPercent { get; private set; }
+
+    /// <summary>
+    /// Gets the days before the expiry on which the alerts start, if any.
+    /// </summary>
+    public int? AlertLeadDays { get; private set; }
+
+    /// <summary>
+    /// Gets the net weight of one unit in kilograms, if known.
+    /// </summary>
+    public decimal? NetWeightKg { get; private set; }
+
+    /// <summary>
+    /// Gets the number of units in a carton, if known.
+    /// </summary>
+    public int? UnitsPerCarton { get; private set; }
+
+    /// <summary>
+    /// Gets the number of cartons on a pallet, if known.
+    /// </summary>
+    public int? CartonsPerPallet { get; private set; }
+
+    /// <summary>
+    /// Gets the tare weight of a carton in kilograms, if known.
+    /// </summary>
+    public decimal? CartonTareKg { get; private set; }
+
+    /// <summary>
+    /// Gets the tare weight of a pallet in kilograms, if known.
+    /// </summary>
+    public decimal? PalletTareKg { get; private set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>
+    /// Changes the category, the SKU and the name of the item.
+    /// </summary>
+    /// <param name="newCategoryId">The category.</param>
+    /// <param name="newSku">The stock keeping unit.</param>
+    /// <param name="newName">The name.</param>
+    public void Rename(Guid newCategoryId, string newSku, string newName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(newSku);
+        ArgumentException.ThrowIfNullOrWhiteSpace(newName);
+        CategoryId = newCategoryId;
+        Sku = newSku;
+        Name = newName;
+    }
+
+    /// <summary>
+    /// Sets the packaging and shelf-life master data of the item.
+    /// </summary>
+    /// <param name="logistics">The packaging and shelf-life data.</param>
+    public void SetLogistics(StockItemLogistics logistics)
+    {
+        ArgumentNullException.ThrowIfNull(logistics);
+        ShelfLifeDays = logistics.ShelfLifeDays;
+        DefaultMinResidualPercent = logistics.DefaultMinResidualPercent;
+        AlertLeadDays = logistics.AlertLeadDays;
+        NetWeightKg = logistics.NetWeightKg;
+        UnitsPerCarton = logistics.UnitsPerCarton;
+        CartonsPerPallet = logistics.CartonsPerPallet;
+        CartonTareKg = logistics.CartonTareKg;
+        PalletTareKg = logistics.PalletTareKg;
+    }
 
     /// <summary>
     /// Links the item to a company and a catalogue product.

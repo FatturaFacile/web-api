@@ -42,6 +42,14 @@ public sealed class StockItemConfiguration : IEntityTypeConfiguration<StockItem>
         _ = builder.Property(i => i.ShelfLifeTrackingMode).HasMaxLength(30);
         _ = builder.Property(i => i.MinRemainingShelfLifeDays);
         _ = builder.Property(i => i.ExpiryBasis).HasMaxLength(30);
+        _ = builder.Property(i => i.ShelfLifeDays);
+        _ = builder.Property(i => i.DefaultMinResidualPercent).HasPrecision(5, 2);
+        _ = builder.Property(i => i.AlertLeadDays);
+        _ = builder.Property(i => i.NetWeightKg).HasPrecision(18, 3);
+        _ = builder.Property(i => i.UnitsPerCarton);
+        _ = builder.Property(i => i.CartonsPerPallet);
+        _ = builder.Property(i => i.CartonTareKg).HasPrecision(18, 3);
+        _ = builder.Property(i => i.PalletTareKg).HasPrecision(18, 3);
         _ = builder.Property(i => i.AbcClass).HasMaxLength(1);
         _ = builder.Property(i => i.AbcClassLocked);
         _ = builder.Property(i => i.AbcOverrideReason).HasMaxLength(500);

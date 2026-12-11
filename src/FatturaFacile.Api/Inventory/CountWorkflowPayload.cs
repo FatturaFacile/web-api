@@ -183,6 +183,46 @@ public static class CountWorkflowPayload
         };
     }
 
+    /// <summary>
+    /// Reads the body of the change of a cycle count plan.
+    /// </summary>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="reader">The reader that collects the type errors.</param>
+    /// <param name="id">The plan.</param>
+    /// <returns>The command.</returns>
+    public static UpdateCycleCountPlanCommand UpdatePlan(JsonElement body, JsonFieldReader reader, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return new UpdateCycleCountPlanCommand(id)
+        {
+            WarehouseId = reader.ReadGuid(body, "warehouse_id"),
+            WarehouseZoneId = reader.ReadGuid(body, "warehouse_zone_id"),
+            Name = reader.ReadString(body, "name"),
+            AbcClass = reader.ReadString(body, "abc_class"),
+            IntervalDays = reader.ReadInt(body, "interval_days"),
+            FreezesStock = reader.ReadBoolean(body, "freezes_stock"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+            NextRunOn = reader.ReadDateOnly(body, "next_run_on"),
+        };
+    }
+
+    /// <summary>
+    /// Reads the body of the generation of the A/B/C plans of a warehouse.
+    /// </summary>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="reader">The reader that collects the type errors.</param>
+    /// <returns>The command.</returns>
+    public static GenerateCycleCountPlansCommand GeneratePlans(JsonElement body, JsonFieldReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return new GenerateCycleCountPlansCommand
+        {
+            WarehouseId = reader.ReadGuid(body, "warehouse_id"),
+            WarehouseZoneId = reader.ReadGuid(body, "warehouse_zone_id"),
+            FreezesStock = reader.ReadBoolean(body, "freezes_stock"),
+        };
+    }
+
     private static CountEntryInput Entry(JsonElement element, int index, JsonFieldReader reader)
     {
         var prefix = "entries." + index.ToString(CultureInfo.InvariantCulture) + ".";

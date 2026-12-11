@@ -95,6 +95,86 @@ public static class InventoryErrors
     public const string CarrierUnreachable = "inventory_carrier_unreachable";
 
     /// <summary>
+    /// The code of the refusal to run a cycle count plan that is not active.
+    /// </summary>
+    public const string PlanInactive = "inventory_cycle_plan_inactive";
+
+    /// <summary>
+    /// The code of the refusal to run a cycle count plan whose previous count is still open.
+    /// </summary>
+    public const string PlanCountOpen = "inventory_cycle_plan_count_open";
+
+    /// <summary>
+    /// The code of the refusal to run a cycle count plan that has no item with stock in scope.
+    /// </summary>
+    public const string PlanNothingInScope = "inventory_cycle_plan_nothing_in_scope";
+
+    /// <summary>
+    /// The code of the refusal to delete a stock item that has stock or history.
+    /// </summary>
+    public const string ItemInUse = "inventory_item_in_use";
+
+    /// <summary>
+    /// The code of the refusal of a SKU another item already uses.
+    /// </summary>
+    public const string ItemSkuTaken = "inventory_item_sku_taken";
+
+    /// <summary>
+    /// The code of the refusal to print a barcode of a record that has no code.
+    /// </summary>
+    public const string NoCodeToPrint = "inventory_no_code_to_print";
+
+    /// <summary>
+    /// Creates the refusal to run a cycle count plan that is not active.
+    /// </summary>
+    /// <returns>The error (422).</returns>
+    public static BusinessRuleViolationException InactivePlan() =>
+        new(PlanInactive, "An inactive cycle count plan cannot be run.");
+
+    /// <summary>
+    /// Creates the refusal to run a cycle count plan whose previous count is still open.
+    /// </summary>
+    /// <param name="number">The number of the open count.</param>
+    /// <returns>The error (422).</returns>
+    public static BusinessRuleViolationException PlanCountStillOpen(string number) =>
+        new(
+            PlanCountOpen,
+            string.Format(CultureInfo.InvariantCulture, "The previous count {0} of this plan is still open.", number),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["number"] = number });
+
+    /// <summary>
+    /// Creates the refusal to run a cycle count plan that has no item with stock in scope.
+    /// </summary>
+    /// <returns>The error (422).</returns>
+    public static BusinessRuleViolationException NothingInScope() =>
+        new(PlanNothingInScope, "No item of this plan has stock in its warehouse: run the ABC classification first, or widen the plan.");
+
+    /// <summary>
+    /// Creates the refusal to delete a stock item that has stock or history.
+    /// </summary>
+    /// <returns>The error (422).</returns>
+    public static BusinessRuleViolationException ItemHasHistory() =>
+        new(ItemInUse, "This stock item has stock or movements and cannot be deleted: deactivate it instead.");
+
+    /// <summary>
+    /// Creates the refusal of a SKU another stock item already uses.
+    /// </summary>
+    /// <returns>The error (422).</returns>
+    public static FieldRuleViolationException SkuTaken() =>
+        new(ItemSkuTaken, "sku", "The sku has already been taken.");
+
+    /// <summary>
+    /// Creates the refusal to print the barcode of a record that has no code.
+    /// </summary>
+    /// <param name="target">The kind of record.</param>
+    /// <returns>The error (422).</returns>
+    public static BusinessRuleViolationException NoCode(string target) =>
+        new(
+            NoCodeToPrint,
+            string.Format(CultureInfo.InvariantCulture, "There is no code to print for this {0}.", target),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["target"] = target });
+
+    /// <summary>
     /// Creates the refusal of an export of the inventory book to a user without the "inventory.book.export" permission.
     /// </summary>
     /// <returns>The error (403).</returns>

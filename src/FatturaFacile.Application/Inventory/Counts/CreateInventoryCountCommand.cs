@@ -61,4 +61,14 @@ public sealed record CreateInventoryCountCommand : ICommand<InventoryCountSessio
     /// Gets the moment the stock is valued at, for a retroactive count (not in the future).
     /// </summary>
     public Optional<DateTime?> EffectiveAt { get; init; }
+
+    /// <summary>
+    /// Gets the items to count (every item in scope when absent). Not part of the request body: a cycle count plan sets it.
+    /// </summary>
+    public Optional<IReadOnlyList<Guid>?> StockItemIds { get; init; }
+
+    /// <summary>
+    /// Gets the cycle count plan the session belongs to. Not part of the request body: a cycle count plan sets it.
+    /// </summary>
+    public Optional<Guid?> CycleCountPlanId { get; init; }
 }
