@@ -40,6 +40,7 @@ using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.InvoiceMatching;
 using FatturaFacile.Application.Purchases;
 using FatturaFacile.Application.Quoting;
+using FatturaFacile.Application.Rebates;
 using FatturaFacile.Application.RecurringContracts;
 using FatturaFacile.Application.Reports;
 using FatturaFacile.Application.Returns;
@@ -99,6 +100,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Procurement",
         "FatturaFacile.Application.Purchases",
         "FatturaFacile.Application.Quoting",
+        "FatturaFacile.Application.Rebates",
         "FatturaFacile.Application.RecurringContracts",
         "FatturaFacile.Application.Reports",
         "FatturaFacile.Application.Returns",
@@ -233,6 +235,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddContractAuthoring();
         _ = services.AddContractRegister();
         _ = services.AddSubscriptionBilling();
+        _ = services.AddRebates();
         _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
