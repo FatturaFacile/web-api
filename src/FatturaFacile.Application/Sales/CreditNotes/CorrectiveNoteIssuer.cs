@@ -61,6 +61,7 @@ public sealed class CorrectiveNoteIssuer(IRepository<Invoice> invoices, InvoiceI
         created.SetLocale(original.Locale);
         created.SetNotes(request.Notes);
         created.SetSources(quoteId: null, salesOrderId: null, deliveryNoteId: null, proformaId: null, original.Id);
+        created.SetVatNature(request.VatNature);
         var source = original.ExchangeRateSource ?? InvoiceExchangeRateSources.Document;
         if (original.ExchangeRateDate is { } rateDate)
         {

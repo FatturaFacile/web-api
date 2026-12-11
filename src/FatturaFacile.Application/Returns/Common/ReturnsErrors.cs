@@ -40,6 +40,48 @@ public static class ReturnsErrors
     /// <summary>The code of a serial number that already has an active warranty.</summary>
     public const string WarrantySerialTaken = "warranty_serial_taken";
 
+    /// <summary>The code of a customer return that does not exist.</summary>
+    public const string CustomerReturnNotFound = "customer_return_not_found";
+
+    /// <summary>The code of a reason code that does not exist or is not active.</summary>
+    public const string ReasonUnknown = "return_reason_unknown";
+
+    /// <summary>The code of a return that names neither an invoice nor a delivery note of the customer.</summary>
+    public const string SourceRequired = "return_source_required";
+
+    /// <summary>The code of a delivery note that is not a delivery note of the customer.</summary>
+    public const string DeliveryNoteNotReturnable = "return_delivery_note_not_returnable";
+
+    /// <summary>The code of a sales order that is not an order of the company.</summary>
+    public const string SalesOrderUnknown = "return_sales_order_unknown";
+
+    /// <summary>The code of a return asked after its window.</summary>
+    public const string WindowExpired = "return_window_expired";
+
+    /// <summary>The code of a late return that only an approver can accept.</summary>
+    public const string OverrideNotAllowed = "return_override_not_allowed";
+
+    /// <summary>The code of a line that does not belong to the source document of the return.</summary>
+    public const string LineNotOfSource = "return_line_not_of_source";
+
+    /// <summary>The code of a line that does not belong to the return.</summary>
+    public const string LineNotOfReturn = "return_line_not_of_return";
+
+    /// <summary>The code of a quantity received that is negative or above the quantity authorised.</summary>
+    public const string ReceivedExceeds = "return_received_exceeds";
+
+    /// <summary>The code of a status change the return does not allow.</summary>
+    public const string StatusTransition = "return_status_transition";
+
+    /// <summary>The code of a warehouse that does not exist.</summary>
+    public const string WarehouseRequired = "return_warehouse_required";
+
+    /// <summary>The code of a credit note requested for a return without an invoice.</summary>
+    public const string OriginalInvoiceRequired = "return_credit_note_original_invoice_required";
+
+    /// <summary>The code of a return that already has a credit note.</summary>
+    public const string CreditNoteAlreadyIssued = "return_credit_note_already_issued";
+
     /// <summary>Gets the error of a reason code that does not exist.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException Reason() => new(ReasonNotFound, "Reason code not found.", parameters: null);
@@ -80,6 +122,83 @@ public static class ReturnsErrors
     /// <returns>The exception (HTTP 422, on "serial_number").</returns>
     public static FieldRuleViolationException SerialTaken(string serial) =>
         new(WarrantySerialTaken, "serial_number", "The serial number already has an active warranty for this product.", Parameters(("serial", serial)));
+
+    /// <summary>Gets the error of a customer return that does not exist.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException CustomerReturn() => new(CustomerReturnNotFound, "Customer return not found.", parameters: null);
+
+    /// <summary>Gets the error of a reason code that does not exist or is not active.</summary>
+    /// <param name="code">The code.</param>
+    /// <returns>The exception (HTTP 422, on "reason_code").</returns>
+    public static FieldRuleViolationException UnknownReason(string code) =>
+        new(ReasonUnknown, "reason_code", "The reason code does not exist or is not active.", Parameters(("code", code)));
+
+    /// <summary>Gets the error of a return that names neither an invoice nor a delivery note of the customer.</summary>
+    /// <returns>The exception (HTTP 422, on "invoice_id").</returns>
+    public static FieldRuleViolationException NoSource() =>
+        new(SourceRequired, "invoice_id", "An invoice or a delivery note of the customer is required.");
+
+    /// <summary>Gets the error of a delivery note that is not a delivery note of the customer.</summary>
+    /// <returns>The exception (HTTP 422, on "delivery_note_id").</returns>
+    public static FieldRuleViolationException DeliveryNoteUnknown() =>
+        new(DeliveryNoteNotReturnable, "delivery_note_id", "The delivery note does not exist or is not a delivery note of the customer.");
+
+    /// <summary>Gets the error of a sales order that is not an order of the company.</summary>
+    /// <returns>The exception (HTTP 422, on "sales_order_id").</returns>
+    public static FieldRuleViolationException SalesOrderMissing() =>
+        new(SalesOrderUnknown, "sales_order_id", "The sales order does not exist in the company.");
+
+    /// <summary>Gets the error of a return asked after its window.</summary>
+    /// <param name="days">The days of the window.</param>
+    /// <returns>The exception (HTTP 422, on "requested_on").</returns>
+    public static FieldRuleViolationException WindowPassed(int days) =>
+        new(WindowExpired, "requested_on", "The return window after the date of the document has passed.", Parameters(("days", days)));
+
+    /// <summary>Gets the error of a late return that only an approver can accept.</summary>
+    /// <returns>The exception (HTTP 422, on "override_window").</returns>
+    public static FieldRuleViolationException OverrideRefused() =>
+        new(OverrideNotAllowed, "override_window", "Only an approver can accept a return after the return window.");
+
+    /// <summary>Gets the error of a line that does not belong to the source document of the return.</summary>
+    /// <param name="index">The position of the line.</param>
+    /// <param name="field">The field that names the line of the document.</param>
+    /// <returns>The exception (HTTP 422, on the field of the line).</returns>
+    public static FieldRuleViolationException LineOutsideSource(int index, string field) =>
+        new(LineNotOfSource, "lines." + index.ToString(CultureInfo.InvariantCulture) + "." + field, "The line does not belong to the source document of the return.");
+
+    /// <summary>Gets the error of a line that does not belong to the return.</summary>
+    /// <param name="index">The position of the line in the body.</param>
+    /// <returns>The exception (HTTP 422, on "lines.n.id").</returns>
+    public static FieldRuleViolationException LineOutsideReturn(int index) =>
+        new(LineNotOfReturn, "lines." + index.ToString(CultureInfo.InvariantCulture) + ".id", "A line does not belong to this return.");
+
+    /// <summary>Gets the error of a quantity received that is negative or above the quantity authorised.</summary>
+    /// <param name="line">The description of the line.</param>
+    /// <returns>The exception (HTTP 422, on "lines").</returns>
+    public static FieldRuleViolationException ReceivedTooMuch(string line) =>
+        new(ReceivedExceeds, "lines", "The quantity received is negative or exceeds the quantity authorised.", Parameters(("line", line)));
+
+    /// <summary>Gets the error of a status change the return does not allow.</summary>
+    /// <param name="from">The current status.</param>
+    /// <param name="to">The status asked.</param>
+    /// <returns>The exception (HTTP 422, on "status").</returns>
+    public static FieldRuleViolationException Transition(string from, string to) =>
+        new(StatusTransition, "status", "The status cannot change.", Parameters(("from", from), ("to", to)));
+
+    /// <summary>Gets the error of a warehouse that does not exist, or of a company that has none.</summary>
+    /// <returns>The exception (HTTP 422, on "warehouse_id").</returns>
+    public static FieldRuleViolationException NoWarehouse() =>
+        new(WarehouseRequired, "warehouse_id", "A warehouse of the company is required.");
+
+    /// <summary>Gets the error of a credit note requested for a return without an invoice.</summary>
+    /// <returns>The exception (HTTP 422, on "invoice_id").</returns>
+    public static FieldRuleViolationException CreditNoteNeedsInvoice() =>
+        new(OriginalInvoiceRequired, "invoice_id", "An originating sales invoice is required for the fiscal control and the credit note.");
+
+    /// <summary>Gets the error of a return that already has a credit note.</summary>
+    /// <returns>The exception (HTTP 422, on "customer_return_id").</returns>
+    public static FieldRuleViolationException CreditNoteDone() =>
+        new(CreditNoteAlreadyIssued, "customer_return_id", "A credit note has already been issued for this customer return.");
 
     private static Dictionary<string, object?> Parameters(params (string Name, object Value)[] values) =>
         values.ToDictionary(

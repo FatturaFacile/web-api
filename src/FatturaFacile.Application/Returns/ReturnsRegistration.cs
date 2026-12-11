@@ -3,6 +3,8 @@
 // </copyright>
 
 using FatturaFacile.Application.Returns.Common;
+using FatturaFacile.Application.Returns.CreditNotes;
+using FatturaFacile.Application.Returns.CustomerReturns;
 using FatturaFacile.Application.Returns.Settings;
 using FatturaFacile.Application.Returns.Warranties;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,6 +25,13 @@ public static class ReturnsRegistration
         _ = services.AddScoped<ReturnsSettingsProvider>();
         _ = services.AddScoped<ReturnsSettingsReader>();
         _ = services.AddScoped<WarrantyAssembler>();
+        _ = services.AddScoped<ReturnsNumbering>();
+        _ = services.AddScoped<ReturnsApprovalAccess>();
+        _ = services.AddScoped<IReasonCodeUsage, CustomerReturnReasonUsage>();
+        _ = services.AddScoped<CustomerReturnAssembler>();
+        _ = services.AddScoped<CustomerReturnReader>();
+        _ = services.AddScoped<ReturnEligibilityEvaluator>();
+        _ = services.AddScoped<CreditNoteChecker>();
         return services;
     }
 }

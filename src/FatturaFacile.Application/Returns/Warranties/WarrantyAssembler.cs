@@ -19,6 +19,22 @@ namespace FatturaFacile.Application.Returns.Warranties;
 public sealed class WarrantyAssembler(IRepository<CatalogProduct> products, IRepository<Contact> contacts, IDateTimeProvider clock)
 {
     /// <summary>
+    /// Gets the name of a customer: the company name, else the first and last names.
+    /// </summary>
+    /// <param name="contact">The customer, if it was found.</param>
+    /// <returns>The name, or <see langword="null"/> without a customer.</returns>
+    public static string? CustomerName(Contact? contact)
+    {
+        if (contact is null)
+        {
+            return null;
+        }
+
+        var person = string.Join(' ', new[] { contact.FirstName, contact.LastName }.Where(part => !string.IsNullOrWhiteSpace(part)));
+        return string.IsNullOrWhiteSpace(contact.CompanyName) ? person : contact.CompanyName;
+    }
+
+    /// <summary>
     /// Gets today, the date the validity of a warranty is checked on by default.
     /// </summary>
     /// <returns>Today, in UTC.</returns>
@@ -34,17 +50,6 @@ public sealed class WarrantyAssembler(IRepository<CatalogProduct> products, IRep
     {
         ArgumentNullException.ThrowIfNull(warranties);
         return BuildCoreAsync(warranties, cancellationToken);
-    }
-
-    private static string? CustomerName(Contact? contact)
-    {
-        if (contact is null)
-        {
-            return null;
-        }
-
-        var person = string.Join(' ', new[] { contact.FirstName, contact.LastName }.Where(part => !string.IsNullOrWhiteSpace(part)));
-        return string.IsNullOrWhiteSpace(contact.CompanyName) ? person : contact.CompanyName;
     }
 
     private async Task<IReadOnlyList<WarrantyDto>> BuildCoreAsync(IReadOnlyCollection<Warranty> warranties, CancellationToken cancellationToken)
