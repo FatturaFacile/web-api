@@ -16,6 +16,24 @@ public sealed class ContractSignatureEvent : BaseEnterpriseEntity, ITenantEntity
     /// <summary>The event of a request that was created.</summary>
     public const string CreatedEvent = "created";
 
+    /// <summary>The event of a request that was sent to its provider.</summary>
+    public const string SentEvent = "sent";
+
+    /// <summary>The event of a signer who signed.</summary>
+    public const string SignedEvent = "signed";
+
+    /// <summary>The event of a request that every signer signed.</summary>
+    public const string CompletedEvent = "completed";
+
+    /// <summary>The event of a signer who declined.</summary>
+    public const string DeclinedEvent = "declined";
+
+    /// <summary>The event of a request that was cancelled.</summary>
+    public const string CancelledEvent = "cancelled";
+
+    /// <summary>The event of a request that passed its expiry day.</summary>
+    public const string ExpiredEvent = "expired";
+
     /// <summary>
     /// Initializes a new instance of the <see cref="ContractSignatureEvent"/> class.
     /// </summary>
