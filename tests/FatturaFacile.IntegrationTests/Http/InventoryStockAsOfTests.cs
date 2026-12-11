@@ -12,8 +12,6 @@ public sealed class InventoryStockAsOfTests(ApiFactory factory) : IClassFixture<
 {
     private const string Root = InventoryTestSupport.Root + "/quants/as-of";
 
-    private static string At(DateTime moment) => Uri.EscapeDataString(moment.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
-
     [Fact]
     public async Task AsOf_UndoesEveryLaterMovement()
     {
@@ -32,9 +30,9 @@ public sealed class InventoryStockAsOfTests(ApiFactory factory) : IClassFixture<
         using var today = await owner.GetAtAsync($"{Root}?warehouse_id={stock.Warehouse}&stock_item_id={stock.ItemB}&at={At(now)}");
 
         Assert.Equal(HttpStatusCode.OK, beforeAll.StatusCode);
-        Assert.Equal(new[] { (stock.Bin, 500m), (stock.OtherBin, 0m) }, Rows(await beforeAll.ReadJsonAsync()));
-        Assert.Equal(new[] { (stock.Bin, 400m), (stock.OtherBin, 100m) }, Rows(await midway.ReadJsonAsync()));
-        Assert.Equal(new[] { (stock.Bin, 375m), (stock.OtherBin, 100m) }, Rows(await today.ReadJsonAsync()));
+        Assert.Equal<(Guid, decimal)>([(stock.Bin, 500m), (stock.OtherBin, 0m)], Rows(await beforeAll.ReadJsonAsync()));
+        Assert.Equal<(Guid, decimal)>([(stock.Bin, 400m), (stock.OtherBin, 100m)], Rows(await midway.ReadJsonAsync()));
+        Assert.Equal<(Guid, decimal)>([(stock.Bin, 375m), (stock.OtherBin, 100m)], Rows(await today.ReadJsonAsync()));
     }
 
     [Fact]
@@ -108,4 +106,6 @@ public sealed class InventoryStockAsOfTests(ApiFactory factory) : IClassFixture<
 
     private static (Guid Bin, decimal Quantity)[] Rows(JsonElement envelope) =>
         [.. envelope.GetProperty("data").EnumerateArray().Select(r => (Guid.Parse(r.GetProperty("warehouse_bin_id").GetString()!), r.GetProperty("quantity").GetDecimal()))];
+
+    private static string At(DateTime moment) => Uri.EscapeDataString(moment.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
 }

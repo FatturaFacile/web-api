@@ -295,7 +295,7 @@ public sealed class InventoryRepairOrderTests(ApiFactory factory) : IClassFixtur
         var repair = (await show.ReadJsonAsync()).GetProperty("data");
         Assert.Equal(9m, repair.GetProperty("parts_amount").GetDecimal());
         Assert.Equal(2, repair.GetProperty("lines").GetArrayLength());
-        Assert.Equal(495.5m, await factory.OnHandAsync(stock.Bin, stock.ItemA));
+        Assert.Equal(495.5m, await factory.BinOnHandAsync(stock.Bin, stock.ItemA));
     }
 
     [Fact]
@@ -330,7 +330,7 @@ public sealed class InventoryRepairOrderTests(ApiFactory factory) : IClassFixtur
         Assert.Equal("inventory_repair_closed_for_parts", refusal.GetProperty("code").GetString());
         Assert.Equal("A repair in status [ready] takes no more parts.", refusal.GetProperty("message").GetString());
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
-        Assert.Equal(500m, await factory.OnHandAsync(stock.Bin, stock.ItemA));
+        Assert.Equal(500m, await factory.BinOnHandAsync(stock.Bin, stock.ItemA));
     }
 
     [Fact]

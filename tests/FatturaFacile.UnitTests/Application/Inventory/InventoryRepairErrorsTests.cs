@@ -2,8 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using FatturaFacile.Application.Inventory.Replenishment;
 using FatturaFacile.Application.Inventory.Repairs;
+using FatturaFacile.Application.Inventory.Replenishment;
 using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Inventory;
@@ -67,7 +67,8 @@ public sealed class InventoryRepairErrorsTests
 
         var status = RepairWarranty.StatusOf(serial, new DateOnly(2026, 6, 1));
 
-        Assert.Equal((RepairWarranty.None, (int?)null), (status.Status, status.DaysLeft));
+        Assert.Equal(RepairWarranty.None, status.Status);
+        Assert.Null(status.DaysLeft);
     }
 
     [Theory]

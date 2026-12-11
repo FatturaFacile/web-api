@@ -83,7 +83,7 @@ public sealed class InventoryRepairOrdersController(ISender mediator, ResourceMe
     /// <summary>
     /// Gets a repair with its spare parts and its serial number.
     /// </summary>
-    /// <param name="id">The repair.</param>
+    /// <param name="id">The repair order to use.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The repair.</returns>
     [HttpGet("{id:guid}", Name = "inventory.repair-orders.show")]
@@ -102,7 +102,7 @@ public sealed class InventoryRepairOrdersController(ISender mediator, ResourceMe
     /// ready) and records the diagnosis, the resolution and the labour amount that are sent. A delivered or cancelled repair hands the
     /// serial number back. Send an "Idempotency-Key" header to make retries safe.
     /// </summary>
-    /// <param name="id">The repair.</param>
+    /// <param name="id">The repair order to use.</param>
     /// <param name="body">The new status and the notes.</param>
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -125,7 +125,7 @@ public sealed class InventoryRepairOrdersController(ISender mediator, ResourceMe
     /// Takes a spare part out of stock for a repair that is not ready, delivered or cancelled. The cost of the line is the value of the
     /// stock movement. Send an "Idempotency-Key" header to make retries safe.
     /// </summary>
-    /// <param name="id">The repair.</param>
+    /// <param name="id">The repair order to use.</param>
     /// <param name="body">The part, the quantity and the bin it comes out of.</param>
     /// <param name="validator">The command validator.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

@@ -5,6 +5,7 @@
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Inventory;
+using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Inventory.Replenishment;
 using FatturaFacile.Application.Responses;

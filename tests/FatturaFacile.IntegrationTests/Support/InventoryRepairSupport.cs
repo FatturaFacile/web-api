@@ -113,7 +113,7 @@ public static class InventoryRepairSupport
     /// <param name="binId">The bin.</param>
     /// <param name="itemId">The item.</param>
     /// <returns>The quantity on hand.</returns>
-    public static Task<decimal> OnHandAsync(this ApiFactory factory, Guid binId, Guid itemId)
+    public static Task<decimal> BinOnHandAsync(this ApiFactory factory, Guid binId, Guid itemId)
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx => (await ctx.StockQuants.IgnoreQueryFilters().Where(q => q.WarehouseBinId == binId && q.StockItemId == itemId).ToListAsync()).Sum(q => q.QuantityOnHand));

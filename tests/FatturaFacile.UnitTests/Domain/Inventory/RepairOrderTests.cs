@@ -10,8 +10,6 @@ public sealed class RepairOrderTests
 {
     private static readonly DateTime Now = new(2026, 12, 11, 9, 0, 0, DateTimeKind.Utc);
 
-    private static RepairOrder NewRepair() => new("REP-1", Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(), "Does not start", Now);
-
     [Fact]
     public void NewRepair_IsReceived_WithNoAmounts()
     {
@@ -95,4 +93,6 @@ public sealed class RepairOrderTests
         Assert.Equal((repair, item, lot, 2m, 1.5m, 3m, movement), (line.RepairOrderId, line.StockItemId, line.LotId, line.Quantity, line.UnitCost, line.LineTotal, line.StockMovementId));
         Assert.Equal(repair, line.TenantId);
     }
+
+    private static RepairOrder NewRepair() => new("REP-1", Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(), "Does not start", Now);
 }
