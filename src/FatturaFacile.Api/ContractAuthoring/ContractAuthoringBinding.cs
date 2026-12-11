@@ -6,6 +6,7 @@ using FatturaFacile.Application.ContractAuthoring.Clauses;
 using FatturaFacile.Application.ContractAuthoring.Comments;
 using FatturaFacile.Application.ContractAuthoring.Rounds;
 using FatturaFacile.Application.ContractAuthoring.Signatures;
+using FatturaFacile.Application.ContractAuthoring.Templates;
 using FatturaFacile.Application.ContractAuthoring.Versions;
 
 namespace FatturaFacile.Api.ContractAuthoring;
@@ -93,6 +94,37 @@ internal static class ContractAuthoringBinding
     /// <param name="id">The round of the route.</param>
     /// <returns>The command.</returns>
     public static CloseContractRoundCommand With(CloseContractRoundCommand body, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        return body with { Id = id };
+    }
+
+    /// <summary>Puts the request of the route and the address of the caller on a signing command.</summary>
+    /// <param name="body">The bound body.</param>
+    /// <param name="id">The request of the route.</param>
+    /// <param name="clientIp">The address the call came from, or null.</param>
+    /// <returns>The command.</returns>
+    public static SignContractSignatureRequestCommand With(SignContractSignatureRequestCommand body, Guid id, string? clientIp)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        return body with { Id = id, ClientIp = clientIp };
+    }
+
+    /// <summary>Puts the request of the route on a refusal command.</summary>
+    /// <param name="body">The bound body.</param>
+    /// <param name="id">The request of the route.</param>
+    /// <returns>The command.</returns>
+    public static DeclineContractSignatureRequestCommand With(DeclineContractSignatureRequestCommand body, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        return body with { Id = id };
+    }
+
+    /// <summary>Puts the template of the route on a preview query.</summary>
+    /// <param name="body">The bound body.</param>
+    /// <param name="id">The template of the route.</param>
+    /// <returns>The query.</returns>
+    public static PreviewContractTemplateQuery With(PreviewContractTemplateQuery body, Guid id)
     {
         ArgumentNullException.ThrowIfNull(body);
         return body with { Id = id };

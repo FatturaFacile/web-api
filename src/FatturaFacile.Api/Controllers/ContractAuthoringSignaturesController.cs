@@ -19,7 +19,7 @@ namespace FatturaFacile.Api.Controllers;
 
 /// <summary>
 /// The e-signature requests of the contract authoring, module "contracts" (Laravel "SignatureRequestController"): the signers
-/// in order, the provider and the audit trail. Sending, signing, declining and cancelling arrive in a later slice.
+/// in order, the provider and the audit trail, with sending, signing, declining and cancelling.
 /// </summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The translated messages.</param>
@@ -100,5 +100,84 @@ public sealed class ContractAuthoringSignaturesController(ISender mediator, Reso
         var request = await mediator.Send(new GetContractSignatureRequestQuery(id), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("contract_authoring.messages.signature_request_retrieved", "Signature request", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(request, message));
+    }
+
+    /// <summary>
+    /// Hands a draft request to its provider. With the built-in provider the answer carries one personal signing token for each
+    /// signer, by signer identifier, shown only once; only its hash is stored. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The identifier of the request.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The sent request and the signing tokens.</returns>
+    [HttpPost("signature-requests/{id:guid}/send", Name = "contract-authoring.signature-requests.send")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<ContractSignatureSendResultDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Send(Guid id, CancellationToken cancellationToken)
+    {
+        var sent = await mediator.Send(new SendContractSignatureRequestCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("contract_authoring.messages.signature_request_sent", "Signature request sent", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(sent, message));
+    }
+
+    /// <summary>
+    /// Records the signature of the signer who holds the personal token. A sequential request needs the signers before to sign first
+    /// and the last signature completes the request. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The identifier of the request.</param>
+    /// <param name="body">The personal signing token.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The request.</returns>
+    [HttpPost("signature-requests/{id:guid}/sign", Name = "contract-authoring.signature-requests.sign")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<ContractSignatureRequestDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Sign(Guid id, [FromBody] SignContractSignatureRequestCommand body, CancellationToken cancellationToken)
+    {
+        var signed = await mediator.Send(ContractAuthoringBinding.With(body, id, HttpContext.Connection.RemoteIpAddress?.ToString()), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("contract_authoring.messages.signature_request_signed", "Signature recorded", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(signed, message));
+    }
+
+    /// <summary>
+    /// Records the refusal of the signer who holds the personal token; the request ends declined. Send an "Idempotency-Key" header
+    /// to make retries safe.
+    /// </summary>
+    /// <param name="id">The identifier of the request.</param>
+    /// <param name="body">The personal signing token and the reason.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The request.</returns>
+    [HttpPost("signature-requests/{id:guid}/decline", Name = "contract-authoring.signature-requests.decline")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<ContractSignatureRequestDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Decline(Guid id, [FromBody] DeclineContractSignatureRequestCommand body, CancellationToken cancellationToken)
+    {
+        var declined = await mediator.Send(ContractAuthoringBinding.With(body, id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("contract_authoring.messages.signature_request_declined", "Refusal recorded", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(declined, message));
+    }
+
+    /// <summary>Cancels a draft or sent request; a closed request answers 422. Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="id">The identifier of the request.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The cancelled request.</returns>
+    [HttpPost("signature-requests/{id:guid}/cancel", Name = "contract-authoring.signature-requests.cancel")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<ContractSignatureRequestDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken)
+    {
+        var cancelled = await mediator.Send(new CancelContractSignatureRequestCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("contract_authoring.messages.signature_request_cancelled", "Signature request cancelled", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(cancelled, message));
     }
 }

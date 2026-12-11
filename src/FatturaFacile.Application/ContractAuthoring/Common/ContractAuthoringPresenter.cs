@@ -12,6 +12,18 @@ namespace FatturaFacile.Application.ContractAuthoring.Common;
 /// </summary>
 public static class ContractAuthoringPresenter
 {
+    /// <summary>The order of the audit events of one save: entries written together get the same time, so the life of the request breaks the tie.</summary>
+    private static readonly string[] EventOrder =
+    [
+        ContractSignatureEvent.CreatedEvent,
+        ContractSignatureEvent.SentEvent,
+        ContractSignatureEvent.SignedEvent,
+        ContractSignatureEvent.DeclinedEvent,
+        ContractSignatureEvent.CompletedEvent,
+        ContractSignatureEvent.CancelledEvent,
+        ContractSignatureEvent.ExpiredEvent,
+    ];
+
     /// <summary>Builds a clause view without versions and fallbacks (the list).</summary>
     /// <param name="clause">The clause.</param>
     /// <returns>The view.</returns>
@@ -102,7 +114,7 @@ public static class ContractAuthoringPresenter
             request.SentAt,
             request.CompletedAt,
             [.. signers.OrderBy(s => s.Position).Select(s => new ContractSignerDto(s.Id, s.Name, s.Email, s.Position, s.Status, s.SignedAt, s.SignatureHash, s.DeclineReason))],
-            events is null ? null : [.. events.OrderBy(e => e.CreatedAt).ThenBy(e => e.Id).Select(PresentSignatureEvent)],
+            events is null ? null : [.. events.OrderBy(e => e.CreatedAt).ThenBy(e => EventRank(e.Event)).ThenBy(e => e.Id).Select(PresentSignatureEvent)],
             request.CreatedAt);
     }
 
@@ -113,6 +125,12 @@ public static class ContractAuthoringPresenter
     {
         ArgumentNullException.ThrowIfNull(round);
         return new ContractRoundDto(round.Id, round.ContractKind, round.ContractId, round.RoundNo, round.Status, round.Outcome, round.Summary, round.OpenedBy, round.ClosedAt, round.CreatedAt);
+    }
+
+    private static int EventRank(string eventName)
+    {
+        var rank = Array.IndexOf(EventOrder, eventName);
+        return rank < 0 ? EventOrder.Length : rank;
     }
 
     private static ContractSignatureEventDto PresentSignatureEvent(ContractSignatureEvent entry)

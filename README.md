@@ -1594,7 +1594,25 @@ write access for the unsafe verbs) port 12 more routes, none of which existed be
     the `{{variable}}` placeholders (a missing required variable is 422). A signature request needs 1 to the maximum number of signers with different e-mail addresses, in sequential or
     parallel order; the signing tokens are never part of an answer. Closing a round takes an outcome and a closed round cannot be closed again.
   - Gaps:
-    - The template CRUD and preview (`/contract-authoring/templates*`) and the signature actions (`send`, `sign`, `decline`, `cancel`) are left for T1-61; until then a signature request
-      stays in its first state and no provider is called.
+    - The template CRUD and preview and the signature actions (`send`, `sign`, `decline`, `cancel`) arrived in T1-61 (below).
     - Customer contracts still answer 404 (service management is not ported), the version and round numbers have no transaction lock (the unique indexes reject a collision).
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The T1-58 clause template delete answers 200 with the usual envelope, and its test now expects 200 instead of 204.
+
+
+### Contract signature actions and templates (T1-61, `contracts 4/6`)
+
+`ContractAuthoringSignaturesController` and the new `ContractAuthoringTemplatesController` (module `contracts`, write access for the unsafe verbs) port 10 more routes, none of which
+existed before: `POST /contract-authoring/signature-requests/{id}/send`, `.../sign`, `.../decline`, `.../cancel`, `GET|POST /contract-authoring/templates`,
+`GET|PUT|DELETE /contract-authoring/templates/{id}` and `POST /contract-authoring/templates/{id}/preview`. No new tables: the entities of T1-60 now change through domain methods.
+  - Rules ported: only a draft is sent; the built-in provider issues one random 48-character token per signer, the answer carries `request` and `signing_tokens` (by signer id, shown once) and only
+    the SHA-256 of a token is stored. A signer signs or declines with the token; a sequential request needs the signers before to sign first, the last signature completes the request and a refusal
+    ends it declined. A draft or sent request can be cancelled. A sent request past its `expires_on` is stored as `expired` (with an audit event) when someone tries to sign or decline, and the
+    action is refused; sign and decline are therefore not transactional. Every step writes an audit event (`sent`, `signed`, `completed`, `declined`, `cancelled`, `expired`) with the caller's IP on a signature.
+  - Templates: `variables` (key `[A-Za-z0-9_.-]`, label, required, default) and ordered `clauses` (`clause_id`, `is_optional`); a PUT changes only the fields it sends and replaces the clause list when
+    `clauses` is sent; an active template only holds approved clauses (checked against the clauses sent, or the ones already placed when only the state changes: a small tightening of the legacy check);
+    delete is soft; preview assembles an active template with the given variables, optional clauses and fallback ranks and stores nothing. The list is a grid with the `status` and `contract_kind` filters.
+  - Gaps:
+    - Only the built-in `internal` provider exists (Laravel adds providers other modules tag); there is no scheduled job that expires overdue requests (`ExpireSignatureRequestsJob`), expiry is
+      applied when a signer acts. The public token routes (`/public/contract-signing/{token}`) are not ported yet. Signer and request changes have no transaction lock.
+    - Customer contracts still answer 404 (service management is not ported).
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.

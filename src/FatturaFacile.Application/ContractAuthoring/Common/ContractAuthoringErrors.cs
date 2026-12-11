@@ -80,6 +80,30 @@ public static class ContractAuthoringErrors
     /// <summary>The code of a signature provider that is not available.</summary>
     public const string SignatureProviderUnknownCode = "contract_authoring_signature_provider_unknown";
 
+    /// <summary>The code of a request that is sent although it is not a draft.</summary>
+    public const string SignatureOnlyDraftSendCode = "contract_authoring_signature_only_draft_send";
+
+    /// <summary>The code of a request that is cancelled although it is closed.</summary>
+    public const string SignatureOnlyOpenCancelCode = "contract_authoring_signature_only_open_cancel";
+
+    /// <summary>The code of a request that passed its expiry day.</summary>
+    public const string SignatureExpiredCode = "contract_authoring_signature_expired";
+
+    /// <summary>The code of a request that is not waiting for signatures.</summary>
+    public const string SignatureNotOpenCode = "contract_authoring_signature_not_open";
+
+    /// <summary>The code of a signer who signed already.</summary>
+    public const string SignatureAlreadySignedCode = "contract_authoring_signature_already_signed";
+
+    /// <summary>The code of a signer who signs before the signers that come first.</summary>
+    public const string SignatureSignInOrderCode = "contract_authoring_signature_sign_in_order";
+
+    /// <summary>The code of a signing token that matches no signer.</summary>
+    public const string SignatureTokenInvalidCode = "contract_authoring_signature_token_invalid";
+
+    /// <summary>The code of an active template that holds clauses that are not approved.</summary>
+    public const string TemplateUnapprovedClausesCode = "contract_authoring_template_unapproved_clauses";
+
     /// <summary>Gets the error of a clause that does not exist in the company.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException ClauseNotFound() => new(ClauseNotFoundCode, "The clause does not exist.", parameters: null);
@@ -191,6 +215,47 @@ public static class ContractAuthoringErrors
     /// <returns>The exception (HTTP 422).</returns>
     public static BusinessRuleViolationException SignatureProviderUnknown() =>
         new(SignatureProviderUnknownCode, "The signature provider is not available.");
+
+    /// <summary>Gets the error of a request that is sent although it is not a draft.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException SignatureOnlyDraftSend() =>
+        new(SignatureOnlyDraftSendCode, "Only a draft request can be sent.");
+
+    /// <summary>Gets the error of a request that is cancelled although it is closed.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException SignatureOnlyOpenCancel() =>
+        new(SignatureOnlyOpenCancelCode, "Only a draft or sent request can be cancelled.");
+
+    /// <summary>Gets the error of a request that passed its expiry day.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException SignatureExpired() =>
+        new(SignatureExpiredCode, "The signature request has expired.");
+
+    /// <summary>Gets the error of a request that is not waiting for signatures.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException SignatureNotOpen() =>
+        new(SignatureNotOpenCode, "The signature request is not open for signing.");
+
+    /// <summary>Gets the error of a signer who signed already.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException SignatureAlreadySigned() =>
+        new(SignatureAlreadySignedCode, "This signer has already signed.");
+
+    /// <summary>Gets the error of a signer who signs before the signers that come first.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException SignatureSignInOrder() =>
+        new(SignatureSignInOrderCode, "The previous signers must sign first.");
+
+    /// <summary>Gets the error of a signing token that matches no signer.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException SignatureTokenInvalid() =>
+        new(SignatureTokenInvalidCode, "The signing token is not valid.");
+
+    /// <summary>Gets the error of an active template that holds clauses that are not approved.</summary>
+    /// <param name="codes">The codes of the clauses, separated by commas.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException TemplateUnapprovedClauses(string codes) =>
+        new(TemplateUnapprovedClausesCode, $"An active template only holds approved clauses: {codes}.", Parameters("codes", codes));
 
     private static Dictionary<string, object?> Parameters(string name, string? value) =>
         new(StringComparer.Ordinal) { [name] = value };
