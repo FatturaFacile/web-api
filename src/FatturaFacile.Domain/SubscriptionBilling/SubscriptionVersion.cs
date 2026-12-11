@@ -69,7 +69,7 @@ public sealed class SubscriptionVersion : BaseEnterpriseEntity, ITenantEntity
     public decimal MrrDelta { get; }
 
     /// <summary>Gets the proration amount of the change.</summary>
-    public decimal ProrationAmount { get; }
+    public decimal ProrationAmount { get; private set; }
 
     /// <summary>Gets the subscription after the change, as JSON.</summary>
     public string SnapshotPayload { get; }
@@ -82,6 +82,10 @@ public sealed class SubscriptionVersion : BaseEnterpriseEntity, ITenantEntity
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Records the proration of the change.</summary>
+    /// <param name="amount">The proration amount: positive when invoiced, negative when credited.</param>
+    public void RecordProration(decimal amount) => ProrationAmount = SubscriptionMoney.Round2(amount);
 
     /// <summary>Records why and by whom the subscription changed.</summary>
     /// <param name="reason">The reason, cut to 255 characters.</param>

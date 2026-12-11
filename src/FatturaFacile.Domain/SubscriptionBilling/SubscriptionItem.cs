@@ -55,13 +55,13 @@ public sealed class SubscriptionItem : BaseEnterpriseEntity, ITenantEntity
     public string ItemType { get; }
 
     /// <summary>Gets the description.</summary>
-    public string Description { get; }
+    public string Description { get; private set; }
 
     /// <summary>Gets the quantity.</summary>
-    public decimal Quantity { get; }
+    public decimal Quantity { get; private set; }
 
     /// <summary>Gets the unit price.</summary>
-    public decimal UnitPrice { get; }
+    public decimal UnitPrice { get; private set; }
 
     /// <summary>Gets the discount in percent.</summary>
     public decimal DiscountPercentage { get; private set; }
@@ -70,7 +70,7 @@ public sealed class SubscriptionItem : BaseEnterpriseEntity, ITenantEntity
     public decimal? TaxRate { get; private set; }
 
     /// <summary>Gets the factor the renewals apply to the price.</summary>
-    public decimal PriceFactor { get; }
+    public decimal PriceFactor { get; private set; }
 
     /// <summary>Gets the recurring amount of one period.</summary>
     public decimal SubtotalRecurring { get; private set; }
@@ -99,4 +99,29 @@ public sealed class SubscriptionItem : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Stores the recurring amount of one period.</summary>
     /// <param name="subtotal">The amount.</param>
     public void SetSubtotal(decimal subtotal) => SubtotalRecurring = SubscriptionMoney.Round2(subtotal);
+
+    /// <summary>Moves the plan line to another plan.</summary>
+    /// <param name="planId">The new plan.</param>
+    /// <param name="description">The name of the plan.</param>
+    /// <param name="unitPrice">The base price of the plan.</param>
+    /// <param name="quantity">The new quantity, or <see langword="null"/> to keep it.</param>
+    public void Reprice(Guid planId, string description, decimal unitPrice, decimal? quantity)
+    {
+        ArgumentNullException.ThrowIfNull(description);
+        PlanId = planId;
+        Description = CatalogText.Required(description.Length > DescriptionMaxLength ? description[..DescriptionMaxLength] : description, DescriptionMaxLength, nameof(description));
+        UnitPrice = SubscriptionMoney.Round4(unitPrice);
+        if (quantity is { } units)
+        {
+            Quantity = SubscriptionMoney.Round4(units);
+        }
+    }
+
+    /// <summary>Changes the quantity (seats).</summary>
+    /// <param name="quantity">The quantity.</param>
+    public void ChangeQuantity(decimal quantity) => Quantity = SubscriptionMoney.Round4(quantity);
+
+    /// <summary>Sets the factor the renewals and the indexation apply to the price.</summary>
+    /// <param name="factor">The factor.</param>
+    public void SetPriceFactor(decimal factor) => PriceFactor = SubscriptionMoney.Round(factor, 8);
 }

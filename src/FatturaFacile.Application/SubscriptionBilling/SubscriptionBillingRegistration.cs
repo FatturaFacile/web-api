@@ -21,6 +21,15 @@ public static class SubscriptionBillingRegistration
         _ = services.AddScoped<PlanReader>();
         _ = services.AddScoped<SubscriptionReader>();
         _ = services.AddScoped<SubscriptionBook>();
+        _ = services.AddScoped<SubscriptionLoader>();
+        _ = services.AddScoped<SubscriptionLifecycle>();
+        _ = services.AddScoped<SubscriptionInvoicer>();
+        _ = services.AddScoped<SubscriptionProration>();
+        _ = services.AddScoped<SubscriptionBiller>();
+        _ = services.AddScoped<SubscriptionPlanChanger>();
+        _ = services.AddScoped<SubscriptionIndexer>();
+        _ = services.AddScoped<DunningCases>();
+        _ = services.AddScoped<InvoiceScheduleReader>();
         return services;
     }
 }
