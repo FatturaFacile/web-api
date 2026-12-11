@@ -667,6 +667,26 @@ public sealed class ApplicationDbContext(
     public DbSet<StockPickLine> StockPickLines => Set<StockPickLine>();
 
     /// <summary>
+    /// Gets the putaway rules.
+    /// </summary>
+    public DbSet<PutawayRule> PutawayRules => Set<PutawayRule>();
+
+    /// <summary>
+    /// Gets the movement requests of customers.
+    /// </summary>
+    public DbSet<PortalMovementRequest> PortalMovementRequests => Set<PortalMovementRequest>();
+
+    /// <summary>
+    /// Gets the stock reservations.
+    /// </summary>
+    public DbSet<StockReservation> StockReservations => Set<StockReservation>();
+
+    /// <summary>
+    /// Gets the stock records a reservation holds.
+    /// </summary>
+    public DbSet<StockReservationLine> StockReservationLines => Set<StockReservationLine>();
+
+    /// <summary>
     /// Gets the shipping carriers.
     /// </summary>
     public DbSet<ShippingCarrier> ShippingCarriers => Set<ShippingCarrier>();

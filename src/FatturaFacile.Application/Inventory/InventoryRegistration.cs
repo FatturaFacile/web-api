@@ -15,6 +15,9 @@ using FatturaFacile.Application.Inventory.Labels;
 using FatturaFacile.Application.Inventory.Lots;
 using FatturaFacile.Application.Inventory.Periods;
 using FatturaFacile.Application.Inventory.Picking;
+using FatturaFacile.Application.Inventory.Putaway;
+using FatturaFacile.Application.Inventory.Quants;
+using FatturaFacile.Application.Inventory.Reservations;
 using FatturaFacile.Application.Inventory.Scanning;
 using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Application.Inventory.Stock;
@@ -87,6 +90,11 @@ public static class InventoryRegistration
         _ = services.AddScoped<PickStopSequencer>();
         _ = services.AddScoped<PickStockHold>();
         _ = services.AddScoped<StockPickListDtoBuilder>();
+        _ = services.AddScoped<StockTransferExecutor>();
+        _ = services.AddScoped<PutawayLayoutReader>();
+        _ = services.AddScoped<PutawaySuggester>();
+        _ = services.AddScoped<StockReservationAllocator>();
+        _ = services.AddScoped<StockQuantDtoBuilder>();
         return services;
     }
 }

@@ -21,20 +21,16 @@ namespace FatturaFacile.Application.Inventory.Movements;
 /// <param name="bins">The bins.</param>
 /// <param name="lots">The lots.</param>
 /// <param name="serials">The serial numbers.</param>
-/// <param name="quants">The stock records.</param>
-/// <param name="movements">The stock movements.</param>
 /// <param name="locator">The bin locator.</param>
-/// <param name="currentUser">The current user.</param>
+/// <param name="executor">The executor of the transfer.</param>
 /// <param name="clock">The clock.</param>
 public sealed class TransferStockCommandHandler(
     IRepository<StockItem> items,
     IRepository<WarehouseBin> bins,
     IRepository<StockLot> lots,
     IRepository<StockSerialNumber> serials,
-    IRepository<StockQuant> quants,
-    IRepository<StockMovement> movements,
     BinLocator locator,
-    ICurrentUserService currentUser,
+    StockTransferExecutor executor,
     IDateTimeProvider clock)
     : IRequestHandler<TransferStockCommand, StockMovementDto>
 {
@@ -72,39 +68,19 @@ public sealed class TransferStockCommandHandler(
         await CheckLotAsync(command.StockLotId.Value, quarantineArea, today, cancellationToken).ConfigureAwait(false);
         await CheckSerialAsync(command.StockSerialNumberId.Value, quarantineArea, today, cancellationToken).ConfigureAwait(false);
 
-        var lotId = command.StockLotId.Value;
-        var sourceSlot = await quants.ListAsync(q => q.WarehouseBinId == sourceId && q.StockItemId == itemId && (lotId == null || q.LotId == lotId), cancellationToken).ConfigureAwait(false);
-        var sourceQuant = sourceSlot.OrderBy(q => q.LotId.HasValue).ThenBy(q => q.Id).FirstOrDefault();
-        if (sourceQuant is null || sourceQuant.QuantityAvailable < quantity)
-        {
-            throw InventoryErrors.NotEnoughStock(source.Barcode, quantity, sourceQuant?.QuantityAvailable ?? 0m, "quantity");
-        }
-
-        var movedLot = lotId ?? sourceQuant.LotId;
-        sourceQuant.Add(-quantity);
-        quants.Update(sourceQuant);
-        var destinationSlot = await quants.ListAsync(q => q.WarehouseBinId == destinationId && q.StockItemId == itemId && q.LotId == movedLot, cancellationToken).ConfigureAwait(false);
-        var destinationQuant = destinationSlot.OrderBy(q => q.Id).FirstOrDefault();
-        if (destinationQuant is null)
-        {
-            destinationQuant = new StockQuant(destinationId, itemId, movedLot);
-            destinationQuant.AssignCompany(item.CompanyId);
-            await quants.AddAsync(destinationQuant, cancellationToken).ConfigureAwait(false);
-        }
-        else
-        {
-            quants.Update(destinationQuant);
-        }
-
-        destinationQuant.Add(quantity);
-
-        var unitCost = StockLedgerPoster.UnitCostOf(command.UnitCost.Value ?? 0m, item);
-        var movement = new StockMovement(productId: null, StockMovement.Transfer, quantity);
-        movement.AssignWarehouse(warehouseId);
-        movement.Document(unitCost, command.ReferenceType.Value, command.ReferenceId.Value, command.Notes.Value);
-        movement.RecordDoubleEntry(itemId, sourceId, destinationId, movedLot, item.Uom, InventoryMath.ValueOf(quantity, unitCost), StockMovement.InternalTransfer);
-        movement.Execute(command.ReferenceType.Value, command.ReferenceId.Value, currentUser.UserId, clock.UtcNow);
-        await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
+        var transfer = new StockTransfer(
+            item,
+            source,
+            destination,
+            warehouseId,
+            quantity,
+            command.StockLotId.Value,
+            command.UnitCost.Value ?? 0m,
+            StockMovement.InternalTransfer,
+            command.ReferenceType.Value,
+            command.ReferenceId.Value,
+            command.Notes.Value);
+        var movement = await executor.ExecuteAsync(transfer, cancellationToken).ConfigureAwait(false);
         return StockMovementDtoFactory.From(movement, item, source, destination);
     }
 
