@@ -54,6 +54,37 @@ public sealed class StockSerialNumber(Guid stockItemId, string serialNumber) : B
     /// </summary>
     public Guid? LotId { get; private set; }
 
+    /// <summary>
+    /// Gets the compliance status of the serial number ("released", "quarantine", "blocked"), or <see langword="null"/> when it
+    /// was never restricted.
+    /// </summary>
+    public string? ComplianceStatus { get; private set; }
+
+    /// <summary>
+    /// Gets why the serial number is blocked or quarantined, if it is.
+    /// </summary>
+    public string? BlockReason { get; private set; }
+
+    /// <summary>
+    /// Gets when the serial number was blocked or quarantined, if it is.
+    /// </summary>
+    public DateTime? BlockedAt { get; private set; }
+
+    /// <summary>
+    /// Gets the user that blocked or quarantined the serial number, if it is.
+    /// </summary>
+    public Guid? BlockedBy { get; private set; }
+
+    /// <summary>
+    /// Gets the start of the warranty, if any.
+    /// </summary>
+    public DateOnly? WarrantyStartDate { get; private set; }
+
+    /// <summary>
+    /// Gets the end of the warranty, if any.
+    /// </summary>
+    public DateOnly? WarrantyEndDate { get; private set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 
@@ -69,5 +100,43 @@ public sealed class StockSerialNumber(Guid stockItemId, string serialNumber) : B
         Status = status;
         CurrentWarehouseBinId = binId;
         LotId = lotId;
+    }
+
+    /// <summary>
+    /// Restricts the serial number because its lot was blocked or quarantined.
+    /// </summary>
+    /// <param name="status">The restricted status.</param>
+    /// <param name="reason">The reason.</param>
+    /// <param name="userId">The user.</param>
+    /// <param name="now">The current UTC time.</param>
+    public void Restrict(string status, string? reason, Guid? userId, DateTime now)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(status);
+        ComplianceStatus = status;
+        BlockReason = reason;
+        BlockedAt = now;
+        BlockedBy = userId;
+    }
+
+    /// <summary>
+    /// Releases the serial number and clears the block.
+    /// </summary>
+    public void ClearRestriction()
+    {
+        ComplianceStatus = StockLot.ComplianceReleased;
+        BlockReason = null;
+        BlockedAt = null;
+        BlockedBy = null;
+    }
+
+    /// <summary>
+    /// Sets the warranty period.
+    /// </summary>
+    /// <param name="start">The start of the warranty.</param>
+    /// <param name="end">The end of the warranty.</param>
+    public void SetWarranty(DateOnly? start, DateOnly? end)
+    {
+        WarrantyStartDate = start;
+        WarrantyEndDate = end;
     }
 }

@@ -27,6 +27,12 @@ public sealed class StockSerialNumberConfiguration : IEntityTypeConfiguration<St
         _ = builder.Property(s => s.Status).HasMaxLength(50).IsRequired();
         _ = builder.Property(s => s.CurrentWarehouseBinId);
         _ = builder.Property(s => s.LotId);
+        _ = builder.Property(s => s.ComplianceStatus).HasMaxLength(50);
+        _ = builder.Property(s => s.BlockReason).HasMaxLength(1000);
+        _ = builder.Property(s => s.BlockedAt);
+        _ = builder.Property(s => s.BlockedBy);
+        _ = builder.Property(s => s.WarrantyStartDate);
+        _ = builder.Property(s => s.WarrantyEndDate);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(s => s.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<StockItem>().WithMany().HasForeignKey(s => s.StockItemId).OnDelete(DeleteBehavior.Cascade);

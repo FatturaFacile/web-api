@@ -577,6 +577,11 @@ public sealed class ApplicationDbContext(
     public DbSet<StockLot> StockLots => Set<StockLot>();
 
     /// <summary>
+    /// Gets the genealogy links between lots.
+    /// </summary>
+    public DbSet<StockLotLink> StockLotLinks => Set<StockLotLink>();
+
+    /// <summary>
     /// Gets the stock serial numbers.
     /// </summary>
     public DbSet<StockSerialNumber> StockSerialNumbers => Set<StockSerialNumber>();

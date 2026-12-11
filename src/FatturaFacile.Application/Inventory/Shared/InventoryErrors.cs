@@ -125,6 +125,21 @@ public static class InventoryErrors
     public const string NoCodeToPrint = "inventory_no_code_to_print";
 
     /// <summary>
+    /// The error code of a refused block, quarantine or release of a lot.
+    /// </summary>
+    public const string LotBlockDenied = "inventory_lot_block_denied";
+
+    /// <summary>
+    /// The error code of a lot number that is already used by the same item.
+    /// </summary>
+    public const string LotNumberInUse = "inventory_lot_number_taken";
+
+    /// <summary>
+    /// The error code of a genealogy link that would make a lot its own ancestor.
+    /// </summary>
+    public const string LotCycle = "inventory_lot_cycle_detected";
+
+    /// <summary>
     /// Creates the refusal to run a cycle count plan that is not active.
     /// </summary>
     /// <returns>The error (422).</returns>
@@ -345,4 +360,25 @@ public static class InventoryErrors
     /// <returns>The error (422).</returns>
     public static FieldRuleViolationException AbcSharesInvalid() =>
         new(InvalidAbcShares, "a_share", "The ABC shares must satisfy 0 < A share < B share <= 100.");
+
+    /// <summary>
+    /// Builds the error of a user that may not block, quarantine or release lots.
+    /// </summary>
+    /// <returns>The exception (HTTP 403).</returns>
+    public static ForbiddenAccessException LotBlockNotAllowed() =>
+        new(LotBlockDenied, "Forbidden");
+
+    /// <summary>
+    /// Builds the error of a lot number that the item already uses.
+    /// </summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException LotNumberTaken() =>
+        new(LotNumberInUse, "lot_number", "The lot number has already been taken for this item.");
+
+    /// <summary>
+    /// Builds the error of a genealogy link that would close a loop.
+    /// </summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException LotLoop() =>
+        new(LotCycle, "A lot cannot be a component of itself, directly or through other lots.");
 }

@@ -69,6 +69,29 @@ public static class InventoryQuery
     }
 
     /// <summary>
+    /// Reads an optional boolean filter the way the legacy API does: "1", "true", "on" and "yes" are true, any other sent value is
+    /// false.
+    /// </summary>
+    /// <param name="query">The query string.</param>
+    /// <param name="name">The parameter name.</param>
+    /// <returns>The flag, or <see langword="null"/> when the client did not send the parameter.</returns>
+    public static bool? Boolean(IQueryCollection query, string name)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(name);
+        if (!query.ContainsKey(name))
+        {
+            return null;
+        }
+
+        var raw = query[name].ToString().Trim();
+        return raw.Equals("1", StringComparison.Ordinal)
+            || raw.Equals("true", StringComparison.OrdinalIgnoreCase)
+            || raw.Equals("on", StringComparison.OrdinalIgnoreCase)
+            || raw.Equals("yes", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
     /// Turns the query string into a JSON object of text values, so that the query can be read like a request body.
     /// </summary>
     /// <param name="query">The query string.</param>
