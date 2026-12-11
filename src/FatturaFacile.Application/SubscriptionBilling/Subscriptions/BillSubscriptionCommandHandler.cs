@@ -30,7 +30,7 @@ public sealed class BillSubscriptionCommandHandler(SubscriptionLoader loader, Su
     {
         var context = await loader.LoadAsync(command.SubscriptionId, cancellationToken).ConfigureAwait(false);
         var today = await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
-        var outcome = await biller.BillAsync(context, today, today, cancellationToken).ConfigureAwait(false);
+        var outcome = await biller.BillAsync(context, today, today, billingRunId: null, cancellationToken).ConfigureAwait(false);
         var invoices = await reader.PresentAsync(outcome.Schedules, withInvoices: false, cancellationToken).ConfigureAwait(false);
         return new BillResultDto(invoices, outcome.Error);
     }

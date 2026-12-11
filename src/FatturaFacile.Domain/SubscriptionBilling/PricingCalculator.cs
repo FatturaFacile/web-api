@@ -58,6 +58,37 @@ public static class PricingCalculator
         return SubscriptionMoney.Round2(net * factor);
     }
 
+    /// <summary>
+    /// Rates the consumption of a metered metric in one period: the included allowance of the plan feature is free. A metered or hybrid
+    /// plan with tiers rates the rest through its graduated tiers; otherwise the rest is charged at the overage unit price of the
+    /// feature, or at the unit price of the line when the feature has none.
+    /// </summary>
+    /// <param name="plan">The plan.</param>
+    /// <param name="tiers">The tiers of the plan.</param>
+    /// <param name="feature">The feature of the metric, or <see langword="null"/>.</param>
+    /// <param name="consumed">The quantity consumed.</param>
+    /// <param name="fallbackUnitPrice">The unit price of the line.</param>
+    /// <returns>The allowance, the quantity billed, the unit price and the amount.</returns>
+    public static (decimal Included, decimal Billable, decimal UnitPrice, decimal Amount) RateUsage(SubscriptionPlan plan, IReadOnlyList<PricingTier> tiers, PlanFeature? feature, decimal consumed, decimal fallbackUnitPrice)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(tiers);
+        var included = feature?.IncludedQuantity ?? 0m;
+        var billable = Math.Max(0m, consumed - included);
+        var featureHasPrice = feature?.OverageUnitPrice > 0m;
+        var tiered = (string.Equals(plan.PricingModel, PricingModels.Metered, StringComparison.Ordinal) || string.Equals(plan.PricingModel, PricingModels.Hybrid, StringComparison.Ordinal))
+            && tiers.Count > 0
+            && !featureHasPrice;
+        if (tiered)
+        {
+            var graduated = SubscriptionMoney.Round2(Graduated(tiers, billable));
+            return (SubscriptionMoney.Round4(included), SubscriptionMoney.Round4(billable), billable == 0m ? 0m : SubscriptionMoney.Round4(graduated / billable), graduated);
+        }
+
+        var unitPrice = featureHasPrice ? feature!.OverageUnitPrice : fallbackUnitPrice;
+        return (SubscriptionMoney.Round4(included), SubscriptionMoney.Round4(billable), SubscriptionMoney.Round4(unitPrice), SubscriptionMoney.Round2(billable * unitPrice));
+    }
+
     /// <summary>Gets the monthly recurring revenue of a full-period amount.</summary>
     /// <param name="periodAmount">The amount of one billing period.</param>
     /// <param name="interval">The billing interval.</param>

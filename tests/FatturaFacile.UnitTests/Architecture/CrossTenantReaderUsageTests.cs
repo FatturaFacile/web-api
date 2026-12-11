@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.ContractAuthoring.PublicSigning;
 using FatturaFacile.Application.Ecommerce.Webhooks;
 using FatturaFacile.Application.Iam.Audit;
 using FatturaFacile.Application.Iam.Common;
@@ -11,6 +12,7 @@ using FatturaFacile.Application.Mobile.Devices;
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Application.Quoting.Portal;
 using FatturaFacile.Application.Quoting.Signing;
+using FatturaFacile.Application.SubscriptionBilling.Common;
 using FatturaFacile.Application.SwissEbill.Webhooks;
 using FatturaFacile.Domain.Repositories;
 
@@ -25,6 +27,7 @@ public sealed class CrossTenantReaderUsageTests
         string[] reviewed =
         [
             nameof(AuthenticateScimTokenCommandHandler),
+            nameof(ContractSigningGate),
             nameof(InvitationLookup),
             nameof(MobileDeviceGate),
             nameof(ProcessEcommerceWebhookCommandHandler),
@@ -34,6 +37,7 @@ public sealed class CrossTenantReaderUsageTests
             nameof(RfqPortalAccess),
             nameof(SecurityAuditWriter),
             nameof(SecurityPolicyProvider),
+            nameof(SubscriptionPortalGate),
         ];
 
         var users = typeof(SecurityPolicyProvider).Assembly.GetTypes()

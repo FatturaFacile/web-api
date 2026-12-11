@@ -73,13 +73,13 @@ public sealed class DunningRecord : BaseEnterpriseEntity, ITenantEntity
     public DateTime? LastActionAt { get; private set; }
 
     /// <summary>Gets the days the invoice is overdue.</summary>
-    public int DaysOverdue { get; }
+    public int DaysOverdue { get; private set; }
 
     /// <summary>Gets the log of what was done, as a JSON array.</summary>
     public string CommunicationsLog { get; private set; }
 
     /// <summary>Gets when the case was closed.</summary>
-    public DateTime? ResolvedAt { get; }
+    public DateTime? ResolvedAt { get; private set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -97,6 +97,33 @@ public sealed class DunningRecord : BaseEnterpriseEntity, ITenantEntity
         NextRetryAt = nextRetryAt;
         LastFailureReason = reason is { Length: > ReasonMaxLength } ? reason[..ReasonMaxLength] : reason;
         LastActionAt = now;
+        CommunicationsLog = log;
+    }
+
+    /// <summary>Stores the days the invoice is overdue.</summary>
+    /// <param name="days">The days.</param>
+    public void SetDaysOverdue(int days) => DaysOverdue = days;
+
+    /// <summary>Announces a collection retry that is due: the date is cleared until the result arrives.</summary>
+    /// <param name="now">The moment.</param>
+    /// <param name="log">The log with the entry of the announcement.</param>
+    public void AnnounceRetry(DateTime now, string log)
+    {
+        ArgumentNullException.ThrowIfNull(log);
+        NextRetryAt = null;
+        LastActionAt = now;
+        CommunicationsLog = log;
+    }
+
+    /// <summary>Closes the case because its invoice is paid.</summary>
+    /// <param name="now">The moment.</param>
+    /// <param name="log">The log with the entry of the payment.</param>
+    public void Resolve(DateTime now, string log)
+    {
+        ArgumentNullException.ThrowIfNull(log);
+        Status = DunningRecordStatuses.Resolved;
+        ResolvedAt = now;
+        NextRetryAt = null;
         CommunicationsLog = log;
     }
 
