@@ -41,6 +41,7 @@ using FatturaFacile.Application.Purchases;
 using FatturaFacile.Application.Quoting;
 using FatturaFacile.Application.RecurringContracts;
 using FatturaFacile.Application.Reports;
+using FatturaFacile.Application.Returns;
 using FatturaFacile.Application.Sales;
 using FatturaFacile.Application.Sales.Tax;
 using FatturaFacile.Application.Sdi;
@@ -97,6 +98,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Quoting",
         "FatturaFacile.Application.RecurringContracts",
         "FatturaFacile.Application.Reports",
+        "FatturaFacile.Application.Returns",
         "FatturaFacile.Application.SupportBootstrap",
         "FatturaFacile.Application.TenantBackups",
         "FatturaFacile.Application.Sales.BillingPlans",
@@ -221,6 +223,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddGoodsReceiving();
         _ = services.AddQuoting();
         _ = services.AddReports();
+        _ = services.AddReturns();
         _ = services.AddClm();
         _ = services.AddContractAuthoring();
         _ = services.AddContractRegister();
