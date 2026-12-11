@@ -92,6 +92,20 @@ public static class InventoryRules
     }
 
     /// <summary>
+    /// The field must be missing or null (the legacy "prohibited" rule).
+    /// </summary>
+    /// <typeparam name="T">The request type.</typeparam>
+    /// <typeparam name="TValue">The type of the value.</typeparam>
+    /// <param name="validator">The validator.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="name">The field name.</param>
+    public static void Prohibited<T, TValue>(this AbstractValidator<T> validator, Expression<Func<T, TValue>> value, string name)
+    {
+        ArgumentNullException.ThrowIfNull(validator);
+        _ = validator.RuleFor(value).Null().WithMessage($"The {Label(name)} field is prohibited.").OverridePropertyName(name);
+    }
+
+    /// <summary>
     /// The field, when it is not null, must be at most a number of characters.
     /// </summary>
     /// <typeparam name="T">The request type.</typeparam>

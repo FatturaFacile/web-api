@@ -230,6 +230,46 @@ public static class InventoryErrors
     public const string PickLotRestricted = "inventory_pick_lot_restricted";
 
     /// <summary>
+    /// The error code of a customer movement request that was decided already.
+    /// </summary>
+    public const string PortalRequestDecided = "inventory_portal_request_decided";
+
+    /// <summary>
+    /// The error code of a reservation the stock cannot cover.
+    /// </summary>
+    public const string ReservationShort = "inventory_reservation_insufficient_stock";
+
+    /// <summary>
+    /// The error code of a putaway from a bin that has no place in a warehouse.
+    /// </summary>
+    public const string PutawaySourceUnlocated = "inventory_putaway_source_unlocated";
+
+    /// <summary>
+    /// The error code of a putaway of stock that is in quarantine.
+    /// </summary>
+    public const string PutawayQuarantine = "inventory_putaway_quarantine";
+
+    /// <summary>
+    /// The error code of a putaway no bin can take.
+    /// </summary>
+    public const string PutawayNoBin = "inventory_putaway_no_bin";
+
+    /// <summary>
+    /// The error code of a putaway into a bin of another warehouse.
+    /// </summary>
+    public const string PutawayOtherWarehouse = "inventory_putaway_other_warehouse";
+
+    /// <summary>
+    /// The error code of a putaway into a bin that does not take putaway.
+    /// </summary>
+    public const string PutawayBinRefused = "inventory_putaway_bin_refused";
+
+    /// <summary>
+    /// The error code of a putaway into a bin without the capacity.
+    /// </summary>
+    public const string PutawayNoCapacity = "inventory_putaway_no_capacity";
+
+    /// <summary>
     /// Creates the refusal to run a cycle count plan that is not active.
     /// </summary>
     /// <returns>The error (422).</returns>
@@ -643,4 +683,97 @@ public static class InventoryErrors
             PickLotRestricted,
             string.Format(CultureInfo.InvariantCulture, "Lot {0} is {1} and cannot be used for pick.", lotNumber, status),
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["lot"] = lotNumber, ["status"] = status });
+
+    /// <summary>
+    /// Builds the error of a movement request that was decided already.
+    /// </summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PortalRequestAlreadyDecided() =>
+        new(PortalRequestDecided, "This request was already decided.");
+
+    /// <summary>
+    /// Builds the error of a reservation the stock cannot cover.
+    /// </summary>
+    /// <param name="sku">The SKU of the item.</param>
+    /// <param name="requested">The quantity asked.</param>
+    /// <param name="available">The quantity available.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException ReservationNotCovered(string sku, decimal requested, decimal available) =>
+        new(
+            ReservationShort,
+            string.Format(CultureInfo.InvariantCulture, "Insufficient available stock of [{0}]. Required: {1:0.0000}, Available: {2:0.0000}.", sku, requested, available),
+            new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["sku"] = sku,
+                ["required"] = requested.ToString("0.0000", CultureInfo.InvariantCulture),
+                ["available"] = available.ToString("0.0000", CultureInfo.InvariantCulture),
+            });
+
+    /// <summary>
+    /// Builds the error of a putaway from a bin that is not in a warehouse.
+    /// </summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PutawayFromUnlocatedBin() =>
+        new(PutawaySourceUnlocated, "The source bin has no location in a warehouse.");
+
+    /// <summary>
+    /// Builds the error of a putaway of stock that is in quarantine.
+    /// </summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PutawayOfQuarantine() =>
+        new(PutawayQuarantine, "Stock in quarantine is released by the quality decision of its receipt, not by putaway.");
+
+    /// <summary>
+    /// Builds the error of a putaway that no bin of the warehouse can take.
+    /// </summary>
+    /// <param name="warehouse">The warehouse name.</param>
+    /// <param name="quantity">The quantity.</param>
+    /// <param name="sku">The SKU.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PutawayWithoutBin(string warehouse, decimal quantity, string sku) =>
+        new(
+            PutawayNoBin,
+            string.Format(CultureInfo.InvariantCulture, "No bin of warehouse [{0}] can take {1:0.0000} units of [{2}].", warehouse, quantity, sku),
+            new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["warehouse"] = warehouse,
+                ["quantity"] = quantity.ToString("0.0000", CultureInfo.InvariantCulture),
+                ["sku"] = sku,
+            });
+
+    /// <summary>
+    /// Builds the error of a putaway into a bin of another warehouse than the one of the source bin.
+    /// </summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PutawayToOtherWarehouse() =>
+        new(PutawayOtherWarehouse, "The destination bin is not in the warehouse of the source bin.");
+
+    /// <summary>
+    /// Builds the error of a putaway into a bin that does not take putaway.
+    /// </summary>
+    /// <param name="barcode">The barcode of the bin.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PutawayBinNotStorable(string barcode) =>
+        new(
+            PutawayBinRefused,
+            string.Format(CultureInfo.InvariantCulture, "Bin [{0}] does not take putaway: it is locked, not a storage location or in a quarantine or transit zone.", barcode),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["bin"] = barcode });
+
+    /// <summary>
+    /// Builds the error of a putaway into a bin that lacks the capacity.
+    /// </summary>
+    /// <param name="barcode">The barcode of the bin.</param>
+    /// <param name="quantity">The quantity.</param>
+    /// <param name="sku">The SKU.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PutawayBinFull(string barcode, decimal quantity, string sku) =>
+        new(
+            PutawayNoCapacity,
+            string.Format(CultureInfo.InvariantCulture, "Bin [{0}] lacks the capacity for {1:0.0000} more units of [{2}].", barcode, quantity, sku),
+            new Dictionary<string, object?>(StringComparer.Ordinal)
+            {
+                ["bin"] = barcode,
+                ["quantity"] = quantity.ToString("0.0000", CultureInfo.InvariantCulture),
+                ["sku"] = sku,
+            });
 }
