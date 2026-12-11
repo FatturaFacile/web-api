@@ -1,0 +1,246 @@
+// <copyright file="InventoryLotsController.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using System.Text.Json;
+using Asp.Versioning;
+using FatturaFacile.Api.Authorization;
+using FatturaFacile.Api.Grid;
+using FatturaFacile.Api.Inventory;
+using FatturaFacile.Api.Operations;
+using FatturaFacile.Api.Tenancy;
+using FatturaFacile.Application.Inventory.Lots;
+using FatturaFacile.Application.Responses;
+using FatturaFacile.Domain.Enums;
+using FluentValidation;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+
+namespace FatturaFacile.Api.Controllers;
+
+/// <summary>
+/// The stock lots of the active tenant (Laravel "StockLotController", module "inventory"): batches with expiry, quarantine,
+/// genealogy and certification references.
+/// </summary>
+/// <param name="mediator">The mediator.</param>
+/// <param name="messages">The localized messages.</param>
+[ApiController]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/inventory/lots")]
+[Produces("application/json")]
+[RequireTenantContext]
+public sealed class InventoryLotsController(ISender mediator, ResourceMessages messages) : ControllerBase
+{
+    private const string Module = InventoryLabelsController.Module;
+
+    /// <summary>
+    /// Lists the lots, those that expire first at the top. Filters: "stock_item_id", "supplier_id", "lot_level", "is_quarantined",
+    /// "compliance_status" ("expired" also finds the released lots past their expiry), "expiring_within_days" and "search".
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A page of lots, or the bare values of a values request.</returns>
+    [HttpGet("", Name = "inventory.lots.index")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<StockLotDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    {
+        var (item, itemRequested) = InventoryQuery.Uuid(Request.Query, "stock_item_id");
+        var (supplier, supplierRequested) = InventoryQuery.Uuid(Request.Query, "supplier_id");
+        var query = new ListStockLotsQuery(
+            GridRequestReader.Read(Request.Query),
+            item,
+            itemRequested,
+            supplier,
+            supplierRequested,
+            InventoryQuery.Text(Request.Query, "lot_level"),
+            InventoryQuery.Boolean(Request.Query, "is_quarantined"),
+            InventoryQuery.Text(Request.Query, "compliance_status"),
+            InventoryQuery.WholeNumber(Request.Query, "expiring_within_days"),
+            InventoryQuery.Text(Request.Query, "search"));
+        var result = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
+        if (result.IsValues)
+        {
+            return Ok(ApiResponse.Values(result.Values!));
+        }
+
+        var message = await messages.TranslateAsync("inventory.lots.listed", "Lots retrieved successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Paged(result.Page!, message));
+    }
+
+    /// <summary>
+    /// Creates a lot. Its expiration date and removal alert date default from the shelf life of the item. Send an
+    /// "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="body">The fields of the new lot.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The resulting lot.</returns>
+    [HttpPost("", Name = "inventory.lots.store")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<StockLotDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Store([FromBody] JsonElement body, [FromServices] IValidator<CreateStockLotCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(StockLotPayload.Create(body, reader), validator, cancellationToken).ConfigureAwait(false);
+        var lot = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.lots.created", "Lot created successfully", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(lot, message));
+    }
+
+    /// <summary>
+    /// Lists the stock by batch: the quantity of every lot that has stock, per warehouse. Filters: "stock_item_id",
+    /// "warehouse_id" and "certification_reference".
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The rows.</returns>
+    [HttpGet("stock", Name = "inventory.lots.stock")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<LotStockRowDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Stock(CancellationToken cancellationToken)
+    {
+        var (item, itemRequested) = InventoryQuery.Uuid(Request.Query, "stock_item_id");
+        var (warehouse, warehouseRequested) = InventoryQuery.Uuid(Request.Query, "warehouse_id");
+        var query = new ListLotStockQuery(item, itemRequested, warehouse, warehouseRequested, InventoryQuery.Text(Request.Query, "certification_reference"));
+        var rows = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.lots.stock_listed", "Stock by batch retrieved successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(rows, message));
+    }
+
+    /// <summary>
+    /// Reads a lot with its item, supplier, stock per bin and serial numbers.
+    /// </summary>
+    /// <param name="id">The lot.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The resulting lot.</returns>
+    [HttpGet("{id:guid}", Name = "inventory.lots.show")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<StockLotDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Show(Guid id, CancellationToken cancellationToken)
+    {
+        var lot = await mediator.Send(new GetStockLotQuery(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.lots.retrieved", "Lot retrieved successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(lot, message));
+    }
+
+    /// <summary>
+    /// Changes a lot: only the fields that are sent change, and the item of a lot never changes.
+    /// </summary>
+    /// <param name="id">The lot.</param>
+    /// <param name="body">The fields to change.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The resulting lot.</returns>
+    [HttpPatch("{id:guid}", Name = "inventory.lots.update")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<StockLotDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Update(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<UpdateStockLotCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(StockLotPayload.Update(body, reader, id), validator, cancellationToken).ConfigureAwait(false);
+        var lot = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.lots.updated", "Lot updated successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(lot, message));
+    }
+
+    /// <summary>
+    /// Records that a lot was made from a component lot. A link that would make a lot its own ancestor is refused. Send an
+    /// "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The lot that was made.</param>
+    /// <param name="body">The component and the quantity consumed.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The link.</returns>
+    [HttpPost("{id:guid}/components", Name = "inventory.lots.components.store")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<StockLotLinkDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> AddComponent(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<AddStockLotComponentCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(StockLotPayload.Component(body, reader, id), validator, cancellationToken).ConfigureAwait(false);
+        var link = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.lots.component_added", "Component lot recorded successfully", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(link, message));
+    }
+
+    /// <summary>
+    /// Puts a lot in quarantine (or blocks it) and does the same to its serial numbers in stock; "cascade_downstream" restricts the
+    /// lots made from it too. Needs the "inventory.lots.block" permission. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The lot.</param>
+    /// <param name="body">The optional reason, status and cascade flag.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The resulting lot.</returns>
+    [HttpPost("{id:guid}/quarantine", Name = "inventory.lots.quarantine")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<StockLotDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Quarantine(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body, [FromServices] IValidator<QuarantineStockLotCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(StockLotPayload.Quarantine(body ?? default, reader, id), validator, cancellationToken).ConfigureAwait(false);
+        var lot = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.lots.quarantined", "Lot quarantined successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(lot, message));
+    }
+
+    /// <summary>
+    /// The one-click precautionary block of a lot (by default "blocked") with a required reason. Needs the "inventory.lots.block"
+    /// permission. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The lot.</param>
+    /// <param name="body">The reason, the optional status and the cascade flag.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The resulting lot.</returns>
+    [HttpPost("{id:guid}/block", Name = "inventory.lots.block")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<StockLotDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Block(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body, [FromServices] IValidator<BlockStockLotCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(StockLotPayload.Block(body ?? default, reader, id), validator, cancellationToken).ConfigureAwait(false);
+        var lot = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.lots.blocked", "Lot blocked successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(lot, message));
+    }
+
+    /// <summary>
+    /// Releases a lot from quarantine or block, with its restricted serial numbers (and, with "cascade_downstream", the lots made
+    /// from it). Needs the "inventory.lots.block" permission. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The lot.</param>
+    /// <param name="body">The optional reason and cascade flag.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The resulting lot.</returns>
+    [HttpPost("{id:guid}/release", Name = "inventory.lots.release")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<StockLotDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Release(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body, [FromServices] IValidator<ReleaseStockLotCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(StockLotPayload.Release(body ?? default, reader, id), validator, cancellationToken).ConfigureAwait(false);
+        var lot = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.lots.released", "Lot released successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(lot, message));
+    }
+}

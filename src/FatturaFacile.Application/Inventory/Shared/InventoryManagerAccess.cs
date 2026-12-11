@@ -86,6 +86,42 @@ public sealed class InventoryManagerAccess(IRepository<TenantMembership> members
     }
 
     /// <summary>
+    /// Tells whether the current user holds a permission, with the legacy "default member" rule: owners and administrators hold
+    /// every permission, a member whose permission list is empty holds every permission too, and any other member holds the
+    /// permissions that list grants (also through "*" and "group.*" grants).
+    /// </summary>
+    /// <param name="permission">The permission, like "inventory.lots.block".</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><see langword="true"/> when the user may.</returns>
+    public async Task<bool> HoldsOrDefaultMemberAsync(string permission, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(permission);
+        if (currentUser.UserId is not { } userId || tenants.TenantId is not { } tenantId)
+        {
+            return false;
+        }
+
+        var rows = (await memberships.ListAsync(m => m.TenantId == tenantId && m.UserId == userId, cancellationToken).ConfigureAwait(false))
+            .Where(m => !m.IsSuspended)
+            .ToList();
+        if (rows.Count == 0)
+        {
+            return false;
+        }
+
+        var accepted = new List<string> { "*", permission };
+        var parts = permission.Split('.');
+        for (var length = parts.Length - 1; length > 0; length--)
+        {
+            accepted.Add($"{string.Join('.', parts.Take(length))}.*");
+        }
+
+        return rows.Exists(m => ManagerRoles.Contains(m.Role, StringComparer.Ordinal)
+            || m.Permissions.Count == 0
+            || m.Permissions.Any(granted => accepted.Contains(granted, StringComparer.Ordinal)));
+    }
+
+    /// <summary>
     /// Fails with a 403 unless the current user is a manager.
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>

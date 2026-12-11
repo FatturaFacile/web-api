@@ -12,6 +12,7 @@ using FatturaFacile.Application.Inventory.Carriers;
 using FatturaFacile.Application.Inventory.CountPlans;
 using FatturaFacile.Application.Inventory.Counts;
 using FatturaFacile.Application.Inventory.Labels;
+using FatturaFacile.Application.Inventory.Lots;
 using FatturaFacile.Application.Inventory.Scanning;
 using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Application.Inventory.Stock;
@@ -64,6 +65,9 @@ public static class InventoryRegistration
         _ = services.AddScoped<InventoryCountRecorder>();
         _ = services.AddScoped<InventoryCountApprovalFlow>();
         _ = services.AddScoped<InventoryCountAdjustmentLink>();
+        _ = services.AddScoped<StockLotBinDirectory>();
+        _ = services.AddScoped<StockLotDtoBuilder>();
+        _ = services.AddScoped<StockLotRestrictions>();
         return services;
     }
 }
