@@ -80,6 +80,16 @@ public sealed class StockReservation(Guid stockItemId, Guid warehouseId, decimal
     /// </summary>
     public string Status { get; private set; } = Active;
 
+    /// <summary>
+    /// Gets the moment the reservation lapses, if it has an end.
+    /// </summary>
+    public DateTime? ExpiresAt { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the reservation still holds stock.
+    /// </summary>
+    public bool IsActive => string.Equals(Status, Active, StringComparison.Ordinal);
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 
@@ -103,6 +113,12 @@ public sealed class StockReservation(Guid stockItemId, Guid warehouseId, decimal
         ReservedForId = reservedForId;
         ReservedByUserId = userId;
     }
+
+    /// <summary>
+    /// Sets the moment the reservation lapses.
+    /// </summary>
+    /// <param name="expiresAt">The UTC moment, or <see langword="null"/> for a reservation without end.</param>
+    public void ExpireAt(DateTime? expiresAt) => ExpiresAt = expiresAt;
 
     /// <summary>
     /// Marks the reservation as released.

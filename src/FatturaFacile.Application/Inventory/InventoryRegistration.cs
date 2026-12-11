@@ -13,6 +13,7 @@ using FatturaFacile.Application.Inventory.CountPlans;
 using FatturaFacile.Application.Inventory.Counts;
 using FatturaFacile.Application.Inventory.Labels;
 using FatturaFacile.Application.Inventory.Lots;
+using FatturaFacile.Application.Inventory.Outbound;
 using FatturaFacile.Application.Inventory.Periods;
 using FatturaFacile.Application.Inventory.Picking;
 using FatturaFacile.Application.Inventory.Putaway;
@@ -20,6 +21,7 @@ using FatturaFacile.Application.Inventory.Quants;
 using FatturaFacile.Application.Inventory.Replenishment;
 using FatturaFacile.Application.Inventory.Reservations;
 using FatturaFacile.Application.Inventory.Scanning;
+using FatturaFacile.Application.Inventory.Serials;
 using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Application.Inventory.Stock;
 using FatturaFacile.Application.Inventory.Traceability;
@@ -98,6 +100,13 @@ public static class InventoryRegistration
         _ = services.AddScoped<StockQuantDtoBuilder>();
         _ = services.AddScoped<StockBalanceAtDateService>();
         _ = services.AddScoped<ReplenishmentCalculator>();
+        _ = services.AddScoped<StockReservationReleaser>();
+        _ = services.AddScoped<StockReservationDtoBuilder>();
+        _ = services.AddScoped<SalesOrderStockReserver>();
+        _ = services.AddScoped<SalesOrderStockReleaser>();
+        _ = services.AddScoped<StockSerialDtoBuilder>();
+        _ = services.AddScoped<StockSerialApplier>();
+        _ = services.AddScoped<StockSerialRestrictions>();
         return services;
     }
 }

@@ -39,11 +39,17 @@ public sealed class StockSerialNumberConfiguration : IEntityTypeConfiguration<St
         _ = builder.Property(s => s.PurchaseValue).HasPrecision(18, 2);
         _ = builder.Property(s => s.PurchaseCurrency).HasMaxLength(3);
         _ = builder.Property(s => s.WarrantyTerms).HasMaxLength(2000);
+        _ = builder.Property(s => s.CurrentWarehouseId);
+        _ = builder.Property(s => s.WarrantyMonths);
+        _ = builder.Property(s => s.SalesDeliveryNoteId);
+        _ = builder.Property(s => s.InvoiceId);
+        _ = builder.Property(s => s.Notes).HasMaxLength(2000);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(s => s.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<StockItem>().WithMany().HasForeignKey(s => s.StockItemId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<WarehouseBin>().WithMany().HasForeignKey(s => s.CurrentWarehouseBinId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasOne<StockLot>().WithMany().HasForeignKey(s => s.LotId).OnDelete(DeleteBehavior.SetNull);
+        _ = builder.HasOne<Warehouse>().WithMany().HasForeignKey(s => s.CurrentWarehouseId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasOne<Contact>().WithMany().HasForeignKey(s => s.ContactId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasIndex(s => new { s.TenantId, s.StockItemId, s.SerialNumber });
         _ = builder.HasIndex(s => new { s.TenantId, s.SerialNumber, s.Status });

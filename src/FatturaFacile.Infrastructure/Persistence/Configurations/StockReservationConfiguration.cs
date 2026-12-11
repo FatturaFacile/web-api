@@ -31,6 +31,7 @@ public sealed class StockReservationConfiguration : IEntityTypeConfiguration<Sto
         _ = builder.Property(r => r.ReservedForId);
         _ = builder.Property(r => r.ReservedByUserId);
         _ = builder.Property(r => r.Status).HasMaxLength(20).IsRequired();
+        _ = builder.Property(r => r.ExpiresAt);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(r => r.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<StockItem>().WithMany().HasForeignKey(r => r.StockItemId).OnDelete(DeleteBehavior.Restrict);
