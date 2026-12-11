@@ -19,6 +19,12 @@ public sealed class ContractDocumentVersion : BaseEnterpriseEntity, ITenantEntit
     /// <summary>The source of a version assembled from a template.</summary>
     public const string TemplateSource = "template";
 
+    /// <summary>The source of a version that is the text of the counterparty.</summary>
+    public const string CounterpartySource = "counterparty";
+
+    /// <summary>The longest note.</summary>
+    public const int NotesMaxLength = 500;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="ContractDocumentVersion"/> class.
     /// </summary>

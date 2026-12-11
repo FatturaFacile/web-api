@@ -19,6 +19,8 @@ public static class ContractAuthoringRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<ContractAuthoringCatalogue>();
+        _ = services.AddScoped<ContractVersionBook>();
+        _ = services.AddScoped<ContractTemplateAssembler>();
         _ = services.AddScoped<IServiceContractLookup, PendingServiceContractLookup>();
         return services;
     }
