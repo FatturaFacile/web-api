@@ -165,6 +165,71 @@ public static class InventoryErrors
     public const string PdfUnavailable = "inventory_pdf_unavailable";
 
     /// <summary>
+    /// The error code of a user that may not close an inventory period.
+    /// </summary>
+    public const string PeriodCloseDenied = "inventory_period_close_denied";
+
+    /// <summary>
+    /// The error code of a user that may not reopen an inventory period.
+    /// </summary>
+    public const string PeriodReopenDenied = "inventory_period_reopen_denied";
+
+    /// <summary>
+    /// The error code of a period that has not ended yet.
+    /// </summary>
+    public const string PeriodNotEnded = "inventory_period_not_ended";
+
+    /// <summary>
+    /// The error code of a period that is closed already.
+    /// </summary>
+    public const string PeriodAlreadyClosed = "inventory_period_already_closed";
+
+    /// <summary>
+    /// The error code of a period that is not closed, so it cannot be reopened.
+    /// </summary>
+    public const string PeriodClosingNotClosed = "inventory_period_closing_not_closed";
+
+    /// <summary>
+    /// The error code of a period that cannot be reopened because a later one is closed.
+    /// </summary>
+    public const string PeriodLaterClosed = "inventory_period_later_closed";
+
+    /// <summary>
+    /// The error code of a ledger period that cannot take the closing journal.
+    /// </summary>
+    public const string PeriodLedgerLocked = "inventory_period_ledger_locked";
+
+    /// <summary>
+    /// The error code of a warehouse that has nothing to pick.
+    /// </summary>
+    public const string PickNothing = "inventory_pick_nothing_to_pick";
+
+    /// <summary>
+    /// The error code of a pick line that is closed already.
+    /// </summary>
+    public const string PickLineClosed = "inventory_pick_line_closed";
+
+    /// <summary>
+    /// The error code of a picked quantity above the quantity of the line.
+    /// </summary>
+    public const string PickQuantityExceeded = "inventory_pick_quantity_exceeded";
+
+    /// <summary>
+    /// The error code of a pick line whose stock left its bin.
+    /// </summary>
+    public const string PickStockMissing = "inventory_pick_stock_missing";
+
+    /// <summary>
+    /// The error code of a pick list that cannot be cancelled any more.
+    /// </summary>
+    public const string PickListClosed = "inventory_pick_list_closed";
+
+    /// <summary>
+    /// The error code of a lot that cannot be picked.
+    /// </summary>
+    public const string PickLotRestricted = "inventory_pick_lot_restricted";
+
+    /// <summary>
     /// Creates the refusal to run a cycle count plan that is not active.
     /// </summary>
     /// <returns>The error (422).</returns>
@@ -452,4 +517,130 @@ public static class InventoryErrors
     /// <returns>The exception (HTTP 422).</returns>
     public static FieldRuleViolationException PdfNotAvailable() =>
         new(PdfUnavailable, "format", "The PDF output is not available for this document: request another format.");
+
+    /// <summary>
+    /// Builds the error of a user that may not close inventory periods.
+    /// </summary>
+    /// <returns>The exception (HTTP 403).</returns>
+    public static ForbiddenAccessException PeriodCloseNotAllowed() =>
+        new(PeriodCloseDenied, "This action is unauthorized.");
+
+    /// <summary>
+    /// Builds the error of a user that may not reopen inventory periods.
+    /// </summary>
+    /// <returns>The exception (HTTP 403).</returns>
+    public static ForbiddenAccessException PeriodReopenNotAllowed() =>
+        new(PeriodReopenDenied, "This action is unauthorized.");
+
+    /// <summary>
+    /// Builds the error of a period that has not ended.
+    /// </summary>
+    /// <param name="period">The period.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PeriodStillRunning(string period) =>
+        new(
+            PeriodNotEnded,
+            string.Format(CultureInfo.InvariantCulture, "Period {0} has not ended yet and cannot be closed.", period),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["period"] = period });
+
+    /// <summary>
+    /// Builds the error of a period that is closed already.
+    /// </summary>
+    /// <param name="period">The period.</param>
+    /// <param name="warehouse">The warehouse name.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PeriodIsClosed(string period, string warehouse) =>
+        new(
+            PeriodAlreadyClosed,
+            string.Format(CultureInfo.InvariantCulture, "Inventory period {0} of warehouse [{1}] is already closed.", period, warehouse),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["period"] = period, ["warehouse"] = warehouse });
+
+    /// <summary>
+    /// Builds the error of a period that is not closed.
+    /// </summary>
+    /// <param name="period">The period.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PeriodIsNotClosed(string period) =>
+        new(
+            PeriodClosingNotClosed,
+            string.Format(CultureInfo.InvariantCulture, "Inventory period {0} is not closed.", period),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["period"] = period });
+
+    /// <summary>
+    /// Builds the error of a period that has a later closed period.
+    /// </summary>
+    /// <param name="later">The later period.</param>
+    /// <param name="period">The period to reopen.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException LaterPeriodIsClosed(string later, string period) =>
+        new(
+            PeriodLaterClosed,
+            string.Format(CultureInfo.InvariantCulture, "Period {0} of the same warehouse is closed after {1}: reopen it first.", later, period),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["later"] = later, ["period"] = period });
+
+    /// <summary>
+    /// Builds the error of a ledger period that cannot take the closing journal.
+    /// </summary>
+    /// <param name="date">The date of the journal.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException LedgerPeriodIsLocked(DateOnly date) =>
+        new(
+            PeriodLedgerLocked,
+            string.Format(CultureInfo.InvariantCulture, "The fiscal period for {0:yyyy-MM-dd} is closed or locked in the general ledger: the inventory closing journal cannot be posted.", date),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["date"] = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
+
+    /// <summary>
+    /// Builds the error of a pick request the warehouse cannot cover at all.
+    /// </summary>
+    /// <param name="warehouse">The warehouse name.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException NothingToPick(string warehouse) =>
+        new(
+            PickNothing,
+            string.Format(CultureInfo.InvariantCulture, "Nothing can be picked from warehouse [{0}].", warehouse),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["warehouse"] = warehouse });
+
+    /// <summary>
+    /// Builds the error of a pick line that is closed already.
+    /// </summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PickLineIsClosed() =>
+        new(PickLineClosed, "This pick line is already closed.");
+
+    /// <summary>
+    /// Builds the error of a picked quantity above the line.
+    /// </summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException PickedTooMuch() =>
+        new(PickQuantityExceeded, "quantity", "The picked quantity exceeds the quantity on the line.");
+
+    /// <summary>
+    /// Builds the error of a pick line whose stock is not in its bin any more.
+    /// </summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PickStockGone() =>
+        new(PickStockMissing, "The stock of this pick line is no longer in its bin.");
+
+    /// <summary>
+    /// Builds the error of a pick list that cannot be cancelled.
+    /// </summary>
+    /// <param name="status">The status of the list.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PickListNotCancellable(string status) =>
+        new(
+            PickListClosed,
+            string.Format(CultureInfo.InvariantCulture, "A pick list in status [{0}] cannot be cancelled.", status),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>
+    /// Builds the error of a restricted lot that is about to be picked.
+    /// </summary>
+    /// <param name="lotNumber">The lot number.</param>
+    /// <param name="status">The compliance status.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PickLotNotUsable(string lotNumber, string status) =>
+        new(
+            PickLotRestricted,
+            string.Format(CultureInfo.InvariantCulture, "Lot {0} is {1} and cannot be used for pick.", lotNumber, status),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["lot"] = lotNumber, ["status"] = status });
 }

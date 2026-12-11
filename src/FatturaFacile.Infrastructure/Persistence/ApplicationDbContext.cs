@@ -647,6 +647,26 @@ public sealed class ApplicationDbContext(
     public DbSet<InventoryBookExport> InventoryBookExports => Set<InventoryBookExport>();
 
     /// <summary>
+    /// Gets the monthly inventory closings.
+    /// </summary>
+    public DbSet<InventoryPeriodClosing> InventoryPeriodClosings => Set<InventoryPeriodClosing>();
+
+    /// <summary>
+    /// Gets the valuation lines of the inventory closings.
+    /// </summary>
+    public DbSet<InventoryPeriodClosingLine> InventoryPeriodClosingLines => Set<InventoryPeriodClosingLine>();
+
+    /// <summary>
+    /// Gets the pick lists.
+    /// </summary>
+    public DbSet<StockPickList> StockPickLists => Set<StockPickList>();
+
+    /// <summary>
+    /// Gets the stops of the pick lists.
+    /// </summary>
+    public DbSet<StockPickLine> StockPickLines => Set<StockPickLine>();
+
+    /// <summary>
     /// Gets the shipping carriers.
     /// </summary>
     public DbSet<ShippingCarrier> ShippingCarriers => Set<ShippingCarrier>();
