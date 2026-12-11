@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Returns.Common;
 using FatturaFacile.Application.Returns.CreditNotes;
 using FatturaFacile.Application.Returns.CustomerReturns;
+using FatturaFacile.Application.Returns.Rmas;
 using FatturaFacile.Application.Returns.Settings;
 using FatturaFacile.Application.Returns.Warranties;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,13 +13,15 @@ using Microsoft.Extensions.DependencyInjection;
 namespace FatturaFacile.Application.Returns;
 
 /// <summary>
-/// Registers the services of the returns module (customer returns, RMAs, warranties, supplier returns).
+/// Registers the services of the returns module.
 /// </summary>
 public static class ReturnsRegistration
 {
-    /// <summary>Adds the returns services.</summary>
-    /// <param name="services">The services.</param>
-    /// <returns>The same collection, for chaining.</returns>
+    /// <summary>
+    /// Adds the settings, warranty, customer return, return authorisation and credit note services.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <returns>The same collection, to chain the calls.</returns>
     public static IServiceCollection AddReturns(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -28,10 +31,17 @@ public static class ReturnsRegistration
         _ = services.AddScoped<ReturnsNumbering>();
         _ = services.AddScoped<ReturnsApprovalAccess>();
         _ = services.AddScoped<IReasonCodeUsage, CustomerReturnReasonUsage>();
+        _ = services.AddScoped<IReasonCodeUsage, RmaReasonUsage>();
         _ = services.AddScoped<CustomerReturnAssembler>();
         _ = services.AddScoped<CustomerReturnReader>();
         _ = services.AddScoped<ReturnEligibilityEvaluator>();
         _ = services.AddScoped<CreditNoteChecker>();
+        _ = services.AddScoped<RmaNumbering>();
+        _ = services.AddScoped<RmaReturnedQuantities>();
+        _ = services.AddScoped<RmaPreparer>();
+        _ = services.AddScoped<RmaAssembler>();
+        _ = services.AddScoped<RmaReader>();
+        _ = services.AddScoped<RmaStockBooker>();
         return services;
     }
 }
