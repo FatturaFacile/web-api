@@ -15,7 +15,7 @@ namespace FatturaFacile.Application.Returns.Summary;
 
 /// <summary>
 /// Handles <see cref="GetReturnsSummaryQuery"/> (Laravel "ReturnsSummaryService::summarize"): the return rate by product and by
-/// reason, the ageing of the open returns and the value refunded, over the return authorisations and the customer returns. The sums
+/// reason, the ageing of the open returns and the value refunded, over the return authorisations and the customer returns, with the open warranty claims and the returns to the supplier. The sums
 /// run in memory, as SQLite cannot sum decimals.
 /// </summary>
 /// <param name="customerReturns">The customer returns.</param>
@@ -23,6 +23,8 @@ namespace FatturaFacile.Application.Returns.Summary;
 /// <param name="rmas">The return authorisations.</param>
 /// <param name="rmaLines">The lines of the return authorisations.</param>
 /// <param name="warranties">The warranties.</param>
+/// <param name="claims">The warranty claims.</param>
+/// <param name="supplierReturns">The returns to the supplier.</param>
 /// <param name="invoices">The invoices.</param>
 /// <param name="invoiceItems">The invoice lines.</param>
 /// <param name="products">The products.</param>
@@ -34,6 +36,8 @@ public sealed class GetReturnsSummaryQueryHandler(
     IRepository<Rma> rmas,
     IRepository<RmaLine> rmaLines,
     IRepository<Warranty> warranties,
+    IRepository<WarrantyClaim> claims,
+    IRepository<SupplierReturn> supplierReturns,
     IRepository<Invoice> invoices,
     IRepository<InvoiceItem> invoiceItems,
     IRepository<CatalogProduct> products,
@@ -88,6 +92,11 @@ public sealed class GetReturnsSummaryQueryHandler(
         var customerOpen = await customerReturns.ListAsync(r => openStatuses.Contains(r.Status), cancellationToken).ConfigureAwait(false);
         var rmaOpen = await rmas.ListAsync(r => openStatuses.Contains(r.Status), cancellationToken).ConfigureAwait(false);
         var activeWarranties = await warranties.CountAsync(w => w.Status == WarrantyStatuses.Active && w.EndsOn >= today, cancellationToken).ConfigureAwait(false);
+        var openClaims = await claims.CountAsync(c => c.Status == WarrantyClaimStatuses.Open, cancellationToken).ConfigureAwait(false);
+        string[] openSupplierStatuses = [.. SupplierReturnStatuses.Open];
+        string[] expectingStatuses = [.. SupplierReturnStatuses.Expecting];
+        var openSupplierReturns = await supplierReturns.CountAsync(r => openSupplierStatuses.Contains(r.Status), cancellationToken).ConfigureAwait(false);
+        var expectedCredit = (await supplierReturns.ListAsync(r => expectingStatuses.Contains(r.Status), cancellationToken).ConfigureAwait(false)).Sum(r => r.CreditExpected);
 
         List<Guid> customerIds = [.. customerCounted.Select(r => r.Id)];
         List<Guid> rmaIds = [.. rmaCounted.Select(r => r.Id)];
@@ -118,10 +127,10 @@ public sealed class GetReturnsSummaryQueryHandler(
             customerCounted.Count + rmaInPeriod.Count,
             customerOpen.Count + rmaOpen.Count,
             ReturnEligibilityCalculator.Cents(refunded),
-            0,
+            openClaims,
             activeWarranties,
-            0,
-            0m);
+            openSupplierReturns,
+            ReturnEligibilityCalculator.Cents(expectedCredit));
         var byStatus = CustomerReturnStatuses.All.ToDictionary(
             s => s,
             s => customerInPeriod.Count(r => string.Equals(r.Status, s, StringComparison.Ordinal)) + rmaInPeriod.Count(r => string.Equals(r.Status, s, StringComparison.Ordinal)),

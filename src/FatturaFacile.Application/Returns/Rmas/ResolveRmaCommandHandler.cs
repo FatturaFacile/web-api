@@ -15,11 +15,13 @@ namespace FatturaFacile.Application.Returns.Rmas;
 /// <summary>
 /// Handles <see cref="ResolveRmaCommand"/> (Laravel "RmaService::resolve"): an inspected return is settled with a refund, a credit
 /// note (its reference is required), a replacement (the inspected goods leave the warehouse) or a repair, by an approver of the
-/// returns. The refund defaults to the value of the inspected goods at the price they were sold at.
+/// returns. The refund defaults to the value of the inspected goods at the price they were sold at. The accepted warranty claims of
+/// the return move to resolved.
 /// </summary>
 /// <param name="reader">The return reader.</param>
 /// <param name="rmas">The return authorisations.</param>
 /// <param name="rmaLines">The lines of the return authorisations.</param>
+/// <param name="claims">The warranty claims.</param>
 /// <param name="booker">The stock bookings of the returns.</param>
 /// <param name="access">The approvers of the returns.</param>
 /// <param name="clock">The clock.</param>
@@ -29,6 +31,7 @@ public sealed class ResolveRmaCommandHandler(
     RmaReader reader,
     IRepository<Rma> rmas,
     IRepository<RmaLine> rmaLines,
+    IRepository<WarrantyClaim> claims,
     RmaStockBooker booker,
     ReturnsApprovalAccess access,
     IDateTimeProvider clock,
@@ -70,6 +73,12 @@ public sealed class ResolveRmaCommandHandler(
 
         rma.Resolve(clock.UtcNow, type, refund, string.Equals(type, RmaResolutionTypes.CreditNote, StringComparison.Ordinal) ? command.CreditNoteReference.Value : null, command.Notes.Value);
         rmas.Update(rma);
+        foreach (var claim in await claims.ListAsync(c => c.RmaId == rma.Id && c.Status == WarrantyClaimStatuses.Accepted, cancellationToken).ConfigureAwait(false))
+        {
+            claim.Resolve(clock.UtcNow);
+            claims.Update(claim);
+        }
+
         await events.RecordAsync(
             CreateRmaCommandHandler.EventType,
             rma.Id,
