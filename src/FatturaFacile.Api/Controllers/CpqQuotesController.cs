@@ -14,6 +14,7 @@ using FatturaFacile.Application.Quoting.Conversion;
 using FatturaFacile.Application.Quoting.Documents;
 using FatturaFacile.Application.Quoting.Issuing;
 using FatturaFacile.Application.Quoting.Quotes;
+using FatturaFacile.Application.Quoting.Revisions;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
 using FluentValidation;
@@ -26,8 +27,8 @@ namespace FatturaFacile.Api.Controllers;
 /// <summary>
 /// The interactive quotes of the quoting module (Laravel "QuoteController"): the versioned proposal with sections, optional
 /// lines and a margin guardrail, its freezing and sending, the comparison of revisions and the conversion of an accepted quote
-/// into an order or an invoice. Modules "cpq_quotes" and, for the manager override, "cpq_quotes_admin". The revisions and the
-/// public customer link live in the second part of the module.
+/// into an order or an invoice, and the new revisions. Modules "cpq_quotes" and, for the manager override, "cpq_quotes_admin". The
+/// public customer link lives in "PublicProposalsController".
 /// </summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The translated messages.</param>
@@ -176,6 +177,26 @@ public sealed class CpqQuotesController(ISender mediator, ResourceMessages messa
         [FromServices] IValidator<IssueCpqQuoteCommand> validator,
         CancellationToken cancellationToken) =>
         IssueAsync(id, overrideMarginGuardrail: true, body, validator, cancellationToken);
+
+    /// <summary>
+    /// Clones the latest revision of a quote into a new draft with the next revision number; only a revision that is open for the
+    /// customer, rejected or expired can be revised.
+    /// </summary>
+    /// <param name="id">The revision to start from.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The new draft with its sections and lines.</returns>
+    [HttpPost("{id:guid}/revisions", Name = "cpq.quotes.revisions")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<CpqQuoteDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> CreateRevision(Guid id, CancellationToken cancellationToken)
+    {
+        var draft = await mediator.Send(new CreateCpqQuoteRevisionCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("quoting.messages.revision_created", "Revision created", cancellationToken).ConfigureAwait(false);
+        return CreatedAtRoute("cpq.quotes.show", new { id = draft.Id, version = "1" }, ApiResponse.Success(draft, message));
+    }
 
     /// <summary>Compares two revisions of the same quote.</summary>
     /// <param name="id">The first revision.</param>

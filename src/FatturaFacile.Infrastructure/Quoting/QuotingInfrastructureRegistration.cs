@@ -2,8 +2,12 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Common.Interfaces;
 using FatturaFacile.Application.Quoting.Common;
 using FatturaFacile.Application.Quoting.Documents;
+using FatturaFacile.Application.Quoting.Portal;
+using FatturaFacile.Application.Quoting.Signing;
+using FatturaFacile.Infrastructure.Hashing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -25,6 +29,10 @@ public static class QuotingInfrastructureRegistration
         ArgumentNullException.ThrowIfNull(configuration);
         _ = services.AddOptions<QuotingOptions>().Bind(configuration.GetSection(QuotingOptions.SectionName));
         services.TryAddScoped<IQuoteDocumentStore, FileSystemQuoteDocumentStore>();
+        _ = services.AddMemoryCache();
+        services.TryAddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+        services.TryAddScoped<IProposalSessionStore, MemoryProposalSessionStore>();
+        services.TryAddScoped<IQuoteOtpSender, LoggingQuoteOtpSender>();
         return services;
     }
 }

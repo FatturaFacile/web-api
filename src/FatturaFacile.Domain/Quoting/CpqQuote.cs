@@ -233,6 +233,7 @@ public sealed class CpqQuote(string quoteNumber, string numberPrefix, int number
         Status = CpqQuoteStatuses.Rejected;
         RejectedAt = rejectedAt;
         RejectionReason = reason;
+        PublicTokenHash = null;
     }
 
     /// <summary>
@@ -368,6 +369,33 @@ public sealed class CpqQuote(string quoteNumber, string numberPrefix, int number
         Status = CpqQuoteStatuses.Superseded;
         PublicTokenHash = null;
         PublicPinHash = null;
+    }
+
+    /// <summary>
+    /// Records the choices of the customer on the optional lines: the quote is being negotiated and its totals follow the choices.
+    /// </summary>
+    /// <param name="customerSelections">The selections as a JSON object of booleans by line.</param>
+    /// <param name="net">The net total of the chosen lines.</param>
+    /// <param name="tax">The tax of the chosen lines.</param>
+    /// <param name="payable">The payable total of the chosen lines.</param>
+    public void Negotiate(string customerSelections, decimal net, decimal tax, decimal payable)
+    {
+        CustomerSelections = customerSelections;
+        ApplyCustomerTotals(net, tax, payable);
+        Status = CpqQuoteStatuses.Negotiating;
+    }
+
+    /// <summary>
+    /// Sets the totals the customer sees, which follow the choices on the optional lines; the cost and the margin stay.
+    /// </summary>
+    /// <param name="net">The net total.</param>
+    /// <param name="tax">The tax.</param>
+    /// <param name="payable">The payable total.</param>
+    public void ApplyCustomerTotals(decimal net, decimal tax, decimal payable)
+    {
+        TotalNet = net;
+        TotalTax = tax;
+        TotalGross = payable;
     }
 
     /// <summary>
