@@ -152,7 +152,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-43: `wms 12/14`
 - [ ] T1-44: `wms 13/14`
 - [ ] T1-45: `wms 14/14`
-- [ ] T1-46: `goods-receiving 1/2`
+- [x] T1-46: `goods-receiving 1/2` (14 endpoints, none existed before under `/goods-receipts`: `GET|POST /goods-receipts`, `GET /goods-receipts/{id}`, the lookups `GET /goods-receipts/lookups/{warehouses,locations,suppliers,items}` and `GET /goods-receipts/po-lookup`, `GET|PUT|DELETE` of `tolerance-settings` and `qc-rules` (list, upsert by scope, delete); new tables `goods_receiving_receipts`, `goods_receiving_lines`, `goods_receiving_tracking`, `goods_receiving_tolerance_settings`, `goods_receiving_qc_rules`; `ToleranceEvaluator`, `ToleranceResolver`, `QualityGate`, `TrackingValidator`, document series `GRN-`; **next slice T1-47 `goods-receiving 2/2`** starts with `PUT|DELETE /goods-receipts/{id}`, `approve-tolerance`, `reject-tolerance`, `cancel`, `ncr`, `quality-resolution`, `post`, `voucher` and `voucher-pdf`; see README Known gaps; tests written, not run)
 - [ ] T1-47: `goods-receiving 2/2`
 - [ ] T1-48: `returns 1/4`
 - [ ] T1-49: `returns 2/4`
