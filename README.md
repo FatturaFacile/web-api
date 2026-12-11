@@ -216,6 +216,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 - EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
 - Contracts (T1-58 to T1-63): customer contracts (service management) answer 404; the document library of `contract-register/{kind}/{id}/documents` is `PendingContractDocumentLibrary` (empty list, attach 422, detach 404); no job raises alerts, reminders or expiry; renewal and transition take no row lock. See the T1-63 section.
+- Subscription billing (T1-64, 1 of 3): usage metrics and products are not ported, so a plan takes no "product_id" and a subscription line takes no "metric_id" (both answer 422 when sent) and no usage line is created from the metered features of a plan; a subscription is created active or in trial and only a pending or draft one can be activated (nothing creates those yet, they wait for the approval workflow); no job bills, renews, indexes or runs the dunning; the dunning policy is stored and shown only. See the T1-64 section.
 - `app-v1-auth-and-security` (slices A5, A5b, A5c) is ported except for the items below. Where an external transport is
   missing the code uses an abstraction with a documented default:
   - Second factor: the push endpoints (`two-factor/challenge/push`, `.../push/status`, `push/enable`, `push/pending`,
@@ -1723,3 +1724,30 @@ New tables: `contract_status_changes`, `contract_renewals` and `contract_parties
     - No job expires contracts, raises alerts or renews them automatically.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. A throwaway host check (SQLite `EnsureCreated`, resolving every new handler and
     validator, OpenAPI generation) was run and removed.
+
+### Subscription billing: plans, dunning policy, indices and contracts (T1-64, `subscription-billing 1/3`)
+
+`SubscriptionPlansController`, `SubscriptionDunningController`, `SubscriptionIndexationController` and `SubscriptionContractsController` (module `subscriptions`, write access for the unsafe verbs)
+port the first 12 routes of the module, none of which existed before: `GET|POST /subscriptions/plans`, `GET|PUT /subscriptions/plans/{id}`, `GET|PUT /subscriptions/dunning-policy`,
+`GET|POST /subscriptions/indexation/indices`, `GET|POST /sub/contracts`, `GET /sub/contracts/{id}` and `POST /sub/contracts/{id}/activate`. New tables: `sub_plans`, `sub_pricing_tiers`,
+`sub_plan_features`, `sub_dunning_policies`, `sub_inflation_indices`, `sub_subscriptions`, `sub_subscription_items`, `sub_subscription_versions`; new document series `subscription` (`SUB-`).
+  - Plans: a price model (flat fee, per unit, per seat stored as per unit, tiered, volume, metered, hybrid) with its interval (monthly, quarterly, semiannual, annual, 1 to 12 of them), alignment,
+    currency, setup fee, base price, VAT rate, trial, commitment cycles, renewal increase and ledger accounts. Tiers are sorted and numbered on creation; a tiered or volume plan needs a ladder that
+    starts at 0 without gaps or overlaps and only its last tier is open-ended; feature codes are distinct per plan. The plan code is unique in the company. `PUT` changes the name, description,
+    availability, VAT rate, trial, renewal increase and the two accounts only (a field that is not sent stays, a `null` clears the nullable ones); prices and tiers never change. The list is a grid
+    ordered by name with the `interval` and `is_active` filters and always carries the tiers and the features.
+  - Dunning policy: the default policy of the company (the built-in 3, 10, 25 and 45 days with 3 retries every 3 days, without an `id`, until one is saved); saving needs soft reminder < formal notice <
+    suspension < termination (limits 365, 365, 730, 1095) and changes the same row every time.
+  - Indices: one value per index (`istat_foi`, `lik`) and month; recording a month again replaces it (the answer is 201 either way, like Laravel); the list is the latest 240 months, newest first.
+  - Subscriptions: created from an available plan for a customer of the company. The trial is `trial_days` or the trial of the plan (the subscription starts `trialing`, counts no revenue and bills from the
+    day after the trial), the first period follows the anniversary or calendar alignment, the committed term ends `contract_term_months` after the start, the indexation (type, ratio, cap, base month)
+    schedules the next adjustment one year after the start. The plan line prices the plan for the quantity (seats); added lines are add-ons, retainers, leases, charges or usage meters (a meter is worth 0).
+    MRR is the monthly share of the recurring amounts (rounded to cents), ARR is MRR times 12, and version 1 (`initial`) records the snapshot. `activate` takes a `pending` or `draft` subscription to
+    `trialing` (while the trial runs) or `active`, recomputes MRR and appends an `activation` version; any other status answers 422. The list is a grid, newest first, with `search` (number, name, plan
+    name, customer name), `status` and `customer_id`; it carries the plan without tiers and no lines; `show` carries the plan with its tiers and features, the lines and the versions.
+  - Gaps: `product_id` (plans) and `metric_id` (lines) are refused until the products and usage metrics are ported; the metered features of a plan do not create usage lines; the document timeline records
+    `created` and `activated`, but no domain event, outbox message or audit ledger entry is written; activation is not under a row lock; the customer must be a contact of the company, whatever its type.
+    The remaining 29 routes of the module (T1-65 starts at `POST /sub/contracts/{id}/bill`, then pause, suspend, reactivate, cancel, upgrade, downgrade, quantity, proration preview, invoices,
+    collection failures, dunning of one contract, the indexation of one contract and the usage, billing run, revenue, metrics and forecast routes, and the public portal) are not ported.
+  - Tests: unit (billing calendar, pricing calculator, entities, presenters) and HTTP integration tests (plans, dunning, indices, contracts) were written but, by the rules of this migration, not run
+    locally. A throwaway host check (SQLite `EnsureCreated`, a login and a call to each of the 12 routes, OpenAPI generation) was run and removed.

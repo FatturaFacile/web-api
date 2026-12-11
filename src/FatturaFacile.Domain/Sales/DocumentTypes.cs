@@ -112,6 +112,11 @@ public static class DocumentTypes
     public const string InventoryCount = "inventory_count";
 
     /// <summary>
+    /// The series of the subscriptions of the subscription billing module (prefix "SUB-").
+    /// </summary>
+    public const string Subscription = "subscription";
+
+    /// <summary>
     /// The series of the goods receipts of the goods receiving module (prefix "GRN-"; the legacy purchasing receipts use "goods_receipt").
     /// </summary>
     public const string GoodsReceiving = "goods_receiving";

@@ -44,6 +44,7 @@ using FatturaFacile.Application.Reports;
 using FatturaFacile.Application.Sales;
 using FatturaFacile.Application.Sales.Tax;
 using FatturaFacile.Application.Sdi;
+using FatturaFacile.Application.SubscriptionBilling;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
 using FatturaFacile.Application.TenantBackups;
@@ -123,6 +124,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Sales.Returns",
         "FatturaFacile.Application.Sdi",
         "FatturaFacile.Application.Settings",
+        "FatturaFacile.Application.SubscriptionBilling",
         "FatturaFacile.Application.SwissEbill",
         "FatturaFacile.Application.SwissFiscal",
         "FatturaFacile.Application.SwissVat.Adjustments",
@@ -224,6 +226,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddClm();
         _ = services.AddContractAuthoring();
         _ = services.AddContractRegister();
+        _ = services.AddSubscriptionBilling();
         _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
