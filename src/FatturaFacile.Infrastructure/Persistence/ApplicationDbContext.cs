@@ -687,6 +687,21 @@ public sealed class ApplicationDbContext(
     public DbSet<StockReservationLine> StockReservationLines => Set<StockReservationLine>();
 
     /// <summary>
+    /// Gets the min/max reorder rules.
+    /// </summary>
+    public DbSet<StockReorderRule> StockReorderRules => Set<StockReorderRule>();
+
+    /// <summary>
+    /// Gets the repair orders.
+    /// </summary>
+    public DbSet<RepairOrder> RepairOrders => Set<RepairOrder>();
+
+    /// <summary>
+    /// Gets the spare parts used on repairs.
+    /// </summary>
+    public DbSet<RepairOrderLine> RepairOrderLines => Set<RepairOrderLine>();
+
+    /// <summary>
     /// Gets the shipping carriers.
     /// </summary>
     public DbSet<ShippingCarrier> ShippingCarriers => Set<ShippingCarrier>();

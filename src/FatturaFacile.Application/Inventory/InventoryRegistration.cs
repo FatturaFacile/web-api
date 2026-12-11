@@ -17,6 +17,7 @@ using FatturaFacile.Application.Inventory.Periods;
 using FatturaFacile.Application.Inventory.Picking;
 using FatturaFacile.Application.Inventory.Putaway;
 using FatturaFacile.Application.Inventory.Quants;
+using FatturaFacile.Application.Inventory.Replenishment;
 using FatturaFacile.Application.Inventory.Reservations;
 using FatturaFacile.Application.Inventory.Scanning;
 using FatturaFacile.Application.Inventory.Shared;
@@ -95,6 +96,8 @@ public static class InventoryRegistration
         _ = services.AddScoped<PutawaySuggester>();
         _ = services.AddScoped<StockReservationAllocator>();
         _ = services.AddScoped<StockQuantDtoBuilder>();
+        _ = services.AddScoped<StockBalanceAtDateService>();
+        _ = services.AddScoped<ReplenishmentCalculator>();
         return services;
     }
 }
