@@ -9,6 +9,7 @@ using FatturaFacile.Application.Inventory.Barcodes;
 using FatturaFacile.Application.Inventory.Bins;
 using FatturaFacile.Application.Inventory.Book;
 using FatturaFacile.Application.Inventory.Carriers;
+using FatturaFacile.Application.Inventory.CountPlans;
 using FatturaFacile.Application.Inventory.Counts;
 using FatturaFacile.Application.Inventory.Labels;
 using FatturaFacile.Application.Inventory.Scanning;
@@ -48,6 +49,7 @@ public static class InventoryRegistration
         _ = services.AddScoped<StockSnapshotBuilder>();
         _ = services.AddScoped<BarcodeLookupService>();
         _ = services.AddScoped<BarcodeScanner>();
+        _ = services.AddScoped<CycleCountPlanRunner>();
         _ = services.AddScoped<WarehouseCapacityService>();
         _ = services.AddScoped<StockBalanceReader>();
         _ = services.AddScoped<InventoryBookCatalog>();

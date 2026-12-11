@@ -52,6 +52,34 @@ public sealed class InventoryLabelsController(ISender mediator, ResourceMessages
     }
 
     /// <summary>
+    /// Renders the barcode of an item, lot, serial number, bin or package as SVG markup or a base64 PNG.
+    /// </summary>
+    /// <param name="body">The kind of record, the record, the symbology ("ean13" or "code39") and the format.</param>
+    /// <param name="validator">The query validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The rendered label.</returns>
+    [HttpPost("barcode", Name = "inventory.labels.barcode")]
+    [Produces("application/json")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<BarcodeLabelDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Barcode([FromBody] JsonElement body, [FromServices] IValidator<RenderBarcodeLabelQuery> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var query = new RenderBarcodeLabelQuery
+        {
+            Target = reader.ReadString(body, "target"),
+            Id = reader.ReadGuid(body, "id"),
+            Symbology = reader.ReadString(body, "symbology"),
+            Format = reader.ReadString(body, "format"),
+        };
+        var label = await mediator.Send(await reader.EnsureTypesAsync(query, validator, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.labels.barcode_rendered", "Barcode rendered successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(label, message));
+    }
+
+    /// <summary>
     /// Prints a sheet of product labels as a PDF: a download by default, displayed in the browser with "?inline=1".
     /// </summary>
     /// <param name="body">The layout, the products and the content options.</param>

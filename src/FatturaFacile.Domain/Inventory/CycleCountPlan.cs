@@ -41,7 +41,7 @@ public sealed class CycleCountPlan(Guid warehouseId, string name, int intervalDa
     /// <summary>
     /// Gets the warehouse.
     /// </summary>
-    public Guid WarehouseId { get; } = warehouseId;
+    public Guid WarehouseId { get; private set; } = warehouseId;
 
     /// <summary>
     /// Gets the zone the plan is limited to.
@@ -51,7 +51,7 @@ public sealed class CycleCountPlan(Guid warehouseId, string name, int intervalDa
     /// <summary>
     /// Gets the name.
     /// </summary>
-    public string Name { get; } = name;
+    public string Name { get; private set; } = name;
 
     /// <summary>
     /// Gets the ABC class the plan counts, or <see langword="null"/> for every item.
@@ -61,7 +61,7 @@ public sealed class CycleCountPlan(Guid warehouseId, string name, int intervalDa
     /// <summary>
     /// Gets the days between two runs.
     /// </summary>
-    public int IntervalDays { get; } = intervalDays;
+    public int IntervalDays { get; private set; } = intervalDays;
 
     /// <summary>
     /// Gets a value indicating whether the sessions of the plan freeze the counted stock.
@@ -85,6 +85,20 @@ public sealed class CycleCountPlan(Guid warehouseId, string name, int intervalDa
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>
+    /// Changes the warehouse, the name and the interval of the plan.
+    /// </summary>
+    /// <param name="warehouseId">The warehouse.</param>
+    /// <param name="newName">The name.</param>
+    /// <param name="newIntervalDays">The days between two runs.</param>
+    public void Revise(Guid warehouseId, string newName, int newIntervalDays)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(newName);
+        WarehouseId = warehouseId;
+        Name = newName;
+        IntervalDays = newIntervalDays;
+    }
 
     /// <summary>
     /// Sets the scope and behaviour of the plan.

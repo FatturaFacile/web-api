@@ -70,7 +70,7 @@ public sealed class CreateInventoryCountCommandHandler(
         return inBins && inZone;
     }
 
-    private async Task<List<StockQuant>> CoveredQuantsAsync(Guid warehouseId, Guid? zoneId, HashSet<Guid> binIds, CancellationToken cancellationToken)
+    private async Task<List<StockQuant>> CoveredQuantsAsync(Guid warehouseId, Guid? zoneId, HashSet<Guid> binIds, HashSet<Guid>? stockItemIds, CancellationToken cancellationToken)
     {
         var warehouseBins = (await locator.BinIdsOfWarehouseAsync(warehouseId, cancellationToken).ConfigureAwait(false)).ToHashSet();
         var places = await locator.LocateAsync([.. warehouseBins], cancellationToken).ConfigureAwait(false);
@@ -78,7 +78,7 @@ public sealed class CreateInventoryCountCommandHandler(
         return
         [
             .. found
-                .Where(q => IsCovered(q, binIds, zoneId, places))
+                .Where(q => IsCovered(q, binIds, zoneId, places) && (stockItemIds?.Contains(q.StockItemId) ?? true))
                 .OrderBy(q => q.Id),
         ];
     }
@@ -91,6 +91,7 @@ public sealed class CreateInventoryCountCommandHandler(
         var session = new InventoryCountSession(warehouse.Id, number, command.CountType.Value!, DateOnly.FromDateTime(command.ScheduledDate.Value!.Value));
         session.AssignCompany(warehouse.CompanyId);
         session.Open(command.WarehouseZoneId.Value, command.Notes.Value, effectiveAt, effectiveAt ?? now, command.IsBlind.Value ?? policy.BlindByDefault, command.AssignedTo.Value);
+        session.FromPlan(command.CycleCountPlanId.Value);
         if (command.FreezesStock.Value ?? false)
         {
             session.Freeze(scope, now);
@@ -113,7 +114,8 @@ public sealed class CreateInventoryCountCommandHandler(
         var binIds = (command.BinIds.Value ?? []).Select(b => Guid.ParseExact(b, "D")).ToHashSet();
         var session = await OpenSessionAsync(command, warehouse, policy, ScopeOf(binIds, zoneId), cancellationToken).ConfigureAwait(false);
 
-        var covered = await CoveredQuantsAsync(warehouseId, zoneId, binIds, cancellationToken).ConfigureAwait(false);
+        var itemFilter = command.StockItemIds.Value is { } wanted ? wanted.ToHashSet() : null;
+        var covered = await CoveredQuantsAsync(warehouseId, zoneId, binIds, itemFilter, cancellationToken).ConfigureAwait(false);
         var effectiveAt = command.EffectiveAt.Value;
         var atMoment = effectiveAt is null
             ? null
