@@ -24,14 +24,20 @@ public static class SubscriptionStatuses
     /// <summary>Running with an unpaid invoice.</summary>
     public const string PastDue = "past_due";
 
-    /// <summary>Paused or suspended.</summary>
+    /// <summary>Paused or suspended by hand.</summary>
     public const string Paused = "paused";
+
+    /// <summary>Suspended by the dunning for an unpaid invoice.</summary>
+    public const string Suspended = "suspended";
 
     /// <summary>Cancelled.</summary>
     public const string Cancelled = "cancelled";
 
     /// <summary>Ended with its term.</summary>
     public const string Expired = "expired";
+
+    /// <summary>Gets the statuses a subscription is billed in.</summary>
+    public static IReadOnlyList<string> Billable { get; } = [Trialing, Active, PastDue];
 
     /// <summary>Gets the statuses that end a subscription.</summary>
     public static IReadOnlyList<string> Closed { get; } = [Cancelled, Expired];

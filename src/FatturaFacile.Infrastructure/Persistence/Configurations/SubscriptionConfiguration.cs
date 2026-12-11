@@ -47,6 +47,10 @@ public sealed class SubscriptionConfiguration : IEntityTypeConfiguration<Subscri
         _ = builder.Property(s => s.CancellationEffectiveDate);
         _ = builder.Property(s => s.PausedAt);
         _ = builder.Property(s => s.ResumeOn);
+        _ = builder.Property(s => s.PauseReason).HasMaxLength(255);
+        _ = builder.Property(s => s.CancelledAt);
+        _ = builder.Property(s => s.LastBilledAt);
+        _ = builder.Property(s => s.LastIndexedAt);
         _ = builder.Property(s => s.IndexationType).HasMaxLength(20);
         _ = builder.Property(s => s.IndexationRatioPercent).HasPrecision(7, 2);
         _ = builder.Property(s => s.IndexationCapPercent).HasPrecision(7, 3);
@@ -63,6 +67,7 @@ public sealed class SubscriptionConfiguration : IEntityTypeConfiguration<Subscri
         _ = builder.Property(s => s.Notes).HasMaxLength(Subscription.NotesMaxLength);
         _ = builder.Property(s => s.Metadata);
         _ = builder.Ignore(s => s.IsCancelled);
+        _ = builder.Ignore(s => s.Anchor);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(s => s.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<SubscriptionPlan>().WithMany().HasForeignKey(s => s.PlanId).OnDelete(DeleteBehavior.Restrict);
         _ = builder.HasIndex(s => new { s.TenantId, s.SubscriptionNumber });

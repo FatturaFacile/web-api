@@ -70,6 +70,46 @@ public static class BillingCalendar
     /// <returns>The months.</returns>
     public static int MrrDivisor(string interval, int count) => MonthsPerPeriod(interval, count);
 
+    /// <summary>Gets the days between two days, both included (0 when the end is before the start).</summary>
+    /// <param name="from">The first day.</param>
+    /// <param name="to">The last day.</param>
+    /// <returns>The days.</returns>
+    public static int Days(DateOnly from, DateOnly to) => to < from ? 0 : to.DayNumber - from.DayNumber + 1;
+
+    /// <summary>Gets the days of a full period containing a day, for the pro rata charges.</summary>
+    /// <param name="anchor">The first billing day.</param>
+    /// <param name="date">The day.</param>
+    /// <param name="interval">The billing interval.</param>
+    /// <param name="count">The number of intervals in a period.</param>
+    /// <param name="alignment">The alignment, see <see cref="BillingAlignments"/>.</param>
+    /// <returns>The days of the full period.</returns>
+    public static int FullPeriodDays(DateOnly anchor, DateOnly date, string interval, int count, string alignment)
+    {
+        var months = MonthsPerPeriod(interval, count);
+        if (string.Equals(alignment, BillingAlignments.Calendar, StringComparison.Ordinal))
+        {
+            var calendarStart = CalendarPeriodStart(date, months);
+            return calendarStart.AddMonths(months).DayNumber - calendarStart.DayNumber;
+        }
+
+        var next = NextPeriodStart(anchor, date, interval, count, BillingAlignments.Anniversary);
+        return next.DayNumber - next.AddMonths(-months).DayNumber;
+    }
+
+    /// <summary>Gets the share of a full period a period covers, between 0 and 1.</summary>
+    /// <param name="anchor">The first billing day.</param>
+    /// <param name="periodStart">The first day of the period.</param>
+    /// <param name="periodEnd">The last day of the period.</param>
+    /// <param name="interval">The billing interval.</param>
+    /// <param name="count">The number of intervals in a period.</param>
+    /// <param name="alignment">The alignment, see <see cref="BillingAlignments"/>.</param>
+    /// <returns>The share.</returns>
+    public static decimal Fraction(DateOnly anchor, DateOnly periodStart, DateOnly periodEnd, string interval, int count, string alignment)
+    {
+        var full = FullPeriodDays(anchor, periodStart, interval, count, alignment);
+        return Math.Min(1m, SubscriptionMoney.Divide(Days(periodStart, periodEnd), Math.Max(1, full)));
+    }
+
     private static DateOnly CalendarPeriodStart(DateOnly date, int months) =>
         months >= MonthsPerYear
             ? new DateOnly(date.Year, 1, 1)

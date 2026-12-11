@@ -151,6 +151,157 @@ public static class SubscriptionBillingPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads the pause of a subscription.</summary>
+    /// <param name="id">The subscription.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<PauseSubscriptionCommand> PauseAsync(Guid id, JsonElement body, IValidator<PauseSubscriptionCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new PauseSubscriptionCommand(id)
+        {
+            Reason = reader.ReadString(body, "reason"),
+            ResumeOn = reader.ReadDateOnly(body, "resume_on"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the suspension of a subscription.</summary>
+    /// <param name="id">The subscription.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The command.</returns>
+    public static SuspendSubscriptionCommand Suspend(Guid id, JsonElement body, IValidator<SuspendSubscriptionCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SuspendSubscriptionCommand(id) { Reason = reader.ReadString(body, "reason") };
+        return reader.EnsureTypes(command, validator);
+    }
+
+    /// <summary>Reads the cancellation of a subscription.</summary>
+    /// <param name="id">The subscription.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The command.</returns>
+    public static CancelSubscriptionCommand Cancel(Guid id, JsonElement body, IValidator<CancelSubscriptionCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CancelSubscriptionCommand(id)
+        {
+            Reason = reader.ReadString(body, "reason"),
+            ReasonCode = reader.ReadString(body, "reason_code"),
+            CancellationType = reader.ReadString(body, "cancellation_type"),
+            CancellationDate = reader.ReadDateOnly(body, "cancellation_date"),
+            Refund = reader.ReadBoolean(body, "refund"),
+        };
+        return reader.EnsureTypes(command, validator);
+    }
+
+    /// <summary>Reads the upgrade of a subscription.</summary>
+    /// <param name="id">The subscription.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpgradeSubscriptionCommand> UpgradeAsync(Guid id, JsonElement body, IValidator<UpgradeSubscriptionCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpgradeSubscriptionCommand(id)
+        {
+            NewPlanId = reader.ReadGuid(body, "new_plan_id"),
+            Quantity = reader.ReadDecimal(body, "quantity"),
+            EffectiveDate = reader.ReadDateOnly(body, "effective_date"),
+            ChangeReason = reader.ReadString(body, "change_reason"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the downgrade of a subscription.</summary>
+    /// <param name="id">The subscription.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<DowngradeSubscriptionCommand> DowngradeAsync(Guid id, JsonElement body, IValidator<DowngradeSubscriptionCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new DowngradeSubscriptionCommand(id)
+        {
+            NewPlanId = reader.ReadGuid(body, "new_plan_id"),
+            Quantity = reader.ReadDecimal(body, "quantity"),
+            EffectiveDate = reader.ReadDateOnly(body, "effective_date"),
+            ChangeReason = reader.ReadString(body, "change_reason"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the quantity change of a subscription.</summary>
+    /// <param name="id">The subscription.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The command.</returns>
+    public static ChangeSubscriptionQuantityCommand ChangeQuantity(Guid id, JsonElement body, IValidator<ChangeSubscriptionQuantityCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ChangeSubscriptionQuantityCommand(id)
+        {
+            Quantity = reader.ReadDecimal(body, "quantity"),
+            EffectiveDate = reader.ReadDateOnly(body, "effective_date"),
+            Reason = reader.ReadString(body, "reason"),
+        };
+        return reader.EnsureTypes(command, validator);
+    }
+
+    /// <summary>Reads a failed collection.</summary>
+    /// <param name="id">The subscription.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<RecordCollectionFailureCommand> CollectionFailureAsync(Guid id, JsonElement body, IValidator<RecordCollectionFailureCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RecordCollectionFailureCommand(id)
+        {
+            InvoiceId = reader.ReadGuid(body, "invoice_id"),
+            Reason = reader.ReadString(body, "reason"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the indexation clause of a subscription.</summary>
+    /// <param name="id">The subscription.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The command.</returns>
+    public static ConfigureSubscriptionIndexationCommand ConfigureIndexation(Guid id, JsonElement body, IValidator<ConfigureSubscriptionIndexationCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ConfigureSubscriptionIndexationCommand(id)
+        {
+            IndexationType = reader.ReadString(body, "indexation_type"),
+            IndexationRatioPct = reader.ReadDecimal(body, "indexation_ratio_pct"),
+            IndexationCapPct = reader.ReadDecimal(body, "indexation_cap_pct"),
+            IndexationBaseMonth = reader.ReadString(body, "indexation_base_month"),
+            NextIndexationDate = reader.ReadDateOnly(body, "next_indexation_date"),
+        };
+        return reader.EnsureTypes(command, validator);
+    }
+
+    /// <summary>Reads the application of an indexation.</summary>
+    /// <param name="id">The subscription.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The command.</returns>
+    public static ApplySubscriptionIndexationCommand ApplyIndexation(Guid id, JsonElement body, IValidator<ApplySubscriptionIndexationCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ApplySubscriptionIndexationCommand(id) { EffectiveDate = reader.ReadDateOnly(body, "effective_date") };
+        return reader.EnsureTypes(command, validator);
+    }
+
     private static string Path(string array, int index, string field) => $"{array}.{index.ToString(System.Globalization.CultureInfo.InvariantCulture)}.{field}";
 
     private static Optional<string?> Raw(JsonFieldReader reader, JsonElement body, string name)

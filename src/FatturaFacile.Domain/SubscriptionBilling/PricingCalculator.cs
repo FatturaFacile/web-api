@@ -38,8 +38,10 @@ public static class PricingCalculator
     /// <param name="item">The line.</param>
     /// <param name="plan">The plan of the subscription.</param>
     /// <param name="tiers">The tiers of the plan.</param>
+    /// <param name="quantity">The quantity to price instead of the quantity of the line, to simulate a change.</param>
+    /// <param name="priceFactor">The price factor to apply instead of the one of the line, to simulate an indexation.</param>
     /// <returns>The amount, to cents.</returns>
-    public static decimal ItemAmount(SubscriptionItem item, SubscriptionPlan plan, IReadOnlyList<PricingTier> tiers)
+    public static decimal ItemAmount(SubscriptionItem item, SubscriptionPlan plan, IReadOnlyList<PricingTier> tiers, decimal? quantity = null, decimal? priceFactor = null)
     {
         ArgumentNullException.ThrowIfNull(item);
         if (string.Equals(item.ItemType, SubscriptionItemTypes.UsageMeter, StringComparison.Ordinal))
@@ -48,10 +50,11 @@ public static class PricingCalculator
         }
 
         var gross = string.Equals(item.ItemType, SubscriptionItemTypes.Plan, StringComparison.Ordinal)
-            ? RecurringAmount(plan, tiers, item.Quantity)
-            : item.Quantity * item.UnitPrice;
+            ? RecurringAmount(plan, tiers, quantity ?? item.Quantity)
+            : (quantity ?? item.Quantity) * item.UnitPrice;
         var net = gross * (1m - (item.DiscountPercentage / 100m));
-        var factor = item.PriceFactor == 0m ? 1m : item.PriceFactor;
+        var applied = priceFactor ?? item.PriceFactor;
+        var factor = applied == 0m ? 1m : applied;
         return SubscriptionMoney.Round2(net * factor);
     }
 

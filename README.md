@@ -1758,3 +1758,28 @@ port the first 12 routes of the module, none of which existed before: `GET|POST 
     collection failures, dunning of one contract, the indexation of one contract and the usage, billing run, revenue, metrics and forecast routes, and the public portal) are not ported.
   - Tests: unit (billing calendar, pricing calculator, entities, presenters) and HTTP integration tests (plans, dunning, indices, contracts) were written but, by the rules of this migration, not run
     locally. A throwaway host check (SQLite `EnsureCreated`, a login and a call to each of the 12 routes, OpenAPI generation) was run and removed.
+
+### Subscription billing: contract life, collections and indexation (T1-65, `subscription-billing 2/3`)
+
+`SubscriptionContractLifecycleController` and `SubscriptionContractTermsController` (module `subscriptions`, write access for the unsafe verbs) port 15 more routes under
+`/sub/contracts/{id}`, none of which existed before: `POST bill`, `pause`, `suspend`, `reactivate`, `cancel`, `upgrade`, `downgrade`, `quantity`, `GET proration-preview`, `GET invoices`,
+`POST collection-failures`, `GET dunning`, `PUT indexation`, `GET indexation/preview` and `POST indexation/apply`. New tables: `sub_invoice_schedules`, `sub_dunning_records`,
+`sub_indexation_adjustments`; `sub_subscriptions` gains the pause reason, the cancellation, last billing and last indexation moments.
+  - Billing: every period due today (at most 12 per call, a trial that ended converts first, a pause that ended resumes, a term that ended renews or expires) is claimed by an invoice schedule,
+    invoiced by the sales invoice engine (payment method mapped to the FatturaPA code, due after the payment terms, setup fee on the first billing, pro rata when the period is cut by a cancellation)
+    and the period advances; a period already invoiced or processing is never billed twice. Billing again returns an empty list. A failure of the invoice engine is kept on a `failed` schedule,
+    stops the billing and comes back in `meta.error`; the next call retries. A period with nothing to invoice is `skipped`.
+  - Pause and suspension both set the status `paused` (suspend has the reason "Administrative suspension" and no resume day), recurring revenue goes to 0; `reactivate` skips the periods that ended during the pause.
+  - Cancel: `end_of_term` schedules the cancellation (after one more term when the notice period of an automatically renewing term has passed); `immediate` credits the unused days of the billed period
+    with a credit note on its invoice (unless `refund` is false; a draft invoice leaves the amount as `unapplied_credit` in the version snapshot) and closes the subscription, or schedules the closing when dated in the future.
+  - Upgrade, downgrade and quantity: allowed in `active`, `trialing`, `past_due` and `paused`, same currency and interval, an upgrade to a cheaper plan answers 422 (use a downgrade) and vice versa. The change is prorated
+    against the billed period that contains the effective day: a proration invoice for a charge, a credit note for a refund (capped to the net of the invoice), both with their own schedule row; `proration-preview` returns the figures only.
+  - Collection failures: only issued, unpaid invoices of the subscription; the case retries every `retry_interval_days` up to `max_collection_retries`, then goes to level 2 (formal notice); the subscription becomes `past_due`.
+  - Indexation: clause, preview and application as in Laravel (variation of the index x ratio, never below 0, capped; the price factor of every recurring line is multiplied; one adjustment per subscription, day and index, a
+    repeated apply returns the first one; MRR recomputed).
+  - Gaps: the usage lines (metered items, usage aggregations) are not billed; no revenue recognition schedule or release is written for invoices and credit notes (T1-66 ports the recognition); the invoice lines do not credit the
+    deferred revenue account of the plan; no domain event, outbox message or audit ledger entry is written; no row lock; a failed billing may leave the numbers consumed by the invoice engine; the dunning reminders (mail, levels 1, 3 and 4,
+    suspension and cancellation for non-payment, retries announced, paid cases resolved) belong to `POST /subscriptions/dunning/run` (T1-66); the indexation notice is not mailed (`notified_at` stays null); the renewal notices and
+    renewal opportunities are not produced.
+  - Tests: unit (entities, calendar, indexation percentages, pricing simulation) and HTTP integration tests (billing, pause, cancel, plan and quantity changes, dunning, indexation, access) were written but not run
+    locally. A throwaway host check (SQLite `EnsureCreated` of the new tables, OpenAPI generation listing the 15 routes, an anonymous call answering 401) was run and removed; the routes were not called with a login, so handler DI resolution and the billing paths are only covered by the tests, which were written but not run.

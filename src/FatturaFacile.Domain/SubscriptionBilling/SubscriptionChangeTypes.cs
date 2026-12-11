@@ -14,4 +14,40 @@ public static class SubscriptionChangeTypes
 
     /// <summary>The activation of a subscription that waited for an approval.</summary>
     public const string Activation = "activation";
+
+    /// <summary>A pause or a suspension.</summary>
+    public const string Pause = "pause";
+
+    /// <summary>The end of a pause.</summary>
+    public const string Resume = "resume";
+
+    /// <summary>The move to a dearer plan.</summary>
+    public const string Upgrade = "upgrade";
+
+    /// <summary>The move to a cheaper plan.</summary>
+    public const string Downgrade = "downgrade";
+
+    /// <summary>More seats.</summary>
+    public const string QuantityIncrease = "quantity_increase";
+
+    /// <summary>Fewer seats.</summary>
+    public const string QuantityDecrease = "quantity_decrease";
+
+    /// <summary>A cancellation that takes effect later.</summary>
+    public const string CancellationScheduled = "cancellation_scheduled";
+
+    /// <summary>The end of a cancelled subscription.</summary>
+    public const string Cancellation = "cancellation";
+
+    /// <summary>The end of a subscription that was not renewed.</summary>
+    public const string Expiration = "expiration";
+
+    /// <summary>The renewal of the term.</summary>
+    public const string Renewal = "renewal";
+
+    /// <summary>The end of the trial.</summary>
+    public const string TrialConversion = "trial_conversion";
+
+    /// <summary>The adjustment of the price with an inflation index.</summary>
+    public const string Indexation = "indexation";
 }

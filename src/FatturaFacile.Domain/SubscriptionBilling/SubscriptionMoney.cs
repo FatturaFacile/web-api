@@ -15,6 +15,13 @@ public static class SubscriptionMoney
     /// <returns>The rounded amount.</returns>
     public static decimal Round(decimal value, int decimals) => decimal.Round(value, decimals, MidpointRounding.AwayFromZero);
 
+    /// <summary>Divides like the legacy helper: truncated to ten decimals, and zero when the divisor is zero.</summary>
+    /// <param name="value">The dividend.</param>
+    /// <param name="divisor">The divisor.</param>
+    /// <returns>The quotient.</returns>
+    public static decimal Divide(decimal value, decimal divisor) =>
+        divisor == 0m ? 0m : decimal.Round(value / divisor, 10, MidpointRounding.ToZero);
+
     /// <summary>Rounds an amount to cents.</summary>
     /// <param name="value">The amount.</param>
     /// <returns>The rounded amount.</returns>
