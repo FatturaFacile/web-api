@@ -19,6 +19,7 @@ using FatturaFacile.Application.Crm;
 using FatturaFacile.Application.Dashboard;
 using FatturaFacile.Application.Ecommerce;
 using FatturaFacile.Application.FiscalEngine;
+using FatturaFacile.Application.GoodsReceiving;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Iam;
 using FatturaFacile.Application.Inventory;
@@ -77,6 +78,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Dashboard",
         "FatturaFacile.Application.Ecommerce",
         "FatturaFacile.Application.FiscalEngine",
+        "FatturaFacile.Application.GoodsReceiving",
         "FatturaFacile.Application.Iam",
         "FatturaFacile.Application.Inventory",
         "FatturaFacile.Application.ItalianVat",
@@ -213,6 +215,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddEcommerce();
         _ = services.AddRecurringContracts();
         _ = services.AddPricing();
+        _ = services.AddGoodsReceiving();
         _ = services.AddQuoting();
         _ = services.AddReports();
         _ = services.AddClm();

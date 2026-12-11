@@ -111,6 +111,11 @@ public static class DocumentTypes
     /// </summary>
     public const string InventoryCount = "inventory_count";
 
+    /// <summary>
+    /// The series of the goods receipts of the goods receiving module (prefix "GRN-"; the legacy purchasing receipts use "goods_receipt").
+    /// </summary>
+    public const string GoodsReceiving = "goods_receiving";
+
     private static readonly Dictionary<string, string> DefaultPrefixes = new(StringComparer.Ordinal)
     {
         [Invoice] = "INV-",
@@ -129,6 +134,7 @@ public static class DocumentTypes
         [LandedCost] = "LC-",
         [InventoryAdjustment] = "ADJ-",
         [InventoryCount] = "CNT-",
+        [GoodsReceiving] = "GRN-",
     };
 
     /// <summary>
