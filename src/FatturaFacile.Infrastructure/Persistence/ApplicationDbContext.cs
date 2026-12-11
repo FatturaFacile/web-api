@@ -687,6 +687,11 @@ public sealed class ApplicationDbContext(
     public DbSet<StockReservationLine> StockReservationLines => Set<StockReservationLine>();
 
     /// <summary>
+    /// Gets the runs that reserved stock for sales orders.
+    /// </summary>
+    public DbSet<SalesOrderAutoReservation> SalesOrderAutoReservations => Set<SalesOrderAutoReservation>();
+
+    /// <summary>
     /// Gets the min/max reorder rules.
     /// </summary>
     public DbSet<StockReorderRule> StockReorderRules => Set<StockReorderRule>();

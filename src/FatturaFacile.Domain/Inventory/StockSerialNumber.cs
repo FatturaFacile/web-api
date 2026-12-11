@@ -35,6 +35,31 @@ public sealed class StockSerialNumber(Guid stockItemId, string serialNumber) : B
     public const string Delivered = "delivered";
 
     /// <summary>
+    /// The status of a serial number that is set aside for an order.
+    /// </summary>
+    public const string Reserved = "reserved";
+
+    /// <summary>
+    /// The status of a serial number that was installed at the customer.
+    /// </summary>
+    public const string Installed = "installed";
+
+    /// <summary>
+    /// The status of a serial number that was scrapped.
+    /// </summary>
+    public const string Scrapped = "scrapped";
+
+    /// <summary>
+    /// The lifecycle statuses a client can set.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Statuses = [InStock, Reserved, Delivered, Installed, Scrapped, InRepair];
+
+    /// <summary>
+    /// The compliance statuses a client can set on a serial number.
+    /// </summary>
+    public static readonly IReadOnlyList<string> ComplianceStatuses = [StockLot.ComplianceReleased, StockLot.ComplianceQuarantine, StockLot.ComplianceBlocked];
+
+    /// <summary>
     /// Gets the owning tenant.
     /// </summary>
     public Guid? TenantId { get; private set; }
@@ -120,8 +145,112 @@ public sealed class StockSerialNumber(Guid stockItemId, string serialNumber) : B
     /// </summary>
     public string? WarrantyTerms { get; private set; }
 
+    /// <summary>
+    /// Gets the warehouse the serial number is in, if any.
+    /// </summary>
+    public Guid? CurrentWarehouseId { get; private set; }
+
+    /// <summary>
+    /// Gets the warranty period in months, if one was entered.
+    /// </summary>
+    public int? WarrantyMonths { get; private set; }
+
+    /// <summary>
+    /// Gets the delivery note the serial number left with, if any.
+    /// </summary>
+    public Guid? SalesDeliveryNoteId { get; private set; }
+
+    /// <summary>
+    /// Gets the invoice the serial number was sold with, if any.
+    /// </summary>
+    public Guid? InvoiceId { get; private set; }
+
+    /// <summary>
+    /// Gets the notes, if any.
+    /// </summary>
+    public string? Notes { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the serial number is quarantined or blocked.
+    /// </summary>
+    public bool IsRestricted =>
+        string.Equals(ComplianceStatus, StockLot.ComplianceQuarantine, StringComparison.Ordinal)
+        || string.Equals(ComplianceStatus, StockLot.ComplianceBlocked, StringComparison.Ordinal);
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>
+    /// Sets the warehouse the serial number is in.
+    /// </summary>
+    /// <param name="warehouseId">The warehouse, or <see langword="null"/>.</param>
+    public void LocateIn(Guid? warehouseId) => CurrentWarehouseId = warehouseId;
+
+    /// <summary>
+    /// Sets the lot.
+    /// </summary>
+    /// <param name="lotId">The lot, or <see langword="null"/>.</param>
+    public void SetLot(Guid? lotId) => LotId = lotId;
+
+    /// <summary>
+    /// Sets the bin.
+    /// </summary>
+    /// <param name="binId">The bin, or <see langword="null"/>.</param>
+    public void SetBin(Guid? binId) => CurrentWarehouseBinId = binId;
+
+    /// <summary>
+    /// Sets the warranty period in months.
+    /// </summary>
+    /// <param name="months">The months, or <see langword="null"/>.</param>
+    public void SetWarrantyMonths(int? months) => WarrantyMonths = months;
+
+    /// <summary>
+    /// Sets the warranty terms.
+    /// </summary>
+    /// <param name="terms">The terms, or <see langword="null"/>.</param>
+    public void SetWarrantyTerms(string? terms) => WarrantyTerms = terms;
+
+    /// <summary>
+    /// Sets the customer the serial number was sold to.
+    /// </summary>
+    /// <param name="contactId">The customer, or <see langword="null"/>.</param>
+    public void SetCustomer(Guid? contactId) => ContactId = contactId;
+
+    /// <summary>
+    /// Sets the purchase data.
+    /// </summary>
+    /// <param name="purchaseDate">The purchase date.</param>
+    /// <param name="purchaseValue">The purchase value.</param>
+    /// <param name="purchaseCurrency">The currency of the purchase value.</param>
+    public void SetPurchase(DateOnly? purchaseDate, decimal? purchaseValue, string? purchaseCurrency)
+    {
+        PurchaseDate = purchaseDate;
+        PurchaseValue = purchaseValue;
+        PurchaseCurrency = purchaseCurrency;
+    }
+
+    /// <summary>
+    /// Sets the documents the serial number left with.
+    /// </summary>
+    /// <param name="deliveryNoteId">The delivery note, or <see langword="null"/>.</param>
+    /// <param name="invoiceId">The invoice, or <see langword="null"/>.</param>
+    public void SetDocuments(Guid? deliveryNoteId, Guid? invoiceId)
+    {
+        SalesDeliveryNoteId = deliveryNoteId;
+        InvoiceId = invoiceId;
+    }
+
+    /// <summary>
+    /// Sets the notes.
+    /// </summary>
+    /// <param name="notes">The notes, or <see langword="null"/>.</param>
+    public void SetNotes(string? notes) => Notes = notes;
+
+    /// <summary>
+    /// Sets the compliance status without touching the reason of the block.
+    /// </summary>
+    /// <param name="status">The status.</param>
+    public void SetCompliance(string? status) => ComplianceStatus = status;
 
     /// <summary>
     /// Sets the status and the position of the serial number.

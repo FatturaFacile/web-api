@@ -41,16 +41,29 @@ public sealed class StockReservationAllocator(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The reservation.</returns>
     /// <exception cref="BusinessRuleViolationException">The stock available does not cover the quantity.</exception>
-    public Task<StockReservation> AllocateAsync(StockItem item, Warehouse warehouse, Guid? lotId, decimal quantity, string reservedForType, Guid reservedForId, CancellationToken cancellationToken)
+    public Task<StockReservation> AllocateAsync(StockItem item, Warehouse warehouse, Guid? lotId, decimal quantity, string reservedForType, Guid reservedForId, CancellationToken cancellationToken) =>
+        AllocateAsync(item, warehouse, new StockReservationRequest(quantity, reservedForType, reservedForId) { LotId = lotId }, cancellationToken);
+
+    /// <summary>
+    /// Reserves a quantity of an item.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <param name="warehouse">The warehouse.</param>
+    /// <param name="request">What to reserve.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The reservation.</returns>
+    /// <exception cref="BusinessRuleViolationException">The stock available does not cover the quantity.</exception>
+    public Task<StockReservation> AllocateAsync(StockItem item, Warehouse warehouse, StockReservationRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(warehouse);
-        return AllocateCoreAsync(item, warehouse, lotId, quantity, reservedForType, reservedForId, cancellationToken);
+        ArgumentNullException.ThrowIfNull(request);
+        return AllocateCoreAsync(item, warehouse, request, cancellationToken);
     }
 
-    private async Task<StockReservation> AllocateCoreAsync(StockItem item, Warehouse warehouse, Guid? lotId, decimal quantity, string reservedForType, Guid reservedForId, CancellationToken cancellationToken)
+    private async Task<StockReservation> AllocateCoreAsync(StockItem item, Warehouse warehouse, StockReservationRequest request, CancellationToken cancellationToken)
     {
-        var wanted = InventoryMath.Quantity(quantity);
+        var wanted = InventoryMath.Quantity(request.Quantity);
         var shares = new List<(Guid QuantId, decimal Share)>();
         var remaining = wanted;
         foreach (var available in await planner.AvailabilityAsync(item, warehouse, cancellationToken).ConfigureAwait(false))
@@ -60,7 +73,7 @@ public sealed class StockReservationAllocator(
                 break;
             }
 
-            if (lotId is not null && available.LotId != lotId)
+            if ((request.LotId is not null && available.LotId != request.LotId) || (request.BinId is not null && available.WarehouseBinId != request.BinId))
             {
                 continue;
             }
@@ -80,7 +93,8 @@ public sealed class StockReservationAllocator(
 
         var reservation = new StockReservation(item.Id, warehouse.Id, wanted);
         reservation.AssignCompany(warehouse.CompanyId);
-        reservation.HeldFor(lotId, reservedForType, reservedForId, currentUser.UserId);
+        reservation.HeldFor(request.LotId, request.ReservedForType, request.ReservedForId, currentUser.UserId);
+        reservation.ExpireAt(request.ExpiresAt);
         await reservations.AddAsync(reservation, cancellationToken).ConfigureAwait(false);
         foreach (var (quantId, share) in shares)
         {
