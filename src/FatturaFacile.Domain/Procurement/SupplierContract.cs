@@ -44,6 +44,21 @@ public sealed class SupplierContract : BaseEnterpriseEntity, ITenantEntity, ICom
     public const decimal DefaultAlertThresholdPercent = 80m;
 
     /// <summary>
+    /// The days before the end that raise a renewal alert, for a contract registered without one.
+    /// </summary>
+    public const int DefaultAlertDaysBefore = 30;
+
+    /// <summary>
+    /// The highest number of days of a notice period or of an alert window.
+    /// </summary>
+    public const int MaxTermDays = 3650;
+
+    /// <summary>
+    /// The highest renewal term in months.
+    /// </summary>
+    public const int MaxRenewalTermMonths = 600;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="SupplierContract"/> class.
     /// </summary>
     /// <param name="supplierId">The supplier of the contract.</param>
@@ -151,34 +166,34 @@ public sealed class SupplierContract : BaseEnterpriseEntity, ITenantEntity, ICom
     public bool IsLocked { get; private set; }
 
     /// <summary>
-    /// Gets a value indicating whether the contract renews itself (reserved: no endpoint of this slice writes it).
+    /// Gets a value indicating whether the contract renews itself.
     /// </summary>
-    public bool AutoRenew { get; }
+    public bool AutoRenew { get; private set; }
 
     /// <summary>
-    /// Gets the notice period in days (reserved).
+    /// Gets the notice period in days.
     /// </summary>
-    public int? NoticePeriodDays { get; }
+    public int? NoticePeriodDays { get; private set; }
 
     /// <summary>
-    /// Gets the renewal term in months (reserved).
+    /// Gets the renewal term in months.
     /// </summary>
-    public int? RenewalTermMonths { get; }
+    public int? RenewalTermMonths { get; private set; }
 
     /// <summary>
-    /// Gets the days before the end that raise a renewal alert (reserved).
+    /// Gets the days before the end that raise a renewal alert.
     /// </summary>
-    public int AlertDaysBefore { get; } = 30;
+    public int AlertDaysBefore { get; private set; } = DefaultAlertDaysBefore;
 
     /// <summary>
-    /// Gets the last day to give notice (reserved).
+    /// Gets the last day to give notice: the end date minus the notice period.
     /// </summary>
-    public DateOnly? NoticeDeadline { get; }
+    public DateOnly? NoticeDeadline { get; private set; }
 
     /// <summary>
-    /// Gets the moment notice was given (reserved).
+    /// Gets the moment notice was given.
     /// </summary>
-    public DateTime? NoticeGivenAt { get; }
+    public DateTime? NoticeGivenAt { get; private set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -288,7 +303,7 @@ public sealed class SupplierContract : BaseEnterpriseEntity, ITenantEntity, ICom
     /// <param name="status">The status (see <see cref="SupplierContractStatuses"/>).</param>
     /// <exception cref="ArgumentOutOfRangeException">The status is unknown.</exception>
     public void ChangeStatus(string status) =>
-        Status = SupplierContractStatuses.IsValid(status)
+        Status = SupplierContractStatuses.IsStorable(status)
             ? status
             : throw new ArgumentOutOfRangeException(nameof(status), status, "Unknown contract status.");
 
@@ -297,6 +312,67 @@ public sealed class SupplierContract : BaseEnterpriseEntity, ITenantEntity, ICom
     /// </summary>
     /// <param name="locked">Whether the contract is locked.</param>
     public void SetLocked(bool locked) => IsLocked = locked;
+
+    /// <summary>
+    /// Sets the renewal and notice terms and moves the notice deadline with them.
+    /// </summary>
+    /// <param name="autoRenew">Whether the contract renews itself.</param>
+    /// <param name="noticePeriodDays">The notice period in days, or null.</param>
+    /// <param name="renewalTermMonths">The renewal term in months, or null.</param>
+    /// <param name="alertDaysBefore">The days before the end that raise an alert.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A term is outside its range.</exception>
+    public void SetRenewalTerms(bool autoRenew, int? noticePeriodDays, int? renewalTermMonths, int alertDaysBefore)
+    {
+        if (noticePeriodDays is < 0 or > MaxTermDays)
+        {
+            throw new ArgumentOutOfRangeException(nameof(noticePeriodDays), noticePeriodDays, "The notice period must be between 0 and 3650 days.");
+        }
+
+        if (renewalTermMonths is < 1 or > MaxRenewalTermMonths)
+        {
+            throw new ArgumentOutOfRangeException(nameof(renewalTermMonths), renewalTermMonths, "The renewal term must be between 1 and 600 months.");
+        }
+
+        if (alertDaysBefore is < 0 or > MaxTermDays)
+        {
+            throw new ArgumentOutOfRangeException(nameof(alertDaysBefore), alertDaysBefore, "The alert window must be between 0 and 3650 days.");
+        }
+
+        AutoRenew = autoRenew;
+        NoticePeriodDays = noticePeriodDays;
+        RenewalTermMonths = renewalTermMonths;
+        AlertDaysBefore = alertDaysBefore;
+        RefreshNoticeDeadline();
+    }
+
+    /// <summary>
+    /// Recomputes the last day to give notice: the end date minus the notice period, or none without a period.
+    /// </summary>
+    public void RefreshNoticeDeadline() =>
+        NoticeDeadline = NoticePeriodDays is { } days ? EndsAt.AddDays(-days) : null;
+
+    /// <summary>
+    /// Records that notice was given, which stops the automatic renewal.
+    /// </summary>
+    /// <param name="givenAt">The moment notice was given.</param>
+    public void RecordNotice(DateTime givenAt) => NoticeGivenAt = givenAt;
+
+    /// <summary>
+    /// Extends the contract up to a later end date; the notice given is cleared and the notice deadline moves.
+    /// </summary>
+    /// <param name="newEndsAt">The new end date, later than the current one.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The new end date is not after the current one.</exception>
+    public void ExtendTo(DateOnly newEndsAt)
+    {
+        if (newEndsAt <= EndsAt)
+        {
+            throw new ArgumentOutOfRangeException(nameof(newEndsAt), newEndsAt, "The new end date must be after the current one.");
+        }
+
+        EndsAt = newEndsAt;
+        NoticeGivenAt = null;
+        RefreshNoticeDeadline();
+    }
 
     /// <summary>
     /// Determines whether the contract covers a day.

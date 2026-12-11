@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.ContractRegister.Common;
+using FatturaFacile.Application.ContractRegister.Parties;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.ContractRegister;
@@ -19,6 +20,9 @@ public static class ContractRegisterRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<ContractRegisterBook>();
+        _ = services.AddScoped<ContractTerminationAccess>();
+        _ = services.AddScoped<ContractPartyNames>();
+        _ = services.AddScoped<IContractDocumentLibrary, PendingContractDocumentLibrary>();
         return services;
     }
 }
