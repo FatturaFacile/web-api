@@ -112,6 +112,11 @@ public static class DocumentTypes
     public const string InventoryCount = "inventory_count";
 
     /// <summary>
+    /// The document type of a pick list of the inventory module.
+    /// </summary>
+    public const string InventoryPickList = "pick_list";
+
+    /// <summary>
     /// The series of the goods receipts of the goods receiving module (prefix "GRN-"; the legacy purchasing receipts use "goods_receipt").
     /// </summary>
     public const string GoodsReceiving = "goods_receiving";
@@ -134,6 +139,7 @@ public static class DocumentTypes
         [LandedCost] = "LC-",
         [InventoryAdjustment] = "ADJ-",
         [InventoryCount] = "CNT-",
+        [InventoryPickList] = "PICK-",
         [GoodsReceiving] = "GRN-",
     };
 

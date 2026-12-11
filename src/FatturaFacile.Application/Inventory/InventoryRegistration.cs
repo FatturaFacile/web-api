@@ -13,6 +13,8 @@ using FatturaFacile.Application.Inventory.CountPlans;
 using FatturaFacile.Application.Inventory.Counts;
 using FatturaFacile.Application.Inventory.Labels;
 using FatturaFacile.Application.Inventory.Lots;
+using FatturaFacile.Application.Inventory.Periods;
+using FatturaFacile.Application.Inventory.Picking;
 using FatturaFacile.Application.Inventory.Scanning;
 using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Application.Inventory.Stock;
@@ -75,6 +77,16 @@ public static class InventoryRegistration
         _ = services.AddScoped<LotRecallAccess>();
         _ = services.AddScoped<LotRecallStockReader>();
         _ = services.AddScoped<LotRecallReportBuilder>();
+        _ = services.AddScoped<InventoryPeriodAccess>();
+        _ = services.AddScoped<InventoryPeriodValuer>();
+        _ = services.AddScoped<InventoryClosingAccounts>();
+        _ = services.AddScoped<InventoryPeriodLedgerReconciler>();
+        _ = services.AddScoped<InventoryPeriodCloser>();
+        _ = services.AddScoped<PickListBuilder>();
+        _ = services.AddScoped<PickStopAllocator>();
+        _ = services.AddScoped<PickStopSequencer>();
+        _ = services.AddScoped<PickStockHold>();
+        _ = services.AddScoped<StockPickListDtoBuilder>();
         return services;
     }
 }

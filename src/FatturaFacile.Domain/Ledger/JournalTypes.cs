@@ -196,6 +196,11 @@ public static class JournalTypes
     public const string GoodsReceiptSource = "goods_receipt";
 
     /// <summary>
+    /// The source of the entry that reconciles the inventory accounts with the valuation of a closed inventory period.
+    /// </summary>
+    public const string InventoryPeriodClosingSource = "inventory_period_closing";
+
+    /// <summary>
     /// The source of the entry of goods returned to the supplier.
     /// </summary>
     public const string PurchaseReturnSource = "purchase_return";
@@ -249,6 +254,6 @@ public static class JournalTypes
         "sales_invoice", "credit_note", "vendor_invoice", "vendor_credit_note", "customer_payment", "supplier_payment",
         "treasury_payment_line", "treasury_collection", "payroll_run", CommissionStatementSource, BadDebtProvisionSource,
         GrIrClosingSource, LandedCostSource, PassiveInvoiceReclassificationSource, GoodsReceiptSource, PurchaseReturnSource,
-        FixedAssetDepreciationSource, VatReturnSource,
+        FixedAssetDepreciationSource, VatReturnSource, InventoryPeriodClosingSource,
     ];
 }
