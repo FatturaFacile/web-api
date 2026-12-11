@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Application.Clm.Common;
 using FatturaFacile.Application.ContractAuthoring.Common;
 using FatturaFacile.Domain.ContractAuthoring;
 using FatturaFacile.Domain.ContractRegister;
@@ -62,6 +63,20 @@ public sealed class ContractRegisterBook(
         }
     }
 
+    /// <summary>
+    /// Gets a contract of the register for a change. Only supplier contracts exist: a customer contract is a service contract of
+    /// service management, which is not ported, so it is never found.
+    /// </summary>
+    /// <param name="kind">The kind of contract: customer or supplier.</param>
+    /// <param name="contractId">The contract.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The tracked supplier contract.</returns>
+    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The contract does not exist.</exception>
+    public Task<SupplierContract> RequireContractAsync(string kind, Guid contractId, CancellationToken cancellationToken) =>
+        string.Equals(kind, ContractKinds.Supplier, StringComparison.Ordinal)
+            ? RequireSupplierContractAsync(contractId, cancellationToken)
+            : throw ClmErrors.ContractNotFound();
+
     /// <summary>Checks that the owner of an item is an active member of the company.</summary>
     /// <param name="ownerUserId">The owner, or null.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -91,6 +106,9 @@ public sealed class ContractRegisterBook(
         ArgumentNullException.ThrowIfNull(alerts);
         return LabelsCoreAsync(alerts, cancellationToken);
     }
+
+    private async Task<SupplierContract> RequireSupplierContractAsync(Guid contractId, CancellationToken cancellationToken) =>
+        await supplierContracts.GetByIdAsync(contractId, cancellationToken).ConfigureAwait(false) ?? throw ClmErrors.ContractNotFound();
 
     private async Task<IReadOnlyDictionary<Guid, (string Number, string Title)>> LabelsCoreAsync(IReadOnlyCollection<ContractAlert> alerts, CancellationToken cancellationToken)
     {

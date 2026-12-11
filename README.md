@@ -215,6 +215,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 ## Known gaps
 
 - EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
+- Contracts (T1-58 to T1-63): customer contracts (service management) answer 404; the document library of `contract-register/{kind}/{id}/documents` is `PendingContractDocumentLibrary` (empty list, attach 422, detach 404); no job raises alerts, reminders or expiry; renewal and transition take no row lock. See the T1-63 section.
 - `app-v1-auth-and-security` (slices A5, A5b, A5c) is ported except for the items below. Where an external transport is
   missing the code uses an abstraction with a documented default:
   - Second factor: the push endpoints (`two-factor/challenge/push`, `.../push/status`, `push/enable`, `push/pending`,
@@ -1686,10 +1687,39 @@ port 12 more routes, none of which existed before: `GET /public/contract-signing
     - Nothing creates alerts or raises the obligation reminders yet (the daily jobs of Laravel, `ContractObligationService::remindDue`, are not ported); `reminded_at` is only reset. Completing is
       not under a row lock.
     - The rest of `contract-register` (`GET|POST /contract-register`, `GET /contract-register/{kind}/{id}` and its `documents`, `history`, `notice`, `parties`, `renew`, `terms` and `transition`
-      routes) is T1-63.
+      routes) arrived in T1-63 (below).
   - Fix found by the runtime check: `FatturaFacile.Application.ContractAuthoring` was missing from `ApplicationLayerRegistration.RegisteredNamespaces`, so no handler or validator of the contract
     authoring (T1-58 to T1-61) was registered; it is listed now, with `ContractRegister`.
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. A throwaway host check (SQLite `EnsureCreated`, resolving every contract request handler,
     OpenAPI generation) was run for the whole contract authoring module and removed.
 - T1-46 goods receiving 1/2 (`/goods-receipts`: draft create, list, show, lookups, delivery tolerance and quality control settings): the mandatory quality plans of Laravel are not ported, so `ncr_*` and inspection fields stay null and a line is only flagged for inspection by the item, category or supplier QC rule; the abilities of a receipt ignore the purchase order "receive" rule; posting, the stock movement, the voucher and the tolerance approval are in T1-47 (a receipt stays draft or pending tolerance approval until then); the number comes from the `GRN-` document series; writing the tolerance and QC settings needs a buyer role (a procurement writer such as the accountant can read them only); the stock item of an order line is resolved by the SKU of its supplier catalogue entry and only an exact single match counts.
   - Tests: unit (entities, tolerance evaluator, errors) and HTTP integration tests (receipts, lookups, settings) were written but, by the rules of this migration, not run locally.
+
+### Contract register: contracts, parties and documents (T1-63, `contracts 6/6`)
+
+`ContractRegisterContractsController`, `ContractRegisterPartiesController` and `ContractRegisterDocumentsController` (module `contracts`, write access for the unsafe verbs) port the last 14 routes
+of the module, none of which existed before: `GET|POST /contract-register`, `GET /contract-register/{kind}/{id}`, `PUT .../{kind}/{id}/terms`, `POST .../renew`, `POST .../notice`,
+`POST .../transition`, `GET .../history`, `GET|POST .../parties`, `DELETE .../parties/{partyId}`, `GET|POST .../documents` and `DELETE .../documents/{documentId}`. The contracts module is complete.
+New tables: `contract_status_changes`, `contract_renewals` and `contract_parties`; `SupplierContract` now writes its renewal terms (`auto_renew`, `notice_period_days`, `renewal_term_months`,
+`alert_days_before`, `notice_deadline`, `notice_given_at`), and accepts the lifecycle statuses `review` and `renewal` (the contract CRUD still offers its own six).
+  - The register: only supplier contracts exist (a framework agreement; creating one stores the type `framework`). The list is a grid, soonest end date first, with the legacy filters `kind`,
+    `status` (as stored), `search` (number or title, case-insensitive) and `expiring_within_days` (0 or not a number keeps everything). Creating validates the supplier, a number unique in the
+    company, an end date (required, not before the start), the value (0 to 2 decimals), the currency (3 characters, not kept for a supplier contract) and the terms; the status defaults to
+    `active` and the notice deadline is the end date minus the notice period. `PUT terms` changes what is sent (a `null` clears the notice period and the renewal term) and moves the deadline.
+  - Renewal: extends by the renewal term (month overflow clamps to the end of the month) or to `new_end_date`, records a `contract_renewals` row and clears the notice given. A draft, review or
+    terminated contract, a missing term and a date that is not later than the current end answer 409. A contract in renewal or expired is put back to `active` with a history entry.
+  - Notice: stores the day (never in the future, 422) or now; `notice_given_late` compares it with the deadline.
+  - Lifecycle: `draft -> review|active`, `review -> draft|active`, `active -> renewal|expired|terminated`, `renewal -> active|expired|terminated`, `expired -> renewal|active`, terminated is final.
+    Illegal moves, a contract locked by a workflow, a status outside the lifecycle (`closed`, `suspended`) and activating after the end date answer 409. Terminating needs a reason (422) and is
+    reserved to owners, administrators, accountants and the procurement manager (403). Every change is in the history, newest first.
+  - Parties: a contact, supplier or user of the company (checked, 422) or an external person (name required, no identifier) with a role; the same role twice is 409. The list resolves the name
+    from the record the party points at.
+  - Gaps:
+    - Customer contracts (service management is not ported) answer 404 on every `{kind}/{id}` route and on `POST /contract-register` (`contract_register_customer_pending`); the list holds
+      supplier contracts only.
+    - Documents: the document management module is not ported, so `IContractDocumentLibrary` is registered as `PendingContractDocumentLibrary`: the list is empty, attaching answers 422 and
+      detaching 404. Replace the registration when the library exists (the contract then lists, links and unlinks documents).
+    - The renewal and the transition are not under a row lock (`lockForUpdate` in Laravel); `contract_value` is a number (Laravel returned the column as stored).
+    - No job expires contracts, raises alerts or renews them automatically.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. A throwaway host check (SQLite `EnsureCreated`, resolving every new handler and
+    validator, OpenAPI generation) was run and removed.

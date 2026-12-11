@@ -50,4 +50,13 @@ public static class SupplierContractStatuses
     /// <param name="status">The status.</param>
     /// <returns><see langword="true"/> for a known status.</returns>
     public static bool IsValid(string? status) => status is not null && All.Contains(status, StringComparer.Ordinal);
+
+    /// <summary>
+    /// Determines whether a status can be stored: the ones of <see cref="All"/> plus the two the contract lifecycle adds
+    /// ("review" and "renewal"), which the contract CRUD does not offer.
+    /// </summary>
+    /// <param name="status">The status.</param>
+    /// <returns><see langword="true"/> for a status that can be stored.</returns>
+    public static bool IsStorable(string? status) =>
+        IsValid(status) || string.Equals(status, "review", StringComparison.Ordinal) || string.Equals(status, "renewal", StringComparison.Ordinal);
 }

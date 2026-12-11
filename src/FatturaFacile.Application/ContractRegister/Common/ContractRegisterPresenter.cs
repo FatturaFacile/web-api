@@ -2,7 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Domain.ContractAuthoring;
 using FatturaFacile.Domain.ContractRegister;
+using FatturaFacile.Domain.Procurement;
 
 namespace FatturaFacile.Application.ContractRegister.Common;
 
@@ -70,5 +72,48 @@ public static class ContractRegisterPresenter
             number,
             title,
             alert.AcknowledgedAt);
+    }
+
+    /// <summary>Builds the view of a supplier contract of the register.</summary>
+    /// <param name="contract">The contract.</param>
+    /// <param name="today">The day on the calendar of the company.</param>
+    /// <returns>The view.</returns>
+    public static RegisterContractDto PresentContract(SupplierContract contract, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(contract);
+        var lifecycle = ContractLifecycleStatuses.FromStored(contract.Status);
+        var deadline = contract.NoticeDeadline;
+        int? daysLeft = deadline is { } due && ContractLifecycleStatuses.IsInForce(lifecycle) ? due.DayNumber - today.DayNumber : null;
+        var late = contract.NoticeGivenAt is { } given && deadline is { } limit && DateOnly.FromDateTime(given) > limit;
+        return new RegisterContractDto(
+            ContractKinds.Supplier,
+            contract.Id,
+            contract.ContractNumber,
+            contract.Title,
+            contract.SupplierId,
+            contract.StartsAt,
+            contract.EndsAt,
+            contract.TotalCommittedAmount,
+            Currency: null,
+            contract.Status,
+            contract.AutoRenew,
+            contract.NoticePeriodDays,
+            contract.RenewalTermMonths,
+            contract.AlertDaysBefore,
+            deadline,
+            contract.NoticeGivenAt,
+            lifecycle,
+            ContractLifecycleStatuses.Next(lifecycle),
+            daysLeft,
+            late);
+    }
+
+    /// <summary>Builds the view of an entry of the status history.</summary>
+    /// <param name="change">The entry.</param>
+    /// <returns>The view.</returns>
+    public static ContractStatusChangeDto PresentChange(ContractStatusChange change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return new ContractStatusChangeDto(change.Id, change.FromStatus, change.ToStatus, change.Reason, change.ChangedBy, change.CreatedAt);
     }
 }
