@@ -30,6 +30,14 @@ public static class SubscriptionBillingRegistration
         _ = services.AddScoped<SubscriptionIndexer>();
         _ = services.AddScoped<DunningCases>();
         _ = services.AddScoped<InvoiceScheduleReader>();
+        _ = services.AddScoped<UsageAggregator>();
+        _ = services.AddScoped<RevenueScheduler>();
+        _ = services.AddScoped<RevenueRecognizer>();
+        _ = services.AddScoped<DunningEffects>();
+        _ = services.AddScoped<DunningRunner>();
+        _ = services.AddScoped<SubscriptionPortalGate>();
+        _ = services.AddScoped<SubscriptionMetrics>();
+        _ = services.AddScoped<SubscriptionForecaster>();
         return services;
     }
 }

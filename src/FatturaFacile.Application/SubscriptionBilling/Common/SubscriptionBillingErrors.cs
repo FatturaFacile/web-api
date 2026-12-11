@@ -50,6 +50,50 @@ public static class SubscriptionBillingErrors
     /// <summary>The code of an indexation with no index published after the base month.</summary>
     public const string NewIndexMissingCode = "subscription_billing_new_index_missing";
 
+    /// <summary>The code of a usage record on a line that is not metered.</summary>
+    public const string UsageItemNotMeteredCode = "subscription_billing_usage_item_not_metered";
+
+    /// <summary>The code of a usage record on a closed subscription.</summary>
+    public const string UsageSubscriptionClosedCode = "subscription_billing_usage_subscription_closed";
+
+    /// <summary>The code of a billing run that does not exist.</summary>
+    public const string BillingRunNotFoundCode = "subscription_billing_run_not_found";
+
+    /// <summary>The code of a revenue contract that does not exist.</summary>
+    public const string RevenueContractNotFoundCode = "subscription_billing_revenue_contract_not_found";
+
+    /// <summary>The code of a portal link that does not open the subscriptions.</summary>
+    public const string PortalLinkInvalidCode = "subscription_billing_portal_link_invalid";
+
+    /// <summary>The code of a portal link limited to another record.</summary>
+    public const string PortalLinkScopedCode = "subscription_billing_portal_link_scoped";
+
+    /// <summary>Gets the error of a usage record on a line that is not metered.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException UsageItemNotMetered() =>
+        new(UsageItemNotMeteredCode, "subscription_item_id", "The subscription item is not a metered item of a live subscription.");
+
+    /// <summary>Gets the error of a usage record on a closed subscription.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException UsageSubscriptionClosed() =>
+        new(UsageSubscriptionClosedCode, "subscription_item_id", "The subscription of the item is closed and takes no more usage.");
+
+    /// <summary>Gets the error of a billing run that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException BillingRunNotFound() => new(BillingRunNotFoundCode, "The billing run does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a revenue contract that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException RevenueContractNotFound() => new(RevenueContractNotFoundCode, "The revenue contract does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a portal link that is unknown, expired, revoked or of another area.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException PortalLinkInvalid() => new(PortalLinkInvalidCode, "Invalid or expired portal link.", parameters: null);
+
+    /// <summary>Gets the error of a portal link limited to a record, which gives no access to the subscriptions.</summary>
+    /// <returns>The exception (HTTP 403).</returns>
+    public static ForbiddenAccessException PortalLinkScoped() => new(PortalLinkScopedCode, "This portal link does not give access to these records.");
+
     /// <summary>Gets the error of a subscription held by an approval workflow.</summary>
     /// <returns>The exception (HTTP 422).</returns>
     public static FieldRuleViolationException PendingApproval() =>

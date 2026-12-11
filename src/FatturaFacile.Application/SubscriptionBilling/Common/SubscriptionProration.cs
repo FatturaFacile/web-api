@@ -21,12 +21,14 @@ namespace FatturaFacile.Application.SubscriptionBilling.Common;
 /// <param name="invoicer">The invoicing door of the subscriptions.</param>
 /// <param name="book">The books of the subscriptions.</param>
 /// <param name="calendar">The calendar of the active company.</param>
+/// <param name="revenue">The scheduling of the revenue of the invoices.</param>
 public sealed class SubscriptionProration(
     IRepository<InvoiceSchedule> schedules,
     IRepository<Invoice> invoices,
     SubscriptionInvoicer invoicer,
     SubscriptionBook book,
-    ITenantCalendar calendar)
+    ITenantCalendar calendar,
+    RevenueScheduler revenue)
 {
     /// <summary>Gets the share of an amount for the days left in a billed period from a day.</summary>
     /// <param name="billed">The billed period, or <see langword="null"/>.</param>
@@ -196,6 +198,7 @@ public sealed class SubscriptionProration(
         var draft = new InvoiceLineDraft(description, 1m, amount, taxRate) { CompetenceStartDate = effective, CompetenceEndDate = end };
         var invoice = await invoicer.InvoiceAsync(subscription, [draft], date, $"Subscription {subscription.SubscriptionNumber}: {description}", cancellationToken).ConfigureAwait(false);
         schedule.MarkInvoiced(invoice.Id, invoice.TotalGross, invoice.TotalNet);
+        await revenue.ScheduleInvoiceAsync(subscription, context.Plan, invoice, schedule, [new RevenueLine(description, amount, PointInTime: false, effective, end)], cancellationToken).ConfigureAwait(false);
         return new Dictionary<string, string>(StringComparer.Ordinal) { ["proration_invoice_id"] = invoice.Id.ToString("D", CultureInfo.InvariantCulture) };
     }
 
@@ -227,6 +230,7 @@ public sealed class SubscriptionProration(
         var schedule = new InvoiceSchedule(context.Subscription.Id, InvoiceScheduleKinds.Credit, today, effective, billed.ServicePeriodEnd, InvoiceScheduleStatuses.Invoiced);
         schedule.MarkCredited(invoice.Id, creditNote.Id, creditNote.TotalGross, credited);
         await schedules.AddAsync(schedule, cancellationToken).ConfigureAwait(false);
+        await revenue.ScheduleCreditAsync(context.Subscription, context.Plan, creditNote, schedule, new RevenueLine(description, credited, PointInTime: false, effective, billed.ServicePeriodEnd), cancellationToken).ConfigureAwait(false);
         return new Dictionary<string, string>(StringComparer.Ordinal) { ["credit_note_id"] = creditNote.Id.ToString("D", CultureInfo.InvariantCulture) };
     }
 }

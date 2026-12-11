@@ -231,6 +231,17 @@ public static class JournalTypes
     public const string VatReturnSource = "vat_return";
 
     /// <summary>
+    /// The source of the entry that moves the revenue of a subscription invoice (or credit note) to the deferred revenue; the source
+    /// document is the invoice.
+    /// </summary>
+    public const string SubscriptionDeferralSource = "subscription_deferral";
+
+    /// <summary>
+    /// The source of the monthly entry that recognizes the deferred revenue of the subscriptions (one per month).
+    /// </summary>
+    public const string SubscriptionRevenueSource = "subscription_revenue";
+
+    /// <summary>
     /// The source of the entries migrated from the legacy desktop general ledger rows (the source document identifier is the
     /// identifier of the legacy entry).
     /// </summary>
@@ -254,6 +265,6 @@ public static class JournalTypes
         "sales_invoice", "credit_note", "vendor_invoice", "vendor_credit_note", "customer_payment", "supplier_payment",
         "treasury_payment_line", "treasury_collection", "payroll_run", CommissionStatementSource, BadDebtProvisionSource,
         GrIrClosingSource, LandedCostSource, PassiveInvoiceReclassificationSource, GoodsReceiptSource, PurchaseReturnSource,
-        FixedAssetDepreciationSource, VatReturnSource, InventoryPeriodClosingSource,
+        FixedAssetDepreciationSource, VatReturnSource, InventoryPeriodClosingSource, SubscriptionDeferralSource, SubscriptionRevenueSource,
     ];
 }

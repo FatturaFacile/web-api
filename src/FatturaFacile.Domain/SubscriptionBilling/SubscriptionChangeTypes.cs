@@ -50,4 +50,10 @@ public static class SubscriptionChangeTypes
 
     /// <summary>The adjustment of the price with an inflation index.</summary>
     public const string Indexation = "indexation";
+
+    /// <summary>The suspension of a subscription by the dunning for an unpaid invoice.</summary>
+    public const string DunningSuspension = "dunning_suspension";
+
+    /// <summary>The end of the suspension or past due status because the overdue invoices are paid.</summary>
+    public const string DunningResolved = "dunning_resolved";
 }

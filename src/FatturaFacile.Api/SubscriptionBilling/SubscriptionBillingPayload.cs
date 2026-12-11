@@ -5,10 +5,13 @@
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Messaging;
+using FatturaFacile.Application.SubscriptionBilling.BillingRuns;
 using FatturaFacile.Application.SubscriptionBilling.Dunning;
 using FatturaFacile.Application.SubscriptionBilling.Indexation;
 using FatturaFacile.Application.SubscriptionBilling.Plans;
+using FatturaFacile.Application.SubscriptionBilling.Revenue;
 using FatturaFacile.Application.SubscriptionBilling.Subscriptions;
+using FatturaFacile.Application.SubscriptionBilling.Usage;
 using FluentValidation;
 
 namespace FatturaFacile.Api.SubscriptionBilling;
@@ -300,6 +303,66 @@ public static class SubscriptionBillingPayload
         var reader = new JsonFieldReader();
         var command = new ApplySubscriptionIndexationCommand(id) { EffectiveDate = reader.ReadDateOnly(body, "effective_date") };
         return reader.EnsureTypes(command, validator);
+    }
+
+    /// <summary>Reads a usage record.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<RecordUsageCommand> RecordUsageAsync(JsonElement body, IValidator<RecordUsageCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RecordUsageCommand
+        {
+            SubscriptionItemId = reader.ReadGuid(body, "subscription_item_id"),
+            MetricCode = reader.ReadString(body, "metric_code"),
+            Quantity = reader.ReadDecimal(body, "quantity"),
+            EventTimestamp = reader.ReadDate(body, "event_timestamp"),
+            IdempotencyKey = reader.ReadString(body, "idempotency_key"),
+            Metadata = Raw(reader, body, "metadata"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a billing run.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ExecuteBillingRunCommand> ExecuteBillingRunAsync(JsonElement body, IValidator<ExecuteBillingRunCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ExecuteBillingRunCommand
+        {
+            RunDate = reader.ReadDateOnly(body, "run_date"),
+            LookaheadDays = reader.ReadInt(body, "lookahead_days"),
+            SubscriptionId = reader.ReadGuid(body, "subscription_id"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the due indexations to process.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The command.</returns>
+    public static ProcessSubscriptionIndexationsCommand ProcessIndexations(JsonElement body, IValidator<ProcessSubscriptionIndexationsCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ProcessSubscriptionIndexationsCommand { AsOf = reader.ReadDateOnly(body, "as_of") };
+        return reader.EnsureTypes(command, validator);
+    }
+
+    /// <summary>Reads a revenue recognition.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<RecognizeRevenueCommand> RecognizeRevenueAsync(JsonElement body, IValidator<RecognizeRevenueCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RecognizeRevenueCommand { PeriodDate = reader.ReadDateOnly(body, "period_date") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
     private static string Path(string array, int index, string field) => $"{array}.{index.ToString(System.Globalization.CultureInfo.InvariantCulture)}.{field}";

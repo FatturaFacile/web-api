@@ -216,7 +216,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 - EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
 - Contracts (T1-58 to T1-63): customer contracts (service management) answer 404; the document library of `contract-register/{kind}/{id}/documents` is `PendingContractDocumentLibrary` (empty list, attach 422, detach 404); no job raises alerts, reminders or expiry; renewal and transition take no row lock. See the T1-63 section.
-- Subscription billing (T1-64, 1 of 3): usage metrics and products are not ported, so a plan takes no "product_id" and a subscription line takes no "metric_id" (both answer 422 when sent) and no usage line is created from the metered features of a plan; a subscription is created active or in trial and only a pending or draft one can be activated (nothing creates those yet, they wait for the approval workflow); no job bills, renews, indexes or runs the dunning; the dunning policy is stored and shown only. See the T1-64 section.
+- Subscription billing (T1-64, 1 of 3): usage metrics and products are not ported, so a plan takes no "product_id" and a subscription line takes no "metric_id" (both answer 422 when sent) and no usage line is created from the metered features of a plan; a subscription is created active or in trial and only a pending or draft one can be activated (nothing creates those yet, they wait for the approval workflow); no job bills, renews, indexes or runs the dunning; the dunning policy is stored and shown only (T1-65 and T1-66 added the billing, the runs and the dunning run, see their sections). Subscription billing (T1-66, 3 of 3): usage metrics and products are still not ported; dunning reminders are recorded but not mailed; the indexation notice is not mailed; the portal token entity is minimal (nothing creates links, no OTP, no activity log, 404 for a used link); no row locks; invoices are not credited to the deferred revenue account per line (a reclass entry does it); see the T1-66 section.
 - `app-v1-auth-and-security` (slices A5, A5b, A5c) is ported except for the items below. Where an external transport is
   missing the code uses an abstraction with a documented default:
   - Second factor: the push endpoints (`two-factor/challenge/push`, `.../push/status`, `push/enable`, `push/pending`,
@@ -1790,3 +1790,32 @@ port the first 12 routes of the module, none of which existed before: `GET|POST 
     renewal opportunities are not produced.
   - Tests: unit (entities, calendar, indexation percentages, pricing simulation) and HTTP integration tests (billing, pause, cancel, plan and quantity changes, dunning, indexation, access) were written but not run
     locally. A throwaway host check (SQLite `EnsureCreated` of the new tables, OpenAPI generation listing the 15 routes, an anonymous call answering 401) was run and removed; the routes were not called with a login, so handler DI resolution and the billing paths are only covered by the tests, which were written but not run.
+
+### Subscription billing: usage, billing runs, dunning, indexation, metrics, revenue recognition and portal (T1-66, `subscription-billing 3/3`)
+
+Seven controllers (module `subscriptions`, write access for the unsafe verbs) port the last 14 routes of the module, none of which existed before: `GET|POST /subscriptions/usage`,
+`GET|POST /subscriptions/billing-runs`, `GET /subscriptions/billing-runs/{id}`, `POST /subscriptions/dunning/run`, `GET /subscriptions/indexation/adjustments`,
+`POST /subscriptions/indexation/process`, `GET /subscriptions/metrics`, `GET /subscriptions/forecast`, `GET /subscriptions/revenue-contracts`, `GET /subscriptions/revenue-contracts/{id}`,
+`POST /subscriptions/revenue-recognition/recognize` and the public `GET /portal/subscriptions/{token}`. New tables: `sub_usage_events`, `sub_usage_aggregations`, `sub_billing_runs`,
+`sub_revenue_contracts`, `sub_performance_obligations`, `sub_revenue_schedules`, `sub_revenue_recognition_entries` and `portal_access_tokens`.
+  - Usage: an event is recorded on a metered line (type `usage_meter` or a line with a metric) of an open subscription; the idempotency key (generated when omitted) makes a repeated call return the first event.
+    At billing time the usage of the previous period is aggregated (the allowance and overage price of the plan feature, or the tiers of the plan, or the unit price of the line), marked processed and billed as a
+    point-in-time line of the invoice; an aggregation already billed is never billed again.
+  - Billing runs: one run bills every subscription due up to `run_date` plus `lookahead_days` (a paused one whose resume day arrived included, or one subscription when `subscription_id` is sent), with the same
+    billing engine as `POST /sub/contracts/{id}/bill`; every period is linked to the run, which ends `completed`, `completed_with_errors` or `failed` with the errors kept as JSON.
+  - Dunning run: resolves the cases whose invoice is paid (and gives the subscription its active status back), announces the due collection retries and escalates the overdue invoices to the level of the policy
+    (1 soft reminder, 2 formal notice, 3 suspension of the subscription, 4 cancellation for non-payment). One invoice that fails does not stop the others; the failures come back in `errors`.
+  - Indexation: `process` applies the clause of every active, past due or paused subscription whose next indexation day is due; a subscription whose index is missing is reported in `skipped`. `adjustments` lists them.
+  - Metrics and forecast: MRR, ARR, the movements of the MRR read from the versions (new, expansion, contraction, churn, reactivation), the customer and revenue churn, ARPA, LTV, the churn reasons and the cash
+    projected for the next months (amounts of different currencies are summed as they are).
+  - Revenue recognition: every invoice or credit note of a subscription gets a revenue contract, one performance obligation per line and one monthly slice per month of the service period (a point-in-time line is
+    one slice). `recognize` releases the slices up to `period_date` month by month (one ledger entry per month, a month that fails is reported and does not stop the others); a recognized slice is never released twice.
+  - Portal: the token of the link (SHA-256 kept, never the token) opens the subscriptions and invoices of its contact without a session. An unknown, expired, revoked or used link answers 404; a link of a dedicated
+    area (supplier portal, association area, ...) answers 403. The route has the rate limit of the public signing pages. The lookup is a reviewed cross-tenant read (`CrossTenantReaderUsageTests`).
+  - Gaps: the usage metrics and products are not ported (no check of the metric of an event against the line); the dunning reminders are recorded on the case but not mailed, no collection retry or treasury event is
+    published and the renewal notices are not produced; the indexation notice is not mailed; the portal answers 404 where Laravel answered 410 for a used link, does not log its activity (`PortalActivityLog` is not
+    ported) and nothing creates the links yet (the token entity is minimal: no OTP, no login); the forecast publishes no event; no row lock; the invoice lines do not credit the deferred revenue account (the
+    engine has no per-line revenue account), so each invoice is followed by a reclass entry from the sales revenue to the deferred revenue account and each slice by the release entry (journal sources
+    `subscription_deferral` and `subscription_revenue`); a foreign-currency entry passes only the currency to the ledger. The `CrossTenantReaderUsageTests` list missed the T1-62 `ContractSigningGate` and is fixed.
+  - Tests: unit (entities, usage rating, dunning levels) and HTTP integration tests (usage, billing runs, dunning run, indexation, metrics, forecast, revenue, portal, access, tenant isolation) were written but, by
+    the rules of this migration, not run locally. A throwaway host check (SQLite `EnsureCreated` of the new tables, OpenAPI generation listing the 14 routes, an anonymous portal call answering 404) was run and removed.
