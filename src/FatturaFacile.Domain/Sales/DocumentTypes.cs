@@ -131,6 +131,16 @@ public static class DocumentTypes
     /// </summary>
     public const string GoodsReceivingNcr = "goods_receiving_ncr";
 
+    /// <summary>
+    /// The series of the down-payment chains of the down payments module (prefix "DPC-").
+    /// </summary>
+    public const string DownPaymentChain = "down_payment_chain";
+
+    /// <summary>
+    /// The series of the receipts of the earnest money and security deposits of the down payments module (prefix "CAP-").
+    /// </summary>
+    public const string DepositReceipt = "deposit_receipt";
+
     private static readonly Dictionary<string, string> DefaultPrefixes = new(StringComparer.Ordinal)
     {
         [Invoice] = "INV-",
@@ -152,6 +162,8 @@ public static class DocumentTypes
         [InventoryPickList] = "PICK-",
         [GoodsReceiving] = "GRN-",
         [GoodsReceivingNcr] = "NCR-",
+        [DownPaymentChain] = "DPC-",
+        [DepositReceipt] = "CAP-",
     };
 
     /// <summary>

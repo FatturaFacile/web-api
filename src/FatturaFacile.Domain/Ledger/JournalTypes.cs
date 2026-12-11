@@ -242,6 +242,26 @@ public static class JournalTypes
     public const string SubscriptionRevenueSource = "subscription_revenue";
 
     /// <summary>
+    /// The source of the entry of a deposit received by a down-payment chain (money in, deposits received); the source document is the deposit.
+    /// </summary>
+    public const string DownPaymentDepositSource = "down_payment_deposit";
+
+    /// <summary>
+    /// The source of the entry that imputes a held deposit to the price of its order; the source document is the deposit.
+    /// </summary>
+    public const string DownPaymentDepositImputationSource = "down_payment_deposit_imputation";
+
+    /// <summary>
+    /// The source of the entry that forfeits a held deposit on breach; the source document is the deposit.
+    /// </summary>
+    public const string DownPaymentDepositForfeitureSource = "down_payment_deposit_forfeiture";
+
+    /// <summary>
+    /// The source of the entry that refunds a held deposit, single or double; the source document is the deposit.
+    /// </summary>
+    public const string DownPaymentDepositRefundSource = "down_payment_deposit_refund";
+
+    /// <summary>
     /// The source of the entries migrated from the legacy desktop general ledger rows (the source document identifier is the
     /// identifier of the legacy entry).
     /// </summary>
@@ -266,5 +286,6 @@ public static class JournalTypes
         "treasury_payment_line", "treasury_collection", "payroll_run", CommissionStatementSource, BadDebtProvisionSource,
         GrIrClosingSource, LandedCostSource, PassiveInvoiceReclassificationSource, GoodsReceiptSource, PurchaseReturnSource,
         FixedAssetDepreciationSource, VatReturnSource, InventoryPeriodClosingSource, SubscriptionDeferralSource, SubscriptionRevenueSource,
+        DownPaymentDepositSource, DownPaymentDepositImputationSource, DownPaymentDepositForfeitureSource, DownPaymentDepositRefundSource,
     ];
 }
