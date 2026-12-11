@@ -65,17 +65,6 @@ public sealed class GoodsReceiptWriter(
         return [.. ids.Distinct()];
     }
 
-    private static ToleranceWarningDto Warning(GoodsReceivingLine line, Guid orderLineId)
-    {
-        var over = ToleranceStatuses.IsOver(line.ToleranceStatus);
-        return new ToleranceWarningDto(
-            orderLineId,
-            line.LineNumber,
-            line.ToleranceStatus,
-            Math.Round(line.VariancePct, 2, MidpointRounding.AwayFromZero),
-            Math.Round(over ? line.OverDeliveryPctApplied : line.UnderDeliveryPctApplied, 2, MidpointRounding.AwayFromZero));
-    }
-
     private async Task WriteCoreAsync(GoodsReceivingReceipt receipt, CreateGoodsReceiptCommand command, CancellationToken cancellationToken)
     {
         var order = await references.OrderAsync(command.PurchaseOrderId.Value!.Value, cancellationToken).ConfigureAwait(false);
@@ -111,9 +100,9 @@ public sealed class GoodsReceiptWriter(
 
             _ = itemByLine.TryGetValue(orderLine.Id, out var item);
             var line = await lineWriter.WriteAsync(receipt, order, orderLine, item, input, number, cancellationToken).ConfigureAwait(false);
-            if (ToleranceStatuses.IsBlocked(line.ToleranceStatus) || ToleranceStatuses.IsWarning(line.ToleranceStatus))
+            if (ToleranceWarningFactory.Warns(line))
             {
-                warnings.Add(Warning(line, orderLine.Id));
+                warnings.Add(ToleranceWarningFactory.Of(line, orderLine.Id));
             }
         }
 

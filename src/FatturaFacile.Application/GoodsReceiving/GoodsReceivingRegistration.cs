@@ -4,8 +4,10 @@
 
 using FatturaFacile.Application.GoodsReceiving.Common;
 using FatturaFacile.Application.GoodsReceiving.Lookups;
+using FatturaFacile.Application.GoodsReceiving.Posting;
 using FatturaFacile.Application.GoodsReceiving.Receipts;
 using FatturaFacile.Application.GoodsReceiving.Settings;
+using FatturaFacile.Application.GoodsReceiving.Voucher;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.GoodsReceiving;
@@ -33,6 +35,15 @@ public static class GoodsReceivingRegistration
         _ = services.AddScoped<PurchaseOrderFinder>();
         _ = services.AddScoped<GoodsReceiptViewBuilder>();
         _ = services.AddScoped<ScopeDirectory>();
+        _ = services.AddScoped<GoodsReceiptBook>();
+        _ = services.AddScoped<ReceiptStockBooker>();
+        _ = services.AddScoped<ReceiptLotBook>();
+        _ = services.AddScoped<ReceiptAssessor>();
+        _ = services.AddScoped<PurchaseReceiptBooker>();
+        _ = services.AddScoped<ProcurementInspection>();
+        _ = services.AddScoped<GoodsReceiptPoster>();
+        _ = services.AddScoped<GoodsReceiptVoucherBuilder>();
+        _ = services.AddScoped<GoodsReceiptVoucherRenderer>();
         return services;
     }
 }

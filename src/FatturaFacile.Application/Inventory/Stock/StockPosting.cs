@@ -19,4 +19,5 @@ namespace FatturaFacile.Application.Inventory.Stock;
 /// <param name="OriginType">The type of the document that causes the movement.</param>
 /// <param name="OriginId">The document that causes the movement.</param>
 /// <param name="Notes">The notes of the movement.</param>
-public sealed record StockPosting(StockItem Item, Guid BinId, string BinBarcode, Guid WarehouseId, decimal QuantityDelta, decimal UnitCost, Guid? LotId, string OriginType, Guid OriginId, string? Notes);
+/// <param name="MovementType">The detailed movement type; <see langword="null"/> records an adjustment.</param>
+public sealed record StockPosting(StockItem Item, Guid BinId, string BinBarcode, Guid WarehouseId, decimal QuantityDelta, decimal UnitCost, Guid? LotId, string OriginType, Guid OriginId, string? Notes, string? MovementType = null);

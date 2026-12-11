@@ -116,6 +116,11 @@ public static class DocumentTypes
     /// </summary>
     public const string GoodsReceiving = "goods_receiving";
 
+    /// <summary>
+    /// The series of the supplier-defect Non-Conformity Reports raised from goods receipts (prefix "NCR-").
+    /// </summary>
+    public const string GoodsReceivingNcr = "goods_receiving_ncr";
+
     private static readonly Dictionary<string, string> DefaultPrefixes = new(StringComparer.Ordinal)
     {
         [Invoice] = "INV-",
@@ -135,6 +140,7 @@ public static class DocumentTypes
         [InventoryAdjustment] = "ADJ-",
         [InventoryCount] = "CNT-",
         [GoodsReceiving] = "GRN-",
+        [GoodsReceivingNcr] = "NCR-",
     };
 
     /// <summary>

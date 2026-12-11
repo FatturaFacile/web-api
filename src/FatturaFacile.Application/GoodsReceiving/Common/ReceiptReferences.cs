@@ -36,6 +36,30 @@ public sealed class ReceiptReferences(
     public Task<PurchaseOrder?> OrderAsync(Guid id, CancellationToken cancellationToken) => orders.GetByIdAsync(id, cancellationToken);
 
     /// <summary>
+    /// Finds a purchase order line.
+    /// </summary>
+    /// <param name="id">The order line.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The line, or <see langword="null"/>.</returns>
+    public Task<PurchaseOrderLine?> OrderLineAsync(Guid id, CancellationToken cancellationToken) => orderLines.GetByIdAsync(id, cancellationToken);
+
+    /// <summary>
+    /// Finds a stock item.
+    /// </summary>
+    /// <param name="id">The item.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The item, or <see langword="null"/>.</returns>
+    public Task<StockItem?> ItemAsync(Guid id, CancellationToken cancellationToken) => items.GetByIdAsync(id, cancellationToken);
+
+    /// <summary>
+    /// Finds a storage bin.
+    /// </summary>
+    /// <param name="id">The bin.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The bin, or <see langword="null"/>.</returns>
+    public Task<WarehouseBin?> BinAsync(Guid id, CancellationToken cancellationToken) => bins.GetByIdAsync(id, cancellationToken);
+
+    /// <summary>
     /// Finds a warehouse.
     /// </summary>
     /// <param name="id">The warehouse.</param>

@@ -95,7 +95,7 @@ public sealed class StockLedgerPoster(IRepository<StockQuant> quants, IRepositor
             posting.LotId,
             item.Uom,
             InventoryMath.ValueOf(quantity, unitCost),
-            inbound ? StockMovement.AdjustmentIn : StockMovement.AdjustmentOut);
+            posting.MovementType ?? (inbound ? StockMovement.AdjustmentIn : StockMovement.AdjustmentOut));
         movement.Execute(posting.OriginType, posting.OriginId, userId, clock.UtcNow);
         await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
         return movement;
