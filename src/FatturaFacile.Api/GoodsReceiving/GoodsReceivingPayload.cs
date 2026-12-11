@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Application.GoodsReceiving.Quality;
 using FatturaFacile.Application.GoodsReceiving.Receipts;
 using FatturaFacile.Application.GoodsReceiving.Settings;
 using FluentValidation;
@@ -75,6 +76,70 @@ public static class GoodsReceivingPayload
             ScopeId = reader.ReadGuid(body, "scope_id"),
             IsRequired = reader.ReadBoolean(body, "is_required"),
             Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>
+    /// Reads and validates the decision of a buyer on an out-of-tolerance delivery.
+    /// </summary>
+    /// <param name="id">The receipt.</param>
+    /// <param name="approve">Whether the delivery is authorised (otherwise refused).</param>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The valid command.</returns>
+    public static Task<DecideGoodsReceiptToleranceCommand> DecisionAsync(Guid id, bool approve, JsonElement body, IValidator<DecideGoodsReceiptToleranceCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new DecideGoodsReceiptToleranceCommand { Id = id, Approve = approve, Notes = reader.ReadString(body, "notes") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>
+    /// Reads and validates the outcome of the incoming inspection of a line.
+    /// </summary>
+    /// <param name="id">The receipt.</param>
+    /// <param name="lineId">The line.</param>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The valid command.</returns>
+    public static Task<ResolveQualityCommand> QualityAsync(Guid id, Guid lineId, JsonElement body, IValidator<ResolveQualityCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ResolveQualityCommand
+        {
+            Id = id,
+            LineId = lineId,
+            Outcome = reader.ReadString(body, "outcome"),
+            Quantity = reader.ReadDecimal(body, "quantity"),
+            DestinationLocationId = reader.ReadGuid(body, "destination_location_id"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>
+    /// Reads and validates a Non-Conformity Report raised from a line.
+    /// </summary>
+    /// <param name="id">The receipt.</param>
+    /// <param name="lineId">The line.</param>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The valid command.</returns>
+    public static Task<RaiseNcrCommand> NcrAsync(Guid id, Guid lineId, JsonElement body, IValidator<RaiseNcrCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RaiseNcrCommand
+        {
+            Id = id,
+            LineId = lineId,
+            Severity = reader.ReadString(body, "severity"),
+            Title = reader.ReadString(body, "title"),
+            Description = reader.ReadString(body, "description"),
+            Quantity = reader.ReadDecimal(body, "quantity"),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }

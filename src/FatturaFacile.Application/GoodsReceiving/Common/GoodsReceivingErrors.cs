@@ -64,6 +64,58 @@ public static class GoodsReceivingErrors
     /// <summary>The code of the tenant default tolerance, which cannot be removed.</summary>
     public const string TenantDefaultNotRemovable = "tenant_default_not_removable";
 
+    /// <summary>The code of a line that is not waiting for the incoming inspection.</summary>
+    public const string QualityNotPending = "qc_not_pending";
+
+    /// <summary>The code of a released quantity outside what sits in quarantine.</summary>
+    public const string ResolutionQuantityInvalid = "resolution_quantity_invalid";
+
+    /// <summary>The code of a downgrade without a destination location.</summary>
+    public const string DowngradeDestinationRequired = "destination_required_for_downgrade";
+
+    /// <summary>The code of a line that already has a Non-Conformity Report.</summary>
+    public const string NcrAlreadyRaised = "ncr_already_raised";
+
+    /// <summary>The code of a Non-Conformity Report quantity above the received one.</summary>
+    public const string NcrQuantityInvalid = "ncr_quantity_invalid";
+
+    /// <summary>The code of a receipt whose warehouse has no bin to put the goods in.</summary>
+    public const string NoReceivingLocation = "no_receiving_location";
+
+    /// <summary>Gets the error of a line that is not waiting for the incoming inspection.</summary>
+    /// <param name="status">The quality status of the line.</param>
+    /// <returns>The exception (HTTP 409).</returns>
+    public static ConflictException QualityNotWaiting(string status) =>
+        new(QualityNotPending, "The line is not waiting for the incoming inspection.", Parameters(("status", status)));
+
+    /// <summary>Gets the error of a released quantity outside what sits in quarantine.</summary>
+    /// <param name="max">The quantity in quarantine.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException InvalidResolutionQuantity(decimal max) =>
+        new(ResolutionQuantityInvalid, "The released quantity must be between zero and the quarantined quantity.", Parameters(("max", max)));
+
+    /// <summary>Gets the error of a downgrade without a destination location.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException DowngradeNeedsDestination() =>
+        new(DowngradeDestinationRequired, "Choose the location the downgraded goods go to.");
+
+    /// <summary>Gets the error of a line that already has a Non-Conformity Report.</summary>
+    /// <param name="number">The number of the report.</param>
+    /// <returns>The exception (HTTP 409).</returns>
+    public static ConflictException NcrExists(string number) =>
+        new(NcrAlreadyRaised, "A Non-Conformity Report was already raised for the line.", Parameters(("number", number)));
+
+    /// <summary>Gets the error of a Non-Conformity Report quantity above the received one.</summary>
+    /// <param name="max">The received quantity.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException InvalidNcrQuantity(decimal max) =>
+        new(NcrQuantityInvalid, "The affected quantity must be positive and not above the received quantity.", Parameters(("max", max)));
+
+    /// <summary>Gets the error of a receipt whose warehouse has no bin to put the goods in.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException NoLocation() =>
+        new(NoReceivingLocation, "The receiving warehouse has no storage location to put the goods in.");
+
     /// <summary>Gets the error of a receipt that does not exist.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException Receipt() => new(ReceiptNotFound, "Goods receipt not found.", parameters: null);

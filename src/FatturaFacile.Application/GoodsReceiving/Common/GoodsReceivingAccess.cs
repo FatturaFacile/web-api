@@ -55,6 +55,21 @@ public sealed class GoodsReceivingAccess(IRepository<TenantMembership> membershi
         return new GoodsReceiptAbilitiesDto(draft, draft, draft, decides, decides, inInspection, inInspection || posted, draft || pending, posted || inInspection);
     }
 
+    /// <summary>
+    /// Fails unless the caller may do something with a receipt (Laravel "Gate::authorize" on the receipt policy).
+    /// </summary>
+    /// <param name="receipt">The receipt.</param>
+    /// <param name="ability">Picks the ability to check.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the caller may.</returns>
+    /// <exception cref="ForbiddenAccessException">The caller may not.</exception>
+    public Task EnsureAsync(GoodsReceivingReceipt receipt, Func<GoodsReceiptAbilitiesDto, bool> ability, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(receipt);
+        ArgumentNullException.ThrowIfNull(ability);
+        return EnsureCoreAsync(receipt, ability, cancellationToken);
+    }
+
     private static bool Is(GoodsReceivingReceipt receipt, string status) => string.Equals(receipt.Status, status, StringComparison.Ordinal);
 
     private async Task<bool> IsBuyerCoreAsync(CancellationToken cancellationToken)
@@ -66,6 +81,15 @@ public sealed class GoodsReceivingAccess(IRepository<TenantMembership> membershi
 
         var rows = await memberships.ListAsync(m => m.TenantId == tenantId && m.UserId == userId, cancellationToken).ConfigureAwait(false);
         return rows.Any(m => BuyerRoles.Contains(m.Role, StringComparer.Ordinal));
+    }
+
+    private async Task EnsureCoreAsync(GoodsReceivingReceipt receipt, Func<GoodsReceiptAbilitiesDto, bool> ability, CancellationToken cancellationToken)
+    {
+        var isBuyer = await IsBuyerCoreAsync(cancellationToken).ConfigureAwait(false);
+        if (!ability(Abilities(receipt, isBuyer)))
+        {
+            throw new ForbiddenAccessException();
+        }
     }
 
     private async Task EnsureBuyerCoreAsync(CancellationToken cancellationToken)

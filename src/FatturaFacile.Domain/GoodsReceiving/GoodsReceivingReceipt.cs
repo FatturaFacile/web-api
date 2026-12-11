@@ -75,7 +75,7 @@ public sealed class GoodsReceivingReceipt(string receiptNumber, Guid purchaseOrd
     public string? PackageConditionNotes { get; private set; }
 
     /// <summary>Gets the status (see <see cref="ReceiptStatuses"/>).</summary>
-    public string Status { get; } = ReceiptStatuses.Draft;
+    public string Status { get; private set; } = ReceiptStatuses.Draft;
 
     /// <summary>Gets the buyer decision on the tolerance, "approved" or "rejected".</summary>
     public string? ToleranceDecision { get; private set; }
@@ -102,16 +102,16 @@ public sealed class GoodsReceivingReceipt(string receiptNumber, Guid purchaseOrd
     public string? ToleranceWarnings { get; private set; }
 
     /// <summary>Gets when the internal voucher was generated.</summary>
-    public DateTime? InternalVoucherGeneratedAt { get; }
+    public DateTime? InternalVoucherGeneratedAt { get; private set; }
 
     /// <summary>Gets when the receipt was posted.</summary>
-    public DateTime? PostedAt { get; }
+    public DateTime? PostedAt { get; private set; }
 
     /// <summary>Gets the user who posted the receipt.</summary>
-    public Guid? PostedBy { get; }
+    public Guid? PostedBy { get; private set; }
 
     /// <summary>Gets the identifiers of the procurement receipts created by the posting, as a JSON array.</summary>
-    public string? PurchaseReceiptIds { get; }
+    public string? PurchaseReceiptIds { get; private set; }
 
     /// <summary>Gets the notes.</summary>
     public string? Notes { get; private set; }
@@ -158,4 +158,77 @@ public sealed class GoodsReceivingReceipt(string receiptNumber, Guid purchaseOrd
     /// </summary>
     /// <param name="warningsJson">The warnings as a JSON array, or <see langword="null"/> when there are none.</param>
     public void SetWarnings(string? warningsJson) => ToleranceWarnings = string.IsNullOrWhiteSpace(warningsJson) ? null : warningsJson;
+
+    /// <summary>
+    /// Records the authorisation of an out-of-tolerance delivery by a buyer: the receipt goes back to the draft so it can be posted.
+    /// </summary>
+    /// <param name="approver">The buyer.</param>
+    /// <param name="notes">The notes of the authorisation.</param>
+    /// <param name="at">The moment of the decision.</param>
+    public void ApproveTolerance(Guid approver, string notes, DateTime at)
+    {
+        Status = ReceiptStatuses.Draft;
+        ToleranceDecision = ToleranceDecisions.Approved;
+        ToleranceApprovedBy = approver;
+        ToleranceApprovedAt = at;
+        ToleranceApprovalNotes = CatalogText.Required(notes, NotesMaxLength, nameof(notes));
+        ToleranceRejectedBy = null;
+        ToleranceRejectedAt = null;
+        ToleranceRejectionNotes = null;
+    }
+
+    /// <summary>
+    /// Records the refusal of an out-of-tolerance delivery by a buyer: the receipt goes back to the receiver, who corrects the quantities.
+    /// </summary>
+    /// <param name="approver">The buyer.</param>
+    /// <param name="notes">The notes of the refusal.</param>
+    /// <param name="at">The moment of the decision.</param>
+    public void RejectTolerance(Guid approver, string notes, DateTime at)
+    {
+        Status = ReceiptStatuses.Draft;
+        ToleranceDecision = ToleranceDecisions.Rejected;
+        ToleranceRejectedBy = approver;
+        ToleranceRejectedAt = at;
+        ToleranceRejectionNotes = CatalogText.Required(notes, NotesMaxLength, nameof(notes));
+        ToleranceApprovedBy = null;
+        ToleranceApprovedAt = null;
+        ToleranceApprovalNotes = null;
+    }
+
+    /// <summary>
+    /// Holds the receipt until a buyer decides on the out-of-tolerance lines.
+    /// </summary>
+    public void HoldForToleranceApproval() => Status = ReceiptStatuses.PendingToleranceApproval;
+
+    /// <summary>
+    /// Cancels the receipt.
+    /// </summary>
+    public void Cancel() => Status = ReceiptStatuses.Cancelled;
+
+    /// <summary>
+    /// Records the posting of the receipt to stock.
+    /// </summary>
+    /// <param name="inspectionPending">Whether goods wait in quarantine for the incoming inspection.</param>
+    /// <param name="postedBy">The user who posts.</param>
+    /// <param name="at">The moment of the posting.</param>
+    /// <param name="purchaseReceiptIdsJson">The procurement receipts created, as a JSON array.</param>
+    public void MarkPosted(bool inspectionPending, Guid postedBy, DateTime at, string purchaseReceiptIdsJson)
+    {
+        Status = inspectionPending ? ReceiptStatuses.InQualityInspection : ReceiptStatuses.Posted;
+        PostedAt = at;
+        PostedBy = postedBy;
+        PurchaseReceiptIds = purchaseReceiptIdsJson;
+        InternalVoucherGeneratedAt = at;
+    }
+
+    /// <summary>
+    /// Closes the quality inspection of the receipt once no line waits for it.
+    /// </summary>
+    public void CompleteInspection()
+    {
+        if (string.Equals(Status, ReceiptStatuses.InQualityInspection, StringComparison.Ordinal))
+        {
+            Status = ReceiptStatuses.Posted;
+        }
+    }
 }

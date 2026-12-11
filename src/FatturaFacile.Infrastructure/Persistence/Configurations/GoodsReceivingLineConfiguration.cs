@@ -49,7 +49,16 @@ public sealed class GoodsReceivingLineConfiguration : IEntityTypeConfiguration<G
         _ = builder.Property(l => l.QualityResolutionNotes);
         _ = builder.Property(l => l.PurchaseReceiptLineIds);
         _ = builder.Property(l => l.DestinationLocationId);
+        _ = builder.Property(l => l.QuarantineLocationId);
         _ = builder.Property(l => l.Notes);
+        _ = builder.Property(l => l.NcrId);
+        _ = builder.Property(l => l.NcrNumber).HasMaxLength(GoodsReceivingLine.NcrTextMaxLength);
+        _ = builder.Property(l => l.NcrSeverity).HasMaxLength(16);
+        _ = builder.Property(l => l.NcrTitle).HasMaxLength(GoodsReceivingLine.NcrTextMaxLength);
+        _ = builder.Property(l => l.NcrDescription).HasMaxLength(GoodsReceivingLine.NcrDescriptionMaxLength);
+        _ = builder.Property(l => l.NcrQuantity).HasPrecision(14, 4);
+        _ = builder.Property(l => l.NcrRaisedAt);
+        _ = builder.Property(l => l.NcrRaisedBy);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(l => l.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<GoodsReceivingReceipt>().WithMany().HasForeignKey(l => l.GoodsReceiptId).OnDelete(DeleteBehavior.Cascade);

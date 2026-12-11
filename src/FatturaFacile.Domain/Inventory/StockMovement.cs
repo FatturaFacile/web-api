@@ -53,6 +53,21 @@ public sealed class StockMovement(Guid? productId, string type, decimal quantity
     public const string InternalTransfer = "INTERNAL_TRANSFER";
 
     /// <summary>
+    /// The detailed movement type of the goods of a goods receipt entering a bin.
+    /// </summary>
+    public const string GoodsReceiptIn = "GOODS_RECEIPT_IN";
+
+    /// <summary>
+    /// The detailed movement type of goods leaving the quarantine bin after the incoming inspection.
+    /// </summary>
+    public const string QualityReleaseOut = "QUALITY_RELEASE_OUT";
+
+    /// <summary>
+    /// The detailed movement type of goods entering their bin after the incoming inspection.
+    /// </summary>
+    public const string QualityReleaseIn = "QUALITY_RELEASE_IN";
+
+    /// <summary>
     /// The maximum length of a type.
     /// </summary>
     public const int TypeMaxLength = 20;
