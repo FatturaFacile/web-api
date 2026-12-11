@@ -697,6 +697,21 @@ public sealed class ApplicationDbContext(
     public DbSet<StockReorderRule> StockReorderRules => Set<StockReorderRule>();
 
     /// <summary>
+    /// Gets the customer and sales channel shelf-life rules.
+    /// </summary>
+    public DbSet<CustomerShelfLifeRule> CustomerShelfLifeRules => Set<CustomerShelfLifeRule>();
+
+    /// <summary>
+    /// Gets the safety data sheets.
+    /// </summary>
+    public DbSet<SafetyDataSheet> SafetyDataSheets => Set<SafetyDataSheet>();
+
+    /// <summary>
+    /// Gets the revisions of the safety data sheets.
+    /// </summary>
+    public DbSet<SafetyDataSheetVersion> SafetyDataSheetVersions => Set<SafetyDataSheetVersion>();
+
+    /// <summary>
     /// Gets the repair orders.
     /// </summary>
     public DbSet<RepairOrder> RepairOrders => Set<RepairOrder>();

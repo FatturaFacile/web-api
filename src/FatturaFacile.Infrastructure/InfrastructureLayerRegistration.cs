@@ -25,6 +25,7 @@ using FatturaFacile.Application.Iam.Policies;
 using FatturaFacile.Application.Iam.Scim;
 using FatturaFacile.Application.Iam.TwoFactor;
 using FatturaFacile.Application.Inventory.Carriers;
+using FatturaFacile.Application.Inventory.SafetySheets;
 using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Application.Inventory.Variants;
 using FatturaFacile.Application.Ledger;
@@ -195,6 +196,8 @@ public static class InfrastructureLayerRegistration
         _ = services.AddSsoInfrastructure(configuration);
         _ = services.AddEcommerceInfrastructure(configuration);
         services.TryAddScoped<ICarrierGateway, DeferredCarrierGateway>();
+        _ = services.AddOptions<SafetySheetStorageOptions>().Bind(configuration.GetSection(SafetySheetStorageOptions.SectionName));
+        services.TryAddScoped<ISafetySheetFileStore, FileSystemSafetySheetFileStore>();
         _ = services.AddScoped<IMfaDirectory, MfaDirectory>();
         _ = services.AddScoped<IScimUserDirectory, ScimUserDirectory>();
 
