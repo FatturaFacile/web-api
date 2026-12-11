@@ -1652,6 +1652,35 @@ existed before: `POST /contract-authoring/signature-requests/{id}/send`, `.../si
     delete is soft; preview assembles an active template with the given variables, optional clauses and fallback ranks and stores nothing. The list is a grid with the `status` and `contract_kind` filters.
   - Gaps:
     - Only the built-in `internal` provider exists (Laravel adds providers other modules tag); there is no scheduled job that expires overdue requests (`ExpireSignatureRequestsJob`), expiry is
-      applied when a signer acts. The public token routes (`/public/contract-signing/{token}`) are not ported yet. Signer and request changes have no transaction lock.
+      applied when a signer acts. The public token routes arrived in T1-62 (below). Signer and request changes have no transaction lock.
     - Customer contracts still answer 404 (service management is not ported).
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally.
+
+### Public contract signing and the contract register obligations (T1-62, `contracts 5/6`)
+
+`PublicContractSigningController`, `ContractRegisterObligationsController` and `ContractRegisterAlertsController` (module `contracts`, write access for the unsafe verbs; the public routes are anonymous)
+port 12 more routes, none of which existed before: `GET /public/contract-signing/{token}`, `POST .../{token}/sign`, `POST .../{token}/decline`, `GET /contract-register/obligations`,
+`PUT|DELETE /contract-register/obligations/{obligationId}`, `POST .../obligations/{obligationId}/complete`, `POST .../obligations/{obligationId}/waive`,
+`GET|POST /contract-register/{kind}/{id}/obligations`, `GET /contract-register/alerts` and `POST /contract-register/alerts/{id}/acknowledge`. New tables: `contract_obligations` and `contract_alerts`.
+  - Public signing: there is no session, the secret token of the link is the credential. `ContractSigningGate` looks the SHA-256 of the (trimmed) token up across companies with
+    `ICrossTenantReader`, sets the company of the request from it and answers the same 404 (`contract_authoring_signing_link_invalid`) for every failure. The page shows the text, the signers (name,
+    position, state; never the e-mail), `can_sign` and `waiting_for_previous`; a sent request past its day shows as `expired`. `sign` and `decline` run the same handlers as the authenticated actions
+    (so the order, expiry, audit trail and "stored as expired" rules are shared) and answer the page again; the decline reason is required (500 characters). The routes share the per-address
+    `quote-signature` rate limit (Laravel throttles 30 per minute).
+  - Register obligations: an obligation or milestone has a due day, an owner (checked to be a member of the company), a responsible party (`own` or `counterparty`), an optional amount with a
+    currency (they go together, two decimals) and a reminder window (7 days by default). Only an open item can be changed (a new due day or window arms the reminder again) or deleted (soft
+    delete); complete and waive close it once with an optional note, and a closed item stays on record. These conflicts answer 409. A terminated or closed contract takes no new items. The list is a
+    grid, soonest due first, with the legacy filters (`contract_kind`, `contract_id`, `type`, `status`, `owner_user_id`, `due_within_days`, `overdue`, a wrong value is 422; `due_within_days=0`
+    keeps everything, like the legacy "when"); `is_overdue` is derived from the calendar of the company.
+  - Register alerts: the list shows the open alerts by default (`status=acknowledged` for the others), labelled with the number and title of a supplier contract; acknowledging twice keeps it acknowledged.
+  - Gaps:
+    - Customer contracts (service management is not ported) answer 404 on every `{kind}/{id}` route, and their alerts carry no number or title. The `contract_number` and `contract_title` of an alert are
+      labels, not grid columns (Laravel adds them as calculated columns): they cannot be sorted or filtered.
+    - Nothing creates alerts or raises the obligation reminders yet (the daily jobs of Laravel, `ContractObligationService::remindDue`, are not ported); `reminded_at` is only reset. Completing is
+      not under a row lock.
+    - The rest of `contract-register` (`GET|POST /contract-register`, `GET /contract-register/{kind}/{id}` and its `documents`, `history`, `notice`, `parties`, `renew`, `terms` and `transition`
+      routes) is T1-63.
+  - Fix found by the runtime check: `FatturaFacile.Application.ContractAuthoring` was missing from `ApplicationLayerRegistration.RegisteredNamespaces`, so no handler or validator of the contract
+    authoring (T1-58 to T1-61) was registered; it is listed now, with `ContractRegister`.
+  - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. A throwaway host check (SQLite `EnsureCreated`, resolving every contract request handler,
+    OpenAPI generation) was run for the whole contract authoring module and removed.
