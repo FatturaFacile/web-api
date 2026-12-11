@@ -104,6 +104,13 @@ public static class ContractAuthoringErrors
     /// <summary>The code of an active template that holds clauses that are not approved.</summary>
     public const string TemplateUnapprovedClausesCode = "contract_authoring_template_unapproved_clauses";
 
+    /// <summary>The code of a public signing link that opens nothing.</summary>
+    public const string SigningLinkInvalidCode = "contract_authoring_signing_link_invalid";
+
+    /// <summary>Gets the error of a public signing link that is unknown or opens nothing; the reason is never given.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException SigningLinkInvalid() => new(SigningLinkInvalidCode, "This signing link is not valid.", parameters: null);
+
     /// <summary>Gets the error of a clause that does not exist in the company.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException ClauseNotFound() => new(ClauseNotFoundCode, "The clause does not exist.", parameters: null);

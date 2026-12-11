@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.ContractAuthoring.Common;
+using FatturaFacile.Application.ContractAuthoring.PublicSigning;
 using FatturaFacile.Application.ContractAuthoring.Signatures;
 using FatturaFacile.Application.ContractAuthoring.Templates;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,6 +26,8 @@ public static class ContractAuthoringRegistration
         _ = services.AddScoped<ContractTemplateAssembler>();
         _ = services.AddScoped<ContractTemplateBook>();
         _ = services.AddScoped<ContractSignatureWorkflow>();
+        _ = services.AddScoped<ContractSigningGate>();
+        _ = services.AddScoped<ContractSigningViewer>();
         _ = services.AddScoped<IServiceContractLookup, PendingServiceContractLookup>();
         return services;
     }
