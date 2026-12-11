@@ -10,6 +10,7 @@ using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Inventory.Quants;
 using FatturaFacile.Application.Responses;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -81,5 +82,26 @@ public sealed class InventoryQuantsController(ISender mediator, ResourceMessages
         var quant = await mediator.Send(new GetStockQuantQuery(id), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("inventory.quants.retrieved", "Stock record retrieved successfully", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(quant, message));
+    }
+
+    /// <summary>
+    /// Gets what the bins of a warehouse held at a past moment ("at", not in the future): today's stock with every later movement undone.
+    /// "warehouse_id" is required and "stock_item_id" keeps one item.
+    /// </summary>
+    /// <param name="validator">The query validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The quantity each bin, item and lot held.</returns>
+    [HttpGet("as-of", Name = "inventory.quants.as-of")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<StockBalanceAsOfDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> AsOf([FromServices] IValidator<GetStockBalanceAsOfQuery> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var query = await reader.EnsureTypesAsync(QuantPayload.AsOf(InventoryQuery.AsObject(Request.Query), reader), validator, cancellationToken).ConfigureAwait(false);
+        var balances = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.quants.as_of", "Stock at the given moment retrieved successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(balances, message));
     }
 }

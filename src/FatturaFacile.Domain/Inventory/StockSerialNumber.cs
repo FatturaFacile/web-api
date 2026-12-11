@@ -25,6 +25,16 @@ public sealed class StockSerialNumber(Guid stockItemId, string serialNumber) : B
     public const string InStock = "in_stock";
 
     /// <summary>
+    /// The status of a serial number that is being repaired.
+    /// </summary>
+    public const string InRepair = "in_repair";
+
+    /// <summary>
+    /// The status of a serial number that was handed to a customer.
+    /// </summary>
+    public const string Delivered = "delivered";
+
+    /// <summary>
     /// Gets the owning tenant.
     /// </summary>
     public Guid? TenantId { get; private set; }
@@ -85,6 +95,31 @@ public sealed class StockSerialNumber(Guid stockItemId, string serialNumber) : B
     /// </summary>
     public DateOnly? WarrantyEndDate { get; private set; }
 
+    /// <summary>
+    /// Gets the customer the serial number was sold to, if any.
+    /// </summary>
+    public Guid? ContactId { get; private set; }
+
+    /// <summary>
+    /// Gets the purchase date, if any.
+    /// </summary>
+    public DateOnly? PurchaseDate { get; private set; }
+
+    /// <summary>
+    /// Gets the purchase value, if any.
+    /// </summary>
+    public decimal? PurchaseValue { get; private set; }
+
+    /// <summary>
+    /// Gets the currency of the purchase value, if any.
+    /// </summary>
+    public string? PurchaseCurrency { get; private set; }
+
+    /// <summary>
+    /// Gets the warranty terms, if any.
+    /// </summary>
+    public string? WarrantyTerms { get; private set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 
@@ -138,5 +173,32 @@ public sealed class StockSerialNumber(Guid stockItemId, string serialNumber) : B
     {
         WarrantyStartDate = start;
         WarrantyEndDate = end;
+    }
+
+    /// <summary>
+    /// Records the sale of the serial number to a customer.
+    /// </summary>
+    /// <param name="contactId">The customer.</param>
+    /// <param name="purchaseDate">The purchase date.</param>
+    /// <param name="purchaseValue">The purchase value.</param>
+    /// <param name="purchaseCurrency">The currency of the purchase value.</param>
+    /// <param name="warrantyTerms">The warranty terms.</param>
+    public void RecordSale(Guid? contactId, DateOnly? purchaseDate, decimal? purchaseValue, string? purchaseCurrency, string? warrantyTerms)
+    {
+        ContactId = contactId;
+        PurchaseDate = purchaseDate;
+        PurchaseValue = purchaseValue;
+        PurchaseCurrency = purchaseCurrency;
+        WarrantyTerms = warrantyTerms;
+    }
+
+    /// <summary>
+    /// Sets the status without moving the serial number.
+    /// </summary>
+    /// <param name="status">The status.</param>
+    public void SetStatus(string status)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(status);
+        Status = status;
     }
 }
