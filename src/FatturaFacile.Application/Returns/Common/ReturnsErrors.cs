@@ -82,6 +82,105 @@ public static class ReturnsErrors
     /// <summary>The code of a return that already has a credit note.</summary>
     public const string CreditNoteAlreadyIssued = "return_credit_note_already_issued";
 
+    /// <summary>The code of a return authorisation that does not exist.</summary>
+    public const string RmaNotFound = "rma_not_found";
+
+    /// <summary>The code of a sales order that is not an order of the customer.</summary>
+    public const string SalesOrderNotReturnable = "return_sales_order_not_returnable";
+
+    /// <summary>The code of a line that names neither an invoice line nor a sales order line.</summary>
+    public const string LineSourceRequired = "return_line_source_required";
+
+    /// <summary>The code of a quantity above what the source line can still return.</summary>
+    public const string QuantityExceeds = "return_quantity_exceeds";
+
+    /// <summary>The code of a return that cannot change any more.</summary>
+    public const string RmaLocked = "return_rma_locked";
+
+    /// <summary>The code of a receipt of nothing.</summary>
+    public const string NothingReceived = "return_nothing_received";
+
+    /// <summary>The code of a received line left without a disposition.</summary>
+    public const string DispositionRequired = "return_disposition_required";
+
+    /// <summary>The code of a quantity inspected that is zero or above the quantity received.</summary>
+    public const string InspectedExceeds = "return_inspected_exceeds";
+
+    /// <summary>The code of a return to supplier without a supplier of the company.</summary>
+    public const string SupplierRequired = "return_supplier_required";
+
+    /// <summary>The code of a credit note resolution without a credit note reference.</summary>
+    public const string CreditNoteReferenceRequired = "return_credit_note_reference_required";
+
+    /// <summary>The code of a warehouse without a bin to put the goods in.</summary>
+    public const string NoStockBin = "return_stock_no_bin";
+
+    /// <summary>Gets the error of a return authorisation that does not exist.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException Rma() => new(RmaNotFound, "Return authorisation not found.", parameters: null);
+
+    /// <summary>Gets the error of a sales order that is not an order of the customer.</summary>
+    /// <returns>The exception (HTTP 422, on "sales_order_id").</returns>
+    public static FieldRuleViolationException OrderUnknown() =>
+        new(SalesOrderNotReturnable, "sales_order_id", "The sales order does not exist or is not an order of the customer.");
+
+    /// <summary>Gets the error of a line that names no line of its source document.</summary>
+    /// <param name="index">The position of the line.</param>
+    /// <returns>The exception (HTTP 422, on "lines.n.invoice_item_id").</returns>
+    public static FieldRuleViolationException LineWithoutSource(int index) =>
+        new(LineSourceRequired, "lines." + index.ToString(CultureInfo.InvariantCulture) + ".invoice_item_id", "A line must name an invoice line or a sales order line.");
+
+    /// <summary>Gets the error of a quantity above what the source line can still return.</summary>
+    /// <param name="index">The position of the line.</param>
+    /// <param name="available">The quantity that can still be returned.</param>
+    /// <param name="line">The description of the line.</param>
+    /// <returns>The exception (HTTP 422, on "lines.n.quantity").</returns>
+    public static FieldRuleViolationException TooMuchReturned(int index, decimal available, string line) =>
+        new(QuantityExceeds, "lines." + index.ToString(CultureInfo.InvariantCulture) + ".quantity", "The quantity exceeds what can still be returned.", Parameters(("available", available), ("line", line)));
+
+    /// <summary>Gets the error of a line reason code that does not exist or is not active.</summary>
+    /// <param name="index">The position of the line.</param>
+    /// <param name="code">The code.</param>
+    /// <returns>The exception (HTTP 422, on "lines.n.reason_code").</returns>
+    public static FieldRuleViolationException UnknownLineReason(int index, string code) =>
+        new(ReasonUnknown, "lines." + index.ToString(CultureInfo.InvariantCulture) + ".reason_code", "The reason code does not exist or is not active.", Parameters(("code", code)));
+
+    /// <summary>Gets the error of a return that cannot change any more.</summary>
+    /// <returns>The exception (HTTP 422, on "status").</returns>
+    public static FieldRuleViolationException Locked() => new(RmaLocked, "status", "A return changes only while it is requested.");
+
+    /// <summary>Gets the error of a receipt of nothing.</summary>
+    /// <returns>The exception (HTTP 422, on "lines").</returns>
+    public static FieldRuleViolationException NothingArrived() => new(NothingReceived, "lines", "At least one line must be received.");
+
+    /// <summary>Gets the error of a received line left without a disposition.</summary>
+    /// <param name="line">The description of the line.</param>
+    /// <returns>The exception (HTTP 422, on "lines").</returns>
+    public static FieldRuleViolationException NoDisposition(string line) =>
+        new(DispositionRequired, "lines", "Every received line needs a disposition.", Parameters(("line", line)));
+
+    /// <summary>Gets the error of a quantity inspected that is zero or above the quantity received.</summary>
+    /// <param name="line">The description of the line.</param>
+    /// <returns>The exception (HTTP 422, on "lines").</returns>
+    public static FieldRuleViolationException InspectedTooMuch(string line) =>
+        new(InspectedExceeds, "lines", "The quantity inspected must be above zero and not above the quantity received.", Parameters(("line", line)));
+
+    /// <summary>Gets the error of a return to supplier without a supplier of the company.</summary>
+    /// <param name="line">The description of the line.</param>
+    /// <returns>The exception (HTTP 422, on "lines").</returns>
+    public static FieldRuleViolationException NoSupplier(string line) =>
+        new(SupplierRequired, "lines", "A return to supplier needs a supplier of the company.", Parameters(("line", line)));
+
+    /// <summary>Gets the error of a credit note resolution without a credit note reference.</summary>
+    /// <returns>The exception (HTTP 422, on "credit_note_reference").</returns>
+    public static FieldRuleViolationException NoCreditNoteReference() =>
+        new(CreditNoteReferenceRequired, "credit_note_reference", "A credit note resolution needs the reference of the credit note.");
+
+    /// <summary>Gets the error of a warehouse without a bin to put the goods in.</summary>
+    /// <returns>The exception (HTTP 422, on "warehouse_id").</returns>
+    public static FieldRuleViolationException WarehouseWithoutBin() =>
+        new(NoStockBin, "warehouse_id", "The warehouse has no bin to put the goods in.");
+
     /// <summary>Gets the error of a reason code that does not exist.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException Reason() => new(ReasonNotFound, "Reason code not found.", parameters: null);
