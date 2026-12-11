@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Returns.Common;
 using FatturaFacile.Application.Returns.CustomerReturns;
+using FatturaFacile.Application.Returns.SupplierReturns;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.Domain.Repositories;
@@ -16,13 +17,14 @@ namespace FatturaFacile.Application.Returns.Rmas;
 /// <summary>
 /// Handles <see cref="InspectRmaCommand"/> (Laravel "RmaService::inspect"): every received line gets a disposition. Restock and
 /// return to supplier put the goods in a warehouse of the stock ledger; scrap and refurbish move no stock. A return to supplier needs
-/// a supplier of the company (the supplier return itself is drafted by the supplier returns slice).
+/// a supplier of the company, and every supplier named drafts one return to that supplier with the lines sent to it.
 /// </summary>
 /// <param name="reader">The return reader.</param>
 /// <param name="rmas">The return authorisations.</param>
 /// <param name="rmaLines">The lines of the return authorisations.</param>
 /// <param name="suppliers">The suppliers.</param>
 /// <param name="booker">The stock bookings of the returns.</param>
+/// <param name="supplierReturns">The writer of the returns to the supplier.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="events">The document events.</param>
 /// <param name="unitOfWork">The unit of work.</param>
@@ -32,6 +34,7 @@ public sealed class InspectRmaCommandHandler(
     IRepository<RmaLine> rmaLines,
     IRepository<Supplier> suppliers,
     RmaStockBooker booker,
+    SupplierReturnWriter supplierReturns,
     IDateTimeProvider clock,
     IDocumentEventRecorder events,
     IUnitOfWork unitOfWork) : IRequestHandler<InspectRmaCommand, RmaDto>
@@ -79,9 +82,22 @@ public sealed class InspectRmaCommandHandler(
 
         rma.Inspect(clock.UtcNow);
         rmas.Update(rma);
+        await DraftSupplierReturnsAsync(rma, lines, cancellationToken).ConfigureAwait(false);
         await events.RecordAsync(CreateRmaCommandHandler.EventType, rma.Id, "rma_inspected", payload: null, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await reader.ShowAsync(rma, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task DraftSupplierReturnsAsync(Rma rma, IReadOnlyList<RmaLine> lines, CancellationToken cancellationToken)
+    {
+        var routed = lines.Where(l => string.Equals(l.Disposition, RmaDispositions.ReturnToSupplier, StringComparison.Ordinal) && l.SupplierId is not null)
+            .OrderBy(l => l.CreatedAt).ThenBy(l => l.Id)
+            .GroupBy(l => l.SupplierId!.Value);
+        foreach (var group in routed)
+        {
+            var warehouseId = group.First().DispositionWarehouseId ?? rma.WarehouseId;
+            _ = await supplierReturns.DraftFromRmaAsync(rma, group.Key, warehouseId, [.. group], cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private async Task InspectLineAsync(Rma rma, RmaLine line, InspectRmaLineInput input, CancellationToken cancellationToken)

@@ -115,6 +115,45 @@ public static class ReturnsErrors
     /// <summary>The code of a warehouse without a bin to put the goods in.</summary>
     public const string NoStockBin = "return_stock_no_bin";
 
+    /// <summary>The code of a supplier return that does not exist.</summary>
+    public const string SupplierReturnNotFound = "supplier_return_not_found";
+
+    /// <summary>The code of a supplier return that is no longer a draft and cannot change its supplier or lines.</summary>
+    public const string SupplierReturnLocked = "supplier_return_locked";
+
+    /// <summary>The code of a closed or cancelled supplier return, which cannot change.</summary>
+    public const string SupplierReturnFinal = "supplier_return_final";
+
+    /// <summary>The code of a supplier return without lines.</summary>
+    public const string SupplierReturnNoLines = "supplier_return_no_lines";
+
+    /// <summary>The code of a supplier that does not exist.</summary>
+    public const string SupplierUnknown = "supplier_return_supplier_unknown";
+
+    /// <summary>The code of a line on a product that does not exist.</summary>
+    public const string SupplierLineProductUnknown = "supplier_return_product_unknown";
+
+    /// <summary>The code of a line that names a goods receipt line of another product or company.</summary>
+    public const string ReceiptLineMismatch = "supplier_return_receipt_line_mismatch";
+
+    /// <summary>The code of a quantity above what the goods receipt line can still send back.</summary>
+    public const string SupplierQuantityExceeds = "supplier_return_quantity_exceeds";
+
+    /// <summary>The code of a warranty claim that does not exist.</summary>
+    public const string ClaimNotFound = "claim_not_found";
+
+    /// <summary>The code of a claim on a warranty that does not exist.</summary>
+    public const string ClaimWarrantyUnknown = "claim_warranty_unknown";
+
+    /// <summary>The code of a claim linked to a return authorisation of another customer.</summary>
+    public const string ClaimRmaMismatch = "claim_rma_mismatch";
+
+    /// <summary>The code of a claim in a status that does not allow the change.</summary>
+    public const string ClaimStatusExpected = "claim_status_expected";
+
+    /// <summary>The code of a claim the warranty did not cover, which only an override accepts.</summary>
+    public const string ClaimNotValid = "claim_not_valid";
+
     /// <summary>Gets the error of a return authorisation that does not exist.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException Rma() => new(RmaNotFound, "Return authorisation not found.", parameters: null);
@@ -298,6 +337,77 @@ public static class ReturnsErrors
     /// <returns>The exception (HTTP 422, on "customer_return_id").</returns>
     public static FieldRuleViolationException CreditNoteDone() =>
         new(CreditNoteAlreadyIssued, "customer_return_id", "A credit note has already been issued for this customer return.");
+
+    /// <summary>Gets the error of a supplier return that does not exist.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException SupplierReturn() => new(SupplierReturnNotFound, "Supplier return not found.", parameters: null);
+
+    /// <summary>Gets the error of a supplier return that is no longer a draft.</summary>
+    /// <returns>The exception (HTTP 422, on "status").</returns>
+    public static FieldRuleViolationException SupplierReturnNotDraft() =>
+        new(SupplierReturnLocked, "status", "The supplier, the warehouse, the credit and the lines of a supplier return change only while it is a draft.");
+
+    /// <summary>Gets the error of a closed or cancelled supplier return.</summary>
+    /// <returns>The exception (HTTP 422, on "status").</returns>
+    public static FieldRuleViolationException SupplierReturnClosed() =>
+        new(SupplierReturnFinal, "status", "A closed or cancelled supplier return cannot change.");
+
+    /// <summary>Gets the error of a supplier return without lines.</summary>
+    /// <returns>The exception (HTTP 422, on "lines").</returns>
+    public static FieldRuleViolationException SupplierReturnEmpty() =>
+        new(SupplierReturnNoLines, "lines", "A supplier return needs at least one line.");
+
+    /// <summary>Gets the error of a supplier that does not exist.</summary>
+    /// <returns>The exception (HTTP 422, on "supplier_id").</returns>
+    public static FieldRuleViolationException UnknownSupplier() =>
+        new(SupplierUnknown, "supplier_id", "The supplier does not exist in the company.");
+
+    /// <summary>Gets the error of a line on a product that does not exist.</summary>
+    /// <param name="index">The position of the line.</param>
+    /// <returns>The exception (HTTP 422, on "lines.n.product_id").</returns>
+    public static FieldRuleViolationException SupplierLineProduct(int index) =>
+        new(SupplierLineProductUnknown, "lines." + index.ToString(CultureInfo.InvariantCulture) + ".product_id", "The product does not exist in the company.");
+
+    /// <summary>Gets the error of a line that names a goods receipt line of another product or company.</summary>
+    /// <param name="index">The position of the line.</param>
+    /// <returns>The exception (HTTP 422, on "lines.n.goods_receipt_item_id").</returns>
+    public static FieldRuleViolationException ReceiptLineOther(int index) =>
+        new(ReceiptLineMismatch, "lines." + index.ToString(CultureInfo.InvariantCulture) + ".goods_receipt_item_id", "The goods receipt line does not exist or is a line of another product.");
+
+    /// <summary>Gets the error of a quantity above what the goods receipt line can still send back.</summary>
+    /// <param name="index">The position of the line.</param>
+    /// <param name="available">The quantity that can still be sent back.</param>
+    /// <param name="line">The description of the line.</param>
+    /// <returns>The exception (HTTP 422, on "lines.n.quantity").</returns>
+    public static FieldRuleViolationException SupplierTooMuch(int index, decimal available, string line) =>
+        new(SupplierQuantityExceeds, "lines." + index.ToString(CultureInfo.InvariantCulture) + ".quantity", "The quantity exceeds what the goods receipt line can still send back.", Parameters(("available", available), ("line", line)));
+
+    /// <summary>Gets the error of a warranty claim that does not exist.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException Claim() => new(ClaimNotFound, "Warranty claim not found.", parameters: null);
+
+    /// <summary>Gets the error of a claim on a warranty that does not exist.</summary>
+    /// <returns>The exception (HTTP 422, on "warranty_id").</returns>
+    public static FieldRuleViolationException ClaimWarranty() =>
+        new(ClaimWarrantyUnknown, "warranty_id", "The warranty does not exist in the company.");
+
+    /// <summary>Gets the error of a claim linked to a return authorisation of another customer.</summary>
+    /// <returns>The exception (HTTP 422, on "rma_id").</returns>
+    public static FieldRuleViolationException ClaimRma() =>
+        new(ClaimRmaMismatch, "rma_id", "The return authorisation does not exist or belongs to another customer than the warranty.");
+
+    /// <summary>Gets the error of a claim in a status that does not allow the change.</summary>
+    /// <param name="status">The current status.</param>
+    /// <param name="expected">The status the change needs.</param>
+    /// <returns>The exception (HTTP 422, on "status").</returns>
+    public static FieldRuleViolationException ClaimStatus(string status, string expected) =>
+        new(ClaimStatusExpected, "status", "The claim is not in the status the change needs.", Parameters(("status", status), ("expected", expected)));
+
+    /// <summary>Gets the error of a claim the warranty did not cover.</summary>
+    /// <param name="reason">Why the warranty did not cover the claim date.</param>
+    /// <returns>The exception (HTTP 422, on "status").</returns>
+    public static FieldRuleViolationException ClaimOutsideWarranty(string reason) =>
+        new(ClaimNotValid, "status", "The warranty did not cover the claim; accept it with override_validity.", Parameters(("reason", reason)));
 
     private static Dictionary<string, object?> Parameters(params (string Name, object Value)[] values) =>
         values.ToDictionary(
