@@ -89,6 +89,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Privacy",
         "FatturaFacile.Application.Procurement",
         "FatturaFacile.Application.Purchases",
+        "FatturaFacile.Application.Quoting",
         "FatturaFacile.Application.RecurringContracts",
         "FatturaFacile.Application.Reports",
         "FatturaFacile.Application.SupportBootstrap",

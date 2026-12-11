@@ -3,7 +3,9 @@
 // </copyright>
 
 using FatturaFacile.Application.Quoting.Common;
+using FatturaFacile.Application.Quoting.Portal;
 using FatturaFacile.Application.Quoting.Quotes;
+using FatturaFacile.Application.Quoting.Signing;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Quoting;
@@ -21,6 +23,12 @@ public static class QuotingRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<QuoteAuditTrail>();
         _ = services.AddScoped<QuoteDraftWriter>();
+        _ = services.AddScoped<PublicQuoteGate>();
+        _ = services.AddScoped<NativeOtpSignatureProvider>();
+        _ = services.AddScoped<QualifiedTspSignatureProvider>();
+        _ = services.AddScoped<QuoteSignatureProviders>();
+        _ = services.AddScoped<QuoteDocumentWriter>();
+        _ = services.AddScoped<QuoteSignatureFinalizer>();
         return services;
     }
 }

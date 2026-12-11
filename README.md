@@ -1582,8 +1582,8 @@ New tables: `contract_clauses`, `contract_clause_versions`, `contract_clause_fal
   - Margin guardrail wiring: `MarginGuardrail.AssertDocumentAllowedAsync` is now called by the accept handler of the sales quotes (`sales_quote`), by the confirm handler of the sales orders (`sales_order`) and by
     the CPQ issue (`cpq_quote`).
   - Not done: the price resolution engine is not used by the CPQ lines (like Laravel, they carry explicit prices); the Laravel `ForeignCurrencyMarginGate` currency semantics (the pricing guardrail ignores the
-    currency); the `QuoteIssued` e-mail to the customer; the signed proposal PDF and the audit certificate are only served (`documents/{kind}`), they are produced by the public signing flow of T1-57;
-    revisions, the public proposal routes and the signature envelopes endpoints are T1-57.
+    currency); the `QuoteIssued` e-mail to the customer; the signed proposal PDF and the audit certificate are only served (`documents/{kind}`), they are produced by the public signing flow of T1-57 (done);
+    revisions, the public proposal routes and the signature envelopes endpoints are T1-57 (done, see part 2).
   - Tests: unit (pricing calculator, snapshot, differ, billable lines, audit trail, handlers, validators, entities) and HTTP integration tests were written but, by the rules of this migration, not run locally.
 
 
@@ -1604,3 +1604,30 @@ write access for the unsafe verbs) port 12 more routes, none of which existed be
       stays in its first state and no provider is called.
     - Customer contracts still answer 404 (service management is not ported), the version and round numbers have no transaction lock (the unique indexes reject a collision).
   - Tests: unit and HTTP integration tests were written but, by the rules of this migration, not run locally. The T1-58 clause template delete answers 200 with the usual envelope, and its test now expects 200 instead of 204.
+
+- `quoting` part 2 (slice T1-57, the remaining 10 endpoints, so the module is complete). `POST /cpq/quotes/{id}/revisions` (module `cpq_quotes`, write; 201 with the new draft) and the nine anonymous routes of the
+  customer portal under `/api/v1/public` (new `PublicProposalsController`, rate limited with the `quote-signature` policy): `GET proposals/{token}`, `POST proposals/{token}/verify-pin`,
+  `PUT proposals/{token}/selections`, `POST proposals/{token}/signature`, `POST proposals/{token}/signature/complete`, `POST proposals/{token}/reject`, `POST proposals/{token}/comments`,
+  `GET proposals/{token}/documents/{kind}` and `POST signature-webhooks`. No new tables.
+  - Revisions: only a revision that is `sent`, `viewed`, `negotiating`, `rejected` or `expired` can be revised (422 `cpq_revision_not_allowed`), and only the latest of its chain (422 `cpq_revision_not_latest`);
+    the draft takes number `OFF-YYYY-NNNNN.RR+1`, the header (without `valid_until`), the sections and the lines with their lineage (`origin_id`), recalculates its totals and writes the audit event
+    `revision_created`. The source keeps its public link until the new revision is issued, which supersedes it (T1-56).
+  - Portal gate: the token of the link is the credential (SHA-256 stored), the company comes from it. An unknown, closed, superseded or expired link answers 404 `cpq_proposal_link_invalid` without saying why;
+    only an accepted or converted quote still opens, for its documents. The first opening of a `sent` proposal makes it `viewed` (audit `viewed`). The public view carries no cost and no margin.
+  - PIN (deviation from Laravel, which answers 404 to everything): a proposal with a PIN answers 403 `cpq_proposal_pin_required` until `verify-pin` exchanges the PIN for a session token, sent back in the
+    `X-Proposal-Session` header (allowed by CORS). A wrong PIN is 422 on `pin`; 5 wrong PINs lock the proposal for 15 minutes (429 with `Retry-After`); sessions last 120 minutes
+    (`Quoting:PinMaxAttempts`, `PinLockoutMinutes`, `PinSessionTtlMinutes`). Attempts and sessions live in `IMemoryCache` (one node), only the SHA-256 of a session is kept.
+  - Choices: `selections` is a map line id to boolean; only optional lines and alternatives can change (422 `cpq_selection_locked`); the choices are normalised (every optional line a flag, one line per group
+    of alternatives), the proposal becomes `negotiating` and the totals of the quote follow the choices (audit `option_toggled`); the response is the repriced public proposal.
+  - Signature: `signature` needs `signer_name` and `consent` (accepted) and opens a `cpq_signature_envelopes` row at the signature level of the quote. `ses_otp` sends a 6-digit code (PBKDF2 hashed, 10 minutes,
+    5 attempts, single use, `email` default or `sms`; the attempt is saved before the code is checked) through `IQuoteOtpSender`; `aes` and `qes` go through the trust service provider (`Quoting:Tsp:Provider`,
+    `WebhookSecret`, `CeremonyUrl`): the answer carries `redirect_url` and `provider_reference` and `POST /public/signature-webhooks` completes the envelope (HMAC-SHA256 of the raw body in `X-Signature`,
+    constant-time compare; 403 `cpq_signature_callback_rejected` otherwise; repeating a callback is safe). A wrong or expired code is 422 on `otp`.
+  - Completion (`QuoteSignatureFinalizer`): writes the signed proposal and the certificate of completion (PDFs with the SHA-256 of the audit hash chain, `IQuoteDocumentStore`), signs the envelope, accepts the
+    quote with the totals of the choices, stores the hashes (audit `signed`) and, when `auto_convert` is set and the quote has a customer record, converts it into the order or the invoice (a conversion that
+    fails leaves the signature and the audit event `auto_convert_failed`). Completing an envelope already signed only answers the summary.
+  - Not done: the signed proposal and the certificate are plain PDFs written with `SimplePdfWriter` (no PDF/A, `pdfa_compliant` is stored as `false`; Laravel used Dompdf); no e-mail gateway exists, so the one-time code
+    by e-mail is not delivered (`LoggingQuoteOtpSender` logs the fact, never the code; SMS goes through `ISmsSender`) and the `QuoteViewed`, `QuoteRejected`, `QuoteSignedAndAccepted` and `QuoteOptionsUpdated`
+    notifications to the sales rep are not sent; no job expires the open quotes past `valid_until`; the second accept of two concurrent completions relies on the optimistic save, not on a row lock;
+    the qualified provider is a port with the HMAC callback only (no vendor adapter); PIN attempts and sessions are not shared between nodes.
+  - Tests: unit (gate, view builder, handlers, providers, finalizer, validators, entities) and HTTP integration tests (including the portal, the PIN lock and the callback) were written but, by the rules of this migration, not run locally.

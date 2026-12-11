@@ -333,6 +333,48 @@ public sealed class JsonFieldReader
     }
 
     /// <summary>
+    /// Reads a JSON object whose values are booleans (true, false, 1, 0 or their string forms), like the choices of a customer by
+    /// line; a value of another type is reported as "name.key".
+    /// </summary>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="name">The field name.</param>
+    /// <returns>The optional map.</returns>
+    public Optional<IReadOnlyDictionary<string, bool>?> ReadBooleanMap(JsonElement body, string name)
+    {
+        var map = ReadObject(body, name);
+        if (!map.HasValue)
+        {
+            return default;
+        }
+
+        if (map.Value is null)
+        {
+            return new Optional<IReadOnlyDictionary<string, bool>?>(value: null);
+        }
+
+        var result = new Dictionary<string, bool>(StringComparer.Ordinal);
+        foreach (var (key, value) in map.Value)
+        {
+            var text = value.ValueKind is JsonValueKind.String or JsonValueKind.Number ? value.ToString().Trim() : null;
+            if (value.ValueKind == JsonValueKind.True || string.Equals(text, "1", StringComparison.Ordinal))
+            {
+                result[key] = true;
+            }
+            else if (value.ValueKind == JsonValueKind.False || string.Equals(text, "0", StringComparison.Ordinal))
+            {
+                result[key] = false;
+            }
+            else
+            {
+                var errorKey = $"{name}.{key}";
+                AddError(errorKey, $"The {Label(errorKey)} field must be true or false.");
+            }
+        }
+
+        return new Optional<IReadOnlyDictionary<string, bool>?>(result);
+    }
+
+    /// <summary>
     /// Reads a trimmed string field.
     /// </summary>
     /// <param name="body">The JSON body.</param>

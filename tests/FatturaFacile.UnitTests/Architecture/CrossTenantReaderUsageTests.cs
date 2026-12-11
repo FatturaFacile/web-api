@@ -9,6 +9,8 @@ using FatturaFacile.Application.Iam.Invitations;
 using FatturaFacile.Application.Iam.Scim;
 using FatturaFacile.Application.Mobile.Devices;
 using FatturaFacile.Application.Procurement.Rfqs;
+using FatturaFacile.Application.Quoting.Portal;
+using FatturaFacile.Application.Quoting.Signing;
 using FatturaFacile.Application.SwissEbill.Webhooks;
 using FatturaFacile.Domain.Repositories;
 
@@ -27,6 +29,8 @@ public sealed class CrossTenantReaderUsageTests
             nameof(MobileDeviceGate),
             nameof(ProcessEcommerceWebhookCommandHandler),
             nameof(ProcessEbillWebhookCommandHandler),
+            nameof(PublicQuoteGate),
+            nameof(ReceiveQuoteSignatureWebhookCommandHandler),
             nameof(RfqPortalAccess),
             nameof(SecurityAuditWriter),
             nameof(SecurityPolicyProvider),

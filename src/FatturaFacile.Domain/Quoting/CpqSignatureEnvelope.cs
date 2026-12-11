@@ -22,6 +22,9 @@ public sealed class CpqSignatureEnvelope(Guid quoteId, string level, string prov
     /// <summary>The status of an envelope the signer completed.</summary>
     public const string Completed = "signed";
 
+    /// <summary>The longest browser description that is kept.</summary>
+    public const int UserAgentMaxLength = 500;
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 
@@ -120,6 +123,29 @@ public sealed class CpqSignatureEnvelope(Guid quoteId, string level, string prov
     public void RegisterFailedOtpAttempt() => OtpAttempts++;
 
     /// <summary>
+    /// Chooses the channel the one-time code is sent through.
+    /// </summary>
+    /// <param name="channel">The channel: "email" or "sms".</param>
+    public void ChooseOtpChannel(string channel) => OtpChannel = channel;
+
+    /// <summary>
+    /// Records the explicit consent of the signer to sign electronically, with the address and the browser it was given from.
+    /// </summary>
+    /// <param name="ipAddress">The address of the signer.</param>
+    /// <param name="userAgent">The browser of the signer; the part beyond 500 characters is dropped.</param>
+    public void RecordConsent(string? ipAddress, string? userAgent)
+    {
+        ConsentGiven = true;
+        SignerIp = ipAddress;
+        SignerUserAgent = userAgent is { Length: > UserAgentMaxLength } ? userAgent[..UserAgentMaxLength] : userAgent;
+    }
+
+    /// <summary>
+    /// Burns the one-time code, which can be used once.
+    /// </summary>
+    public void ConsumeOtp() => OtpHash = null;
+
+    /// <summary>
     /// Records the reference of the provider.
     /// </summary>
     /// <param name="reference">The reference.</param>
@@ -140,7 +166,7 @@ public sealed class CpqSignatureEnvelope(Guid quoteId, string level, string prov
         DocumentHash = documentHash;
         ConsentGiven = consentGiven;
         SignerIp = ipAddress;
-        SignerUserAgent = userAgent;
+        SignerUserAgent = userAgent is { Length: > UserAgentMaxLength } ? userAgent[..UserAgentMaxLength] : userAgent;
         SignedAt = signedAt;
         VerificationMetadata = verificationMetadata;
     }
