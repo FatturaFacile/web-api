@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Grid;
@@ -10,6 +11,8 @@ using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Inventory.Movements;
 using FatturaFacile.Application.Responses;
+using FatturaFacile.Domain.Enums;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -49,5 +52,27 @@ public sealed class InventoryMovementsController(ISender mediator, ResourceMessa
 
         var message = await messages.TranslateAsync("inventory.movements.listed", "Stock movements retrieved successfully", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Paged(result.Page!, message));
+    }
+
+    /// <summary>
+    /// Relocates stock between two bins of the same warehouse: the source bin gives up the quantity, the destination bin receives
+    /// it and one "INTERNAL_TRANSFER" movement is recorded. A restricted lot can only move into a quarantine area. Send an
+    /// "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="body">The item, warehouse, bins, quantity and optional lot, cost and reference.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The movement that was recorded.</returns>
+    [HttpPost("transfer", Name = "inventory.movements.transfer")]
+    [ModuleAccess(InventoryLabelsController.Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<StockMovementDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Transfer([FromBody] JsonElement body, [FromServices] IValidator<TransferStockCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(TransferPayload.Create(body, reader), validator, cancellationToken).ConfigureAwait(false);
+        var movement = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.movements.transferred", "Stock transferred successfully", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(movement, message));
     }
 }

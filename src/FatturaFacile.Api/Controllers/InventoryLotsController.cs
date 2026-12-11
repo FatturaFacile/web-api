@@ -10,6 +10,7 @@ using FatturaFacile.Api.Inventory;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Inventory.Lots;
+using FatturaFacile.Application.Inventory.Traceability;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
 using FluentValidation;
@@ -242,5 +243,107 @@ public sealed class InventoryLotsController(ISender mediator, ResourceMessages m
         var lot = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("inventory.lots.released", "Lot released successfully", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(lot, message));
+    }
+
+    /// <summary>
+    /// Traces a lot: backward (the default) from a finished lot to the lots it was made from, or, with "direction=forward", from
+    /// a raw lot to the lots made from it.
+    /// </summary>
+    /// <param name="id">The lot.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The traceability tree.</returns>
+    [HttpGet("{id:guid}/traceability", Name = "inventory.lots.traceability")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<LotTraceNodeDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Traceability(Guid id, CancellationToken cancellationToken)
+    {
+        var forward = string.Equals(InventoryQuery.Text(Request.Query, "direction"), "forward", StringComparison.Ordinal);
+        var tree = await mediator.Send(new GetLotTraceabilityQuery(id, forward), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.lots.traced", "Lot traceability retrieved successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(tree, message));
+    }
+
+    /// <summary>
+    /// Reads the genealogy graph of a lot. "direction" is "backward", "forward" or "both" (the default).
+    /// </summary>
+    /// <param name="id">The lot.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The nodes, edges and summary of the graph.</returns>
+    [HttpGet("{id:guid}/graph", Name = "inventory.lots.graph")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<LotGraphDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Graph(Guid id, CancellationToken cancellationToken)
+    {
+        var graph = await mediator.Send(new GetLotGraphQuery(id, InventoryQuery.Text(Request.Query, "direction")), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.lots.graph_retrieved", "Lot genealogy graph retrieved successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(graph, message));
+    }
+
+    /// <summary>
+    /// Reads the recall dossier of a lot and of the lots made from it without changing anything. Needs the
+    /// "inventory.lots.recall" permission.
+    /// </summary>
+    /// <param name="id">The lot.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The dossier.</returns>
+    [HttpGet("{id:guid}/recall", Name = "inventory.lots.recall-report")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<LotRecallReportDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RecallReport(Guid id, CancellationToken cancellationToken)
+    {
+        var report = await mediator.Send(new GetLotRecallReportQuery(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.lots.recall_report", "Lot recall dossier retrieved successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(report, message));
+    }
+
+    /// <summary>
+    /// Recalls a lot: the same dossier as the report and, with "quarantine" (true by default), the lot and every lot made from
+    /// it are put in quarantine at once. Needs the "inventory.lots.recall" permission. Send an "Idempotency-Key" header to make
+    /// retries safe.
+    /// </summary>
+    /// <param name="id">The lot.</param>
+    /// <param name="body">The optional quarantine flag, reason, status and cascade flag.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The dossier.</returns>
+    [HttpPost("{id:guid}/recall", Name = "inventory.lots.recall")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<LotRecallReportDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Recall(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body, [FromServices] IValidator<RecallLotCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(StockLotPayload.Recall(body ?? default, reader, id), validator, cancellationToken).ConfigureAwait(false);
+        var report = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.lots.recalled", "Lot recalled successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(report, message));
+    }
+
+    /// <summary>
+    /// Downloads the recall dossier of a lot as CSV ("format=csv", the default); "format=pdf" is not available yet. Needs the
+    /// "inventory.lots.recall" permission.
+    /// </summary>
+    /// <param name="id">The lot.</param>
+    /// <param name="format">The output format.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The CSV file.</returns>
+    [HttpGet("{id:guid}/recall/export", Name = "inventory.lots.recall.export")]
+    [Produces("text/csv", "application/json")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "text/csv")]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ExportRecall(Guid id, [FromQuery] string? format, CancellationToken cancellationToken)
+    {
+        var file = await mediator.Send(new ExportLotRecallQuery(id, format), cancellationToken).ConfigureAwait(false);
+        Response.Headers.ContentDisposition = "attachment; filename=\"" + file.FileName + "\"";
+        return File(file.Content.ToArray(), file.ContentType);
     }
 }

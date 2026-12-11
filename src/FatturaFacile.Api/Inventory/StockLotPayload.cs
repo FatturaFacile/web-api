@@ -5,6 +5,7 @@
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Inventory.Lots;
+using FatturaFacile.Application.Inventory.Traceability;
 
 namespace FatturaFacile.Api.Inventory;
 
@@ -114,6 +115,25 @@ public static class StockLotPayload
         ArgumentNullException.ThrowIfNull(reader);
         return new BlockStockLotCommand(id)
         {
+            Reason = reader.ReadString(body, "reason"),
+            ComplianceStatus = reader.ReadString(body, "compliance_status"),
+            CascadeDownstream = reader.ReadBoolean(body, "cascade_downstream"),
+        };
+    }
+
+    /// <summary>
+    /// Reads the body of a recall.
+    /// </summary>
+    /// <param name="body">The JSON body, or an undefined element when the request has none.</param>
+    /// <param name="reader">The reader that collects the type errors.</param>
+    /// <param name="id">The lot.</param>
+    /// <returns>The command.</returns>
+    public static RecallLotCommand Recall(JsonElement body, JsonFieldReader reader, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return new RecallLotCommand(id)
+        {
+            Quarantine = reader.ReadBoolean(body, "quarantine"),
             Reason = reader.ReadString(body, "reason"),
             ComplianceStatus = reader.ReadString(body, "compliance_status"),
             CascadeDownstream = reader.ReadBoolean(body, "cascade_downstream"),

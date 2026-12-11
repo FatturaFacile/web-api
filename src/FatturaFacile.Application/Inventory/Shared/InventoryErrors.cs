@@ -140,6 +140,31 @@ public static class InventoryErrors
     public const string LotCycle = "inventory_lot_cycle_detected";
 
     /// <summary>
+    /// The error code of a transfer between bins that are not both in the warehouse of the transfer.
+    /// </summary>
+    public const string TransferBinsOutsideWarehouse = "inventory_transfer_bins_outside_warehouse";
+
+    /// <summary>
+    /// The error code of a movement of a lot that is restricted (quarantined, blocked, expired or recalled).
+    /// </summary>
+    public const string LotRestricted = "inventory_lot_restricted";
+
+    /// <summary>
+    /// The error code of a movement of a serial number that is restricted or scrapped.
+    /// </summary>
+    public const string SerialRestricted = "inventory_serial_restricted";
+
+    /// <summary>
+    /// The error code of a user that may not recall lots.
+    /// </summary>
+    public const string LotRecallDenied = "inventory_lot_recall_denied";
+
+    /// <summary>
+    /// The error code of a document that cannot be rendered as a PDF yet.
+    /// </summary>
+    public const string PdfUnavailable = "inventory_pdf_unavailable";
+
+    /// <summary>
     /// Creates the refusal to run a cycle count plan that is not active.
     /// </summary>
     /// <returns>The error (422).</returns>
@@ -334,11 +359,12 @@ public static class InventoryErrors
     /// <param name="binBarcode">The barcode of the bin.</param>
     /// <param name="required">The quantity needed.</param>
     /// <param name="available">The quantity available.</param>
+    /// <param name="field">The field the error is reported on.</param>
     /// <returns>The error (422).</returns>
-    public static FieldRuleViolationException NotEnoughStock(string binBarcode, decimal required, decimal available) =>
+    public static FieldRuleViolationException NotEnoughStock(string binBarcode, decimal required, decimal available, string field = "lines") =>
         new(
             InsufficientStock,
-            "lines",
+            field,
             string.Format(CultureInfo.InvariantCulture, "Insufficient available stock in bin [{0}]. Required: {1:0.0000}, Available: {2:0.0000}.", binBarcode, required, available),
             new Dictionary<string, object?>(StringComparer.Ordinal)
             {
@@ -381,4 +407,49 @@ public static class InventoryErrors
     /// <returns>The exception (HTTP 422).</returns>
     public static BusinessRuleViolationException LotLoop() =>
         new(LotCycle, "A lot cannot be a component of itself, directly or through other lots.");
+
+    /// <summary>
+    /// Builds the error of a transfer whose bins are not both in the warehouse of the transfer.
+    /// </summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException TransferBinsOutside() =>
+        new(TransferBinsOutsideWarehouse, "destination_bin_id", "Both bins must belong to the given warehouse: use a transfer order to move stock between warehouses.");
+
+    /// <summary>
+    /// Builds the error of a movement of a restricted lot.
+    /// </summary>
+    /// <param name="lotNumber">The lot number.</param>
+    /// <param name="status">The effective compliance status of the lot.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException RestrictedLot(string lotNumber, string status) =>
+        new(
+            LotRestricted,
+            string.Format(CultureInfo.InvariantCulture, "Lot {0} is {1} and cannot be used for internal_transfer.", lotNumber, status),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["lot"] = lotNumber, ["status"] = status });
+
+    /// <summary>
+    /// Builds the error of a movement of a restricted serial number.
+    /// </summary>
+    /// <param name="serialNumber">The serial number.</param>
+    /// <param name="status">The status that restricts it.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException RestrictedSerial(string serialNumber, string status) =>
+        new(
+            SerialRestricted,
+            string.Format(CultureInfo.InvariantCulture, "Serial {0} is {1} and cannot be used for internal_transfer.", serialNumber, status),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["serial"] = serialNumber, ["status"] = status });
+
+    /// <summary>
+    /// Builds the error of a user that may not recall lots.
+    /// </summary>
+    /// <returns>The exception (HTTP 403).</returns>
+    public static ForbiddenAccessException LotRecallNotAllowed() =>
+        new(LotRecallDenied, "Forbidden");
+
+    /// <summary>
+    /// Builds the error of a PDF output that this build cannot render.
+    /// </summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException PdfNotAvailable() =>
+        new(PdfUnavailable, "format", "The PDF output is not available for this document: request another format.");
 }
