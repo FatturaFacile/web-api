@@ -53,8 +53,14 @@ public sealed class StockSerialDtoBuilder(
     public async Task<StockSerialDto> BuildOneAsync(StockSerialNumber serial, CancellationToken cancellationToken) =>
         (await BuildAsync([serial], cancellationToken).ConfigureAwait(false))[0];
 
-    private static string? NameOf(Contact contact)
+    /// <summary>
+    /// Gets the display name of a contact: the company name, or else the first and last name.
+    /// </summary>
+    /// <param name="contact">The contact.</param>
+    /// <returns>The name, or <see langword="null"/> when the contact has none.</returns>
+    internal static string? NameOf(Contact contact)
     {
+        ArgumentNullException.ThrowIfNull(contact);
         if (!string.IsNullOrWhiteSpace(contact.CompanyName))
         {
             return contact.CompanyName;

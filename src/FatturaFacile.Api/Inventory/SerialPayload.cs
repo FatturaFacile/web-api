@@ -126,6 +126,64 @@ public static class SerialPayload
         };
     }
 
+    /// <summary>
+    /// Reads the query string that looks a serial number up.
+    /// </summary>
+    /// <param name="query">The query string as a JSON object.</param>
+    /// <param name="reader">The field reader.</param>
+    /// <returns>The query.</returns>
+    public static LookupStockSerialQuery Lookup(JsonElement query, JsonFieldReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return new LookupStockSerialQuery
+        {
+            Id = reader.ReadGuid(query, "id"),
+            SerialNumber = reader.ReadString(query, "serial_number"),
+        };
+    }
+
+    /// <summary>
+    /// Reads the body that overrides or extends the warranty of a serial number.
+    /// </summary>
+    /// <param name="body">The body.</param>
+    /// <param name="reader">The field reader.</param>
+    /// <param name="id">The serial number record.</param>
+    /// <returns>The command.</returns>
+    public static UpdateSerialWarrantyCommand Warranty(JsonElement body, JsonFieldReader reader, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return new UpdateSerialWarrantyCommand(id)
+        {
+            WarrantyMonths = reader.ReadInt(body, "warranty_months"),
+            WarrantyStartDate = reader.ReadDateOnly(body, "warranty_start_date"),
+            WarrantyEndDate = reader.ReadDateOnly(body, "warranty_end_date"),
+            WarrantyTerms = reader.ReadString(body, "warranty_terms"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+    }
+
+    /// <summary>
+    /// Reads the body that records the sale and the warranty of a serial number.
+    /// </summary>
+    /// <param name="body">The body.</param>
+    /// <param name="reader">The field reader.</param>
+    /// <param name="id">The serial number record.</param>
+    /// <returns>The command.</returns>
+    public static RecordSerialWarrantyCommand RecordWarranty(JsonElement body, JsonFieldReader reader, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return new RecordSerialWarrantyCommand(id)
+        {
+            ContactId = reader.ReadGuid(body, "contact_id"),
+            PurchaseDate = reader.ReadDateOnly(body, "purchase_date"),
+            PurchaseValue = reader.ReadDecimal(body, "purchase_value"),
+            PurchaseCurrency = reader.ReadString(body, "purchase_currency"),
+            WarrantyStartDate = reader.ReadDateOnly(body, "warranty_start_date"),
+            WarrantyEndDate = reader.ReadDateOnly(body, "warranty_end_date"),
+            WarrantyTerms = reader.ReadString(body, "warranty_terms"),
+        };
+    }
+
     private static Optional<Guid?> Either(Optional<Guid?> first, Optional<Guid?> second) =>
         first.HasValue ? first : second;
 }

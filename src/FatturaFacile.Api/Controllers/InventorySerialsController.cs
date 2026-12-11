@@ -9,6 +9,7 @@ using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Inventory;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
+using FatturaFacile.Application.Inventory.Repairs;
 using FatturaFacile.Application.Inventory.Serials;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
@@ -98,6 +99,27 @@ public sealed class InventorySerialsController(ISender mediator, ResourceMessage
     }
 
     /// <summary>
+    /// Looks a serial number up by its record ("id") or by its text ("serial_number"; the record wins when both are sent) and shows it
+    /// with its warranty status.
+    /// </summary>
+    /// <param name="validator">The query validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The serial number.</returns>
+    [HttpGet("warranty-lookup", Name = "inventory.serials.warranty-lookup")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<StockSerialDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> WarrantyLookup([FromServices] IValidator<LookupStockSerialQuery> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var query = await reader.EnsureTypesAsync(SerialPayload.Lookup(InventoryQuery.AsObject(Request.Query), reader), validator, cancellationToken).ConfigureAwait(false);
+        var serial = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.serials.retrieved", "Serial number retrieved successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(serial, message));
+    }
+
+    /// <summary>
     /// Gets a serial number with the names of its item, lot, warehouse, bin and customer and its warranty status.
     /// </summary>
     /// <param name="id">The serial number record.</param>
@@ -135,6 +157,53 @@ public sealed class InventorySerialsController(ISender mediator, ResourceMessage
         var serial = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("inventory.serials.updated", "Serial number updated successfully", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(serial, message));
+    }
+
+    /// <summary>
+    /// Overrides or extends the warranty of a serial number: "warranty_months" (1 to 240), "warranty_start_date",
+    /// "warranty_end_date", "warranty_terms" and "notes"; a field that is not sent stays as it is, and a warranty that starts without an
+    /// end ends after the warranty months (24 when none are known). Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The serial number record.</param>
+    /// <param name="body">The warranty fields.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The changed serial number.</returns>
+    [HttpPatch("{id:guid}/warranty", Name = "inventory.serials.warranty.update")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<StockSerialDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> UpdateWarranty(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<UpdateSerialWarrantyCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(SerialPayload.Warranty(body, reader, id), validator, cancellationToken).ConfigureAwait(false);
+        var serial = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.serials.warranty_updated", "Serial number warranty updated successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(serial, message));
+    }
+
+    /// <summary>
+    /// Records the sale and the warranty of a serial number: the customer ("contact_id"), the purchase (date, value and currency) and the
+    /// warranty dates and terms. The period is the seller's: nothing is assumed. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The serial number record.</param>
+    /// <param name="body">The sale and warranty.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The warranty of the serial number.</returns>
+    [HttpPut("{id:guid}/warranty", Name = "inventory.serials.warranty")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<SerialWarrantyDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> RecordWarranty(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<RecordSerialWarrantyCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(SerialPayload.RecordWarranty(body, reader, id), validator, cancellationToken).ConfigureAwait(false);
+        var warranty = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.serials.warranty_recorded", "Serial number warranty recorded successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(warranty, message));
     }
 
     /// <summary>

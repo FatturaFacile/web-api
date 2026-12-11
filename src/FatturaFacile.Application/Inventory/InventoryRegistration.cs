@@ -20,9 +20,11 @@ using FatturaFacile.Application.Inventory.Putaway;
 using FatturaFacile.Application.Inventory.Quants;
 using FatturaFacile.Application.Inventory.Replenishment;
 using FatturaFacile.Application.Inventory.Reservations;
+using FatturaFacile.Application.Inventory.SafetySheets;
 using FatturaFacile.Application.Inventory.Scanning;
 using FatturaFacile.Application.Inventory.Serials;
 using FatturaFacile.Application.Inventory.Shared;
+using FatturaFacile.Application.Inventory.ShelfLife;
 using FatturaFacile.Application.Inventory.Stock;
 using FatturaFacile.Application.Inventory.Traceability;
 using FatturaFacile.Application.Inventory.Variants;
@@ -107,6 +109,8 @@ public static class InventoryRegistration
         _ = services.AddScoped<StockSerialDtoBuilder>();
         _ = services.AddScoped<StockSerialApplier>();
         _ = services.AddScoped<StockSerialRestrictions>();
+        _ = services.AddScoped<ShelfLifeRuleDtoBuilder>();
+        _ = services.AddScoped<SafetySheetFileStorage>();
         return services;
     }
 }
