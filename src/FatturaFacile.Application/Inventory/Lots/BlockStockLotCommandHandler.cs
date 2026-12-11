@@ -26,7 +26,7 @@ public sealed class BlockStockLotCommandHandler(StockLotRestrictions restriction
     {
         await restrictions.EnsureAllowedAsync(cancellationToken).ConfigureAwait(false);
         var lot = await restrictions.FindAsync(command.Id, cancellationToken).ConfigureAwait(false);
-        await restrictions.RestrictAsync(
+        _ = await restrictions.RestrictAsync(
             lot,
             command.ComplianceStatus.Value ?? StockLot.ComplianceBlocked,
             command.Reason.Value,

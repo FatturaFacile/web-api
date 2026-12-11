@@ -64,8 +64,8 @@ public sealed class StockLotRestrictions(
     /// <param name="reason">The reason, or <see langword="null"/>.</param>
     /// <param name="cascadeDownstream">Whether to restrict the lots made from this one too.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A task that completes when the lots are restricted.</returns>
-    public Task RestrictAsync(StockLot lot, string status, string? reason, bool cascadeDownstream, CancellationToken cancellationToken)
+    /// <returns>The lots that were restricted (the given lot first), as the instances that were changed.</returns>
+    public Task<IReadOnlyList<StockLot>> RestrictAsync(StockLot lot, string status, string? reason, bool cascadeDownstream, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(lot);
         ArgumentNullException.ThrowIfNull(status);
@@ -86,7 +86,7 @@ public sealed class StockLotRestrictions(
         return ReleaseCoreAsync(lot, reason, cascadeDownstream, cancellationToken);
     }
 
-    private async Task RestrictCoreAsync(StockLot lot, string status, string? reason, bool cascadeDownstream, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<StockLot>> RestrictCoreAsync(StockLot lot, string status, string? reason, bool cascadeDownstream, CancellationToken cancellationToken)
     {
         var target = StockLot.BlockStatuses.Contains(status, StringComparer.Ordinal) ? status : StockLot.ComplianceQuarantine;
         var now = clock.UtcNow;
@@ -105,6 +105,8 @@ public sealed class StockLotRestrictions(
             serial.Restrict(target, reason, currentUser.UserId, now);
             serials.Update(serial);
         }
+
+        return affected;
     }
 
     private async Task ReleaseCoreAsync(StockLot lot, string? reason, bool cascadeDownstream, CancellationToken cancellationToken)

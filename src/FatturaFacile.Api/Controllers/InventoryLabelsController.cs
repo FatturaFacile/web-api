@@ -80,6 +80,31 @@ public sealed class InventoryLabelsController(ISender mediator, ResourceMessages
     }
 
     /// <summary>
+    /// Prints the location labels of bins as ZPL for a label printer; the PDF sheet is not available yet.
+    /// </summary>
+    /// <param name="body">The bins, the format ("zpl" or "pdf") and the optional size ("100x50" or "50x25").</param>
+    /// <param name="validator">The query validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The labels.</returns>
+    [HttpPost("locations", Name = "inventory.labels.locations")]
+    [Produces("text/plain", "application/json")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "text/plain")]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Locations([FromBody] JsonElement body, [FromServices] IValidator<RenderLocationLabelsQuery> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var query = new RenderLocationLabelsQuery
+        {
+            BinIds = reader.ReadStringList(body, "bin_ids"),
+            Format = reader.ReadString(body, "format"),
+            Size = reader.ReadString(body, "size"),
+        };
+        var file = await mediator.Send(await reader.EnsureTypesAsync(query, validator, cancellationToken).ConfigureAwait(false), cancellationToken).ConfigureAwait(false);
+        return File(file.Content.ToArray(), file.ContentType);
+    }
+
+    /// <summary>
     /// Prints a sheet of product labels as a PDF: a download by default, displayed in the browser with "?inline=1".
     /// </summary>
     /// <param name="body">The layout, the products and the content options.</param>

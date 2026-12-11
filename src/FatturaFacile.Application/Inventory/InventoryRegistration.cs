@@ -16,6 +16,7 @@ using FatturaFacile.Application.Inventory.Lots;
 using FatturaFacile.Application.Inventory.Scanning;
 using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Application.Inventory.Stock;
+using FatturaFacile.Application.Inventory.Traceability;
 using FatturaFacile.Application.Inventory.Variants;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -68,6 +69,12 @@ public static class InventoryRegistration
         _ = services.AddScoped<StockLotBinDirectory>();
         _ = services.AddScoped<StockLotDtoBuilder>();
         _ = services.AddScoped<StockLotRestrictions>();
+        _ = services.AddScoped<LotTraceabilityBuilder>();
+        _ = services.AddScoped<LotReferenceReader>();
+        _ = services.AddScoped<LotGraphBuilder>();
+        _ = services.AddScoped<LotRecallAccess>();
+        _ = services.AddScoped<LotRecallStockReader>();
+        _ = services.AddScoped<LotRecallReportBuilder>();
         return services;
     }
 }

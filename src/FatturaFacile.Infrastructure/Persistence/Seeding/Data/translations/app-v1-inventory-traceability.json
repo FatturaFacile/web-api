@@ -1,0 +1,67 @@
+{
+  "en": {
+    "inventory.lots.traced": "Lot traceability retrieved successfully",
+    "inventory.lots.graph_retrieved": "Lot genealogy graph retrieved successfully",
+    "inventory.lots.recall_report": "Lot recall dossier retrieved successfully",
+    "inventory.lots.recalled": "Lot recalled successfully",
+    "inventory.movements.transferred": "Stock transferred successfully",
+    "inventory.packing.calculated": "Packing calculated successfully",
+    "problems.inventory_transfer_bins_outside_warehouse": "Both bins must belong to the given warehouse: use a transfer order to move stock between warehouses.",
+    "problems.inventory_lot_restricted": "Lot :lot is :status and cannot be used for internal_transfer.",
+    "problems.inventory_serial_restricted": "Serial :serial is :status and cannot be used for internal_transfer.",
+    "problems.inventory_lot_recall_denied": "Forbidden",
+    "problems.inventory_pdf_unavailable": "The PDF output is not available for this document: request another format."
+  },
+  "it-CH": {
+    "inventory.lots.traced": "Tracciabilità del lotto recuperata con successo",
+    "inventory.lots.graph_retrieved": "Grafo genealogico del lotto recuperato con successo",
+    "inventory.lots.recall_report": "Dossier di richiamo del lotto recuperato con successo",
+    "inventory.lots.recalled": "Lotto richiamato con successo",
+    "inventory.movements.transferred": "Giacenza trasferita con successo",
+    "inventory.packing.calculated": "Imballaggio calcolato con successo",
+    "problems.inventory_transfer_bins_outside_warehouse": "Entrambe le ubicazioni devono appartenere al magazzino indicato: usa un ordine di trasferimento per spostare giacenza tra magazzini.",
+    "problems.inventory_lot_restricted": "Il lotto :lot è :status e non può essere usato per un trasferimento interno.",
+    "problems.inventory_serial_restricted": "Il seriale :serial è :status e non può essere usato per un trasferimento interno.",
+    "problems.inventory_lot_recall_denied": "Accesso negato.",
+    "problems.inventory_pdf_unavailable": "L'output PDF non è disponibile per questo documento: richiedi un altro formato."
+  },
+  "de-CH": {
+    "inventory.lots.traced": "Chargenrückverfolgung erfolgreich abgerufen",
+    "inventory.lots.graph_retrieved": "Genealogie-Graph der Charge erfolgreich abgerufen",
+    "inventory.lots.recall_report": "Rückruf-Dossier der Charge erfolgreich abgerufen",
+    "inventory.lots.recalled": "Charge erfolgreich zurückgerufen",
+    "inventory.movements.transferred": "Bestand erfolgreich umgelagert",
+    "inventory.packing.calculated": "Verpackung erfolgreich berechnet",
+    "problems.inventory_transfer_bins_outside_warehouse": "Beide Lagerplätze müssen zum angegebenen Lager gehören: Verwenden Sie einen Umlagerungsauftrag, um Bestand zwischen Lagern zu bewegen.",
+    "problems.inventory_lot_restricted": "Charge :lot ist :status und kann nicht für eine interne Umlagerung verwendet werden.",
+    "problems.inventory_serial_restricted": "Seriennummer :serial ist :status und kann nicht für eine interne Umlagerung verwendet werden.",
+    "problems.inventory_lot_recall_denied": "Zugriff verweigert.",
+    "problems.inventory_pdf_unavailable": "Die PDF-Ausgabe ist für dieses Dokument nicht verfügbar: Fordern Sie ein anderes Format an."
+  },
+  "fr-CH": {
+    "inventory.lots.traced": "Traçabilité du lot récupérée avec succès",
+    "inventory.lots.graph_retrieved": "Graphe généalogique du lot récupéré avec succès",
+    "inventory.lots.recall_report": "Dossier de rappel du lot récupéré avec succès",
+    "inventory.lots.recalled": "Lot rappelé avec succès",
+    "inventory.movements.transferred": "Stock transféré avec succès",
+    "inventory.packing.calculated": "Emballage calculé avec succès",
+    "problems.inventory_transfer_bins_outside_warehouse": "Les deux emplacements doivent appartenir à l'entrepôt indiqué : utilisez un ordre de transfert pour déplacer du stock entre entrepôts.",
+    "problems.inventory_lot_restricted": "Le lot :lot est :status et ne peut pas être utilisé pour un transfert interne.",
+    "problems.inventory_serial_restricted": "Le numéro de série :serial est :status et ne peut pas être utilisé pour un transfert interne.",
+    "problems.inventory_lot_recall_denied": "Accès refusé.",
+    "problems.inventory_pdf_unavailable": "La sortie PDF n'est pas disponible pour ce document : demandez un autre format."
+  },
+  "it-IT": {
+    "inventory.lots.traced": "Tracciabilità del lotto recuperata con successo",
+    "inventory.lots.graph_retrieved": "Grafo genealogico del lotto recuperato con successo",
+    "inventory.lots.recall_report": "Dossier di richiamo del lotto recuperato con successo",
+    "inventory.lots.recalled": "Lotto richiamato con successo",
+    "inventory.movements.transferred": "Giacenza trasferita con successo",
+    "inventory.packing.calculated": "Imballaggio calcolato con successo",
+    "problems.inventory_transfer_bins_outside_warehouse": "Entrambe le ubicazioni devono appartenere al magazzino indicato: usa un ordine di trasferimento per spostare giacenza tra magazzini.",
+    "problems.inventory_lot_restricted": "Il lotto :lot è :status e non può essere usato per un trasferimento interno.",
+    "problems.inventory_serial_restricted": "Il seriale :serial è :status e non può essere usato per un trasferimento interno.",
+    "problems.inventory_lot_recall_denied": "Accesso negato.",
+    "problems.inventory_pdf_unavailable": "L'output PDF non è disponibile per questo documento: richiedi un altro formato."
+  }
+}

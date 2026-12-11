@@ -48,6 +48,11 @@ public sealed class StockMovement(Guid? productId, string type, decimal quantity
     public const string AdjustmentOut = "ADJUSTMENT_OUT";
 
     /// <summary>
+    /// The detailed movement type of a relocation of stock between two bins of the same warehouse.
+    /// </summary>
+    public const string InternalTransfer = "INTERNAL_TRANSFER";
+
+    /// <summary>
     /// The maximum length of a type.
     /// </summary>
     public const int TypeMaxLength = 20;
