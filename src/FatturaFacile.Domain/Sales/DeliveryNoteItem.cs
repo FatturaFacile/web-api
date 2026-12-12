@@ -59,7 +59,7 @@ public sealed class DeliveryNoteItem(Guid deliveryNoteId, string description, de
     /// <summary>
     /// Gets the shipped quantity.
     /// </summary>
-    public decimal Quantity { get; } = quantity > 0
+    public decimal Quantity { get; private set; } = quantity > 0
         ? quantity
         : throw new ArgumentOutOfRangeException(nameof(quantity), quantity, "The quantity must be greater than zero.");
 
@@ -86,6 +86,11 @@ public sealed class DeliveryNoteItem(Guid deliveryNoteId, string description, de
     /// Gets the quantity invoiced so far (the invoices are not ported, so it stays zero).
     /// </summary>
     public decimal InvoicedQuantity { get; }
+
+    /// <summary>
+    /// Gets the weighbridge ticket the quantity of the line was weighed on, if any.
+    /// </summary>
+    public Guid? WeighbridgeTicketId { get; private set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -116,4 +121,18 @@ public sealed class DeliveryNoteItem(Guid deliveryNoteId, string description, de
     /// </summary>
     /// <param name="uom">The unit, or <see langword="null"/>.</param>
     public void SetUom(string? uom) => Uom = CatalogText.Optional(uom, UomMaxLength, nameof(uom));
+
+    /// <summary>
+    /// Sets the quantity and the unit from a weighing: the weighbridge ticket billed on the line.
+    /// </summary>
+    /// <param name="quantity">The weighed quantity, greater than zero.</param>
+    /// <param name="uom">The unit the quantity is in.</param>
+    /// <param name="weighbridgeTicketId">The ticket.</param>
+    public void SetWeighed(decimal quantity, string uom, Guid weighbridgeTicketId)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+        Quantity = quantity;
+        SetUom(uom);
+        WeighbridgeTicketId = weighbridgeTicketId;
+    }
 }

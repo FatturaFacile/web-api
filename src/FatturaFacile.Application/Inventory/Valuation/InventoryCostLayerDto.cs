@@ -17,7 +17,7 @@ namespace FatturaFacile.Application.Inventory.Valuation;
 /// <param name="OriginalQuantity">The quantity received.</param>
 /// <param name="RemainingQuantity">The quantity still held by the layer.</param>
 /// <param name="UnitCost">The unit cost of the receipt.</param>
-/// <param name="LandedCostUnit">The landed cost added per unit (0 until landed costs are ported).</param>
+/// <param name="LandedCostUnit">The landed cost added per unit by the applied landed cost documents.</param>
 /// <param name="EffectiveUnitCost">The unit cost plus the landed cost per unit.</param>
 /// <param name="ReceiptId">The document the goods were received on, if any.</param>
 public sealed record InventoryCostLayerDto(

@@ -117,6 +117,11 @@ public static class DocumentTypes
     public const string InventoryPickList = "pick_list";
 
     /// <summary>
+    /// The document type of a picking wave of the inventory module.
+    /// </summary>
+    public const string InventoryPickWave = "pick_wave";
+
+    /// <summary>
     /// The document type of a transfer order between two warehouses of the inventory module.
     /// </summary>
     public const string InventoryTransferOrder = "transfer_order";
@@ -165,6 +170,7 @@ public static class DocumentTypes
         [InventoryAdjustment] = "ADJ-",
         [InventoryCount] = "CNT-",
         [InventoryPickList] = "PICK-",
+        [InventoryPickWave] = "WAVE-",
         [InventoryTransferOrder] = "TO-",
         [GoodsReceiving] = "GRN-",
         [GoodsReceivingNcr] = "NCR-",
