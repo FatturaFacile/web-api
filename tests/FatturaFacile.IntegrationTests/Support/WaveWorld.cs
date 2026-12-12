@@ -18,4 +18,11 @@ namespace FatturaFacile.IntegrationTests.Support;
 /// <param name="Customer">The customer of the orders.</param>
 /// <param name="Product">The product of item A, which has stock.</param>
 /// <param name="EmptyProduct">The product of item B, which has none.</param>
-public sealed record WaveWorld(Guid Tenant, string Owner, string Reader, string Denied, Guid Warehouse, Guid Storage, Guid Staging, Guid Shipping, Guid Customer, Guid Product, Guid EmptyProduct);
+public sealed record WaveWorld(Guid Tenant, string Owner, string Reader, string Denied, Guid Warehouse, Guid Storage, Guid Staging, Guid Shipping, Guid Customer, Guid Product, Guid EmptyProduct)
+{
+    /// <summary>Gets the stock item A, which holds the stock of the world.</summary>
+    public Guid ItemA { get; init; }
+
+    /// <summary>Gets the stock item B, which has no stock.</summary>
+    public Guid ItemB { get; init; }
+}

@@ -201,6 +201,12 @@ public static class JournalTypes
     public const string InventoryPeriodClosingSource = "inventory_period_closing";
 
     /// <summary>
+    /// The source of the entry that revalues the stock on hand of an item after a change of its valuation method; the source document is
+    /// the inventory revaluation.
+    /// </summary>
+    public const string InventoryRevaluationSource = "inventory_revaluation";
+
+    /// <summary>
     /// The source of the entry of goods returned to the supplier.
     /// </summary>
     public const string PurchaseReturnSource = "purchase_return";
@@ -319,7 +325,7 @@ public static class JournalTypes
         "sales_invoice", "credit_note", "vendor_invoice", "vendor_credit_note", "customer_payment", "supplier_payment",
         "treasury_payment_line", "treasury_collection", "payroll_run", CommissionStatementSource, BadDebtProvisionSource,
         GrIrClosingSource, LandedCostSource, PassiveInvoiceReclassificationSource, GoodsReceiptSource, PurchaseReturnSource,
-        FixedAssetDepreciationSource, VatReturnSource, InventoryPeriodClosingSource, SubscriptionDeferralSource, SubscriptionRevenueSource,
+        FixedAssetDepreciationSource, VatReturnSource, InventoryPeriodClosingSource, InventoryRevaluationSource, SubscriptionDeferralSource, SubscriptionRevenueSource,
         DownPaymentDepositSource, DownPaymentDepositImputationSource, DownPaymentDepositForfeitureSource, DownPaymentDepositRefundSource,
         RebateAccrualSource, RebateSetOffSource, TreasuryTransferSource, TreasuryChargeSourcePrefix + "bank_fee",
         TreasuryChargeSourcePrefix + "interest_income", TreasuryChargeSourcePrefix + "interest_expense", TreasuryCashMovementSource,

@@ -14,8 +14,8 @@ namespace FatturaFacile.Application.Inventory.Picking;
 
 /// <summary>
 /// Handles <see cref="ConfirmPickLineCommand"/> (the legacy "PickConfirmationService::confirm"): a confirmation frees what the line held
-/// and moves what was really picked, to the packing or shipping bin when one is given and out of stock otherwise. A short pick leaves the
-/// difference free in its bin. The shelf-life and FEFO override check of the legacy "PickShelfLifeService" is not ported.
+/// and moves what was really picked, to the packing or shipping bin when one is given (the lists of a wave stage their goods in the staging bin
+/// of the wave by default) and out of stock otherwise. A short pick leaves the difference free in its bin.
 /// </summary>
 /// <param name="lists">The pick lists.</param>
 /// <param name="lines">The pick lines.</param>
@@ -24,6 +24,7 @@ namespace FatturaFacile.Application.Inventory.Picking;
 /// <param name="lots">The stock lots.</param>
 /// <param name="quants">The stock quants.</param>
 /// <param name="movements">The stock movements.</param>
+/// <param name="waves">The pick waves.</param>
 /// <param name="hold">The stock hold of a line.</param>
 /// <param name="dtos">The DTO builder.</param>
 /// <param name="unitOfWork">The unit of work.</param>
@@ -37,6 +38,7 @@ public sealed class ConfirmPickLineCommandHandler(
     IRepository<StockLot> lots,
     IRepository<StockQuant> quants,
     IRepository<StockMovement> movements,
+    IRepository<PickWave> waves,
     PickStockHold hold,
     StockPickListDtoBuilder dtos,
     IUnitOfWork unitOfWork,
@@ -78,7 +80,7 @@ public sealed class ConfirmPickLineCommandHandler(
         var list = await lists.GetByIdAsync(line.StockPickListId, cancellationToken).ConfigureAwait(false) ?? throw EntityNotFoundException.For(nameof(StockPickList), line.StockPickListId);
         var now = clock.UtcNow;
         var source = await hold.FreeAsync(line, cancellationToken).ConfigureAwait(false);
-        var destinationBinId = command.DestinationBinId.Value;
+        var destinationBinId = command.DestinationBinId.Value ?? await WaveStagingBinAsync(list, cancellationToken).ConfigureAwait(false);
         if (quantity > 0m)
         {
             await MoveAsync(list, line, source, quantity, destinationBinId, now, cancellationToken).ConfigureAwait(false);
@@ -93,6 +95,14 @@ public sealed class ConfirmPickLineCommandHandler(
         lists.Update(list);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await dtos.BuildLineAsync(line, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<Guid?> WaveStagingBinAsync(StockPickList list, CancellationToken cancellationToken)
+    {
+        // Lists of a wave stage their goods in the shipping bin of the wave unless the picker names another bin.
+        return list.PickWaveId is { } waveId
+            ? (await waves.GetByIdAsync(waveId, cancellationToken).ConfigureAwait(false))?.StagingBinId
+            : null;
     }
 
     private async Task MoveAsync(StockPickList list, StockPickLine line, StockQuant source, decimal quantity, Guid? destinationBinId, DateTime now, CancellationToken cancellationToken)

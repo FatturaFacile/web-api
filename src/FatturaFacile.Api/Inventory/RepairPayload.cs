@@ -2,9 +2,11 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Inventory.Repairs;
+using FatturaFacile.Application.Messaging;
 
 namespace FatturaFacile.Api.Inventory;
 
@@ -69,6 +71,28 @@ public static class RepairPayload
     }
 
     /// <summary>
+    /// Reads the body that invoices a repair.
+    /// </summary>
+    /// <param name="body">The body.</param>
+    /// <param name="reader">The field reader.</param>
+    /// <param name="id">The repair.</param>
+    /// <returns>The command.</returns>
+    public static InvoiceRepairOrderCommand Invoice(JsonElement body, JsonFieldReader reader, Guid id)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        var parts = reader.ReadArray(body, "parts");
+        return new InvoiceRepairOrderCommand(id)
+        {
+            TaxRate = reader.ReadDecimal(body, "tax_rate"),
+            Date = reader.ReadDateOnly(body, "date"),
+            Currency = reader.ReadString(body, "currency"),
+            Parts = parts.HasValue && parts.Value is not null
+                ? new Optional<IReadOnlyList<RepairInvoicePartInput>?>([.. parts.Value.Select((part, index) => InvoicePart(part, index, reader))])
+                : default,
+        };
+    }
+
+    /// <summary>
     /// Reads the query of a warranty lookup.
     /// </summary>
     /// <param name="query">The query string as an object.</param>
@@ -78,5 +102,14 @@ public static class RepairPayload
     {
         ArgumentNullException.ThrowIfNull(reader);
         return new LookupWarrantyQuery { SerialNumber = reader.ReadString(query, "serial_number") };
+    }
+
+    private static RepairInvoicePartInput InvoicePart(JsonElement element, int index, JsonFieldReader reader)
+    {
+        var prefix = "parts." + index.ToString(CultureInfo.InvariantCulture) + ".";
+        return new RepairInvoicePartInput(
+            reader.ReadGuid(element, "line_id", prefix + "line_id"),
+            reader.ReadDecimal(element, "unit_price", prefix + "unit_price"),
+            reader.ReadDecimal(element, "tax_rate", prefix + "tax_rate"));
     }
 }

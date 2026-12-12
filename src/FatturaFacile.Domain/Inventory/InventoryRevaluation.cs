@@ -22,6 +22,9 @@ public sealed class InventoryRevaluation(string sourceType, Guid sourceId, DateO
     /// <summary>The source type of a landed cost document.</summary>
     public const string LandedCostSource = "landed_cost";
 
+    /// <summary>The source type of the revaluation that follows a change of the valuation method of an item; the source is the item.</summary>
+    public const string MethodChangeSource = "method_change";
+
     /// <summary>The status of a revaluation that is on the books.</summary>
     public const string Posted = "posted";
 

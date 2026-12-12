@@ -34,7 +34,8 @@ public sealed record UpdateValuationItemCommand(Guid Id) : ICommand<ValuationIte
     public Optional<decimal?> VolumeM3 { get; init; }
 
     /// <summary>
-    /// Gets whether the stock on hand should be revalued; accepted for compatibility, the ledger revaluation is not ported.
+    /// Gets whether the stock on hand is revalued when the effective method or, for standard cost, the standard cost changes (true when
+    /// not sent).
     /// </summary>
     public Optional<bool?> RevalueOnChange { get; init; }
 }

@@ -143,4 +143,29 @@ public sealed class InventoryRepairOrdersController(ISender mediator, ResourceMe
         var message = await messages.TranslateAsync("inventory.repair_orders.part_added", "Spare part added successfully", cancellationToken).ConfigureAwait(false);
         return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(line, message));
     }
+
+    /// <summary>
+    /// Invoices a repair outside warranty, once: a labour line and a line for each spare part, through the sales invoice flow. It answers
+    /// 201 with the invoice that was created and 200 with the invoice of a repair that was invoiced already. Send an "Idempotency-Key"
+    /// header to make retries safe.
+    /// </summary>
+    /// <param name="id">The repair order.</param>
+    /// <param name="body">The VAT rate, the date and currency of the invoice and what to change on the parts.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The repair and its invoice.</returns>
+    [HttpPost("{id:guid}/invoice", Name = "inventory.repair-orders.invoice")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<RepairInvoiceResultDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ApiResponse<RepairInvoiceResultDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Invoice(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<InvoiceRepairOrderCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(RepairPayload.Invoice(body, reader, id), validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.repair_orders.invoiced", "Repair invoiced successfully", cancellationToken).ConfigureAwait(false);
+        return StatusCode(result.Created ? StatusCodes.Status201Created : StatusCodes.Status200OK, ApiResponse.Success(result, message));
+    }
 }

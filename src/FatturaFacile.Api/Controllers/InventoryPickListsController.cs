@@ -9,12 +9,14 @@ using FatturaFacile.Api.Grid;
 using FatturaFacile.Api.Inventory;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
+using FatturaFacile.Application.Inventory.Packing;
 using FatturaFacile.Application.Inventory.Picking;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FatturaFacile.Api.Controllers;
 
@@ -134,6 +136,47 @@ public sealed class InventoryPickListsController(ISender mediator, ResourceMessa
         var line = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("inventory.pick_lists.line_confirmed", "Pick line confirmed successfully", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(line, message));
+    }
+
+    /// <summary>
+    /// Packs what the list picked into boxes, cartons and pallets, by the item master or by the packages of the body. Send an
+    /// "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The pick list.</param>
+    /// <param name="body">The optional delivery note and mixed packages.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The packing list with its packages.</returns>
+    [HttpPost("{id:guid}/packing-list", Name = "inventory.pick-lists.packing-list")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<PackingListDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Pack(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body, [FromServices] IValidator<CreatePackingListCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await PackingPayloads.CreateAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var packing = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.packing_lists.created", "Packing list created successfully", cancellationToken).ConfigureAwait(false);
+        return CreatedAtRoute("inventory.packing-lists.show", new { id = packing.Id, version = "1" }, ApiResponse.Created(packing, message));
+    }
+
+    /// <summary>
+    /// Confirms the shipment of a completed pick list of a sales order: the delivery note is issued for what was picked and the staged
+    /// goods leave. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The pick list.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The delivery note and what it delivers.</returns>
+    [HttpPost("{id:guid}/ship", Name = "inventory.pick-lists.ship")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<ShipPickListResultDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Ship(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ShipPickListCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.pick_lists.shipped", "Pick list shipped successfully", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(result, message));
     }
 
     /// <summary>

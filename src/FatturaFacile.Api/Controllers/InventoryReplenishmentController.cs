@@ -6,9 +6,11 @@ using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
 using FatturaFacile.Api.Inventory;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Api.Procurement;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Inventory.Replenishment;
 using FatturaFacile.Application.Responses;
+using FatturaFacile.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -44,5 +46,23 @@ public sealed class InventoryReplenishmentController(ISender mediator, ResourceM
         var suggestions = await mediator.Send(new ListReplenishmentSuggestionsQuery(warehouse, warehouseRequested, onlyNeeded), cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("inventory.replenishment.suggested", "Replenishment suggestions retrieved successfully", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(suggestions, message));
+    }
+
+    /// <summary>
+    /// Hands the reorder rules at or below their reorder point over to the procurement module as purchase suggestions; it needs the write
+    /// right of both modules. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The suggestions that were created.</returns>
+    [HttpPost("hand-off", Name = "inventory.replenishment.hand-off")]
+    [ModuleAccess(InventoryLabelsController.Module, ModuleAccessLevel.Write)]
+    [ModuleAccess(ProcurementModule.Code, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<ReplenishmentHandOffDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> HandOff(CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new HandOffReplenishmentCommand(), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.replenishment.handed_off", "Purchase suggestions created successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
     }
 }
