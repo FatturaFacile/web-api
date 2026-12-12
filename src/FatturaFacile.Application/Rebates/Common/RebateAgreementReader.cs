@@ -14,7 +14,8 @@ namespace FatturaFacile.Application.Rebates.Common;
 /// <param name="tiers">The tiers.</param>
 /// <param name="contributions">The contributions.</param>
 /// <param name="contacts">The customers and suppliers.</param>
-public sealed class RebateAgreementReader(IRepository<RebateTier> tiers, IRepository<RebateContribution> contributions, IRepository<Contact> contacts)
+/// <param name="accruals">The accruals, which give the open rebate.</param>
+public sealed class RebateAgreementReader(IRepository<RebateTier> tiers, IRepository<RebateContribution> contributions, IRepository<Contact> contacts, IRepository<RebateAccrual> accruals)
 {
     /// <summary>Presents a contribution.</summary>
     /// <param name="contribution">The contribution.</param>
@@ -69,6 +70,9 @@ public sealed class RebateAgreementReader(IRepository<RebateTier> tiers, IReposi
                 .ToLookup(c => c.AgreementId);
         }
 
+        var open = (await accruals.ListAsync(x => ids.Contains(x.AgreementId) && x.Status == RebateAccrualStatuses.Accrued, cancellationToken).ConfigureAwait(false))
+            .GroupBy(x => x.AgreementId)
+            .ToDictionary(g => g.Key, g => Math.Round(g.Sum(x => x.RebateAmount), 2, MidpointRounding.AwayFromZero));
         var presented = new List<RebateAgreementDto>(agreements.Count);
         foreach (var a in agreements)
         {
@@ -97,7 +101,7 @@ public sealed class RebateAgreementReader(IRepository<RebateTier> tiers, IReposi
                 a.Version,
                 listed,
                 steps,
-                0m,
+                open.GetValueOrDefault(a.Id),
                 a.CreatedAt,
                 a.UpdatedAt));
         }

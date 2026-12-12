@@ -15,11 +15,13 @@ namespace FatturaFacile.Application.Rebates.Agreements;
 /// <param name="agreements">The agreements.</param>
 /// <param name="tiers">The tiers.</param>
 /// <param name="contributions">The contributions.</param>
+/// <param name="accruals">The accruals: an agreement that accrued something cannot be deleted.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class DeleteRebateAgreementCommandHandler(
     IRepository<RebateAgreement> agreements,
     IRepository<RebateTier> tiers,
     IRepository<RebateContribution> contributions,
+    IRepository<RebateAccrual> accruals,
     IUnitOfWork unitOfWork) : IRequestHandler<DeleteRebateAgreementCommand, Unit>
 {
     /// <inheritdoc/>
@@ -33,7 +35,7 @@ public sealed class DeleteRebateAgreementCommandHandler(
     {
         var agreement = await agreements.GetByIdAsync(command.AgreementId, cancellationToken).ConfigureAwait(false)
             ?? throw RebateErrors.AgreementNotFound();
-        if (!agreement.IsDraft)
+        if (!agreement.IsDraft || await accruals.AnyAsync(a => a.AgreementId == agreement.Id, cancellationToken).ConfigureAwait(false))
         {
             throw RebateErrors.AgreementDeleteDraftOnly();
         }

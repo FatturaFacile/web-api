@@ -63,10 +63,10 @@ public sealed class RebateContribution : BaseEnterpriseEntity, ITenantEntity, IC
     public DateOnly DueOn { get; private set; }
 
     /// <summary>Gets the status.</summary>
-    public string Status { get; }
+    public string Status { get; private set; }
 
     /// <summary>Gets the accrual that booked the contribution.</summary>
-    public Guid? AccrualId { get; }
+    public Guid? AccrualId { get; private set; }
 
     /// <summary>Gets a value indicating whether the contribution can still change.</summary>
     public bool IsPlanned => string.Equals(Status, RebateContributionStatuses.Planned, StringComparison.Ordinal);
@@ -76,6 +76,24 @@ public sealed class RebateContribution : BaseEnterpriseEntity, ITenantEntity, IC
 
     /// <inheritdoc/>
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
+
+    /// <summary>Books the contribution in an accrual: it is due and no longer changes.</summary>
+    /// <param name="accrualId">The accrual.</param>
+    public void Accrue(Guid accrualId)
+    {
+        Status = RebateContributionStatuses.Accrued;
+        AccrualId = accrualId;
+    }
+
+    /// <summary>Plans the contribution again after the reversal of the accrual that booked it.</summary>
+    public void Release()
+    {
+        Status = RebateContributionStatuses.Planned;
+        AccrualId = null;
+    }
+
+    /// <summary>Settles the contribution with the accrual that booked it.</summary>
+    public void Settle() => Status = RebateContributionStatuses.Settled;
 
     /// <summary>Changes the kind, the description, the amount and the due date.</summary>
     /// <param name="kind">The kind.</param>

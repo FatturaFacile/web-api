@@ -12,6 +12,33 @@ namespace FatturaFacile.Application.Rebates.Common;
 /// </summary>
 public static class RebateErrors
 {
+    /// <summary>The code of an accrual run that does not exist.</summary>
+    public const string RunNotFoundCode = "rebates_run_not_found";
+
+    /// <summary>The code of a calculation date outside the period of the agreement.</summary>
+    public const string AccrualDateOutsideCode = "rebates_accrual_date_outside";
+
+    /// <summary>The code of a settlement with nothing open to settle.</summary>
+    public const string NothingToSettleCode = "rebates_settlement_nothing_to_settle";
+
+    /// <summary>The code of a customer settlement without the VAT rate of the credit note.</summary>
+    public const string TaxRateRequiredCode = "rebates_settlement_tax_rate_required";
+
+    /// <summary>The code of an accrual run requested for a customer agreement.</summary>
+    public const string RunPurchaseOnlyCode = "rebates_run_purchase_only";
+
+    /// <summary>The code of a run before the end of the latest posted run.</summary>
+    public const string RunPeriodLockedCode = "rebates_run_period_locked";
+
+    /// <summary>The code of the reversal of a run that is not posted.</summary>
+    public const string RunNotPostedCode = "rebates_run_not_posted";
+
+    /// <summary>The code of the reversal of a run that is not the latest.</summary>
+    public const string RunNotLatestCode = "rebates_run_not_latest";
+
+    /// <summary>The code of the reversal of a run whose accruals are settled.</summary>
+    public const string RunAlreadySettledCode = "rebates_run_already_settled";
+
     /// <summary>The code of an agreement that does not exist.</summary>
     public const string AgreementNotFoundCode = "rebates_agreement_not_found";
 
@@ -113,4 +140,61 @@ public static class RebateErrors
     /// <returns>The exception (HTTP 422).</returns>
     public static FieldRuleViolationException ContributionLocked() =>
         new(ContributionLockedCode, "contribution", "Only a planned contribution can be changed or removed.");
+
+    /// <summary>Gets the error of an accrual run that does not exist.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException RunNotFound() => new(RunNotFoundCode, "The accrual run does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a calculation date outside the period of the agreement.</summary>
+    /// <param name="from">The first day of the agreement.</param>
+    /// <param name="to">The last day of the agreement.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException AccrualDateOutside(DateOnly from, DateOnly to) =>
+        new(
+            AccrualDateOutsideCode,
+            "as_of",
+            "The date must fall between " + Day(from) + " and " + Day(to) + ".",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["from"] = Day(from), ["to"] = Day(to) });
+
+    /// <summary>Gets the error of a settlement with nothing open to settle.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException NothingToSettle() =>
+        new(NothingToSettleCode, "agreement", "There is no open rebate to settle.");
+
+    /// <summary>Gets the error of a customer settlement without the VAT rate.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException TaxRateRequired() =>
+        new(TaxRateRequiredCode, "tax_rate", "Enter the VAT rate of the credit note.");
+
+    /// <summary>Gets the error of an accrual run requested for a customer agreement.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException RunPurchaseOnly() =>
+        new(RunPurchaseOnlyCode, "agreement", "Accrual runs are only available for supplier agreements.");
+
+    /// <summary>Gets the error of a run before the end of the latest posted run.</summary>
+    /// <param name="date">The end of the latest posted run.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException RunPeriodLocked(DateOnly date) =>
+        new(
+            RunPeriodLockedCode,
+            "period_end",
+            "The periods up to " + Day(date) + " are locked by a posted run.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["date"] = Day(date) });
+
+    /// <summary>Gets the error of the reversal of a run that is not posted.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException RunNotPosted() =>
+        new(RunNotPostedCode, "run", "Only a posted run can be reversed.");
+
+    /// <summary>Gets the error of the reversal of a run that is not the latest.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException RunNotLatest() =>
+        new(RunNotLatestCode, "run", "Only the latest run can be reversed.");
+
+    /// <summary>Gets the error of the reversal of a run whose accruals are settled.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException RunAlreadySettled() =>
+        new(RunAlreadySettledCode, "run", "The accruals of the run are already settled or proposed for settlement.");
+
+    private static string Day(DateOnly date) => date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 }
