@@ -20,6 +20,7 @@ namespace FatturaFacile.Application.Inventory.Valuation;
 /// <param name="WeightKg">The gross weight of a unit in kilograms.</param>
 /// <param name="VolumeM3">The volume of a unit in cubic metres.</param>
 /// <param name="UpdatedAt">When the item was last changed.</param>
+/// <param name="Revaluation">The revaluation of the stock on hand the change caused, if any.</param>
 public sealed record ValuationItemDto(
     Guid Id,
     string Sku,
@@ -33,4 +34,5 @@ public sealed record ValuationItemDto(
     decimal MovingAverageCost,
     decimal? WeightKg,
     decimal? VolumeM3,
-    DateTime? UpdatedAt);
+    DateTime? UpdatedAt,
+    ValuationRevaluationDto? Revaluation = null);

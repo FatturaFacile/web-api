@@ -150,6 +150,7 @@ public sealed class InventoryValuationTests(ApiFactory factory) : IClassFixture<
     {
         var world = await factory.SeedInventoryWorldAsync("ValItem");
         var stock = await factory.SeedStockAsync(world.Tenant);
+        _ = await factory.SeedPostingLedgerAsync(world.Tenant, DateTime.UtcNow.Year, DateTime.UtcNow.Year);
         using var admin = await factory.CreateBearerClientAsync(stock.AdminEmail);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
 
@@ -159,6 +160,9 @@ public sealed class InventoryValuationTests(ApiFactory factory) : IClassFixture<
         var data = await updated.DataAsync();
         Assert.Equal(("standard_cost", "fifo", "standard_cost", "item", 3.5m, 2m, 0.5m), (data.GetProperty("valuation_method").GetString(), data.GetProperty("category_method").GetString(), data.GetProperty("effective_method").GetString(), data.GetProperty("source").GetString(), data.GetProperty("standard_cost").GetDecimal(), data.GetProperty("moving_average_cost").GetDecimal(), data.GetProperty("weight_kg").GetDecimal()));
         Assert.Equal(JsonValueKind.Null, data.GetProperty("volume_m3").ValueKind);
+        var revaluation = data.GetProperty("revaluation");
+        Assert.Equal(("method_change", 750m, -750m), (revaluation.GetProperty("source_type").GetString(), revaluation.GetProperty("total_inventory_delta").GetDecimal(), revaluation.GetProperty("total_cogs_delta").GetDecimal()));
+        Assert.Equal(JsonValueKind.String, revaluation.GetProperty("journal_entry_id").ValueKind);
         var report = await (await owner.GetAtAsync($"{Root}/at-date?date={Today}")).DataAsync();
         Assert.Equal(1750m, report.GetProperty("total_value").GetDecimal());
 

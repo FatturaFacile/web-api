@@ -26,6 +26,11 @@ public sealed class StockReservation(Guid stockItemId, Guid warehouseId, decimal
     public const string Released = "released";
 
     /// <summary>
+    /// The status of a reservation whose goods were shipped with a delivery note.
+    /// </summary>
+    public const string Fulfilled = "fulfilled";
+
+    /// <summary>
     /// The maximum length of the type of the document a reservation is held for.
     /// </summary>
     public const int ReservedForTypeMaxLength = 255;
@@ -124,4 +129,9 @@ public sealed class StockReservation(Guid stockItemId, Guid warehouseId, decimal
     /// Marks the reservation as released.
     /// </summary>
     public void Release() => Status = Released;
+
+    /// <summary>
+    /// Marks the reservation as fulfilled: its goods were shipped.
+    /// </summary>
+    public void Fulfil() => Status = Fulfilled;
 }

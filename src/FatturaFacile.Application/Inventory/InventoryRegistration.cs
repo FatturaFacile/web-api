@@ -15,6 +15,7 @@ using FatturaFacile.Application.Inventory.Labels;
 using FatturaFacile.Application.Inventory.LandedCosts;
 using FatturaFacile.Application.Inventory.Lots;
 using FatturaFacile.Application.Inventory.Outbound;
+using FatturaFacile.Application.Inventory.Packing;
 using FatturaFacile.Application.Inventory.Periods;
 using FatturaFacile.Application.Inventory.Picking;
 using FatturaFacile.Application.Inventory.Putaway;
@@ -36,7 +37,9 @@ using FatturaFacile.Application.Inventory.Variants;
 using FatturaFacile.Application.Inventory.Warehouses;
 using FatturaFacile.Application.Inventory.Waves;
 using FatturaFacile.Application.Inventory.Weighbridge;
+using FatturaFacile.Application.Procurement.Suggestions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace FatturaFacile.Application.Inventory;
 
@@ -152,6 +155,11 @@ public static class InventoryRegistration
         _ = services.AddScoped<WarehouseStructureReader>();
         _ = services.AddScoped<WarehouseLocationBuilder>();
         _ = services.AddScoped<WarehouseDetailBuilder>();
+        _ = services.AddScoped<PackingListBuilder>();
+        _ = services.AddScoped<PackingListDtoBuilder>();
+        _ = services.AddScoped<PickWaveCloser>();
+        _ = services.AddScoped<InventoryMethodRevaluer>();
+        _ = services.Replace(ServiceDescriptor.Scoped<IPurchaseDemandSource, InventoryPurchaseDemandSource>());
         return services;
     }
 }
