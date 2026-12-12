@@ -16,7 +16,8 @@ namespace FatturaFacile.Application.Inventory.Valuation;
 /// </summary>
 /// <param name="movements">The stock movements.</param>
 /// <param name="locator">The bin locator.</param>
-public sealed class InventoryCostLayerBuilder(IRepository<StockMovement> movements, BinLocator locator)
+/// <param name="landedCosts">The shares of the applied landed costs, which raise the unit cost of the layers.</param>
+public sealed class InventoryCostLayerBuilder(IRepository<StockMovement> movements, BinLocator locator, IRepository<InventoryLandedCostAllocation> landedCosts)
 {
     /// <summary>
     /// Builds the layers, the oldest first within each item and warehouse.
@@ -85,6 +86,11 @@ public sealed class InventoryCostLayerBuilder(IRepository<StockMovement> movemen
                     receipt.OriginDocumentId));
             }
         }
+
+        var uplifts = (await landedCosts.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false))
+            .GroupBy(a => a.CostLayerId)
+            .ToDictionary(g => g.Key, g => g.Sum(a => a.LayerUnitUplift));
+        layers = [.. layers.Select(l => uplifts.TryGetValue(l.Id, out var uplift) ? l with { LandedCostUnit = InventoryMath.Quantity(uplift), EffectiveUnitCost = InventoryMath.Quantity(l.UnitCost + uplift) } : l)];
 
         return
         [

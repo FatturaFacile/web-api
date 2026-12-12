@@ -33,6 +33,7 @@ public sealed class DeliveryNoteItemConfiguration : IEntityTypeConfiguration<Del
         _ = builder.Property(i => i.TaxRate).HasPrecision(7, 2);
         _ = builder.Property(i => i.Uom).HasMaxLength(DeliveryNoteItem.UomMaxLength);
         _ = builder.Property(i => i.InvoicedQuantity).HasPrecision(18, 4);
+        _ = builder.Property(i => i.WeighbridgeTicketId);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(i => i.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<DeliveryNote>().WithMany().HasForeignKey(i => i.DeliveryNoteId).OnDelete(DeleteBehavior.Cascade);
