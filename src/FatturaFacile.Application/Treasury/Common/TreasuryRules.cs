@@ -80,6 +80,41 @@ public static class TreasuryRules
     }
 
     /// <summary>
+    /// Checks that a sent number has at most the given decimals (Laravel "decimal:0,N").
+    /// </summary>
+    /// <param name="failures">The failures to add to.</param>
+    /// <param name="field">The field.</param>
+    /// <param name="value">The number.</param>
+    /// <param name="places">The most decimals.</param>
+    public static void MaxDecimals(ICollection<ValidationFailure> failures, string field, Optional<decimal?> value, int places)
+    {
+        ArgumentNullException.ThrowIfNull(failures);
+        if (value.Value is { } number && decimal.Round(number, places, MidpointRounding.AwayFromZero) != number)
+        {
+            ContractRules.Add(failures, field, $"The {ContractRules.Label(field)} field must have 0-{places.ToString(System.Globalization.CultureInfo.InvariantCulture)} decimal places.");
+        }
+    }
+
+    /// <summary>
+    /// Checks that a sent integer is between two bounds, inclusive (Laravel "between").
+    /// </summary>
+    /// <param name="failures">The failures to add to.</param>
+    /// <param name="field">The field.</param>
+    /// <param name="value">The integer.</param>
+    /// <param name="presence">Whether the field must be sent and filled.</param>
+    /// <param name="min">The lowest value.</param>
+    /// <param name="max">The highest value.</param>
+    public static void IntegerBetween(ICollection<ValidationFailure> failures, string field, Optional<int?> value, Presence presence, int min, int max)
+    {
+        ArgumentNullException.ThrowIfNull(failures);
+        if (ContractRules.Filled(failures, field, value, presence) && (value.Value!.Value < min || value.Value.Value > max))
+        {
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            ContractRules.Add(failures, field, $"The {ContractRules.Label(field)} field must be between {min.ToString(culture)} and {max.ToString(culture)}.");
+        }
+    }
+
+    /// <summary>
     /// Checks an amount of a movement: required, greater than zero, at most <see cref="MaxAmount"/> and two decimals.
     /// </summary>
     /// <param name="failures">The failures to add to.</param>

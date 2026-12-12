@@ -5,9 +5,12 @@
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Treasury.BankAccounts;
+using FatturaFacile.Application.Treasury.CashForecasts;
 using FatturaFacile.Application.Treasury.CashRegisters;
+using FatturaFacile.Application.Treasury.Forecasts;
 using FatturaFacile.Application.Treasury.Iban;
 using FatturaFacile.Application.Treasury.Movements;
+using FatturaFacile.Application.Treasury.PagoPa;
 using FatturaFacile.Application.Treasury.PaymentProposals;
 using FluentValidation;
 
@@ -228,5 +231,88 @@ public static class TreasuryPayload
         var reader = new JsonFieldReader();
         var query = new CheckIbanQuery { Iban = reader.ReadString(body, "iban") };
         return reader.EnsureTypesAsync(query, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a pagoPA notice to issue.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreatePagoPaNoticeCommand> CreatePagoPaNoticeAsync(JsonElement body, IValidator<CreatePagoPaNoticeCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreatePagoPaNoticeCommand
+        {
+            InvoiceId = reader.ReadGuid(body, "invoice_id"),
+            ReferenceType = reader.ReadString(body, "reference_type"),
+            ReferenceId = reader.ReadGuid(body, "reference_id"),
+            DebtorName = reader.ReadString(body, "debtor_name"),
+            DebtorFiscalCode = reader.ReadString(body, "debtor_fiscal_code"),
+            Amount = reader.ReadDecimal(body, "amount"),
+            Currency = reader.ReadString(body, "currency"),
+            DueDate = reader.ReadDateOnly(body, "due_date"),
+            Causale = reader.ReadString(body, "causale"),
+            CreditorFiscalCode = reader.ReadString(body, "creditor_fiscal_code"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a forecast scenario to create.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreateForecastScenarioCommand> CreateForecastScenarioAsync(JsonElement body, IValidator<CreateForecastScenarioCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateForecastScenarioCommand
+        {
+            Code = reader.ReadString(body, "code"),
+            Name = reader.ReadString(body, "name"),
+            Description = reader.ReadString(body, "description"),
+            CollectionDelayDays = reader.ReadInt(body, "collection_delay_days"),
+            DisbursementAccelerationDays = reader.ReadInt(body, "disbursement_acceleration_days"),
+            SalesGrowthFactor = reader.ReadDecimal(body, "sales_growth_factor"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a recurring cash item to create.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreateRecurringCashItemCommand> CreateRecurringCashItemAsync(JsonElement body, IValidator<CreateRecurringCashItemCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateRecurringCashItemCommand
+        {
+            Name = reader.ReadString(body, "name"),
+            Category = reader.ReadString(body, "category"),
+            Direction = reader.ReadString(body, "direction"),
+            Amount = reader.ReadDecimal(body, "amount"),
+            Currency = reader.ReadString(body, "currency"),
+            Frequency = reader.ReadString(body, "frequency"),
+            NextDate = reader.ReadDateOnly(body, "next_date"),
+            EndDate = reader.ReadDateOnly(body, "end_date"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a cash forecast to generate.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<GenerateCashForecastCommand> GenerateCashForecastAsync(JsonElement body, IValidator<GenerateCashForecastCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new GenerateCashForecastCommand
+        {
+            ScenarioCode = reader.ReadString(body, "scenario_code"),
+            HorizonDays = reader.ReadInt(body, "horizon_days"),
+            CalculationDate = reader.ReadDateOnly(body, "calculation_date"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 }
