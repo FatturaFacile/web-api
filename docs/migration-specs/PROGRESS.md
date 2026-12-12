@@ -194,7 +194,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-81: `treasury 11/11`
 - [x] T1-82: `bills-portfolio 1/3` (13 routes of the Laravel bills portfolio: dictionary, eligible installments, supplier open items, effects index, show, store and update, stamp duty calculation, stamp rules index, store and update, account defaults index and save. New tables `portfolio_effects`, `portfolio_effect_allocations`, `effect_lifecycle_events`, `portfolio_stamp_rules`, `portfolio_account_defaults`. Next: 2/3 scans, form, endorse, settle, renewals, returns, dossiers; 3/3 dashboard, castelletto, lists, check deposits)
 - [x] T1-83: `bills-portfolio 2/3` (13 routes: scan upload and download, printable form, endorse, settle, renewal preview and renew, return preview and return, dossiers index, show, update and recharge. New tables `portfolio_effect_attachments`, `protest_dossiers`, `collection_reopened_installments`, `collection_penalty_debit_notes`. Next: 3/3 dashboard, castelletto, lists, check deposits; lists must release the castelletto and close list items on returns)
-- [ ] T1-84: `bills-portfolio 3/3`
+- [x] T1-84: `bills-portfolio 3/3` (14 routes: dashboard, castelletto and ceiling, bank presentation lists (index, store, quote, show, delete, present, credit, settle, pdf, CSV export) and cheque deposits; new tables `bill_discount_lists`, `bill_discount_list_items`, castelletto ceiling on bank accounts; returns release the castelletto, close list items and take back the SBF advance. The module's 40 routes are complete. Gaps, see README Known gaps; tests written, not run)
 - [ ] T1-85: `collection-remittances 1/2`
 - [ ] T1-86: `collection-remittances 2/2`
 - [ ] T1-87: `credit-management 1/4`

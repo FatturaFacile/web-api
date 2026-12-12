@@ -45,6 +45,7 @@ public sealed class BankAccountConfiguration : IEntityTypeConfiguration<BankAcco
         _ = builder.Property(a => a.CreditLineLimit).HasPrecision(15, 2);
         _ = builder.Property(a => a.CurrentBalance).HasPrecision(15, 2);
         _ = builder.Property(a => a.AvailableBalance).HasPrecision(15, 2);
+        _ = builder.Property(a => a.CastellettoCeiling).HasPrecision(16, 2);
         _ = builder.Ignore(a => a.IsPoolHeader);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(a => a.TenantId).OnDelete(DeleteBehavior.Cascade);

@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Application.BillsPortfolio.Common;
+using FatturaFacile.Application.BillsPortfolio.Lists;
 using FatturaFacile.Domain.BillsPortfolio;
 using FatturaFacile.Domain.Repositories;
 using MediatR;
@@ -23,6 +24,7 @@ namespace FatturaFacile.Application.BillsPortfolio.Protests;
 /// <param name="blocker">The customer credit block.</param>
 /// <param name="trail">The audit trail.</param>
 /// <param name="reader">The case reader.</param>
+/// <param name="listItems">The list items.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class RegisterReturnCommandHandler(
     IRepository<PortfolioEffect> effects,
@@ -33,6 +35,7 @@ public sealed class RegisterReturnCommandHandler(
     CustomerCreditBlocker blocker,
     EffectTrail trail,
     DossierReader reader,
+    ListItems listItems,
     IUnitOfWork unitOfWork)
     : IRequestHandler<RegisterReturnCommand, DossierDto>
 {
@@ -58,6 +61,11 @@ public sealed class RegisterReturnCommandHandler(
         var origin = effect.Status;
         var entry = await ledger.PostAsync(prepared.Entry, cancellationToken).ConfigureAwait(false);
         var reopened = await schedule.ReopenAsync(effect, date, prepared.Recharged, cancellationToken).ConfigureAwait(false);
+        if (prepared.Item is { } item)
+        {
+            await listItems.ReturnAsync(item, date, cancellationToken).ConfigureAwait(false);
+        }
+
         effect.MarkReturned(prepared.ToStatus);
         effects.Update(effect);
 

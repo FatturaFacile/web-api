@@ -178,6 +178,87 @@ public static class BillsPortfolioErrors
     /// <returns>The error.</returns>
     public static EntityNotFoundException AttachmentNotFound() => new("bills_portfolio_attachment_not_found", "Scan not found.", parameters: null);
 
+    /// <summary>Gets the error of a missing bank account.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException BankAccountNotFound() => new("bills_portfolio_bank_account_not_found", "Bank account not found.", parameters: null);
+
+    /// <summary>Gets the error of a ceiling below what is already drawn.</summary>
+    /// <param name="used">What is used.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CeilingBelowUtilization(decimal used) =>
+        new("bills_portfolio_ceiling_below_utilization", "fido_castelletto_sbf_sconto", "The castelletto cannot go below what is used.", Parameters(("used", Money(used))));
+
+    /// <summary>Gets the error of a list above the free castelletto.</summary>
+    /// <param name="available">What is free.</param>
+    /// <param name="requested">What the list draws.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CastellettoExceeded(decimal available, decimal requested) =>
+        new("bills_portfolio_castelletto_exceeded", "company_bank_account_id", "The castelletto is too small.", Parameters(("available", Money(available)), ("requested", Money(requested))));
+
+    /// <summary>Gets the error of a missing list.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException ListNotFound() => new("bills_portfolio_list_not_found", "List not found.", parameters: null);
+
+    /// <summary>Gets the error of a change to a list that is no longer a draft.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ListNotDraft() => new("bills_portfolio_list_not_draft", "status", "The list is no longer a draft.");
+
+    /// <summary>Gets the error of a list that is not with the bank.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ListNotPresented() => new("bills_portfolio_list_not_presented", "status", "The list is not presented to the bank.");
+
+    /// <summary>Gets the error of the credit of a list that has none.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CreditNotApplicable() =>
+        new("bills_portfolio_credit_not_applicable", "status", "This kind of list has no credit at the presentation.");
+
+    /// <summary>Gets the error of a deposit settled before its value date.</summary>
+    /// <param name="valueDate">The value date.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ValueDateNotReached(DateOnly valueDate) =>
+        new("bills_portfolio_value_date_not_reached", "settled_at", "The value date has not come yet.", Parameters(("value_date", valueDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))));
+
+    /// <summary>Gets the error of a maturity without effects to collect.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException NothingToSettle() => new("bills_portfolio_nothing_to_settle", "effect_ids", "No effect to collect.");
+
+    /// <summary>Gets the error of an effect that left the bank.</summary>
+    /// <param name="effect">The number of the effect.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException EffectNotWithBank(string effect) =>
+        new("bills_portfolio_effect_not_with_bank", "effect_ids", "The effect is no longer with the bank.", Parameters(("effect", effect)));
+
+    /// <summary>Gets the error of an effect that cannot be listed.</summary>
+    /// <param name="effect">The number of the effect.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException EffectNotInPortfolio(string effect) =>
+        new("bills_portfolio_effect_not_in_portfolio", "effect_ids", "The effect is not in the portfolio or is already in another list.", Parameters(("effect", effect)));
+
+    /// <summary>Gets the error of an instrument a list does not take.</summary>
+    /// <param name="effect">The number of the effect.</param>
+    /// <param name="type">The instrument.</param>
+    /// <param name="listType">The list type.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException EffectTypeNotAccepted(string effect, string type, string listType) =>
+        new("bills_portfolio_effect_type_not_accepted", "effect_ids", "This instrument cannot go in this kind of list.", Parameters(("effect", effect), ("type", type), ("list_type", listType)));
+
+    /// <summary>Gets the error of an effect reserved by another list.</summary>
+    /// <param name="effect">The number of the effect.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException EffectInOtherList(string effect) =>
+        new("bills_portfolio_effect_in_other_list", "effect_ids", "The effect is already in another list.", Parameters(("effect", effect)));
+
+    /// <summary>Gets the error of an effect matured before the presentation.</summary>
+    /// <param name="effect">The number of the effect.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException EffectAlreadyMatured(string effect) =>
+        new("bills_portfolio_effect_already_matured", "effect_ids", "The effect has already matured at the presentation date.", Parameters(("effect", effect)));
+
+    /// <summary>Gets the error of effects in more currencies.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException MixedCurrency() =>
+        new("bills_portfolio_mixed_currency", "effect_ids", "The effects of a list must have the same currency.");
+
     private static string Money(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
 
     private static Dictionary<string, object?> Parameters(params (string Name, object? Value)[] values) =>

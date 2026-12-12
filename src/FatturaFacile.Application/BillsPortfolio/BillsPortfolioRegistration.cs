@@ -5,6 +5,7 @@
 using FatturaFacile.Application.BillsPortfolio.Common;
 using FatturaFacile.Application.BillsPortfolio.Effects;
 using FatturaFacile.Application.BillsPortfolio.Forms;
+using FatturaFacile.Application.BillsPortfolio.Lists;
 using FatturaFacile.Application.BillsPortfolio.Protests;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -40,6 +41,12 @@ public static class BillsPortfolioRegistration
         _ = services.AddScoped<ReturnSchedule>();
         _ = services.AddScoped<CustomerCreditBlocker>();
         _ = services.AddScoped<BillFormRenderer>();
+        _ = services.AddScoped<CastellettoReader>();
+        _ = services.AddScoped<ListItems>();
+        _ = services.AddScoped<DiscountListPlanner>();
+        _ = services.AddScoped<DiscountListWriter>();
+        _ = services.AddScoped<DiscountListPresentation>();
+        _ = services.AddScoped<DiscountListReader>();
         return services;
     }
 }

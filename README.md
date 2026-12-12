@@ -236,7 +236,6 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   `effects`, `stamp-rules`; `PUT effects/{id}`, `stamp-rules/{id}`, `account-defaults/{role}`. New tables `portfolio_effects`,
   `portfolio_effect_allocations`, `effect_lifecycle_events`, `portfolio_stamp_rules`, `portfolio_account_defaults` (EF model, `EnsureCreated`; no migration).
   Registering an effect posts its ledger entry; a payable bill offsets the supplier open items. Deviations and unported behaviour:
-  - The dashboard, castelletto, lists and check deposits (part 3) are not there yet.
   - The exclusion of installments already in a collection remittance is missing because that module is not ported; Ri.Ba. receipts do not look
     at the portfolio coverage (as in the legacy backend).
   - A supplier open item in another currency than the bill is refused (`bills_portfolio_open_item_currency_mismatch`; the legacy backend does not compare).
@@ -249,9 +248,20 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   ported yet). Scans are kept on the file system (`PortfolioScanStorage:Directory`). Deviations and unported behaviour:
   - The form is a plain text PDF (no HTML layout) and the amount in words is produced by the application (the legacy backend uses the ICU spell-out).
   - An unpaid or protested effect puts the customer credit profile on hold; the collection rating of the customer is not lowered (the module is not ported).
-  - Bank discount lists do not exist yet: a return releases no castelletto and takes back no SBF advance (part 3 must add it).
   - The reopened receivables are stored but nothing outside the portfolio reads them yet.
   - Endorsements always record the contingent liability (the legacy setting `endorsement_contingent_liability` is not configurable).
+- `bills-portfolio` part 3 of 3 (slice T1-84, 14 endpoints, which completes the 40 routes of the module): `GET dashboard`, `GET castelletto`,
+  `PUT castelletto/{bankAccountId}`, `GET lists`, `POST lists`, `POST lists/quote`, `GET lists/{id}`, `DELETE lists/{id}`, `POST lists/{id}/present`,
+  `credit`, `settle`, `GET lists/{id}/pdf`, `export`, `POST check-deposits`. New tables `bill_discount_lists`, `bill_discount_list_items`, new columns
+  `bank_accounts.CastellettoCeiling` and `effect_lifecycle_events.BillDiscountListId` (`EnsureCreated`, so an existing database must be recreated).
+  Deviations and unported behaviour:
+  - Concurrent requests are not locked (Laravel locks the list and effect rows): two drafts created at the same moment can both reserve one effect
+    (the second presentation is then refused) and two presentations can together pass the castelletto.
+  - A deleted draft is kept with a discarded flag, so that its number is not used again.
+  - Each partial maturity of a list posts its own entry (the legacy backend keys it by list and day, so a second maturity of one day reuses the first).
+  - The presentation list PDF is plain text (no HTML layout or table); `lists/quote` and the other POSTs need write access.
+  - The dashboard and the castelletto add the amounts of the bank accounts without currency conversion (as the legacy backend).
+  - Tests written, not run.
 - WMS (T1-37, 6 of 14): planning a wave and accepting a slotting recommendation rely on the transaction only (no transaction lock or row lock as in Laravel), and the wave number carries no unique index, so concurrent requests can pick the same tasks or number; tasks have no routes of their own until T1-38, so only accepting a slotting recommendation creates one and the dashboard `throughput` and `pick_short_rate_percent` stay empty; load units have list, create, show and delete only (tree, label, putaway suggestions, pack, unpack, nest, move, split, merge, seal, reopen and damage come with later slices), so through the API a unit stays empty and in `created`; tests written, not run.
 - WMS (T1-38, 7 of 14): since T1-39 two claims of one operator cannot both start a task (every claim writes a versioned `wms_operator_claims` row, read before the queue, so the loser retries and gets the task in progress, or answers 409) and task stock postings are safe without engine-specific locks (stock quants carry a `LockVersion` token, so a concurrent change answers 409) and refuse a restricted lot outside quarantine and scrap areas (Laravel checks only the lot named by the caller, which a task never names); the inventory freeze of a count and closed inventory periods are still not checked by any transfer; the PDF pallet label has the captions and a plain Code 128 barcode drawn by a small writer (no HTML layout) and the ZPL carries the GS1-128 one; putaway suggestions take distance and capacity from the inventory engine, so their numbers can differ from Laravel; tests written, not run.
 - WMS (T1-39, 8 of 14): the ADR check of a cross-dock order runs through the `IAdrLoadAssessor` port, whose only implementation reports no dangerous goods until the dangerous goods module (T2-72, T2-73) is ported; the check refuses a blocked load (the Laravel default `block` mode), the `warn` and `off` modes are not configurable yet; cross-dock orders do not post stock (as Laravel); packing and unit moves compare free stock and bin limits without locking the other units of the bin (as Laravel, which locks the unit only), a move posts one transfer per item and lot; `stock_quants`, `wms_load_units` and `wms_cross_dock_orders` carry a `LockVersion` column and the schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.

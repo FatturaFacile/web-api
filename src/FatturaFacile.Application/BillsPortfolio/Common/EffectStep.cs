@@ -26,6 +26,9 @@ public sealed record EffectStep(Guid EffectId, string EventType, string ToStatus
     /// <summary>Gets the protest case.</summary>
     public Guid? DossierId { get; init; }
 
+    /// <summary>Gets the presentation list.</summary>
+    public Guid? ListId { get; init; }
+
     /// <summary>Gets the figures of the event.</summary>
     public IReadOnlyDictionary<string, object?>? Financials { get; init; }
 }

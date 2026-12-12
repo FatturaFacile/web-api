@@ -30,6 +30,9 @@ public sealed record EffectEventDto
     /// <summary>Gets the ledger entry.</summary>
     public Guid? PrimaNotaId { get; init; }
 
+    /// <summary>Gets the presentation list.</summary>
+    public Guid? BillDiscountListId { get; init; }
+
     /// <summary>Gets the user.</summary>
     public Guid? UserId { get; init; }
 

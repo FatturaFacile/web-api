@@ -44,11 +44,11 @@ public sealed class GetPortfolioDictionaryQueryHandler(IRepository<PortfolioStam
             EffectStatuses.All,
             transitions,
             Lists,
-            ["BOZZA", "PRESENTATA", "ACCREDITATA", "CHIUSA"],
+            ListStatuses.All,
             ["RICHIAMO", "INSOLUTO", "PROTESTATO"],
             ["APERTO", "RIADDEBITATO", "IN_RECUPERO_LEGALE", "CHIUSO"],
             StampStatuses.All,
-            ["GREEN", "AMBER", "RED"],
+            CastellettoLights.All,
             await stamps.CountryAsync(cancellationToken).ConfigureAwait(false),
             countries);
     }

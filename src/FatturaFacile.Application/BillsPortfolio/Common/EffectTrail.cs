@@ -30,6 +30,7 @@ public sealed class EffectTrail(IRepository<EffectLifecycleEvent> events, ICurre
         var entry = new EffectLifecycleEvent(step.EffectId, step.EventType, step.ToStatus, occurred);
         entry.Record(step.Amount, step.Financials is null ? null : JsonSerializer.Serialize(step.Financials), step.JournalEntryId, currentUser.UserId);
         entry.Trace(step.FromStatus, step.Notes, step.DossierId);
+        entry.OnList(step.ListId);
         return events.AddAsync(entry, cancellationToken);
     }
 

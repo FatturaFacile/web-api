@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.BillsPortfolio.Common;
+using FatturaFacile.Application.BillsPortfolio.Lists;
 using FatturaFacile.Domain.BillsPortfolio;
 using FatturaFacile.Domain.Ledger;
 
@@ -11,8 +12,9 @@ namespace FatturaFacile.Application.BillsPortfolio.Protests;
 
 /// <summary>Checks a return and computes its figures and entry (Laravel "ProtestService::prepare").</summary>
 /// <param name="trail">The audit trail.</param>
+/// <param name="listItems">The list items.</param>
 /// <param name="clock">The clock.</param>
-public sealed class ReturnPreparer(EffectTrail trail, IDateTimeProvider clock)
+public sealed class ReturnPreparer(EffectTrail trail, ListItems listItems, IDateTimeProvider clock)
 {
     /// <summary>Prepares the return of an effect.</summary>
     /// <param name="effect">The effect.</param>
@@ -49,7 +51,12 @@ public sealed class ReturnPreparer(EffectTrail trail, IDateTimeProvider clock)
         }
 
         var receivable = string.Equals(effect.Direction, EffectDirections.Receivable, StringComparison.Ordinal);
-        var bank = request.BankAccountId.Value;
+        var item = EffectStatuses.IsWithBank(effect.Status)
+            ? await listItems.OpenOfAsync(effect.Id, cancellationToken).ConfigureAwait(false)
+            : null;
+        var bank = item is null
+            ? request.BankAccountId.Value
+            : await listItems.BankAccountOfAsync(item, cancellationToken).ConfigureAwait(false);
         var outlays = bankFees + protestFees;
         var needsBank = outlays > 0m || (interest > 0m && !receivable);
         if (needsBank && bank is null && !string.Equals(effect.Status, EffectStatuses.Endorsed, StringComparison.Ordinal))
@@ -71,7 +78,7 @@ public sealed class ReturnPreparer(EffectTrail trail, IDateTimeProvider clock)
             request.EventDate.Value ?? DateOnly.FromDateTime(clock.UtcNow),
             "Effetto " + effect.ProtocolNumber + ": " + kind,
             bank,
-            PortfolioPostingPlanner.Returned(effect, bankFees, protestFees, interest, contingent));
-        return new PreparedReturn(kind, target, bankFees, protestFees, interest, receivable ? outlays + interest : 0m, entry);
+            PortfolioPostingPlanner.Returned(effect, bankFees, protestFees, interest, contingent, item?.ExposureAmount ?? 0m));
+        return new PreparedReturn(kind, target, bankFees, protestFees, interest, receivable ? outlays + interest : 0m, entry) { Item = item };
     }
 }

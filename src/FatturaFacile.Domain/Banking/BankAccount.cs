@@ -135,6 +135,9 @@ public sealed class BankAccount(string bankName, string iban) : BaseEnterpriseEn
     /// </summary>
     public decimal AvailableBalance { get; private set; }
 
+    /// <summary>Gets the credit line for discount and SBF (castelletto) of the bank.</summary>
+    public decimal CastellettoCeiling { get; private set; }
+
     /// <summary>
     /// Gets a value indicating whether the account is the header of a cash pool.
     /// </summary>
@@ -142,6 +145,10 @@ public sealed class BankAccount(string bankName, string iban) : BaseEnterpriseEn
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Sets the castelletto ceiling.</summary>
+    /// <param name="ceiling">The ceiling.</param>
+    public void SetCastellettoCeiling(decimal ceiling) => CastellettoCeiling = ceiling;
 
     /// <summary>
     /// Sets the currency, the ledger link and the flags of the account.
