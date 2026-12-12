@@ -41,7 +41,7 @@ public sealed class LoadUnitItem : BaseEnterpriseEntity, ITenantEntity, ICompany
     public Guid? CompanyId { get; private set; }
 
     /// <summary>Gets the load unit.</summary>
-    public Guid LoadUnitId { get; }
+    public Guid LoadUnitId { get; private set; }
 
     /// <summary>Gets the stock item.</summary>
     public Guid StockItemId { get; }
@@ -58,7 +58,12 @@ public sealed class LoadUnitItem : BaseEnterpriseEntity, ITenantEntity, ICompany
     public void ChangeQuantity(decimal quantity) =>
         Quantity = quantity > 0m ? quantity : throw new ArgumentOutOfRangeException(nameof(quantity), quantity, "The quantity must be greater than zero.");
 
-    /// <inheritdoc/>
+    /// <summary>Hands the content to another unit.</summary>
+    /// <param name="loadUnitId">The unit.</param>
+    public void MoveTo(Guid loadUnitId) => LoadUnitId = loadUnitId;
+
+    /// <summary>Sets the tenant.</summary>
+    /// <param name="tenantId">The tenant.</param>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 
     /// <inheritdoc/>

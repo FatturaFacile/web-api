@@ -115,6 +115,93 @@ public sealed class WmsLoadUnitActionsController(ISender mediator, ResourceMessa
         return await RespondAsync(command, "wms.messages.load_unit_moved", "Load unit moved", cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Merges a load unit.</summary>
+    /// <param name="id">The load unit.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The changed load unit.</returns>
+    [HttpPost("merge", Name = "wms.load-units.merge")]
+    [ModuleAccess(WmsModule.Key, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<LoadUnitDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Merge(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<MergeLoadUnitCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await WmsLoadUnitActionPayload.MergeAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        return await RespondAsync(command, "wms.messages.load_unit_merged", "Load units merged", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Seals a load unit.</summary>
+    /// <param name="id">The load unit.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The changed load unit.</returns>
+    [HttpPost("seal", Name = "wms.load-units.seal")]
+    [ModuleAccess(WmsModule.Key, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<LoadUnitDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Seal(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<SealLoadUnitCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await WmsLoadUnitActionPayload.SealAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        return await RespondAsync(command, "wms.messages.load_unit_sealed", "Load unit sealed", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Damages a load unit.</summary>
+    /// <param name="id">The load unit.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The changed load unit.</returns>
+    [HttpPost("damage", Name = "wms.load-units.damage")]
+    [ModuleAccess(WmsModule.Key, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<LoadUnitDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Damage(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<DamageLoadUnitCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await WmsLoadUnitActionPayload.DamageAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        return await RespondAsync(command, "wms.messages.load_unit_damaged", "Load unit marked damaged", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Reopens a load unit.</summary>
+    /// <param name="id">The load unit.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The changed load unit.</returns>
+    [HttpPost("reopen", Name = "wms.load-units.reopen")]
+    [ModuleAccess(WmsModule.Key, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<LoadUnitDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public Task<IActionResult> Reopen(Guid id, CancellationToken cancellationToken) =>
+        RespondAsync(new ReopenLoadUnitCommand(id), "wms.messages.load_unit_reopened", "Load unit reopened", cancellationToken);
+
+    /// <summary>Splits a load unit.</summary>
+    /// <param name="id">The load unit.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The changed load unit.</returns>
+    [HttpPost("split", Name = "wms.load-units.split")]
+    [ModuleAccess(WmsModule.Key, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<LoadUnitDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Split(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<SplitLoadUnitCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await WmsLoadUnitActionPayload.SplitAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var unit = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("wms.messages.load_unit_split", "Load unit split", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Created(unit, message));
+    }
+
     private async Task<IActionResult> RespondAsync(IRequest<LoadUnitDto> request, string key, string fallback, CancellationToken cancellationToken)
     {
         var unit = await mediator.Send(request, cancellationToken).ConfigureAwait(false);

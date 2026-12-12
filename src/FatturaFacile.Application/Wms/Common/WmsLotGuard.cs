@@ -33,6 +33,25 @@ public sealed class WmsLotGuard(IRepository<StockLot> lots, BinLocator locator, 
         return EnsureMovableCoreAsync(lotId, destination, cancellationToken);
     }
 
+    /// <summary>Refuses to ship a quarantined or restricted lot.</summary>
+    /// <param name="lotId">The lot.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task.</returns>
+    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The lot is restricted.</exception>
+    public async Task EnsureIssuableAsync(Guid? lotId, CancellationToken cancellationToken)
+    {
+        if (lotId is not { } id || await lots.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) is not { } lot)
+        {
+            return;
+        }
+
+        var status = lot.EffectiveComplianceStatus(DateOnly.FromDateTime(clock.UtcNow));
+        if (lot.IsQuarantined || StockLot.RestrictedStatuses.Contains(status, StringComparer.Ordinal))
+        {
+            throw InventoryErrors.RestrictedLot(lot.LotNumber, status);
+        }
+    }
+
     private async Task EnsureMovableCoreAsync(Guid? lotId, WarehouseBin destination, CancellationToken cancellationToken)
     {
         if (lotId is not { } id || await lots.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) is not { } lot)

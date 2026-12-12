@@ -17,7 +17,8 @@ namespace FatturaFacile.Application.Inventory.Stock;
 /// <param name="movements">The stock movements.</param>
 /// <param name="currentUser">The current user.</param>
 /// <param name="clock">The clock.</param>
-public sealed class StockTransferExecutor(IRepository<StockQuant> quants, IRepository<StockMovement> movements, ICurrentUserService currentUser, IDateTimeProvider clock)
+/// <param name="guard">The count freeze and closed period guard.</param>
+public sealed class StockTransferExecutor(IRepository<StockQuant> quants, IRepository<StockMovement> movements, ICurrentUserService currentUser, IDateTimeProvider clock, StockMovementGuard guard)
 {
     /// <summary>
     /// Executes a transfer.
@@ -38,6 +39,7 @@ public sealed class StockTransferExecutor(IRepository<StockQuant> quants, IRepos
 
     private async Task<StockMovement> ExecuteCoreAsync(StockTransfer transfer, CancellationToken cancellationToken)
     {
+        await guard.EnsureAsync([transfer.Source, transfer.Destination], cancellationToken).ConfigureAwait(false);
         var item = transfer.Item;
         var itemId = item.Id;
         var sourceId = transfer.Source.Id;

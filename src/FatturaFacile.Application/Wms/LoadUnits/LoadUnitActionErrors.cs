@@ -80,6 +80,15 @@ public static class LoadUnitActionErrors
             $"The bin {bin} cannot take the unit: {reason}.",
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["bin"] = bin, ["max"] = max });
 
+    /// <summary>Builds the refusal of sealing an empty unit or one in the wrong state.</summary>
+    /// <returns>The exception.</returns>
+    public static BusinessRuleViolationException SealNeedsContent() =>
+        new("wms_load_unit_seal_needs_content", "Only an open or stored unit with content can be sealed.");
+
+    /// <summary>Builds the refusal of merging units of different bins.</summary>
+    /// <returns>The exception.</returns>
+    public static BusinessRuleViolationException MergeSameBin() => new("wms_load_unit_merge_same_bin", "The units to merge must be in the same bin.");
+
     private static string Text(decimal value) => value.ToString("0.####", CultureInfo.InvariantCulture);
 
     private static Dictionary<string, object?> Parameters(string name, string value) =>

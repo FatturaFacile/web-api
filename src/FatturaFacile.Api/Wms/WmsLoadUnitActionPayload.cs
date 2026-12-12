@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Wms.LoadUnits;
@@ -79,4 +80,65 @@ public static class WmsLoadUnitActionPayload
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
+
+    /// <summary>Reads a merge body.</summary>
+    /// <param name="id">The load unit.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<MergeLoadUnitCommand> MergeAsync(Guid id, JsonElement body, IValidator<MergeLoadUnitCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new MergeLoadUnitCommand(id) { TargetLoadUnitId = reader.ReadGuid(body, "target_load_unit_id") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a seal body.</summary>
+    /// <param name="id">The load unit.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SealLoadUnitCommand> SealAsync(Guid id, JsonElement body, IValidator<SealLoadUnitCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SealLoadUnitCommand(id) { SealNumber = reader.ReadString(body, "seal_number") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a damage body.</summary>
+    /// <param name="id">The load unit.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<DamageLoadUnitCommand> DamageAsync(Guid id, JsonElement body, IValidator<DamageLoadUnitCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new DamageLoadUnitCommand(id) { Notes = reader.ReadString(body, "notes") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a split body.</summary>
+    /// <param name="id">The load unit.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SplitLoadUnitCommand> SplitAsync(Guid id, JsonElement body, IValidator<SplitLoadUnitCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SplitLoadUnitCommand(id)
+        {
+            ContainerType = reader.ReadString(body, "container_type"),
+            Lines = reader.ReadArray(body, "lines").Select((item, index) => new SplitLineInput(
+                reader.ReadGuid(item, "stock_item_id", Path(index, "stock_item_id")),
+                reader.ReadGuid(item, "lot_id", Path(index, "lot_id")),
+                reader.ReadDecimal(item, "quantity", Path(index, "quantity")))),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    private static string Path(int index, string field) => $"lines.{index.ToString(CultureInfo.InvariantCulture)}.{field}";
 }
