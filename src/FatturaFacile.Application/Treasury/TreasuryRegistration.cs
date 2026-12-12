@@ -1,0 +1,29 @@
+// <copyright file="TreasuryRegistration.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Treasury.BankAccounts;
+using FatturaFacile.Application.Treasury.Common;
+using FatturaFacile.Application.Treasury.Movements;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FatturaFacile.Application.Treasury;
+
+/// <summary>
+/// Registers the services of the treasury module.
+/// </summary>
+public static class TreasuryRegistration
+{
+    /// <summary>Adds the treasury services.</summary>
+    /// <param name="services">The services.</param>
+    /// <returns>The same collection, for chaining.</returns>
+    public static IServiceCollection AddTreasury(this IServiceCollection services)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        _ = services.AddScoped<BankAccountLookups>();
+        _ = services.AddScoped<BankBalanceReader>();
+        _ = services.AddScoped<TreasuryLedgerAccounts>();
+        _ = services.AddScoped<TreasuryMovementPoster>();
+        return services;
+    }
+}

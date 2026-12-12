@@ -33,7 +33,7 @@ public sealed class BankAccount(string bankName, string iban) : BaseEnterpriseEn
     /// <summary>
     /// Gets the name of the bank.
     /// </summary>
-    public string BankName { get; } = CatalogText.Required(bankName, BankNameMaxLength, nameof(bankName));
+    public string BankName { get; private set; } = CatalogText.Required(bankName, BankNameMaxLength, nameof(bankName));
 
     /// <summary>
     /// Gets the IBAN, without spaces and in capitals.
@@ -65,6 +65,81 @@ public sealed class BankAccount(string bankName, string iban) : BaseEnterpriseEn
     /// </summary>
     public decimal OpeningBalance { get; private set; }
 
+    /// <summary>
+    /// Gets the branch of the bank, or <see langword="null"/>.
+    /// </summary>
+    public string? BranchName { get; private set; }
+
+    /// <summary>
+    /// Gets the BIC or SWIFT code, or <see langword="null"/>.
+    /// </summary>
+    public string? BicSwift { get; private set; }
+
+    /// <summary>
+    /// Gets the QR-IBAN the QR-bill references are issued on, or <see langword="null"/>.
+    /// </summary>
+    public string? QrIban { get; private set; }
+
+    /// <summary>
+    /// Gets the institution identifier of the QR-IBAN, or <see langword="null"/>.
+    /// </summary>
+    public string? QrIid { get; private set; }
+
+    /// <summary>
+    /// Gets the BESR participant number, or <see langword="null"/>.
+    /// </summary>
+    public string? BesrId { get; private set; }
+
+    /// <summary>
+    /// Gets the preferred pain.001 version ("03" or "09"), or <see langword="null"/>.
+    /// </summary>
+    public string? PreferredPainVersion { get; private set; }
+
+    /// <summary>
+    /// Gets the amount difference the automatic reconciliation accepts, or <see langword="null"/>.
+    /// </summary>
+    public decimal? ReconciliationTolerance { get; private set; }
+
+    /// <summary>
+    /// Gets the largest bank fee the reconciliation deducts, or <see langword="null"/>.
+    /// </summary>
+    public decimal? ReconciliationMaxFee { get; private set; }
+
+    /// <summary>
+    /// Gets the local account number, or <see langword="null"/>.
+    /// </summary>
+    public string? AccountNumber { get; private set; }
+
+    /// <summary>
+    /// Gets the type of the account, see <see cref="BankAccountTypes"/>.
+    /// </summary>
+    public string AccountType { get; private set; } = BankAccountTypes.Checking;
+
+    /// <summary>
+    /// Gets the overdraft limit.
+    /// </summary>
+    public decimal OverdraftLimit { get; private set; }
+
+    /// <summary>
+    /// Gets the credit line limit.
+    /// </summary>
+    public decimal CreditLineLimit { get; private set; }
+
+    /// <summary>
+    /// Gets the running balance of the account.
+    /// </summary>
+    public decimal CurrentBalance { get; private set; }
+
+    /// <summary>
+    /// Gets the balance the company can use.
+    /// </summary>
+    public decimal AvailableBalance { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the account is the header of a cash pool.
+    /// </summary>
+    public bool IsPoolHeader => string.Equals(AccountType, BankAccountTypes.CashPoolHeader, StringComparison.Ordinal);
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 
@@ -88,4 +163,52 @@ public sealed class BankAccount(string bankName, string iban) : BaseEnterpriseEn
     /// </summary>
     /// <param name="openingBalance">The balance.</param>
     public void SetOpeningBalance(decimal openingBalance) => OpeningBalance = openingBalance;
+
+    /// <summary>
+    /// Changes the name of the bank.
+    /// </summary>
+    /// <param name="newBankName">The name.</param>
+    public void Rename(string newBankName) => BankName = CatalogText.Required(newBankName, BankNameMaxLength, nameof(newBankName));
+
+    /// <summary>
+    /// Sets the descriptive fields and the limits of the account.
+    /// </summary>
+    /// <param name="details">The details.</param>
+    public void Describe(BankAccountDetails details)
+    {
+        ArgumentNullException.ThrowIfNull(details);
+        BranchName = details.BranchName;
+        BicSwift = details.BicSwift;
+        QrIban = details.QrIban;
+        QrIid = details.QrIid;
+        BesrId = details.BesrId;
+        PreferredPainVersion = details.PreferredPainVersion;
+        ReconciliationTolerance = details.ReconciliationTolerance;
+        ReconciliationMaxFee = details.ReconciliationMaxFee;
+        AccountNumber = details.AccountNumber;
+        AccountType = CatalogText.Required(details.AccountType, 20, nameof(details));
+        OverdraftLimit = details.OverdraftLimit;
+        CreditLineLimit = details.CreditLineLimit;
+    }
+
+    /// <summary>
+    /// Opens the account with a balance: the opening, the running and the available balance all start at it.
+    /// </summary>
+    /// <param name="openingBalance">The balance.</param>
+    public void OpenWith(decimal openingBalance)
+    {
+        OpeningBalance = openingBalance;
+        CurrentBalance = openingBalance;
+        AvailableBalance = openingBalance;
+    }
+
+    /// <summary>
+    /// Adds a movement to the running and the available balance.
+    /// </summary>
+    /// <param name="amount">The signed amount: positive money in, negative money out.</param>
+    public void ApplyMovement(decimal amount)
+    {
+        CurrentBalance += amount;
+        AvailableBalance += amount;
+    }
 }
