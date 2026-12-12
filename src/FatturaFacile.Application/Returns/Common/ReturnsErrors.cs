@@ -154,6 +154,42 @@ public static class ReturnsErrors
     /// <summary>The code of a claim the warranty did not cover, which only an override accepts.</summary>
     public const string ClaimNotValid = "claim_not_valid";
 
+    /// <summary>The code of an advance replacement that does not exist.</summary>
+    public const string AdvanceReplacementNotFound = "advance_replacement_not_found";
+
+    /// <summary>The code of a refurbished item that does not exist.</summary>
+    public const string RefurbishedItemNotFound = "refurbished_item_not_found";
+
+    /// <summary>The code of a refurbished item named by an advance replacement that does not exist in the company.</summary>
+    public const string RefurbishedItemUnknown = "return_refurbished_not_found";
+
+    /// <summary>The code of an advance replacement billed before its due date.</summary>
+    public const string ReplacementNotOverdue = "return_advance_not_overdue";
+
+    /// <summary>Gets the error of an advance replacement that does not exist.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException AdvanceReplacement() => new(AdvanceReplacementNotFound, "Advance replacement not found.", parameters: null);
+
+    /// <summary>Gets the error of a refurbished item that does not exist.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException RefurbishedItem() => new(RefurbishedItemNotFound, "Refurbished item not found.", parameters: null);
+
+    /// <summary>Gets the error of a defective product that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 422, on "faulty_product_id").</returns>
+    public static FieldRuleViolationException FaultyProductUnknown() => new(WarrantyProductUnknown, "faulty_product_id", "The product does not exist in the company.");
+
+    /// <summary>Gets the error of a replacement product that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 422, on "replacement_product_id").</returns>
+    public static FieldRuleViolationException ReplacementProductUnknown() => new(WarrantyProductUnknown, "replacement_product_id", "The product does not exist in the company.");
+
+    /// <summary>Gets the error of a refurbished item that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 422, on "refurbished_item_id").</returns>
+    public static FieldRuleViolationException RefurbishedUnknown() => new(RefurbishedItemUnknown, "refurbished_item_id", "The refurbished B-stock item does not exist in the company.");
+
+    /// <summary>Gets the error of an advance replacement that is billed before its due date.</summary>
+    /// <returns>The exception (HTTP 422, on "return_due_on").</returns>
+    public static FieldRuleViolationException NotOverdue() => new(ReplacementNotOverdue, "return_due_on", "The advance replacement has not passed its return due date yet.");
+
     /// <summary>Gets the error of a return authorisation that does not exist.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException Rma() => new(RmaNotFound, "Return authorisation not found.", parameters: null);
@@ -324,9 +360,10 @@ public static class ReturnsErrors
         new(StatusTransition, "status", "The status cannot change.", Parameters(("from", from), ("to", to)));
 
     /// <summary>Gets the error of a warehouse that does not exist, or of a company that has none.</summary>
-    /// <returns>The exception (HTTP 422, on "warehouse_id").</returns>
-    public static FieldRuleViolationException NoWarehouse() =>
-        new(WarehouseRequired, "warehouse_id", "A warehouse of the company is required.");
+    /// <param name="field">The field that names the warehouse.</param>
+    /// <returns>The exception (HTTP 422, on the field).</returns>
+    public static FieldRuleViolationException NoWarehouse(string field = "warehouse_id") =>
+        new(WarehouseRequired, field, "A warehouse of the company is required.");
 
     /// <summary>Gets the error of a credit note requested for a return without an invoice.</summary>
     /// <returns>The exception (HTTP 422, on "invoice_id").</returns>

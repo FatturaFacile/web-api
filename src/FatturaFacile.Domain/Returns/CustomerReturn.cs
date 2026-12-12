@@ -136,7 +136,7 @@ public sealed class CustomerReturn(Guid contactId, string rmaNumber, string rmaB
     public DateTime? ReceivedAt { get; private set; }
 
     /// <summary>Gets when the goods were inspected.</summary>
-    public DateTime? InspectedAt { get; }
+    public DateTime? InspectedAt { get; private set; }
 
     /// <summary>Gets when the return was settled.</summary>
     public DateTime? ResolvedAt { get; private set; }
@@ -243,6 +243,27 @@ public sealed class CustomerReturn(Guid contactId, string rmaNumber, string rmaB
         Status = CustomerReturnStatuses.Received;
         ReceivedAt = at;
         WarehouseId = warehouseId;
+    }
+
+    /// <summary>
+    /// Records that the goods arrived, when the replacement of the goods is shipped in advance (Laravel
+    /// "AdvanceReplacementService::receiveDefective"): the warehouse is not changed.
+    /// </summary>
+    /// <param name="at">When.</param>
+    public void MarkReceived(DateTime at)
+    {
+        Status = CustomerReturnStatuses.Received;
+        ReceivedAt = at;
+    }
+
+    /// <summary>
+    /// Records that the goods were inspected and graded (Laravel "ReturnGradingService::inspectAndGrade").
+    /// </summary>
+    /// <param name="at">When.</param>
+    public void MarkInspected(DateTime at)
+    {
+        Status = CustomerReturnStatuses.Inspected;
+        InspectedAt = at;
     }
 
     /// <summary>

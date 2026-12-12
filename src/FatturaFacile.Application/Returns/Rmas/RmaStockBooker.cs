@@ -47,7 +47,17 @@ public sealed class RmaStockBooker(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The warehouse.</returns>
     /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The warehouse does not exist or the company has none.</exception>
-    public Task<Guid> WarehouseAsync(Guid? requested, CancellationToken cancellationToken) => WarehouseCoreAsync(requested, cancellationToken);
+    public Task<Guid> WarehouseAsync(Guid? requested, CancellationToken cancellationToken) => WarehouseCoreAsync(requested, "warehouse_id", cancellationToken);
+
+    /// <summary>
+    /// Finds the warehouse of a booking, reporting a missing one on a given field.
+    /// </summary>
+    /// <param name="requested">The warehouse named.</param>
+    /// <param name="field">The field the error is reported on.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The warehouse.</returns>
+    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The warehouse does not exist or the company has none.</exception>
+    public Task<Guid> WarehouseAsync(Guid? requested, string field, CancellationToken cancellationToken) => WarehouseCoreAsync(requested, field, cancellationToken);
 
     /// <summary>
     /// Puts goods into a warehouse.
@@ -129,15 +139,15 @@ public sealed class RmaStockBooker(
         return (receiving ?? any ?? available.FirstOrDefault())?.Id;
     }
 
-    private async Task<Guid> WarehouseCoreAsync(Guid? requested, CancellationToken cancellationToken)
+    private async Task<Guid> WarehouseCoreAsync(Guid? requested, string field, CancellationToken cancellationToken)
     {
         if (requested is { } id)
         {
-            return await warehouses.AnyAsync(w => w.Id == id, cancellationToken).ConfigureAwait(false) ? id : throw ReturnsErrors.NoWarehouse();
+            return await warehouses.AnyAsync(w => w.Id == id, cancellationToken).ConfigureAwait(false) ? id : throw ReturnsErrors.NoWarehouse(field);
         }
 
         var primary = (await warehouses.ListAsync(w => w.IsPrimary, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
-        return primary?.Id ?? throw ReturnsErrors.NoWarehouse();
+        return primary?.Id ?? throw ReturnsErrors.NoWarehouse(field);
     }
 
     private async Task<Guid?> BookAsync(Guid productId, decimal signedQuantity, Guid warehouseId, RmaStockOrigin origin, string note, string? zone, CancellationToken cancellationToken)
