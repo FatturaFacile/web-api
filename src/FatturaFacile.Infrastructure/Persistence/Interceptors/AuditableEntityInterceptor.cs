@@ -55,6 +55,12 @@ public sealed class AuditableEntityInterceptor(ICurrentUserService currentUser, 
                 deletable.MarkDeleted(now, user);
             }
 
+            if (entry.State == EntityState.Modified && entry.Entity is IOptimisticallyLocked)
+            {
+                var version = entry.Property(nameof(IOptimisticallyLocked.LockVersion));
+                version.CurrentValue = (int)version.OriginalValue! + 1;
+            }
+
             if (entry.Entity is not IAuditableEntity auditable)
             {
                 continue;

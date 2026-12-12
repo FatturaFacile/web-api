@@ -19,6 +19,7 @@ using FatturaFacile.Application.Wms.ScannerDevices;
 using FatturaFacile.Application.Wms.ScannerProfiles;
 using FatturaFacile.Application.Wms.SlottingRecommendations;
 using FatturaFacile.Application.Wms.SlottingRules;
+using FatturaFacile.Application.Wms.Tasks;
 using FatturaFacile.Application.Wms.WaveRules;
 using FatturaFacile.Application.Wms.Waves;
 using Microsoft.Extensions.DependencyInjection;
@@ -85,6 +86,13 @@ public static class WmsRegistration
         _ = services.AddScoped<LoadUnitIdentifiers>();
         _ = services.AddScoped<OpenTasksReader>();
         _ = services.AddScoped<LoadUnitCountsReader>();
+        _ = services.AddScoped<TaskReader>();
+        _ = services.AddScoped<TaskLookups>();
+        _ = services.AddScoped<TaskGuard>();
+        _ = services.AddScoped<TaskActionScope>();
+        _ = services.AddScoped<TaskStockPoster>();
+        _ = services.AddScoped<LoadUnitTreeBuilder>();
+        _ = services.AddScoped<LoadUnitPlacementGuard>();
         return services;
     }
 }

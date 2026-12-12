@@ -11,7 +11,7 @@ namespace FatturaFacile.Domain.Wms;
 /// A proposal to move an item to a bin that suits its velocity, table "wms_slotting_recommendations" (Laravel
 /// "WmsSlottingRecommendation"). Accepting it creates a move task.
 /// </summary>
-public sealed class SlottingRecommendation : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity
+public sealed class SlottingRecommendation : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity, IOptimisticallyLocked
 {
     /// <summary>The longest reason.</summary>
     public const int ReasonMaxLength = 255;
@@ -51,6 +51,9 @@ public sealed class SlottingRecommendation : BaseEnterpriseEntity, ITenantEntity
         TargetBinType = string.Empty;
         Status = WmsSlottingStatuses.Pending;
     }
+
+    /// <inheritdoc/>
+    public int LockVersion { get; }
 
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }

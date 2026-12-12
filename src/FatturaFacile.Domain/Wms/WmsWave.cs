@@ -11,7 +11,7 @@ namespace FatturaFacile.Domain.Wms;
 /// A wave of WMS pick tasks released to the floor together, table "wms_waves" (Laravel "WmsWave"). It is planned from a wave rule,
 /// released, then completed once every task is closed, or cancelled before any work started.
 /// </summary>
-public sealed class WmsWave : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity
+public sealed class WmsWave : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity, IOptimisticallyLocked
 {
     /// <summary>The longest wave number.</summary>
     public const int NumberMaxLength = 40;
@@ -41,6 +41,9 @@ public sealed class WmsWave : BaseEnterpriseEntity, ITenantEntity, ICompanyEntit
         Number = string.Empty;
         Status = WmsWaveStatuses.Planned;
     }
+
+    /// <inheritdoc/>
+    public int LockVersion { get; }
 
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }

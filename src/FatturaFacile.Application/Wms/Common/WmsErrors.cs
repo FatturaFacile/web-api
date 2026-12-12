@@ -147,6 +147,48 @@ public static class WmsErrors
     /// <summary>The code of a load unit placed in a bin of another warehouse.</summary>
     public const string LoadUnitBinOtherWarehouseCode = "wms_load_unit_bin_other_warehouse";
 
+    /// <summary>The problem code of <see cref="TaskNotFound"/>.</summary>
+    public const string TaskNotFoundCode = "wms_task_not_found";
+
+    /// <summary>The problem code of <see cref="TaskNotEditable"/>.</summary>
+    public const string TaskNotEditableCode = "wms_task_not_editable";
+
+    /// <summary>The problem code of <see cref="TaskNotDeletable"/>.</summary>
+    public const string TaskNotDeletableCode = "wms_task_not_deletable";
+
+    /// <summary>The problem code of <see cref="TaskInvalidTransition"/>.</summary>
+    public const string TaskInvalidTransitionCode = "wms_task_invalid_transition";
+
+    /// <summary>The problem code of <see cref="TaskFieldRequired"/>.</summary>
+    public const string TaskFieldRequiredCode = "wms_task_field_required";
+
+    /// <summary>The problem code of <see cref="TaskSameBin"/>.</summary>
+    public const string TaskSameBinCode = "wms_task_same_bin";
+
+    /// <summary>The problem code of <see cref="TaskNotAMember"/>.</summary>
+    public const string TaskNotAMemberCode = "wms_task_not_a_member";
+
+    /// <summary>The problem code of <see cref="TaskAssignedToOther"/>.</summary>
+    public const string TaskAssignedToOtherCode = "wms_task_assigned_to_other";
+
+    /// <summary>The problem code of <see cref="TaskWaveNotReleased"/>.</summary>
+    public const string TaskWaveNotReleasedCode = "wms_task_wave_not_released";
+
+    /// <summary>The problem code of <see cref="TaskOverPlanned"/>.</summary>
+    public const string TaskOverPlannedCode = "wms_task_over_planned";
+
+    /// <summary>The problem code of <see cref="TaskUseShort"/>.</summary>
+    public const string TaskUseShortCode = "wms_task_use_short";
+
+    /// <summary>The problem code of <see cref="TaskShortBelowPlanned"/>.</summary>
+    public const string TaskShortBelowPlannedCode = "wms_task_short_below_planned";
+
+    /// <summary>The problem code of <see cref="TaskStockRejected"/>.</summary>
+    public const string TaskStockRejectedCode = "wms_task_stock_rejected";
+
+    /// <summary>The problem code of <see cref="PutawayNeedsContent"/>.</summary>
+    public const string PutawayNeedsContentCode = "wms_putaway_needs_content";
+
     /// <summary>Gets the error of a wave that does not exist in the company.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException WaveNotFound() => new(WaveNotFoundCode, "The wave does not exist.", parameters: null);
@@ -388,6 +430,92 @@ public static class WmsErrors
     /// <returns>The exception (HTTP 422).</returns>
     public static FieldRuleViolationException SlottingRuleBounds() =>
         new(SlottingRuleBoundsCode, "min_velocity", "The minimum velocity cannot exceed the maximum.");
+
+    /// <summary>The task does not exist.</summary>
+    /// <returns>The violation.</returns>
+    public static EntityNotFoundException TaskNotFound() => new(TaskNotFoundCode, "The task does not exist.", parameters: null);
+
+    /// <summary>Only a queued task can be changed.</summary>
+    /// <param name="status">The status of the task.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException TaskNotEditable(string status) =>
+        new(TaskNotEditableCode, "status", $"The task is {status}: only open or assigned tasks can be changed.", Parameters("status", status));
+
+    /// <summary>Only an open or cancelled task can be deleted.</summary>
+    /// <param name="status">The status of the task.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException TaskNotDeletable(string status) =>
+        new(TaskNotDeletableCode, "status", $"The task is {status}: only open or cancelled tasks can be deleted.", Parameters("status", status));
+
+    /// <summary>The step does not fit the status of the task.</summary>
+    /// <param name="status">The status of the task.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException TaskInvalidTransition(string status) =>
+        new(TaskInvalidTransitionCode, "status", $"The task is {status}: this step is not possible.", Parameters("status", status));
+
+    /// <summary>A field the kind of task needs is missing.</summary>
+    /// <param name="field">The field.</param>
+    /// <param name="type">The kind of task.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException TaskFieldRequired(string field, string type) =>
+        new(TaskFieldRequiredCode, field, $"This field is required for a {type} task.", Parameters("type", type));
+
+    /// <summary>Source and destination are the same bin.</summary>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException TaskSameBin() =>
+        new(TaskSameBinCode, "destination_bin_id", "The destination bin must differ from the source bin.");
+
+    /// <summary>The operator is not a member of the company.</summary>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException TaskNotAMember() =>
+        new(TaskNotAMemberCode, "assigned_to", "The operator is not an active member of the company.");
+
+    /// <summary>The task belongs to another operator.</summary>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException TaskAssignedToOther() =>
+        new(TaskAssignedToOtherCode, "assigned_to", "The task is assigned to another operator.");
+
+    /// <summary>The wave of the task is still planned.</summary>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException TaskWaveNotReleased() =>
+        new(TaskWaveNotReleasedCode, "wave_id", "The wave of the task is not released yet.");
+
+    /// <summary>More than planned was confirmed.</summary>
+    /// <param name="planned">The planned quantity.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException TaskOverPlanned(decimal planned)
+    {
+        var text = planned.ToString("0.0000", CultureInfo.InvariantCulture);
+        return new(TaskOverPlannedCode, "quantity", $"The quantity cannot exceed the planned {text}.", Parameters("planned", text));
+    }
+
+    /// <summary>A confirmation below plan must use short.</summary>
+    /// <param name="planned">The planned quantity.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException TaskUseShort(decimal planned)
+    {
+        var text = planned.ToString("0.0000", CultureInfo.InvariantCulture);
+        return new(TaskUseShortCode, "quantity", $"Less than the planned {text}: close the task with short.", Parameters("planned", text));
+    }
+
+    /// <summary>A short quantity must be below the plan.</summary>
+    /// <param name="planned">The planned quantity.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException TaskShortBelowPlanned(decimal planned)
+    {
+        var text = planned.ToString("0.0000", CultureInfo.InvariantCulture);
+        return new(TaskShortBelowPlannedCode, "quantity", $"A short quantity must be below the planned {text}.", Parameters("planned", text));
+    }
+
+    /// <summary>The stock movement of the task was refused.</summary>
+    /// <param name="reason">Why.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException TaskStockRejected(string reason) =>
+        new(TaskStockRejectedCode, "quantity", $"The stock movement was rejected: {reason}", Parameters("reason", reason));
+
+    /// <summary>A putaway suggestion needs content in the unit.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PutawayNeedsContent() => new(PutawayNeedsContentCode, "The load unit is empty: there is nothing to put away.");
 
     private static Dictionary<string, object?> Parameters(string name, string value) =>
         new(StringComparer.Ordinal) { [name] = value };

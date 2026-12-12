@@ -22,6 +22,7 @@ public sealed class WmsWaveConfiguration : IEntityTypeConfiguration<WmsWave>
         _ = builder.ToTable("wms_waves");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
         _ = builder.Property(e => e.TenantId);
+        _ = builder.Property(e => e.LockVersion).IsConcurrencyToken();
         _ = builder.Property(e => e.CompanyId);
         _ = builder.Property(e => e.WarehouseId).IsRequired();
         _ = builder.Property(e => e.WaveRuleId);
@@ -35,6 +36,10 @@ public sealed class WmsWaveConfiguration : IEntityTypeConfiguration<WmsWave>
         _ = builder.HasOne<Warehouse>().WithMany().HasForeignKey(e => e.WarehouseId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<WaveRule>().WithMany().HasForeignKey(e => e.WaveRuleId).OnDelete(DeleteBehavior.SetNull);
         _ = builder.HasIndex(e => e.Number);
+        _ = builder.HasIndex(e => new { e.TenantId, e.CompanyId, e.Number }).IsUnique();
+
+        // A null company never collides in a unique index, so the numbers of rows without company need their own index.
+        _ = builder.HasIndex(e => new { e.TenantId, e.Number }).IsUnique().HasFilter("company_id IS NULL");
         _ = builder.HasIndex(e => e.Status);
         _ = builder.HasIndex(e => new { e.TenantId, e.WarehouseId, e.Status });
         _ = builder.HasIndex(e => e.CompanyId);
