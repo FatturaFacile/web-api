@@ -13,7 +13,8 @@ namespace FatturaFacile.Application.Wms.Tasks;
 /// <summary>
 /// Handles <see cref="ClaimNextTaskCommand"/> (Laravel "TaskService::claimNext"): first the task the operator already has in progress,
 /// then the queued tasks of the operator or of nobody by priority, due date and age, never one of a planned wave. When another
-/// operator takes the same task first the concurrency token refuses the save and the next task is tried.
+/// operator takes the same task first the concurrency token refuses the save and the next task is tried. Every claim also writes the
+/// claim row of the operator, read before the queue, so two claims of one operator cannot both start a task.
 /// </summary>
 /// <param name="tasks">The tasks.</param>
 /// <param name="waves">The waves.</param>
@@ -22,6 +23,9 @@ namespace FatturaFacile.Application.Wms.Tasks;
 /// <param name="reader">The task presenter.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
+/// <param name="claims">The claim rows of the operators.</param>
+/// <param name="tenants">The active company.</param>
+/// <param name="companies">The active company branch.</param>
 public sealed class ClaimNextTaskCommandHandler(
     IRepository<WmsTask> tasks,
     IRepository<WmsWave> waves,
@@ -29,7 +33,10 @@ public sealed class ClaimNextTaskCommandHandler(
     ICurrentUserService currentUser,
     TaskReader reader,
     IDateTimeProvider clock,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    IRepository<WmsOperatorClaim> claims,
+    ITenantProvider tenants,
+    ICompanyBranchProvider companies)
     : IRequestHandler<ClaimNextTaskCommand, TaskDto?>
 {
     /// <summary>The attempts before a contended claim is reported as a conflict.</summary>
@@ -53,7 +60,11 @@ public sealed class ClaimNextTaskCommandHandler(
             }
             catch (ConflictException)
             {
-                // Another operator changed the task first: the save forgot it, so the queue is read again.
+                // Another claim changed the task or the claim row first: the save forgot it, so the queue is read again.
+            }
+            catch (UniqueConstraintViolationException)
+            {
+                // The first claim of this operator ran twice at once: the other one wrote the claim row.
             }
         }
 
@@ -62,6 +73,9 @@ public sealed class ClaimNextTaskCommandHandler(
 
     private async Task<TaskDto?> ClaimAsync(Guid userId, Guid? warehouseId, CancellationToken cancellationToken)
     {
+        // Read first: a claim committed after this read makes the save below fail.
+        var key = WmsOperatorClaim.KeyOf(tenants.TenantId, companies.ActiveCompanyId, userId);
+        var claim = await claims.GetByIdAsync(key, cancellationToken).ConfigureAwait(false);
         var queue = tasks.Query();
         if (warehouseId is { } warehouse)
         {
@@ -96,6 +110,18 @@ public sealed class ClaimNextTaskCommandHandler(
         var task = next[0];
         task.Start(userId, clock.UtcNow);
         tasks.Update(task);
+        if (claim is null)
+        {
+            claim = new WmsOperatorClaim(tenants.TenantId, companies.ActiveCompanyId, userId);
+            claim.Claim(clock.UtcNow);
+            await claims.AddAsync(claim, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            claim.Claim(clock.UtcNow);
+            claims.Update(claim);
+        }
+
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return await reader.PresentOneAsync(task, cancellationToken).ConfigureAwait(false);
     }

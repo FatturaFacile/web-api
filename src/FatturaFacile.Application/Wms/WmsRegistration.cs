@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Wms.CarrierServices;
 using FatturaFacile.Application.Wms.CartonTypes;
 using FatturaFacile.Application.Wms.Common;
+using FatturaFacile.Application.Wms.CrossDocks;
 using FatturaFacile.Application.Wms.Dashboard;
 using FatturaFacile.Application.Wms.DockAppointments;
 using FatturaFacile.Application.Wms.DockDoors;
@@ -23,6 +24,7 @@ using FatturaFacile.Application.Wms.Tasks;
 using FatturaFacile.Application.Wms.WaveRules;
 using FatturaFacile.Application.Wms.Waves;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace FatturaFacile.Application.Wms;
 
@@ -93,6 +95,18 @@ public static class WmsRegistration
         _ = services.AddScoped<TaskStockPoster>();
         _ = services.AddScoped<LoadUnitTreeBuilder>();
         _ = services.AddScoped<LoadUnitPlacementGuard>();
+        services.TryAddScoped<IAdrLoadAssessor, NullAdrLoadAssessor>();
+        _ = services.AddScoped<CrossDockReader>();
+        _ = services.AddScoped<CrossDockLookups>();
+        _ = services.AddScoped<CrossDockNumbering>();
+        _ = services.AddScoped<CrossDockRules>();
+        _ = services.AddScoped<CrossDockScope>();
+        _ = services.AddScoped<CrossDockAdrGuard>();
+        _ = services.AddScoped<WmsLotGuard>();
+        _ = services.AddScoped<LoadUnitScope>();
+        _ = services.AddScoped<LoadUnitFamily>();
+        _ = services.AddScoped<LoadUnitContentLookups>();
+        _ = services.AddScoped<LoadUnitStockMover>();
         return services;
     }
 }

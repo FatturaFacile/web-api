@@ -50,7 +50,13 @@ public sealed class LoadUnitItem : BaseEnterpriseEntity, ITenantEntity, ICompany
     public Guid? LotId { get; private set; }
 
     /// <summary>Gets the quantity packed.</summary>
-    public decimal Quantity { get; }
+    public decimal Quantity { get; private set; }
+
+    /// <summary>Changes the quantity packed.</summary>
+    /// <param name="quantity">The quantity.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The quantity is not positive.</exception>
+    public void ChangeQuantity(decimal quantity) =>
+        Quantity = quantity > 0m ? quantity : throw new ArgumentOutOfRangeException(nameof(quantity), quantity, "The quantity must be greater than zero.");
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

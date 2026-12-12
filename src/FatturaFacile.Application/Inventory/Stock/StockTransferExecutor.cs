@@ -32,6 +32,10 @@ public sealed class StockTransferExecutor(IRepository<StockQuant> quants, IRepos
         return ExecuteCoreAsync(transfer, cancellationToken);
     }
 
+    private async Task<StockQuant?> TrackedAsync(StockQuant? row, CancellationToken cancellationToken) =>
+        // A record an earlier transfer of the same request wrote is tracked: that instance, with its current version, is changed.
+        row is null ? null : await quants.GetByIdAsync(row.Id, cancellationToken).ConfigureAwait(false) ?? row;
+
     private async Task<StockMovement> ExecuteCoreAsync(StockTransfer transfer, CancellationToken cancellationToken)
     {
         var item = transfer.Item;
@@ -41,7 +45,7 @@ public sealed class StockTransferExecutor(IRepository<StockQuant> quants, IRepos
         var quantity = transfer.Quantity;
         var lotId = transfer.LotId;
         var sourceSlot = await quants.ListAsync(q => q.WarehouseBinId == sourceId && q.StockItemId == itemId && (lotId == null || q.LotId == lotId), cancellationToken).ConfigureAwait(false);
-        var sourceQuant = sourceSlot.OrderBy(q => q.LotId.HasValue).ThenBy(q => q.Id).FirstOrDefault();
+        var sourceQuant = await TrackedAsync(sourceSlot.OrderBy(q => q.LotId.HasValue).ThenBy(q => q.Id).FirstOrDefault(), cancellationToken).ConfigureAwait(false);
         if (sourceQuant is null || sourceQuant.QuantityAvailable < quantity)
         {
             throw InventoryErrors.NotEnoughStock(transfer.Source.Barcode, quantity, sourceQuant?.QuantityAvailable ?? 0m, "quantity");
@@ -51,7 +55,7 @@ public sealed class StockTransferExecutor(IRepository<StockQuant> quants, IRepos
         sourceQuant.Add(-quantity);
         quants.Update(sourceQuant);
         var destinationSlot = await quants.ListAsync(q => q.WarehouseBinId == destinationId && q.StockItemId == itemId && q.LotId == movedLot, cancellationToken).ConfigureAwait(false);
-        var destinationQuant = destinationSlot.OrderBy(q => q.Id).FirstOrDefault();
+        var destinationQuant = await TrackedAsync(destinationSlot.OrderBy(q => q.Id).FirstOrDefault(), cancellationToken).ConfigureAwait(false);
         if (destinationQuant is null)
         {
             destinationQuant = new StockQuant(destinationId, itemId, movedLot);

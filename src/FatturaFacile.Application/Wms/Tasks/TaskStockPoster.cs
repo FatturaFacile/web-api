@@ -15,7 +15,8 @@ namespace FatturaFacile.Application.Wms.Tasks;
 /// <summary>
 /// Posts the stock movement of a confirmed task into the inventory, once (Laravel "TaskService::postStock"): a task that holds its
 /// movement is left alone, a putaway without a source bin moves the goods out of the default bin of the warehouse, a pick without
-/// destination issues nothing and a count never moves stock. A refused movement fails the confirmation.
+/// destination issues nothing and a count never moves stock. A refused movement, including the one of a restricted lot, fails the
+/// confirmation; the changed stock records carry a version, so a concurrent change of the same stock is refused with a conflict.
 /// </summary>
 /// <param name="items">The stock items.</param>
 /// <param name="bins">The bins.</param>
@@ -23,13 +24,15 @@ namespace FatturaFacile.Application.Wms.Tasks;
 /// <param name="resolver">The default bin of a warehouse.</param>
 /// <param name="executor">The stock transfer.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="lotGuard">The lot restrictions.</param>
 public sealed class TaskStockPoster(
     IRepository<StockItem> items,
     IRepository<WarehouseBin> bins,
     IRepository<Warehouse> warehouses,
     WarehouseBinResolver resolver,
     StockTransferExecutor executor,
-    IDateTimeProvider clock)
+    IDateTimeProvider clock,
+    WmsLotGuard lotGuard)
 {
     /// <summary>The reference type of the movements of tasks.</summary>
     public const string ReferenceType = "wms_task";
@@ -74,6 +77,7 @@ public sealed class TaskStockPoster(
         try
         {
             var movement = await executor.ExecuteAsync(transfer, cancellationToken).ConfigureAwait(false);
+            await lotGuard.EnsureMovableAsync(movement.LotId, destination, cancellationToken).ConfigureAwait(false);
             task.RecordStockPosting($"{ReferenceType}:{task.Id}", movement.Id, clock.UtcNow);
         }
         catch (DomainException rejection)

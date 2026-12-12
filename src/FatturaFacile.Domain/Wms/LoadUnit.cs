@@ -11,7 +11,7 @@ namespace FatturaFacile.Domain.Wms;
 /// A pallet, carton or other container that carries goods through the warehouse, table "wms_load_units" (Laravel "WmsLoadUnit"). It has a
 /// license plate number (LPN) and an SSCC-18 and can be nested in another unit.
 /// </summary>
-public sealed class LoadUnit : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity
+public sealed class LoadUnit : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity, IOptimisticallyLocked
 {
     /// <summary>The longest license plate number.</summary>
     public const int LpnMaxLength = 40;
@@ -69,6 +69,9 @@ public sealed class LoadUnit : BaseEnterpriseEntity, ITenantEntity, ICompanyEnti
     /// <inheritdoc/>
     public Guid? CompanyId { get; private set; }
 
+    /// <inheritdoc/>
+    public int LockVersion { get; }
+
     /// <summary>Gets the warehouse.</summary>
     public Guid WarehouseId { get; }
 
@@ -76,7 +79,7 @@ public sealed class LoadUnit : BaseEnterpriseEntity, ITenantEntity, ICompanyEnti
     public Guid? BinId { get; private set; }
 
     /// <summary>Gets the unit this one is nested in.</summary>
-    public Guid? ParentLoadUnitId { get; }
+    public Guid? ParentLoadUnitId { get; private set; }
 
     /// <summary>Gets the license plate number.</summary>
     public string Lpn { get; }
@@ -88,7 +91,7 @@ public sealed class LoadUnit : BaseEnterpriseEntity, ITenantEntity, ICompanyEnti
     public string ContainerType { get; }
 
     /// <summary>Gets the status, see <see cref="WmsLoadUnitStatuses"/>.</summary>
-    public string Status { get; }
+    public string Status { get; private set; }
 
     /// <summary>Gets the weight (kg) of the empty container.</summary>
     public decimal TareWeightKg { get; }
@@ -125,6 +128,29 @@ public sealed class LoadUnit : BaseEnterpriseEntity, ITenantEntity, ICompanyEnti
 
     /// <inheritdoc/>
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
+
+    /// <summary>Marks a created unit as open: it holds goods or units.</summary>
+    public void Open()
+    {
+        if (string.Equals(Status, WmsLoadUnitStatuses.Created, StringComparison.Ordinal))
+        {
+            Status = WmsLoadUnitStatuses.Open;
+        }
+    }
+
+    /// <summary>Nests the unit in a carrier, or takes it out.</summary>
+    /// <param name="parentId">The carrier, null to unnest.</param>
+    public void NestIn(Guid? parentId) => ParentLoadUnitId = parentId;
+
+    /// <summary>Places the unit in a bin.</summary>
+    /// <param name="binId">The bin.</param>
+    public void MoveTo(Guid binId) => BinId = binId;
+
+    /// <summary>Changes the status.</summary>
+    /// <param name="status">The status, see <see cref="WmsLoadUnitStatuses"/>.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The status is unknown.</exception>
+    public void ChangeStatus(string status) =>
+        Status = WmsLoadUnitStatuses.All.Contains(status, StringComparer.Ordinal) ? status : throw new ArgumentOutOfRangeException(nameof(status), status, "Unknown load unit status.");
 
     /// <summary>Marks the unit as holding hazardous goods or not and sets its notes.</summary>
     /// <param name="isHazmat">Whether the unit holds hazardous goods.</param>

@@ -12,8 +12,8 @@ namespace FatturaFacile.Application.Wms.Dashboard;
 
 /// <summary>
 /// Handles <see cref="GetWmsDashboardQuery"/> (Laravel "WmsDashboardService::summary"). The dock bays and the dock utilization read the dock
-/// appointments, the open tasks, the open waves and the pending slotting recommendations read their tables; the sections that depend on the
-/// task throughput and the cross dock orders, which later slices add, report zero.
+/// appointments, the open tasks, the open waves, the pending slotting recommendations and the open cross-dock orders read their tables; the
+/// sections that depend on the task throughput, which later slices add, report zero.
 /// </summary>
 /// <param name="stockAlerts">The stock alerts reader.</param>
 /// <param name="inbound">The inbound queue reader.</param>
@@ -23,6 +23,7 @@ namespace FatturaFacile.Application.Wms.Dashboard;
 /// <param name="waves">The WMS waves.</param>
 /// <param name="recommendations">The slotting recommendations.</param>
 /// <param name="clock">The clock.</param>
+/// <param name="crossDocks">The cross-dock orders.</param>
 public sealed class GetWmsDashboardQueryHandler(
     StockAlertsReader stockAlerts,
     InboundQueueReader inbound,
@@ -31,7 +32,8 @@ public sealed class GetWmsDashboardQueryHandler(
     OpenTasksReader openTasks,
     IRepository<WmsWave> waves,
     IRepository<SlottingRecommendation> recommendations,
-    IDateTimeProvider clock)
+    IDateTimeProvider clock,
+    IRepository<CrossDockOrder> crossDocks)
     : IRequestHandler<GetWmsDashboardQuery, WmsDashboardDto>
 {
     /// <summary>The days measured when none are asked for.</summary>
@@ -69,6 +71,11 @@ public sealed class GetWmsDashboardQueryHandler(
             : waves.CountAsync(w => open.Contains(w.Status), cancellationToken);
     }
 
+    private Task<int> CountCrossDocksAsync(Guid? warehouseId, CancellationToken cancellationToken) =>
+        warehouseId is { } id
+            ? crossDocks.CountAsync(o => (o.Status == WmsCrossDockStatuses.Planned || o.Status == WmsCrossDockStatuses.Received) && o.WarehouseId == id, cancellationToken)
+            : crossDocks.CountAsync(o => o.Status == WmsCrossDockStatuses.Planned || o.Status == WmsCrossDockStatuses.Received, cancellationToken);
+
     private async Task<WmsDashboardDto> HandleCoreAsync(GetWmsDashboardQuery query, CancellationToken cancellationToken)
     {
         var days = Read(query.Days, DefaultDays);
@@ -96,6 +103,6 @@ public sealed class GetWmsDashboardQueryHandler(
             DockBaysReader.PresentUtilization(doors, booked, dockPeriod, operatingHours),
             await CountRecommendationsAsync(warehouseId, cancellationToken).ConfigureAwait(false),
             await CountWavesAsync(warehouseId, cancellationToken).ConfigureAwait(false),
-            OpenCrossDocks: 0);
+            OpenCrossDocks: await CountCrossDocksAsync(warehouseId, cancellationToken).ConfigureAwait(false));
     }
 }

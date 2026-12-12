@@ -20,6 +20,10 @@ public sealed class CreateDockAppointmentCommandValidator : AbstractValidator<Cr
     {
         ArgumentNullException.ThrowIfNull(lookups);
         this.Check((command, failures) => DockAppointmentRules.Check(failures, command, command.DockDoorId, creating: true));
-        this.CheckLookups((command, failures, cancellationToken) => lookups.CheckDoorAsync(failures, command.DockDoorId, cancellationToken));
+        this.CheckLookups(async (command, failures, cancellationToken) =>
+        {
+            await lookups.CheckDoorAsync(failures, command.DockDoorId, cancellationToken).ConfigureAwait(false);
+            await lookups.CheckCrossDockAsync(failures, command.CrossDockOrderId, cancellationToken).ConfigureAwait(false);
+        });
     }
 }

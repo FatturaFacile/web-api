@@ -24,6 +24,7 @@ public sealed class StockQuantConfiguration : IEntityTypeConfiguration<StockQuan
         _ = builder.Ignore(q => q.QuantityAvailable);
         _ = builder.Property(q => q.TenantId);
         _ = builder.Property(q => q.CompanyId);
+        _ = builder.Property(q => q.LockVersion).IsConcurrencyToken();
         _ = builder.Property(q => q.WarehouseBinId).IsRequired();
         _ = builder.Property(q => q.StockItemId).IsRequired();
         _ = builder.Property(q => q.LotId);
