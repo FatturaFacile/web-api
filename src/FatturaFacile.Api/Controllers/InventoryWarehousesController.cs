@@ -204,4 +204,51 @@ public sealed class InventoryWarehousesController(ISender mediator, ResourceMess
         var message = await messages.TranslateAsync("inventory.warehouses.bins_listed", "Warehouse bins retrieved successfully", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(bins, message));
     }
+
+    /// <summary>
+    /// Adds a bin to a warehouse, creating its zone, aisle and rack when missing. A zone of type quarantine or transit keeps its stock out
+    /// of reservations and picking. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The warehouse.</param>
+    /// <param name="body">The location.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The bin.</returns>
+    [HttpPost("{id:guid}/locations", Name = "inventory.warehouses.locations.store")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<WarehouseLocationDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> AddLocation(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<AddWarehouseLocationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(WarehousePayload.Location(body, reader, id), validator, cancellationToken).ConfigureAwait(false);
+        var location = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.warehouses.location_added", "Warehouse location added successfully", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(location, message));
+    }
+
+    /// <summary>
+    /// Generates the aisles, racks, shelves and bins of one zone in a single transaction (at most 5000 bins; refused when a barcode is
+    /// taken). Only an owner or admin may. Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="id">The warehouse.</param>
+    /// <param name="body">The layout.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The number of bins created and the first 50.</returns>
+    [HttpPost("{id:guid}/locations/bulk", Name = "inventory.warehouses.locations.bulk")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<BulkLocationsResultDto>>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> BulkLocations(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<BulkGenerateWarehouseLocationsCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(WarehousePayload.Bulk(body, reader, id), validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.warehouses.locations_generated", "Warehouse locations generated successfully", cancellationToken).ConfigureAwait(false);
+        return StatusCode(StatusCodes.Status201Created, ApiResponse.Success(result, message));
+    }
 }

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
@@ -345,5 +346,50 @@ public sealed class InventoryLotsController(ISender mediator, ResourceMessages m
         var file = await mediator.Send(new ExportLotRecallQuery(id, format), cancellationToken).ConfigureAwait(false);
         Response.Headers.ContentDisposition = "attachment; filename=\"" + file.FileName + "\"";
         return File(file.Content.ToArray(), file.ContentType);
+    }
+
+    /// <summary>
+    /// Uploads the certificate of analysis of a lot (multipart: "file" as a PDF, PNG or JPEG of at most 10 MB, and optionally
+    /// "coa_reference", "certification_scheme" and "certification_date"); it replaces an earlier one. Send an "Idempotency-Key"
+    /// header to make retries safe.
+    /// </summary>
+    /// <param name="id">The lot.</param>
+    /// <param name="upload">The uploaded file.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The lot with its certificate.</returns>
+    [HttpPost("{id:guid}/coa", Name = "inventory.lots.coa.upload")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [Consumes("multipart/form-data")]
+    [ProducesResponseType<ApiResponse<StockLotDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    [SuppressMessage("Security", "SCS0016:Controller method is potentially vulnerable to Cross Site Request Forgery (CSRF)", Justification = "Every unsafe request is checked by the CsrfProtectionMiddleware before routing.")]
+    public async Task<IActionResult> UploadCoa(Guid id, [FromForm(Name = "file")] IFormFile? upload, [FromServices] IValidator<UploadLotCoaCommand> validator, CancellationToken cancellationToken)
+    {
+        var file = await SafetySheetPayload.ReadFileAsync(upload, cancellationToken).ConfigureAwait(false);
+        var form = SafetySheetPayload.ToJson(await Request.ReadFormAsync(cancellationToken).ConfigureAwait(false));
+        var reader = new JsonFieldReader();
+        var command = await reader.EnsureTypesAsync(LotCoaPayload.Upload(form, reader, id, file), validator, cancellationToken).ConfigureAwait(false);
+        var lot = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.lots.coa_uploaded", "Certificate of analysis uploaded successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(lot, message));
+    }
+
+    /// <summary>
+    /// Downloads the certificate of analysis of a lot; a lot without one answers 404.
+    /// </summary>
+    /// <param name="id">The lot.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("{id:guid}/coa", Name = "inventory.lots.coa.download")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DownloadCoa(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await mediator.Send(new DownloadLotCoaQuery(id), cancellationToken).ConfigureAwait(false);
+        Response.Headers.XContentTypeOptions = "nosniff";
+        return File(file.Content.ToArray(), file.ContentType, file.FileName);
     }
 }

@@ -52,7 +52,7 @@ public sealed class WarehouseZone(Guid warehouseId, string code, string name) : 
     /// <summary>
     /// Gets the name.
     /// </summary>
-    public string Name { get; } = name;
+    public string Name { get; private set; } = name;
 
     /// <summary>
     /// Gets the zone type: "receiving", "storage", "picking", "packing", "shipping", "quarantine", ...
@@ -61,6 +61,16 @@ public sealed class WarehouseZone(Guid warehouseId, string code, string name) : 
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>
+    /// Renames the zone.
+    /// </summary>
+    /// <param name="name">The new name (at most 100 characters).</param>
+    public void Rename(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        Name = name;
+    }
 
     /// <summary>
     /// Sets the zone type.

@@ -123,6 +123,8 @@ public sealed class StockLotDtoBuilder(
                 lot.CertificationReference,
                 lot.CertificationDate,
                 lot.CoaReference,
+                lot.CoaOriginalName,
+                lot.HasCoa,
                 lot.Notes,
                 item?.Sku,
                 item?.Name,

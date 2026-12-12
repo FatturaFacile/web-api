@@ -33,6 +33,8 @@ namespace FatturaFacile.Application.Inventory.Lots;
 /// <param name="CertificationReference">The certification reference.</param>
 /// <param name="CertificationDate">The certification date.</param>
 /// <param name="CoaReference">The certificate of analysis reference.</param>
+/// <param name="CoaOriginalName">The file name of the uploaded certificate of analysis.</param>
+/// <param name="HasCoa">Whether a certificate of analysis file was uploaded.</param>
 /// <param name="Notes">The notes.</param>
 /// <param name="Sku">The SKU of the item.</param>
 /// <param name="ItemName">The name of the item.</param>
@@ -69,6 +71,8 @@ public sealed record StockLotDto(
     string? CertificationReference,
     DateOnly? CertificationDate,
     string? CoaReference,
+    string? CoaOriginalName,
+    bool HasCoa,
     string? Notes,
     string? Sku,
     string? ItemName,

@@ -55,6 +55,48 @@ public sealed class InventoryValuationController(ISender mediator, ResourceMessa
     }
 
     /// <summary>
+    /// Lists the FIFO cost layers, derived from the stock ledger: every receipt with what is left of it, oldest first. "item_id",
+    /// "warehouse_id" and "lot_id" filter, "open_only" keeps the layers that still hold stock, "per_page" (1 to 200, default 50) and
+    /// "page" paginate.
+    /// </summary>
+    /// <param name="validator">The query validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A page of cost layers.</returns>
+    [HttpGet("cost-layers", Name = "inventory.valuation.cost-layers.index")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<InventoryCostLayerDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> CostLayers([FromServices] IValidator<ListCostLayersQuery> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var openOnly = InventoryQuery.Boolean(Request.Query, "open_only") ?? false;
+        var query = await reader.EnsureTypesAsync(ValuationPayload.CostLayers(InventoryQuery.AsObject(Request.Query), reader, openOnly), validator, cancellationToken).ConfigureAwait(false);
+        var page = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.valuation.cost_layers_listed", "Cost layers retrieved successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Paged(page, message));
+    }
+
+    /// <summary>
+    /// Values the stock on hand now per active item with the method of each item; "warehouse_id" limits the stock considered and
+    /// "valuation_method" forces one method for every item.
+    /// </summary>
+    /// <param name="validator">The query validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The valuation summary.</returns>
+    [HttpGet("summary", Name = "inventory.valuation.summary")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<ValuationSummaryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Summary([FromServices] IValidator<GetValuationSummaryQuery> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var query = await reader.EnsureTypesAsync(ValuationPayload.Summary(InventoryQuery.AsObject(Request.Query), reader), validator, cancellationToken).ConfigureAwait(false);
+        var summary = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.valuation.summary", "Valuation summary retrieved successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(summary, message));
+    }
+
+    /// <summary>
     /// Lists the valuation method that applies to each item (its own, else the one of its category, else the weighted average) and where it
     /// comes from, ordered by SKU, with the grid protocol. "item_id" and "category_id" keep one item or the items of one category.
     /// </summary>

@@ -210,6 +210,31 @@ public sealed class StockLot(Guid stockItemId, string lotNumber) : BaseEnterpris
     public string? CoaReference { get; private set; }
 
     /// <summary>
+    /// Gets the storage path of the uploaded certificate of analysis, if any.
+    /// </summary>
+    public string? CoaDocumentPath { get; private set; }
+
+    /// <summary>
+    /// Gets the original file name of the uploaded certificate of analysis, if any.
+    /// </summary>
+    public string? CoaOriginalName { get; private set; }
+
+    /// <summary>
+    /// Gets the MIME type of the uploaded certificate of analysis, if any.
+    /// </summary>
+    public string? CoaMimeType { get; private set; }
+
+    /// <summary>
+    /// Gets the size in bytes of the uploaded certificate of analysis, if any.
+    /// </summary>
+    public long? CoaSize { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether a certificate of analysis file was uploaded.
+    /// </summary>
+    public bool HasCoa => !string.IsNullOrEmpty(CoaDocumentPath);
+
+    /// <summary>
     /// Gets the free notes of the lot.
     /// </summary>
     public string? Notes { get; private set; }
@@ -290,6 +315,24 @@ public sealed class StockLot(Guid stockItemId, string lotNumber) : BaseEnterpris
         ManufacturingDate = manufacturingDate ?? productionDate;
         ProductionDate = productionDate ?? manufacturingDate;
         RemovalAlertDate = removalAlertDate;
+    }
+
+    /// <summary>
+    /// Attaches the file of the certificate of analysis; an earlier file is replaced.
+    /// </summary>
+    /// <param name="path">The storage path.</param>
+    /// <param name="originalName">The original file name.</param>
+    /// <param name="mimeType">The MIME type.</param>
+    /// <param name="size">The size in bytes.</param>
+    public void AttachCoa(string path, string originalName, string mimeType, long size)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(originalName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(mimeType);
+        CoaDocumentPath = path;
+        CoaOriginalName = originalName;
+        CoaMimeType = mimeType;
+        CoaSize = size;
     }
 
     /// <summary>
