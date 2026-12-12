@@ -65,6 +65,36 @@ public sealed class TreasuryLedgerAccounts(IRepository<LedgerAccount> accounts, 
         return ForChargeCoreAsync(movementType, cancellationToken);
     }
 
+    /// <summary>
+    /// Gets an active ledger account of the company by its identifier (Laravel "TreasuryLedgerAccounts::byId").
+    /// </summary>
+    /// <param name="accountId">The ledger account.</param>
+    /// <param name="field">The field of the request that names the account.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The identifier of the ledger account.</returns>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The account does not exist or is not active.</exception>
+    public Task<Guid> ByIdAsync(Guid accountId, string field, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(field);
+        return ByIdCoreAsync(accountId, field, cancellationToken);
+    }
+
+    /// <summary>
+    /// Gets the ledger account a banking preference names (Laravel "TreasuryLedgerAccounts::configured"), such as the account the
+    /// differences of a cash register are booked on.
+    /// </summary>
+    /// <param name="setting">The preference that holds the account code.</param>
+    /// <param name="field">The field of the request the error is reported under.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The ledger account.</returns>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The preference is not set, or names an unknown account.</exception>
+    public Task<Guid> ConfiguredAsync(string setting, string field, CancellationToken cancellationToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(setting);
+        ArgumentException.ThrowIfNullOrWhiteSpace(field);
+        return ConfiguredCoreAsync(setting, field, cancellationToken);
+    }
+
     private static string? Code(Tenant? tenant, string setting)
     {
         JsonElement banking = default;
@@ -76,6 +106,24 @@ public sealed class TreasuryLedgerAccounts(IRepository<LedgerAccount> accounts, 
 
     private static JsonElement? Child(JsonElement parent, string name) =>
         parent.ValueKind == JsonValueKind.Object && parent.TryGetProperty(name, out var child) ? child : null;
+
+    private async Task<Guid> ByIdCoreAsync(Guid accountId, string field, CancellationToken cancellationToken)
+    {
+        var found = await accounts.ListAsync(a => a.Id == accountId && a.IsActive, cancellationToken).ConfigureAwait(false);
+        return found.FirstOrDefault()?.Id ?? throw TreasuryErrors.LedgerAccountUnknown(accountId.ToString(), field);
+    }
+
+    private async Task<Guid> ConfiguredCoreAsync(string setting, string field, CancellationToken cancellationToken)
+    {
+        var tenant = tenantProvider.TenantId is { } id ? await tenants.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) : null;
+        if (Code(tenant, setting) is not { } code)
+        {
+            throw TreasuryErrors.ChargeAccountNotConfigured(setting, field);
+        }
+
+        var found = await accounts.ListAsync(a => a.AccountCode == code && a.IsActive, cancellationToken).ConfigureAwait(false);
+        return found.FirstOrDefault()?.Id ?? throw TreasuryErrors.LedgerAccountUnknown(code, field);
+    }
 
     private async Task<Guid> ForChargeCoreAsync(string movementType, CancellationToken cancellationToken)
     {

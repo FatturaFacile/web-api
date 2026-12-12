@@ -5,8 +5,10 @@
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Treasury.BankAccounts;
+using FatturaFacile.Application.Treasury.CashRegisters;
 using FatturaFacile.Application.Treasury.Iban;
 using FatturaFacile.Application.Treasury.Movements;
+using FatturaFacile.Application.Treasury.PaymentProposals;
 using FluentValidation;
 
 namespace FatturaFacile.Api.Treasury;
@@ -120,6 +122,99 @@ public static class TreasuryPayload
             Description = reader.ReadString(body, "description"),
             IdempotencyKey = reader.ReadString(body, "idempotency_key"),
         };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a new cash register.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreateCashRegisterCommand> CreateCashRegisterAsync(JsonElement body, IValidator<CreateCashRegisterCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateCashRegisterCommand
+        {
+            Code = reader.ReadString(body, "code"),
+            Name = reader.ReadString(body, "name"),
+            Currency = reader.ReadString(body, "currency"),
+            GlAccountId = reader.ReadGuid(body, "gl_account_id"),
+            OpeningBalance = reader.ReadDecimal(body, "opening_balance"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a receipt or a payment of a cash register.</summary>
+    /// <param name="id">The cash register.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<PostCashMovementCommand> CashMovementAsync(Guid id, JsonElement body, IValidator<PostCashMovementCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new PostCashMovementCommand(id)
+        {
+            MovementDate = reader.ReadDateOnly(body, "movement_date"),
+            Direction = reader.ReadString(body, "direction"),
+            PaymentMethod = reader.ReadString(body, "payment_method"),
+            Amount = reader.ReadDecimal(body, "amount"),
+            CounterAccountId = reader.ReadGuid(body, "counter_account_id"),
+            Description = reader.ReadString(body, "description"),
+            Reference = reader.ReadString(body, "reference"),
+            IdempotencyKey = reader.ReadString(body, "idempotency_key"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the closing of a day of a cash register.</summary>
+    /// <param name="id">The cash register.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CloseCashRegisterCommand> CloseCashRegisterAsync(Guid id, JsonElement body, IValidator<CloseCashRegisterCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CloseCashRegisterCommand(id)
+        {
+            ClosingDate = reader.ReadDateOnly(body, "closing_date"),
+            CountedBalance = reader.ReadDecimal(body, "counted_balance"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a payment proposal to prepare.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreatePaymentProposalCommand> CreatePaymentProposalAsync(JsonElement body, IValidator<CreatePaymentProposalCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreatePaymentProposalCommand
+        {
+            BankAccountId = reader.ReadGuid(body, "bank_account_id"),
+            ExecutionDate = reader.ReadDateOnly(body, "execution_date"),
+            DueUntil = reader.ReadDateOnly(body, "due_until"),
+            IncludeDiscounts = reader.ReadBoolean(body, "include_discounts"),
+            Format = reader.ReadString(body, "format"),
+            SupplierIds = reader.ReadStringList(body, "supplier_ids"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the rejection of a payment proposal.</summary>
+    /// <param name="id">The proposal.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<RejectPaymentProposalCommand> RejectPaymentProposalAsync(Guid id, JsonElement body, IValidator<RejectPaymentProposalCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RejectPaymentProposalCommand(id) { Reason = reader.ReadString(body, "reason") };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
