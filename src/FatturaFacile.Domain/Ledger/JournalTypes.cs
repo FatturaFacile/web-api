@@ -291,6 +291,17 @@ public static class JournalTypes
     public const string TreasuryChargeSourcePrefix = "treasury_";
 
     /// <summary>
+    /// The source of the entry of a receipt or a payment of a cash register; the source document is the cash movement.
+    /// </summary>
+    public const string TreasuryCashMovementSource = "treasury_cash_movement";
+
+    /// <summary>
+    /// The source of the entry that books the surplus or shortage found when a cash register is closed; the source document is the
+    /// closing.
+    /// </summary>
+    public const string TreasuryCashDifferenceSource = "treasury_cash_difference";
+
+    /// <summary>
     /// Gets the journal types a user may choose.
     /// </summary>
     public static IReadOnlyList<string> Manual { get; } = [Standard, Reversing, Opening, Recurring, Adjusting];
@@ -311,6 +322,7 @@ public static class JournalTypes
         FixedAssetDepreciationSource, VatReturnSource, InventoryPeriodClosingSource, SubscriptionDeferralSource, SubscriptionRevenueSource,
         DownPaymentDepositSource, DownPaymentDepositImputationSource, DownPaymentDepositForfeitureSource, DownPaymentDepositRefundSource,
         RebateAccrualSource, RebateSetOffSource, TreasuryTransferSource, TreasuryChargeSourcePrefix + "bank_fee",
-        TreasuryChargeSourcePrefix + "interest_income", TreasuryChargeSourcePrefix + "interest_expense",
+        TreasuryChargeSourcePrefix + "interest_income", TreasuryChargeSourcePrefix + "interest_expense", TreasuryCashMovementSource,
+        TreasuryCashDifferenceSource,
     ];
 }

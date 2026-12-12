@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Ledger.Journals;
 using FatturaFacile.Application.Treasury.Common;
 using FatturaFacile.Domain.Banking;
+using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Ledger;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Treasury;
@@ -54,6 +55,20 @@ public sealed class TreasuryMovementPoster(
 
     private static JournalPostingLine Line(Guid account, decimal debit, decimal credit, string description, string currency) =>
         new() { AccountId = account, DebitAmount = debit, CreditAmount = credit, Currency = currency, Description = description };
+
+    private async Task SaveAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (UniqueConstraintViolationException)
+        {
+            // Another request with the same client key won the race: the unique index refused this one. The transaction is lost (on
+            // PostgreSQL it is aborted), so the answer is a 409 and the retry returns the movement the winner recorded.
+            throw TreasuryErrors.KeyInProgress();
+        }
+    }
 
     private async Task<TreasuryMovementResult?> ExistingAsync(string key, CancellationToken cancellationToken)
     {
@@ -108,7 +123,7 @@ public sealed class TreasuryMovementPoster(
         bankAccounts.Update(from);
         bankAccounts.Update(to);
         movement.LinkJournal(posted.Entry.Id);
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await SaveAsync(cancellationToken).ConfigureAwait(false);
         return new TreasuryMovementResult(TreasuryPresenter.Present(movement), Created: true);
     }
 
@@ -150,7 +165,7 @@ public sealed class TreasuryMovementPoster(
         account.ApplyMovement(isIncome ? amount : -amount);
         bankAccounts.Update(account);
         movement.LinkJournal(posted.Entry.Id);
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await SaveAsync(cancellationToken).ConfigureAwait(false);
         return new TreasuryMovementResult(TreasuryPresenter.Present(movement), Created: true);
     }
 }

@@ -3,8 +3,10 @@
 // </copyright>
 
 using FatturaFacile.Application.Treasury.BankAccounts;
+using FatturaFacile.Application.Treasury.CashRegisters;
 using FatturaFacile.Application.Treasury.Common;
 using FatturaFacile.Application.Treasury.Movements;
+using FatturaFacile.Application.Treasury.PaymentProposals;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Treasury;
@@ -24,6 +26,8 @@ public static class TreasuryRegistration
         _ = services.AddScoped<BankBalanceReader>();
         _ = services.AddScoped<TreasuryLedgerAccounts>();
         _ = services.AddScoped<TreasuryMovementPoster>();
+        _ = services.AddScoped<CashRegisterBooker>();
+        _ = services.AddScoped<PaymentProposalPlanner>();
         return services;
     }
 }
