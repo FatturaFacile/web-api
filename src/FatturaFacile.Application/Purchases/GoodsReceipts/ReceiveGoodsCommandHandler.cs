@@ -32,6 +32,7 @@ namespace FatturaFacile.Application.Purchases.GoodsReceipts;
 /// <param name="assembler">The DTO assembler.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="academy">The Academy ERP event publisher.</param>
+/// <param name="stock">The stock booking.</param>
 public sealed class ReceiveGoodsCommandHandler(
     IRepository<PurchaseOrder> orders,
     IRepository<PurchaseOrderItem> orderLines,
@@ -43,7 +44,8 @@ public sealed class ReceiveGoodsCommandHandler(
     ITenantProvider tenants,
     GoodsReceiptAssembler assembler,
     IUnitOfWork unitOfWork,
-    IAcademyErpEventPublisher academy)
+    IAcademyErpEventPublisher academy,
+    PurchaseOrderStockBooker stock)
     : IRequestHandler<ReceiveGoodsCommand, GoodsReceiptDto>
 {
     private const int QuantityDecimals = 4;
@@ -106,6 +108,7 @@ public sealed class ReceiveGoodsCommandHandler(
 
         var stored = await orderLines.ListAsync(i => i.PurchaseOrderId == order.Id, cancellationToken).ConfigureAwait(false);
         var toReceive = SelectLines(stored, command.Lines);
+        await stock.AssertReceivableAsync([.. toReceive.Select(l => l.Line.ProductId).OfType<Guid>()], cancellationToken).ConfigureAwait(false);
 
         var today = await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
         var date = command.Date ?? today;
@@ -126,6 +129,7 @@ public sealed class ReceiveGoodsCommandHandler(
             orderLines.Update(line);
         }
 
+        await stock.ReceiveAsync(receipt, toReceive, cancellationToken).ConfigureAwait(false);
         order.RecordReceipt(stored);
         await events.RecordAsync(
             DocumentTypes.PurchaseOrder,
