@@ -20,4 +20,7 @@ public static class PaymentLineStatuses
 
     /// <summary>The payment was cancelled with its batch.</summary>
     public const string Cancelled = "cancelled";
+
+    /// <summary>The line of the bank statement that matches the payment was found (a Ri.Ba. collection or a credit transfer).</summary>
+    public const string Cleared = "cleared";
 }

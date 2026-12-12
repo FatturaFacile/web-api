@@ -181,6 +181,20 @@ public sealed class PaymentBatch : BaseEnterpriseEntity, ITenantEntity
     }
 
     /// <summary>
+    /// Records the export of the CBI flat file of a Ri.Ba. batch: the file lives on the presentation, the batch keeps its hash.
+    /// </summary>
+    /// <param name="fileSha256">The SHA-256 of the file.</param>
+    /// <param name="at">When the file is exported.</param>
+    /// <param name="by">The user who exports it.</param>
+    public void ExportFlatFile(string fileSha256, DateTime at, Guid? by)
+    {
+        XmlSha256 = CatalogText.Required(fileSha256, 64, nameof(fileSha256));
+        ExportedAt = at;
+        ExportedBy = by;
+        Status = PaymentBatchStatuses.Exported;
+    }
+
+    /// <summary>
     /// Moves the batch to the status the outcome of the bank gives it.
     /// </summary>
     /// <param name="status">The new status.</param>

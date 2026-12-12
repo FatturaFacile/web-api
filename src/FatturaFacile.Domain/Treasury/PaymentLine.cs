@@ -149,6 +149,11 @@ public sealed class PaymentLine : BaseEnterpriseEntity, ITenantEntity
     public void Execute() => Status = PaymentLineStatuses.Executed;
 
     /// <summary>
+    /// Records that the bank statement shows the payment (reconciliation).
+    /// </summary>
+    public void Clear() => Status = PaymentLineStatuses.Cleared;
+
+    /// <summary>
     /// Records that the bank rejected the payment.
     /// </summary>
     /// <param name="code">The ISO 20022 reason code.</param>

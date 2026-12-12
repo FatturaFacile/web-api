@@ -95,6 +95,15 @@ public sealed class TreasuryLedgerAccounts(IRepository<LedgerAccount> accounts, 
         return ConfiguredCoreAsync(setting, field, cancellationToken);
     }
 
+    /// <summary>
+    /// Gets the ledger account the commission of an unpaid Ri.Ba. receipt is booked on (Laravel "RibaService::unpaidFeeAccount"): the account the
+    /// banking preference "riba_unpaid_fee_account_code" names, or the default bank charges account when none is named.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The ledger account.</returns>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The named account is unknown.</exception>
+    public Task<Guid> RibaUnpaidFeeAsync(CancellationToken cancellationToken) => RibaUnpaidFeeCoreAsync(cancellationToken);
+
     private static string? Code(Tenant? tenant, string setting)
     {
         JsonElement banking = default;
@@ -123,6 +132,18 @@ public sealed class TreasuryLedgerAccounts(IRepository<LedgerAccount> accounts, 
 
         var found = await accounts.ListAsync(a => a.AccountCode == code && a.IsActive, cancellationToken).ConfigureAwait(false);
         return found.FirstOrDefault()?.Id ?? throw TreasuryErrors.LedgerAccountUnknown(code, field);
+    }
+
+    private async Task<Guid> RibaUnpaidFeeCoreAsync(CancellationToken cancellationToken)
+    {
+        var tenant = tenantProvider.TenantId is { } id ? await tenants.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) : null;
+        if (Code(tenant, "riba_unpaid_fee_account_code") is not { } code)
+        {
+            return await defaults.BankChargesAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        var found = await accounts.ListAsync(a => a.AccountCode == code && a.IsActive, cancellationToken).ConfigureAwait(false);
+        return found.FirstOrDefault()?.Id ?? throw TreasuryErrors.LedgerAccountUnknown(code);
     }
 
     private async Task<Guid> ForChargeCoreAsync(string movementType, CancellationToken cancellationToken)
