@@ -22,6 +22,7 @@ public sealed class SlottingRecommendationConfiguration : IEntityTypeConfigurati
         _ = builder.ToTable("wms_slotting_recommendations");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
         _ = builder.Property(e => e.TenantId);
+        _ = builder.Property(e => e.LockVersion).IsConcurrencyToken();
         _ = builder.Property(e => e.CompanyId);
         _ = builder.Property(e => e.WarehouseId).IsRequired();
         _ = builder.Property(e => e.StockItemId).IsRequired();

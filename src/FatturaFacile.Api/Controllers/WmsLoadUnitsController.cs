@@ -102,6 +102,71 @@ public sealed class WmsLoadUnitsController(ISender mediator, ResourceMessages me
         return NoContent();
     }
 
+    /// <summary>Shows the unit with its content and every unit nested in it.</summary>
+    /// <param name="id">The unit.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpGet("{id:guid}/tree", Name = "wms.load-units.tree")]
+    [ModuleAccess(WmsModule.Key)]
+    [ProducesResponseType<ApiResponse<LoadUnitTreeDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Tree(Guid id, CancellationToken cancellationToken)
+    {
+        var tree = await mediator.Send(new GetLoadUnitTreeQuery(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("wms.messages.load_unit_tree_retrieved", "Load unit content", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(tree, message));
+    }
+
+    /// <summary>Renders the pallet label of the unit as ZPL (default), HTML or PDF.</summary>
+    /// <param name="id">The unit.</param>
+    /// <param name="format">zpl, html or pdf.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpGet("{id:guid}/label", Name = "wms.load-units.label")]
+    [ModuleAccess(WmsModule.Key)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Label(Guid id, [FromQuery] string? format, CancellationToken cancellationToken)
+    {
+        var label = await mediator.Send(new GetLoadUnitLabelQuery(id, format?.ToLowerInvariant()), cancellationToken).ConfigureAwait(false);
+        if (label.Pdf is { } pdf)
+        {
+            Response.Headers.ContentDisposition = $"inline; filename=\"{label.Payload.Sscc}.pdf\"";
+            return File(pdf.ToArray(), "application/pdf");
+        }
+
+        if (string.Equals(label.Format, LoadUnitLabelFormats.Html, StringComparison.Ordinal))
+        {
+            var message = await messages.TranslateAsync("wms.messages.load_unit_label_retrieved", "Load unit label", cancellationToken).ConfigureAwait(false);
+            return Ok(ApiResponse.Success(new { label.Payload, label.Html, label.Zpl }, message));
+        }
+
+        Response.Headers.ContentDisposition = $"inline; filename=\"{label.Payload.Sscc}.zpl\"";
+        return Content(label.Zpl, "application/x-zpl; charset=utf-8");
+    }
+
+    /// <summary>Ranks the bins that can take the whole unit, each with its score breakdown.</summary>
+    /// <param name="id">The unit.</param>
+    /// <param name="limit">How many bins, 1 to 20.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The response.</returns>
+    [HttpGet("{id:guid}/putaway-suggestions", Name = "wms.load-units.putaway-suggestions")]
+    [ModuleAccess(WmsModule.Key)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<LoadUnitPutawaySuggestionDto>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> PutawaySuggestions(Guid id, [FromQuery] string? limit, CancellationToken cancellationToken)
+    {
+        var suggestions = await mediator.Send(new GetLoadUnitPutawaySuggestionsQuery(id, limit), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("wms.messages.load_unit_putaway_retrieved", "Putaway suggestions", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(suggestions, message));
+    }
+
     private async Task<IActionResult> ListAsync(LoadUnitFilterQuery filters, CancellationToken cancellationToken)
     {
         var query = new ListLoadUnitsQuery(GridRequestReader.Read(Request.Query), filters.WarehouseId, filters.BinId, filters.Status, filters.ContainerType, filters.Search);

@@ -11,7 +11,7 @@ namespace FatturaFacile.Domain.Wms;
 /// A unit of warehouse work (putaway, pick, replenish, count, move), table "wms_tasks" (Laravel "WmsTask"). The task slices add the
 /// operator workflow; the wave and slotting slices plan and create tasks.
 /// </summary>
-public sealed class WmsTask : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity
+public sealed class WmsTask : BaseEnterpriseEntity, ITenantEntity, ICompanyEntity, IOptimisticallyLocked
 {
     /// <summary>The longest reference.</summary>
     public const int ReferenceMaxLength = 100;
@@ -21,6 +21,15 @@ public sealed class WmsTask : BaseEnterpriseEntity, ITenantEntity, ICompanyEntit
 
     /// <summary>The priority of a task when none is given.</summary>
     public const int DefaultPriority = 50;
+
+    /// <summary>The longest short or skip reason.</summary>
+    public const int ReasonMaxLength = 255;
+
+    /// <summary>The skips after which a task is parked for a supervisor instead of going back to the queue.</summary>
+    public const int MaxSkips = 3;
+
+    /// <summary>The priority points a task loses every time it is skipped.</summary>
+    public const int SkipPenalty = 10;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="WmsTask"/> class, open.
@@ -50,6 +59,9 @@ public sealed class WmsTask : BaseEnterpriseEntity, ITenantEntity, ICompanyEntit
     }
 
     /// <inheritdoc/>
+    public int LockVersion { get; }
+
+    /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 
     /// <inheritdoc/>
@@ -62,7 +74,7 @@ public sealed class WmsTask : BaseEnterpriseEntity, ITenantEntity, ICompanyEntit
     public string TaskType { get; }
 
     /// <summary>Gets the status, see <see cref="WmsTaskStatuses"/>.</summary>
-    public string Status { get; }
+    public string Status { get; private set; }
 
     /// <summary>Gets the priority (higher goes first).</summary>
     public int Priority { get; private set; }
@@ -77,13 +89,13 @@ public sealed class WmsTask : BaseEnterpriseEntity, ITenantEntity, ICompanyEntit
     public Guid? DestinationBinId { get; private set; }
 
     /// <summary>Gets the quantity to handle.</summary>
-    public decimal PlannedQuantity { get; }
+    public decimal PlannedQuantity { get; private set; }
 
     /// <summary>Gets the quantity handled so far.</summary>
-    public decimal ConfirmedQuantity { get; }
+    public decimal ConfirmedQuantity { get; private set; }
 
     /// <summary>Gets the operator the task is assigned to.</summary>
-    public Guid? AssignedTo { get; }
+    public Guid? AssignedTo { get; private set; }
 
     /// <summary>Gets the wave that groups the task.</summary>
     public Guid? WaveId { get; private set; }
@@ -95,31 +107,34 @@ public sealed class WmsTask : BaseEnterpriseEntity, ITenantEntity, ICompanyEntit
     public DateTime? DueAt { get; private set; }
 
     /// <summary>Gets when the work started.</summary>
-    public DateTime? StartedAt { get; }
+    public DateTime? StartedAt { get; private set; }
 
     /// <summary>Gets when the work ended.</summary>
-    public DateTime? CompletedAt { get; }
+    public DateTime? CompletedAt { get; private set; }
 
     /// <summary>Gets why the task was closed short.</summary>
-    public string? ShortReason { get; }
+    public string? ShortReason { get; private set; }
 
     /// <summary>Gets why the task was skipped.</summary>
-    public string? SkipReason { get; }
+    public string? SkipReason { get; private set; }
 
     /// <summary>Gets how many times the task was skipped.</summary>
-    public int SkipCount { get; }
+    public int SkipCount { get; private set; }
 
     /// <summary>Gets the notes.</summary>
     public string? Notes { get; private set; }
 
     /// <summary>Gets the key of the stock posting the confirmation made.</summary>
-    public string? StockPostingKey { get; }
+    public string? StockPostingKey { get; private set; }
 
     /// <summary>Gets the stock movement the confirmation posted.</summary>
-    public Guid? StockMovementId { get; }
+    public Guid? StockMovementId { get; private set; }
 
     /// <summary>Gets when the stock movement was posted.</summary>
-    public DateTime? StockPostedAt { get; }
+    public DateTime? StockPostedAt { get; private set; }
+
+    /// <summary>Gets the quantity still to be handled, never negative.</summary>
+    public decimal RemainingQuantity => Math.Max(PlannedQuantity - ConfirmedQuantity, 0m);
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -151,10 +166,132 @@ public sealed class WmsTask : BaseEnterpriseEntity, ITenantEntity, ICompanyEntit
         Notes = CatalogText.Optional(notes, NotesMaxLength, nameof(notes));
     }
 
+    /// <summary>Changes the quantity to handle.</summary>
+    /// <param name="quantity">The quantity.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The quantity is negative.</exception>
+    public void Plan(decimal quantity) => PlannedQuantity = quantity >= 0m
+        ? quantity
+        : throw new ArgumentOutOfRangeException(nameof(quantity), quantity, "The planned quantity cannot be negative.");
+
+    /// <summary>Reserves the task for an operator, or puts it back in the queue when none is given.</summary>
+    /// <param name="userId">The operator.</param>
+    /// <exception cref="InvalidOperationException">The task is not open or assigned.</exception>
+    public void Assign(Guid? userId)
+    {
+        RequireQueued();
+        AssignedTo = userId;
+        Status = userId is null ? WmsTaskStatuses.Open : WmsTaskStatuses.Assigned;
+    }
+
+    /// <summary>Starts the work on the task.</summary>
+    /// <param name="userId">The operator.</param>
+    /// <param name="at">When.</param>
+    /// <exception cref="InvalidOperationException">The task is not open or assigned.</exception>
+    public void Start(Guid userId, DateTime at)
+    {
+        RequireQueued();
+        AssignedTo = userId;
+        Status = WmsTaskStatuses.InProgress;
+        StartedAt = at;
+    }
+
+    /// <summary>Completes the task in progress with the whole planned quantity.</summary>
+    /// <param name="at">When.</param>
+    /// <exception cref="InvalidOperationException">The task is not in progress.</exception>
+    public void Confirm(DateTime at)
+    {
+        Require(WmsTaskStatuses.InProgress);
+        ConfirmedQuantity = PlannedQuantity;
+        Status = WmsTaskStatuses.Completed;
+        CompletedAt = at;
+    }
+
+    /// <summary>Completes the task in progress with less than planned.</summary>
+    /// <param name="quantity">The quantity handled, zero allowed.</param>
+    /// <param name="reason">Why less was handled.</param>
+    /// <param name="at">When.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The quantity is not below the planned one.</exception>
+    /// <exception cref="InvalidOperationException">The task is not in progress.</exception>
+    public void CompleteShort(decimal quantity, string reason, DateTime at)
+    {
+        Require(WmsTaskStatuses.InProgress);
+        ConfirmedQuantity = quantity >= 0m && quantity < PlannedQuantity
+            ? quantity
+            : throw new ArgumentOutOfRangeException(nameof(quantity), quantity, "A short quantity is below the planned quantity.");
+        ShortReason = CatalogText.Required(reason, ReasonMaxLength, nameof(reason));
+        Status = WmsTaskStatuses.ShortCompleted;
+        CompletedAt = at;
+    }
+
+    /// <summary>
+    /// Sends the task back to the queue with a lower priority and no operator; after <see cref="MaxSkips"/> skips it is parked as
+    /// skipped for a supervisor.
+    /// </summary>
+    /// <param name="reason">Why the operator cannot do it.</param>
+    /// <param name="at">When.</param>
+    /// <exception cref="InvalidOperationException">The task is closed.</exception>
+    public void Skip(string reason, DateTime at)
+    {
+        RequireActive();
+        SkipReason = CatalogText.Required(reason, ReasonMaxLength, nameof(reason));
+        SkipCount++;
+        var parked = SkipCount >= MaxSkips;
+        Status = parked ? WmsTaskStatuses.Skipped : WmsTaskStatuses.Open;
+        Priority = Math.Max(0, Priority - SkipPenalty);
+        AssignedTo = null;
+        StartedAt = null;
+        CompletedAt = parked ? at : null;
+    }
+
+    /// <summary>Cancels a task that is not closed yet.</summary>
+    /// <param name="at">When.</param>
+    /// <exception cref="InvalidOperationException">The task is closed.</exception>
+    public void Cancel(DateTime at)
+    {
+        RequireActive();
+        Status = WmsTaskStatuses.Cancelled;
+        CompletedAt = at;
+    }
+
+    /// <summary>Records the stock movement the confirmation posted.</summary>
+    /// <param name="postingKey">The key of the posting.</param>
+    /// <param name="movementId">The stock movement.</param>
+    /// <param name="at">When.</param>
+    public void RecordStockPosting(string postingKey, Guid movementId, DateTime at)
+    {
+        StockPostingKey = postingKey;
+        StockMovementId = movementId;
+        StockPostedAt = at;
+    }
+
     /// <summary>Puts the task in a wave.</summary>
     /// <param name="waveId">The wave.</param>
     public void JoinWave(Guid waveId) => WaveId = waveId;
 
     /// <summary>Takes the task out of its wave.</summary>
     public void LeaveWave() => WaveId = null;
+
+    private void Require(string status)
+    {
+        if (!string.Equals(Status, status, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException($"The task is {Status}, not {status}.");
+        }
+    }
+
+    private void RequireQueued()
+    {
+        if (Status is not (WmsTaskStatuses.Open or WmsTaskStatuses.Assigned))
+        {
+            throw new InvalidOperationException($"The task is {Status}, not queued.");
+        }
+    }
+
+    private void RequireActive()
+    {
+        if (!WmsTaskStatuses.Active.Contains(Status, StringComparer.Ordinal))
+        {
+            throw new InvalidOperationException($"The task is {Status}, it is closed.");
+        }
+    }
 }

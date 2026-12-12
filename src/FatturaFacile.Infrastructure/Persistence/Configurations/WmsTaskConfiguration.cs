@@ -22,6 +22,7 @@ public sealed class WmsTaskConfiguration : IEntityTypeConfiguration<WmsTask>
         _ = builder.ToTable("wms_tasks");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
         _ = builder.Property(e => e.TenantId);
+        _ = builder.Property(e => e.LockVersion).IsConcurrencyToken();
         _ = builder.Property(e => e.CompanyId);
         _ = builder.Property(e => e.WarehouseId).IsRequired();
         _ = builder.Property(e => e.TaskType).HasMaxLength(30).IsRequired();

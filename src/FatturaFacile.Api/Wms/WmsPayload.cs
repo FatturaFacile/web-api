@@ -17,6 +17,7 @@ using FatturaFacile.Application.Wms.PickingCarts;
 using FatturaFacile.Application.Wms.PickingWaveRules;
 using FatturaFacile.Application.Wms.SlottingRecommendations;
 using FatturaFacile.Application.Wms.SlottingRules;
+using FatturaFacile.Application.Wms.Tasks;
 using FatturaFacile.Application.Wms.WaveRules;
 using FatturaFacile.Application.Wms.Waves;
 using FluentValidation;
@@ -571,6 +572,135 @@ public static class WmsPayload
             HeightCm = reader.ReadDecimal(body, "height_cm"),
             IsHazmat = reader.ReadBoolean(body, "is_hazmat"),
             Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of a new task.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreateTaskCommand> CreateTaskAsync(JsonElement body, IValidator<CreateTaskCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateTaskCommand
+        {
+            WarehouseId = reader.ReadGuid(body, "warehouse_id"),
+            TaskType = reader.ReadString(body, "task_type"),
+            Priority = reader.ReadInt(body, "priority"),
+            StockItemId = reader.ReadGuid(body, "stock_item_id"),
+            SourceBinId = reader.ReadGuid(body, "source_bin_id"),
+            DestinationBinId = reader.ReadGuid(body, "destination_bin_id"),
+            PlannedQuantity = reader.ReadDecimal(body, "planned_quantity"),
+            AssignedTo = reader.ReadGuid(body, "assigned_to"),
+            Reference = reader.ReadString(body, "reference"),
+            DueAt = reader.ReadDate(body, "due_at"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of a task change.</summary>
+    /// <param name="id">The task.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpdateTaskCommand> UpdateTaskAsync(Guid id, JsonElement body, IValidator<UpdateTaskCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateTaskCommand(id)
+        {
+            Priority = reader.ReadInt(body, "priority"),
+            StockItemId = reader.ReadGuid(body, "stock_item_id"),
+            SourceBinId = reader.ReadGuid(body, "source_bin_id"),
+            DestinationBinId = reader.ReadGuid(body, "destination_bin_id"),
+            PlannedQuantity = reader.ReadDecimal(body, "planned_quantity"),
+            AssignedTo = reader.ReadGuid(body, "assigned_to"),
+            Reference = reader.ReadString(body, "reference"),
+            DueAt = reader.ReadDate(body, "due_at"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of a claim.</summary>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ClaimNextTaskCommand> ClaimNextTaskAsync(JsonElement body, IValidator<ClaimNextTaskCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ClaimNextTaskCommand
+        {
+            WarehouseId = reader.ReadGuid(body, "warehouse_id"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of an assignment.</summary>
+    /// <param name="id">The task.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<AssignTaskCommand> AssignTaskAsync(Guid id, JsonElement body, IValidator<AssignTaskCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new AssignTaskCommand(id)
+        {
+            UserId = reader.ReadGuid(body, "user_id"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of a confirmation.</summary>
+    /// <param name="id">The task.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ConfirmTaskCommand> ConfirmTaskAsync(Guid id, JsonElement body, IValidator<ConfirmTaskCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ConfirmTaskCommand(id)
+        {
+            Quantity = reader.ReadDecimal(body, "quantity"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of a short close.</summary>
+    /// <param name="id">The task.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ShortTaskCommand> ShortTaskAsync(Guid id, JsonElement body, IValidator<ShortTaskCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ShortTaskCommand(id)
+        {
+            Quantity = reader.ReadDecimal(body, "quantity"),
+            Reason = reader.ReadString(body, "reason"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of a skip.</summary>
+    /// <param name="id">The task.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SkipTaskCommand> SkipTaskAsync(Guid id, JsonElement body, IValidator<SkipTaskCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SkipTaskCommand(id)
+        {
+            Reason = reader.ReadString(body, "reason"),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
