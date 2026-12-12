@@ -397,4 +397,20 @@ public sealed class StockLot(Guid stockItemId, string lotNumber) : BaseEnterpris
         QuarantineReason = reason;
         QuarantinedAt = now;
     }
+
+    /// <summary>
+    /// Marks the lot as expired and quarantined once its stock was moved out of the pickable stock; the first quarantine date and
+    /// reason are kept when the lot had them already.
+    /// </summary>
+    /// <param name="locationId">The scrap bin the stock was moved to, if any.</param>
+    /// <param name="reason">Why the stock was moved.</param>
+    /// <param name="now">The current UTC time.</param>
+    public void Expire(Guid? locationId, string reason, DateTime now)
+    {
+        ComplianceStatus = ComplianceExpired;
+        IsQuarantined = true;
+        QuarantinedAt ??= now;
+        QuarantineReason ??= reason;
+        QuarantineLocationId = locationId ?? QuarantineLocationId;
+    }
 }

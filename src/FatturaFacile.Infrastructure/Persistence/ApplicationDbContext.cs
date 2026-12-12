@@ -702,6 +702,21 @@ public sealed class ApplicationDbContext(
     public DbSet<CustomerShelfLifeRule> CustomerShelfLifeRules => Set<CustomerShelfLifeRule>();
 
     /// <summary>
+    /// Gets the audit log of the FEFO and shelf-life overrides.
+    /// </summary>
+    public DbSet<AllocationOverrideLog> AllocationOverrideLogs => Set<AllocationOverrideLog>();
+
+    /// <summary>
+    /// Gets the shipments booked with the carriers.
+    /// </summary>
+    public DbSet<Shipment> Shipments => Set<Shipment>();
+
+    /// <summary>
+    /// Gets the tracking events of the shipments.
+    /// </summary>
+    public DbSet<ShipmentTrackingEvent> ShipmentTrackingEvents => Set<ShipmentTrackingEvent>();
+
+    /// <summary>
     /// Gets the safety data sheets.
     /// </summary>
     public DbSet<SafetyDataSheet> SafetyDataSheets => Set<SafetyDataSheet>();

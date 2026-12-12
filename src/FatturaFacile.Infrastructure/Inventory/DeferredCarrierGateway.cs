@@ -11,7 +11,8 @@ namespace FatturaFacile.Infrastructure.Inventory;
 
 /// <summary>
 /// Placeholder gateway used until the HTTP drivers of the carriers (DPD Switzerland, Swiss Post, DHL Express, UPS, FedEx, BRT, GLS, SDA)
-/// are ported: no carrier can be reached, so a connection test or a rate request fails with a 502.
+/// are ported: no carrier can be reached, so a connection test, a rate request, a booking, a tracking refresh or a cancellation fails with
+/// a 502. The "local" driver does not use the gateway.
 /// </summary>
 public sealed class DeferredCarrierGateway : ICarrierGateway
 {
@@ -27,5 +28,26 @@ public sealed class DeferredCarrierGateway : ICarrierGateway
     {
         ArgumentNullException.ThrowIfNull(carrier);
         return Task.FromException<IReadOnlyList<CarrierRateDto>>(InventoryErrors.CarrierDown(carrier.Code));
+    }
+
+    /// <inheritdoc/>
+    public Task<CarrierBooking> BookAsync(ShippingCarrier carrier, JsonObject credentials, CarrierBookingRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(carrier);
+        return Task.FromException<CarrierBooking>(InventoryErrors.CarrierDown(carrier.Code));
+    }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<CarrierTrackingEvent>> TrackAsync(ShippingCarrier carrier, JsonObject credentials, Shipment shipment, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(carrier);
+        return Task.FromException<IReadOnlyList<CarrierTrackingEvent>>(InventoryErrors.CarrierDown(carrier.Code));
+    }
+
+    /// <inheritdoc/>
+    public Task CancelAsync(ShippingCarrier carrier, JsonObject credentials, Shipment shipment, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(carrier);
+        return Task.FromException(InventoryErrors.CarrierDown(carrier.Code));
     }
 }

@@ -74,8 +74,15 @@ public static class CarrierPayload
         };
     }
 
-    private static Optional<CarrierRecipient?> Recipient(JsonElement body, JsonFieldReader reader)
+    /// <summary>
+    /// Reads the "recipient" object of a body.
+    /// </summary>
+    /// <param name="body">The JSON body.</param>
+    /// <param name="reader">The reader that collects the type errors.</param>
+    /// <returns>The recipient, or an unset value when the body has none.</returns>
+    public static Optional<CarrierRecipient?> Recipient(JsonElement body, JsonFieldReader reader)
     {
+        ArgumentNullException.ThrowIfNull(reader);
         var structure = reader.ReadStructure(body, "recipient");
         return structure.Value is { ValueKind: JsonValueKind.Object } recipient ? new Optional<CarrierRecipient?>(ReadRecipient(recipient, reader)) : default;
     }

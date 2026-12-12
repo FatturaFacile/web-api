@@ -92,6 +92,11 @@ public static class CarrierDrivers
     public static IReadOnlyList<CarrierDriverDefinition> Definitions => All;
 
     /// <summary>
+    /// Gets the label formats a booking can ask a carrier for.
+    /// </summary>
+    public static IReadOnlyList<string> BookableLabelFormats => LabelFormats;
+
+    /// <summary>
     /// Gets the codes of the drivers.
     /// </summary>
     public static IReadOnlyList<string> Names { get; } = [.. All.Select(d => d.Driver)];

@@ -1,0 +1,62 @@
+{
+  "en": {
+    "inventory.shelf_life.dashboard": "Shelf-life dashboard retrieved successfully",
+    "inventory.shelf_life.override_logs": "Override log retrieved successfully",
+    "inventory.shelf_life.quarantine_checked": "Expired lots set apart successfully",
+    "inventory.shipments.booked": "Shipment booked successfully",
+    "inventory.shipments.retrieved": "Shipment retrieved successfully",
+    "inventory.shipments.tracking_added": "Tracking event recorded successfully",
+    "inventory.shipments.refreshed": "Shipment tracking refreshed successfully",
+    "inventory.shipments.cancelled": "Shipment cancelled successfully",
+    "problems.inventory_shipment_not_cancellable": "A :status shipment cannot be cancelled.",
+    "problems.inventory_shipment_cancel_unsupported": "Carrier [:code] cannot cancel a shipment that has been picked up."
+  },
+  "it-CH": {
+    "inventory.shelf_life.dashboard": "Cruscotto della shelf life recuperato con successo",
+    "inventory.shelf_life.override_logs": "Registro delle deroghe recuperato con successo",
+    "inventory.shelf_life.quarantine_checked": "Lotti scaduti messi da parte con successo",
+    "inventory.shipments.booked": "Spedizione prenotata con successo",
+    "inventory.shipments.retrieved": "Spedizione recuperata con successo",
+    "inventory.shipments.tracking_added": "Evento di tracciamento registrato con successo",
+    "inventory.shipments.refreshed": "Tracciamento della spedizione aggiornato con successo",
+    "inventory.shipments.cancelled": "Spedizione annullata con successo",
+    "problems.inventory_shipment_not_cancellable": "Una spedizione con stato :status non può essere annullata.",
+    "problems.inventory_shipment_cancel_unsupported": "Il corriere [:code] non può annullare una spedizione già ritirata."
+  },
+  "de-CH": {
+    "inventory.shelf_life.dashboard": "Haltbarkeits-Dashboard erfolgreich abgerufen",
+    "inventory.shelf_life.override_logs": "Protokoll der Ausnahmen erfolgreich abgerufen",
+    "inventory.shelf_life.quarantine_checked": "Abgelaufene Chargen erfolgreich ausgesondert",
+    "inventory.shipments.booked": "Sendung erfolgreich gebucht",
+    "inventory.shipments.retrieved": "Sendung erfolgreich abgerufen",
+    "inventory.shipments.tracking_added": "Tracking-Ereignis erfolgreich erfasst",
+    "inventory.shipments.refreshed": "Sendungsverfolgung erfolgreich aktualisiert",
+    "inventory.shipments.cancelled": "Sendung erfolgreich storniert",
+    "problems.inventory_shipment_not_cancellable": "Eine Sendung mit dem Status :status kann nicht storniert werden.",
+    "problems.inventory_shipment_cancel_unsupported": "Der Spediteur [:code] kann eine bereits abgeholte Sendung nicht stornieren."
+  },
+  "fr-CH": {
+    "inventory.shelf_life.dashboard": "Tableau de bord de la durée de conservation récupéré avec succès",
+    "inventory.shelf_life.override_logs": "Journal des dérogations récupéré avec succès",
+    "inventory.shelf_life.quarantine_checked": "Lots périmés mis de côté avec succès",
+    "inventory.shipments.booked": "Expédition réservée avec succès",
+    "inventory.shipments.retrieved": "Expédition récupérée avec succès",
+    "inventory.shipments.tracking_added": "Événement de suivi enregistré avec succès",
+    "inventory.shipments.refreshed": "Suivi de l'expédition actualisé avec succès",
+    "inventory.shipments.cancelled": "Expédition annulée avec succès",
+    "problems.inventory_shipment_not_cancellable": "Une expédition au statut :status ne peut pas être annulée.",
+    "problems.inventory_shipment_cancel_unsupported": "Le transporteur [:code] ne peut pas annuler une expédition déjà enlevée."
+  },
+  "it-IT": {
+    "inventory.shelf_life.dashboard": "Cruscotto della shelf life recuperato con successo",
+    "inventory.shelf_life.override_logs": "Registro delle deroghe recuperato con successo",
+    "inventory.shelf_life.quarantine_checked": "Lotti scaduti messi da parte con successo",
+    "inventory.shipments.booked": "Spedizione prenotata con successo",
+    "inventory.shipments.retrieved": "Spedizione recuperata con successo",
+    "inventory.shipments.tracking_added": "Evento di tracciamento registrato con successo",
+    "inventory.shipments.refreshed": "Tracciamento della spedizione aggiornato con successo",
+    "inventory.shipments.cancelled": "Spedizione annullata con successo",
+    "problems.inventory_shipment_not_cancellable": "Una spedizione con stato :status non può essere annullata.",
+    "problems.inventory_shipment_cancel_unsupported": "Il corriere [:code] non può annullare una spedizione già ritirata."
+  }
+}
