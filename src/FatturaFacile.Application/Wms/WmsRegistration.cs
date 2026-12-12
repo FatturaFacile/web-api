@@ -5,11 +5,13 @@
 using FatturaFacile.Application.Wms.CarrierServices;
 using FatturaFacile.Application.Wms.CartonTypes;
 using FatturaFacile.Application.Wms.Dashboard;
+using FatturaFacile.Application.Wms.DockAppointments;
 using FatturaFacile.Application.Wms.DockDoors;
 using FatturaFacile.Application.Wms.ItemProfiles;
 using FatturaFacile.Application.Wms.Map;
 using FatturaFacile.Application.Wms.PackingStations;
 using FatturaFacile.Application.Wms.PickingCarts;
+using FatturaFacile.Application.Wms.PickingWaveRules;
 using FatturaFacile.Application.Wms.ScannerDevices;
 using FatturaFacile.Application.Wms.ScannerProfiles;
 using FatturaFacile.Application.Wms.SlottingRules;
@@ -55,6 +57,15 @@ public static class WmsRegistration
         _ = services.AddScoped<WaveRuleLookups>();
         _ = services.AddScoped<SlottingRuleReader>();
         _ = services.AddScoped<SlottingRuleLookups>();
+        _ = services.AddScoped<PickingWaveRuleReader>();
+        _ = services.AddScoped<PickingWaveRuleLookups>();
+        _ = services.AddScoped<PickingWavePreviewLookups>();
+        _ = services.AddScoped<PickingWaveOrderSelector>();
+        _ = services.AddScoped<PickingWaveStockLoader>();
+        _ = services.AddScoped<PickingWavePreviewBuilder>();
+        _ = services.AddScoped<DockAppointmentReader>();
+        _ = services.AddScoped<DockAppointmentLookups>();
+        _ = services.AddScoped<DockAppointmentScheduler>();
         return services;
     }
 }

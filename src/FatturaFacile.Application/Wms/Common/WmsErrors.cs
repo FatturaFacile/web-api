@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.Exceptions;
 
 namespace FatturaFacile.Application.Wms.Common;
@@ -64,6 +65,128 @@ public static class WmsErrors
 
     /// <summary>The code of a slotting rule whose minimum velocity exceeds the maximum.</summary>
     public const string SlottingRuleBoundsCode = "wms_slotting_rule_bounds";
+
+    /// <summary>The code of a picking wave rule that does not exist.</summary>
+    public const string PickingWaveRuleNotFoundCode = "wms_picking_wave_rule_not_found";
+
+    /// <summary>The code of a picking wave rule that is not active and cannot be previewed.</summary>
+    public const string PickingWaveRuleInactiveCode = "wms_picking_wave_rule_inactive";
+
+    /// <summary>The code of a dock appointment that does not exist.</summary>
+    public const string DockAppointmentNotFoundCode = "wms_dock_appointment_not_found";
+
+    /// <summary>The code of a dock door that still has live appointments and cannot be deleted.</summary>
+    public const string DockDoorInUseCode = "wms_dock_door_in_use";
+
+    /// <summary>The code of a dock door whose direction cannot change while appointments of the other direction are live.</summary>
+    public const string DockDirectionInUseCode = "wms_dock_direction_in_use";
+
+    /// <summary>The code of a dock appointment that is no longer scheduled and cannot be changed.</summary>
+    public const string DockNotEditableCode = "wms_dock_not_editable";
+
+    /// <summary>The code of a dock appointment booked on an inactive door.</summary>
+    public const string DockDoorInactiveCode = "wms_dock_door_inactive";
+
+    /// <summary>The code of a dock appointment whose direction the door does not serve.</summary>
+    public const string DockDoorDirectionCode = "wms_dock_door_direction";
+
+    /// <summary>The code of a dock appointment whose slot does not end after it starts.</summary>
+    public const string DockEndsBeforeStartCode = "wms_dock_ends_before_start";
+
+    /// <summary>The code of a dock appointment that overlaps another one of the same door.</summary>
+    public const string DockConflictCode = "wms_dock_conflict";
+
+    /// <summary>The code of a dock appointment that cannot be deleted in its status.</summary>
+    public const string DockNotDeletableCode = "wms_dock_not_deletable";
+
+    /// <summary>The code of a dock appointment that cannot make the requested transition from its status.</summary>
+    public const string DockInvalidTransitionCode = "wms_dock_invalid_transition";
+
+    /// <summary>The code of a no-show recorded before the slot starts.</summary>
+    public const string DockNoShowTooEarlyCode = "wms_dock_no_show_too_early";
+
+    /// <summary>Gets the error of a picking wave rule that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException PickingWaveRuleNotFound() => new(PickingWaveRuleNotFoundCode, "The picking wave rule does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a picking wave rule that is not active.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PickingWaveRuleInactive() => new(PickingWaveRuleInactiveCode, "The wave rule is not active.");
+
+    /// <summary>Gets the error of a dock appointment that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException DockAppointmentNotFound() => new(DockAppointmentNotFoundCode, "The dock appointment does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a dock door that cannot be deleted because appointments are still live.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException DockDoorInUse() =>
+        new(DockDoorInUseCode, "id", "The dock door has live appointments and cannot be deleted.");
+
+    /// <summary>Gets the error of a dock door whose direction cannot change because live appointments need the old one.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException DockDirectionInUse() =>
+        new(DockDirectionInUseCode, "direction", "The door has live appointments of the other direction.");
+
+    /// <summary>Gets the error of an appointment that is no longer scheduled.</summary>
+    /// <param name="status">The status of the appointment.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException DockNotEditable(string status) =>
+        new(DockNotEditableCode, "status", $"The appointment is {status} and cannot be changed.", Parameters("status", status));
+
+    /// <summary>Gets the error of an appointment booked on an inactive door.</summary>
+    /// <param name="door">The code of the door.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException DockDoorInactive(string door) =>
+        new(DockDoorInactiveCode, "dock_door_id", $"Dock door {door} is not active.", Parameters("door", door));
+
+    /// <summary>Gets the error of an appointment whose direction the door does not serve.</summary>
+    /// <param name="door">The code of the door.</param>
+    /// <param name="direction">The direction of the appointment.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException DockDoorDirection(string door, string direction) =>
+        new(
+            DockDoorDirectionCode,
+            "direction",
+            $"Dock door {door} does not serve {direction} appointments.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["door"] = door, ["direction"] = direction });
+
+    /// <summary>Gets the error of an appointment that overlaps another one of the same door.</summary>
+    /// <param name="door">The code of the door.</param>
+    /// <param name="from">The start of the other appointment.</param>
+    /// <param name="to">The end of the other appointment.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException DockConflict(string door, DateTime from, DateTime to)
+    {
+        var start = from.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        var end = to.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+        return new(
+            DockConflictCode,
+            "starts_at",
+            $"Dock door {door} is already booked from {start} to {end}.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["door"] = door, ["from"] = start, ["to"] = end });
+    }
+
+    /// <summary>Gets the error of an appointment whose slot does not end after it starts.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException DockEndsBeforeStart() =>
+        new(DockEndsBeforeStartCode, "ends_at", "The end of the slot must be after its start.");
+
+    /// <summary>Gets the error of an appointment that cannot be deleted in its status.</summary>
+    /// <param name="status">The status of the appointment.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException DockNotDeletable(string status) =>
+        new(DockNotDeletableCode, "status", $"An appointment that is {status} cannot be deleted.", Parameters("status", status));
+
+    /// <summary>Gets the error of an appointment that cannot make the requested transition.</summary>
+    /// <param name="status">The status of the appointment.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException DockInvalidTransition(string status) =>
+        new(DockInvalidTransitionCode, "status", $"The appointment is {status}: the operation is not allowed in this state.", Parameters("status", status));
+
+    /// <summary>Gets the error of a no-show recorded before the slot starts.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException DockNoShowTooEarly() =>
+        new(DockNoShowTooEarlyCode, "status", "A no-show can only be recorded once the slot has started.");
 
     /// <summary>Gets the error of a scanner profile that does not exist in the company.</summary>
     /// <returns>The exception (HTTP 404).</returns>
@@ -139,4 +262,7 @@ public static class WmsErrors
     /// <returns>The exception (HTTP 422).</returns>
     public static FieldRuleViolationException SlottingRuleBounds() =>
         new(SlottingRuleBoundsCode, "min_velocity", "The minimum velocity cannot exceed the maximum.");
+
+    private static Dictionary<string, object?> Parameters(string name, string value) =>
+        new(StringComparer.Ordinal) { [name] = value };
 }

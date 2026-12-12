@@ -9,8 +9,9 @@ using MediatR;
 namespace FatturaFacile.Application.Wms.Dashboard;
 
 /// <summary>
-/// Handles <see cref="GetWmsDashboardQuery"/> (Laravel "WmsDashboardService::summary"). The sections that depend on the WMS tasks, waves,
-/// cross dock orders, slotting recommendations and dock appointments, which later slices add, report zero.
+/// Handles <see cref="GetWmsDashboardQuery"/> (Laravel "WmsDashboardService::summary"). The dock bays and the dock utilization read the dock
+/// appointments; the sections that depend on the WMS tasks, waves, cross dock orders and slotting recommendations, which later slices
+/// add, report zero.
 /// </summary>
 /// <param name="stockAlerts">The stock alerts reader.</param>
 /// <param name="inbound">The inbound queue reader.</param>
@@ -46,8 +47,13 @@ public sealed class GetWmsDashboardQueryHandler(StockAlertsReader stockAlerts, I
     {
         var days = Read(query.Days, DefaultDays);
         Guid? warehouseId = Guid.TryParse(query.WarehouseId, out var parsed) ? parsed : null;
-        var today = DateOnly.FromDateTime(clock.UtcNow);
+        var operatingHours = Read(query.OperatingHours, DefaultOperatingHours);
+        var now = clock.UtcNow;
+        var today = DateOnly.FromDateTime(now);
         var doors = await dockBays.ReadAsync(warehouseId, cancellationToken).ConfigureAwait(false);
+        var live = await dockBays.ReadLiveAsync(doors, cancellationToken).ConfigureAwait(false);
+        var dockPeriod = new DockPeriod(DateTime.SpecifyKind(today.AddDays(1 - days).ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc), now, days);
+        var booked = await dockBays.ReadBookedAsync(doors, dockPeriod, cancellationToken).ConfigureAwait(false);
         var period = new DashboardPeriodDto(DashboardFormat.Day(today.AddDays(1 - days)), DashboardFormat.Day(today), days);
         var perDay = Enumerable.Range(0, days)
             .Select(offset => ThroughputDayDto.Quiet(DashboardFormat.Day(today.AddDays(offset + 1 - days))))
@@ -56,12 +62,12 @@ public sealed class GetWmsDashboardQueryHandler(StockAlertsReader stockAlerts, I
             await stockAlerts.ReadAsync(warehouseId, today, ExpiryHorizonDays, ListLimit, cancellationToken).ConfigureAwait(false),
             await inbound.ReadAsync(warehouseId, ListLimit, cancellationToken).ConfigureAwait(false),
             await outbound.ReadAsync(warehouseId, cancellationToken).ConfigureAwait(false),
-            DockBaysReader.Present(doors),
+            DockBaysReader.Present(doors, live, now),
             period,
             new ThroughputDto(Total: 0, TaskCountsDto.Empty, perDay),
             new OpenTasksDto(TaskStatusCountsDto.Empty, TaskCountsDto.Empty, Total: 0),
             PickShortRatePercent: null,
-            DockBaysReader.PresentUtilization(doors),
+            DockBaysReader.PresentUtilization(doors, booked, dockPeriod, operatingHours),
             PendingRecommendations: 0,
             OpenWaves: 0,
             OpenCrossDocks: 0);

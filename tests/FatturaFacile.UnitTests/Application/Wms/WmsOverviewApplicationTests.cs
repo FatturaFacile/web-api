@@ -120,16 +120,21 @@ public sealed class WmsOverviewApplicationTests
         var open = new DockDoor(warehouse, "D1", "Gate", WmsDockDirections.Inbound, isActive: true, notes: null);
         var closed = new DockDoor(warehouse, "D2", null, WmsDockDirections.Both, isActive: false, notes: null);
 
-        var bays = DockBaysReader.Present([open, closed]);
-        var utilization = DockBaysReader.PresentUtilization([open, closed]);
+        var now = DateTime.UtcNow;
+        var period = new DockPeriod(now.Date.AddDays(-1), now, 2);
+        var bays = DockBaysReader.Present([open, closed], [], now);
+        var utilization = DockBaysReader.PresentUtilization([open, closed], [], period, 8);
 
         Assert.Equal((1, 0, 1, 2), (bays.Totals.Free, bays.Totals.Occupied, bays.Totals.Blocked, bays.Totals.Total));
         Assert.Equal(["free", "blocked"], bays.Doors.Select(d => d.Status));
         Assert.All(bays.Doors, d => Assert.Null(d.Current));
         Assert.Equal("0.00", utilization.OverallPercent);
         Assert.Equal(["D1"], utilization.Doors.Select(d => d.Code));
-        Assert.Throws<ArgumentNullException>(() => DockBaysReader.Present(null!));
-        Assert.Throws<ArgumentNullException>(() => DockBaysReader.PresentUtilization(null!));
+        Assert.Throws<ArgumentNullException>(() => DockBaysReader.Present(null!, [], now));
+        Assert.Throws<ArgumentNullException>(() => DockBaysReader.Present([open], null!, now));
+        Assert.Throws<ArgumentNullException>(() => DockBaysReader.PresentUtilization(null!, [], period, 8));
+        Assert.Throws<ArgumentNullException>(() => DockBaysReader.PresentUtilization([open], null!, period, 8));
+        Assert.Throws<ArgumentNullException>(() => DockBaysReader.PresentUtilization([open], [], null!, 8));
     }
 
     [Fact]
