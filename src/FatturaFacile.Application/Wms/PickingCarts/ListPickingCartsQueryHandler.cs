@@ -40,8 +40,8 @@ public sealed class ListPickingCartsQueryHandler(IRepository<PickingCart> carts,
 
         if (!string.IsNullOrEmpty(request.Search))
         {
-            var term = request.Search;
-            query = query.Where(c => c.Code.Contains(term) || c.Barcode.Contains(term));
+            var term = request.Search.ToUpperInvariant();
+            query = query.Where(c => c.Code.ToUpperInvariant().Contains(term) || c.Barcode.ToUpperInvariant().Contains(term));
         }
 
         return query;

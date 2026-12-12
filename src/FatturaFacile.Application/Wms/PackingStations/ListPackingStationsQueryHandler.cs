@@ -40,8 +40,8 @@ public sealed class ListPackingStationsQueryHandler(IRepository<PackingStation> 
 
         if (!string.IsNullOrEmpty(request.Search))
         {
-            var term = request.Search;
-            query = query.Where(s => s.Code.Contains(term) || s.Name.Contains(term));
+            var term = request.Search.ToUpperInvariant();
+            query = query.Where(s => s.Code.ToUpperInvariant().Contains(term) || s.Name.ToUpperInvariant().Contains(term));
         }
 
         return query;

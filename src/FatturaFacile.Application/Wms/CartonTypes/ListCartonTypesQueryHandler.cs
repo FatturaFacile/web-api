@@ -34,8 +34,8 @@ public sealed class ListCartonTypesQueryHandler(IRepository<CartonType> cartons,
 
         if (!string.IsNullOrEmpty(request.Search))
         {
-            var term = request.Search;
-            query = query.Where(c => c.Code.Contains(term) || c.Name.Contains(term));
+            var term = request.Search.ToUpperInvariant();
+            query = query.Where(c => c.Code.ToUpperInvariant().Contains(term) || c.Name.ToUpperInvariant().Contains(term));
         }
 
         return query;

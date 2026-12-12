@@ -35,8 +35,8 @@ public sealed class ListScannerProfilesQueryHandler(IRepository<ScannerProfile> 
 
         if (!string.IsNullOrEmpty(request.Search))
         {
-            var term = request.Search;
-            query = query.Where(p => p.Code.Contains(term) || p.Name.Contains(term));
+            var term = request.Search.ToUpperInvariant();
+            query = query.Where(p => p.Code.ToUpperInvariant().Contains(term) || p.Name.ToUpperInvariant().Contains(term));
         }
 
         return query;

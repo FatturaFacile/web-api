@@ -12,6 +12,8 @@ using FatturaFacile.Application.Wms.DockDoors;
 using FatturaFacile.Application.Wms.ItemProfiles;
 using FatturaFacile.Application.Wms.PackingStations;
 using FatturaFacile.Application.Wms.PickingCarts;
+using FatturaFacile.Application.Wms.SlottingRules;
+using FatturaFacile.Application.Wms.WaveRules;
 using FluentValidation;
 
 namespace FatturaFacile.Api.Wms;
@@ -55,6 +57,102 @@ public static class WmsPayload
             Code = reader.ReadString(body, "code"),
             Name = reader.ReadString(body, "name"),
             Direction = reader.ReadString(body, "direction"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a new wave rule.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreateWaveRuleCommand> CreateWaveRuleAsync(JsonElement body, IValidator<CreateWaveRuleCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateWaveRuleCommand
+        {
+            WarehouseId = reader.ReadGuid(body, "warehouse_id"),
+            Name = reader.ReadString(body, "name"),
+            MinPriority = reader.ReadInt(body, "min_priority"),
+            DueWithinHours = reader.ReadInt(body, "due_within_hours"),
+            ReferencePrefix = reader.ReadString(body, "reference_prefix"),
+            MinTasks = reader.ReadInt(body, "min_tasks"),
+            MaxTasks = reader.ReadInt(body, "max_tasks"),
+            Priority = reader.ReadInt(body, "priority"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the change of a wave rule.</summary>
+    /// <param name="id">The rule.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpdateWaveRuleCommand> UpdateWaveRuleAsync(Guid id, JsonElement body, IValidator<UpdateWaveRuleCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateWaveRuleCommand(id)
+        {
+            Name = reader.ReadString(body, "name"),
+            MinPriority = reader.ReadInt(body, "min_priority"),
+            DueWithinHours = reader.ReadInt(body, "due_within_hours"),
+            ReferencePrefix = reader.ReadString(body, "reference_prefix"),
+            MinTasks = reader.ReadInt(body, "min_tasks"),
+            MaxTasks = reader.ReadInt(body, "max_tasks"),
+            Priority = reader.ReadInt(body, "priority"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a new slotting rule.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreateSlottingRuleCommand> CreateSlottingRuleAsync(JsonElement body, IValidator<CreateSlottingRuleCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateSlottingRuleCommand
+        {
+            WarehouseId = reader.ReadGuid(body, "warehouse_id"),
+            Name = reader.ReadString(body, "name"),
+            AbcClass = reader.ReadString(body, "abc_class"),
+            MinVelocity = reader.ReadDecimal(body, "min_velocity"),
+            MaxVelocity = reader.ReadDecimal(body, "max_velocity"),
+            TargetBinType = reader.ReadString(body, "target_bin_type"),
+            TargetZoneId = reader.ReadGuid(body, "target_zone_id"),
+            Priority = reader.ReadInt(body, "priority"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the change of a slotting rule.</summary>
+    /// <param name="id">The rule.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpdateSlottingRuleCommand> UpdateSlottingRuleAsync(Guid id, JsonElement body, IValidator<UpdateSlottingRuleCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateSlottingRuleCommand(id)
+        {
+            Name = reader.ReadString(body, "name"),
+            AbcClass = reader.ReadString(body, "abc_class"),
+            MinVelocity = reader.ReadDecimal(body, "min_velocity"),
+            MaxVelocity = reader.ReadDecimal(body, "max_velocity"),
+            TargetBinType = reader.ReadString(body, "target_bin_type"),
+            TargetZoneId = reader.ReadGuid(body, "target_zone_id"),
+            Priority = reader.ReadInt(body, "priority"),
             IsActive = reader.ReadBoolean(body, "is_active"),
             Notes = reader.ReadString(body, "notes"),
         };
