@@ -11,7 +11,8 @@ namespace FatturaFacile.Application.Rebates.Accruals;
 /// <summary>
 /// Accrues the rebate of an agreement (Laravel "RebateAccrualService::calculate"). The volume is read from the start of the agreement up
 /// to the calculation date; every calculation accrues only what the cumulative rebate has gained since the previous accruals, so repeating
-/// one is harmless. The accrual is staged on the unit of work; the caller saves it.
+/// one is harmless. The accrual is staged on the unit of work; the caller saves it. Accruing takes the optimistic lock of the agreement, so
+/// two simultaneous calculations cannot both be saved.
 /// </summary>
 /// <param name="accruals">The accruals.</param>
 /// <param name="contributions">The contributions.</param>
@@ -70,6 +71,7 @@ public sealed class RebateAccrualService(
             return new RebateCalculation(Accrual: null, volume, earned.Rebate, previous, delta);
         }
 
+        agreement.TakeLock();
         var accrual = new RebateAccrual(agreement.Id, asOf, volume, earned.Rebate, delta, earned.RatePercent, accrualRunId);
         accrual.AssignTenant(agreement.TenantId);
         await accruals.AddAsync(accrual, cancellationToken).ConfigureAwait(false);
@@ -78,6 +80,7 @@ public sealed class RebateAccrualService(
         foreach (var contribution in due)
         {
             contribution.Accrue(accrual.Id);
+            contributions.Update(contribution);
         }
 
         return new RebateCalculation(accrual, volume, earned.Rebate, previous, delta);

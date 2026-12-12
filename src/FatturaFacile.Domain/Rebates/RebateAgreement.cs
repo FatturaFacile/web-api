@@ -124,6 +124,12 @@ public sealed class RebateAgreement : BaseEnterpriseEntity, ITenantEntity, IComp
     /// <summary>Gets the version, raised by every change, to detect concurrent edits.</summary>
     public int Version { get; private set; }
 
+    /// <summary>
+    /// Gets the lock version: raised by every accrual, run, settlement and proposal step on the agreement and used as the optimistic
+    /// concurrency token, so two simultaneous steps cannot both be saved (the Laravel "lockForUpdate").
+    /// </summary>
+    public int LockVersion { get; private set; }
+
     /// <summary>Gets a value indicating whether the agreement is a draft.</summary>
     public bool IsDraft => string.Equals(Status, RebateAgreementStatuses.Draft, StringComparison.Ordinal);
 
@@ -191,6 +197,12 @@ public sealed class RebateAgreement : BaseEnterpriseEntity, ITenantEntity, IComp
 
     /// <summary>Raises the version after a change.</summary>
     public void BumpVersion() => Version++;
+
+    /// <summary>
+    /// Takes the optimistic lock of the agreement: the step that calls it is saved only if nobody else saved a step on the agreement since it
+    /// was read.
+    /// </summary>
+    public void TakeLock() => LockVersion++;
 
     /// <summary>Locks the structure: the draft becomes active.</summary>
     public void Activate() => Status = RebateAgreementStatuses.Active;

@@ -40,6 +40,7 @@ public sealed class RebateAgreementConfiguration : IEntityTypeConfiguration<Reba
         _ = builder.Property(e => e.AccrualAccountId);
         _ = builder.Property(e => e.IncomeAccountId);
         _ = builder.Property(e => e.Version);
+        _ = builder.Property(e => e.LockVersion).IsConcurrencyToken();
         _ = builder.Ignore(e => e.IsDraft);
         _ = builder.Ignore(e => e.IsPurchase);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);

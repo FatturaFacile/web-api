@@ -274,6 +274,12 @@ public static class JournalTypes
     public const string RebateAccrualSource = "rebate_accrual";
 
     /// <summary>
+    /// The source of the entry that sets a supplier rebate off against an open payable of the supplier (the payable against the accrued
+    /// rebate and the VAT); the source document is the settlement.
+    /// </summary>
+    public const string RebateSetOffSource = "rebate_set_off";
+
+    /// <summary>
     /// Gets the journal types a user may choose.
     /// </summary>
     public static IReadOnlyList<string> Manual { get; } = [Standard, Reversing, Opening, Recurring, Adjusting];
@@ -293,6 +299,6 @@ public static class JournalTypes
         GrIrClosingSource, LandedCostSource, PassiveInvoiceReclassificationSource, GoodsReceiptSource, PurchaseReturnSource,
         FixedAssetDepreciationSource, VatReturnSource, InventoryPeriodClosingSource, SubscriptionDeferralSource, SubscriptionRevenueSource,
         DownPaymentDepositSource, DownPaymentDepositImputationSource, DownPaymentDepositForfeitureSource, DownPaymentDepositRefundSource,
-        RebateAccrualSource,
+        RebateAccrualSource, RebateSetOffSource,
     ];
 }

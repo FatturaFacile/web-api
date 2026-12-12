@@ -5,6 +5,8 @@
 using FatturaFacile.Application.Rebates.Accruals;
 using FatturaFacile.Application.Rebates.Agreements;
 using FatturaFacile.Application.Rebates.Common;
+using FatturaFacile.Application.Rebates.Promotions;
+using FatturaFacile.Application.Rebates.Proposals;
 using FatturaFacile.Application.Rebates.Runs;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -28,6 +30,10 @@ public static class RebatesRegistration
         _ = services.AddScoped<RebateEarnings>();
         _ = services.AddScoped<RebateAccrualService>();
         _ = services.AddScoped<IRebateLedgerPoster, LedgerRebateLedgerPoster>();
+        _ = services.AddScoped<RebateSetOffTarget>();
+        _ = services.AddScoped<RebateProposalLineBuilder>();
+        _ = services.AddScoped<RebateProposalReader>();
+        _ = services.AddScoped<RebatePromotionLookups>();
         return services;
     }
 }

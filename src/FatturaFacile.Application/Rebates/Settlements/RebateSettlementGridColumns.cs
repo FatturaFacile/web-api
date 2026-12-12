@@ -21,5 +21,6 @@ public static class RebateSettlementGridColumns
         .Add("settlement_type", s => s.SettlementType)
         .Add("settled_on", s => s.SettledOn)
         .Add("status", s => s.Status)
+        .Add("execution_mode", s => s.ExecutionMode)
         .Add("created_at", s => s.CreatedAt);
 }
