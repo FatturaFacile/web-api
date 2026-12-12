@@ -62,7 +62,20 @@ public sealed class EfRepository<TEntity>(ApplicationDbContext context) : IRepos
     public void Update(TEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
-        _ = Set.Update(entity);
+
+        // Reads are untracked: when the context already tracks another instance of the row, its values are replaced.
+        // Without change detection: reading the local view would otherwise scan every tracked row on each update.
+        var detect = context.ChangeTracker.AutoDetectChangesEnabled;
+        context.ChangeTracker.AutoDetectChangesEnabled = false;
+        var tracked = Set.Local.FindEntry(entity.Id);
+        context.ChangeTracker.AutoDetectChangesEnabled = detect;
+        if (tracked is null || ReferenceEquals(tracked.Entity, entity))
+        {
+            _ = Set.Update(entity);
+            return;
+        }
+
+        tracked.CurrentValues.SetValues(entity);
     }
 
     /// <inheritdoc/>

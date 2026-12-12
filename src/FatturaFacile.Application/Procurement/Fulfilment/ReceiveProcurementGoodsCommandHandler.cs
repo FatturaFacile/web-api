@@ -16,12 +16,14 @@ namespace FatturaFacile.Application.Procurement.Fulfilment;
 /// <param name="access">The order access.</param>
 /// <param name="processor">The processor of the goods receipts.</param>
 /// <param name="ledger">The accrual entry of the receipt.</param>
+/// <param name="stock">The stock bookings of the receipt.</param>
 /// <param name="currentUser">The current user.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class ReceiveProcurementGoodsCommandHandler(
     PurchaseOrderAccess access,
     PurchaseReceiptProcessor processor,
     IGoodsReceiptJournalPoster ledger,
+    ProcurementStockBooker stock,
     ICurrentUserService currentUser,
     IUnitOfWork unitOfWork)
     : IRequestHandler<ReceiveProcurementGoodsCommand, PurchaseReceiptDto>
@@ -40,6 +42,7 @@ public sealed class ReceiveProcurementGoodsCommandHandler(
         PurchaseOrderFulfilmentGuard.RequireReceivable(order, user);
         var (receipt, lines) = await processor.ProcessAsync(order, request.Input, user, cancellationToken).ConfigureAwait(false);
         _ = await ledger.PostAsync(receipt, lines, cancellationToken).ConfigureAwait(false);
+        await stock.ReceiveAsync(order, receipt, lines, request.Input, cancellationToken).ConfigureAwait(false);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return FulfilmentPresenter.MapReceipt(receipt, lines);
     }

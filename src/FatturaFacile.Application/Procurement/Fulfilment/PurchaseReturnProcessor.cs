@@ -15,8 +15,8 @@ namespace FatturaFacile.Application.Procurement.Fulfilment;
 /// <summary>
 /// Returns received goods to the supplier (Laravel "ProcurementService::processPurchaseReturn"): the quantity must still be
 /// returnable from the receipt line, a credit return counts as returned on the order line and requests a credit note, a
-/// replacement return reopens the quantity on the order. Stock issues and the supplier return journal entry are not ported
-/// (see the README). The return endpoints of the module (slice B2j) reuse it.
+/// replacement return reopens the quantity on the order. The stock issues and the supplier return journal entry belong to
+/// the caller. The return endpoints of the module (slice B2j) reuse it.
 /// </summary>
 /// <param name="orderLines">The lines of the purchase orders.</param>
 /// <param name="receipts">The goods receipts.</param>
