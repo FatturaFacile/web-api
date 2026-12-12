@@ -55,6 +55,10 @@ public static class TreasuryRegistration
         _ = services.AddScoped<OpenBankingAccess>();
         _ = services.AddScoped<PaymentFlowPreparer>();
         _ = services.AddScoped<BankFxRevaluationService>();
+        _ = services.AddScoped<F24.F24DelegationStore>();
+        _ = services.AddScoped<F24.F24IssueTranslator>();
+        _ = services.AddScoped<F24.F24ComplianceChecker>();
+        _ = services.AddScoped<F24.F24PrefillService>();
         return services;
     }
 }
