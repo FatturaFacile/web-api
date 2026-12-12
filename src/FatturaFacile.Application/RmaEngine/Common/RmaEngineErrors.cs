@@ -76,6 +76,51 @@ public static class RmaEngineErrors
     /// <summary>The code of a warehouse that does not exist.</summary>
     public const string WarehouseUnknown = "rma_engine_warehouse_unknown";
 
+    /// <summary>The error code of an inspection line that is not a line of the return.</summary>
+    public const string InspectLineNotOfRma = "rma_engine_inspect_line_not_of_rma";
+
+    /// <summary>The error code of a received quantity above the approved one.</summary>
+    public const string InspectReceivedExceeds = "rma_engine_inspect_received_exceeds";
+
+    /// <summary>The error code of a receipt without any received unit.</summary>
+    public const string InspectNothingReceived = "rma_engine_inspect_nothing_received";
+
+    /// <summary>The error code of a received line without a disposition.</summary>
+    public const string InspectDispositionRequired = "rma_engine_inspect_disposition_required";
+
+    /// <summary>The error code of a return that cannot be received or inspected in its status.</summary>
+    public const string InspectNotReceivable = "rma_engine_inspect_not_receivable";
+
+    /// <summary>The error code of goods for the supplier without a known supplier.</summary>
+    public const string InspectSupplierRequired = "rma_engine_inspect_supplier_required";
+
+    /// <summary>The error code of a settlement of a return that was not inspected.</summary>
+    public const string SettleNotInspected = "rma_engine_settle_not_inspected";
+
+    /// <summary>The error code of a settlement line that is not a line of the return.</summary>
+    public const string SettleLineNotOfRma = "rma_engine_settle_line_not_of_rma";
+
+    /// <summary>The error code of a line without a financial resolution.</summary>
+    public const string SettleResolutionRequired = "rma_engine_settle_resolution_required";
+
+    /// <summary>The error code of a restocking fee outside 0 to 100.</summary>
+    public const string SettleFeeInvalid = "rma_engine_settle_fee_invalid";
+
+    /// <summary>The error code of a credit note without an original invoice.</summary>
+    public const string SettleInvoiceRequired = "rma_engine_settle_original_invoice_required";
+
+    /// <summary>The error code of a bank refund without an IBAN.</summary>
+    public const string SettleIbanRequired = "rma_engine_settle_iban_required";
+
+    /// <summary>The error code of a replacement without a product to ship.</summary>
+    public const string SettleReplacementUnknown = "rma_engine_settle_replacement_unknown";
+
+    /// <summary>The error code of a photo that does not exist.</summary>
+    public const string PhotoMissing = "rma_engine_photo_not_found";
+
+    /// <summary>The error code of an upload that is not an image.</summary>
+    public const string PhotoNotImage = "rma_engine_photo_not_image";
+
     /// <summary>Gets the error of a return that does not exist.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException Rma() => new(NotFound, "Return authorisation not found.", parameters: null);
@@ -195,6 +240,89 @@ public static class RmaEngineErrors
     /// <returns>The exception (HTTP 422, on "warehouse_id").</returns>
     public static FieldRuleViolationException UnknownWarehouse() =>
         new(WarehouseUnknown, "warehouse_id", "The warehouse does not exist in the company.");
+
+    /// <summary>The error of an inspection line that is not a line of the return.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ForeignInspectionLine() =>
+        new(InspectLineNotOfRma, "lines", "A line does not belong to the return.");
+
+    /// <summary>The error of a received quantity above the approved one.</summary>
+    /// <param name="line">The line.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ReceivedTooMuch(string line) =>
+        new(InspectReceivedExceeds, "lines", "The received quantity exceeds the approved one.", Parameters(("line", line)));
+
+    /// <summary>The error of a receipt without any received unit.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException NothingReceived() =>
+        new(InspectNothingReceived, "lines", "At least one unit must be received.");
+
+    /// <summary>The error of a received line without a disposition.</summary>
+    /// <param name="line">The line.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException DispositionMissing(string line) =>
+        new(InspectDispositionRequired, "lines", "Every received line needs a disposition.", Parameters(("line", line)));
+
+    /// <summary>The error of a return that cannot be received or inspected in its status.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CannotReceive(string status) =>
+        new(InspectNotReceivable, "status", "The return cannot be received or inspected in its status.", Parameters(("status", status)));
+
+    /// <summary>The error of goods for the supplier without a known supplier.</summary>
+    /// <param name="line">The line.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException SupplierMissing(string line) =>
+        new(InspectSupplierRequired, "lines", "The goods for the supplier need a supplier of the company.", Parameters(("line", line)));
+
+    /// <summary>The error of a settlement of a return that was not inspected.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException NotInspected() =>
+        new(SettleNotInspected, "status", "Only an inspected return can be settled.");
+
+    /// <summary>The error of a settlement line that is not a line of the return.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ForeignSettlementLine() =>
+        new(SettleLineNotOfRma, "resolutions", "A line does not belong to the return.");
+
+    /// <summary>The error of a line without a financial resolution.</summary>
+    /// <param name="line">The line.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ResolutionMissing(string line) =>
+        new(SettleResolutionRequired, "resolutions", "Every line needs a financial resolution.", Parameters(("line", line)));
+
+    /// <summary>The error of a restocking fee outside 0 to 100.</summary>
+    /// <param name="line">The line.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException FeeOutOfRange(string line) =>
+        new(SettleFeeInvalid, "resolutions", "The restocking fee must be between 0 and 100.", Parameters(("line", line)));
+
+    /// <summary>The error of a credit note without an original invoice.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InvoiceRequired() =>
+        new(SettleInvoiceRequired, "resolutions", "A credit note needs the original invoice of the return.");
+
+    /// <summary>The error of a bank refund without an IBAN.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException IbanRequired() =>
+        new(SettleIbanRequired, "refund_iban", "A bank refund needs the IBAN of the customer.");
+
+    /// <summary>The error of a replacement whose product does not exist.</summary>
+    /// <param name="line">The line.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ReplacementUnknown(string line) =>
+        new(SettleReplacementUnknown, "resolutions", "The replacement product does not exist in the company.", Parameters(("line", line)));
+
+    /// <summary>The error of a photo that does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PhotoNotFound() =>
+        new(PhotoMissing, "path", "The photo does not exist.");
+
+    /// <summary>The error of an upload that is not an image.</summary>
+    /// <param name="index">The position of the file.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException NotAnImage(int index) =>
+        new(PhotoNotImage, "photos." + index.ToString(CultureInfo.InvariantCulture), "The file must be an image.");
 
     private static string Field(int index, string name) =>
         "lines." + index.ToString(CultureInfo.InvariantCulture) + "." + name;

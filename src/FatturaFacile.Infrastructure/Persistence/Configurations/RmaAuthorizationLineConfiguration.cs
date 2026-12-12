@@ -39,6 +39,14 @@ public sealed class RmaAuthorizationLineConfiguration : IEntityTypeConfiguration
         _ = builder.Property(l => l.ReturnReasonCode).HasMaxLength(30).IsRequired();
         _ = builder.Property(l => l.RestockingFeePercent).HasPrecision(5, 2);
         _ = builder.Property(l => l.PhotoAttachments);
+        _ = builder.Property(l => l.InspectionDisposition).HasMaxLength(RmaEngineDispositions.MaxLength);
+        _ = builder.Property(l => l.DispositionWarehouseId);
+        _ = builder.Property(l => l.InspectionNotes).HasMaxLength(RmaInspectionLog.NotesMaxLength);
+        _ = builder.Property(l => l.FinancialResolution).HasMaxLength(RmaEngineResolutions.MaxLength);
+        _ = builder.Property(l => l.RestockingFeeAmount).HasPrecision(18, 2);
+        _ = builder.Property(l => l.NetRefundAmount).HasPrecision(18, 2);
+        _ = builder.Property(l => l.ReplacementProductId);
+        _ = builder.Property(l => l.SettledAt);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(l => l.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<RmaAuthorization>().WithMany().HasForeignKey(l => l.RmaId).OnDelete(DeleteBehavior.Cascade);

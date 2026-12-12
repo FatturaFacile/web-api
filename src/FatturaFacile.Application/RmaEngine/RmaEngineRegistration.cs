@@ -5,10 +5,12 @@
 using FatturaFacile.Application.RmaEngine.Authorizations;
 using FatturaFacile.Application.RmaEngine.Common;
 using FatturaFacile.Application.RmaEngine.Eligibility;
+using FatturaFacile.Application.RmaEngine.Inspection;
 using FatturaFacile.Application.RmaEngine.Labels;
 using FatturaFacile.Application.RmaEngine.Lifecycle;
 using FatturaFacile.Application.RmaEngine.Policies;
 using FatturaFacile.Application.RmaEngine.Queue;
+using FatturaFacile.Application.RmaEngine.Settlement;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.RmaEngine;
@@ -38,6 +40,9 @@ public static class RmaEngineRegistration
         _ = services.AddScoped<RmaAuthorizationAssembler>();
         _ = services.AddScoped<RmaAuthorizationReader>();
         _ = services.AddScoped<RmaQueueNarrower>();
+        _ = services.AddScoped<RmaInspectionStock>();
+        _ = services.AddScoped<RmaFiscalAdviceResolver>();
+        _ = services.AddScoped<RmaSettlementPlanner>();
         return services;
     }
 }

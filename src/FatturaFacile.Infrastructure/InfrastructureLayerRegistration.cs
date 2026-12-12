@@ -35,6 +35,7 @@ using FatturaFacile.Application.Platform.Admin;
 using FatturaFacile.Application.Purchases.PassiveInvoices;
 using FatturaFacile.Application.Purchases.PaymentFiles;
 using FatturaFacile.Application.Reports.Links;
+using FatturaFacile.Application.RmaEngine.Photos;
 using FatturaFacile.Application.Sales.BoundedContext;
 using FatturaFacile.Application.Sales.Documents;
 using FatturaFacile.Application.Sales.Quotes;
@@ -74,6 +75,7 @@ using FatturaFacile.Infrastructure.Procurement;
 using FatturaFacile.Infrastructure.Purchases;
 using FatturaFacile.Infrastructure.Quoting;
 using FatturaFacile.Infrastructure.Receivables;
+using FatturaFacile.Infrastructure.RmaEngine;
 using FatturaFacile.Infrastructure.Sales;
 using FatturaFacile.Infrastructure.Sdi;
 using FatturaFacile.Infrastructure.Settings;
@@ -198,6 +200,8 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<ICarrierGateway, DeferredCarrierGateway>();
         _ = services.AddOptions<SafetySheetStorageOptions>().Bind(configuration.GetSection(SafetySheetStorageOptions.SectionName));
         services.TryAddScoped<ISafetySheetFileStore, FileSystemSafetySheetFileStore>();
+        _ = services.AddOptions<RmaPhotoStorageOptions>().Bind(configuration.GetSection(RmaPhotoStorageOptions.SectionName));
+        services.TryAddScoped<IRmaPhotoStore, FileSystemRmaPhotoStore>();
         _ = services.AddScoped<IMfaDirectory, MfaDirectory>();
         _ = services.AddScoped<IScimUserDirectory, ScimUserDirectory>();
 
