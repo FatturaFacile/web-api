@@ -68,6 +68,11 @@ public sealed class StockMovement(Guid? productId, string type, decimal quantity
     public const string QualityReleaseIn = "QUALITY_RELEASE_IN";
 
     /// <summary>
+    /// The detailed movement type of goods sent back to the supplier.
+    /// </summary>
+    public const string SupplierReturn = "SUPPLIER_RETURN";
+
+    /// <summary>
     /// The maximum length of a type.
     /// </summary>
     public const int TypeMaxLength = 20;

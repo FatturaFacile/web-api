@@ -18,6 +18,30 @@ public sealed class EffectLifecycleEvent(Guid portfolioEffectId, string eventTyp
     /// <summary>The event of a registration.</summary>
     public const string Registered = "REGISTERED";
 
+    /// <summary>The event of an endorsement to a supplier.</summary>
+    public const string Endorsed = "ENDORSED";
+
+    /// <summary>The event of a collection.</summary>
+    public const string Collected = "COLLECTED";
+
+    /// <summary>The event of a payment of a payable bill.</summary>
+    public const string Paid = "PAID";
+
+    /// <summary>The event of a renewal.</summary>
+    public const string Renewed = "RENEWED";
+
+    /// <summary>The event of a recall.</summary>
+    public const string Recalled = "RECALLED";
+
+    /// <summary>The event of an unpaid return.</summary>
+    public const string Unpaid = "UNPAID";
+
+    /// <summary>The event of a protest.</summary>
+    public const string Protested = "PROTESTED";
+
+    /// <summary>Gets the protest case the event belongs to.</summary>
+    public Guid? ProtestDossierId { get; private set; }
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 
@@ -28,7 +52,7 @@ public sealed class EffectLifecycleEvent(Guid portfolioEffectId, string eventTyp
     public string EventType { get; } = eventType;
 
     /// <summary>Gets the status before the event.</summary>
-    public string? FromStatus { get; }
+    public string? FromStatus { get; private set; }
 
     /// <summary>Gets the status after the event.</summary>
     public string ToStatus { get; } = toStatus;
@@ -49,10 +73,21 @@ public sealed class EffectLifecycleEvent(Guid portfolioEffectId, string eventTyp
     public Guid? UserId { get; private set; }
 
     /// <summary>Gets the notes.</summary>
-    public string? Notes { get; }
+    public string? Notes { get; private set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Adds where the effect came from.</summary>
+    /// <param name="fromStatus">The status before the event.</param>
+    /// <param name="notes">The notes.</param>
+    /// <param name="dossierId">The protest case.</param>
+    public void Trace(string? fromStatus, string? notes, Guid? dossierId = null)
+    {
+        FromStatus = fromStatus;
+        Notes = notes;
+        ProtestDossierId = dossierId;
+    }
 
     /// <summary>Adds the figures of the event.</summary>
     /// <param name="amount">The amount.</param>

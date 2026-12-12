@@ -14,4 +14,7 @@ public static class PortfolioAllocationKinds
 
     /// <summary>A payable bill settles a supplier open item.</summary>
     public const string CoversPayable = "COVERS_PAYABLE";
+
+    /// <summary>An endorsed effect offsets a supplier open item.</summary>
+    public const string EndorsementOffset = "ENDORSEMENT_OFFSET";
 }

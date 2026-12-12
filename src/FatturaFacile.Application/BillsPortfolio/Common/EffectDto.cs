@@ -2,6 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.BillsPortfolio.Attachments;
+using FatturaFacile.Application.BillsPortfolio.Protests;
+
 namespace FatturaFacile.Application.BillsPortfolio.Common;
 
 /// <summary>An effect of the portfolio. The allocations, events and renewals are filled on the single effect only.</summary>
@@ -129,6 +132,15 @@ public sealed record EffectDto
 
     /// <summary>Gets when the effect was registered.</summary>
     public DateTime? CreatedAt { get; init; }
+
+    /// <summary>Gets the number of stored scans.</summary>
+    public int AttachmentsCount { get; init; }
+
+    /// <summary>Gets the scans.</summary>
+    public IReadOnlyList<AttachmentDto>? Attachments { get; init; }
+
+    /// <summary>Gets the protest cases.</summary>
+    public IReadOnlyList<DossierDto>? Dossiers { get; init; }
 
     /// <summary>Gets the allocations.</summary>
     public IReadOnlyList<AllocationDto>? Allocations { get; init; }

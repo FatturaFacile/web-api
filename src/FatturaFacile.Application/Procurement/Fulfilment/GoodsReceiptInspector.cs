@@ -12,8 +12,8 @@ namespace FatturaFacile.Application.Procurement.Fulfilment;
 /// <summary>
 /// Records the quality inspection of a goods receipt (Laravel "QualityInspectionService"): each line is inspected once, its
 /// released quantity lies between zero and what still sits in quarantine, and the receipt status follows from the line
-/// statuses (pending while a line waits, then passed, failed or conditional). The stock movement out of quarantine and the
-/// audit ledger are not ported (see the README).
+/// statuses (pending while a line waits, then passed, failed or conditional). The stock movement out of quarantine belongs to
+/// the caller; the audit ledger is not ported (see the README).
 /// </summary>
 /// <param name="receipts">The goods receipts.</param>
 /// <param name="lines">The lines of the goods receipts.</param>

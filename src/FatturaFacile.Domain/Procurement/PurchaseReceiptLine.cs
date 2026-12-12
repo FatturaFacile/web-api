@@ -110,7 +110,7 @@ public sealed class PurchaseReceiptLine(Guid purchaseReceiptId, Guid purchaseOrd
     /// <summary>
     /// Gets the bin the goods were booked into.
     /// </summary>
-    public Guid? WarehouseBinId { get; }
+    public Guid? WarehouseBinId { get; private set; }
 
     /// <summary>
     /// Gets the reason the goods were rejected.
@@ -192,6 +192,12 @@ public sealed class PurchaseReceiptLine(Guid purchaseReceiptId, Guid purchaseOrd
         UnitCost = unitCost;
         InspectionStatus = inspectionRequired ? PendingInspection : NotRequiredInspection;
     }
+
+    /// <summary>
+    /// Records the bin the goods were booked into.
+    /// </summary>
+    /// <param name="binId">The bin.</param>
+    public void Book(Guid binId) => WarehouseBinId = binId;
 
     /// <summary>
     /// Records goods of the line sent back to the supplier.

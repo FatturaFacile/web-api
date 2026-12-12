@@ -117,6 +117,12 @@ public sealed class PurchaseReceipt(Guid purchaseOrderId, string receiptNumber, 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 
+    /// <summary>
+    /// Records the warehouse the goods went to.
+    /// </summary>
+    /// <param name="warehouseId">The warehouse.</param>
+    public void AssignWarehouse(Guid warehouseId) => WarehouseId = warehouseId;
+
     /// <inheritdoc/>
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
 

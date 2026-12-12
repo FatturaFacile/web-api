@@ -66,7 +66,7 @@ public sealed class PortfolioEffect : BaseEnterpriseEntity, ITenantEntity
     public string Direction { get; }
 
     /// <summary>Gets the status.</summary>
-    public string Status { get; }
+    public string Status { get; private set; }
 
     /// <summary>Gets the number written on the instrument.</summary>
     public string EffectNumber { get; }
@@ -135,25 +135,25 @@ public sealed class PortfolioEffect : BaseEnterpriseEntity, ITenantEntity
     public int ValueDays { get; private set; }
 
     /// <summary>Gets the effect this one renews.</summary>
-    public Guid? RenewedFromEffectId { get; }
+    public Guid? RenewedFromEffectId { get; private set; }
 
     /// <summary>Gets the deferral interest of a renewal.</summary>
-    public decimal RenewalInterestAmount { get; }
+    public decimal RenewalInterestAmount { get; private set; }
 
     /// <summary>Gets the bank list the effect is in.</summary>
     public Guid? CurrentListId { get; }
 
     /// <summary>Gets the supplier the effect was endorsed to.</summary>
-    public Guid? EndorsedToSupplierId { get; }
+    public Guid? EndorsedToSupplierId { get; private set; }
 
     /// <summary>Gets the day of the endorsement.</summary>
-    public DateOnly? EndorsedAt { get; }
+    public DateOnly? EndorsedAt { get; private set; }
 
     /// <summary>Gets the bank account of the company.</summary>
     public Guid? BankAccountId { get; private set; }
 
     /// <summary>Gets the day the effect was closed.</summary>
-    public DateOnly? SettledAt { get; }
+    public DateOnly? SettledAt { get; private set; }
 
     /// <summary>Gets the ledger entry of the registration.</summary>
     public Guid? RegistrationJournalEntryId { get; private set; }
@@ -214,6 +214,40 @@ public sealed class PortfolioEffect : BaseEnterpriseEntity, ITenantEntity
         StampDutyExpected = stamp.Expected;
         StampDutyDeclared = stamp.Declared;
         StampDutyStatus = stamp.Status;
+    }
+
+    /// <summary>Endorses the effect to a supplier.</summary>
+    /// <param name="supplierId">The supplier.</param>
+    /// <param name="date">The day of the endorsement.</param>
+    public void Endorse(Guid supplierId, DateOnly date)
+    {
+        Status = EffectStatuses.Endorsed;
+        EndorsedToSupplierId = supplierId;
+        EndorsedAt = date;
+    }
+
+    /// <summary>Closes the effect: collected, paid or renewed.</summary>
+    /// <param name="status">The final status.</param>
+    /// <param name="date">The day of the closing.</param>
+    /// <param name="bankAccountId">The bank account, kept when not given.</param>
+    public void Close(string status, DateOnly date, Guid? bankAccountId = null)
+    {
+        Status = status;
+        SettledAt = date;
+        BankAccountId = bankAccountId ?? BankAccountId;
+    }
+
+    /// <summary>Moves a returned effect to its exception status.</summary>
+    /// <param name="status">Recalled, unpaid or protested.</param>
+    public void MarkReturned(string status) => Status = status;
+
+    /// <summary>Marks the effect as the renewal of another one.</summary>
+    /// <param name="originalId">The renewed effect.</param>
+    /// <param name="interest">The deferral interest.</param>
+    public void Renews(Guid originalId, decimal interest)
+    {
+        RenewedFromEffectId = originalId;
+        RenewalInterestAmount = interest;
     }
 
     /// <summary>Links the ledger entry of the registration.</summary>

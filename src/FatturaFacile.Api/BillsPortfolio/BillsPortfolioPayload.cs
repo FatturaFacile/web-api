@@ -6,7 +6,9 @@ using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.BillsPortfolio.AccountDefaults;
+using FatturaFacile.Application.BillsPortfolio.Attachments;
 using FatturaFacile.Application.BillsPortfolio.Effects;
+using FatturaFacile.Application.BillsPortfolio.Protests;
 using FatturaFacile.Application.BillsPortfolio.StampRules;
 using FluentValidation;
 
@@ -171,6 +173,142 @@ public static class BillsPortfolioPayload
             IsActive = reader.ReadBoolean(body, "is_active"),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads an endorsement.</summary>
+    /// <param name="id">The effect.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<EndorseEffectCommand> EndorseAsync(Guid id, JsonElement body, IValidator<EndorseEffectCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new EndorseEffectCommand
+        {
+            Id = id,
+            SupplierId = reader.ReadGuid(body, "supplier_id"),
+            EndorsedAt = reader.ReadDateOnly(body, "endorsed_at"),
+            Allocations = reader.ReadArray(body, "allocations").Select((row, index) => Allocation(reader, row, index)),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a collection or payment.</summary>
+    /// <param name="id">The effect.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<SettleEffectCommand> SettleAsync(Guid id, JsonElement body, IValidator<SettleEffectCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SettleEffectCommand
+        {
+            Id = id,
+            BankAccountId = reader.ReadGuid(body, "bank_account_id"),
+            SettledAt = reader.ReadDateOnly(body, "settled_at"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the terms of a renewal or of its preview.</summary>
+    /// <param name="id">The effect.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<RenewEffectCommand> RenewAsync(Guid id, JsonElement body, IValidator<RenewEffectCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RenewEffectCommand
+        {
+            Id = id,
+            NewDueDate = reader.ReadDateOnly(body, "new_due_date"),
+            NewEffectNumber = reader.ReadString(body, "new_effect_number"),
+            InterestRatePercentage = reader.ReadDecimal(body, "interest_rate_percentage"),
+            DeferralDays = reader.ReadInt(body, "deferral_days"),
+            PartialPaymentAmount = reader.ReadDecimal(body, "partial_payment_amount"),
+            BankAccountId = reader.ReadGuid(body, "bank_account_id"),
+            StampDutyDeclared = reader.ReadDecimal(body, "stamp_duty_declared"),
+            RenewedAt = reader.ReadDateOnly(body, "renewed_at"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a return (recall, unpaid or protest) or its preview.</summary>
+    /// <param name="id">The effect.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<RegisterReturnCommand> ReturnAsync(Guid id, JsonElement body, IValidator<RegisterReturnCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RegisterReturnCommand
+        {
+            EffectId = id,
+            Kind = reader.ReadString(body, "kind"),
+            EventDate = reader.ReadDateOnly(body, "event_date"),
+            ReasonCode = reader.ReadString(body, "reason_code"),
+            Reason = reader.ReadString(body, "reason"),
+            NotaryName = reader.ReadString(body, "notary_name"),
+            BankFeesAmount = reader.ReadDecimal(body, "bank_fees_amount"),
+            ProtestFeesAmount = reader.ReadDecimal(body, "protest_fees_amount"),
+            DefaultInterestAmount = reader.ReadDecimal(body, "default_interest_amount"),
+            BankAccountId = reader.ReadGuid(body, "bank_account_id"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the change of a protest case.</summary>
+    /// <param name="id">The case.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<UpdateDossierCommand> UpdateDossierAsync(Guid id, JsonElement body, IValidator<UpdateDossierCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateDossierCommand
+        {
+            Id = id,
+            RecoveryStatus = reader.ReadString(body, "recovery_status"),
+            NotaryName = reader.ReadString(body, "notary_name"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads an uploaded scan of the multipart form ("side" and "scan").</summary>
+    /// <param name="id">The effect.</param>
+    /// <param name="side">The side.</param>
+    /// <param name="file">The file.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static async Task<UploadEffectScanCommand> UploadScanAsync(Guid id, string? side, IFormFile? file, IValidator<UploadEffectScanCommand> validator, CancellationToken cancellationToken)
+    {
+        ScanFile? scan = null;
+        if (file is not null)
+        {
+            // One byte more than the limit is enough for the validator to refuse an oversized file.
+            var buffer = new byte[(int)Math.Min(file.Length, UploadEffectScanCommandValidator.MaxBytes + 1L)];
+            var stream = file.OpenReadStream();
+            await using (stream.ConfigureAwait(false))
+            {
+                await stream.ReadExactlyAsync(buffer, cancellationToken).ConfigureAwait(false);
+            }
+
+            scan = new ScanFile(file.FileName, file.ContentType, buffer);
+        }
+
+        var command = new UploadEffectScanCommand { EffectId = id, Side = side is null ? default : new(side), Scan = scan };
+        return await new JsonFieldReader().EnsureTypesAsync(command, validator, cancellationToken).ConfigureAwait(false);
     }
 
     private static EffectAllocationInput Allocation(JsonFieldReader reader, JsonElement row, int index)

@@ -322,6 +322,30 @@ public static class JournalTypes
     /// </summary>
     public const string PortfolioRegistrationSource = "portfolio_effect_registration";
 
+    /// <summary>The source of the entry of the endorsement of an effect to a supplier.</summary>
+    public const string PortfolioEndorsementSource = "portfolio_effect_endorsement";
+
+    /// <summary>The source of the entry that closes the risk of an endorsed effect collected by the supplier.</summary>
+    public const string PortfolioEndorsedCollectionSource = "portfolio_effect_endorsed_collection";
+
+    /// <summary>The source of the entry of a collection or payment of an effect.</summary>
+    public const string PortfolioSettlementSource = "portfolio_effect_settlement";
+
+    /// <summary>The source of the entry of the money received after an unpaid or protest.</summary>
+    public const string PortfolioRecoverySource = "portfolio_effect_recovery";
+
+    /// <summary>The source of the entry of a renewal.</summary>
+    public const string PortfolioRenewalSource = "portfolio_effect_renewal";
+
+    /// <summary>The source of the entry of a recall.</summary>
+    public const string PortfolioRecallSource = "portfolio_effect_recall";
+
+    /// <summary>The source of the entry of an unpaid return.</summary>
+    public const string PortfolioUnpaidSource = "portfolio_effect_unpaid";
+
+    /// <summary>The source of the entry of a protest.</summary>
+    public const string PortfolioProtestSource = "portfolio_effect_protest";
+
     /// <summary>
     /// Gets the journal types a user may choose.
     /// </summary>

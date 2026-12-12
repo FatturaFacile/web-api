@@ -18,8 +18,9 @@ namespace FatturaFacile.Application.Procurement.Fulfilment;
 /// Receives goods against a purchase order (Laravel "ProcurementService::processGoodsReceipt"): over-receipt beyond the
 /// tolerance is refused and a line closes once the received quantity reaches the order less the under-receipt tolerance.
 /// It writes the receipt, its lines and the received quantities of the order lines, and sets the order received or
-/// partially received. Stock bookings, the GR/IR accrual and the event bus are not ported (see the README). The goods receipt
-/// endpoints of the module (slice B2j) reuse it.
+/// partially received. The GR/IR accrual and the stock bookings belong to the callers (<see cref="ProcurementStockBooker"/> on
+/// the procurement routes, the goods receiving module for its receipts); the event bus is not ported (see the README). The
+/// goods receipt endpoints of the module (slice B2j) reuse it.
 /// </summary>
 /// <param name="orderLines">The lines of the purchase orders.</param>
 /// <param name="receipts">The goods receipts.</param>
