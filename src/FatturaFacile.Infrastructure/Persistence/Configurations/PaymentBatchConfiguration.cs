@@ -38,6 +38,10 @@ public sealed class PaymentBatchConfiguration : IEntityTypeConfiguration<Payment
         _ = builder.Property(e => e.XmlSha256).HasMaxLength(64);
         _ = builder.Property(e => e.ExportedAt);
         _ = builder.Property(e => e.ExportedBy);
+        _ = builder.Property(e => e.PaymentFlow).HasMaxLength(30);
+        _ = builder.Property(e => e.CbiCuc).HasMaxLength(8);
+        _ = builder.Property(e => e.CategoryPurpose).HasMaxLength(4);
+        _ = builder.Property(e => e.ChargeBearer).HasMaxLength(4);
         _ = builder.Ignore(e => e.HasBeenExported);
         _ = builder.Ignore(e => e.AwaitsOutcome);
         _ = builder.Ignore(e => e.IsSettled);

@@ -84,6 +84,7 @@ using FatturaFacile.Infrastructure.SwissEbill;
 using FatturaFacile.Infrastructure.Tenancy;
 using FatturaFacile.Infrastructure.TenantBackups;
 using FatturaFacile.Infrastructure.Translations;
+using FatturaFacile.Infrastructure.Treasury;
 using FatturaFacile.Infrastructure.Wms;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -178,6 +179,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<ISupplierPaymentFileExporter, UnavailableSupplierPaymentFileExporter>();
         _ = services.AddScoped<IMemberDirectory, MemberDirectory>();
         _ = services.AddScoped<IPlatformAdminDirectory, PlatformAdminDirectory>();
+        _ = services.AddOpenBankingInfrastructure(configuration);
         _ = services.AddOptions<EcbExchangeRateOptions>().Bind(configuration.GetSection(EcbExchangeRateOptions.SectionName));
         _ = services.AddHttpClient<IExchangeRateProvider, EcbExchangeRateProvider>();
         _ = services.AddPrivacyGovernanceInfrastructure(configuration);

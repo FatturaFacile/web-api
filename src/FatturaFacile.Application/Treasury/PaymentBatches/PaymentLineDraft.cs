@@ -27,4 +27,8 @@ public sealed record PaymentLineDraft(
     string? Currency,
     string? RemittanceReference,
     string? StructuredCreditorRef,
-    Guid? InvoiceId);
+    Guid? InvoiceId)
+{
+    /// <summary>Gets the end-to-end identification the caller chose, generated when <see langword="null"/>.</summary>
+    public string? EndToEndId { get; init; }
+}

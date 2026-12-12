@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Domain.Banking;
+using FatturaFacile.Domain.Treasury;
 
 namespace FatturaFacile.Application.Treasury.PaymentBatches;
 
@@ -23,4 +24,11 @@ public sealed record PaymentBatchDraft(
     string? Format,
     DateOnly ExecutionDate,
     string? Currency,
-    Guid? PreparedBy);
+    Guid? PreparedBy)
+{
+    /// <summary>Gets the pain.001 version, the default one when <see langword="null"/>.</summary>
+    public string? PainVersion { get; init; }
+
+    /// <summary>Gets what records the options of a payment file flow on the new batch.</summary>
+    public Action<PaymentBatch>? Configure { get; init; }
+}

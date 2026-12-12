@@ -5,6 +5,7 @@
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Banking.Iso20022;
+using FatturaFacile.Application.Treasury.PaymentFlows;
 using FatturaFacile.Domain.Banking;
 using FatturaFacile.Domain.Platform;
 using FatturaFacile.Domain.Repositories;
@@ -60,6 +61,7 @@ public sealed class PaymentBatchXmlRenderer(IRepository<Tenant> tenants, ITenant
             .Select(l => new Pain001Payment(l.EndToEndId, l.RecipientName, l.RecipientIban, l.Amount, l.RemittanceReference ?? string.Empty))
             .ToList();
         var document = new Pain001Document(messageId, clock.UtcNow, batch.PainVersion, scheme, debtor, account.Iban, batch.Currency, batch.ExecutionDate, payments);
-        return Pain001Builder.Build(document);
+        var xml = Pain001Builder.Build(document);
+        return batch.PaymentFlow is null ? xml : PaymentFlowXmlDecorator.Apply(xml, batch.CbiCuc, batch.CategoryPurpose, batch.ChargeBearer, lines);
     }
 }

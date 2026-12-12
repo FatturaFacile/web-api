@@ -313,6 +313,11 @@ public static class JournalTypes
     public const string TreasuryRibaUnpaidFeeSource = "riba_unpaid_fee";
 
     /// <summary>
+    /// The unrealised exchange difference of a foreign currency bank account.
+    /// </summary>
+    public const string TreasuryFxRevaluationSource = "treasury_fx_revaluation";
+
+    /// <summary>
     /// Gets the journal types a user may choose.
     /// </summary>
     public static IReadOnlyList<string> Manual { get; } = [Standard, Reversing, Opening, Recurring, Adjusting];
@@ -334,6 +339,6 @@ public static class JournalTypes
         DownPaymentDepositSource, DownPaymentDepositImputationSource, DownPaymentDepositForfeitureSource, DownPaymentDepositRefundSource,
         RebateAccrualSource, RebateSetOffSource, TreasuryTransferSource, TreasuryChargeSourcePrefix + "bank_fee",
         TreasuryChargeSourcePrefix + "interest_income", TreasuryChargeSourcePrefix + "interest_expense", TreasuryCashMovementSource,
-        TreasuryCashDifferenceSource, TreasuryRibaUnpaidFeeSource,
+        TreasuryCashDifferenceSource, TreasuryRibaUnpaidFeeSource, TreasuryFxRevaluationSource,
     ];
 }
