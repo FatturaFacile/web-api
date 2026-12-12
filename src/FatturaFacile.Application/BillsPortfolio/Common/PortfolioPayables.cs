@@ -18,9 +18,11 @@ namespace FatturaFacile.Application.BillsPortfolio.Common;
 /// <param name="Recorder">The supplier payment recorder.</param>
 /// <param name="Synchronizer">The open item synchronizer.</param>
 /// <param name="Events">The open item events.</param>
+/// <param name="Payments">The supplier payments.</param>
 public sealed record PortfolioPayables(
     IRepository<PayableOpenItem> Items,
     IRepository<PassiveInvoice> Invoices,
     SupplierPaymentRecorder Recorder,
     PayableOpenItemSynchronizer Synchronizer,
-    PayableEventLog Events);
+    PayableEventLog Events,
+    IRepository<SupplierPayment> Payments);

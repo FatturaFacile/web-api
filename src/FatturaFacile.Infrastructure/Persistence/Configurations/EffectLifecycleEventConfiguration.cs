@@ -29,6 +29,7 @@ public sealed class EffectLifecycleEventConfiguration : IEntityTypeConfiguration
         _ = builder.Property(e => e.Financials);
         _ = builder.Property(e => e.PrimaNotaId);
         _ = builder.Property(e => e.UserId);
+        _ = builder.Property(e => e.ProtestDossierId);
         _ = builder.Property(e => e.Notes);
         _ = builder.HasOne<PortfolioEffect>().WithMany().HasForeignKey(e => e.PortfolioEffectId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => new { e.TenantId, e.PortfolioEffectId, e.OccurredAt });

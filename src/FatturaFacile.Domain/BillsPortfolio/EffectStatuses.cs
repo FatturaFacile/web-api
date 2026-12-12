@@ -62,6 +62,34 @@ public static class EffectStatuses
     public static IReadOnlyList<string> AllowedFrom(string from, string direction) =>
         string.Equals(direction, EffectDirections.Payable, StringComparison.Ordinal) ? PayableMoves(from) : ReceivableMoves(from);
 
+    /// <summary>
+    /// Tells whether an effect of a type may move between two statuses: cheques are never discounted, collected after or renewed, and
+    /// bills are never deposited as cheques.
+    /// </summary>
+    /// <param name="from">The current status.</param>
+    /// <param name="to">The wanted status.</param>
+    /// <param name="type">The kind of instrument.</param>
+    /// <returns><see langword="true"/> when the move is allowed.</returns>
+    public static bool CanMove(string from, string to, string type) =>
+        AllowedFrom(from, EffectTypes.DirectionOf(type)).Contains(to, StringComparer.Ordinal) && TypeAccepts(type, to);
+
+    /// <summary>Tells whether the effect is at the bank, so that it settles through its list.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns><see langword="true"/> when with the bank.</returns>
+    public static bool IsWithBank(string status) => new[] { Discounted, SubjectToCollection, AfterCollection, Deposited }.Contains(status, StringComparer.Ordinal);
+
+    /// <summary>Tells whether the effect came back unpaid or protested.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns><see langword="true"/> for unpaid and protested effects.</returns>
+    public static bool IsException(string status) => new[] { Unpaid, Protested }.Contains(status, StringComparer.Ordinal);
+
+    private static bool TypeAccepts(string type, string to) => to switch
+    {
+        Deposited => EffectTypes.IsCheck(type),
+        Discounted or AfterCollection or Renewed => !EffectTypes.IsCheck(type),
+        _ => true,
+    };
+
     private static IReadOnlyList<string> PayableMoves(string from) => from switch
     {
         InPortfolio => [Paid, Renewed, Protested],

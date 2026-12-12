@@ -4,7 +4,9 @@
 
 using System.Text.Json;
 using AutoMapper;
+using FatturaFacile.Application.BillsPortfolio.Attachments;
 using FatturaFacile.Application.BillsPortfolio.Common;
+using FatturaFacile.Application.BillsPortfolio.Protests;
 using FatturaFacile.Domain.BillsPortfolio;
 
 namespace FatturaFacile.Application.Mapping;
@@ -26,8 +28,18 @@ public sealed class BillsPortfolioMappingProfile : Profile
             .ForMember(d => d.EndorsedTo, o => o.Ignore())
             .ForMember(d => d.Allocations, o => o.Ignore())
             .ForMember(d => d.Events, o => o.Ignore())
+            .ForMember(d => d.Attachments, o => o.Ignore())
+            .ForMember(d => d.AttachmentsCount, o => o.Ignore())
+            .ForMember(d => d.Dossiers, o => o.Ignore())
             .ForMember(d => d.Renewals, o => o.Ignore());
         _ = CreateMap<PortfolioEffect, EffectRenewalDto>();
+        _ = CreateMap<PortfolioEffect, DossierEffectDto>();
+        _ = CreateMap<PortfolioEffectAttachment, AttachmentDto>()
+            .ForMember(d => d.EffectId, o => o.MapFrom(s => s.PortfolioEffectId));
+        _ = CreateMap<ProtestDossier, DossierDto>()
+            .ForMember(d => d.Effect, o => o.Ignore())
+            .ForMember(d => d.CustomerName, o => o.Ignore())
+            .ForMember(d => d.ReopenedInstallmentIds, o => o.MapFrom(s => PortfolioCases.ReopenedOf(s)));
         _ = CreateMap<EffectAllocation, AllocationDto>()
             .ForMember(d => d.Covered, o => o.MapFrom(s => s.ReversedAt == null));
         _ = CreateMap<EffectLifecycleEvent, EffectEventDto>()

@@ -102,6 +102,82 @@ public static class BillsPortfolioErrors
     /// <returns>The error.</returns>
     public static EntityNotFoundException UnknownRole() => new("bills_portfolio_unknown_account_role", "Unknown accounting role.", parameters: null);
 
+    /// <summary>Gets the error of a move the state machine refuses.</summary>
+    /// <param name="from">The current status.</param>
+    /// <param name="to">The wanted status.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException IllegalTransition(string from, string to) =>
+        new("bills_portfolio_illegal_transition", "status", "This status change is not allowed.", Parameters(("from", from), ("to", to)));
+
+    /// <summary>Gets the error of the endorsement of a payable bill.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException OnlyReceivableEffects() =>
+        new("bills_portfolio_only_receivable_effects", "status", "Only receivable effects can be endorsed.");
+
+    /// <summary>Gets the error of open items that do not add up to the effect.</summary>
+    /// <param name="effect">The amount of the effect.</param>
+    /// <param name="offset">The sum of the items.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException EndorsementAmountMismatch(decimal effect, decimal offset) =>
+        new("bills_portfolio_endorsement_amount_mismatch", "allocations", "The chosen open items must cover the amount of the effect.", Parameters(("effect", Money(effect)), ("offset", Money(offset))));
+
+    /// <summary>Gets the error of an effect that settles through its bank list.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException SettleThroughList() =>
+        new("bills_portfolio_settle_through_list", "status", "The effect is with the bank: collect it from the list.");
+
+    /// <summary>Gets the error of a payment above the balance.</summary>
+    /// <param name="balance">The balance.</param>
+    /// <param name="payment">The payment.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PaymentExceedsBalance(decimal balance, decimal payment) =>
+        new("bills_portfolio_payment_exceeds_balance", "partial_payment_amount", "The payment on account exceeds the balance to renew.", Parameters(("balance", Money(balance)), ("payment", Money(payment))));
+
+    /// <summary>Gets the error of a renewal without a residual.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RenewalNothingLeft() =>
+        new("bills_portfolio_renewal_nothing_left", "partial_payment_amount", "Nothing is left to renew: collect or pay the effect.");
+
+    /// <summary>Gets the error of a missing bank account.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException BankAccountRequired() =>
+        new("bills_portfolio_bank_account_required", "bank_account_id", "Choose the bank account.");
+
+    /// <summary>Gets the error of protest costs on a recall.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RecallHasNoProtestCosts() =>
+        new("bills_portfolio_recall_has_no_protest_costs", "protest_fees_amount", "A recall has no protest fees or default interest.");
+
+    /// <summary>Gets the error of protest fees without a protest.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ProtestFeesRequireProtest() =>
+        new("bills_portfolio_protest_fees_require_protest", "protest_fees_amount", "Protest fees are charged only with the protest.");
+
+    /// <summary>Gets the error of a recovery move that is not allowed.</summary>
+    /// <param name="from">The current status.</param>
+    /// <param name="to">The wanted status.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException RecoveryNotAllowed(string from, string to) =>
+        new("bills_portfolio_recovery_transition_not_allowed", "recovery_status", "This recovery status change is not allowed.", Parameters(("from", from), ("to", to)));
+
+    /// <summary>Gets the error of a case without costs.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException NothingToRecharge() =>
+        new("bills_portfolio_nothing_to_recharge", "recovery_status", "There are no fees or interest to charge back.");
+
+    /// <summary>Gets the error of the form of a cheque.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PrintOnlyBills() =>
+        new("bills_portfolio_print_only_bills", "effect_type", "Only the form of the bills can be printed: cheques have no form.");
+
+    /// <summary>Gets the error of a missing protest case.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException DossierNotFound() => new("bills_portfolio_dossier_not_found", "Case not found.", parameters: null);
+
+    /// <summary>Gets the error of a missing scan.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException AttachmentNotFound() => new("bills_portfolio_attachment_not_found", "Scan not found.", parameters: null);
+
     private static string Money(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
 
     private static Dictionary<string, object?> Parameters(params (string Name, object? Value)[] values) =>

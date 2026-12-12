@@ -39,7 +39,7 @@ public sealed class EffectAllocation(Guid portfolioEffectId, string kind, decima
     public Guid? SupplierPaymentId { get; private set; }
 
     /// <summary>Gets when the allocation was undone.</summary>
-    public DateTime? ReversedAt { get; }
+    public DateTime? ReversedAt { get; private set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -52,6 +52,10 @@ public sealed class EffectAllocation(Guid portfolioEffectId, string kind, decima
         InvoiceInstallmentId = installmentId;
         InvoiceId = invoiceId;
     }
+
+    /// <summary>Undoes the allocation; an allocation already undone keeps its moment.</summary>
+    /// <param name="at">When.</param>
+    public void Reverse(DateTime at) => ReversedAt ??= at;
 
     /// <summary>Points the allocation at a supplier open item.</summary>
     /// <param name="openItemId">The item.</param>

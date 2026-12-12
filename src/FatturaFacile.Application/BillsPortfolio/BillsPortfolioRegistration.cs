@@ -3,6 +3,9 @@
 // </copyright>
 
 using FatturaFacile.Application.BillsPortfolio.Common;
+using FatturaFacile.Application.BillsPortfolio.Effects;
+using FatturaFacile.Application.BillsPortfolio.Forms;
+using FatturaFacile.Application.BillsPortfolio.Protests;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.BillsPortfolio;
@@ -25,6 +28,18 @@ public static class BillsPortfolioRegistration
         _ = services.AddScoped<EffectRegistrationPoster>();
         _ = services.AddScoped<EffectReader>();
         _ = services.AddScoped<AccountDefaultReader>();
+        _ = services.AddScoped<EffectNumbering>();
+        _ = services.AddScoped<PortfolioLedger>();
+        _ = services.AddScoped<EffectTrail>();
+        _ = services.AddScoped<ReopenedReceivables>();
+        _ = services.AddScoped<PortfolioCases>();
+        _ = services.AddScoped<RenewalCalculator>();
+        _ = services.AddScoped<RenewalSchedule>();
+        _ = services.AddScoped<DossierReader>();
+        _ = services.AddScoped<ReturnPreparer>();
+        _ = services.AddScoped<ReturnSchedule>();
+        _ = services.AddScoped<CustomerCreditBlocker>();
+        _ = services.AddScoped<BillFormRenderer>();
         return services;
     }
 }

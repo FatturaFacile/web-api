@@ -6,6 +6,7 @@ using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Domain.BillsPortfolio;
 using FatturaFacile.Domain.Payables;
+using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.BillsPortfolio.Common;
@@ -25,6 +26,7 @@ public sealed class EffectCoverage(
     ICurrentUserService currentUser)
 {
     private const string OffsetType = "effect_offset";
+    private const string ReturnedType = "effect_returned";
 
     /// <summary>Covers customer invoice installments.</summary>
     /// <param name="effect">The effect.</param>
@@ -38,17 +40,30 @@ public sealed class EffectCoverage(
         return CoverCoreAsync(effect, rows, cancellationToken);
     }
 
-    /// <summary>Settles supplier open items with a payable bill.</summary>
+    /// <summary>
+    /// Settles supplier open items with an effect: a payable bill (<see cref="PortfolioAllocationKinds.CoversPayable"/>) or the
+    /// endorsement of a receivable effect (<see cref="PortfolioAllocationKinds.EndorsementOffset"/>).
+    /// </summary>
     /// <param name="effect">The effect.</param>
-    /// <param name="rows">The open items and amounts.</param>
-    /// <param name="date">The day of the settlement.</param>
+    /// <param name="settlement">Whose items, how, which and when.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the items are updated.</returns>
-    public Task SettlePayablesAsync(PortfolioEffect effect, IReadOnlyList<(Guid ItemId, decimal Amount)> rows, DateOnly date, CancellationToken cancellationToken)
+    public Task SettlePayablesAsync(PortfolioEffect effect, PayableSettlement settlement, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(effect);
-        ArgumentNullException.ThrowIfNull(rows);
-        return SettleCoreAsync(effect, rows, date, cancellationToken);
+        ArgumentNullException.ThrowIfNull(settlement);
+        return SettleCoreAsync(effect, settlement, cancellationToken);
+    }
+
+    /// <summary>Opens again the supplier open items an effect settled, when the effect comes back.</summary>
+    /// <param name="effect">The effect.</param>
+    /// <param name="at">When the allocations are undone.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A task that completes when the items are open again.</returns>
+    public Task ReversePayablesAsync(PortfolioEffect effect, DateTime at, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        return ReverseCoreAsync(effect, at, cancellationToken);
     }
 
     private static decimal Money(decimal value) => StampDutyCalculator.Round(value);
@@ -67,9 +82,9 @@ public sealed class EffectCoverage(
         }
     }
 
-    private static void Check(PayableOpenItem item, PortfolioEffect effect, decimal amount)
+    private static void Check(PayableOpenItem item, PortfolioEffect effect, Guid supplierId, decimal amount)
     {
-        if (item.SupplierId != effect.SupplierId)
+        if (item.SupplierId != supplierId)
         {
             throw BillsPortfolioErrors.OpenItemSupplierMismatch();
         }
@@ -120,29 +135,31 @@ public sealed class EffectCoverage(
         }
     }
 
-    private async Task SettleCoreAsync(PortfolioEffect effect, IReadOnlyList<(Guid ItemId, decimal Amount)> rows, DateOnly date, CancellationToken cancellationToken)
+    private async Task SettleCoreAsync(PortfolioEffect effect, PayableSettlement settlement, CancellationToken cancellationToken)
     {
+        var rows = settlement.Rows;
         Guard(rows.Select(r => r.ItemId), rows.Sum(r => Money(r.Amount)), effect);
         foreach (var (id, requested) in rows)
         {
             var amount = Money(requested);
             var item = await payables.Items.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw BillsPortfolioErrors.OpenItemNotFound();
-            Check(item, effect, amount);
-            var paymentId = await ApplyAsync(item, effect, amount, date, cancellationToken).ConfigureAwait(false);
-            var allocation = new EffectAllocation(effect.Id, PortfolioAllocationKinds.CoversPayable, amount);
+            Check(item, effect, settlement.SupplierId, amount);
+            var paymentId = await ApplyAsync(item, effect, amount, settlement, cancellationToken).ConfigureAwait(false);
+            var allocation = new EffectAllocation(effect.Id, settlement.Kind, amount);
             allocation.SettleOpenItem(item.Id, paymentId);
             await allocations.AddAsync(allocation, cancellationToken).ConfigureAwait(false);
         }
     }
 
-    private async Task<Guid?> ApplyAsync(PayableOpenItem item, PortfolioEffect effect, decimal amount, DateOnly date, CancellationToken cancellationToken)
+    private async Task<Guid?> ApplyAsync(PayableOpenItem item, PortfolioEffect effect, decimal amount, PayableSettlement settlement, CancellationToken cancellationToken)
     {
         Guid? paymentId = null;
         if (item.PassiveInvoiceId is { } invoiceId)
         {
             var invoice = await payables.Invoices.GetByIdAsync(invoiceId, cancellationToken).ConfigureAwait(false) ?? throw BillsPortfolioErrors.OpenItemNotFound();
-            var note = "Payable bill " + effect.EffectNumber;
-            var payment = await payables.Recorder.RecordAsync(invoice, amount, date, OffsetType, note, cancellationToken).ConfigureAwait(false);
+            var endorsement = string.Equals(settlement.Kind, PortfolioAllocationKinds.EndorsementOffset, StringComparison.Ordinal);
+            var note = (endorsement ? "Endorsed effect " : "Payable bill ") + effect.EffectNumber;
+            var payment = await payables.Recorder.RecordAsync(invoice, amount, settlement.Date, OffsetType, note, cancellationToken).ConfigureAwait(false);
             payment.SetDetails(invoice.Currency, effect.ProtocolNumber, note);
             paymentId = payment.Id;
             payables.Invoices.Update(invoice);
@@ -165,5 +182,61 @@ public sealed class EffectCoverage(
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["effect_id"] = effect.Id, ["amount"] = amount.ToString("0.00", CultureInfo.InvariantCulture) },
             cancellationToken).ConfigureAwait(false);
         return paymentId;
+    }
+
+    private async Task ReverseCoreAsync(PortfolioEffect effect, DateTime at, CancellationToken cancellationToken)
+    {
+        var rows = await allocations.ListAsync(
+            a => a.PortfolioEffectId == effect.Id && a.ApOpenItemId != null && a.ReversedAt == null,
+            cancellationToken).ConfigureAwait(false);
+        foreach (var row in rows)
+        {
+            if (await payables.Items.GetByIdAsync(row.ApOpenItemId!.Value, cancellationToken).ConfigureAwait(false) is { } item)
+            {
+                await ReleaseAsync(item, row, cancellationToken).ConfigureAwait(false);
+            }
+
+            row.Reverse(at);
+            allocations.Update(row);
+        }
+    }
+
+    private async Task ReleaseAsync(PayableOpenItem item, EffectAllocation row, CancellationToken cancellationToken)
+    {
+        var before = item.Status;
+        if (item.PassiveInvoiceId is { } invoiceId)
+        {
+            if (await payables.Invoices.GetByIdAsync(invoiceId, cancellationToken).ConfigureAwait(false) is { } invoice)
+            {
+                var stored = await payables.Payments.ListAsync(p => p.PassiveInvoiceId == invoiceId, cancellationToken).ConfigureAwait(false);
+                var remaining = stored
+                    .Where(p => p.Id != row.SupplierPaymentId && !string.Equals(p.Type, SupplierPayment.BankFeeType, StringComparison.Ordinal))
+                    .Sum(p => p.Amount);
+                if (stored.FirstOrDefault(p => p.Id == row.SupplierPaymentId) is { } payment)
+                {
+                    payables.Payments.Remove(payment);
+                }
+
+                invoice.ApplyPaid(Money(remaining));
+                payables.Invoices.Update(invoice);
+                _ = await payables.Synchronizer.SyncInvoiceAsync(invoice, cancellationToken).ConfigureAwait(false);
+            }
+        }
+        else
+        {
+            item.ApplyManualSettlement(-row.Amount, 0m);
+        }
+
+        item.MoveTo(PayableItemStatuses.Open);
+        payables.Items.Update(item);
+        await payables.Events.RecordAsync(
+            item,
+            ReturnedType,
+            before,
+            item.Status,
+            reason: null,
+            currentUser.UserId,
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["amount"] = row.Amount.ToString("0.00", CultureInfo.InvariantCulture) },
+            cancellationToken).ConfigureAwait(false);
     }
 }

@@ -2,7 +2,6 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
-using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.BillsPortfolio.Common;
@@ -24,6 +23,7 @@ namespace FatturaFacile.Application.BillsPortfolio.Effects;
 /// <param name="coverage">The schedule coverage.</param>
 /// <param name="poster">The ledger entry.</param>
 /// <param name="reader">The effect reader.</param>
+/// <param name="numbering">The protocol numbers.</param>
 /// <param name="currentUser">The current user.</param>
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
@@ -35,6 +35,7 @@ public sealed class RegisterEffectCommandHandler(
     EffectCoverage coverage,
     EffectRegistrationPoster poster,
     EffectReader reader,
+    EffectNumbering numbering,
     ICurrentUserService currentUser,
     IDateTimeProvider clock,
     IUnitOfWork unitOfWork)
@@ -61,7 +62,7 @@ public sealed class RegisterEffectCommandHandler(
 
         var received = request.ReceivedOn.Value ?? DateOnly.FromDateTime(clock.UtcNow);
         var stamp = await stamps.AssessAsync(type, amount, request.StampDutyDeclared.Value, issued, country: null, cancellationToken).ConfigureAwait(false);
-        var protocol = await ProtocolAsync(issued.Year, cancellationToken).ConfigureAwait(false);
+        var protocol = await numbering.NextAsync(issued.Year, cancellationToken).ConfigureAwait(false);
         var effect = new PortfolioEffect(protocol, type, number, issued, request.DueDate.Value!.Value, amount, request.Currency.Value ?? "EUR");
         effect.SetParty(partyId);
         effect.Describe(EffectDetailRules.Merge(request, effect.Details()));
@@ -91,7 +92,10 @@ public sealed class RegisterEffectCommandHandler(
         var rows = request.Allocations.Value ?? [];
         return string.Equals(effect.Direction, EffectDirections.Receivable, StringComparison.Ordinal)
             ? coverage.CoverAsync(effect, [.. rows.Select(r => (r.InvoiceInstallmentId!.Value, r.Amount!.Value))], cancellationToken)
-            : coverage.SettlePayablesAsync(effect, [.. rows.Select(r => (r.ApOpenItemId!.Value, r.Amount!.Value))], received, cancellationToken);
+            : coverage.SettlePayablesAsync(
+                effect,
+                new PayableSettlement(effect.SupplierId!.Value, PortfolioAllocationKinds.CoversPayable, [.. rows.Select(r => (r.ApOpenItemId!.Value, r.Amount!.Value))], received),
+                cancellationToken);
     }
 
     private async Task<Guid> PartyAsync(RegisterEffectCommand request, string type, CancellationToken cancellationToken)
@@ -102,14 +106,5 @@ public sealed class RegisterEffectCommandHandler(
         var allowed = receivable ? ContactTypes.ClientSide : ContactTypes.SupplierSide;
         var missing = receivable ? BillsPortfolioErrors.CustomerRequired() : BillsPortfolioErrors.SupplierRequired();
         return contact is not null && allowed.Contains(contact.Type, StringComparer.Ordinal) ? id : throw missing;
-    }
-
-    private async Task<string> ProtocolAsync(int year, CancellationToken cancellationToken)
-    {
-        // A concurrent registration that takes the same number fails on the unique index of the protocol.
-        var first = new DateOnly(year, 1, 1);
-        var last = new DateOnly(year, 12, 31);
-        var count = await effects.CountAsync(e => e.IssueDate >= first && e.IssueDate <= last, cancellationToken).ConfigureAwait(false);
-        return string.Create(CultureInfo.InvariantCulture, $"EF-{year}-{count + 1:D6}");
     }
 }
