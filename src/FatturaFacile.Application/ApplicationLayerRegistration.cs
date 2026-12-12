@@ -52,6 +52,7 @@ using FatturaFacile.Application.SubscriptionBilling;
 using FatturaFacile.Application.SwissEbill;
 using FatturaFacile.Application.SwissVat;
 using FatturaFacile.Application.TenantBackups;
+using FatturaFacile.Application.Wms;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -140,6 +141,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.SwissVat.Returns",
         "FatturaFacile.Application.SwissVat.Setup",
         "FatturaFacile.Application.Translations",
+        "FatturaFacile.Application.Wms",
     ];
 
     /// <summary>
@@ -239,6 +241,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddContractRegister();
         _ = services.AddSubscriptionBilling();
         _ = services.AddRebates();
+        _ = services.AddWms();
         _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
