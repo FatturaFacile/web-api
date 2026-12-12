@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Inventory.Shared;
+using FatturaFacile.Application.Inventory.Valuation;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Repositories;
@@ -22,6 +23,7 @@ namespace FatturaFacile.Application.Inventory.LandedCosts;
 /// <param name="allocations">The shares.</param>
 /// <param name="revaluations">The revaluations.</param>
 /// <param name="items">The stock items.</param>
+/// <param name="keeper">The keeper of the cost layers.</param>
 /// <param name="booker">The ledger booking.</param>
 /// <param name="reader">The DTO builder.</param>
 /// <param name="access">The permission gate.</param>
@@ -35,6 +37,7 @@ public sealed class ReverseInventoryLandedCostCommandHandler(
     IRepository<InventoryLandedCostAllocation> allocations,
     IRepository<InventoryRevaluation> revaluations,
     IRepository<StockItem> items,
+    InventoryCostLayerKeeper keeper,
     InventoryLandedCostBooker booker,
     InventoryLandedCostReader reader,
     InventoryLandedCostAccess access,
@@ -88,6 +91,7 @@ public sealed class ReverseInventoryLandedCostCommandHandler(
                 items.Update(item);
             }
 
+            await keeper.UpliftAsync(share.CostLayerId, -share.LayerUnitUplift, cancellationToken).ConfigureAwait(false);
             var mirror = new InventoryLandedCostAllocation(reversal.Id, share.PurchaseReceiptId, share.StockItemId, share.LotId, share.CostLayerId, share.ValuationMethod);
             mirror.AssignTenant(tenants.TenantId);
             mirror.SetAmounts(share.BasisValue, (-share.AllocatedAmount, -share.ToInventoryAmount, -share.ToCogsAmount, -share.ToVarianceAmount), -share.LayerUnitUplift, -share.AverageCostUplift);

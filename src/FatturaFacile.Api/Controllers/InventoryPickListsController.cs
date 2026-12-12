@@ -132,7 +132,7 @@ public sealed class InventoryPickListsController(ISender mediator, ResourceMessa
     public async Task<IActionResult> ConfirmLine(Guid id, Guid lineId, [FromBody] JsonElement body, [FromServices] IValidator<ConfirmPickLineCommand> validator, CancellationToken cancellationToken)
     {
         var reader = new JsonFieldReader();
-        var command = await reader.EnsureTypesAsync(PickListPayload.Confirm(body, reader, id, lineId), validator, cancellationToken).ConfigureAwait(false);
+        var command = await reader.EnsureTypesAsync(PickListPayload.Confirm(body, reader, id, lineId, HttpContext.Connection.RemoteIpAddress?.ToString()), validator, cancellationToken).ConfigureAwait(false);
         var line = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("inventory.pick_lists.line_confirmed", "Pick line confirmed successfully", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(line, message));

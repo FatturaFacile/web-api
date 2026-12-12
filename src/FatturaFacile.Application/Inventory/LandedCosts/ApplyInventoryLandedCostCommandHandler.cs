@@ -24,6 +24,7 @@ namespace FatturaFacile.Application.Inventory.LandedCosts;
 /// <param name="revaluations">The revaluations.</param>
 /// <param name="items">The stock items.</param>
 /// <param name="allocator">The allocation engine.</param>
+/// <param name="keeper">The keeper of the cost layers.</param>
 /// <param name="booker">The ledger booking.</param>
 /// <param name="reader">The DTO builder.</param>
 /// <param name="access">The permission gate.</param>
@@ -38,6 +39,7 @@ public sealed class ApplyInventoryLandedCostCommandHandler(
     IRepository<InventoryRevaluation> revaluations,
     IRepository<StockItem> items,
     InventoryLandedCostAllocator allocator,
+    InventoryCostLayerKeeper keeper,
     InventoryLandedCostBooker booker,
     InventoryLandedCostReader reader,
     InventoryLandedCostAccess access,
@@ -83,6 +85,7 @@ public sealed class ApplyInventoryLandedCostCommandHandler(
                 items.Update(item);
             }
 
+            await keeper.UpliftAsync(line.CostLayerId, layerUplift, cancellationToken).ConfigureAwait(false);
             var share = new InventoryLandedCostAllocation(document.Id, line.ReceiptId, line.ItemId, line.LotId, line.CostLayerId, line.Method);
             share.AssignTenant(tenants.TenantId);
             share.SetAmounts(line.Basis, (line.Allocated, line.ToInventory, line.ToCogs, line.ToVariance), layerUplift, averageUplift);

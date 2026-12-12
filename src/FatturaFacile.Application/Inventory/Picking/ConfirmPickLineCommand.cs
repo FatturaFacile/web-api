@@ -22,4 +22,19 @@ public sealed record ConfirmPickLineCommand(Guid PickListId, Guid LineId) : ICom
     /// Gets the bin the goods are taken to; they leave stock when empty.
     /// </summary>
     public Optional<Guid?> DestinationBinId { get; init; }
+
+    /// <summary>
+    /// Gets the sales channel of the sale, which selects the shelf-life rule of the channel.
+    /// </summary>
+    public Optional<string?> SalesChannel { get; init; }
+
+    /// <summary>
+    /// Gets the exception a manager authorises to a shelf-life or FEFO rule, if the body carried one.
+    /// </summary>
+    public ShelfLifeOverrideRequest? Override { get; init; }
+
+    /// <summary>
+    /// Gets the address of the caller, written to the override log.
+    /// </summary>
+    public string? IpAddress { get; init; }
 }

@@ -4,6 +4,7 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Inventory.Shared;
+using FatturaFacile.Application.Inventory.Valuation;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Repositories;
 
@@ -16,8 +17,9 @@ namespace FatturaFacile.Application.Inventory.Stock;
 /// </summary>
 /// <param name="quants">The stock quants.</param>
 /// <param name="movements">The stock movements.</param>
+/// <param name="keeper">The keeper of the cost layers.</param>
 /// <param name="clock">The clock.</param>
-public sealed class StockLedgerPoster(IRepository<StockQuant> quants, IRepository<StockMovement> movements, IDateTimeProvider clock)
+public sealed class StockLedgerPoster(IRepository<StockQuant> quants, IRepository<StockMovement> movements, InventoryCostLayerKeeper keeper, IDateTimeProvider clock)
 {
     /// <summary>
     /// Gets the unit cost to value a movement with: the cost given, else the moving average cost of the item, else its standard
@@ -98,6 +100,15 @@ public sealed class StockLedgerPoster(IRepository<StockQuant> quants, IRepositor
             posting.MovementType ?? (inbound ? StockMovement.AdjustmentIn : StockMovement.AdjustmentOut));
         movement.Execute(posting.OriginType, posting.OriginId, userId, clock.UtcNow);
         await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
+        if (inbound)
+        {
+            _ = await keeper.RecordInboundAsync(item, movement, posting.WarehouseId, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            _ = await keeper.ConsumeOutboundAsync(item, movement, posting.WarehouseId, cancellationToken).ConfigureAwait(false);
+        }
+
         return movement;
     }
 }

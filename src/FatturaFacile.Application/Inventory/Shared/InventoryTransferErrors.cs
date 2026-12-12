@@ -38,6 +38,11 @@ public static class InventoryTransferErrors
     public const string WrongDestinationBin = "inventory_transfer_wrong_destination_bin";
 
     /// <summary>
+    /// The code of the refusal of a discrepancy that is already resolved.
+    /// </summary>
+    public const string DiscrepancyAlreadyResolved = "inventory_transfer_discrepancy_resolved";
+
+    /// <summary>
     /// Creates the refusal of an operation the status of the order does not allow.
     /// </summary>
     /// <param name="current">The status of the order.</param>
@@ -112,4 +117,11 @@ public static class InventoryTransferErrors
             "lines",
             string.Format(CultureInfo.InvariantCulture, "Bin [{0}] is not a bin of the destination warehouse that can receive stock.", barcode),
             new Dictionary<string, object?>(StringComparer.Ordinal) { ["bin"] = barcode });
+
+    /// <summary>
+    /// Creates the refusal of a discrepancy that a manager has already resolved.
+    /// </summary>
+    /// <returns>The error (422).</returns>
+    public static BusinessRuleViolationException DiscrepancyResolved() =>
+        new(DiscrepancyAlreadyResolved, "This discrepancy has already been resolved.", new Dictionary<string, object?>(StringComparer.Ordinal));
 }

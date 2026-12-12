@@ -1,0 +1,57 @@
+{
+  "en": {
+    "inventory.transfer_discrepancies.listed": "Transfer discrepancies retrieved successfully",
+    "inventory.transfer_discrepancies.resolved": "Discrepancy resolved successfully",
+    "inventory.fefo.allocated": "Allocation planned successfully",
+    "problems.inventory_transfer_discrepancy_resolved": "This discrepancy has already been resolved.",
+    "problems.inventory_pick_list_not_plannable": "A pick list in status [:status] cannot be allocated again.",
+    "problems.inventory_allocation_plan_changed": "The stock of the plan changed while allocating: run the allocation again.",
+    "problems.inventory_shelf_life_hard_block": "This pick breaks a shelf-life or FEFO rule and needs a manager override.",
+    "problems.inventory_shelf_life_confirmation_required": "This pick breaks a shelf-life or FEFO rule: confirm it with a manager authorization.",
+    "problems.inventory_shelf_life_override_not_authorized": "The override was not authorized by a manager."
+  },
+  "it-CH": {
+    "inventory.transfer_discrepancies.listed": "Discrepanze di trasferimento recuperate con successo",
+    "inventory.transfer_discrepancies.resolved": "Discrepanza risolta con successo",
+    "inventory.fefo.allocated": "Allocazione pianificata con successo",
+    "problems.inventory_transfer_discrepancy_resolved": "Questa discrepanza è già stata risolta.",
+    "problems.inventory_pick_list_not_plannable": "Una lista di prelievo nello stato [:status] non può essere allocata di nuovo.",
+    "problems.inventory_allocation_plan_changed": "La giacenza del piano è cambiata durante l'allocazione: esegui di nuovo l'allocazione.",
+    "problems.inventory_shelf_life_hard_block": "Questo prelievo viola una regola di vita utile o FEFO e richiede la deroga di un responsabile.",
+    "problems.inventory_shelf_life_confirmation_required": "Questo prelievo viola una regola di vita utile o FEFO: confermalo con l'autorizzazione di un responsabile.",
+    "problems.inventory_shelf_life_override_not_authorized": "La deroga non è stata autorizzata da un responsabile."
+  },
+  "de-CH": {
+    "inventory.transfer_discrepancies.listed": "Umlagerungsabweichungen erfolgreich abgerufen",
+    "inventory.transfer_discrepancies.resolved": "Abweichung erfolgreich geklärt",
+    "inventory.fefo.allocated": "Zuteilung erfolgreich geplant",
+    "problems.inventory_transfer_discrepancy_resolved": "Diese Abweichung wurde bereits geklärt.",
+    "problems.inventory_pick_list_not_plannable": "Eine Pickliste im Status [:status] kann nicht erneut zugeteilt werden.",
+    "problems.inventory_allocation_plan_changed": "Der Bestand des Plans hat sich während der Zuteilung geändert: Starten Sie die Zuteilung erneut.",
+    "problems.inventory_shelf_life_hard_block": "Diese Entnahme verletzt eine Restlaufzeit- oder FEFO-Regel und erfordert die Ausnahme eines Verantwortlichen.",
+    "problems.inventory_shelf_life_confirmation_required": "Diese Entnahme verletzt eine Restlaufzeit- oder FEFO-Regel: Bestätigen Sie sie mit der Freigabe eines Verantwortlichen.",
+    "problems.inventory_shelf_life_override_not_authorized": "Die Ausnahme wurde nicht von einem Verantwortlichen freigegeben."
+  },
+  "fr-CH": {
+    "inventory.transfer_discrepancies.listed": "Écarts de transfert récupérés avec succès",
+    "inventory.transfer_discrepancies.resolved": "Écart résolu avec succès",
+    "inventory.fefo.allocated": "Allocation planifiée avec succès",
+    "problems.inventory_transfer_discrepancy_resolved": "Cet écart a déjà été résolu.",
+    "problems.inventory_pick_list_not_plannable": "Une liste de prélèvement au statut [:status] ne peut pas être allouée de nouveau.",
+    "problems.inventory_allocation_plan_changed": "Le stock du plan a changé pendant l'allocation : relancez l'allocation.",
+    "problems.inventory_shelf_life_hard_block": "Ce prélèvement enfreint une règle de durée de vie ou FEFO et exige la dérogation d'un responsable.",
+    "problems.inventory_shelf_life_confirmation_required": "Ce prélèvement enfreint une règle de durée de vie ou FEFO : confirmez-le avec l'autorisation d'un responsable.",
+    "problems.inventory_shelf_life_override_not_authorized": "La dérogation n'a pas été autorisée par un responsable."
+  },
+  "it-IT": {
+    "inventory.transfer_discrepancies.listed": "Discrepanze di trasferimento recuperate con successo",
+    "inventory.transfer_discrepancies.resolved": "Discrepanza risolta con successo",
+    "inventory.fefo.allocated": "Allocazione pianificata con successo",
+    "problems.inventory_transfer_discrepancy_resolved": "Questa discrepanza è già stata risolta.",
+    "problems.inventory_pick_list_not_plannable": "Una lista di prelievo nello stato [:status] non può essere allocata di nuovo.",
+    "problems.inventory_allocation_plan_changed": "La giacenza del piano è cambiata durante l'allocazione: esegui di nuovo l'allocazione.",
+    "problems.inventory_shelf_life_hard_block": "Questo prelievo viola una regola di vita utile o FEFO e richiede la deroga di un responsabile.",
+    "problems.inventory_shelf_life_confirmation_required": "Questo prelievo viola una regola di vita utile o FEFO: confermalo con l'autorizzazione di un responsabile.",
+    "problems.inventory_shelf_life_override_not_authorized": "La deroga non è stata autorizzata da un responsabile."
+  }
+}

@@ -3,102 +3,71 @@
 // </copyright>
 
 using FatturaFacile.Application.Inventory.Shared;
-using FatturaFacile.Application.Inventory.Stock;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.Application.Inventory.Valuation;
 
 /// <summary>
-/// Derives the FIFO cost layers from the stock ledger (the legacy "InventoryCostLayer" table is not persisted here): every receipt
-/// (a movement into a bin from outside the warehouses) is a layer, and the outflows of an item from a warehouse consume the layers
-/// of that warehouse oldest first.
+/// Reads the persistent cost layers (the legacy "InventoryCostLayerController::index" source): the ledger rows that were posted before the
+/// layers existed are caught up first, so the read always answers with every receipt.
 /// </summary>
-/// <param name="movements">The stock movements.</param>
-/// <param name="locator">The bin locator.</param>
-/// <param name="landedCosts">The shares of the applied landed costs, which raise the unit cost of the layers.</param>
-public sealed class InventoryCostLayerBuilder(IRepository<StockMovement> movements, BinLocator locator, IRepository<InventoryLandedCostAllocation> landedCosts)
+/// <param name="layers">The cost layers.</param>
+/// <param name="keeper">The keeper of the layers.</param>
+/// <param name="unitOfWork">The unit of work.</param>
+public sealed class InventoryCostLayerBuilder(IRepository<InventoryCostLayer> layers, InventoryCostLayerKeeper keeper, IUnitOfWork unitOfWork)
 {
     /// <summary>
-    /// Builds the layers, the oldest first within each item and warehouse.
+    /// Lists the cost layers, oldest first.
     /// </summary>
-    /// <param name="itemId">The item to keep, or <see langword="null"/> for all.</param>
-    /// <param name="warehouseId">The warehouse to keep, or <see langword="null"/> for all.</param>
-    /// <param name="lotId">The lot to keep, or <see langword="null"/> for all.</param>
-    /// <param name="openOnly">Whether to keep only the layers that still hold stock.</param>
+    /// <param name="itemId">Only the layers of this item, if given.</param>
+    /// <param name="warehouseId">Only the layers of this warehouse, if given.</param>
+    /// <param name="lotId">Only the layers of this lot, if given.</param>
+    /// <param name="openOnly">Whether to keep only the layers with something left.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The layers ordered by receipt date, then sequence.</returns>
+    /// <returns>The layers.</returns>
     public Task<IReadOnlyList<InventoryCostLayerDto>> BuildAsync(Guid? itemId, Guid? warehouseId, Guid? lotId, bool openOnly, CancellationToken cancellationToken) =>
         BuildCoreAsync(itemId, warehouseId, lotId, openOnly, cancellationToken);
 
-    private static DateTime MomentOf(StockMovement movement) => movement.ExecutedAt ?? movement.CreatedAt ?? DateTime.MinValue;
+    private static bool Matches(InventoryCostLayer layer, (Guid? Item, Guid? Warehouse, Guid? Lot, bool OpenOnly) filter) =>
+        InScope(layer, filter.Item, filter.Warehouse, filter.Lot) && (!filter.OpenOnly || layer.RemainingQuantity > 0m);
 
-    private static bool Matches(InventoryCostLayerDto layer, Guid? warehouseId, Guid? lotId, bool openOnly)
-    {
-        var inWarehouse = warehouseId is null || layer.WarehouseId == warehouseId;
-        var inLot = lotId is null || layer.LotId == lotId;
-        return inWarehouse && inLot && (!openOnly || layer.RemainingQuantity > 0m);
-    }
+    private static bool InScope(InventoryCostLayer layer, Guid? itemId, Guid? warehouseId, Guid? lotId) =>
+        Same(itemId, layer.StockItemId) && Same(warehouseId, layer.WarehouseId) && Same(lotId, layer.LotId);
 
-    private static string SourceOf(StockMovement movement) =>
-        movement.OriginDocumentType ?? movement.ReferenceType ?? movement.MovementType ?? movement.Type;
+    private static bool Same(Guid? wanted, Guid? actual) => wanted is null || wanted == actual;
+
+    private static InventoryCostLayerDto ToDto(InventoryCostLayer layer) => new(
+        layer.Id,
+        layer.StockItemId,
+        layer.WarehouseId,
+        layer.LotId,
+        layer.LayerSequence,
+        layer.SourceType,
+        layer.ReceivedAt,
+        InventoryMath.Quantity(layer.OriginalQuantity),
+        InventoryMath.Quantity(layer.RemainingQuantity),
+        InventoryMath.Quantity(layer.UnitCost),
+        InventoryMath.Quantity(layer.LandedCostUnit),
+        InventoryMath.Quantity(layer.EffectiveUnitCost),
+        layer.ReceiptId);
 
     private async Task<IReadOnlyList<InventoryCostLayerDto>> BuildCoreAsync(Guid? itemId, Guid? warehouseId, Guid? lotId, bool openOnly, CancellationToken cancellationToken)
     {
-        var rows = await movements.ListAsync(m => m.StockItemId != null && (itemId == null || m.StockItemId == itemId), cancellationToken).ConfigureAwait(false);
-        var oneSided = rows.Where(m => (m.SourceLocationId is null) != (m.DestinationLocationId is null)).ToList();
-        var binIds = oneSided.Select(m => m.SourceLocationId ?? m.DestinationLocationId!.Value).Distinct().ToList();
-        var located = await locator.LocateAsync(binIds, cancellationToken).ConfigureAwait(false);
-
-        Guid? WarehouseOf(StockMovement movement) =>
-            located.TryGetValue(movement.SourceLocationId ?? movement.DestinationLocationId!.Value, out var place) ? place.WarehouseId : movement.WarehouseId;
-
-        var layers = new List<InventoryCostLayerDto>();
-        foreach (var group in oneSided
-            .Select(m => (Movement: m, Warehouse: WarehouseOf(m)))
-            .Where(x => x.Warehouse is not null)
-            .GroupBy(x => (Item: x.Movement.StockItemId!.Value, Warehouse: x.Warehouse!.Value)))
+        if (await keeper.SyncAsync(itemId, cancellationToken).ConfigureAwait(false) > 0)
         {
-            var outflow = group.Where(x => x.Movement.DestinationLocationId is null).Sum(x => x.Movement.Quantity);
-            var sequence = 0;
-            foreach (var (receipt, _) in group
-                .Where(x => x.Movement.DestinationLocationId is not null)
-                .OrderBy(x => MomentOf(x.Movement))
-                .ThenBy(x => x.Movement.Id))
-            {
-                sequence++;
-                var consumed = Math.Min(receipt.Quantity, outflow);
-                outflow -= consumed;
-                var remaining = receipt.Quantity - consumed;
-                layers.Add(new InventoryCostLayerDto(
-                    receipt.Id,
-                    group.Key.Item,
-                    group.Key.Warehouse,
-                    receipt.LotId,
-                    sequence,
-                    SourceOf(receipt),
-                    MomentOf(receipt),
-                    InventoryMath.Quantity(receipt.Quantity),
-                    InventoryMath.Quantity(remaining),
-                    InventoryMath.Quantity(receipt.UnitCost),
-                    0m,
-                    InventoryMath.Quantity(receipt.UnitCost),
-                    receipt.OriginDocumentId));
-            }
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        var uplifts = (await landedCosts.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false))
-            .GroupBy(a => a.CostLayerId)
-            .ToDictionary(g => g.Key, g => g.Sum(a => a.LayerUnitUplift));
-        layers = [.. layers.Select(l => uplifts.TryGetValue(l.Id, out var uplift) ? l with { LandedCostUnit = InventoryMath.Quantity(uplift), EffectiveUnitCost = InventoryMath.Quantity(l.UnitCost + uplift) } : l)];
-
+        var rows = await layers.ListAsync(l => itemId == null || l.StockItemId == itemId, cancellationToken).ConfigureAwait(false);
         return
         [
-            .. layers
-                .Where(l => Matches(l, warehouseId, lotId, openOnly))
+            .. rows
+                .Where(l => Matches(l, (itemId, warehouseId, lotId, openOnly)))
                 .OrderBy(l => l.ReceivedAt)
                 .ThenBy(l => l.LayerSequence)
-                .ThenBy(l => l.Id),
+                .ThenBy(l => l.Id)
+                .Select(ToDto),
         ];
     }
 }

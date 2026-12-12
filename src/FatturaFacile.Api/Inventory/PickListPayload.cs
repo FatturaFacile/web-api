@@ -44,16 +44,29 @@ public static class PickListPayload
     /// <param name="reader">The field reader.</param>
     /// <param name="listId">The pick list.</param>
     /// <param name="lineId">The line.</param>
+    /// <param name="ipAddress">The address of the caller, written to the override log.</param>
     /// <returns>The command.</returns>
-    public static ConfirmPickLineCommand Confirm(JsonElement body, JsonFieldReader reader, Guid listId, Guid lineId)
+    public static ConfirmPickLineCommand Confirm(JsonElement body, JsonFieldReader reader, Guid listId, Guid lineId, string? ipAddress = null)
     {
         ArgumentNullException.ThrowIfNull(reader);
+        var shelfLifeOverride = reader.ReadStructure(body, "override");
         return new ConfirmPickLineCommand(listId, lineId)
         {
             Quantity = reader.ReadDecimal(body, "quantity"),
             DestinationBinId = reader.ReadGuid(body, "destination_bin_id"),
+            SalesChannel = reader.ReadString(body, "sales_channel"),
+            Override = shelfLifeOverride.Value is { ValueKind: JsonValueKind.Object } sent ? Override(sent, reader) : null,
+            IpAddress = ipAddress,
         };
     }
+
+    private static ShelfLifeOverrideRequest Override(JsonElement element, JsonFieldReader reader) => new()
+    {
+        ReasonCode = reader.ReadString(element, "reason_code", "override.reason_code"),
+        JustificationNotes = reader.ReadString(element, "justification_notes", "override.justification_notes"),
+        AuthorizerId = reader.ReadGuid(element, "authorizer_id", "override.authorizer_id"),
+        AuthorizerPassword = reader.ReadString(element, "authorizer_password", "override.authorizer_password"),
+    };
 
     private static PickRequestInput Request(JsonElement element, int index, JsonFieldReader reader)
     {
