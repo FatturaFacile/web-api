@@ -192,7 +192,7 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [ ] T1-79: `treasury 9/11`
 - [ ] T1-80: `treasury 10/11`
 - [ ] T1-81: `treasury 11/11`
-- [ ] T1-82: `bills-portfolio 1/3`
+- [x] T1-82: `bills-portfolio 1/3` (13 routes of the Laravel bills portfolio: dictionary, eligible installments, supplier open items, effects index, show, store and update, stamp duty calculation, stamp rules index, store and update, account defaults index and save. New tables `portfolio_effects`, `portfolio_effect_allocations`, `effect_lifecycle_events`, `portfolio_stamp_rules`, `portfolio_account_defaults`. Next: 2/3 scans, form, endorse, settle, renewals, returns, dossiers; 3/3 dashboard, castelletto, lists, check deposits)
 - [ ] T1-83: `bills-portfolio 2/3`
 - [ ] T1-84: `bills-portfolio 3/3`
 - [ ] T1-85: `collection-remittances 1/2`
