@@ -23,8 +23,8 @@ public static class F24DeadlineCalendar
         for (var month = 1; month <= 12; month++)
         {
             var period = new DateOnly(year, month, 1).AddMonths(-1).ToString("yyyy-MM", CultureInfo.InvariantCulture);
-            deadlines.Add(Make("vat_monthly", period, year, month, 16));
-            deadlines.Add(Make("withholding", period, year, month, 16));
+            deadlines.Add(Make("vat_monthly", period, year, month, 16, "60" + period[5..]));
+            deadlines.Add(Make("withholding", period, year, month, 16, "1040"));
             deadlines.Add(Make("social_security", period, year, month, 16));
         }
 
@@ -32,18 +32,18 @@ public static class F24DeadlineCalendar
         var previous = (year - 1).ToString(CultureInfo.InvariantCulture);
         deadlines.AddRange(
         [
-            Make("vat_annual_balance", previous, year, 3, 16),
-            Make("vat_quarterly", current + "-Q1", year, 5, 16),
-            Make("vat_quarterly", current + "-Q2", year, 8, 20),
-            Make("vat_quarterly", current + "-Q3", year, 11, 16),
-            Make("vat_advance", current, year, 12, 27),
-            Make("income_tax_balance", previous, year, 6, 30),
-            Make("income_tax_first_advance", current, year, 6, 30),
-            Make("income_tax_second_advance", current, year, 11, 30),
-            Make("stamp_duty_einvoice", previous + "-Q4", year, 2, DateTime.DaysInMonth(year, 2)),
-            Make("stamp_duty_einvoice", current + "-Q1", year, 5, 31),
-            Make("stamp_duty_einvoice", current + "-Q2", year, 9, 30),
-            Make("stamp_duty_einvoice", current + "-Q3", year, 11, 30),
+            Make("vat_annual_balance", previous, year, 3, 16, "6099"),
+            Make("vat_quarterly", current + "-Q1", year, 5, 16, "6031"),
+            Make("vat_quarterly", current + "-Q2", year, 8, 20, "6032"),
+            Make("vat_quarterly", current + "-Q3", year, 11, 16, "6033"),
+            Make("vat_advance", current, year, 12, 27, "6013", "6035"),
+            Make("income_tax_balance", previous, year, 6, 30, "4001", "2003", "3800"),
+            Make("income_tax_first_advance", current, year, 6, 30, "4033", "2001", "3812"),
+            Make("income_tax_second_advance", current, year, 11, 30, "4034", "2002", "3812"),
+            Make("stamp_duty_einvoice", previous + "-Q4", year, 2, DateTime.DaysInMonth(year, 2), "2524"),
+            Make("stamp_duty_einvoice", current + "-Q1", year, 5, 31, "2521"),
+            Make("stamp_duty_einvoice", current + "-Q2", year, 9, 30, "2522"),
+            Make("stamp_duty_einvoice", current + "-Q3", year, 11, 30, "2523"),
         ]);
         return [.. deadlines.OrderBy(d => d.DueDate).ThenBy(d => d.Kind, StringComparer.Ordinal)];
     }
@@ -81,6 +81,6 @@ public static class F24DeadlineCalendar
         return new DateOnly(year, n / 31, (n % 31) + 1);
     }
 
-    private static F24Deadline Make(string kind, string period, int year, int month, int day) =>
-        new(kind, period, NextWorkingDay(new DateOnly(year, month, day)));
+    private static F24Deadline Make(string kind, string period, int year, int month, int day, params string[] taxCodes) =>
+        new(kind, period, NextWorkingDay(new DateOnly(year, month, day)), new DateOnly(year, month, day), taxCodes);
 }

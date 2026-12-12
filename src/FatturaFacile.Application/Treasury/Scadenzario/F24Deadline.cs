@@ -8,4 +8,6 @@ namespace FatturaFacile.Application.Treasury.Scadenzario;
 /// <param name="Kind">The kind.</param>
 /// <param name="Period">The period.</param>
 /// <param name="DueDate">The day, moved to the next working day.</param>
-public sealed record F24Deadline(string Kind, string Period, DateOnly DueDate);
+/// <param name="NominalDate">The statutory day.</param>
+/// <param name="TaxCodes">The codes usually paid.</param>
+public sealed record F24Deadline(string Kind, string Period, DateOnly DueDate, DateOnly NominalDate, IReadOnlyList<string> TaxCodes);
