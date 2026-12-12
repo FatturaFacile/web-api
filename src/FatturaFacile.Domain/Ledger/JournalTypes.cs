@@ -346,6 +346,12 @@ public static class JournalTypes
     /// <summary>The source of the entry of a protest.</summary>
     public const string PortfolioProtestSource = "portfolio_effect_protest";
 
+    /// <summary>The source of the entry of the presentation of a list to the bank; the source document is the list.</summary>
+    public const string PortfolioPresentationSource = "portfolio_list_presentation";
+
+    /// <summary>The source of the entry of a maturity of a list; the source document is the first item it collects.</summary>
+    public const string PortfolioListSettlementSource = "portfolio_list_settlement";
+
     /// <summary>
     /// Gets the journal types a user may choose.
     /// </summary>

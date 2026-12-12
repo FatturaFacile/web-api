@@ -30,6 +30,8 @@ public static class PurchasesRegistration
         _ = services.AddScoped<PurchaseOrderLineStore>();
         _ = services.AddScoped<PurchaseOrderAssembler>();
         _ = services.AddScoped<GoodsReceiptAssembler>();
+        _ = services.AddScoped<ProductStockItemResolver>();
+        _ = services.AddScoped<PurchaseOrderStockBooker>();
         _ = services.AddScoped<PassiveInvoiceAssembler>();
         _ = services.AddScoped<SupplierPaymentRecorder>();
         _ = services.AddScoped<ISupplierPaymentJournalPoster, SupplierPaymentJournalPoster>();

@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.BillsPortfolio.Common;
+using FatturaFacile.Domain.BillsPortfolio;
 
 namespace FatturaFacile.Application.BillsPortfolio.Protests;
 
@@ -14,4 +15,8 @@ namespace FatturaFacile.Application.BillsPortfolio.Protests;
 /// <param name="Interest">The default interest.</param>
 /// <param name="Recharged">The costs charged to the customer.</param>
 /// <param name="Entry">The ledger entry.</param>
-public sealed record PreparedReturn(string Kind, string ToStatus, decimal BankFees, decimal ProtestFees, decimal Interest, decimal Recharged, PortfolioEntry Entry);
+public sealed record PreparedReturn(string Kind, string ToStatus, decimal BankFees, decimal ProtestFees, decimal Interest, decimal Recharged, PortfolioEntry Entry)
+{
+    /// <summary>Gets the open item of the list the effect is in.</summary>
+    public BillDiscountListItem? Item { get; init; }
+}

@@ -44,7 +44,7 @@ public sealed class PreviewReturnQueryHandler(IRepository<PortfolioEffect> effec
             FeesVatExempt: true,
             await ledger.DescribeAsync(prepared.Entry, cancellationToken).ConfigureAwait(false),
             [.. covered.Select(a => new ReopenedInstallmentPreviewDto(a.InvoiceInstallmentId, a.InvoiceId, a.Amount))],
-            CastellettoReleasedAmount: 0m,
+            CastellettoReleasedAmount: prepared.Item?.ExposureAmount ?? 0m,
             string.Equals(effect.Status, EffectStatuses.Endorsed, StringComparison.Ordinal),
             DossierKinds.BlocksCredit(prepared.Kind) && receivable && effect.CustomerId is not null);
     }

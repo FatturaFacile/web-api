@@ -141,7 +141,7 @@ public sealed class PortfolioEffect : BaseEnterpriseEntity, ITenantEntity
     public decimal RenewalInterestAmount { get; private set; }
 
     /// <summary>Gets the bank list the effect is in.</summary>
-    public Guid? CurrentListId { get; }
+    public Guid? CurrentListId { get; private set; }
 
     /// <summary>Gets the supplier the effect was endorsed to.</summary>
     public Guid? EndorsedToSupplierId { get; private set; }
@@ -239,7 +239,27 @@ public sealed class PortfolioEffect : BaseEnterpriseEntity, ITenantEntity
 
     /// <summary>Moves a returned effect to its exception status.</summary>
     /// <param name="status">Recalled, unpaid or protested.</param>
-    public void MarkReturned(string status) => Status = status;
+    public void MarkReturned(string status)
+    {
+        Status = status;
+        CurrentListId = null;
+    }
+
+    /// <summary>Reserves the effect for a presentation list.</summary>
+    /// <param name="listId">The list.</param>
+    public void Reserve(Guid listId) => CurrentListId = listId;
+
+    /// <summary>Frees the effect of a deleted draft list.</summary>
+    public void Unreserve() => CurrentListId = null;
+
+    /// <summary>Marks the effect as presented to the bank with its list.</summary>
+    /// <param name="status">The status of the list type.</param>
+    /// <param name="bankAccountId">The bank account of the list.</param>
+    public void Present(string status, Guid bankAccountId)
+    {
+        Status = status;
+        BankAccountId = bankAccountId;
+    }
 
     /// <summary>Marks the effect as the renewal of another one.</summary>
     /// <param name="originalId">The renewed effect.</param>

@@ -10,6 +10,7 @@ using FatturaFacile.Application.Purchases.CostRules;
 using FatturaFacile.Application.Purchases.GoodsReceipts;
 using FatturaFacile.Application.Purchases.Orders;
 using FatturaFacile.Application.Sales.Documents;
+using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.Domain.Repositories;
@@ -157,5 +158,9 @@ public sealed class PurchasesHarness
     public ConfirmPurchaseOrderCommandHandler ConfirmHandler() => new(Orders, Events.Object, OrderAssembler, UnitOfWork.Object);
 
     public ReceiveGoodsCommandHandler ReceiveHandler() =>
-        new(Orders, OrderItems, Receipts, ReceiptItems, Sequence.Object, Calendar.Object, Events.Object, Tenants.Object, ReceiptAssembler, UnitOfWork.Object, Academy.Object);
+        new(Orders, OrderItems, Receipts, ReceiptItems, Sequence.Object, Calendar.Object, Events.Object, Tenants.Object, ReceiptAssembler, UnitOfWork.Object, Academy.Object, StockBooker());
+
+    /// <summary>No product is tracked here: the stock ledger is never reached (PurchaseOrderReceiptStockTests covers it).</summary>
+    private PurchaseOrderStockBooker StockBooker() =>
+        new(new InMemoryRepository<CatalogProduct>(), null!, null!, null!, null!, Mock.Of<ICurrentUserService>(), UnitOfWork.Object);
 }

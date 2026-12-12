@@ -112,6 +112,94 @@ public static class PortfolioPostingPlanner
     }
 
     /// <summary>
+    /// The presentation of a list. Discount: the net reaches the bank and interest and commissions are expensed. SBF: the effects
+    /// move to the SBF account and the advance reaches the bank. After collection: the effects move to their account. Cheque
+    /// deposit: the cheques move to the deposited account. Discount and SBF also record the contingent liability.
+    /// </summary>
+    /// <param name="listType">The list type.</param>
+    /// <param name="bills">The nominal of the bills.</param>
+    /// <param name="checks">The nominal of the cheques.</param>
+    /// <param name="totals">The totals of the list.</param>
+    /// <returns>The lines.</returns>
+    public static IReadOnlyList<PortfolioLine> Presentation(string listType, decimal bills, decimal checks, ListTotals totals)
+    {
+        ArgumentNullException.ThrowIfNull(totals);
+        var nominal = bills + checks;
+        PortfolioLine[] Release(string description) =>
+        [
+            Credit(PortfolioAccountRoles.BillsInPortfolio, bills, description),
+            Credit(PortfolioAccountRoles.ChecksOnHand, checks, description),
+        ];
+        var risk = Risk(PortfolioAccountRoles.RiskDiscounted, PortfolioAccountRoles.RiskDiscountedCounter, nominal, close: false);
+        return Clean(listType switch
+        {
+            ListTypes.Discount =>
+            [
+                Debit(Bank, totals.Net, "Netto ricavo sconto effetti"),
+                Debit(PortfolioAccountRoles.DiscountInterest, totals.Interest, "Interessi passivi di sconto"),
+                Debit(PortfolioAccountRoles.BankFees, totals.Commission, "Commissioni di incasso"),
+                .. Release("Effetti scontati"),
+                .. risk,
+            ],
+            ListTypes.SubjectToCollection =>
+            [
+                Debit(PortfolioAccountRoles.BillsSbf, nominal, "Effetti presentati SBF"),
+                .. Release("Effetti presentati SBF"),
+                Debit(Bank, totals.Net, "Anticipo SBF accreditato (al netto di interessi e commissioni)"),
+                Debit(PortfolioAccountRoles.DiscountInterest, totals.Interest, "Interessi passivi su anticipo SBF"),
+                Debit(PortfolioAccountRoles.BankFees, totals.Commission, "Commissioni di incasso"),
+                Credit(PortfolioAccountRoles.SbfAdvances, totals.Exposure, "Banca c/ anticipi effetti"),
+                .. risk,
+            ],
+            ListTypes.AfterCollection =>
+            [
+                Debit(PortfolioAccountRoles.BillsAfterCollection, nominal, "Effetti presentati al dopo incasso"),
+                .. Release("Effetti al dopo incasso"),
+            ],
+            _ =>
+            [
+                Debit(PortfolioAccountRoles.ChecksDeposited, nominal, "Assegni versati in banca"),
+                .. Release("Assegni versati"),
+                Debit(PortfolioAccountRoles.BankFees, totals.Commission, "Commissioni di versamento"),
+                Credit(Bank, totals.Commission, "Commissioni di versamento"),
+            ],
+        });
+    }
+
+    /// <summary>The maturity of the settled items of a list: the transitory accounts close and the money reaches the bank.</summary>
+    /// <param name="listType">The list type.</param>
+    /// <param name="nominal">The nominal collected.</param>
+    /// <param name="exposure">The advance closed.</param>
+    /// <param name="commission">The commissions of the items.</param>
+    /// <returns>The lines.</returns>
+    public static IReadOnlyList<PortfolioLine> ListSettlement(string listType, decimal nominal, decimal exposure, decimal commission)
+    {
+        var risk = Risk(PortfolioAccountRoles.RiskDiscounted, PortfolioAccountRoles.RiskDiscountedCounter, nominal, close: true);
+        return Clean(listType switch
+        {
+            ListTypes.Discount => risk,
+            ListTypes.SubjectToCollection =>
+            [
+                Debit(PortfolioAccountRoles.SbfAdvances, exposure, "Chiusura anticipi SBF"),
+                Debit(Bank, nominal - exposure, "Saldo incasso effetti SBF"),
+                Credit(PortfolioAccountRoles.BillsSbf, nominal, "Effetti presentati SBF"),
+                .. risk,
+            ],
+            ListTypes.AfterCollection =>
+            [
+                Debit(Bank, nominal - commission, "Incasso effetti al dopo incasso"),
+                Debit(PortfolioAccountRoles.BankFees, commission, "Commissioni di incasso"),
+                Credit(PortfolioAccountRoles.BillsAfterCollection, nominal, "Effetti al dopo incasso"),
+            ],
+            _ =>
+            [
+                Debit(Bank, nominal, "Accredito assegni al valore"),
+                Credit(PortfolioAccountRoles.ChecksDeposited, nominal, "Assegni versati"),
+            ],
+        });
+    }
+
+    /// <summary>
     /// Recall, unpaid or protest: the receivable of the customer opens again for the nominal, the fees (outside VAT, Art. 15 DPR 633/72)
     /// and the default interest; the credit side follows where the effect was. A payable bill protested costs the fees and the interest.
     /// </summary>
@@ -120,8 +208,9 @@ public static class PortfolioPostingPlanner
     /// <param name="protestFees">The protest fees.</param>
     /// <param name="interest">The default interest.</param>
     /// <param name="contingentRecorded">Whether the endorsement recorded the contingent liability.</param>
+    /// <param name="advance">The SBF advance the bank takes back.</param>
     /// <returns>The lines.</returns>
-    public static IReadOnlyList<PortfolioLine> Returned(PortfolioEffect effect, decimal bankFees, decimal protestFees, decimal interest, bool contingentRecorded)
+    public static IReadOnlyList<PortfolioLine> Returned(PortfolioEffect effect, decimal bankFees, decimal protestFees, decimal interest, bool contingentRecorded, decimal advance = 0m)
     {
         ArgumentNullException.ThrowIfNull(effect);
         var outlays = bankFees + protestFees;
@@ -135,7 +224,7 @@ public static class PortfolioPostingPlanner
             ]);
         }
 
-        var lines = Reopening(effect, contingentRecorded);
+        var lines = Reopening(effect, contingentRecorded, advance);
         var viaSupplier = string.Equals(effect.Status, EffectStatuses.Endorsed, StringComparison.Ordinal);
         lines.AddRange(
         [
@@ -147,7 +236,7 @@ public static class PortfolioPostingPlanner
         return Clean(lines);
     }
 
-    private static List<PortfolioLine> Reopening(PortfolioEffect effect, bool contingentRecorded)
+    private static List<PortfolioLine> Reopening(PortfolioEffect effect, bool contingentRecorded, decimal advance)
     {
         var nominal = effect.Amount;
         if (string.Equals(effect.Status, EffectStatuses.Unpaid, StringComparison.Ordinal))
@@ -172,8 +261,9 @@ public static class PortfolioPostingPlanner
                 lines.AddRange(discountRisk);
                 break;
             case EffectStatuses.SubjectToCollection:
-                // The advance of the list is taken back once the discount lists exist (slice T1-84).
                 lines.Add(Credit(PortfolioAccountRoles.BillsSbf, nominal, "Storno effetti presentati SBF"));
+                lines.Add(Debit(PortfolioAccountRoles.SbfAdvances, advance, "Storno anticipo SBF"));
+                lines.Add(Credit(Bank, advance, "Addebito banca per anticipo restituito"));
                 lines.AddRange(discountRisk);
                 break;
             case EffectStatuses.AfterCollection:

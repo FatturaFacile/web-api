@@ -28,6 +28,7 @@ public sealed class EffectLifecycleEventConfiguration : IEntityTypeConfiguration
         _ = builder.Property(e => e.Amount).HasPrecision(16, 2);
         _ = builder.Property(e => e.Financials);
         _ = builder.Property(e => e.PrimaNotaId);
+        _ = builder.Property(e => e.BillDiscountListId);
         _ = builder.Property(e => e.UserId);
         _ = builder.Property(e => e.ProtestDossierId);
         _ = builder.Property(e => e.Notes);

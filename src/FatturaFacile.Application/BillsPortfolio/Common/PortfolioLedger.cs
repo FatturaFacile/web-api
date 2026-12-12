@@ -45,10 +45,10 @@ public sealed class PortfolioLedger(
         return DescribeCoreAsync(entry, cancellationToken);
     }
 
-    private static (string? Type, Guid? Id) Partner(PortfolioEffect effect, string account) => account switch
+    private static (string? Type, Guid? Id) Partner(PortfolioEffect? effect, string account) => account switch
     {
-        PortfolioPostingPlanner.Receivable => ("customer", effect.CustomerId),
-        PortfolioPostingPlanner.Payable => ("supplier", effect.SupplierId ?? effect.EndorsedToSupplierId),
+        PortfolioPostingPlanner.Receivable => ("customer", effect?.CustomerId),
+        PortfolioPostingPlanner.Payable => ("supplier", effect?.SupplierId ?? effect?.EndorsedToSupplierId),
         _ => (null, null),
     };
 
@@ -75,7 +75,7 @@ public sealed class PortfolioLedger(
         }
 
         var posted = await poster.PostAsync(
-            new SourcePosting(entry.SourceType, entry.Effect.Id, entry.Date, entry.Description, lines, entry.Effect.EffectNumber, SourcePosting.NewEntryNumber(entry.NumberPrefix)),
+            new SourcePosting(entry.SourceType, entry.SourceId, entry.Date, entry.Description, lines, entry.DocumentNumber, SourcePosting.NewEntryNumber(entry.NumberPrefix)),
             cancellationToken).ConfigureAwait(false);
         return posted.Entry.Id;
     }
@@ -117,7 +117,7 @@ public sealed class PortfolioLedger(
                 return await defaults.PayablesAsync(cancellationToken).ConfigureAwait(false);
             case PortfolioPostingPlanner.Bank:
                 var bank = entry.BankAccountId is { } id ? await bankAccounts.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) : null;
-                return bank?.GlAccountId ?? await defaults.BankAsync(entry.Effect.Currency, bank?.Iban, cancellationToken).ConfigureAwait(false);
+                return bank?.GlAccountId ?? await defaults.BankAsync(entry.Currency, bank?.Iban, cancellationToken).ConfigureAwait(false);
             default:
                 var role = await roles.PostingAccountAsync(account, cancellationToken).ConfigureAwait(false);
                 return await defaults.ByCodeAsync(role.Code, role.Name, role.AccountType, role.NormalBalance, cancellationToken).ConfigureAwait(false);

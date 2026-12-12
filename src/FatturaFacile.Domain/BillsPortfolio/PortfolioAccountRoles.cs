@@ -45,6 +45,9 @@ public static class PortfolioAccountRoles
     /// <summary>Bank fees on effects.</summary>
     public const string BankFees = "bank_fees";
 
+    /// <summary>Interest paid to the bank on discounted effects and advances.</summary>
+    public const string DiscountInterest = "discount_interest";
+
     /// <summary>Deferral interest paid.</summary>
     public const string DeferralCost = "deferral_cost";
 
@@ -71,7 +74,7 @@ public static class PortfolioAccountRoles
         new(ChecksDeposited, "1350", "Assegni c/versamento SBF", Asset, Debit),
         new(PayableBills, "2300", "Cambiali passive", Liability, Credit),
         new(SbfAdvances, "2270", "Banca c/ anticipi effetti", Liability, Credit),
-        new("discount_interest", "6560", "Interessi passivi bancari su sconto effetti", Expense, Debit),
+        new(DiscountInterest, "6560", "Interessi passivi bancari su sconto effetti", Expense, Debit),
         new(BankFees, "6565", "Commissioni bancarie su effetti", Expense, Debit),
         new(DeferralCost, "6580", "Interessi passivi di dilazione", Expense, Debit),
         new(DeferralIncome, "4430", "Interessi attivi di dilazione", Revenue, Credit),

@@ -39,8 +39,17 @@ public sealed class EffectLifecycleEvent(Guid portfolioEffectId, string eventTyp
     /// <summary>The event of a protest.</summary>
     public const string Protested = "PROTESTED";
 
+    /// <summary>Presented to the bank with a list.</summary>
+    public const string Presented = "PRESENTED";
+
+    /// <summary>The bank credit of the list was recorded.</summary>
+    public const string BankCredit = "BANK_CREDIT";
+
     /// <summary>Gets the protest case the event belongs to.</summary>
     public Guid? ProtestDossierId { get; private set; }
+
+    /// <summary>Gets the presentation list of the step.</summary>
+    public Guid? BillDiscountListId { get; private set; }
 
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
@@ -101,4 +110,8 @@ public sealed class EffectLifecycleEvent(Guid portfolioEffectId, string eventTyp
         PrimaNotaId = journalEntryId;
         UserId = userId;
     }
+
+    /// <summary>Links the step to a presentation list.</summary>
+    /// <param name="listId">The list.</param>
+    public void OnList(Guid? listId) => BillDiscountListId = listId;
 }
