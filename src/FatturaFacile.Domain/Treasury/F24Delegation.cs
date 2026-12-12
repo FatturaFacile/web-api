@@ -120,6 +120,9 @@ public sealed class F24Delegation : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets or sets the journal of the compensation.</summary>
     public Guid? CompensationJournalId { get; set; }
 
+    /// <summary>Gets or sets who registered the quietanza.</summary>
+    public Guid? SettledBy { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }

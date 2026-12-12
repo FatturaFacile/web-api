@@ -55,6 +55,7 @@ public sealed class F24DelegationConfiguration : IEntityTypeConfiguration<F24Del
         _ = builder.Property(e => e.QuietanzaFilePath).HasMaxLength(255);
         _ = builder.Property(e => e.SettlementJournalId);
         _ = builder.Property(e => e.CompensationJournalId);
+        _ = builder.Property(e => e.SettledBy);
         _ = builder.HasIndex(e => e.Status);
         _ = builder.HasIndex(e => new { e.TenantId, e.PaymentDate });
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
