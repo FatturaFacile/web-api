@@ -100,6 +100,12 @@ public sealed class StockLedgerPoster(IRepository<StockQuant> quants, IRepositor
             posting.MovementType ?? (inbound ? StockMovement.AdjustmentIn : StockMovement.AdjustmentOut));
         movement.Execute(posting.OriginType, posting.OriginId, userId, clock.UtcNow);
         await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
+        // A release from quarantine is a move between bins written as two movements: the cost layers stay as they are.
+        if (InventoryCostLayerKeeper.MovesBetweenBins(movement))
+        {
+            return movement;
+        }
+
         if (inbound)
         {
             _ = await keeper.RecordInboundAsync(item, movement, posting.WarehouseId, cancellationToken).ConfigureAwait(false);

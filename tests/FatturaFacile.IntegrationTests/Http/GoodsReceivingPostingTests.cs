@@ -33,7 +33,6 @@ public sealed class GoodsReceivingPostingTests(ApiFactory factory) : IClassFixtu
             new { purchase_order_line_id = lines[2], received_quantity = 2m, tracking = new[] { new { serial_number = "S-1", quantity = 1m }, new { serial_number = "S-2", quantity = 1m } } },
             new { purchase_order_line_id = lines[3], received_quantity = 5m });
         var id = draft.Id();
-        var receiptId = Guid.Parse(id);
 
         var posted = await client.PostReceiptAsync(id);
         var again = await client.CallAsync(HttpMethod.Post, $"{Root}/{id}/post", new { });
@@ -47,7 +46,7 @@ public sealed class GoodsReceivingPostingTests(ApiFactory factory) : IClassFixtu
         Assert.Equal(HttpStatusCode.Forbidden, again.Status);
 
         Assert.Equal<decimal>([3m, 5m, 2m], [await factory.OnHandAsync(world.PlainItem, world.Bin), await factory.OnHandAsync(world.LotItem, world.Bin), await factory.OnHandAsync(world.SerialItem, world.Bin)]);
-        var movements = await factory.ReadAsync(async ctx => await ctx.Set<StockMovement>().CountAsync(m => m.OriginDocumentId == receiptId && m.MovementType == StockMovement.GoodsReceiptIn));
+        var movements = await factory.ReadAsync(async ctx => await ctx.Set<StockMovement>().CountAsync(m => ctx.Set<PurchaseReceipt>().Any(r => r.PurchaseOrderId == order && r.Id == m.OriginDocumentId) && m.MovementType == StockMovement.GoodsReceiptIn));
         var serials = await factory.ReadAsync(async ctx => await ctx.Set<StockSerialNumber>().CountAsync(s => s.StockItemId == world.SerialItem && s.Status == StockSerialNumber.InStock));
         var receipts = await factory.ReadAsync(async ctx => await ctx.Set<PurchaseReceipt>().CountAsync(r => r.PurchaseOrderId == order));
         var received = await factory.ReadAsync(async ctx => (await ctx.Set<PurchaseOrderLine>().SingleAsync(l => l.Id == lines[0])).QuantityReceived);
