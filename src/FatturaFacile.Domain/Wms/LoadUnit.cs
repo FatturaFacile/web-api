@@ -109,7 +109,7 @@ public sealed class LoadUnit : BaseEnterpriseEntity, ITenantEntity, ICompanyEnti
     public decimal? HeightCm { get; private set; }
 
     /// <summary>Gets the seal number.</summary>
-    public string? SealNumber { get; }
+    public string? SealNumber { get; private set; }
 
     /// <summary>Gets a value indicating whether the unit holds hazardous goods.</summary>
     public bool IsHazmat { get; private set; }
@@ -118,10 +118,10 @@ public sealed class LoadUnit : BaseEnterpriseEntity, ITenantEntity, ICompanyEnti
     public string? Notes { get; private set; }
 
     /// <summary>Gets when the unit was sealed.</summary>
-    public DateTime? SealedAt { get; }
+    public DateTime? SealedAt { get; private set; }
 
     /// <summary>Gets when the unit was shipped.</summary>
-    public DateTime? ShippedAt { get; }
+    public DateTime? ShippedAt { get; private set; }
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -136,6 +136,49 @@ public sealed class LoadUnit : BaseEnterpriseEntity, ITenantEntity, ICompanyEnti
         {
             Status = WmsLoadUnitStatuses.Open;
         }
+    }
+
+    /// <summary>Seals the unit.</summary>
+    /// <param name="sealNumber">The seal number.</param>
+    /// <param name="at">The time.</param>
+    public void Seal(string? sealNumber, DateTime at)
+    {
+        SealNumber = CatalogText.Optional(sealNumber, SealNumberMaxLength, nameof(sealNumber));
+        SealedAt = at;
+        Status = WmsLoadUnitStatuses.Sealed;
+    }
+
+    /// <summary>Breaks the seal.</summary>
+    public void Reopen()
+    {
+        SealNumber = null;
+        SealedAt = null;
+        Status = WmsLoadUnitStatuses.Open;
+    }
+
+    /// <summary>Declares the unit damaged.</summary>
+    /// <param name="notes">The notes that replace the current ones, if any.</param>
+    public void MarkDamaged(string? notes)
+    {
+        Notes = CatalogText.Optional(notes, NotesMaxLength, nameof(notes)) ?? Notes;
+        Status = WmsLoadUnitStatuses.Damaged;
+    }
+
+    /// <summary>Marks the unit merged away: it holds nothing and stands nowhere.</summary>
+    public void Consume()
+    {
+        BinId = null;
+        ParentLoadUnitId = null;
+        Status = WmsLoadUnitStatuses.Consumed;
+    }
+
+    /// <summary>Marks the unit gone with a shipment.</summary>
+    /// <param name="at">The dispatch time.</param>
+    public void Ship(DateTime at)
+    {
+        BinId = null;
+        ShippedAt = at;
+        Status = WmsLoadUnitStatuses.Shipped;
     }
 
     /// <summary>Nests the unit in a carrier, or takes it out.</summary>

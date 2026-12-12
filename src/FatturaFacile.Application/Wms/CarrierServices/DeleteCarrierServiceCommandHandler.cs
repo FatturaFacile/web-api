@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Wms.Common;
+using FatturaFacile.Application.Wms.Shipments;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Wms;
 using MediatR;
@@ -13,8 +14,9 @@ namespace FatturaFacile.Application.Wms.CarrierServices;
 /// Handles <see cref="DeleteCarrierServiceCommand"/> (Laravel "CarrierServiceController::destroy").
 /// </summary>
 /// <param name="services">The carrier services.</param>
+/// <param name="shipments">The shipments.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class DeleteCarrierServiceCommandHandler(IRepository<CarrierService> services, IUnitOfWork unitOfWork)
+public sealed class DeleteCarrierServiceCommandHandler(IRepository<CarrierService> services, IRepository<WmsShipment> shipments, IUnitOfWork unitOfWork)
     : IRequestHandler<DeleteCarrierServiceCommand, Unit>
 {
     /// <inheritdoc/>
@@ -28,6 +30,12 @@ public sealed class DeleteCarrierServiceCommandHandler(IRepository<CarrierServic
     {
         var service = await services.GetByIdAsync(command.CarrierServiceId, cancellationToken).ConfigureAwait(false)
             ?? throw WmsErrors.CarrierServiceNotFound();
+        var serviceId = service.Id;
+        if (await shipments.AnyAsync(s => s.CarrierServiceId == serviceId, cancellationToken).ConfigureAwait(false))
+        {
+            throw ShipmentErrors.ServiceInUse();
+        }
+
         services.Remove(service);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return Unit.Value;

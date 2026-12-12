@@ -107,6 +107,7 @@ public static class InventoryRegistration
         _ = services.AddScoped<PickStopSequencer>();
         _ = services.AddScoped<PickStockHold>();
         _ = services.AddScoped<StockPickListDtoBuilder>();
+        _ = services.AddScoped<StockMovementGuard>();
         _ = services.AddScoped<StockTransferExecutor>();
         _ = services.AddScoped<PutawayLayoutReader>();
         _ = services.AddScoped<PutawaySuggester>();

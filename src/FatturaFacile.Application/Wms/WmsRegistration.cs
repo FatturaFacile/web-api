@@ -14,10 +14,12 @@ using FatturaFacile.Application.Wms.LoadUnits;
 using FatturaFacile.Application.Wms.Map;
 using FatturaFacile.Application.Wms.Overview;
 using FatturaFacile.Application.Wms.PackingStations;
+using FatturaFacile.Application.Wms.Pallets;
 using FatturaFacile.Application.Wms.PickingCarts;
 using FatturaFacile.Application.Wms.PickingWaveRules;
 using FatturaFacile.Application.Wms.ScannerDevices;
 using FatturaFacile.Application.Wms.ScannerProfiles;
+using FatturaFacile.Application.Wms.Shipments;
 using FatturaFacile.Application.Wms.SlottingRecommendations;
 using FatturaFacile.Application.Wms.SlottingRules;
 using FatturaFacile.Application.Wms.Tasks;
@@ -107,6 +109,13 @@ public static class WmsRegistration
         _ = services.AddScoped<LoadUnitFamily>();
         _ = services.AddScoped<LoadUnitContentLookups>();
         _ = services.AddScoped<LoadUnitStockMover>();
+        _ = services.AddScoped<ShipmentReader>();
+        _ = services.AddScoped<ShipmentNumbering>();
+        _ = services.AddScoped<ShipmentWaybillBuilder>();
+        _ = services.AddScoped<ShipmentGoodsIssuer>();
+        _ = services.AddScoped<PalletCriteriaRules>();
+        _ = services.AddScoped<PalletPlanningService>();
+        _ = services.AddScoped<PalletBuildReader>();
         return services;
     }
 }

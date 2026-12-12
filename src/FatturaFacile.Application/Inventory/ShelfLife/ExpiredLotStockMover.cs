@@ -17,12 +17,14 @@ namespace FatturaFacile.Application.Inventory.ShelfLife;
 /// <param name="locator">The bin locator.</param>
 /// <param name="locations">The resolver of the scrap bins.</param>
 /// <param name="executor">The executor of the transfers.</param>
+/// <param name="guard">The count freeze and closed period guard.</param>
 public sealed class ExpiredLotStockMover(
     IRepository<StockQuant> quants,
     IRepository<WarehouseBin> bins,
     BinLocator locator,
     QuarantineLocationResolver locations,
-    StockTransferExecutor executor)
+    StockTransferExecutor executor,
+    StockMovementGuard guard)
 {
     /// <summary>
     /// The movement type recorded for the stock of an expired lot.
@@ -62,6 +64,30 @@ public sealed class ExpiredLotStockMover(
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(movable);
         return MoveCoreAsync(lot, item, movable, cancellationToken);
+    }
+
+    /// <summary>Tells whether a count or a closed period blocks moving any of the stock today.</summary>
+    /// <param name="movable">The stock to move.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><see langword="true"/> when at least one record cannot move.</returns>
+    public Task<bool> IsBlockedAsync(IReadOnlyList<(StockQuant Quant, Guid WarehouseId)> movable, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(movable);
+        return IsBlockedCoreAsync(movable, cancellationToken);
+    }
+
+    private async Task<bool> IsBlockedCoreAsync(IReadOnlyList<(StockQuant Quant, Guid WarehouseId)> movable, CancellationToken cancellationToken)
+    {
+        foreach (var (quant, _) in movable)
+        {
+            var source = await bins.GetByIdAsync(quant.WarehouseBinId, cancellationToken).ConfigureAwait(false);
+            if (source is not null && await guard.ViolationAsync([source], cancellationToken).ConfigureAwait(false) is not null)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private async Task<IReadOnlyList<(StockQuant Quant, Guid WarehouseId)>> MovableCoreAsync(IReadOnlyList<StockQuant> stock, CancellationToken cancellationToken)

@@ -79,6 +79,12 @@ public sealed class ExpiredLotQuarantineSweeper(
             return null;
         }
 
+        // Stock under a count or in a closed period cannot move today: the lot waits for a later run.
+        if (await mover.IsBlockedAsync(movable, cancellationToken).ConfigureAwait(false))
+        {
+            return null;
+        }
+
         var (reservations, pickLines) = await holds.ReleaseAsync(lot, stock, cancellationToken).ConfigureAwait(false);
         var (moved, destination) = await mover.MoveAsync(lot, item, movable, cancellationToken).ConfigureAwait(false);
         lot.Expire(destination, ExpiredLotStockMover.Reason, clock.UtcNow);
