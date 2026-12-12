@@ -11,9 +11,8 @@ namespace FatturaFacile.Application.Inventory.Shipments;
 /// Keeps the tracking history of the shipments (the legacy "ShippingManager::record"): an event already stored for the same status and
 /// moment is not stored twice, and a shipment that is delivered or cancelled keeps its status when late news arrive.
 /// </summary>
-/// <param name="shipments">The shipments.</param>
 /// <param name="events">The tracking events.</param>
-public sealed class ShipmentTracker(IRepository<Shipment> shipments, IRepository<ShipmentTrackingEvent> events)
+public sealed class ShipmentTracker(IRepository<ShipmentTrackingEvent> events)
 {
     /// <summary>
     /// Records a status of a shipment.
@@ -44,9 +43,6 @@ public sealed class ShipmentTracker(IRepository<Shipment> shipments, IRepository
             await events.AddAsync(entry, cancellationToken).ConfigureAwait(false);
         }
 
-        if (shipment.MoveTo(status, occurredAt))
-        {
-            shipments.Update(shipment);
-        }
+        _ = shipment.MoveTo(status, occurredAt);
     }
 }

@@ -117,6 +117,11 @@ public static class DocumentTypes
     public const string InventoryPickList = "pick_list";
 
     /// <summary>
+    /// The document type of a transfer order between two warehouses of the inventory module.
+    /// </summary>
+    public const string InventoryTransferOrder = "transfer_order";
+
+    /// <summary>
     /// The series of the subscriptions of the subscription billing module (prefix "SUB-").
     /// </summary>
     public const string Subscription = "subscription";
@@ -160,6 +165,7 @@ public static class DocumentTypes
         [InventoryAdjustment] = "ADJ-",
         [InventoryCount] = "CNT-",
         [InventoryPickList] = "PICK-",
+        [InventoryTransferOrder] = "TO-",
         [GoodsReceiving] = "GRN-",
         [GoodsReceivingNcr] = "NCR-",
         [DownPaymentChain] = "DPC-",

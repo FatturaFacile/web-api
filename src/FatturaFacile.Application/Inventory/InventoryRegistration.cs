@@ -27,7 +27,9 @@ using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Application.Inventory.ShelfLife;
 using FatturaFacile.Application.Inventory.Shipments;
 using FatturaFacile.Application.Inventory.Stock;
+using FatturaFacile.Application.Inventory.Terminal;
 using FatturaFacile.Application.Inventory.Traceability;
+using FatturaFacile.Application.Inventory.Transfers;
 using FatturaFacile.Application.Inventory.Variants;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -120,6 +122,12 @@ public static class InventoryRegistration
         _ = services.AddScoped<ExpiredLotQuarantineSweeper>();
         _ = services.AddScoped<ShipmentDtoBuilder>();
         _ = services.AddScoped<ShipmentTracker>();
+        _ = services.AddScoped<TerminalScanRunner>();
+        _ = services.AddScoped<TerminalCodeResolver>();
+        _ = services.AddScoped<WarehouseBinResolver>();
+        _ = services.AddScoped<TransferOrderLoader>();
+        _ = services.AddScoped<TransferOrderDtoBuilder>();
+        _ = services.AddScoped<TransferOrderStockMover>();
         return services;
     }
 }
