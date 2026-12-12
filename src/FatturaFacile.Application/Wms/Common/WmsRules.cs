@@ -85,6 +85,48 @@ public static class WmsRules
         }
     }
 
+    /// <summary>Checks that a sent query filter is a UUID ("uuid").</summary>
+    /// <param name="failures">The failures.</param>
+    /// <param name="field">The field name.</param>
+    /// <param name="value">The raw query value.</param>
+    public static void UuidFilter(ICollection<ValidationFailure> failures, string field, string? value)
+    {
+        ArgumentNullException.ThrowIfNull(failures);
+        if (!string.IsNullOrEmpty(value) && !Guid.TryParse(value, out _))
+        {
+            ContractRules.Add(failures, field, $"The {ContractRules.Label(field)} field must be a valid UUID.");
+        }
+    }
+
+    /// <summary>Checks that a sent query filter is one of the accepted values ("in:").</summary>
+    /// <param name="failures">The failures.</param>
+    /// <param name="field">The field name.</param>
+    /// <param name="value">The raw query value.</param>
+    /// <param name="allowed">The accepted values.</param>
+    public static void ChoiceFilter(ICollection<ValidationFailure> failures, string field, string? value, IReadOnlyList<string> allowed)
+    {
+        ArgumentNullException.ThrowIfNull(failures);
+        ArgumentNullException.ThrowIfNull(allowed);
+        if (!string.IsNullOrEmpty(value) && !allowed.Contains(value, StringComparer.Ordinal))
+        {
+            ContractRules.Add(failures, field, $"The selected {ContractRules.Label(field)} is invalid.");
+        }
+    }
+
+    /// <summary>Checks the length of a sent query filter ("max:").</summary>
+    /// <param name="failures">The failures.</param>
+    /// <param name="field">The field name.</param>
+    /// <param name="value">The raw query value.</param>
+    /// <param name="maxLength">The longest accepted text.</param>
+    public static void MaxLengthFilter(ICollection<ValidationFailure> failures, string field, string? value, int maxLength)
+    {
+        ArgumentNullException.ThrowIfNull(failures);
+        if (value is not null && value.Length > maxLength)
+        {
+            ContractRules.Add(failures, field, $"The {ContractRules.Label(field)} field must not be greater than {maxLength.ToString(CultureInfo.InvariantCulture)} characters.");
+        }
+    }
+
     /// <summary>Reads a boolean filter checked by <see cref="BooleanFilter"/>.</summary>
     /// <param name="value">The raw query value.</param>
     /// <returns>The flag, or null when the filter is not sent.</returns>

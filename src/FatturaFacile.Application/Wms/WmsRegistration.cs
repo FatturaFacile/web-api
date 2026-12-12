@@ -4,18 +4,23 @@
 
 using FatturaFacile.Application.Wms.CarrierServices;
 using FatturaFacile.Application.Wms.CartonTypes;
+using FatturaFacile.Application.Wms.Common;
 using FatturaFacile.Application.Wms.Dashboard;
 using FatturaFacile.Application.Wms.DockAppointments;
 using FatturaFacile.Application.Wms.DockDoors;
 using FatturaFacile.Application.Wms.ItemProfiles;
+using FatturaFacile.Application.Wms.LoadUnits;
 using FatturaFacile.Application.Wms.Map;
+using FatturaFacile.Application.Wms.Overview;
 using FatturaFacile.Application.Wms.PackingStations;
 using FatturaFacile.Application.Wms.PickingCarts;
 using FatturaFacile.Application.Wms.PickingWaveRules;
 using FatturaFacile.Application.Wms.ScannerDevices;
 using FatturaFacile.Application.Wms.ScannerProfiles;
+using FatturaFacile.Application.Wms.SlottingRecommendations;
 using FatturaFacile.Application.Wms.SlottingRules;
 using FatturaFacile.Application.Wms.WaveRules;
+using FatturaFacile.Application.Wms.Waves;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Wms;
@@ -66,6 +71,20 @@ public static class WmsRegistration
         _ = services.AddScoped<DockAppointmentReader>();
         _ = services.AddScoped<DockAppointmentLookups>();
         _ = services.AddScoped<DockAppointmentScheduler>();
+        _ = services.AddScoped<WmsBinDirectory>();
+        _ = services.AddScoped<WaveReader>();
+        _ = services.AddScoped<WaveLookups>();
+        _ = services.AddScoped<WaveNumbering>();
+        _ = services.AddScoped<WaveTaskSelector>();
+        _ = services.AddScoped<SlottingRecommendationReader>();
+        _ = services.AddScoped<SlottingRecommendationLookups>();
+        _ = services.AddScoped<SlottingAnalysisReader>();
+        _ = services.AddScoped<LoadUnitReader>();
+        _ = services.AddScoped<LoadUnitLookups>();
+        _ = services.AddScoped<LoadUnitMetricsBuilder>();
+        _ = services.AddScoped<LoadUnitIdentifiers>();
+        _ = services.AddScoped<OpenTasksReader>();
+        _ = services.AddScoped<LoadUnitCountsReader>();
         return services;
     }
 }

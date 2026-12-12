@@ -11,11 +11,14 @@ using FatturaFacile.Application.Wms.CartonTypes;
 using FatturaFacile.Application.Wms.DockAppointments;
 using FatturaFacile.Application.Wms.DockDoors;
 using FatturaFacile.Application.Wms.ItemProfiles;
+using FatturaFacile.Application.Wms.LoadUnits;
 using FatturaFacile.Application.Wms.PackingStations;
 using FatturaFacile.Application.Wms.PickingCarts;
 using FatturaFacile.Application.Wms.PickingWaveRules;
+using FatturaFacile.Application.Wms.SlottingRecommendations;
 using FatturaFacile.Application.Wms.SlottingRules;
 using FatturaFacile.Application.Wms.WaveRules;
+using FatturaFacile.Application.Wms.Waves;
 using FluentValidation;
 
 namespace FatturaFacile.Api.Wms;
@@ -514,6 +517,59 @@ public static class WmsPayload
             StartsAt = reader.ReadDate(body, "starts_at"),
             EndsAt = reader.ReadDate(body, "ends_at"),
             CrossDockOrderId = reader.ReadGuid(body, "cross_dock_order_id"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the wave rule a wave is planned from.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<PlanWaveCommand> PlanWaveAsync(JsonElement body, IValidator<PlanWaveCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new PlanWaveCommand { WaveRuleId = reader.ReadGuid(body, "wave_rule_id") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the warehouse and the period of a slotting analysis.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<GenerateSlottingRecommendationsCommand> GenerateSlottingAsync(JsonElement body, IValidator<GenerateSlottingRecommendationsCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new GenerateSlottingRecommendationsCommand
+        {
+            WarehouseId = reader.ReadGuid(body, "warehouse_id"),
+            PeriodDays = reader.ReadInt(body, "period_days"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a new load unit.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreateLoadUnitCommand> CreateLoadUnitAsync(JsonElement body, IValidator<CreateLoadUnitCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateLoadUnitCommand
+        {
+            WarehouseId = reader.ReadGuid(body, "warehouse_id"),
+            BinId = reader.ReadGuid(body, "bin_id"),
+            ContainerType = reader.ReadString(body, "container_type"),
+            Lpn = reader.ReadString(body, "lpn"),
+            TareWeightKg = reader.ReadDecimal(body, "tare_weight_kg"),
+            MaxWeightKg = reader.ReadDecimal(body, "max_weight_kg"),
+            LengthCm = reader.ReadDecimal(body, "length_cm"),
+            WidthCm = reader.ReadDecimal(body, "width_cm"),
+            HeightCm = reader.ReadDecimal(body, "height_cm"),
+            IsHazmat = reader.ReadBoolean(body, "is_hazmat"),
             Notes = reader.ReadString(body, "notes"),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
