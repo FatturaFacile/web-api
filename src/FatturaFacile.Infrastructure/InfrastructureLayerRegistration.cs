@@ -43,6 +43,7 @@ using FatturaFacile.Application.Settings.DocumentQuota;
 using FatturaFacile.Application.Settings.ExchangeRates;
 using FatturaFacile.Application.Settings.TenantSettings;
 using FatturaFacile.Application.Settings.TenantUsers;
+using FatturaFacile.Application.Treasury.Common;
 using FatturaFacile.Application.Wms.PackingStations;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Infrastructure.AdventureParks;
@@ -205,6 +206,8 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<ICarrierGateway, DeferredCarrierGateway>();
         _ = services.AddOptions<SafetySheetStorageOptions>().Bind(configuration.GetSection(SafetySheetStorageOptions.SectionName));
         services.TryAddScoped<ISafetySheetFileStore, FileSystemSafetySheetFileStore>();
+        _ = services.AddOptions<TreasuryStorageOptions>().Bind(configuration.GetSection(TreasuryStorageOptions.SectionName));
+        services.TryAddScoped<ITreasuryFileStore, FileSystemTreasuryFileStore>();
         services.TryAddScoped<ISafetySheetMailer, UnavailableSafetySheetMailer>();
         _ = services.AddOptions<RmaPhotoStorageOptions>().Bind(configuration.GetSection(RmaPhotoStorageOptions.SectionName));
         services.TryAddScoped<IRmaPhotoStore, FileSystemRmaPhotoStore>();

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Asp.Versioning;
 using FatturaFacile.Api.Authorization;
@@ -14,11 +15,12 @@ using FatturaFacile.Domain.Enums;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FatturaFacile.Api.Controllers;
 
 /// <summary>
-/// The Modello F24, module "treasury" (Laravel "F24CalendarController", "F24DelegationController" and part of "F24FlowController").
+/// The Modello F24, module "treasury" (Laravel "F24CalendarController", "F24DelegationController" and "F24FlowController").
 /// </summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The translated messages.</param>
@@ -281,5 +283,138 @@ public sealed class TreasuryF24Controller(ISender mediator, ResourceMessages mes
     {
         var file = await mediator.Send(new GetF24SummaryPdfQuery(id), cancellationToken).ConfigureAwait(false);
         return File(file.Content.ToArray(), "application/pdf", file.FileName);
+    }
+
+    /// <summary>Runs the telematic checks and stores the Entratel flow. Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="id">The delegation.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("delegations/{id:guid}/export-entratel", Name = "treasury.f24.export-entratel")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ExportEntratel(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ExportF24EntratelCommand(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("treasury.messages.f24_exported", "F24 exported", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Records that the exported flow was sent. Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="id">The delegation.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("delegations/{id:guid}/submit", Name = "treasury.f24.submit")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Submit(Guid id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] JsonElement? body, [FromServices] IValidator<SubmitF24Command> validator, CancellationToken cancellationToken)
+    {
+        var command = await TreasuryFilingPayload.SubmitAsync(id, body ?? default, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("treasury.messages.f24_submitted", "F24 submitted", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Records the quietanza and closes the ledger. Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="id">The delegation.</param>
+    /// <param name="receipt">The receipt.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("delegations/{id:guid}/quietanza", Name = "treasury.f24.quietanza")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [Consumes("multipart/form-data")]
+    [SuppressMessage("Security", "SCS0016:Controller method is potentially vulnerable to Cross Site Request Forgery (CSRF)", Justification = "Every unsafe request is checked by the CsrfProtectionMiddleware before routing.")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Quietanza(Guid id, [FromForm(Name = "receipt")] IFormFile? receipt, [FromServices] IValidator<RegisterF24QuietanzaCommand> validator, CancellationToken cancellationToken)
+    {
+        var upload = await TreasuryFilingPayload.UploadAsync(receipt, cancellationToken).ConfigureAwait(false);
+        var form = TreasuryFilingPayload.ToJson(await Request.ReadFormAsync(cancellationToken).ConfigureAwait(false));
+        var command = await TreasuryFilingPayload.QuietanzaAsync(id, form, upload, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("treasury.messages.f24_settled", "F24 settled", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Downloads the receipt of the quietanza.</summary>
+    /// <param name="id">The delegation.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("delegations/{id:guid}/quietanza/download", Name = "treasury.f24.quietanza.download")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> DownloadQuietanza(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await mediator.Send(new DownloadF24QuietanzaQuery(id), cancellationToken).ConfigureAwait(false);
+        Response.Headers.XContentTypeOptions = "nosniff";
+        return File(file.Content.ToArray(), "application/octet-stream", file.FileName);
+    }
+
+    /// <summary>Records that the flow was refused. Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="id">The delegation.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("delegations/{id:guid}/reject", Name = "treasury.f24.reject")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Reject(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<RejectF24Command> validator, CancellationToken cancellationToken)
+    {
+        var command = await TreasuryFilingPayload.RejectAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("treasury.messages.f24_rejected", "F24 rejected", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Returns a rejected delegation to draft. Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="id">The delegation.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPost("delegations/{id:guid}/reopen", Name = "treasury.f24.reopen")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Reopen(Guid id, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new ReopenF24Command(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("treasury.messages.f24_reopened", "F24 reopened", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
+    }
+
+    /// <summary>Creates or replaces a tax credit. Send an "Idempotency-Key" header to make retries safe.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result.</returns>
+    [HttpPut("tax-credits", Name = "treasury.f24.tax-credits.save")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> SaveTaxCredit([FromBody] JsonElement body, [FromServices] IValidator<SaveF24TaxCreditCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await TreasuryFilingPayload.TaxCreditAsync(body, validator, cancellationToken).ConfigureAwait(false);
+        var result = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("treasury.messages.f24_tax_credit_saved", "Tax credit saved", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
     }
 }
