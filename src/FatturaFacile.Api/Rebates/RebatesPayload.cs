@@ -6,9 +6,12 @@ using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Messaging;
+using FatturaFacile.Application.Rebates.Accruals;
 using FatturaFacile.Application.Rebates.Agreements;
 using FatturaFacile.Application.Rebates.Common;
 using FatturaFacile.Application.Rebates.Contributions;
+using FatturaFacile.Application.Rebates.Runs;
+using FatturaFacile.Application.Rebates.Settlements;
 using FluentValidation;
 
 namespace FatturaFacile.Api.Rebates;
@@ -115,6 +118,66 @@ public static class RebatesPayload
             Amount = reader.ReadDecimal(body, "amount"),
             DueOn = reader.ReadDateOnly(body, "due_on"),
         };
+        return reader.EnsureTypes(command, validator);
+    }
+
+    /// <summary>Reads the body of a calculation: the optional date.</summary>
+    /// <param name="id">The agreement.</param>
+    /// <param name="body">The body, empty when none was sent.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The validated command.</returns>
+    public static CalculateRebateCommand Calculate(Guid id, JsonElement? body, IValidator<CalculateRebateCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        var json = JsonBody.OrEmpty(body);
+        var command = new CalculateRebateCommand(id) { AsOf = reader.ReadDateOnly(json, "as_of") };
+        return reader.EnsureTypes(command, validator);
+    }
+
+    /// <summary>Reads the body of a settlement: the VAT rate, the date and the notes.</summary>
+    /// <param name="id">The agreement.</param>
+    /// <param name="body">The body, empty when none was sent.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The validated command.</returns>
+    public static SettleRebateCommand Settle(Guid id, JsonElement? body, IValidator<SettleRebateCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        var json = JsonBody.OrEmpty(body);
+        var command = new SettleRebateCommand(id)
+        {
+            TaxRate = reader.ReadDecimal(json, "tax_rate"),
+            SettledOn = reader.ReadDateOnly(json, "settled_on"),
+            Notes = reader.ReadString(json, "notes"),
+        };
+        return reader.EnsureTypes(command, validator);
+    }
+
+    /// <summary>Reads the body of an accrual run: the optional period.</summary>
+    /// <param name="id">The agreement.</param>
+    /// <param name="body">The body, empty when none was sent.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The validated command.</returns>
+    public static CreateRebateAccrualRunCommand CreateRun(Guid id, JsonElement? body, IValidator<CreateRebateAccrualRunCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        var json = JsonBody.OrEmpty(body);
+        var command = new CreateRebateAccrualRunCommand(id)
+        {
+            PeriodEnd = reader.ReadDateOnly(json, "period_end"),
+            PeriodStart = reader.ReadDateOnly(json, "period_start"),
+        };
+        return reader.EnsureTypes(command, validator);
+    }
+
+    /// <summary>Reads the body of the reversal of an accrual run: the reason.</summary>
+    /// <param name="id">The run.</param>
+    /// <param name="body">The body, empty when none was sent.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The validated command.</returns>
+    public static ReverseRebateAccrualRunCommand ReverseRun(Guid id, JsonElement? body, IValidator<ReverseRebateAccrualRunCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ReverseRebateAccrualRunCommand(id) { Reason = reader.ReadString(JsonBody.OrEmpty(body), "reason") };
         return reader.EnsureTypes(command, validator);
     }
 

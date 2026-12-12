@@ -268,6 +268,12 @@ public static class JournalTypes
     public const string LegacyGeneralLedgerSource = "legacy_general_ledger";
 
     /// <summary>
+    /// The source of the entry of a supplier rebate accrual run (the accrued rebate against the rebate income); the source document is the
+    /// run.
+    /// </summary>
+    public const string RebateAccrualSource = "rebate_accrual";
+
+    /// <summary>
     /// Gets the journal types a user may choose.
     /// </summary>
     public static IReadOnlyList<string> Manual { get; } = [Standard, Reversing, Opening, Recurring, Adjusting];
@@ -287,5 +293,6 @@ public static class JournalTypes
         GrIrClosingSource, LandedCostSource, PassiveInvoiceReclassificationSource, GoodsReceiptSource, PurchaseReturnSource,
         FixedAssetDepreciationSource, VatReturnSource, InventoryPeriodClosingSource, SubscriptionDeferralSource, SubscriptionRevenueSource,
         DownPaymentDepositSource, DownPaymentDepositImputationSource, DownPaymentDepositForfeitureSource, DownPaymentDepositRefundSource,
+        RebateAccrualSource,
     ];
 }
