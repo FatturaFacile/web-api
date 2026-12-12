@@ -80,6 +80,30 @@ public sealed class RmaAuthorizationLine(Guid rmaId, Guid productId, string desc
     /// <summary>Gets the photos of the line, as JSON.</summary>
     public string? PhotoAttachments { get; private set; }
 
+    /// <summary>Gets the disposition of the inspected goods.</summary>
+    public string? InspectionDisposition { get; private set; }
+
+    /// <summary>Gets the warehouse the goods were booked into.</summary>
+    public Guid? DispositionWarehouseId { get; private set; }
+
+    /// <summary>Gets the notes of the inspection.</summary>
+    public string? InspectionNotes { get; private set; }
+
+    /// <summary>Gets the financial resolution of the line.</summary>
+    public string? FinancialResolution { get; private set; }
+
+    /// <summary>Gets the restocking fee kept, as an amount.</summary>
+    public decimal RestockingFeeAmount { get; private set; }
+
+    /// <summary>Gets the net refund of the line.</summary>
+    public decimal NetRefundAmount { get; private set; }
+
+    /// <summary>Gets the product shipped as a replacement.</summary>
+    public Guid? ReplacementProductId { get; private set; }
+
+    /// <summary>Gets when the line was settled.</summary>
+    public DateTime? SettledAt { get; private set; }
+
     /// <summary>
     /// Assigns the tenant.
     /// </summary>
@@ -143,4 +167,41 @@ public sealed class RmaAuthorizationLine(Guid rmaId, Guid productId, string desc
         ReceivedQty = quantity >= 0 && quantity <= ApprovedQty
             ? quantity
             : throw new ArgumentOutOfRangeException(nameof(quantity), quantity, "The received quantity cannot be negative or above the approved one.");
+
+    /// <summary>
+    /// Records the inspection of the received goods.
+    /// </summary>
+    /// <param name="disposition">The disposition.</param>
+    /// <param name="warehouseId">The warehouse the goods were booked into.</param>
+    /// <param name="notes">The notes of the inspector.</param>
+    /// <param name="supplierId">The supplier the goods go back to, when it was given.</param>
+    /// <param name="photos">The photos of the line after the inspection, as JSON.</param>
+    public void RecordInspection(string disposition, Guid? warehouseId, string? notes, Guid? supplierId, string? photos)
+    {
+        InspectionDisposition = CatalogText.Required(disposition, RmaEngineDispositions.MaxLength, nameof(disposition));
+        DispositionWarehouseId = warehouseId;
+        InspectionNotes = CatalogText.Optional(notes, RmaInspectionLog.NotesMaxLength, nameof(notes));
+        SupplierId = supplierId ?? SupplierId;
+        PhotoAttachments = photos;
+    }
+
+    /// <summary>
+    /// Records the financial settlement of the line.
+    /// </summary>
+    /// <param name="resolution">The financial resolution.</param>
+    /// <param name="feePercent">The restocking fee, in percent.</param>
+    /// <param name="feeAmount">The restocking fee, as an amount.</param>
+    /// <param name="netRefund">The net refund.</param>
+    /// <param name="replacementProductId">The product shipped as a replacement.</param>
+    /// <param name="at">When the line was settled.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The fee is not between 0 and 100 or an amount is negative.</exception>
+    public void RecordSettlement(string resolution, decimal feePercent, decimal feeAmount, decimal netRefund, Guid? replacementProductId, DateTime at)
+    {
+        FinancialResolution = CatalogText.Required(resolution, RmaEngineResolutions.MaxLength, nameof(resolution));
+        RestockingFeePercent = feePercent is >= 0 and <= 100 ? feePercent : throw new ArgumentOutOfRangeException(nameof(feePercent), feePercent, "The fee must be between 0 and 100.");
+        RestockingFeeAmount = feeAmount >= 0 ? feeAmount : throw new ArgumentOutOfRangeException(nameof(feeAmount), feeAmount, "The fee cannot be negative.");
+        NetRefundAmount = netRefund >= 0 ? netRefund : throw new ArgumentOutOfRangeException(nameof(netRefund), netRefund, "The refund cannot be negative.");
+        ReplacementProductId = replacementProductId;
+        SettledAt = at;
+    }
 }

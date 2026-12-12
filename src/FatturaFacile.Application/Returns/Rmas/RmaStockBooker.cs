@@ -60,7 +60,7 @@ public sealed class RmaStockBooker(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The stock movement, or <see langword="null"/> when the product moves no stock.</returns>
     public Task<Guid?> ReceiveAsync(Guid productId, decimal quantity, Guid warehouseId, Guid rmaId, string note, CancellationToken cancellationToken) =>
-        BookAsync(productId, quantity, warehouseId, new StockOrigin(OriginType, rmaId), note, inbound: true, cancellationToken);
+        BookAsync(productId, quantity, warehouseId, new RmaStockOrigin(OriginType, rmaId), note, zone: null, cancellationToken);
 
     /// <summary>
     /// Takes goods out of a warehouse.
@@ -73,7 +73,7 @@ public sealed class RmaStockBooker(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The stock movement, or <see langword="null"/> when the product moves no stock.</returns>
     public Task<Guid?> IssueAsync(Guid productId, decimal quantity, Guid warehouseId, Guid rmaId, string note, CancellationToken cancellationToken) =>
-        BookAsync(productId, quantity, warehouseId, new StockOrigin(OriginType, rmaId), note, inbound: false, cancellationToken);
+        BookAsync(productId, -quantity, warehouseId, new RmaStockOrigin(OriginType, rmaId), note, zone: null, cancellationToken);
 
     /// <summary>
     /// Takes goods out of a warehouse for another document of the returns module (a return to the supplier).
@@ -87,10 +87,43 @@ public sealed class RmaStockBooker(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The stock movement, or <see langword="null"/> when the product moves no stock.</returns>
     public Task<Guid?> IssueForAsync(Guid productId, decimal quantity, Guid warehouseId, string originType, Guid originId, string note, CancellationToken cancellationToken) =>
-        BookAsync(productId, quantity, warehouseId, new StockOrigin(originType, originId), note, inbound: false, cancellationToken);
+        BookAsync(productId, -quantity, warehouseId, new RmaStockOrigin(originType, originId), note, zone: null, cancellationToken);
 
-    private static Guid? DefaultBin(IReadOnlyList<WarehouseLocation> available)
+    /// <summary>
+    /// Books goods into a warehouse for a document of any kind, into the first bin of a zone when the warehouse has one.
+    /// </summary>
+    /// <param name="productId">The product.</param>
+    /// <param name="quantity">The quantity.</param>
+    /// <param name="warehouseId">The warehouse.</param>
+    /// <param name="origin">The document the movement is booked for.</param>
+    /// <param name="note">The note of the movement.</param>
+    /// <param name="zone">The preferred zone type of the bin.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The movement, or <see langword="null"/> when the product has no stock record.</returns>
+    public Task<Guid?> ReceiveForAsync(Guid productId, decimal quantity, Guid warehouseId, RmaStockOrigin origin, string note, string? zone, CancellationToken cancellationToken) =>
+        BookAsync(productId, quantity, warehouseId, origin, note, zone, cancellationToken);
+
+    /// <summary>
+    /// Takes goods out of a warehouse for a document of any kind, from the first bin of a zone when the warehouse has one.
+    /// </summary>
+    /// <param name="productId">The product.</param>
+    /// <param name="quantity">The quantity.</param>
+    /// <param name="warehouseId">The warehouse.</param>
+    /// <param name="origin">The document the movement is booked for.</param>
+    /// <param name="note">The note of the movement.</param>
+    /// <param name="zone">The preferred zone type of the bin.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The movement, or <see langword="null"/> when the product has no stock record.</returns>
+    public Task<Guid?> IssueFromAsync(Guid productId, decimal quantity, Guid warehouseId, RmaStockOrigin origin, string note, string? zone, CancellationToken cancellationToken) =>
+        BookAsync(productId, -quantity, warehouseId, origin, note, zone, cancellationToken);
+
+    private static Guid? DefaultBin(IReadOnlyList<WarehouseLocation> available, string? zone)
     {
+        if (zone is not null && available.FirstOrDefault(l => string.Equals(l.ZoneType, zone, StringComparison.Ordinal)) is { } preferred)
+        {
+            return preferred.Id;
+        }
+
         var receiving = available.FirstOrDefault(l => string.Equals(l.ZoneType, "receiving", StringComparison.Ordinal));
         var any = available.FirstOrDefault(l => !SkippedZoneTypes.Contains(l.ZoneType, StringComparer.Ordinal));
         return (receiving ?? any ?? available.FirstOrDefault())?.Id;
@@ -107,7 +140,7 @@ public sealed class RmaStockBooker(
         return primary?.Id ?? throw ReturnsErrors.NoWarehouse();
     }
 
-    private async Task<Guid?> BookAsync(Guid productId, decimal quantity, Guid warehouseId, StockOrigin origin, string note, bool inbound, CancellationToken cancellationToken)
+    private async Task<Guid?> BookAsync(Guid productId, decimal signedQuantity, Guid warehouseId, RmaStockOrigin origin, string note, string? zone, CancellationToken cancellationToken)
     {
         var product = await products.GetByIdAsync(productId, cancellationToken).ConfigureAwait(false);
         if (product?.TrackInventory != true)
@@ -122,12 +155,10 @@ public sealed class RmaStockBooker(
         }
 
         var available = await locations.ListAsync(warehouseId, MaxBins, cancellationToken).ConfigureAwait(false);
-        var binId = DefaultBin(available) ?? throw ReturnsErrors.WarehouseWithoutBin();
+        var binId = DefaultBin(available, zone) ?? throw ReturnsErrors.WarehouseWithoutBin();
         var bin = await bins.GetByIdAsync(binId, cancellationToken).ConfigureAwait(false) ?? throw ReturnsErrors.WarehouseWithoutBin();
-        var posting = new StockPosting(item, bin.Id, bin.Barcode, warehouseId, inbound ? quantity : -quantity, product.CostPrice, LotId: null, origin.Type, origin.Id, note);
+        var posting = new StockPosting(item, bin.Id, bin.Barcode, warehouseId, signedQuantity, product.CostPrice, LotId: null, origin.Type, origin.Id, note);
         var movement = await poster.PostAsync(posting, currentUser.UserId, cancellationToken).ConfigureAwait(false);
         return movement.Id;
     }
-
-    private readonly record struct StockOrigin(string Type, Guid Id);
 }

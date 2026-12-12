@@ -28,6 +28,14 @@ namespace FatturaFacile.Application.RmaEngine.Authorizations;
 /// <param name="ReturnReasonCode">Why the line comes back.</param>
 /// <param name="RestockingFeePercent">The restocking fee, in percent.</param>
 /// <param name="PhotoAttachments">The photos of the line.</param>
+/// <param name="InspectionDisposition">The disposition of the inspected goods.</param>
+/// <param name="DispositionWarehouseId">The warehouse the goods were booked into.</param>
+/// <param name="InspectionNotes">The notes of the inspection.</param>
+/// <param name="FinancialResolution">The financial resolution of the line.</param>
+/// <param name="RestockingFeeAmount">The restocking fee kept, as an amount.</param>
+/// <param name="NetRefundAmount">The net refund of the line.</param>
+/// <param name="ReplacementProductId">The product shipped as a replacement.</param>
+/// <param name="SettledAt">When the line was settled.</param>
 public sealed record RmaAuthorizationLineDto(
     Guid Id,
     Guid? OriginalOrderLineId,
@@ -45,7 +53,15 @@ public sealed record RmaAuthorizationLineDto(
     decimal TaxRate,
     string ReturnReasonCode,
     decimal RestockingFeePercent,
-    IReadOnlyList<RmaPhoto> PhotoAttachments)
+    IReadOnlyList<RmaPhoto> PhotoAttachments,
+    string? InspectionDisposition,
+    Guid? DispositionWarehouseId,
+    string? InspectionNotes,
+    string? FinancialResolution,
+    decimal RestockingFeeAmount,
+    decimal NetRefundAmount,
+    Guid? ReplacementProductId,
+    DateTime? SettledAt)
 {
     /// <summary>
     /// Builds the view of a line.
@@ -72,6 +88,14 @@ public sealed record RmaAuthorizationLineDto(
             line.TaxRate,
             line.ReturnReasonCode,
             line.RestockingFeePercent,
-            line.PhotoAttachments is null ? [] : JsonSerializer.Deserialize<List<RmaPhoto>>(line.PhotoAttachments) ?? []);
+            line.PhotoAttachments is null ? [] : JsonSerializer.Deserialize<List<RmaPhoto>>(line.PhotoAttachments) ?? [],
+            line.InspectionDisposition,
+            line.DispositionWarehouseId,
+            line.InspectionNotes,
+            line.FinancialResolution,
+            line.RestockingFeeAmount,
+            line.NetRefundAmount,
+            line.ReplacementProductId,
+            line.SettledAt);
     }
 }

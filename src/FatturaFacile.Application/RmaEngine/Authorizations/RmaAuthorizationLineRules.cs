@@ -33,6 +33,34 @@ public static class RmaAuthorizationLineRules
     private static readonly string[] PhotoKinds = ["customer", "warehouse"];
 
     /// <summary>
+    /// Checks a list of photo references (at most 10, each with a path, an optional name and an optional kind).
+    /// </summary>
+    /// <param name="failures">The failures to add to.</param>
+    /// <param name="input">The photos.</param>
+    /// <param name="field">The field of the list.</param>
+    public static void CheckPhotos(ICollection<ValidationFailure> failures, Optional<IReadOnlyList<RmaPhotoInput>?> input, string field)
+    {
+        if (input.Value is not { } photos)
+        {
+            return;
+        }
+
+        if (photos.Count > MaxPhotos)
+        {
+            ContractRules.Add(failures, field, $"The {ContractRules.Label(field)} field must not have more than {MaxPhotos.ToString(CultureInfo.InvariantCulture)} items.");
+            return;
+        }
+
+        for (var index = 0; index < photos.Count; index++)
+        {
+            var prefix = field + "." + index.ToString(CultureInfo.InvariantCulture) + ".";
+            ContractRules.Text(failures, prefix + "path", photos[index].Path, Presence.Required, PathMaxLength);
+            ContractRules.Text(failures, prefix + "name", photos[index].Name, Presence.Optional, NameMaxLength);
+            ContractRules.OneOf(failures, prefix + "kind", photos[index].Kind, Presence.Optional, PhotoKinds);
+        }
+    }
+
+    /// <summary>
     /// Checks the lines of a return request.
     /// </summary>
     /// <param name="failures">The failures.</param>
@@ -72,28 +100,6 @@ public static class RmaAuthorizationLineRules
         ContractRules.OneOf(failures, prefix + "return_reason_code", row.ReturnReasonCode, Presence.Required, RmaEngineReasons.All);
         ContractRules.Text(failures, prefix + "lot_number", row.LotNumber, Presence.Optional, RmaAuthorizationLine.IdentifierMaxLength);
         ContractRules.Text(failures, prefix + "serial_number", row.SerialNumber, Presence.Optional, RmaAuthorizationLine.IdentifierMaxLength);
-        Photos(failures, row.PhotoAttachments, prefix + "photo_attachments");
-    }
-
-    private static void Photos(ICollection<ValidationFailure> failures, Optional<IReadOnlyList<RmaPhotoInput>?> input, string field)
-    {
-        if (input.Value is not { } photos)
-        {
-            return;
-        }
-
-        if (photos.Count > MaxPhotos)
-        {
-            ContractRules.Add(failures, field, $"The {ContractRules.Label(field)} field must not have more than {MaxPhotos.ToString(CultureInfo.InvariantCulture)} items.");
-            return;
-        }
-
-        for (var index = 0; index < photos.Count; index++)
-        {
-            var prefix = field + "." + index.ToString(CultureInfo.InvariantCulture) + ".";
-            ContractRules.Text(failures, prefix + "path", photos[index].Path, Presence.Required, PathMaxLength);
-            ContractRules.Text(failures, prefix + "name", photos[index].Name, Presence.Optional, NameMaxLength);
-            ContractRules.OneOf(failures, prefix + "kind", photos[index].Kind, Presence.Optional, PhotoKinds);
-        }
+        CheckPhotos(failures, row.PhotoAttachments, prefix + "photo_attachments");
     }
 }

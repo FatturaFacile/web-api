@@ -11,8 +11,10 @@ using FatturaFacile.Api.RmaEngine;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Application.RmaEngine.Authorizations;
+using FatturaFacile.Application.RmaEngine.Inspection;
 using FatturaFacile.Application.RmaEngine.Labels;
 using FatturaFacile.Application.RmaEngine.Queue;
+using FatturaFacile.Application.RmaEngine.Settlement;
 using FatturaFacile.Domain.Enums;
 using FluentValidation;
 using MediatR;
@@ -101,6 +103,71 @@ public sealed class RmaEngineRmasController(ISender mediator, ResourceMessages m
         var message = command.RejectionReason.Value is null
             ? await messages.TranslateAsync("rma_engine.messages.approved", "The return was approved.", cancellationToken).ConfigureAwait(false)
             : await messages.TranslateAsync("rma_engine.messages.rejected", "The return was refused.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(rma, message));
+    }
+
+    /// <summary>
+    /// Receives the returned goods and inspects them.
+    /// </summary>
+    /// <param name="id">The return.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The received return.</returns>
+    [HttpPost("rmas/{id:guid}/receive-inspect", Name = "rma_engine.rmas.receive-inspect")]
+    [ModuleAccess(RmaEngineModule.Code, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<RmaAuthorizationDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> ReceiveInspect(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<ReceiveInspectRmaCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await RmaEnginePayload.ReceiveInspectAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var rma = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("rma_engine.messages.received", "The return was received and inspected.", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(rma, message));
+    }
+
+    /// <summary>
+    /// Previews the settlement of an inspected return; nothing is saved.
+    /// </summary>
+    /// <param name="id">The return.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The query validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The plan.</returns>
+    [HttpPost("rmas/{id:guid}/settlement/preview", Name = "rma_engine.rmas.settlement.preview")]
+    [ModuleAccess(RmaEngineModule.Code, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<RmaSettlementPlanDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> PreviewSettlement(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<PreviewRmaSettlementQuery> validator, CancellationToken cancellationToken)
+    {
+        var query = await RmaEnginePayload.PreviewAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var plan = await mediator.Send(query, cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(plan, await LoadedAsync(cancellationToken).ConfigureAwait(false)));
+    }
+
+    /// <summary>
+    /// Settles an inspected return financially.
+    /// </summary>
+    /// <param name="id">The return.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The command validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The settled return.</returns>
+    [HttpPost("rmas/{id:guid}/settle", Name = "rma_engine.rmas.settle")]
+    [ModuleAccess(RmaEngineModule.Code, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<RmaAuthorizationDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Settle(Guid id, [FromBody] JsonElement body, [FromServices] IValidator<SettleRmaCommand> validator, CancellationToken cancellationToken)
+    {
+        var command = await RmaEnginePayload.SettleAsync(id, body, validator, cancellationToken).ConfigureAwait(false);
+        var rma = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("rma_engine.messages.settled", "The return was settled.", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(rma, message));
     }
 

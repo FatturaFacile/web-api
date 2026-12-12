@@ -5,9 +5,12 @@
 using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.RmaEngine.Authorizations;
+using FatturaFacile.Application.RmaEngine.Inspection;
 using FatturaFacile.Application.RmaEngine.Labels;
 using FatturaFacile.Application.RmaEngine.Policies;
+using FatturaFacile.Application.RmaEngine.Settlement;
 using FluentValidation;
 
 namespace FatturaFacile.Api.RmaEngine;
@@ -102,6 +105,102 @@ public static class RmaEnginePayload
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
+
+    /// <summary>
+    /// Reads the body of a receipt or inspection.
+    /// </summary>
+    /// <param name="id">The return.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<ReceiveInspectRmaCommand> ReceiveInspectAsync(Guid id, JsonElement body, IValidator<ReceiveInspectRmaCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ReceiveInspectRmaCommand
+        {
+            Id = id,
+            Source = reader.ReadString(body, "source"),
+            WarehouseId = reader.ReadGuid(body, "warehouse_id"),
+            Lines = reader.ReadArray(body, "lines").Select((row, index) =>
+            {
+                var prefix = Prefix(index);
+                return new RmaInspectionLineInput
+                {
+                    LineId = reader.ReadGuid(row, "line_id", prefix + "line_id"),
+                    ReceivedQty = reader.ReadDecimal(row, "received_qty", prefix + "received_qty"),
+                    Disposition = reader.ReadString(row, "disposition", prefix + "disposition"),
+                    SupplierId = reader.ReadGuid(row, "supplier_id", prefix + "supplier_id"),
+                    WarehouseId = reader.ReadGuid(row, "warehouse_id", prefix + "warehouse_id"),
+                    Notes = reader.ReadString(row, "notes", prefix + "notes"),
+                    Photos = ReadPhotos(reader, row, "photos", prefix + "photos"),
+                };
+            }),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>
+    /// Reads the body of a settlement preview.
+    /// </summary>
+    /// <param name="id">The return.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The query.</returns>
+    public static Task<PreviewRmaSettlementQuery> PreviewAsync(Guid id, JsonElement body, IValidator<PreviewRmaSettlementQuery> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var query = new PreviewRmaSettlementQuery { Id = id, Resolutions = ReadResolutions(reader, body) };
+        return reader.EnsureTypesAsync(query, validator, cancellationToken);
+    }
+
+    /// <summary>
+    /// Reads the body of a settlement.
+    /// </summary>
+    /// <param name="id">The return.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<SettleRmaCommand> SettleAsync(Guid id, JsonElement body, IValidator<SettleRmaCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new SettleRmaCommand
+        {
+            Id = id,
+            Resolutions = ReadResolutions(reader, body),
+            IssueCreditNoteNow = reader.ReadBoolean(body, "issue_credit_note_now"),
+            RefundMethod = reader.ReadString(body, "refund_method"),
+            RefundIban = reader.ReadString(body, "refund_iban"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    private static Optional<IReadOnlyList<RmaSettlementLineInput>?> ReadResolutions(JsonFieldReader reader, JsonElement body) =>
+        reader.ReadArray(body, "resolutions").Select((row, index) =>
+        {
+            var prefix = "resolutions." + index.ToString(CultureInfo.InvariantCulture) + ".";
+            return new RmaSettlementLineInput
+            {
+                LineId = reader.ReadGuid(row, "line_id", prefix + "line_id"),
+                FinancialResolution = reader.ReadString(row, "financial_resolution", prefix + "financial_resolution"),
+                RestockingFeePercent = reader.ReadDecimal(row, "restocking_fee_percent", prefix + "restocking_fee_percent"),
+                ReplacementProductId = reader.ReadGuid(row, "replacement_product_id", prefix + "replacement_product_id"),
+            };
+        });
+
+    private static Optional<IReadOnlyList<RmaPhotoInput>?> ReadPhotos(JsonFieldReader reader, JsonElement row, string name, string errorKey) =>
+        reader.ReadArray(row, name, errorKey).Select((photo, photoIndex) =>
+        {
+            var photoPrefix = errorKey + "." + photoIndex.ToString(CultureInfo.InvariantCulture) + ".";
+            return new RmaPhotoInput
+            {
+                Path = reader.ReadString(photo, "path", photoPrefix + "path"),
+                Name = reader.ReadString(photo, "name", photoPrefix + "name"),
+                Kind = reader.ReadString(photo, "kind", photoPrefix + "kind"),
+            };
+        });
 
     private static string Prefix(int index) => "lines." + index.ToString(CultureInfo.InvariantCulture) + ".";
 
