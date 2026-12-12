@@ -2,8 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Treasury.BankAccounts;
 using FatturaFacile.Application.Treasury.CashForecasts;
 using FatturaFacile.Application.Treasury.CashRegisters;
@@ -11,7 +13,9 @@ using FatturaFacile.Application.Treasury.Forecasts;
 using FatturaFacile.Application.Treasury.Iban;
 using FatturaFacile.Application.Treasury.Movements;
 using FatturaFacile.Application.Treasury.PagoPa;
+using FatturaFacile.Application.Treasury.PaymentBatches;
 using FatturaFacile.Application.Treasury.PaymentProposals;
+using FatturaFacile.Application.Treasury.Statements;
 using FluentValidation;
 
 namespace FatturaFacile.Api.Treasury;
@@ -299,6 +303,108 @@ public static class TreasuryPayload
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
+    /// <summary>Reads a payment batch to prepare.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreatePaymentBatchCommand> CreatePaymentBatchAsync(JsonElement body, IValidator<CreatePaymentBatchCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreatePaymentBatchCommand
+        {
+            BankAccountId = reader.ReadGuid(body, "bank_account_id"),
+            BatchReference = reader.ReadString(body, "batch_reference"),
+            PaymentMethod = reader.ReadString(body, "payment_method"),
+            ExecutionDate = reader.ReadDateOnly(body, "execution_date"),
+            Currency = reader.ReadString(body, "currency"),
+            Lines = reader.ReadArray(body, "lines").Select((line, index) => ReadPaymentLine(reader, line, index)),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the export of a payment batch.</summary>
+    /// <param name="id">The batch.</param>
+    /// <param name="body">The body, if any.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<ExportPaymentBatchCommand> ExportPaymentBatchAsync(Guid id, JsonElement? body, IValidator<ExportPaymentBatchCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ExportPaymentBatchCommand(id) { Protocol = reader.ReadString(body ?? default, "protocol") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the manual confirmation of a payment batch.</summary>
+    /// <param name="id">The batch.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<ConfirmPaymentBatchCommand> ConfirmPaymentBatchAsync(Guid id, JsonElement body, IValidator<ConfirmPaymentBatchCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ConfirmPaymentBatchCommand(id)
+        {
+            BankReference = reader.ReadString(body, "bank_reference"),
+            ValueDate = reader.ReadDateOnly(body, "value_date"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the pain.002 status report of a payment batch.</summary>
+    /// <param name="id">The batch.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<ImportPain002Command> ImportPain002Async(Guid id, JsonElement body, IValidator<ImportPain002Command> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ImportPain002Command(id) { Xml = reader.ReadString(body, "xml") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the cancellation of a payment batch.</summary>
+    /// <param name="id">The batch.</param>
+    /// <param name="body">The body, if any.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CancelPaymentBatchCommand> CancelPaymentBatchAsync(Guid id, JsonElement? body, IValidator<CancelPaymentBatchCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CancelPaymentBatchCommand(id) { Reason = reader.ReadString(body ?? default, "reason") };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a CSV statement profile to save.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreateCsvProfileCommand> CreateCsvProfileAsync(JsonElement body, IValidator<CreateCsvProfileCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var columns = reader.ReadObject(body, "columns");
+        var command = new CreateCsvProfileCommand
+        {
+            Name = reader.ReadString(body, "name"),
+            AccountIban = reader.ReadString(body, "account_iban"),
+            Currency = reader.ReadString(body, "currency"),
+            Delimiter = reader.ReadString(body, "delimiter"),
+            HasHeader = reader.ReadBoolean(body, "has_header"),
+            DateFormat = reader.ReadString(body, "date_format"),
+            DecimalSeparator = reader.ReadString(body, "decimal_separator"),
+            ThousandsSeparator = reader.ReadString(body, "thousands_separator"),
+            Columns = columns.HasValue && columns.Value is { } map
+                ? new Optional<IReadOnlyDictionary<string, string?>?>(map.ToDictionary(c => c.Key, c => ColumnText(c.Value), StringComparer.Ordinal))
+                : default,
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
     /// <summary>Reads a cash forecast to generate.</summary>
     /// <param name="body">The body.</param>
     /// <param name="validator">The validator.</param>
@@ -315,4 +421,30 @@ public static class TreasuryPayload
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
+
+    private static PaymentLineInput ReadPaymentLine(JsonFieldReader reader, JsonElement line, int index)
+    {
+        var key = "lines." + index.ToString(CultureInfo.InvariantCulture) + ".";
+        return new PaymentLineInput(
+            reader.ReadString(line, "recipient_name", key + "recipient_name").Value,
+            reader.ReadString(line, "recipient_iban", key + "recipient_iban").Value,
+            reader.ReadString(line, "recipient_bic", key + "recipient_bic").Value,
+            reader.ReadDecimal(line, "amount", key + "amount").Value,
+            reader.ReadString(line, "currency", key + "currency").Value,
+            reader.ReadString(line, "remittance_reference", key + "remittance_reference").Value,
+            reader.ReadGuid(line, "invoice_id", key + "invoice_id").Value);
+    }
+
+    private static string? ColumnText(JsonElement value) => value.ValueKind switch
+    {
+        JsonValueKind.Null => null,
+        JsonValueKind.Undefined => null,
+        JsonValueKind.String => value.GetString(),
+        JsonValueKind.Number => value.GetRawText(),
+        JsonValueKind.True => value.GetRawText(),
+        JsonValueKind.False => value.GetRawText(),
+        JsonValueKind.Object => value.GetRawText(),
+        JsonValueKind.Array => value.GetRawText(),
+        _ => null,
+    };
 }

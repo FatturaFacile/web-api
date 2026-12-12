@@ -31,6 +31,9 @@ public sealed class PaymentProposalPlanner(
     /// <summary>The index of the creditor IBAN in the lines of a Swiss QR bill payload.</summary>
     private const int QrIbanLine = 3;
 
+    /// <summary>The index of the creditor reference in the lines of a Swiss QR bill payload.</summary>
+    private const int QrReferenceLine = 28;
+
     /// <summary>
     /// Gets the IBAN to pay an invoice on: the IBAN of its QR bill, or else the IBAN (or QR-IBAN) of the supplier.
     /// </summary>
@@ -52,6 +55,23 @@ public sealed class PaymentProposalPlanner(
         }
 
         return string.IsNullOrEmpty(iban) ? null : iban.Replace(" ", string.Empty, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Gets the structured creditor reference of the QR bill of an invoice, if it has one.
+    /// </summary>
+    /// <param name="invoice">The invoice.</param>
+    /// <returns>The reference, or <see langword="null"/> when the invoice has no QR bill or the bill has no reference.</returns>
+    public static string? StructuredReferenceOf(PassiveInvoice invoice)
+    {
+        ArgumentNullException.ThrowIfNull(invoice);
+        if (invoice.QrRawPayload is not { } payload)
+        {
+            return null;
+        }
+
+        var lines = payload.Trim().Split(["\r\n", "\r", "\n"], StringSplitOptions.None);
+        return lines.Length > QrReferenceLine && lines[QrReferenceLine].Length > 0 ? lines[QrReferenceLine] : null;
     }
 
     /// <summary>

@@ -104,6 +104,17 @@ public sealed class PaymentProposalLine : BaseEnterpriseEntity, ITenantEntity
     /// </summary>
     public decimal Amount { get; }
 
+    /// <summary>
+    /// Gets the supplier payment that closed the early payment discount once the bank executed the payment, or <see langword="null"/>.
+    /// </summary>
+    public Guid? DiscountPaymentId { get; private set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>
+    /// Records the supplier payment that closed the early payment discount.
+    /// </summary>
+    /// <param name="paymentId">The supplier payment.</param>
+    public void RecordDiscountPayment(Guid paymentId) => DiscountPaymentId = paymentId;
 }
