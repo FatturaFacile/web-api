@@ -121,7 +121,7 @@ public static class InventoryLandedCostSupport
         movement.AssignTenant(of.Tenant);
         movement.Document(amount.UnitCost, null, null, null);
         movement.RecordDoubleEntry(of.Item, ends.Source, ends.Destination, null, "PCE", amount.Quantity * amount.UnitCost, "TEST");
-        movement.Execute(origin.Receipt is null ? null : "goods_receiving_receipt", origin.Receipt, null, origin.At);
+        movement.Execute(origin.Receipt is null ? null : "purchase_receipt", origin.Receipt, null, origin.At);
         _ = ctx.StockMovements.Add(movement);
     }
 

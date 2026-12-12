@@ -41,6 +41,19 @@ public sealed class InventoryCostLayerKeeper(
     private readonly HashSet<Guid> _handled = [];
 
     /// <summary>
+    /// Tells whether a one-sided movement is half of a move between bins (a release from quarantine), which leaves the cost layers
+    /// untouched as an internal transfer does in Laravel.
+    /// </summary>
+    /// <param name="movement">The movement.</param>
+    /// <returns><see langword="true"/> for a release from quarantine.</returns>
+    public static bool MovesBetweenBins(StockMovement movement)
+    {
+        ArgumentNullException.ThrowIfNull(movement);
+        return string.Equals(movement.MovementType, StockMovement.QualityReleaseOut, StringComparison.Ordinal)
+            || string.Equals(movement.MovementType, StockMovement.QualityReleaseIn, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// Opens the layer of a receipt (or of any other movement that brings stock in).
     /// </summary>
     /// <param name="item">The stock item.</param>
@@ -215,7 +228,7 @@ public sealed class InventoryCostLayerKeeper(
     private async Task<int> SyncCoreAsync(Guid? itemId, CancellationToken cancellationToken)
     {
         var rows = await movements.ListAsync(m => m.StockItemId != null && (itemId == null || m.StockItemId == itemId), cancellationToken).ConfigureAwait(false);
-        var oneSided = rows.Where(m => (m.SourceLocationId is null) != (m.DestinationLocationId is null) && !_handled.Contains(m.Id)).ToList();
+        var oneSided = rows.Where(m => (m.SourceLocationId is null) != (m.DestinationLocationId is null) && !MovesBetweenBins(m) && !_handled.Contains(m.Id)).ToList();
         if (oneSided.Count == 0)
         {
             return 0;

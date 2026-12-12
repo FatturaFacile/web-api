@@ -34,6 +34,8 @@ public sealed class ReceiptStockBooker(
 {
     private const int MaxBins = 100_000;
 
+    /// <summary>Laravel books received stock against the purchase receipt, which is what landed costs look the cost layers up by.</summary>
+    private const string InboundOriginType = "purchase_receipt";
     private const string OriginType = "goods_receiving_receipt";
 
     private static readonly string[] SkippedZoneTypes = ["quarantine", "transit", "scrap_expired"];
@@ -44,15 +46,17 @@ public sealed class ReceiptStockBooker(
     /// <param name="receipt">The receipt being posted.</param>
     /// <param name="order">The purchase order.</param>
     /// <param name="received">The lines.</param>
+    /// <param name="purchaseReceipts">The purchase receipt each goods line was booked on, by line.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>Where the stock of every line was put, by receipt line.</returns>
     /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The warehouse has no bin to put the goods in.</exception>
-    public Task<IReadOnlyDictionary<Guid, LineBooking>> ReceiveAsync(GoodsReceivingReceipt receipt, PurchaseOrder order, IReadOnlyList<ReceivedLine> received, CancellationToken cancellationToken)
+    public Task<IReadOnlyDictionary<Guid, LineBooking>> ReceiveAsync(GoodsReceivingReceipt receipt, PurchaseOrder order, IReadOnlyList<ReceivedLine> received, IReadOnlyDictionary<Guid, Guid> purchaseReceipts, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(receipt);
         ArgumentNullException.ThrowIfNull(order);
         ArgumentNullException.ThrowIfNull(received);
-        return ReceiveCoreAsync(receipt, order, received, cancellationToken);
+        ArgumentNullException.ThrowIfNull(purchaseReceipts);
+        return ReceiveCoreAsync(receipt, order, received, purchaseReceipts, cancellationToken);
     }
 
     /// <summary>
@@ -105,7 +109,7 @@ public sealed class ReceiptStockBooker(
             ? [StockPart.Untracked(entry.Line.ReceivedQuantity - entry.Line.RejectedQuantity)]
             : [.. entry.Tracking.Select(t => new StockPart(t.LotNumber, t.SerialNumber, t.ExpirationDate, t.ManufacturingDate, t.Quantity, t.StorageLocationId))];
 
-    private async Task<IReadOnlyDictionary<Guid, LineBooking>> ReceiveCoreAsync(GoodsReceivingReceipt receipt, PurchaseOrder order, IReadOnlyList<ReceivedLine> received, CancellationToken cancellationToken)
+    private async Task<IReadOnlyDictionary<Guid, LineBooking>> ReceiveCoreAsync(GoodsReceivingReceipt receipt, PurchaseOrder order, IReadOnlyList<ReceivedLine> received, IReadOnlyDictionary<Guid, Guid> purchaseReceipts, CancellationToken cancellationToken)
     {
         var bookings = new Dictionary<Guid, LineBooking>();
         var available = await locations.ListAsync(receipt.WarehouseId!.Value, MaxBins, cancellationToken).ConfigureAwait(false);
@@ -120,14 +124,14 @@ public sealed class ReceiptStockBooker(
 
             var free = entry.Line.DestinationLocationId ?? DefaultBin(available) ?? throw GoodsReceivingErrors.NoLocation();
             var quarantine = entry.Line.RequiresQualityControl ? QuarantineBin(available) ?? free : (Guid?)null;
-            await PutAsync(receipt, order, entry, (quarantine ?? free, quarantine is not null), cancellationToken).ConfigureAwait(false);
+            await PutAsync(receipt, order, entry, purchaseReceipts[entry.Line.Id], (quarantine ?? free, quarantine is not null), cancellationToken).ConfigureAwait(false);
             bookings[entry.Line.Id] = new LineBooking(free, quarantine);
         }
 
         return bookings;
     }
 
-    private async Task PutAsync(GoodsReceivingReceipt receipt, PurchaseOrder order, ReceivedLine entry, (Guid Bin, bool Quarantine) place, CancellationToken cancellationToken)
+    private async Task PutAsync(GoodsReceivingReceipt receipt, PurchaseOrder order, ReceivedLine entry, Guid purchaseReceiptId, (Guid Bin, bool Quarantine) place, CancellationToken cancellationToken)
     {
         var item = entry.Item!;
         var cost = UnitCostOf(entry.OrderLine, order);
@@ -138,7 +142,7 @@ public sealed class ReceiptStockBooker(
                 ? await lotBook.EnsureAsync(item, order.SupplierId, number, part.Manufacturing, part.Expiration, cancellationToken).ConfigureAwait(false)
                 : null;
             var quantity = PurchasePricing.ToBase(part.Quantity, entry.OrderLine.UomConversionFactor);
-            await PostAsync(new Movement(item, target, receipt.WarehouseId!.Value, quantity, cost, lot?.Id, receipt.Id, StockMovement.GoodsReceiptIn, receipt.ReceiptNumber), cancellationToken).ConfigureAwait(false);
+            await PostAsync(new Movement(item, target, receipt.WarehouseId!.Value, quantity, cost, lot?.Id, purchaseReceiptId, StockMovement.GoodsReceiptIn, receipt.ReceiptNumber) { Origin = InboundOriginType }, cancellationToken).ConfigureAwait(false);
             if (part.Serial is { Length: > 0 } serial)
             {
                 await lotBook.AddSerialAsync(item.Id, serial, target, lot?.Id, cancellationToken).ConfigureAwait(false);
@@ -154,7 +158,7 @@ public sealed class ReceiptStockBooker(
         }
 
         var bin = await references.BinAsync(movement.Bin, cancellationToken).ConfigureAwait(false) ?? throw GoodsReceivingErrors.WrongWarehouseLocation(movement.Bin);
-        var posting = new StockPosting(movement.Item, bin.Id, bin.Barcode, movement.Warehouse, movement.Quantity, movement.Cost, movement.Lot, OriginType, movement.OriginId, movement.Notes, movement.Type);
+        var posting = new StockPosting(movement.Item, bin.Id, bin.Barcode, movement.Warehouse, movement.Quantity, movement.Cost, movement.Lot, movement.Origin, movement.OriginId, movement.Notes, movement.Type);
         _ = await poster.PostAsync(posting, currentUser.UserId, cancellationToken).ConfigureAwait(false);
     }
 
@@ -204,5 +208,8 @@ public sealed class ReceiptStockBooker(
         public static StockPart Untracked(decimal quantity) => new(Lot: null, Serial: null, Expiration: null, Manufacturing: null, quantity, Location: null);
     }
 
-    private sealed record Movement(StockItem Item, Guid Bin, Guid Warehouse, decimal Quantity, decimal Cost, Guid? Lot, Guid OriginId, string Type, string Notes);
+    private sealed record Movement(StockItem Item, Guid Bin, Guid Warehouse, decimal Quantity, decimal Cost, Guid? Lot, Guid OriginId, string Type, string Notes)
+    {
+        public string Origin { get; init; } = OriginType;
+    }
 }

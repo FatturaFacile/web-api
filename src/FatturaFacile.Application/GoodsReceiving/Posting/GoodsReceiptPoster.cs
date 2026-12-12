@@ -81,6 +81,7 @@ public sealed class GoodsReceiptPoster(
 
         var ids = new List<Guid>();
         var booked = new Dictionary<Guid, List<Guid>>();
+        var receiptOfLine = new Dictionary<Guid, Guid>();
         foreach (var quarantine in new[] { false, true })
         {
             var group = received.Where(r => r.Line.RequiresQualityControl == quarantine).ToList();
@@ -91,13 +92,14 @@ public sealed class GoodsReceiptPoster(
 
             var (receiptId, lineIds) = await purchaseReceipts.BookAsync(receipt, order, group, quarantine, user, cancellationToken).ConfigureAwait(false);
             ids.Add(receiptId);
+            group.ForEach(r => receiptOfLine[r.Line.Id] = receiptId);
             foreach (var (orderLineId, list) in lineIds)
             {
                 booked[orderLineId] = list;
             }
         }
 
-        var bookings = await stock.ReceiveAsync(receipt, order, received, cancellationToken).ConfigureAwait(false);
+        var bookings = await stock.ReceiveAsync(receipt, order, received, receiptOfLine, cancellationToken).ConfigureAwait(false);
         foreach (var entry in received)
         {
             var place = bookings[entry.Line.Id];

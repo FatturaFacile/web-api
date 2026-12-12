@@ -11,6 +11,7 @@ using FatturaFacile.Application.AiOrchestrator.Common;
 using FatturaFacile.Application.AuditLedger.Common;
 using FatturaFacile.Application.Banking;
 using FatturaFacile.Application.Behaviors;
+using FatturaFacile.Application.BillsPortfolio;
 using FatturaFacile.Application.Buying;
 using FatturaFacile.Application.Catalog;
 using FatturaFacile.Application.Clm;
@@ -164,6 +165,7 @@ public static class ApplicationLayerRegistration
         {
             cfg.LicenseKey = options.AutoMapperLicenseKey;
             cfg.AddProfile<PlatformMappingProfile>();
+            cfg.AddProfile<BillsPortfolioMappingProfile>();
             cfg.AddProfile<OperationsMappingProfile>();
             cfg.AddProfile<SettingsMappingProfile>();
             cfg.AddProfile<CatalogMappingProfile>();
@@ -245,6 +247,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddRebates();
         _ = services.AddWms();
         _ = services.AddTreasury();
+        _ = services.AddBillsPortfolio();
         _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
