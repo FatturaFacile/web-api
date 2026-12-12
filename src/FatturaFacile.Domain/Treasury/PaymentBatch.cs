@@ -121,8 +121,35 @@ public sealed class PaymentBatch : BaseEnterpriseEntity, ITenantEntity
     /// <summary>Gets a value indicating whether the batch is a Ri.Ba. collection, with its own file and outcome.</summary>
     public bool IsRiba => string.Equals(PaymentMethod, PaymentBatchMethods.Riba, StringComparison.Ordinal);
 
+    /// <summary>Gets the payment file flow the batch was prepared with, or <see langword="null"/>.</summary>
+    public string? PaymentFlow { get; private set; }
+
+    /// <summary>Gets the CUC the CBI file carries.</summary>
+    public string? CbiCuc { get; private set; }
+
+    /// <summary>Gets the category purpose of the file, if any.</summary>
+    public string? CategoryPurpose { get; private set; }
+
+    /// <summary>Gets the charge bearer of the file, if any.</summary>
+    public string? ChargeBearer { get; private set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>
+    /// Records the options of the payment file flow, which the exported file carries.
+    /// </summary>
+    /// <param name="paymentFlow">The flow.</param>
+    /// <param name="cbiCuc">The CUC, for the CBI flow.</param>
+    /// <param name="categoryPurpose">The category purpose, if any.</param>
+    /// <param name="chargeBearer">The charge bearer, if any.</param>
+    public void SetFlowOptions(string paymentFlow, string? cbiCuc, string? categoryPurpose, string? chargeBearer)
+    {
+        PaymentFlow = CatalogText.Required(paymentFlow, 30, nameof(paymentFlow));
+        CbiCuc = CatalogText.Optional(cbiCuc, 8, nameof(cbiCuc));
+        CategoryPurpose = CatalogText.Optional(categoryPurpose, 4, nameof(categoryPurpose));
+        ChargeBearer = CatalogText.Optional(chargeBearer, 4, nameof(chargeBearer));
+    }
 
     /// <summary>
     /// Tells whether the status is one of the given ones.

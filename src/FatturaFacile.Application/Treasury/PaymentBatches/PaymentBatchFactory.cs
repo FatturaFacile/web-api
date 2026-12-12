@@ -93,7 +93,8 @@ public sealed class PaymentBatchFactory(
 
         var method = draft.Method ?? PaymentBatchMethods.SepaCreditTransfer;
         var currency = draft.Currency ?? draft.Account.Currency;
-        var batch = new PaymentBatch(draft.Account.Id, reference, method, FormatOf(draft, method), DefaultPainVersion, draft.ExecutionDate, currency, draft.PreparedBy);
+        var batch = new PaymentBatch(draft.Account.Id, reference, method, FormatOf(draft, method), draft.PainVersion ?? DefaultPainVersion, draft.ExecutionDate, currency, draft.PreparedBy);
+        draft.Configure?.Invoke(batch);
         var created = new List<PaymentLine>(payments.Count);
         var number = 0;
         foreach (var payment in payments)
@@ -107,7 +108,7 @@ public sealed class PaymentBatchFactory(
                 Math.Round(payment.Amount, 2, MidpointRounding.AwayFromZero),
                 payment.Currency ?? batch.Currency,
                 "INSTR-" + RandomText(10),
-                "E2E-" + RandomText(12),
+                payment.EndToEndId ?? ("E2E-" + RandomText(12)),
                 batch.ExecutionDate);
             line.SetReferences(payment.RecipientType ?? "supplier", payment.RecipientId, payment.RecipientBic, payment.RemittanceReference ?? "Payment for invoices", payment.StructuredCreditorRef, payment.InvoiceId);
             created.Add(line);

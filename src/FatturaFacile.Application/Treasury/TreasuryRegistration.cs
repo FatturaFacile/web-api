@@ -7,9 +7,12 @@ using FatturaFacile.Application.Treasury.CashForecasts;
 using FatturaFacile.Application.Treasury.CashRegisters;
 using FatturaFacile.Application.Treasury.Common;
 using FatturaFacile.Application.Treasury.Forecasts;
+using FatturaFacile.Application.Treasury.FxRisk;
 using FatturaFacile.Application.Treasury.Liquidity;
 using FatturaFacile.Application.Treasury.Movements;
+using FatturaFacile.Application.Treasury.OpenBanking;
 using FatturaFacile.Application.Treasury.PaymentBatches;
+using FatturaFacile.Application.Treasury.PaymentFlows;
 using FatturaFacile.Application.Treasury.PaymentProposals;
 using FatturaFacile.Application.Treasury.Reconciliations;
 using FatturaFacile.Application.Treasury.Riba;
@@ -49,6 +52,9 @@ public static class TreasuryRegistration
         _ = services.AddScoped<ReconciliationRepositories>();
         _ = services.AddScoped<PaymentLineMatcher>();
         _ = services.AddScoped<IntercompanyTransferService>();
+        _ = services.AddScoped<OpenBankingAccess>();
+        _ = services.AddScoped<PaymentFlowPreparer>();
+        _ = services.AddScoped<BankFxRevaluationService>();
         return services;
     }
 }
