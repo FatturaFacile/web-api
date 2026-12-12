@@ -280,6 +280,17 @@ public static class JournalTypes
     public const string RebateSetOffSource = "rebate_set_off";
 
     /// <summary>
+    /// The source of the entry of an internal transfer between two bank accounts; the source document is the treasury movement.
+    /// </summary>
+    public const string TreasuryTransferSource = "treasury_transfer";
+
+    /// <summary>
+    /// The source of the entry of a bank fee, interest income or interest expense; the source document is the treasury movement.
+    /// The type of the movement ("bank_fee", "interest_income", "interest_expense") follows the prefix.
+    /// </summary>
+    public const string TreasuryChargeSourcePrefix = "treasury_";
+
+    /// <summary>
     /// Gets the journal types a user may choose.
     /// </summary>
     public static IReadOnlyList<string> Manual { get; } = [Standard, Reversing, Opening, Recurring, Adjusting];
@@ -299,6 +310,7 @@ public static class JournalTypes
         GrIrClosingSource, LandedCostSource, PassiveInvoiceReclassificationSource, GoodsReceiptSource, PurchaseReturnSource,
         FixedAssetDepreciationSource, VatReturnSource, InventoryPeriodClosingSource, SubscriptionDeferralSource, SubscriptionRevenueSource,
         DownPaymentDepositSource, DownPaymentDepositImputationSource, DownPaymentDepositForfeitureSource, DownPaymentDepositRefundSource,
-        RebateAccrualSource, RebateSetOffSource,
+        RebateAccrualSource, RebateSetOffSource, TreasuryTransferSource, TreasuryChargeSourcePrefix + "bank_fee",
+        TreasuryChargeSourcePrefix + "interest_income", TreasuryChargeSourcePrefix + "interest_expense",
     ];
 }
