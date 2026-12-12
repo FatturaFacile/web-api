@@ -4,6 +4,7 @@
 
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Returns;
+using FatturaFacile.Domain.RmaEngine;
 using FatturaFacile.Domain.Sales;
 
 namespace FatturaFacile.Application.Returns.Rmas;
@@ -11,17 +12,21 @@ namespace FatturaFacile.Application.Returns.Rmas;
 /// <summary>
 /// What other returns already took back of a source line (Laravel "RmaService::alreadyReturned"): the quantity requested while a
 /// return is requested or approved, the quantity received once it arrived, plus the sales returns of the sales module on the same
-/// invoice line.
+/// invoice line and the returns of the RMA engine on the same invoice or sales order line.
 /// </summary>
 /// <param name="rmas">The return authorisations.</param>
 /// <param name="rmaLines">The lines of the return authorisations.</param>
 /// <param name="salesReturns">The sales returns.</param>
 /// <param name="salesReturnItems">The lines of the sales returns.</param>
+/// <param name="engineRmas">The RMA authorisations of the RMA engine.</param>
+/// <param name="engineLines">The lines of the RMA authorisations of the RMA engine.</param>
 public sealed class RmaReturnedQuantities(
     IRepository<Rma> rmas,
     IRepository<RmaLine> rmaLines,
     IRepository<SalesReturn> salesReturns,
-    IRepository<SalesReturnItem> salesReturnItems)
+    IRepository<SalesReturnItem> salesReturnItems,
+    IRepository<RmaAuthorization> engineRmas,
+    IRepository<RmaAuthorizationLine> engineLines)
 {
     /// <summary>
     /// Sums the quantity of a source line that other returns took back.
@@ -55,7 +60,29 @@ public sealed class RmaReturnedQuantities(
             }
         }
 
-        return total + await SalesReturnedAsync(invoiceItemId, cancellationToken).ConfigureAwait(false);
+        return total
+            + await SalesReturnedAsync(invoiceItemId, cancellationToken).ConfigureAwait(false)
+            + await EngineReturnedAsync(invoiceItemId, salesOrderItemId, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<decimal> EngineReturnedAsync(Guid? invoiceItemId, Guid? salesOrderItemId, CancellationToken cancellationToken)
+    {
+        var sourced = invoiceItemId is { } invoiceItem
+            ? await engineLines.ListAsync(l => l.OriginalInvoiceLineId == invoiceItem, cancellationToken).ConfigureAwait(false)
+            : await engineLines.ListAsync(l => l.OriginalOrderLineId == salesOrderItemId, cancellationToken).ConfigureAwait(false);
+        if (sourced.Count == 0)
+        {
+            return 0m;
+        }
+
+        var ids = sourced.Select(l => l.RmaId).Distinct().ToList();
+        var owners = (await engineRmas.ListAsync(r => ids.Contains(r.Id) && r.Status != RmaEngineStatuses.Rejected, cancellationToken).ConfigureAwait(false)).ToDictionary(r => r.Id);
+        return sourced.Where(l => owners.ContainsKey(l.RmaId)).Sum(l => owners[l.RmaId].Status switch
+        {
+            RmaEngineStatuses.Requested => l.RequestedQty,
+            RmaEngineStatuses.Approved or RmaEngineStatuses.InTransit => l.ApprovedQty,
+            _ => l.ReceivedQty,
+        });
     }
 
     private async Task<decimal> SalesReturnedAsync(Guid? invoiceItemId, CancellationToken cancellationToken)
