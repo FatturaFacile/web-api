@@ -58,6 +58,26 @@ public sealed class StockItemCategory(string code, string name) : BaseEnterprise
     /// </summary>
     public string ValuationMethod { get; private set; } = DefaultValuationMethod;
 
+    /// <summary>
+    /// Gets the inventory ledger account of the category.
+    /// </summary>
+    public Guid? InventoryAccountId { get; private set; }
+
+    /// <summary>
+    /// Gets the cost of goods sold ledger account of the category.
+    /// </summary>
+    public Guid? CogsAccountId { get; private set; }
+
+    /// <summary>
+    /// Gets the purchase price variance ledger account of the category.
+    /// </summary>
+    public Guid? PpvAccountId { get; private set; }
+
+    /// <summary>
+    /// Gets the landed cost clearing ledger account of the category.
+    /// </summary>
+    public Guid? LandedCostClearingAccountId { get; private set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 
@@ -70,6 +90,21 @@ public sealed class StockItemCategory(string code, string name) : BaseEnterprise
     {
         ParentCategoryId = parentCategoryId;
         CompanyId = companyId;
+    }
+
+    /// <summary>
+    /// Sets the ledger accounts of the category.
+    /// </summary>
+    /// <param name="inventoryAccountId">The inventory account.</param>
+    /// <param name="cogsAccountId">The cost of goods sold account.</param>
+    /// <param name="ppvAccountId">The purchase price variance account.</param>
+    /// <param name="landedCostClearingAccountId">The landed cost clearing account.</param>
+    public void SetAccounts(Guid? inventoryAccountId, Guid? cogsAccountId, Guid? ppvAccountId, Guid? landedCostClearingAccountId)
+    {
+        InventoryAccountId = inventoryAccountId;
+        CogsAccountId = cogsAccountId;
+        PpvAccountId = ppvAccountId;
+        LandedCostClearingAccountId = landedCostClearingAccountId;
     }
 
     /// <summary>

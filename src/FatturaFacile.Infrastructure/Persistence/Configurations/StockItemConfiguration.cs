@@ -33,6 +33,7 @@ public sealed class StockItemConfiguration : IEntityTypeConfiguration<StockItem>
         _ = builder.Property(i => i.BarcodeCustom).HasMaxLength(100);
         _ = builder.Property(i => i.Uom).HasMaxLength(20).IsRequired();
         _ = builder.Property(i => i.TrackingType).HasMaxLength(50).IsRequired();
+        _ = builder.Property(i => i.ValuationMethod).HasMaxLength(50);
         _ = builder.Property(i => i.StandardCost).HasPrecision(18, 4);
         _ = builder.Property(i => i.CurrentMovingAverageCost).HasPrecision(18, 4);
         _ = builder.Property(i => i.WeightKg).HasPrecision(18, 3);

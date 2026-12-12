@@ -62,12 +62,12 @@ public sealed class Warehouse : BaseEnterpriseEntity, ITenantEntity
     /// <summary>
     /// Gets the code.
     /// </summary>
-    public string Code { get; }
+    public string Code { get; private set; }
 
     /// <summary>
     /// Gets the display name.
     /// </summary>
-    public string Name { get; }
+    public string Name { get; private set; }
 
     /// <summary>
     /// Gets the free-form address (a JSON object in Laravel).
@@ -172,6 +172,19 @@ public sealed class Warehouse : BaseEnterpriseEntity, ITenantEntity
         IsVirtual = isVirtual;
         AssignedUserId = assignedUserId;
         OwnerContactId = ownerContactId;
+    }
+
+    /// <summary>
+    /// Changes the code and the display name.
+    /// </summary>
+    /// <param name="code">The new code.</param>
+    /// <param name="name">The new display name.</param>
+    public void Rename(string code, string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(code);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        Code = code.Trim();
+        Name = name.Trim();
     }
 
     /// <summary>
