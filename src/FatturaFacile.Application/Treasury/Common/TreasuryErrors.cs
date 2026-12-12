@@ -71,6 +71,24 @@ public static class TreasuryErrors
     /// <summary>The code of a request that lost a race on its client key .</summary>
     public const string KeyInProgressCode = "treasury_idempotency_in_progress";
 
+    /// <summary>The code of the missing pagoPA notice.</summary>
+    public const string PagoPaNoticeNotFoundCode = "treasury_pagopa_notice_not_found";
+
+    /// <summary>The code of the cancellation of a pagoPA notice that is not pending any more.</summary>
+    public const string PagoPaNoticeNotCancellableCode = "treasury_pagopa_notice_not_cancellable";
+
+    /// <summary>The code of the payment of a pagoPA notice that is not pending any more.</summary>
+    public const string PagoPaNoticeNotPayableCode = "treasury_pagopa_notice_not_payable";
+
+    /// <summary>The code of two pagoPA notices that took the same payment identifier at once.</summary>
+    public const string PagoPaIuvConflictCode = "treasury_pagopa_iuv_conflict";
+
+    /// <summary>The code of the missing recurring item.</summary>
+    public const string RecurringItemNotFoundCode = "treasury_recurring_item_not_found";
+
+    /// <summary>The code of the missing cash forecast.</summary>
+    public const string CashForecastNotFoundCode = "treasury_cash_forecast_not_found";
+
     /// <summary>
     /// The bank account does not exist.
     /// </summary>
@@ -219,4 +237,31 @@ public static class TreasuryErrors
     /// <returns>The exception.</returns>
     public static ConflictException KeyInProgress() =>
         new(KeyInProgressCode, "An operation with this idempotency key is still in progress.");
+
+    /// <summary>The pagoPA notice does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException PagoPaNoticeNotFound() => new(PagoPaNoticeNotFoundCode, "The pagoPA notice does not exist.", parameters: null);
+
+    /// <summary>The recurring item does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException RecurringItemNotFound() => new(RecurringItemNotFoundCode, "The recurring item does not exist.", parameters: null);
+
+    /// <summary>The cash forecast does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException CashForecastNotFound() => new(CashForecastNotFoundCode, "The cash forecast does not exist.", parameters: null);
+
+    /// <summary>Only a pending pagoPA notice can be cancelled.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException PagoPaNoticeNotCancellable() =>
+        new(PagoPaNoticeNotCancellableCode, "status", "Only a pending notice can be cancelled.");
+
+    /// <summary>Only a pending pagoPA notice can be marked as paid.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException PagoPaNoticeNotPayable() =>
+        new(PagoPaNoticeNotPayableCode, "status", "Only a pending notice can be marked as paid.");
+
+    /// <summary>Another request took the payment identifier this notice was going to use.</summary>
+    /// <returns>The exception.</returns>
+    public static ConflictException PagoPaIuvConflict() =>
+        new(PagoPaIuvConflictCode, "Another notice took the same payment identifier: retry.");
 }
