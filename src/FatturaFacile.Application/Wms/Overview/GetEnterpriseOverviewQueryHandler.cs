@@ -15,19 +15,23 @@ using MediatR;
 namespace FatturaFacile.Application.Wms.Overview;
 
 /// <summary>
-/// Handles <see cref="GetEnterpriseOverviewQuery"/> (Laravel "EnterpriseOverviewService::summary"). The load units, WMS tasks and WMS
-/// shipments are later slices, so their counts are zero for now.
+/// Handles <see cref="GetEnterpriseOverviewQuery"/> (Laravel "EnterpriseOverviewService::summary"). The load units and the open tasks read
+/// their tables; the WMS shipments are a later slice, so their counts are zero for now.
 /// </summary>
 /// <param name="warehouses">The warehouses.</param>
 /// <param name="services">The carrier services.</param>
 /// <param name="carriers">The shipping carriers.</param>
 /// <param name="builder">The map builder.</param>
+/// <param name="loadUnits">The load unit counts reader.</param>
+/// <param name="openTasks">The open tasks reader.</param>
 /// <param name="clock">The clock.</param>
 public sealed class GetEnterpriseOverviewQueryHandler(
     IRepository<Warehouse> warehouses,
     IRepository<CarrierService> services,
     IRepository<ShippingCarrier> carriers,
     WarehouseMapBuilder builder,
+    LoadUnitCountsReader loadUnits,
+    OpenTasksReader openTasks,
     IDateTimeProvider clock)
     : IRequestHandler<GetEnterpriseOverviewQuery, EnterpriseOverviewDto>
 {
@@ -57,10 +61,10 @@ public sealed class GetEnterpriseOverviewQueryHandler(
         return new EnterpriseOverviewDto(
             warehouse is null ? null : new WmsRefDto(warehouse.Id, warehouse.Code, warehouse.Name),
             space,
-            LoadUnitCountsDto.Empty,
-            TaskCountsDto.Empty,
+            await loadUnits.ReadAsync(warehouse?.Id, cancellationToken).ConfigureAwait(false),
+            await openTasks.ReadByTypeAsync(warehouse?.Id, cancellationToken).ConfigureAwait(false),
             ShipmentCountsDto.Empty,
-            StagedUnits: 0,
+            await loadUnits.CountStagedAsync(warehouse?.Id, cancellationToken).ConfigureAwait(false),
             await CutoffsAsync(now, cancellationToken).ConfigureAwait(false),
             Enumerable.Range(0, days).Select(offset => new OverviewTrendDto(DashboardFormat.Day(today.AddDays(offset + 1 - days)), Shipments: 0)).ToList());
     }

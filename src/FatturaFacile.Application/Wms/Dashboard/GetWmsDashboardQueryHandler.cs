@@ -4,21 +4,34 @@
 
 using System.Globalization;
 using FatturaFacile.Application.Abstractions;
+using FatturaFacile.Domain.Repositories;
+using FatturaFacile.Domain.Wms;
 using MediatR;
 
 namespace FatturaFacile.Application.Wms.Dashboard;
 
 /// <summary>
 /// Handles <see cref="GetWmsDashboardQuery"/> (Laravel "WmsDashboardService::summary"). The dock bays and the dock utilization read the dock
-/// appointments; the sections that depend on the WMS tasks, waves, cross dock orders and slotting recommendations, which later slices
-/// add, report zero.
+/// appointments, the open tasks, the open waves and the pending slotting recommendations read their tables; the sections that depend on the
+/// task throughput and the cross dock orders, which later slices add, report zero.
 /// </summary>
 /// <param name="stockAlerts">The stock alerts reader.</param>
 /// <param name="inbound">The inbound queue reader.</param>
 /// <param name="outbound">The outbound queue reader.</param>
 /// <param name="dockBays">The dock doors reader.</param>
+/// <param name="openTasks">The open tasks reader.</param>
+/// <param name="waves">The WMS waves.</param>
+/// <param name="recommendations">The slotting recommendations.</param>
 /// <param name="clock">The clock.</param>
-public sealed class GetWmsDashboardQueryHandler(StockAlertsReader stockAlerts, InboundQueueReader inbound, OutboundQueueReader outbound, DockBaysReader dockBays, IDateTimeProvider clock)
+public sealed class GetWmsDashboardQueryHandler(
+    StockAlertsReader stockAlerts,
+    InboundQueueReader inbound,
+    OutboundQueueReader outbound,
+    DockBaysReader dockBays,
+    OpenTasksReader openTasks,
+    IRepository<WmsWave> waves,
+    IRepository<SlottingRecommendation> recommendations,
+    IDateTimeProvider clock)
     : IRequestHandler<GetWmsDashboardQuery, WmsDashboardDto>
 {
     /// <summary>The days measured when none are asked for.</summary>
@@ -43,6 +56,19 @@ public sealed class GetWmsDashboardQueryHandler(StockAlertsReader stockAlerts, I
     private static int Read(string? value, int fallback) =>
         int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number : fallback;
 
+    private Task<int> CountRecommendationsAsync(Guid? warehouseId, CancellationToken cancellationToken) =>
+        warehouseId is { } id
+            ? recommendations.CountAsync(r => r.Status == WmsSlottingStatuses.Pending && r.WarehouseId == id, cancellationToken)
+            : recommendations.CountAsync(r => r.Status == WmsSlottingStatuses.Pending, cancellationToken);
+
+    private Task<int> CountWavesAsync(Guid? warehouseId, CancellationToken cancellationToken)
+    {
+        var open = WmsWaveStatuses.Open.ToArray();
+        return warehouseId is { } id
+            ? waves.CountAsync(w => open.Contains(w.Status) && w.WarehouseId == id, cancellationToken)
+            : waves.CountAsync(w => open.Contains(w.Status), cancellationToken);
+    }
+
     private async Task<WmsDashboardDto> HandleCoreAsync(GetWmsDashboardQuery query, CancellationToken cancellationToken)
     {
         var days = Read(query.Days, DefaultDays);
@@ -65,11 +91,11 @@ public sealed class GetWmsDashboardQueryHandler(StockAlertsReader stockAlerts, I
             DockBaysReader.Present(doors, live, now),
             period,
             new ThroughputDto(Total: 0, TaskCountsDto.Empty, perDay),
-            new OpenTasksDto(TaskStatusCountsDto.Empty, TaskCountsDto.Empty, Total: 0),
+            await openTasks.ReadAsync(warehouseId, cancellationToken).ConfigureAwait(false),
             PickShortRatePercent: null,
             DockBaysReader.PresentUtilization(doors, booked, dockPeriod, operatingHours),
-            PendingRecommendations: 0,
-            OpenWaves: 0,
+            await CountRecommendationsAsync(warehouseId, cancellationToken).ConfigureAwait(false),
+            await CountWavesAsync(warehouseId, cancellationToken).ConfigureAwait(false),
             OpenCrossDocks: 0);
     }
 }

@@ -105,6 +105,132 @@ public static class WmsErrors
     /// <summary>The code of a no-show recorded before the slot starts.</summary>
     public const string DockNoShowTooEarlyCode = "wms_dock_no_show_too_early";
 
+    /// <summary>The code of a wave that does not exist.</summary>
+    public const string WaveNotFoundCode = "wms_wave_not_found";
+
+    /// <summary>The code of a wave rule that is not active and cannot plan a wave.</summary>
+    public const string WaveRuleInactiveCode = "wms_wave_rule_inactive";
+
+    /// <summary>The code of a wave that fewer tasks than the rule asks for could fill.</summary>
+    public const string WaveNotEnoughTasksCode = "wms_wave_not_enough_tasks";
+
+    /// <summary>The code of a wave that cannot be completed because tasks are still open.</summary>
+    public const string WaveTasksOpenCode = "wms_wave_tasks_open";
+
+    /// <summary>The code of a wave that cannot be cancelled because work has started.</summary>
+    public const string WaveWorkStartedCode = "wms_wave_work_started";
+
+    /// <summary>The code of a wave that cannot make the requested transition from its status.</summary>
+    public const string WaveInvalidTransitionCode = "wms_wave_invalid_transition";
+
+    /// <summary>The code of a slotting recommendation that does not exist.</summary>
+    public const string SlottingRecommendationNotFoundCode = "wms_slotting_recommendation_not_found";
+
+    /// <summary>The code of a slotting recommendation that was already decided.</summary>
+    public const string SlottingNotPendingCode = "wms_slotting_not_pending";
+
+    /// <summary>The code of a slotting recommendation whose item is no longer stocked in the source bin.</summary>
+    public const string SlottingStockMovedCode = "wms_slotting_stock_moved";
+
+    /// <summary>The code of a move task into a bin that is locked.</summary>
+    public const string TaskBinLockedCode = "wms_task_bin_locked";
+
+    /// <summary>The code of a task bin that does not exist or lies in another warehouse.</summary>
+    public const string TaskBinOtherWarehouseCode = "wms_task_bin_other_warehouse";
+
+    /// <summary>The code of a load unit that does not exist.</summary>
+    public const string LoadUnitNotFoundCode = "wms_load_unit_not_found";
+
+    /// <summary>The code of a load unit that cannot be deleted because it holds goods, holds units or was shipped.</summary>
+    public const string LoadUnitNotEmptyCode = "wms_load_unit_not_empty";
+
+    /// <summary>The code of a load unit placed in a bin of another warehouse.</summary>
+    public const string LoadUnitBinOtherWarehouseCode = "wms_load_unit_bin_other_warehouse";
+
+    /// <summary>Gets the error of a wave that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException WaveNotFound() => new(WaveNotFoundCode, "The wave does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a wave rule that is not active.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException WaveRuleInactive() =>
+        new(WaveRuleInactiveCode, "wave_rule_id", "The wave rule is not active.");
+
+    /// <summary>Gets the error of a wave rule that finds too few open pick tasks.</summary>
+    /// <param name="found">The pick tasks that match the rule.</param>
+    /// <param name="minimum">The minimum the rule asks for.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException WaveNotEnoughTasks(int found, int minimum) =>
+        new(
+            WaveNotEnoughTasksCode,
+            "wave_rule_id",
+            $"Only {found.ToString(CultureInfo.InvariantCulture)} open pick tasks match the rule, the minimum is {minimum.ToString(CultureInfo.InvariantCulture)}.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["found"] = found, ["minimum"] = minimum });
+
+    /// <summary>Gets the error of a wave that still has open tasks.</summary>
+    /// <param name="count">The open tasks.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException WaveTasksOpen(int count) =>
+        new(
+            WaveTasksOpenCode,
+            "status",
+            $"{count.ToString(CultureInfo.InvariantCulture)} tasks of the wave are still open.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["count"] = count });
+
+    /// <summary>Gets the error of a wave whose work has started.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException WaveWorkStarted() =>
+        new(WaveWorkStartedCode, "status", "Work on the wave has already started: it cannot be cancelled.");
+
+    /// <summary>Gets the error of a wave that cannot make the requested transition.</summary>
+    /// <param name="status">The status of the wave.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException WaveInvalidTransition(string status) =>
+        new(WaveInvalidTransitionCode, "status", $"The wave is {status}: this step is not possible.", Parameters("status", status));
+
+    /// <summary>Gets the error of a slotting recommendation that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException SlottingRecommendationNotFound() =>
+        new(SlottingRecommendationNotFoundCode, "The slotting recommendation does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a slotting recommendation that was already decided.</summary>
+    /// <param name="status">The status of the recommendation.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException SlottingNotPending(string status) =>
+        new(SlottingNotPendingCode, "status", $"The recommendation is already {status}.", Parameters("status", status));
+
+    /// <summary>Gets the error of a recommendation whose item has left the source bin.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException SlottingStockMoved() =>
+        new(SlottingStockMovedCode, "status", "The item is no longer stocked in the source bin: generate the recommendations again.");
+
+    /// <summary>Gets the error of a move into a locked bin.</summary>
+    /// <param name="bin">The code of the bin.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException TaskBinLocked(string bin) =>
+        new(TaskBinLockedCode, "destination_bin_id", $"The bin {bin} is locked: nothing can be moved into it.", Parameters("bin", bin));
+
+    /// <summary>Gets the error of a task bin that does not exist or does not belong to the warehouse of the task.</summary>
+    /// <param name="field">The field of the bin.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException TaskBinOtherWarehouse(string field) =>
+        new(TaskBinOtherWarehouseCode, field, "The bin does not belong to the warehouse of the task.");
+
+    /// <summary>Gets the error of a load unit that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException LoadUnitNotFound() => new(LoadUnitNotFoundCode, "The load unit does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a load unit that cannot be deleted.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException LoadUnitNotEmpty() =>
+        new(LoadUnitNotEmptyCode, "Only an empty unit that holds no nested unit and is not yet shipped can be deleted.");
+
+    /// <summary>Gets the error of a load unit placed in a bin of another warehouse.</summary>
+    /// <param name="bin">The code of the bin.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException LoadUnitBinOtherWarehouse(string bin) =>
+        new(LoadUnitBinOtherWarehouseCode, "bin_id", $"The bin {bin} is not in the warehouse of the unit.", Parameters("bin", bin));
+
     /// <summary>Gets the error of a picking wave rule that does not exist in the company.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException PickingWaveRuleNotFound() => new(PickingWaveRuleNotFoundCode, "The picking wave rule does not exist.", parameters: null);
