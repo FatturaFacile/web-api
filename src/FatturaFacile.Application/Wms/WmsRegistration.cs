@@ -8,6 +8,8 @@ using FatturaFacile.Application.Wms.DockDoors;
 using FatturaFacile.Application.Wms.ItemProfiles;
 using FatturaFacile.Application.Wms.PackingStations;
 using FatturaFacile.Application.Wms.PickingCarts;
+using FatturaFacile.Application.Wms.ScannerDevices;
+using FatturaFacile.Application.Wms.ScannerProfiles;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Wms;
@@ -35,6 +37,11 @@ public static class WmsRegistration
         _ = services.AddScoped<PackingStationReader>();
         _ = services.AddScoped<PackingStationLookups>();
         _ = services.AddScoped<PackingScaleReader>();
+        _ = services.AddScoped<ScannerProfileReader>();
+        _ = services.AddScoped<ScannerProfileLookups>();
+        _ = services.AddScoped<ScannerProfileDefaults>();
+        _ = services.AddScoped<ScannerDeviceReader>();
+        _ = services.AddScoped<ScannerDeviceLookups>();
         return services;
     }
 }

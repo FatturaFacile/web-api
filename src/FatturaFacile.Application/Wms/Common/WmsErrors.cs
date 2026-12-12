@@ -41,6 +41,27 @@ public static class WmsErrors
     /// <summary>The code of a scale reading pushed to a station that is not fed by a bridge.</summary>
     public const string ScaleNotBridgeCode = "wms_scale_not_bridge";
 
+    /// <summary>The code of a scanner profile that does not exist.</summary>
+    public const string ScannerProfileNotFoundCode = "wms_scanner_profile_not_found";
+
+    /// <summary>The code of a scanner device that does not exist.</summary>
+    public const string ScannerDeviceNotFoundCode = "wms_scanner_device_not_found";
+
+    /// <summary>The code of a scanner profile that devices still use.</summary>
+    public const string ScannerProfileInUseCode = "wms_scanner_profile_in_use";
+
+    /// <summary>Gets the error of a scanner profile that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException ScannerProfileNotFound() => new(ScannerProfileNotFoundCode, "The scanner profile does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a scanner device that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException ScannerDeviceNotFound() => new(ScannerDeviceNotFoundCode, "The scanner device does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a scanner profile that cannot be deleted because devices use it.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException ScannerProfileInUse() => new(ScannerProfileInUseCode, "The scanner profile is used by devices and cannot be deleted.");
+
     /// <summary>Gets the error of a stock item that does not exist in the company.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException StockItemNotFound() => new(StockItemNotFoundCode, "The stock item does not exist.", parameters: null);
