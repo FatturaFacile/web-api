@@ -717,6 +717,31 @@ public sealed class ApplicationDbContext(
     public DbSet<ShipmentTrackingEvent> ShipmentTrackingEvents => Set<ShipmentTrackingEvent>();
 
     /// <summary>
+    /// Gets the scans of the handheld barcode terminals.
+    /// </summary>
+    public DbSet<StockTerminalScan> StockTerminalScans => Set<StockTerminalScan>();
+
+    /// <summary>
+    /// Gets the transfer orders between warehouses.
+    /// </summary>
+    public DbSet<TransferOrder> TransferOrders => Set<TransferOrder>();
+
+    /// <summary>
+    /// Gets the lines of the transfer orders.
+    /// </summary>
+    public DbSet<TransferOrderLine> TransferOrderLines => Set<TransferOrderLine>();
+
+    /// <summary>
+    /// Gets the lots shipped for the lines of the transfer orders.
+    /// </summary>
+    public DbSet<TransferOrderLineLot> TransferOrderLineLots => Set<TransferOrderLineLot>();
+
+    /// <summary>
+    /// Gets the discrepancies found when the transfer orders were received.
+    /// </summary>
+    public DbSet<TransferDiscrepancy> TransferDiscrepancies => Set<TransferDiscrepancy>();
+
+    /// <summary>
     /// Gets the safety data sheets.
     /// </summary>
     public DbSet<SafetyDataSheet> SafetyDataSheets => Set<SafetyDataSheet>();

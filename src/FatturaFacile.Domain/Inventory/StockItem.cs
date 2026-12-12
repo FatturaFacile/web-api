@@ -37,6 +37,16 @@ public sealed class StockItem(Guid categoryId, string sku, string name) : BaseEn
     public const string TrackingNone = "none";
 
     /// <summary>
+    /// The tracking type of an item stocked by lot.
+    /// </summary>
+    public const string TrackingLot = "lot";
+
+    /// <summary>
+    /// The tracking type of an item stocked by serial number.
+    /// </summary>
+    public const string TrackingSerial = "serial";
+
+    /// <summary>
     /// The maximum length of a unit of measure.
     /// </summary>
     public const int UomMaxLength = 20;
@@ -49,7 +59,7 @@ public sealed class StockItem(Guid categoryId, string sku, string name) : BaseEn
     /// <summary>
     /// The tracking types.
     /// </summary>
-    public static readonly IReadOnlyList<string> TrackingTypes = [TrackingNone, "lot", "serial"];
+    public static readonly IReadOnlyList<string> TrackingTypes = [TrackingNone, TrackingLot, TrackingSerial];
 
     /// <summary>
     /// The picking strategies.
