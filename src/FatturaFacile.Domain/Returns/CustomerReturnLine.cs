@@ -54,7 +54,7 @@ public sealed class CustomerReturnLine(Guid customerReturnId, Guid productId, st
     public decimal QuantityReceived { get; private set; }
 
     /// <summary>Gets the quantity that was inspected.</summary>
-    public decimal QuantityInspected { get; }
+    public decimal QuantityInspected { get; private set; }
 
     /// <summary>Gets the unit price of the sale, after discount.</summary>
     public decimal UnitPrice { get; } = unitPrice >= 0 ? unitPrice : throw new ArgumentOutOfRangeException(nameof(unitPrice), unitPrice, "The unit price cannot be negative.");
@@ -72,19 +72,19 @@ public sealed class CustomerReturnLine(Guid customerReturnId, Guid productId, st
     public string? ReasonCode { get; private set; }
 
     /// <summary>Gets the grade given at the inspection.</summary>
-    public string? Grade { get; }
+    public string? Grade { get; private set; }
 
     /// <summary>Gets what is done with the goods after the inspection.</summary>
-    public string? Disposition { get; }
+    public string? Disposition { get; private set; }
 
     /// <summary>Gets the photos of the goods, as a JSON array of addresses.</summary>
     public string? PhotoUrlsJson { get; private set; }
 
     /// <summary>Gets the notes of the inspection.</summary>
-    public string? InspectionNotes { get; }
+    public string? InspectionNotes { get; private set; }
 
     /// <summary>Gets the stock movement that brought the goods back.</summary>
-    public Guid? StockMovementId { get; }
+    public Guid? StockMovementId { get; private set; }
 
     /// <summary>Gets the addresses of the photos of the goods.</summary>
     public IReadOnlyList<string> PhotoUrls => ReturnPhotoUrls.Read(PhotoUrlsJson);
@@ -130,5 +130,22 @@ public sealed class CustomerReturnLine(Guid customerReturnId, Guid productId, st
         QuantityReceived = received >= 0 && received <= Quantity
             ? received
             : throw new ArgumentOutOfRangeException(nameof(received), received, "The quantity received cannot be negative or above the quantity asked.");
+    }
+
+    /// <summary>
+    /// Records the grading of the goods of the line at the returns bench.
+    /// </summary>
+    /// <param name="quantityInspected">The quantity inspected.</param>
+    /// <param name="grade">The grade.</param>
+    /// <param name="disposition">What is done with the goods.</param>
+    /// <param name="stockMovementId">The stock movement of the goods.</param>
+    /// <param name="inspectionNotes">The notes of the inspector.</param>
+    public void RecordInspection(decimal quantityInspected, string grade, string disposition, Guid? stockMovementId, string? inspectionNotes)
+    {
+        QuantityInspected = quantityInspected;
+        Grade = CatalogText.Required(grade, 32, nameof(grade));
+        Disposition = CatalogText.Required(disposition, 32, nameof(disposition));
+        StockMovementId = stockMovementId;
+        InspectionNotes = CatalogText.Optional(inspectionNotes, CustomerReturn.NotesMaxLength, nameof(inspectionNotes));
     }
 }

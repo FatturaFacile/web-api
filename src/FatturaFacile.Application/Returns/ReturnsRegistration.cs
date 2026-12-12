@@ -2,10 +2,12 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Returns.AdvanceReplacements;
 using FatturaFacile.Application.Returns.Claims;
 using FatturaFacile.Application.Returns.Common;
 using FatturaFacile.Application.Returns.CreditNotes;
 using FatturaFacile.Application.Returns.CustomerReturns;
+using FatturaFacile.Application.Returns.Grading;
 using FatturaFacile.Application.Returns.Rmas;
 using FatturaFacile.Application.Returns.Settings;
 using FatturaFacile.Application.Returns.SupplierReturns;
@@ -20,7 +22,7 @@ namespace FatturaFacile.Application.Returns;
 public static class ReturnsRegistration
 {
     /// <summary>
-    /// Adds the settings, warranty, customer return, return authorisation, credit note, supplier return and warranty claim services.
+    /// Adds the settings, warranty, customer return, return authorisation, credit note, supplier return, warranty claim, advance replacement and grading services.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <returns>The same collection, to chain the calls.</returns>
@@ -53,6 +55,13 @@ public static class ReturnsRegistration
         _ = services.AddScoped<WarrantyClaimNumbering>();
         _ = services.AddScoped<WarrantyClaimAssembler>();
         _ = services.AddScoped<WarrantyClaimReader>();
+        _ = services.AddScoped<AdvanceReplacementNumbering>();
+        _ = services.AddScoped<AdvanceReplacementAssembler>();
+        _ = services.AddScoped<AdvanceReplacementReader>();
+        _ = services.AddScoped<AdvanceReplacementBiller>();
+        _ = services.AddScoped<GradingNumbering>();
+        _ = services.AddScoped<GradingAssembler>();
+        _ = services.AddScoped<BStockProvisioner>();
         return services;
     }
 }
