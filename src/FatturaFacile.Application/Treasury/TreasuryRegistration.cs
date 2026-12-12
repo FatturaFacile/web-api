@@ -8,6 +8,7 @@ using FatturaFacile.Application.Treasury.CashRegisters;
 using FatturaFacile.Application.Treasury.Common;
 using FatturaFacile.Application.Treasury.Forecasts;
 using FatturaFacile.Application.Treasury.Movements;
+using FatturaFacile.Application.Treasury.PaymentBatches;
 using FatturaFacile.Application.Treasury.PaymentProposals;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -32,6 +33,13 @@ public static class TreasuryRegistration
         _ = services.AddScoped<PaymentProposalPlanner>();
         _ = services.AddScoped<LiquidityFlowReader>();
         _ = services.AddScoped<CashForecastLineBuilder>();
+        _ = services.AddScoped<PaymentBatchXmlRenderer>();
+        _ = services.AddScoped<PaymentBatchFactory>();
+        _ = services.AddScoped<PaymentBatchApprover>();
+        _ = services.AddScoped<PaymentProposalDiscounts>();
+        _ = services.AddScoped<PaymentLineSettler>();
+        _ = services.AddScoped<PaymentBatchOutcomeApplier>();
+        _ = services.AddScoped<PaymentBatchPain002Applier>();
         return services;
     }
 }

@@ -39,6 +39,17 @@ public sealed class BankStatementImporter(
     public const string UnsupportedFormatCode = "unsupported_statement_format";
 
     /// <summary>
+    /// Computes the hash that identifies the text of a statement file.
+    /// </summary>
+    /// <param name="content">The text of the file.</param>
+    /// <returns>The SHA-256, in lower case hexadecimal.</returns>
+    public static string HashOf(string content)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(content)));
+    }
+
+    /// <summary>
     /// Imports a statement file.
     /// </summary>
     /// <param name="content">The text of the file.</param>
@@ -52,18 +63,29 @@ public sealed class BankStatementImporter(
         return ImportCoreAsync(content, autoReconcile, cancellationToken);
     }
 
-    private static string HashOf(string content) =>
-        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(content)));
-
-    private async Task<BankStatementImport> ImportCoreAsync(string content, bool autoReconcile, CancellationToken cancellationToken)
+    /// <summary>
+    /// Imports a statement that was read already (a CSV read through a mapping), identified by the hash of its source.
+    /// </summary>
+    /// <param name="parsed">The statement.</param>
+    /// <param name="hash">The SHA-256 of the source text.</param>
+    /// <param name="autoReconcile">Whether the lines are reconciled right after the import.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The outcome of the import.</returns>
+    /// <exception cref="BusinessRuleViolationException">The same source was imported before.</exception>
+    public Task<BankStatementImport> ImportParsedAsync(ParsedBankStatement parsed, string hash, bool autoReconcile, CancellationToken cancellationToken)
     {
-        if (!content.AsSpan().TrimStart().StartsWith("<", StringComparison.Ordinal))
-        {
-            throw new BusinessRuleViolationException(UnsupportedFormatCode, "Only camt.053 and camt.054 statements can be imported; CBI statements are not supported yet.");
-        }
+        ArgumentNullException.ThrowIfNull(parsed);
+        ArgumentNullException.ThrowIfNull(hash);
+        return StoreAsync(parsed, hash, autoReconcile, cancellationToken);
+    }
 
-        var parsed = CamtStatementReader.Parse(content);
-        var hash = HashOf(content);
+    private Task<BankStatementImport> ImportCoreAsync(string content, bool autoReconcile, CancellationToken cancellationToken) =>
+        content.AsSpan().TrimStart().StartsWith("<", StringComparison.Ordinal)
+            ? StoreAsync(CamtStatementReader.Parse(content), HashOf(content), autoReconcile, cancellationToken)
+            : throw new BusinessRuleViolationException(UnsupportedFormatCode, "Only camt.053 and camt.054 statements can be imported; CBI statements are not supported yet.");
+
+    private async Task<BankStatementImport> StoreAsync(ParsedBankStatement parsed, string hash, bool autoReconcile, CancellationToken cancellationToken)
+    {
         if (await statements.AnyAsync(s => s.ContentHash == hash, cancellationToken).ConfigureAwait(false))
         {
             throw new BusinessRuleViolationException(DuplicateFileCode, "This statement file has already been imported.");

@@ -53,7 +53,7 @@ public sealed class BankingVocabularyTests
         Assert.Contains(BankingVocabulary.BankFee, BankingVocabulary.NonInvoiceCategories);
         Assert.Equal(4, BankingVocabulary.ExceptionCodes.Count);
         Assert.Equal(["draft", "partially_reconciled", "reconciled"], BankingVocabulary.StatementStatuses);
-        Assert.Equal(["cbi", "camt053", "camt054"], BankingVocabulary.SourceFormats);
+        Assert.Equal(["cbi", "camt053", "camt054", "csv"], BankingVocabulary.SourceFormats);
         Assert.Equal(["none", "write_off", "partial"], BankingVocabulary.DifferenceHandlings);
     }
 }

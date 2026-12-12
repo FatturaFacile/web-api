@@ -213,7 +213,7 @@ public sealed class TreasuryForecastHelpersTests
     public async Task Readers_RefuseBlankCurrencies_AndNullForecasts()
     {
         var reader = new LiquidityFlowReader(null!, null!, null!, null!, null!);
-        var builder = new CashForecastLineBuilder(null!, null!);
+        var builder = new CashForecastLineBuilder(null!, null!, null!, null!);
         var forecast = new CashForecast(Guid.NewGuid(), "F-1", Start, 30, 0m, 5m);
 
         _ = await Assert.ThrowsAsync<ArgumentException>(() => reader.OpeningCashAsync(" ", CancellationToken.None));

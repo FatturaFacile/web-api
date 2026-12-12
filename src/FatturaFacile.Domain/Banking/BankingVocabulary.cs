@@ -46,6 +46,11 @@ public static class BankingVocabulary
     public const string Camt054 = "camt054";
 
     /// <summary>
+    /// The source format of a CSV export read through a column mapping.
+    /// </summary>
+    public const string Csv = "csv";
+
+    /// <summary>
     /// The source format of an Italian CBI statement.
     /// </summary>
     public const string Cbi = "cbi";
@@ -145,7 +150,7 @@ public static class BankingVocabulary
     /// <summary>
     /// Gets the source formats of a statement.
     /// </summary>
-    public static IReadOnlyList<string> SourceFormats { get; } = [Cbi, Camt053, Camt054];
+    public static IReadOnlyList<string> SourceFormats { get; } = [Cbi, Camt053, Camt054, Csv];
 
     /// <summary>
     /// Gets the difference handlings of a manual match.

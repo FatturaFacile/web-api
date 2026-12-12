@@ -32,6 +32,7 @@ public sealed class PaymentProposalLineConfiguration : IEntityTypeConfiguration<
         _ = builder.Property(e => e.OpenAmount).HasPrecision(15, 2);
         _ = builder.Property(e => e.DiscountAmount).HasPrecision(15, 2);
         _ = builder.Property(e => e.Amount).HasPrecision(15, 2);
+        _ = builder.Property(e => e.DiscountPaymentId);
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<PaymentProposal>().WithMany().HasForeignKey(e => e.PaymentProposalId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<PassiveInvoice>().WithMany().HasForeignKey(e => e.PassiveInvoiceId).OnDelete(DeleteBehavior.Restrict);

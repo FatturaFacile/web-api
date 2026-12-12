@@ -75,7 +75,12 @@ public static class Pain002Reader
             transactions);
     }
 
-    private static string OutcomeOf(string status)
+    /// <summary>
+    /// Classifies a pain.002 status code.
+    /// </summary>
+    /// <param name="status">The status code.</param>
+    /// <returns><see cref="Accepted"/>, <see cref="Rejected"/> or <see cref="Pending"/>.</returns>
+    public static string OutcomeOf(string status)
     {
         var other = string.Equals(status, RejectedStatus, StringComparison.OrdinalIgnoreCase) ? Rejected : Pending;
         return AcceptedStatuses.Contains(status, StringComparer.OrdinalIgnoreCase) ? Accepted : other;

@@ -89,6 +89,51 @@ public static class TreasuryErrors
     /// <summary>The code of the missing cash forecast.</summary>
     public const string CashForecastNotFoundCode = "treasury_cash_forecast_not_found";
 
+    /// <summary>The code of the missing payment batch.</summary>
+    public const string PaymentBatchNotFoundCode = "treasury_payment_batch_not_found";
+
+    /// <summary>The code of a batch with a supplier invoice that is not approved for payment.</summary>
+    public const string BatchInvoiceNotClearedCode = "treasury_batch_invoice_not_cleared";
+
+    /// <summary>The code of the submission of a batch that is not a draft.</summary>
+    public const string BatchNotDraftCode = "treasury_batch_not_draft";
+
+    /// <summary>The code of the approval of a batch that does not wait for it.</summary>
+    public const string BatchNotPendingCode = "treasury_batch_not_pending_approval";
+
+    /// <summary>The code of the approval of a batch by the person who prepared it.</summary>
+    public const string BatchSelfApprovalCode = "treasury_batch_self_approval";
+
+    /// <summary>The code of the export of a batch that was exported.</summary>
+    public const string BatchAlreadyExportedCode = "treasury_batch_already_exported";
+
+    /// <summary>The code of a Ri.Ba. collection sent through the credit transfer routes.</summary>
+    public const string BatchIsRibaCode = "treasury_batch_is_riba";
+
+    /// <summary>The code of the export of a batch that is not approved.</summary>
+    public const string BatchNotApprovedCode = "treasury_batch_not_approved";
+
+    /// <summary>The code of an outcome of the bank for a batch that was not exported.</summary>
+    public const string BatchNoOutcomeWaitingCode = "treasury_batch_no_outcome_waiting";
+
+    /// <summary>The code of the cancellation of a batch the bank executed.</summary>
+    public const string BatchSettledCode = "treasury_batch_settled";
+
+    /// <summary>The code of a status report that answers another message.</summary>
+    public const string Pain002MismatchCode = "treasury_pain002_mismatch";
+
+    /// <summary>The code of a status report no exported batch matches.</summary>
+    public const string Pain002UnknownBatchCode = "treasury_pain002_unknown_batch";
+
+    /// <summary>The code of a batch reference that is in use.</summary>
+    public const string BatchReferenceTakenCode = "treasury_batch_reference_taken";
+
+    /// <summary>The code of the missing CSV profile.</summary>
+    public const string CsvProfileNotFoundCode = "treasury_csv_profile_not_found";
+
+    /// <summary>The code of a CSV profile name that is in use.</summary>
+    public const string CsvProfileNameTakenCode = "treasury_csv_profile_name_taken";
+
     /// <summary>
     /// The bank account does not exist.
     /// </summary>
@@ -264,4 +309,88 @@ public static class TreasuryErrors
     /// <returns>The exception.</returns>
     public static ConflictException PagoPaIuvConflict() =>
         new(PagoPaIuvConflictCode, "Another notice took the same payment identifier: retry.");
+
+    /// <summary>The payment batch does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException PaymentBatchNotFound() => new(PaymentBatchNotFoundCode, "The payment batch does not exist.", parameters: null);
+
+    /// <summary>A payment line names a supplier invoice that is waiting for approval or was rejected.</summary>
+    /// <param name="numbers">The numbers of the invoices.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException BatchInvoiceNotCleared(string numbers) =>
+        new(BatchInvoiceNotClearedCode, "lines", $"Supplier invoices not approved for payment: {numbers}", new Dictionary<string, object?>(StringComparer.Ordinal) { ["numbers"] = numbers });
+
+    /// <summary>Only a draft batch can be submitted.</summary>
+    /// <param name="reference">The reference of the batch.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException BatchNotDraft(string reference) =>
+        new(BatchNotDraftCode, "status", $"Payment batch [{reference}] must be in 'draft' status to submit for approval.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["reference"] = reference });
+
+    /// <summary>Only a batch that was submitted can be approved.</summary>
+    /// <param name="reference">The reference of the batch.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException BatchNotPending(string reference) =>
+        new(BatchNotPendingCode, "status", $"Payment batch [{reference}] is not waiting for approval.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["reference"] = reference });
+
+    /// <summary>The person who prepared a batch approves it.</summary>
+    /// <param name="reference">The reference of the batch.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException BatchSelfApproval(string reference) =>
+        new(BatchSelfApprovalCode, "approver", $"Payment batch [{reference}] must be approved by someone other than its creator.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["reference"] = reference });
+
+    /// <summary>The batch was exported already.</summary>
+    /// <param name="reference">The reference of the batch.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException BatchAlreadyExported(string reference) =>
+        new(BatchAlreadyExportedCode, "status", $"Payment batch [{reference}] has already been exported.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["reference"] = reference });
+
+    /// <summary>A Ri.Ba. batch goes through its own routes, not the credit transfer ones.</summary>
+    /// <param name="reference">The reference of the batch.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException BatchIsRiba(string reference) =>
+        new(BatchIsRibaCode, "payment_method", $"Payment batch [{reference}] is a Ri.Ba. collection: use the Ri.Ba. routes.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["reference"] = reference });
+
+    /// <summary>A batch is exported before it is approved.</summary>
+    /// <param name="reference">The reference of the batch.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException BatchNotApproved(string reference) =>
+        new(BatchNotApprovedCode, "status", $"Payment batch [{reference}] must be approved before export.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["reference"] = reference });
+
+    /// <summary>The bank gives an outcome for a batch that was not exported.</summary>
+    /// <param name="reference">The reference of the batch.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException BatchNoOutcomeWaiting(string reference) =>
+        new(BatchNoOutcomeWaitingCode, "status", $"Payment batch [{reference}] has no exported file waiting for an outcome.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["reference"] = reference });
+
+    /// <summary>A batch the bank executed is cancelled.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException BatchSettled() =>
+        new(BatchSettledCode, "status", "Cannot cancel a payment batch the bank has executed.");
+
+    /// <summary>A status report answers another message than the one of the batch.</summary>
+    /// <param name="original">The message the report answers.</param>
+    /// <param name="reference">The reference of the batch.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException Pain002Mismatch(string? original, string reference) =>
+        new(Pain002MismatchCode, "xml", $"The status report refers to message [{original}], not to payment batch [{reference}].", new Dictionary<string, object?>(StringComparer.Ordinal) { ["message"] = original, ["reference"] = reference });
+
+    /// <summary>No exported batch matches the message a status report answers.</summary>
+    /// <param name="original">The message the report answers.</param>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException Pain002UnknownBatch(string? original) =>
+        new(Pain002UnknownBatchCode, "xml", $"No payment batch was exported with message [{original}].", new Dictionary<string, object?>(StringComparer.Ordinal) { ["message"] = original });
+
+    /// <summary>The reference of a new batch is in use.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException BatchReferenceTaken() =>
+        new(BatchReferenceTakenCode, "batch_reference", "The batch reference has already been taken.");
+
+    /// <summary>The CSV profile does not exist.</summary>
+    /// <returns>The exception.</returns>
+    public static EntityNotFoundException CsvProfileNotFound() => new(CsvProfileNotFoundCode, "The CSV profile does not exist.", parameters: null);
+
+    /// <summary>The name of a CSV profile is in use.</summary>
+    /// <returns>The exception.</returns>
+    public static FieldRuleViolationException CsvProfileNameTaken() =>
+        new(CsvProfileNameTakenCode, "name", "The name has already been taken.");
 }

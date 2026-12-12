@@ -124,6 +124,7 @@ public sealed class TreasuryPaymentProposalsTests(ApiFactory factory) : IClassFi
         (await self.ReadJsonAsync()).AssertErrors("approver");
         Assert.Equal(HttpStatusCode.OK, approved.StatusCode);
         Assert.Equal("converted", data.GetProperty("status").GetString());
+        Assert.NotEqual(JsonValueKind.Null, data.GetProperty("payment_batch_id").ValueKind);
         Assert.NotEqual(JsonValueKind.Null, data.GetProperty("approved_by").ValueKind);
         Assert.NotEqual(JsonValueKind.Null, data.GetProperty("approved_at").ValueKind);
         Assert.Equal(1, data.GetProperty("lines").GetArrayLength());
