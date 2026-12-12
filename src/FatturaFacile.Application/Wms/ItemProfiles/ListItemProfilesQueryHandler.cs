@@ -32,8 +32,8 @@ public sealed class ListItemProfilesQueryHandler(IRepository<StockItem> items, I
     {
         if (!string.IsNullOrEmpty(request.Search))
         {
-            var term = request.Search;
-            query = query.Where(i => i.Sku.Contains(term) || i.Name.Contains(term));
+            var term = request.Search.ToUpperInvariant();
+            query = query.Where(i => i.Sku.ToUpperInvariant().Contains(term) || i.Name.ToUpperInvariant().Contains(term));
         }
 
         if (WmsRules.ReadBooleanFilter(request.Missing) is true)

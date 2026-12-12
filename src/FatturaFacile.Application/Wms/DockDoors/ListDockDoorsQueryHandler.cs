@@ -46,8 +46,8 @@ public sealed class ListDockDoorsQueryHandler(IRepository<DockDoor> doors, DockD
 
         if (!string.IsNullOrEmpty(request.Search))
         {
-            var term = request.Search;
-            query = query.Where(d => d.Code.Contains(term) || (d.Name != null && d.Name.Contains(term)));
+            var term = request.Search.ToUpperInvariant();
+            query = query.Where(d => d.Code.ToUpperInvariant().Contains(term) || (d.Name != null && d.Name.ToUpperInvariant().Contains(term)));
         }
 
         return query;

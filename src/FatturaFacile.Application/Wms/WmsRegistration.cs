@@ -4,12 +4,16 @@
 
 using FatturaFacile.Application.Wms.CarrierServices;
 using FatturaFacile.Application.Wms.CartonTypes;
+using FatturaFacile.Application.Wms.Dashboard;
 using FatturaFacile.Application.Wms.DockDoors;
 using FatturaFacile.Application.Wms.ItemProfiles;
+using FatturaFacile.Application.Wms.Map;
 using FatturaFacile.Application.Wms.PackingStations;
 using FatturaFacile.Application.Wms.PickingCarts;
 using FatturaFacile.Application.Wms.ScannerDevices;
 using FatturaFacile.Application.Wms.ScannerProfiles;
+using FatturaFacile.Application.Wms.SlottingRules;
+using FatturaFacile.Application.Wms.WaveRules;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Wms;
@@ -42,6 +46,15 @@ public static class WmsRegistration
         _ = services.AddScoped<ScannerProfileDefaults>();
         _ = services.AddScoped<ScannerDeviceReader>();
         _ = services.AddScoped<ScannerDeviceLookups>();
+        _ = services.AddScoped<StockAlertsReader>();
+        _ = services.AddScoped<InboundQueueReader>();
+        _ = services.AddScoped<OutboundQueueReader>();
+        _ = services.AddScoped<DockBaysReader>();
+        _ = services.AddScoped<WarehouseMapBuilder>();
+        _ = services.AddScoped<WaveRuleReader>();
+        _ = services.AddScoped<WaveRuleLookups>();
+        _ = services.AddScoped<SlottingRuleReader>();
+        _ = services.AddScoped<SlottingRuleLookups>();
         return services;
     }
 }

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.RecurringContracts.Common;
 using FluentValidation.Results;
@@ -25,6 +26,30 @@ public static class WmsRules
         if (value.Value is { Length: > 0 } text && !text.All(IsCodeCharacter))
         {
             ContractRules.Add(failures, field, $"The {ContractRules.Label(field)} field format is invalid.");
+        }
+    }
+
+    /// <summary>Checks an integer field against a range ("integer", "min:" and "max:").</summary>
+    /// <param name="failures">The failures.</param>
+    /// <param name="field">The field name.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="presence">Whether the field must be sent and filled.</param>
+    /// <param name="range">The lowest and the highest value.</param>
+    public static void WholeNumberRange(ICollection<ValidationFailure> failures, string field, Optional<int?> value, Presence presence, (int Min, int Max) range)
+    {
+        if (!ContractRules.Filled(failures, field, value, presence))
+        {
+            return;
+        }
+
+        var number = value.Value!.Value;
+        if (number < range.Min)
+        {
+            ContractRules.Add(failures, field, $"The {ContractRules.Label(field)} field must be at least {range.Min.ToString(CultureInfo.InvariantCulture)}.");
+        }
+        else if (number > range.Max)
+        {
+            ContractRules.Add(failures, field, $"The {ContractRules.Label(field)} field must not be greater than {range.Max.ToString(CultureInfo.InvariantCulture)}.");
         }
     }
 

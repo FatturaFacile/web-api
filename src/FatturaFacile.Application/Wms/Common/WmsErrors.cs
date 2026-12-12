@@ -50,6 +50,21 @@ public static class WmsErrors
     /// <summary>The code of a scanner profile that devices still use.</summary>
     public const string ScannerProfileInUseCode = "wms_scanner_profile_in_use";
 
+    /// <summary>The code of a wave rule that does not exist.</summary>
+    public const string WaveRuleNotFoundCode = "wms_wave_rule_not_found";
+
+    /// <summary>The code of a slotting rule that does not exist.</summary>
+    public const string SlottingRuleNotFoundCode = "wms_slotting_rule_not_found";
+
+    /// <summary>The code of a warehouse that does not exist.</summary>
+    public const string WarehouseNotFoundCode = "wms_warehouse_not_found";
+
+    /// <summary>The code of a wave rule whose minimum number of tasks exceeds the maximum.</summary>
+    public const string WaveRuleBoundsCode = "wms_wave_rule_bounds";
+
+    /// <summary>The code of a slotting rule whose minimum velocity exceeds the maximum.</summary>
+    public const string SlottingRuleBoundsCode = "wms_slotting_rule_bounds";
+
     /// <summary>Gets the error of a scanner profile that does not exist in the company.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException ScannerProfileNotFound() => new(ScannerProfileNotFoundCode, "The scanner profile does not exist.", parameters: null);
@@ -102,4 +117,26 @@ public static class WmsErrors
     /// <returns>The exception (HTTP 422).</returns>
     public static FieldRuleViolationException CartonMaxBelowTare() =>
         new(CartonMaxBelowTareCode, "max_weight_kg", "The maximum weight must be greater than the tare weight.");
+
+    /// <summary>Gets the error of a wave rule that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException WaveRuleNotFound() => new(WaveRuleNotFoundCode, "The wave rule does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a slotting rule that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException SlottingRuleNotFound() => new(SlottingRuleNotFoundCode, "The slotting rule does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a warehouse that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException WarehouseNotFound() => new(WarehouseNotFoundCode, "The warehouse does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a wave rule whose minimum number of tasks exceeds the maximum.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException WaveRuleBounds() =>
+        new(WaveRuleBoundsCode, "min_tasks", "The minimum number of tasks cannot exceed the maximum.");
+
+    /// <summary>Gets the error of a slotting rule whose minimum velocity exceeds the maximum.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException SlottingRuleBounds() =>
+        new(SlottingRuleBoundsCode, "min_velocity", "The minimum velocity cannot exceed the maximum.");
 }

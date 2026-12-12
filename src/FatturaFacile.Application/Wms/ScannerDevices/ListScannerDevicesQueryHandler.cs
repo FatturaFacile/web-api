@@ -46,8 +46,8 @@ public sealed class ListScannerDevicesQueryHandler(IRepository<ScannerDevice> de
 
         if (!string.IsNullOrEmpty(request.Search))
         {
-            var term = request.Search;
-            query = query.Where(d => d.Name.Contains(term) || d.DeviceUid.Contains(term));
+            var term = request.Search.ToUpperInvariant();
+            query = query.Where(d => d.Name.ToUpperInvariant().Contains(term) || d.DeviceUid.ToUpperInvariant().Contains(term));
         }
 
         return query;
