@@ -20,7 +20,7 @@ namespace FatturaFacile.Api.Controllers;
 
 /// <summary>
 /// The safety data sheets of the products of the active tenant (Laravel "SafetyDataSheetController", module "inventory"): one sheet per
-/// product and language, with numbered PDF revisions. Sending the sheets with a delivery note is not ported yet.
+/// product and language, with numbered PDF revisions.
 /// </summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The localized messages.</param>
@@ -131,5 +131,40 @@ public sealed class InventorySafetySheetsController(ISender mediator, ResourceMe
         var file = await mediator.Send(new DownloadSafetyDataSheetVersionQuery(versionId), cancellationToken).ConfigureAwait(false);
         Response.Headers.XContentTypeOptions = "nosniff";
         return File(file.Content.ToArray(), file.ContentType, file.FileName);
+    }
+
+    /// <summary>
+    /// Lists what was sent with a delivery note: one record per sheet revision with its status ("sent", "skipped" or "failed").
+    /// </summary>
+    /// <param name="deliveryNoteId">The delivery note.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The delivery records.</returns>
+    [HttpGet("deliveries/{deliveryNoteId:guid}", Name = "inventory.safety-sheets.deliveries")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<SafetyDataSheetDeliveryDto>>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Deliveries(Guid deliveryNoteId, CancellationToken cancellationToken)
+    {
+        var deliveries = await mediator.Send(new ListSafetySheetDeliveriesQuery(deliveryNoteId), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.safety_sheets.deliveries_listed", "Safety data sheet deliveries retrieved successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(deliveries, message));
+    }
+
+    /// <summary>
+    /// Sends the current sheets of the products on a delivery note that did not go out with it yet; the revisions already sent are
+    /// skipped. The answer tells how many went out and the status: "sent", "nothing_to_send", "skipped" (the customer has no e-mail
+    /// address) or "failed". Send an "Idempotency-Key" header to make retries safe.
+    /// </summary>
+    /// <param name="deliveryNoteId">The delivery note.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The outcome.</returns>
+    [HttpPost("deliveries/{deliveryNoteId:guid}/send", Name = "inventory.safety-sheets.deliveries.send")]
+    [ModuleAccess(Module, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<SafetySheetSendResultDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SendDeliverySheets(Guid deliveryNoteId, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new SendSafetySheetsCommand(deliveryNoteId), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.safety_sheets.delivery_sent", "Safety data sheets processed successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(result, message));
     }
 }

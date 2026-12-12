@@ -50,6 +50,10 @@ public sealed class StockLotConfiguration : IEntityTypeConfiguration<StockLot>
         _ = builder.Property(l => l.CertificationReference).HasMaxLength(150);
         _ = builder.Property(l => l.CertificationDate);
         _ = builder.Property(l => l.CoaReference).HasMaxLength(150);
+        _ = builder.Property(l => l.CoaDocumentPath).HasMaxLength(500);
+        _ = builder.Property(l => l.CoaOriginalName).HasMaxLength(255);
+        _ = builder.Property(l => l.CoaMimeType).HasMaxLength(150);
+        _ = builder.Property(l => l.CoaSize);
         _ = builder.Property(l => l.Notes).HasMaxLength(4000);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(l => l.TenantId).OnDelete(DeleteBehavior.Cascade);

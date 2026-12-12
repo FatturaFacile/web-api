@@ -31,6 +31,61 @@ public static class ValuationPayload
     }
 
     /// <summary>
+    /// Reads the query of the cost layers.
+    /// </summary>
+    /// <param name="query">The query string as an object.</param>
+    /// <param name="reader">The field reader.</param>
+    /// <param name="openOnly">Whether only the layers that still hold stock are wanted.</param>
+    /// <returns>The query.</returns>
+    public static ListCostLayersQuery CostLayers(JsonElement query, JsonFieldReader reader, bool openOnly)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return new ListCostLayersQuery
+        {
+            ItemId = reader.ReadGuid(query, "item_id"),
+            WarehouseId = reader.ReadGuid(query, "warehouse_id"),
+            LotId = reader.ReadGuid(query, "lot_id"),
+            OpenOnly = openOnly,
+            PerPage = reader.ReadInt(query, "per_page"),
+            Page = reader.ReadInt(query, "page"),
+        };
+    }
+
+    /// <summary>
+    /// Reads the query of the valuation summary.
+    /// </summary>
+    /// <param name="query">The query string as an object.</param>
+    /// <param name="reader">The field reader.</param>
+    /// <returns>The query.</returns>
+    public static GetValuationSummaryQuery Summary(JsonElement query, JsonFieldReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return new GetValuationSummaryQuery
+        {
+            WarehouseId = reader.ReadGuid(query, "warehouse_id"),
+            ValuationMethod = reader.ReadString(query, "valuation_method"),
+        };
+    }
+
+    /// <summary>
+    /// Reads the query of the inventory KPIs.
+    /// </summary>
+    /// <param name="query">The query string as an object.</param>
+    /// <param name="reader">The field reader.</param>
+    /// <returns>The query.</returns>
+    public static GetInventoryKpisQuery Kpis(JsonElement query, JsonFieldReader reader)
+    {
+        ArgumentNullException.ThrowIfNull(reader);
+        return new GetInventoryKpisQuery
+        {
+            From = reader.ReadDate(query, "from"),
+            To = reader.ReadDate(query, "to"),
+            WarehouseId = reader.ReadGuid(query, "warehouse_id"),
+            DeadStockDays = reader.ReadInt(query, "dead_stock_days"),
+        };
+    }
+
+    /// <summary>
     /// Reads the command that captures a snapshot.
     /// </summary>
     /// <param name="body">The request body.</param>

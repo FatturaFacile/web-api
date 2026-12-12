@@ -87,6 +87,7 @@ public static class InventoryRegistration
         _ = services.AddScoped<LotTraceabilityBuilder>();
         _ = services.AddScoped<LotReferenceReader>();
         _ = services.AddScoped<LotGraphBuilder>();
+        _ = services.AddScoped<SerialGraphBuilder>();
         _ = services.AddScoped<LotRecallAccess>();
         _ = services.AddScoped<LotRecallStockReader>();
         _ = services.AddScoped<LotRecallReportBuilder>();
@@ -131,7 +132,10 @@ public static class InventoryRegistration
         _ = services.AddScoped<TransferOrderDtoBuilder>();
         _ = services.AddScoped<TransferOrderStockMover>();
         _ = services.AddScoped<StockValuationReporter>();
+        _ = services.AddScoped<InventoryCostLayerBuilder>();
+        _ = services.AddScoped<InventoryKpiCalculator>();
         _ = services.AddScoped<WarehouseStructureReader>();
+        _ = services.AddScoped<WarehouseLocationBuilder>();
         _ = services.AddScoped<WarehouseDetailBuilder>();
         return services;
     }

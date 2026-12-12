@@ -757,6 +757,11 @@ public sealed class ApplicationDbContext(
     public DbSet<SafetyDataSheetVersion> SafetyDataSheetVersions => Set<SafetyDataSheetVersion>();
 
     /// <summary>
+    /// Gets the records of the safety data sheet revisions sent with the delivery notes.
+    /// </summary>
+    public DbSet<SafetyDataSheetDelivery> SafetyDataSheetDeliveries => Set<SafetyDataSheetDelivery>();
+
+    /// <summary>
     /// Gets the repair orders.
     /// </summary>
     public DbSet<RepairOrder> RepairOrders => Set<RepairOrder>();

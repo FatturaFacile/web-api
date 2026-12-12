@@ -11,6 +11,7 @@ using FatturaFacile.Api.Operations;
 using FatturaFacile.Api.Tenancy;
 using FatturaFacile.Application.Inventory.Repairs;
 using FatturaFacile.Application.Inventory.Serials;
+using FatturaFacile.Application.Inventory.Traceability;
 using FatturaFacile.Application.Responses;
 using FatturaFacile.Domain.Enums;
 using FluentValidation;
@@ -276,5 +277,42 @@ public sealed class InventorySerialsController(ISender mediator, ResourceMessage
         var serial = await mediator.Send(command, cancellationToken).ConfigureAwait(false);
         var message = await messages.TranslateAsync("inventory.serials.released", "Serial number released successfully", cancellationToken).ConfigureAwait(false);
         return Ok(ApiResponse.Success(serial, message));
+    }
+
+    /// <summary>
+    /// Reads the genealogy graph of a serial number: its lot, the delivery note it shipped on, the invoice that billed it and the
+    /// customer. "direction" is "backward", "forward" or "both" (the default).
+    /// </summary>
+    /// <param name="id">The serial number.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The nodes, edges and summary of the graph.</returns>
+    [HttpGet("{id:guid}/graph", Name = "inventory.serials.graph")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<LotGraphDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Graph(Guid id, CancellationToken cancellationToken)
+    {
+        var graph = await mediator.Send(new GetSerialGraphQuery(id, InventoryQuery.Text(Request.Query, "direction")), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.serials.graph_retrieved", "Serial number genealogy graph retrieved successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(graph, message));
+    }
+
+    /// <summary>
+    /// Reads the recall dossier of a serial number: where it went and the recall report of its lot. Needs the "inventory.lots.recall"
+    /// permission.
+    /// </summary>
+    /// <param name="id">The serial number.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The recall dossier.</returns>
+    [HttpGet("{id:guid}/recall", Name = "inventory.serials.recall-report")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<ApiResponse<SerialRecallReportDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Recall(Guid id, CancellationToken cancellationToken)
+    {
+        var report = await mediator.Send(new GetSerialRecallReportQuery(id), cancellationToken).ConfigureAwait(false);
+        var message = await messages.TranslateAsync("inventory.serials.recall_report", "Serial number recall dossier retrieved successfully", cancellationToken).ConfigureAwait(false);
+        return Ok(ApiResponse.Success(report, message));
     }
 }

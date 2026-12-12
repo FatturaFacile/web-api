@@ -200,6 +200,7 @@ public static class InfrastructureLayerRegistration
         services.TryAddScoped<ICarrierGateway, DeferredCarrierGateway>();
         _ = services.AddOptions<SafetySheetStorageOptions>().Bind(configuration.GetSection(SafetySheetStorageOptions.SectionName));
         services.TryAddScoped<ISafetySheetFileStore, FileSystemSafetySheetFileStore>();
+        services.TryAddScoped<ISafetySheetMailer, UnavailableSafetySheetMailer>();
         _ = services.AddOptions<RmaPhotoStorageOptions>().Bind(configuration.GetSection(RmaPhotoStorageOptions.SectionName));
         services.TryAddScoped<IRmaPhotoStore, FileSystemRmaPhotoStore>();
         _ = services.AddScoped<IMfaDirectory, MfaDirectory>();

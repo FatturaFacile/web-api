@@ -182,7 +182,7 @@ public sealed class LotGraphBuilder(
                 Date = lot.ProductionDate ?? lot.ManufacturingDate ?? DayOf(lot.ReceivedAt),
                 ExpirationDate = lot.ExpirationDate,
                 CoaReference = lot.CoaReference,
-                HasCoa = false,
+                HasCoa = lot.HasCoa,
                 DocumentNumber = lot.LotNumber,
             };
         }
