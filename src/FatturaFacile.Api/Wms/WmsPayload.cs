@@ -8,10 +8,12 @@ using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Wms.CarrierServices;
 using FatturaFacile.Application.Wms.CartonTypes;
+using FatturaFacile.Application.Wms.DockAppointments;
 using FatturaFacile.Application.Wms.DockDoors;
 using FatturaFacile.Application.Wms.ItemProfiles;
 using FatturaFacile.Application.Wms.PackingStations;
 using FatturaFacile.Application.Wms.PickingCarts;
+using FatturaFacile.Application.Wms.PickingWaveRules;
 using FatturaFacile.Application.Wms.SlottingRules;
 using FatturaFacile.Application.Wms.WaveRules;
 using FluentValidation;
@@ -371,6 +373,148 @@ public static class WmsPayload
         var command = new PushScaleReadingCommand(id)
         {
             WeightKg = reader.ReadDecimal(body, "weight_kg"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a new picking wave rule.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreatePickingWaveRuleCommand> CreatePickingWaveRuleAsync(JsonElement body, IValidator<CreatePickingWaveRuleCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreatePickingWaveRuleCommand
+        {
+            WarehouseId = reader.ReadGuid(body, "warehouse_id"),
+            Name = reader.ReadString(body, "name"),
+            Code = reader.ReadString(body, "code"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+            Priority = reader.ReadInt(body, "priority"),
+            CarrierIds = reader.ReadStringList(body, "carrier_ids"),
+            CutoffTime = reader.ReadString(body, "cutoff_time"),
+            DeliveryPriority = reader.ReadString(body, "delivery_priority"),
+            ShippingZone = reader.ReadString(body, "shipping_zone"),
+            CountryCodes = reader.ReadStringList(body, "country_codes"),
+            PostalCodePrefixes = reader.ReadStringList(body, "postal_code_prefixes"),
+            SingleLineOnly = reader.ReadBoolean(body, "single_line_only"),
+            MaxOrdersPerWave = reader.ReadInt(body, "max_orders_per_wave"),
+            MaxLinesPerWave = reader.ReadInt(body, "max_lines_per_wave"),
+            MaxTotalWeightKg = reader.ReadDecimal(body, "max_total_weight_kg"),
+            DefaultPickingStrategy = reader.ReadString(body, "default_picking_strategy"),
+            AutoRelease = reader.ReadBoolean(body, "auto_release"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the change of a picking wave rule.</summary>
+    /// <param name="id">The rule.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpdatePickingWaveRuleCommand> UpdatePickingWaveRuleAsync(Guid id, JsonElement body, IValidator<UpdatePickingWaveRuleCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdatePickingWaveRuleCommand(id)
+        {
+            Name = reader.ReadString(body, "name"),
+            Code = reader.ReadString(body, "code"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+            Priority = reader.ReadInt(body, "priority"),
+            CarrierIds = reader.ReadStringList(body, "carrier_ids"),
+            CutoffTime = reader.ReadString(body, "cutoff_time"),
+            DeliveryPriority = reader.ReadString(body, "delivery_priority"),
+            ShippingZone = reader.ReadString(body, "shipping_zone"),
+            CountryCodes = reader.ReadStringList(body, "country_codes"),
+            PostalCodePrefixes = reader.ReadStringList(body, "postal_code_prefixes"),
+            SingleLineOnly = reader.ReadBoolean(body, "single_line_only"),
+            MaxOrdersPerWave = reader.ReadInt(body, "max_orders_per_wave"),
+            MaxLinesPerWave = reader.ReadInt(body, "max_lines_per_wave"),
+            MaxTotalWeightKg = reader.ReadDecimal(body, "max_total_weight_kg"),
+            DefaultPickingStrategy = reader.ReadString(body, "default_picking_strategy"),
+            AutoRelease = reader.ReadBoolean(body, "auto_release"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the filters of a wave preview.</summary>
+    /// <param name="id">The rule.</param>
+    /// <param name="body">The body (may be empty).</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The query.</returns>
+    public static Task<PreviewPickingWaveQuery> PreviewPickingWaveAsync(Guid id, JsonElement? body, IValidator<PreviewPickingWaveQuery> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var json = JsonBody.OrEmpty(body);
+        var query = new PreviewPickingWaveQuery(id)
+        {
+            WarehouseId = reader.ReadGuid(json, "warehouse_id"),
+            Strategy = reader.ReadString(json, "strategy"),
+            CustomerId = reader.ReadGuid(json, "customer_id"),
+            CarrierIds = reader.ReadStringList(json, "carrier_ids"),
+            DeliveryDateFrom = reader.ReadDate(json, "delivery_date_from"),
+            DeliveryDateTo = reader.ReadDate(json, "delivery_date_to"),
+            CutoffTime = reader.ReadString(json, "cutoff_time"),
+            ProductCategoryId = reader.ReadGuid(json, "product_category_id"),
+            SingleLineOnly = reader.ReadBoolean(json, "single_line_only"),
+            ShippingZone = reader.ReadString(json, "shipping_zone"),
+            CountryCodes = reader.ReadStringList(json, "country_codes"),
+            PostalCodePrefixes = reader.ReadStringList(json, "postal_code_prefixes"),
+            DeliveryPriority = reader.ReadString(json, "delivery_priority"),
+            MaxOrders = reader.ReadInt(json, "max_orders"),
+            MaxLines = reader.ReadInt(json, "max_lines"),
+            MaxWeightKg = reader.ReadDecimal(json, "max_weight_kg"),
+            SalesOrderIds = reader.ReadStringList(json, "sales_order_ids"),
+            CartId = reader.ReadGuid(json, "cart_id"),
+        };
+        return reader.EnsureTypesAsync(query, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a new dock appointment.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreateDockAppointmentCommand> CreateDockAppointmentAsync(JsonElement body, IValidator<CreateDockAppointmentCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateDockAppointmentCommand
+        {
+            DockDoorId = reader.ReadGuid(body, "dock_door_id"),
+            CarrierName = reader.ReadString(body, "carrier_name"),
+            Reference = reader.ReadString(body, "reference"),
+            Direction = reader.ReadString(body, "direction"),
+            StartsAt = reader.ReadDate(body, "starts_at"),
+            EndsAt = reader.ReadDate(body, "ends_at"),
+            CrossDockOrderId = reader.ReadGuid(body, "cross_dock_order_id"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the change of a dock appointment.</summary>
+    /// <param name="id">The appointment.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpdateDockAppointmentCommand> UpdateDockAppointmentAsync(Guid id, JsonElement body, IValidator<UpdateDockAppointmentCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateDockAppointmentCommand(id)
+        {
+            CarrierName = reader.ReadString(body, "carrier_name"),
+            Reference = reader.ReadString(body, "reference"),
+            Direction = reader.ReadString(body, "direction"),
+            StartsAt = reader.ReadDate(body, "starts_at"),
+            EndsAt = reader.ReadDate(body, "ends_at"),
+            CrossDockOrderId = reader.ReadGuid(body, "cross_dock_order_id"),
+            Notes = reader.ReadString(body, "notes"),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }

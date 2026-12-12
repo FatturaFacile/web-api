@@ -17,6 +17,7 @@ namespace FatturaFacile.IntegrationTests.Http;
 public sealed class WmsDockDoorsTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     private const string Doors = "/api/v1/wms/dock-doors";
+    private const string Appointments = "/api/v1/wms/dock-appointments";
 
     [Fact]
     public async Task Store_CreatesADoorWithItsDefaults_AndTheCodeIsUniquePerWarehouse()
@@ -164,6 +165,39 @@ public sealed class WmsDockDoorsTests(ApiFactory factory) : IClassFixture<ApiFac
     }
 
     [Fact]
+    public async Task Guards_ProtectADoorThatStillHasLiveAppointments()
+    {
+        var world = await factory.SeedInvoicingWorldAsync("WdGuards");
+        using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var warehouse = await factory.AddWarehouseAsync(world.Tenant, "Main");
+        var door = await CreateAsync(client, warehouse, "G-1", "Gate", "both");
+        var start = DateTime.SpecifyKind(DateTime.UtcNow.Date.AddDays(3).AddHours(8), DateTimeKind.Utc);
+        var scheduled = await BookAsync(client, door, start, start.AddHours(1), "inbound");
+
+        using var toOutbound = await client.PutAsJsonAsync($"{Doors}/{door}", new { direction = "outbound" });
+        using var toInbound = await client.PutAsJsonAsync($"{Doors}/{door}", new { direction = "inbound" });
+        using var toBoth = await client.PutAsJsonAsync($"{Doors}/{door}", new { direction = "both", name = "Still fine" });
+        using var renamed = await client.PutAsJsonAsync($"{Doors}/{door}", new { name = "Renamed" });
+        using var blocked = await client.DeleteAtAsync($"{Doors}/{door}");
+        using var checkIn = await client.PostAsync($"{Appointments}/{scheduled}/check-in", null);
+        using var blockedWhileCheckedIn = await client.DeleteAtAsync($"{Doors}/{door}");
+        using var complete = await client.PostAsync($"{Appointments}/{scheduled}/complete", null);
+        using var allowed = await client.DeleteAtAsync($"{Doors}/{door}");
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, toOutbound.StatusCode);
+        (await toOutbound.ReadJsonAsync()).AssertErrors("direction");
+        Assert.Equal(HttpStatusCode.OK, toInbound.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, toBoth.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, renamed.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, blocked.StatusCode);
+        (await blocked.ReadJsonAsync()).AssertErrors("id");
+        Assert.Equal(HttpStatusCode.OK, checkIn.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, blockedWhileCheckedIn.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, complete.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, allowed.StatusCode);
+    }
+
+    [Fact]
     public async Task Doors_AreIsolatedBetweenCompanies_AndNeedAccessToTheWmsModule()
     {
         var world = await factory.SeedInvoicingWorldAsync("WdAccess");
@@ -205,6 +239,13 @@ public sealed class WmsDockDoorsTests(ApiFactory factory) : IClassFixture<ApiFac
     private static async Task<Guid> CreateAsync(HttpClient client, Guid warehouse, string code, string name, string direction, bool isActive = true)
     {
         using var response = await client.PostAsJsonAsync(Doors, new { warehouse_id = warehouse, code, name, direction, is_active = isActive });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return Guid.Parse((await response.ReportDataAsync()).GetProperty("id").GetString()!);
+    }
+
+    private static async Task<Guid> BookAsync(HttpClient client, Guid door, DateTime start, DateTime end, string direction)
+    {
+        using var response = await client.PostAsJsonAsync(Appointments, new { dock_door_id = door, carrier_name = "Carrier", direction, starts_at = start, ends_at = end });
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return Guid.Parse((await response.ReportDataAsync()).GetProperty("id").GetString()!);
     }

@@ -13,6 +13,6 @@ namespace FatturaFacile.Application.Wms.Dashboard;
 /// <param name="WarehouseId">The warehouse.</param>
 /// <param name="Direction">The direction the door serves.</param>
 /// <param name="Status">"free", "occupied" or "blocked".</param>
-/// <param name="Current">The truck at the door.</param>
-/// <param name="Next">The next truck booked.</param>
-public sealed record DockBayDto(Guid DoorId, string Code, string? Name, Guid WarehouseId, string Direction, string Status, DockBayOccupantDto? Current, DockBayOccupantDto? Next);
+/// <param name="Current">The carrier checked in at the door.</param>
+/// <param name="Next">The next carrier booked.</param>
+public sealed record DockBayDto(Guid DoorId, string Code, string? Name, Guid WarehouseId, string Direction, string Status, DockBayCurrentDto? Current, DockBayNextDto? Next);

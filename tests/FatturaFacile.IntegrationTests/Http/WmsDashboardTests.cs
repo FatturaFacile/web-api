@@ -93,6 +93,53 @@ public sealed class WmsDashboardTests(ApiFactory factory) : IClassFixture<ApiFac
     }
 
     [Fact]
+    public async Task Summary_ReportsTheDockBaysOfTheAppointments_AndTheirUtilization()
+    {
+        var world = await factory.SeedInvoicingWorldAsync("WdbDock");
+        using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
+        var warehouse = await factory.AddWarehouseAsync(world.Tenant, "Docks");
+        var busy = await CreateDoorAsync(client, warehouse, "K-1", isActive: true);
+        var closed = await CreateDoorAsync(client, warehouse, "K-2", isActive: false);
+        var idle = await CreateDoorAsync(client, warehouse, "K-3", isActive: true);
+        var yesterday = DateTime.UtcNow.Date.AddDays(-1);
+        var finished = await BookAsync(client, busy, yesterday.AddHours(8), yesterday.AddHours(10), "Yesterday Freight");
+        using var finishedCheckIn = await client.PostAsync($"/api/v1/wms/dock-appointments/{finished}/check-in", null);
+        using var finishedComplete = await client.PostAsync($"/api/v1/wms/dock-appointments/{finished}/complete", null);
+        var arrived = await BookAsync(client, busy, DateTime.UtcNow.AddMinutes(-20), DateTime.UtcNow.AddMinutes(40), "Truck Now", "REF-NOW");
+        using var arrivedCheckIn = await client.PostAsync($"/api/v1/wms/dock-appointments/{arrived}/check-in", null);
+        var tomorrow = DateTime.UtcNow.Date.AddDays(1);
+        _ = await BookAsync(client, busy, tomorrow.AddHours(9), tomorrow.AddHours(10), "Tomorrow Freight");
+        _ = await BookAsync(client, idle, tomorrow.AddHours(11), tomorrow.AddHours(12), "Idle Freight");
+        var cancelled = await BookAsync(client, idle, tomorrow.AddHours(13), tomorrow.AddHours(14), "Cancelled Freight");
+        using var cancel = await client.PostAsync($"/api/v1/wms/dock-appointments/{cancelled}/cancel", null);
+
+        using var response = await client.GetAtAsync($"{Dashboard}?days=3&operating_hours=8&warehouse_id={warehouse}");
+
+        Assert.All(new[] { finishedCheckIn, finishedComplete, arrivedCheckIn, cancel }, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
+        var data = await response.ReportDataAsync();
+        var bays = data.GetProperty("dock_bays");
+        var totals = bays.GetProperty("totals");
+        Assert.Equal((1, 1, 1, 3), (totals.GetProperty("free").GetInt32(), totals.GetProperty("occupied").GetInt32(), totals.GetProperty("blocked").GetInt32(), totals.GetProperty("total").GetInt32()));
+        var doors = bays.GetProperty("doors").EnumerateArray().ToDictionary(d => d.GetProperty("code").GetString()!);
+        Assert.Equal("occupied", doors["K-1"].GetProperty("status").GetString());
+        Assert.Equal(("Truck Now", "REF-NOW", "inbound"), (doors["K-1"].GetProperty("current").GetProperty("carrier_name").GetString(), doors["K-1"].GetProperty("current").GetProperty("reference").GetString(), doors["K-1"].GetProperty("current").GetProperty("direction").GetString()));
+        Assert.Equal(JsonValueKind.String, doors["K-1"].GetProperty("current").GetProperty("since").ValueKind);
+        Assert.Equal(("Tomorrow Freight", JsonValueKind.String), (doors["K-1"].GetProperty("next").GetProperty("carrier_name").GetString(), doors["K-1"].GetProperty("next").GetProperty("starts_at").ValueKind));
+        Assert.Equal("blocked", doors["K-2"].GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.Null, doors["K-2"].GetProperty("next").ValueKind);
+        Assert.Equal("free", doors["K-3"].GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.Null, doors["K-3"].GetProperty("current").ValueKind);
+        Assert.Equal("Idle Freight", doors["K-3"].GetProperty("next").GetProperty("carrier_name").GetString());
+
+        var utilization = data.GetProperty("dock_utilization");
+        var rows = utilization.GetProperty("doors").EnumerateArray().ToDictionary(d => d.GetProperty("code").GetString()!);
+        Assert.Equal(["K-1", "K-3"], rows.Keys.Order(StringComparer.Ordinal));
+        Assert.True(decimal.Parse(rows["K-1"].GetProperty("booked_hours").GetString()!, System.Globalization.CultureInfo.InvariantCulture) >= 2m);
+        Assert.Equal(("0.00", "0.00"), (rows["K-3"].GetProperty("booked_hours").GetString(), rows["K-3"].GetProperty("utilization_percent").GetString()));
+        Assert.True(decimal.Parse(utilization.GetProperty("overall_percent").GetString()!, System.Globalization.CultureInfo.InvariantCulture) > 0m);
+    }
+
+    [Fact]
     public async Task Summary_OfAnEmptyCompany_IsAllZero()
     {
         var world = await factory.SeedInvoicingWorldAsync("WdbEmpty");
@@ -146,6 +193,13 @@ public sealed class WmsDashboardTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Equal(HttpStatusCode.Forbidden, deniedSummary.StatusCode);
         Assert.Equal(HttpStatusCode.OK, readerSummary.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, anonymousSummary.StatusCode);
+    }
+
+    private static async Task<Guid> BookAsync(HttpClient client, Guid door, DateTime start, DateTime end, string carrier, string? reference = null)
+    {
+        using var response = await client.PostAsJsonAsync("/api/v1/wms/dock-appointments", new { dock_door_id = door, carrier_name = carrier, reference, direction = "inbound", starts_at = start, ends_at = end });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return Guid.Parse((await response.ReportDataAsync()).GetProperty("id").GetString()!);
     }
 
     private static async Task<Guid> CreateDoorAsync(HttpClient client, Guid warehouse, string code, bool isActive)
