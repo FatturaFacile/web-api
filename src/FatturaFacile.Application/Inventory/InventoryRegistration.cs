@@ -25,6 +25,7 @@ using FatturaFacile.Application.Inventory.Scanning;
 using FatturaFacile.Application.Inventory.Serials;
 using FatturaFacile.Application.Inventory.Shared;
 using FatturaFacile.Application.Inventory.ShelfLife;
+using FatturaFacile.Application.Inventory.Shipments;
 using FatturaFacile.Application.Inventory.Stock;
 using FatturaFacile.Application.Inventory.Traceability;
 using FatturaFacile.Application.Inventory.Variants;
@@ -111,6 +112,14 @@ public static class InventoryRegistration
         _ = services.AddScoped<StockSerialRestrictions>();
         _ = services.AddScoped<ShelfLifeRuleDtoBuilder>();
         _ = services.AddScoped<SafetySheetFileStorage>();
+        _ = services.AddScoped<BinZoneReader>();
+        _ = services.AddScoped<ShelfLifeStockReader>();
+        _ = services.AddScoped<ExpiredLotHolds>();
+        _ = services.AddScoped<ExpiredLotStockMover>();
+        _ = services.AddScoped<QuarantineLocationResolver>();
+        _ = services.AddScoped<ExpiredLotQuarantineSweeper>();
+        _ = services.AddScoped<ShipmentDtoBuilder>();
+        _ = services.AddScoped<ShipmentTracker>();
         return services;
     }
 }

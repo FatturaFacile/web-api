@@ -30,7 +30,7 @@ public sealed class CarrierFactory : ApiFactory
     }
 
     /// <summary>
-    /// A gateway that answers with one fixed rate.
+    /// A gateway that answers with one fixed rate, books every parcel with a fixed tracking number and label, and tells one tracking event.
     /// </summary>
     public sealed class ScriptedCarrierGateway : ICarrierGateway
     {
@@ -40,5 +40,25 @@ public sealed class CarrierFactory : ApiFactory
         /// <inheritdoc/>
         public Task<IReadOnlyList<CarrierRateDto>> QuoteAsync(ShippingCarrier carrier, JsonObject credentials, CarrierRateRequest request, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<CarrierRateDto>>([new CarrierRateDto("EXP", "Express", "12.50", "EUR", 2, null)]);
+
+        /// <inheritdoc/>
+        public Task<CarrierBooking> BookAsync(ShippingCarrier carrier, JsonObject credentials, CarrierBookingRequest request, CancellationToken cancellationToken)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            var booking = request.LabelFormat switch
+            {
+                "zpl" => new CarrierBooking("1Z999AA10123456784", "zpl", "^XA^FDLABEL^FS^XZ", "REF-1"),
+                "png" => new CarrierBooking("1Z999AA10123456784", "png", Convert.ToBase64String("PNGDATA"u8), "REF-1"),
+                _ => new CarrierBooking("1Z999AA10123456784", "pdf", Convert.ToBase64String("%PDF-1.4 label"u8), "REF-1"),
+            };
+            return Task.FromResult(booking);
+        }
+
+        /// <inheritdoc/>
+        public Task<IReadOnlyList<CarrierTrackingEvent>> TrackAsync(ShippingCarrier carrier, JsonObject credentials, Shipment shipment, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<CarrierTrackingEvent>>([new CarrierTrackingEvent("in_transit", new DateTime(2026, 6, 15, 10, 0, 0, DateTimeKind.Utc), "Left the hub", "Milano")]);
+
+        /// <inheritdoc/>
+        public Task CancelAsync(ShippingCarrier carrier, JsonObject credentials, Shipment shipment, CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }
