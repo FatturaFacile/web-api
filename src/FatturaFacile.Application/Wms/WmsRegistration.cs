@@ -5,6 +5,9 @@
 using FatturaFacile.Application.Wms.CarrierServices;
 using FatturaFacile.Application.Wms.CartonTypes;
 using FatturaFacile.Application.Wms.DockDoors;
+using FatturaFacile.Application.Wms.ItemProfiles;
+using FatturaFacile.Application.Wms.PackingStations;
+using FatturaFacile.Application.Wms.PickingCarts;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Wms;
@@ -25,6 +28,13 @@ public static class WmsRegistration
         _ = services.AddScoped<CarrierServiceReader>();
         _ = services.AddScoped<CarrierServiceLookups>();
         _ = services.AddScoped<CartonTypeLookups>();
+        _ = services.AddScoped<ItemProfileReader>();
+        _ = services.AddScoped<PickingCartReader>();
+        _ = services.AddScoped<PickingCartLookups>();
+        _ = services.AddScoped<PickingCartSlotSynchronizer>();
+        _ = services.AddScoped<PackingStationReader>();
+        _ = services.AddScoped<PackingStationLookups>();
+        _ = services.AddScoped<PackingScaleReader>();
         return services;
     }
 }

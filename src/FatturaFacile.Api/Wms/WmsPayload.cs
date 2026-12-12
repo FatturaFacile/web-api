@@ -9,6 +9,9 @@ using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Wms.CarrierServices;
 using FatturaFacile.Application.Wms.CartonTypes;
 using FatturaFacile.Application.Wms.DockDoors;
+using FatturaFacile.Application.Wms.ItemProfiles;
+using FatturaFacile.Application.Wms.PackingStations;
+using FatturaFacile.Application.Wms.PickingCarts;
 using FluentValidation;
 
 namespace FatturaFacile.Api.Wms;
@@ -151,6 +154,125 @@ public static class WmsPayload
             MaxWeightKg = reader.ReadDecimal(body, "max_weight_kg"),
             UnitCost = reader.ReadDecimal(body, "unit_cost"),
             IsActive = reader.ReadBoolean(body, "is_active"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of UpdateItemProfile.</summary>
+    /// <param name="id">The resource addressed by the route.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpdateItemProfileCommand> UpdateItemProfileAsync(Guid id, JsonElement body, IValidator<UpdateItemProfileCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateItemProfileCommand(id)
+        {
+            LengthCm = reader.ReadDecimal(body, "length_cm"),
+            WidthCm = reader.ReadDecimal(body, "width_cm"),
+            HeightCm = reader.ReadDecimal(body, "height_cm"),
+            IsStackable = reader.ReadBoolean(body, "is_stackable"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of CreatePickingCart.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreatePickingCartCommand> CreatePickingCartAsync(JsonElement body, IValidator<CreatePickingCartCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreatePickingCartCommand
+        {
+            WarehouseId = reader.ReadGuid(body, "warehouse_id"),
+            Code = reader.ReadString(body, "code"),
+            Barcode = reader.ReadString(body, "barcode"),
+            SlotCount = reader.ReadInt(body, "slot_count"),
+            Status = reader.ReadString(body, "status"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of UpdatePickingCart.</summary>
+    /// <param name="id">The resource addressed by the route.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpdatePickingCartCommand> UpdatePickingCartAsync(Guid id, JsonElement body, IValidator<UpdatePickingCartCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdatePickingCartCommand(id)
+        {
+            Code = reader.ReadString(body, "code"),
+            Barcode = reader.ReadString(body, "barcode"),
+            SlotCount = reader.ReadInt(body, "slot_count"),
+            Status = reader.ReadString(body, "status"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of CreatePackingStation.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<CreatePackingStationCommand> CreatePackingStationAsync(JsonElement body, IValidator<CreatePackingStationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreatePackingStationCommand
+        {
+            WarehouseId = reader.ReadGuid(body, "warehouse_id"),
+            Code = reader.ReadString(body, "code"),
+            Name = reader.ReadString(body, "name"),
+            ScaleMode = reader.ReadString(body, "scale_mode"),
+            ScaleEndpoint = reader.ReadString(body, "scale_endpoint"),
+            LabelPrinterName = reader.ReadString(body, "label_printer_name"),
+            DocPrinterName = reader.ReadString(body, "doc_printer_name"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of UpdatePackingStation.</summary>
+    /// <param name="id">The resource addressed by the route.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<UpdatePackingStationCommand> UpdatePackingStationAsync(Guid id, JsonElement body, IValidator<UpdatePackingStationCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdatePackingStationCommand(id)
+        {
+            Code = reader.ReadString(body, "code"),
+            Name = reader.ReadString(body, "name"),
+            ScaleMode = reader.ReadString(body, "scale_mode"),
+            ScaleEndpoint = reader.ReadString(body, "scale_endpoint"),
+            LabelPrinterName = reader.ReadString(body, "label_printer_name"),
+            DocPrinterName = reader.ReadString(body, "doc_printer_name"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of PushScaleReading.</summary>
+    /// <param name="id">The resource addressed by the route.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The command.</returns>
+    public static Task<PushScaleReadingCommand> PushScaleReadingAsync(Guid id, JsonElement body, IValidator<PushScaleReadingCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new PushScaleReadingCommand(id)
+        {
+            WeightKg = reader.ReadDecimal(body, "weight_kg"),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
