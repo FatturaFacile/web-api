@@ -308,6 +308,11 @@ public static class JournalTypes
     public const string TreasuryCashDifferenceSource = "treasury_cash_difference";
 
     /// <summary>
+    /// The source of the entry of the commission a bank charges on an unpaid Ri.Ba. receipt; the source document is the receipt.
+    /// </summary>
+    public const string TreasuryRibaUnpaidFeeSource = "riba_unpaid_fee";
+
+    /// <summary>
     /// Gets the journal types a user may choose.
     /// </summary>
     public static IReadOnlyList<string> Manual { get; } = [Standard, Reversing, Opening, Recurring, Adjusting];
@@ -329,6 +334,6 @@ public static class JournalTypes
         DownPaymentDepositSource, DownPaymentDepositImputationSource, DownPaymentDepositForfeitureSource, DownPaymentDepositRefundSource,
         RebateAccrualSource, RebateSetOffSource, TreasuryTransferSource, TreasuryChargeSourcePrefix + "bank_fee",
         TreasuryChargeSourcePrefix + "interest_income", TreasuryChargeSourcePrefix + "interest_expense", TreasuryCashMovementSource,
-        TreasuryCashDifferenceSource,
+        TreasuryCashDifferenceSource, TreasuryRibaUnpaidFeeSource,
     ];
 }

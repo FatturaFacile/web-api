@@ -7,9 +7,12 @@ using FatturaFacile.Application.Treasury.CashForecasts;
 using FatturaFacile.Application.Treasury.CashRegisters;
 using FatturaFacile.Application.Treasury.Common;
 using FatturaFacile.Application.Treasury.Forecasts;
+using FatturaFacile.Application.Treasury.Liquidity;
 using FatturaFacile.Application.Treasury.Movements;
 using FatturaFacile.Application.Treasury.PaymentBatches;
 using FatturaFacile.Application.Treasury.PaymentProposals;
+using FatturaFacile.Application.Treasury.Reconciliations;
+using FatturaFacile.Application.Treasury.Riba;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Treasury;
@@ -40,6 +43,12 @@ public static class TreasuryRegistration
         _ = services.AddScoped<PaymentLineSettler>();
         _ = services.AddScoped<PaymentBatchOutcomeApplier>();
         _ = services.AddScoped<PaymentBatchPain002Applier>();
+        _ = services.AddScoped<RibaRepositories>();
+        _ = services.AddScoped<RibaReceiptPreparer>();
+        _ = services.AddScoped<RibaSettler>();
+        _ = services.AddScoped<ReconciliationRepositories>();
+        _ = services.AddScoped<PaymentLineMatcher>();
+        _ = services.AddScoped<IntercompanyTransferService>();
         return services;
     }
 }

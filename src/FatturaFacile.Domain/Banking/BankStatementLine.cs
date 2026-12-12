@@ -230,6 +230,23 @@ public sealed class BankStatementLine(Guid bankStatementId, int lineNumber, Date
     }
 
     /// <summary>
+    /// Reconciles the line with a record other than an invoice (a payment line of a batch, a journal entry...).
+    /// </summary>
+    /// <param name="entityType">The kind of record, at most 30 characters.</param>
+    /// <param name="entityId">The record.</param>
+    /// <param name="reconciledAmount">The part of the amount that the record absorbed.</param>
+    public void MatchEntity(string entityType, Guid entityId, decimal reconciledAmount)
+    {
+        var type = CatalogText.Required(entityType, 30, nameof(entityType));
+        ArgumentOutOfRangeException.ThrowIfNegative(reconciledAmount);
+        Clear();
+        Reconciled = true;
+        ReconciliationType = type;
+        MatchedDocumentId = entityId;
+        ReconciledAmount = reconciledAmount;
+    }
+
+    /// <summary>
     /// Reconciles the line by filing it under a category.
     /// </summary>
     /// <param name="category">The category.</param>
