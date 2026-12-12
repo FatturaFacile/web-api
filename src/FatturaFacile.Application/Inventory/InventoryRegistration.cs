@@ -30,7 +30,9 @@ using FatturaFacile.Application.Inventory.Stock;
 using FatturaFacile.Application.Inventory.Terminal;
 using FatturaFacile.Application.Inventory.Traceability;
 using FatturaFacile.Application.Inventory.Transfers;
+using FatturaFacile.Application.Inventory.Valuation;
 using FatturaFacile.Application.Inventory.Variants;
+using FatturaFacile.Application.Inventory.Warehouses;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Inventory;
@@ -128,6 +130,9 @@ public static class InventoryRegistration
         _ = services.AddScoped<TransferOrderLoader>();
         _ = services.AddScoped<TransferOrderDtoBuilder>();
         _ = services.AddScoped<TransferOrderStockMover>();
+        _ = services.AddScoped<StockValuationReporter>();
+        _ = services.AddScoped<WarehouseStructureReader>();
+        _ = services.AddScoped<WarehouseDetailBuilder>();
         return services;
     }
 }

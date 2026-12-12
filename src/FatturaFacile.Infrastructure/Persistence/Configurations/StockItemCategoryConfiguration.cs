@@ -27,6 +27,10 @@ public sealed class StockItemCategoryConfiguration : IEntityTypeConfiguration<St
         _ = builder.Property(c => c.Code).HasMaxLength(StockItemCategory.CodeMaxLength).IsRequired();
         _ = builder.Property(c => c.Name).HasMaxLength(StockItemCategory.NameMaxLength).IsRequired();
         _ = builder.Property(c => c.ValuationMethod).HasMaxLength(50).IsRequired();
+        _ = builder.Property(c => c.InventoryAccountId);
+        _ = builder.Property(c => c.CogsAccountId);
+        _ = builder.Property(c => c.PpvAccountId);
+        _ = builder.Property(c => c.LandedCostClearingAccountId);
 
         _ = builder.HasOne<Tenant>().WithMany().HasForeignKey(c => c.TenantId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasOne<StockItemCategory>().WithMany().HasForeignKey(c => c.ParentCategoryId).OnDelete(DeleteBehavior.SetNull);

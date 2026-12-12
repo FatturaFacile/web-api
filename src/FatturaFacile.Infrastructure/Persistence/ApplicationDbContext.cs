@@ -742,6 +742,11 @@ public sealed class ApplicationDbContext(
     public DbSet<TransferDiscrepancy> TransferDiscrepancies => Set<TransferDiscrepancy>();
 
     /// <summary>
+    /// Gets the daily valuation snapshots of the items per warehouse.
+    /// </summary>
+    public DbSet<StockValuationSnapshot> StockValuationSnapshots => Set<StockValuationSnapshot>();
+
+    /// <summary>
     /// Gets the safety data sheets.
     /// </summary>
     public DbSet<SafetyDataSheet> SafetyDataSheets => Set<SafetyDataSheet>();

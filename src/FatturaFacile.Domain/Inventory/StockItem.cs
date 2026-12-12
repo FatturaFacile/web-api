@@ -137,6 +137,11 @@ public sealed class StockItem(Guid categoryId, string sku, string name) : BaseEn
     public string TrackingType { get; private set; } = TrackingNone;
 
     /// <summary>
+    /// Gets the valuation method of the item itself (it overrides the one of its category), or <see langword="null"/> to follow the category.
+    /// </summary>
+    public string? ValuationMethod { get; private set; }
+
+    /// <summary>
     /// Gets the standard cost.
     /// </summary>
     public decimal StandardCost { get; private set; }
@@ -305,6 +310,12 @@ public sealed class StockItem(Guid categoryId, string sku, string name) : BaseEn
         Uom = uom;
         TrackingType = trackingType;
     }
+
+    /// <summary>
+    /// Sets the valuation method of the item itself.
+    /// </summary>
+    /// <param name="valuationMethod">The method, or <see langword="null"/> to follow the category.</param>
+    public void SetValuationMethod(string? valuationMethod) => ValuationMethod = valuationMethod;
 
     /// <summary>
     /// Sets the costs and the size of the item.
