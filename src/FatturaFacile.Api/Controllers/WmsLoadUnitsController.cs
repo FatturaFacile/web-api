@@ -20,7 +20,7 @@ namespace FatturaFacile.Api.Controllers;
 
 /// <summary>
 /// The load units (pallets, cartons and other containers) of the company, module "wms" (Laravel "LoadUnitController"): list, create, show
-/// and delete. The packing, nesting, move, seal and label operations arrive with the next WMS slices.
+/// and delete. Packing, nesting and moves are in <see cref="WmsLoadUnitActionsController"/>.
 /// </summary>
 /// <param name="mediator">The mediator.</param>
 /// <param name="messages">The translated messages.</param>

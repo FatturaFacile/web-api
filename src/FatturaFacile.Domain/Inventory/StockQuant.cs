@@ -13,8 +13,13 @@ namespace FatturaFacile.Domain.Inventory;
 /// <param name="warehouseBinId">The bin.</param>
 /// <param name="stockItemId">The stock item.</param>
 /// <param name="lotId">The lot, if the item is tracked by lot.</param>
-public sealed class StockQuant(Guid warehouseBinId, Guid stockItemId, Guid? lotId) : BaseEnterpriseEntity, ITenantEntity
+public sealed class StockQuant(Guid warehouseBinId, Guid stockItemId, Guid? lotId) : BaseEnterpriseEntity, ITenantEntity, IOptimisticallyLocked
 {
+    /// <summary>
+    /// Gets the version that refuses a concurrent change of the same stock record, whatever the database engine.
+    /// </summary>
+    public int LockVersion { get; }
+
     /// <summary>
     /// Gets the owning tenant.
     /// </summary>

@@ -11,12 +11,13 @@ namespace FatturaFacile.Application.Wms.DockDoors;
 
 /// <summary>
 /// Handles <see cref="DeleteDockDoorCommand"/> (Laravel "DockDoorController::destroy"): a door that still has scheduled or checked-in
-/// appointments cannot be deleted. The open cross-dock orders of the Laravel guard arrive with their own slice.
+/// appointments cannot be deleted. Doors of open cross-dock orders are kept too.
 /// </summary>
 /// <param name="doors">The dock doors.</param>
 /// <param name="appointments">The dock appointments.</param>
+/// <param name="crossDocks">The cross-dock orders.</param>
 /// <param name="unitOfWork">The unit of work.</param>
-public sealed class DeleteDockDoorCommandHandler(IRepository<DockDoor> doors, IRepository<DockAppointment> appointments, IUnitOfWork unitOfWork)
+public sealed class DeleteDockDoorCommandHandler(IRepository<DockDoor> doors, IRepository<DockAppointment> appointments, IRepository<CrossDockOrder> crossDocks, IUnitOfWork unitOfWork)
     : IRequestHandler<DeleteDockDoorCommand, Unit>
 {
     /// <inheritdoc/>
@@ -33,6 +34,13 @@ public sealed class DeleteDockDoorCommandHandler(IRepository<DockDoor> doors, IR
         var doorId = door.Id;
         if (await appointments.AnyAsync(
                 a => a.DockDoorId == doorId && (a.Status == WmsDockAppointmentStatuses.Scheduled || a.Status == WmsDockAppointmentStatuses.CheckedIn),
+                cancellationToken).ConfigureAwait(false))
+        {
+            throw WmsErrors.DockDoorInUse();
+        }
+
+        if (await crossDocks.AnyAsync(
+                o => (o.Status == WmsCrossDockStatuses.Planned || o.Status == WmsCrossDockStatuses.Received) && (o.InboundDoorId == doorId || o.OutboundDoorId == doorId),
                 cancellationToken).ConfigureAwait(false))
         {
             throw WmsErrors.DockDoorInUse();

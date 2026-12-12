@@ -30,7 +30,10 @@ public sealed class WmsDockAppointmentsTests(ApiFactory factory) : IClassFixture
         var start = Slot(1, 8);
 
         using var plain = await client.PostAsJsonAsync(Appointments, new { dock_door_id = door, carrier_name = "Fast Freight", direction = "inbound", starts_at = Iso(start), ends_at = Iso(start.AddHours(1)) });
-        using var full = await client.PostAsJsonAsync(Appointments, new { dock_door_id = door, carrier_name = "Slow Freight", reference = "PO-77", direction = "outbound", starts_at = Iso(start.AddHours(2)), ends_at = Iso(start.AddHours(3)), cross_dock_order_id = Guid.NewGuid(), notes = "Pallets" });
+        var item = await factory.AddStockItemAsync(world.Tenant, "DA-ITEM");
+        using var order = await client.PostAsJsonAsync("/api/v1/wms/cross-dock-orders", new { warehouse_id = warehouse, inbound_reference = "PO-77", outbound_reference = "SO-77", lines = new[] { new { stock_item_id = item, inbound_quantity = 1 } } });
+        var crossDock = (await order.ReportDataAsync()).GetProperty("id").GetString();
+        using var full = await client.PostAsJsonAsync(Appointments, new { dock_door_id = door, carrier_name = "Slow Freight", reference = "PO-77", direction = "outbound", starts_at = Iso(start.AddHours(2)), ends_at = Iso(start.AddHours(3)), cross_dock_order_id = crossDock, notes = "Pallets" });
         using var adjacent = await client.PostAsJsonAsync(Appointments, new { dock_door_id = door, carrier_name = "Next", direction = "inbound", starts_at = Iso(start.AddHours(1)), ends_at = Iso(start.AddHours(2)) });
 
         Assert.Equal(HttpStatusCode.Created, plain.StatusCode);

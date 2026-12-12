@@ -15,8 +15,11 @@ public sealed class UpdateDockAppointmentCommandValidator : AbstractValidator<Up
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateDockAppointmentCommandValidator"/> class.
     /// </summary>
-    public UpdateDockAppointmentCommandValidator()
+    /// <param name="lookups">The checks that need the database.</param>
+    public UpdateDockAppointmentCommandValidator(DockAppointmentLookups lookups)
     {
+        ArgumentNullException.ThrowIfNull(lookups);
         this.Check((command, failures) => DockAppointmentRules.Check(failures, command, default, creating: false));
+        this.CheckLookups((command, failures, cancellationToken) => lookups.CheckCrossDockAsync(failures, command.CrossDockOrderId, cancellationToken));
     }
 }

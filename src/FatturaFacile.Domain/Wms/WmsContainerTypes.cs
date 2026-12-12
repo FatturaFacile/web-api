@@ -36,6 +36,11 @@ public static class WmsContainerTypes
     /// <summary>Gets every accepted value.</summary>
     public static IReadOnlyList<string> All { get; } = [EuroPallet, IndustrialPallet, RollCage, Carton, Tote, Ibc, Drum, Custom];
 
+    /// <summary>Tells whether a container of a type can hold other units.</summary>
+    /// <param name="type">The container type.</param>
+    /// <returns>True for pallets, roll cages and custom containers.</returns>
+    public static bool IsCarrier(string type) => new[] { EuroPallet, IndustrialPallet, RollCage, Custom }.Contains(type, StringComparer.Ordinal);
+
     /// <summary>Gets the tare weight (kg) of an empty container of a type.</summary>
     /// <param name="type">The container type.</param>
     /// <returns>The tare weight; zero for a custom container.</returns>
