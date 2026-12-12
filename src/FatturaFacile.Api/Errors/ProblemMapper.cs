@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Application.Exceptions;
+using FatturaFacile.Application.Inventory.ShelfLife;
 using FatturaFacile.Application.SwissEbill.Payload;
 using FatturaFacile.Domain.AdventureParks;
 using FatturaFacile.Domain.Exceptions;
@@ -54,6 +55,10 @@ public static class ProblemMapper
             EbillPayloadInvalidException payload => FromDomain(payload, StatusCodes.Status422UnprocessableEntity) with
             {
                 Extensions = new Dictionary<string, object?>(StringComparer.Ordinal) { ["violations"] = payload.Violations },
+            },
+            ShelfLifeViolationException shelfLife => FromDomain(shelfLife, shelfLife.Status) with
+            {
+                Extensions = new Dictionary<string, object?>(shelfLife.Payload, StringComparer.Ordinal) { ["severity"] = shelfLife.Severity, ["requires_override"] = shelfLife.Status != StatusCodes.Status403Forbidden },
             },
             AdventureParksRuleException park => FromDomain(park, StatusCodes.Status422UnprocessableEntity) with
             {

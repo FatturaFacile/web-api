@@ -150,6 +150,12 @@ public static class InventoryRegistration
         _ = services.AddScoped<PickWaveReader>();
         _ = services.AddScoped<WeighbridgeWeights>();
         _ = services.AddScoped<WeighbridgeTicketRules>();
+        _ = services.AddScoped<InventoryCostLayerKeeper>();
+        _ = services.AddScoped<ShelfLifeRuleResolver>();
+        _ = services.AddScoped<FefoAllocationEngine>();
+        _ = services.AddScoped<PickShelfLifeEvaluator>();
+        _ = services.AddScoped<ShelfLifeOverrideAuthorizer>();
+        _ = services.AddScoped<PickShelfLifeGuard>();
         _ = services.AddScoped<InventoryCostLayerBuilder>();
         _ = services.AddScoped<InventoryKpiCalculator>();
         _ = services.AddScoped<WarehouseStructureReader>();

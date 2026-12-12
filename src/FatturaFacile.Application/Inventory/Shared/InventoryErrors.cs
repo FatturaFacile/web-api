@@ -205,6 +205,16 @@ public static class InventoryErrors
     public const string PickNothing = "inventory_pick_nothing_to_pick";
 
     /// <summary>
+    /// The code of the refusal to plan a closed pick list again.
+    /// </summary>
+    public const string PickListNotPlannable = "inventory_pick_list_not_plannable";
+
+    /// <summary>
+    /// The code of the refusal of a plan whose stock changed meanwhile.
+    /// </summary>
+    public const string PlanChanged = "inventory_allocation_plan_changed";
+
+    /// <summary>
     /// The error code of a pick line that is closed already.
     /// </summary>
     public const string PickLineClosed = "inventory_pick_line_closed";
@@ -776,4 +786,22 @@ public static class InventoryErrors
                 ["quantity"] = quantity.ToString("0.0000", CultureInfo.InvariantCulture),
                 ["sku"] = sku,
             });
+
+    /// <summary>
+    /// Builds the error of a pick list that cannot be planned again.
+    /// </summary>
+    /// <param name="status">The status of the pick list.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PickListCannotBePlanned(string status) =>
+        new(
+            PickListNotPlannable,
+            string.Format(CultureInfo.InvariantCulture, "A pick list in status [{0}] cannot be allocated again.", status),
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>
+    /// Builds the error of a plan whose stock changed while it was being held.
+    /// </summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static BusinessRuleViolationException PlanStockChanged() =>
+        new(PlanChanged, "The stock of the plan changed while allocating: run the allocation again.");
 }

@@ -65,10 +65,20 @@ public sealed class InventoryManagerAccess(IRepository<TenantMembership> members
     /// <param name="permission">The permission, for example "inventory.book.export".</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns><see langword="true"/> when the user holds the permission.</returns>
-    public async Task<bool> HoldsAsync(string permission, CancellationToken cancellationToken)
+    public Task<bool> HoldsAsync(string permission, CancellationToken cancellationToken) =>
+        currentUser.UserId is { } userId ? UserHoldsAsync(userId, permission, cancellationToken) : Task.FromResult(false);
+
+    /// <summary>
+    /// Tells whether a user holds a permission in the active tenant, by the same rule as <see cref="HoldsAsync"/>.
+    /// </summary>
+    /// <param name="userId">The user.</param>
+    /// <param name="permission">The permission, for example "inventory.override-fefo".</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><see langword="true"/> when the user holds the permission.</returns>
+    public async Task<bool> UserHoldsAsync(Guid userId, string permission, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(permission);
-        if (currentUser.UserId is not { } userId || tenants.TenantId is not { } tenantId)
+        if (tenants.TenantId is not { } tenantId)
         {
             return false;
         }

@@ -41,6 +41,11 @@ public sealed class TransferDiscrepancy(Guid transferOrderId, Guid transferOrder
     public const string ReturnedToOrigin = "returned_to_origin";
 
     /// <summary>
+    /// The resolutions a manager can pick for a pending discrepancy.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Resolutions = [ApprovedWriteOff, CarrierClaim, ReturnedToOrigin];
+
+    /// <summary>
     /// Gets the owning tenant.
     /// </summary>
     public Guid? TenantId { get; private set; }

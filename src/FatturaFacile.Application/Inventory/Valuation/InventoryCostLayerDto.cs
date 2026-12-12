@@ -7,12 +7,12 @@ namespace FatturaFacile.Application.Inventory.Valuation;
 /// <summary>
 /// A cost layer: one receipt of an item into a warehouse with what is left of it after the outflows (the legacy "InventoryCostLayerResource").
 /// </summary>
-/// <param name="Id">The receipt movement the layer comes from.</param>
+/// <param name="Id">The cost layer.</param>
 /// <param name="ItemId">The item.</param>
-/// <param name="WarehouseId">The warehouse.</param>
+/// <param name="WarehouseId">The warehouse, or <see langword="null"/> for an opening balance.</param>
 /// <param name="LotId">The lot, if the receipt was lot tracked.</param>
-/// <param name="LayerSequence">The position of the layer among the receipts of the item in the warehouse (1 is the oldest).</param>
-/// <param name="SourceType">What produced the receipt (its origin document type, reference type or movement type).</param>
+/// <param name="LayerSequence">The position of the layer among the layers of the item (1 is the oldest, 0 an opening balance).</param>
+/// <param name="SourceType">What produced the layer ("receipt", "adjustment" or "opening_balance").</param>
 /// <param name="ReceivedAt">When the goods came in (UTC).</param>
 /// <param name="OriginalQuantity">The quantity received.</param>
 /// <param name="RemainingQuantity">The quantity still held by the layer.</param>
@@ -23,9 +23,9 @@ namespace FatturaFacile.Application.Inventory.Valuation;
 public sealed record InventoryCostLayerDto(
     Guid Id,
     Guid ItemId,
-    Guid WarehouseId,
+    Guid? WarehouseId,
     Guid? LotId,
-    int LayerSequence,
+    long LayerSequence,
     string SourceType,
     DateTime ReceivedAt,
     decimal OriginalQuantity,

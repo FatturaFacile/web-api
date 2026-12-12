@@ -123,6 +123,23 @@ public static class InventoryRules
     }
 
     /// <summary>
+    /// The field, when it is not null, must be at least a number of characters.
+    /// </summary>
+    /// <typeparam name="T">The request type.</typeparam>
+    /// <param name="validator">The validator.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="name">The field name.</param>
+    /// <param name="min">The shortest value.</param>
+    public static void MinLength<T>(this AbstractValidator<T> validator, Expression<Func<T, string?>> value, string name, int min)
+    {
+        ArgumentNullException.ThrowIfNull(validator);
+        _ = validator.RuleFor(value)
+            .Must(v => v is null || v.Length >= min)
+            .WithMessage($"The {Label(name)} field must be at least {min.ToString(CultureInfo.InvariantCulture)} characters.")
+            .OverridePropertyName(name);
+    }
+
+    /// <summary>
     /// The field, when it is not null, must be one of a list of values.
     /// </summary>
     /// <typeparam name="T">The request type.</typeparam>

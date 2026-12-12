@@ -4,7 +4,9 @@
 
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Inventory.Shared;
+using FatturaFacile.Application.Inventory.ShelfLife;
 using FatturaFacile.Application.Inventory.Stock;
+using FatturaFacile.Application.Inventory.Valuation;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Repositories;
@@ -26,6 +28,8 @@ namespace FatturaFacile.Application.Inventory.Picking;
 /// <param name="movements">The stock movements.</param>
 /// <param name="waves">The pick waves.</param>
 /// <param name="hold">The stock hold of a line.</param>
+/// <param name="keeper">The keeper of the cost layers.</param>
+/// <param name="shelfLife">The shelf-life guard of a pick.</param>
 /// <param name="dtos">The DTO builder.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 /// <param name="currentUser">The current user.</param>
@@ -40,6 +44,8 @@ public sealed class ConfirmPickLineCommandHandler(
     IRepository<StockMovement> movements,
     IRepository<PickWave> waves,
     PickStockHold hold,
+    InventoryCostLayerKeeper keeper,
+    PickShelfLifeGuard shelfLife,
     StockPickListDtoBuilder dtos,
     IUnitOfWork unitOfWork,
     ICurrentUserService currentUser,
@@ -57,6 +63,9 @@ public sealed class ConfirmPickLineCommandHandler(
         ArgumentNullException.ThrowIfNull(request);
         return HandleCoreAsync(request, cancellationToken);
     }
+
+    private static ShelfLifeOverrideInput? OverrideOf(ShelfLifeOverrideRequest? request) =>
+        request is null ? null : new ShelfLifeOverrideInput(request.ReasonCode.Value, request.JustificationNotes.Value, request.AuthorizerId.Value, request.AuthorizerPassword.Value);
 
     private async Task<StockPickLineDto> HandleCoreAsync(ConfirmPickLineCommand command, CancellationToken cancellationToken)
     {
@@ -77,6 +86,7 @@ public sealed class ConfirmPickLineCommandHandler(
             throw InventoryErrors.PickedTooMuch();
         }
 
+        await shelfLife.EnforceAsync(line, quantity, OverrideOf(command.Override), (command.SalesChannel.Value, command.IpAddress), cancellationToken).ConfigureAwait(false);
         var list = await lists.GetByIdAsync(line.StockPickListId, cancellationToken).ConfigureAwait(false) ?? throw EntityNotFoundException.For(nameof(StockPickList), line.StockPickListId);
         var now = clock.UtcNow;
         var source = await hold.FreeAsync(line, cancellationToken).ConfigureAwait(false);
@@ -137,6 +147,10 @@ public sealed class ConfirmPickLineCommandHandler(
         movement.RecordDoubleEntry(item.Id, line.WarehouseBinId, destinationBinId, line.LotId, item.Uom, InventoryMath.ValueOf(quantity, unitCost), PickMovementType);
         movement.Execute(list.OriginDocumentType, list.OriginDocumentId, currentUser.UserId, now);
         await movements.AddAsync(movement, cancellationToken).ConfigureAwait(false);
+        if (destinationBinId is null)
+        {
+            _ = await keeper.ConsumeOutboundAsync(item, movement, list.WarehouseId, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     private async Task AddToBinAsync(StockItem item, Guid binId, Guid? lotId, decimal quantity, CancellationToken cancellationToken)
