@@ -15,6 +15,7 @@ namespace FatturaFacile.Application.Rebates.Runs;
 /// Handles <see cref="ReverseRebateAccrualRunCommand"/> (Laravel "SupplierAccrualRunService::reverse"). Only the latest posted run can be
 /// reversed, and only while none of its accruals is settled or part of a settlement proposal.
 /// </summary>
+/// <param name="agreements">The agreements, whose optimistic lock the reversal takes.</param>
 /// <param name="runs">The accrual runs.</param>
 /// <param name="lines">The accrual run lines.</param>
 /// <param name="accruals">The accruals.</param>
@@ -24,6 +25,7 @@ namespace FatturaFacile.Application.Rebates.Runs;
 /// <param name="clock">The clock.</param>
 /// <param name="unitOfWork">The unit of work.</param>
 public sealed class ReverseRebateAccrualRunCommandHandler(
+    IRepository<RebateAgreement> agreements,
     IRepository<RebateAccrualRun> runs,
     IRepository<RebateAccrualLine> lines,
     IRepository<RebateAccrual> accruals,
@@ -50,6 +52,8 @@ public sealed class ReverseRebateAccrualRunCommandHandler(
         }
 
         var agreementId = run.AgreementId;
+        var agreement = await agreements.GetByIdAsync(agreementId, cancellationToken).ConfigureAwait(false)
+            ?? throw RebateErrors.AgreementNotFound();
         var end = run.PeriodEnd;
         if (await runs.AnyAsync(r => r.AgreementId == agreementId && r.Status == RebateAccrualRunStatuses.Posted && r.PeriodEnd > end, cancellationToken).ConfigureAwait(false))
         {
@@ -74,13 +78,16 @@ public sealed class ReverseRebateAccrualRunCommandHandler(
         foreach (var contribution in await contributions.ListAsync(c => accrualIds.Contains(c.AccrualId), cancellationToken).ConfigureAwait(false))
         {
             contribution.Release();
+            contributions.Update(contribution);
         }
 
         foreach (var accrual in booked)
         {
             accrual.Reverse();
+            accruals.Update(accrual);
         }
 
+        agreement.TakeLock();
         run.Reverse(clock.UtcNow, reason, reversalId);
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return RebatePresenter.Present(run, await lines.ListAsync(l => l.AccrualRunId == runId, cancellationToken).ConfigureAwait(false));

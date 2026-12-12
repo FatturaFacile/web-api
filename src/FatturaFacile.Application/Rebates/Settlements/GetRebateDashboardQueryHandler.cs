@@ -12,17 +12,18 @@ using MediatR;
 namespace FatturaFacile.Application.Rebates.Settlements;
 
 /// <summary>
-/// Handles <see cref="GetRebateDashboardQuery"/> (Laravel "RebateDashboardService::summary"). The promotions are counted by T1-70 and
-/// show zero until then.
+/// Handles <see cref="GetRebateDashboardQuery"/> (Laravel "RebateDashboardService::summary"): the promotions are counted by state today.
 /// </summary>
 /// <param name="agreements">The agreements.</param>
 /// <param name="accruals">The accruals.</param>
 /// <param name="settlements">The settlements.</param>
+/// <param name="promotions">The promotions.</param>
 /// <param name="calendar">The calendar of the company.</param>
 public sealed class GetRebateDashboardQueryHandler(
     IRepository<RebateAgreement> agreements,
     IRepository<RebateAccrual> accruals,
     IRepository<RebateSettlement> settlements,
+    IRepository<RebatePromotion> promotions,
     ITenantCalendar calendar) : IRequestHandler<GetRebateDashboardQuery, RebateDashboardDto>
 {
     private const int EndingDays = 30;
@@ -39,6 +40,13 @@ public sealed class GetRebateDashboardQueryHandler(
         var list = rows.ToList();
         decimal Of(string direction) => RebateTierCalculator.Round(list.Where(r => string.Equals(r.Direction, direction, StringComparison.Ordinal)).Sum(r => r.Amount));
         return new RebateDirectionTotalsDto(Of(RebateDirections.Sales), Of(RebateDirections.Purchase));
+    }
+
+    private async Task<RebatePromotionCountsDto> PromotionCountsAsync(DateOnly today, CancellationToken cancellationToken)
+    {
+        var states = (await promotions.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false)).Select(p => p.StateOn(today)).ToList();
+        int Count(string state) => states.Count(s => string.Equals(s, state, StringComparison.Ordinal));
+        return new RebatePromotionCountsDto(Count(RebatePromotionStates.Active), Count(RebatePromotionStates.Scheduled), Count(RebatePromotionStates.Expired));
     }
 
     private async Task<RebateDashboardDto> HandleCoreAsync(CancellationToken cancellationToken)
@@ -60,7 +68,7 @@ public sealed class GetRebateDashboardQueryHandler(
             new RebateAgreementCountsDto(all.Count, byStatus),
             Totals(open.Where(a => direction.ContainsKey(a.AgreementId)).Select(a => (direction[a.AgreementId], a.RebateAmount))),
             Totals(settled.Where(s => direction.ContainsKey(s.AgreementId)).Select(s => (direction[s.AgreementId], s.Amount))),
-            new RebatePromotionCountsDto(0, 0, 0),
+            await PromotionCountsAsync(today, cancellationToken).ConfigureAwait(false),
             ending);
     }
 }

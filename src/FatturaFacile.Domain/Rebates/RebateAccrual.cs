@@ -89,6 +89,21 @@ public sealed class RebateAccrual : BaseEnterpriseEntity, ITenantEntity, ICompan
     /// <param name="journalEntryId">The entry.</param>
     public void LinkJournalEntry(Guid? journalEntryId) => JournalEntryId = journalEntryId;
 
+    /// <summary>Puts the accrual in a settlement proposal: it is no longer open until the proposal is executed or cancelled.</summary>
+    /// <param name="settlementId">The settlement proposal.</param>
+    public void Propose(Guid settlementId)
+    {
+        Status = RebateAccrualStatuses.Proposed;
+        SettlementId = settlementId;
+    }
+
+    /// <summary>Takes the accrual out of a cancelled settlement proposal: it is open again.</summary>
+    public void Reopen()
+    {
+        Status = RebateAccrualStatuses.Accrued;
+        SettlementId = null;
+    }
+
     /// <summary>Settles the accrual.</summary>
     /// <param name="settlementId">The settlement.</param>
     public void Settle(Guid settlementId)

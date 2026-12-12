@@ -27,6 +27,11 @@ public sealed class EfUnitOfWork(ApplicationDbContext context) : IUnitOfWork
     /// </summary>
     private const int SqliteConstraintPrimaryKey = 1555;
 
+    /// <summary>
+    /// The code of the conflict raised when an optimistic concurrency token no longer matches the stored row.
+    /// </summary>
+    private const string ConcurrentUpdateCode = "concurrent_update";
+
     /// <inheritdoc/>
     public bool HasActiveTransaction => context.Database.CurrentTransaction is not null;
 
@@ -58,6 +63,11 @@ public sealed class EfUnitOfWork(ApplicationDbContext context) : IUnitOfWork
         try
         {
             return await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            context.ChangeTracker.Clear();
+            throw new ConflictException(ConcurrentUpdateCode, "The record was changed by someone else. Reload it and try again.");
         }
         catch (DbUpdateException exception) when (IsUniqueViolation(exception))
         {

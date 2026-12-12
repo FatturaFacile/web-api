@@ -13,7 +13,8 @@ namespace FatturaFacile.Application.Rebates.Runs;
 
 /// <summary>
 /// Handles <see cref="CreateRebateAccrualRunCommand"/> (Laravel "SupplierAccrualRunService::run"). Idempotent: a period already covered by
-/// a posted run returns that run. Periods lock in order: a run cannot end before the end of the latest posted run.
+/// a posted run returns that run. Periods lock in order: a run cannot end before the end of the latest posted run. A new run takes the
+/// optimistic lock of the agreement, so two simultaneous runs cannot both be saved.
 /// </summary>
 /// <param name="agreements">The agreements.</param>
 /// <param name="runs">The accrual runs.</param>
@@ -64,6 +65,7 @@ public sealed class CreateRebateAccrualRunCommandHandler(
             throw RebateErrors.RunPeriodLocked(posted[0].PeriodEnd);
         }
 
+        agreement.TakeLock();
         var run = new RebateAccrualRun(agreement.Id, start, end);
         run.AssignTenant(agreement.TenantId);
         await runs.AddAsync(run, cancellationToken).ConfigureAwait(false);

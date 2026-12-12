@@ -10,6 +10,8 @@ using FatturaFacile.Application.Rebates.Accruals;
 using FatturaFacile.Application.Rebates.Agreements;
 using FatturaFacile.Application.Rebates.Common;
 using FatturaFacile.Application.Rebates.Contributions;
+using FatturaFacile.Application.Rebates.Promotions;
+using FatturaFacile.Application.Rebates.Proposals;
 using FatturaFacile.Application.Rebates.Runs;
 using FatturaFacile.Application.Rebates.Settlements;
 using FluentValidation;
@@ -179,6 +181,128 @@ public static class RebatesPayload
         var reader = new JsonFieldReader();
         var command = new ReverseRebateAccrualRunCommand(id) { Reason = reader.ReadString(JsonBody.OrEmpty(body), "reason") };
         return reader.EnsureTypes(command, validator);
+    }
+
+    /// <summary>Reads the body of a settlement proposal.</summary>
+    /// <param name="id">The agreement.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<ProposeRebateSettlementCommand> ProposeSettlementAsync(Guid id, JsonElement body, IValidator<ProposeRebateSettlementCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ProposeRebateSettlementCommand(id)
+        {
+            ExecutionMode = reader.ReadString(body, "execution_mode"),
+            TaxRate = reader.ReadDecimal(body, "tax_rate"),
+            PassiveInvoiceId = reader.ReadGuid(body, "passive_invoice_id"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the body of the submission of a settlement proposal.</summary>
+    /// <param name="id">The proposal.</param>
+    /// <param name="body">The body, empty when none was sent.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The validated command.</returns>
+    public static SubmitRebateSettlementCommand SubmitSettlement(Guid id, JsonElement? body, IValidator<SubmitRebateSettlementCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        return reader.EnsureTypes(new SubmitRebateSettlementCommand(id) { Version = reader.ReadInt(JsonBody.OrEmpty(body), "version") }, validator);
+    }
+
+    /// <summary>Reads the body of the approval of a settlement proposal.</summary>
+    /// <param name="id">The proposal.</param>
+    /// <param name="body">The body, empty when none was sent.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The validated command.</returns>
+    public static ApproveRebateSettlementCommand ApproveSettlement(Guid id, JsonElement? body, IValidator<ApproveRebateSettlementCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        return reader.EnsureTypes(new ApproveRebateSettlementCommand(id) { Version = reader.ReadInt(JsonBody.OrEmpty(body), "version") }, validator);
+    }
+
+    /// <summary>Reads the body of the cancellation of a settlement proposal.</summary>
+    /// <param name="id">The proposal.</param>
+    /// <param name="body">The body, empty when none was sent.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The validated command.</returns>
+    public static CancelRebateSettlementCommand CancelSettlement(Guid id, JsonElement? body, IValidator<CancelRebateSettlementCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        return reader.EnsureTypes(new CancelRebateSettlementCommand(id) { Version = reader.ReadInt(JsonBody.OrEmpty(body), "version") }, validator);
+    }
+
+    /// <summary>Reads the body of the execution of a settlement proposal.</summary>
+    /// <param name="id">The proposal.</param>
+    /// <param name="body">The body, empty when none was sent.</param>
+    /// <param name="validator">The validator.</param>
+    /// <returns>The validated command.</returns>
+    public static ExecuteRebateSettlementCommand ExecuteSettlement(Guid id, JsonElement? body, IValidator<ExecuteRebateSettlementCommand> validator)
+    {
+        var reader = new JsonFieldReader();
+        var json = JsonBody.OrEmpty(body);
+        var command = new ExecuteRebateSettlementCommand(id)
+        {
+            Version = reader.ReadInt(json, "version"),
+            ExecutedOn = reader.ReadDateOnly(json, "executed_on"),
+            PayablesAccountId = reader.ReadGuid(json, "payables_account_id"),
+            VatAccountId = reader.ReadGuid(json, "vat_account_id"),
+        };
+        return reader.EnsureTypes(command, validator);
+    }
+
+    /// <summary>Reads a new promotion.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreateRebatePromotionCommand> CreatePromotionAsync(JsonElement body, IValidator<CreateRebatePromotionCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateRebatePromotionCommand
+        {
+            Code = reader.ReadString(body, "code"),
+            Name = reader.ReadString(body, "name"),
+            DiscountType = reader.ReadString(body, "discount_type"),
+            DiscountValue = reader.ReadDecimal(body, "discount_value"),
+            ProductId = reader.ReadGuid(body, "product_id"),
+            ContactId = reader.ReadGuid(body, "contact_id"),
+            MinQuantity = reader.ReadDecimal(body, "min_quantity"),
+            StartsOn = reader.ReadDateOnly(body, "starts_on"),
+            EndsOn = reader.ReadDateOnly(body, "ends_on"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the change of a promotion.</summary>
+    /// <param name="id">The promotion.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<UpdateRebatePromotionCommand> UpdatePromotionAsync(Guid id, JsonElement body, IValidator<UpdateRebatePromotionCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateRebatePromotionCommand(id)
+        {
+            Code = reader.ReadString(body, "code"),
+            Name = reader.ReadString(body, "name"),
+            DiscountType = reader.ReadString(body, "discount_type"),
+            DiscountValue = reader.ReadDecimal(body, "discount_value"),
+            ProductId = reader.ReadGuid(body, "product_id"),
+            ContactId = reader.ReadGuid(body, "contact_id"),
+            MinQuantity = reader.ReadDecimal(body, "min_quantity"),
+            StartsOn = reader.ReadDateOnly(body, "starts_on"),
+            EndsOn = reader.ReadDateOnly(body, "ends_on"),
+            IsActive = reader.ReadBoolean(body, "is_active"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 
     private static string Path(int index, string field) => $"tiers.{index.ToString(CultureInfo.InvariantCulture)}.{field}";

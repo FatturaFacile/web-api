@@ -78,6 +78,39 @@ public static class RebateErrors
     /// <summary>The code of a change of a contribution that is no longer planned.</summary>
     public const string ContributionLockedCode = "rebates_contribution_locked";
 
+    /// <summary>The code of a settlement proposal that does not exist.</summary>
+    public const string SettlementNotFoundCode = "rebates_settlement_not_found";
+
+    /// <summary>The code of a settlement proposal requested for a customer agreement.</summary>
+    public const string SettlementPurchaseOnlyCode = "rebates_settlement_purchase_only";
+
+    /// <summary>The code of a set-off without the supplier invoice.</summary>
+    public const string SettlementInvoiceRequiredCode = "rebates_settlement_invoice_required";
+
+    /// <summary>The code of a set-off against an invoice that is not an invoice of the supplier.</summary>
+    public const string SettlementInvoiceNotFoundCode = "rebates_settlement_invoice_not_found";
+
+    /// <summary>The code of a set-off against an invoice whose open balance does not cover the rebate.</summary>
+    public const string SettlementInsufficientBalanceCode = "rebates_settlement_insufficient_open_balance";
+
+    /// <summary>The code of a step that the status of the proposal does not allow.</summary>
+    public const string SettlementInvalidTransitionCode = "rebates_settlement_invalid_transition";
+
+    /// <summary>The code of a step made on an outdated version of a proposal.</summary>
+    public const string SettlementVersionConflictCode = "rebates_settlement_version_conflict";
+
+    /// <summary>The code of a set-off with VAT and no VAT account.</summary>
+    public const string SettlementVatAccountRequiredCode = "rebates_settlement_vat_account_required";
+
+    /// <summary>The code of a promotion that does not exist.</summary>
+    public const string PromotionNotFoundCode = "rebates_promotion_not_found";
+
+    /// <summary>The code of a promotion that ends before it starts.</summary>
+    public const string PromotionPeriodCode = "rebates_promotion_period";
+
+    /// <summary>The code of a percentage discount above 100.</summary>
+    public const string PromotionPercentageMaxCode = "rebates_promotion_percentage_max";
+
     /// <summary>Gets the error of an agreement that does not exist in the company.</summary>
     /// <returns>The exception (HTTP 404).</returns>
     public static EntityNotFoundException AgreementNotFound() => new(AgreementNotFoundCode, "The rebate agreement does not exist.", parameters: null);
@@ -195,6 +228,69 @@ public static class RebateErrors
     /// <returns>The exception (HTTP 422).</returns>
     public static FieldRuleViolationException RunAlreadySettled() =>
         new(RunAlreadySettledCode, "run", "The accruals of the run are already settled or proposed for settlement.");
+
+    /// <summary>Gets the error of a settlement proposal that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException SettlementNotFound() => new(SettlementNotFoundCode, "The settlement proposal does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a settlement proposal requested for a customer agreement.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException SettlementPurchaseOnly() =>
+        new(SettlementPurchaseOnlyCode, "agreement", "Settlement proposals are available for supplier (purchase) agreements only.");
+
+    /// <summary>Gets the error of a set-off without the supplier invoice.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException SettlementInvoiceRequired() =>
+        new(SettlementInvoiceRequiredCode, "passive_invoice_id", "Choose the supplier invoice to set the rebate off against.");
+
+    /// <summary>Gets the error of a set-off against an invoice that is not an invoice of the supplier of the agreement.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException SettlementInvoiceNotFound() =>
+        new(SettlementInvoiceNotFoundCode, "passive_invoice_id", "The invoice does not exist or does not belong to the supplier of the agreement.");
+
+    /// <summary>Gets the error of a set-off against an invoice whose open balance does not cover the rebate.</summary>
+    /// <param name="open">The open balance of the invoice.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException SettlementInsufficientBalance(decimal open) =>
+        new(
+            SettlementInsufficientBalanceCode,
+            "passive_invoice_id",
+            "The open balance of the invoice (" + open.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + ") does not cover the rebate.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["open"] = open.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) });
+
+    /// <summary>Gets the error of a step that the status of the proposal does not allow.</summary>
+    /// <param name="status">The status of the proposal.</param>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException SettlementInvalidTransition(string status) =>
+        new(
+            SettlementInvalidTransitionCode,
+            "status",
+            "This step is not allowed for a proposal that is " + status + ".",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>Gets the error of a step made on an outdated version of a proposal.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException SettlementVersionConflict() =>
+        new(SettlementVersionConflictCode, "version", "The proposal was changed by someone else. Reload it and try again.");
+
+    /// <summary>Gets the error of a set-off with VAT and no VAT account.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException SettlementVatAccountRequired() =>
+        new(SettlementVatAccountRequiredCode, "vat_account_id", "Choose the VAT account to post the VAT of the rebate.");
+
+    /// <summary>Gets the error of a promotion that does not exist in the company.</summary>
+    /// <returns>The exception (HTTP 404).</returns>
+    public static EntityNotFoundException PromotionNotFound() => new(PromotionNotFoundCode, "The promotion does not exist.", parameters: null);
+
+    /// <summary>Gets the error of a promotion that ends before it starts.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException PromotionPeriod() =>
+        new(PromotionPeriodCode, "ends_on", "The end date cannot be before the start date.");
+
+    /// <summary>Gets the error of a percentage discount above 100.</summary>
+    /// <returns>The exception (HTTP 422).</returns>
+    public static FieldRuleViolationException PromotionPercentageMax() =>
+        new(PromotionPercentageMaxCode, "discount_value", "A percentage discount cannot exceed 100.");
 
     private static string Day(DateOnly date) => date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 }

@@ -69,6 +69,7 @@ public sealed class SettleRebateCommandHandler(
         }
 
         var type = agreement.IsPurchase ? RebateSettlementTypes.SupplierClaim : RebateSettlementTypes.CreditNoteDraft;
+        agreement.TakeLock();
         var settlement = new RebateSettlement(agreement.Id, amount, agreement.Currency, type, creditNoteId, settledOn, command.Notes.Value);
         settlement.AssignTenant(agreement.TenantId);
         await settlements.AddAsync(settlement, cancellationToken).ConfigureAwait(false);
@@ -76,11 +77,13 @@ public sealed class SettleRebateCommandHandler(
         foreach (var accrual in open)
         {
             accrual.Settle(settlement.Id);
+            accruals.Update(accrual);
         }
 
         foreach (var contribution in await contributions.ListAsync(c => c.AgreementId == id && accrualIds.Contains(c.AccrualId), cancellationToken).ConfigureAwait(false))
         {
             contribution.Settle();
+            contributions.Update(contribution);
         }
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
