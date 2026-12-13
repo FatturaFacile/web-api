@@ -11,6 +11,7 @@ using FatturaFacile.Application.Wms.DockAppointments;
 using FatturaFacile.Application.Wms.DockDoors;
 using FatturaFacile.Application.Wms.ItemProfiles;
 using FatturaFacile.Application.Wms.LoadUnits;
+using FatturaFacile.Application.Wms.Manifests;
 using FatturaFacile.Application.Wms.Map;
 using FatturaFacile.Application.Wms.Overview;
 using FatturaFacile.Application.Wms.PackingStations;
@@ -19,6 +20,9 @@ using FatturaFacile.Application.Wms.PickingCarts;
 using FatturaFacile.Application.Wms.PickingWaveRules;
 using FatturaFacile.Application.Wms.ScannerDevices;
 using FatturaFacile.Application.Wms.ScannerProfiles;
+using FatturaFacile.Application.Wms.Scanning;
+using FatturaFacile.Application.Wms.Scanning.Sync;
+using FatturaFacile.Application.Wms.Scanning.Workflows;
 using FatturaFacile.Application.Wms.Shipments;
 using FatturaFacile.Application.Wms.SlottingRecommendations;
 using FatturaFacile.Application.Wms.SlottingRules;
@@ -116,6 +120,20 @@ public static class WmsRegistration
         _ = services.AddScoped<PalletCriteriaRules>();
         _ = services.AddScoped<PalletPlanningService>();
         _ = services.AddScoped<PalletBuildReader>();
+        _ = services.AddScoped<ShipmentDispatcher>();
+        _ = services.AddScoped<ManifestReader>();
+        _ = services.AddScoped<ScanResolver>();
+        _ = services.AddScoped<ScanFeedbackWriter>();
+        _ = services.AddScoped<ScanEventRecorder>();
+        _ = services.AddScoped<ScanFlowSupport>();
+        _ = services.AddScoped<IScanWorkflow, ReceivingWorkflow>();
+        _ = services.AddScoped<IScanWorkflow, PutawayWorkflow>();
+        _ = services.AddScoped<IScanWorkflow, PickingWorkflow>();
+        _ = services.AddScoped<IScanWorkflow, PackingWorkflow>();
+        _ = services.AddScoped<IScanWorkflow, InventoryCountWorkflow>();
+        _ = services.AddScoped<IScanWorkflow, TransferWorkflow>();
+        _ = services.AddScoped<ScanConflictPolicyReader>();
+        _ = services.AddScoped<ScanSyncEngine>();
         return services;
     }
 }

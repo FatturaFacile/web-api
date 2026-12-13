@@ -83,7 +83,7 @@ public sealed class WmsShipment : BaseEnterpriseEntity, ITenantEntity, ICompanyE
     public Guid? DockDoorId { get; private set; }
 
     /// <summary>Gets the carrier manifest, when the shipment is on one.</summary>
-    public Guid? ManifestId { get; }
+    public Guid? ManifestId { get; private set; }
 
     /// <summary>Gets the shipment number.</summary>
     public string ShipmentNumber { get; }
@@ -190,6 +190,17 @@ public sealed class WmsShipment : BaseEnterpriseEntity, ITenantEntity, ICompanyE
     /// <summary>Keeps the ZPL label.</summary>
     /// <param name="content">The label.</param>
     public void KeepLabel(string content) => LabelContent = content;
+
+    /// <summary>Cancels the shipment, which frees its load units.</summary>
+    public void Cancel() => Status = WmsShipmentStatuses.Cancelled;
+
+    /// <summary>Puts the shipment on a manifest.</summary>
+    /// <param name="manifestId">The manifest.</param>
+    public void Manifest(Guid manifestId)
+    {
+        ManifestId = manifestId;
+        Status = WmsShipmentStatuses.Manifested;
+    }
 
     /// <summary>Marks the shipment dispatched.</summary>
     /// <param name="at">The time.</param>

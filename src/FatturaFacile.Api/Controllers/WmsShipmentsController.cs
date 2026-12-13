@@ -107,6 +107,20 @@ public sealed class WmsShipmentsController(ISender mediator, ResourceMessages me
     public Task<IActionResult> Dispatch(Guid id, CancellationToken cancellationToken) =>
         RespondAsync(new DispatchShipmentCommand(id), "wms.messages.shipment_dispatched", "Shipment dispatched", cancellationToken);
 
+    /// <summary>Cancels a shipment that is neither on a manifest nor dispatched.</summary>
+    /// <param name="id">The shipment.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The updated record.</returns>
+    [HttpPost("{id:guid}/cancel", Name = "wms.shipments.cancel")]
+    [ModuleAccess(WmsModule.Key, ModuleAccessLevel.Write)]
+    [ProducesResponseType<ApiResponse<ShipmentDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken) =>
+        RespondAsync(new CancelShipmentCommand(id), "wms.messages.shipment_cancelled", "Shipment cancelled", cancellationToken);
+
     private async Task<IActionResult> RespondAsync(IRequest<ShipmentDto> request, string key, string fallback, CancellationToken cancellationToken)
     {
         var shipment = await mediator.Send(request, cancellationToken).ConfigureAwait(false);

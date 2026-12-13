@@ -46,6 +46,9 @@ public sealed class EfUnitOfWork(ApplicationDbContext context) : IUnitOfWork
         return new EfUnitOfWorkTransaction(transaction);
     }
 
+    /// <inheritdoc/>
+    public void DiscardChanges() => context.ChangeTracker.Clear();
+
     /// <summary>
     /// Tells whether the data store refused a save because of a unique index or primary key.
     /// </summary>

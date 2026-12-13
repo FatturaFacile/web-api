@@ -27,4 +27,9 @@ public interface IUnitOfWork
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The transaction; dispose it to roll back when it was not committed.</returns>
     public Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Forgets every change that was not saved. Call it after a transaction was rolled back, before going on with other work.
+    /// </summary>
+    public void DiscardChanges();
 }
