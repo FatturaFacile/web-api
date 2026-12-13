@@ -30,6 +30,9 @@ public sealed class DesktopLedgerUnitOfWork(FatturaFacileDbContext context) : IU
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => SaveCoreAsync(cancellationToken);
 
     /// <inheritdoc/>
+    public void DiscardChanges() => context.ChangeTracker.Clear();
+
+    /// <inheritdoc/>
     [SuppressMessage("IDisposableAnalyzers.Correctness", "IDISP001:Dispose created", Justification = "Ownership of the transaction is transferred to the returned wrapper.")]
     public async Task<IUnitOfWorkTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
     {

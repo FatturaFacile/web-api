@@ -47,7 +47,10 @@ public static class ScannerProvisioningBuilder
         return new ScannerProvisioningDto(driver, format, name, name.ToLowerInvariant() + ".json", device.DeviceUid, payload, checksum, now);
     }
 
-    private static JsonObject Defaults(string driver)
+    /// <summary>Gets the default configuration of a driver.</summary>
+    /// <param name="driver">The driver.</param>
+    /// <returns>The configuration.</returns>
+    public static JsonObject Defaults(string driver)
     {
         var intent = new JsonObject { ["action"] = WmsScanningDefaults.IntentAction, ["category"] = WmsScanningDefaults.IntentCategory };
         return driver switch
@@ -61,7 +64,9 @@ public static class ScannerProvisioningBuilder
         };
     }
 
-    private static JsonObject DefaultFeedback() =>
+    /// <summary>Gets the default feedback rules.</summary>
+    /// <returns>The rules.</returns>
+    public static JsonObject DefaultFeedback() =>
         new()
         {
             ["success"] = new JsonObject { ["beep"] = "chime_high", ["vibrate_ms"] = new JsonArray(80), ["led"] = "green", ["duration_ms"] = 150 },
