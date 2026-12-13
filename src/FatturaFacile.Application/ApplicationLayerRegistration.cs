@@ -15,6 +15,7 @@ using FatturaFacile.Application.BillsPortfolio;
 using FatturaFacile.Application.Buying;
 using FatturaFacile.Application.Catalog;
 using FatturaFacile.Application.Clm;
+using FatturaFacile.Application.CollectionRemittances;
 using FatturaFacile.Application.ContractAuthoring;
 using FatturaFacile.Application.ContractRegister;
 using FatturaFacile.Application.Crm;
@@ -166,6 +167,7 @@ public static class ApplicationLayerRegistration
             cfg.LicenseKey = options.AutoMapperLicenseKey;
             cfg.AddProfile<PlatformMappingProfile>();
             cfg.AddProfile<BillsPortfolioMappingProfile>();
+            cfg.AddProfile<CollectionRemittancesMappingProfile>();
             cfg.AddProfile<OperationsMappingProfile>();
             cfg.AddProfile<SettingsMappingProfile>();
             cfg.AddProfile<CatalogMappingProfile>();
@@ -251,6 +253,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddWms();
         _ = services.AddTreasury();
         _ = services.AddBillsPortfolio();
+        _ = services.AddCollectionRemittances();
         _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
