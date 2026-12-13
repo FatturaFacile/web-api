@@ -3,19 +3,25 @@
 // </copyright>
 
 using FatturaFacile.Domain.BillsPortfolio;
+using FatturaFacile.Domain.CollectionRemittances;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Domain.Sales;
 
 namespace FatturaFacile.Application.BillsPortfolio.Common;
 
 /// <summary>
-/// The open installments of the issued customer invoices that no effect covers yet (Laravel "InstallmentPortfolio"). The collections
-/// of an invoice are applied to its earliest installments first.
+/// The open installments of the issued customer invoices that no effect covers and no remittance holds (Laravel "InstallmentPortfolio"). The
+/// collections of an invoice are applied to its earliest installments first.
 /// </summary>
 /// <param name="invoices">The customer invoices.</param>
 /// <param name="installments">The installments.</param>
 /// <param name="allocations">The allocations of the effects.</param>
-public sealed class InstallmentPortfolio(IRepository<Invoice> invoices, IRepository<InvoiceInstallment> installments, IRepository<EffectAllocation> allocations)
+/// <param name="remitted">The receivables of the remittances.</param>
+public sealed class InstallmentPortfolio(
+    IRepository<Invoice> invoices,
+    IRepository<InvoiceInstallment> installments,
+    IRepository<EffectAllocation> allocations,
+    IRepository<CollectionRemittanceItem> remitted)
 {
     private const int Limit = 500;
 
@@ -59,6 +65,8 @@ public sealed class InstallmentPortfolio(IRepository<Invoice> invoices, IReposit
             .ToLookup(i => i.InvoiceId);
         var taken = await allocations.ListAsync(a => a.Kind == PortfolioAllocationKinds.CoversReceivable && a.ReversedAt == null, cancellationToken).ConfigureAwait(false);
         var covered = taken.Select(a => a.InvoiceInstallmentId).ToHashSet();
+        var held = await remitted.ListAsync(i => i.Status == CollectionItemStatuses.Pending || i.Status == CollectionItemStatuses.Presented, cancellationToken).ConfigureAwait(false);
+        covered.UnionWith(held.Select(i => (Guid?)i.InstallmentId));
         bool Wanted(OpenInstallment row) =>
             row.OpenAmount > 0m && !covered.Contains(row.Installment.Id) && (installmentId ?? row.Installment.Id) == row.Installment.Id;
         bool InPeriod(OpenInstallment row) => !(row.Installment.DueDate < dueFrom) && !(row.Installment.DueDate > dueTo);

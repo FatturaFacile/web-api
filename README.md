@@ -236,7 +236,7 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   `effects`, `stamp-rules`; `PUT effects/{id}`, `stamp-rules/{id}`, `account-defaults/{role}`. New tables `portfolio_effects`,
   `portfolio_effect_allocations`, `effect_lifecycle_events`, `portfolio_stamp_rules`, `portfolio_account_defaults` (EF model, `EnsureCreated`; no migration).
   Registering an effect posts its ledger entry; a payable bill offsets the supplier open items. Deviations and unported behaviour:
-  - The exclusion of installments already in a collection remittance is missing because that module is not ported; Ri.Ba. receipts do not look
+  - Installments held by a pending or presented collection remittance are excluded since T1-85; Ri.Ba. receipts do not look
     at the portfolio coverage (as in the legacy backend).
   - A supplier open item in another currency than the bill is refused (`bills_portfolio_open_item_currency_mismatch`; the legacy backend does not compare).
   - There are no seeded global account defaults (the built-in codes apply until a company saves its own) and the receivables and payables control
@@ -244,8 +244,8 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 - `bills-portfolio` part 2 of 3 (slice T1-83, 13 endpoints): `POST effects/{id}/scans` (multipart `side` and `scan`; pdf, png, jpg up to 10 MB),
   `GET effects/{id}/scans/{scanId}`, `GET effects/{id}/form`, `POST effects/{id}/endorse`, `settle`, `renewal-preview`, `renew`, `return-preview`,
   `return`, `GET dossiers`, `GET dossiers/{id}`, `PUT dossiers/{id}`, `POST dossiers/{id}/recharge`. New tables `portfolio_effect_attachments`,
-  `protest_dossiers`, `collection_reopened_installments`, `collection_penalty_debit_notes` (the last two belong to collection remittances, which is not
-  ported yet). Scans are kept on the file system (`PortfolioScanStorage:Directory`). Deviations and unported behaviour:
+  `protest_dossiers`, `collection_reopened_installments`, `collection_penalty_debit_notes` (the last two belong to collection remittances, whose routes
+  for them come with T1-86). Scans are kept on the file system (`PortfolioScanStorage:Directory`). Deviations and unported behaviour:
   - The form is a plain text PDF (no HTML layout) and the amount in words is produced by the application (the legacy backend uses the ICU spell-out).
   - An unpaid or protested effect puts the customer credit profile on hold; the collection rating of the customer is not lowered (the module is not ported).
   - The reopened receivables are stored but nothing outside the portfolio reads them yet.
@@ -262,6 +262,25 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The presentation list PDF is plain text (no HTML layout or table); `lists/quote` and the other POSTs need write access.
   - The dashboard and the castelletto add the amounts of the bank accounts without currency conversion (as the legacy backend).
   - Tests written, not run.
+- `collection-remittances` part 1 of 2 (slice T1-85, 15 endpoints under `/api/v1/collection-remittances`, module `collection_remittances`, write
+  level for mutating routes): `GET dictionary`, `eligible-installments`, `credit-lines`, `credit-lines/dashboard`, `mandates`, `mandates/{id}`,
+  `mandates/{id}/pdf`; `POST credit-lines`, `mandates`, `mandates/{id}/document`, `activate`, `suspend`, `revoke`; `PUT credit-lines/{id}`,
+  `mandates/{id}`. New tables `direct_debit_mandates`, `bank_credit_lines`, `collection_remittance_batches`, `collection_remittance_items`
+  (`EnsureCreated`, so an existing database must be recreated). Deviations and unported behaviour:
+  - Remittances, their bank files, recall, settlement, unpaid returns, penalty notes, the customer collection rating and drawing on a credit line
+    are T1-86, so nothing writes the remittance tables yet and `utilized_amount` stays zero through the API.
+  - These mandates are a register of their own (LSV+ and BDD, draft states); they are not shared with the treasury SDD mandates
+    (`/treasury/sdd/mandates`), as in the legacy backend.
+  - The records are tenant scoped only (no `company_id`), and concurrent mandate creations can generate the same reference (the unique index
+    refuses the second one).
+  - Money is answered as numbers (the legacy backend sends strings). The return reasons of the dictionary are a fixed catalogue, not the
+    `collection_return_reason_codes` table.
+  - The printable mandate is a plain text PDF. The signed document is checked by extension and size only and kept by the treasury file store
+    (`Treasury:Storage:Directory`).
+  - Tests written, not run.
+  - Found while smoke testing, older than this slice and not fixed: in `Development` the API does not start, because the service validation of the
+    host cannot resolve `ITabularPdfRenderer` (`GetF24SummaryPdfQueryHandler`) and the legacy `IUnitOfWork` (`F24PrefillService`), both registered
+    only by the desktop infrastructure. The OpenAPI document (served in `Development` only) was therefore not checked.
 - WMS (T1-37, 6 of 14): planning a wave and accepting a slotting recommendation rely on the transaction only (no transaction lock or row lock as in Laravel), and the wave number carries no unique index, so concurrent requests can pick the same tasks or number; tasks have no routes of their own until T1-38, so only accepting a slotting recommendation creates one and the dashboard `throughput` and `pick_short_rate_percent` stay empty; load units have list, create, show and delete only (tree, label, putaway suggestions, pack, unpack, nest, move, split, merge, seal, reopen and damage come with later slices), so through the API a unit stays empty and in `created`; tests written, not run.
 - WMS (T1-38, 7 of 14): since T1-39 two claims of one operator cannot both start a task (every claim writes a versioned `wms_operator_claims` row, read before the queue, so the loser retries and gets the task in progress, or answers 409) and task stock postings are safe without engine-specific locks (stock quants carry a `LockVersion` token, so a concurrent change answers 409) and refuse a restricted lot outside quarantine and scrap areas (Laravel checks only the lot named by the caller, which a task never names); the inventory freeze of a count and closed inventory periods are still not checked by any transfer; the PDF pallet label has the captions and a plain Code 128 barcode drawn by a small writer (no HTML layout) and the ZPL carries the GS1-128 one; putaway suggestions take distance and capacity from the inventory engine, so their numbers can differ from Laravel; tests written, not run.
 - WMS (T1-39, 8 of 14): the ADR check of a cross-dock order runs through the `IAdrLoadAssessor` port, whose only implementation reports no dangerous goods until the dangerous goods module (T2-72, T2-73) is ported; the check refuses a blocked load (the Laravel default `block` mode), the `warn` and `off` modes are not configurable yet; cross-dock orders do not post stock (as Laravel); packing and unit moves compare free stock and bin limits without locking the other units of the bin (as Laravel, which locks the unit only), a move posts one transfer per item and lot; `stock_quants`, `wms_load_units` and `wms_cross_dock_orders` carry a `LockVersion` column and the schema comes from `EnsureCreated`, so an existing database must be recreated; tests written, not run.
