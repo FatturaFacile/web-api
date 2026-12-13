@@ -19,12 +19,12 @@ namespace FatturaFacile.Application.Treasury.F24;
 /// <param name="vatSettlements">The VAT settlements.</param>
 /// <param name="withholdings">The withholding settlements.</param>
 /// <param name="withholdingLines">The withholding lines.</param>
-/// <param name="unitOfWork">The unit of work, for the payroll.</param>
+/// <param name="unitOfWork">The unit of work of the payroll store; a host without one (the Web API) proposes no payroll lines.</param>
 public sealed class F24PrefillService(
     IRepository<VatSettlement> vatSettlements,
     IRepository<WithholdingSettlement> withholdings,
     IRepository<WithholdingSettlementLine> withholdingLines,
-    Application.Common.Interfaces.IUnitOfWork unitOfWork)
+    Application.Common.Interfaces.IUnitOfWork? unitOfWork = null)
 {
     /// <summary>Proposes the lines of a month.</summary>
     /// <param name="year">The year.</param>
@@ -97,6 +97,11 @@ public sealed class F24PrefillService(
 
     private async Task<IEnumerable<F24DraftLineDto>> PayrollAsync(DateOnly reference, CancellationToken cancellationToken)
     {
+        if (unitOfWork is null)
+        {
+            return [];
+        }
+
         ItalianPayrollPeriodData data;
         try
         {

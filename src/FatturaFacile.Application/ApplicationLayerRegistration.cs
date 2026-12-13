@@ -182,6 +182,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<BankingMappingProfile>();
             cfg.AddProfile<F24MappingProfile>();
             cfg.AddProfile<SddMandateMappingProfile>();
+            cfg.AddProfile<SddCollectionMappingProfile>();
             cfg.AddProfile<ItalianVatMappingProfile>();
             cfg.AddProfile<SdiMappingProfile>();
             cfg.AddProfile<AiCognitiveMappingProfile>();
