@@ -175,6 +175,23 @@ public sealed class TreasurySddMandatesController(ISender mediator, ResourceMess
         return Ok(ApiResponse.Success(result, message));
     }
 
+    /// <summary>Downloads the signed mandate.</summary>
+    /// <param name="id">The mandate.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("{id:guid}/document", Name = "treasury.sdd.mandates.document.show")]
+    [ModuleAccess(Module)]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> DownloadDocument(Guid id, CancellationToken cancellationToken)
+    {
+        var file = await mediator.Send(new DownloadSddMandateDocumentQuery(id), cancellationToken).ConfigureAwait(false);
+        Response.Headers.XContentTypeOptions = "nosniff";
+        return File(file.Content.ToArray(), "application/octet-stream", file.FileName);
+    }
+
     /// <summary>Attaches the signed mandate. Send an "Idempotency-Key" header to make retries safe.</summary>
     /// <param name="id">The mandate.</param>
     /// <param name="document">The signed mandate.</param>

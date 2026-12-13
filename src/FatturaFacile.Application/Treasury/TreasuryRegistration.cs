@@ -61,6 +61,10 @@ public static class TreasuryRegistration
         _ = services.AddScoped<F24.F24PrefillService>();
         _ = services.AddScoped<F24.F24SettlementPoster>();
         _ = services.AddScoped<SddMandates.SddMandateStore>();
+        _ = services.AddScoped<SddCollections.SddCandidateReader>();
+        _ = services.AddScoped<SddCollections.SddNoticeSender>();
+        _ = services.AddScoped<SddCollections.SddBatchStore>();
+        _ = services.AddScoped<Seda.SedaSettler>();
         return services;
     }
 }
