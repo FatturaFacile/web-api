@@ -156,4 +156,36 @@ public sealed class ReceivablesCoreLedgerSynchronizerTests
         await last.SyncAsync(_scenario.Customer, CancellationToken.None);
         Assert.Equal(20m, Assert.Single(Ledger).ClearedAmount);
     }
+
+    [Fact]
+    public async Task Sync_SkipsSavingWhenThereAreNoChanges()
+    {
+        await Synchronizer.SyncAsync(_scenario.Customer, CancellationToken.None);
+
+        Assert.Empty(Ledger);
+        _scenario.Sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Sync_WithPersistFalseStagesEntriesAndReturnsRefreshedClearedAmountsWithoutSaving()
+    {
+        var invoice = _scenario.AddInvoice("INV-1", gross: 100m, due: Day.AddDays(7));
+
+        var initial = await Synchronizer.SyncAsync(_scenario.Customer, persist: false, CancellationToken.None);
+
+        var staged = Assert.Single(initial);
+        Assert.Single(Ledger);
+        Assert.Equal(0m, staged.ClearedAmount);
+        _scenario.Sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+
+        invoice.ApplyCollected(100m);
+        var sales = _scenario.Sales;
+        var later = new CustomerLedgerSynchronizer(_scenario.Harness.Invoices, _scenario.Harness.Payments, _scenario.Harness.Ledger, sales.UnitOfWork.Object, sales.Clock.Object);
+
+        var refreshed = await later.SyncAsync(_scenario.Customer, persist: false, CancellationToken.None);
+
+        var entry = Assert.Single(refreshed);
+        Assert.Equal((100m, CustomerLedgerEntry.StatusCleared), (entry.ClearedAmount, entry.Status));
+        sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
 }

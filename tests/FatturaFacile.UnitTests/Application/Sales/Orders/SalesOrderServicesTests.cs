@@ -194,6 +194,25 @@ public sealed class SalesOrderServicesTests
     }
 
     [Fact]
+    public async Task Converter_PlacesOrderOnCreditHoldAtomicallyWhenCreditCheckBlocks()
+    {
+        var quote = AddQuote();
+        var limit = new CreditLimit(quote.ContactId, "EUR", 50m, SalesFixtures.Today.AddDays(-1));
+        limit.AssignTenant(_sales.TenantId);
+        _sales.Receivables.Limits.Items.Add(limit);
+        var items = new[] { AddQuoteItem(quote, "A", 0, quantity: 1m, unitPrice: 100m, taxRate: 22m, cost: 0m, uom: null) };
+
+        var outcome = await _sales.Converter().ConvertAsync(quote, items, CancellationToken.None);
+
+        var order = Assert.Single(_sales.Orders.Added);
+        Assert.Equal(order.Id, outcome.DocumentId);
+        Assert.Equal(SalesOrderStatus.OnHold, order.Status);
+        Assert.Single(_sales.Receivables.HoldRepository.Added);
+        Assert.Equal(order.Id, quote.ConvertedToOrderId);
+        _sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task Converter_CopiesTheCommercialTermsOfTheQuote()
     {
         var quote = AddQuote();

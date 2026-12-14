@@ -31,16 +31,26 @@ public sealed class CustomerLedgerSynchronizer(
     private readonly HashSet<Guid> _synced = [];
 
     /// <summary>
-    /// Completes the ledger of a customer, once per scope.
+    /// Completes the ledger of a customer, once per scope, and saves the changes.
     /// </summary>
     /// <param name="customerId">The customer.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the ledger is saved.</returns>
-    public async Task SyncAsync(Guid customerId, CancellationToken cancellationToken)
+    public Task SyncAsync(Guid customerId, CancellationToken cancellationToken) =>
+        SyncAsync(customerId, persist: true, cancellationToken);
+
+    /// <summary>
+    /// Completes the ledger of a customer, once per scope, returning the customer's ledger entries.
+    /// </summary>
+    /// <param name="customerId">The customer.</param>
+    /// <param name="persist">Whether to commit staged ledger changes immediately.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The ledger entries of the customer, including staged additions and refreshed cleared amounts.</returns>
+    public async Task<IReadOnlyList<CustomerLedgerEntry>> SyncAsync(Guid customerId, bool persist, CancellationToken cancellationToken)
     {
         if (!_synced.Add(customerId))
         {
-            return;
+            return await ledger.ListAsync(e => e.CustomerId == customerId, cancellationToken).ConfigureAwait(false);
         }
 
         var documents = (await invoices.ListAsync(
@@ -62,16 +72,23 @@ public sealed class CustomerLedgerSynchronizer(
             .. documents.Where(d => !numbers.Contains(NumberOf(d))).Select(d => new PendingLedgerEntry(d.Date, d.IsCreditNote ? 1 : 0, d, Payment: null)),
             .. paid.Where(p => !numbers.Contains(PaymentNumber(p))).Select(p => new PendingLedgerEntry(p.PaidAt, 2, documents.First(d => d.Id == p.InvoiceId), p)),
         ];
+        List<CustomerLedgerEntry> added = [];
         foreach (var pending in missing.OrderBy(m => m.Date).ThenBy(m => m.Order))
         {
             var entry = pending.Payment is null
                 ? DocumentEntry(pending.Invoice, pending.Date, ref balance, now)
                 : PaymentEntry(pending.Invoice, pending.Payment, ref balance, now);
             await ledger.AddAsync(entry, cancellationToken).ConfigureAwait(false);
+            added.Add(entry);
         }
 
-        await RefreshClearedAsync(documents, existing, now, cancellationToken).ConfigureAwait(false);
-        _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        var refreshed = await RefreshClearedAsync(documents, existing, now, cancellationToken).ConfigureAwait(false);
+        if (persist && (added.Count > 0 || refreshed))
+        {
+            _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        return [.. existing, .. added];
     }
 
     private static string NumberOf(Invoice invoice) =>
@@ -128,8 +145,9 @@ public sealed class CustomerLedgerSynchronizer(
         return entry;
     }
 
-    private async Task RefreshClearedAsync(List<Invoice> documents, IReadOnlyList<CustomerLedgerEntry> existing, DateTime now, CancellationToken cancellationToken)
+    private async Task<bool> RefreshClearedAsync(List<Invoice> documents, IReadOnlyList<CustomerLedgerEntry> existing, DateTime now, CancellationToken cancellationToken)
     {
+        var changed = false;
         foreach (var entry in existing.Where(e => string.Equals(e.EntryType, CustomerLedgerEntry.TypeInvoice, StringComparison.Ordinal) && e.InvoiceId is not null))
         {
             var invoice = documents.FirstOrDefault(d => d.Id == entry.InvoiceId);
@@ -141,6 +159,14 @@ public sealed class CustomerLedgerSynchronizer(
 
             var tracked = await ledger.GetByIdAsync(entry.Id, cancellationToken).ConfigureAwait(false);
             tracked?.Clear(collected, now);
+            if (!ReferenceEquals(tracked, entry))
+            {
+                entry.Clear(collected, now);
+            }
+
+            changed = true;
         }
+
+        return changed;
     }
 }

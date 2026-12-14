@@ -33,7 +33,7 @@ public sealed class SalesOrderTransitions(
     ICurrentUserService currentUser)
 {
     /// <summary>
-    /// Confirms an order, or puts it on credit hold when the credit check refuses it; nothing but the credit profile is saved.
+    /// Confirms an order, or puts it on credit hold when the credit check refuses it; nothing is saved.
     /// </summary>
     /// <param name="order">The tracked order.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

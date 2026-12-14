@@ -232,4 +232,29 @@ public sealed class ReceivablesCoreEvaluatorTests
         var released = await Harness.Holds.ReleaseAsync(orphan.Id, userId: null, notes: null, CancellationToken.None);
         Assert.False(released.IsActive);
     }
+
+    [Fact]
+    public async Task CheckOrder_DoesNotPersistChangesPrematurely()
+    {
+        _ = _scenario.AddInvoice("INV-1", gross: 122m, due: Day.AddDays(-10));
+        var order = _scenario.AddOrder(SalesOrderStatus.Draft, 100m);
+
+        var withoutLimit = await Harness.Evaluator.CheckOrderAsync(order, CancellationToken.None);
+
+        Assert.True(withoutLimit.Approved);
+        Assert.Single(Harness.ProfileRepository.Added);
+        Harness.Sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+
+        var withLimitScenario = new ReceivablesCoreScenario();
+        _ = withLimitScenario.AddInvoice("INV-2", gross: 122m, due: Day.AddDays(-10));
+        _ = withLimitScenario.AddLimit(100m);
+        var limitedOrder = withLimitScenario.AddOrder(SalesOrderStatus.Draft, 100m);
+
+        var withLimit = await withLimitScenario.Harness.Evaluator.CheckOrderAsync(limitedOrder, CancellationToken.None);
+
+        Assert.False(withLimit.Approved);
+        Assert.Equal(CreditStatuses.OrderOnHold, withLimit.Status);
+        Assert.Single(withLimitScenario.Harness.ProfileRepository.Added);
+        withLimitScenario.Sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
 }

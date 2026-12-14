@@ -37,11 +37,30 @@ public sealed class CreditEnforcement(
     /// <param name="excludeOrderId">An order to leave out of the exposure (the one being checked).</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The decision; its reason lists the breaches.</returns>
-    public async Task<CreditDecision> EvaluateAsync(Guid customerId, CreditScope scope, decimal additional, Guid? excludeOrderId, CancellationToken cancellationToken)
+    public Task<CreditDecision> EvaluateAsync(Guid customerId, CreditScope scope, decimal additional, Guid? excludeOrderId, CancellationToken cancellationToken) =>
+        EvaluateAsync(customerId, scope, additional, excludeOrderId, profileOverride: null, cancellationToken);
+
+    /// <summary>
+    /// Evaluates the credit of a customer for a new document using an optional already-loaded profile.
+    /// </summary>
+    /// <param name="customerId">The customer.</param>
+    /// <param name="scope">The kind of document (order or delivery note).</param>
+    /// <param name="additional">The amount the document adds to the exposure.</param>
+    /// <param name="excludeOrderId">An order to leave out of the exposure (the one being checked).</param>
+    /// <param name="profileOverride">An optional in-memory or staged profile to use instead of querying the repository.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The decision; its reason lists the breaches.</returns>
+    public async Task<CreditDecision> EvaluateAsync(
+        Guid customerId,
+        CreditScope scope,
+        decimal additional,
+        Guid? excludeOrderId,
+        CustomerCreditProfile? profileOverride,
+        CancellationToken cancellationToken)
     {
         var today = await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
         var limit = await catalog.EffectiveAsync(customerId, today, cancellationToken).ConfigureAwait(false);
-        var profile = (await profiles.ListAsync(p => p.CustomerId == customerId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var profile = profileOverride ?? (await profiles.ListAsync(p => p.CustomerId == customerId, cancellationToken).ConfigureAwait(false)).FirstOrDefault();
         var onHold = profile?.IsCreditHold ?? false;
         if (limit is null && !onHold)
         {

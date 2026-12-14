@@ -3,6 +3,7 @@
 // </copyright>
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace FatturaFacile.Application.Procurement.LandedCosts;
 
@@ -19,8 +20,8 @@ public static class LandedCostRegistration
     public static IServiceCollection AddLandedCosts(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
-        _ = services.AddScoped<LandedCostAccess>();
-        _ = services.AddScoped<ILandedCostJournalPoster, LandedCostJournalPoster>();
+        services.TryAddScoped<LandedCostAccess>();
+        services.TryAddScoped<ILandedCostJournalPoster, LandedCostJournalPoster>();
         return services;
     }
 }
