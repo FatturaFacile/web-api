@@ -38,24 +38,8 @@ public sealed class CustomerCreditEvaluator(
     /// <param name="excludeOrderId">An order to leave out of the committed orders (the one being checked).</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The saved profile.</returns>
-    public async Task<CustomerCreditProfile> EvaluateAsync(Guid customerId, Guid? excludeOrderId, CancellationToken cancellationToken)
-    {
-        var profile = await profiles.GetOrCreateAsync(customerId, cancellationToken).ConfigureAwait(false);
-        var used = await figures.OpenReceivablesAsync(customerId, cancellationToken).ConfigureAwait(false);
-        var pending = await figures.CommittedOrdersAsync(customerId, excludeOrderId, cancellationToken).ConfigureAwait(false);
-        var (overdue, count, maxDays) = await figures.OverdueAsync(customerId, cancellationToken).ConfigureAwait(false);
-        var blockAfter = await settings.BlockOverdueDaysAsync(cancellationToken).ConfigureAwait(false);
-        var exposure = ReceivablesMath.Round(used + pending);
-        var evaluation = Evaluate(profile.CreditLimit, exposure, overdue, maxDays, blockAfter) with
-        {
-            UsedCredit = used,
-            PendingOrders = pending,
-            OverdueCount = count,
-        };
-        profile.ApplyEvaluation(evaluation, clock.UtcNow);
-        await profiles.SaveAsync(profile, cancellationToken).ConfigureAwait(false);
-        return profile;
-    }
+    public Task<CustomerCreditProfile> EvaluateAsync(Guid customerId, Guid? excludeOrderId, CancellationToken cancellationToken) =>
+        EvaluateCoreAsync(customerId, excludeOrderId, persist: true, cancellationToken);
 
     /// <summary>
     /// Sets the credit limit of the profile of a customer and evaluates the credit again.
@@ -127,6 +111,31 @@ public sealed class CustomerCreditEvaluator(
             _ => CreditStatuses.OrderWarning,
         };
 
+    private async Task<CustomerCreditProfile> EvaluateCoreAsync(Guid customerId, Guid? excludeOrderId, bool persist, CancellationToken cancellationToken)
+    {
+        var profile = persist
+            ? await profiles.GetOrCreateAsync(customerId, cancellationToken).ConfigureAwait(false)
+            : await profiles.GetOrStageAsync(customerId, cancellationToken).ConfigureAwait(false);
+        var used = await figures.OpenReceivablesAsync(customerId, cancellationToken).ConfigureAwait(false);
+        var pending = await figures.CommittedOrdersAsync(customerId, excludeOrderId, cancellationToken).ConfigureAwait(false);
+        var (overdue, count, maxDays) = await figures.OverdueAsync(customerId, persist, cancellationToken).ConfigureAwait(false);
+        var blockAfter = await settings.BlockOverdueDaysAsync(cancellationToken).ConfigureAwait(false);
+        var exposure = ReceivablesMath.Round(used + pending);
+        var evaluation = Evaluate(profile.CreditLimit, exposure, overdue, maxDays, blockAfter) with
+        {
+            UsedCredit = used,
+            PendingOrders = pending,
+            OverdueCount = count,
+        };
+        profile.ApplyEvaluation(evaluation, clock.UtcNow);
+        if (persist)
+        {
+            await profiles.SaveAsync(profile, cancellationToken).ConfigureAwait(false);
+        }
+
+        return profile;
+    }
+
     private async Task<OrderCreditCheck> CheckOrderCoreAsync(SalesOrder order, CancellationToken cancellationToken)
     {
         var mode = await settings.CreditCheckModeAsync(cancellationToken).ConfigureAwait(false);
@@ -135,14 +144,14 @@ public sealed class CustomerCreditEvaluator(
             return new OrderCreditCheck(Approved: true, SalesOrder.CreditNotChecked, Reason: null, 0m, 0m);
         }
 
-        var profile = await EvaluateAsync(order.ContactId, order.Id, cancellationToken).ConfigureAwait(false);
+        var profile = await EvaluateCoreAsync(order.ContactId, order.Id, persist: false, cancellationToken).ConfigureAwait(false);
         var projected = ReceivablesMath.Round(profile.TotalExposure + order.TotalGross);
         var reason = ReasonOf(profile, order, projected);
         var status = StatusOf(reason, mode);
         var limit = profile.CreditLimit;
         if (await catalog.EffectiveAsync(order.ContactId, date: null, cancellationToken).ConfigureAwait(false) is not null)
         {
-            var decision = await enforcement.EvaluateAsync(order.ContactId, CreditScope.Order, order.TotalGross, order.Id, cancellationToken).ConfigureAwait(false);
+            var decision = await enforcement.EvaluateAsync(order.ContactId, CreditScope.Order, order.TotalGross, order.Id, profile, cancellationToken).ConfigureAwait(false);
             reason = decision.Outcome == CreditOutcome.Ok ? null : decision.Reason;
             projected = decision.Exposure;
             limit = decision.Limit;

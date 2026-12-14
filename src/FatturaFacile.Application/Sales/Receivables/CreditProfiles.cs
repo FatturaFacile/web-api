@@ -47,6 +47,25 @@ public sealed class CreditProfiles(IRepository<CustomerCreditProfile> profiles, 
     }
 
     /// <summary>
+    /// Gets the profile of a customer (a tracked instance), staging an empty one for insertion without saving when there is none.
+    /// </summary>
+    /// <param name="customerId">The customer.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The profile.</returns>
+    public async Task<CustomerCreditProfile> GetOrStageAsync(Guid customerId, CancellationToken cancellationToken)
+    {
+        var existing = await FindAsync(customerId, cancellationToken).ConfigureAwait(false);
+        if (existing is not null)
+        {
+            return existing;
+        }
+
+        var created = new CustomerCreditProfile(customerId);
+        await profiles.AddAsync(created, cancellationToken).ConfigureAwait(false);
+        return created;
+    }
+
+    /// <summary>
     /// Saves the changes made to a profile.
     /// </summary>
     /// <param name="profile">The profile (a tracked instance).</param>

@@ -110,6 +110,17 @@ public sealed class ReceivablesCoreExposureTests
     }
 
     [Fact]
+    public async Task Profiles_GetOrStageCreatesWithoutSavingAndReusesExisting()
+    {
+        var staged = await Harness.Profiles.GetOrStageAsync(_scenario.Customer, CancellationToken.None);
+        var reused = await Harness.Profiles.GetOrStageAsync(_scenario.Customer, CancellationToken.None);
+
+        Assert.Same(staged, reused);
+        Assert.Single(Harness.ProfileRepository.Added);
+        Harness.Sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task Figures_SumTheUnsettledInvoicesOfTheCustomer()
     {
         _ = _scenario.AddInvoice("INV-1", gross: 122m, paid: 22m);
@@ -152,6 +163,18 @@ public sealed class ReceivablesCoreExposureTests
         var (amount, count, maxDays) = await Harness.Figures.OverdueAsync(_scenario.Customer, CancellationToken.None);
 
         Assert.Equal((182m, 2, 30), (amount, count, maxDays));
+    }
+
+    [Fact]
+    public async Task Figures_OverdueWithPersistFalseComputesWithoutSaving()
+    {
+        _ = _scenario.AddInvoice("INV-1", gross: 122m, due: Day.AddDays(-10));
+
+        var (amount, count, maxDays) = await Harness.Figures.OverdueAsync(_scenario.Customer, persistLedger: false, CancellationToken.None);
+
+        Assert.Equal((122m, 1, 10), (amount, count, maxDays));
+        Assert.Single(Harness.Ledger.Added);
+        Harness.Sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     private void AddNote(bool issued, decimal quantity, decimal unitPrice)

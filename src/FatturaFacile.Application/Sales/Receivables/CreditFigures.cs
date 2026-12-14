@@ -96,14 +96,30 @@ public sealed class CreditFigures(
     /// <param name="customerId">The customer.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The overdue amount, the number of overdue entries and the days of the oldest one.</returns>
-    public async Task<(decimal Amount, int Count, int MaxDays)> OverdueAsync(Guid customerId, CancellationToken cancellationToken)
+    public Task<(decimal Amount, int Count, int MaxDays)> OverdueAsync(Guid customerId, CancellationToken cancellationToken) =>
+        OverdueAsync(customerId, persistLedger: true, cancellationToken);
+
+    /// <summary>
+    /// Finds the overdue invoice entries of the customer ledger.
+    /// </summary>
+    /// <param name="customerId">The customer.</param>
+    /// <param name="persistLedger">Whether to save ledger synchronization changes immediately.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The overdue amount, the number of overdue entries and the days of the oldest one.</returns>
+    public async Task<(decimal Amount, int Count, int MaxDays)> OverdueAsync(Guid customerId, bool persistLedger, CancellationToken cancellationToken)
     {
-        await ledgerSync.SyncAsync(customerId, cancellationToken).ConfigureAwait(false);
+        var synced = await ledgerSync.SyncAsync(customerId, persistLedger, cancellationToken).ConfigureAwait(false);
         var today = await calendar.TodayAsync(cancellationToken).ConfigureAwait(false);
-        var entries = (await ledger.ListAsync(
+        var candidates = persistLedger
+            ? await ledger.ListAsync(
                 e => e.CustomerId == customerId && e.EntryType == CustomerLedgerEntry.TypeInvoice && e.DueDate != null,
-                cancellationToken).ConfigureAwait(false))
-            .Where(e => OpenLedgerStatuses.Contains(e.Status, StringComparer.Ordinal) && e.DueDate < today)
+                cancellationToken).ConfigureAwait(false)
+            : synced;
+        var entries = candidates
+            .Where(e => string.Equals(e.EntryType, CustomerLedgerEntry.TypeInvoice, StringComparison.Ordinal)
+                && e.DueDate != null
+                && OpenLedgerStatuses.Contains(e.Status, StringComparer.Ordinal)
+                && e.DueDate < today)
             .ToList();
         var amount = 0m;
         var count = 0;
