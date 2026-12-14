@@ -1,146 +1,133 @@
 name: Publish NuGet
 
-# The name of this file is bound to the trusted publishing policy on nuget.org: do not rename it without updating
-# the policy (repository FatturaFacile/web-api, workflow file publish-nuget.yml).
+# Il nome di questo file è legato alla policy di trusted publishing su nuget.org:
+# non rinominarlo senza aggiornare la policy.
 #
 # Trigger:
-#  - push of a v* tag on main -> stable packages, version X.Y.Z from the tag
-#  - push on dev              -> preview packages, X.Y.Z-preview.<run_number>
-#  - push on main             -> stable packages, X.Y.Z from the latest v* tag reachable from main
-#  - pull request             -> test pack only (nothing is pushed)
-# "on: release" is not used: releases created with GITHUB_TOKEN do not start other workflows.
-# Only the projects with IsPackable=true (a PackageId) are packed.
+#  - push di un tag v*  -> pacchetti stabili, versione X.Y.Z dal tag
+#  - push su dev        -> pacchetti di anteprima, X.Y.Z-preview.<run_number>
+#  - pull request       -> solo pack di prova (nessun push)
+# Non si usa "on: release": le release create da release.yml con GITHUB_TOKEN
+# non fanno partire altri workflow.
 
 on:
-  push:
-    branches:
-      - dev
-      - main
-    tags:
-      - "v*"
-  pull_request:
-    branches:
-      - dev
-      - main
+    push:
+        branches:
+            - dev
+        tags:
+            - "v*"
+    pull_request:
+        branches:
+            - dev
+            - main
 
 permissions:
-  contents: read
+    contents: read
 
 concurrency:
-  group: publish-nuget-${{ github.ref }}
-  cancel-in-progress: false
+    group: publish-nuget-${{ github.ref }}
+    cancel-in-progress: false
 
 env:
-  SOLUTION_PATH: FatturaFacile.Api.slnx
-  DOTNET_NOLOGO: true
-  DOTNET_CLI_TELEMETRY_OPTOUT: true
+    DOTNET_VERSION: "11.0.x"
+    SOLUTION_PATH: FatturaFacile.Api.slnx
 
 jobs:
-  pack:
-    name: Pack
-    # Windows runner: FatturaFacile.Infrastructure.Desktop (WPF) is packable
-    runs-on: windows-latest
+    pack:
+        name: Pack
+        runs-on: windows-latest
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
+        steps:
+            - name: Checkout
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
+            - name: Setup .NET
+              uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+              with:
+                  dotnet-version: ${{ env.DOTNET_VERSION }}
+                  include-prerelease: true
 
-      - name: Compute version
-        shell: pwsh
-        run: |
-          if ($env:GITHUB_REF -like 'refs/tags/v*') {
-              $version = $env:GITHUB_REF_NAME.TrimStart('v')
-          }
-          else {
-              # base = latest v* tag reachable from HEAD, otherwise <Version> of Directory.Build.props
-              $tag = git tag --list 'v*' --merged HEAD --sort=-v:refname | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } | Select-Object -First 1
-              # no tag yet: fall back to <Version> of Directory.Build.props
-              $propsVersion = (([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1)
-              $base = if ($tag) { $tag.TrimStart('v') } else { $propsVersion }
-              if ($env:GITHUB_REF -eq 'refs/heads/main') {
-                  $version = $base
-              }
-              else {
-                  $version = "$base-preview.${{ github.run_number }}"
-              }
-          }
-          "VERSION=$version" | Out-File $env:GITHUB_ENV -Append
-          # AssemblyVersion/FileVersion do not accept the preview suffix
-          "ASSEMBLY_VERSION=$(($version -split '-')[0])" | Out-File $env:GITHUB_ENV -Append
-          Write-Host "Package version: $version"
+            - name: Compute version
+              shell: pwsh
+              run: |
+                  if ($env:GITHUB_REF -like 'refs/tags/v*') {
+                      $version = $env:GITHUB_REF_NAME.TrimStart('v')
+                  }
+                  else {
+                      # base = ultimo tag v* raggiungibile, altrimenti 0.0.0
+                      $tag = git tag --list 'v*' --merged HEAD --sort=-v:refname | Select-Object -First 1
+                      $base = if ($tag) { $tag.TrimStart('v') } else { '0.0.0' }
+                      $base = ($base -split '-')[0]
+                      $version = "$base-preview.${{ github.run_number }}"
+                  }
+                  "VERSION=$version" | Out-File $env:GITHUB_ENV -Append
+                  # AssemblyVersion/FileVersion non accettano il suffisso preview
+                  "ASSEMBLY_VERSION=$(($version -split '-')[0])" | Out-File $env:GITHUB_ENV -Append
+                  Write-Host "Package version: $version"
 
-      - name: Pack
-        shell: pwsh
-        run: |
-          dotnet pack $env:SOLUTION_PATH `
-            -c Release `
-            -o artifacts `
-            -p:Version=$env:VERSION `
-            -p:PackageVersion=$env:VERSION `
-            -p:AssemblyVersion=$env:ASSEMBLY_VERSION `
-            -p:FileVersion=$env:ASSEMBLY_VERSION
+            - name: Pack
+              shell: pwsh
+              run: |
+                  # Generico: impacchetta solo i progetti con IsPackable=true
+                  dotnet pack $env:SOLUTION_PATH `
+                    -c Release `
+                    -o artifacts `
+                    -p:Version=$env:VERSION `
+                    -p:PackageVersion=$env:VERSION `
+                    -p:AssemblyVersion=$env:ASSEMBLY_VERSION `
+                    -p:FileVersion=$env:ASSEMBLY_VERSION
 
-      - name: List packages
-        shell: pwsh
-        run: |
-          $packages = Get-ChildItem artifacts -Include *.nupkg, *.snupkg -Recurse
-          if (-not $packages) {
-              Write-Error "No package produced in artifacts"
-              exit 1
-          }
-          $packages | Format-Table Name, Length
-          "### Packages ($env:VERSION)" | Out-File $env:GITHUB_STEP_SUMMARY -Append
-          $packages | ForEach-Object { "- $($_.Name)" } | Out-File $env:GITHUB_STEP_SUMMARY -Append
+            - name: List packages
+              shell: pwsh
+              run: |
+                  $packages = Get-ChildItem artifacts -Include *.nupkg, *.snupkg -Recurse
+                  if (-not $packages) {
+                      Write-Error "Nessun pacchetto prodotto in artifacts"
+                      exit 1
+                  }
+                  $packages | Format-Table Name, Length
+                  "### Pacchetti ($env:VERSION)" | Out-File $env:GITHUB_STEP_SUMMARY -Append
+                  $packages | ForEach-Object { "- $($_.Name)" } | Out-File $env:GITHUB_STEP_SUMMARY -Append
 
-      - name: Upload packages
-        uses: actions/upload-artifact@v7
-        with:
-          name: nuget-packages
-          path: artifacts/*nupkg
-          if-no-files-found: error
+            - name: Upload packages
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+              with:
+                  name: nuget-packages
+                  path: artifacts/*nupkg
+                  if-no-files-found: error
 
-  publish:
-    name: Publish to nuget.org
-    needs: pack
-    if: github.event_name == 'push'
-    runs-on: windows-latest
+    publish:
+        name: Publish to nuget.org
+        needs: pack
+        if: github.event_name == 'push'
+        runs-on: windows-latest
 
-    permissions:
-      contents: read
-      id-token: write
+        permissions:
+            contents: read
+            id-token: write
 
-    steps:
-      - name: Download packages
-        uses: actions/download-artifact@v8
-        with:
-          name: nuget-packages
-          path: artifacts
+        steps:
+            - name: Download packages
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  name: nuget-packages
+                  path: artifacts
 
-      - name: Checkout (global.json only)
-        uses: actions/checkout@v7
-        with:
-          sparse-checkout: global.json
-          sparse-checkout-cone-mode: false
+            - name: Setup .NET
+              uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+              with:
+                  dotnet-version: ${{ env.DOTNET_VERSION }}
+                  include-prerelease: true
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
+            - name: NuGet Login (OIDC)
+              id: login
+              uses: NuGet/login@v1
+              with:
+                  user: davidenava85
 
-      - name: NuGet Login (OIDC)
-        id: login
-        uses: NuGet/login@v1
-        with:
-            user: ${{ secrets.NUGET_USER }}
-
-      - name: Publish to NuGet
-        shell: bash
-        run: |
-            dotnet nuget push "artifacts\*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --skip-duplicate
+            - name: Publish to NuGet
+              shell: bash
+              run: |
+                  dotnet nuget push "artifacts\*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --skip-duplicate
