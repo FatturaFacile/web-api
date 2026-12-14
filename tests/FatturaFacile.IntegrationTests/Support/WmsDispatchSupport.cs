@@ -6,6 +6,7 @@ using System.Net;
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.Domain.Wms;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -51,7 +52,7 @@ public static class WmsDispatchSupport
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
-            (await ctx.Set<StockQuant>().Where(q => q.WarehouseBinId == bin && q.StockItemId == item).ToListAsync()).Sum(q => q.QuantityOnHand));
+            (await ctx.Set<StockQuant>().IgnoreQueryFilters([QueryFilterNames.Tenant]).Where(q => q.WarehouseBinId == bin && q.StockItemId == item).ToListAsync()).Sum(q => q.QuantityOnHand));
     }
 
     /// <summary>Opens a physical count that freezes the warehouse.</summary>
@@ -82,7 +83,7 @@ public static class WmsDispatchSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var session = await ctx.Set<InventoryCountSession>().SingleAsync(s => s.Id == sessionId);
+            var session = await ctx.Set<InventoryCountSession>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(s => s.Id == sessionId);
             ctx.Entry(session).Property(nameof(InventoryCountSession.Status)).CurrentValue = InventoryCountSession.Cancelled;
             return await ctx.SaveChangesAsync();
         });

@@ -6,6 +6,7 @@ using System.Net;
 using System.Text.Json;
 using FatturaFacile.Application.Sales.Cpq;
 using FatturaFacile.Domain.Sales;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -69,7 +70,7 @@ public static class CpqTestSupport
         var id = Guid.Parse(quoteId);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var quote = await ctx.Quotes.SingleAsync(q => q.Id == id);
+            var quote = await ctx.Quotes.IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(q => q.Id == id);
             change(quote);
             return await ctx.SaveChangesAsync();
         });

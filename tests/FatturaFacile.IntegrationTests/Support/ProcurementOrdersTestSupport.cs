@@ -135,7 +135,7 @@ public static class ProcurementOrdersTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var entity = await ctx.Set<T>().SingleAsync(e => e.Id == id);
+            var entity = await ctx.Set<T>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(e => e.Id == id);
             BackingField(typeof(T), member).SetValue(entity, value);
             await ctx.SaveChangesAsync();
             return 0;

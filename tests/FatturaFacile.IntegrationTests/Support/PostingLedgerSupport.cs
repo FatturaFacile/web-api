@@ -61,32 +61,89 @@ public static class PostingLedgerSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync<IReadOnlyDictionary<string, Guid>>(async ctx =>
         {
+            var existingYears = (await ctx.Set<FiscalYear>()
+                .IgnoreQueryFilters([QueryFilterNames.Tenant])
+                .Where(y => y.TenantId == tenantId)
+                .ToListAsync())
+                .ToDictionary(y => y.YearCode, StringComparer.Ordinal);
+            var existingPeriods = (await ctx.Set<FiscalPeriod>()
+                .IgnoreQueryFilters([QueryFilterNames.Tenant])
+                .Where(p => p.TenantId == tenantId)
+                .ToListAsync())
+                .Select(p => (p.FiscalYearId, p.PeriodNumber))
+                .ToHashSet();
             for (var year = firstYear; year <= lastYear; year++)
             {
-                var fiscalYear = new FiscalYear(string.Create(CultureInfo.InvariantCulture, $"FY{year}"), new DateOnly(year, 1, 1), new DateOnly(year, 12, 31));
-                fiscalYear.AssignTenant(tenantId);
-                _ = ctx.Set<FiscalYear>().Add(fiscalYear);
+                var name = string.Create(CultureInfo.InvariantCulture, $"FY{year}");
+                if (!existingYears.TryGetValue(name, out var fiscalYear))
+                {
+                    fiscalYear = new FiscalYear(name, new DateOnly(year, 1, 1), new DateOnly(year, 12, 31));
+                    fiscalYear.AssignTenant(tenantId);
+                    _ = ctx.Set<FiscalYear>().Add(fiscalYear);
+                    existingYears[name] = fiscalYear;
+                }
+
                 for (var number = 1; number <= 12; number++)
                 {
-                    var period = new FiscalPeriod(fiscalYear.Id, number, string.Create(CultureInfo.InvariantCulture, $"Period {number}"), new DateOnly(year, number, 1), new DateOnly(year, number, DateTime.DaysInMonth(year, number)));
-                    period.AssignTenant(tenantId);
-                    _ = ctx.Set<FiscalPeriod>().Add(period);
+                    if (!existingPeriods.Contains((fiscalYear.Id, number)))
+                    {
+                        var period = new FiscalPeriod(fiscalYear.Id, number, string.Create(CultureInfo.InvariantCulture, $"Period {number}"), new DateOnly(year, number, 1), new DateOnly(year, number, DateTime.DaysInMonth(year, number)));
+                        period.AssignTenant(tenantId);
+                        _ = ctx.Set<FiscalPeriod>().Add(period);
+                        _ = existingPeriods.Add((fiscalYear.Id, number));
+                    }
                 }
             }
+
+            var existingAccounts = (await ctx.Set<LedgerAccount>()
+                .IgnoreQueryFilters([QueryFilterNames.Tenant])
+                .Where(a => a.TenantId == tenantId)
+                .ToListAsync())
+                .ToDictionary(a => a.AccountCode, a => a.Id, StringComparer.Ordinal);
+            var existingDefaults = (await ctx.Set<DefaultPostingAccount>()
+                .IgnoreQueryFilters([QueryFilterNames.Tenant])
+                .Where(d => d.TenantId == tenantId)
+                .ToListAsync())
+                .Select(d => d.Role)
+                .ToHashSet(StringComparer.Ordinal);
 
             var accounts = new Dictionary<string, Guid>(StringComparer.Ordinal);
             foreach (var (role, code, type) in Roles)
             {
-                accounts[role] = AddAccount(ctx, tenantId, code, type);
-                var posting = new DefaultPostingAccount(role, accounts[role]);
-                posting.AssignTenant(tenantId);
-                _ = ctx.Set<DefaultPostingAccount>().Add(posting);
+                if (!existingAccounts.TryGetValue(code, out var accountId))
+                {
+                    accountId = AddAccount(ctx, tenantId, code, type);
+                    existingAccounts[code] = accountId;
+                }
+
+                accounts[role] = accountId;
+                if (!existingDefaults.Contains(role))
+                {
+                    var posting = new DefaultPostingAccount(role, accountId);
+                    posting.AssignTenant(tenantId);
+                    _ = ctx.Set<DefaultPostingAccount>().Add(posting);
+                    _ = existingDefaults.Add(role);
+                }
             }
 
-            accounts["bank"] = AddAccount(ctx, tenantId, "1010", "asset");
-            accounts["grir_clearing"] = AddAccount(ctx, tenantId, "2010", "liability");
-            accounts["grir_accrued"] = AddAccount(ctx, tenantId, "2020", "liability");
-            accounts["grir_accrued_swiss"] = AddAccount(ctx, tenantId, "2300", "liability");
+            var extraAccounts = new (string Key, string Code, string Type)[]
+            {
+                ("bank", "1010", "asset"),
+                ("grir_clearing", "2010", "liability"),
+                ("grir_accrued", "2020", "liability"),
+                ("grir_accrued_swiss", "2300", "liability"),
+            };
+            foreach (var (key, code, type) in extraAccounts)
+            {
+                if (!existingAccounts.TryGetValue(code, out var accountId))
+                {
+                    accountId = AddAccount(ctx, tenantId, code, type);
+                    existingAccounts[code] = accountId;
+                }
+
+                accounts[key] = accountId;
+            }
+
             _ = await ctx.SaveChangesAsync();
             return accounts;
         });

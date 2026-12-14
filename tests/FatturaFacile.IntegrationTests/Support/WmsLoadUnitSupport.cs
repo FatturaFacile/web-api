@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Domain.Wms;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -41,7 +42,7 @@ public static class WmsLoadUnitSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var child = await ctx.Set<LoadUnit>().SingleAsync(u => u.Id == childId);
+            var child = await ctx.Set<LoadUnit>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(u => u.Id == childId);
             ctx.Entry(child).Property(nameof(LoadUnit.ParentLoadUnitId)).CurrentValue = parentId;
             return await ctx.SaveChangesAsync();
         });
@@ -57,7 +58,7 @@ public static class WmsLoadUnitSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var unit = await ctx.Set<LoadUnit>().SingleAsync(u => u.Id == unitId);
+            var unit = await ctx.Set<LoadUnit>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(u => u.Id == unitId);
             ctx.Entry(unit).Property(nameof(LoadUnit.Status)).CurrentValue = status;
             return await ctx.SaveChangesAsync();
         });

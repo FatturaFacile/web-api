@@ -29,34 +29,7 @@ public static class ReturnsTestSupport
     public static Task<ReturnsWorld> SeedReturnsWorldAsync(this ApiFactory factory, string label)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return factory.InGlobalScopeAsync(async ctx =>
-        {
-            var suffix = Guid.NewGuid().ToString("N")[..8];
-            var tenant = await TestData.AddTenantAsync(ctx, $"{label} {suffix}");
-            var foreign = await TestData.AddTenantAsync(ctx, $"Foreign {label} {suffix}");
-            var owner = await TestData.AddUserAsync(ctx, $"{label}-owner-{suffix}@api.test", activeTenantId: tenant.Id);
-            var reader = await TestData.AddUserAsync(ctx, $"{label}-reader-{suffix}@api.test", activeTenantId: tenant.Id);
-            var denied = await TestData.AddUserAsync(ctx, $"{label}-denied-{suffix}@api.test", activeTenantId: tenant.Id);
-            _ = await TestData.AddMembershipAsync(ctx, tenant.Id, owner.Id, TenantRoles.Owner);
-            _ = await TestData.AddMembershipAsync(ctx, tenant.Id, reader.Id, TenantRoles.AccountantReadonly);
-            _ = await TestData.AddMembershipAsync(ctx, tenant.Id, denied.Id, TenantRoles.Member, "deny:returns");
-
-            var product = NewProduct(tenant.Id, $"RET-{suffix}", "Returned router");
-            var foreignProduct = NewProduct(foreign.Id, $"FRT-{suffix}", "Foreign router");
-            ctx.CatalogProducts.AddRange(product, foreignProduct);
-
-            var customer = NewCustomer(tenant.Id, "Acme Returns");
-            var other = NewCustomer(tenant.Id, "Other Returns");
-            var foreignCustomer = NewCustomer(foreign.Id, "Foreign Returns");
-            ctx.Contacts.AddRange(customer, other, foreignCustomer);
-
-            var invoice = new Invoice(customer.Id, $"INV-RET-{suffix}", InvoiceTypes.Standard, DateOnly.FromDateTime(DateTime.UtcNow), "CHF");
-            invoice.AssignTenant(tenant.Id);
-            invoice.SetTotals(100m, 0m, 100m, 0m, 100m);
-            _ = ctx.Set<Invoice>().Add(invoice);
-            _ = await ctx.SaveChangesAsync();
-            return new ReturnsWorld(tenant.Id, foreign.Id, owner.Email!, reader.Email!, denied.Email!, product.Id, foreignProduct.Id, customer.Id, other.Id, foreignCustomer.Id, invoice.Id);
-        });
+        return SeedReturnsWorldCoreAsync(factory, label);
     }
 
     /// <summary>
@@ -95,6 +68,40 @@ public static class ReturnsTestSupport
     /// <param name="date">The date.</param>
     /// <returns>The date as "yyyy-MM-dd".</returns>
     public static string Day(DateOnly date) => date.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static async Task<ReturnsWorld> SeedReturnsWorldCoreAsync(ApiFactory factory, string label)
+    {
+        var world = await factory.InGlobalScopeAsync(async ctx =>
+        {
+            var suffix = Guid.NewGuid().ToString("N")[..8];
+            var tenant = await TestData.AddTenantAsync(ctx, $"{label} {suffix}");
+            var foreign = await TestData.AddTenantAsync(ctx, $"Foreign {label} {suffix}");
+            var owner = await TestData.AddUserAsync(ctx, $"{label}-owner-{suffix}@api.test", activeTenantId: tenant.Id);
+            var reader = await TestData.AddUserAsync(ctx, $"{label}-reader-{suffix}@api.test", activeTenantId: tenant.Id);
+            var denied = await TestData.AddUserAsync(ctx, $"{label}-denied-{suffix}@api.test", activeTenantId: tenant.Id);
+            _ = await TestData.AddMembershipAsync(ctx, tenant.Id, owner.Id, TenantRoles.Owner);
+            _ = await TestData.AddMembershipAsync(ctx, tenant.Id, reader.Id, TenantRoles.AccountantReadonly);
+            _ = await TestData.AddMembershipAsync(ctx, tenant.Id, denied.Id, TenantRoles.Member, "deny:returns");
+
+            var product = NewProduct(tenant.Id, $"RET-{suffix}", "Returned router");
+            var foreignProduct = NewProduct(foreign.Id, $"FRT-{suffix}", "Foreign router");
+            ctx.CatalogProducts.AddRange(product, foreignProduct);
+
+            var customer = NewCustomer(tenant.Id, "Acme Returns");
+            var other = NewCustomer(tenant.Id, "Other Returns");
+            var foreignCustomer = NewCustomer(foreign.Id, "Foreign Returns");
+            ctx.Contacts.AddRange(customer, other, foreignCustomer);
+
+            var invoice = new Invoice(customer.Id, $"INV-RET-{suffix}", InvoiceTypes.Standard, DateOnly.FromDateTime(DateTime.UtcNow), "CHF");
+            invoice.AssignTenant(tenant.Id);
+            invoice.SetTotals(100m, 0m, 100m, 0m, 100m);
+            _ = ctx.Set<Invoice>().Add(invoice);
+            _ = await ctx.SaveChangesAsync();
+            return new ReturnsWorld(tenant.Id, foreign.Id, owner.Email!, reader.Email!, denied.Email!, product.Id, foreignProduct.Id, customer.Id, other.Id, foreignCustomer.Id, invoice.Id);
+        });
+        _ = await factory.SeedPostingLedgerAsync(world.Tenant, 2020, DateTime.UtcNow.Year + 2);
+        return world;
+    }
 
     private static async Task<string> RegisterCoreAsync(HttpClient client, ReturnsWorld world, string serial, DateOnly startsOn, DateOnly endsOn)
     {

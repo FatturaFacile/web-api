@@ -54,8 +54,8 @@ public static class QuotesTestSupport
         return PatchQuoteCoreAsync(client, id, body);
     }
 
-    private static async Task<JsonElement> CreateQuoteCoreAsync(HttpClient client, object body) =>
-        (await client.CreateAsync(Root, body)).GetProperty("data");
+    private static Task<JsonElement> CreateQuoteCoreAsync(HttpClient client, object body) =>
+        client.CreateAsync(Root, body);
 
     private static async Task<JsonElement> PatchQuoteCoreAsync(HttpClient client, string id, object body)
     {

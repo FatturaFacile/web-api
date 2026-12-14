@@ -6,6 +6,7 @@ using System.Net;
 using System.Text.Json;
 using FatturaFacile.Application.Quoting.Documents;
 using FatturaFacile.Domain.Quoting;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -396,7 +397,7 @@ public sealed class CpqQuotesTests(ApiFactory factory) : IClassFixture<ApiFactor
         var order = await factory.AddOrderAsync(world.Tenant, customer, product, unitPrice: 100m);
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = await ctx.Quotes.SingleAsync(q => q.Id == quote);
+            var row = await ctx.Quotes.IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(q => q.Id == quote);
             row.ChangeStatus(Domain.Sales.QuoteStatus.Sent);
             _ = await ctx.SaveChangesAsync();
             return true;
@@ -444,12 +445,12 @@ public sealed class CpqQuotesTests(ApiFactory factory) : IClassFixture<ApiFactor
     private async Task<Guid> SeedRevisionAsync(Guid tenant, Guid parent, decimal unitPrice) =>
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var source = await ctx.Set<CpqQuote>().SingleAsync(q => q.Id == parent);
+            var source = await ctx.Set<CpqQuote>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(q => q.Id == parent);
             var revision = new CpqQuote(source.QuoteNumber[..^2] + "02", source.NumberPrefix, source.NumberYear, source.NumberSequence);
             revision.AssignTenant(tenant);
             revision.StartRevision(source.Id, source.Id, 2);
             revision.SetHeader(source.ToHeader());
-            var origin = await ctx.Set<CpqQuoteLine>().SingleAsync(l => l.QuoteId == parent);
+            var origin = await ctx.Set<CpqQuoteLine>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(l => l.QuoteId == parent);
             var line = new CpqQuoteLine(revision.Id, CpqLineTypes.Product, "Widget");
             line.AssignTenant(tenant);
             line.SetOrigin(origin.Id);
@@ -464,7 +465,7 @@ public sealed class CpqQuotesTests(ApiFactory factory) : IClassFixture<ApiFactor
     private Task AcceptAsync(Guid id) =>
         factory.InGlobalScopeAsync(async ctx =>
         {
-            var quote = await ctx.Set<CpqQuote>().SingleAsync(q => q.Id == id);
+            var quote = await ctx.Set<CpqQuote>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(q => q.Id == id);
             quote.Accept(DateTime.UtcNow, customerSelections: null);
             quote.StoreSignedDocument("signed/" + id + ".pdf", new string('a', 64));
             _ = await ctx.SaveChangesAsync();
@@ -479,7 +480,7 @@ public sealed class CpqQuotesTests(ApiFactory factory) : IClassFixture<ApiFactor
         await store.SaveAsync(path, content, CancellationToken.None);
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var quote = await ctx.Set<CpqQuote>().SingleAsync(q => q.Id == id);
+            var quote = await ctx.Set<CpqQuote>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(q => q.Id == id);
             quote.Accept(DateTime.UtcNow, customerSelections: null);
             quote.StoreSignedDocument(path, new string('b', 64));
             _ = await ctx.SaveChangesAsync();
