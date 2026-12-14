@@ -101,6 +101,7 @@ public static class ApiHostRegistration
             .AddClaimsPrincipalFactory<ApplicationUserClaimsPrincipalFactory>();
         _ = services.AddScoped<IUserConfirmation<ApplicationUser>, ActiveUserConfirmation>();
         _ = services.Replace(ServiceDescriptor.Scoped<IUserStore<ApplicationUser>, ProtectedUserStore>());
+        _ = services.Replace(ServiceDescriptor.Scoped<IPasswordHasher<ApplicationUser>, HybridPasswordHasher>());
         _ = services.AddScoped<IClientInfo, HttpClientInfo>();
         _ = services.AddScoped<ICurrentDevice, HttpCurrentDevice>();
         _ = services.AddScoped<IMobileTokenIssuer, MobileBearerTokenIssuer>();
