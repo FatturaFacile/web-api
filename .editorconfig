@@ -514,3 +514,8 @@ resharper_not_accessed_positional_property_global_highlighting = none
 # often does not need the new value, and the signature is fixed by the generator.
 [src/FatturaFacile.Wpf/ViewModels/**.cs]
 resharper_unused_parameter_in_partial_method_highlighting = none
+
+
+# EF Core generated migrations
+[src/FatturaFacile.Infrastructure/Persistence/Migrations/*.cs]
+generated_code = true
