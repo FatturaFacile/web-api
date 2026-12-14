@@ -30,7 +30,7 @@ concurrency:
 
 env:
     DOTNET_VERSION: "11.0.x"
-    SOLUTION_PATH: FatturaFacile.slnx
+    SOLUTION_PATH: FatturaFacile.Api.slnx
 
 jobs:
     pack:
