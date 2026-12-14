@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Domain.Procurement;
 using FatturaFacile.UnitTests.TestDoubles;
@@ -15,18 +16,18 @@ public sealed class SupplierRatingResolverTests : IDisposable
     public void Dispose() => _harness.Dispose();
 
     [Theory]
-    [InlineData(64.555, 64.56)]
-    [InlineData(120, 100)]
-    [InlineData(-3, 0)]
-    [InlineData(0, 0)]
-    public async Task ResolveAsync_UsesTheScoreKeptOnTheSupplierClamped(double kept, double expected)
+    [InlineData("64.555", "64.56")]
+    [InlineData("120", "100")]
+    [InlineData("-3", "0")]
+    [InlineData("0", "0")]
+    public async Task ResolveAsync_UsesTheScoreKeptOnTheSupplierClamped(string kept, string expected)
     {
         var supplier = _harness.AddSupplier();
-        ProcurementHarness.SetProperty(supplier, nameof(Supplier.RatingScore), (decimal?)(decimal)kept);
+        ProcurementHarness.SetProperty(supplier, nameof(Supplier.RatingScore), (decimal?)decimal.Parse(kept, CultureInfo.InvariantCulture));
 
         var scores = await ScoresAsync(supplier);
 
-        Assert.Equal((decimal)expected, scores[supplier.Id]);
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), scores[supplier.Id]);
     }
 
     [Fact]
@@ -67,25 +68,25 @@ public sealed class SupplierRatingResolverTests : IDisposable
     }
 
     [Theory]
-    [InlineData("A", 95)]
-    [InlineData("A+", 95)]
-    [InlineData(" a ", 95)]
-    [InlineData("B", 82.5)]
-    [InlineData("C", 67.5)]
-    [InlineData("D", 30)]
-    [InlineData("72.456", 72.46)]
-    [InlineData("250", 100)]
-    [InlineData("-5", 0)]
-    [InlineData("excellent", 75)]
-    [InlineData("", 75)]
-    public async Task ResolveAsync_FallsBackToTheMiddleOfTheBandOfTheRatingGrade(string rating, double expected)
+    [InlineData("A", "95")]
+    [InlineData("A+", "95")]
+    [InlineData(" a ", "95")]
+    [InlineData("B", "82.5")]
+    [InlineData("C", "67.5")]
+    [InlineData("D", "30")]
+    [InlineData("72.456", "72.46")]
+    [InlineData("250", "100")]
+    [InlineData("-5", "0")]
+    [InlineData("excellent", "75")]
+    [InlineData("", "75")]
+    public async Task ResolveAsync_FallsBackToTheMiddleOfTheBandOfTheRatingGrade(string rating, string expected)
     {
         var supplier = _harness.AddSupplier();
         ProcurementHarness.SetProperty(supplier, nameof(Supplier.Rating), rating);
 
         var scores = await ScoresAsync(supplier);
 
-        Assert.Equal((decimal)expected, scores[supplier.Id]);
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), scores[supplier.Id]);
     }
 
     [Fact]

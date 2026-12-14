@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.AgentCommissions;
 
 namespace FatturaFacile.UnitTests.Domain.AgentCommissions;
@@ -11,12 +12,14 @@ public sealed class CommissionLedgerMathTests
     private static readonly DateOnly Day = new(2026, 3, 10);
 
     [Theory]
-    [InlineData(2.345, 2.35)]
-    [InlineData(-2.345, -2.35)]
-    [InlineData(2.344, 2.34)]
-    [InlineData(0, 0)]
-    public void Round_GoesAwayFromZeroOnTheMidpoint(double value, double expected) =>
-        Assert.Equal((decimal)expected, CommissionMath.Round((decimal)value));
+    [InlineData("2.345", "2.35")]
+    [InlineData("-2.345", "-2.35")]
+    [InlineData("2.344", "2.34")]
+    [InlineData("0", "0")]
+    public void Round_GoesAwayFromZeroOnTheMidpoint(string value, string expected) =>
+        Assert.Equal(
+            decimal.Parse(expected, CultureInfo.InvariantCulture),
+            CommissionMath.Round(decimal.Parse(value, CultureInfo.InvariantCulture)));
 
     [Fact]
     public void Round_AcceptsAnotherScale() => Assert.Equal(1.2346m, CommissionMath.Round(1.23456m, CommissionMath.RateScale));

@@ -74,11 +74,11 @@ public sealed class PriceListItemTests
     }
 
     [Theory]
-    [InlineData(0, null)]
-    [InlineData(-1, null)]
-    [InlineData(1, 0)]
-    [InlineData(1, -1)]
-    [InlineData(5, 4)]
+    [InlineData(0.0, null)]
+    [InlineData(-1.0, null)]
+    [InlineData(1.0, 0.0)]
+    [InlineData(1.0, -1.0)]
+    [InlineData(5.0, 4.0)]
     public void SetQuantityRange_Invalid_Throws(double min, double? max)
     {
         var item = NewItem();

@@ -131,11 +131,11 @@ public sealed class PaymentTermTests
 
     [Theory]
     [InlineData(null, 5)]
-    [InlineData(5, null)]
-    [InlineData(0, 5)]
-    [InlineData(-1, 5)]
+    [InlineData(5.0, null)]
+    [InlineData(0.0, 5)]
+    [InlineData(-1.0, 5)]
     [InlineData(100.01, 5)]
-    [InlineData(5, -1)]
+    [InlineData(5.0, -1)]
     public void SetDiscount_InvalidCombination_ThrowsBusinessRule(double? percent, int? days)
     {
         var term = new PaymentTerm("C", "N");

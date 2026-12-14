@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.Payables;
 
 namespace FatturaFacile.UnitTests.Domain.Payables;
@@ -30,9 +31,11 @@ public sealed class PayablesAgingBucketTests
     }
 
     [Theory]
-    [InlineData(2.005, 2.01)]
-    [InlineData(-2.005, -2.01)]
-    [InlineData(2.004, 2.00)]
-    public void PayableMoney_RoundsHalfAwayFromZero(double input, double expected) =>
-        Assert.Equal((decimal)expected, PayableMoney.Round((decimal)input));
+    [InlineData("2.005", "2.01")]
+    [InlineData("-2.005", "-2.01")]
+    [InlineData("2.004", "2.00")]
+    public void PayableMoney_RoundsHalfAwayFromZero(string input, string expected) =>
+        Assert.Equal(
+            decimal.Parse(expected, CultureInfo.InvariantCulture),
+            PayableMoney.Round(decimal.Parse(input, CultureInfo.InvariantCulture)));
 }

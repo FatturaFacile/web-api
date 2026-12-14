@@ -150,8 +150,8 @@ public sealed class CustomsTaricCodeTests
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(1000)]
+    [InlineData(0.0)]
+    [InlineData(1000.0)]
     [InlineData(12.5)]
     [InlineData(null)]
     public void SetDutyRatePercent_AcceptsTheRangeAndNull(double? percent)
@@ -206,9 +206,9 @@ public sealed class CustomsTaricCodeTests
     }
 
     [Theory]
-    [InlineData(5, null)]
-    [InlineData(5, "EU")]
-    [InlineData(-1, "EUR")]
+    [InlineData(5.0, null)]
+    [InlineData(5.0, "EU")]
+    [InlineData(-1.0, "EUR")]
     [InlineData(null, "EURO")]
     public void SetSpecificDuty_Invalid_Throws(double? amount, string? currency)
     {

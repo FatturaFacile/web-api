@@ -103,9 +103,9 @@ public sealed class FreeTradeAgreementTests
     }
 
     [Theory]
-    [InlineData(-1, null)]
-    [InlineData(null, -1)]
-    [InlineData(1, -1)]
+    [InlineData(-1.0, null)]
+    [InlineData(null, -1.0)]
+    [InlineData(1.0, -1.0)]
     public void SetThresholds_Negative_Throws(double? eur, double? chf) =>
         Assert.Throws<ArgumentOutOfRangeException>(() => new FreeTradeAgreement("A").SetThresholds((decimal?)eur, (decimal?)chf));
 

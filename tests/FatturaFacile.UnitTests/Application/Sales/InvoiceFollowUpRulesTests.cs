@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Text.Json;
 using FatturaFacile.Application.Sales.CrossBorder;
 using FatturaFacile.Application.Sales.Reminders;
@@ -153,16 +154,21 @@ public sealed class InvoiceFollowUpRulesTests
     }
 
     [Theory]
-    [InlineData("EUR", "2026-03-31", 122, 5, 0.17)]
-    [InlineData("CHF", "2026-03-31", 122, 5, 0.15)]
-    [InlineData("EUR", "2026-04-10", 122, 5, 0)]
-    [InlineData("EUR", "2026-03-31", 0, 5, 0)]
-    [InlineData("EUR", "2026-03-31", 122, 0, 0)]
-    [InlineData("EUR", null, 122, 5, 0)]
-    public void Interest_IsProRataOnTheOverdueDays(string currency, string? due, double outstanding, double rate, double expected) =>
+    [InlineData("EUR", "2026-03-31", "122", "5", "0.17")]
+    [InlineData("CHF", "2026-03-31", "122", "5", "0.15")]
+    [InlineData("EUR", "2026-04-10", "122", "5", "0")]
+    [InlineData("EUR", "2026-03-31", "0", "5", "0")]
+    [InlineData("EUR", "2026-03-31", "122", "0", "0")]
+    [InlineData("EUR", null, "122", "5", "0")]
+    public void Interest_IsProRataOnTheOverdueDays(string currency, string? due, string outstanding, string rate, string expected) =>
         Assert.Equal(
-            (decimal)expected,
-            DefaultInterest.Compute((decimal)outstanding, (decimal)rate, due is null ? null : DateOnly.Parse(due, System.Globalization.CultureInfo.InvariantCulture), Today, currency));
+            decimal.Parse(expected, CultureInfo.InvariantCulture),
+            DefaultInterest.Compute(
+                decimal.Parse(outstanding, CultureInfo.InvariantCulture),
+                decimal.Parse(rate, CultureInfo.InvariantCulture),
+                due is null ? null : DateOnly.Parse(due, CultureInfo.InvariantCulture),
+                Today,
+                currency));
 
     [Fact]
     public void Settings_DefaultToTheLaravelValues()

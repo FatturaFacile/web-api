@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Abstractions;
 using FatturaFacile.Application.Messaging;
 using FatturaFacile.Application.Wms.Common;
@@ -111,12 +112,12 @@ public sealed class WmsPackingApplicationTests
         Assert.Equal(valid, PackingStationRules.IsEndpoint(endpoint));
 
     [Theory]
-    [InlineData("ST,GS,  1.250kg", 1.25)]
-    [InlineData("850 g", 0.85)]
-    [InlineData("2,5", 2.5)]
-    [InlineData("0.0004 kg", 0)]
-    public void TheWeight_IsReadFromTheLine(string line, double expected) =>
-        Assert.Equal((decimal)expected, PackingScaleReader.ParseWeight(line));
+    [InlineData("ST,GS,  1.250kg", "1.25")]
+    [InlineData("850 g", "0.85")]
+    [InlineData("2,5", "2.5")]
+    [InlineData("0.0004 kg", "0")]
+    public void TheWeight_IsReadFromTheLine(string line, string expected) =>
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), PackingScaleReader.ParseWeight(line));
 
     [Fact]
     public void TheWeight_IsNullWhenThereIsNoNumber()

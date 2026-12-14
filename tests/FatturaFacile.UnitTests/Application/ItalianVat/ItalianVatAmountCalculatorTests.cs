@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.ItalianVat;
 using FatturaFacile.Application.ItalianVat.Registers;
 using FatturaFacile.Domain.Exceptions;
@@ -36,14 +37,14 @@ public sealed class ItalianVatAmountCalculatorTests
     }
 
     [Theory]
-    [InlineData(80, 80, 17.6)]
-    [InlineData(100, 100, 22)]
-    [InlineData(null, 100, 22)]
-    public void Purchases_ApplyTheProRata(int? percentage, int expected, double deductible)
+    [InlineData(80, 80, "17.6")]
+    [InlineData(100, 100, "22")]
+    [InlineData(null, 100, "22")]
+    public void Purchases_ApplyTheProRata(int? percentage, int expected, string deductible)
     {
         var amounts = ItalianVatAmountCalculator.Compute("purchases", "ordinary", Input() with { ApplyProRata = true }, percentage);
 
-        Assert.Equal((expected, (decimal)deductible, "pro_rata"), ((int)amounts.DeductionPercentage, amounts.DeductibleVat, amounts.NonDeductibleReason));
+        Assert.Equal((expected, decimal.Parse(deductible, CultureInfo.InvariantCulture), "pro_rata"), ((int)amounts.DeductionPercentage, amounts.DeductibleVat, amounts.NonDeductibleReason));
     }
 
     [Fact]

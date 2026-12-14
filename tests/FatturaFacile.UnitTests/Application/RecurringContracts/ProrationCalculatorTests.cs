@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.RecurringContracts.Common;
 using FatturaFacile.Domain.RecurringContracts;
 
@@ -58,20 +59,20 @@ public sealed class ProrationCalculatorTests
     }
 
     [Theory]
-    [InlineData("2026-03-01", "2026-03-15", 50.0000)]
-    [InlineData("2026-02-10", "2026-02-28", 70.0000)]
-    [InlineData("2026-01-31", "2026-03-15", 153.3333)]
-    public void ThirtyDayMonth_CountsThirtyDaysToAMonth(string start, string end, double expected)
+    [InlineData("2026-03-01", "2026-03-15", "50.0000")]
+    [InlineData("2026-02-10", "2026-02-28", "70.0000")]
+    [InlineData("2026-01-31", "2026-03-15", "153.3333")]
+    public void ThirtyDayMonth_CountsThirtyDaysToAMonth(string start, string end, string expected)
     {
         var amount = ProrationCalculator.Prorate(
             100m,
             ProrationModes.ThirtyDayMonth,
-            DateOnly.Parse(start, System.Globalization.CultureInfo.InvariantCulture),
-            DateOnly.Parse(end, System.Globalization.CultureInfo.InvariantCulture),
+            DateOnly.Parse(start, CultureInfo.InvariantCulture),
+            DateOnly.Parse(end, CultureInfo.InvariantCulture),
             CycleStart,
             CycleEnd);
 
-        Assert.Equal((decimal)expected, amount);
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), amount);
     }
 
     [Fact]
