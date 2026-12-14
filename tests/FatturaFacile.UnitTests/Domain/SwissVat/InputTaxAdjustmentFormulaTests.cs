@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.SwissVat;
 
 namespace FatturaFacile.UnitTests.Domain.SwissVat;
@@ -15,13 +16,15 @@ public sealed class InputTaxAdjustmentFormulaTests
         Assert.Equal(81m, InputTaxAdjustmentFormula.Compute(Base));
 
     [Theory]
-    [InlineData("autoconsumo", "movable", 2, 48.60)]
-    [InlineData("degrassazione", "movable", 5, 0)]
-    [InlineData("degrassazione", "movable", 9, 0)]
-    [InlineData("autoconsumo", "real_estate", 10, 40.50)]
-    [InlineData("autoconsumo", null, 1, 64.80)]
-    public void Compute_AgesTheMovableAssetsOverFiveYearsAndRealEstateOverTwenty(string type, string? category, int years, double expected) =>
-        Assert.Equal((decimal)expected, InputTaxAdjustmentFormula.Compute(Base with { AdjustmentType = type, AssetCategory = category, YearsElapsed = years }));
+    [InlineData("autoconsumo", "movable", 2, "48.60")]
+    [InlineData("degrassazione", "movable", 5, "0")]
+    [InlineData("degrassazione", "movable", 9, "0")]
+    [InlineData("autoconsumo", "real_estate", 10, "40.50")]
+    [InlineData("autoconsumo", null, 1, "64.80")]
+    public void Compute_AgesTheMovableAssetsOverFiveYearsAndRealEstateOverTwenty(string type, string? category, int years, string expected) =>
+        Assert.Equal(
+            decimal.Parse(expected, CultureInfo.InvariantCulture),
+            InputTaxAdjustmentFormula.Compute(Base with { AdjustmentType = type, AssetCategory = category, YearsElapsed = years }));
 
     [Theory]
     [InlineData("mixed_use_reduction", 40.50)]

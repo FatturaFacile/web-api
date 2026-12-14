@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.Exceptions;
 using FatturaFacile.Domain.Sales;
 
@@ -85,16 +86,19 @@ public sealed class CommissionEntitiesTests
     }
 
     [Theory]
-    [InlineData(1000, 10, 100)]
-    [InlineData(-250.55, 7.5, -18.79)]
-    [InlineData(33.33, 3.33, 1.11)]
-    [InlineData(0.05, 10, 0.01)]
-    public void SalesCommission_RoundsTheCommissionAwayFromZero(double baseAmount, double rate, double expected)
+    [InlineData("1000", "10", "100")]
+    [InlineData("-250.55", "7.5", "-18.79")]
+    [InlineData("33.33", "3.33", "1.11")]
+    [InlineData("0.05", "10", "0.01")]
+    public void SalesCommission_RoundsTheCommissionAwayFromZero(string baseAmount, string rate, string expected)
     {
-        var commission = new SalesCommission(Guid.NewGuid(), Guid.NewGuid(), (decimal)baseAmount, (decimal)rate);
+        var parsedBase = decimal.Parse(baseAmount, CultureInfo.InvariantCulture);
+        var parsedRate = decimal.Parse(rate, CultureInfo.InvariantCulture);
+        var parsedExpected = decimal.Parse(expected, CultureInfo.InvariantCulture);
+        var commission = new SalesCommission(Guid.NewGuid(), Guid.NewGuid(), parsedBase, parsedRate);
 
-        Assert.Equal((decimal)expected, commission.CommissionAmount);
-        Assert.Equal((decimal)expected, SalesCommission.Calculate((decimal)baseAmount, (decimal)rate));
+        Assert.Equal(parsedExpected, commission.CommissionAmount);
+        Assert.Equal(parsedExpected, SalesCommission.Calculate(parsedBase, parsedRate));
     }
 
     [Fact]

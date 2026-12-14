@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.Sales;
 
 namespace FatturaFacile.UnitTests.Domain.Sales;
@@ -26,12 +27,14 @@ public sealed class BlanketAgreementMathTests
     }
 
     [Theory]
-    [InlineData(0, 1.0)]
-    [InlineData(10, 1.1)]
-    [InlineData(12.5, 1.125)]
-    [InlineData(100, 2.0)]
-    public void ToleranceFactor_AddsThePercentageToOne(double percent, double expected) =>
-        Assert.Equal((decimal)expected, BlanketAgreementMath.ToleranceFactor((decimal)percent));
+    [InlineData("0", "1.0")]
+    [InlineData("10", "1.1")]
+    [InlineData("12.5", "1.125")]
+    [InlineData("100", "2.0")]
+    public void ToleranceFactor_AddsThePercentageToOne(string percent, string expected) =>
+        Assert.Equal(
+            decimal.Parse(expected, CultureInfo.InvariantCulture),
+            BlanketAgreementMath.ToleranceFactor(decimal.Parse(percent, CultureInfo.InvariantCulture)));
 
     [Fact]
     public void Percentage_IsTheTruncatedRatioOfTheTotal()

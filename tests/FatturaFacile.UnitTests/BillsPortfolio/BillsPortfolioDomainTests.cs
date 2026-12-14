@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.BillsPortfolio;
 
 namespace FatturaFacile.UnitTests.BillsPortfolio;
@@ -39,14 +40,20 @@ public sealed class BillsPortfolioDomainTests
         Assert.Equal(moves, EffectStatuses.AllowedFrom(from, direction).Count);
 
     [Theory]
-    [InlineData(1000, 12, 100, 0, 12)]
-    [InlineData(1000.50, 12, 100, 0, 13.20)]
-    [InlineData(1000.50, 12, 0, 0, 12.01)]
-    [InlineData(100, 11, 100, 2, 2)]
-    [InlineData(0, 12, 100, 0, 0)]
-    [InlineData(500, 0, 100, 0, 0)]
-    public void StampDuty_IsComputedOnRoundedUpBlocks(double amount, double rate, double unit, double minimum, double expected) =>
-        Assert.Equal((decimal)expected, StampDutyCalculator.Expected((decimal)amount, (decimal)rate, (decimal)unit, (decimal)minimum));
+    [InlineData("1000", "12", "100", "0", "12")]
+    [InlineData("1000.50", "12", "100", "0", "13.20")]
+    [InlineData("1000.50", "12", "0", "0", "12.01")]
+    [InlineData("100", "11", "100", "2", "2")]
+    [InlineData("0", "12", "100", "0", "0")]
+    [InlineData("500", "0", "100", "0", "0")]
+    public void StampDuty_IsComputedOnRoundedUpBlocks(string amount, string rate, string unit, string minimum, string expected) =>
+        Assert.Equal(
+            decimal.Parse(expected, CultureInfo.InvariantCulture),
+            StampDutyCalculator.Expected(
+                decimal.Parse(amount, CultureInfo.InvariantCulture),
+                decimal.Parse(rate, CultureInfo.InvariantCulture),
+                decimal.Parse(unit, CultureInfo.InvariantCulture),
+                decimal.Parse(minimum, CultureInfo.InvariantCulture)));
 
     [Fact]
     public void StampDuty_IsAssessedAgainstTheDeclaredAmount()

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Ledger.AccountingTemplates;
 using FatturaFacile.Domain.Ledger;
@@ -103,9 +104,9 @@ public sealed class AccountingTemplateEngineTests
 
     [Theory]
     [InlineData(null)]
-    [InlineData(0)]
+    [InlineData(0.0)]
     [InlineData(0.00001)]
-    [InlineData(-5)]
+    [InlineData(-5.0)]
     public async Task PreviewAsync_RequiresAPositiveAmount(double? amount)
     {
         AddChart();
@@ -169,11 +170,13 @@ public sealed class AccountingTemplateEngineTests
     }
 
     [Theory]
-    [InlineData(1.23456, 4, 1.2345)]
-    [InlineData(-1.23456, 2, -1.23)]
-    [InlineData(5, 0, 5)]
-    public void Truncate_CutsWithoutRounding(double value, int scale, double expected) =>
-        Assert.Equal((decimal)expected, AccountingTemplateEngine.Truncate((decimal)value, scale));
+    [InlineData("1.23456", 4, "1.2345")]
+    [InlineData("-1.23456", 2, "-1.23")]
+    [InlineData("5", 0, "5")]
+    public void Truncate_CutsWithoutRounding(string value, int scale, string expected) =>
+        Assert.Equal(
+            decimal.Parse(expected, CultureInfo.InvariantCulture),
+            AccountingTemplateEngine.Truncate(decimal.Parse(value, CultureInfo.InvariantCulture), scale));
 
     private static PreviewAccountingTemplateQuery Input(decimal? amount, decimal? taxRate = null, IReadOnlyDictionary<string, string?>? accounts = null, Guid? costCenter = null) =>
         new(Guid.NewGuid()) { Amount = amount, TaxRate = taxRate, Accounts = accounts, CostCenterId = costCenter };

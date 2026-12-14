@@ -5,6 +5,7 @@
 using System.Globalization;
 using System.Net;
 using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -72,7 +73,7 @@ public sealed class InventoryBookTests(ApiFactory factory) : IClassFixture<ApiFa
         using var stillOpen = await client.GetAtAsync($"{Root}?year={y}&require_closed=true");
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var fiscal = await ctx.Set<FiscalYear>().FirstAsync(y => y.TenantId == tenant);
+            var fiscal = await ctx.Set<FiscalYear>().IgnoreQueryFilters([QueryFilterNames.Tenant]).FirstAsync(y => y.TenantId == tenant);
             fiscal.Close(DateTime.UtcNow, Guid.NewGuid());
             _ = await ctx.SaveChangesAsync();
             return 0;

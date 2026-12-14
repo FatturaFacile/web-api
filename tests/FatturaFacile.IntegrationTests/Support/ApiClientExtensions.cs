@@ -46,6 +46,16 @@ public static class ApiClientExtensions
         return await client.FetchXsrfTokenAsync();
     }
 
-    public static Task<JsonElement> ReadJsonAsync(this HttpResponseMessage response) =>
-        response.Content.ReadFromJsonAsync<JsonElement>();
+    public static Task<JsonElement> ReadJsonAsync(this HttpResponseMessage response)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        return ReadJsonCoreAsync(response);
+    }
+
+    private static async Task<JsonElement> ReadJsonCoreAsync(HttpResponseMessage response)
+    {
+        var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.Clone();
+    }
 }

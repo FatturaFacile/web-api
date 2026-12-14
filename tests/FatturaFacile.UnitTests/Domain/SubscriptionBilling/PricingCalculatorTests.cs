@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.SubscriptionBilling;
 
 namespace FatturaFacile.UnitTests.Domain.SubscriptionBilling;
@@ -77,12 +78,14 @@ public sealed class PricingCalculatorTests
     }
 
     [Theory]
-    [InlineData("monthly", 1, 120, 120.00)]
-    [InlineData("quarterly", 1, 120, 40.00)]
-    [InlineData("annual", 1, 100, 8.33)]
-    [InlineData("monthly", 2, 100, 50.00)]
-    public void Monthly_DividesThePeriodAmountByItsMonths(string interval, int count, double amount, double expected) =>
-        Assert.Equal((decimal)expected, PricingCalculator.Monthly((decimal)amount, interval, count));
+    [InlineData("monthly", 1, "120", "120.00")]
+    [InlineData("quarterly", 1, "120", "40.00")]
+    [InlineData("annual", 1, "100", "8.33")]
+    [InlineData("monthly", 2, "100", "50.00")]
+    public void Monthly_DividesThePeriodAmountByItsMonths(string interval, int count, string amount, string expected) =>
+        Assert.Equal(
+            decimal.Parse(expected, CultureInfo.InvariantCulture),
+            PricingCalculator.Monthly(decimal.Parse(amount, CultureInfo.InvariantCulture), interval, count));
 
     [Fact]
     public void TierLadderError_AcceptsAnEmptyLadder_AndAValidOne()

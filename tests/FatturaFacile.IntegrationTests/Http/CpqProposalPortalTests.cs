@@ -7,6 +7,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using FatturaFacile.Domain.Quoting;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -118,7 +119,7 @@ public sealed class CpqProposalPortalTests(QuoteProposalFactory factory) : IClas
         var sent = await SendAsync(owner);
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var quote = await ctx.Set<CpqQuote>().SingleAsync(q => q.Id == Guid.Parse(sent.Id));
+            var quote = await ctx.Set<CpqQuote>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(q => q.Id == Guid.Parse(sent.Id));
             ctx.Entry(quote).Property(q => q.PublicExpiresAt).CurrentValue = DateTime.UtcNow.AddDays(-1);
             return await ctx.SaveChangesAsync();
         });

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.BillsPortfolio.Common;
 using FatturaFacile.Application.BillsPortfolio.Lists;
 using FatturaFacile.Domain.BillsPortfolio;
@@ -18,14 +19,21 @@ public sealed class BillsPortfolioListDomainTests
     private static ListTerms Terms => new(Presented, 6m, 80m, 2, 0.5m, 3m);
 
     [Theory]
-    [InlineData(ListTypes.Discount, "EUR", 10000, 92, 153.33, 9793.67)]
-    [InlineData(ListTypes.Discount, "CHF", 10000, 92, 151.23, 9795.77)]
-    [InlineData(ListTypes.SubjectToCollection, "EUR", 8000, 92, 122.67, 7824.33)]
-    public void Quote_FinancesTheNominalOrTheAdvance(string type, string currency, double exposure, int days, double interest, double net)
+    [InlineData(ListTypes.Discount, "EUR", "10000", 92, "153.33", "9793.67")]
+    [InlineData(ListTypes.Discount, "CHF", "10000", 92, "151.23", "9795.77")]
+    [InlineData(ListTypes.SubjectToCollection, "EUR", "8000", 92, "122.67", "7824.33")]
+    public void Quote_FinancesTheNominalOrTheAdvance(string type, string currency, string exposure, int days, string interest, string net)
     {
         var quote = BillDiscountCalculator.Quote(type, 10000m, Presented.AddDays(90), currency, Terms);
 
-        Assert.Equal(new EffectQuote((decimal)exposure, days, (decimal)interest, 53m, (decimal)net), quote);
+        Assert.Equal(
+            new EffectQuote(
+                decimal.Parse(exposure, CultureInfo.InvariantCulture),
+                days,
+                decimal.Parse(interest, CultureInfo.InvariantCulture),
+                53m,
+                decimal.Parse(net, CultureInfo.InvariantCulture)),
+            quote);
     }
 
     [Fact]

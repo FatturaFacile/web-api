@@ -5,6 +5,7 @@
 using FatturaFacile.Domain.Catalog;
 using FatturaFacile.Domain.Crm;
 using FatturaFacile.Domain.Platform;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
@@ -153,7 +154,7 @@ public sealed class CrmEntityConfigurationTests
         });
         await db.InGlobalScopeAsync(async ctx =>
         {
-            ctx.PortalSettings.Remove(await ctx.PortalSettings.SingleAsync());
+            ctx.PortalSettings.Remove(await ctx.PortalSettings.IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync());
             await ctx.SaveChangesAsync();
         });
 
@@ -163,7 +164,7 @@ public sealed class CrmEntityConfigurationTests
             ctx.PortalSettings.Add(Portal(tenantA, null, null));
             await ctx.SaveChangesAsync();
         });
-        var live = await db.InTenantAsync(tenantId: null, (ctx, _) => ctx.PortalSettings.CountAsync());
+        var live = await db.InTenantAsync(tenantId: null, (ctx, _) => ctx.PortalSettings.IgnoreQueryFilters([QueryFilterNames.Tenant]).CountAsync());
         var all = await db.InTenantAsync(tenantId: null, (ctx, _) => ctx.PortalSettings.IgnoreQueryFilters().CountAsync());
 
         Assert.Equal(2, live);
@@ -182,7 +183,7 @@ public sealed class CrmEntityConfigurationTests
         });
         await db.InGlobalScopeAsync(async ctx =>
         {
-            ctx.Contacts.Remove(await ctx.Contacts.SingleAsync(c => c.CompanyName == "A two"));
+            ctx.Contacts.Remove(await ctx.Contacts.IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(c => c.CompanyName == "A two"));
             await ctx.SaveChangesAsync();
         });
 

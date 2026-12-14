@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Domain.Settings;
 using FatturaFacile.UnitTests.TestDoubles;
@@ -47,14 +48,14 @@ public sealed class ExchangeRateResolverTests : IDisposable
     }
 
     [Theory]
-    [InlineData(0.5, 2.0)]
-    [InlineData(3.0, 0.333333)]
-    public async Task ResolveAsync_InvertsTheLatestOppositeRateWhenThereIsNoDirectOne(double rate, double expected)
+    [InlineData("0.5", "2.0")]
+    [InlineData("3.0", "0.333333")]
+    public async Task ResolveAsync_InvertsTheLatestOppositeRateWhenThereIsNoDirectOne(string rate, string expected)
     {
         AddRate("EUR", "CHF", "2026-01-01", 9m);
-        AddRate("EUR", "CHF", "2026-06-01", (decimal)rate);
+        AddRate("EUR", "CHF", "2026-06-01", decimal.Parse(rate, CultureInfo.InvariantCulture));
 
-        Assert.Equal((decimal)expected, await Resolver().ResolveAsync("CHF", "EUR", CancellationToken.None));
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), await Resolver().ResolveAsync("CHF", "EUR", CancellationToken.None));
     }
 
     [Fact]

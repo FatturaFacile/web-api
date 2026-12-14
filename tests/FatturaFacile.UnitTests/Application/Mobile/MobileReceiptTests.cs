@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Mobile.Receipts;
 
 namespace FatturaFacile.UnitTests.Application.Mobile;
@@ -83,13 +84,13 @@ public sealed class MobileReceiptTests
     }
 
     [Theory]
-    [InlineData("Totale 1.234,56", 1234.56)]
-    [InlineData("Totale 1'234.50", 1234.50)]
-    [InlineData("Gesamtbetrag CHF 99.00", 99.00)]
-    [InlineData("A payer 7,5 puis 8,25", 8.25)]
-    [InlineData("Subtotal 10,00\nTotal 12,20", 12.20)]
-    public void Parse_ReadsTheAmountsOfDifferentLocales(string text, double expected) =>
-        Assert.Equal((decimal)expected, ReceiptTextParser.Parse(text).Total);
+    [InlineData("Totale 1.234,56", "1234.56")]
+    [InlineData("Totale 1'234.50", "1234.50")]
+    [InlineData("Gesamtbetrag CHF 99.00", "99.00")]
+    [InlineData("A payer 7,5 puis 8,25", "8.25")]
+    [InlineData("Subtotal 10,00\nTotal 12,20", "12.20")]
+    public void Parse_ReadsTheAmountsOfDifferentLocales(string text, string expected) =>
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), ReceiptTextParser.Parse(text).Total);
 
     [Theory]
     [InlineData("Data 15-03-26", "2026-03-15")]

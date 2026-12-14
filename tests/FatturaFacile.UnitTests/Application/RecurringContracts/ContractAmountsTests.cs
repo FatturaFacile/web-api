@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.RecurringContracts.Common;
 using FatturaFacile.Domain.RecurringContracts;
 
@@ -13,11 +14,13 @@ namespace FatturaFacile.UnitTests.Application.RecurringContracts;
 public sealed class ContractAmountsTests
 {
     [Theory]
-    [InlineData(1.23456, 4, 1.2345)]
-    [InlineData(0.333333333, 6, 0.333333)]
-    [InlineData(2.9, 0, 2)]
-    public void Truncate_CutsTheDecimalsWithoutRounding(double value, int scale, double expected) =>
-        Assert.Equal((decimal)expected, ContractAmounts.Truncate((decimal)value, scale));
+    [InlineData("1.23456", 4, "1.2345")]
+    [InlineData("0.333333333", 6, "0.333333")]
+    [InlineData("2.9", 0, "2")]
+    public void Truncate_CutsTheDecimalsWithoutRounding(string value, int scale, string expected) =>
+        Assert.Equal(
+            decimal.Parse(expected, CultureInfo.InvariantCulture),
+            ContractAmounts.Truncate(decimal.Parse(value, CultureInfo.InvariantCulture), scale));
 
     [Fact]
     public void LineSubtotal_WithoutDiscount_IsQuantityTimesPrice()
@@ -55,16 +58,16 @@ public sealed class ContractAmountsTests
     }
 
     [Theory]
-    [InlineData("monthly", null, 1.0)]
-    [InlineData("quarterly", null, 0.333333)]
-    [InlineData("semi_annual", null, 0.166666)]
-    [InlineData("annual", null, 0.083333)]
-    [InlineData("custom_days", 15, 2.0)]
-    [InlineData("custom_days", null, 1.0)]
-    [InlineData("custom_days", 0, 30.0)]
-    [InlineData("unknown", null, 1.0)]
-    public void MonthlyFactor_ConvertsTheCycleToAMonth(string frequency, int? days, double expected) =>
-        Assert.Equal((decimal)expected, ContractAmounts.MonthlyFactor(frequency, days));
+    [InlineData("monthly", null, "1.0")]
+    [InlineData("quarterly", null, "0.333333")]
+    [InlineData("semi_annual", null, "0.166666")]
+    [InlineData("annual", null, "0.083333")]
+    [InlineData("custom_days", 15, "2.0")]
+    [InlineData("custom_days", null, "1.0")]
+    [InlineData("custom_days", 0, "30.0")]
+    [InlineData("unknown", null, "1.0")]
+    public void MonthlyFactor_ConvertsTheCycleToAMonth(string frequency, int? days, string expected) =>
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), ContractAmounts.MonthlyFactor(frequency, days));
 
     [Fact]
     public void Format_WritesFixedDecimalsWithAPoint()

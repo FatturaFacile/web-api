@@ -4,6 +4,7 @@
 
 using System.Net;
 using FatturaFacile.Domain.Inventory;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -120,5 +121,5 @@ public sealed class WmsScanningTests(ApiFactory factory) : IClassFixture<ApiFact
     };
 
     private Task<string> SkuAsync(Guid item) =>
-        factory.InGlobalScopeAsync(async ctx => (await ctx.Set<StockItem>().SingleAsync(i => i.Id == item)).Sku);
+        factory.InGlobalScopeAsync(async ctx => (await ctx.Set<StockItem>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(i => i.Id == item)).Sku);
 }

@@ -4,7 +4,9 @@
 
 using System.Net;
 using System.Text.Json;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -92,7 +94,7 @@ public sealed class QuoteToSalesOrderConversionTests(ApiFactory factory) : IClas
         var quoteId = (await client.CreateQuoteForConversionAsync(contact, "2026-01-01", "2026-01-02")).Id();
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var quote = ctx.Quotes.Single(q => q.Id == Guid.Parse(quoteId));
+            var quote = await ctx.Quotes.IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(q => q.Id == Guid.Parse(quoteId));
             quote.ChangeStatus("accepted");
             return await ctx.SaveChangesAsync();
         });

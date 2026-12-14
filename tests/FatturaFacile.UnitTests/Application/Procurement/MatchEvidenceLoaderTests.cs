@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Application.Procurement.InvoiceMatching;
 using FatturaFacile.Domain.Purchases;
 using FatturaFacile.UnitTests.TestDoubles;
@@ -75,20 +76,24 @@ public sealed class MatchEvidenceLoaderTests : IDisposable
     }
 
     [Theory]
-    [InlineData("EUR", null, "EUR", 1, "EUR", 1.0)]
-    [InlineData("eur", null, "EUR", 1, "CHF", 1.0)]
-    [InlineData("EUR", null, "USD", 1.1, "EUR", 1.1)]
-    [InlineData("USD", 1.1, "EUR", 1, "EUR", 0.909091)]
-    [InlineData("USD", 1.25, "GBP", 0.8, "EUR", 0.64)]
-    public void PriceFactor_ConvertsBetweenTheInvoiceAndTheOrderCurrency(string invoiceCurrency, double? invoiceRate, string orderCurrency, double orderRate, string accounting, double expected)
+    [InlineData("EUR", null, "EUR", "1", "EUR", "1.0")]
+    [InlineData("eur", null, "EUR", "1", "CHF", "1.0")]
+    [InlineData("EUR", null, "USD", "1.1", "EUR", "1.1")]
+    [InlineData("USD", "1.1", "EUR", "1", "EUR", "0.909091")]
+    [InlineData("USD", "1.25", "GBP", "0.8", "EUR", "0.64")]
+    public void PriceFactor_ConvertsBetweenTheInvoiceAndTheOrderCurrency(string invoiceCurrency, string? invoiceRate, string orderCurrency, string orderRate, string accounting, string expected)
     {
         var order = _harness.AddOrder(Guid.NewGuid(), "PO-FX", "2026-12-01");
         ProcurementHarness.SetProperty(order, nameof(PurchaseOrder.Currency), orderCurrency);
-        order.SetExchange((decimal)orderRate, null, null);
+        order.SetExchange(decimal.Parse(orderRate, CultureInfo.InvariantCulture), null, null);
 
-        var factor = MatchEvidenceLoader.PriceFactor(invoiceCurrency, (decimal?)invoiceRate, order, accounting);
+        var factor = MatchEvidenceLoader.PriceFactor(
+            invoiceCurrency,
+            invoiceRate is null ? null : decimal.Parse(invoiceRate, CultureInfo.InvariantCulture),
+            order,
+            accounting);
 
-        Assert.Equal((decimal)expected, factor);
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), factor);
     }
 
     [Fact]

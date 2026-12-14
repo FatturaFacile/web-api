@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using FatturaFacile.Domain.Ledger;
 
 namespace FatturaFacile.UnitTests.Domain.Ledger;
@@ -48,12 +49,12 @@ public sealed class Us1099VocabularyTests
         Assert.Equal(expected, Us1099Vocabulary.IsBox(form, box));
 
     [Theory]
-    [InlineData("1099-NEC", "1", 600)]
-    [InlineData("1099-NEC", "4", 0.01)]
-    [InlineData("1099-MISC", "2", 10)]
-    [InlineData("1099-MISC", "6", 600)]
-    public void ThresholdOf_GivesTheAmountFromWhichABoxIsReported(string form, string box, double expected) =>
-        Assert.Equal((decimal)expected, Us1099Vocabulary.ThresholdOf(form, box));
+    [InlineData("1099-NEC", "1", "600")]
+    [InlineData("1099-NEC", "4", "0.01")]
+    [InlineData("1099-MISC", "2", "10")]
+    [InlineData("1099-MISC", "6", "600")]
+    public void ThresholdOf_GivesTheAmountFromWhichABoxIsReported(string form, string box, string expected) =>
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), Us1099Vocabulary.ThresholdOf(form, box));
 
     [Theory]
     [InlineData("1099-K", "1")]

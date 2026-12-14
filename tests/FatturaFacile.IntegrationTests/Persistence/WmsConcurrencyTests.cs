@@ -3,6 +3,7 @@
 // </copyright>
 
 using FatturaFacile.Domain.Wms;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using FatturaFacile.IntegrationTests.Support;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,10 +24,10 @@ public sealed class WmsConcurrencyTests(ApiFactory factory) : IClassFixture<ApiF
 
         _ = await factory.InGlobalScopeAsync(async first =>
         {
-            var mine = await first.Set<WmsTask>().SingleAsync(t => t.Id == id);
+            var mine = await first.Set<WmsTask>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(t => t.Id == id);
             _ = await factory.InGlobalScopeAsync(async second =>
             {
-                var theirs = await second.Set<WmsTask>().SingleAsync(t => t.Id == id);
+                var theirs = await second.Set<WmsTask>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(t => t.Id == id);
                 theirs.Start(Guid.NewGuid(), DateTime.UtcNow);
                 return await second.SaveChangesAsync();
             });

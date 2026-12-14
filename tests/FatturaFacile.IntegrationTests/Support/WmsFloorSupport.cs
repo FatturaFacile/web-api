@@ -5,6 +5,7 @@
 using FatturaFacile.Domain.Inventory;
 using FatturaFacile.Domain.Wms;
 using FatturaFacile.Infrastructure.Persistence;
+using FatturaFacile.Infrastructure.Persistence.QueryFilters;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -109,7 +110,7 @@ public static class WmsFloorSupport
     public static Task<WmsTask> TaskByReferenceAsync(this ApiFactory factory, string reference)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return factory.InGlobalScopeAsync(ctx => ctx.Set<WmsTask>().SingleAsync(t => t.Reference == reference));
+        return factory.InGlobalScopeAsync(ctx => ctx.Set<WmsTask>().IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(t => t.Reference == reference));
     }
 
     /// <summary>Locks a bin.</summary>
@@ -121,7 +122,7 @@ public static class WmsFloorSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var bin = await ctx.WarehouseBins.SingleAsync(b => b.Id == binId);
+            var bin = await ctx.WarehouseBins.IgnoreQueryFilters([QueryFilterNames.Tenant]).SingleAsync(b => b.Id == binId);
             bin.SetLock(true, "Inventory");
             return await ctx.SaveChangesAsync();
         });
@@ -137,7 +138,7 @@ public static class WmsFloorSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            foreach (var quant in await ctx.Set<StockQuant>().Where(q => q.WarehouseBinId == binId && q.StockItemId == itemId).ToListAsync())
+            foreach (var quant in await ctx.Set<StockQuant>().IgnoreQueryFilters([QueryFilterNames.Tenant]).Where(q => q.WarehouseBinId == binId && q.StockItemId == itemId).ToListAsync())
             {
                 quant.Add(-quant.QuantityOnHand);
             }
