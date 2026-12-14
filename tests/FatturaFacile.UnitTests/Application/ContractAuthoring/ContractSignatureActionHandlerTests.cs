@@ -47,7 +47,7 @@ public sealed class ContractSignatureActionHandlerTests
         Assert.NotEqual(adaToken, ada.TokenHash);
         Assert.NotEqual(adaToken, result.SigningTokens[bob.Id.ToString("D")]);
         var entry = Assert.Single(_events.Added);
-        Assert.Equal(("sent", (Guid?)User, "{\"provider\":\"internal\"}"), (entry.Event, entry.ActorId, entry.Metadata));
+        Assert.Equal(("sent", (Guid?)User, /*lang=json,strict*/ "{\"provider\":\"internal\"}"), (entry.Event, entry.ActorId, entry.Metadata));
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -164,7 +164,7 @@ public sealed class ContractSignatureActionHandlerTests
         Assert.Equal("declined", declined.Status);
         Assert.Equal(("declined", "Terms are not acceptable"), (declined.Signers[0].Status, declined.Signers[0].DeclineReason));
         var entry = Assert.Single(_events.Added);
-        Assert.Equal(("declined", (Guid?)ada.Id, "{\"reason\":\"Terms are not acceptable\"}"), (entry.Event, entry.SignerId, entry.Metadata));
+        Assert.Equal(("declined", (Guid?)ada.Id, /*lang=json,strict*/ "{\"reason\":\"Terms are not acceptable\"}"), (entry.Event, entry.SignerId, entry.Metadata));
     }
 
     [Fact]

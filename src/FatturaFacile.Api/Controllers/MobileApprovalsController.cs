@@ -56,7 +56,7 @@ public sealed class MobileApprovalsController(ISender mediator, ResourceMessages
             ["total"] = page.Total,
         };
         var message = await messages.TranslateAsync("mobile.messages.approvals_pending", "Pending approvals", cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Success<IReadOnlyList<MobileApprovalStepDto>>(page.Items, message, meta));
+        return Ok(ApiResponse.Success(page.Items, message, meta));
     }
 
     /// <summary>

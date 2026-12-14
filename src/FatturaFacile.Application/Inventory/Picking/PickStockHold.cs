@@ -20,7 +20,7 @@ public sealed class PickStockHold(IRepository<StockQuant> quants)
     /// <param name="line">The line.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The quant of the line, with its reservation count reduced.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The stock of the line is not in its bin any more.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The stock of the line is not in its bin any more.</exception>
     public Task<StockQuant> FreeAsync(StockPickLine line, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(line);

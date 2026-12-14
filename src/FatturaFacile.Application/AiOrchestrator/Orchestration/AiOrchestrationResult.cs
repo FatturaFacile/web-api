@@ -17,7 +17,7 @@ namespace FatturaFacile.Application.AiOrchestrator.Orchestration;
 /// <param name="LatencyMs">The duration of the call in milliseconds.</param>
 /// <param name="PiiRedactedCount">How many personal data items were hidden before the call.</param>
 /// <param name="CacheHit">Whether the answer came from the cache.</param>
-/// <param name="Status">The outcome, one of <see cref="FatturaFacile.Domain.AiOrchestrator.InvocationStatuses"/>.</param>
+/// <param name="Status">The outcome, one of <see cref="Domain.AiOrchestrator.InvocationStatuses"/>.</param>
 /// <param name="FallbackUsed">Whether the fallback answered.</param>
 /// <param name="Embeddings">The vectors of an embedding call.</param>
 public sealed record AiOrchestrationResult(

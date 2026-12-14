@@ -72,11 +72,11 @@ public sealed class QuoteRevisionDifferTests
     public void Compare_ComparesTheConfigurationSelectionIgnoringKeyOrderAndHidingCostsFromOtherRoles()
     {
         var second = Revision();
-        var oldLine = Item(_first, "Cfg", snapshot: "{\"selection\":{\"b\":2,\"a\":1}}");
-        var sameLine = Item(second, "Cfg", snapshot: "{\"selection\":{\"a\":1,\"b\":2}}");
-        var changedLine = Item(second, "Cfg", snapshot: "{\"selection\":{\"a\":9,\"b\":2}}");
-        var costOld = Item(_first, "Cost", snapshot: "{\"cost\":5,\"color\":\"red\"}");
-        var costNew = Item(second, "Cost", snapshot: "{\"cost\":9,\"color\":\"red\"}");
+        var oldLine = Item(_first, "Cfg", snapshot: /*lang=json,strict*/ "{\"selection\":{\"b\":2,\"a\":1}}");
+        var sameLine = Item(second, "Cfg", snapshot: /*lang=json,strict*/ "{\"selection\":{\"a\":1,\"b\":2}}");
+        var changedLine = Item(second, "Cfg", snapshot: /*lang=json,strict*/ "{\"selection\":{\"a\":9,\"b\":2}}");
+        var costOld = Item(_first, "Cost", snapshot: /*lang=json,strict*/ "{\"cost\":5,\"color\":\"red\"}");
+        var costNew = Item(second, "Cost", snapshot: /*lang=json,strict*/ "{\"cost\":9,\"color\":\"red\"}");
         var arrayLine = Item(second, "Arr", snapshot: "[1,2]");
         var arrayOld = Item(_first, "Arr", snapshot: null);
 

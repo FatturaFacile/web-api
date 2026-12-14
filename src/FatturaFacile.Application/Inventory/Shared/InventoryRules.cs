@@ -168,7 +168,7 @@ public static class InventoryRules
     /// <param name="name">The field name.</param>
     /// <param name="repository">The repository.</param>
     public static void Exists<T, TEntity>(this AbstractValidator<T> validator, Expression<Func<T, Guid?>> value, string name, IRepository<TEntity> repository)
-        where TEntity : class, FatturaFacile.Domain.Primitives.IEntity
+        where TEntity : class, Domain.Primitives.IEntity
     {
         ArgumentNullException.ThrowIfNull(validator);
         ArgumentNullException.ThrowIfNull(repository);

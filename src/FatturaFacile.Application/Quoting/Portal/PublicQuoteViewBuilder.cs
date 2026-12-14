@@ -21,7 +21,7 @@ public static class PublicQuoteViewBuilder
     /// <param name="quote">The frozen quote.</param>
     /// <param name="selections">The choices of the customer by line.</param>
     /// <returns>The snapshot and its prices.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The quote was never frozen.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The quote was never frozen.</exception>
     public static (QuoteSnapshot Snapshot, QuotePricing Pricing) Price(CpqQuote quote, IReadOnlyDictionary<Guid, bool> selections)
     {
         ArgumentNullException.ThrowIfNull(quote);

@@ -48,7 +48,7 @@ public sealed class QuoteSnapshotTests
     public void Build_RoundsASwissTotalToTheCashStep_AndReadsTheAddresses()
     {
         var quote = QuotingTestData.Quote("CH", "CHF");
-        quote.SetHeader(quote.ToHeader() with { BillingAddress = "{\"city\":\"Lugano\"}", ValidUntil = new DateOnly(2026, 7, 1) });
+        quote.SetHeader(quote.ToHeader() with { BillingAddress = /*lang=json,strict*/ "{\"city\":\"Lugano\"}", ValidUntil = new DateOnly(2026, 7, 1) });
         var line = QuotingTestData.Line(quote, "Item", price: 100.03m);
 
         var snapshot = QuoteSnapshotBuilder.Build(quote, [], [line]);
@@ -72,7 +72,7 @@ public sealed class QuoteSnapshotTests
     public void Snapshot_SurvivesAJsonRoundTrip_WithTheSameHash()
     {
         var quote = QuotingTestData.Quote();
-        var line = QuotingTestData.Line(quote, "Tiered", quantity: 6m, price: 10m, tiers: "[{\"min_qty\":5,\"unit_price\":8}]");
+        var line = QuotingTestData.Line(quote, "Tiered", quantity: 6m, price: 10m, tiers: /*lang=json,strict*/ "[{\"min_qty\":5,\"unit_price\":8}]");
         var snapshot = QuoteSnapshotBuilder.Build(quote, [], [line]);
 
         var json = QuoteJson.Write(snapshot);
@@ -107,7 +107,7 @@ public sealed class QuoteSnapshotTests
 
         Assert.Empty(QuoteJson.ReadTiers(null));
         Assert.Empty(QuoteJson.ReadTiers(" "));
-        Assert.Equal([new QuoteTierPrice(1m, 2m)], QuoteJson.ReadTiers("[{\"min_qty\":1,\"unit_price\":2}]"));
+        Assert.Equal([new QuoteTierPrice(1m, 2m)], QuoteJson.ReadTiers(/*lang=json,strict*/ "[{\"min_qty\":1,\"unit_price\":2}]"));
         Assert.Empty(QuoteJson.ReadTiers("null"));
         Assert.Empty(QuoteJson.ReadSelections(null));
         Assert.Empty(QuoteJson.ReadSelections("[true]"));
@@ -123,6 +123,6 @@ public sealed class QuoteSnapshotTests
         var element = QuoteJson.ToElement(new QuoteTierPrice(3m, 4m));
 
         Assert.Equal((3m, 4m), (element.GetProperty("min_qty").GetDecimal(), element.GetProperty("unit_price").GetDecimal()));
-        Assert.Equal("{\"min_qty\":3,\"unit_price\":4}", QuoteJson.Write(new QuoteTierPrice(3m, 4m)));
+        Assert.Equal(/*lang=json,strict*/ "{\"min_qty\":3,\"unit_price\":4}", QuoteJson.Write(new QuoteTierPrice(3m, 4m)));
     }
 }

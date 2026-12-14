@@ -96,9 +96,9 @@ public sealed class ContractAuthoringEntitiesTests
         var author = Guid.NewGuid();
         var template = Guid.NewGuid();
 
-        version.RecordOrigin(round, author, "notes", template, "{\"a\":1}");
+        version.RecordOrigin(round, author, "notes", template, /*lang=json,strict*/ "{\"a\":1}");
 
-        Assert.Equal((round, author, "notes", template, "{\"a\":1}"), (version.RoundId, version.AuthorId, version.Notes, version.TemplateId, version.Variables));
+        Assert.Equal((round, author, "notes", template, /*lang=json,strict*/ "{\"a\":1}"), (version.RoundId, version.AuthorId, version.Notes, version.TemplateId, version.Variables));
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => new ContractDocumentVersion("other", contractId, 1, "Body", "edit", "hash"));
         _ = Assert.Throws<ArgumentNullException>(() => new ContractDocumentVersion(ContractKinds.Customer, contractId, 1, null!, "edit", "hash"));
     }

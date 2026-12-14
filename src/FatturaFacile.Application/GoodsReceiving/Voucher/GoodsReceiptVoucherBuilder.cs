@@ -31,7 +31,7 @@ public sealed class GoodsReceiptVoucherBuilder(
     /// <param name="id">The receipt.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The voucher.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The receipt is not posted.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The receipt is not posted.</exception>
     public Task<GoodsReceiptVoucherDto> BuildAsync(Guid id, CancellationToken cancellationToken) => BuildCoreAsync(id, cancellationToken);
 
     private static VoucherLineDto PresentLine(GoodsReceiptLineDto line) =>

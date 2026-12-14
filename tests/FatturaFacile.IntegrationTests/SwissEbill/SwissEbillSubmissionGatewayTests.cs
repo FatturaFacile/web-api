@@ -60,7 +60,7 @@ public sealed class SwissEbillSubmissionGatewayTests : IDisposable
     public async Task Rest_RecallsAndReadsTheEventsInOrder()
     {
         using var client = Client(
-            /*lang=json,strict*/
+                                 /*lang=json,strict*/
                                  """{"events":[{"id":"2","type":"approved","timestamp":"2026-03-06T00:00:00Z"},{"id":"1","type":"delivered","timestamp":"2026-03-05T00:00:00Z"},{"type":"noise"}]}""");
         var gateway = new HttpEbillGateway(client, _cache);
 

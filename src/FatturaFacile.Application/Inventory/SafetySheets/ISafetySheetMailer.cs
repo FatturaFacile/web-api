@@ -17,6 +17,6 @@ public interface ISafetySheetMailer
     /// <param name="sheets">The PDF files to attach.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the message was handed to the mail transport.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.ServiceUnavailableException">There is no mail transport, or it refused the message.</exception>
+    /// <exception cref="Exceptions.ServiceUnavailableException">There is no mail transport, or it refused the message.</exception>
     public Task SendAsync(string deliveryNoteNumber, string recipient, IReadOnlyList<SafetySheetFile> sheets, CancellationToken cancellationToken);
 }

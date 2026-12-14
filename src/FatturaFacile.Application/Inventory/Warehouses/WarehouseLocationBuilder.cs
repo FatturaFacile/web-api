@@ -52,7 +52,7 @@ public sealed class WarehouseLocationBuilder(
     /// <param name="spec">Where the bin goes and how it is set up.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The bin that was added.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The rack already has a bin with that code (422).</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The rack already has a bin with that code (422).</exception>
     public Task<WarehouseBin> AddBinAsync(Warehouse warehouse, WarehouseLocationSpec spec, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(warehouse);

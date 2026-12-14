@@ -136,7 +136,7 @@ public sealed class InventoryManagerAccess(IRepository<TenantMembership> members
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the user is a manager.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The user is not a manager.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The user is not a manager.</exception>
     public async Task EnsureAsync(CancellationToken cancellationToken)
     {
         if (!await IsManagerAsync(cancellationToken).ConfigureAwait(false))

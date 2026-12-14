@@ -22,7 +22,7 @@ public sealed class ClmCatalogue(
     /// <param name="id">The contract.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked contract.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The contract does not exist in the company.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The contract does not exist in the company.</exception>
     public async Task<ClmContractAgreement> RequireContractAsync(Guid id, CancellationToken cancellationToken) =>
         await contracts.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw ClmErrors.ContractNotFound();
 
@@ -30,7 +30,7 @@ public sealed class ClmCatalogue(
     /// <param name="id">The template.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked template.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The template does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The template does not exist.</exception>
     public async Task<ClmClauseTemplate> RequireTemplateAsync(Guid id, CancellationToken cancellationToken) =>
         await templates.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw ClmErrors.TemplateNotFound();
 
@@ -39,7 +39,7 @@ public sealed class ClmCatalogue(
     /// <param name="linkId">The link.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked link.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The contract has no such link.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The contract has no such link.</exception>
     public async Task<ClmLinkedRecord> RequireLinkAsync(Guid contractId, Guid linkId, CancellationToken cancellationToken)
     {
         var link = await links.GetByIdAsync(linkId, cancellationToken).ConfigureAwait(false);

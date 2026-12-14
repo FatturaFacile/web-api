@@ -66,12 +66,12 @@ public sealed class ArchiveValueCodecTests
     [InlineData("[1]")]
     [InlineData("1.5")]
     [InlineData("{}")]
-    [InlineData("{\"z\":\"1\"}")]
-    [InlineData("{\"g\":1}")]
-    [InlineData("{\"g\":\"not-a-guid\"}")]
-    [InlineData("{\"a\":5}")]
-    [InlineData("{\"b\":\"***\"}")]
-    [InlineData("{\"t\":\"yesterday\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"z\":\"1\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"g\":1}")]
+    [InlineData(/*lang=json,strict*/ "{\"g\":\"not-a-guid\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"a\":5}")]
+    [InlineData(/*lang=json,strict*/ "{\"b\":\"***\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"t\":\"yesterday\"}")]
     public void ADamagedValue_IsRefused(string json)
     {
         using var document = JsonDocument.Parse(json);

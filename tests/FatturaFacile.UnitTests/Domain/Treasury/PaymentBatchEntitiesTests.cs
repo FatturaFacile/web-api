@@ -81,10 +81,10 @@ public sealed class PaymentBatchEntitiesTests
     public void CsvProfile_KeepsTheMapping_AndTheTenant()
     {
         var tenant = Guid.NewGuid();
-        var profile = new StatementCsvProfile("Bank", "EUR", ";", true, "d/m/Y", ",", ".", Iban, "{\"amount\":\"A\"}");
+        var profile = new StatementCsvProfile("Bank", "EUR", ";", true, "d/m/Y", ",", ".", Iban, /*lang=json,strict*/ "{\"amount\":\"A\"}");
         profile.AssignTenant(tenant);
 
-        Assert.Equal(("Bank", ";", "{\"amount\":\"A\"}", tenant), (profile.Name, profile.Delimiter, profile.ColumnsJson, profile.TenantId));
+        Assert.Equal(("Bank", ";", /*lang=json,strict*/ "{\"amount\":\"A\"}", tenant), (profile.Name, profile.Delimiter, profile.ColumnsJson, profile.TenantId));
     }
 
     private static PaymentBatch NewBatch() =>

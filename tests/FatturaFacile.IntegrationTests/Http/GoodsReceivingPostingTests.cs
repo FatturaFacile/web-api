@@ -42,10 +42,10 @@ public sealed class GoodsReceivingPostingTests(ApiFactory factory) : IClassFixtu
         Assert.NotEqual(JsonValueKind.Null, posted.GetProperty("internal_voucher_generated_at").ValueKind);
         Assert.True(posted.GetProperty("abilities").GetProperty("download_voucher").GetBoolean());
         Assert.False(posted.GetProperty("abilities").GetProperty("update").GetBoolean());
-        Assert.Equal<decimal>([3m, 5m, 2m, 5m], posted.GetProperty("lines").EnumerateArray().Select(l => l.GetProperty("accepted_quantity").GetDecimal()));
+        Assert.Equal([3m, 5m, 2m, 5m], posted.GetProperty("lines").EnumerateArray().Select(l => l.GetProperty("accepted_quantity").GetDecimal()));
         Assert.Equal(HttpStatusCode.Forbidden, again.Status);
 
-        Assert.Equal<decimal>([3m, 5m, 2m], [await factory.OnHandAsync(world.PlainItem, world.Bin), await factory.OnHandAsync(world.LotItem, world.Bin), await factory.OnHandAsync(world.SerialItem, world.Bin)]);
+        Assert.Equal([3m, 5m, 2m], [await factory.OnHandAsync(world.PlainItem, world.Bin), await factory.OnHandAsync(world.LotItem, world.Bin), await factory.OnHandAsync(world.SerialItem, world.Bin)]);
         var movements = await factory.ReadAsync(async ctx => await ctx.Set<StockMovement>().CountAsync(m => ctx.Set<PurchaseReceipt>().Any(r => r.PurchaseOrderId == order && r.Id == m.OriginDocumentId) && m.MovementType == StockMovement.GoodsReceiptIn));
         var serials = await factory.ReadAsync(async ctx => await ctx.Set<StockSerialNumber>().CountAsync(s => s.StockItemId == world.SerialItem && s.Status == StockSerialNumber.InStock));
         var receipts = await factory.ReadAsync(async ctx => await ctx.Set<PurchaseReceipt>().CountAsync(r => r.PurchaseOrderId == order));
@@ -77,7 +77,7 @@ public sealed class GoodsReceivingPostingTests(ApiFactory factory) : IClassFixtu
         var lots = await factory.ReadAsync(async ctx => await ctx.Set<StockLot>().AsNoTracking().Where(l => l.StockItemId == world.LotItem).ToListAsync());
         var lot = Assert.Single(lots);
         Assert.Equal((new DateOnly(2031, 5, 5), new DateOnly(2030, 5, 5)), (lot.ExpirationDate!.Value, lot.ManufacturingDate!.Value));
-        Assert.Equal<decimal>([2m, 7m, 0m], [await factory.OnHandAsync(world.PlainItem, receivingBin), await factory.OnHandAsync(world.LotItem, receivingBin), await factory.OnHandAsync(world.LotItem, world.Bin)]);
+        Assert.Equal([2m, 7m, 0m], [await factory.OnHandAsync(world.PlainItem, receivingBin), await factory.OnHandAsync(world.LotItem, receivingBin), await factory.OnHandAsync(world.LotItem, world.Bin)]);
     }
 
     [Fact]

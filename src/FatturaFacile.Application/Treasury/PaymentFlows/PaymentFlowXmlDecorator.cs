@@ -20,7 +20,7 @@ public static class PaymentFlowXmlDecorator
 
     /// <summary>Checks a file against the XML schema of its pain.001 version.</summary>
     /// <param name="xml">The file.</param>
-    /// <exception cref="Exceptions.RequestValidationException">The file does not follow the schema.</exception>
+    /// <exception cref="RequestValidationException">The file does not follow the schema.</exception>
     public static void EnsureSchema(string xml)
     {
         if (new Pain001SchemaCheck().Errors(xml) is { Count: > 0 } errors)

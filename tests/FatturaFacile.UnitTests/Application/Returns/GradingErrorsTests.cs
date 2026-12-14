@@ -49,10 +49,10 @@ public sealed class GradingErrorsTests
     {
         Assert.Equal(JsonValueKind.Array, GradingJson.Read(null).ValueKind);
         Assert.Equal(JsonValueKind.Array, GradingJson.Read(" ").ValueKind);
-        Assert.True(GradingJson.Read("{\"screen\":true}").GetProperty("screen").GetBoolean());
+        Assert.True(GradingJson.Read(/*lang=json,strict*/ "{\"screen\":true}").GetProperty("screen").GetBoolean());
         Assert.Equal("[]", GradingJson.Write(null, GradingJson.EmptyList));
         Assert.Equal(GradingJson.DefaultSteps, GradingJson.Write(null, GradingJson.DefaultSteps));
-        Assert.Equal("{\"a\":1}", GradingJson.Write(JsonElement.Parse("{\"a\":1}"), GradingJson.EmptyList));
+        Assert.Equal(/*lang=json,strict*/ "{\"a\":1}", GradingJson.Write(JsonElement.Parse("{\"a\":1}"), GradingJson.EmptyList));
         Assert.True(GradingJson.Read(GradingJson.DefaultSteps).GetProperty("cleaning").GetBoolean());
     }
 }

@@ -25,7 +25,7 @@ public sealed class GoodsReceiptBook(
     /// <param name="id">The receipt.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked receipt.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The receipt does not exist (404).</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The receipt does not exist (404).</exception>
     public async Task<GoodsReceivingReceipt> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await receipts.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw GoodsReceivingErrors.Receipt();
 
@@ -36,7 +36,7 @@ public sealed class GoodsReceiptBook(
     /// <param name="lineId">The line.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked line.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The line is not a line of the receipt (404).</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The line is not a line of the receipt (404).</exception>
     public async Task<GoodsReceivingLine> RequireLineAsync(Guid receiptId, Guid lineId, CancellationToken cancellationToken)
     {
         var line = await lines.GetByIdAsync(lineId, cancellationToken).ConfigureAwait(false);

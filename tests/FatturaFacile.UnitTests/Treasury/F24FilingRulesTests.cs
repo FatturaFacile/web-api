@@ -32,7 +32,7 @@ public sealed class F24FilingRulesTests
             Line(F24Sections.Regioni, "3802", 1m, position: 4),
             Line(F24Sections.Inail, "P", 1m, position: 5),
         ];
-        lines[0].ImuFlags = "{\"ravvedimento\":true,\"advance\":true,\"properties_count\":2,\"deduction\":12.5}";
+        lines[0].ImuFlags = /*lang=json,strict*/ "{\"ravvedimento\":true,\"advance\":true,\"properties_count\":2,\"deduction\":12.5}";
         lines[1].LineKind = F24LineKinds.RavvedimentoInterest;
         lines[3].LineKind = F24LineKinds.RavvedimentoPenalty;
         lines[4].LineKind = F24LineKinds.Compensation;
@@ -136,7 +136,7 @@ public sealed class F24FilingRulesTests
         var mapper = new MapperConfiguration(cfg => cfg.AddProfile<SddMandateMappingProfile>(), NullLoggerFactory.Instance).CreateMapper();
 
         var mandate = mapper.Map<SddMandateDto>(new SddMandate { DocumentPath = "x", SequenceMode = SddSequenceModes.OneOff });
-        var entry = mapper.Map<SddMandateEventDto>(new SddMandateEvent { Payload = "{\"reason\":\"r\"}" });
+        var entry = mapper.Map<SddMandateEventDto>(new SddMandateEvent { Payload = /*lang=json,strict*/ "{\"reason\":\"r\"}" });
         var empty = mapper.Map<SddMandateEventDto>(new SddMandateEvent());
 
         Assert.Equal((true, "OOFF"), (mandate.HasDocument, mandate.NextSequenceType));

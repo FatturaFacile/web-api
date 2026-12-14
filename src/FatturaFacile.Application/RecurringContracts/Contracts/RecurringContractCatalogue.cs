@@ -18,7 +18,7 @@ public sealed class RecurringContractCatalogue(IRepository<RecurringContract> co
     /// <param name="id">The contract.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked contract.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The contract does not exist in the company.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The contract does not exist in the company.</exception>
     public async Task<RecurringContract> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await contracts.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw RecurringContractErrors.Contract();
 }

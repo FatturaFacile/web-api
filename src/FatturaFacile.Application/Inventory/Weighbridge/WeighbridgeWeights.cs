@@ -20,7 +20,7 @@ public sealed class WeighbridgeWeights(IRepository<WeighbridgeReading> readings)
     /// <param name="body">The weighing body.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The weight, with three decimals.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The body has neither a weight nor a reading.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The body has neither a weight nor a reading.</exception>
     public Task<decimal> WeightAsync(IWeighbridgeWeighingBody body, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(body);
@@ -31,7 +31,7 @@ public sealed class WeighbridgeWeights(IRepository<WeighbridgeReading> readings)
     {
         if (body.ReadingId.Value is { } id)
         {
-            var reading = await readings.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw FatturaFacile.Domain.Exceptions.EntityNotFoundException.For(nameof(WeighbridgeReading), id);
+            var reading = await readings.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw Domain.Exceptions.EntityNotFoundException.For(nameof(WeighbridgeReading), id);
             return reading.WeightKg;
         }
 

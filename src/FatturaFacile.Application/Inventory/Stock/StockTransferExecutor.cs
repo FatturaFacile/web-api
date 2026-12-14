@@ -26,7 +26,7 @@ public sealed class StockTransferExecutor(IRepository<StockQuant> quants, IRepos
     /// <param name="transfer">The transfer.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The recorded movement.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The source bin does not hold the quantity.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The source bin does not hold the quantity.</exception>
     public Task<StockMovement> ExecuteAsync(StockTransfer transfer, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(transfer);

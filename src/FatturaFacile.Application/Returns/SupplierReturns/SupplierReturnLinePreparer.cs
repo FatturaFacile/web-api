@@ -45,7 +45,7 @@ public sealed class SupplierReturnLinePreparer(
     /// <param name="supplierId">The supplier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the supplier is checked.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The supplier does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The supplier does not exist.</exception>
     public async Task EnsureSupplierAsync(Guid supplierId, CancellationToken cancellationToken)
     {
         if (!await suppliers.AnyAsync(s => s.Id == supplierId, cancellationToken).ConfigureAwait(false))

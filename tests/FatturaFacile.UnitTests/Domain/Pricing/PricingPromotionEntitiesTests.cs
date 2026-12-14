@@ -38,10 +38,10 @@ public sealed class PricingPromotionEntitiesTests
 
         promotion.AssignTenant(tenant);
         promotion.Describe("D", "Other");
-        promotion.SetReward("CART_VALUE_TIER", """{"tiers":[]}""");
+        promotion.SetReward("CART_VALUE_TIER", /*lang=json,strict*/ """{"tiers":[]}""");
         promotion.SetFlags(stackable: true, active: false);
 
-        Assert.Equal((tenant, "D", "Other", "CART_VALUE_TIER", """{"tiers":[]}""", true, false), (promotion.TenantId, promotion.Code, promotion.Name, promotion.Type, promotion.Rules, promotion.IsStackable, promotion.IsActive));
+        Assert.Equal((tenant, "D", "Other", "CART_VALUE_TIER", /*lang=json,strict*/ """{"tiers":[]}""", true, false), (promotion.TenantId, promotion.Code, promotion.Name, promotion.Type, promotion.Rules, promotion.IsStackable, promotion.IsActive));
         Assert.Throws<ArgumentOutOfRangeException>(() => promotion.SetReward("NOPE", "{}"));
         Assert.Throws<ArgumentException>(() => promotion.SetReward("FREE_GIFT", string.Empty));
     }

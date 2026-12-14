@@ -24,7 +24,7 @@ public static class OpenBankingRegistration
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
         _ = services.AddOptions<OpenBankingOptions>().Bind(configuration.GetSection(OpenBankingOptions.SectionName));
-        services.TryAddScoped<IOpenBankingGateway>(Create);
+        services.TryAddScoped(Create);
         return services;
     }
 

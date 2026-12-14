@@ -46,7 +46,7 @@ public sealed class RmaStockBooker(
     /// <param name="requested">The warehouse named.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The warehouse.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The warehouse does not exist or the company has none.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The warehouse does not exist or the company has none.</exception>
     public Task<Guid> WarehouseAsync(Guid? requested, CancellationToken cancellationToken) => WarehouseCoreAsync(requested, "warehouse_id", cancellationToken);
 
     /// <summary>
@@ -56,7 +56,7 @@ public sealed class RmaStockBooker(
     /// <param name="field">The field the error is reported on.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The warehouse.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The warehouse does not exist or the company has none.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The warehouse does not exist or the company has none.</exception>
     public Task<Guid> WarehouseAsync(Guid? requested, string field, CancellationToken cancellationToken) => WarehouseCoreAsync(requested, field, cancellationToken);
 
     /// <summary>

@@ -343,7 +343,7 @@ public sealed class GoodsReceivingReceiptsTests(ApiFactory factory) : IClassFixt
         {
             var email = $"gr-foreign-{Guid.NewGuid():N}@api.test";
             var user = await TestData.AddUserAsync(ctx, email, activeTenantId: world.Foreign);
-            _ = await TestData.AddMembershipAsync(ctx, world.Foreign, user.Id, FatturaFacile.Domain.Platform.TenantRoles.Owner);
+            _ = await TestData.AddMembershipAsync(ctx, world.Foreign, user.Id, Domain.Platform.TenantRoles.Owner);
             return email;
         });
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);

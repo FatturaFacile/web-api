@@ -37,7 +37,7 @@ public sealed class WmsLotGuard(IRepository<StockLot> lots, BinLocator locator, 
     /// <param name="lotId">The lot.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The lot is restricted.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The lot is restricted.</exception>
     public async Task EnsureIssuableAsync(Guid? lotId, CancellationToken cancellationToken)
     {
         if (lotId is not { } id || await lots.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) is not { } lot)

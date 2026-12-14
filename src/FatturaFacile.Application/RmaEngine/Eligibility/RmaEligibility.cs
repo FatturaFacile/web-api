@@ -49,7 +49,7 @@ public sealed class RmaEligibility(
     /// <param name="mayOverride">Whether the caller may grant the override.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The lines ready to be stored and whether the window was overridden.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">A rule is broken.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">A rule is broken.</exception>
     public Task<CheckedRma> ValidateAsync(RmaSource source, IReadOnlyList<RmaRequestedLine> lines, Guid? legalEntityId, Guid customerId, bool overrideWindow, bool mayOverride, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);

@@ -31,8 +31,8 @@ public sealed class PromotionEvaluatorTests
     [Fact]
     public async Task BuyXGetY_WithoutAProduct_AppliesToEveryLine_AndIgnoresInvalidRatios()
     {
-        _ = _world.AddPromotion("ALL", "BUY_X_GET_Y", """{"buy_qty":2,"pay_qty":1}""", stackable: true);
-        _ = _world.AddPromotion("BAD", "BUY_X_GET_Y", """{"buy_qty":2,"pay_qty":2}""", stackable: true);
+        _ = _world.AddPromotion("ALL", "BUY_X_GET_Y", /*lang=json,strict*/ """{"buy_qty":2,"pay_qty":1}""", stackable: true);
+        _ = _world.AddPromotion("BAD", "BUY_X_GET_Y", /*lang=json,strict*/ """{"buy_qty":2,"pay_qty":2}""", stackable: true);
         var lines = new[] { Line(Guid.NewGuid(), 4m, 10m), Line(Guid.NewGuid(), 2m, 5m) };
 
         var outcome = await _world.Evaluator.EvaluateAsync(lines, Day, CancellationToken.None);
@@ -61,7 +61,7 @@ public sealed class PromotionEvaluatorTests
         var first = Guid.NewGuid();
         var second = Guid.NewGuid();
         _ = _world.AddPromotion("INCOMPLETE", "BUNDLE_DISCOUNT", $$"""{"product_ids":["{{first}}","{{second}}"],"discount_percent":10}""");
-        _ = _world.AddPromotion("EMPTY", "BUNDLE_DISCOUNT", """{"discount_percent":10}""", stackable: true);
+        _ = _world.AddPromotion("EMPTY", "BUNDLE_DISCOUNT", /*lang=json,strict*/ """{"discount_percent":10}""", stackable: true);
 
         var outcome = await _world.Evaluator.EvaluateAsync([Line(first, 3m, 10m)], Day, CancellationToken.None);
 
@@ -94,7 +94,7 @@ public sealed class PromotionEvaluatorTests
         var trigger = Guid.NewGuid();
         _ = _world.AddPromotion("QTY", "FREE_GIFT", $$"""{"gift_product_id":"{{gift.Id}}","trigger_product_id":"{{trigger}}","trigger_min_quantity":5}""");
         _ = _world.AddPromotion("MISSING", "FREE_GIFT", $$"""{"gift_product_id":"{{Guid.NewGuid()}}"}""", stackable: true);
-        _ = _world.AddPromotion("NOGIFT", "FREE_GIFT", """{"trigger_min_amount":1}""", stackable: true);
+        _ = _world.AddPromotion("NOGIFT", "FREE_GIFT", /*lang=json,strict*/ """{"trigger_min_amount":1}""", stackable: true);
 
         var below = await _world.Evaluator.EvaluateAsync([Line(trigger, 4m, 10m)], Day, CancellationToken.None);
         var empty = await _world.Evaluator.EvaluateAsync([], Day, CancellationToken.None);
@@ -112,7 +112,7 @@ public sealed class PromotionEvaluatorTests
     [InlineData("150", "7.5000")]
     public async Task CartValueTier_DiscountsTheWholeCartWithTheBestTier(string total, string discount)
     {
-        _ = _world.AddPromotion("TIER", "CART_VALUE_TIER", """{"tiers":[{"min_amount":100,"discount_percent":5},{"min_amount":500,"discount_percent":10}]}""");
+        _ = _world.AddPromotion("TIER", "CART_VALUE_TIER", /*lang=json,strict*/ """{"tiers":[{"min_amount":100,"discount_percent":5},{"min_amount":500,"discount_percent":10}]}""");
         var line = Line(Guid.NewGuid(), 1m, decimal.Parse(total, System.Globalization.CultureInfo.InvariantCulture));
 
         var outcome = await _world.Evaluator.EvaluateAsync([line], Day, CancellationToken.None);
@@ -125,7 +125,7 @@ public sealed class PromotionEvaluatorTests
     [Fact]
     public async Task CartValueTier_BelowEveryTier_DoesNothing()
     {
-        _ = _world.AddPromotion("TIER", "CART_VALUE_TIER", """{"tiers":[{"min_amount":100,"discount_percent":5}]}""");
+        _ = _world.AddPromotion("TIER", "CART_VALUE_TIER", /*lang=json,strict*/ """{"tiers":[{"min_amount":100,"discount_percent":5}]}""");
 
         var outcome = await _world.Evaluator.EvaluateAsync([Line(Guid.NewGuid(), 1m, 99m)], Day, CancellationToken.None);
 
@@ -137,8 +137,8 @@ public sealed class PromotionEvaluatorTests
     public async Task ANonStackablePromotion_AppliesOnlyWhenNothingAppliedBefore()
     {
         var product = _world.AddProduct(1m, 10m);
-        _ = _world.AddPromotion("A-TIER", "CART_VALUE_TIER", """{"tiers":[{"min_amount":10,"discount_percent":10}]}""", stackable: true);
-        _ = _world.AddPromotion("B-3X2", "BUY_X_GET_Y", """{"buy_qty":3,"pay_qty":2}""");
+        _ = _world.AddPromotion("A-TIER", "CART_VALUE_TIER", /*lang=json,strict*/ """{"tiers":[{"min_amount":10,"discount_percent":10}]}""", stackable: true);
+        _ = _world.AddPromotion("B-3X2", "BUY_X_GET_Y", /*lang=json,strict*/ """{"buy_qty":3,"pay_qty":2}""");
         _ = _world.AddPromotion("C-BUNDLE", "BUNDLE_DISCOUNT", $$"""{"product_ids":["{{product.Id}}"],"discount_percent":50}""", stackable: true);
         var line = Line(product.Id, 3m, 10m);
 
@@ -152,8 +152,8 @@ public sealed class PromotionEvaluatorTests
     [Fact]
     public async Task ANonStackablePromotion_StopsTheRestOnceApplied()
     {
-        _ = _world.AddPromotion("A-3X2", "BUY_X_GET_Y", """{"buy_qty":3,"pay_qty":2}""");
-        _ = _world.AddPromotion("B-TIER", "CART_VALUE_TIER", """{"tiers":[{"min_amount":10,"discount_percent":10}]}""", stackable: true);
+        _ = _world.AddPromotion("A-3X2", "BUY_X_GET_Y", /*lang=json,strict*/ """{"buy_qty":3,"pay_qty":2}""");
+        _ = _world.AddPromotion("B-TIER", "CART_VALUE_TIER", /*lang=json,strict*/ """{"tiers":[{"min_amount":10,"discount_percent":10}]}""", stackable: true);
 
         var outcome = await _world.Evaluator.EvaluateAsync([Line(Guid.NewGuid(), 3m, 10m)], Day, CancellationToken.None);
 
@@ -164,10 +164,10 @@ public sealed class PromotionEvaluatorTests
     [Fact]
     public async Task APromotionOutsideItsWindowOrInactive_IsIgnored()
     {
-        _ = _world.AddPromotion("PAST", "BUY_X_GET_Y", """{"buy_qty":2,"pay_qty":1}""", from: new DateOnly(2026, 1, 1), to: new DateOnly(2026, 6, 14));
-        _ = _world.AddPromotion("FUTURE", "BUY_X_GET_Y", """{"buy_qty":2,"pay_qty":1}""", from: new DateOnly(2026, 6, 16));
-        _ = _world.AddPromotion("OFF", "BUY_X_GET_Y", """{"buy_qty":2,"pay_qty":1}""", active: false);
-        _ = _world.AddPromotion("TODAY", "BUY_X_GET_Y", """{"buy_qty":2,"pay_qty":1}""", from: Day, to: Day);
+        _ = _world.AddPromotion("PAST", "BUY_X_GET_Y", /*lang=json,strict*/ """{"buy_qty":2,"pay_qty":1}""", from: new DateOnly(2026, 1, 1), to: new DateOnly(2026, 6, 14));
+        _ = _world.AddPromotion("FUTURE", "BUY_X_GET_Y", /*lang=json,strict*/ """{"buy_qty":2,"pay_qty":1}""", from: new DateOnly(2026, 6, 16));
+        _ = _world.AddPromotion("OFF", "BUY_X_GET_Y", /*lang=json,strict*/ """{"buy_qty":2,"pay_qty":1}""", active: false);
+        _ = _world.AddPromotion("TODAY", "BUY_X_GET_Y", /*lang=json,strict*/ """{"buy_qty":2,"pay_qty":1}""", from: Day, to: Day);
 
         var outcome = await _world.Evaluator.EvaluateAsync([Line(Guid.NewGuid(), 2m, 10m)], Day, CancellationToken.None);
 

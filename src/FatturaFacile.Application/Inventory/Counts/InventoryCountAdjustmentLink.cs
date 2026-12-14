@@ -22,7 +22,7 @@ public sealed class InventoryCountAdjustmentLink(IRepository<InventoryCountSessi
     /// <param name="adjustmentId">The adjustment.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the adjustment may be decided here.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The adjustment has approval levels.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The adjustment has approval levels.</exception>
     public async Task EnsureNotManagedByLevelsAsync(Guid adjustmentId, CancellationToken cancellationToken)
     {
         if (await approvals.AnyAsync(a => a.InventoryAdjustmentId == adjustmentId, cancellationToken).ConfigureAwait(false))

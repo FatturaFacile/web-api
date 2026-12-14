@@ -61,7 +61,7 @@ public static class WmsPickingWaveSupport
             _ = ctx.Set<PickingCart>().Add(cart);
             _ = await ctx.SaveChangesAsync();
 
-            ctx.Entry(express).Property(nameof(SalesOrder.ShippingAddress)).CurrentValue = "{\"country\":\"it\",\"postal_code\":\"20100\",\"zone\":\"North\"}";
+            ctx.Entry(express).Property(nameof(SalesOrder.ShippingAddress)).CurrentValue = /*lang=json,strict*/ "{\"country\":\"it\",\"postal_code\":\"20100\",\"zone\":\"North\"}";
             ctx.Entry(standard).Property(nameof(SalesOrder.ShippingAddress)).CurrentValue = "Bahnhofstrasse 1, 8001 Zurich CH";
             var pickList = new StockPickList(warehouse, "PL-" + Guid.NewGuid().ToString("N")[..8]);
             pickList.AssignTenant(tenantId);

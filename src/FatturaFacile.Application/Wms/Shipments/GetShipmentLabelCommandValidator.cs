@@ -18,6 +18,6 @@ public sealed class GetShipmentLabelCommandValidator : AbstractValidator<GetShip
     /// </summary>
     public GetShipmentLabelCommandValidator()
     {
-            this.Check((command, failures) => WmsRules.ChoiceFilter(failures, "format", command.Format, ["zpl", "pdf"]));
+        this.Check((command, failures) => WmsRules.ChoiceFilter(failures, "format", command.Format, ["zpl", "pdf"]));
     }
 }

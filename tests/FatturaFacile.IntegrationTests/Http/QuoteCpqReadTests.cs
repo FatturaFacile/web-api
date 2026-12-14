@@ -182,7 +182,7 @@ public sealed class QuoteCpqReadTests(ApiFactory factory) : IClassFixture<ApiFac
     {
         var world = await factory.SeedCatalogWorldAsync("CpqSimulateMember");
         var contact = await factory.AddContactAsync(world.Tenant, "Acme");
-        var (_, email) = await factory.AddMemberAsync(world.Tenant, "plain", FatturaFacile.Domain.Platform.TenantRoles.Member, "invoicing.read", "invoicing.write");
+        var (_, email) = await factory.AddMemberAsync(world.Tenant, "plain", Domain.Platform.TenantRoles.Member, "invoicing.read", "invoicing.write");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var plain = await factory.CreateBearerClientAsync(email);
         var quote = (await owner.CreateQuoteAsync(contact)).Id();

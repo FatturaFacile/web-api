@@ -26,7 +26,7 @@ public sealed class ContractSigningViewer(
     /// <param name="token">The token of the link.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The page.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The link is not valid.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The link is not valid.</exception>
     public Task<PublicContractSigningDto> ViewAsync(string? token, CancellationToken cancellationToken) =>
         ViewCoreAsync(token, cancellationToken);
 

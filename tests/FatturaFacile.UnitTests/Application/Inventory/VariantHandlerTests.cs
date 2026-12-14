@@ -19,7 +19,7 @@ public sealed class VariantHandlerTests
         var handler = new CreateProductVariantCommandHandler(harness.Factory, harness.Products, harness.UnitOfWork.Object);
 
         var dto = await handler.Handle(
-            new CreateProductVariantCommand(harness.Parent.Id) { Attributes = Attrs("{\"size\":\"M\",\"discontinue_on_zero_stock\":true}") },
+            new CreateProductVariantCommand(harness.Parent.Id) { Attributes = Attrs(/*lang=json,strict*/ "{\"size\":\"M\",\"discontinue_on_zero_stock\":true}") },
             CancellationToken.None);
 
         Assert.Equal("TSHIRT-M", dto.Sku);
@@ -42,7 +42,7 @@ public sealed class VariantHandlerTests
         var dto = await handler.Handle(
             new CreateProductVariantCommand(harness.Parent.Id)
             {
-                Attributes = Attrs("{\"size\":\"M\"}"),
+                Attributes = Attrs(/*lang=json,strict*/ "{\"size\":\"M\"}"),
                 Sku = Opt<string?>("MY-SKU"),
                 Price = Opt<decimal?>(15m),
                 Barcode = Opt<string?>("123456"),
@@ -67,8 +67,8 @@ public sealed class VariantHandlerTests
         var variant = harness.AddVariant("TSHIRT-S", "S");
         var handler = new CreateProductVariantCommandHandler(harness.Factory, harness.Products, harness.UnitOfWork.Object);
 
-        _ = await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new CreateProductVariantCommand(Guid.NewGuid()) { Attributes = Attrs("{\"size\":\"M\"}") }, CancellationToken.None));
-        _ = await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new CreateProductVariantCommand(variant.Id) { Attributes = Attrs("{\"size\":\"M\"}") }, CancellationToken.None));
+        _ = await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new CreateProductVariantCommand(Guid.NewGuid()) { Attributes = Attrs(/*lang=json,strict*/ "{\"size\":\"M\"}") }, CancellationToken.None));
+        _ = await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new CreateProductVariantCommand(variant.Id) { Attributes = Attrs(/*lang=json,strict*/ "{\"size\":\"M\"}") }, CancellationToken.None));
         _ = await Assert.ThrowsAsync<ArgumentNullException>(async () => await handler.Handle(null!, CancellationToken.None));
     }
 
@@ -88,7 +88,7 @@ public sealed class VariantHandlerTests
                 IsActive = Opt<bool?>(false),
                 MinStock = Opt<decimal?>(4m),
                 Price = Opt<decimal?>(12.34567m),
-                Attributes = Attrs("{\"size\":\"L\",\"discontinue_on_zero_stock\":true}"),
+                Attributes = Attrs(/*lang=json,strict*/ "{\"size\":\"L\",\"discontinue_on_zero_stock\":true}"),
             },
             CancellationToken.None);
 
@@ -155,7 +155,7 @@ public sealed class VariantHandlerTests
     {
         var harness = new VariantHarness();
         var handler = new GenerateProductVariantsCommandHandler(harness.Factory, harness.Products, harness.UnitOfWork.Object);
-        var command = new GenerateProductVariantsCommand(harness.Parent.Id) { Attributes = Attrs("{\"size\":[\"S\",\"M\"],\"color\":[\"red\",\"blue\"]}") };
+        var command = new GenerateProductVariantsCommand(harness.Parent.Id) { Attributes = Attrs(/*lang=json,strict*/ "{\"size\":[\"S\",\"M\"],\"color\":[\"red\",\"blue\"]}") };
 
         var first = await handler.Handle(command, CancellationToken.None);
         var second = await handler.Handle(command, CancellationToken.None);
@@ -177,7 +177,7 @@ public sealed class VariantHandlerTests
         var result = await handler.Handle(
             new GenerateProductVariantsCommand(harness.Parent.Id)
             {
-                Attributes = Attrs("{\"size\":[\"S\",\"XL\",\"M\"]}"),
+                Attributes = Attrs(/*lang=json,strict*/ "{\"size\":[\"S\",\"XL\",\"M\"]}"),
                 PriceModifier = Opt<PriceModifier?>(new PriceModifier(PriceModifier.PercentType, 10m)),
                 AutoGenerateSku = Opt<bool?>(false),
                 GenerateBarcode = Opt<bool?>(true),
@@ -208,7 +208,7 @@ public sealed class VariantHandlerTests
         var result = await handler.Handle(
             new GenerateProductVariantsCommand(harness.Parent.Id)
             {
-                Attributes = Attrs("{\"size\":[\"S\"]}"),
+                Attributes = Attrs(/*lang=json,strict*/ "{\"size\":[\"S\"]}"),
                 GenerateBarcode = Opt<bool?>(true),
                 BarcodeType = Opt<string?>("nope"),
             },
@@ -216,7 +216,7 @@ public sealed class VariantHandlerTests
 
         Assert.Equal(13, result.Created[0].Barcode!.Length);
         _ = await Assert.ThrowsAsync<ArgumentNullException>(async () => await handler.Handle(null!, CancellationToken.None));
-        _ = await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new GenerateProductVariantsCommand(Guid.NewGuid()) { Attributes = Attrs("{\"size\":[\"S\"]}") }, CancellationToken.None));
+        _ = await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new GenerateProductVariantsCommand(Guid.NewGuid()) { Attributes = Attrs(/*lang=json,strict*/ "{\"size\":[\"S\"]}") }, CancellationToken.None));
     }
 
     [Fact]

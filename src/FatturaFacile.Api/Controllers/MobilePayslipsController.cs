@@ -52,7 +52,7 @@ public sealed class MobilePayslipsController(ISender mediator, ResourceMessages 
             ["total"] = page.Total,
         };
         var message = await messages.TranslateAsync("mobile.messages.listed", "List retrieved successfully.", cancellationToken).ConfigureAwait(false);
-        return Ok(ApiResponse.Success<IReadOnlyList<PayslipDocumentDto>>(page.Items, message, meta));
+        return Ok(ApiResponse.Success(page.Items, message, meta));
     }
 
     /// <summary>Streams the PDF of an own published document and records the read receipt on the first opening.</summary>

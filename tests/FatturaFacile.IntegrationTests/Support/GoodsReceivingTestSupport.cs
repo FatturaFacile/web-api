@@ -169,10 +169,10 @@ public static class GoodsReceivingTestSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var setting = new FatturaFacile.Domain.GoodsReceiving.GoodsReceivingToleranceSetting(scopeType, scopeId);
+            var setting = new Domain.GoodsReceiving.GoodsReceivingToleranceSetting(scopeType, scopeId);
             setting.AssignTenant(tenant);
             setting.Set(over, under, mode);
-            _ = ctx.Set<FatturaFacile.Domain.GoodsReceiving.GoodsReceivingToleranceSetting>().Add(setting);
+            _ = ctx.Set<Domain.GoodsReceiving.GoodsReceivingToleranceSetting>().Add(setting);
             _ = await ctx.SaveChangesAsync();
             return setting.Id;
         });
@@ -191,7 +191,7 @@ public static class GoodsReceivingTestSupport
         return item;
     }
 
-    private static async Task<Guid> AddBinAsync(FatturaFacile.Infrastructure.Persistence.ApplicationDbContext ctx, Guid tenant, Guid warehouse, string zoneCode, string zoneType, string binCode, string suffix)
+    private static async Task<Guid> AddBinAsync(Infrastructure.Persistence.ApplicationDbContext ctx, Guid tenant, Guid warehouse, string zoneCode, string zoneType, string binCode, string suffix)
     {
         var zone = new WarehouseZone(warehouse, zoneCode, zoneCode + " zone");
         zone.AssignTenant(tenant);

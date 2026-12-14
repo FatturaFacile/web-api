@@ -20,9 +20,9 @@ public sealed class WmsPickingWaveApplicationTests
     [Fact]
     public void TheAddressParser_ReadsAJsonObject()
     {
-        var parsed = ShippingAddressParser.Parse("{\"country_code\":\"it\",\"zip\":20100,\"shipping_zone\":\"North\"}");
-        var fallback = ShippingAddressParser.Parse("{\"nation\":\"ch\",\"cap\":\" 8001 \",\"zone\":true,\"postcode\":false}");
-        var nested = ShippingAddressParser.Parse("{\"country\":{\"name\":\"x\"},\"postal_code\":null}");
+        var parsed = ShippingAddressParser.Parse(/*lang=json,strict*/ "{\"country_code\":\"it\",\"zip\":20100,\"shipping_zone\":\"North\"}");
+        var fallback = ShippingAddressParser.Parse(/*lang=json,strict*/ "{\"nation\":\"ch\",\"cap\":\" 8001 \",\"zone\":true,\"postcode\":false}");
+        var nested = ShippingAddressParser.Parse(/*lang=json,strict*/ "{\"country\":{\"name\":\"x\"},\"postal_code\":null}");
 
         Assert.Equal(new ParsedAddress("IT", "20100", "North"), parsed);
         Assert.Equal(new ParsedAddress("CH", "8001", "1"), fallback);
@@ -44,7 +44,7 @@ public sealed class WmsPickingWaveApplicationTests
     [Fact]
     public void TheAddressParser_MatchesTheDestinationCriteria()
     {
-        const string Milan = "{\"country\":\"IT\",\"postal_code\":\"20100\",\"zone\":\"North\"}";
+        const string Milan = /*lang=json,strict*/ "{\"country\":\"IT\",\"postal_code\":\"20100\",\"zone\":\"North\"}";
         const string Zurich = "Bahnhofstrasse 1, 8001 Zurich CH";
 
         Assert.True(ShippingAddressParser.Matches(null, [], [], null));

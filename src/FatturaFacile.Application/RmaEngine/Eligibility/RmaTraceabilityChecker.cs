@@ -34,7 +34,7 @@ public sealed class RmaTraceabilityChecker(
     /// <param name="policy">The policy that applies.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The lot; <see langword="null"/> without a lot number or when the lot is unknown and the policy does not require it.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The lot is unknown and the policy requires it.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The lot is unknown and the policy requires it.</exception>
     public Task<StockLot?> LotOfAsync(Guid productId, string? lotNumber, RmaPolicy policy, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(policy);
@@ -51,7 +51,7 @@ public sealed class RmaTraceabilityChecker(
     /// <param name="policy">The policy that applies.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The serial record; <see langword="null"/> without a serial number or when it is unknown and the policy does not require it.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The serial number is unknown, or was sold to someone else.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The serial number is unknown, or was sold to someone else.</exception>
     public Task<StockSerialNumber?> SerialOfAsync(Guid productId, string? serialNumber, RmaSource source, Guid customerId, RmaPolicy policy, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);

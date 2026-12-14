@@ -32,7 +32,7 @@ public sealed class ContractSigningGate(
     /// <param name="token">The token of the link.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The request, the signer and the company the link belongs to.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The link is not valid.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The link is not valid.</exception>
     public Task<ContractSigningLink> ResolveAsync(string? token, CancellationToken cancellationToken) =>
         ResolveCoreAsync(token, cancellationToken);
 

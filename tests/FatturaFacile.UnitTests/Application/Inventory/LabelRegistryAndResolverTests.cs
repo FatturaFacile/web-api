@@ -54,9 +54,9 @@ public sealed class LabelRegistryAndResolverTests
     }
 
     [Theory]
-    [InlineData("{\"default_preset\":\"\"}")]
-    [InlineData("{\"default_preset\":5}")]
-    [InlineData("{\"custom_presets\":[]}")]
+    [InlineData(/*lang=json,strict*/ "{\"default_preset\":\"\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"default_preset\":5}")]
+    [InlineData(/*lang=json,strict*/ "{\"custom_presets\":[]}")]
     [InlineData("{}")]
     public async Task Registry_WithoutADefaultOrCustomPresets_ListsOnlyTheFactoryOnes(string labels)
     {

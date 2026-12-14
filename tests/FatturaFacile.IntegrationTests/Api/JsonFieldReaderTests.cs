@@ -265,7 +265,7 @@ public sealed class JsonFieldReaderTests
     public void TenantSettingsPayload_ReadsEveryField_AndBuildsTheCommand()
     {
         var payload = TenantSettingsPayload.Parse(Json(
-            /*lang=json,strict*/
+                                 /*lang=json,strict*/
                                  """{ "name": " N ", "legal_name": "L", "fiscal_code": "F", "vat_number": "V", "uid_number": "U", "country": "CH", "default_currency": "CHF", "iban": "I", "qr_iban": "Q", "qrr_prefix": "1", "default_reference_type": "QRR", "qr_bill_perforation": "NONE", "sdi_code": "S", "pec_email": "p@p.it", "customs_approved_exporter_number": "C", "rex_exporter_number": "R", "eori_number": null, "settings": { "k": 1 } }"""));
 
         var command = payload.ToCommand();

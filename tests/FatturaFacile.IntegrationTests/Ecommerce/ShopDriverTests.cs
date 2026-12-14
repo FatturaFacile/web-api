@@ -22,7 +22,7 @@ public sealed class ShopDriverTests
 {
     private const string Secret = "0123456789abcdef0123456789abcdef";
 
-    private const string WooOrder = """{"id":501,"number":"501","status":"processing","currency":"eur","date_created_gmt":"2026-03-02T10:00:00", "customer_id":7, "billing":{"email":"Buyer@Shop.TEST","first_name":"Ada","last_name":"Lovelace","company":"","phone":"+39 02 1","address_1":"Via Roma 1","address_2":"","postcode":"20100","city":"Milano","state":"MI","country":"IT"}, "line_items":[{"product_id":11,"variation_id":0,"name":"Widget","sku":"W-1","quantity":2,"total":"100.00","total_tax":"22.00"}], "shipping_lines":[{"method_title":"Flat rate","total":"5.00","total_tax":"1.10"}]}""";
+    private const string WooOrder = /*lang=json,strict*/ """{"id":501,"number":"501","status":"processing","currency":"eur","date_created_gmt":"2026-03-02T10:00:00", "customer_id":7, "billing":{"email":"Buyer@Shop.TEST","first_name":"Ada","last_name":"Lovelace","company":"","phone":"+39 02 1","address_1":"Via Roma 1","address_2":"","postcode":"20100","city":"Milano","state":"MI","country":"IT"}, "line_items":[{"product_id":11,"variation_id":0,"name":"Widget","sku":"W-1","quantity":2,"total":"100.00","total_tax":"22.00"}], "shipping_lines":[{"method_title":"Flat rate","total":"5.00","total_tax":"1.10"}]}""";
 
     [Fact]
     public async Task WooCommerce_TestsTheConnectionWithBasicAuthentication()
@@ -112,7 +112,7 @@ public sealed class ShopDriverTests
         var signed = Call(WooOrder, ("X-WC-Webhook-Signature", signature), ("X-WC-Webhook-Topic", "order.created"), ("X-WC-Webhook-Delivery-ID", "delivery-9"));
         var forged = Call(WooOrder, ("X-WC-Webhook-Signature", "AAAA"));
         var unsigned = Call(WooOrder);
-        var ping = Call("{\"webhook_id\":5}", ("X-WC-Webhook-Topic", "action.woocommerce_ping"));
+        var ping = Call(/*lang=json,strict*/ "{\"webhook_id\":5}", ("X-WC-Webhook-Topic", "action.woocommerce_ping"));
 
         Assert.True(driver.VerifyWebhookSignature(signed));
         Assert.False(driver.VerifyWebhookSignature(forged));
@@ -127,7 +127,7 @@ public sealed class ShopDriverTests
     [Fact]
     public async Task Shopify_TestsTheConnectionAndReadsOrders()
     {
-        var stub = new StubShopHandler().Reply(HttpStatusCode.OK, "{\"shop\":{}}").Reply(HttpStatusCode.OK, "{\"orders\":[]}");
+        var stub = new StubShopHandler().Reply(HttpStatusCode.OK, /*lang=json,strict*/ "{\"shop\":{}}").Reply(HttpStatusCode.OK, /*lang=json,strict*/ "{\"orders\":[]}");
         var driver = Shopify(stub);
 
         Assert.True(await driver.TestConnectionAsync(default));
@@ -142,8 +142,8 @@ public sealed class ShopDriverTests
     {
         const string next = "<https://demo.myshopify.com/admin/api/2025-01/orders.json?page_info=abc>; rel=\"next\"";
         var stub = new StubShopHandler()
-            .Reply(HttpStatusCode.OK, "{\"orders\":[]}", ("Link", next))
-            .Reply(HttpStatusCode.OK, "{\"orders\":[]}");
+            .Reply(HttpStatusCode.OK, /*lang=json,strict*/ "{\"orders\":[]}", ("Link", next))
+            .Reply(HttpStatusCode.OK, /*lang=json,strict*/ "{\"orders\":[]}");
 
         _ = await Shopify(stub).PullOrdersAsync(null, default);
 
@@ -155,7 +155,7 @@ public sealed class ShopDriverTests
     public void Shopify_VerifiesTheHmacOfTheDelivery()
     {
         var driver = Shopify(new StubShopHandler());
-        const string body = "{\"id\":1}";
+        const string body = /*lang=json,strict*/ "{\"id\":1}";
         var signature = Convert.ToBase64String(HMACSHA256.HashData(Encoding.UTF8.GetBytes(Secret), Encoding.UTF8.GetBytes(body)));
 
         var signed = Call(body, ("X-Shopify-Hmac-Sha256", signature), ("X-Shopify-Webhook-Id", "wh-1"), ("X-Shopify-Triggered-At", "2026-03-01T10:00:00Z"));
@@ -172,7 +172,7 @@ public sealed class ShopDriverTests
     {
         var driver = Shopify(new StubShopHandler());
 
-        var orders = await driver.HandleWebhookAsync(Call("{\"id\":1}", ("X-Shopify-Topic", "products/update")), default);
+        var orders = await driver.HandleWebhookAsync(Call(/*lang=json,strict*/ "{\"id\":1}", ("X-Shopify-Topic", "products/update")), default);
 
         Assert.Empty(orders);
     }
@@ -192,13 +192,13 @@ public sealed class ShopDriverTests
     [Fact]
     public async Task PrestaShop_ReadsAnOrderWithItsCustomerAddressAndCurrency()
     {
-        const string order = """{"orders":[{"id":9,"reference":"ABCD","current_state":"2","date_add":"2026-03-04 09:00:00","id_customer":3,"id_address_invoice":4,"id_currency":1, "total_shipping_tax_excl":"5.000000","total_shipping_tax_incl":"6.100000", "associations":{"order_rows":[{"product_id":"11","product_attribute_id":"0","product_reference":"P-1","product_name":"Widget","product_quantity":"2","unit_price_tax_excl":"50.000000","unit_price_tax_incl":"61.000000"}]}}]} """;
+        const string order = /*lang=json,strict*/ """{"orders":[{"id":9,"reference":"ABCD","current_state":"2","date_add":"2026-03-04 09:00:00","id_customer":3,"id_address_invoice":4,"id_currency":1, "total_shipping_tax_excl":"5.000000","total_shipping_tax_incl":"6.100000", "associations":{"order_rows":[{"product_id":"11","product_attribute_id":"0","product_reference":"P-1","product_name":"Widget","product_quantity":"2","unit_price_tax_excl":"50.000000","unit_price_tax_incl":"61.000000"}]}}]} """;
         var stub = new StubShopHandler()
             .Reply(HttpStatusCode.OK, order)
-            .Reply(HttpStatusCode.OK, """{"customer":{"id":3,"email":"Cust@Shop.test","firstname":"Ada","lastname":"L"}}""")
-            .Reply(HttpStatusCode.OK, """{"address":{"id_country":10,"address1":"Rue 1","address2":"","postcode":"1000","city":"Lausanne","phone":"021"}}""")
-            .Reply(HttpStatusCode.OK, """{"country":{"iso_code":"ch"}}""")
-            .Reply(HttpStatusCode.OK, """{"currency":{"iso_code":"chf"}}""");
+            .Reply(HttpStatusCode.OK, /*lang=json,strict*/ """{"customer":{"id":3,"email":"Cust@Shop.test","firstname":"Ada","lastname":"L"}}""")
+            .Reply(HttpStatusCode.OK, /*lang=json,strict*/ """{"address":{"id_country":10,"address1":"Rue 1","address2":"","postcode":"1000","city":"Lausanne","phone":"021"}}""")
+            .Reply(HttpStatusCode.OK, /*lang=json,strict*/ """{"country":{"iso_code":"ch"}}""")
+            .Reply(HttpStatusCode.OK, /*lang=json,strict*/ """{"currency":{"iso_code":"chf"}}""");
 
         var orders = await Presta(stub).PullOrdersAsync(null, default);
 
@@ -215,7 +215,7 @@ public sealed class ShopDriverTests
     public async Task PrestaShop_LooksUpAndUpdatesTheStockRecord()
     {
         var stub = new StubShopHandler()
-            .Reply(HttpStatusCode.OK, """{"stock_availables":[{"id":77}]}""")
+            .Reply(HttpStatusCode.OK, /*lang=json,strict*/ """{"stock_availables":[{"id":77}]}""")
             .Reply(HttpStatusCode.OK, "<prestashop/>");
         var target = new StockTarget(EcommerceEntityTypes.Product, "11", new Dictionary<string, string?>(StringComparer.Ordinal));
 
@@ -235,7 +235,7 @@ public sealed class ShopDriverTests
         var target = new StockTarget(EcommerceEntityTypes.Product, "11", new Dictionary<string, string?>(StringComparer.Ordinal) { ["stock_available_id"] = "77", ["product_id"] = "11" });
 
         var outcome = await Presta(known).PushStockAsync(target, 1m, default);
-        var missing = await Assert.ThrowsAsync<EcommerceException>(() => Presta(new StubShopHandler().Reply(HttpStatusCode.OK, """{"stock_availables":[]}""")).PushStockAsync(
+        var missing = await Assert.ThrowsAsync<EcommerceException>(() => Presta(new StubShopHandler().Reply(HttpStatusCode.OK, /*lang=json,strict*/ """{"stock_availables":[]}""")).PushStockAsync(
             new StockTarget(EcommerceEntityTypes.Product, "11", new Dictionary<string, string?>(StringComparer.Ordinal)), 1m, default));
 
         Assert.Empty(outcome.LearnedExtra);
@@ -246,13 +246,13 @@ public sealed class ShopDriverTests
     [Fact]
     public async Task PrestaShop_VerifiesTheHexSignature_AndReadsTheAnnouncedOrder()
     {
-        const string body = """{"event":"order.created","id_order":9}""";
+        const string body = /*lang=json,strict*/ """{"event":"order.created","id_order":9}""";
         var signature = Convert.ToHexStringLower(HMACSHA256.HashData(Encoding.UTF8.GetBytes(Secret), Encoding.UTF8.GetBytes(body)));
-        var stub = new StubShopHandler().Reply(HttpStatusCode.OK, """{"order":{"id":9,"reference":"R","current_state":"4","date_add":"2026-03-04 09:00:00","id_customer":0,"id_address_invoice":0,"id_currency":0,"associations":{"order_rows":[]}}}""");
+        var stub = new StubShopHandler().Reply(HttpStatusCode.OK, /*lang=json,strict*/ """{"order":{"id":9,"reference":"R","current_state":"4","date_add":"2026-03-04 09:00:00","id_customer":0,"id_address_invoice":0,"id_currency":0,"associations":{"order_rows":[]}}}""");
         var driver = Presta(stub);
 
         var signed = Call(body, ("X-Presta-Signature", signature));
-        var ignored = Call("""{"event":"cart.updated","id_order":9}""");
+        var ignored = Call(/*lang=json,strict*/ """{"event":"cart.updated","id_order":9}""");
 
         Assert.True(driver.VerifyWebhookSignature(signed));
         Assert.False(driver.VerifyWebhookSignature(Call(body, ("X-Presta-Signature", "00"))));

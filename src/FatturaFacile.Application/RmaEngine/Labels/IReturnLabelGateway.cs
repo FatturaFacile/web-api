@@ -24,7 +24,7 @@ public interface IReturnLabelGateway
     /// <param name="rmaNumber">The number of the return.</param>
     /// <param name="carrierCode">The carrier.</param>
     /// <returns>The waybill.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The carrier cannot book a label.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The carrier cannot book a label.</exception>
     public ReturnLabel Generate(string rmaNumber, string carrierCode);
 
     /// <summary>
@@ -33,6 +33,6 @@ public interface IReturnLabelGateway
     /// <param name="rma">The return.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The HTML markup of the label, with the barcodes.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The return has no waybill.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The return has no waybill.</exception>
     public Task<string> RenderAsync(RmaAuthorization rma, CancellationToken cancellationToken);
 }

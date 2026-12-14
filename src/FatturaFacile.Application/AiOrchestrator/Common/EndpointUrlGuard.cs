@@ -16,7 +16,7 @@ public static class EndpointUrlGuard
     /// <summary>Checks an endpoint; an empty one is fine.</summary>
     /// <param name="url">The endpoint, or <see langword="null"/>.</param>
     /// <param name="provider">The provider it belongs to.</param>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The endpoint is not safe.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The endpoint is not safe.</exception>
     public static void AssertValid(string? url, string provider)
     {
         if (string.IsNullOrWhiteSpace(url))

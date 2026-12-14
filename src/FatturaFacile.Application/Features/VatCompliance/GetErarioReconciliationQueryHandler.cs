@@ -18,7 +18,7 @@ namespace FatturaFacile.Application.Features.VatCompliance;
 /// <param name="entries">The journal entry repository.</param>
 /// <param name="lines">The journal line repository.</param>
 public sealed class GetErarioReconciliationQueryHandler(
-    FatturaFacile.Application.Common.Interfaces.IUnitOfWork unitOfWork,
+    Common.Interfaces.IUnitOfWork unitOfWork,
     IRepository<LedgerAccount> accounts,
     IRepository<JournalEntry> entries,
     IRepository<JournalLine> lines) : IRequestHandler<GetErarioReconciliationQuery, ErarioReconciliation>

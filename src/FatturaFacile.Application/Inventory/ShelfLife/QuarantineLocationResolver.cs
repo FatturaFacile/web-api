@@ -70,7 +70,7 @@ public sealed class QuarantineLocationResolver(
                 cancellationToken).ConfigureAwait(false);
             if (found.Count > 0)
             {
-                return await bins.GetByIdAsync(found[0], cancellationToken).ConfigureAwait(false) ?? throw FatturaFacile.Domain.Exceptions.EntityNotFoundException.For(nameof(WarehouseBin), found[0]);
+                return await bins.GetByIdAsync(found[0], cancellationToken).ConfigureAwait(false) ?? throw Domain.Exceptions.EntityNotFoundException.For(nameof(WarehouseBin), found[0]);
             }
         }
 

@@ -16,10 +16,10 @@ public sealed class CpqQuotePortalEntitiesTests
         var quote = Sent();
         quote.SetTotals(200m, 20m, 220m, 120m, 40m);
 
-        quote.Negotiate("{\"line\":true}", 250m, 25m, 275m);
+        quote.Negotiate(/*lang=json,strict*/ "{\"line\":true}", 250m, 25m, 275m);
 
         Assert.Equal(CpqQuoteStatuses.Negotiating, quote.Status);
-        Assert.Equal("{\"line\":true}", quote.CustomerSelections);
+        Assert.Equal(/*lang=json,strict*/ "{\"line\":true}", quote.CustomerSelections);
         Assert.Equal((250m, 25m, 275m), (quote.TotalNet, quote.TotalTax, quote.TotalGross));
         Assert.Equal((120m, 40m), (quote.TotalCost, quote.MarginPercent));
     }

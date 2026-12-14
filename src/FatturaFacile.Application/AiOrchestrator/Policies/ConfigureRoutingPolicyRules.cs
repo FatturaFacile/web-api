@@ -17,8 +17,8 @@ public static class ConfigureRoutingPolicyRules
     /// <summary>Checks a command against the stored policy.</summary>
     /// <param name="command">The command.</param>
     /// <param name="existing">The stored policy of the capability, or <see langword="null"/>.</param>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">A rule is broken.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The residency mode refuses a provider.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">A rule is broken.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The residency mode refuses a provider.</exception>
     public static void Assert(ConfigureRoutingPolicyCommand command, TenantAiProviderRouting? existing)
     {
         ArgumentNullException.ThrowIfNull(command);

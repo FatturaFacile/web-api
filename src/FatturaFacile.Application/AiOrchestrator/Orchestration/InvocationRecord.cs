@@ -10,7 +10,7 @@ namespace FatturaFacile.Application.AiOrchestrator.Orchestration;
 /// <param name="Capability">The capability.</param>
 /// <param name="Provider">The provider that answered or was stopped.</param>
 /// <param name="Model">The model.</param>
-/// <param name="Status">The outcome, one of <see cref="FatturaFacile.Domain.AiOrchestrator.InvocationStatuses"/>.</param>
+/// <param name="Status">The outcome, one of <see cref="Domain.AiOrchestrator.InvocationStatuses"/>.</param>
 /// <param name="Currency">The currency of the cost.</param>
 public sealed record InvocationRecord(string Capability, string Provider, string Model, string Status, string Currency)
 {

@@ -245,8 +245,8 @@ public sealed class PriceResolutionEngineTests
     {
         var product = _world.AddProduct(cost: 7m, sale: 10m);
         _ = _world.AddPolicy("GLOBAL", null, 25m, role: "sales_manager");
-        _ = _world.AddPromotion("3X2", "BUY_X_GET_Y", """{"buy_qty":3,"pay_qty":2}""", stackable: true);
-        _ = _world.AddPromotion("TIER", "CART_VALUE_TIER", """{"tiers":[{"min_amount":10,"discount_percent":10}]}""", stackable: true);
+        _ = _world.AddPromotion("3X2", "BUY_X_GET_Y", /*lang=json,strict*/ """{"buy_qty":3,"pay_qty":2}""", stackable: true);
+        _ = _world.AddPromotion("TIER", "CART_VALUE_TIER", /*lang=json,strict*/ """{"tiers":[{"min_amount":10,"discount_percent":10}]}""", stackable: true);
 
         var result = await _world.Engine.ResolveAsync(PricingEngineHarness.Request(product.Id, 3m), CancellationToken.None);
 

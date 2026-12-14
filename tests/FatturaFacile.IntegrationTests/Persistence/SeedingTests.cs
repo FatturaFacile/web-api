@@ -204,7 +204,7 @@ public sealed class SeedingTests
         await using var scope = db.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var seeders = scope.ServiceProvider.GetServices<IDataSeeder>();
-        var tenantProvider = scope.ServiceProvider.GetRequiredService<FatturaFacile.Application.Abstractions.ITenantProvider>();
+        var tenantProvider = scope.ServiceProvider.GetRequiredService<Application.Abstractions.ITenantProvider>();
         var initializer = new DatabaseInitializer(
             context,
             seeders,

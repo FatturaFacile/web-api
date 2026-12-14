@@ -33,7 +33,7 @@ public sealed class InventoryPeriodAccess(InventoryManagerAccess access)
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the user is allowed.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The user may not close periods.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The user may not close periods.</exception>
     public async Task EnsureCloseAsync(CancellationToken cancellationToken)
     {
         if (!await access.HoldsAsync(ClosePermission, cancellationToken).ConfigureAwait(false))
@@ -47,7 +47,7 @@ public sealed class InventoryPeriodAccess(InventoryManagerAccess access)
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the user is allowed.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The user may not reopen periods.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The user may not reopen periods.</exception>
     public async Task EnsureReopenAsync(CancellationToken cancellationToken)
     {
         if (!await access.HoldsAsync(ReopenPermission, cancellationToken).ConfigureAwait(false))

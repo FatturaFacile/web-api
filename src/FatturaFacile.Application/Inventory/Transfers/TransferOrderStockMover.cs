@@ -67,7 +67,7 @@ public sealed class TransferOrderStockMover(
     /// <param name="order">The order the movement belongs to.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The lot the stock belonged to.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The source bin does not hold the quantity.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The source bin does not hold the quantity.</exception>
     public Task<Guid?> MoveAsync(TransferOrderMove move, TransferOrder order, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(move);
@@ -91,7 +91,7 @@ public sealed class TransferOrderStockMover(
     }
 
     private async Task<StockQuant> TrackedAsync(Guid id, CancellationToken cancellationToken) =>
-        await quants.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw FatturaFacile.Domain.Exceptions.EntityNotFoundException.For(nameof(StockQuant), id);
+        await quants.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw Domain.Exceptions.EntityNotFoundException.For(nameof(StockQuant), id);
 
     private async Task<Guid?> MoveCoreAsync(TransferOrderMove move, TransferOrder order, CancellationToken cancellationToken)
     {

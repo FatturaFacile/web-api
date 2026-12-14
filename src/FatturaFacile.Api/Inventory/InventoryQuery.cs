@@ -30,7 +30,7 @@ public static class InventoryQuery
             return (null, false);
         }
 
-        return System.Guid.TryParseExact(raw, "D", out var id)
+        return Guid.TryParseExact(raw, "D", out var id)
             ? (id, true)
             : throw new FieldRuleViolationException(
                 "invalid_uuid",

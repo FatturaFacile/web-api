@@ -104,7 +104,7 @@ public sealed class ContractVersionHandlerTests
     public async Task FromTemplate_AssemblesTheApprovedClausesInOrder_WithTheVariables()
     {
         var contract = AddSupplierContract();
-        var template = AddTemplate("""[{"key":"party","required":true},{"key":"city","default":"Lugano"}]""");
+        var template = AddTemplate(/*lang=json,strict*/ """[{"key":"party","required":true},{"key":"city","default":"Lugano"}]""");
         AddEntry(template, AddClause("B", "Second", "Signed in {{ city }}."), 2, optional: false);
         AddEntry(template, AddClause("A", "First", "Between {{party}} and us."), 1, optional: false);
 
@@ -114,7 +114,7 @@ public sealed class ContractVersionHandlerTests
 
         Assert.Equal("First\nBetween ACME and us.\n\nSecond\nSigned in Lugano.", version.Body);
         Assert.Equal(("template", (Guid?)template.Id), (version.Source, version.TemplateId));
-        Assert.Equal("""{"party":"ACME"}""", _versions.Added.Single().Variables);
+        Assert.Equal(/*lang=json,strict*/ """{"party":"ACME"}""", _versions.Added.Single().Variables);
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class ContractVersionHandlerTests
     public async Task FromTemplate_RejectsMissingVariablesAndLeftoverPlaceholders()
     {
         var contract = AddSupplierContract();
-        var needs = AddTemplate("""[{"key":"party","required":true},{"key":"optional","required":false},{"key":"ignored"},"junk",{"label":"no key"},{"key":5}]""");
+        var needs = AddTemplate(/*lang=json,strict*/ """[{"key":"party","required":true},{"key":"optional","required":false},{"key":"ignored"},"junk",{"label":"no key"},{"key":5}]""");
         AddEntry(needs, AddClause("A", "Parties", "Between {{party}}."), 1, optional: false);
         var leftover = AddTemplate("[]");
         AddEntry(leftover, AddClause("B", "Extra", "Hello {{ who }} and {{who}}."), 1, optional: false);
@@ -191,9 +191,9 @@ public sealed class ContractVersionHandlerTests
     public async Task FromTemplate_ConvertsNumbersAndBooleansToText_AndIgnoresNonObjectVariables()
     {
         var contract = AddSupplierContract();
-        var template = AddTemplate("""{"not":"a list"}""");
+        var template = AddTemplate(/*lang=json,strict*/ """{"not":"a list"}""");
         AddEntry(template, AddClause("A", "Plain", "No placeholder."), 1, optional: false);
-        const string Declared = """[{"key":"amount","default":12.5},{"key":"flag","default":true},{"key":"count"},{"key":"yes"},{"key":"no"},{"key":"nothing"},{"key":"off","default":false},{"key":"obj","default":{"a":1}}]""";
+        const string Declared = /*lang=json,strict*/ """[{"key":"amount","default":12.5},{"key":"flag","default":true},{"key":"count"},{"key":"yes"},{"key":"no"},{"key":"nothing"},{"key":"off","default":false},{"key":"obj","default":{"a":1}}]""";
         var typed = AddTemplate(Declared);
         AddEntry(typed, AddClause("T", "Typed", "{{amount}}|{{flag}}|{{count}}|{{yes}}"), 1, optional: false);
         var empty = AddTemplate(Declared);

@@ -58,7 +58,7 @@ public sealed class ScanCodeDecoderTests
     public void PharmaCodesJsonAndNumbers_AreRecognised()
     {
         var aic = ScanCodeDecoder.Decode("A012345676", Today);
-        var json = ScanCodeDecoder.Decode("{\"sku\":\"X1\",\"qty\":3}", Today);
+        var json = ScanCodeDecoder.Decode(/*lang=json,strict*/ "{\"sku\":\"X1\",\"qty\":3}", Today);
 
         Assert.Equal(AicCode.IsValid("012345676"), string.Equals(aic.Kind, "aic", StringComparison.Ordinal));
         Assert.Equal(("X1", "3"), (json.Attribute("sku"), json.Attribute("count")));

@@ -39,7 +39,7 @@ public sealed class InventoryPeriodLedgerReconciler(
     /// <param name="closing">The closing that was just made.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the ledger is reconciled, or when other warehouses are still open.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The journal cannot be posted.</exception>
+    /// <exception cref="BusinessRuleViolationException">The journal cannot be posted.</exception>
     public Task ReconcileAsync(InventoryPeriodClosing closing, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(closing);

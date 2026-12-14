@@ -100,7 +100,7 @@ public sealed class PricingPromotionValidatorTests
     [Fact]
     public async Task Promotion_TheProductListMustBeAnArray()
     {
-        var result = await PromotionValidator().ValidateAsync(Valid("R", """{"product_ids":"x"}"""));
+        var result = await PromotionValidator().ValidateAsync(Valid("R", /*lang=json,strict*/ """{"product_ids":"x"}"""));
 
         Assert.Equal(["rules.product_ids"], Fields(result));
     }
@@ -108,7 +108,7 @@ public sealed class PricingPromotionValidatorTests
     [Fact]
     public async Task Promotion_TheNumbersOfTheRulesAreChecked()
     {
-        const string rules = """{"vat_treatment":"MAYBE","buy_qty":1,"pay_qty":"abc","discount_percent":150}""";
+        const string rules = /*lang=json,strict*/ """{"vat_treatment":"MAYBE","buy_qty":1,"pay_qty":"abc","discount_percent":150}""";
 
         var result = await PromotionValidator().ValidateAsync(Valid("R", rules));
 
@@ -118,13 +118,13 @@ public sealed class PricingPromotionValidatorTests
     }
 
     [Theory]
-    [InlineData("""{"buy_qty":3,"pay_qty":3}""", "The rules.pay qty field must be less than rules.buy qty.")]
-    [InlineData("""{"pay_qty":1}""", "The rules.pay qty field must be less than rules.buy qty.")]
-    [InlineData("""{"buy_qty":3,"pay_qty":0}""", "The rules.pay qty field must be at least 1.")]
-    [InlineData("""{"buy_qty":2.5}""", "The rules.buy qty field must be an integer.")]
-    [InlineData("""{"buy_qty":true}""", "The rules.buy qty field must be an integer.")]
-    [InlineData("""{"discount_percent":"x"}""", "The rules.discount percent field must be a number.")]
-    [InlineData("""{"discount_percent":-1}""", "The rules.discount percent field must be at least 0.")]
+    [InlineData(/*lang=json,strict*/ """{"buy_qty":3,"pay_qty":3}""", "The rules.pay qty field must be less than rules.buy qty.")]
+    [InlineData(/*lang=json,strict*/ """{"pay_qty":1}""", "The rules.pay qty field must be less than rules.buy qty.")]
+    [InlineData(/*lang=json,strict*/ """{"buy_qty":3,"pay_qty":0}""", "The rules.pay qty field must be at least 1.")]
+    [InlineData(/*lang=json,strict*/ """{"buy_qty":2.5}""", "The rules.buy qty field must be an integer.")]
+    [InlineData(/*lang=json,strict*/ """{"buy_qty":true}""", "The rules.buy qty field must be an integer.")]
+    [InlineData(/*lang=json,strict*/ """{"discount_percent":"x"}""", "The rules.discount percent field must be a number.")]
+    [InlineData(/*lang=json,strict*/ """{"discount_percent":-1}""", "The rules.discount percent field must be at least 0.")]
     public async Task Promotion_TheQuantitiesAndThePercentagesAreChecked(string rules, string message)
     {
         var result = await PromotionValidator().ValidateAsync(Valid("R", rules));
@@ -135,8 +135,8 @@ public sealed class PricingPromotionValidatorTests
     [Fact]
     public async Task Promotion_TheTiersAreChecked()
     {
-        var invalid = await PromotionValidator().ValidateAsync(Valid("R", """{"tiers":[{"min_amount":-1,"discount_percent":101},{"min_amount":"x"},5]}"""));
-        var notAnArray = await PromotionValidator().ValidateAsync(Valid("R", """{"tiers":"x"}"""));
+        var invalid = await PromotionValidator().ValidateAsync(Valid("R", /*lang=json,strict*/ """{"tiers":[{"min_amount":-1,"discount_percent":101},{"min_amount":"x"},5]}"""));
+        var notAnArray = await PromotionValidator().ValidateAsync(Valid("R", /*lang=json,strict*/ """{"tiers":"x"}"""));
 
         Assert.Equal(["rules.tiers.0.discount_percent", "rules.tiers.0.min_amount", "rules.tiers.1.discount_percent", "rules.tiers.1.min_amount", "rules.tiers.2.discount_percent", "rules.tiers.2.min_amount"], Fields(invalid));
         Assert.Equal("The rules.tiers.1.discount percent field is required when rules.tiers is present.", Messages(invalid, "rules.tiers.1.discount_percent"));

@@ -25,7 +25,7 @@ public static class InventoryShipmentSupport
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx =>
         {
-            var shipment = new Shipment(carrierId, "SHP-" + Guid.NewGuid().ToString("N")[..8], "{\"name\":\"Mario\"}");
+            var shipment = new Shipment(carrierId, "SHP-" + Guid.NewGuid().ToString("N")[..8], /*lang=json,strict*/ "{\"name\":\"Mario\"}");
             shipment.AssignTenant(tenantId);
             shipment.Book("TRK-1", carrierReference: null, "pdf", Convert.ToBase64String("PDF"u8));
             _ = shipment.MoveTo(status, DateTime.UtcNow);

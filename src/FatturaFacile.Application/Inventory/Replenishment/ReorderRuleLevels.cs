@@ -18,7 +18,7 @@ public static class ReorderRuleLevels
     /// <param name="minimum">The minimum stock level.</param>
     /// <param name="reorderPoint">The reorder point.</param>
     /// <param name="maximum">The maximum stock level.</param>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The levels are not consistent.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The levels are not consistent.</exception>
     public static void Ensure(decimal minimum, decimal reorderPoint, decimal maximum)
     {
         if (minimum > reorderPoint)

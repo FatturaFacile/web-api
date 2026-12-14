@@ -86,10 +86,10 @@ public sealed class RmaEngineEntitiesTests
         rma.MoveTo(RmaEngineStatuses.Received, At.AddHours(3));
         rma.MoveTo(RmaEngineStatuses.Inspected, At.AddHours(4));
         rma.MoveTo(RmaEngineStatuses.Settled, At.AddHours(5));
-        rma.RecordSettlement(12.5m, "{\"credit_note\":true}");
+        rma.RecordSettlement(12.5m, /*lang=json,strict*/ "{\"credit_note\":true}");
 
         Assert.Equal((At.AddHours(1), At.AddHours(2), At.AddHours(3), At.AddHours(4), At.AddHours(5), null), (rma.ApprovedAt, rma.InTransitAt, rma.ReceivedAt, rma.InspectedAt, rma.SettledAt, rma.RejectedAt));
-        Assert.Equal(("1234567890", "RMA-2026-00001", 12.5m, "{\"credit_note\":true}"), (rma.TrackingNumber, rma.RmaBarcode, rma.TotalRefundAmount, rma.SettlementSummary));
+        Assert.Equal(("1234567890", "RMA-2026-00001", 12.5m, /*lang=json,strict*/ "{\"credit_note\":true}"), (rma.TrackingNumber, rma.RmaBarcode, rma.TotalRefundAmount, rma.SettlementSummary));
         Assert.Throws<InvalidOperationException>(() => rma.MoveTo(RmaEngineStatuses.Approved, At));
         Assert.Throws<ArgumentOutOfRangeException>(() => rma.RecordSettlement(-1m, null));
     }
@@ -154,15 +154,15 @@ public sealed class RmaEngineEntitiesTests
     {
         var rma = Guid.NewGuid();
         var actor = Guid.NewGuid();
-        var entry = new RmaStatusHistoryEntry(rma, null, "requested", actor, " first ", "{\"a\":1}");
-        var document = new RmaLinkedDocument(rma, RmaEngineDocumentTypes.CreditNote, "CN-1", "{\"b\":2}");
+        var entry = new RmaStatusHistoryEntry(rma, null, "requested", actor, " first ", /*lang=json,strict*/ "{\"a\":1}");
+        var document = new RmaLinkedDocument(rma, RmaEngineDocumentTypes.CreditNote, "CN-1", /*lang=json,strict*/ "{\"b\":2}");
         var line = Guid.NewGuid();
         var linked = Guid.NewGuid();
         entry.AssignTenant(Guid.NewGuid());
         document.AssignTenant(Guid.NewGuid());
         document.Link(line, linked, 9.9m);
 
-        Assert.Equal((rma, null, "requested", actor, "first", "{\"a\":1}"), (entry.RmaId, entry.FromStatus, entry.ToStatus, entry.ActorId, entry.Note, entry.Metadata));
-        Assert.Equal((rma, "credit_note", "CN-1", "{\"b\":2}", line, linked, 9.9m), (document.RmaId, document.DocumentType, document.Reference, document.Meta, document.RmaLineId, document.DocumentId, document.Amount));
+        Assert.Equal((rma, null, "requested", actor, "first", /*lang=json,strict*/ "{\"a\":1}"), (entry.RmaId, entry.FromStatus, entry.ToStatus, entry.ActorId, entry.Note, entry.Metadata));
+        Assert.Equal((rma, "credit_note", "CN-1", /*lang=json,strict*/ "{\"b\":2}", line, linked, 9.9m), (document.RmaId, document.DocumentType, document.Reference, document.Meta, document.RmaLineId, document.DocumentId, document.Amount));
     }
 }

@@ -33,7 +33,7 @@ public sealed partial class ContractTemplateAssembler(
     /// <param name="fallbackRanks">The rank of the fallback wording to use, by clause.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The text.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The template cannot be assembled.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The template cannot be assembled.</exception>
     public Task<string> AssembleAsync(
         ContractTemplate template,
         IReadOnlyDictionary<string, string?> values,

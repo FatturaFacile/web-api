@@ -14,7 +14,7 @@ namespace FatturaFacile.UnitTests.Application.AiCognitive;
 public sealed class CognitivePipelineTests
 {
     private const string ContactAnswer =
-        /*lang=json,strict*/
+                             /*lang=json,strict*/
                              "{\"company_name\":\"Rossi SA\",\"email\":\"info@rossi.ch\",\"country\":\"CH\",\"overall_confidence\":0.91,\"field_confidences\":{\"company_name\":0.9}}";
 
     private const string Source = "Please create the customer Rossi SA, info@rossi.ch, Switzerland.";

@@ -29,7 +29,7 @@ public sealed class EcommerceSupportTests
     [Fact]
     public void LocalStatus_PrefersTheCustomMap()
     {
-        var settings = Settings("""{"order_status_map":{"paid":"shipped","odd":"bogus","num":4}}""");
+        var settings = Settings(/*lang=json,strict*/ """{"order_status_map":{"paid":"shipped","odd":"bogus","num":4}}""");
 
         Assert.Equal(SalesOrderStatus.Shipped, EcommerceOrderStatusMap.LocalStatus(settings, Order("paid", CanonicalOrderStatuses.Pending)));
         Assert.Equal(SalesOrderStatus.Draft, EcommerceOrderStatusMap.LocalStatus(settings, Order("odd", CanonicalOrderStatuses.Pending)));
@@ -39,7 +39,7 @@ public sealed class EcommerceSupportTests
 
     [Fact]
     public void LocalStatus_IgnoresAMapThatIsNotAnObject() =>
-        Assert.Equal(SalesOrderStatus.Confirmed, EcommerceOrderStatusMap.LocalStatus(Settings("""{"order_status_map":"x"}"""), Order("paid", CanonicalOrderStatuses.Processing)));
+        Assert.Equal(SalesOrderStatus.Confirmed, EcommerceOrderStatusMap.LocalStatus(Settings(/*lang=json,strict*/ """{"order_status_map":"x"}"""), Order("paid", CanonicalOrderStatuses.Processing)));
 
     [Theory]
     [InlineData("demo.myshopify.com", true, true)]
@@ -143,7 +143,7 @@ public sealed class EcommerceSupportTests
             EcommerceDrivers.WooCommerce,
             "https://shop.test/api/",
             new Dictionary<string, string>(StringComparer.Ordinal) { ["key"] = "v", ["blank"] = string.Empty },
-            Settings("""{"s":"text","n":5,"b":true,"e":"","o":{}}"""),
+            Settings(/*lang=json,strict*/ """{"s":"text","n":5,"b":true,"e":"","o":{}}"""),
             WebhookSecret: null);
 
         Assert.Equal("v", context.Credential("key"));

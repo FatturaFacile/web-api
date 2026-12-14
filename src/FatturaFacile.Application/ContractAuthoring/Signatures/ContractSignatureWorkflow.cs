@@ -33,7 +33,7 @@ public sealed class ContractSignatureWorkflow(
     /// <param name="people">The signers of the request.</param>
     /// <param name="token">The token.</param>
     /// <returns>The signer.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">No signer has this token.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">No signer has this token.</exception>
     public static ContractSigner SignerOf(IReadOnlyList<ContractSigner> people, string token)
     {
         ArgumentNullException.ThrowIfNull(people);
@@ -45,7 +45,7 @@ public sealed class ContractSignatureWorkflow(
     /// <param name="id">The request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked request.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The request does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The request does not exist.</exception>
     public async Task<ContractSignatureRequest> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await requests.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw ContractAuthoringErrors.SignatureRequestNotFound();
 
@@ -80,7 +80,7 @@ public sealed class ContractSignatureWorkflow(
     /// <param name="request">The request.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that ends when the request is still in time.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The request has expired.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The request has expired.</exception>
     public Task ExpireIfDueAsync(ContractSignatureRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);

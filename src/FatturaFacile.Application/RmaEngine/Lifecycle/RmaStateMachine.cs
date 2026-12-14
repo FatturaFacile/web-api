@@ -52,7 +52,7 @@ public sealed class RmaStateMachine(
     /// <param name="metadata">The context of the move.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the move is tracked.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The lifecycle does not allow the move.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The lifecycle does not allow the move.</exception>
     public Task TransitionAsync(RmaAuthorization rma, string target, Guid? actorId, IReadOnlyDictionary<string, object?>? metadata, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(rma);
@@ -71,7 +71,7 @@ public sealed class RmaStateMachine(
     /// <param name="actorId">The user who refuses it.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the move is tracked.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The lifecycle does not allow the move.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The lifecycle does not allow the move.</exception>
     public Task RejectAsync(RmaAuthorization rma, string reason, Guid? actorId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(rma);

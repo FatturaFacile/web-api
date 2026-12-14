@@ -43,8 +43,8 @@ public sealed class InventoryBookBuilder(
     /// <param name="requireClosed">Whether the period of the valuation date must be closed.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The book.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The fiscal year does not exist or the date is outside it.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The period is not closed although it had to be.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The fiscal year does not exist or the date is outside it.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The period is not closed although it had to be.</exception>
     public async Task<InventoryBookDto> BuildAsync(int year, DateOnly? asOf, Guid? warehouseId, bool requireClosed, CancellationToken cancellationToken)
     {
         var fiscalYear = await ledger.FindYearAsync(year, cancellationToken).ConfigureAwait(false) ?? throw InventoryErrors.YearNotFound(year);

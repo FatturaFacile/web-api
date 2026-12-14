@@ -34,7 +34,7 @@ public sealed class DepositImputation(
     /// <param name="amount">The amount of the deposit.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The advance.</returns>
-    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The deposit does not fit in what is left of the order.</exception>
+    /// <exception cref="FieldRuleViolationException">The deposit does not fit in what is left of the order.</exception>
     public Task<AdvanceRow> PlanAsync(DownPaymentChain chain, decimal amount, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(chain);
@@ -47,8 +47,8 @@ public sealed class DepositImputation(
     /// <param name="date">The day of the imputation.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the deposit is released.</returns>
-    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The deposit does not split exactly over the VAT rates of the order.</exception>
-    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The advance invoice cannot be read back.</exception>
+    /// <exception cref="FieldRuleViolationException">The deposit does not split exactly over the VAT rates of the order.</exception>
+    /// <exception cref="EntityNotFoundException">The advance invoice cannot be read back.</exception>
     public Task ImputeAsync(DownPaymentChain chain, EarnestAndSecurityDeposit deposit, DateOnly date, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(chain);

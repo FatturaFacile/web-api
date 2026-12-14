@@ -22,7 +22,7 @@ public sealed class InventoryLandedCostAccess(InventoryManagerAccess access)
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the user may.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The user may not.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The user may not.</exception>
     public async Task EnsureAsync(CancellationToken cancellationToken)
     {
         if (!await access.HoldsAsync(Permission, cancellationToken).ConfigureAwait(false))

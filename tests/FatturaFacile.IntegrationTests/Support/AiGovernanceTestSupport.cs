@@ -74,7 +74,7 @@ public static class AiGovernanceTestSupport
     public static Task AddLedgerRowAsync(this ApiFactory factory, Guid tenantId, Func<AiTokenLedgerEntry, AiTokenLedgerEntry>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(factory);
-        return factory.InGlobalScopeAsync<bool>(async context =>
+        return factory.InGlobalScopeAsync(async context =>
         {
             var entry = new AiTokenLedgerEntry { FeatureCode = FeatureCodes.Copilot, Provider = "ollama", ModelName = "llama3", RegionCode = "CH", InputTokens = 600, OutputTokens = 400, UnitInputCost = 1m, UnitOutputCost = 1m, Currency = "CHF", At = DateTime.UtcNow };
             _ = context.Add(AiTokenLedger.Create(tenantId, configure?.Invoke(entry) ?? entry));

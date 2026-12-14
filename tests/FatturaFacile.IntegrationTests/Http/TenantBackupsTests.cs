@@ -248,7 +248,7 @@ public sealed class TenantBackupsTests(SystemApiFactory factory) : IClassFixture
         Assert.Equal("backup_missing_manifest", await CodeOfAsync(client, Forge(null, emptyData)));
         Assert.Equal("backup_invalid_manifest", await CodeOfAsync(client, Forge("{not json", emptyData)));
         Assert.Equal("backup_invalid_manifest", await CodeOfAsync(client, Forge(BackupArchiveForge.Manifest(tenant, emptyData, counts, formatVersion: 99), emptyData)));
-        Assert.Equal("backup_invalid_manifest", await CodeOfAsync(client, Forge("{\"format_version\":1}", emptyData)));
+        Assert.Equal("backup_invalid_manifest", await CodeOfAsync(client, Forge(/*lang=json,strict*/ "{\"format_version\":1}", emptyData)));
         Assert.Equal("backup_tenant_mismatch", await CodeOfAsync(client, Forge(BackupArchiveForge.Manifest(Guid.NewGuid(), emptyData, counts), emptyData)));
         Assert.Equal("backup_missing_data", await CodeOfAsync(client, Forge(BackupArchiveForge.Manifest(tenant, emptyData, counts), null)));
         Assert.Equal("backup_checksum_mismatch", await CodeOfAsync(client, Forge(BackupArchiveForge.Manifest(tenant, emptyData, counts, checksum: "00"), emptyData)));
@@ -266,13 +266,21 @@ public sealed class TenantBackupsTests(SystemApiFactory factory) : IClassFixture
         {
             "[]",
             "{}",
+            /*lang=json,strict*/
             "{\"tables\":[]}",
+            /*lang=json,strict*/
             "{\"tables\":{\"contacts\":[]}}",
+            /*lang=json,strict*/
             "{\"tables\":{\"contacts\":{\"columns\":[\"id\"],\"rows\":{}}}}",
+            /*lang=json,strict*/
             "{\"tables\":{\"contacts\":{\"columns\":[1],\"rows\":[]}}}",
+            /*lang=json,strict*/
             "{\"tables\":{\"contacts\":{\"columns\":[\"no_such_column\"],\"rows\":[]}}}",
+            /*lang=json,strict*/
             "{\"tables\":{\"contacts\":{\"columns\":[\"id\",\"id\"],\"rows\":[]}}}",
+            /*lang=json,strict*/
             "{\"tables\":{\"contacts\":{\"columns\":[\"id\"],\"rows\":[[\"a\",\"b\"]]}}}",
+            /*lang=json,strict*/
             "{\"tables\":{\"contacts\":{\"columns\":[\"id\"],\"rows\":[\"a\"]}}}",
             "not json",
         })

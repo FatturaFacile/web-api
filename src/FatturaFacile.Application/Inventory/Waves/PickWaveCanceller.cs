@@ -28,7 +28,7 @@ public sealed class PickWaveCanceller(IRepository<PickWave> waves, IRepository<S
     /// <param name="wave">The wave.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the wave is cancelled.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The wave is not released.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The wave is not released.</exception>
     public Task CancelAsync(PickWave wave, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(wave);

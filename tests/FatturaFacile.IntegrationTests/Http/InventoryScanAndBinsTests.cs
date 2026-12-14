@@ -130,7 +130,7 @@ public sealed class InventoryScanAndBinsTests(ApiFactory factory) : IClassFixtur
         var serial = "SER-" + Guid.NewGuid().ToString("N")[..8];
         await factory.InGlobalScopeAsync(async ctx =>
         {
-            var row = new FatturaFacile.Domain.Inventory.StockSerialNumber(stock.ItemA, serial);
+            var row = new Domain.Inventory.StockSerialNumber(stock.ItemA, serial);
             row.AssignTenant(world.Tenant);
             _ = ctx.StockSerialNumbers.Add(row);
             return await ctx.SaveChangesAsync();

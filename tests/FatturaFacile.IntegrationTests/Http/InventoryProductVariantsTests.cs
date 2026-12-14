@@ -415,7 +415,7 @@ public sealed class InventoryProductVariantsTests(ApiFactory factory) : IClassFi
         var foreignVariant = await factory.InGlobalScopeAsync(async ctx =>
         {
             var parent = await ctx.CatalogProducts.IgnoreQueryFilters().FirstAsync(p => p.Id == foreignParent);
-            var variant = FatturaFacile.Domain.Catalog.CatalogProduct.CreateVariant(parent, "FOREIGN-X", "Foreign (x)", 1m, new Dictionary<string, string> { ["x"] = "1" }, discontinueOnZeroStock: false);
+            var variant = Domain.Catalog.CatalogProduct.CreateVariant(parent, "FOREIGN-X", "Foreign (x)", 1m, new Dictionary<string, string> { ["x"] = "1" }, discontinueOnZeroStock: false);
             variant.AssignTenant(world.Foreign);
             _ = ctx.CatalogProducts.Add(variant);
             _ = await ctx.SaveChangesAsync();

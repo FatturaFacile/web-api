@@ -64,7 +64,7 @@ public sealed class PolicyTests
                 RequireHitlForHr = new Optional<bool?>(false),
                 ZeroDataRetentionEnforced = new Optional<bool?>(true),
                 AllowedRegions = new Optional<IReadOnlyList<string>?>(["CH"]),
-                PiiEntityRules = new Optional<IReadOnlyDictionary<string, JsonElement>?>(Rules("""{"IBAN":{"enabled":false,"patterns":["/AB\\d{6}/i","x"]},"CF":{"patterns":[]}}""")),
+                PiiEntityRules = new Optional<IReadOnlyDictionary<string, JsonElement>?>(Rules(/*lang=json,strict*/ """{"IBAN":{"enabled":false,"patterns":["/AB\\d{6}/i","x"]},"CF":{"patterns":[]}}""")),
             }),
             default);
         var untouched = await handler.Handle(new UpdatePolicyCommand(new PolicyFields()), default);
@@ -98,7 +98,7 @@ public sealed class PolicyTests
     [Fact]
     public void Normalise_GivesEveryKindAnEntryAndDropsWhatItDoesNotUnderstand()
     {
-        var json = PolicyRules.Normalise(Rules("""{"IBAN":{"enabled":0,"patterns":["/a/",1,"/b/"]},"EMAIL":{"enabled":"true"},"PHONE":{"enabled":"no"},"CARD":{"enabled":1},"AVS":"junk","UID":{"enabled":null,"patterns":"x"},"NOPE":{"enabled":false}}"""));
+        var json = PolicyRules.Normalise(Rules(/*lang=json,strict*/ """{"IBAN":{"enabled":0,"patterns":["/a/",1,"/b/"]},"EMAIL":{"enabled":"true"},"PHONE":{"enabled":"no"},"CARD":{"enabled":1},"AVS":"junk","UID":{"enabled":null,"patterns":"x"},"NOPE":{"enabled":false}}"""));
         var rules = PolicyRules.Parse(json);
 
         Assert.Equal(PiiEntityTypes.All.Count, rules.Count);
@@ -157,7 +157,7 @@ public sealed class PolicyTests
             RequireHitlForHr = new Optional<bool?>(true),
             ZeroDataRetentionEnforced = new Optional<bool?>(false),
             AllowedRegions = new Optional<IReadOnlyList<string>?>(["CH", "EU", "GLOBAL"]),
-            PiiEntityRules = new Optional<IReadOnlyDictionary<string, JsonElement>?>(Rules("""{"IBAN":{"enabled":true,"patterns":["/ab/"]},"CF":{}}""")),
+            PiiEntityRules = new Optional<IReadOnlyDictionary<string, JsonElement>?>(Rules(/*lang=json,strict*/ """{"IBAN":{"enabled":true,"patterns":["/ab/"]},"CF":{}}""")),
         });
 
         Assert.True((await validator.ValidateAsync(valid)).IsValid);
@@ -178,7 +178,7 @@ public sealed class PolicyTests
             RequireHitlForHr = new Optional<bool?>(value: null),
             ZeroDataRetentionEnforced = new Optional<bool?>(value: null),
             AllowedRegions = new Optional<IReadOnlyList<string>?>(["CH", "MARS"]),
-            PiiEntityRules = new Optional<IReadOnlyDictionary<string, JsonElement>?>(Rules("""{"NOPE":{},"IBAN":"x","CF":{"enabled":"maybe","patterns":"x"},"EMAIL":{"patterns":["/a/","/b/","/c/","/d/","/e/","/f/","/g/","/h/","/i/","/j/","/k/"]},"PHONE":{"patterns":[1,"/(/","%s"]}}""".Replace("%s", new string('a', 301), StringComparison.Ordinal))),
+            PiiEntityRules = new Optional<IReadOnlyDictionary<string, JsonElement>?>(Rules(/*lang=json,strict*/ """{"NOPE":{},"IBAN":"x","CF":{"enabled":"maybe","patterns":"x"},"EMAIL":{"patterns":["/a/","/b/","/c/","/d/","/e/","/f/","/g/","/h/","/i/","/j/","/k/"]},"PHONE":{"patterns":[1,"/(/","%s"]}}""".Replace("%s", new string('a', 301), StringComparison.Ordinal))),
         });
 
         var result = await validator.ValidateAsync(invalid);

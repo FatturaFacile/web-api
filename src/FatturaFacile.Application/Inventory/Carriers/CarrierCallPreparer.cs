@@ -19,7 +19,7 @@ public sealed class CarrierCallPreparer(CarrierCredentialVault vault)
     /// </summary>
     /// <param name="carrier">The carrier.</param>
     /// <returns>The definition of its driver and its stored settings.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The driver is unknown or a setting is missing.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The driver is unknown or a setting is missing.</exception>
     public PreparedCarrier Prepare(ShippingCarrier carrier)
     {
         ArgumentNullException.ThrowIfNull(carrier);

@@ -29,7 +29,7 @@ namespace FatturaFacile.Application.Accounting;
 /// <param name="actor">The actor of the postings.</param>
 [SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the one migration.")]
 public sealed class LegacyLedgerMigrator(
-    FatturaFacile.Application.Common.Interfaces.IUnitOfWork legacy,
+    Common.Interfaces.IUnitOfWork legacy,
     IRepository<LedgerAccount> accounts,
     IRepository<JournalEntry> entries,
     JournalPostingService posting,

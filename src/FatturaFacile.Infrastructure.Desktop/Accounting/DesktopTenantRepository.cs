@@ -28,7 +28,7 @@ public sealed class DesktopTenantRepository(FatturaFacileDbContext context) : IR
     /// </summary>
     /// <param name="legacy">The legacy tenant.</param>
     /// <returns>The platform tenant, with the identifier of the legacy tenant.</returns>
-    public static Tenant ToPlatform(FatturaFacile.Domain.Entities.Tenant legacy)
+    public static Tenant ToPlatform(Domain.Entities.Tenant legacy)
     {
         ArgumentNullException.ThrowIfNull(legacy);
 

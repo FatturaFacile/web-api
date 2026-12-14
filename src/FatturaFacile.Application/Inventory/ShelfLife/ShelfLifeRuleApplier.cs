@@ -18,7 +18,7 @@ public static class ShelfLifeRuleApplier
     /// </summary>
     /// <param name="rule">The rule.</param>
     /// <param name="fields">The fields the client sent.</param>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The rule has no scope or no minimum.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The rule has no scope or no minimum.</exception>
     public static void Apply(CustomerShelfLifeRule rule, IShelfLifeRuleFields fields)
     {
         ArgumentNullException.ThrowIfNull(rule);

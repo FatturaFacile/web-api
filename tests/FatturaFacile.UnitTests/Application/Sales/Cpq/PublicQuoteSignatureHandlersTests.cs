@@ -41,7 +41,7 @@ public sealed class PublicQuoteSignatureHandlersTests
     public async Task Show_ReturnsTheQuoteWithoutCostsAndActivatesTheTenantOfTheLink()
     {
         var quote = _cpq.Sales.AddQuote();
-        _ = _cpq.AddLine(quote, unitPrice: 50m, cost: 20m, snapshot: """{"labels":["Red"]}""");
+        _ = _cpq.AddLine(quote, unitPrice: 50m, cost: 20m, snapshot: /*lang=json,strict*/ """{"labels":["Red"]}""");
         _ = _cpq.AddLine(quote, unitPrice: 5m, optional: true, selected: false, position: 1);
         _ = _cpq.AddLink(quote, Token, "fr");
 
@@ -61,9 +61,9 @@ public sealed class PublicQuoteSignatureHandlersTests
     public async Task Show_KeepsTheLabelsOfAnObjectAndIgnoresAnEmptySnapshot()
     {
         var quote = _cpq.Sales.AddQuote();
-        _ = _cpq.AddLine(quote, snapshot: """{"labels":{"Color":"red"}}""", position: 0);
-        _ = _cpq.AddLine(quote, snapshot: """{"labels":null}""", position: 1);
-        _ = _cpq.AddLine(quote, snapshot: """{"other":1}""", position: 2);
+        _ = _cpq.AddLine(quote, snapshot: /*lang=json,strict*/ """{"labels":{"Color":"red"}}""", position: 0);
+        _ = _cpq.AddLine(quote, snapshot: /*lang=json,strict*/ """{"labels":null}""", position: 1);
+        _ = _cpq.AddLine(quote, snapshot: /*lang=json,strict*/ """{"other":1}""", position: 2);
         _ = _cpq.AddLine(quote, snapshot: null, position: 3);
         _ = _cpq.AddLink(quote, Token);
 
@@ -111,7 +111,7 @@ public sealed class PublicQuoteSignatureHandlersTests
     {
         var contact = _cpq.Sales.AddContact("Acme");
         var quote = _cpq.Sales.AddQuote(contact: contact.Id);
-        _ = _cpq.AddLine(quote, snapshot: """{"labels":["Red"]}""");
+        _ = _cpq.AddLine(quote, snapshot: /*lang=json,strict*/ """{"labels":["Red"]}""");
         _ = _cpq.AddLink(quote, Token, "de");
         Translate("sales.cpq_pdf.title", LocaleCode.GermanSwitzerland, "Offerte");
         Translate("sales.cpq_pdf.title", LocaleCode.English, "Quote EN");
@@ -344,9 +344,9 @@ public sealed class PublicQuoteSignatureHandlersTests
         quote.SetTotals(100m, 0m, 100m, 22m, 122m);
         var lines = new[]
         {
-            _cpq.AddLine(quote, unitPrice: 100m, snapshot: """{"labels":["Red","Large"]}""", position: 0),
-            _cpq.AddLine(quote, unitPrice: 10m, optional: true, selected: false, snapshot: """{"labels":{"Color":"blue"}}""", position: 1),
-            _cpq.AddLine(quote, unitPrice: 10m, optional: true, selected: true, snapshot: """{"labels":5}""", position: 2),
+            _cpq.AddLine(quote, unitPrice: 100m, snapshot: /*lang=json,strict*/ """{"labels":["Red","Large"]}""", position: 0),
+            _cpq.AddLine(quote, unitPrice: 10m, optional: true, selected: false, snapshot: /*lang=json,strict*/ """{"labels":{"Color":"blue"}}""", position: 1),
+            _cpq.AddLine(quote, unitPrice: 10m, optional: true, selected: true, snapshot: /*lang=json,strict*/ """{"labels":5}""", position: 2),
         };
         var link = _cpq.AddLink(quote, Token);
         link.MarkSigned(new QuoteSignatureEvidence("Jane Doe", "CEO", "PO-7", "typed", "Jane", null, "10.0.0.1", null, "abc123"), SalesFixtures.Now);

@@ -70,8 +70,8 @@ public sealed class EcommerceChannelWriterTests
     [Fact]
     public void MergeSettings_OverlaysTheSentKeys()
     {
-        var stored = Settings("""{"currency":"EUR","language_id":1}""");
-        var sent = Settings("""{"currency":"CHF","location_id":"a"}""");
+        var stored = Settings(/*lang=json,strict*/ """{"currency":"EUR","language_id":1}""");
+        var sent = Settings(/*lang=json,strict*/ """{"currency":"CHF","location_id":"a"}""");
 
         var json = EcommerceChannelWriter.MergeSettings(stored, sent);
 
@@ -88,7 +88,7 @@ public sealed class EcommerceChannelWriterTests
     [Fact]
     public void MergeSettings_WithoutAnUpdate_KeepsTheStoredOnes()
     {
-        var json = EcommerceChannelWriter.MergeSettings(Settings("""{"currency":"EUR"}"""), sent: null);
+        var json = EcommerceChannelWriter.MergeSettings(Settings(/*lang=json,strict*/ """{"currency":"EUR"}"""), sent: null);
 
         Assert.Contains("EUR", json, StringComparison.Ordinal);
     }

@@ -106,7 +106,7 @@ public sealed class BillsPortfolioEffectsTests(ApiFactory factory) : IClassFixtu
         (await mismatch.ReadJsonAsync()).AssertErrors("allocations");
         Assert.Equal(HttpStatusCode.Created, accepted.StatusCode);
         (await again.ReadJsonAsync()).AssertErrors("effect_number");
-        Assert.Equal<HttpStatusCode>([HttpStatusCode.Forbidden, HttpStatusCode.NotFound, HttpStatusCode.NotFound], [forbidden.StatusCode, missing.StatusCode, missingUpdate.StatusCode]);
+        Assert.Equal([HttpStatusCode.Forbidden, HttpStatusCode.NotFound, HttpStatusCode.NotFound], [forbidden.StatusCode, missing.StatusCode, missingUpdate.StatusCode]);
     }
 
     [Fact]

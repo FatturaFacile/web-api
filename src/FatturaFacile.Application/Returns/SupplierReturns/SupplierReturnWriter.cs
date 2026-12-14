@@ -39,7 +39,7 @@ public sealed class SupplierReturnWriter(
     /// <param name="supplierId">The supplier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the supplier is checked.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The supplier does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The supplier does not exist.</exception>
     public Task EnsureSupplierAsync(Guid supplierId, CancellationToken cancellationToken) => preparer.EnsureSupplierAsync(supplierId, cancellationToken);
 
     /// <summary>
@@ -48,7 +48,7 @@ public sealed class SupplierReturnWriter(
     /// <param name="code">The reason code, if any.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the code is checked.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The code is unknown or inactive.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The code is unknown or inactive.</exception>
     public Task EnsureReasonAsync(string? code, CancellationToken cancellationToken) =>
         string.IsNullOrEmpty(code) ? Task.CompletedTask : reasons.EnsureReasonAsync(code, cancellationToken);
 

@@ -25,7 +25,7 @@ public sealed class LotRecallAccess(InventoryManagerAccess access, StockLotRestr
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the user may.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The user may not.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The user may not.</exception>
     public async Task EnsureAllowedAsync(CancellationToken cancellationToken)
     {
         if (!await access.HoldsOrDefaultMemberAsync(RecallPermission, cancellationToken).ConfigureAwait(false))

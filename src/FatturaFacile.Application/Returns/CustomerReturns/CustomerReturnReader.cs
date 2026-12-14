@@ -21,7 +21,7 @@ public sealed class CustomerReturnReader(IRepository<CustomerReturn> returns, Cu
     /// <param name="id">The identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The customer return.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The return does not exist in the company.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The return does not exist in the company.</exception>
     public Task<CustomerReturn> RequireAsync(Guid id, CancellationToken cancellationToken) => RequireCoreAsync(id, cancellationToken);
 
     /// <summary>

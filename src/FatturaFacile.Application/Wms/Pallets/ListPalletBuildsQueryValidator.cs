@@ -19,11 +19,11 @@ public sealed class ListPalletBuildsQueryValidator : AbstractValidator<ListPalle
     /// </summary>
     public ListPalletBuildsQueryValidator()
     {
-            this.Check((query, failures) =>
-            {
-                WmsRules.UuidFilter(failures, "warehouse_id", query.WarehouseId);
-                WmsRules.ChoiceFilter(failures, "status", query.Status, WmsPalletBuildStatuses.All);
-                WmsRules.MaxLengthFilter(failures, "search", query.Search, 100);
-            });
+        this.Check((query, failures) =>
+        {
+            WmsRules.UuidFilter(failures, "warehouse_id", query.WarehouseId);
+            WmsRules.ChoiceFilter(failures, "status", query.Status, WmsPalletBuildStatuses.All);
+            WmsRules.MaxLengthFilter(failures, "search", query.Search, 100);
+        });
     }
 }

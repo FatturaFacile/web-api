@@ -190,7 +190,7 @@ public sealed class F24RulesTests
         var configuration = new MapperConfiguration(cfg => cfg.AddProfile<F24MappingProfile>(), NullLoggerFactory.Instance);
         configuration.AssertConfigurationIsValid();
         var line = Line(F24Sections.Imu, "3918", 1m);
-        line.ImuFlags = "{\"Advance\":true,\"PropertiesCount\":2}";
+        line.ImuFlags = /*lang=json,strict*/ "{\"Advance\":true,\"PropertiesCount\":2}";
 
         var dto = configuration.CreateMapper().Map<F24DelegationLineDto>(line);
 

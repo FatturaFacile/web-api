@@ -32,19 +32,19 @@ public sealed class DashboardWidgetTests
     {
         var widget = new SampleWidget();
 
-        var errors = widget.ValidateSettings(Settings("""{"period":"b","limit":7}"""));
+        var errors = widget.ValidateSettings(Settings(/*lang=json,strict*/ """{"period":"b","limit":7}"""));
 
         Assert.Empty(errors);
     }
 
     [Theory]
-    [InlineData("""{"colour":"red"}""", "colour")]
-    [InlineData("""{"period":"z"}""", "period")]
-    [InlineData("""{"period":3}""", "period")]
-    [InlineData("""{"limit":0}""", "limit")]
-    [InlineData("""{"limit":21}""", "limit")]
-    [InlineData("""{"limit":"7"}""", "limit")]
-    [InlineData("""{"limit":2.5}""", "limit")]
+    [InlineData(/*lang=json,strict*/ """{"colour":"red"}""", "colour")]
+    [InlineData(/*lang=json,strict*/ """{"period":"z"}""", "period")]
+    [InlineData(/*lang=json,strict*/ """{"period":3}""", "period")]
+    [InlineData(/*lang=json,strict*/ """{"limit":0}""", "limit")]
+    [InlineData(/*lang=json,strict*/ """{"limit":21}""", "limit")]
+    [InlineData(/*lang=json,strict*/ """{"limit":"7"}""", "limit")]
+    [InlineData(/*lang=json,strict*/ """{"limit":2.5}""", "limit")]
     public void ValidateSettings_ReportsTheOffendingOption(string json, string option)
     {
         var errors = new SampleWidget().ValidateSettings(Settings(json));
@@ -58,8 +58,8 @@ public sealed class DashboardWidgetTests
         var widget = new SampleWidget();
 
         var defaults = await widget.GetDataAsync(NoSettings, default);
-        var chosen = await widget.GetDataAsync(Settings("""{"period":"b","limit":7}"""), default);
-        var invalid = await widget.GetDataAsync(Settings("""{"period":"z","limit":99}"""), default);
+        var chosen = await widget.GetDataAsync(Settings(/*lang=json,strict*/ """{"period":"b","limit":7}"""), default);
+        var invalid = await widget.GetDataAsync(Settings(/*lang=json,strict*/ """{"period":"z","limit":99}"""), default);
 
         Assert.Equal("a/5", defaults);
         Assert.Equal("b/7", chosen);

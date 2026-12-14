@@ -143,7 +143,7 @@ public sealed class MarginGuardrail(
     /// <param name="document">The document.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the document is allowed.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The document is blocked and has no valid approval.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The document is blocked and has no valid approval.</exception>
     public Task AssertDocumentAllowedAsync(string documentType, MarginDocument document, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);

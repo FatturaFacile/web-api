@@ -19,11 +19,11 @@ public sealed class StockPickListTests
         var origin = Guid.NewGuid();
 
         draft.Generate(null, null, null, null);
-        assigned.Generate(picker, "sales_orders", origin, "[{\"short\":\"1.0000\"}]");
+        assigned.Generate(picker, "sales_orders", origin, /*lang=json,strict*/ "[{\"short\":\"1.0000\"}]");
 
         Assert.Equal(StockPickList.Draft, draft.Status);
         Assert.Equal((StockPickList.Assigned, picker, "sales_orders", origin), (assigned.Status, assigned.AssignedPickerUserId, assigned.OriginDocumentType, assigned.OriginDocumentId));
-        Assert.Equal("[{\"short\":\"1.0000\"}]", assigned.Shortages);
+        Assert.Equal(/*lang=json,strict*/ "[{\"short\":\"1.0000\"}]", assigned.Shortages);
     }
 
     [Fact]

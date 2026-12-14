@@ -57,7 +57,7 @@ public sealed class WmsPalletPlannerTests
     [Theory]
     [InlineData(null, null, null)]
     [InlineData("Via Roma 1, 20100 Milano it", "IT", "20100")]
-    [InlineData("{\"country_code\":\"ch\",\"zip\":8001}", "CH", "8001")]
+    [InlineData(/*lang=json,strict*/ "{\"country_code\":\"ch\",\"zip\":8001}", "CH", "8001")]
     [InlineData("{broken", null, null)]
     public void Parse_ReadsCountryAndPostalCode(string? address, string? country, string? postal)
     {

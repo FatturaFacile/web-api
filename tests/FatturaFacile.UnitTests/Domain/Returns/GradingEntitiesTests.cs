@@ -32,7 +32,7 @@ public sealed class GradingEntitiesTests
         var inspector = Guid.NewGuid();
 
         inspection.SetSources(customerReturn, line, rma, rmaLine);
-        inspection.SetEvidence(" SN-1 ", " LOT-1 ", "{\"screen\":true}", ["https://photos/1.jpg", "https://photos/2.jpg"], " Scratched ", inspector);
+        inspection.SetEvidence(" SN-1 ", " LOT-1 ", /*lang=json,strict*/ "{\"screen\":true}", ["https://photos/1.jpg", "https://photos/2.jpg"], " Scratched ", inspector);
         inspection.SetCosts(100m, 20m, 80m);
         var warehouse = Guid.NewGuid();
         var supplier = Guid.NewGuid();
@@ -43,7 +43,7 @@ public sealed class GradingEntitiesTests
 
         Assert.Equal(("GRD-2026-0001", product, 2m, ReturnGrades.GradeB, GradingDispositions.ConvertBStock, At, tenant), (inspection.InspectionNumber, inspection.ProductId, inspection.QuantityInspected, inspection.Grade, inspection.Disposition, inspection.InspectedAt, inspection.TenantId));
         Assert.Equal((customerReturn, line, rma, rmaLine), (inspection.CustomerReturnId, inspection.CustomerReturnLineId, inspection.RmaId, inspection.RmaLineId));
-        Assert.Equal(("SN-1", "LOT-1", "{\"screen\":true}", "Scratched", inspector), (inspection.SerialNumber, inspection.LotNumber, inspection.ChecklistJson, inspection.InspectorNotes, inspection.InspectedBy));
+        Assert.Equal(("SN-1", "LOT-1", /*lang=json,strict*/ "{\"screen\":true}", "Scratched", inspector), (inspection.SerialNumber, inspection.LotNumber, inspection.ChecklistJson, inspection.InspectorNotes, inspection.InspectedBy));
         Assert.Equal(["https://photos/1.jpg", "https://photos/2.jpg"], inspection.PhotoUrls);
         Assert.Equal((100m, 20m, 80m), (inspection.OriginalUnitCost, inspection.DevaluationPercent, inspection.RevaluedUnitCost));
         Assert.Equal((warehouse, supplier, supplierReturn, item, movement), (inspection.TargetWarehouseId, inspection.SupplierId, inspection.SupplierReturnId, inspection.RefurbishedItemId, inspection.StockMovementId));
@@ -74,7 +74,7 @@ public sealed class GradingEntitiesTests
         item.SetSources(bStock, customerReturn, rma);
         item.Describe(" SN ", " LOT ", " Notes ");
         item.SetCosts(100m, 20m, 5m, 85m, 120m);
-        item.SetWorkOrder(RefurbishedWorkOrderStatuses.InProgress, "{\"cleaning\":true}");
+        item.SetWorkOrder(RefurbishedWorkOrderStatuses.InProgress, /*lang=json,strict*/ "{\"cleaning\":true}");
         var inspection = Guid.NewGuid();
         var warehouse = Guid.NewGuid();
         var movement = Guid.NewGuid();
@@ -83,7 +83,7 @@ public sealed class GradingEntitiesTests
         Assert.Equal(("SKU-BSTOCK-B-ABC123", original, ReturnGrades.GradeB, 2m, tenant, true), (item.RefurbishedSku, item.OriginalProductId, item.Grade, item.Quantity, item.TenantId, item.IsAvailable));
         Assert.Equal((bStock, customerReturn, rma, "SN", "LOT", "Notes"), (item.RefurbishedProductId, item.CustomerReturnId, item.RmaId, item.SerialNumber, item.LotNumber, item.Notes));
         Assert.Equal((100m, 20m, 5m, 85m, 120m), (item.OriginalCost, item.DevaluationPercent, item.RefurbishmentCost, item.NewUnitCost, item.SuggestedSalePrice));
-        Assert.Equal((RefurbishedWorkOrderStatuses.InProgress, "{\"cleaning\":true}", inspection, warehouse, movement), (item.WorkOrderStatus, item.WorkOrderStepsJson, item.ReturnGradingInspectionId, item.WarehouseId, item.StockMovementId));
+        Assert.Equal((RefurbishedWorkOrderStatuses.InProgress, /*lang=json,strict*/ "{\"cleaning\":true}", inspection, warehouse, movement), (item.WorkOrderStatus, item.WorkOrderStepsJson, item.ReturnGradingInspectionId, item.WarehouseId, item.StockMovementId));
 
         item.SetAvailable(isAvailable: false);
         item.SetNotes(null);

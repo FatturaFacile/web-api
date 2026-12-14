@@ -26,7 +26,7 @@ public sealed class ContractTerminationAccess(IRepository<TenantMembership> memb
     /// <param name="kind">The kind of contract: customer or supplier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that ends when the user is accepted.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The user cannot terminate.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The user cannot terminate.</exception>
     public async Task RequireAsync(string kind, CancellationToken cancellationToken)
     {
         var userId = currentUser.UserId;

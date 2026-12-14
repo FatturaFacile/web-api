@@ -19,6 +19,6 @@ public sealed class SealLoadUnitCommandValidator : AbstractValidator<SealLoadUni
     /// </summary>
     public SealLoadUnitCommandValidator()
     {
-            this.Check((command, failures) => ContractRules.Text(failures, "seal_number", command.SealNumber, Presence.Optional, LoadUnit.SealNumberMaxLength));
+        this.Check((command, failures) => ContractRules.Text(failures, "seal_number", command.SealNumber, Presence.Optional, LoadUnit.SealNumberMaxLength));
     }
 }

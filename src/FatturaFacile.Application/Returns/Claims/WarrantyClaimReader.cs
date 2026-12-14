@@ -21,7 +21,7 @@ public sealed class WarrantyClaimReader(IRepository<WarrantyClaim> claims, Warra
     /// <param name="id">The claim.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The claim record.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The claim does not exist in the company.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The claim does not exist in the company.</exception>
     public Task<WarrantyClaim> RequireAsync(Guid id, CancellationToken cancellationToken) => RequireCoreAsync(id, cancellationToken);
 
     /// <summary>

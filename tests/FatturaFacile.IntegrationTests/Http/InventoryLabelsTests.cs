@@ -14,7 +14,7 @@ public sealed partial class InventoryLabelsTests(ApiFactory factory) : IClassFix
     private const string Presets = InventoryTestSupport.Root + "/labels/presets";
     private const string Print = InventoryTestSupport.Root + "/labels/print";
 
-    private const string CustomPresets = """{ "default_preset": "mine", "custom_presets": { "mine": { "name": "My sheet", "page_width_mm": 100, "page_height_mm": 100, "margin_top_mm": 5, "margin_right_mm": 5, "margin_bottom_mm": 5, "margin_left_mm": 5, "rows": 2, "cols": 2, "label_width_mm": 40, "label_height_mm": 40, "gap_x_mm": 5, "gap_y_mm": 5, "defaults": { "show_price": false, "barcode_type": "qrcode", "font_size_pt": 9, "show_name": true, "show_sku": false, "show_barcode": true, "price_includes_tax": false } }, "thermal_50x30": { "name": "Cannot override a system preset" }, "broken": "not an object" } }""";
+    private const string CustomPresets = /*lang=json,strict*/ """{ "default_preset": "mine", "custom_presets": { "mine": { "name": "My sheet", "page_width_mm": 100, "page_height_mm": 100, "margin_top_mm": 5, "margin_right_mm": 5, "margin_bottom_mm": 5, "margin_left_mm": 5, "rows": 2, "cols": 2, "label_width_mm": 40, "label_height_mm": 40, "gap_x_mm": 5, "gap_y_mm": 5, "defaults": { "show_price": false, "barcode_type": "qrcode", "font_size_pt": 9, "show_name": true, "show_sku": false, "show_barcode": true, "price_includes_tax": false } }, "thermal_50x30": { "name": "Cannot override a system preset" }, "broken": "not an object" } }""";
 
     [GeneratedRegex("/Type /Page /", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
     private static partial Regex PageCount { get; }

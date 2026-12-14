@@ -152,9 +152,9 @@ public sealed class TransferOrderTests
         scan.AssignTenant(Guid.Empty);
 
         Assert.Null(scan.ResultJson);
-        scan.Complete("{\"movement_id\":1}");
+        scan.Complete(/*lang=json,strict*/ "{\"movement_id\":1}");
 
-        Assert.Equal(("TERM-1", "scan-1", "receipt", user, "{}", "{\"movement_id\":1}", Guid.Empty), (scan.DeviceId, scan.ClientScanId, scan.Operation, scan.UserId, scan.PayloadJson, scan.ResultJson, scan.TenantId));
+        Assert.Equal(("TERM-1", "scan-1", "receipt", user, "{}", /*lang=json,strict*/ "{\"movement_id\":1}", Guid.Empty), (scan.DeviceId, scan.ClientScanId, scan.Operation, scan.UserId, scan.PayloadJson, scan.ResultJson, scan.TenantId));
         Assert.Equal(("pick", "transfer", "count"), (StockTerminalScan.Pick, StockTerminalScan.Transfer, StockTerminalScan.Count));
     }
 

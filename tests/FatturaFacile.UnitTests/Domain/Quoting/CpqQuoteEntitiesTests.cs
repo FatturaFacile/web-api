@@ -84,7 +84,7 @@ public sealed class CpqQuoteEntitiesTests
             AutoConvert = true,
             AutoConvertTarget = CpqConversionTargets.Invoice,
             SignatureLevel = CpqSignatureLevels.Qes,
-            BillingAddress = "{\"city\":\"Zurich\"}",
+            BillingAddress = /*lang=json,strict*/ "{\"city\":\"Zurich\"}",
         };
 
         quote.SetHeader(header);
@@ -146,8 +146,8 @@ public sealed class CpqQuoteEntitiesTests
         sent.MarkViewed(Now.AddHours(1));
         Assert.Equal((CpqQuoteStatuses.Viewed, Now), (sent.Status, sent.ViewedAt));
 
-        sent.Accept(Now.AddDays(1), "{\"x\":true}");
-        Assert.Equal((CpqQuoteStatuses.Accepted, Now.AddDays(1), "{\"x\":true}"), (sent.Status, sent.AcceptedAt, sent.CustomerSelections));
+        sent.Accept(Now.AddDays(1), /*lang=json,strict*/ "{\"x\":true}");
+        Assert.Equal((CpqQuoteStatuses.Accepted, Now.AddDays(1), /*lang=json,strict*/ "{\"x\":true}"), (sent.Status, sent.AcceptedAt, sent.CustomerSelections));
         sent.MarkViewed(Now.AddDays(2));
         Assert.Equal(CpqQuoteStatuses.Accepted, sent.Status);
 

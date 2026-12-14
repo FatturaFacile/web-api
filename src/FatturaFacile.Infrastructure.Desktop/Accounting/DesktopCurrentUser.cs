@@ -11,7 +11,7 @@ namespace FatturaFacile.Infrastructure.Accounting;
 /// abstraction so the journal rows record who posted them.
 /// </summary>
 /// <param name="session">The desktop session user.</param>
-public sealed class DesktopCurrentUser(FatturaFacile.Application.Common.Interfaces.ICurrentUserService session) : ICurrentUserService
+public sealed class DesktopCurrentUser(Application.Common.Interfaces.ICurrentUserService session) : ICurrentUserService
 {
     /// <inheritdoc/>
     public Guid? UserId => session.User?.UserId;

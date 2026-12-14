@@ -238,7 +238,7 @@ public sealed class ContractTemplateHandlerTests
     {
         var clause = AddClause("PREVIEW", approved: true, body: "Hello {{name}}.");
         var template = AddTemplate("Preview", null, clause);
-        template.Revise(null, changeKind: false, null, ContractTemplateStatuses.Active, changeVariables: true, "[{\"key\":\"name\",\"required\":true}]");
+        template.Revise(null, changeKind: false, null, ContractTemplateStatuses.Active, changeVariables: true, /*lang=json,strict*/ "[{\"key\":\"name\",\"required\":true}]");
         var variables = new Dictionary<string, JsonElement> { ["name"] = JsonSerializer.SerializeToElement("Ada") };
 
         var preview = await PreviewHandler().Handle(new PreviewContractTemplateQuery(template.Id, variables, null, null), CancellationToken.None);
@@ -257,7 +257,7 @@ public sealed class ContractTemplateHandlerTests
     {
         var clause = AddClause("PLAIN", approved: true, body: "{{n}}|{{on}}|{{off}}|{{nil}}.");
         var template = AddTemplate("Plain", null, clause);
-        template.Revise(null, changeKind: false, null, ContractTemplateStatuses.Active, changeVariables: true, "[{\"key\":\"n\"},{\"key\":\"on\"},{\"key\":\"off\"},{\"key\":\"nil\",\"default\":\"-\"}]");
+        template.Revise(null, changeKind: false, null, ContractTemplateStatuses.Active, changeVariables: true, /*lang=json,strict*/ "[{\"key\":\"n\"},{\"key\":\"on\"},{\"key\":\"off\"},{\"key\":\"nil\",\"default\":\"-\"}]");
         var variables = new Dictionary<string, JsonElement>
         {
             ["n"] = JsonSerializer.SerializeToElement(12),
@@ -277,13 +277,13 @@ public sealed class ContractTemplateHandlerTests
     {
         var json = ContractTemplateBook.EncodeVariables([new("a", "A", true, "x"), new("b", null, null, null)]);
 
-        Assert.Equal("[{\"key\":\"a\",\"label\":\"A\",\"required\":true,\"default\":\"x\"},{\"key\":\"b\",\"label\":null,\"required\":false,\"default\":null}]", json);
+        Assert.Equal(/*lang=json,strict*/ "[{\"key\":\"a\",\"label\":\"A\",\"required\":true,\"default\":\"x\"},{\"key\":\"b\",\"label\":null,\"required\":false,\"default\":null}]", json);
         Assert.Null(ContractTemplateBook.EncodeVariables(null));
         Assert.Equal(new[] { "a", "b" }, ContractTemplateBook.DecodeVariables(json).Select(v => v.Key).ToArray());
         Assert.Empty(ContractTemplateBook.DecodeVariables(null));
         Assert.Empty(ContractTemplateBook.DecodeVariables("  "));
-        Assert.Empty(ContractTemplateBook.DecodeVariables("{\"key\":\"a\"}"));
-        var odd = ContractTemplateBook.DecodeVariables("[1,{\"label\":\"no key\"},{\"key\":\"n\",\"label\":5,\"required\":\"yes\",\"default\":true},{\"key\":\"o\",\"label\":{},\"default\":[1]},{\"key\":\"z\",\"label\":false,\"default\":null}]");
+        Assert.Empty(ContractTemplateBook.DecodeVariables(/*lang=json,strict*/ "{\"key\":\"a\"}"));
+        var odd = ContractTemplateBook.DecodeVariables(/*lang=json,strict*/ "[1,{\"label\":\"no key\"},{\"key\":\"n\",\"label\":5,\"required\":\"yes\",\"default\":true},{\"key\":\"o\",\"label\":{},\"default\":[1]},{\"key\":\"z\",\"label\":false,\"default\":null}]");
         Assert.Equal(new[] { "n", "o", "z" }, odd.Select(v => v.Key).ToArray());
         Assert.Equal(("5", false, "1"), (odd[0].Label, odd[0].Required, odd[0].Default));
         Assert.Equal((null, null), (odd[1].Label, odd[1].Default));

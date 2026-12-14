@@ -175,7 +175,7 @@ public sealed class ContractSignatureHandlerTests
         var contract = AddSupplierContract();
         var request = AddRequest(contract.Id, AddVersion(contract.Id), "Ada");
         _events.Items.Add(new ContractSignatureEvent(request.Id, null, "created", User, null));
-        _events.Items.Add(new ContractSignatureEvent(request.Id, null, "sent", null, """{"provider":"internal"}"""));
+        _events.Items.Add(new ContractSignatureEvent(request.Id, null, "sent", null, /*lang=json,strict*/ """{"provider":"internal"}"""));
         _events.Items.Add(new ContractSignatureEvent(Guid.NewGuid(), null, "created", null, null));
 
         var found = await new GetContractSignatureRequestQueryHandler(_requests, _signers, _events).Handle(new GetContractSignatureRequestQuery(request.Id), CancellationToken.None);

@@ -15,8 +15,20 @@ public static partial class ScanCodeDecoder
 {
     private static readonly Dictionary<string, string> Symbologies = new(StringComparer.Ordinal)
     {
-        ["C1"] = "gs1_128", ["C0"] = "code128", ["C2"] = "code128", ["d2"] = "gs1_datamatrix", ["d1"] = "datamatrix", ["Q3"] = "gs1_qr",
-        ["Q1"] = "qr", ["Q2"] = "qr", ["e0"] = "gs1_databar", ["E0"] = "ean13", ["E4"] = "ean8", ["A0"] = "code39", ["I1"] = "itf14", ["I0"] = "itf",
+        ["C1"] = "gs1_128",
+        ["C0"] = "code128",
+        ["C2"] = "code128",
+        ["d2"] = "gs1_datamatrix",
+        ["d1"] = "datamatrix",
+        ["Q3"] = "gs1_qr",
+        ["Q1"] = "qr",
+        ["Q2"] = "qr",
+        ["e0"] = "gs1_databar",
+        ["E0"] = "ean13",
+        ["E4"] = "ean8",
+        ["A0"] = "code39",
+        ["I1"] = "itf14",
+        ["I0"] = "itf",
     };
 
     private static readonly string[] Gs1Carriers = ["gs1_128", "gs1_datamatrix", "gs1_qr", "gs1_databar"];

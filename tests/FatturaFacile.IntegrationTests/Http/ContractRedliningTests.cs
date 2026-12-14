@@ -128,7 +128,7 @@ public sealed class ContractRedliningTests(ApiFactory factory) : IClassFixture<A
         using var client = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var intro = await ApprovedClauseAsync(client, "T-INTRO", "Parties", "Between {{party}} and the buyer.");
         var optional = await ApprovedClauseAsync(client, "T-OPT", "Arbitration", "Disputes go to {{city}}.");
-        var (template, entries) = await SeedTemplateAsync(world.Tenant, """[{"key":"party","required":true},{"key":"city","default":"Lugano"}]""", ContractTemplateStatuses.Active, null, (intro, false), (optional, true));
+        var (template, entries) = await SeedTemplateAsync(world.Tenant, /*lang=json,strict*/ """[{"key":"party","required":true},{"key":"city","default":"Lugano"}]""", ContractTemplateStatuses.Active, null, (intro, false), (optional, true));
         var route = VersionsRoute(contract) + "/from-template";
 
         using var without = await client.PostAsJsonAsync(route, new { template_id = template, variables = new { party = "ACME" } });

@@ -71,7 +71,7 @@ public sealed class AbcClassificationService(
     /// <param name="apply">Whether to apply the classes to the stock items.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The stored run with its ranked items.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The shares do not satisfy 0 &lt; A &lt; B &lt;= 100.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The shares do not satisfy 0 &lt; A &lt; B &lt;= 100.</exception>
     public Task<AbcRunDto> RunAsync(int? periodDays, decimal? aShare, decimal? bShare, Guid? warehouseId, Guid? userId, bool apply, CancellationToken cancellationToken) =>
         RunCoreAsync(periodDays, aShare, bShare, warehouseId, userId, apply, cancellationToken);
 

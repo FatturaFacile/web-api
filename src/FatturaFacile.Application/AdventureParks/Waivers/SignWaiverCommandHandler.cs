@@ -46,7 +46,7 @@ public sealed class SignWaiverCommandHandler(
     private static List<Person> People(SignWaiverCommand command)
     {
         var signer = command.Signer!;
-        return   [
+        return [
             new Person(
                 signer.FullName!,
                 IsSigner: true,

@@ -19,7 +19,7 @@ public sealed class VariantValidatorTests
 
         var fields = await FieldsAsync(validator, new CreateProductVariantCommand(harness.Parent.Id)
         {
-            Attributes = Attrs("{\"size\":\"M\",\"discontinue_on_zero_stock\":\"yes\"}"),
+            Attributes = Attrs(/*lang=json,strict*/ "{\"size\":\"M\",\"discontinue_on_zero_stock\":\"yes\"}"),
             Sku = Opt<string?>("FREE-SKU"),
             Barcode = Opt<string?>("123"),
             Price = Opt<decimal?>(1m),
@@ -55,7 +55,7 @@ public sealed class VariantValidatorTests
     {
         var harness = new VariantHarness();
         var validator = new CreateProductVariantCommandValidator(harness.Products, harness.Tenants.Object, harness.Factory);
-        var attributes = Attrs("{\"size\":\"M\"}");
+        var attributes = Attrs(/*lang=json,strict*/ "{\"size\":\"M\"}");
 
         var tooLong = await FieldsAsync(validator, new CreateProductVariantCommand(harness.Parent.Id) { Attributes = attributes, Sku = Opt<string?>(new string('S', CatalogProduct.SkuMaxLength + 1)) });
         var empty = await FieldsAsync(validator, new CreateProductVariantCommand(harness.Parent.Id) { Attributes = attributes, Sku = Opt<string?>(string.Empty) });
@@ -65,9 +65,9 @@ public sealed class VariantValidatorTests
     }
 
     [Theory]
-    [InlineData("{\"size\":\"\"}", "attributes.size")]
-    [InlineData("{\"discontinue_on_zero_stock\":\"maybe\",\"size\":\"M\"}", "attributes.discontinue_on_zero_stock")]
-    [InlineData("{\"discontinue_on_zero_stock\":true}", "attributes")]
+    [InlineData(/*lang=json,strict*/ "{\"size\":\"\"}", "attributes.size")]
+    [InlineData(/*lang=json,strict*/ "{\"discontinue_on_zero_stock\":\"maybe\",\"size\":\"M\"}", "attributes.discontinue_on_zero_stock")]
+    [InlineData(/*lang=json,strict*/ "{\"discontinue_on_zero_stock\":true}", "attributes")]
     [InlineData("{}", "attributes")]
     public async Task Create_ValidatesTheAttributes(string json, string field)
     {
@@ -86,7 +86,7 @@ public sealed class VariantValidatorTests
         _ = harness.AddVariant("TSHIRT-M", "M");
         var validator = new CreateProductVariantCommandValidator(harness.Products, harness.Tenants.Object, harness.Factory);
 
-        var fields = await FieldsAsync(validator, new CreateProductVariantCommand(harness.Parent.Id) { Attributes = Attrs("{\"SIZE\":\"m\"}") });
+        var fields = await FieldsAsync(validator, new CreateProductVariantCommand(harness.Parent.Id) { Attributes = Attrs(/*lang=json,strict*/ "{\"SIZE\":\"m\"}") });
 
         Assert.Equal(["attributes"], fields);
     }
@@ -107,7 +107,7 @@ public sealed class VariantValidatorTests
             MinStock = Opt<decimal?>(1m),
             IsActive = Opt<bool?>(true),
             DiscontinueOnZeroStock = Opt<bool?>(true),
-            Attributes = Attrs("{\"size\":\"S\"}"),
+            Attributes = Attrs(/*lang=json,strict*/ "{\"size\":\"S\"}"),
         });
 
         Assert.Empty(empty);
@@ -130,7 +130,7 @@ public sealed class VariantValidatorTests
             MinStock = Opt<decimal?>(-5m),
             IsActive = Opt<bool?>(null),
             DiscontinueOnZeroStock = Opt<bool?>(null),
-            Attributes = Attrs("{\"size\":\"M\"}"),
+            Attributes = Attrs(/*lang=json,strict*/ "{\"size\":\"M\"}"),
         });
         var emptySku = await FieldsAsync(validator, new UpdateProductVariantCommand(variant.Id) { Sku = Opt<string?>(string.Empty), Price = Opt<decimal?>(-1m) });
 
@@ -140,7 +140,7 @@ public sealed class VariantValidatorTests
 
     [Theory]
     [InlineData("{}", "attributes")]
-    [InlineData("{\"size\":\"\"}", "attributes.size")]
+    [InlineData(/*lang=json,strict*/ "{\"size\":\"\"}", "attributes.size")]
     public async Task Update_ValidatesTheAttributes(string json, string field)
     {
         var harness = new VariantHarness();
@@ -158,7 +158,7 @@ public sealed class VariantValidatorTests
         var harness = new VariantHarness();
         var validator = new UpdateProductVariantCommandValidator(harness.Products, harness.Tenants.Object, harness.Factory);
 
-        var fields = await FieldsAsync(validator, new UpdateProductVariantCommand(Guid.NewGuid()) { Attributes = Attrs("{\"size\":\"M\"}") });
+        var fields = await FieldsAsync(validator, new UpdateProductVariantCommand(Guid.NewGuid()) { Attributes = Attrs(/*lang=json,strict*/ "{\"size\":\"M\"}") });
 
         Assert.Empty(fields);
     }
@@ -170,7 +170,7 @@ public sealed class VariantValidatorTests
 
         var fields = await FieldsAsync(validator, new GenerateProductVariantsCommand(Guid.NewGuid())
         {
-            Attributes = Attrs("{\"size\":[\"S\",\"M\"],\"color\":[\"red\"]}"),
+            Attributes = Attrs(/*lang=json,strict*/ "{\"size\":[\"S\",\"M\"],\"color\":[\"red\"]}"),
             PriceModifier = Opt<PriceModifier?>(new PriceModifier(PriceModifier.FixedType, 5m)),
             AutoGenerateSku = Opt<bool?>(true),
             GenerateBarcode = Opt<bool?>(false),
@@ -184,13 +184,13 @@ public sealed class VariantValidatorTests
 
     [Theory]
     [InlineData("{}", "attributes")]
-    [InlineData("{\"a\":[\"1\"],\"b\":[\"1\"],\"c\":[\"1\"],\"d\":[\"1\"],\"e\":[\"1\"],\"f\":[\"1\"]}", "attributes")]
-    [InlineData("{\"size\":\"S\"}", "attributes.size")]
-    [InlineData("{\"size\":[]}", "attributes.size")]
-    [InlineData("{\" \":[\"S\"]}", "attributes")]
-    [InlineData("{\"discontinue_on_zero_stock\":[\"S\"]}", "attributes")]
-    [InlineData("{\"size\":[\"\"]}", "attributes.size")]
-    [InlineData("{\"size\":[\"S\",\"s\"]}", "attributes.size")]
+    [InlineData(/*lang=json,strict*/ "{\"a\":[\"1\"],\"b\":[\"1\"],\"c\":[\"1\"],\"d\":[\"1\"],\"e\":[\"1\"],\"f\":[\"1\"]}", "attributes")]
+    [InlineData(/*lang=json,strict*/ "{\"size\":\"S\"}", "attributes.size")]
+    [InlineData(/*lang=json,strict*/ "{\"size\":[]}", "attributes.size")]
+    [InlineData(/*lang=json,strict*/ "{\" \":[\"S\"]}", "attributes")]
+    [InlineData(/*lang=json,strict*/ "{\"discontinue_on_zero_stock\":[\"S\"]}", "attributes")]
+    [InlineData(/*lang=json,strict*/ "{\"size\":[\"\"]}", "attributes.size")]
+    [InlineData(/*lang=json,strict*/ "{\"size\":[\"S\",\"s\"]}", "attributes.size")]
     public async Task Generate_ValidatesTheMatrix(string json, string field)
     {
         var validator = new GenerateProductVariantsCommandValidator();
@@ -218,7 +218,7 @@ public sealed class VariantValidatorTests
 
         var fields = await FieldsAsync(validator, new GenerateProductVariantsCommand(Guid.NewGuid())
         {
-            Attributes = Attrs("{\"size\":[\"S\"]}"),
+            Attributes = Attrs(/*lang=json,strict*/ "{\"size\":[\"S\"]}"),
             PriceModifier = Opt<PriceModifier?>(new PriceModifier("multiply", null)),
             AutoGenerateSku = Opt<bool?>(null),
             GenerateBarcode = Opt<bool?>(null),
@@ -228,12 +228,12 @@ public sealed class VariantValidatorTests
         });
         var range = await FieldsAsync(validator, new GenerateProductVariantsCommand(Guid.NewGuid())
         {
-            Attributes = Attrs("{\"size\":[\"S\"]}"),
+            Attributes = Attrs(/*lang=json,strict*/ "{\"size\":[\"S\"]}"),
             PriceModifier = Opt<PriceModifier?>(new PriceModifier(PriceModifier.FixedType, 2_000_000m)),
         });
         var percent = await FieldsAsync(validator, new GenerateProductVariantsCommand(Guid.NewGuid())
         {
-            Attributes = Attrs("{\"size\":[\"S\"]}"),
+            Attributes = Attrs(/*lang=json,strict*/ "{\"size\":[\"S\"]}"),
             PriceModifier = Opt<PriceModifier?>(new PriceModifier(PriceModifier.PercentType, -150m)),
         });
 

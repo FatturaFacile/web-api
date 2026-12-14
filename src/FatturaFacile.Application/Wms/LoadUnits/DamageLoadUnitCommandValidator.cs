@@ -19,6 +19,6 @@ public sealed class DamageLoadUnitCommandValidator : AbstractValidator<DamageLoa
     /// </summary>
     public DamageLoadUnitCommandValidator()
     {
-            this.Check((command, failures) => ContractRules.Text(failures, "notes", command.Notes, Presence.Optional, LoadUnit.NotesMaxLength));
+        this.Check((command, failures) => ContractRules.Text(failures, "notes", command.Notes, Presence.Optional, LoadUnit.NotesMaxLength));
     }
 }

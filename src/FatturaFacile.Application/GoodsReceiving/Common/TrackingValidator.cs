@@ -24,7 +24,7 @@ public sealed class TrackingValidator(IRepository<StockSerialNumber> serials)
     /// <param name="lineNumber">The position of the line in the request, from 1.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the line is valid.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The entries are not valid.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The entries are not valid.</exception>
     public Task ValidateAsync(StockItem? item, IReadOnlyList<TrackingEntry> entries, decimal netQuantity, int lineNumber, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(entries);

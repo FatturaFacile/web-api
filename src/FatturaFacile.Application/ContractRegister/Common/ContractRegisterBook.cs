@@ -33,7 +33,7 @@ public sealed class ContractRegisterBook(
     /// <param name="id">The obligation.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked obligation.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The obligation does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The obligation does not exist.</exception>
     public async Task<ContractObligation> RequireObligationAsync(Guid id, CancellationToken cancellationToken) =>
         await obligations.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw ContractRegisterErrors.ObligationNotFound();
 
@@ -44,8 +44,8 @@ public sealed class ContractRegisterBook(
     /// <param name="contractId">The contract.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that ends when the contract is found and open.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The contract does not exist.</exception>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ConflictException">The contract ended.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The contract does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.ConflictException">The contract ended.</exception>
     public async Task RequireOpenContractAsync(string kind, Guid contractId, CancellationToken cancellationToken)
     {
         await catalogue.RequireContractAsync(kind, contractId, cancellationToken).ConfigureAwait(false);
@@ -71,7 +71,7 @@ public sealed class ContractRegisterBook(
     /// <param name="contractId">The contract.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked supplier contract.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The contract does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The contract does not exist.</exception>
     public Task<SupplierContract> RequireContractAsync(string kind, Guid contractId, CancellationToken cancellationToken) =>
         string.Equals(kind, ContractKinds.Supplier, StringComparison.Ordinal)
             ? RequireSupplierContractAsync(contractId, cancellationToken)
@@ -81,7 +81,7 @@ public sealed class ContractRegisterBook(
     /// <param name="ownerUserId">The owner, or null.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that ends when the owner is accepted.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The owner is not a member.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The owner is not a member.</exception>
     public async Task RequireMemberAsync(Guid? ownerUserId, CancellationToken cancellationToken)
     {
         if (ownerUserId is not { } owner)

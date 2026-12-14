@@ -143,10 +143,10 @@ public static class InventoryTransferSupport
     {
         ArgumentNullException.ThrowIfNull(factory);
         return factory.InGlobalScopeAsync(async ctx => (await (from q in ctx.StockQuants.IgnoreQueryFilters()
-                                                              where q.StockItemId == itemId
-                                                              join b in ctx.WarehouseBins.IgnoreQueryFilters() on q.WarehouseBinId equals b.Id
-                                                              where b.BinType == "transit"
-                                                              select q.QuantityOnHand).ToListAsync()).Sum());
+                                                               where q.StockItemId == itemId
+                                                               join b in ctx.WarehouseBins.IgnoreQueryFilters() on q.WarehouseBinId equals b.Id
+                                                               where b.BinType == "transit"
+                                                               select q.QuantityOnHand).ToListAsync()).Sum());
     }
 
     /// <summary>

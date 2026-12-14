@@ -67,7 +67,7 @@ public sealed class InventoryMethodRevaluer(
     /// <param name="newMethod">The method that applies now.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The revaluation, or <see langword="null"/> when there is no stock on hand.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The value changed and today is in a closed inventory period.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The value changed and today is in a closed inventory period.</exception>
     public Task<InventoryRevaluation?> RevalueAsync(StockItem item, string oldMethod, decimal oldValue, string newMethod, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(item);

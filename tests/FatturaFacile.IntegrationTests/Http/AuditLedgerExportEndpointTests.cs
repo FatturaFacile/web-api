@@ -123,12 +123,12 @@ public sealed class AuditLedgerExportEndpointTests(ApiFactory factory) : IClassF
 
     [Theory]
     [InlineData("{}")]
-    [InlineData("{\"from\":\"2026-01-01\"}")]
-    [InlineData("{\"from\":\"01/01/2026\",\"to\":\"2026-01-02\"}")]
-    [InlineData("{\"from\":\"2026-02-01\",\"to\":\"2026-01-01\"}")]
-    [InlineData("{\"from\":\"2025-01-01\",\"to\":\"2026-06-01\"}")]
-    [InlineData("{\"from\":\"2026-01-01\",\"to\":\"2026-01-02\",\"channel\":\"fax\"}")]
-    [InlineData("{\"from\":\"2026-01-01\",\"to\":\"2026-01-02\",\"idempotency_key\":\"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"from\":\"2026-01-01\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"from\":\"01/01/2026\",\"to\":\"2026-01-02\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"from\":\"2026-02-01\",\"to\":\"2026-01-01\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"from\":\"2025-01-01\",\"to\":\"2026-06-01\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"from\":\"2026-01-01\",\"to\":\"2026-01-02\",\"channel\":\"fax\"}")]
+    [InlineData(/*lang=json,strict*/ "{\"from\":\"2026-01-01\",\"to\":\"2026-01-02\",\"idempotency_key\":\"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\"}")]
     public async Task Export_RefusesAnInvalidWindow(string json)
     {
         var world = await factory.SeedAuditWorldAsync("ExportInvalid");

@@ -397,7 +397,7 @@ public sealed class CpqQuotesTests(ApiFactory factory) : IClassFixture<ApiFactor
         await factory.InGlobalScopeAsync(async ctx =>
         {
             var row = await ctx.Quotes.SingleAsync(q => q.Id == quote);
-            row.ChangeStatus(FatturaFacile.Domain.Sales.QuoteStatus.Sent);
+            row.ChangeStatus(Domain.Sales.QuoteStatus.Sent);
             _ = await ctx.SaveChangesAsync();
             return true;
         });

@@ -36,7 +36,7 @@ public sealed class InventoryPeriodCloser(
     /// <param name="userId">The user that closes the period.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The closing.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The period is closed already, or the ledger journal cannot be posted.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The period is closed already, or the ledger journal cannot be posted.</exception>
     public Task<InventoryPeriodClosing> CloseAsync(Warehouse warehouse, string period, Guid? userId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(warehouse);

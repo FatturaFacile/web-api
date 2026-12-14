@@ -61,7 +61,7 @@ public sealed class RmaPreparer(
     /// <param name="code">The reason code.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the code is checked.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The code is unknown or inactive.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The code is unknown or inactive.</exception>
     public Task EnsureReasonAsync(string code, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(code);

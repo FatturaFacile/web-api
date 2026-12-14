@@ -19,11 +19,11 @@ public sealed class ListShipmentsQueryValidator : AbstractValidator<ListShipment
     /// </summary>
     public ListShipmentsQueryValidator()
     {
-            this.Check((query, failures) =>
-            {
-                WmsRules.UuidFilter(failures, "warehouse_id", query.WarehouseId);
-                WmsRules.ChoiceFilter(failures, "status", query.Status, WmsShipmentStatuses.All);
-                WmsRules.MaxLengthFilter(failures, "search", query.Search, 100);
-            });
+        this.Check((query, failures) =>
+        {
+            WmsRules.UuidFilter(failures, "warehouse_id", query.WarehouseId);
+            WmsRules.ChoiceFilter(failures, "status", query.Status, WmsShipmentStatuses.All);
+            WmsRules.MaxLengthFilter(failures, "search", query.Search, 100);
+        });
     }
 }

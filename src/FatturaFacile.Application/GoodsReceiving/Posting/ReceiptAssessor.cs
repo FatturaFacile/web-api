@@ -33,7 +33,7 @@ public sealed class ReceiptAssessor(
     /// <param name="entry">The line with the records it refers to.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tolerance warning of the line, or <see langword="null"/> when it is within tolerance.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The tracking of the line is not valid.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The tracking of the line is not valid.</exception>
     public Task<ToleranceWarningDto?> AssessAsync(GoodsReceivingReceipt receipt, PurchaseOrder order, ReceivedLine entry, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(receipt);

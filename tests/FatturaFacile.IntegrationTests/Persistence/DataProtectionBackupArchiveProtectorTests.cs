@@ -43,14 +43,14 @@ public sealed class DataProtectionBackupArchiveProtectorTests
     [Fact]
     public void Sign_ProvesThatThisServerSignedThisManifest()
     {
-        var signature = _protector.Sign("{\"a\":1}");
+        var signature = _protector.Sign(/*lang=json,strict*/ "{\"a\":1}");
 
-        Assert.True(_protector.Verify("{\"a\":1}", signature));
-        Assert.True(_protector.Verify("{\"a\":1}", signature + "\n"));
-        Assert.False(_protector.Verify("{\"a\":2}", signature));
-        Assert.False(_protector.Verify("{\"a\":1}", "garbage"));
-        Assert.False(_protector.Verify("{\"a\":1}", string.Empty));
-        Assert.False(new DataProtectionBackupArchiveProtector(new EphemeralDataProtectionProvider()).Verify("{\"a\":1}", signature));
+        Assert.True(_protector.Verify(/*lang=json,strict*/ "{\"a\":1}", signature));
+        Assert.True(_protector.Verify(/*lang=json,strict*/ "{\"a\":1}", signature + "\n"));
+        Assert.False(_protector.Verify(/*lang=json,strict*/ "{\"a\":2}", signature));
+        Assert.False(_protector.Verify(/*lang=json,strict*/ "{\"a\":1}", "garbage"));
+        Assert.False(_protector.Verify(/*lang=json,strict*/ "{\"a\":1}", string.Empty));
+        Assert.False(new DataProtectionBackupArchiveProtector(new EphemeralDataProtectionProvider()).Verify(/*lang=json,strict*/ "{\"a\":1}", signature));
     }
 
     [Fact]

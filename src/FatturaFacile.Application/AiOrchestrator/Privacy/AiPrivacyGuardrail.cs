@@ -21,8 +21,28 @@ public static partial class AiPrivacyGuardrail
 
     private static readonly Dictionary<string, int> IbanLengths = new(StringComparer.Ordinal)
     {
-        ["CH"] = 21, ["LI"] = 21, ["IT"] = 27, ["DE"] = 22, ["FR"] = 27, ["AT"] = 20, ["ES"] = 24, ["GB"] = 22, ["NL"] = 18, ["BE"] = 16, ["LU"] = 20,
-        ["PT"] = 25, ["IE"] = 22, ["SM"] = 27, ["MC"] = 27, ["DK"] = 18, ["SE"] = 24, ["NO"] = 15, ["FI"] = 18, ["PL"] = 28, ["CZ"] = 24, ["GR"] = 27,
+        ["CH"] = 21,
+        ["LI"] = 21,
+        ["IT"] = 27,
+        ["DE"] = 22,
+        ["FR"] = 27,
+        ["AT"] = 20,
+        ["ES"] = 24,
+        ["GB"] = 22,
+        ["NL"] = 18,
+        ["BE"] = 16,
+        ["LU"] = 20,
+        ["PT"] = 25,
+        ["IE"] = 22,
+        ["SM"] = 27,
+        ["MC"] = 27,
+        ["DK"] = 18,
+        ["SE"] = 24,
+        ["NO"] = 15,
+        ["FI"] = 18,
+        ["PL"] = 28,
+        ["CZ"] = 24,
+        ["GR"] = 27,
     };
 
     private static readonly string[] EntityTypes = ["PERSON", "COMPANY", "ADDRESS"];

@@ -98,7 +98,7 @@ public sealed class EcommerceWebhookTests(EcommerceFactory factory) : IClassFixt
     {
         var request = new HttpRequestMessage(HttpMethod.Post, new Uri(Hook + id, UriKind.Relative))
         {
-            Content = new StringContent("""{"event":"order.created"}""", Encoding.UTF8, "application/json"),
+            Content = new StringContent(/*lang=json,strict*/ """{"event":"order.created"}""", Encoding.UTF8, "application/json"),
         };
         if (signature is not null)
         {

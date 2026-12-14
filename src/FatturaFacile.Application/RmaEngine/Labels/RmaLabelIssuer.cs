@@ -40,7 +40,7 @@ public sealed class RmaLabelIssuer(
     /// <param name="actorId">The user who books the label.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the waybill is stored.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The return is not approved, or the carrier cannot book a label.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The return is not approved, or the carrier cannot book a label.</exception>
     public Task IssueAsync(RmaAuthorization rma, string carrierCode, Guid? actorId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(rma);

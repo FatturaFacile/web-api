@@ -21,7 +21,7 @@ public sealed class AdvanceReplacementReader(IRepository<AdvanceReplacement> rep
     /// <param name="id">The advance replacement.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The advance replacement record.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The advance replacement does not exist in the company.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The advance replacement does not exist in the company.</exception>
     public Task<AdvanceReplacement> RequireAsync(Guid id, CancellationToken cancellationToken) => RequireCoreAsync(id, cancellationToken);
 
     /// <summary>

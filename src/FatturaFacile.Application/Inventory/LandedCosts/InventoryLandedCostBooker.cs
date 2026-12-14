@@ -41,7 +41,7 @@ public sealed class InventoryLandedCostBooker(
     /// <param name="field">The field that holds the date, for the error.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the date is open.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The date is in a closed period.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The date is in a closed period.</exception>
     public async Task AssertOpenAsync(DateOnly date, string field, CancellationToken cancellationToken)
     {
         if (await closings.AnyAsync(c => c.Status == InventoryPeriodClosing.Closed && c.PeriodStart <= date && c.PeriodEnd >= date, cancellationToken).ConfigureAwait(false))

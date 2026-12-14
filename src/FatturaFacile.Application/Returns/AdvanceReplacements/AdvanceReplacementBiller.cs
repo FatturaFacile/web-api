@@ -48,7 +48,7 @@ public sealed class AdvanceReplacementBiller(
     /// <param name="force">Whether the penalty is invoiced before the due date.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the invoice is tracked.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The replacement is not pending or is not late yet.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The replacement is not pending or is not late yet.</exception>
     public Task BillAsync(AdvanceReplacement replacement, bool force, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(replacement);

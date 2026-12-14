@@ -21,7 +21,9 @@ public static partial class ContractTextDiff
     /// <summary>The type of a line only the older text has.</summary>
     public const string Removed = "removed";
 
-    [GeneratedRegex(@"\r\n|[\n\u000B\f\r\u0085  ]", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex(@"\r\n|[\n\u000B\f\r\u0085
+
+]", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex LineBreak { get; }
 
     /// <summary>Compares two texts line by line.</summary>

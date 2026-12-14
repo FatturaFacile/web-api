@@ -58,10 +58,10 @@ public sealed class EcommerceDomainTests
         var channel = new EcommerceChannel("Main", EcommerceDrivers.WooCommerce, "protected");
         var at = new DateTime(2026, 3, 1, 8, 0, 0, DateTimeKind.Utc);
 
-        channel.RecordSync("""{"orders":{}}""", at);
+        channel.RecordSync(/*lang=json,strict*/ """{"orders":{}}""", at);
 
         Assert.Equal(at, channel.LastSyncAt);
-        Assert.Equal("""{"orders":{}}""", channel.LastSyncSummaryJson);
+        Assert.Equal(/*lang=json,strict*/ """{"orders":{}}""", channel.LastSyncSummaryJson);
     }
 
     [Fact]
@@ -116,13 +116,13 @@ public sealed class EcommerceDomainTests
         var user = Guid.NewGuid();
         var layout = new DashboardLayout(user, DashboardLayout.DefaultName, "[]");
 
-        layout.Replace(" Board ", """[{"widget_id":"a"}]""");
+        layout.Replace(" Board ", /*lang=json,strict*/ """[{"widget_id":"a"}]""");
         layout.AssignTenant(Guid.NewGuid());
 
         Assert.Equal(user, layout.UserId);
         Assert.True(layout.IsDefault);
         Assert.Equal("Board", layout.Name);
-        Assert.Equal("""[{"widget_id":"a"}]""", layout.WidgetsLayoutJson);
+        Assert.Equal(/*lang=json,strict*/ """[{"widget_id":"a"}]""", layout.WidgetsLayoutJson);
         Assert.NotNull(layout.TenantId);
     }
 

@@ -81,7 +81,7 @@ public sealed class ContractTemplateBook(
     /// <param name="id">The template.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked template.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The template does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The template does not exist.</exception>
     public async Task<ContractTemplate> RequireAsync(Guid id, CancellationToken cancellationToken) =>
         await templates.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw ContractAuthoringErrors.TemplateNotFound();
 

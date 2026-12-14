@@ -21,7 +21,7 @@ public sealed class StockSerialApplier(ICurrentUserService currentUser, IDateTim
     /// </summary>
     /// <param name="serial">The serial number.</param>
     /// <param name="fields">The fields the client sent.</param>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The warranty ends before it starts.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The warranty ends before it starts.</exception>
     public void Apply(StockSerialNumber serial, IStockSerialFields fields)
     {
         ArgumentNullException.ThrowIfNull(serial);

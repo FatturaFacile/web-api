@@ -49,7 +49,7 @@ public sealed class ReceiptStockBooker(
     /// <param name="purchaseReceipts">The purchase receipt each goods line was booked on, by line.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>Where the stock of every line was put, by receipt line.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The warehouse has no bin to put the goods in.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The warehouse has no bin to put the goods in.</exception>
     public Task<IReadOnlyDictionary<Guid, LineBooking>> ReceiveAsync(GoodsReceivingReceipt receipt, PurchaseOrder order, IReadOnlyList<ReceivedLine> received, IReadOnlyDictionary<Guid, Guid> purchaseReceipts, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(receipt);
@@ -84,7 +84,7 @@ public sealed class ReceiptStockBooker(
     /// <param name="locationId">The location.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The location, once checked.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.BusinessRuleViolationException">The location is not a bin of the warehouse.</exception>
+    /// <exception cref="Domain.Exceptions.BusinessRuleViolationException">The location is not a bin of the warehouse.</exception>
     public async Task<Guid> RequireBinAsync(Guid warehouseId, Guid locationId, CancellationToken cancellationToken)
     {
         var valid = await locations.BelongingAsync(warehouseId, [locationId], cancellationToken).ConfigureAwait(false);

@@ -34,7 +34,7 @@ public sealed class InventoryLandedCostAllocator(
     /// <param name="orderIds">The purchase orders the request names.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The distinct receipts.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">A purchase order has nothing received with cost layers.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">A purchase order has nothing received with cost layers.</exception>
     public Task<IReadOnlyList<Guid>> ResolveReceiptsAsync(IReadOnlyList<string>? receiptIds, IReadOnlyList<string>? orderIds, CancellationToken cancellationToken) =>
         ResolveReceiptsCoreAsync(receiptIds, orderIds, cancellationToken);
 
@@ -46,7 +46,7 @@ public sealed class InventoryLandedCostAllocator(
     /// <param name="receiptIds">The receipts to spread it over.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The shares, one per cost layer.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">A receipt has no layers, an item lacks the weight or volume, or no basis is positive.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">A receipt has no layers, an item lacks the weight or volume, or no basis is positive.</exception>
     public Task<IReadOnlyList<LandedCostLine>> AllocateAsync(string key, decimal total, IReadOnlyList<Guid> receiptIds, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(receiptIds);

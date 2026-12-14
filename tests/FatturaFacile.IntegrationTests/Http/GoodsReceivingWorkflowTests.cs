@@ -87,7 +87,7 @@ public sealed class GoodsReceivingWorkflowTests(ApiFactory factory) : IClassFixt
         var shown = await client.CallAsync(HttpMethod.Get, $"{Root}/{draft.Id()}");
         var remaining = await factory.ReadAsync(async ctx => await ctx.Set<GoodsReceivingLine>().AsNoTracking().CountAsync(l => l.GoodsReceiptId == Guid.Parse(draft.Id())));
 
-        Assert.Equal<HttpStatusCode>([HttpStatusCode.Forbidden, HttpStatusCode.OK, HttpStatusCode.NotFound, HttpStatusCode.Forbidden, HttpStatusCode.NotFound], [asReader.Status, deleted.Status, again.Status, afterPosting.Status, shown.Status]);
+        Assert.Equal([HttpStatusCode.Forbidden, HttpStatusCode.OK, HttpStatusCode.NotFound, HttpStatusCode.Forbidden, HttpStatusCode.NotFound], [asReader.Status, deleted.Status, again.Status, afterPosting.Status, shown.Status]);
         Assert.Equal(0, remaining);
     }
 
@@ -107,7 +107,7 @@ public sealed class GoodsReceivingWorkflowTests(ApiFactory factory) : IClassFixt
         var unknown = await client.CallAsync(HttpMethod.Post, $"{Root}/{Guid.NewGuid()}/cancel");
 
         Assert.Equal("cancelled", cancelled.Body.GetProperty("status").GetString());
-        Assert.Equal<HttpStatusCode>([HttpStatusCode.Forbidden, HttpStatusCode.Forbidden, HttpStatusCode.NotFound], [twice.Status, afterPosting.Status, unknown.Status]);
+        Assert.Equal([HttpStatusCode.Forbidden, HttpStatusCode.Forbidden, HttpStatusCode.NotFound], [twice.Status, afterPosting.Status, unknown.Status]);
     }
 
     [Fact]
@@ -135,7 +135,7 @@ public sealed class GoodsReceivingWorkflowTests(ApiFactory factory) : IClassFixt
 
         Assert.Equal(("pending_tolerance_approval", "over_tolerance_blocked", 1), (held.GetProperty("status").GetString(), heldLine.GetProperty("tolerance_status").GetString(), held.GetProperty("tolerance_warnings").GetArrayLength()));
         Assert.False(held.GetProperty("abilities").GetProperty("approve_tolerance").GetBoolean());
-        Assert.Equal<HttpStatusCode>([HttpStatusCode.Forbidden, HttpStatusCode.UnprocessableEntity, HttpStatusCode.UnprocessableEntity, HttpStatusCode.UnprocessableEntity], [byReceiver.Status, withoutNotes.Status, shortNotes.Status, emptyBody.Status]);
+        Assert.Equal([HttpStatusCode.Forbidden, HttpStatusCode.UnprocessableEntity, HttpStatusCode.UnprocessableEntity, HttpStatusCode.UnprocessableEntity], [byReceiver.Status, withoutNotes.Status, shortNotes.Status, emptyBody.Status]);
         Assert.Equal(("draft", "approved", "approved_override", "Supplier called, accepted"), (approved.Body.GetProperty("status").GetString(), approved.Body.GetProperty("tolerance_decision").GetString(), approvedLine.GetProperty("tolerance_status").GetString(), approved.Body.GetProperty("tolerance_approval_notes").GetString()));
         Assert.NotEqual(JsonValueKind.Null, approved.Body.GetProperty("tolerance_approved_by_name").ValueKind);
         Assert.Equal(("posted", "approved_override"), (posted.GetProperty("status").GetString(), posted.GetProperty("lines")[0].GetProperty("tolerance_status").GetString()));
@@ -153,7 +153,7 @@ public sealed class GoodsReceivingWorkflowTests(ApiFactory factory) : IClassFixt
         var draft = await receiver.DraftAsync(world, order, new { purchase_order_line_id = lines[0], received_quantity = 11m, destination_location_id = world.Bin });
 
         var held = await receiver.PostReceiptAsync(draft.Id());
-        var receipts = await factory.ReadAsync(async ctx => await ctx.Set<FatturaFacile.Domain.Procurement.PurchaseReceipt>().AsNoTracking().CountAsync(r => r.PurchaseOrderId == order));
+        var receipts = await factory.ReadAsync(async ctx => await ctx.Set<Domain.Procurement.PurchaseReceipt>().AsNoTracking().CountAsync(r => r.PurchaseOrderId == order));
 
         Assert.Equal("pending_tolerance_approval", held.GetProperty("status").GetString());
         Assert.Equal((0m, 0), (await factory.OnHandAsync(world.PlainItem, world.Bin), receipts));
@@ -178,7 +178,7 @@ public sealed class GoodsReceivingWorkflowTests(ApiFactory factory) : IClassFixt
         var rejected = await buyer.CallAsync(HttpMethod.Post, $"{Root}/{id}/reject-tolerance", new { notes = "Send back the surplus" });
         var cancelled = await receiver.CallAsync(HttpMethod.Post, $"{Root}/{id}/cancel");
 
-        Assert.Equal<HttpStatusCode>([HttpStatusCode.Forbidden, HttpStatusCode.Forbidden], [notHeld.Status, notABuyer.Status]);
+        Assert.Equal([HttpStatusCode.Forbidden, HttpStatusCode.Forbidden], [notHeld.Status, notABuyer.Status]);
         Assert.Equal(("draft", "rejected", "Send back the surplus", JsonValueKind.String), (rejected.Body.GetProperty("status").GetString(), rejected.Body.GetProperty("tolerance_decision").GetString(), rejected.Body.GetProperty("tolerance_rejection_notes").GetString(), rejected.Body.GetProperty("tolerance_rejected_at").ValueKind));
         Assert.Equal("cancelled", cancelled.Body.GetProperty("status").GetString());
     }
@@ -202,7 +202,7 @@ public sealed class GoodsReceivingWorkflowTests(ApiFactory factory) : IClassFixt
         var unknown = await client.CallAsync(HttpMethod.Get, $"{Root}/{Guid.NewGuid()}/voucher");
         var unknownPdf = await client.CallAsync(HttpMethod.Get, $"{Root}/{Guid.NewGuid()}/voucher-pdf");
 
-        Assert.Equal<HttpStatusCode>([HttpStatusCode.Forbidden, HttpStatusCode.Forbidden], [beforeJson.Status, beforePdf.Status]);
+        Assert.Equal([HttpStatusCode.Forbidden, HttpStatusCode.Forbidden], [beforeJson.Status, beforePdf.Status]);
         Assert.Equal(HttpStatusCode.OK, voucher.Status);
         Assert.StartsWith("GRN-", voucher.Body.GetProperty("receipt_number").GetString(), StringComparison.Ordinal);
         Assert.Equal(("posted", "Receiving supplier", "Receiving warehouse", "DDT-1"), (voucher.Body.GetProperty("status").GetString(), voucher.Body.GetProperty("supplier").GetProperty("name").GetString(), voucher.Body.GetProperty("warehouse").GetProperty("name").GetString(), voucher.Body.GetProperty("supplier_ddt_number").GetString()));
@@ -211,6 +211,6 @@ public sealed class GoodsReceivingWorkflowTests(ApiFactory factory) : IClassFixt
         Assert.Equal((1, 5m, "B1", false, "V-1", "2030-02-02", "B1"), (line.GetProperty("line_number").GetInt32(), line.GetProperty("accepted_quantity").GetDecimal(), line.GetProperty("destination_location").GetString(), line.GetProperty("is_quarantined").GetBoolean(), part.GetProperty("lot_number").GetString(), part.GetProperty("expiration_date").GetString(), part.GetProperty("storage_location").GetString()));
         Assert.Equal(("application/pdf", "%PDF"), (pdf.Content.Headers.ContentType?.MediaType, System.Text.Encoding.ASCII.GetString(bytes, 0, 4)));
         Assert.EndsWith(".pdf", pdf.Content.Headers.ContentDisposition?.FileName?.Trim('"'), StringComparison.Ordinal);
-        Assert.Equal<HttpStatusCode>([HttpStatusCode.NotFound, HttpStatusCode.NotFound], [unknown.Status, unknownPdf.Status]);
+        Assert.Equal([HttpStatusCode.NotFound, HttpStatusCode.NotFound], [unknown.Status, unknownPdf.Status]);
     }
 }

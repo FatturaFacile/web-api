@@ -280,7 +280,7 @@ public sealed class CpqProposalPortalTests(QuoteProposalFactory factory) : IClas
 
         using var forged = await WebhookAsync(payload, "deadbeef");
         using var pending = await WebhookAsync("{\"reference\":\"" + reference + "\",\"status\":\"pending\"}", Sign("{\"reference\":\"" + reference + "\",\"status\":\"pending\"}"));
-        using var unknown = await WebhookAsync("{\"reference\":\"tsp_unknown\",\"status\":\"completed\"}", Sign("{\"reference\":\"tsp_unknown\",\"status\":\"completed\"}"));
+        using var unknown = await WebhookAsync(/*lang=json,strict*/ "{\"reference\":\"tsp_unknown\",\"status\":\"completed\"}", Sign(/*lang=json,strict*/ "{\"reference\":\"tsp_unknown\",\"status\":\"completed\"}"));
         using var garbage = await WebhookAsync("garbage", Sign("garbage"));
         using var accepted = await WebhookAsync(payload, Sign(payload));
         using var repeated = await WebhookAsync(payload, Sign(payload));

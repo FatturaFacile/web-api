@@ -87,10 +87,10 @@ public sealed class ContractRedliningEntitiesTests
         var request = Guid.NewGuid();
         var actor = Guid.NewGuid();
 
-        var entry = new ContractSignatureEvent(request, null, ContractSignatureEvent.CreatedEvent, actor, "{\"a\":1}");
+        var entry = new ContractSignatureEvent(request, null, ContractSignatureEvent.CreatedEvent, actor, /*lang=json,strict*/ "{\"a\":1}");
         entry.AssignTenant(Guid.NewGuid());
 
-        Assert.Equal((request, null, "created", actor, "{\"a\":1}"), (entry.RequestId, entry.SignerId, entry.Event, entry.ActorId, entry.Metadata));
+        Assert.Equal((request, null, "created", actor, /*lang=json,strict*/ "{\"a\":1}"), (entry.RequestId, entry.SignerId, entry.Event, entry.ActorId, entry.Metadata));
         _ = Assert.Throws<ArgumentException>(() => new ContractSignatureEvent(request, null, " ", null, null));
     }
 

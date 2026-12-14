@@ -27,7 +27,7 @@ public sealed class TerminalCodeResolver(BarcodeScanner scanner, IRepository<War
     /// <param name="code">The scanned code (the barcode of the bin).</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The bin.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">No bin has the code.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">No bin has the code.</exception>
     public Task<WarehouseBin> BinAsync(string field, string code, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(field);
@@ -41,7 +41,7 @@ public sealed class TerminalCodeResolver(BarcodeScanner scanner, IRepository<War
     /// <param name="code">The scanned code.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The item with the lot and expiry the code carried.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">No item answers the code.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">No item answers the code.</exception>
     public Task<ScannedItem> ItemAsync(string code, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(code);
@@ -55,7 +55,7 @@ public sealed class TerminalCodeResolver(BarcodeScanner scanner, IRepository<War
     /// <param name="lotNumber">The lot number.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The lot.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">The item has no such lot.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">The item has no such lot.</exception>
     public Task<StockLot> LotAsync(StockItem item, string lotNumber, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(item);

@@ -35,7 +35,7 @@ public sealed class ConfigureRoutingPolicyCommandValidator : OptionalFieldValida
         Flag(c => c.IsActive, "is_active");
     }
 
-    private void Flag(Func<ConfigureRoutingPolicyCommand, FatturaFacile.Application.Messaging.Optional<bool?>> get, string field)
+    private void Flag(Func<ConfigureRoutingPolicyCommand, Messaging.Optional<bool?>> get, string field)
     {
         _ = RuleFor(c => get(c).Value)
             .NotNull()

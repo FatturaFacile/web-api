@@ -21,7 +21,7 @@ public sealed class RmaAuthorizationReader(IRepository<RmaAuthorization> rmas, R
     /// <param name="id">The return.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked return.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The return does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The return does not exist.</exception>
     public Task<RmaAuthorization> RequireAsync(Guid id, CancellationToken cancellationToken) => RequireCoreAsync(id, cancellationToken);
 
     /// <summary>

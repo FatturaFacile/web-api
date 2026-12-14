@@ -13,7 +13,7 @@ namespace FatturaFacile.Application.Returns.Grading;
 public static class GradingJson
 {
     /// <summary>The steps of the work order of a unit converted to B-stock when the request names none.</summary>
-    public const string DefaultSteps = "{\"cleaning\":true,\"testing\":true,\"repackaging\":true,\"relabeling\":true}";
+    public const string DefaultSteps = /*lang=json,strict*/ "{\"cleaning\":true,\"testing\":true,\"repackaging\":true,\"relabeling\":true}";
 
     /// <summary>The JSON of an empty list.</summary>
     public const string EmptyList = "[]";

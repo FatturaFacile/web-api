@@ -21,7 +21,7 @@ public interface ICarrierGateway
     /// <param name="credentials">Its stored settings.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the carrier accepted the login.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.UpstreamFailureException">The carrier cannot be reached or refused the login.</exception>
+    /// <exception cref="Exceptions.UpstreamFailureException">The carrier cannot be reached or refused the login.</exception>
     public Task TestConnectionAsync(ShippingCarrier carrier, JsonObject credentials, CancellationToken cancellationToken);
 
     /// <summary>
@@ -32,7 +32,7 @@ public interface ICarrierGateway
     /// <param name="request">The parcel.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The services the carrier offers.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.UpstreamFailureException">The carrier cannot be reached or refused the request.</exception>
+    /// <exception cref="Exceptions.UpstreamFailureException">The carrier cannot be reached or refused the request.</exception>
     public Task<IReadOnlyList<CarrierRateDto>> QuoteAsync(ShippingCarrier carrier, JsonObject credentials, CarrierRateRequest request, CancellationToken cancellationToken);
 
     /// <summary>
@@ -43,7 +43,7 @@ public interface ICarrierGateway
     /// <param name="request">The parcel and the label asked for.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracking number and the label.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.UpstreamFailureException">The carrier cannot be reached or refused the booking.</exception>
+    /// <exception cref="Exceptions.UpstreamFailureException">The carrier cannot be reached or refused the booking.</exception>
     public Task<CarrierBooking> BookAsync(ShippingCarrier carrier, JsonObject credentials, CarrierBookingRequest request, CancellationToken cancellationToken);
 
     /// <summary>
@@ -54,7 +54,7 @@ public interface ICarrierGateway
     /// <param name="shipment">The shipment.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracking events the carrier knows.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.UpstreamFailureException">The carrier cannot be reached.</exception>
+    /// <exception cref="Exceptions.UpstreamFailureException">The carrier cannot be reached.</exception>
     public Task<IReadOnlyList<CarrierTrackingEvent>> TrackAsync(ShippingCarrier carrier, JsonObject credentials, Shipment shipment, CancellationToken cancellationToken);
 
     /// <summary>
@@ -65,6 +65,6 @@ public interface ICarrierGateway
     /// <param name="shipment">The shipment.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the carrier voided the parcel.</returns>
-    /// <exception cref="FatturaFacile.Application.Exceptions.UpstreamFailureException">The carrier cannot be reached or refused the cancellation.</exception>
+    /// <exception cref="Exceptions.UpstreamFailureException">The carrier cannot be reached or refused the cancellation.</exception>
     public Task CancelAsync(ShippingCarrier carrier, JsonObject credentials, Shipment shipment, CancellationToken cancellationToken);
 }

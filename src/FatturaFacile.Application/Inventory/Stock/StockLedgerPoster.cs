@@ -42,7 +42,7 @@ public sealed class StockLedgerPoster(IRepository<StockQuant> quants, IRepositor
     /// <param name="userId">The user that executes the movement.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The movement that was recorded.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.FieldRuleViolationException">A removal needs more stock than the bin has available.</exception>
+    /// <exception cref="Domain.Exceptions.FieldRuleViolationException">A removal needs more stock than the bin has available.</exception>
     public Task<StockMovement> PostAsync(StockPosting posting, Guid? userId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(posting);

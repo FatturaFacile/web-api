@@ -39,7 +39,7 @@ public sealed class GoodsReceiptPoster(
     /// <param name="receipt">The tracked draft.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that completes when the receipt is posted or held (not saved).</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.ForbiddenAccessException">The caller created the order or the order cannot receive goods.</exception>
+    /// <exception cref="Domain.Exceptions.ForbiddenAccessException">The caller created the order or the order cannot receive goods.</exception>
     public Task PostAsync(GoodsReceivingReceipt receipt, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(receipt);

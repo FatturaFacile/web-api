@@ -28,7 +28,7 @@ public sealed class ContractAuthoringCatalogue(
     /// <param name="id">The clause.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The tracked clause.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The clause does not exist in the company.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The clause does not exist in the company.</exception>
     public async Task<ContractClause> RequireClauseAsync(Guid id, CancellationToken cancellationToken) =>
         await clauses.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) ?? throw ContractAuthoringErrors.ClauseNotFound();
 
@@ -47,7 +47,7 @@ public sealed class ContractAuthoringCatalogue(
     /// <param name="contractId">The contract.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that ends when the contract is found.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The contract does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The contract does not exist.</exception>
     public async Task RequireContractAsync(string kind, Guid contractId, CancellationToken cancellationToken)
     {
         var exists = string.Equals(kind, ContractKinds.Supplier, StringComparison.Ordinal)

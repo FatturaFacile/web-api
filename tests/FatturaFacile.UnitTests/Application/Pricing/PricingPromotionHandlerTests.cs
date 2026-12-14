@@ -35,7 +35,7 @@ public sealed class PricingPromotionHandlerTests
             Code = Set<string?>("SUMMER"),
             Name = Set<string?>("Summer sale"),
             Type = Set<string?>("BUY_X_GET_Y"),
-            Rules = Set<JsonElement?>(Json("""{"buy_qty":3,"pay_qty":2,"custom":"kept"}""")),
+            Rules = Set<JsonElement?>(Json(/*lang=json,strict*/ """{"buy_qty":3,"pay_qty":2,"custom":"kept"}""")),
             ValidFrom = Set<DateOnly?>(new DateOnly(2026, 6, 1)),
             ValidTo = Set<DateOnly?>(new DateOnly(2026, 8, 31)),
             IsStackable = Set<bool?>(true),
@@ -74,7 +74,7 @@ public sealed class PricingPromotionHandlerTests
 
         var renamed = await SaveHandler().Handle(new SavePromotionCommand(promotion.Id) { Code = Set<string?>("NEW"), Name = Set<string?>("Renamed") }, CancellationToken.None);
         var retyped = await SaveHandler().Handle(new SavePromotionCommand(promotion.Id) { Type = Set<string?>("FREE_GIFT") }, CancellationToken.None);
-        var rewritten = await SaveHandler().Handle(new SavePromotionCommand(promotion.Id) { Rules = Set<JsonElement?>(Json("""{"gift_quantity":2}""")) }, CancellationToken.None);
+        var rewritten = await SaveHandler().Handle(new SavePromotionCommand(promotion.Id) { Rules = Set<JsonElement?>(Json(/*lang=json,strict*/ """{"gift_quantity":2}""")) }, CancellationToken.None);
         var windowed = await SaveHandler().Handle(new SavePromotionCommand(promotion.Id) { ValidFrom = Set<DateOnly?>(new DateOnly(2026, 1, 1)) }, CancellationToken.None);
         var closed = await SaveHandler().Handle(new SavePromotionCommand(promotion.Id) { ValidTo = Set<DateOnly?>(new DateOnly(2026, 12, 31)) }, CancellationToken.None);
         var flagged = await SaveHandler().Handle(new SavePromotionCommand(promotion.Id) { IsActive = Set<bool?>(false) }, CancellationToken.None);
@@ -176,7 +176,7 @@ public sealed class PricingPromotionHandlerTests
 
     private Promotion AddPromotion(string code = "SUMMER", string type = "BUY_X_GET_Y")
     {
-        var promotion = new Promotion(code, "Summer", type, """{"buy_qty":3,"pay_qty":2}""");
+        var promotion = new Promotion(code, "Summer", type, /*lang=json,strict*/ """{"buy_qty":3,"pay_qty":2}""");
         promotion.AssignTenant(Tenant);
         _promotions.Items.Add(promotion);
         return promotion;

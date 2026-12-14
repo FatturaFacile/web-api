@@ -20,5 +20,5 @@ public sealed class InMemoryPkceCodeStore : IPkceCodeStore
     }
 
     public Task<PkceGrant?> TakeAsync(string codeHash, CancellationToken cancellationToken) =>
-        Task.FromResult<PkceGrant?>(Codes.Remove(codeHash, out var found) ? found.Grant : null);
+        Task.FromResult(Codes.Remove(codeHash, out var found) ? found.Grant : null);
 }

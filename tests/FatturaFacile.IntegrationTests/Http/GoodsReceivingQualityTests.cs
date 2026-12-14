@@ -40,21 +40,21 @@ public sealed class GoodsReceivingQualityTests(ApiFactory factory) : IClassFixtu
 
         Assert.Equal(("in_quality_inspection", true), (posted.GetProperty("status").GetString(), posted.GetProperty("has_quality_control").GetBoolean()));
         Assert.Equal((0m, 6m, "pending_inspection", true), (plain.GetProperty("accepted_quantity").GetDecimal(), plain.GetProperty("quarantined_quantity").GetDecimal(), plain.GetProperty("quality_status").GetString(), posted.GetProperty("abilities").GetProperty("resolve_quality").GetBoolean()));
-        Assert.Equal<decimal>([6m, 0m, 3m, 0m], [await factory.OnHandAsync(world.PlainItem, world.QuarantineBin), await factory.OnHandAsync(world.PlainItem, world.Bin), await factory.OnHandAsync(world.LotItem, world.QuarantineBin), await factory.OnHandAsync(world.LotItem, world.Bin)]);
+        Assert.Equal([6m, 0m, 3m, 0m], [await factory.OnHandAsync(world.PlainItem, world.QuarantineBin), await factory.OnHandAsync(world.PlainItem, world.Bin), await factory.OnHandAsync(world.LotItem, world.QuarantineBin), await factory.OnHandAsync(world.LotItem, world.Bin)]);
         var inspectionRequired = await factory.ReadAsync(async ctx => await ctx.Set<PurchaseReceipt>().AsNoTracking().Where(r => r.PurchaseOrderId == order).Select(r => r.InspectionRequired).SingleAsync());
         Assert.True(inspectionRequired);
 
         var partial = await ResolveAsync(client, id, plain.Id(), new { outcome = "approve", quantity = 4m, notes = "  Good enough " });
         var partialLine = partial.Body.GetProperty("lines")[0];
         Assert.Equal(("passed", 4m, 0m, 2m, "in_quality_inspection", "Good enough"), (partialLine.GetProperty("quality_status").GetString(), partialLine.GetProperty("accepted_quantity").GetDecimal(), partialLine.GetProperty("quarantined_quantity").GetDecimal(), partialLine.GetProperty("rejected_quantity").GetDecimal(), partial.Body.GetProperty("status").GetString(), partialLine.GetProperty("quality_resolution_notes").GetString()));
-        Assert.Equal<decimal>([2m, 4m], [await factory.OnHandAsync(world.PlainItem, world.QuarantineBin), await factory.OnHandAsync(world.PlainItem, world.Bin)]);
+        Assert.Equal([2m, 4m], [await factory.OnHandAsync(world.PlainItem, world.QuarantineBin), await factory.OnHandAsync(world.PlainItem, world.Bin)]);
 
         var repeated = await ResolveAsync(client, id, plain.Id(), new { outcome = "approve" });
         var finished = await ResolveAsync(client, id, lot.Id(), new { outcome = "approve" });
         var afterwards = await ResolveAsync(client, id, lot.Id(), new { outcome = "approve" });
         Assert.Equal((HttpStatusCode.Conflict, "qc_not_pending"), (repeated.Status, repeated.Code));
         Assert.Equal(("posted", "passed"), (finished.Body.GetProperty("status").GetString(), finished.Body.GetProperty("lines")[1].GetProperty("quality_status").GetString()));
-        Assert.Equal<decimal>([0m, 3m], [await factory.OnHandAsync(world.LotItem, world.QuarantineBin), await factory.OnHandAsync(world.LotItem, world.Bin)]);
+        Assert.Equal([0m, 3m], [await factory.OnHandAsync(world.LotItem, world.QuarantineBin), await factory.OnHandAsync(world.LotItem, world.Bin)]);
         Assert.Equal(HttpStatusCode.Forbidden, afterwards.Status);
     }
 
@@ -86,10 +86,10 @@ public sealed class GoodsReceivingQualityTests(ApiFactory factory) : IClassFixtu
         Assert.Equal(("destination_required_for_downgrade", "location_wrong_warehouse", "resolution_quantity_invalid"), (missing.Code, wrong.Code, tooMany.Code));
         var downgradedLine = downgraded.Body.GetProperty("lines")[0];
         Assert.Equal(("downgraded", other.ToString()), (downgradedLine.GetProperty("quality_status").GetString(), downgradedLine.GetProperty("destination_location_id").GetString()));
-        Assert.Equal<decimal>([0m, 5m], [await factory.OnHandAsync(world.PlainItem, world.QuarantineBin), await factory.OnHandAsync(world.PlainItem, other)]);
+        Assert.Equal([0m, 5m], [await factory.OnHandAsync(world.PlainItem, world.QuarantineBin), await factory.OnHandAsync(world.PlainItem, other)]);
         var rejectedLine = rejected.Body.GetProperty("lines")[1];
         Assert.Equal(("rejected_to_return", 0m, 4m, "posted"), (rejectedLine.GetProperty("quality_status").GetString(), rejectedLine.GetProperty("accepted_quantity").GetDecimal(), rejectedLine.GetProperty("rejected_quantity").GetDecimal(), rejected.Body.GetProperty("status").GetString()));
-        Assert.Equal<decimal>([4m, 0m], [await factory.OnHandAsync(world.LotItem, world.QuarantineBin), await factory.OnHandAsync(world.LotItem, world.Bin)]);
+        Assert.Equal([4m, 0m], [await factory.OnHandAsync(world.LotItem, world.QuarantineBin), await factory.OnHandAsync(world.LotItem, world.Bin)]);
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public sealed class GoodsReceivingQualityTests(ApiFactory factory) : IClassFixtu
         var asReader = await ResolveAsync(reader, id, line, new { outcome = "approve" });
 
         Assert.Equal(HttpStatusCode.Forbidden, beforePosting.Status);
-        Assert.Equal<HttpStatusCode>(
+        Assert.Equal(
             [HttpStatusCode.UnprocessableEntity, HttpStatusCode.UnprocessableEntity, HttpStatusCode.NotFound, HttpStatusCode.NotFound, HttpStatusCode.Forbidden],
             [unknownOutcome.Status, noOutcome.Status, unknownLine.Status, unknownReceipt.Status, asReader.Status]);
     }

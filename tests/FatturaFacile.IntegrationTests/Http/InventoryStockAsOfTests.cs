@@ -30,9 +30,9 @@ public sealed class InventoryStockAsOfTests(ApiFactory factory) : IClassFixture<
         using var today = await owner.GetAtAsync($"{Root}?warehouse_id={stock.Warehouse}&stock_item_id={stock.ItemB}&at={At(now)}");
 
         Assert.Equal(HttpStatusCode.OK, beforeAll.StatusCode);
-        Assert.Equal<(Guid, decimal)>([(stock.Bin, 500m), (stock.OtherBin, 0m)], Rows(await beforeAll.ReadJsonAsync()));
-        Assert.Equal<(Guid, decimal)>([(stock.Bin, 400m), (stock.OtherBin, 100m)], Rows(await midway.ReadJsonAsync()));
-        Assert.Equal<(Guid, decimal)>([(stock.Bin, 375m), (stock.OtherBin, 100m)], Rows(await today.ReadJsonAsync()));
+        Assert.Equal([(stock.Bin, 500m), (stock.OtherBin, 0m)], Rows(await beforeAll.ReadJsonAsync()));
+        Assert.Equal([(stock.Bin, 400m), (stock.OtherBin, 100m)], Rows(await midway.ReadJsonAsync()));
+        Assert.Equal([(stock.Bin, 375m), (stock.OtherBin, 100m)], Rows(await today.ReadJsonAsync()));
     }
 
     [Fact]

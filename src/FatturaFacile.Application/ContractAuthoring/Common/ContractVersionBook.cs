@@ -38,7 +38,7 @@ public sealed class ContractVersionBook(
     /// <param name="draft">The text and its origin.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The new version.</returns>
-    /// <exception cref="FatturaFacile.Domain.Exceptions.EntityNotFoundException">The contract does not exist.</exception>
+    /// <exception cref="Domain.Exceptions.EntityNotFoundException">The contract does not exist.</exception>
     public Task<ContractDocumentVersion> AddAsync(ContractVersionDraft draft, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(draft);

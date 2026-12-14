@@ -14,7 +14,7 @@ public sealed class VariantAttributesTests
     [Fact]
     public void Options_ReadScalarsAndSkipTheFlag()
     {
-        var options = VariantAttributes.Options(Map("{\"size\":\" M \",\"year\":2026,\"flag\":true,\"nothing\":null,\"discontinue_on_zero_stock\":true}"));
+        var options = VariantAttributes.Options(Map(/*lang=json,strict*/ "{\"size\":\" M \",\"year\":2026,\"flag\":true,\"nothing\":null,\"discontinue_on_zero_stock\":true}"));
 
         Assert.Equal("M", options["size"]);
         Assert.Equal("2026", options["year"]);
@@ -35,13 +35,13 @@ public sealed class VariantAttributesTests
     [Fact]
     public void Flag_TopLevelWinsOverTheAttributesEntry()
     {
-        var attributes = Map("{\"discontinue_on_zero_stock\":true}");
+        var attributes = Map(/*lang=json,strict*/ "{\"discontinue_on_zero_stock\":true}");
 
         Assert.False(VariantAttributes.Flag(VariantHarness.Opt<bool?>(false), attributes));
         Assert.True(VariantAttributes.Flag(default, attributes));
-        Assert.Null(VariantAttributes.Flag(default, Map("{\"size\":\"M\"}")));
+        Assert.Null(VariantAttributes.Flag(default, Map(/*lang=json,strict*/ "{\"size\":\"M\"}")));
         Assert.Null(VariantAttributes.Flag(default, null));
-        Assert.Null(VariantAttributes.Flag(default, Map("{\"discontinue_on_zero_stock\":\"maybe\"}")));
+        Assert.Null(VariantAttributes.Flag(default, Map(/*lang=json,strict*/ "{\"discontinue_on_zero_stock\":\"maybe\"}")));
     }
 
     [Theory]
@@ -91,13 +91,13 @@ public sealed class VariantAttributesTests
     }
 
     [Theory]
-    [InlineData("{\"size\":\"M\"}", true)]
-    [InlineData("{\"size\":\"M\",\"discontinue_on_zero_stock\":true}", true)]
-    [InlineData("{\"discontinue_on_zero_stock\":true}", false)]
-    [InlineData("{\"discontinue_on_zero_stock\":\"maybe\",\"size\":\"M\"}", false)]
-    [InlineData("{\"size\":\"\"}", false)]
-    [InlineData("{\" \":\"M\"}", false)]
-    [InlineData("{\"a\":\"1\",\"b\":\"1\",\"c\":\"1\",\"d\":\"1\",\"e\":\"1\",\"f\":\"1\"}", false)]
+    [InlineData(/*lang=json,strict*/ "{\"size\":\"M\"}", true)]
+    [InlineData(/*lang=json,strict*/ "{\"size\":\"M\",\"discontinue_on_zero_stock\":true}", true)]
+    [InlineData(/*lang=json,strict*/ "{\"discontinue_on_zero_stock\":true}", false)]
+    [InlineData(/*lang=json,strict*/ "{\"discontinue_on_zero_stock\":\"maybe\",\"size\":\"M\"}", false)]
+    [InlineData(/*lang=json,strict*/ "{\"size\":\"\"}", false)]
+    [InlineData(/*lang=json,strict*/ "{\" \":\"M\"}", false)]
+    [InlineData(/*lang=json,strict*/ "{\"a\":\"1\",\"b\":\"1\",\"c\":\"1\",\"d\":\"1\",\"e\":\"1\",\"f\":\"1\"}", false)]
     public void Validate_ChecksNamesValuesFlagAndCount(string json, bool valid)
     {
         var context = new ValidationContext<object>(new object());

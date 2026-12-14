@@ -236,7 +236,7 @@ public sealed class RecurringContractWriterTests
         default,
         default,
         default,
-        sort is null ? default : Some<int?>(sort));
+        sort is null ? default : Some(sort));
 
     private static CreateRecurringContractCommand Create() => new()
     {

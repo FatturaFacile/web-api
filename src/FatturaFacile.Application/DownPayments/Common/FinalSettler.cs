@@ -65,7 +65,7 @@ public sealed class FinalSettler(
         var items = new List<InvoiceLineDraft>(lines);
         foreach (var row in rows)
         {
-            var rate = row.VatRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            var rate = row.VatRate.ToString("0.##", CultureInfo.InvariantCulture);
             items.Add(new InvoiceLineDraft(
                 $"Deduction of advance invoice {row.AdvanceInvoiceNumber} of {row.AdvanceInvoiceDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)} (VAT {rate}%)",
                 1m,

@@ -57,7 +57,7 @@ public sealed class BillsPortfolioSettingsTests(ApiFactory factory) : IClassFixt
         using var invalid = await client.PostAsJsonAsync($"{Root}/stamp-rules", new { country = "ITA", effect_type = "ASSEGNO_BANCARIO", rate_per_mille = 101, valid_from = "2026-02-01", valid_to = "2026-01-01" });
         using var badCalculation = await client.PostAsJsonAsync($"{Root}/stamp-duty/calculate", new { country = "1" });
 
-        Assert.Equal<HttpStatusCode>([HttpStatusCode.Forbidden, HttpStatusCode.NotFound], [readOnly.StatusCode, unknown.StatusCode]);
+        Assert.Equal([HttpStatusCode.Forbidden, HttpStatusCode.NotFound], [readOnly.StatusCode, unknown.StatusCode]);
         (await invalid.ReadJsonAsync()).AssertErrors("country", "effect_type", "rate_per_mille", "valid_to");
         (await badCalculation.ReadJsonAsync()).AssertErrors("effect_type", "amount", "country");
     }
@@ -77,7 +77,7 @@ public sealed class BillsPortfolioSettingsTests(ApiFactory factory) : IClassFixt
         using var forbidden = await reader.PutAsJsonAsync($"{Root}/account-defaults/bills_in_portfolio", body);
         using var listed = await client.GetAtAsync($"{Root}/account-defaults");
 
-        Assert.Equal<HttpStatusCode>([HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.NotFound, HttpStatusCode.Forbidden], [saved.StatusCode, again.StatusCode, unknown.StatusCode, forbidden.StatusCode]);
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.NotFound, HttpStatusCode.Forbidden], [saved.StatusCode, again.StatusCode, unknown.StatusCode, forbidden.StatusCode]);
         (await invalid.ReadJsonAsync()).AssertErrors("account_code", "account_name", "account_type", "normal_balance");
         var rows = (await listed.DataAsync()).EnumerateArray().ToList();
         Assert.Equal(16, rows.Count);
