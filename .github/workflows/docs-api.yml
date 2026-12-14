@@ -52,7 +52,7 @@ jobs:
           Persistence__ConnectionString: Data Source=${{ runner.temp }}/openapi.db
         run: |
           mkdir -p docs/api
-          dotnet run --project src/FatturaFacile.Api/FatturaFacile.Api.csproj --no-build -c Release > "$RUNNER_TEMP/api.log" 2>&1 &
+          dotnet run --project src/FatturaFacile.Api/FatturaFacile.Api.csproj --no-build --no-launch-profile -c Release > "$RUNNER_TEMP/api.log" 2>&1 &
           for _ in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:5080/openapi/v1.json -o docs/api/openapi.json; then
               echo "OpenAPI document exported"

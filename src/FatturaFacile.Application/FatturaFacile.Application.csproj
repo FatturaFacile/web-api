@@ -7,7 +7,7 @@
         <Title>FatturaFacile.Application</Title>
         <Product>FatturaFacile</Product>
         <IsPackable>true</IsPackable>
-        <Description>Application layer of FatturaFacile: CQRS with MediatR pipeline behaviors (validation, logging, idempotency, unit of work), the standard API response envelope, the GridQuery paging/filtering/sorting engine, hybrid RBAC module-access rules and the cross-cutting abstractions. Free of ASP.NET Core references.</Description>
+        <Description>Application layer of FatturaFacile.</Description>
     </PropertyGroup>
 
     <ItemGroup>

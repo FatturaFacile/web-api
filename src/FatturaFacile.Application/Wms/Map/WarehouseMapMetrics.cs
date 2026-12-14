@@ -78,7 +78,7 @@ public static class WarehouseMapMetrics
         (null, null) => "none",
         (_, <= -10m) => "frozen",
         (_, <= 10m) => "chilled",
-        (>= 25m, _) => "warm",
+        (decimal min, _) when min >= 25m => "warm",
         _ => "ambient",
     };
 
