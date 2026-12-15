@@ -1,4 +1,4 @@
-// <copyright file="CatalogMappingProfile.cs" company="Fattura Facile">
+﻿// <copyright file="CatalogMappingProfile.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -25,6 +25,7 @@ public sealed class CatalogMappingProfile : Profile
     /// </summary>
     public CatalogMappingProfile()
     {
+        AllowNullCollections = true;
         CreateMap<DateOnly, DateTime>().ConvertUsing(date => date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc));
 
         _ = CreateMap<ProductBrand, ProductBrandDto>();

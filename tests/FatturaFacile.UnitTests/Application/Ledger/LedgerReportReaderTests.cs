@@ -124,7 +124,12 @@ public sealed class LedgerReportReaderTests
     public async Task LinesAsync_ListsTheLinesOfAnAccountInOrderWithTheDescriptionFallback()
     {
         _ = _harness.AddEntry(new DateOnly(2026, 3, 12), [new Leg(_harness.Cash, Debit: 3m, Description: "Third"), new Leg(_harness.Sales, Credit: 3m)], description: "Entry C");
-        _ = _harness.AddEntry(new DateOnly(2026, 3, 10), [new Leg(_harness.Sales, Credit: 1m), new Leg(_harness.Cash, Debit: 1m, Description: " ")], description: "Entry A");
+        _ = _harness.AddEntry(new DateOnly(2026, 3, 10), [new Leg(_harness.Sales, Credit: 1m), new Leg(_harness.Cash, Debit: 1m, Description: "Legacy")], description: "Entry A");
+
+        // Rows written before the description became mandatory can still hold a blank text: the domain constructor refuses it now.
+        var legacy = _harness.Journals.Lines.Items.Single(l => string.Equals(l.Description, "Legacy", StringComparison.Ordinal));
+        typeof(JournalLine).GetField("<Description>k__BackingField", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(legacy, " ");
+
         _ = _harness.AddEntry(new DateOnly(2026, 3, 10), [new Leg(_harness.Cash, Debit: 2m, Description: "Second"), new Leg(_harness.Sales, Credit: 2m)], description: "Entry B");
         _ = _harness.AddEntry(new DateOnly(2026, 3, 10), [new Leg(_harness.Cash, Debit: 5m), new Leg(_harness.Sales, Credit: 5m)], status: JournalStatuses.Draft);
 

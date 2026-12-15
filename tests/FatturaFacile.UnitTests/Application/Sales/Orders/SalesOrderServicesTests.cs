@@ -5,6 +5,7 @@
 using System.Text.Json;
 using FatturaFacile.Application.Exceptions;
 using FatturaFacile.Application.Sales.Orders;
+using FatturaFacile.Domain.Receivables;
 using FatturaFacile.Domain.Sales;
 using FatturaFacile.UnitTests.TestDoubles;
 
@@ -197,8 +198,11 @@ public sealed class SalesOrderServicesTests
     public async Task Converter_PlacesOrderOnCreditHoldAtomicallyWhenCreditCheckBlocks()
     {
         var quote = AddQuote();
-        var limit = new CreditLimit(quote.ContactId, "EUR", 50m, SalesFixtures.Today.AddDays(-1));
+        var validFrom = SalesFixtures.Today.AddDays(-1);
+        var limit = new CreditLimit(quote.ContactId, "EUR", 50m, validFrom);
+        limit.Apply(new CreditLimitTerms("EUR", 50m, 0m, InsurerName: null, PolicyNumber: null, 100m, null, 0m, CreditReactionPolicy.BlockOrder, validFrom, null, true, Notes: null));
         limit.AssignTenant(_sales.TenantId);
+        limit.StampCreated(SalesFixtures.Now, by: null);
         _sales.Receivables.Limits.Items.Add(limit);
         var items = new[] { AddQuoteItem(quote, "A", 0, quantity: 1m, unitPrice: 100m, taxRate: 22m, cost: 0m, uom: null) };
 

@@ -50,7 +50,6 @@ public sealed class ReceiveSalesReturnCommandHandler(
             return await assembler.AssembleAsync(salesReturn, cancellationToken).ConfigureAwait(false);
         }
 
-        salesReturn.ChangeStatus(SalesReturnStatus.Received);
         var items = await returnItems.ListAsync(i => i.SalesReturnId == salesReturn.Id, cancellationToken).ConfigureAwait(false);
         var byId = (command.Items.Value ?? []).GroupBy(line => line.Id!.Value).ToDictionary(group => group.Key, group => group.First());
         var position = 0;
@@ -66,14 +65,18 @@ public sealed class ReceiveSalesReturnCommandHandler(
 
         foreach (var item in items)
         {
-            var line = byId.GetValueOrDefault(item.Id);
-            var received = line?.QuantityReceived ?? item.Quantity;
-            if (received < 0 || received > item.Quantity)
+            var requested = byId.GetValueOrDefault(item.Id)?.QuantityReceived ?? item.Quantity;
+            if (requested < 0 || requested > item.Quantity)
             {
                 throw RequestValidationException.ForField("items", $"The received quantity of '{item.Description}' exceeds the returned quantity.");
             }
+        }
 
-            item.Receive(received);
+        salesReturn.ChangeStatus(SalesReturnStatus.Received);
+        foreach (var item in items)
+        {
+            var line = byId.GetValueOrDefault(item.Id);
+            item.Receive(line?.QuantityReceived ?? item.Quantity);
             if (line is not null)
             {
                 item.SetHandling(line.Condition, line.Restock);

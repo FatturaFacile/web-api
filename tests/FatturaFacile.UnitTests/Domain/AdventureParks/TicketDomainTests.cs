@@ -1,4 +1,4 @@
-// <copyright file="TicketDomainTests.cs" company="Fattura Facile">
+﻿// <copyright file="TicketDomainTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -278,6 +278,7 @@ public sealed class TicketDomainTests
         var asset = PpeAssetTests.Asset();
 
         asset.Assign(Monday);
+        asset.Release(1m, Monday);
         asset.Assign(Monday.AddDays(1));
 
         Assert.Equal(PpeStatuses.InUse, asset.Status);

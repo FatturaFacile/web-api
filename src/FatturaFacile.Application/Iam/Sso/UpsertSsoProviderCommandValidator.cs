@@ -26,8 +26,8 @@ public sealed class UpsertSsoProviderCommandValidator : AbstractValidator<Upsert
             .Must(v => v is { Count: >= 1 and <= 50 })
             .WithMessage("The allowed email domains field must have between 1 and 50 items.")
             .OverridePropertyName("allowed_email_domains");
-        _ = RuleForEach(r => r.AllowedEmailDomains.Value)
-            .Must(SsoValidationRules.IsDomain)
+        _ = RuleFor(r => r.AllowedEmailDomains.Value)
+            .Must(domains => domains!.All(SsoValidationRules.IsDomain))
             .WithMessage("The allowed email domains contain an invalid domain.")
             .When(r => r.AllowedEmailDomains.Value is not null)
             .OverridePropertyName("allowed_email_domains");

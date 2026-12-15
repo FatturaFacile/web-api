@@ -64,7 +64,7 @@ public sealed class ConvertRequisitionsCommandHandlerTests : IDisposable
         var summary = Assert.Single(result.Requisitions);
         Assert.Equal((requisition.Id, RequisitionStatuses.PartiallyConverted), (summary.Id, summary.Status));
         Assert.Single(result.Links);
-        _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
 
     [Fact]

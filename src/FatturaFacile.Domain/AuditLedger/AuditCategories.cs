@@ -1,4 +1,4 @@
-// <copyright file="AuditCategories.cs" company="Fattura Facile">
+﻿// <copyright file="AuditCategories.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -58,7 +58,9 @@ public static class AuditCategories
     {
         var verb = (action ?? string.Empty).ToUpperInvariant();
         var module = (moduleCode ?? string.Empty).ToUpperInvariant();
-        if (In(SecurityModules, module) || verb.StartsWith("LOGIN", StringComparison.Ordinal) || verb.StartsWith("LOGOUT", StringComparison.Ordinal) || verb.Contains("SECURITY", StringComparison.Ordinal))
+        var isSecurityModule = In(SecurityModules, module) || module.Contains("SECURITY", StringComparison.Ordinal);
+        var isSecurityVerb = verb.StartsWith("LOGIN", StringComparison.Ordinal) || verb.StartsWith("LOGOUT", StringComparison.Ordinal) || verb.Contains("SECURITY", StringComparison.Ordinal);
+        if (isSecurityModule || isSecurityVerb)
         {
             return Security;
         }

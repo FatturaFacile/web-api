@@ -1,4 +1,4 @@
-// <copyright file="SettingsMappingProfile.cs" company="Fattura Facile">
+﻿// <copyright file="SettingsMappingProfile.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -20,6 +20,7 @@ public sealed class SettingsMappingProfile : Profile
     /// </summary>
     public SettingsMappingProfile()
     {
+        AllowNullCollections = true;
         _ = CreateMap<DocumentTemplate, DocumentTemplateDto>();
         _ = CreateMap<Tenant, TenantSettingsDto>()
             .ForMember(dto => dto.Status, options => options.MapFrom(tenant => tenant.Status.ToString().ToLowerInvariant()));

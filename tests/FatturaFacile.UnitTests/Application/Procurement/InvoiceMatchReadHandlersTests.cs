@@ -1,4 +1,4 @@
-// <copyright file="InvoiceMatchReadHandlersTests.cs" company="Fattura Facile">
+﻿// <copyright file="InvoiceMatchReadHandlersTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -87,8 +87,8 @@ public sealed class InvoiceMatchReadHandlersTests : IDisposable
     }
 
     [Fact]
-    public async Task History_OfAnUnknownInvoiceIsNotFound() =>
-        _ = await Assert.ThrowsAsync<EntityNotFoundException>(() => _harness.Send(new ListInvoiceMatchHistoryQuery(Guid.NewGuid())));
+    public async Task History_OfAnUnknownInvoiceIsEmpty() =>
+        Assert.Empty(await _harness.Send(new ListInvoiceMatchHistoryQuery(Guid.NewGuid())));
 
     [Fact]
     public async Task Summary_CountsTheCurrentRuns()

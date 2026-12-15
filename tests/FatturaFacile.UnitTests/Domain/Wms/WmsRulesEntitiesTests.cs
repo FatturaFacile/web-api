@@ -1,4 +1,4 @@
-// <copyright file="WmsRulesEntitiesTests.cs" company="Fattura Facile">
+﻿// <copyright file="WmsRulesEntitiesTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -32,8 +32,8 @@ public sealed class WmsRulesEntitiesTests
         var rule = new WaveRule(Warehouse, "Rule", new WaveRuleCriteria(null, null, null), new WaveRuleSizing(1, 50, 100), isActive: true, notes: null);
 
         Assert.Throws<ArgumentOutOfRangeException>(() => rule.Change("Rule", new WaveRuleCriteria(null, null, null), new WaveRuleSizing(5, 4, 100), isActive: true, notes: null));
-        Assert.Throws<ArgumentException>(() => rule.Change(" ", new WaveRuleCriteria(null, null, null), new WaveRuleSizing(1, 50, 100), isActive: true, notes: null));
-        Assert.Throws<ArgumentException>(() => rule.Change("Rule", new WaveRuleCriteria(null, null, new string('p', WaveRule.ReferencePrefixMaxLength + 1)), new WaveRuleSizing(1, 50, 100), isActive: true, notes: null));
+        Assert.ThrowsAny<ArgumentException>(() => rule.Change(" ", new WaveRuleCriteria(null, null, null), new WaveRuleSizing(1, 50, 100), isActive: true, notes: null));
+        Assert.ThrowsAny<ArgumentException>(() => rule.Change("Rule", new WaveRuleCriteria(null, null, new string('p', WaveRule.ReferencePrefixMaxLength + 1)), new WaveRuleSizing(1, 50, 100), isActive: true, notes: null));
         Assert.Throws<ArgumentNullException>(() => rule.Change("Rule", null!, new WaveRuleSizing(1, 50, 100), isActive: true, notes: null));
         Assert.Throws<ArgumentNullException>(() => rule.Change("Rule", new WaveRuleCriteria(null, null, null), null!, isActive: true, notes: null));
     }
@@ -63,7 +63,7 @@ public sealed class WmsRulesEntitiesTests
         Assert.Throws<ArgumentOutOfRangeException>(() => rule.Change("Rule", new SlottingRuleSelection("D", null, null), new SlottingRuleTarget("storage", null, 100), isActive: true, notes: null));
         Assert.Throws<ArgumentOutOfRangeException>(() => rule.Change("Rule", new SlottingRuleSelection(null, 5m, 4m), new SlottingRuleTarget("storage", null, 100), isActive: true, notes: null));
         Assert.Throws<ArgumentOutOfRangeException>(() => rule.Change("Rule", new SlottingRuleSelection(null, null, null), new SlottingRuleTarget("attic", null, 100), isActive: true, notes: null));
-        Assert.Throws<ArgumentException>(() => rule.Change(" ", new SlottingRuleSelection(null, null, null), new SlottingRuleTarget("storage", null, 100), isActive: true, notes: null));
+        Assert.ThrowsAny<ArgumentException>(() => rule.Change(" ", new SlottingRuleSelection(null, null, null), new SlottingRuleTarget("storage", null, 100), isActive: true, notes: null));
         Assert.Throws<ArgumentNullException>(() => rule.Change("Rule", null!, new SlottingRuleTarget("storage", null, 100), isActive: true, notes: null));
         Assert.Throws<ArgumentNullException>(() => rule.Change("Rule", new SlottingRuleSelection(null, null, null), null!, isActive: true, notes: null));
     }

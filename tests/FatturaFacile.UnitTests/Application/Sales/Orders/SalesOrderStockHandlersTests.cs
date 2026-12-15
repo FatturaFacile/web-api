@@ -117,7 +117,7 @@ public sealed class SalesOrderStockHandlersTests
     }
 
     [Fact]
-    public void WarehouseValidators_AcceptTheWarehousesOfTheTenantOnly()
+    public async Task WarehouseValidators_AcceptTheWarehousesOfTheTenantOnly()
     {
         var known = new Optional<Guid?>(_sales.AddWarehouse().Id);
         var unknown = new Optional<Guid?>(Guid.NewGuid());
@@ -125,12 +125,12 @@ public sealed class SalesOrderStockHandlersTests
         var availability = new GetSalesOrderAvailabilityQueryValidator(_sales.Warehouses);
         var reserve = new ReserveSalesOrderCommandValidator(_sales.Warehouses);
 
-        Assert.True(availability.Validate(new GetSalesOrderAvailabilityQuery(Guid.NewGuid())).IsValid);
-        Assert.True(reserve.Validate(new ReserveSalesOrderCommand(Guid.NewGuid())).IsValid);
-        Assert.True(availability.Validate(new GetSalesOrderAvailabilityQuery(Guid.NewGuid()) { WarehouseId = known }).IsValid);
-        Assert.True(reserve.Validate(new ReserveSalesOrderCommand(Guid.NewGuid()) { WarehouseId = known }).IsValid);
-        Assert.Equal(SalesOrderWarehouseRules.Field, Assert.Single(availability.Validate(new GetSalesOrderAvailabilityQuery(Guid.NewGuid()) { WarehouseId = unknown }).Errors).PropertyName);
-        Assert.Equal(SalesOrderWarehouseRules.Field, Assert.Single(reserve.Validate(new ReserveSalesOrderCommand(Guid.NewGuid()) { WarehouseId = unknown }).Errors).PropertyName);
+        Assert.True((await availability.ValidateAsync(new GetSalesOrderAvailabilityQuery(Guid.NewGuid()))).IsValid);
+        Assert.True((await reserve.ValidateAsync(new ReserveSalesOrderCommand(Guid.NewGuid()))).IsValid);
+        Assert.True((await availability.ValidateAsync(new GetSalesOrderAvailabilityQuery(Guid.NewGuid()) { WarehouseId = known })).IsValid);
+        Assert.True((await reserve.ValidateAsync(new ReserveSalesOrderCommand(Guid.NewGuid()) { WarehouseId = known })).IsValid);
+        Assert.Equal(SalesOrderWarehouseRules.Field, Assert.Single((await availability.ValidateAsync(new GetSalesOrderAvailabilityQuery(Guid.NewGuid()) { WarehouseId = unknown })).Errors).PropertyName);
+        Assert.Equal(SalesOrderWarehouseRules.Field, Assert.Single((await reserve.ValidateAsync(new ReserveSalesOrderCommand(Guid.NewGuid()) { WarehouseId = unknown })).Errors).PropertyName);
     }
 
     [Fact]

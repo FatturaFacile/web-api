@@ -1,4 +1,4 @@
-// <copyright file="WaiverTests.cs" company="Fattura Facile">
+﻿// <copyright file="WaiverTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -171,7 +171,7 @@ public sealed class WaiverTests
         var harness = new AdventureParksHarness();
         var (ticket, _) = Open(harness, 1, (PpeSizes.Adult, 1));
 
-        _ = await Signer(harness).Handle(Command(ticket.PublicToken, minors: 0) with { UserAgent = "agent", Locale = null }, default);
+        _ = await Signer(harness).Handle(Command(ticket.PublicToken, minors: 0) with { UserAgent = "agent", Locale = "zz" }, default);
 
         var stored = Assert.Single(harness.Waivers.Added);
         Assert.Equal(("agent", "it"), (stored.UserAgent, stored.Locale));

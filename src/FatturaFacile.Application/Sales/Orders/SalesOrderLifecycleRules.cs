@@ -99,6 +99,11 @@ public static class SalesOrderLifecycleRules
     public static void AssertCancellable(SalesOrder order)
     {
         ArgumentNullException.ThrowIfNull(order);
+        if (SalesOrderStatus.Machine.IsFinal(order.Status))
+        {
+            throw RequestValidationException.ForField("status", $"A document in status {order.Status} cannot move to {SalesOrderStatus.Cancelled}.");
+        }
+
         AssertTransition(order.Status, SalesOrderStatus.Cancelled);
     }
 }

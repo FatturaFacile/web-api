@@ -1,4 +1,4 @@
-// <copyright file="AwardRfqCommandHandlerTests.cs" company="Fattura Facile">
+﻿// <copyright file="AwardRfqCommandHandlerTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -80,7 +80,7 @@ public sealed class AwardRfqCommandHandlerTests : IDisposable
 
         Assert.Equal("split", result.Rfq.AwardMode);
         Assert.Equal(2, result.PurchaseOrders.Count);
-        Assert.Equal([_a.Id, _b.Id], result.PurchaseOrders.Select(o => o.SupplierId).Order());
+        Assert.Equal(new[] { _a.Id, _b.Id }.Order(), result.PurchaseOrders.Select(o => o.SupplierId).Order());
         Assert.Null(result.Rfq.AwardedSupplierId);
         Assert.Null(result.Rfq.AwardedQuoteId);
         Assert.Null(result.Rfq.PurchaseOrderId);
@@ -268,5 +268,8 @@ public sealed class AwardRfqCommandHandlerTests : IDisposable
         _rfq = await _harness.PublishRfqAsync(_a, _b);
         _first = _harness.Repository<RfqLine>().Items.Single();
         _second = _harness.AddRfqLine(_rfq);
+
+        // Publishing invited the suppliers: the tests look at the award notices only.
+        _harness.Notifier.Notices.Clear();
     }
 }

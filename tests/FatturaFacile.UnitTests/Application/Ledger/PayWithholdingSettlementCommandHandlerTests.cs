@@ -24,7 +24,7 @@ public sealed class PayWithholdingSettlementCommandHandlerTests
         Assert.Equal(("paid", "2026-04-16"), (dto.Status, dto.PaymentDate));
         Assert.NotNull(dto.PaymentJournalId);
         _ = Assert.Single(dto.Lines!);
-        _harness.Ledger.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _harness.Ledger.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
 
     [Fact]

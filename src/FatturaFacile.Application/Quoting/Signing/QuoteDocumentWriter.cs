@@ -60,6 +60,14 @@ public sealed class QuoteDocumentWriter(IQuoteDocumentStore store, IRepository<C
             lines.Add(view.CoverLetter);
         }
 
+        var sectionIds = view.Sections.Select(s => s.Id).ToHashSet();
+        var looseLines = view.Lines.Where(l => l.Selected && (l.SectionId is null || !sectionIds.Contains(l.SectionId.Value))).ToList();
+        if (looseLines.Count > 0)
+        {
+            lines.Add(string.Empty);
+            lines.AddRange(looseLines.Select(line => $"  {line.Description}  x {line.Quantity} @ {line.UnitPrice} = {line.Net}"));
+        }
+
         foreach (var section in view.Sections)
         {
             lines.Add(string.Empty);

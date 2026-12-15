@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Accounting;
 using FatturaFacile.Application.Ledger.Journals;
 using FatturaFacile.Domain.Accounting;
+using FatturaFacile.Domain.Ledger;
 using FatturaFacile.UnitTests.TestDoubles;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -58,13 +59,14 @@ public sealed class DesktopLedgerSupportTests : IDisposable
     [Fact]
     public void LedgerAccounts_LoadTheAccountsWithoutTheDeletedOnes()
     {
+        var credit = _store.Posting.Ledger.AddAccount("5000", type: LedgerAccountTypes.Revenue, normalBalance: NormalBalances.Credit);
         var deleted = _store.Posting.Ledger.AddAccount("9000");
         deleted.MarkDeleted(DateTime.UtcNow, by: null);
 
         var accounts = LedgerAccounts.Load(_store.Posting.Ledger.Accounts);
 
-        Assert.Equal(["1100", "4000"], accounts.Select(a => a.Code).Order(StringComparer.Ordinal));
-        Assert.Equal(-1, accounts.Single(a => string.Equals(a.Code, "4000", StringComparison.Ordinal)).Sign);
+        Assert.Equal(["1100", "4000", "5000"], accounts.Select(a => a.Code).Order(StringComparer.Ordinal));
+        Assert.Equal(-1, accounts.Single(a => a.Id == credit.Id).Sign);
     }
 
     [Fact]

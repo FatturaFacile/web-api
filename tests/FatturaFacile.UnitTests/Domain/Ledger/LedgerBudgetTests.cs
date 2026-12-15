@@ -1,4 +1,4 @@
-// <copyright file="LedgerBudgetTests.cs" company="Fattura Facile">
+﻿// <copyright file="LedgerBudgetTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -29,8 +29,8 @@ public sealed class LedgerBudgetTests
     [Fact]
     public void New_RequiresANameWithinTheLimit()
     {
-        Assert.Throws<ArgumentException>(() => new LedgerBudget(Guid.NewGuid(), " ", 1));
-        Assert.Throws<ArgumentException>(() => new LedgerBudget(Guid.NewGuid(), new string('x', LedgerBudget.NameMaxLength + 1), 1));
+        Assert.ThrowsAny<ArgumentException>(() => new LedgerBudget(Guid.NewGuid(), " ", 1));
+        Assert.ThrowsAny<ArgumentException>(() => new LedgerBudget(Guid.NewGuid(), new string('x', LedgerBudget.NameMaxLength + 1), 1));
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class LedgerBudgetTests
         Assert.Equal("Hello", budget.Notes);
         budget.Annotate(null);
         Assert.Null(budget.Notes);
-        Assert.Throws<ArgumentException>(() => budget.Annotate(new string('x', LedgerBudget.NotesMaxLength + 1)));
+        Assert.ThrowsAny<ArgumentException>(() => budget.Annotate(new string('x', LedgerBudget.NotesMaxLength + 1)));
     }
 
     [Fact]

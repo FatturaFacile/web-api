@@ -1,4 +1,4 @@
-// <copyright file="PayablesHarness.cs" company="Fattura Facile">
+﻿// <copyright file="PayablesHarness.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -65,9 +65,17 @@ public sealed class PayablesHarness : IDisposable
         _ = services.AddSingleton(Journal.Object);
         foreach (var type in typeof(PayablesRegistration).Assembly.GetTypes().Where(t => t is { IsClass: true, IsAbstract: false } && string.Equals(t.Namespace, typeof(PayablesRegistration).Namespace, StringComparison.Ordinal)))
         {
-            foreach (var contract in type.GetInterfaces().Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IRequestHandler<,>)))
+            var contracts = type.GetInterfaces().Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IRequestHandler<,>)).ToList();
+            if (contracts.Count == 0)
             {
-                _ = services.AddScoped(contract, type);
+                continue;
+            }
+
+            // The handler is registered as itself too, so a test can resolve it without going through MediatR.
+            _ = services.AddScoped(type);
+            foreach (var contract in contracts)
+            {
+                _ = services.AddScoped(contract, provider => provider.GetRequiredService(type));
             }
         }
 
@@ -157,9 +165,7 @@ public sealed class PayablesHarness : IDisposable
     public Task<TResponse> Send<TResponse>(IRequest<TResponse> request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var contract = typeof(IRequestHandler<,>).MakeGenericType(request.GetType(), typeof(TResponse));
-        var handler = _scope.ServiceProvider.GetRequiredService(contract);
-        return (Task<TResponse>)contract.GetMethod(nameof(IRequestHandler<,>.Handle))!.Invoke(handler, [request, CancellationToken.None])!;
+        return SendCoreAsync(request);
     }
 
     public Contact AddSupplier(string name, string? iban = "CH9300762011623852957")
@@ -216,5 +222,21 @@ public sealed class PayablesHarness : IDisposable
     {
         _scope.Dispose();
         _provider.Dispose();
+    }
+
+    private async Task<TResponse> SendCoreAsync<TResponse>(IRequest<TResponse> request)
+    {
+        var contract = typeof(IRequestHandler<,>).MakeGenericType(request.GetType(), typeof(TResponse));
+        var handler = _scope.ServiceProvider.GetRequiredService(contract);
+        try
+        {
+            return await ((Task<TResponse>)contract.GetMethod(nameof(IRequestHandler<,>.Handle))!.Invoke(handler, [request, CancellationToken.None])!).ConfigureAwait(false);
+        }
+        catch (System.Reflection.TargetInvocationException exception) when (exception.InnerException is not null)
+        {
+            // A handler that validates its request before awaiting throws synchronously: surface the real error, not the reflection wrapper.
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+            throw;
+        }
     }
 }

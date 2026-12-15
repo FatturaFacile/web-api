@@ -1,4 +1,4 @@
-// <copyright file="ConsentLedgerEntry.cs" company="Fattura Facile">
+﻿// <copyright file="ConsentLedgerEntry.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -74,7 +74,7 @@ public sealed class ConsentLedgerEntry : BaseEnterpriseEntity, ITenantEntity
 
         Sequence = sequence;
         SubjectType = subjectType;
-        SubjectEntityId = string.IsNullOrWhiteSpace(subjectEntityId) ? null : subjectEntityId;
+        SubjectEntityId = string.IsNullOrWhiteSpace(subjectEntityId) ? null : subjectEntityId.Trim();
         SubjectIdentifierHash = subjectIdentifierHash;
         PurposeCode = purposeCode;
         ConsentGranted = consentGranted;

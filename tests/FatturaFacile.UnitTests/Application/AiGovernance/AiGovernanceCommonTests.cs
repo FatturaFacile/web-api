@@ -1,4 +1,4 @@
-// <copyright file="AiGovernanceCommonTests.cs" company="Fattura Facile">
+﻿// <copyright file="AiGovernanceCommonTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -111,7 +111,7 @@ public sealed class AiGovernanceCommonTests
 
         Assert.Same(services, services.AddAiGovernance());
         Assert.Throws<ArgumentNullException>(() => AiGovernanceRegistration.AddAiGovernance(null!));
-        Assert.Equal(5, services.Count);
+        Assert.Equal(11, services.Count);
     }
 
     [Fact]

@@ -16,6 +16,13 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="NonNegativeAmountType">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+      <xs:fractionDigits value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="SettlementMethodType">
     <xs:restriction base="xs:string">
       <xs:enumeration value="effective"/>
@@ -29,6 +36,14 @@
     <xs:restriction base="xs:string">
       <xs:enumeration value="agreed"/>
       <xs:enumeration value="received"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="DeclarationFormType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="050"/>
+      <xs:enumeration value="051"/>
+      <xs:enumeration value="052"/>
     </xs:restriction>
   </xs:simpleType>
 
@@ -54,6 +69,7 @@
               <xs:element name="companyName" type="xs:string"/>
               <xs:element name="settlementMethod" type="tns:SettlementMethodType"/>
               <xs:element name="considerationBasis" type="tns:ConsiderationBasisType" minOccurs="0"/>
+              <xs:element name="declarationForm" type="tns:DeclarationFormType" minOccurs="0"/>
               <xs:element name="periodFrom" type="xs:date"/>
               <xs:element name="periodTo" type="xs:date"/>
               <xs:element name="currency" type="xs:string"/>

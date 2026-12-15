@@ -1,4 +1,4 @@
-// <copyright file="ProcurementHarness.cs" company="Fattura Facile">
+﻿// <copyright file="ProcurementHarness.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -100,6 +100,9 @@ public sealed class ProcurementHarness : IDisposable
         _ = services.AddSingleton(TestMapper.Create());
         _ = services.AddProcurement();
         _ = services.AddBuying();
+        _ = services.AddScoped<WarehouseLocations>();
+        _ = services.AddSingleton(AcademyEvents.Object);
+        _ = services.AddScoped<FatturaFacile.Application.Procurement.InvoiceMatching.InvoiceMatchSupplierSummarySource>();
         _ = services.AddScoped<BinLocator>();
         _ = services.AddScoped<InventoryCostLayerKeeper>();
         _ = services.AddScoped<StockLedgerPoster>();
@@ -164,6 +167,11 @@ public sealed class ProcurementHarness : IDisposable
     public Mock<IDocumentEventRecorder> EventLog { get; } = new();
 
     /// <summary>
+    /// Gets the double of the publisher that feeds the Academy missions: it accepts every event.
+    /// </summary>
+    public Mock<FatturaFacile.Application.Academy.Missions.IAcademyErpEventPublisher> AcademyEvents { get; } = new();
+
+    /// <summary>
     /// Gets the ledger poster double of the GR/IR closings: it books nothing and answers no entry.
     /// </summary>
     public Mock<IGrIrJournalPoster> GrIrJournal { get; } = new();
@@ -209,7 +217,7 @@ public sealed class ProcurementHarness : IDisposable
             return;
         }
 
-        target.GetType().GetField("<" + property + ">k__BackingField", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(target, value);
+        (info.DeclaringType ?? target.GetType()).GetField("<" + property + ">k__BackingField", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(target, value);
     }
 
     public InMemoryRepository<T> Repository<T>()
@@ -227,9 +235,7 @@ public sealed class ProcurementHarness : IDisposable
     public Task<TResponse> Send<TResponse>(IRequest<TResponse> request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var contract = typeof(IRequestHandler<,>).MakeGenericType(request.GetType(), typeof(TResponse));
-        var handler = _scope.ServiceProvider.GetRequiredService(contract);
-        return (Task<TResponse>)contract.GetMethod(nameof(IRequestHandler<,>.Handle))!.Invoke(handler, [request, CancellationToken.None])!;
+        return SendCoreAsync(request);
     }
 
     public async Task<IReadOnlyDictionary<string, string[]>> ValidateAsync<T>(T request)
@@ -281,7 +287,7 @@ public sealed class ProcurementHarness : IDisposable
         order.SetDeliveryDueDate(due is null ? null : Day(due));
         if (!string.Equals(status, PurchaseOrderStatus.Draft, StringComparison.Ordinal))
         {
-            order.ChangeStatus(status);
+            ForceStatus(order, status);
         }
 
         Repository<PurchaseOrder>().Items.Add(order);
@@ -413,4 +419,20 @@ public sealed class ProcurementHarness : IDisposable
     }
 
     private static DateOnly Day(string text) => DateOnly.ParseExact(text, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    private async Task<TResponse> SendCoreAsync<TResponse>(IRequest<TResponse> request)
+    {
+        var contract = typeof(IRequestHandler<,>).MakeGenericType(request.GetType(), typeof(TResponse));
+        var handler = _scope.ServiceProvider.GetRequiredService(contract);
+        try
+        {
+            return await ((Task<TResponse>)contract.GetMethod(nameof(IRequestHandler<,>.Handle))!.Invoke(handler, [request, CancellationToken.None])!).ConfigureAwait(false);
+        }
+        catch (System.Reflection.TargetInvocationException exception) when (exception.InnerException is not null)
+        {
+            // A handler that validates its request before awaiting throws synchronously: surface the real error, not the reflection wrapper.
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(exception.InnerException).Throw();
+            throw;
+        }
+    }
 }

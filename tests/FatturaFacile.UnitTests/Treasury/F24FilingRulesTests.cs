@@ -32,7 +32,7 @@ public sealed class F24FilingRulesTests
             Line(F24Sections.Regioni, "3802", 1m, position: 4),
             Line(F24Sections.Inail, "P", 1m, position: 5),
         ];
-        lines[0].ImuFlags = /*lang=json,strict*/ "{\"ravvedimento\":true,\"advance\":true,\"properties_count\":2,\"deduction\":12.5}";
+        lines[0].ImuFlags = /*lang=json,strict*/ "{\"Ravvedimento\":true,\"Advance\":true,\"PropertiesCount\":2,\"Deduction\":12.5}";
         lines[1].LineKind = F24LineKinds.RavvedimentoInterest;
         lines[3].LineKind = F24LineKinds.RavvedimentoPenalty;
         lines[4].LineKind = F24LineKinds.Compensation;

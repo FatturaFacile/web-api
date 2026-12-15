@@ -1,4 +1,4 @@
-// <copyright file="ContractTemplateHandlerTests.cs" company="Fattura Facile">
+﻿// <copyright file="ContractTemplateHandlerTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -159,7 +159,7 @@ public sealed class ContractTemplateHandlerTests
         var missing = await Assert.ThrowsAsync<EntityNotFoundException>(() => new GetContractTemplateQueryHandler(Book()).Handle(new GetContractTemplateQuery(Guid.NewGuid()), CancellationToken.None));
         _ = await Assert.ThrowsAsync<ArgumentNullException>(() => new GetContractTemplateQueryHandler(Book()).Handle(null!, CancellationToken.None));
 
-        Assert.Equal(("SHOWN", "Shown"), (shown.Clauses.Single().Code, shown.Clauses.Single().Title));
+        Assert.Equal(("SHOWN", "SHOWN"), (shown.Clauses.Single().Code, shown.Clauses.Single().Title));
         Assert.Equal(ContractAuthoringErrors.TemplateNotFoundCode, missing.Code);
     }
 

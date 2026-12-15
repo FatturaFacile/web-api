@@ -1,4 +1,4 @@
-// <copyright file="BankingMappingProfile.cs" company="Fattura Facile">
+﻿// <copyright file="BankingMappingProfile.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -19,6 +19,7 @@ public sealed class BankingMappingProfile : Profile
     /// </summary>
     public BankingMappingProfile()
     {
+        AllowNullCollections = true;
         _ = CreateMap<BankStatementLine, BankStatementLineDto>();
         _ = CreateMap<BankStatement, BankStatementDto>()
             .ForCtorParam(nameof(BankStatementDto.ReconciledEntries), options => options.MapFrom(_ => (int?)null))

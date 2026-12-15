@@ -1,4 +1,4 @@
-// <copyright file="CreateRfqCommandHandlerTests.cs" company="Fattura Facile">
+﻿// <copyright file="CreateRfqCommandHandlerTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -24,7 +24,7 @@ public sealed class CreateRfqCommandHandlerTests : IDisposable
 
         Assert.Equal(RfqStatuses.Draft, rfq.Status);
         Assert.StartsWith("RFQ-2026-", rfq.RfqNumber, StringComparison.Ordinal);
-        Assert.Equal((1, 1), (rfq.LinesCount, rfq.InvitedCount));
+        Assert.Equal((1, 1), (rfq.Lines!.Count, rfq.Invitations!.Count));
         Assert.Equal(_harness.Tenant, _harness.Repository<Rfq>().Items.Single().TenantId);
         Assert.Single(_harness.Repository<RfqLine>().Items);
         Assert.Equal(supplier.Id, Assert.Single(_harness.Repository<RfqInvitation>().Items).SupplierId);

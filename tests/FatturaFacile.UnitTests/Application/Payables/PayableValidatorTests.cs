@@ -37,7 +37,7 @@ public sealed class PayableValidatorTests
 
         foreach (var result in new[] { aging, summary, export })
         {
-            Assert.Equal(["as_of", "supplier_id", "currency", "detail", "locale"], Fields(result).Order(StringComparer.Ordinal));
+            Assert.Equal(["as_of", "currency", "detail", "locale", "supplier_id"], Fields(result).Order(StringComparer.Ordinal));
         }
     }
 

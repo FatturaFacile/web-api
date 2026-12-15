@@ -1,4 +1,4 @@
-// <copyright file="SubscriptionOpening.cs" company="Fattura Facile">
+﻿// <copyright file="SubscriptionOpening.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -16,7 +16,7 @@ public sealed record SubscriptionOpening
     public DateOnly StartDate { get; init; }
 
     /// <summary>Gets the first billing day (the day after the trial when there is one).</summary>
-    public DateOnly BillingAnchorDate { get; init; }
+    public DateOnly? BillingAnchorDate { get; init; }
 
     /// <summary>Gets how the periods are aligned.</summary>
     public string BillingAlignment { get; init; } = BillingAlignments.Anniversary;

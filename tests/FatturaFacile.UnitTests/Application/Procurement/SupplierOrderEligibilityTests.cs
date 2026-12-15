@@ -1,4 +1,4 @@
-// <copyright file="SupplierOrderEligibilityTests.cs" company="Fattura Facile">
+﻿// <copyright file="SupplierOrderEligibilityTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -95,6 +95,7 @@ public sealed class SupplierOrderEligibilityTests : IDisposable
     public async Task Require_RefusesASupplierWithoutAContactRecord()
     {
         var supplier = _harness.AddSupplier();
+        _harness.UnlinkContact(supplier);
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => Eligibility().RequireAsync(supplier, CancellationToken.None));
 

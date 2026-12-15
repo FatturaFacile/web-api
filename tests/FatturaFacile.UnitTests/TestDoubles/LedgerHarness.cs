@@ -359,10 +359,11 @@ public sealed class LedgerHarness
     /// <param name="code">The account code.</param>
     /// <param name="parent">The parent account, if any.</param>
     /// <param name="type">The account type.</param>
+    /// <param name="normalBalance">The normal balance side.</param>
     /// <returns>The account.</returns>
-    public LedgerAccount AddAccount(string code, LedgerAccount? parent = null, string type = LedgerAccountTypes.Asset)
+    public LedgerAccount AddAccount(string code, LedgerAccount? parent = null, string type = LedgerAccountTypes.Asset, string normalBalance = NormalBalances.Debit)
     {
-        var account = new LedgerAccount(code, "Account " + code, type, NormalBalances.Debit);
+        var account = new LedgerAccount(code, "Account " + code, type, normalBalance);
         account.AssignCompany(CompanyId);
         account.PlaceUnder(parent);
         Accounts.Items.Add(account);

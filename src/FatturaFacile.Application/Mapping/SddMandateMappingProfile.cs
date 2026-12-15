@@ -1,4 +1,4 @@
-// <copyright file="SddMandateMappingProfile.cs" company="Fattura Facile">
+﻿// <copyright file="SddMandateMappingProfile.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -15,6 +15,7 @@ public sealed class SddMandateMappingProfile : Profile
     /// <summary>Initializes a new instance of the <see cref="SddMandateMappingProfile"/> class.</summary>
     public SddMandateMappingProfile()
     {
+        AllowNullCollections = true;
         _ = CreateMap<SddMandate, SddMandateDto>()
             .ForCtorParam(nameof(SddMandateDto.HasDocument), options => options.MapFrom(mandate => mandate.DocumentPath != null))
             .ForCtorParam(nameof(SddMandateDto.Events), options => options.MapFrom(_ => (IReadOnlyList<SddMandateEventDto>?)null));

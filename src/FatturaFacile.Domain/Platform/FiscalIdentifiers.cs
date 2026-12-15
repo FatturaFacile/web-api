@@ -1,4 +1,4 @@
-// <copyright file="FiscalIdentifiers.cs" company="Fattura Facile">
+﻿// <copyright file="FiscalIdentifiers.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -12,12 +12,14 @@ namespace FatturaFacile.Domain.Platform;
 /// </summary>
 public static partial class FiscalIdentifiers
 {
+    private const int MaxEoriLength = 17;
+
     private static readonly int[] SwissUidWeights = [5, 4, 3, 2, 7, 6, 5, 4];
 
     [GeneratedRegex(@"[\s.\-]", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex SeparatorPattern { get; }
 
-    [GeneratedRegex("^[A-Z]{2}[A-Z0-9]{1,15}$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex("^[A-Z]{2}[A-Z0-9]{1,16}$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex EoriShapePattern { get; }
 
     [GeneratedRegex(@"^CHE\d{9}$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
@@ -49,10 +51,12 @@ public static partial class FiscalIdentifiers
         return EoriShapePattern.IsMatch(eori) && IsValidForCountry(eori);
     }
 
-    private static bool IsValidForCountry(string eori) =>
-        eori.StartsWith("CHE", StringComparison.Ordinal)
-            ? SwissEoriPattern.IsMatch(eori) && HasValidSwissUidChecksum(eori[3..])
-            : !eori.StartsWith("IT", StringComparison.Ordinal) || ItalianEoriPattern.IsMatch(eori);
+    private static bool IsValidForCountry(string eori) => eori switch
+    {
+        _ when eori.StartsWith("CHE", StringComparison.Ordinal) => SwissEoriPattern.IsMatch(eori) && HasValidSwissUidChecksum(eori[3..]),
+        _ when eori.StartsWith("IT", StringComparison.Ordinal) => ItalianEoriPattern.IsMatch(eori),
+        _ => eori.Length <= MaxEoriLength,
+    };
 
     private static bool HasValidSwissUidChecksum(string digits)
     {

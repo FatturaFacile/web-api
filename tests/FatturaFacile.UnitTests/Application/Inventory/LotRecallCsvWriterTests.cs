@@ -1,4 +1,4 @@
-// <copyright file="LotRecallCsvWriterTests.cs" company="Fattura Facile">
+﻿// <copyright file="LotRecallCsvWriterTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -19,7 +19,7 @@ public sealed class LotRecallCsvWriterTests
         Assert.Equal("\"Block Reason\",,Supplier,,\"CoA Reference\",", lines[2]);
         Assert.Equal(string.Empty, lines[3]);
         Assert.Equal("\"KPI SUMMARY\"", lines[4]);
-        Assert.Equal("1.0000,2.0000,3.0000,4.0000,5.0000,6.0000,3,4", lines[6]);
+        Assert.Equal("1.0000,2.0000,3.0000,4.0000,5.0000,7.0000,3,4", lines[6]);
     }
 
     [Fact]

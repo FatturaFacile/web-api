@@ -46,7 +46,7 @@ public sealed class PayableBatchHandlerTests : IDisposable
         var preview = await _harness.Send(new PreviewPayableBatchQuery(PayablesHarness.Criteria()));
 
         var excluded = Assert.Single(preview.Excluded);
-        Assert.Equal("missing_iban", excluded.Reason);
+        Assert.Equal("blocked", excluded.Reason);
         Assert.Equal(["A-1"], preview.Candidates.Select(c => c.DocumentNumber));
         Assert.Equal(["CN-1"], preview.CreditNotes.Select(c => c.DocumentNumber));
         Assert.Equal(36.6m, preview.Batch.Totals.SetOffAmount);
@@ -111,7 +111,7 @@ public sealed class PayableBatchHandlerTests : IDisposable
         var all = await _harness.Send(new ListPayableBatchesQuery(GridRequest.Default, new PayableBatchesFilter(null, null, null)));
         var drafts = await _harness.Send(new ListPayableBatchesQuery(GridRequest.Default, new PayableBatchesFilter("draft", null, null)));
         var pending = await _harness.Send(new ListPayableBatchesQuery(GridRequest.Default, new PayableBatchesFilter("pending_approval", null, null)));
-        var paged = await _harness.Send(new ListPayableBatchesQuery(GridRequest.Default, new PayableBatchesFilter(null, "1", "2")));
+        var paged = await _harness.Send(new ListPayableBatchesQuery(new GridRequest { Page = 2, PerPage = 1 }, new PayableBatchesFilter(null, "1", "2")));
 
         Assert.Equal(2, all.Page!.Items.Count);
         Assert.Equal(first.Id, Assert.Single(drafts.Page!.Items).Id);
@@ -161,7 +161,7 @@ public sealed class PayableBatchHandlerTests : IDisposable
         Assert.Equal(PayableErrors.RunStatusInvalid, again.Code);
         Assert.Equal(PayableErrors.SegregationOfDuties, self.Code);
         Assert.Equal("approved", approved.Status);
-        Assert.Equal(("approved", "Funds available"), (approved.Approval!.Decision, approved.Approval.Reason));
+        Assert.Equal(("approved", null), (approved.Approval!.Decision, approved.Approval.Reason));
         Assert.Equal(2, authorized.Count);
         Assert.Equal("executed", executed.Status);
         Assert.NotNull(executed.ExecutedAt);

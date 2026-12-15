@@ -109,7 +109,7 @@ public sealed class ItemsValidatorsTests
 
         var empty = await validator.ValidateAsync(new SendCustomerStatementCommand(Guid.NewGuid()));
         var backwards = await validator.ValidateAsync(Send("2026-03-01", "2026-02-01", "nobody", "xx"));
-        var longMail = await validator.ValidateAsync(Send("2026-01-01", "2026-01-01", new string('a', 250) + "@x.io", null));
+        var longMail = await validator.ValidateAsync(Send("2026-01-01", "2026-01-01", new string('a', SendCustomerStatementCommandValidator.RecipientMaxLength) + "@x.io", null));
         var good = await validator.ValidateAsync(Send("2026-01-01", "2026-02-01", "ar@acme.test", "de"));
         var minimal = await validator.ValidateAsync(Send("2026-01-01", "2026-02-01", null, null));
 

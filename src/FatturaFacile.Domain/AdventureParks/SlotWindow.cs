@@ -1,4 +1,4 @@
-// <copyright file="SlotWindow.cs" company="Fattura Facile">
+﻿// <copyright file="SlotWindow.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -47,8 +47,17 @@ public sealed record SlotWindow
     /// <summary>Tells whether a text is a time as "HH:mm" (00:00 to 23:59).</summary>
     /// <param name="time">The text.</param>
     /// <returns><see langword="true"/> when it is a valid time.</returns>
-    public static bool IsValidTime(string? time) =>
-        time is { Length: 5 } && TimeOnly.TryParseExact(time, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+    public static bool IsValidTime(string? time)
+    {
+        if (time is null || time.Length != 5 || time[2] != ':')
+        {
+            return false;
+        }
+
+        var hasHours = int.TryParse(time.AsSpan(0, 2), NumberStyles.None, CultureInfo.InvariantCulture, out var hours);
+        var hasMinutes = int.TryParse(time.AsSpan(3, 2), NumberStyles.None, CultureInfo.InvariantCulture, out var minutes);
+        return hasHours && hasMinutes && hours < 24 && minutes < 60;
+    }
 
     /// <summary>Converts an "HH:mm" time (extra characters after the minutes are ignored) to minutes from midnight.</summary>
     /// <param name="time">The time.</param>

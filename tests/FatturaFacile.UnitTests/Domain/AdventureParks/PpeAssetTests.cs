@@ -1,4 +1,4 @@
-// <copyright file="PpeAssetTests.cs" company="Fattura Facile">
+﻿// <copyright file="PpeAssetTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -37,7 +37,7 @@ public sealed class PpeAssetTests
     [Theory]
     [InlineData(14, true)]
     [InlineData(15, false)]
-    [InlineData(16, true)]
+    [InlineData(16, false)]
     public void TheLifespanRunsOutTheDayAfterItsLastDay(int lastDay, bool expectedExpired)
     {
         var asset = Asset(new DateOnly(2026, 6, lastDay));

@@ -1,4 +1,4 @@
-// <copyright file="DocumentTemplateTests.cs" company="Fattura Facile">
+﻿// <copyright file="DocumentTemplateTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -78,7 +78,7 @@ public sealed class DocumentTemplateTests
 
     [Theory]
     [InlineData("  Thank you  ", "Thank you")]
-    [InlineData("<b>Bold</b> <script>alert(1)</script>text", "Boldalert(1)text")]
+    [InlineData("<b>Bold</b> <script>alert(1)</script>text", "Bold alert(1)text")]
     [InlineData("<i></i>", "")]
     public void FooterText_StripsMarkupAndTrims(string input, string expected)
     {

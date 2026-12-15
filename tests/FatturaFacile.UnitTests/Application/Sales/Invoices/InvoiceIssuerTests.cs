@@ -1,4 +1,4 @@
-// <copyright file="InvoiceIssuerTests.cs" company="Fattura Facile">
+﻿// <copyright file="InvoiceIssuerTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -18,6 +18,7 @@ public sealed class InvoiceIssuerTests
     {
         var contact = Guid.NewGuid();
         var configured = false;
+        _ = _invoices.AddRate("CHF", "EUR", new DateOnly(2026, 3, 1), 1.05m);
 
         var invoice = await _invoices.Issuer.IssueAsync(
             contact,

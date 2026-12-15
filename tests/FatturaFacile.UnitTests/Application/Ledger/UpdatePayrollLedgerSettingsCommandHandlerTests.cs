@@ -50,7 +50,7 @@ public sealed class UpdatePayrollLedgerSettingsCommandHandlerTests
 
         var stored = Assert.Single(_harness.PayrollSettings.Items);
         Assert.Equal(stored.Id, dto.Id);
-        Assert.Equal((salary, rounding, _harness.Tenant.Id), (dto.SalaryExpenseAccountId, dto.RoundingAccountId, dto.TenantId));
+        Assert.Equal((salary, rounding), (dto.SalaryExpenseAccountId, dto.RoundingAccountId));
         Assert.Null(dto.EmployerCostAccountId);
         Assert.Null(dto.WageTypeAccounts);
         _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);

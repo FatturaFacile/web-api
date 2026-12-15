@@ -2,6 +2,9 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Academy.Certificates;
+using FatturaFacile.Application.Academy.Classroom;
+using FatturaFacile.Application.AdventureParks.Waivers;
 using FatturaFacile.Application.ContractAuthoring.PublicSigning;
 using FatturaFacile.Application.Ecommerce.Webhooks;
 using FatturaFacile.Application.Iam.Audit;
@@ -12,6 +15,8 @@ using FatturaFacile.Application.Mobile.Devices;
 using FatturaFacile.Application.Procurement.Rfqs;
 using FatturaFacile.Application.Quoting.Portal;
 using FatturaFacile.Application.Quoting.Signing;
+using FatturaFacile.Application.Reports.Tracking;
+using FatturaFacile.Application.Sales.Cpq;
 using FatturaFacile.Application.SubscriptionBilling.Common;
 using FatturaFacile.Application.SwissEbill.Webhooks;
 using FatturaFacile.Domain.Repositories;
@@ -24,20 +29,29 @@ public sealed class CrossTenantReaderUsageTests
     public void OnlyTheReviewedTypesCanReadAcrossTenants()
     {
         // A new entry here is a security decision: its predicate is the only tenant isolation of that read.
+        // CreateClassroomCohortCommandHandler only counts the cohorts holding a random join code (no row is returned).
+        // QuoteSignatureLinks finds a request by the hash of its secret token; ReportTrackingScope opens a delivery or a preference by the
+        // unguessable identifier of its public tracking link and then pins the request to the tenant that owns it.
+        // VerifyAcademyCertificateQueryHandler reads a certificate by its public verification code; WaiverAccess opens a ticket by its secret public token.
         string[] reviewed =
         [
             nameof(AuthenticateScimTokenCommandHandler),
             nameof(ContractSigningGate),
+            nameof(CreateClassroomCohortCommandHandler),
             nameof(InvitationLookup),
             nameof(MobileDeviceGate),
             nameof(ProcessEcommerceWebhookCommandHandler),
             nameof(ProcessEbillWebhookCommandHandler),
             nameof(PublicQuoteGate),
+            nameof(QuoteSignatureLinks),
             nameof(ReceiveQuoteSignatureWebhookCommandHandler),
+            nameof(ReportTrackingScope),
             nameof(RfqPortalAccess),
             nameof(SecurityAuditWriter),
             nameof(SecurityPolicyProvider),
             nameof(SubscriptionPortalGate),
+            nameof(VerifyAcademyCertificateQueryHandler),
+            nameof(WaiverAccess),
         ];
 
         var users = typeof(SecurityPolicyProvider).Assembly.GetTypes()

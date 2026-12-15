@@ -44,8 +44,8 @@ public sealed class SaveDataBreachIncidentCommandValidator : AbstractValidator<S
             .WithMessage("The affected subjects count field must be at least 0.")
             .OverridePropertyName("affected_subjects_count")
             .When(c => c.AffectedSubjectsCount.Value is not null);
-        _ = RuleForEach(c => c.AffectedDataCategories.Value)
-            .Must(category => category.Length <= DataBreachIncident.CategoryMaxLength)
+        _ = RuleFor(c => c.AffectedDataCategories.Value)
+            .Must(categories => categories!.All(category => category.Length <= DataBreachIncident.CategoryMaxLength))
             .WithMessage("The affected data categories field must not be greater than 120 characters.")
             .OverridePropertyName("affected_data_categories")
             .When(c => c.AffectedDataCategories.Value is not null);

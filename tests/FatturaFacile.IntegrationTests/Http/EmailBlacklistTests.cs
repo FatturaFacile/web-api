@@ -39,7 +39,7 @@ public sealed class EmailBlacklistTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal(first.Id(), second.Id());
         Assert.Equal("spam_complaint", second.GetProperty("reason").GetString());
         Assert.Equal(JsonValueKind.Null, second.GetProperty("notes").ValueKind);
-        Assert.Equal(1, (await list.ReportDataAsync()).GetArrayLength());
+        Assert.Equal(1, (await list.ReportDataAsync()).EnumerateArray().Count(r => !r.GetProperty("is_global").GetBoolean()));
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class EmailBlacklistTests(ApiFactory factory) : IClassFixture<ApiF
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal((await first.ReportDataAsync()).Id(), (await replay.ReportDataAsync()).Id());
-        Assert.Equal(1, (await list.ReportDataAsync()).GetArrayLength());
+        Assert.Equal(1, (await list.ReportDataAsync()).EnumerateArray().Count(r => !r.GetProperty("is_global").GetBoolean()));
     }
 
     [Fact]

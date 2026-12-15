@@ -331,6 +331,7 @@ public sealed class BackupHandlerTests
     {
         var backup = new TenantBackup($"{Guid.NewGuid():D}.zip", BackupHarness.UserId);
         backup.AssignTenant(BackupHarness.TenantId);
+        backup.StampCreated(_h.Now, by: null);
         if (string.Equals(status, TenantBackupStatuses.Completed, StringComparison.Ordinal))
         {
             backup.MarkCompleted(3, _h.Now);

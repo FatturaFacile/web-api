@@ -1,4 +1,4 @@
-// <copyright file="SupplierReturnErrorsTests.cs" company="Fattura Facile">
+﻿// <copyright file="SupplierReturnErrorsTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -27,7 +27,7 @@ public sealed class SupplierReturnErrorsTests
         Assert.Equal(("lines.1.goods_receipt_item_id", ReturnsErrors.ReceiptLineMismatch), (ReturnsErrors.ReceiptLineOther(1).Field, ReturnsErrors.ReceiptLineOther(1).Code));
         var tooMuch = ReturnsErrors.SupplierTooMuch(2, 1.5m, "Router");
         Assert.Equal(("lines.2.quantity", ReturnsErrors.SupplierQuantityExceeds, "Router"), (tooMuch.Field, tooMuch.Code, tooMuch.Parameters!["line"]));
-        Assert.Equal(1.5m, tooMuch.Parameters["available"]);
+        Assert.Equal("1.5", Convert.ToString(tooMuch.Parameters["available"], System.Globalization.CultureInfo.InvariantCulture));
     }
 
     [Fact]

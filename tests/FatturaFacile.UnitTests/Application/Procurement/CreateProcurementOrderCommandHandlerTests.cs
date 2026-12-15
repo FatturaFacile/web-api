@@ -1,4 +1,4 @@
-// <copyright file="CreateProcurementOrderCommandHandlerTests.cs" company="Fattura Facile">
+﻿// <copyright file="CreateProcurementOrderCommandHandlerTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -35,6 +35,7 @@ public sealed class CreateProcurementOrderCommandHandlerTests : IDisposable
     public async Task Handle_AnIneligibleSupplierStopsBeforeSaving()
     {
         var supplier = _harness.AddSupplier();
+        _harness.UnlinkContact(supplier);
 
         await Assert.ThrowsAsync<RequestValidationException>(() => _harness.Send(new CreateProcurementOrderCommand(NewOrder(supplier.Id, Line(1m, 1m)))));
 

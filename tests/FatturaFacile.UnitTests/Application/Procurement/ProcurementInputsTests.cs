@@ -1,4 +1,4 @@
-// <copyright file="ProcurementInputsTests.cs" company="Fattura Facile">
+﻿// <copyright file="ProcurementInputsTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -26,12 +26,12 @@ public sealed class ProcurementInputsTests
         Assert.Null(ProcurementInputs.DecimalNumber(text));
 
     [Theory]
-    [InlineData(1.2345, 4, true)]
-    [InlineData(1.23456, 4, false)]
-    [InlineData(5, 0, true)]
-    [InlineData(5.5, 0, false)]
-    public void HasAtMostDecimals_ComparesTheRoundedValue(double value, int decimals, bool expected) =>
-        Assert.Equal(expected, ProcurementInputs.HasAtMostDecimals((decimal)value, decimals));
+    [InlineData("1.2345", 4, true)]
+    [InlineData("1.23456", 4, false)]
+    [InlineData("5", 0, true)]
+    [InlineData("5.5", 0, false)]
+    public void HasAtMostDecimals_ComparesTheRoundedValue(string value, int decimals, bool expected) =>
+        Assert.Equal(expected, ProcurementInputs.HasAtMostDecimals(decimal.Parse(value, System.Globalization.CultureInfo.InvariantCulture), decimals));
 
     [Fact]
     public void HasAtMostTwoDecimals_AllowsCents()

@@ -48,7 +48,7 @@ public sealed class CreditSalesReturnCommandHandler(
             return await assembler.AssembleAsync(salesReturn, cancellationToken).ConfigureAwait(false);
         }
 
-        salesReturn.ChangeStatus(SalesReturnStatus.Credited);
+        salesReturn.EnsureCanMoveTo(SalesReturnStatus.Credited);
         var items = await returnItems.ListAsync(i => i.SalesReturnId == id && i.QuantityReceived > 0, cancellationToken).ConfigureAwait(false);
         var (creditNote, original) = await creditNotes.IssueAsync(salesReturn, items, cancellationToken).ConfigureAwait(false);
         salesReturn.Credit(clock.UtcNow, creditNote.Id, original.Id);

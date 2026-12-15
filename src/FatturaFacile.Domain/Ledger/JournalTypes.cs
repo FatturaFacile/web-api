@@ -1,4 +1,4 @@
-// <copyright file="JournalTypes.cs" company="Fattura Facile">
+﻿// <copyright file="JournalTypes.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -375,6 +375,6 @@ public static class JournalTypes
         RebateAccrualSource, RebateSetOffSource, TreasuryTransferSource, TreasuryChargeSourcePrefix + "bank_fee",
         TreasuryChargeSourcePrefix + "interest_income", TreasuryChargeSourcePrefix + "interest_expense", TreasuryCashMovementSource,
         TreasuryCashDifferenceSource, TreasuryRibaUnpaidFeeSource, TreasuryFxRevaluationSource,
-        PortfolioRegistrationSource,
+        PortfolioRegistrationSource, AccountingTemplateSource,
     ];
 }

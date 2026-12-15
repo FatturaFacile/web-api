@@ -73,6 +73,7 @@ using FatturaFacile.Infrastructure.Operations;
 using FatturaFacile.Infrastructure.Payables;
 using FatturaFacile.Infrastructure.Persistence;
 using FatturaFacile.Infrastructure.Persistence.Interceptors;
+using FatturaFacile.Infrastructure.Persistence.InvariantCase;
 using FatturaFacile.Infrastructure.Persistence.Repositories;
 using FatturaFacile.Infrastructure.Persistence.Seeding;
 using FatturaFacile.Infrastructure.Privacy;
@@ -298,6 +299,7 @@ public static class InfrastructureLayerRegistration
         }
 
         _ = options
+            .UseInvariantCaseTranslation()
             .AddInterceptors(
                 provider.GetRequiredService<UuidV7Interceptor>(),
                 provider.GetRequiredService<TenantStampingInterceptor>(),

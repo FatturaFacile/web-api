@@ -5,6 +5,7 @@
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -46,7 +47,7 @@ public sealed class SalesOrderLinesTests(ApiFactory factory) : IClassFixture<Api
         _ = await client.CreateOrderAsync(beta, description: "Beta line");
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var item = ctx.SalesOrderItems.Single(i => i.SalesOrderId == Guid.Parse(acmeOrder.Id()));
+            var item = ctx.SalesOrderItems.IgnoreQueryFilters().Single(i => i.SalesOrderId == Guid.Parse(acmeOrder.Id()));
             item.SetFulfillment(2m, 0m, 0m);
             return await ctx.SaveChangesAsync();
         });

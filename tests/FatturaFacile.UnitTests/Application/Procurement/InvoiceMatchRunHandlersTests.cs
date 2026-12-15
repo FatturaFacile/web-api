@@ -1,4 +1,4 @@
-// <copyright file="InvoiceMatchRunHandlersTests.cs" company="Fattura Facile">
+﻿// <copyright file="InvoiceMatchRunHandlersTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -89,7 +89,7 @@ public sealed class InvoiceMatchRunHandlersTests : IDisposable
     [Fact]
     public async Task Run_WithoutAnOrderOrAReference_IsEvaluatedWithoutOrder()
     {
-        var (supplier, _, _) = _data.AddOrder();
+        var supplier = _harness.AddSupplier("NO-ORDER").Id;
         var (invoice, _) = _data.AddInvoice(supplier);
 
         var run = await _harness.Send(new RunInvoiceMatchCommand(invoice.Id, null));

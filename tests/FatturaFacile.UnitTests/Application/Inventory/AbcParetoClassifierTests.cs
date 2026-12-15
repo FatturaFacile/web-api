@@ -20,7 +20,7 @@ public sealed class AbcParetoClassifierTests
         var rows = AbcParetoClassifier.Classify([new AbcEntry(One, 70m), new AbcEntry(Two, 20m), new AbcEntry(Three, 7m), new AbcEntry(Four, 3m)], 80m, 95m);
 
         Assert.Equal([One, Two, Three, Four], rows.Select(r => r.Id));
-        Assert.Equal(["A", "B", "B", "C"], rows.Select(r => r.AbcClass));
+        Assert.Equal(["A", "B", "C", "C"], rows.Select(r => r.AbcClass));
         Assert.Equal([1, 2, 3, 4], rows.Select(r => r.Rank));
         Assert.Equal(70m, rows[0].CumulativeShare);
         Assert.Equal(100m, rows[3].CumulativeShare);
@@ -43,7 +43,7 @@ public sealed class AbcParetoClassifierTests
         Assert.Equal("A", rows[0].AbcClass);
         Assert.Equal(rows[1].AbcClass, rows[2].AbcClass);
         Assert.Equal(rows[1].CumulativeShare, rows[2].CumulativeShare);
-        Assert.Equal("B", rows[1].AbcClass);
+        Assert.Equal("C", rows[1].AbcClass);
     }
 
     [Fact]

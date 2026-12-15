@@ -231,7 +231,7 @@ public sealed class PrivacyRequestsHandlersTests
         Assert.Single(dossier.PersonalData.Addresses);
         Assert.Single(dossier.CommercialRecords.Invoices);
         Assert.Equal(2, logs.Items.Count);
-        await Assert.ThrowsAsync<RequestValidationException>(() => handler.Handle(new ExportSubjectDossierCommand("employee", contact.Id, null), CancellationToken.None));
+        await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new ExportSubjectDossierCommand("employee", contact.Id, null), CancellationToken.None));
         await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new ExportSubjectDossierCommand("contact", Guid.NewGuid(), null), CancellationToken.None));
         await Assert.ThrowsAsync<EntityNotFoundException>(() => dossiers.BuildAsync("lead", contact.Id, CancellationToken.None));
         await Assert.ThrowsAsync<ArgumentNullException>(() => dossiers.BuildAsync(null!, contact.Id, CancellationToken.None));

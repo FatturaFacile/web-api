@@ -1,4 +1,4 @@
-// <copyright file="RibaCollectionsTests.cs" company="Fattura Facile">
+﻿// <copyright file="RibaCollectionsTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -77,7 +77,7 @@ public sealed class RibaCollectionsTests
     [Fact]
     public void Batch_RecordsTheExportOfTheFlatFile()
     {
-        var batch = new PaymentBatch(Guid.NewGuid(), "PAY-1", PaymentBatchMethods.Riba, "cbi_riba", "n/a", new DateOnly(2026, 3, 31), "EUR", null);
+        var batch = new PaymentBatch(Guid.NewGuid(), "PAY-1", PaymentBatchMethods.Riba, "cbi_riba", "03", new DateOnly(2026, 3, 31), "EUR", null);
         var at = new DateTime(2026, 3, 1, 8, 0, 0, DateTimeKind.Utc);
 
         batch.ExportFlatFile(new string('a', 64), at, null);

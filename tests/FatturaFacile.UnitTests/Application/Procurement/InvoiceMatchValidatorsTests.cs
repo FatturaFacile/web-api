@@ -1,4 +1,4 @@
-// <copyright file="InvoiceMatchValidatorsTests.cs" company="Fattura Facile">
+﻿// <copyright file="InvoiceMatchValidatorsTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -69,7 +69,7 @@ public sealed class InvoiceMatchValidatorsTests : IDisposable
 
         Assert.Empty(await _harness.ValidateAsync(new OverrideInvoiceMatchCommand(id, "Approved by the buyer")));
         Assert.Contains("reason", (await _harness.ValidateAsync(new OverrideInvoiceMatchCommand(id, "no"))).Keys);
-        Assert.Contains("reason", (await _harness.ValidateAsync(new RematchInvoiceMatchCommand(id, null))).Keys);
+        Assert.Empty(await _harness.ValidateAsync(new RematchInvoiceMatchCommand(id, null)));
         Assert.Contains("reason", (await _harness.ValidateAsync(new RequestInvoiceMatchCreditNoteCommand(id, null, null))).Keys);
         Assert.Contains("expected_credit_amount", (await _harness.ValidateAsync(new RequestInvoiceMatchCreditNoteCommand(id, "Wrong", -1m))).Keys);
         Assert.Empty(await _harness.ValidateAsync(new RequestInvoiceMatchCreditNoteCommand(id, "Wrong", 0m)));

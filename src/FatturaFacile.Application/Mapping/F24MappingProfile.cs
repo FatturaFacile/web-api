@@ -1,4 +1,4 @@
-// <copyright file="F24MappingProfile.cs" company="Fattura Facile">
+﻿// <copyright file="F24MappingProfile.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -15,6 +15,7 @@ public sealed class F24MappingProfile : Profile
     /// <summary>Initializes a new instance of the <see cref="F24MappingProfile"/> class.</summary>
     public F24MappingProfile()
     {
+        AllowNullCollections = true;
         _ = CreateMap<F24TaxCode, F24TaxCodeDto>();
         _ = CreateMap<F24TaxCredit, F24TaxCreditDto>();
         _ = CreateMap<F24Delegation, F24DelegationDto>()

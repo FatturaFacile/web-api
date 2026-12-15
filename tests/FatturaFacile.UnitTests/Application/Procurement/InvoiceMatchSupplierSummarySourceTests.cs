@@ -1,9 +1,10 @@
-// <copyright file="InvoiceMatchSupplierSummarySourceTests.cs" company="Fattura Facile">
+﻿// <copyright file="InvoiceMatchSupplierSummarySourceTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
 using FatturaFacile.Application.Procurement.Common;
 using FatturaFacile.Application.Procurement.InvoiceMatching;
+using FatturaFacile.Domain.Procurement;
 using FatturaFacile.UnitTests.TestDoubles;
 
 namespace FatturaFacile.UnitTests.Application.Procurement;
@@ -29,6 +30,13 @@ public sealed class InvoiceMatchSupplierSummarySourceTests : IDisposable
         var (bad, _) = _data.AddInvoice(supplier, unitPrice: 9m);
         _ = await _harness.Send(new RunInvoiceMatchCommand(good.Id, order.Id));
         _ = await _harness.Send(new RunInvoiceMatchCommand(bad.Id, order.Id));
+
+        // The save interceptor stamps the creation time in production; the in-memory repositories do not.
+        foreach (var run in _harness.Repository<InvoiceMatchingRun>().Items)
+        {
+            ProcurementHarness.SetProperty(run, nameof(InvoiceMatchingRun.CreatedAt), _harness.Now);
+        }
+
         var source = _harness.Service<InvoiceMatchSupplierSummarySource>();
 
         var summary = await source.SummarizeAsync(supplier, new ProcurementPeriod(new DateOnly(2000, 1, 1), new DateOnly(2100, 1, 1)), CancellationToken.None);

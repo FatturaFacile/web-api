@@ -1,4 +1,4 @@
-// <copyright file="MobileSyncTests.cs" company="Fattura Facile">
+﻿// <copyright file="MobileSyncTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -60,7 +60,7 @@ public sealed class MobileSyncTests
 
     [Theory]
     [InlineData("abc|00000000-0000-0000-0000-000000000001")]
-    [InlineData("99999999999999999|00000000-0000-0000-0000-000000000001")]
+    [InlineData("3155378976000000000|00000000-0000-0000-0000-000000000001")]
     [InlineData("100|not-a-guid")]
     [InlineData("100")]
     [InlineData("100|00000000-0000-0000-0000-000000000001|extra")]

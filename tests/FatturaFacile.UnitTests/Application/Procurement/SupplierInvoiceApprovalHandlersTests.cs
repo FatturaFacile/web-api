@@ -1,9 +1,10 @@
-// <copyright file="SupplierInvoiceApprovalHandlersTests.cs" company="Fattura Facile">
+﻿// <copyright file="SupplierInvoiceApprovalHandlersTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
 using FatturaFacile.Application.Procurement.SupplierInvoiceApprovals;
 using FatturaFacile.Domain.Exceptions;
+using FatturaFacile.Domain.Purchases;
 
 using FatturaFacile.UnitTests.TestDoubles;
 
@@ -39,6 +40,7 @@ public sealed class SupplierInvoiceApprovalHandlersTests : IDisposable
         var (supplier, _, _) = _data.AddOrder();
         var (invoice, _) = _data.AddInvoice(supplier);
         var costCenter = Guid.NewGuid();
+        PassiveInvoicesHarness.ForceApprovalStatus(invoice, PassiveInvoiceStatuses.ApprovalPending);
 
         var dto = await _harness.Send(new SubmitSupplierInvoiceApprovalCommand(invoice.Id, costCenter));
 

@@ -2,6 +2,7 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 
@@ -16,27 +17,26 @@ public static class SalesOrdersTestSupport
 
     public const string LinesRoot = "/api/v1/sales/order-lines";
 
-    public static object Body(Guid contact, string date = "2026-03-01", string description = "Widget", decimal quantity = 2m, decimal unitPrice = 50m, string? status = null) => new
+    public static object Body(Guid contact, string date = "2026-03-01", string description = "Widget", decimal quantity = 2m, decimal unitPrice = 50m, string? status = null)
     {
-        contact_id = contact,
-        date,
-        currency = "EUR",
-        due_date = "2026-04-01",
-        notes = "Thanks",
-        incoterm = "DAP",
-        incoterm_place = "Zurich",
-        status,
-        items = new[]
+        var body = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            new
-            {
-                description,
-                quantity,
-                unit_price = unitPrice,
-                tax_rate = 22m,
-            },
-        },
-    };
+            ["contact_id"] = contact,
+            ["date"] = date,
+            ["currency"] = "EUR",
+            ["due_date"] = DateOnly.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture).AddDays(31).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            ["notes"] = "Thanks",
+            ["incoterm"] = "DAP",
+            ["incoterm_place"] = "Zurich",
+            ["items"] = new[] { new { description, quantity, unit_price = unitPrice, tax_rate = 22m } },
+        };
+        if (status is not null)
+        {
+            body["status"] = status;
+        }
+
+        return body;
+    }
 
     public static Task<JsonElement> CreateOrderAsync(this HttpClient client, Guid contact, string date = "2026-03-01", string description = "Widget", string? status = null)
     {
@@ -60,7 +60,7 @@ public static class SalesOrdersTestSupport
     {
         using var response = await client.PostAsJsonAsync(Root, body);
         var json = await response.ReadJsonAsync();
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.True(response.StatusCode == HttpStatusCode.Created, json.ToString());
         return json.GetProperty("data").Clone();
     }
 
@@ -81,7 +81,7 @@ public static class SalesOrdersTestSupport
         };
         using var response = await client.PostAsJsonAsync("/api/v1/sales/quotes", body);
         var json = await response.ReadJsonAsync();
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.True(response.StatusCode == HttpStatusCode.Created, json.ToString());
         return json.GetProperty("data").Clone();
     }
 

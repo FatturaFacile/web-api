@@ -1,4 +1,4 @@
-// <copyright file="PreferenceCheckerTests.cs" company="Fattura Facile">
+﻿// <copyright file="PreferenceCheckerTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -36,7 +36,8 @@ public sealed class PreferenceCheckerTests
         var check = PreferenceChecker.Check("company", Json(/*lang=json,strict*/ """{ "city": "  Lugano ", "street": "  ", "unknown": 1, "country": "CH" }"""));
 
         Assert.True(check.IsValid);
-        Assert.Equal(["city", "country"], check.Values.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["city", "country", "street"], check.Values.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(JsonValueKind.Null, check.Values["street"].ValueKind);
         Assert.Equal("Lugano", check.Values["city"].GetString());
     }
 
@@ -172,7 +173,7 @@ public sealed class PreferenceCheckerTests
         Assert.True(nulls.IsValid);
         Assert.Equal(JsonValueKind.Null, nulls.Values["default_fund"].ValueKind);
         Assert.True(valid.IsValid);
-        Assert.Equal(6, valid.Values.Count);
+        Assert.Equal(5, valid.Values.Count);
     }
 
     [Theory]

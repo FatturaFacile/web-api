@@ -1,4 +1,4 @@
-// <copyright file="PurchasesMappingProfile.cs" company="Fattura Facile">
+﻿// <copyright file="PurchasesMappingProfile.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -24,6 +24,7 @@ public sealed class PurchasesMappingProfile : Profile
     /// </summary>
     public PurchasesMappingProfile()
     {
+        AllowNullCollections = true;
         _ = CreateMap<PurchaseOrderItem, PurchaseOrderItemDto>();
         _ = CreateMap<PurchaseOrder, PurchaseOrderDto>()
             .ForCtorParam(nameof(PurchaseOrderDto.Supplier), options => options.MapFrom(_ => (PurchaseSupplierDto?)null))

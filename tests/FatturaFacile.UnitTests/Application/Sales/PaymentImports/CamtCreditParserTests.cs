@@ -1,4 +1,4 @@
-// <copyright file="CamtCreditParserTests.cs" company="Fattura Facile">
+﻿// <copyright file="CamtCreditParserTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -41,7 +41,7 @@ public sealed class CamtCreditParserTests
         var credit = Assert.Single(CamtCreditParser.Parse(xml));
 
         Assert.Equal((new DateOnly(2026, 3, 4), 150.51m, "CHF"), (credit.BookingDate!.Value, credit.Amount, credit.Currency));
-        Assert.Equal(("BANKREF", "2100000000003", "Invoice INV-1", "Acme SA"), (credit.EntryReference, credit.Reference, credit.RemittanceInfo, credit.DebtorName));
+        Assert.Equal(("BANKREF", "210000000003", "Invoice INV-1", "Acme SA"), (credit.EntryReference, credit.Reference, credit.RemittanceInfo, credit.DebtorName));
         Assert.Equal((1.23m, "qr"), (credit.FeeAmount, credit.ReferenceType));
         Assert.Equal(64, credit.Hash.Length);
     }

@@ -1,4 +1,4 @@
-// <copyright file="ThreeWayMatchHandlersTests.cs" company="Fattura Facile">
+﻿// <copyright file="ThreeWayMatchHandlersTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -41,7 +41,7 @@ public sealed class ThreeWayMatchHandlersTests : IDisposable
     {
         var (supplier, order, line) = _data.AddOrder();
         var receipt = _data.AddReceipt(order, line, 10m);
-        var (invoice, _) = _data.AddInvoice(supplier);
+        var (invoice, _) = _data.AddInvoice(supplier, quantity: 16m, unitPrice: 5m);
 
         var dto = await _harness.Send(new ExecuteThreeWayMatchCommand(order.Id, receipt.Id, invoice.Id, 80m));
         var approved = await _harness.Send(new ApproveThreeWayVarianceCommand(dto.Id, "Freight surcharge"));
@@ -83,8 +83,9 @@ public sealed class ThreeWayMatchHandlersTests : IDisposable
         var (supplier, order, line) = _data.AddOrder();
         var receipt = _data.AddReceipt(order, line, 10m);
         var (invoice, _) = _data.AddInvoice(supplier);
+        var (overBilled, _) = _data.AddInvoice(supplier, quantity: 18m, unitPrice: 5m);
         _ = await _harness.Send(new ExecuteThreeWayMatchCommand(order.Id, receipt.Id, invoice.Id, 50m));
-        _ = await _harness.Send(new ExecuteThreeWayMatchCommand(order.Id, receipt.Id, invoice.Id, 90m));
+        _ = await _harness.Send(new ExecuteThreeWayMatchCommand(order.Id, receipt.Id, overBilled.Id, 90m));
 
         var all = await _harness.Send(new ListThreeWayMatchesQuery(new FatturaFacile.Application.Grid.GridRequest()));
         var matched = await _harness.Send(new ListThreeWayMatchesQuery(new FatturaFacile.Application.Grid.GridRequest(), ThreeWayMatchStatuses.Matched));

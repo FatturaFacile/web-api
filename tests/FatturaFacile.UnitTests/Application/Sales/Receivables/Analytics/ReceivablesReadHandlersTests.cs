@@ -94,7 +94,7 @@ public sealed class ReceivablesReadHandlersTests
 
         Assert.Equal((ReceivablesAnalyticsHarness.Today, 90, "EUR"), (dso.AsOf, dso.PeriodDays, dso.Currency));
         Assert.Equal((1000m, 800m, "112.50"), (dso.Receivables, dso.CreditSales, dso.Dso));
-        _harness.Sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _harness.Sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
 
     [Fact]

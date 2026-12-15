@@ -43,8 +43,8 @@ public sealed class PrintLabelsTests
         Assert.Contains("/Count 1", pdf, StringComparison.Ordinal);
         Assert.Contains("(Blue Shirt)", pdf, StringComparison.Ordinal);
         Assert.Contains("(SKU: SKU-1 - Acme)", pdf, StringComparison.Ordinal);
-        Assert.Contains("(10.81 CHF (incl. VAT))", pdf, StringComparison.Ordinal);
-        Assert.Contains("(5.00 CHF (incl. VAT))", pdf, StringComparison.Ordinal);
+        Assert.Contains("(10.81 CHF \\(incl. VAT\\))", pdf, StringComparison.Ordinal);
+        Assert.Contains("(5.00 CHF \\(incl. VAT\\))", pdf, StringComparison.Ordinal);
         Assert.Contains("%%EOF", pdf, StringComparison.Ordinal);
     }
 
@@ -65,7 +65,7 @@ public sealed class PrintLabelsTests
             CancellationToken.None);
 
         Assert.True(file.Inline);
-        Assert.Contains("(10.00 CHF (excl. VAT))", Text(file), StringComparison.Ordinal);
+        Assert.Contains("(10.00 CHF \\(excl. VAT\\))", Text(file), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class PrintLabelsTests
             new PrintLabelsCommand { Preset = Opt<string?>("thermal_60x40"), Items = Items((shirt.Id, 1)) },
             CancellationToken.None);
 
-        Assert.Contains("(10.00 EUR (TVA incl.))", Text(file), StringComparison.Ordinal);
+        Assert.Contains("(10.00 EUR \\(TVA incl.\\))", Text(file), StringComparison.Ordinal);
     }
 
     [Fact]

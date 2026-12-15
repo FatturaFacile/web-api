@@ -1,4 +1,4 @@
-// <copyright file="ListRequisitionsQueryHandlerTests.cs" company="Fattura Facile">
+﻿// <copyright file="ListRequisitionsQueryHandlerTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -80,7 +80,7 @@ public sealed class ListRequisitionsQueryHandlerTests : IDisposable
 
         var page = await ListAsync(new ListRequisitionsQuery(GridRequest.Default, CostCenterId: center));
 
-        Assert.Equal([byHeader.Id, byLine.Id], page.Items.Select(r => r.Id).Order());
+        Assert.Equal(new[] { byHeader.Id, byLine.Id }.Order(), page.Items.Select(r => r.Id).Order());
     }
 
     [Fact]
@@ -95,7 +95,7 @@ public sealed class ListRequisitionsQueryHandlerTests : IDisposable
 
         var page = await ListAsync(new ListRequisitionsQuery(GridRequest.Default, ProjectId: project));
 
-        Assert.Equal([byHeader.Id, byLine.Id], page.Items.Select(r => r.Id).Order());
+        Assert.Equal(new[] { byHeader.Id, byLine.Id }.Order(), page.Items.Select(r => r.Id).Order());
     }
 
     [Fact]

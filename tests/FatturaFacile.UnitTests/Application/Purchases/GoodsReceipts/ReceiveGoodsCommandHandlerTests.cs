@@ -31,8 +31,9 @@ public sealed class ReceiveGoodsCommandHandlerTests
         var receipt = Assert.Single(_purchases.Receipts.Added);
         Assert.Equal(("goods_receipt-2026-0001", order.Id, "box", SalesFixtures.Today), (receipt.ReceiptNumber, receipt.PurchaseOrderId, receipt.Notes, receipt.Date));
         Assert.Equal(order.SupplierId, receipt.SupplierId);
-        Assert.Equal([5m, 2m], dto.Items!.Select(i => i.Quantity));
-        Assert.Equal([2m, 4m], dto.Items!.Select(i => i.UnitCost));
+        var byQuantity = dto.Items!.OrderBy(i => i.Quantity).ToList();
+        Assert.Equal([2m, 5m], byQuantity.Select(i => i.Quantity));
+        Assert.Equal([4m, 2m], byQuantity.Select(i => i.UnitCost));
         Assert.Equal([first.Id, second.Id], _purchases.ReceiptItems.Added.Select(i => i.PurchaseOrderItemId));
         Assert.All(_purchases.ReceiptItems.Added, i => Assert.Equal(_purchases.TenantId, i.TenantId));
         _purchases.Events.Verify(e => e.RecordAsync(DocumentTypes.PurchaseOrder, order.Id, "goods_received", It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Once);

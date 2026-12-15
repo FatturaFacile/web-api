@@ -1,4 +1,4 @@
-// <copyright file="DsarHandlersTests.cs" company="Fattura Facile">
+﻿// <copyright file="DsarHandlersTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -154,7 +154,8 @@ public sealed class DsarHandlersTests
         var none = _h.AddRequest("DSAR-2026-0003");
         var noPackage = await Assert.ThrowsAsync<ConflictException>(() => handler.Handle(new DownloadDsarPackageQuery(none.Id), CancellationToken.None));
 
-        Assert.Equal(([1, 2, 3], "dsar_package_DSAR-2026-0001.zip"), (file.Content, file.FileName));
+        Assert.Equal(new byte[] { 1, 2, 3 }, file.Content);
+        Assert.Equal("dsar_package_DSAR-2026-0001.zip", file.FileName);
         Assert.Equal("dsar_package_not_ready", notReady.Code);
         Assert.Equal("dsar_package_not_ready", noPackage.Code);
         await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new DownloadDsarPackageQuery(Guid.NewGuid()), CancellationToken.None));

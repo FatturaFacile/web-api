@@ -118,7 +118,7 @@ public sealed class TreasuryForecastHelpersTests
 
         Assert.Equal((1050m, 700m, 1350m, false, null), (forecast.ProjectedInflows, forecast.ProjectedOutflows, forecast.ClosingCashBalance, forecast.DeficitDetected, forecast.DeficitDate));
 
-        var deficit = new CashForecast(Guid.NewGuid(), "F-2", Start, 90, 1000m, 900m);
+        var deficit = new CashForecast(Guid.NewGuid(), "F-2", Start, 90, 1000m, 1400m);
         CashForecastEvaluator.Evaluate(deficit, lines);
 
         Assert.Equal((true, new DateOnly?(Start.AddDays(3)), 1350m), (deficit.DeficitDetected, deficit.DeficitDate, deficit.ClosingCashBalance));

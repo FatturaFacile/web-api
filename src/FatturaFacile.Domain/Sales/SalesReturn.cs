@@ -157,6 +157,17 @@ public sealed class SalesReturn(Guid contactId, string returnNumber, DateOnly da
     /// <exception cref="BusinessRuleViolationException">The state machine does not allow the move.</exception>
     public void ChangeStatus(string status)
     {
+        EnsureCanMoveTo(status);
+        Status = status;
+    }
+
+    /// <summary>
+    /// Checks that the return can move to a status, without moving it.
+    /// </summary>
+    /// <param name="status">The target status.</param>
+    /// <exception cref="BusinessRuleViolationException">The state machine does not allow the move.</exception>
+    public void EnsureCanMoveTo(string status)
+    {
         ArgumentNullException.ThrowIfNull(status);
         if (!SalesReturnStatus.Machine.Allows(Status, status))
         {
@@ -165,8 +176,6 @@ public sealed class SalesReturn(Guid contactId, string returnNumber, DateOnly da
                 $"A sales return cannot move from {Status} to {status}.",
                 new Dictionary<string, object?>(StringComparer.Ordinal) { ["from"] = Status, ["to"] = status });
         }
-
-        Status = status;
     }
 
     /// <summary>

@@ -1,4 +1,4 @@
-// <copyright file="ReceivablesCoreCreditEntitiesTests.cs" company="Fattura Facile">
+﻿// <copyright file="ReceivablesCoreCreditEntitiesTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -56,7 +56,7 @@ public sealed class ReceivablesCoreCreditEntitiesTests
         Assert.Equal(("CHF", 2000m, 1000m, "Insurer", "P-1"), (limit.Currency, limit.GrantedLimit, limit.InsuredLimit, limit.InsurerName, limit.PolicyNumber));
         Assert.Equal((80m, 30, 50m, "block_order", "note"), (limit.CoveragePercentage, limit.MaxOverdueDays, limit.OverdueToleranceAmount, limit.ReactionPolicy, limit.Notes));
         Assert.Equal(800m, limit.InsuredCover());
-        Assert.Equal(terms with { InsurerName = "Insurer", PolicyNumber = "P-1", Notes = "note" }, limit.ToTerms());
+        Assert.Equal(terms with { Currency = "CHF", InsurerName = "Insurer", PolicyNumber = "P-1", Notes = "note" }, limit.ToTerms());
         var record = limit.ToCalculatorLimit();
         Assert.Equal((limit.Id, customer, 800m, CreditReactionPolicy.BlockOrder), (record.Id, record.CustomerId, record.InsuredCover, record.ReactionPolicy));
     }

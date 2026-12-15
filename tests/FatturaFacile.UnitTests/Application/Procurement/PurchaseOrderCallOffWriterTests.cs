@@ -1,4 +1,4 @@
-// <copyright file="PurchaseOrderCallOffWriterTests.cs" company="Fattura Facile">
+﻿// <copyright file="PurchaseOrderCallOffWriterTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -72,6 +72,7 @@ public sealed class PurchaseOrderCallOffWriterTests : IDisposable
     public async Task Create_RefusesAnIneligibleSupplier()
     {
         var supplier = _harness.AddSupplier();
+        _harness.UnlinkContact(supplier);
 
         var error = await Assert.ThrowsAsync<RequestValidationException>(() => Writer().CreateAsync(Draft(supplier.Id, Guid.NewGuid(), null, null, null), CancellationToken.None));
 

@@ -1,4 +1,4 @@
-// <copyright file="ScanCodeDecoder.cs" company="Fattura Facile">
+﻿// <copyright file="ScanCodeDecoder.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -131,7 +131,8 @@ public static partial class ScanCodeDecoder
         }
 
         var (elements, errors) = Gs1ElementParser.Parse(scan.Normalized, today);
-        return elements.Count == 0 ? null : scan with { Kind = "gs1", IsGs1 = true, Elements = elements, Errors = errors, Attributes = Attributes(elements) };
+        var unreadable = elements.Count == 0 && (errors.Count == 0 || !BracketStart.IsMatch(scan.Normalized));
+        return unreadable ? null : scan with { Kind = "gs1", IsGs1 = true, Elements = elements, Errors = errors, Attributes = Attributes(elements) };
     }
 
     private static Dictionary<string, string> Attributes(IReadOnlyList<Gs1Element> elements)

@@ -5,6 +5,7 @@
 using System.Net;
 using System.Text.Json;
 using FatturaFacile.IntegrationTests.Support;
+using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Http;
 
@@ -225,7 +226,7 @@ public sealed class SalesOrdersTests(ApiFactory factory) : IClassFixture<ApiFact
         var id = (await client.CreateOrderAsync(contact)).Id();
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var item = ctx.SalesOrderItems.Single(i => i.SalesOrderId == Guid.Parse(id));
+            var item = ctx.SalesOrderItems.IgnoreQueryFilters().Single(i => i.SalesOrderId == Guid.Parse(id));
             item.SetFulfillment(1m, 0m, 0m);
             return await ctx.SaveChangesAsync();
         });
@@ -306,7 +307,7 @@ public sealed class SalesOrdersTests(ApiFactory factory) : IClassFixture<ApiFact
         _ = await client.PatchOrderAsync(cancelled, new { status = "cancelled" });
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var order = ctx.SalesOrders.Single(o => o.Id == Guid.Parse(onHold));
+            var order = ctx.SalesOrders.IgnoreQueryFilters().Single(o => o.Id == Guid.Parse(onHold));
             order.ChangeStatus("on_hold");
             return await ctx.SaveChangesAsync();
         });

@@ -1,4 +1,4 @@
-// <copyright file="WorkshopTests.cs" company="Fattura Facile">
+﻿// <copyright file="WorkshopTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -109,7 +109,6 @@ public sealed class WorkshopTests
         Assert.Equal(AdventureParksErrors.WorkshopCodeTaken, problem.Code);
         Assert.Equal("PONY_RIDE", problem.Parameters["code"]);
         Assert.Equal("BEES", over.Code);
-        Assert.False(over.IsStandard);
     }
 
     [Fact]

@@ -57,6 +57,7 @@ public sealed class PurchaseSuggestionConverter(PurchaseOrderWriter writer, IRep
                         Description = s.Description,
                         QuantityOrdered = s.Quantity,
                         Uom = s.Uom,
+                        UnitPrice = s.UnitPrice,
                         SupplierCatalogId = s.SupplierCatalogId,
                     }),
                 ]),

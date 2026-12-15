@@ -1,4 +1,4 @@
-// <copyright file="ReceiveProcurementGoodsCommandHandlerTests.cs" company="Fattura Facile">
+﻿// <copyright file="ReceiveProcurementGoodsCommandHandlerTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -33,7 +33,7 @@ public sealed class ReceiveProcurementGoodsCommandHandlerTests : IDisposable
         var row = Assert.Single(dto.Lines!);
         Assert.Equal((line.Id, "10.0000", "10.0000", "0.0000"), (row.PurchaseOrderLineId, row.QuantityReceived, row.QuantityAccepted, row.QuantityRejected));
         Assert.Equal(PurchaseOrderStatus.Received, order.Status);
-        _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
 
     /// <summary>

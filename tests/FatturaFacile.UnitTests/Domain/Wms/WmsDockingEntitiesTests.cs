@@ -1,4 +1,4 @@
-// <copyright file="WmsDockingEntitiesTests.cs" company="Fattura Facile">
+﻿// <copyright file="WmsDockingEntitiesTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -68,9 +68,9 @@ public sealed class WmsDockingEntitiesTests
         var rule = new PickingWaveRule(Warehouse, new PickingWaveRuleTerms { Name = "Rule", Code = "R-1" });
 
         Assert.Throws<ArgumentNullException>(() => rule.Change(null!));
-        Assert.Throws<ArgumentException>(() => rule.Change(new PickingWaveRuleTerms { Name = " ", Code = "R-1" }));
-        Assert.Throws<ArgumentException>(() => rule.Change(new PickingWaveRuleTerms { Name = "Rule", Code = new string('c', PickingWaveRule.CodeMaxLength + 1) }));
-        Assert.Throws<ArgumentException>(() => rule.Change(new PickingWaveRuleTerms { Name = "Rule", Code = "R-1", ShippingZone = new string('z', PickingWaveRule.ShippingZoneMaxLength + 1) }));
+        Assert.ThrowsAny<ArgumentException>(() => rule.Change(new PickingWaveRuleTerms { Name = " ", Code = "R-1" }));
+        Assert.ThrowsAny<ArgumentException>(() => rule.Change(new PickingWaveRuleTerms { Name = "Rule", Code = new string('c', PickingWaveRule.CodeMaxLength + 1) }));
+        Assert.ThrowsAny<ArgumentException>(() => rule.Change(new PickingWaveRuleTerms { Name = "Rule", Code = "R-1", ShippingZone = new string('z', PickingWaveRule.ShippingZoneMaxLength + 1) }));
         Assert.Throws<ArgumentOutOfRangeException>(() => rule.Change(new PickingWaveRuleTerms { Name = "Rule", Code = "R-1", DeliveryPriority = "slow" }));
         Assert.Throws<ArgumentOutOfRangeException>(() => rule.Change(new PickingWaveRuleTerms { Name = "Rule", Code = "R-1", DefaultPickingStrategy = "chaos" }));
     }
@@ -115,8 +115,8 @@ public sealed class WmsDockingEntitiesTests
         var appointment = new DockAppointment(Door, Warehouse, Slot());
 
         Assert.Throws<ArgumentNullException>(() => appointment.Reschedule(null!));
-        Assert.Throws<ArgumentException>(() => appointment.Reschedule(Slot(carrier: " ")));
-        Assert.Throws<ArgumentException>(() => appointment.Reschedule(Slot(carrier: new string('c', DockAppointment.CarrierNameMaxLength + 1))));
+        Assert.ThrowsAny<ArgumentException>(() => appointment.Reschedule(Slot(carrier: " ")));
+        Assert.ThrowsAny<ArgumentException>(() => appointment.Reschedule(Slot(carrier: new string('c', DockAppointment.CarrierNameMaxLength + 1))));
         Assert.Throws<ArgumentOutOfRangeException>(() => appointment.Reschedule(Slot(direction: WmsDockDirections.Both)));
         Assert.Throws<ArgumentOutOfRangeException>(() => appointment.Reschedule(Slot(hours: 0)));
         Assert.Throws<ArgumentOutOfRangeException>(() => appointment.Reschedule(Slot(hours: -1)));

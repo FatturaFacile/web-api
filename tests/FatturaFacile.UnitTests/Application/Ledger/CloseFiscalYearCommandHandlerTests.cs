@@ -25,7 +25,7 @@ public sealed class CloseFiscalYearCommandHandlerTests
 
         Assert.True(year.IsClosed);
         Assert.Equal(("year_end", "completed", "0.0000"), (dto.ClosingType, dto.Status, dto.NetIncomeAmount));
-        Assert.Equal(_harness.FiscalPeriods.Items.Single(p => p.PeriodNumber == 12).Id, dto.FiscalPeriodId);
+        Assert.Equal(_harness.FiscalPeriods.Items.Single(p => p.FiscalYearId == year.Id && p.PeriodNumber == 12).Id, dto.FiscalPeriodId);
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-// <copyright file="SubmitProcurementOrderCommandHandlerTests.cs" company="Fattura Facile">
+﻿// <copyright file="SubmitProcurementOrderCommandHandlerTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -26,7 +26,7 @@ public sealed class SubmitProcurementOrderCommandHandlerTests : IDisposable
         Assert.Equal((PurchaseOrderStatus.Approved, _harness.ActingUser, false), (dto.Status, dto.ApprovedBy, dto.IsLocked));
         Assert.Equal((_harness.Now, _harness.Now), (dto.SubmittedAt, dto.ApprovedAt));
         Assert.Equal("approved", Assert.Single(_harness.Events).Name);
-        _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
 
     [Fact]

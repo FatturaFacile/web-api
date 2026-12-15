@@ -1,4 +1,4 @@
-// <copyright file="SupplierHandlerTests.cs" company="Fattura Facile">
+﻿// <copyright file="SupplierHandlerTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -161,7 +161,7 @@ public sealed class SupplierHandlerTests : IDisposable
     public async Task UpdateValidator_AcceptsAPartialPayloadAndRejectsBadValues()
     {
         var ok = await _harness.ValidateAsync(new UpdateSupplierCommand(Guid.NewGuid(), new SupplierInput()));
-        var bad = await _harness.ValidateAsync(new UpdateSupplierCommand(Guid.NewGuid(), new SupplierInput { CreditLimit = new Optional<decimal?>(-1m), Status = new Optional<string?>("gone") }));
+        var bad = await _harness.ValidateAsync(new UpdateSupplierCommand(Guid.NewGuid(), new SupplierInput { CreditLimit = new Optional<decimal?>(-1m), Status = new Optional<string?>(new string('s', Supplier.StatusMaxLength + 1)) }));
 
         Assert.Empty(ok);
         Assert.Contains("credit_limit", bad.Keys);

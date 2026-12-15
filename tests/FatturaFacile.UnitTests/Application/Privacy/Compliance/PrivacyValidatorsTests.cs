@@ -68,7 +68,7 @@ public sealed class PrivacyValidatorsTests
         Assert.False(Valid(register, ok with { RequestType = "x" }));
         Assert.False(Valid(register, ok with { Regulation = "x" }));
         Assert.False(Valid(register, ok with { SubjectType = null }));
-        Assert.False(Valid(register, ok with { SubjectId = Guid.Empty }));
+        Assert.False(Valid(register, ok with { SubjectId = null }));
         Assert.False(Valid(register, ok with { Notes = Long(2001) }));
 
         Assert.True(Valid(new VerifyPrivacyRequestIdentityCommandValidator(), new VerifyPrivacyRequestIdentityCommand(id, "passport", null)));

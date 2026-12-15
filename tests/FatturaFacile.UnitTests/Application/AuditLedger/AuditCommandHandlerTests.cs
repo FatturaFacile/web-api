@@ -129,11 +129,12 @@ public sealed class AuditCommandHandlerTests
         Assert.Equal(AuditExport.StatusCompleted, export.Status);
         Assert.Equal("2026-12-01", export.From);
         Assert.Equal("2026-12-31", export.To);
-        Assert.Equal(3, export.EntriesCount);
+        var requested = harness.Entries.Added[^1];
+        Assert.Equal(4, export.EntriesCount);
         Assert.Equal(1, export.FromSequence);
-        Assert.Equal(3, export.ToSequence);
+        Assert.Equal(4, export.ToSequence);
         Assert.Equal(entries[0].PreviousHash, export.StartHash);
-        Assert.Equal(entries[2].RecordHash, export.EndHash);
+        Assert.Equal(requested.RecordHash, export.EndHash);
         Assert.Equal("valid", export.VerificationOutcome);
         Assert.Null(export.Error);
         Assert.Empty(export.Filters);
@@ -142,7 +143,6 @@ public sealed class AuditCommandHandlerTests
         var package = Assert.Single(harness.Store.Files).Value;
         Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(package)), export.Sha256);
         Assert.Equal("v1:" + harness.Keyring.Sign(harness.TenantId, 1, export.Sha256!), export.Signature);
-        var requested = harness.Entries.Added[^1];
         Assert.Equal("AUDIT_EXPORT_REQUESTED", requested.Action);
         Assert.Equal("access", requested.Category);
         Assert.Equal(export.Id.ToString("D"), requested.ResourceId);
@@ -161,11 +161,11 @@ public sealed class AuditCommandHandlerTests
         using var entries = JsonDocument.Parse(ReadEntry(package, "entries.json"));
         using var manifest = JsonDocument.Parse(ReadEntry(package, "manifest.json"));
 
-        Assert.Equal(3, csv.Length);
+        Assert.Equal(4, csv.Length);
         Assert.StartsWith("sequence,occurred_at,category", csv[0], StringComparison.Ordinal);
-        Assert.Equal(2, entries.RootElement.GetArrayLength());
+        Assert.Equal(3, entries.RootElement.GetArrayLength());
         Assert.Equal(result.Export.Id.ToString("D"), manifest.RootElement.GetProperty("export_id").GetString());
-        Assert.Equal(2, manifest.RootElement.GetProperty("entries_count").GetInt32());
+        Assert.Equal(3, manifest.RootElement.GetProperty("entries_count").GetInt32());
         Assert.Equal("valid", manifest.RootElement.GetProperty("verification_outcome").GetString());
         Assert.Equal(64, manifest.RootElement.GetProperty("files").GetProperty("entries.csv").GetString()!.Length);
         Assert.Equal(1, manifest.RootElement.GetProperty("key_version").GetInt32());

@@ -150,6 +150,7 @@ public sealed class SaveLedgerAccountCommandValidatorTests
     [Fact]
     public async Task Validate_ChecksTheVatCodeAndTheCostCenter()
     {
+        _harness.References.Setup(r => r.CostCenterExistsAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
         var result = await CreateValidator().ValidateAsync(Valid() with
         {
             VatCodeId = new Optional<Guid?>(Guid.NewGuid()),

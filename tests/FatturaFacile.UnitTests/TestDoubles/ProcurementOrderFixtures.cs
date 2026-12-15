@@ -31,6 +31,22 @@ public static class ProcurementOrderFixtures
         typeof(BaseEnterpriseEntity).GetProperty(nameof(BaseEnterpriseEntity.Id))!.SetValue(contact, supplier.Id);
     }
 
+    /// <summary>
+    /// Removes the contact record of a supplier, leaving a supplier no order can be issued to.
+    /// </summary>
+    /// <param name="harness">The harness.</param>
+    /// <param name="supplier">The supplier to detach from its contact.</param>
+    public static void UnlinkContact(this ProcurementHarness harness, Supplier supplier)
+    {
+        ArgumentNullException.ThrowIfNull(harness);
+        ArgumentNullException.ThrowIfNull(supplier);
+        var contacts = harness.Repository<Contact>().Items;
+        foreach (var contact in contacts.Where(c => c.Id == supplier.Id).ToList())
+        {
+            _ = contacts.Remove(contact);
+        }
+    }
+
     public static PurchaseOrderLineInput Line(decimal quantity, decimal? unitPrice = null) =>
         new() { Description = "Bolts", QuantityOrdered = quantity, UnitPrice = unitPrice };
 

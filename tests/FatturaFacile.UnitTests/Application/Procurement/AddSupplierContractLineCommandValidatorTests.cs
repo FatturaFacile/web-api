@@ -1,4 +1,4 @@
-// <copyright file="AddSupplierContractLineCommandValidatorTests.cs" company="Fattura Facile">
+﻿// <copyright file="AddSupplierContractLineCommandValidatorTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -61,7 +61,7 @@ public sealed class AddSupplierContractLineCommandValidatorTests : IDisposable
         var errors = await _harness.ValidateAsync(new AddSupplierContractLineCommand(Guid.NewGuid(), input));
 
         Assert.Equal(
-            ["committed_quantity", "description", "price_valid_to", "supplier_catalog_id", "tax_rate", "uom", "unit_price"],
+            ["committed_quantity", "description", "price_valid_to", "supplier_catalog_id", "tax_rate", "unit_price", "uom"],
             errors.Keys.Order(StringComparer.Ordinal));
     }
 

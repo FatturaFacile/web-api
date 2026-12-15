@@ -1,4 +1,4 @@
-// <copyright file="InvoiceMatchPresenterTests.cs" company="Fattura Facile">
+﻿// <copyright file="InvoiceMatchPresenterTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -118,11 +118,11 @@ public sealed class InvoiceMatchPresenterTests : IDisposable
     public void MapRule_CopiesTheSettingsOfTheRule()
     {
         var supplier = Guid.NewGuid();
-        var rule = new InvoiceMatchToleranceRule(new ToleranceRuleSettings("Steel", ToleranceScopes.Supplier, supplier, "steel", InvoiceMatchTypes.ThreeWay, 5, 2m, 1m, 3m, 0.5m, "EUR", true, "Note"));
+        var rule = new InvoiceMatchToleranceRule(new ToleranceRuleSettings("Steel", ToleranceScopes.Rule, supplier, "steel", InvoiceMatchTypes.ThreeWay, 5, 2m, 1m, 3m, 0.5m, "EUR", true, "Note"));
 
         var dto = InvoiceMatchPresenter.MapRule(rule);
 
-        Assert.Equal(("Steel", ToleranceScopes.Supplier, (Guid?)supplier, "steel", InvoiceMatchTypes.ThreeWay, 5), (dto.Name, dto.Scope, dto.SupplierId, dto.ItemCategory, dto.MatchType, dto.Priority));
+        Assert.Equal(("Steel", ToleranceScopes.Rule, (Guid?)supplier, "steel", InvoiceMatchTypes.ThreeWay, 5), (dto.Name, dto.Scope, dto.SupplierId, dto.ItemCategory, dto.MatchType, dto.Priority));
         Assert.Equal((2m, 1m, 3m, 0.5m, "EUR", true, "Note"), (dto.PriceTolerancePercent, dto.PriceToleranceAmount, dto.QuantityTolerancePercent, dto.QuantityToleranceAmount, dto.Currency, dto.IsActive, dto.Notes));
     }
 

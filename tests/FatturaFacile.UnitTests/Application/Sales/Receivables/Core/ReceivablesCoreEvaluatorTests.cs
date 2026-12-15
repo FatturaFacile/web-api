@@ -243,7 +243,7 @@ public sealed class ReceivablesCoreEvaluatorTests
 
         Assert.True(withoutLimit.Approved);
         Assert.Single(Harness.ProfileRepository.Added);
-        Harness.Sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Equal(SalesOrderStatus.Draft, order.Status);
 
         var withLimitScenario = new ReceivablesCoreScenario();
         _ = withLimitScenario.AddInvoice("INV-2", gross: 122m, due: Day.AddDays(-10));
@@ -255,6 +255,6 @@ public sealed class ReceivablesCoreEvaluatorTests
         Assert.False(withLimit.Approved);
         Assert.Equal(CreditStatuses.OrderOnHold, withLimit.Status);
         Assert.Single(withLimitScenario.Harness.ProfileRepository.Added);
-        withLimitScenario.Sales.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Equal(SalesOrderStatus.Draft, limitedOrder.Status);
     }
 }

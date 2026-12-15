@@ -106,7 +106,7 @@ public sealed class SavePriceListCommandValidator : AbstractValidator<SavePriceL
     }
 
     private static void AddRequired(ValidationContext<SavePriceListCommand> context, string key, string field) =>
-        context.AddFailure(key, $"The {key}.{field} field is required.");
+        context.AddFailure($"{key}.{field}", $"The {key}.{field} field is required.");
 
     private async Task<bool> IsNameAvailableAsync(SavePriceListCommand command, string? name, CancellationToken cancellationToken)
     {

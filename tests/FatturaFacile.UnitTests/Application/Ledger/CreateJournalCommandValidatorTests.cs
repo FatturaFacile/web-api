@@ -56,7 +56,7 @@ public sealed class CreateJournalCommandValidatorTests
         var command = Valid() with
         {
             Description = new string('d', JournalTypes.DescriptionMaxLength + 1),
-            SourceDocumentType = JournalTypes.YearEndClosingSource,
+            SourceDocumentType = JournalTypes.SystemSources[0],
             PostToLedgers = ["tax", "ifrs", "01", "02"],
         };
 

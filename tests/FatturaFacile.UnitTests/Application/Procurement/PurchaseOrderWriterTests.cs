@@ -1,4 +1,4 @@
-// <copyright file="PurchaseOrderWriterTests.cs" company="Fattura Facile">
+﻿// <copyright file="PurchaseOrderWriterTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -155,6 +155,7 @@ public sealed class PurchaseOrderWriterTests : IDisposable
     public async Task Create_RefusesAnIneligibleOrMissingSupplier()
     {
         var unlinked = _harness.AddSupplier();
+        _harness.UnlinkContact(unlinked);
 
         var ineligible = await Assert.ThrowsAsync<RequestValidationException>(() => Writer().CreateAsync(NewOrder(unlinked.Id), CancellationToken.None));
         var missing = await Assert.ThrowsAsync<EntityNotFoundException>(() => Writer().CreateAsync(NewOrder(Guid.NewGuid()), CancellationToken.None));

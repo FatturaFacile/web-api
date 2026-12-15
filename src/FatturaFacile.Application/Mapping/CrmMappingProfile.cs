@@ -1,4 +1,4 @@
-// <copyright file="CrmMappingProfile.cs" company="Fattura Facile">
+﻿// <copyright file="CrmMappingProfile.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -19,6 +19,7 @@ public sealed class CrmMappingProfile : Profile
     /// </summary>
     public CrmMappingProfile()
     {
+        AllowNullCollections = true;
         _ = CreateMap<ContactAddress, ContactAddressDto>();
         _ = CreateMap<ContactPerson, ContactPersonDto>();
         _ = CreateMap<Contact, ContactDto>()

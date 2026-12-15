@@ -1,4 +1,4 @@
-// <copyright file="Us1099Vocabulary.cs" company="Fattura Facile">
+﻿// <copyright file="Us1099Vocabulary.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -82,7 +82,7 @@ public static partial class Us1099Vocabulary
     /// </summary>
     public static IReadOnlyList<string> TinTypes { get; } = [TinEin, TinSsn];
 
-    [GeneratedRegex("^(?:[0-9]{2}-?[0-9]{7}|[0-9]{3}-?[0-9]{2}-?[0-9]{4})\\z", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex("^(?:[0-9]{2}-[0-9]{7}|[0-9]{3}-[0-9]{2}-[0-9]{4}|[0-9]{9})\\z", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
     private static partial Regex TinPattern { get; }
 
     /// <summary>

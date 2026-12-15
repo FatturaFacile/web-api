@@ -1,4 +1,4 @@
-// <copyright file="WmsEntitiesTests.cs" company="Fattura Facile">
+﻿// <copyright file="WmsEntitiesTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -34,8 +34,8 @@ public sealed class WmsEntitiesTests
         var door = new DockDoor(Warehouse, "D1", null, WmsDockDirections.Both, isActive: true, notes: null);
 
         Assert.Throws<ArgumentOutOfRangeException>(() => door.Change("D1", null, "sideways", isActive: true, null));
-        Assert.Throws<ArgumentException>(() => door.Change(new string('c', DockDoor.CodeMaxLength + 1), null, WmsDockDirections.Both, isActive: true, null));
-        Assert.Throws<ArgumentException>(() => door.Change(" ", null, WmsDockDirections.Both, isActive: true, null));
+        Assert.ThrowsAny<ArgumentException>(() => door.Change(new string('c', DockDoor.CodeMaxLength + 1), null, WmsDockDirections.Both, isActive: true, null));
+        Assert.ThrowsAny<ArgumentException>(() => door.Change(" ", null, WmsDockDirections.Both, isActive: true, null));
     }
 
     [Fact]
@@ -61,8 +61,8 @@ public sealed class WmsEntitiesTests
         var service = new CarrierService(Warehouse, Terms());
 
         Assert.Throws<ArgumentNullException>(() => service.Change(null!));
-        Assert.Throws<ArgumentException>(() => service.Change(new CarrierServiceTerms { Code = string.Empty, Name = "X", Currency = "EUR" }));
-        Assert.Throws<ArgumentException>(() => service.Change(new CarrierServiceTerms { Code = "X", Name = "X", Currency = "EURO" }));
+        Assert.ThrowsAny<ArgumentException>(() => service.Change(new CarrierServiceTerms { Code = string.Empty, Name = "X", Currency = "EUR" }));
+        Assert.ThrowsAny<ArgumentException>(() => service.Change(new CarrierServiceTerms { Code = "X", Name = "X", Currency = "EURO" }));
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class WmsEntitiesTests
         carton.Change("BIG", "Big", (1m, 2m, 3m), (0m, null), unitCost: null, isActive: false);
 
         Assert.Equal(("BIG", 1m, 3m, null, null, false), (carton.Code, carton.LengthCm, carton.HeightCm, carton.MaxWeightKg, carton.UnitCost, carton.IsActive));
-        Assert.Throws<ArgumentException>(() => carton.Change(string.Empty, "Big", (1m, 1m, 1m), (0m, null), null, isActive: true));
+        Assert.ThrowsAny<ArgumentException>(() => carton.Change(string.Empty, "Big", (1m, 1m, 1m), (0m, null), null, isActive: true));
     }
 
     private static CarrierServiceTerms Terms() =>

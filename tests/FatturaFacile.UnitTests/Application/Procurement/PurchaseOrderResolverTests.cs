@@ -1,4 +1,4 @@
-// <copyright file="PurchaseOrderResolverTests.cs" company="Fattura Facile">
+﻿// <copyright file="PurchaseOrderResolverTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -70,7 +70,8 @@ public sealed class PurchaseOrderResolverTests : IDisposable
 
         var resolved = await ResolveAsync(invoice, [line], null);
 
-        Assert.Null(resolved.Order);
+        Assert.NotEqual(foreignOrder.Id, resolved.Order?.Id);
+        Assert.Equal(supplier, resolved.Order?.SupplierId);
     }
 
     [Fact]

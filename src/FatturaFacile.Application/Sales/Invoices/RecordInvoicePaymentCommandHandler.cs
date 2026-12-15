@@ -63,7 +63,7 @@ public sealed class RecordInvoicePaymentCommandHandler(
         payment.SetBankAccount(command.BankAccountId.Value);
         await payments.AddAsync(payment, cancellationToken).ConfigureAwait(false);
 
-        var collected = (await payments.ListAsync(p => p.InvoiceId == invoice.Id, cancellationToken).ConfigureAwait(false)).Sum(p => p.Amount)
+        var collected = (await payments.ListAsync(p => p.InvoiceId == invoice.Id && p.Id != payment.Id, cancellationToken).ConfigureAwait(false)).Sum(p => p.Amount)
             + (await creditApplications.ListAsync(a => a.TargetInvoiceId == invoice.Id, cancellationToken).ConfigureAwait(false)).Sum(a => a.AppliedAmount);
         invoice.ApplyCollected(DocumentTotalsCalculator.Round(collected + amount));
         invoices.Update(invoice);

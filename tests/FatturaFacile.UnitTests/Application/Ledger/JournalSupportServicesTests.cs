@@ -1,4 +1,4 @@
-// <copyright file="JournalSupportServicesTests.cs" company="Fattura Facile">
+﻿// <copyright file="JournalSupportServicesTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -142,7 +142,7 @@ public sealed class JournalSupportServicesTests
     [Fact]
     public async Task AccountingCurrency_ResolvesTheRateOfTheDate()
     {
-        var rate = new ExchangeRate("USD", "EUR", new DateOnly(2026, 3, 1), 0.9m);
+        var rate = new ExchangeRate("USD", "EUR", March, 0.9m);
         rate.AssignTenant(_harness.Ledger.Tenant.Id);
         _harness.ExchangeRates.Items.Add(rate);
 

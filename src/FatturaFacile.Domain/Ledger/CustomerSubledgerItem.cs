@@ -1,4 +1,4 @@
-// <copyright file="CustomerSubledgerItem.cs" company="Fattura Facile">
+﻿// <copyright file="CustomerSubledgerItem.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -103,8 +103,14 @@ public sealed class CustomerSubledgerItem(
     /// Sets the currency of the item.
     /// </summary>
     /// <param name="currency">The ISO currency code.</param>
-    public void UseCurrency(string currency) =>
-        Currency = CatalogText.Required(currency, SubledgerStatuses.CurrencyLength, nameof(currency)).ToUpperInvariant();
+    /// <exception cref="ArgumentOutOfRangeException">The code is not three letters long.</exception>
+    public void UseCurrency(string currency)
+    {
+        var code = CatalogText.Required(currency, SubledgerStatuses.CurrencyLength, nameof(currency)).ToUpperInvariant();
+        Currency = code.Length == SubledgerStatuses.CurrencyLength
+            ? code
+            : throw new ArgumentOutOfRangeException(nameof(currency), code.Length, "The currency is a three-letter code.");
+    }
 
     /// <summary>
     /// Records the settlement state of the item.

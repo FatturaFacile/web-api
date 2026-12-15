@@ -106,7 +106,7 @@ public sealed class InvoiceMatchingEngineTests : IDisposable
             new Dictionary<Guid, decimal> { [orderLine.Id] = received },
             new Dictionary<Guid, decimal> { [orderLine.Id] = previouslyInvoiced },
             HeaderInvoiced: 0m,
-            PriceFactor: null,
+            PriceFactor: 1m,
             book);
         return InvoiceMatchingEngine.Evaluate(evidence);
     }

@@ -1,4 +1,4 @@
-// <copyright file="BillDownPaymentCommandValidatorTests.cs" company="Fattura Facile">
+﻿// <copyright file="BillDownPaymentCommandValidatorTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -20,11 +20,11 @@ public sealed class BillDownPaymentCommandValidatorTests
         Assert.True((await Validate(WithPercentage((decimal)percentage))).IsValid);
 
     [Theory]
-    [InlineData(0.01)]
-    [InlineData(25.5)]
-    [InlineData(1000)]
-    public async Task AnAmountWithTwoDecimalsIsValid(double amount) =>
-        Assert.True((await Validate(WithAmount((decimal)amount))).IsValid);
+    [InlineData("0.01")]
+    [InlineData("25.5")]
+    [InlineData("1000")]
+    public async Task AnAmountWithTwoDecimalsIsValid(string amount) =>
+        Assert.True((await Validate(WithAmount(decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture)))).IsValid);
 
     [Fact]
     public async Task NeitherPercentageNorAmountIsRefused()

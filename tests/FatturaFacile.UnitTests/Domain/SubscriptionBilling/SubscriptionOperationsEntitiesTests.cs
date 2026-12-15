@@ -1,4 +1,4 @@
-// <copyright file="SubscriptionOperationsEntitiesTests.cs" company="Fattura Facile">
+﻿// <copyright file="SubscriptionOperationsEntitiesTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -111,7 +111,7 @@ public sealed class SubscriptionOperationsEntitiesTests
     public void Usage_IsRated_WithTheAllowanceTheFeaturePriceAndTheTiers()
     {
         var plan = new SubscriptionPlan("P", "Plan", new SubscriptionPlanTerms { PricingModel = PricingModels.Metered, BasePrice = 0m, BillingInterval = BillingIntervals.Monthly, IntervalCount = 1 });
-        var feature = new PlanFeature(plan.Id, "api_calls", "API calls", "usage", 100m, 0.5m);
+        var feature = new PlanFeature(plan.Id, "api_calls", "API calls", PlanFeatureMetricTypes.MeteredQuota, 100m, 0.5m);
         PricingTier[] ladder = [new(plan.Id, 1, 0m, 10m, 2m, 0m), new(plan.Id, 2, 10m, null, 1m, 0m)];
 
         var priced = PricingCalculator.RateUsage(plan, [], feature, 150m, 9m);

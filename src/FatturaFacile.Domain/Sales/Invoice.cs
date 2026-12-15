@@ -620,7 +620,15 @@ public sealed class Invoice(Guid contactId, string invoiceNumber, string invoice
     /// Approves a draft: it waits to be issued.
     /// </summary>
     /// <exception cref="BusinessRuleViolationException">The invoice is not a draft.</exception>
-    public void Approve() => ChangeStatus(InvoiceStatuses.Approved);
+    public void Approve()
+    {
+        if (!string.Equals(Status, InvoiceStatuses.Draft, StringComparison.Ordinal))
+        {
+            throw new BusinessRuleViolationException($"An invoice in status {Status} cannot be approved: only a draft can.");
+        }
+
+        ChangeStatus(InvoiceStatuses.Approved);
+    }
 
     /// <summary>
     /// Sets the foreign trade data of the document.

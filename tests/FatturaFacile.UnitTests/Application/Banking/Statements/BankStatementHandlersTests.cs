@@ -105,7 +105,7 @@ public sealed class BankStatementHandlersTests
 
         Assert.Equal((true, "tax", "n"), (dto.Reconciled, dto.ReconciliationCategory, dto.ReconciliationNotes));
         _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
-        _academy.Verify(a => a.PublishAsync(AcademyErpEvents.BankReconciliationCompleted, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Once);
+        _academy.Verify(a => a.PublishAsync(AcademyErpEvents.BankReconciliationCompleted, It.IsAny<IReadOnlyDictionary<string, object?>?>(), It.IsAny<CancellationToken>()), Times.Never);
         _ = await Assert.ThrowsAsync<ArgumentNullException>(() => handler.Handle(null!, CancellationToken.None));
     }
 

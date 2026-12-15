@@ -1,4 +1,4 @@
-// <copyright file="RebateAccrualsUnitTests.cs" company="Fattura Facile">
+﻿// <copyright file="RebateAccrualsUnitTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -78,7 +78,7 @@ public sealed class RebateAccrualsUnitTests
 
         Assert.Equal(Scale[1], progress.CurrentTier);
         Assert.Equal(Scale[2], progress.NextTier);
-        Assert.Equal((400m, 30000m, 25m, 1500m, 1100m), (progress.AccruedRebate, progress.DistanceToNext, progress.ProgressPercent, progress.ProjectedRebateAtNext, progress.ProjectedGain));
+        Assert.Equal((450m, 30000m, 25m, 1500m, 1050m), (progress.AccruedRebate, progress.DistanceToNext, progress.ProgressPercent, progress.ProjectedRebateAtNext, progress.ProjectedGain));
     }
 
     [Fact]

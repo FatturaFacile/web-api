@@ -210,7 +210,7 @@ public sealed class ScimProtocolHandlerTests
         var handler = new ScimPatchUserCommandHandler(_directory.Object, _tenantProvider.Object, Logger(), _unitOfWork.Object);
 
         _ = await Assert.ThrowsAsync<EntityNotFoundException>(() => handler.Handle(new ScimPatchUserCommand(Guid.NewGuid(), []), CancellationToken.None));
-        _ = await Assert.ThrowsAsync<RequestValidationException>(() => handler.Handle(new ScimPatchUserCommand(user.Id, [Operation("replace", "userName", "nobody")]), CancellationToken.None));
+        _ = await Assert.ThrowsAsync<RequestValidationException>(() => handler.Handle(new ScimPatchUserCommand(user.Id, [Operation("replace", "userName", "\"nobody\"")]), CancellationToken.None));
         _ = await Assert.ThrowsAsync<BadRequestException>(() => handler.Handle(new ScimPatchUserCommand(user.Id, []), CancellationToken.None));
     }
 

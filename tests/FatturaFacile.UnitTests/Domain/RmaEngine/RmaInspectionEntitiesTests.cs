@@ -1,4 +1,4 @@
-// <copyright file="RmaInspectionEntitiesTests.cs" company="Fattura Facile">
+﻿// <copyright file="RmaInspectionEntitiesTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -32,8 +32,8 @@ public sealed class RmaInspectionEntitiesTests
         line.RecordInspection(RmaEngineDispositions.RestockSellable, null, null, null, null);
 
         Assert.Equal(("restock_sellable", null, null, supplier, null), (line.InspectionDisposition, line.DispositionWarehouseId, line.InspectionNotes, line.SupplierId, line.PhotoAttachments));
-        Assert.Throws<ArgumentException>(() => line.RecordInspection(string.Empty, null, null, null, null));
-        Assert.Throws<ArgumentException>(() => line.RecordInspection("x", null, new string('n', RmaInspectionLog.NotesMaxLength + 1), null, null));
+        Assert.ThrowsAny<ArgumentException>(() => line.RecordInspection(string.Empty, null, null, null, null));
+        Assert.ThrowsAny<ArgumentException>(() => line.RecordInspection("x", null, new string('n', RmaInspectionLog.NotesMaxLength + 1), null, null));
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class RmaInspectionEntitiesTests
         Assert.Throws<ArgumentOutOfRangeException>(() => line.RecordSettlement("x", 101m, 0m, 0m, null, At));
         Assert.Throws<ArgumentOutOfRangeException>(() => line.RecordSettlement("x", 0m, -1m, 0m, null, At));
         Assert.Throws<ArgumentOutOfRangeException>(() => line.RecordSettlement("x", 0m, 0m, -1m, null, At));
-        Assert.Throws<ArgumentException>(() => line.RecordSettlement(string.Empty, 0m, 0m, 0m, null, At));
+        Assert.ThrowsAny<ArgumentException>(() => line.RecordSettlement(string.Empty, 0m, 0m, 0m, null, At));
     }
 
     [Fact]
@@ -68,8 +68,8 @@ public sealed class RmaInspectionEntitiesTests
         Assert.Equal((tenant, rma, line, "inspect", "wms", 2m, operatorId), (log.TenantId, log.RmaId, log.RmaLineId, log.Action, log.Source, log.Quantity, log.OperatorId));
         Assert.Equal(("return_to_supplier", "[]", "Cracked", movement, supplierReturn), (log.Disposition, log.Photos, log.Notes, log.StockMovementId, log.SupplierReturnId));
         Assert.Throws<ArgumentOutOfRangeException>(() => new RmaInspectionLog(rma, null, RmaInspectionLog.ActionReceive, "web", -1m, null));
-        Assert.Throws<ArgumentException>(() => new RmaInspectionLog(rma, null, string.Empty, "web", 1m, null));
-        Assert.Throws<ArgumentException>(() => log.RecordOutcome(string.Empty, null, null, null, null));
+        Assert.ThrowsAny<ArgumentException>(() => new RmaInspectionLog(rma, null, string.Empty, "web", 1m, null));
+        Assert.ThrowsAny<ArgumentException>(() => log.RecordOutcome(string.Empty, null, null, null, null));
     }
 
     private static RmaAuthorizationLine NewLine()

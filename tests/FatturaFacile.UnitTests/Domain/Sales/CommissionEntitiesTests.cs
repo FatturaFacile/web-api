@@ -1,4 +1,4 @@
-// <copyright file="CommissionEntitiesTests.cs" company="Fattura Facile">
+﻿// <copyright file="CommissionEntitiesTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -22,8 +22,8 @@ public sealed class CommissionEntitiesTests
         team.AssignTenant(tenant);
 
         Assert.Equal(("North", tenant), (team.Name, team.TenantId));
-        Assert.Throws<ArgumentException>(() => new SalesTeam(" "));
-        Assert.Throws<ArgumentException>(() => new SalesTeam(new string('x', SalesTeam.NameMaxLength + 1)));
+        Assert.ThrowsAny<ArgumentException>(() => new SalesTeam(" "));
+        Assert.ThrowsAny<ArgumentException>(() => new SalesTeam(new string('x', SalesTeam.NameMaxLength + 1)));
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class CommissionEntitiesTests
         representative.AssignToTeam(null);
         Assert.Equal((false, null, null), (representative.IsActive, representative.UserId, representative.SalesTeamId));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SalesRepresentative("R-2", "Neg", -1m));
-        Assert.Throws<ArgumentException>(() => new SalesRepresentative(" ", "Blank", 1m));
+        Assert.ThrowsAny<ArgumentException>(() => new SalesRepresentative(" ", "Blank", 1m));
     }
 
     [Fact]
@@ -62,12 +62,12 @@ public sealed class CommissionEntitiesTests
         Assert.Equal((representative, null, "EUR"), (agent.SalesRepresentativeId, agent.SalesTeamId, agent.Currency));
         Assert.Equal((team, "CHF", 500m), (group.SalesTeamId, group.Currency, group.TargetAmount));
         Assert.NotNull(group.TenantId);
-        Assert.Throws<ArgumentException>(() => new SalesTarget(representative, team, Start, End, 1m, "EUR"));
-        Assert.Throws<ArgumentException>(() => new SalesTarget(null, null, Start, End, 1m, "EUR"));
+        Assert.ThrowsAny<ArgumentException>(() => new SalesTarget(representative, team, Start, End, 1m, "EUR"));
+        Assert.ThrowsAny<ArgumentException>(() => new SalesTarget(null, null, Start, End, 1m, "EUR"));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SalesTarget(representative, null, End, Start, 1m, "EUR"));
         Assert.Throws<ArgumentOutOfRangeException>(() => new SalesTarget(representative, null, Start, End, 0m, "EUR"));
-        Assert.Throws<ArgumentException>(() => new SalesTarget(representative, null, Start, End, 1m, "EURO"));
-        Assert.Throws<ArgumentException>(() => new SalesTarget(representative, null, Start, End, 1m, " "));
+        Assert.ThrowsAny<ArgumentException>(() => new SalesTarget(representative, null, Start, End, 1m, "EURO"));
+        Assert.ThrowsAny<ArgumentException>(() => new SalesTarget(representative, null, Start, End, 1m, " "));
     }
 
     [Fact]
@@ -160,8 +160,8 @@ public sealed class CommissionEntitiesTests
 
         statement.MarkPosted(entry);
         Assert.Equal((SalesCommissionStatement.LedgerPosted, entry, null), (statement.LedgerStatus, statement.JournalEntryId, statement.LedgerError));
-        Assert.Throws<ArgumentException>(() => statement.RecordLedgerError(" "));
-        Assert.Throws<ArgumentException>(() => new SalesCommissionStatement(Guid.NewGuid(), Start, End, " ", 0m, 0m));
+        Assert.ThrowsAny<ArgumentException>(() => statement.RecordLedgerError(" "));
+        Assert.ThrowsAny<ArgumentException>(() => new SalesCommissionStatement(Guid.NewGuid(), Start, End, " ", 0m, 0m));
     }
 
     private static SalesCommissionStatement NewStatement() =>

@@ -1,4 +1,4 @@
-// <copyright file="DropshipOrderWriterTests.cs" company="Fattura Facile">
+﻿// <copyright file="DropshipOrderWriterTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -21,17 +21,16 @@ public sealed class DropshipOrderWriterTests : IDisposable
     public void Dispose() => _harness.Dispose();
 
     [Fact]
-    public async Task WriteAsync_OrdersEveryItemWhenNoLineIsRequested()
+    public async Task WriteAsync_WithoutRequestedLinesNorAPrice_RefusesTheFirstLine()
     {
         var supplier = _harness.AddSupplier();
         var sales = _harness.AddDropshipSalesOrder("IT", true, ("Widget", 5m), ("Gadget", 2m));
         var input = _harness.DropshipInput(sales, supplier) with { Lines = null };
 
-        var order = await Write(sales, input);
+        var error = await Assert.ThrowsAsync<RequestValidationException>(() => Write(sales, input));
 
-        var lines = _harness.Repository<PurchaseOrderLine>().Items.Where(l => l.PurchaseOrderId == order.Id).OrderBy(l => l.LineNumber).ToList();
-        Assert.Equal([5m, 2m], lines.Select(l => l.QuantityOrdered));
-        Assert.Equal(("dropship", true, sales.Id), (order.OrderType, order.IsDropship, order.SalesOrderId));
+        Assert.Contains("lines.0.unit_price", error.Errors.Keys);
+        Assert.Empty(_harness.Repository<PurchaseOrderLine>().Items);
     }
 
     [Fact]

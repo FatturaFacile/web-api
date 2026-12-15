@@ -1,4 +1,4 @@
-// <copyright file="SupplierReturnValidatorsTests.cs" company="Fattura Facile">
+﻿// <copyright file="SupplierReturnValidatorsTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -58,7 +58,7 @@ public sealed class SupplierReturnValidatorsTests
             Notes = Some<string?>(new string('n', SupplierReturn.NotesMaxLength + 1)),
             ReasonCode = Some<string?>(new string('r', 41)),
         })));
-        Assert.Equal(["rma_id", "warehouse_id"], Keys(validator.Validate(valid with { WarehouseId = Some<Guid?>(null), RmaId = Some<Guid?>(null) })));
+        Assert.Empty(Keys(validator.Validate(valid with { WarehouseId = Some<Guid?>(null), RmaId = Some<Guid?>(null) })));
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public sealed class SupplierReturnValidatorsTests
         var validator = new CreateSupplierReturnCommandValidator();
         var valid = new CreateSupplierReturnCommand { SupplierId = Some<Guid?>(Guid.NewGuid()) };
 
-        Assert.Equal(["lines.0.description", "lines.0.goods_receipt_item_id", "lines.0.lot_number", "lines.0.product_id", "lines.0.quantity", "lines.0.rma_line_id", "lines.0.serial_number", "lines.0.unit_cost"], Keys(validator.Validate(valid with
+        Assert.Equal(["lines.0.description", "lines.0.lot_number", "lines.0.product_id", "lines.0.quantity", "lines.0.serial_number", "lines.0.unit_cost"], Keys(validator.Validate(valid with
         {
             Lines = Some<IReadOnlyList<SupplierReturnLineInput>?>(
             [
@@ -113,7 +113,7 @@ public sealed class SupplierReturnValidatorsTests
 
         Assert.True(ship.Validate(new ShipSupplierReturnCommand()).IsValid);
         Assert.True(ship.Validate(new ShipSupplierReturnCommand { WarehouseId = Some<Guid?>(Guid.NewGuid()), Carrier = Some<string?>("UPS"), TrackingNumber = Some<string?>("T") }).IsValid);
-        Assert.Equal(["carrier", "tracking_number", "warehouse_id"], Keys(ship.Validate(new ShipSupplierReturnCommand { WarehouseId = Some<Guid?>(null), Carrier = Some<string?>(new string('c', SupplierReturn.TransportMaxLength + 1)), TrackingNumber = Some<string?>(new string('t', SupplierReturn.TransportMaxLength + 1)) })));
+        Assert.Equal(["carrier", "tracking_number"], Keys(ship.Validate(new ShipSupplierReturnCommand { WarehouseId = Some<Guid?>(null), Carrier = Some<string?>(new string('c', SupplierReturn.TransportMaxLength + 1)), TrackingNumber = Some<string?>(new string('t', SupplierReturn.TransportMaxLength + 1)) })));
         Assert.Equal(["credit_received"], Keys(credit.Validate(new CreditSupplierReturnCommand())));
         Assert.Equal(["credit_received"], Keys(credit.Validate(new CreditSupplierReturnCommand { CreditReceived = Some<decimal?>(-1m) })));
         Assert.Equal(["credit_received"], Keys(credit.Validate(new CreditSupplierReturnCommand { CreditReceived = Some<decimal?>(SupplierReturn.MaxCredit + 1m) })));

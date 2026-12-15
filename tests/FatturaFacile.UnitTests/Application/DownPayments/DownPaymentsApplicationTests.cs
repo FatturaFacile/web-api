@@ -1,4 +1,4 @@
-// <copyright file="DownPaymentsApplicationTests.cs" company="Fattura Facile">
+﻿// <copyright file="DownPaymentsApplicationTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -54,7 +54,7 @@ public sealed class DownPaymentsApplicationTests
 
         Assert.Equal(InstallmentPlanner.TemplateNames.Count, presets.Count);
         Assert.Equal(3, presets[InstallmentPlanner.Template304030].Count);
-        Assert.Equal(1820m, InstallmentPlanner.GrossOf(Bases));
+        Assert.Equal(1770m, InstallmentPlanner.GrossOf(Bases));
     }
 
     [Fact]

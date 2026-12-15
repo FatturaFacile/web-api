@@ -42,6 +42,7 @@ public sealed class StatementComputationTests
     public async Task APeriodThatOverlapsADrawnStatement_IsRefusedUnlessItWasVoided()
     {
         var world = new StatementsHarness();
+        world.AddStatutoryParameters();
         var agent = world.AddAgent("Anna");
         var drawn = new Statement(agent.Id, "EC-2026-00001", PeriodTypes.Custom, Start, End, "CHF");
         world.Statements.Items.Add(drawn);

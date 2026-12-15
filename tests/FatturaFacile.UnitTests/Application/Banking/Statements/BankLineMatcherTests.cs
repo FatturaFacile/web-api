@@ -65,7 +65,7 @@ public sealed class BankLineMatcherTests
         var statement = _harness.AddStatement();
         var first = _harness.AddInvoice("INV-1");
         _ = _harness.AddInvoice("INV-1 bis");
-        var several = await _harness.Matcher.FindAsync(_harness.AddLine(statement, description: "INV-1"), CancellationToken.None);
+        var several = await _harness.Matcher.FindAsync(_harness.AddLine(statement, description: "INV-1 bis"), CancellationToken.None);
 
         _harness.Invoices.Items.Clear();
         var chf = _harness.AddInvoice("INV-2", currency: "CHF");

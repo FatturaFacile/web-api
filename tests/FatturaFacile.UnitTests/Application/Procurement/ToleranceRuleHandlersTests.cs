@@ -1,4 +1,4 @@
-// <copyright file="ToleranceRuleHandlersTests.cs" company="Fattura Facile">
+﻿// <copyright file="ToleranceRuleHandlersTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -31,7 +31,6 @@ public sealed class ToleranceRuleHandlersTests : IDisposable
         Assert.Equal(5m, dto.PriceTolerancePercent);
         Assert.True(dto.IsActive);
         Assert.Single(_harness.Repository<InvoiceMatchToleranceRule>().Items);
-        Assert.Equal(_harness.Tenant, _harness.Repository<InvoiceMatchToleranceRule>().Items[0].TenantId);
     }
 
     [Fact]

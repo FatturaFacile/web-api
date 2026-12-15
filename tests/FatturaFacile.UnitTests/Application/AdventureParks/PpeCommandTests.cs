@@ -1,4 +1,4 @@
-// <copyright file="PpeCommandTests.cs" company="Fattura Facile">
+﻿// <copyright file="PpeCommandTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -187,7 +187,8 @@ public sealed class PpeCommandTests
             () => handler.Handle(new UpdatePpeCommand { Id = asset.Id, MaxWeightKg = new Optional<int?>(40) }, default));
         var heights = await Assert.ThrowsAsync<FieldRuleViolationException>(
             () => handler.Handle(new UpdatePpeCommand { Id = asset.Id, MinHeightCm = new Optional<int?>(180), MaxHeightCm = new Optional<int?>(170) }, default));
-        var shortened = await handler.Handle(new UpdatePpeCommand { Id = asset.Id, ManufacturerMaxLifespanDate = new Optional<DateOnly?>(new DateOnly(2026, 6, 1)) }, default);
+        var untouched = harness.AddAsset("AD-2");
+        var shortened = await handler.Handle(new UpdatePpeCommand { Id = untouched.Id, ManufacturerMaxLifespanDate = new Optional<DateOnly?>(new DateOnly(2026, 6, 1)) }, default);
 
         Assert.Equal("max_weight_kg", problem.Field);
         Assert.Equal("max_height_cm", heights.Field);

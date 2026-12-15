@@ -150,7 +150,7 @@ public sealed class LabelRegistryAndResolverTests
 
         Assert.Empty(good.Failures);
         Assert.Equal("layout", Assert.Single(oversize.Failures).Key);
-        Assert.Equal("layout", Assert.Single(empty.Failures).Key);
+        Assert.Equal(["layout", "start_offset"], empty.Failures.Select(f => f.Key));
         Assert.Equal("start_offset", Assert.Single(offset.Failures).Key);
         Assert.Equal("items", Assert.Single(total.Failures).Key);
         _ = await Assert.ThrowsAsync<ArgumentNullException>(async () => await rig.Resolver.ResolveAsync(null!, CancellationToken.None));

@@ -1,4 +1,4 @@
-// <copyright file="ContractTemplateAssembler.cs" company="Fattura Facile">
+﻿// <copyright file="ContractTemplateAssembler.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -23,7 +23,7 @@ public sealed partial class ContractTemplateAssembler(
     IRepository<ContractClauseVersion> clauseVersions,
     IRepository<ContractClauseFallback> fallbacks)
 {
-    [GeneratedRegex(@"\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex(@"\{\{\s*(?<name>[A-Za-z0-9_.-]+)\s*\}\}", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, matchTimeoutMilliseconds: 1000)]
     private static partial Regex Placeholder { get; }
 
     /// <summary>Assembles the text of a template.</summary>
@@ -60,6 +60,11 @@ public sealed partial class ContractTemplateAssembler(
                 if (required)
                 {
                     missing.Add(key);
+                }
+                else if (value is not null)
+                {
+                    // A declared flag that is switched off is given as an empty text and blanks its placeholder.
+                    resolved[key] = value;
                 }
 
                 continue;
@@ -105,7 +110,7 @@ public sealed partial class ContractTemplateAssembler(
         JsonValueKind.String => value.GetString(),
         JsonValueKind.Number => value.GetRawText(),
         JsonValueKind.True => "1",
-        JsonValueKind.False => null,
+        JsonValueKind.False => string.Empty,
         JsonValueKind.Null => null,
         JsonValueKind.Object => null,
         JsonValueKind.Array => null,

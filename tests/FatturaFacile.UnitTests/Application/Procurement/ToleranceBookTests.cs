@@ -1,4 +1,4 @@
-// <copyright file="ToleranceBookTests.cs" company="Fattura Facile">
+﻿// <copyright file="ToleranceBookTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -69,7 +69,7 @@ public sealed class ToleranceBookTests
     public void Resolve_AppliesAScopeRuleWhenEveryItsDimensionFits()
     {
         var supplier = Guid.NewGuid();
-        var combined = Rule(ToleranceScopes.Rule, supplier, "steel", percent: 8m);
+        var combined = Rule(ToleranceScopes.Rule, supplier, "steel", priority: 10, percent: 8m);
         var generic = Rule(ToleranceScopes.Rule, percent: 6m);
 
         Assert.Equal(8m, new ToleranceBook([generic, combined], Defaults, supplier).Resolve("steel", InvoiceMatchTypes.ThreeWay, null).PricePercent);

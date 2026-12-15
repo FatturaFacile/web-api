@@ -1,4 +1,4 @@
-// <copyright file="PayableItemReader.cs" company="Fattura Facile">
+﻿// <copyright file="PayableItemReader.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -98,7 +98,7 @@ public sealed class PayableItemReader(
                 item,
                 PayableSupplierNames.Of(suppliers.GetValueOrDefault(item.SupplierId)),
                 SkontoCalculator.Calculate(termsByItem.GetValueOrDefault(item.Id), item.DocumentDate, item.OpenAmount, item.IsCreditNote, item.IsPartiallyPaid, today),
-                reserving.GetValueOrDefault(item.Id))),
+                reserving.TryGetValue(item.Id, out var runId) ? runId : null)),
         ];
     }
 }

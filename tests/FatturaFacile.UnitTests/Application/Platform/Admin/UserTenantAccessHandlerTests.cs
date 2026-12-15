@@ -151,7 +151,7 @@ public sealed class UserTenantAccessHandlerTests
         var access = await Remove().Handle(new RemoveUserTenantAccessCommand(user.Id, first.Id), CancellationToken.None);
 
         Assert.DoesNotContain(membership, _harness.Memberships.Items);
-        Assert.Equal(2, access.Count);
+        Assert.Single(access);
         _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 

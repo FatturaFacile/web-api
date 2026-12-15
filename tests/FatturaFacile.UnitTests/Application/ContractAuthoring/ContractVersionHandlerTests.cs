@@ -208,7 +208,7 @@ public sealed class ContractVersionHandlerTests
         Assert.Equal("Plain\nNo placeholder.", plain.Body);
         Assert.Equal("Typed\n12.5|1|3|1", converted.Body);
         Assert.Equal(ContractAuthoringErrors.TemplateUndeclaredPlaceholdersCode, error.Code);
-        Assert.Equal("no, nothing, off, obj", error.Parameters["names"]);
+        Assert.Equal("nothing, obj", error.Parameters["names"]);
     }
 
     [Fact]

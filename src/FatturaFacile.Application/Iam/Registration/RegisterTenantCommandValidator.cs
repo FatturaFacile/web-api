@@ -28,7 +28,7 @@ public sealed class RegisterTenantCommandValidator : AbstractValidator<RegisterT
         _ = RuleFor(r => r.CompanyName).NotEmpty().MaximumLength(255).OverridePropertyName("company_name");
         _ = RuleFor(r => r.Country)
             .NotEmpty()
-            .Must(country => FiscalIdentifiers.IsSupportedCountry(country!.Trim().ToUpperInvariant()))
+            .Must(country => FiscalIdentifiers.IsSupportedCountry(country?.Trim().ToUpperInvariant()))
             .WithMessage("The selected country is invalid.")
             .OverridePropertyName("country");
         _ = RuleFor(r => r.TaxId).NotEmpty().MaximumLength(30).OverridePropertyName("tax_id");

@@ -1,4 +1,4 @@
-// <copyright file="ReceivablesCoreSettingsTests.cs" company="Fattura Facile">
+﻿// <copyright file="ReceivablesCoreSettingsTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -135,7 +135,7 @@ public sealed class ReceivablesCoreSettingsTests
     {
         var services = new ServiceCollection().AddReceivables();
 
-        Assert.Equal(16, services.Count);
+        Assert.Equal(29, services.Count);
         Assert.All(services, d => Assert.Equal(ServiceLifetime.Scoped, d.Lifetime));
         Assert.Contains(services, d => d.ServiceType == typeof(CustomerCreditEvaluator));
         Assert.Contains(services, d => d.ServiceType == typeof(DsoReader));

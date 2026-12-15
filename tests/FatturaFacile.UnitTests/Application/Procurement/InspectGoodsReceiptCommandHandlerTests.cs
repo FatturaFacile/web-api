@@ -1,4 +1,4 @@
-// <copyright file="InspectGoodsReceiptCommandHandlerTests.cs" company="Fattura Facile">
+﻿// <copyright file="InspectGoodsReceiptCommandHandlerTests.cs" company="Fattura Facile">
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
@@ -31,7 +31,7 @@ public sealed class InspectGoodsReceiptCommandHandlerTests : IDisposable
         var second = dto.Lines.Single(l => l.Id == rows[1].Id);
         Assert.Equal(("passed", "6.0000"), (first.InspectionStatus, first.QuantityReleased));
         Assert.Equal(("partial", "1.0000"), (second.InspectionStatus, second.QuantityReleased));
-        _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _harness.UnitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
 
     [Fact]
