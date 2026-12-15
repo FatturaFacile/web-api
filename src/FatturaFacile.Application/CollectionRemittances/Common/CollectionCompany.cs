@@ -22,4 +22,13 @@ public sealed class CollectionCompany(IRepository<Tenant> tenants, ITenantProvid
         var country = string.IsNullOrWhiteSpace(tenant?.Country) ? "IT" : tenant.Country.ToUpperInvariant();
         return (country, tenant?.LegalName ?? string.Empty);
     }
+
+    /// <summary>Reads the VAT number, fiscal code or UID of the company.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The identifier, empty when unknown.</returns>
+    public async Task<string> FiscalIdAsync(CancellationToken cancellationToken)
+    {
+        var tenant = tenantProvider.TenantId is { } id ? await tenants.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) : null;
+        return new[] { tenant?.VatNumber, tenant?.FiscalCode, tenant?.UidNumber }.FirstOrDefault(v => !string.IsNullOrEmpty(v)) ?? string.Empty;
+    }
 }

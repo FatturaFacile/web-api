@@ -24,6 +24,39 @@ public static class ReturnReasonCatalog
     /// <summary>Gets every reason, ordered by source and code.</summary>
     public static IReadOnlyList<ReturnReasonCode> All { get; } = Build();
 
+    /// <summary>Translates a code of a bank list to ISO 20022; an unknown code is kept and an empty one is narrative.</summary>
+    /// <param name="code">The code.</param>
+    /// <param name="source">The list: ISO, CBI or LSV.</param>
+    /// <returns>The ISO code.</returns>
+    public static string ToIso(string code, string source)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        var wanted = code.Trim().ToUpperInvariant();
+        var found = All.FirstOrDefault(r => string.Equals(r.Source, source, StringComparison.Ordinal) && string.Equals(r.Code, wanted, StringComparison.Ordinal));
+        var unknown = wanted.Length == 0 ? "NARR" : wanted;
+        return found?.IsoEquivalent ?? unknown;
+    }
+
+    /// <summary>Tells whether a reason is a fault of the customer; an unknown reason is.</summary>
+    /// <param name="isoCode">The ISO code.</param>
+    /// <returns>Whether it is.</returns>
+    public static bool IsCustomerFault(string isoCode)
+    {
+        var index = Array.FindIndex(IsoReasons, r => string.Equals(r.Code, isoCode, StringComparison.OrdinalIgnoreCase));
+        return index < 0 || IsoReasons[index].Fault;
+    }
+
+    /// <summary>Gets the SEPA R-transaction of a reason.</summary>
+    /// <param name="isoCode">The ISO code.</param>
+    /// <param name="fallback">The transaction when the reason does not tell.</param>
+    /// <returns>The transaction.</returns>
+    public static string RTransactionFor(string isoCode, string? fallback) => isoCode switch
+    {
+        "MD06" => "REFUND",
+        "SP01" or "SP02" => "REVOCATION",
+        _ => fallback ?? "RETURN",
+    };
+
     private static IReadOnlyList<ReturnReasonCode> Build()
     {
         var iso = IsoReasons.Select(r => Row(r.Code, "ISO", r.Code));

@@ -103,6 +103,158 @@ public static class CollectionErrors
         "The remittance type " + type + " is not available for the country " + country + ".",
         new Dictionary<string, object?>(StringComparer.Ordinal) { ["type"] = type, ["country"] = country });
 
+    /// <summary>The remittance does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException BatchNotFound() => new("collection_remittances_batch_not_found", "The remittance was not found.", parameters: null);
+
+    /// <summary>The receivable does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException ItemNotFound() => new("collection_remittances_item_not_found", "The remitted receivable was not found.", parameters: null);
+
+    /// <summary>The debit note does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException PenaltyNoteNotFound() => new("collection_remittances_penalty_note_not_found", "The debit note was not found.", parameters: null);
+
+    /// <summary>The file does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException FileNotFound() => new("collection_remittances_file_not_found", "The file was not found.", parameters: null);
+
+    /// <summary>The mode does not fit the type.</summary>
+    /// <param name="type">The type.</param>
+    /// <param name="mode">The mode.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InvalidAccountingMode(string type, string mode) => new(
+        "collection_remittances_invalid_accounting_mode",
+        "accounting_mode",
+        "The accounting mode " + mode + " is not allowed for " + type + ".",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["type"] = type, ["mode"] = mode });
+
+    /// <summary>Some installments are not open.</summary>
+    /// <param name="installments">The installments.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InstallmentNotEligible(string installments) => new(
+        "collection_remittances_installment_not_eligible",
+        "installment_ids",
+        "These installments cannot be remitted: " + installments + ".",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["installments"] = installments });
+
+    /// <summary>No line can be drawn.</summary>
+    /// <param name="facility">The facility.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CreditLineMissing(string facility) => new(
+        "collection_remittances_credit_line_missing",
+        "bank_credit_line_id",
+        "No valid credit line of type " + facility + " is available.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["facility"] = facility });
+
+    /// <summary>The limit is exceeded.</summary>
+    /// <param name="available">The available.</param>
+    /// <param name="requested">The requested.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CreditLineExceeded(decimal available, decimal requested) => new(
+        "collection_remittances_credit_line_exceeded",
+        "bank_credit_line_id",
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"The credit line has {available:0.00} available, {requested:0.00} requested."),
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["available"] = available, ["requested"] = requested });
+
+    /// <summary>The costs do not fit.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException CostsExceedResidual() => new(
+        "collection_remittances_costs_exceed_residual",
+        "advance_percentage",
+        "The factoring costs exceed the residual after the advance.");
+
+    /// <summary>Assigned without recourse.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException NoRecourse() => new(
+        "collection_remittances_pro_soluto_no_recourse",
+        "status",
+        "A receivable assigned without recourse cannot be returned or recalled.");
+
+    /// <summary>No file to submit.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException BatchNotSubmittable(string status) => new(
+        "collection_remittances_batch_not_submittable",
+        "status",
+        "The remittance cannot be submitted in the status " + status + ".",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>Not open.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ItemNotRecallable(string status) => new(
+        "collection_remittances_item_not_recallable",
+        "status",
+        "The receivable cannot be recalled in the status " + status + ".",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>Wrong status of the note.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException PenaltyNoteStatus(string status) => new(
+        "collection_remittances_penalty_note_invalid_status",
+        "status",
+        "The debit note does not allow this in the status " + status + ".",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>Nothing to process.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException NoReturnsFound() => new(
+        "collection_remittances_no_returns_found",
+        "file",
+        "No returns were found.");
+
+    /// <summary>Unreadable file.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InvalidReturnFile() => new(
+        "collection_remittances_invalid_return_file",
+        "file",
+        "The file is not a supported return file.");
+
+    /// <summary>Format of another country.</summary>
+    /// <param name="format">The format.</param>
+    /// <param name="country">The country.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException UnsupportedReturnFormat(string format, string country) => new(
+        "collection_remittances_unsupported_return_format",
+        "format",
+        "The return format " + format + " is not available for the country " + country + ".",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["format"] = format, ["country"] = country });
+
+    /// <summary>No ABI and CAB.</summary>
+    /// <param name="invoice">The invoice.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException MissingBankCoordinates(string invoice) => new(
+        "collection_remittances_missing_debtor_bank_coordinates",
+        "installment_ids",
+        "The bank coordinates of the debtor are missing for the invoice " + invoice + ".",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["invoice"] = invoice });
+
+    /// <summary>Data the file cannot carry.</summary>
+    /// <param name="what">The what.</param>
+    /// <param name="invoice">The invoice.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InvalidFileData(string what, string invoice) => new(
+        "collection_remittances_invalid_file_data",
+        "installment_ids",
+        "The data " + what + " of the invoice " + invoice + " cannot be written in the bank file.",
+        new Dictionary<string, object?>(StringComparer.Ordinal) { ["what"] = what, ["invoice"] = invoice });
+
+    /// <summary>The receivables miss data.</summary>
+    /// <param name="errors">What is missing, by installment.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException ValidationFailed(IReadOnlyDictionary<string, IReadOnlyList<string>> errors)
+    {
+        ArgumentNullException.ThrowIfNull(errors);
+        var list = string.Join("; ", errors.Select(e => e.Key + ": " + string.Join(", ", e.Value)));
+        return new FieldRuleViolationException(
+            "collection_remittances_remittance_validation_failed",
+            "installment_ids",
+            "The remittance cannot be created: " + list + ".",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["errors"] = list });
+    }
+
     private static FieldRuleViolationException StatusError(string code, string message, string status) =>
         new("collection_remittances_" + code, "status", message, new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
 }

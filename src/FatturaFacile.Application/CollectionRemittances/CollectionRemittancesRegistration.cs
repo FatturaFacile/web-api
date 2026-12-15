@@ -4,6 +4,8 @@
 
 using FatturaFacile.Application.CollectionRemittances.Common;
 using FatturaFacile.Application.CollectionRemittances.Mandates;
+using FatturaFacile.Application.CollectionRemittances.Remittances;
+using FatturaFacile.Application.CollectionRemittances.Unpaids;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.CollectionRemittances;
@@ -19,6 +21,15 @@ public static class CollectionRemittancesRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<CollectionCompany>();
         _ = services.AddScoped<MandateStore>();
+        _ = services.AddScoped<DebtorReader>();
+        _ = services.AddScoped<RemittancePlanner>();
+        _ = services.AddScoped<CreditLineDrawing>();
+        _ = services.AddScoped<RemittanceLedger>();
+        _ = services.AddScoped<RemittanceFileWriter>();
+        _ = services.AddScoped<RemittancePresenter>();
+        _ = services.AddScoped<RemittanceCreator>();
+        _ = services.AddScoped<UnpaidPresenter>();
+        _ = services.AddScoped<UnpaidRegistrar>();
         return services;
     }
 }
