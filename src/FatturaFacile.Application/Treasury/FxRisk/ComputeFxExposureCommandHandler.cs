@@ -65,7 +65,7 @@ public sealed class ComputeFxExposureCommandHandler(
         var result = new SortedDictionary<string, FxPositionDto>(StringComparer.Ordinal);
         foreach (var currency in accounts.Select(a => a.Currency).Concat(unpaid.Select(i => i.Currency)).Distinct(StringComparer.Ordinal))
         {
-            var history = (await rates.ListAsync(r => r.Source == baseCurrency && r.Target == currency && r.EffectiveDate <= date, cancellationToken).ConfigureAwait(false))
+            var history = (await rates.ListAsync(r => r.Source == baseCurrency && r.Target == currency && r.EffectiveDate <= date, cancellationToken).ConfigureAwait(false)).Where(r => r.IsReferenceRate)
                 .OrderByDescending(r => r.EffectiveDate)
                 .Take(VolatilityWindow + 1)
                 .Select(r => r.Rate)

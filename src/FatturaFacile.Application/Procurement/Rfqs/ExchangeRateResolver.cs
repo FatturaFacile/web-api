@@ -47,7 +47,7 @@ public sealed class ExchangeRateResolver(IRepository<ExchangeRate> rates)
 
     private async Task<decimal?> LatestAsync(string source, string target, CancellationToken cancellationToken)
     {
-        var rows = await rates.ListAsync(r => r.Source == source && r.Target == target && r.Rate > 0m, cancellationToken).ConfigureAwait(false);
+        var rows = (await rates.ListAsync(r => r.Source == source && r.Target == target && r.Rate > 0m, cancellationToken).ConfigureAwait(false)).Where(r => r.IsReferenceRate).ToList();
         return rows.OrderByDescending(r => r.EffectiveDate).Select(r => (decimal?)r.Rate).FirstOrDefault();
     }
 }

@@ -21,6 +21,7 @@ public sealed class ExchangeRateConfiguration : IEntityTypeConfiguration<Exchang
         _ = builder.ToTable("exchange_rates");
         EnterpriseEntityMapping.MapEnterpriseColumns(builder);
 
+        _ = builder.Ignore(r => r.IsReferenceRate);
         _ = builder.Property(r => r.TenantId);
         _ = builder.Property(r => r.Source).HasMaxLength(3).IsRequired();
         _ = builder.Property(r => r.Target).HasMaxLength(3).IsRequired();

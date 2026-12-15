@@ -34,7 +34,7 @@ public sealed class SyncExchangeRatesCommandHandler(
     {
         var today = DateOnly.FromDateTime(clock.UtcNow);
         var quotes = await provider.GetRatesAsync(cancellationToken).ConfigureAwait(false);
-        var existing = await rates.ListAsync(r => r.EffectiveDate == today, cancellationToken).ConfigureAwait(false);
+        var existing = (await rates.ListAsync(r => r.EffectiveDate == today, cancellationToken).ConfigureAwait(false)).Where(r => r.IsReferenceRate).ToList();
         var byPair = existing.ToDictionary(r => (r.Source, r.Target));
 
         foreach (var quote in quotes)

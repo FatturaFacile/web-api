@@ -137,7 +137,7 @@ public sealed class InvoiceExchangeRateFreezer(IRepository<Tenant> tenants, ITen
     private async Task<(decimal Rate, DateOnly Date)?> LatestAsync(string source, string target, DateOnly date, CancellationToken cancellationToken)
     {
         var floor = date.AddDays(-WindowDays);
-        var candidates = await rates.ListAsync(r => r.Source == source && r.Target == target && r.EffectiveDate <= date && r.EffectiveDate >= floor, cancellationToken).ConfigureAwait(false);
+        var candidates = (await rates.ListAsync(r => r.Source == source && r.Target == target && r.EffectiveDate <= date && r.EffectiveDate >= floor, cancellationToken).ConfigureAwait(false)).Where(r => r.IsReferenceRate).ToList();
         var latest = candidates.OrderByDescending(r => r.EffectiveDate).ThenByDescending(r => r.Version).FirstOrDefault();
         return latest is null ? null : (latest.Rate, latest.EffectiveDate);
     }
