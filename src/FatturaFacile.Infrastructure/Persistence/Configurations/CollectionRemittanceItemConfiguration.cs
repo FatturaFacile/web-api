@@ -31,6 +31,11 @@ public sealed class CollectionRemittanceItemConfiguration : IEntityTypeConfigura
         _ = builder.Property(e => e.EndToEndId).HasMaxLength(35);
         _ = builder.Property(e => e.QrrReference).HasMaxLength(27);
         _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.MandateReference).HasMaxLength(35);
+        _ = builder.Property(e => e.DebtorIban).HasMaxLength(34);
+        _ = builder.Property(e => e.DebtorAbi).HasMaxLength(5);
+        _ = builder.Property(e => e.DebtorCab).HasMaxLength(5);
+        _ = builder.HasIndex(e => new { e.TenantId, e.EndToEndId });
         _ = builder.Property(e => e.SettledAt);
         _ = builder.Property(e => e.SettlementJournalEntryId);
         _ = builder.HasOne<CollectionRemittanceBatch>().WithMany().HasForeignKey(e => e.BatchId).OnDelete(DeleteBehavior.Cascade);

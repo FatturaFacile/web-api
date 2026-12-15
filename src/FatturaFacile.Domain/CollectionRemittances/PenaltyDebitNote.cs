@@ -20,6 +20,12 @@ public sealed class PenaltyDebitNote(Guid customerId, string noteNumber, DateOnl
     /// <summary>The status of a new note.</summary>
     public const string Draft = "DRAFT";
 
+    /// <summary>The note was issued.</summary>
+    public const string Issued = "ISSUED";
+
+    /// <summary>The note was recovered.</summary>
+    public const string Paid = "PAID";
+
     /// <inheritdoc/>
     public Guid? TenantId { get; private set; }
 
@@ -30,7 +36,7 @@ public sealed class PenaltyDebitNote(Guid customerId, string noteNumber, DateOnl
     public string NoteNumber { get; } = noteNumber;
 
     /// <summary>Gets the date.</summary>
-    public DateOnly IssueDate { get; } = issueDate;
+    public DateOnly IssueDate { get; private set; } = issueDate;
 
     /// <summary>Gets the currency.</summary>
     public string Currency { get; } = currency;
@@ -42,10 +48,21 @@ public sealed class PenaltyDebitNote(Guid customerId, string noteNumber, DateOnl
     public Guid? InvoiceId { get; private set; }
 
     /// <summary>Gets the status.</summary>
-    public string Status { get; } = Draft;
+    public string Status { get; private set; } = Draft;
 
     /// <summary>Gets the description.</summary>
     public string? Description { get; private set; }
+
+    /// <summary>Issues the note.</summary>
+    /// <param name="date">The issue day.</param>
+    public void Issue(DateOnly date)
+    {
+        IssueDate = date;
+        Status = Issued;
+    }
+
+    /// <summary>Marks the note as recovered.</summary>
+    public void MarkPaid() => Status = Paid;
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;

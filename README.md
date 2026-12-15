@@ -262,13 +262,26 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The presentation list PDF is plain text (no HTML layout or table); `lists/quote` and the other POSTs need write access.
   - The dashboard and the castelletto add the amounts of the bank accounts without currency conversion (as the legacy backend).
   - Tests written, not run.
+- `collection-remittances` part 2 of 2 (slice T1-86, 14 endpoints: remittances, their files, recall, maturity settlement, unpaid returns and
+  penalty notes). Deviations and unported behaviour:
+  - The CBI Ri.Ba., LSV+/BDD, Assifact, FatturaPA cession notice and Swiss schedule files are ports of the legacy writers and have not been
+    validated with a bank or factor; the cession notice is not a FatturaPA invoice accepted by the SdI. pain.008 has no creditor postal
+    address and is not validated against the XSD.
+  - Maturity is settled only on request (`settle-matured`); the legacy scheduled console command is not ported.
+  - A collected receivable does not register a payment on its invoice, so it stays selectable for another remittance (as in the legacy
+    backend); reopened receivables and debit notes are records only (the note posts no entry and no PDF, and nothing sends it).
+  - The customer collection rating is kept but does not block new remittances nor change the credit profile.
+  - Batch and debit note numbers are `max + 1` and credit lines are drawn without a row lock: concurrent requests can collide on the unique
+    index (the later one fails and is retried) or overdraw a line.
+  - The CBI return date is the due date of the receipt, and only camt.054 and pain.002 rejections are read from the ISO 20022 files.
+  - `unpaids/dashboard` returns the returns and their paging inside `data`; money is answered as numbers. Journal descriptions are English and
+    the accounts of codes 1250-1280, 2250, 2260 and 6510-6540 are created by code when missing.
+  - Tests written, not run.
 - `collection-remittances` part 1 of 2 (slice T1-85, 15 endpoints under `/api/v1/collection-remittances`, module `collection_remittances`, write
   level for mutating routes): `GET dictionary`, `eligible-installments`, `credit-lines`, `credit-lines/dashboard`, `mandates`, `mandates/{id}`,
   `mandates/{id}/pdf`; `POST credit-lines`, `mandates`, `mandates/{id}/document`, `activate`, `suspend`, `revoke`; `PUT credit-lines/{id}`,
   `mandates/{id}`. New tables `direct_debit_mandates`, `bank_credit_lines`, `collection_remittance_batches`, `collection_remittance_items`
   (`EnsureCreated`, so an existing database must be recreated). Deviations and unported behaviour:
-  - Remittances, their bank files, recall, settlement, unpaid returns, penalty notes, the customer collection rating and drawing on a credit line
-    are T1-86, so nothing writes the remittance tables yet and `utilized_amount` stays zero through the API.
   - These mandates are a register of their own (LSV+ and BDD, draft states); they are not shared with the treasury SDD mandates
     (`/treasury/sdd/mandates`), as in the legacy backend.
   - The records are tenant scoped only (no `company_id`), and concurrent mandate creations can generate the same reference (the unique index

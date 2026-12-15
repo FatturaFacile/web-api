@@ -59,6 +59,18 @@ public sealed class CollectionRemittanceItem : BaseEnterpriseEntity, ITenantEnti
     /// <summary>Gets or sets the journal entry of the settlement.</summary>
     public Guid? SettlementJournalEntryId { get; set; }
 
+    /// <summary>Gets or sets the reference of the mandate used.</summary>
+    public string? MandateReference { get; set; }
+
+    /// <summary>Gets or sets the account of the debtor.</summary>
+    public string? DebtorIban { get; set; }
+
+    /// <summary>Gets or sets the ABI of the debtor bank.</summary>
+    public string? DebtorAbi { get; set; }
+
+    /// <summary>Gets or sets the CAB of the debtor branch.</summary>
+    public string? DebtorCab { get; set; }
+
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 }
