@@ -262,6 +262,23 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - The presentation list PDF is plain text (no HTML layout or table); `lists/quote` and the other POSTs need write access.
   - The dashboard and the castelletto add the amounts of the bank accounts without currency conversion (as the legacy backend).
   - Tests written, not run.
+- `credit-management` part 1 of 4 (slice T1-87, 13 endpoints under `/api/v1/credit-management`, module `credit-management`, write level for mutating
+  routes): `GET|POST scorecard/factors`, `PUT|DELETE scorecard/factors/{id}`, `GET|POST scorecard/bands`, `PUT|DELETE scorecard/bands/{id}`,
+  `POST scorecard/defaults`, `GET|POST scores`, `GET scores/{id}`, `GET customers/{customerId}/limit-proposal`. New tables `credit_scorecard_factors`,
+  `credit_rating_bands`, `credit_scores` (`EnsureCreated`, so an existing database must be recreated). Deviations and unported behaviour:
+  - The scoring reads the exposure, the credit limit in force and the issued invoices through the sales credit check of the receivables module
+    (`CreditExposureCalculator`, `CreditLimitCatalog`), not through the Laravel `ReceivablesLookupInterface`: the exposure also holds the unbilled
+    delivery notes and the unreconciled payments, and the limit is the dated credit limit, not the credit profile column. Invoice amounts are added
+    without currency conversion.
+  - The factor and band lists are paged by the grid like the other lists (Laravel returns them whole), money and weights are answered as numbers
+    (Laravel sends strings), and the breakdown of a score keeps its two-decimal strings. Deleting a factor or a band answers 204 and keeps the row
+    as a soft delete, so its code can be used again.
+  - The score `contribution` of a factor is the weight times the sub-score, as in Laravel (not normalised by the sum of the weights).
+  - The module has no approve permission yet: the grants `credit-management.approve` of the legacy policy come with the limit requests and the
+    write-offs (T1-88 and after); today every role with write access to the module can change the scorecard.
+  - Scoring a customer synchronises its receivable open items first (as the sales credit status does), and a band covers a score only when
+    `min_score <= score <= max_score`, so ranges with a gap (84.99 to 85) leave scores between them without a band (the scoring is then refused).
+  - Tests written, not run.
 - `collection-remittances` part 2 of 2 (slice T1-86, 14 endpoints: remittances, their files, recall, maturity settlement, unpaid returns and
   penalty notes). Deviations and unported behaviour:
   - The CBI Ri.Ba., LSV+/BDD, Assifact, FatturaPA cession notice and Swiss schedule files are ports of the legacy writers and have not been
