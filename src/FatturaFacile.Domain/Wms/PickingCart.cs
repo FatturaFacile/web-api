@@ -79,6 +79,18 @@ public sealed class PickingCart : BaseEnterpriseEntity, ITenantEntity, ICompanyE
     /// <inheritdoc />
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
 
+    /// <summary>Marks the cart as carrying a wave.</summary>
+    public void Occupy() => Status = WmsCartStatuses.InUse;
+
+    /// <summary>Gives the cart back after a wave; a cart out of service stays so.</summary>
+    public void Vacate()
+    {
+        if (string.Equals(Status, WmsCartStatuses.InUse, StringComparison.Ordinal))
+        {
+            Status = WmsCartStatuses.Available;
+        }
+    }
+
     /// <summary>
     /// Replaces the editable values.
     /// </summary>

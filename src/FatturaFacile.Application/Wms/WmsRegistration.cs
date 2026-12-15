@@ -18,6 +18,8 @@ using FatturaFacile.Application.Wms.PackingStations;
 using FatturaFacile.Application.Wms.Pallets;
 using FatturaFacile.Application.Wms.PickingCarts;
 using FatturaFacile.Application.Wms.PickingWaveRules;
+using FatturaFacile.Application.Wms.PickingWaves;
+using FatturaFacile.Application.Wms.PickingWaves.Planning;
 using FatturaFacile.Application.Wms.ScannerDevices;
 using FatturaFacile.Application.Wms.ScannerProfiles;
 using FatturaFacile.Application.Wms.Scanning;
@@ -134,6 +136,21 @@ public static class WmsRegistration
         _ = services.AddScoped<IScanWorkflow, TransferWorkflow>();
         _ = services.AddScoped<ScanConflictPolicyReader>();
         _ = services.AddScoped<ScanSyncEngine>();
+        _ = services.AddScoped<PickBinReader>();
+        _ = services.AddScoped<HeldSupplyReader>();
+        _ = services.AddScoped<PickingSupplySimulator>();
+        _ = services.AddScoped<PickingWaveOrderHolder>();
+        _ = services.AddScoped<PickingWaveNumbering>();
+        _ = services.AddScoped<PickingStagingBinResolver>();
+        _ = services.AddScoped<PickingCartSeater>();
+        _ = services.AddScoped<PickingWaveContentWriter>();
+        _ = services.AddScoped<PickingWavePlanResolver>();
+        _ = services.AddScoped<PickingWaveGuard>();
+        _ = services.AddScoped<PickingWaveGenerator>();
+        _ = services.AddScoped<PickingWaveLifecycle>();
+        _ = services.AddScoped<PickingWaveAssigner>();
+        _ = services.AddScoped<PickingWaveReader>();
+        _ = services.AddScoped<PickingWaveFilterRules>();
         return services;
     }
 }

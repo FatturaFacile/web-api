@@ -62,6 +62,9 @@ public sealed class WmsScanSyncLog : BaseEnterpriseEntity, ITenantEntity, ICompa
     /// <summary>Gets when the event was applied.</summary>
     public DateTime? ProcessedAt { get; private set; }
 
+    /// <summary>Gets the supervisor who resolved the conflict.</summary>
+    public Guid? ResolvedBy { get; private set; }
+
     /// <summary>Gets when the conflict was closed.</summary>
     public DateTime? ResolvedAt { get; private set; }
 
@@ -99,6 +102,30 @@ public sealed class WmsScanSyncLog : BaseEnterpriseEntity, ITenantEntity, ICompa
         ConflictCode = code;
         ConflictMessage = message;
         Result = result;
+    }
+
+    /// <summary>Closes a conflict with the decision of a supervisor.</summary>
+    /// <param name="action">The decision.</param>
+    /// <param name="status">The new status.</param>
+    /// <param name="note">The note.</param>
+    /// <param name="by">The supervisor.</param>
+    /// <param name="at">The moment.</param>
+    public void Decide(string action, string status, string? note, Guid? by, DateTime at)
+    {
+        Status = status;
+        Resolution = action;
+        ResolutionNote = note;
+        ResolvedBy = by;
+        ResolvedAt = at;
+    }
+
+    /// <summary>Records that a retry was refused again.</summary>
+    /// <param name="code">The refusal code.</param>
+    /// <param name="message">The refusal text.</param>
+    public void StillRefused(string code, string message)
+    {
+        ConflictCode = code;
+        ConflictMessage = message;
     }
 
     /// <summary>Records that a conflict policy closed a refused event.</summary>

@@ -38,6 +38,7 @@ public sealed class WmsScanSyncLogConfiguration : IEntityTypeConfiguration<WmsSc
         _ = builder.Property(e => e.ConflictMessage).HasMaxLength(500);
         _ = builder.Property(e => e.ProcessedAt);
         _ = builder.Property(e => e.ResolvedAt);
+        _ = builder.Property(e => e.ResolvedBy);
         _ = builder.Property(e => e.Resolution).HasMaxLength(20);
         _ = builder.Property(e => e.ResolutionNote).HasMaxLength(500);
         _ = builder.Property(e => e.AutoResolutionPolicy).HasMaxLength(30);

@@ -12,6 +12,51 @@ namespace FatturaFacile.Application.Wms.Common;
 /// </summary>
 public static class WmsErrors
 {
+    /// <summary>The error code "wms_picking_wave_not_found".</summary>
+    public const string PickingWaveNotFoundCode = "wms_picking_wave_not_found";
+
+    /// <summary>The error code "wms_picking_wave_invalid_transition".</summary>
+    public const string PickingWaveInvalidTransitionCode = "wms_picking_wave_invalid_transition";
+
+    /// <summary>The error code "wms_picking_wave_without_tasks".</summary>
+    public const string PickingWaveWithoutTasksCode = "wms_picking_wave_without_tasks";
+
+    /// <summary>The error code "wms_picking_wave_cart_required".</summary>
+    public const string PickingWaveCartRequiredCode = "wms_picking_wave_cart_required";
+
+    /// <summary>The error code "wms_picking_wave_cart_not_applicable".</summary>
+    public const string PickingWaveCartNotApplicableCode = "wms_picking_wave_cart_not_applicable";
+
+    /// <summary>The error code "wms_picking_wave_cart_not_available".</summary>
+    public const string PickingWaveCartNotAvailableCode = "wms_picking_wave_cart_not_available";
+
+    /// <summary>The error code "wms_picking_wave_cart_too_small".</summary>
+    public const string PickingWaveCartTooSmallCode = "wms_picking_wave_cart_too_small";
+
+    /// <summary>The error code "wms_picking_wave_no_eligible_orders".</summary>
+    public const string PickingWaveNoEligibleOrdersCode = "wms_picking_wave_no_eligible_orders";
+
+    /// <summary>The error code "wms_picking_wave_orders_taken".</summary>
+    public const string PickingWaveOrdersInActiveWaveCode = "wms_picking_wave_orders_taken";
+
+    /// <summary>The error code "wms_picking_wave_staging_bin".</summary>
+    public const string PickingWaveStagingBinInvalidCode = "wms_picking_wave_staging_bin";
+
+    /// <summary>The error code "wms_picking_wave_bin_unknown".</summary>
+    public const string PickingWaveBinUnknownCode = "wms_picking_wave_bin_unknown";
+
+    /// <summary>The error code "wms_picking_wave_work_started".</summary>
+    public const string PickingWaveWorkStartedCode = "wms_picking_wave_work_started";
+
+    /// <summary>The error code "wms_picking_wave_not_a_member".</summary>
+    public const string PickingWaveNotAMemberCode = "wms_picking_wave_not_a_member";
+
+    /// <summary>The error code "wms_scan_sync_log_not_found".</summary>
+    public const string ScanSyncLogNotFoundCode = "wms_scan_sync_log_not_found";
+
+    /// <summary>The error code "wms_scan_sync_not_a_conflict".</summary>
+    public const string ScanSyncNotAConflictCode = "wms_scan_sync_not_a_conflict";
+
     /// <summary>The code of a dock door that does not exist.</summary>
     public const string DockDoorNotFoundCode = "wms_dock_door_not_found";
 
@@ -516,6 +561,87 @@ public static class WmsErrors
     /// <summary>A putaway suggestion needs content in the unit.</summary>
     /// <returns>The violation.</returns>
     public static BusinessRuleViolationException PutawayNeedsContent() => new(PutawayNeedsContentCode, "The load unit is empty: there is nothing to put away.");
+
+    /// <summary>The picking wave does not exist.</summary>
+    /// <returns>The violation.</returns>
+    public static EntityNotFoundException PickingWaveNotFound() =>
+        new(PickingWaveNotFoundCode, "The picking wave does not exist.", parameters: null);
+
+    /// <summary>This step is not possible in the status of the picking wave.</summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PickingWaveInvalidTransition(string status) =>
+        new(PickingWaveInvalidTransitionCode, "This step is not possible in the status of the picking wave.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status });
+
+    /// <summary>The picking wave has no tasks.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PickingWaveWithoutTasks() =>
+        new(PickingWaveWithoutTasksCode, "The picking wave has no tasks.");
+
+    /// <summary>A cluster wave needs a cart of its warehouse.</summary>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException PickingWaveCartRequired() =>
+        new(PickingWaveCartRequiredCode, "cart_id", "A cluster wave needs a cart of its warehouse.");
+
+    /// <summary>Only a cluster wave uses a cart.</summary>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException PickingWaveCartNotApplicable() =>
+        new(PickingWaveCartNotApplicableCode, "cart_id", "Only a cluster wave uses a cart.");
+
+    /// <summary>The cart is not available.</summary>
+    /// <param name="code">The code.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException PickingWaveCartNotAvailable(string code) =>
+        new(PickingWaveCartNotAvailableCode, "cart_id", "The cart is not available.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["code"] = code });
+
+    /// <summary>The cart has too few compartments for the orders.</summary>
+    /// <param name="slots">The slots.</param>
+    /// <param name="orders">The orders.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException PickingWaveCartTooSmall(int slots, int orders) =>
+        new(PickingWaveCartTooSmallCode, "cart_id", "The cart has too few compartments for the orders.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["slots"] = slots, ["orders"] = orders });
+
+    /// <summary>No open sales order with stock matches the filters.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PickingWaveNoEligibleOrders() =>
+        new(PickingWaveNoEligibleOrdersCode, "No open sales order with stock matches the filters.");
+
+    /// <summary>Some orders are already in an active picking wave.</summary>
+    /// <param name="waves">The waves.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException PickingWaveOrdersInActiveWave(string waves) =>
+        new(PickingWaveOrdersInActiveWaveCode, "sales_order_ids", "Some orders are already in an active picking wave.", new Dictionary<string, object?>(StringComparer.Ordinal) { ["waves"] = waves });
+
+    /// <summary>There is no usable staging bin in the warehouse.</summary>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException PickingWaveStagingBinInvalid() =>
+        new(PickingWaveStagingBinInvalidCode, "staging_bin_id", "There is no usable staging bin in the warehouse.");
+
+    /// <summary>A bin of the wave has no position in the warehouse.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PickingWaveBinUnknown() =>
+        new(PickingWaveBinUnknownCode, "A bin of the wave has no position in the warehouse.");
+
+    /// <summary>Goods of the picking wave were already picked.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PickingWaveWorkStarted() =>
+        new(PickingWaveWorkStartedCode, "Goods of the picking wave were already picked.");
+
+    /// <summary>The operator is not an active member of the company.</summary>
+    /// <param name="field">The field.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException PickingWaveNotAMember(string field) =>
+        new(PickingWaveNotAMemberCode, field, "The operator is not an active member of the company.");
+
+    /// <summary>The offline event does not exist.</summary>
+    /// <returns>The violation.</returns>
+    public static EntityNotFoundException ScanSyncLogNotFound() =>
+        new(ScanSyncLogNotFoundCode, "The offline event does not exist.", parameters: null);
+
+    /// <summary>The offline event is not an open conflict.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException ScanSyncNotAConflict() =>
+        new(ScanSyncNotAConflictCode, "The offline event is not an open conflict.");
 
     private static Dictionary<string, object?> Parameters(string name, string value) =>
         new(StringComparer.Ordinal) { [name] = value };
