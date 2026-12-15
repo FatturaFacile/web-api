@@ -60,6 +60,18 @@ public sealed class ScanSyncEngine(
         return SubmitCoreAsync(input, offline, cancellationToken);
     }
 
+    /// <summary>Applies a conflicting event again.</summary>
+    /// <param name="log">The event.</param>
+    /// <param name="close">Closes the event with the new outcome, in the transaction of the step.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The refusal when it is refused again, else null.</returns>
+    public Task<ScanConflictDto?> RetryAsync(WmsScanSyncLog log, Action<WmsScanSyncLog, string> close, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(log);
+        ArgumentNullException.ThrowIfNull(close);
+        return RetryCoreAsync(log, close, cancellationToken);
+    }
+
     private static ScanSubmitResultDto Result(
         Attempt attempt,
         string status,
@@ -83,6 +95,34 @@ public sealed class ScanSyncEngine(
         log.Result is null ? null : JsonSerializer.Deserialize<JsonElement>(log.Result),
         Conflict(log),
         log.AutoResolutionPolicy is { } policy ? new ScanAutoResolutionDto(policy, log.ResolutionNote ?? string.Empty, log.ConflictCode) : null);
+
+    private async Task<ScanConflictDto?> RetryCoreAsync(WmsScanSyncLog log, Action<WmsScanSyncLog, string> close, CancellationToken cancellationToken)
+    {
+        var data = JsonSerializer.Deserialize<ScanFlowData>(log.Payload, Json)!;
+        var workflow = workflows.First(w => string.Equals(w.Workflow, log.Workflow, StringComparison.Ordinal));
+        try
+        {
+            var transaction = await unitOfWork.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+            await using (transaction.ConfigureAwait(false))
+            {
+                var context = new ScanCommitContext(log.DeviceUid, log.ClientEventUuid, log.Id);
+                var verdict = await workflow.CommitAsync(data, context, cancellationToken).ConfigureAwait(false);
+                _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                var outcome = await writer.OutcomeAsync(verdict, cancellationToken).ConfigureAwait(false);
+                close(log, JsonSerializer.Serialize(outcome, Json));
+                logs.Update(log);
+                _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                return null;
+            }
+        }
+        catch (DomainException refusal)
+        {
+            unitOfWork.DiscardChanges();
+            var (code, message, _) = await DescribeAsync(refusal, cancellationToken).ConfigureAwait(false);
+            return new ScanConflictDto(code, message);
+        }
+    }
 
     private async Task<ScanSubmitResultDto> SubmitCoreAsync(ScanEventInput input, bool offline, CancellationToken cancellationToken)
     {

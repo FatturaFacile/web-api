@@ -20,13 +20,18 @@ namespace FatturaFacile.Application.Wms.PickingWaveRules;
 /// <param name="pickLists">The pick lists.</param>
 /// <param name="carriers">The shipping carriers.</param>
 /// <param name="stockItems">The stock items.</param>
+/// <param name="waves">The picking waves.</param>
+/// <param name="waveOrders">The orders of the picking waves.</param>
 /// <param name="clock">The clock.</param>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "One read model per filter of the selection.")]
 public sealed partial class PickingWaveOrderSelector(
     IRepository<SalesOrder> orders,
     IRepository<SalesOrderItem> orderItems,
     IRepository<StockPickList> pickLists,
     IRepository<ShippingCarrier> carriers,
     IRepository<StockItem> stockItems,
+    IRepository<PickingWave> waves,
+    IRepository<PickingWaveOrder> waveOrders,
     IDateTimeProvider clock)
 {
     private const int TimeoutMilliseconds = 1000;
@@ -132,6 +137,14 @@ public sealed partial class PickingWaveOrderSelector(
         var covered = (await pickLists.ListAsync(p => p.OriginDocumentId != null && !ClosedPickListStatuses.Contains(p.Status), cancellationToken).ConfigureAwait(false))
             .Select(p => p.OriginDocumentId!.Value)
             .ToHashSet();
+        var activeStatuses = WmsPickingWaveStatuses.Active.ToList();
+        var activeWaves = (await waves.ListAsync(w => activeStatuses.Contains(w.Status), cancellationToken).ConfigureAwait(false)).Select(w => w.Id).ToList();
+        if (activeWaves.Count > 0)
+        {
+            var taken = await waveOrders.ListAsync(o => activeWaves.Contains(o.PickingWaveId), cancellationToken).ConfigureAwait(false);
+            covered.UnionWith(taken.Select(o => o.SalesOrderId));
+        }
+
         var open = await orders.ListAsync(o => ReservableStatuses.Contains(o.Status) && (o.WarehouseId == null || o.WarehouseId == warehouse), cancellationToken).ConfigureAwait(false);
         var rows = open.Where(o => Keeps(o, criteria, covered)).ToList();
         if (criteria.CarrierIds.Count == 0)

@@ -59,13 +59,17 @@ public sealed class PickingCartSlot : BaseEnterpriseEntity, ITenantEntity, IComp
     public string Barcode { get; private set; }
 
     /// <summary>Gets the wave order the compartment is carrying, set by the picking workflow.</summary>
-    public Guid? CurrentWaveOrderId { get; }
+    public Guid? CurrentWaveOrderId { get; private set; }
 
     /// <inheritdoc />
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 
     /// <inheritdoc />
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
+
+    /// <summary>Records which wave order the compartment carries.</summary>
+    /// <param name="waveOrderId">The wave order, or null when the compartment is free.</param>
+    public void Carry(Guid? waveOrderId) => CurrentWaveOrderId = waveOrderId;
 
     /// <summary>
     /// Replaces the code and the barcode.
