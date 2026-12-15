@@ -89,6 +89,40 @@ public sealed class BankLinePaymentBooker(
         return UndoCoreAsync(line, cancellationToken);
     }
 
+    /// <summary>Books a receipt of a customer invoice with its bank commission, in the currency of the invoice.</summary>
+    /// <param name="line">The statement line.</param>
+    /// <param name="invoice">The invoice.</param>
+    /// <param name="net">The money received.</param>
+    /// <param name="fee">The commission that settles the rest, zero for none.</param>
+    /// <param name="bankLedgerAccountId">The ledger account of the bank account.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The amount of the invoice that the line settled.</returns>
+    public Task<decimal> BookSplitAsync(BankStatementLine line, Invoice invoice, decimal net, decimal fee, Guid? bankLedgerAccountId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        ArgumentNullException.ThrowIfNull(invoice);
+        return SplitReceiptAsync(line, invoice, net, fee, bankLedgerAccountId, cancellationToken);
+    }
+
+    /// <summary>
+    /// Books a payment of a supplier invoice in the currency of the invoice, with the discount that settles a tolerated shortfall and
+    /// the bank commission, which never settles the invoice.
+    /// </summary>
+    /// <param name="line">The statement line.</param>
+    /// <param name="invoice">The supplier invoice.</param>
+    /// <param name="net">The money paid.</param>
+    /// <param name="discount">The discount, zero for none.</param>
+    /// <param name="bankFee">The bank commission, zero for none.</param>
+    /// <param name="bankLedgerAccountId">The ledger account of the bank account.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The amount of the invoice that the line settled.</returns>
+    public Task<decimal> BookSplitAsync(BankStatementLine line, PassiveInvoice invoice, decimal net, decimal discount, decimal bankFee, Guid? bankLedgerAccountId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        ArgumentNullException.ThrowIfNull(invoice);
+        return SplitPaymentAsync(line, invoice, net, discount, bankFee, bankLedgerAccountId, cancellationToken);
+    }
+
     private static string? Reference(BankStatementLine line)
     {
         var text = line.QrReference ?? line.Reference ?? line.EntryReference;
@@ -244,5 +278,49 @@ public sealed class BankLinePaymentBooker(
         {
             repositories.SupplierPayments.Remove(payment);
         }
+    }
+
+    private async Task<decimal> SplitReceiptAsync(BankStatementLine line, Invoice invoice, decimal net, decimal fee, Guid? bankLedgerAccountId, CancellationToken cancellationToken)
+    {
+        if (net > 0m)
+        {
+            var payment = await AddInvoicePaymentAsync(line, invoice, net, bankFee: false, cancellationToken).ConfigureAwait(false);
+            payment.SetBankAccount(bankLedgerAccountId);
+            payment.LinkJournalEntry(await invoiceJournal.PostAsync(invoice, payment, bankLedgerAccountId, cancellationToken).ConfigureAwait(false));
+        }
+
+        if (fee > 0m)
+        {
+            var charge = await AddInvoicePaymentAsync(line, invoice, fee, bankFee: true, cancellationToken).ConfigureAwait(false);
+            charge.LinkJournalEntry(await invoiceJournal.PostAsync(invoice, charge, bankAccountId: null, cancellationToken).ConfigureAwait(false));
+        }
+
+        return Math.Max(0m, net) + Math.Max(0m, fee);
+    }
+
+    private async Task<decimal> SplitPaymentAsync(BankStatementLine line, PassiveInvoice invoice, decimal net, decimal discount, decimal bankFee, Guid? bankLedgerAccountId, CancellationToken cancellationToken)
+    {
+        SupplierPaymentRecorder.AssertPayable(invoice);
+        var payment = await supplierRecorder.RecordAsync(invoice, net, line.BookingDate, SupplierPayment.PaymentType, Note(line), cancellationToken).ConfigureAwait(false);
+        payment.SetDetails(invoice.Currency, Reference(line), Note(line));
+        payment.LinkStatementLine(line.Id);
+        _ = await supplierJournal.PostAsync(invoice, payment, bankLedgerAccountId, iban: null, cancellationToken).ConfigureAwait(false);
+        foreach (var (amount, type) in new[] { (discount, SupplierPayment.CashDiscountType), (bankFee, SupplierPayment.BankFeeType) })
+        {
+            if (amount > 0m)
+            {
+                var extra = await supplierRecorder.RecordAsync(invoice, amount, line.BookingDate, type, Note(line), cancellationToken).ConfigureAwait(false);
+                extra.LinkStatementLine(line.Id);
+                _ = await supplierJournal.PostAsync(invoice, extra, bankLedgerAccountId: null, iban: null, cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        await events.RecordAsync(
+            DocumentTypes.PassiveInvoice,
+            invoice.Id,
+            "payment_recorded",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["amount"] = net, ["payment_id"] = payment.Id },
+            cancellationToken).ConfigureAwait(false);
+        return net + Math.Max(0m, discount);
     }
 }

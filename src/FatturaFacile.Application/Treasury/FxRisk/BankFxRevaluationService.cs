@@ -120,7 +120,7 @@ public sealed class BankFxRevaluationService(
 
     private async Task<decimal> ClosingRateAsync(string baseCurrency, string currency, DateOnly date, CancellationToken cancellationToken)
     {
-        var known = await rates.ListAsync(r => r.Source == baseCurrency && r.Target == currency && r.EffectiveDate <= date, cancellationToken).ConfigureAwait(false);
+        var known = (await rates.ListAsync(r => r.Source == baseCurrency && r.Target == currency && r.EffectiveDate <= date, cancellationToken).ConfigureAwait(false)).Where(r => r.IsReferenceRate).ToList();
         return known.OrderByDescending(r => r.EffectiveDate).FirstOrDefault()?.Rate
             ?? throw new FieldRuleViolationException(
                 "treasury_fx_rate_missing",

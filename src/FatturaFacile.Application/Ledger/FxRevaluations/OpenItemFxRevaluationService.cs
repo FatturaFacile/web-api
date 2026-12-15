@@ -148,7 +148,7 @@ public sealed class OpenItemFxRevaluationService(
 
     private async Task<decimal> ClosingRateAsync(string baseCurrency, string foreignCurrency, DateOnly date, CancellationToken cancellationToken)
     {
-        var found = (await rates.ListAsync(r => r.Source == baseCurrency && r.Target == foreignCurrency && r.EffectiveDate <= date, cancellationToken).ConfigureAwait(false))
+        var found = (await rates.ListAsync(r => r.Source == baseCurrency && r.Target == foreignCurrency && r.EffectiveDate <= date, cancellationToken).ConfigureAwait(false)).Where(r => r.IsReferenceRate)
             .OrderByDescending(r => r.EffectiveDate)
             .FirstOrDefault();
         return found is { Rate: > 0m } ? found.Rate : throw JournalErrors.Posting($"No {baseCurrency}/{foreignCurrency} exchange rate on or before {LedgerDateFormat.Day(date)}: synchronise the exchange rates first.");

@@ -52,7 +52,7 @@ public sealed class ExchangeRate(string source, string target, DateOnly effectiv
     /// <summary>
     /// Gets the rate type ("mid" by default).
     /// </summary>
-    public string RateType { get; } = "mid";
+    public string RateType { get; private set; } = ExchangeRateTypes.Mid;
 
     /// <summary>
     /// Gets where the rate comes from ("manual" by default).
@@ -67,25 +67,53 @@ public sealed class ExchangeRate(string source, string target, DateOnly effectiv
     /// <summary>
     /// Gets the version of the rate.
     /// </summary>
-    public int Version { get; } = 1;
+    public int Version { get; private set; } = 1;
 
     /// <summary>
     /// Gets the rate that replaced this one, when it was superseded.
     /// </summary>
-    public Guid? SupersededBy { get; }
+    public Guid? SupersededBy { get; private set; }
 
     /// <summary>
     /// Gets the reason of a manual rate.
     /// </summary>
-    public string? Reason { get; }
+    public string? Reason { get; private set; }
 
     /// <summary>
     /// Gets the contract the rate refers to.
     /// </summary>
-    public string? ContractReference { get; }
+    public string? ContractReference { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the rate is the reference rate in force: a middle rate that no newer version replaced.
+    /// </summary>
+    public bool IsReferenceRate => SupersededBy is null && string.Equals(RateType, ExchangeRateTypes.Mid, StringComparison.Ordinal);
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>
+    /// Describes a rate entered by the company.
+    /// </summary>
+    /// <param name="rateType">The kind of rate, one of <see cref="ExchangeRateTypes"/>.</param>
+    /// <param name="version">The version of the pair, type and day, from 1.</param>
+    /// <param name="reason">The reason, or <see langword="null"/>.</param>
+    /// <param name="contractReference">The contract, or <see langword="null"/>.</param>
+    public void Describe(string rateType, int version, string? reason, string? contractReference)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(rateType);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(version);
+        RateType = rateType;
+        Version = version;
+        Reason = reason;
+        ContractReference = contractReference;
+    }
+
+    /// <summary>
+    /// Marks the rate as replaced by a newer version; it stays as history.
+    /// </summary>
+    /// <param name="rateId">The newer rate.</param>
+    public void Supersede(Guid rateId) => SupersededBy = rateId;
 
     /// <summary>
     /// Replaces the rate value, rounded to <see cref="RateDecimals"/> decimals.

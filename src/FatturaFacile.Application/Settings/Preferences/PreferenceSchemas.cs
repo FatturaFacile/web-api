@@ -39,7 +39,7 @@ public static partial class PreferenceSchemas
         "tax_account_code", "payroll_account_code", "bank_charges_account_code", "riba_unpaid_fee_account_code",
         "internal_transfer_account_code", "generic_expense_account_code", "interest_income_account_code",
         "interest_expense_account_code", "fx_unrealised_gain_account_code", "fx_unrealised_loss_account_code",
-        "cash_difference_account_code",
+        "cash_difference_account_code", "fx_realised_gain_account_code", "fx_realised_loss_account_code",
     ];
 
     private static readonly string[] FundTypes = [.. Enumerable.Range(1, 22).Select(n => "TC" + n.ToString("00", System.Globalization.CultureInfo.InvariantCulture))];
@@ -131,7 +131,11 @@ public static partial class PreferenceSchemas
         var reconciliation = Obj(
             ("auto_match_tolerance_amount", PreferenceRules.Number(0, 100)),
             ("max_fee_deduction_amount", PreferenceRules.Number(0, 10000)),
-            ("allow_partial_reconciliation", PreferenceRules.Boolean()));
+            ("allow_partial_reconciliation", PreferenceRules.Boolean()),
+            ("fx_tolerance_percent", PreferenceRules.Number(0, 100)),
+            ("name_similarity", PreferenceRules.Number(0, 1)),
+            ("min_confidence", PreferenceRules.Number(0, 100)),
+            ("auto_apply_confidence", PreferenceRules.Number(0, 100)));
         var ledger = new Dictionary<string, PreferenceRule>(StringComparer.Ordinal);
         foreach (var name in LedgerAccountCodes)
         {
