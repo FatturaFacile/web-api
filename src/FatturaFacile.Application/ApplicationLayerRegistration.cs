@@ -18,6 +18,7 @@ using FatturaFacile.Application.Clm;
 using FatturaFacile.Application.CollectionRemittances;
 using FatturaFacile.Application.ContractAuthoring;
 using FatturaFacile.Application.ContractRegister;
+using FatturaFacile.Application.CreditManagement;
 using FatturaFacile.Application.Crm;
 using FatturaFacile.Application.Dashboard;
 using FatturaFacile.Application.DownPayments;
@@ -254,6 +255,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddTreasury();
         _ = services.AddBillsPortfolio();
         _ = services.AddCollectionRemittances();
+        _ = services.AddCreditScoring();
         _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
