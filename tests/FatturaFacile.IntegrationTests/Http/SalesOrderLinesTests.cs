@@ -47,7 +47,7 @@ public sealed class SalesOrderLinesTests(ApiFactory factory) : IClassFixture<Api
         _ = await client.CreateOrderAsync(beta, description: "Beta line");
         _ = await factory.InGlobalScopeAsync(async ctx =>
         {
-            var item = ctx.SalesOrderItems.IgnoreQueryFilters().Single(i => i.SalesOrderId == Guid.Parse(acmeOrder.Id()));
+            var item = await ctx.SalesOrderItems.IgnoreQueryFilters().SingleAsync(i => i.SalesOrderId == Guid.Parse(acmeOrder.Id()));
             item.SetFulfillment(2m, 0m, 0m);
             return await ctx.SaveChangesAsync();
         });

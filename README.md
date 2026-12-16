@@ -274,10 +274,32 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     (Laravel sends strings), and the breakdown of a score keeps its two-decimal strings. Deleting a factor or a band answers 204 and keeps the row
     as a soft delete, so its code can be used again.
   - The score `contribution` of a factor is the weight times the sub-score, as in Laravel (not normalised by the sum of the weights).
-  - The module has no approve permission yet: the grants `credit-management.approve` of the legacy policy come with the limit requests and the
-    write-offs (T1-88 and after); today every role with write access to the module can change the scorecard.
+  - The scorecard has no approve permission: every role with write access to the module can change it. The grant `credit-management.approve` of
+    the legacy policy is used by the limit requests (T1-88) and comes with the write-offs (T1-89 and after).
   - Scoring a customer synchronises its receivable open items first (as the sales credit status does), and a band covers a score only when
     `min_score <= score <= max_score`, so ranges with a gap (84.99 to 85) leave scores between them without a band (the scoring is then refused).
+  - Tests written, not run.
+- `credit-management` part 2 of 4 (slice T1-88, 11 endpoints under `/api/v1/credit-management`, module `credit-management`, write level for mutating
+  routes): `GET dashboard`, `GET worklist`, `GET customers/{customerId}/exposure`, `GET exposures`, `GET aging`, `GET|POST limit-requests`,
+  `GET limit-requests/{id}`, `POST limit-requests/{id}/approve|reject|cancel`. New table `credit_limit_requests` (`EnsureCreated`, so an existing
+  database must be recreated). Deviations and unported behaviour:
+  - The collection cases, promises to pay, disputes and insurance policies are not ported yet (T1-89 and T1-90): the worklist is always empty and
+    the `cases`, `promises`, `disputes` and `insurance` blocks of the dashboard are zero, because they read `ICreditCollectionActivity`, whose only
+    implementation is `EmptyCreditCollectionActivity`. The insured limit of an exposure is the one of the dated credit limit in force, not the sum
+    of the covers of the active policies.
+  - The exposure is the one of the sales credit check (`CreditExposureCalculator`): open receivables plus unbilled delivery notes plus confirmed
+    orders minus unreconciled payments, with the extra fields `unbilled_delivery_notes` and `unreconciled_payments` (Laravel counts the open
+    invoices and the committed orders only). The ageing buckets use the open items and their due date, and amounts of different currencies are
+    added without conversion, as in Laravel. The exposure and ageing lists are not paged, as in Laravel; amounts are numbers, not strings.
+  - `GET customers/{id}/exposure` answers 404 `credit_management_customer_not_found` for an unknown customer (as Laravel); the other routes of the
+    module answer 422 with the same code.
+  - Approving a limit request creates a dated credit limit that starts today, ends on `valid_until` and closes the one it replaces (or updates the
+    one that started today), keeping its insurance terms, instead of writing the credit profile column; the credit profile follows. Approving
+    and rejecting need the owner or admin role or the permission `credit-management.approve` (or `credit-management.*`, `*`) of the membership,
+    and an approver other than the requester; cancelling needs write access only. There is no row lock (Laravel `lockForUpdate`), so two
+    simultaneous decisions on one request are not serialised.
+  - The currency of a request defaults to the default currency of the company (Laravel: the tenant default currency); the list is paged by the grid
+    like the other lists (Laravel paginates with its own parameters).
   - Tests written, not run.
 - `collection-remittances` part 2 of 2 (slice T1-86, 14 endpoints: remittances, their files, recall, maturity settlement, unpaid returns and
   penalty notes). Deviations and unported behaviour:

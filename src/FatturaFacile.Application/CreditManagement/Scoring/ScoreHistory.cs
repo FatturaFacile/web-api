@@ -20,4 +20,14 @@ public sealed class ScoreHistory(IRepository<CreditScore> scores)
             .OrderByDescending(s => s.ScoredOn)
             .ThenByDescending(s => s.CreatedAt)
             .FirstOrDefault();
+
+    /// <summary>Gets the latest score of every customer that was scored.</summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The latest score by customer.</returns>
+    public async Task<IReadOnlyDictionary<Guid, CreditScore>> LatestByCustomerAsync(CancellationToken cancellationToken) =>
+        (await scores.ListAsync(predicate: null, cancellationToken).ConfigureAwait(false))
+            .OrderBy(s => s.ScoredOn)
+            .ThenBy(s => s.CreatedAt)
+            .GroupBy(s => s.CustomerId)
+            .ToDictionary(g => g.Key, g => g.Last());
 }

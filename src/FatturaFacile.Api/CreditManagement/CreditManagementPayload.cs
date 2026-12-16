@@ -4,6 +4,7 @@
 
 using System.Text.Json;
 using FatturaFacile.Api.Operations;
+using FatturaFacile.Application.CreditManagement.LimitRequests;
 using FatturaFacile.Application.CreditManagement.Scorecard;
 using FatturaFacile.Application.CreditManagement.Scoring;
 using FluentValidation;
@@ -96,6 +97,57 @@ public static class CreditManagementPayload
             LimitMultiplier = reader.ReadDecimal(body, "limit_multiplier"),
             LimitCeiling = reader.ReadDecimal(body, "limit_ceiling"),
         };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a credit limit request.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreateLimitRequestCommand> LimitRequestAsync(JsonElement body, IValidator<CreateLimitRequestCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateLimitRequestCommand
+        {
+            CustomerId = reader.ReadGuid(body, "customer_id"),
+            RequestedLimit = reader.ReadDecimal(body, "requested_limit"),
+            Currency = reader.ReadString(body, "currency"),
+            Reason = reader.ReadString(body, "reason"),
+            ValidUntil = reader.ReadDateOnly(body, "valid_until"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the approval of a credit limit request.</summary>
+    /// <param name="id">The request.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<ApproveLimitRequestCommand> ApprovalAsync(Guid id, JsonElement body, IValidator<ApproveLimitRequestCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new ApproveLimitRequestCommand
+        {
+            Id = id,
+            ApprovedLimit = reader.ReadDecimal(body, "approved_limit"),
+            DecisionNote = reader.ReadString(body, "decision_note"),
+            ValidUntil = reader.ReadDateOnly(body, "valid_until"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the rejection of a credit limit request.</summary>
+    /// <param name="id">The request.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<RejectLimitRequestCommand> RejectionAsync(Guid id, JsonElement body, IValidator<RejectLimitRequestCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RejectLimitRequestCommand { Id = id, DecisionNote = reader.ReadString(body, "decision_note") };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
     }
 

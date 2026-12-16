@@ -17,7 +17,7 @@ namespace FatturaFacile.UnitTests.CreditManagement;
 /// <summary>The scorecard rules, the score calculation and the limit proposal of the credit management.</summary>
 public sealed class CreditScoringTests
 {
-    private static readonly Dictionary<string, decimal> NoInputs = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, decimal> NoInputs = [with(StringComparer.Ordinal)];
 
     [Fact]
     public void MappingProfile_IsValid() =>
@@ -391,9 +391,8 @@ public sealed class CreditScoringTests
                 CreditManagementErrors.MissingFactors(),
                 CreditManagementErrors.ScoreMissing(),
             }.Select(e => e.Code));
-        Assert.Equal(
-            ["credit_management_factor_not_found", "credit_management_band_not_found", "credit_management_score_not_found"],
-            new[] { CreditManagementErrors.FactorNotFound().Code, CreditManagementErrors.BandNotFound().Code, CreditManagementErrors.ScoreNotFound().Code });
+        string[] codes = [CreditManagementErrors.FactorNotFound().Code, CreditManagementErrors.BandNotFound().Code, CreditManagementErrors.ScoreNotFound().Code];
+        Assert.Equal(["credit_management_factor_not_found", "credit_management_band_not_found", "credit_management_score_not_found"], codes);
     }
 
     [Fact]
