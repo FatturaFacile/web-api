@@ -76,10 +76,28 @@ public sealed class PickingTaskLine : BaseEnterpriseEntity, ITenantEntity, IComp
     public decimal QuantityRequested { get; }
 
     /// <summary>Gets the quantity taken.</summary>
-    public decimal QuantityPicked { get; }
+    public decimal QuantityPicked { get; private set; }
+
+    /// <summary>Gets the quantity that was not found.</summary>
+    public decimal QuantityShort { get; private set; }
+
+    /// <summary>Gets why less was taken.</summary>
+    public string? ShortReason { get; private set; }
 
     /// <summary>Gets the status.</summary>
-    public string Status { get; } = WmsPickingItemStatuses.Pending;
+    public string Status { get; private set; } = WmsPickingItemStatuses.Pending;
+
+    /// <summary>Gets the operator that picked the stop.</summary>
+    public Guid? PickedByUserId { get; private set; }
+
+    /// <summary>Gets when the stop was picked.</summary>
+    public DateTime? PickedAt { get; private set; }
+
+    /// <summary>Gets the number of the stock adjustment that corrected a shortfall.</summary>
+    public string? AdjustmentReference { get; private set; }
+
+    /// <summary>Gets the stock movement of the pick.</summary>
+    public Guid? StockMovementId { get; private set; }
 
     /// <inheritdoc />
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -108,6 +126,29 @@ public sealed class PickingTaskLine : BaseEnterpriseEntity, ITenantEntity, IComp
         RouteSequence = sequence;
         StepDistanceMeters = stepDistance;
     }
+
+    /// <summary>Closes the stop with what was taken.</summary>
+    /// <param name="picked">The quantity taken.</param>
+    /// <param name="quantityShort">The quantity not found.</param>
+    /// <param name="reason">Why less was taken.</param>
+    /// <param name="userId">The operator.</param>
+    /// <param name="at">The moment.</param>
+    /// <param name="adjustmentReference">The number of the stock adjustment of a shortfall.</param>
+    /// <param name="stockMovementId">The stock movement.</param>
+    public void Close(decimal picked, decimal quantityShort, string? reason, Guid? userId, DateTime at, string? adjustmentReference, Guid? stockMovementId)
+    {
+        QuantityPicked = picked;
+        QuantityShort = quantityShort;
+        ShortReason = quantityShort > 0m ? reason : null;
+        Status = quantityShort > 0m ? WmsPickingItemStatuses.ShortPicked : WmsPickingItemStatuses.Picked;
+        PickedByUserId = userId;
+        PickedAt = at;
+        AdjustmentReference = adjustmentReference;
+        StockMovementId = stockMovementId;
+    }
+
+    /// <summary>Puts the stop aside: it stays open until it is picked or closed short.</summary>
+    public void Skip() => Status = WmsPickingItemStatuses.Skipped;
 
     /// <summary>Sets the cart compartment.</summary>
     /// <param name="slotId">The compartment.</param>

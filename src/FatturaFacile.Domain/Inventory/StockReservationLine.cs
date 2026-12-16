@@ -32,8 +32,12 @@ public sealed class StockReservationLine(Guid stockReservationId, Guid stockQuan
     /// <summary>
     /// Gets the quantity held on the stock record.
     /// </summary>
-    public decimal Quantity { get; } = quantity;
+    public decimal Quantity { get; private set; } = quantity;
 
     /// <inheritdoc/>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
+
+    /// <summary>Takes units off the line: they left the stock the reservation held.</summary>
+    /// <param name="quantity">The units to take off; the line never goes below zero.</param>
+    public void Consume(decimal quantity) => Quantity = Math.Max(0m, Quantity - quantity);
 }

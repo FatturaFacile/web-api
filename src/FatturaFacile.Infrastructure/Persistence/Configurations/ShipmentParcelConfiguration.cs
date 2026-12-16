@@ -27,6 +27,7 @@ public sealed class ShipmentParcelConfiguration : IEntityTypeConfiguration<Shipm
         _ = builder.Property(e => e.ParcelNumber);
         _ = builder.Property(e => e.SsccCode).HasMaxLength(LoadUnit.SsccLength);
         _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.PackagingTypeCode).HasMaxLength(CartonType.CodeMaxLength);
         _ = builder.Property(e => e.LengthCm).HasPrecision(8, 2);
         _ = builder.Property(e => e.WidthCm).HasPrecision(8, 2);
         _ = builder.Property(e => e.HeightCm).HasPrecision(8, 2);

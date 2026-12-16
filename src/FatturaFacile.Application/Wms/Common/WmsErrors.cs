@@ -57,6 +57,60 @@ public static class WmsErrors
     /// <summary>The error code "wms_scan_sync_not_a_conflict".</summary>
     public const string ScanSyncNotAConflictCode = "wms_scan_sync_not_a_conflict";
 
+    /// <summary>The code of a pick task that does not exist.</summary>
+    public const string PickingTaskNotFoundCode = "wms_picking_task_not_found";
+
+    /// <summary>The code of a pick line that does not exist.</summary>
+    public const string PickingTaskLineNotFoundCode = "wms_picking_task_line_not_found";
+
+    /// <summary>The code of a pick line that is already closed.</summary>
+    public const string PickingLineClosedCode = "wms_picking_line_closed";
+
+    /// <summary>The code of a wave that cannot be picked now.</summary>
+    public const string PickingWaveNotPickableCode = "wms_picking_wave_not_pickable";
+
+    /// <summary>The code of a pick task that is already closed.</summary>
+    public const string PickingTaskClosedCode = "wms_picking_task_closed";
+
+    /// <summary>The code of a pick task taken by another operator.</summary>
+    public const string PickingTaskAssignedToOtherCode = "wms_picking_task_assigned_to_other";
+
+    /// <summary>The code of a picked quantity above the requested one.</summary>
+    public const string PickingOverPickedCode = "wms_picking_over_picked";
+
+    /// <summary>The code of a picked quantity below the requested one.</summary>
+    public const string PickingUseShortCode = "wms_picking_use_short";
+
+    /// <summary>The code of a short quantity that is not below the requested one.</summary>
+    public const string PickingShortBelowRequestedCode = "wms_picking_short_below_requested";
+
+    /// <summary>The code of a pick line that is not of the task.</summary>
+    public const string PickingLineNotInTaskCode = "wms_picking_line_not_in_task";
+
+    /// <summary>The code of a stock that left the bin of the pick line.</summary>
+    public const string PickingStockNotInBinCode = "wms_picking_stock_not_in_bin";
+
+    /// <summary>The code of a stock posting the inventory refused.</summary>
+    public const string PickingStockRejectedCode = "wms_picking_stock_rejected";
+
+    /// <summary>The code of a packing session that does not exist.</summary>
+    public const string PackingSessionNotFoundCode = "wms_packing_session_not_found";
+
+    /// <summary>The code of a packing session that is closed.</summary>
+    public const string PackingSessionClosedCode = "wms_packing_session_closed";
+
+    /// <summary>The code of a packing session that packs no order.</summary>
+    public const string PackingSessionWithoutOrderCode = "wms_packing_session_without_order";
+
+    /// <summary>The code of an order with nothing left to pack.</summary>
+    public const string CartonizationNothingToPackCode = "wms_cartonization_nothing_to_pack";
+
+    /// <summary>The code of an order with too many units to be cartonized.</summary>
+    public const string CartonizationTooLargeCode = "wms_cartonization_too_large";
+
+    /// <summary>The code of a company without usable carton types.</summary>
+    public const string CartonizationNoCartonsCode = "wms_cartonization_no_cartons";
+
     /// <summary>The code of a dock door that does not exist.</summary>
     public const string DockDoorNotFoundCode = "wms_dock_door_not_found";
 
@@ -642,6 +696,111 @@ public static class WmsErrors
     /// <returns>The violation.</returns>
     public static BusinessRuleViolationException ScanSyncNotAConflict() =>
         new(ScanSyncNotAConflictCode, "The offline event is not an open conflict.");
+
+    /// <summary>The pick task does not exist.</summary>
+    /// <returns>The violation.</returns>
+    public static EntityNotFoundException PickingTaskNotFound() =>
+        new(PickingTaskNotFoundCode, "The pick task does not exist.", parameters: null);
+
+    /// <summary>The pick line does not exist.</summary>
+    /// <returns>The violation.</returns>
+    public static EntityNotFoundException PickingTaskLineNotFound() =>
+        new(PickingTaskLineNotFoundCode, "The pick line does not exist.", parameters: null);
+
+    /// <summary>The pick line is already closed.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PickingLineClosed() =>
+        new(PickingLineClosedCode, "This pick line is already closed.");
+
+    /// <summary>The wave cannot be picked in its status.</summary>
+    /// <param name="status">The status of the wave.</param>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PickingWaveNotPickable(string status) =>
+        new(PickingWaveNotPickableCode, "The wave cannot be picked now.", Parameters("status", status));
+
+    /// <summary>The pick task is already closed.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PickingTaskClosed() =>
+        new(PickingTaskClosedCode, "The task is already closed.");
+
+    /// <summary>The pick task is assigned to another operator.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PickingTaskAssignedToOther() =>
+        new(PickingTaskAssignedToOtherCode, "The task is assigned to another operator.");
+
+    /// <summary>The picked quantity is above the requested one.</summary>
+    /// <param name="requested">The requested quantity.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException PickingOverPicked(decimal requested)
+    {
+        var text = requested.ToString("0.0000", CultureInfo.InvariantCulture);
+        return new(PickingOverPickedCode, "quantity", $"The picked quantity cannot exceed the requested {text}.", Parameters("requested", text));
+    }
+
+    /// <summary>The picked quantity is below the requested one: the stop is closed short.</summary>
+    /// <param name="requested">The requested quantity.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException PickingUseShort(decimal requested)
+    {
+        var text = requested.ToString("0.0000", CultureInfo.InvariantCulture);
+        return new(PickingUseShortCode, "quantity", $"Less than the requested {text} was found: close the line as short with a reason.", Parameters("requested", text));
+    }
+
+    /// <summary>A short quantity must stay below the requested one.</summary>
+    /// <param name="requested">The requested quantity.</param>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException PickingShortBelowRequested(decimal requested)
+    {
+        var text = requested.ToString("0.0000", CultureInfo.InvariantCulture);
+        return new(PickingShortBelowRequestedCode, "quantity", $"A short pick must be below the requested {text}.", Parameters("requested", text));
+    }
+
+    /// <summary>A pick line does not belong to the task.</summary>
+    /// <returns>The violation.</returns>
+    public static FieldRuleViolationException PickingLineNotInTask() =>
+        new(PickingLineNotInTaskCode, "line_ids", "A pick line does not belong to this task.");
+
+    /// <summary>The stock of the pick line is no longer in its bin.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PickingStockNotInBin() =>
+        new(PickingStockNotInBinCode, "The stock of this pick line is no longer in its bin.");
+
+    /// <summary>The inventory refused a stock posting of the pick.</summary>
+    /// <param name="reason">Why it was refused.</param>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PickingStockRejected(string reason) =>
+        new(PickingStockRejectedCode, "The stock of the pick cannot be posted: " + reason, Parameters("reason", reason));
+
+    /// <summary>The packing session does not exist.</summary>
+    /// <returns>The violation.</returns>
+    public static EntityNotFoundException PackingSessionNotFound() =>
+        new(PackingSessionNotFoundCode, "The packing session does not exist.", parameters: null);
+
+    /// <summary>The packing session is closed.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingSessionClosed() =>
+        new(PackingSessionClosedCode, "The packing session is closed.");
+
+    /// <summary>The packing session packs no order.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException PackingSessionWithoutOrder() =>
+        new(PackingSessionWithoutOrderCode, "The packing session has no order to pack.");
+
+    /// <summary>There is nothing left to pack.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException CartonizationNothingToPack() =>
+        new(CartonizationNothingToPackCode, "There is nothing left to pack for this order.");
+
+    /// <summary>The order has too many units for an automatic proposal.</summary>
+    /// <param name="max">The most units a proposal takes.</param>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException CartonizationTooLarge(int max) =>
+        new(CartonizationTooLargeCode, "The order has too many units to be cartonized automatically: pack it by hand or split it.", Parameters("max", max.ToString(CultureInfo.InvariantCulture)));
+
+    /// <summary>No carton type has dimensions.</summary>
+    /// <returns>The violation.</returns>
+    public static BusinessRuleViolationException CartonizationNoCartons() =>
+        new(CartonizationNoCartonsCode, "No carton type with dimensions is available: define the carton types first.");
 
     private static Dictionary<string, object?> Parameters(string name, string value) =>
         new(StringComparer.Ordinal) { [name] = value };

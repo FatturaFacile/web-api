@@ -22,6 +22,8 @@ public sealed class PackingSessionConfiguration : IEntityTypeConfiguration<Packi
         _ = builder.Property(e => e.TenantId);
         _ = builder.Property(e => e.CompanyId);
         _ = builder.Property(e => e.PackingStationId).IsRequired();
+        _ = builder.Property(e => e.PickingWaveId);
+        _ = builder.Property(e => e.SalesOrderId);
         _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
         _ = builder.HasIndex(e => new { e.TenantId, e.PackingStationId });
     }

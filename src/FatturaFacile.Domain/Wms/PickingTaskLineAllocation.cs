@@ -55,13 +55,17 @@ public sealed class PickingTaskLineAllocation : BaseEnterpriseEntity, ITenantEnt
     public decimal Quantity { get; }
 
     /// <summary>Gets the quantity taken.</summary>
-    public decimal QuantityPicked { get; }
+    public decimal QuantityPicked { get; private set; }
 
     /// <inheritdoc />
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
 
     /// <inheritdoc />
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
+
+    /// <summary>Records what was taken for the share.</summary>
+    /// <param name="taken">The quantity taken.</param>
+    public void Picked(decimal taken) => QuantityPicked = taken;
 
     /// <summary>Links the share to the order of the wave and its compartment.</summary>
     /// <param name="waveOrderId">The order inside the wave.</param>

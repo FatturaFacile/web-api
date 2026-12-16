@@ -64,6 +64,11 @@ public static class ScanFlowDataRules
             }
         }
 
+        if (data.Scans is { } scans && (scans.Count == 0 || scans.Count > 2000 || scans.Any(s => string.IsNullOrWhiteSpace(s.Scan) || s.Scan.Length > 1000 || s.Quantity < 0m)))
+        {
+            yield return ("scans", "The scans field must list between 1 and 2000 scans of up to 1000 characters with non negative quantities.");
+        }
+
         if (data.Lines is { } lines && (lines.Count > 500 || lines.Any(l => l.StockItemId is null || l.Quantity < 0m || l.DamagedQty < 0m)))
         {
             yield return ("lines", "The lines field must list up to 500 lines with an item and non negative quantities.");
