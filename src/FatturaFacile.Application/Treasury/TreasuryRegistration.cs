@@ -72,6 +72,14 @@ public static class TreasuryRegistration
         _ = services.AddScoped<SmartReconciliation.SmartBookingServices>();
         _ = services.AddScoped<SmartReconciliation.SmartProposalApplier>();
         _ = services.AddScoped<Currencies.Rates.RateSelector>();
+        _ = services.AddScoped<Currencies.Sync.RateSyncRunner>();
+        _ = services.AddScoped<Currencies.Settings.CurrencySettingsReader>();
+        _ = services.AddScoped<Currencies.Settings.CurrencyUsageChecker>();
+        _ = services.AddScoped<Currencies.Positions.CurrencyPositionReader>();
+        _ = services.AddScoped<Currencies.Positions.CurrencyRateLookup>();
+        _ = services.AddScoped<Currencies.Revaluations.CurrencyFxRevaluationStore>();
+        _ = services.AddScoped<Currencies.Revaluations.FxRevaluationPoster>();
+        _ = services.AddScoped<SddReturns.SddReturnRecorder>();
         return services;
     }
 }

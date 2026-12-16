@@ -34,28 +34,7 @@ public sealed class SyncExchangeRatesCommandHandler(
     {
         var today = DateOnly.FromDateTime(clock.UtcNow);
         var quotes = await provider.GetRatesAsync(cancellationToken).ConfigureAwait(false);
-        var existing = (await rates.ListAsync(r => r.EffectiveDate == today, cancellationToken).ConfigureAwait(false)).Where(r => r.IsReferenceRate).ToList();
-        var byPair = existing.ToDictionary(r => (r.Source, r.Target));
-
-        foreach (var quote in quotes)
-        {
-            if (byPair.TryGetValue((quote.Source, quote.Target), out var rate))
-            {
-                rate.ChangeRate(quote.Rate);
-
-                // Only a stored rate needs it: one created by this run is already tracked as new.
-                if (existing.Contains(rate))
-                {
-                    rates.Update(rate);
-                }
-
-                continue;
-            }
-
-            var created = new ExchangeRate(quote.Source, quote.Target, today, quote.Rate);
-            await rates.AddAsync(created, cancellationToken).ConfigureAwait(false);
-            byPair[(created.Source, created.Target)] = created;
-        }
+        _ = await ExchangeRateUpsert.ApplyAsync(rates, quotes, today, cancellationToken).ConfigureAwait(false);
 
         _ = await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return new SyncExchangeRatesResult(today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), quotes.Count);
