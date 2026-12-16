@@ -28,14 +28,20 @@ public static class MarginContract
     /// <summary>The comparison with the same dates a year earlier.</summary>
     public const string PriorYear = "prior_year";
 
+    /// <summary>The comparison with the active budget of the year.</summary>
+    public const string ActiveBudget = "active_budget";
+
+    /// <summary>The comparison with the active rolling forecast of the year.</summary>
+    public const string RollingForecast = "rolling_forecast";
+
     /// <summary>The dimensions of the reports.</summary>
     public static readonly IReadOnlyList<string> Dimensions = ["product", "product_family", "customer", Geography, "agent", "production_department", "cost_center", "job"];
 
     /// <summary>The margin tiers.</summary>
     public static readonly IReadOnlyList<string> Tiers = [GrossTier, CommercialTier, FullTier];
 
-    /// <summary>The comparison modes; the two budget modes have no baseline until the budgets are ported.</summary>
-    public static readonly IReadOnlyList<string> CompareModes = [NoComparison, PriorPeriod, PriorYear, "active_budget", "rolling_forecast"];
+    /// <summary>The comparison modes.</summary>
+    public static readonly IReadOnlyList<string> CompareModes = [NoComparison, PriorPeriod, PriorYear, ActiveBudget, RollingForecast];
 
     /// <summary>The measures of the cross-tab.</summary>
     public static readonly IReadOnlyList<string> Measures = ["net_revenue", "gross_margin", "commercial_margin", "full_industrial_margin", "margin_percent"];

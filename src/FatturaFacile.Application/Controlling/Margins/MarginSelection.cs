@@ -14,6 +14,11 @@ namespace FatturaFacile.Application.Controlling.Margins;
 /// <param name="Filters">The fact filters by column name.</param>
 public sealed record MarginSelection(DateOnly From, DateOnly To, string Tier, string CompareMode, IReadOnlyDictionary<string, string> Filters)
 {
+    /// <summary>Gets a value indicating whether the comparison is with a budget or a rolling forecast.</summary>
+    public bool ComparesWithPlan =>
+        string.Equals(CompareMode, MarginContract.ActiveBudget, StringComparison.Ordinal)
+        || string.Equals(CompareMode, MarginContract.RollingForecast, StringComparison.Ordinal);
+
     /// <summary>Reads a checked query string, filling the defaults.</summary>
     /// <param name="filter">The query string.</param>
     /// <param name="today">The current day.</param>

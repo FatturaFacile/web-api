@@ -3,9 +3,11 @@
 // </copyright>
 
 using FatturaFacile.Application.Controlling.Allocations;
+using FatturaFacile.Application.Controlling.Budgets;
 using FatturaFacile.Application.Controlling.Common;
 using FatturaFacile.Application.Controlling.Kpis;
 using FatturaFacile.Application.Controlling.Margins;
+using FatturaFacile.Application.Controlling.Variance;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Controlling;
@@ -27,6 +29,11 @@ public static class ControllingRegistration
         _ = services.AddScoped<MarginLabels>();
         _ = services.AddScoped<MarginReader>();
         _ = services.AddScoped<MarginExplorer>();
+        _ = services.AddScoped<BudgetPlanStore>();
+        _ = services.AddScoped<LedgerActuals>();
+        _ = services.AddScoped<BudgetApprovalAccess>();
+        _ = services.AddScoped<PlanBaselineReader>();
+        _ = services.AddScoped<VarianceReader>();
         return services;
     }
 }

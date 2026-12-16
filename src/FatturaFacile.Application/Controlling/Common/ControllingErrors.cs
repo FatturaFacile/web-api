@@ -54,6 +54,53 @@ public static class ControllingErrors
     public static FieldRuleViolationException AllocationRunNotPosted() =>
         Request("controlling_allocation_not_posted", "Only a posted allocation run can be reversed.");
 
+    /// <summary>The budget plan does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException BudgetPlanNotFound() =>
+        new("controlling_budget_not_found", "The budget was not found.", parameters: null);
+
+    /// <summary>The line does not belong to the plan.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException BudgetLineNotFound() =>
+        new("controlling_budget_line_not_found", "The budget line was not found.", parameters: null);
+
+    /// <summary>Only a draft plan changes.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException BudgetPlanNotDraft() =>
+        Request("controlling_budget_not_draft", "Only a draft plan can be edited.");
+
+    /// <summary>An approved or locked plan stays.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException BudgetPlanNotDeletable() =>
+        Request("controlling_budget_not_deletable", "An approved or locked plan cannot be deleted.");
+
+    /// <summary>The plan is not in the status the step starts from.</summary>
+    /// <param name="from">The status required.</param>
+    /// <param name="target">The status asked for.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException BudgetPlanTransition(string from, string target) =>
+        new(
+            "controlling_budget_transition",
+            "request",
+            $"The plan must be {from} to become {target}.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["from"] = from, ["to"] = target });
+
+    /// <summary>A closed month of a rolling forecast holds actuals.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException BudgetClosedMonth() =>
+        Request("controlling_budget_closed_month", "The closed months of a rolling forecast cannot be changed.");
+
+    /// <summary>A line of the batch has neither months nor an annual total.</summary>
+    /// <param name="index">The position of the line.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException BudgetLineNeedsAmounts(string index) =>
+        new("controlling_budget_line_amounts", $"lines.{index}.annual_total", "A line needs its months or an annual total.");
+
+    /// <summary>The code built for a rolling forecast is taken.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException BudgetCodeTaken() =>
+        new("controlling_budget_code_taken", "code", "The code has already been taken.");
+
     private static FieldRuleViolationException Request(string code, string message) =>
         new(code, "request", message);
 }

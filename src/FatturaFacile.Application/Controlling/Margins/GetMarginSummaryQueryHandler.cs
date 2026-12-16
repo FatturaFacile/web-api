@@ -2,13 +2,15 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Controlling.Budgets;
 using MediatR;
 
 namespace FatturaFacile.Application.Controlling.Margins;
 
 /// <summary>Handles <see cref="GetMarginSummaryQuery"/>.</summary>
 /// <param name="reader">The reader of the facts.</param>
-public sealed class GetMarginSummaryQueryHandler(MarginReader reader) : IRequestHandler<GetMarginSummaryQuery, MarginSummaryDto>
+/// <param name="plans">The budget and rolling forecast baselines.</param>
+public sealed class GetMarginSummaryQueryHandler(MarginReader reader, PlanBaselineReader plans) : IRequestHandler<GetMarginSummaryQuery, MarginSummaryDto>
 {
     /// <inheritdoc/>
     public Task<MarginSummaryDto> Handle(GetMarginSummaryQuery request, CancellationToken cancellationToken)
@@ -33,10 +35,19 @@ public sealed class GetMarginSummaryQueryHandler(MarginReader reader) : IRequest
             return summary;
         }
 
-        var previous = selection.BaselinePeriod() is { } period
-            ? await reader.ReadAsync(selection, period.From, period.To, cancellationToken).ConfigureAwait(false)
-            : [];
-        var baseline = MarginCalculator.Metrics(previous, selection.Tier);
+        MarginMetricsDto? baseline = null;
+        if (selection.ComparesWithPlan)
+        {
+            var planned = await plans.ReadAsync(selection, column: null, cancellationToken).ConfigureAwait(false);
+            baseline = planned.GetValueOrDefault(string.Empty);
+        }
+        else if (selection.BaselinePeriod() is { } period)
+        {
+            var previous = await reader.ReadAsync(selection, period.From, period.To, cancellationToken).ConfigureAwait(false);
+            baseline = MarginCalculator.Metrics(previous, selection.Tier);
+        }
+
+        baseline ??= MarginCalculator.Metrics([], selection.Tier);
         return summary with { Baseline = baseline, Deltas = MarginCalculator.Deltas(summary.Totals, baseline) };
     }
 }
