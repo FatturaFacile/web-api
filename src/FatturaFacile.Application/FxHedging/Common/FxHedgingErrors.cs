@@ -228,6 +228,101 @@ public static class FxHedgingErrors
     public static BusinessRuleViolationException EntryNotBalanced(string debit, string credit) =>
         new("fx_hedging_entry_not_balanced", "The entry is not balanced: debit " + debit + ", credit " + credit + ".", Parameters(("debit", debit), ("credit", credit)));
 
+    /// <summary>The securities position does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException HoldingNotFound() => new("fx_hedging_holding_not_found", "Position not found.", parameters: null);
+
+    /// <summary>Some of the positions a revaluation names do not exist or are closed.</summary>
+    /// <param name="ids">The identifiers, comma separated.</param>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException HoldingsNotFound(string ids) =>
+        new("fx_hedging_holdings_not_found", "Open positions not found: " + ids + ".", Parameter("ids", ids));
+
+    /// <summary>The ISIN is not valid.</summary>
+    /// <param name="isin">The ISIN.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException IsinInvalid(string isin) =>
+        new("fx_hedging_isin_invalid", "The ISIN " + isin + " is not valid.", Parameter("isin", isin));
+
+    /// <summary>The bank account does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException BankAccountNotFound() => new("fx_hedging_bank_account_not_found", "Bank account not found.", parameters: null);
+
+    /// <summary>A purchase or a sale needs a quantity and a price.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException QuantityAndPriceRequired() =>
+        new("fx_hedging_quantity_and_price_required", "A positive quantity and a price are required.");
+
+    /// <summary>The quantity exceeds what the position holds.</summary>
+    /// <param name="held">The quantity held.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException QuantityExceedsHolding(string held) =>
+        new("fx_hedging_quantity_exceeds_holding", "The quantity exceeds the position (" + held + ").", Parameter("held", held));
+
+    /// <summary>A coupon needs a positive amount.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException CouponAmountRequired() =>
+        new("fx_hedging_coupon_amount_required", "A coupon needs a positive amount.");
+
+    /// <summary>The position is closed.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException HoldingClosed() => new("fx_hedging_holding_closed", "The position is closed.");
+
+    /// <summary>The movement needs a price.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException PriceRequired() => new("fx_hedging_price_required", "A price is required.");
+
+    /// <summary>The cash pool does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException PoolNotFound() => new("fx_hedging_pool_not_found", "Cash pool not found.", parameters: null);
+
+    /// <summary>The pool code is already used.</summary>
+    /// <param name="code">The code.</param>
+    /// <returns>The error.</returns>
+    public static ConflictException PoolCodeTaken(string code) =>
+        new("fx_hedging_pool_code_taken", "The pool code " + code + " is already in use.", Parameter("code", code));
+
+    /// <summary>The pool is closed.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException PoolClosed() => new("fx_hedging_pool_closed", "The cash pool is closed.");
+
+    /// <summary>The currency of a pool with movements cannot change.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException PoolCurrencyLocked() =>
+        new("fx_hedging_pool_currency_locked", "The currency of a pool with movements cannot change.");
+
+    /// <summary>The pool cannot be activated in its status.</summary>
+    /// <param name="status">The status of the pool.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException PoolNotActivatable(string status) =>
+        new("fx_hedging_pool_not_activatable", "Only a draft or suspended pool can be activated.", Parameter("status", status));
+
+    /// <summary>The pool has no active participant.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException PoolWithoutParticipants() =>
+        new("fx_hedging_pool_without_participants", "The pool needs at least one active participant.");
+
+    /// <summary>The activation is blocked by participant rates outside the safe harbour.</summary>
+    /// <param name="participants">The number of participants in breach.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException SafeHarbourBreachBlocked(int participants) =>
+        new(
+            "fx_hedging_safe_harbour_breach_blocked",
+            "The activation is blocked: " + participants.ToString(System.Globalization.CultureInfo.InvariantCulture) + " participant(s) have a rate outside the safe harbour.",
+            Parameter("participants", participants.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+
+    /// <summary>A target balancing pool needs a target that is not negative.</summary>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException TargetBalanceInvalid() =>
+        new("fx_hedging_target_balance_invalid", "The target balance cannot be negative.");
+
+    /// <summary>The master account is not in the currency of the pool.</summary>
+    /// <param name="expected">The currency of the pool.</param>
+    /// <param name="actual">The currency of the account.</param>
+    /// <returns>The error.</returns>
+    public static BusinessRuleViolationException HeaderCurrencyMismatch(string expected, string actual) =>
+        new("fx_hedging_header_currency_mismatch", "The master account must be in " + expected + ", not " + actual + ".", Parameters(("expected", expected), ("actual", actual)));
+
     private static Dictionary<string, object?> Parameter(string name, string value) =>
         new(StringComparer.Ordinal) { [name] = value };
 

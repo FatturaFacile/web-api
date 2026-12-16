@@ -13,6 +13,15 @@ public static class FxFormat
     /// <summary>The decimals of a rate.</summary>
     public const int RateDecimals = 8;
 
+    /// <summary>The decimals of a percentage.</summary>
+    public const int PercentDecimals = 4;
+
+    /// <summary>Rounds a value to a number of decimals, halves away from zero (Laravel "Dec::round").</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="decimals">The decimals.</param>
+    /// <returns>The rounded value.</returns>
+    public static decimal Round(decimal value, int decimals) => Math.Round(value, decimals, MidpointRounding.AwayFromZero);
+
     /// <summary>Rounds an amount to cents, halves away from zero.</summary>
     /// <param name="value">The value.</param>
     /// <returns>The rounded value.</returns>

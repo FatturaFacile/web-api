@@ -4,13 +4,16 @@
 
 using System.Text.Json;
 using AutoMapper;
+using FatturaFacile.Application.FxHedging.Accounting;
 using FatturaFacile.Application.FxHedging.Allocations;
+using FatturaFacile.Application.FxHedging.CashPools;
 using FatturaFacile.Application.FxHedging.Common;
 using FatturaFacile.Application.FxHedging.Compliance;
 using FatturaFacile.Application.FxHedging.Contracts;
 using FatturaFacile.Application.FxHedging.Entries;
 using FatturaFacile.Application.FxHedging.MarketRates;
 using FatturaFacile.Application.FxHedging.SafeHarbour;
+using FatturaFacile.Application.FxHedging.Securities;
 using FatturaFacile.Application.FxHedging.Valuations;
 using FatturaFacile.Domain.FxHedging;
 
@@ -32,6 +35,17 @@ public sealed class FxHedgingMappingProfile : Profile
         _ = CreateMap<FxAccountingEntry, EntryDto>().ForMember(d => d.Lines, o => o.MapFrom(s => FxEntryLines.Parse(s.Lines)));
         _ = CreateMap<FxSafeHarbourRate, SafeHarbourRateDto>();
         _ = CreateMap<FxComplianceFinding, FindingDto>().ForMember(d => d.Detail, o => o.MapFrom(s => ReadDetail(s.Detail)));
+        _ = CreateMap<FxSecuritiesHolding, HoldingDto>();
+        _ = CreateMap<FxSecuritiesTransaction, TransactionDto>();
+        _ = CreateMap<FxCashPoolParticipant, ParticipantDto>();
+        _ = CreateMap<FxSafeHarbourVerdict, SafeHarbourVerdictDto>();
+        _ = CreateMap<FxRateRule, RateRuleDto>();
+        _ = CreateMap<FxCashPool, CashPoolDto>()
+            .ForMember(d => d.IntercompanyLendingRateRule, o => o.MapFrom(s => FxRateRule.Parse(s.LendingRateRule)))
+            .ForMember(d => d.IntercompanyBorrowingRateRule, o => o.MapFrom(s => FxRateRule.Parse(s.BorrowingRateRule)))
+            .ForMember(d => d.QuarterLiquidationSchedule, o => o.MapFrom(s => ReadDetail(s.QuarterLiquidationSchedule)))
+            .ForMember(d => d.LendingRate, o => o.MapFrom(s => FxRateRule.Parse(s.LendingRateRule).Effective()))
+            .ForMember(d => d.BorrowingRate, o => o.MapFrom(s => FxRateRule.Parse(s.BorrowingRateRule).Effective()));
     }
 
     private static JsonElement? ReadDetail(string? json)

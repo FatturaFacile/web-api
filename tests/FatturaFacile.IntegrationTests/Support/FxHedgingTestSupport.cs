@@ -2,8 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Domain.Banking;
 using FatturaFacile.Domain.FxHedging;
 using FatturaFacile.Domain.Ledger;
+using FatturaFacile.Domain.Platform;
 using Microsoft.EntityFrameworkCore;
 
 namespace FatturaFacile.IntegrationTests.Support;
@@ -133,6 +135,147 @@ public static class FxHedgingTestSupport
             _ = ctx.Set<FxContractAllocation>().Add(allocation);
             _ = await ctx.SaveChangesAsync();
             return allocation.Id;
+        });
+    }
+
+    /// <summary>Builds the body of a time deposit position that is valid as it is.</summary>
+    /// <param name="changes">The fields to set or replace.</param>
+    /// <returns>The body.</returns>
+    public static IReadOnlyDictionary<string, object?> HoldingBody(params (string Key, object? Value)[] changes)
+    {
+        var body = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["isin_code"] = "CH0038863350",
+            ["security_name"] = "Nestle time deposit",
+            ["issuer_name"] = "Nestle SA",
+            ["currency"] = "eur",
+            ["asset_class"] = "time_deposit",
+            ["coupon_rate"] = 3.65m,
+            ["coupon_frequency"] = "at_maturity",
+            ["purchase_date"] = "2030-01-01",
+            ["maturity_date"] = "2031-01-01",
+        };
+        foreach (var (key, value) in changes)
+        {
+            body[key] = value;
+        }
+
+        return body;
+    }
+
+    /// <summary>Builds the body of a cash pool that is valid as it is: a lending rate of 3% and a borrowing rate of 1%.</summary>
+    /// <param name="company">The holding company.</param>
+    /// <param name="account">The master account.</param>
+    /// <param name="changes">The fields to set or replace.</param>
+    /// <returns>The body.</returns>
+    public static IReadOnlyDictionary<string, object?> PoolBody(Guid company, Guid account, params (string Key, object? Value)[] changes)
+    {
+        var body = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["pool_name"] = "Group pool",
+            ["group_holding_company_id"] = company,
+            ["currency"] = "eur",
+            ["header_master_account_id"] = account,
+            ["pooling_type"] = "physical_zero_balancing",
+            ["intercompany_lending_rate_rule"] = new { reference_rate = "EURIBOR", reference_rate_percent = 2.5m, spread_bps = 50 },
+            ["intercompany_borrowing_rate_rule"] = new { reference_rate = "EURIBOR", reference_rate_percent = 1.0m },
+        };
+        foreach (var (key, value) in changes)
+        {
+            body[key] = value;
+        }
+
+        return body;
+    }
+
+    /// <summary>Adds a company in a country to a tenant.</summary>
+    /// <param name="factory">The API host.</param>
+    /// <param name="tenantId">The tenant.</param>
+    /// <param name="code">The company code.</param>
+    /// <param name="country">The country.</param>
+    /// <returns>The identifier of the company.</returns>
+    public static Task<Guid> AddFxCompanyInAsync(this ApiFactory factory, Guid tenantId, string code, string country)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var company = new Company(code, code + " Ltd", country, "EUR");
+            company.AssignTenant(tenantId);
+            _ = ctx.Companies.Add(company);
+            _ = await ctx.SaveChangesAsync();
+            return company.Id;
+        });
+    }
+
+    /// <summary>Adds a bank account in a currency to a tenant.</summary>
+    /// <param name="factory">The API host.</param>
+    /// <param name="tenantId">The tenant.</param>
+    /// <param name="iban">The IBAN.</param>
+    /// <param name="currency">The currency.</param>
+    /// <returns>The identifier of the account.</returns>
+    public static Task<Guid> AddFxBankAccountAsync(this ApiFactory factory, Guid tenantId, string iban, string currency)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var account = new BankAccount("Pool bank", iban);
+            account.AssignTenant(tenantId);
+            account.Configure(currency, glAccountId: null, isDefault: false, isActive: true);
+            _ = ctx.Set<BankAccount>().Add(account);
+            _ = await ctx.SaveChangesAsync();
+            return account.Id;
+        });
+    }
+
+    /// <summary>Adds a participant to a pool, the way the participant routes of a later slice would.</summary>
+    /// <param name="factory">The API host.</param>
+    /// <param name="tenantId">The tenant.</param>
+    /// <param name="poolId">The pool.</param>
+    /// <param name="companyId">The subsidiary.</param>
+    /// <param name="accountId">The bank account of the subsidiary.</param>
+    /// <param name="jurisdiction">The jurisdiction of the subsidiary.</param>
+    /// <param name="isActive">Whether the participant takes part in the sweeps.</param>
+    /// <returns>The identifier of the participant.</returns>
+    public static Task<Guid> AddFxParticipantAsync(this ApiFactory factory, Guid tenantId, string poolId, Guid companyId, Guid accountId, string jurisdiction, bool isActive = true)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        var pool = Guid.Parse(poolId);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var participant = new FxCashPoolParticipant
+            {
+                PoolId = pool,
+                SubsidiaryCompanyId = companyId,
+                SubsidiaryBankAccountId = accountId,
+                Jurisdiction = jurisdiction,
+                IsActive = isActive,
+            };
+            participant.AssignTenant(tenantId);
+            _ = ctx.Set<FxCashPoolParticipant>().Add(participant);
+            _ = await ctx.SaveChangesAsync();
+            return participant.Id;
+        });
+    }
+
+    /// <summary>Adds a movement of the intercompany account of a participant.</summary>
+    /// <param name="factory">The API host.</param>
+    /// <param name="tenantId">The tenant.</param>
+    /// <param name="poolId">The pool.</param>
+    /// <param name="participantId">The participant.</param>
+    /// <param name="valueDate">The value date.</param>
+    /// <param name="balanceAfter">The balance after the movement.</param>
+    /// <returns>A task that completes when the movement is saved.</returns>
+    public static Task AddFxScalarEntryAsync(this ApiFactory factory, Guid tenantId, string poolId, Guid participantId, DateOnly valueDate, decimal balanceAfter)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        var pool = Guid.Parse(poolId);
+        return factory.InGlobalScopeAsync(async ctx =>
+        {
+            var entry = new FxCashPoolScalarEntry { PoolId = pool, ParticipantId = participantId, ValueDate = valueDate, MovementAmount = balanceAfter, BalanceAfter = balanceAfter };
+            entry.AssignTenant(tenantId);
+            _ = ctx.Set<FxCashPoolScalarEntry>().Add(entry);
+            _ = await ctx.SaveChangesAsync();
+            return true;
         });
     }
 

@@ -7,11 +7,13 @@ using System.Text.Json;
 using FatturaFacile.Api.Operations;
 using FatturaFacile.Application.FxHedging.AccountMappings;
 using FatturaFacile.Application.FxHedging.Allocations;
+using FatturaFacile.Application.FxHedging.CashPools;
 using FatturaFacile.Application.FxHedging.Compliance;
 using FatturaFacile.Application.FxHedging.Contracts;
 using FatturaFacile.Application.FxHedging.Exposure;
 using FatturaFacile.Application.FxHedging.MarketRates;
 using FatturaFacile.Application.FxHedging.SafeHarbour;
+using FatturaFacile.Application.FxHedging.Securities;
 using FatturaFacile.Application.FxHedging.Sensitivity;
 using FatturaFacile.Application.FxHedging.Settlement;
 using FatturaFacile.Application.FxHedging.Valuations;
@@ -307,6 +309,212 @@ public static class FxHedgingPayload
             Notes = reader.ReadString(body, "notes"),
         };
         return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the filters of the list of securities positions.</summary>
+    /// <param name="query">The query string.</param>
+    /// <returns>The filters.</returns>
+    public static HoldingFilters HoldingFilter(IQueryCollection query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return new HoldingFilters
+        {
+            AssetClass = Text(query, "asset_class"),
+            Status = Text(query, "status"),
+            Currency = Text(query, "currency"),
+            Search = Text(query, "search"),
+        };
+    }
+
+    /// <summary>Reads the parameters of the securities overview.</summary>
+    /// <param name="query">The query string.</param>
+    /// <returns>The query.</returns>
+    public static GetSecuritiesOverviewQuery OverviewQuery(IQueryCollection query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return new GetSecuritiesOverviewQuery { AsOf = Text(query, "as_of") };
+    }
+
+    /// <summary>Reads the filters of the list of cash pools.</summary>
+    /// <param name="query">The query string.</param>
+    /// <returns>The filters.</returns>
+    public static CashPoolFilters PoolFilter(IQueryCollection query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return new CashPoolFilters { Status = Text(query, "status"), PoolingType = Text(query, "pooling_type") };
+    }
+
+    /// <summary>Reads a new securities position.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreateHoldingCommand> HoldingAsync(JsonElement body, IValidator<CreateHoldingCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateHoldingCommand
+        {
+            CompanyId = reader.ReadGuid(body, "company_id"),
+            CustodyBankAccountId = reader.ReadGuid(body, "custody_bank_account_id"),
+            IsinCode = reader.ReadString(body, "isin_code"),
+            SecurityName = reader.ReadString(body, "security_name"),
+            IssuerName = reader.ReadString(body, "issuer_name"),
+            Currency = reader.ReadString(body, "currency"),
+            AssetClass = reader.ReadString(body, "asset_class"),
+            CouponRate = reader.ReadDecimal(body, "coupon_rate"),
+            CouponFrequency = reader.ReadString(body, "coupon_frequency"),
+            PurchaseDate = reader.ReadDateOnly(body, "purchase_date"),
+            MaturityDate = reader.ReadDateOnly(body, "maturity_date"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the change of a securities position.</summary>
+    /// <param name="id">The position.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<UpdateHoldingCommand> HoldingChangeAsync(Guid id, JsonElement body, IValidator<UpdateHoldingCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateHoldingCommand
+        {
+            Id = id,
+            CompanyId = reader.ReadGuid(body, "company_id"),
+            CustodyBankAccountId = reader.ReadGuid(body, "custody_bank_account_id"),
+            IsinCode = reader.ReadString(body, "isin_code"),
+            SecurityName = reader.ReadString(body, "security_name"),
+            IssuerName = reader.ReadString(body, "issuer_name"),
+            Currency = reader.ReadString(body, "currency"),
+            AssetClass = reader.ReadString(body, "asset_class"),
+            CouponRate = reader.ReadDecimal(body, "coupon_rate"),
+            CouponFrequency = reader.ReadString(body, "coupon_frequency"),
+            PurchaseDate = reader.ReadDateOnly(body, "purchase_date"),
+            MaturityDate = reader.ReadDateOnly(body, "maturity_date"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a movement of the securities ledger.</summary>
+    /// <param name="holdingId">The position.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<RecordTransactionCommand> TransactionAsync(Guid holdingId, JsonElement body, IValidator<RecordTransactionCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RecordTransactionCommand
+        {
+            HoldingId = holdingId,
+            TransactionType = reader.ReadString(body, "transaction_type"),
+            TradeDate = reader.ReadDateOnly(body, "trade_date"),
+            Quantity = reader.ReadDecimal(body, "quantity"),
+            Price = reader.ReadDecimal(body, "price"),
+            Amount = reader.ReadDecimal(body, "amount"),
+            Fees = reader.ReadDecimal(body, "fees"),
+            AccruedInterest = reader.ReadDecimal(body, "accrued_interest"),
+            WithholdingTax = reader.ReadDecimal(body, "withholding_tax"),
+            Notes = reader.ReadString(body, "notes"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the batch revaluation of the portfolio.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<RevaluePortfolioCommand> RevalueAsync(JsonElement body, IValidator<RevaluePortfolioCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new RevaluePortfolioCommand
+        {
+            AsOf = reader.ReadDateOnly(body, "as_of"),
+            RecordYearEnd = reader.ReadBoolean(body, "record_year_end"),
+            Prices = reader.ReadDecimalMap(body, "prices"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads a new cash pool.</summary>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<CreateCashPoolCommand> PoolAsync(JsonElement body, IValidator<CreateCashPoolCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new CreateCashPoolCommand
+        {
+            PoolCode = reader.ReadString(body, "pool_code"),
+            PoolName = reader.ReadString(body, "pool_name"),
+            GroupHoldingCompanyId = reader.ReadGuid(body, "group_holding_company_id"),
+            Currency = reader.ReadString(body, "currency"),
+            HeaderMasterAccountId = reader.ReadGuid(body, "header_master_account_id"),
+            PoolingType = reader.ReadString(body, "pooling_type"),
+            TargetBalanceAmount = reader.ReadDecimal(body, "target_balance_amount"),
+            DayCountConvention = reader.ReadString(body, "day_count_convention"),
+            QuarterLiquidationSchedule = reader.ReadStructure(body, "quarter_liquidation_schedule"),
+            SafeHarbourEnforcement = reader.ReadString(body, "safe_harbour_enforcement"),
+            IntercompanyLendingRateRule = Rule(reader, body, "intercompany_lending_rate_rule"),
+            IntercompanyBorrowingRateRule = Rule(reader, body, "intercompany_borrowing_rate_rule"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    /// <summary>Reads the change of a cash pool.</summary>
+    /// <param name="id">The pool.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="validator">The validator.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The validated command.</returns>
+    public static Task<UpdateCashPoolCommand> PoolChangeAsync(Guid id, JsonElement body, IValidator<UpdateCashPoolCommand> validator, CancellationToken cancellationToken)
+    {
+        var reader = new JsonFieldReader();
+        var command = new UpdateCashPoolCommand
+        {
+            Id = id,
+            PoolCode = reader.ReadString(body, "pool_code"),
+            PoolName = reader.ReadString(body, "pool_name"),
+            GroupHoldingCompanyId = reader.ReadGuid(body, "group_holding_company_id"),
+            Currency = reader.ReadString(body, "currency"),
+            HeaderMasterAccountId = reader.ReadGuid(body, "header_master_account_id"),
+            PoolingType = reader.ReadString(body, "pooling_type"),
+            TargetBalanceAmount = reader.ReadDecimal(body, "target_balance_amount"),
+            DayCountConvention = reader.ReadString(body, "day_count_convention"),
+            QuarterLiquidationSchedule = reader.ReadStructure(body, "quarter_liquidation_schedule"),
+            SafeHarbourEnforcement = reader.ReadString(body, "safe_harbour_enforcement"),
+            IntercompanyLendingRateRule = Rule(reader, body, "intercompany_lending_rate_rule"),
+            IntercompanyBorrowingRateRule = Rule(reader, body, "intercompany_borrowing_rate_rule"),
+        };
+        return reader.EnsureTypesAsync(command, validator, cancellationToken);
+    }
+
+    private static Optional<RateRuleInput?> Rule(JsonFieldReader reader, JsonElement body, string name)
+    {
+        var raw = reader.ReadStructure(body, name);
+        if (!raw.HasValue)
+        {
+            return default;
+        }
+
+        if (raw.Value is not { } element)
+        {
+            return new Optional<RateRuleInput?>(value: null);
+        }
+
+        // A list is not a rule: it has no field, which the validator reports as a missing rule.
+        return new Optional<RateRuleInput?>(element.ValueKind != JsonValueKind.Object
+            ? new RateRuleInput()
+            : new RateRuleInput
+            {
+                ReferenceRate = reader.ReadString(element, "reference_rate", name + ".reference_rate"),
+                ReferenceRatePercent = reader.ReadDecimal(element, "reference_rate_percent", name + ".reference_rate_percent"),
+                SpreadBps = reader.ReadInt(element, "spread_bps", name + ".spread_bps"),
+                FloorPercent = reader.ReadDecimal(element, "floor_percent", name + ".floor_percent"),
+            });
     }
 
     private static bool IsIndexed(string key, string name) => key.StartsWith(name + "[", StringComparison.Ordinal) && key.EndsWith(']', StringComparison.Ordinal);
