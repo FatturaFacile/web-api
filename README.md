@@ -29,6 +29,8 @@ CQRS handlers, access rules and EF Core persistence.
 | `tests/FatturaFacile.UnitTests` | no | Domain and Application unit tests (xUnit, Moq). |
 | `tests/FatturaFacile.IntegrationTests` | no | Infrastructure tests on in-memory SQLite and end-to-end HTTP tests through `WebApplicationFactory`. |
 
+The multi-tenancy, key, naming and deletion rules of the schema are in [docs/data-model.md](docs/data-model.md).
+
 ## HTTP contract
 
 All business routes are versioned: `/api/v1/...` (URL segment versioning, `api-supported-versions` response header).
@@ -214,7 +216,6 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
-- EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
 - Contracts (T1-58 to T1-63): customer contracts (service management) answer 404; the document library of `contract-register/{kind}/{id}/documents` is `PendingContractDocumentLibrary` (empty list, attach 422, detach 404); no job raises alerts, reminders or expiry; renewal and transition take no row lock. See the T1-63 section.
 - Subscription billing (T1-64, 1 of 3): usage metrics and products are not ported, so a plan takes no "product_id" and a subscription line takes no "metric_id" (both answer 422 when sent) and no usage line is created from the metered features of a plan; a subscription is created active or in trial and only a pending or draft one can be activated (nothing creates those yet, they wait for the approval workflow); no job bills, renews, indexes or runs the dunning; the dunning policy is stored and shown only (T1-65 and T1-66 added the billing, the runs and the dunning run, see their sections). Subscription billing (T1-66, 3 of 3): usage metrics and products are still not ported; dunning reminders are recorded but not mailed; the indexation notice is not mailed; the portal token entity is minimal (nothing creates links, no OTP, no activity log, 404 for a used link); no row locks; invoices are not credited to the deferred revenue account per line (a reclass entry does it); see the T1-66 section.
 - Down payments (T1-67): the advance invoices and deposit receipts are built on the T1-66 invoice issuer and post the ledger entries `down_payment_*`; no job emits the installments when their trigger (order confirmation, delivery, SAL, commissioning) happens, every installment is emitted by hand; the deposit receipts are numbered on the series `deposit_receipt` and carry no revenue-stamp (bollo) amount other than the flag; the Swiss security-deposit rules are those of the chain jurisdiction only (no Swiss rental-deposit blocked account); the PDF of the receipts is not generated; tests written, not run
