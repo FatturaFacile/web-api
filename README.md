@@ -214,6 +214,15 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
 
 ## Known gaps
 
+- `manufacturing` part 1 of 9 (slice T1-119, 15 endpoints, module `manufacturing`): items, work centers and bills of materials under `/api/v1/manufacturing`; the
+  route split of the other eight parts is in `docs/migration-specs/PROGRESS.md`. Gaps against Laravel:
+  - `IProductionStructureSource` returns no routing until the routings of T1-120 exist, and no BOM co-product outputs until T1-122.
+  - Items accept no `product_id` (there is no server product table; it is copied from the linked stock item), and work centers accept no `working_calendar_id`
+    until T1-123 adds the calendars.
+  - Revising a BOM does not copy co-products (T1-122). No domain events are published (`BOMCreated`, `BOMRevised`, `WorkCenterCreated`).
+  - The desktop (WPF) `Mfg*` entities are separate and unchanged.
+  - Unit and HTTP tests are written but have not been run (CI only); the endpoints were checked with smoke requests against a temporary SQLite database.
+    An existing development SQLite database must be recreated to get the new tables.
 - EF Core migrations are not generated yet: use `Initialization=EnsureCreated` until the first migration is added.
 - `manufacturing-costing` part 1 of 2 (slice T1-117, 13 endpoints, module `manufacturing_costing`): standard cost rollup versions and co-product rules under
   `/api/v1/manufacturing/costing`. New tables `standard_cost_rollup_versions`, `standard_cost_item_breakdowns`, `standard_cost_rollup_nodes`,
