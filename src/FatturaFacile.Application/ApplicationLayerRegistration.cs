@@ -87,6 +87,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Buying.Requisitions",
         "FatturaFacile.Application.BillsPortfolio",
         "FatturaFacile.Application.Catalog",
+        "FatturaFacile.Application.CreditManagement",
         "FatturaFacile.Application.Crm",
         "FatturaFacile.Application.Currencies.Rates",
         "FatturaFacile.Application.Dashboard",
@@ -194,6 +195,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<SdiMappingProfile>();
             cfg.AddProfile<AiCognitiveMappingProfile>();
             cfg.AddProfile<AuditLedgerMappingProfile>();
+            cfg.AddProfile<CreditManagementMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -261,6 +263,8 @@ public static class ApplicationLayerRegistration
         _ = services.AddCollectionRemittances();
         _ = services.AddCreditScoring();
         _ = services.AddCreditMonitoring();
+        _ = services.AddCreditInsurance();
+        _ = services.AddCreditDunning();
         _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();

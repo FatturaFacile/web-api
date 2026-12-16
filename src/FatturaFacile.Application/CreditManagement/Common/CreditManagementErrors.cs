@@ -115,4 +115,72 @@ public static class CreditManagementErrors
     /// <returns>The error.</returns>
     public static FieldRuleViolationException LimitValidUntilPast() =>
         new("credit_management_limit_valid_until_past", "valid_until", "The limit cannot be valid until a day in the past.");
+
+    /// <summary>The insurance policy does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException InsurancePolicyNotFound() => new("credit_management_insurance_policy_not_found", "The insurance policy was not found.", parameters: null);
+
+    /// <summary>The insurance cover does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException InsuranceCoverNotFound() => new("credit_management_insurance_cover_not_found", "The insurance cover was not found.", parameters: null);
+
+    /// <summary>The policy ends before it starts.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InsuranceDates() =>
+        new("credit_management_insurance_dates", "ends_on", "The policy must end after it starts.");
+
+    /// <summary>The policy is not in force today.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InsurancePolicyNotActive() =>
+        new("credit_management_insurance_policy_not_active", "policy_id", "The policy is not in force today.");
+
+    /// <summary>The cover outlasts the policy.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InsurancePeriod() =>
+        new("credit_management_insurance_period", "expires_on", "The cover cannot last beyond the end of the policy.");
+
+    /// <summary>The customer already has a live cover under the policy.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InsuranceDuplicate() =>
+        new("credit_management_insurance_duplicate", "customer_id", "The customer already has a requested or granted cover under this policy.");
+
+    /// <summary>The covers granted under the policy would go over its total cover.</summary>
+    /// <param name="field">The field that is too high: "insured_limit" or "max_total_cover".</param>
+    /// <param name="granted">The covers already granted, as text.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InsuranceTotalExceeded(string field, string granted) =>
+        new(
+            "credit_management_insurance_total_exceeded",
+            field,
+            "The covers granted under this policy (" + granted + ") would go over its total cover.",
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["granted"] = granted });
+
+    /// <summary>The policy has covers, so it cannot be deleted.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException InsurancePolicyHasCovers() =>
+        new("credit_management_insurance_policy_has_covers", "policy", "The policy has covers: cancel it instead of deleting it.");
+
+    /// <summary>The dunning strategy does not exist.</summary>
+    /// <returns>The error.</returns>
+    public static EntityNotFoundException StrategyNotFound() => new("credit_management_strategy_not_found", "The dunning strategy was not found.", parameters: null);
+
+    /// <summary>A step is due before the previous one.</summary>
+    /// <param name="index">The position of the step in the payload, from 0.</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException StrategyDaysOrder(int index) =>
+        new(
+            "credit_management_strategy_days_order",
+            "steps." + index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".days_after_due",
+            "The days after the due date cannot be lower than those of the previous step.");
+
+    /// <summary>An open case is working with the strategy.</summary>
+    /// <param name="field">The field that is refused: "steps" or "strategy".</param>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException StrategyInUse(string field) =>
+        new("credit_management_strategy_in_use", field, "An open case is already working with the steps of this strategy.");
+
+    /// <summary>The default strategy cannot be unmarked.</summary>
+    /// <returns>The error.</returns>
+    public static FieldRuleViolationException StrategyDefaultRequired() =>
+        new("credit_management_strategy_default_required", "is_default", "Mark another strategy as the default instead.");
 }

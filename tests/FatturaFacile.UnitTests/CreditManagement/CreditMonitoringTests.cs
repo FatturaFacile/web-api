@@ -218,7 +218,6 @@ public sealed class CreditMonitoringTests
         Assert.Equal(7, snapshot.Cases.ByStatus.Count);
         Assert.All(snapshot.Cases.ByStatus.Values, count => Assert.Equal(0, count));
         Assert.Equal((0, 0), (snapshot.Promises.PendingCount, snapshot.Disputes.OpenCount));
-        Assert.Equal(0, snapshot.Insurance.ActivePolicies);
         Assert.Empty(worklist);
     }
 

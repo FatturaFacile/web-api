@@ -2,6 +2,8 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using System.Diagnostics.CodeAnalysis;
+using FatturaFacile.Application.CreditManagement.Insurance;
 using FatturaFacile.Application.CreditManagement.Scoring;
 using FatturaFacile.Application.Sales.Receivables;
 using FatturaFacile.Domain.CreditManagement;
@@ -12,8 +14,9 @@ namespace FatturaFacile.Application.CreditManagement.Exposure;
 
 /// <summary>
 /// Reads the credit exposure and the ageing of the receivables (Laravel "ExposureService"). The exposure is the one of the
-/// sales credit check, set against the credit limit in force (zero means no limit) and its insured limit. Amounts are added
-/// without currency conversion.
+/// sales credit check, set against the credit limit in force (zero means no limit) and the insured limit: the covers granted under
+/// the policies in force, or the insured limit of the credit limit when the customer has no cover. Amounts are added without
+/// currency conversion.
 /// </summary>
 /// <param name="synchronizer">Keeps the open items aligned with the invoices.</param>
 /// <param name="items">The reader of the open items.</param>
@@ -21,7 +24,9 @@ namespace FatturaFacile.Application.CreditManagement.Exposure;
 /// <param name="limits">The credit limits.</param>
 /// <param name="source">The customer reader.</param>
 /// <param name="history">The stored scores.</param>
+/// <param name="insurance">The credit insurance figures.</param>
 /// <param name="settings">The settings of the company.</param>
+[SuppressMessage("Major Code Smell", "S107:Methods should not have too many parameters", Justification = "The collaborators of the one reader, injected.")]
 public sealed class CreditExposureReader(
     ReceivableItemSynchronizer synchronizer,
     ReceivableAgingReader items,
@@ -29,6 +34,7 @@ public sealed class CreditExposureReader(
     CreditLimitCatalog limits,
     CustomerScoringSource source,
     ScoreHistory history,
+    CreditInsuranceLedger insurance,
     ReceivablesSettings settings)
 {
     /// <summary>Reads the exposure of a customer on a day.</summary>
@@ -43,7 +49,8 @@ public sealed class CreditExposureReader(
         var score = await history.LatestAsync(customerId, cancellationToken).ConfigureAwait(false);
         var names = await source.NamesAsync([customerId], cancellationToken).ConfigureAwait(false);
         var currency = limit?.Currency ?? await settings.DefaultCurrencyAsync(cancellationToken).ConfigureAwait(false);
-        return Build(customerId, names.GetValueOrDefault(customerId), currency, position, limit, score);
+        var covers = await insurance.InsuredLimitsAsync([customerId], today, cancellationToken).ConfigureAwait(false);
+        return Build(customerId, names.GetValueOrDefault(customerId), currency, position, limit, score, covers.GetValueOrDefault(customerId));
     }
 
     /// <summary>Reads the exposure of every customer with open receivables, the highest first.</summary>
@@ -58,12 +65,13 @@ public sealed class CreditExposureReader(
         var names = await source.NamesAsync(customers, cancellationToken).ConfigureAwait(false);
         var scores = await history.LatestByCustomerAsync(cancellationToken).ConfigureAwait(false);
         var fallback = await settings.DefaultCurrencyAsync(cancellationToken).ConfigureAwait(false);
+        var covers = await insurance.InsuredLimitsAsync(customers, today, cancellationToken).ConfigureAwait(false);
         var rows = new List<ExposureDto>();
         foreach (var customerId in customers)
         {
             var position = await calculator.CalculateAsync(customerId, today, excludeOrderId: null, synchronize: false, cancellationToken).ConfigureAwait(false);
             var limit = await limits.EffectiveAsync(customerId, today, cancellationToken).ConfigureAwait(false);
-            var row = Build(customerId, names.GetValueOrDefault(customerId), limit?.Currency ?? fallback, position, limit, scores.GetValueOrDefault(customerId));
+            var row = Build(customerId, names.GetValueOrDefault(customerId), limit?.Currency ?? fallback, position, limit, scores.GetValueOrDefault(customerId), covers.GetValueOrDefault(customerId));
             if (!overLimitOnly || row.IsOverLimit)
             {
                 rows.Add(row);
@@ -116,11 +124,11 @@ public sealed class CreditExposureReader(
         };
     }
 
-    private static ExposureDto Build(Guid customerId, string? name, string currency, CreditExposure position, CreditLimit? limit, CreditScore? score)
+    private static ExposureDto Build(Guid customerId, string? name, string currency, CreditExposure position, CreditLimit? limit, CreditScore? score, decimal covered)
     {
         var granted = limit?.GrantedLimit ?? 0m;
         var hasLimit = granted > 0m;
-        var insured = limit?.InsuredLimit ?? 0m;
+        var insured = covered > 0m ? covered : limit?.InsuredLimit ?? 0m;
         return new ExposureDto
         {
             CustomerId = customerId,
