@@ -1,0 +1,21 @@
+// <copyright file="UpdateAllocationRuleCommandValidator.cs" company="Fattura Facile">
+// Copyright (c) Fattura Facile. All rights reserved.
+// </copyright>
+
+using FatturaFacile.Application.Clm.Common;
+using FatturaFacile.Application.Controlling.Common;
+using FluentValidation;
+
+namespace FatturaFacile.Application.Controlling.Allocations;
+
+/// <summary>Validates <see cref="UpdateAllocationRuleCommand"/>.</summary>
+public sealed class UpdateAllocationRuleCommandValidator : AbstractValidator<UpdateAllocationRuleCommand>
+{
+    /// <summary>Initializes a new instance of the <see cref="UpdateAllocationRuleCommandValidator"/> class.</summary>
+    /// <param name="lookups">The database checks.</param>
+    public UpdateAllocationRuleCommandValidator(ControllingLookups lookups)
+    {
+        this.Check((command, failures) => AllocationRuleRules.Check(failures, command));
+        this.CheckLookups((command, failures, cancellationToken) => AllocationRuleRules.CheckLookupsAsync(failures, command, lookups, cancellationToken));
+    }
+}

@@ -2,8 +2,10 @@
 // Copyright (c) Fattura Facile. All rights reserved.
 // </copyright>
 
+using FatturaFacile.Application.Controlling.Allocations;
 using FatturaFacile.Application.Controlling.Common;
 using FatturaFacile.Application.Controlling.Kpis;
+using FatturaFacile.Application.Controlling.Margins;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FatturaFacile.Application.Controlling;
@@ -19,6 +21,12 @@ public static class ControllingRegistration
         ArgumentNullException.ThrowIfNull(services);
         _ = services.AddScoped<ControllingLookups>();
         _ = services.AddScoped<SnapshotComputer>();
+        _ = services.AddScoped<AllocationPlanner>();
+        _ = services.AddScoped<AllocationRunAccess>();
+        _ = services.AddScoped<MarginOverheadSynchronizer>();
+        _ = services.AddScoped<MarginLabels>();
+        _ = services.AddScoped<MarginReader>();
+        _ = services.AddScoped<MarginExplorer>();
         return services;
     }
 }
