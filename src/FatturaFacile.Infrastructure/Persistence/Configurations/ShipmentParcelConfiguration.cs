@@ -33,6 +33,11 @@ public sealed class ShipmentParcelConfiguration : IEntityTypeConfiguration<Shipm
         _ = builder.Property(e => e.HeightCm).HasPrecision(8, 2);
         _ = builder.Property(e => e.TheoreticalWeightKg).HasPrecision(10, 3);
         _ = builder.Property(e => e.ActualWeightKg).HasPrecision(10, 3);
+        _ = builder.Property(e => e.WeightSource).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.TrackingNumber).HasMaxLength(100);
+        _ = builder.Property(e => e.CarrierLabelFormat).HasMaxLength(10);
+        _ = builder.Property(e => e.CarrierLabelPayload);
+        _ = builder.Property(e => e.PackedAt);
         _ = builder.HasOne<PackingSession>().WithMany().HasForeignKey(e => e.PackingSessionId).OnDelete(DeleteBehavior.Cascade);
         _ = builder.HasIndex(e => new { e.TenantId, e.Status });
     }

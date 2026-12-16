@@ -25,6 +25,13 @@ public sealed class PackingSessionConfiguration : IEntityTypeConfiguration<Packi
         _ = builder.Property(e => e.PickingWaveId);
         _ = builder.Property(e => e.SalesOrderId);
         _ = builder.Property(e => e.Status).HasMaxLength(20).IsRequired();
+        _ = builder.Property(e => e.OperatorUserId);
+        _ = builder.Property(e => e.StartedAt);
+        _ = builder.Property(e => e.ClosedAt);
+        _ = builder.Property(e => e.DeliveryNoteId);
+        _ = builder.Property(e => e.DeliveryNoteNumber).HasMaxLength(60);
+        _ = builder.Property(e => e.PackingListPayload);
         _ = builder.HasIndex(e => new { e.TenantId, e.PackingStationId });
+        _ = builder.HasIndex(e => new { e.TenantId, e.SalesOrderId, e.Status });
     }
 }

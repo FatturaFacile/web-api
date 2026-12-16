@@ -15,6 +15,7 @@ using FatturaFacile.Application.Wms.Manifests;
 using FatturaFacile.Application.Wms.Map;
 using FatturaFacile.Application.Wms.Overview;
 using FatturaFacile.Application.Wms.PackingStations;
+using FatturaFacile.Application.Wms.PackingWorkbench;
 using FatturaFacile.Application.Wms.Pallets;
 using FatturaFacile.Application.Wms.PickingCarts;
 using FatturaFacile.Application.Wms.PickingTasks;
@@ -158,6 +159,23 @@ public static class WmsRegistration
         _ = services.AddScoped<PickExecutionService>();
         _ = services.AddScoped<PickingScanChecker>();
         _ = services.AddScoped<PickingTaskReader>();
+        _ = services.AddScoped<PackagingCatalog>();
+        _ = services.AddScoped<PackingGuard>();
+        _ = services.AddScoped<PackingLineReader>();
+        _ = services.AddScoped<PackingScanResolver>();
+        _ = services.AddScoped<PackingSnapshotBuilder>();
+        _ = services.AddScoped<PackingLookups>();
+        _ = services.AddScoped<PackingSsccAllocator>();
+        _ = services.AddScoped<PackingPrintTextReader>();
+        _ = services.AddScoped<PackingLabelService>();
+        _ = services.AddScoped<PackingParcelService>();
+        _ = services.AddScoped<PackingCartonizer>();
+        _ = services.AddScoped<PackingStockIssuer>();
+        _ = services.AddScoped<PackingSessionListBuilder>();
+        _ = services.AddScoped<PackingWaveCloser>();
+        _ = services.AddScoped<PackingOrderCloser>();
+        _ = services.AddScoped<PackingSessionOpener>();
+        _ = services.AddScoped<PackingVentilationService>();
         return services;
     }
 }

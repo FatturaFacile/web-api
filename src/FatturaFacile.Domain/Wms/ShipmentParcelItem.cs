@@ -40,6 +40,9 @@ public sealed class ShipmentParcelItem : BaseEnterpriseEntity, ITenantEntity, IC
     /// <summary>Gets the sales order line the units serve.</summary>
     public Guid? SalesOrderItemId { get; private set; }
 
+    /// <summary>Gets the lot of the units.</summary>
+    public Guid? LotId { get; private set; }
+
     /// <summary>Gets the product.</summary>
     public Guid? ProductId { get; }
 
@@ -53,6 +56,10 @@ public sealed class ShipmentParcelItem : BaseEnterpriseEntity, ITenantEntity, IC
     /// <summary>Sets the company.</summary>
     /// <param name="companyId">The company.</param>
     public void AssignCompany(Guid? companyId) => CompanyId = companyId;
+
+    /// <summary>Records the lot the units come from.</summary>
+    /// <param name="lotId">The lot.</param>
+    public void FromLot(Guid? lotId) => LotId = lotId;
 
     /// <summary>Links the units to the sales order line they serve.</summary>
     /// <param name="salesOrderItemId">The sales order line.</param>

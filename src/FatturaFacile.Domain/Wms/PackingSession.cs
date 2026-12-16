@@ -44,6 +44,24 @@ public sealed class PackingSession : BaseEnterpriseEntity, ITenantEntity, ICompa
     /// <summary>Gets the state.</summary>
     public string Status { get; private set; }
 
+    /// <summary>Gets the operator who packs.</summary>
+    public Guid? OperatorUserId { get; private set; }
+
+    /// <summary>Gets when the packing started.</summary>
+    public DateTime? StartedAt { get; private set; }
+
+    /// <summary>Gets when the session was closed or cancelled.</summary>
+    public DateTime? ClosedAt { get; private set; }
+
+    /// <summary>Gets the delivery note issued for the packed order.</summary>
+    public Guid? DeliveryNoteId { get; private set; }
+
+    /// <summary>Gets the number of the delivery note.</summary>
+    public string? DeliveryNoteNumber { get; private set; }
+
+    /// <summary>Gets the packing list kept when the order was closed, as JSON.</summary>
+    public string? PackingListPayload { get; private set; }
+
     /// <summary>Sets the tenant.</summary>
     /// <param name="tenantId">The tenant.</param>
     public void AssignTenant(Guid? tenantId) => TenantId = tenantId;
@@ -63,4 +81,55 @@ public sealed class PackingSession : BaseEnterpriseEntity, ITenantEntity, ICompa
 
     /// <summary>Closes the session.</summary>
     public void Close() => Status = WmsPackingSessionStatuses.Closed;
+
+    /// <summary>Records who packs and since when.</summary>
+    /// <param name="operatorUserId">The operator.</param>
+    /// <param name="at">The moment.</param>
+    public void Begin(Guid? operatorUserId, DateTime at)
+    {
+        OperatorUserId = operatorUserId;
+        StartedAt = at;
+    }
+
+    /// <summary>Marks the session as waiting for weights; only an open session moves.</summary>
+    public void Weigh()
+    {
+        if (string.Equals(Status, WmsPackingSessionStatuses.Open, StringComparison.Ordinal))
+        {
+            Status = WmsPackingSessionStatuses.Weighing;
+        }
+    }
+
+    /// <summary>Takes a weighing session back to open.</summary>
+    public void Resume()
+    {
+        if (string.Equals(Status, WmsPackingSessionStatuses.Weighing, StringComparison.Ordinal))
+        {
+            Status = WmsPackingSessionStatuses.Open;
+        }
+    }
+
+    /// <summary>Closes the session with the delivery note of the packed order.</summary>
+    /// <param name="deliveryNoteId">The delivery note.</param>
+    /// <param name="deliveryNoteNumber">The number of the delivery note.</param>
+    /// <param name="at">The moment.</param>
+    public void Finish(Guid deliveryNoteId, string? deliveryNoteNumber, DateTime at)
+    {
+        Status = WmsPackingSessionStatuses.Closed;
+        ClosedAt = at;
+        DeliveryNoteId = deliveryNoteId;
+        DeliveryNoteNumber = deliveryNoteNumber;
+    }
+
+    /// <summary>Keeps the packing list of the closed order.</summary>
+    /// <param name="payload">The packing list as JSON.</param>
+    public void KeepPackingList(string payload) => PackingListPayload = payload;
+
+    /// <summary>Cancels the session.</summary>
+    /// <param name="at">The moment.</param>
+    public void Cancel(DateTime at)
+    {
+        Status = WmsPackingSessionStatuses.Cancelled;
+        ClosedAt = at;
+    }
 }
