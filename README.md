@@ -2650,3 +2650,18 @@ The other 13 routes are in the next section (T1-116). Deviations and limits:
 - The export is marked on the lines (`exported_at`) although it is a `GET` with read access, as in Laravel. The PDF is the plain tabular renderer.
 - Deleting a pool answers 204. A malformed `run_id` of the reports answers 404.
 - Unit and HTTP tests are written but have not been run (CI only); the 13 routes were checked with smoke requests against a temporary SQLite database.
+
+### Budgeting: variance, volumes, dashboard, files and settings (T1-113, `budgeting 3/4`)
+
+13 more routes (42 of 57): variance, volume and price decomposition, version comparison, actual volumes (list, save, delete), dashboard, import template, import,
+import history, executive pack and spend control settings (read, change). The 15 spend control routes of T1-114 are left. Deviations and unported behaviour:
+
+- The executive pack has no rules, commitments and overrides sheets and no committed/available figures: spend control does not exist yet (T1-114 adds them).
+- The projects module is not ported: an import row with a `project_number` is refused as unknown, project groups of the reports have no code or name, and the
+  `project_id` of an actual volume is not checked.
+- `.xls` files are refused by the generic extension message; `.xlsx` and `.csv` are read by own readers (no OpenSpout), only the first sheet, at most 5000 rows.
+- Workbooks write inline strings, which Excel never evaluates as formulas, so no formula neutralisation is applied.
+- The settings are read and changed on the Laravel `spend-control/settings` path; the lists use the grid protocol.
+- New tables `budget_actual_volumes`, `budget_imports`, `budget_settings` (`EnsureCreated`, so an existing database must be recreated).
+- The unit and HTTP tests are written but were not run.
+

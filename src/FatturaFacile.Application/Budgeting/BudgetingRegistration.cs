@@ -5,6 +5,7 @@
 using FatturaFacile.Application.Budgeting.Common;
 using FatturaFacile.Application.Budgeting.Drivers;
 using FatturaFacile.Application.Budgeting.Lines;
+using FatturaFacile.Application.Budgeting.Variance;
 using FatturaFacile.Application.Budgeting.Versions;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,6 +27,12 @@ public static class BudgetingRegistration
         _ = services.AddScoped<BudgetDriverGenerator>();
         _ = services.AddScoped<BudgetActuals>();
         _ = services.AddScoped<BudgetAuditTrail>();
+        _ = services.AddScoped<BudgetControlAccess>();
+        _ = services.AddScoped<BudgetDimensions>();
+        _ = services.AddScoped<BudgetGroupLabels>();
+        _ = services.AddScoped<BudgetVarianceReporter>();
+        _ = services.AddScoped<BudgetScenarioComparer>();
+        _ = services.AddScoped<BudgetVolumeAnalyzer>();
         return services;
     }
 }

@@ -35,28 +35,17 @@ public sealed class SaveBudgetGridCommandHandler(BudgetLineStore store, IReposit
         List<Dictionary<string, object?>> changes,
         CancellationToken cancellationToken)
     {
-        var parts = slot.ToPeriod - slot.FromPeriod + 1;
-        var amounts = BudgetGridSlots.Split(cell.Amount.Value!.Value, parts, 2);
-        var quantities = cell.Quantity.Value is { } quantity ? BudgetGridSlots.Split(quantity, parts, 3) : null;
-        for (var index = 0; index < parts; index++)
+        var values = new BudgetGridCellValues(cell.Amount.Value!.Value, cell.Quantity.Value, cell.UnitPrice.Value, cell.Notes.Value);
+        foreach (var change in await BudgetGridWriter.WriteAsync(sheet, slot, key, values, cancellationToken).ConfigureAwait(false))
         {
-            var period = slot.FromPeriod + index;
-            var before = sheet.Find(key, period)?.Amount;
-            var values = new BudgetLineValues(amounts[index], BudgetLineSources.Manual)
-            {
-                Notes = cell.Notes.Value,
-                Quantity = quantities?[index],
-                UnitPrice = cell.UnitPrice.Value is { } price ? BudgetNumbers.Round(price, 4) : null,
-            };
-            _ = await sheet.WriteAsync(key, period, values, cancellationToken).ConfigureAwait(false);
             changes.Add(new Dictionary<string, object?>(StringComparer.Ordinal)
             {
                 ["account_id"] = key.AccountId,
                 ["cost_center_id"] = key.CostCenterId,
                 ["project_id"] = key.ProjectId,
-                ["period"] = period,
-                ["before"] = before is { } old ? BudgetNumbers.Amount(old) : null,
-                ["after"] = BudgetNumbers.Amount(amounts[index]),
+                ["period"] = change.Period,
+                ["before"] = change.Before is { } old ? BudgetNumbers.Amount(old) : null,
+                ["after"] = BudgetNumbers.Amount(change.After),
             });
         }
     }
