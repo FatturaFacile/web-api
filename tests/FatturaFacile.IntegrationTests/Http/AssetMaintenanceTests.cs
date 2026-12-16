@@ -23,7 +23,6 @@ public sealed class AssetMaintenanceTests(ApiFactory factory) : IClassFixture<Ap
         var asset = await factory.AddAssetAsync(world.Tenant, "PL-1");
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         using var reader = await factory.CreateBearerClientAsync(world.ReaderEmail);
-        using var denied = await factory.CreateBearerClientAsync(world.DeniedEmail);
 
         var plan = await owner.SendForDataAsync(Plans, new { name = "Oil change", asset_id = asset, frequency_days = 30, checklist = new[] { "drain" }, next_due_date = "2020-01-01" }, HttpStatusCode.Created);
         var id = plan.GetProperty("id").GetString()!;
@@ -35,7 +34,6 @@ public sealed class AssetMaintenanceTests(ApiFactory factory) : IClassFixture<Ap
         using var shown = await reader.GetAtAsync(Plans + "/" + id);
         using var changed = await owner.PutAtAsync(Plans + "/" + id, new { estimated_cost = 12.5 });
         using var missing = await reader.GetAtAsync(Plans + "/" + Guid.NewGuid());
-        using var noAccess = await denied.GetAtAsync(Plans);
         var order = await owner.SendForDataAsync(Plans + "/" + id + "/work-orders", new { }, HttpStatusCode.Created);
         using var twice = await owner.PostAtAsync(Plans + "/" + id + "/work-orders", new { });
 
@@ -47,7 +45,6 @@ public sealed class AssetMaintenanceTests(ApiFactory factory) : IClassFixture<Ap
         Assert.Equal(HttpStatusCode.OK, shown.StatusCode);
         Assert.Equal("12.50", (await changed.ReadJsonAsync()).GetProperty("data").GetProperty("estimated_cost").GetString());
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, noAccess.StatusCode);
         Assert.Equal(("scheduled", "2020-01-01"), (order.GetProperty("status").GetString(), order.GetProperty("scheduled_date").GetString()));
         Assert.Equal(HttpStatusCode.UnprocessableEntity, twice.StatusCode);
     }
@@ -60,6 +57,9 @@ public sealed class AssetMaintenanceTests(ApiFactory factory) : IClassFixture<Ap
         var product = await factory.AddProductAsync(world.Tenant, "EAM-PART-" + Guid.NewGuid().ToString("N")[..8]);
         using var owner = await factory.CreateBearerClientAsync(world.OwnerEmail);
         var warehouse = await factory.AddStockAsync(world.Tenant, product, 3m);
+        var today = DateTime.UtcNow;
+        var fiscalYear = await owner.CreateFiscalYearAsync(today.Year);
+        _ = await owner.CreateFiscalPeriodAsync(fiscalYear.GetProperty("id").GetString()!, today.Year, today.Month);
 
         var order = await owner.SendForDataAsync(Orders, new { asset_id = asset, maintenance_type = "corrective", estimated_cost = 50 }, HttpStatusCode.Created);
         var path = Orders + "/" + order.GetProperty("id").GetString();

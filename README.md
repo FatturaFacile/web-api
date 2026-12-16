@@ -474,6 +474,8 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
     under maintenance; the register counts capitalized work orders as improvements of their year instead of opening cost.
   - The PDF register is the plain tabular rendering of the cross-platform renderer (not the Laravel layout with category groups); the register is computed
     in memory for all assets of the ledger before paging.
+  - Fixed on the way: the bin listing of a warehouse (`WarehouseLocations.ListAsync`, also used to find the receiving bin) could not be translated by
+    EF and failed on a real database.
   - Work order completion, plan and part issues take no row locks: two concurrent requests on one order are only protected by the request transaction.
   - Tests are written (unit and HTTP integration) and were not run locally; CI runs them. A throwaway SQLite host run covered the 15 routes and OpenAPI.
 - `fx-hedging-treasury` part 1 of 4 (slice T1-96, 14 of the 52 endpoints under `/api/v1/fx-hedging`, module `treasury`, write level for mutating
