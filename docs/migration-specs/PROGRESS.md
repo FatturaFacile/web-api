@@ -221,10 +221,10 @@ Reconciled on 2026-12-08: every route of B3f-B3o and B4 is declared by a control
 - [x] T1-108: `controlling 1/3` - 15 endpoints: cost centers (5, list or tree with period results), jobs (5 CRUD + profit and loss), analytical ledger (list, manual posting), financial KPIs (report, snapshot computed or manual); new tables analytical_cost_centers, analytical_jobs, analytical_ledger_entries, bi_financial_snapshots and bi_sales_margin_facts (read by the snapshot, written by nothing yet).
 - [ ] T1-109: `controlling 2/3` - allocation rules and runs (9) and, if the split allows, margin reports over bi_sales_margin_facts
 - [ ] T1-110: `controlling 3/3`
-- [ ] T1-111: `budgeting 1/4`
-- [ ] T1-112: `budgeting 2/4`
-- [ ] T1-113: `budgeting 3/4`
-- [ ] T1-114: `budgeting 4/4`
+- [x] T1-111: `budgeting 1/4` (15 of the 57 routes of the Laravel module `53_Budgeting` under `/budgeting`, module "budgeting": versions (6: `GET|POST versions`, `GET|PUT|DELETE versions/{id}`, `POST versions/{id}/copy`), approval (4: `POST versions/{id}/submit|approve|reject|lock`, approvers: owner, admin or `budgeting.approve`) and lines (5: `GET|POST versions/{id}/lines`, `POST versions/{id}/spread`, `PUT|DELETE lines/{id}`); new tables `budget_versions`, `budget_lines`, `budget_drivers` (read and copied here, written by T1-112), `budget_approvals`. Split of the other 42 routes in the next rows. Gaps, see README Known gaps; tests written, not run)
+- [ ] T1-112: `budgeting 2/4` - 14 routes: `POST versions/{id}/reforecast`; drivers (6: `GET|POST versions/{id}/drivers`, `POST versions/{id}/generate-drivers`, `PUT|DELETE drivers/{id}`, `POST drivers/{id}/generate`); `GET|PUT versions/{id}/grid`, `POST versions/{id}/revise|scenario|transfer|roll-forward`, `GET versions/{id}/audit` (table `budget_audit_events`)
+- [ ] T1-113: `budgeting 3/4` - 13 routes: `GET versions/{id}/variance`, `.../variance/decomposition`, `.../compare`; actual volumes (3); `GET dashboard`; `GET versions/{id}/import-template|imports|executive-pack`, `POST versions/{id}/import`; `GET|PUT spend-control/settings`
+- [ ] T1-114: `budgeting 4/4` - 15 routes of `spend-control`: availability, check, commitments, checks, rules (4: index, store, update, destroy), overrides (7: index, store, show, approve, reject, cancel, history), with the procurement commitment sync
 - [ ] T1-115: `industrial-cost-accounting 1/2`
 - [ ] T1-116: `industrial-cost-accounting 2/2`
 - [ ] T1-117: `manufacturing-costing 1/2`
