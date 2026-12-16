@@ -5,8 +5,8 @@
 namespace FatturaFacile.Application.DebtCollection.Common;
 
 /// <summary>
-/// The interest already charged to a customer on an open item through a notice. Notices arrive with a later slice of the module
-/// (T1-92/T1-93): until then <see cref="NoPostedInterest"/> answers zero and the calculation reports no interest posted.
+/// The interest already charged to a customer on an open item through a notice. <see cref="NoticeInterestLedger"/> reads it from the lines
+/// of the notices that posted a charge to the ledger and were not cancelled.
 /// </summary>
 public interface IPostedInterestSource
 {
