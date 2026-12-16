@@ -2590,3 +2590,17 @@ executive pack and spend control settings (13); T1-114 spend control availabilit
 - `lines_count`, `drivers_count` and `total_amount` are always returned (Laravel left them out when not loaded); the lists use the grid protocol.
 - The audit trail table of the budget control arrives with the slice that writes it. New tables only (`EnsureCreated`, so an existing database must be recreated).
 - The unit and HTTP tests are written but were not run.
+
+### Industrial cost accounting: cost centers, drivers and BAB runs (T1-115, `industrial-cost-accounting 1/2`)
+
+15 endpoints under `/api/v1/industrial-accounting`, module `industrial_costing`: `GET|POST cost-centers`, `PUT|DELETE cost-centers/{id}`, `GET|POST drivers`, `PUT drivers/{id}`, `GET|PUT driver-matrix`,
+`GET allocation-runs`, `POST allocation-runs/simulate|close`, `GET allocation-runs/{id}`, `GET allocation-runs/{id}/matrix|journal`. New tables `industrial_cost_centers`, `cost_allocation_drivers`,
+`cost_center_driver_matrices`, `cost_allocation_cascade_runs`, `cost_center_period_results` (`EnsureCreated`, so an existing database must be recreated).
+
+Left for T1-116: `POST driver-matrix/sync`, `GET cost-flows`, `GET variances`, `GET|POST abc/pools`, `PUT|DELETE abc/pools/{id}`, `POST abc/calculations/compute`, `GET abc/calculations`,
+`GET abc/contribution-margin`, `GET wip-valuations`, `POST wip-valuations/generate`, `GET wip-valuations/export`. Deviations and limits:
+
+- `collect_from_erp` reads only the actual costs of the posted ledger lines (accounts starting with `gl_account_prefix`). The machine hours of `mes_machine_center_id` are not read, because the server database has no shop floor logs: send `hours` in the request.
+- A closed period (tenant, year, month, standard) is protected by a unique key. A deleted cost center must have no run results, simulations included.
+- Deleting a driver is not exposed (as in Laravel); shared default drivers are read-only and none is seeded.
+- Unit and HTTP tests are written but have not been run (CI only); the 15 routes were checked with smoke requests against a temporary SQLite database.

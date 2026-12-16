@@ -33,6 +33,7 @@ using FatturaFacile.Application.FxHedging;
 using FatturaFacile.Application.GoodsReceiving;
 using FatturaFacile.Application.Grid;
 using FatturaFacile.Application.Iam;
+using FatturaFacile.Application.IndustrialCosting;
 using FatturaFacile.Application.Inventory;
 using FatturaFacile.Application.ItalianVat;
 using FatturaFacile.Application.LeaseAccounting;
@@ -96,6 +97,7 @@ public static class ApplicationLayerRegistration
         "FatturaFacile.Application.Buying.Requisitions",
         "FatturaFacile.Application.BillsPortfolio",
         "FatturaFacile.Application.Budgeting",
+        "FatturaFacile.Application.IndustrialCosting",
         "FatturaFacile.Application.Catalog",
         "FatturaFacile.Application.CreditManagement",
         "FatturaFacile.Application.DebtCollection",
@@ -220,6 +222,7 @@ public static class ApplicationLayerRegistration
             cfg.AddProfile<AssetManagementMappingProfile>();
             cfg.AddProfile<LeaseAccountingMappingProfile>();
             cfg.AddProfile<BudgetingMappingProfile>();
+            cfg.AddProfile<IndustrialCostingMappingProfile>();
         });
 
         _ = services.AddValidatorsFromAssembly(assembly, filter: r => IsRegistered(r.ValidatorType));
@@ -298,6 +301,7 @@ public static class ApplicationLayerRegistration
         _ = services.AddAssetManagement();
         _ = services.AddLeaseAccounting();
         _ = services.AddBudgeting();
+        _ = services.AddIndustrialCosting();
         _ = services.AddTenantBackups();
         _ = services.AddInvoiceMatchingPayablesBridge();
         _ = services.AddScoped<IModuleAccessGate, ModuleAccessGate>();
