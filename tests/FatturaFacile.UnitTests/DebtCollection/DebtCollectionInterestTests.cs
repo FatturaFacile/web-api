@@ -168,12 +168,4 @@ public sealed class DebtCollectionInterestTests
         Assert.Equal(InterestKinds.StatutoryCh, InterestKinds.For(DebtJurisdictions.Switzerland));
         Assert.Equal(InterestKinds.EcbIt, InterestKinds.For(DebtJurisdictions.Italy));
     }
-
-    [Fact]
-    public async Task PostedInterest_IsZero_UntilTheNoticesExist()
-    {
-        var posted = await new NoPostedInterest().PostedAsync(Guid.NewGuid(), CancellationToken.None);
-
-        Assert.Equal(0m, posted);
-    }
 }

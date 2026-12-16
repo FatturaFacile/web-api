@@ -351,6 +351,23 @@ dotnet pack src/FatturaFacile.Infrastructure/FatturaFacile.Infrastructure.csproj
   - An unknown collector, strategy or case in a body answers a business 422 (`collector_unknown`, `strategy_unknown`, `case_unknown`) after the lookup,
     not a request-level validation error. Closing a case as written off requires the approver role or permission (403 otherwise).
   - Replaces the stand-ins `EmptyCreditCollectionActivity` and `NoDunningStrategyUsage`. No migration was created.
+- `debt-collection` part 2 of 3 (slice T1-92, 15 endpoints under `/api/v1/debt-collection`, module `debt_collection`, write level for mutating
+  routes): `GET templates`, `PUT templates/{id}`, `GET proposals`, `POST proposals/generate`, `GET notices`, `GET notices/{id}`,
+  `GET notices/{id}/pdf`, `GET notices/{id}/export`, `POST notices/{id}/send`, `POST notices/{id}/cancel`, `POST notices/{id}/pec-receipts`,
+  `GET|POST batches`, `GET batches/{id}`, `POST batches/{id}/retry`. New tables `dc_templates` (texts seeded in it, en, de, fr by
+  `DunningTemplateSeeder`), `dc_batches`, `dc_notices`, `dc_notice_lines`, `dc_pec_receipts`, `dc_cases`, `dc_events` (`EnsureCreated`, so an
+  existing database must be recreated). `NoPostedInterest` is gone: `NoticeInterestLedger` reads the notice lines, so `already_posted` of
+  `calculate` is real. Deviations and unported behaviour:
+  - There is no queue or worker: a batch (and `dispatch` of `proposals/generate`) delivers its notices inside the request.
+  - No real transport is connected. The default `IDunningNoticeTransport` (`LoggingDunningNoticeTransport`) logs and answers a failure, so a
+    notice sent by email, SMS, WhatsApp or PEC ends as `failed` with an error until a transport is registered. `registered_mail` renders the print
+    package and marks the notice sent; the user posts it.
+  - PEC receipts are recorded through `POST notices/{id}/pec-receipts`; the legacy polling of the PEC mailbox (`ReceiptService.ingest`) is not
+    ported. The `betreibung` caption template of the legacy seeder is not ported.
+  - Exclusions and payment plans do not exist yet: `IDunningHoldSource` answers `NoDunningHolds` until T1-93 supplies the implementation, so
+    proposals never report an excluded item for those reasons.
+  - The legacy `Gate manage` is replaced by the write level of the module; amounts are numbers, not strings; `has_pdf` is always true.
+  - Left for T1-93: dashboard, customer history, dossiers (6 routes), messa in mora, exclusions (3), payment plans (3).
   - Tests written, not run.
 - `collection-remittances` part 2 of 2 (slice T1-86, 14 endpoints: remittances, their files, recall, maturity settlement, unpaid returns and
   penalty notes). Deviations and unported behaviour:
