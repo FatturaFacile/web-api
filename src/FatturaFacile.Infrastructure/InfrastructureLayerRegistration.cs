@@ -47,6 +47,7 @@ using FatturaFacile.Application.Settings.TenantUsers;
 using FatturaFacile.Application.Treasury.Common;
 using FatturaFacile.Application.Treasury.SddCollections;
 using FatturaFacile.Application.Wms.PackingStations;
+using FatturaFacile.Application.Wms.Vlm;
 using FatturaFacile.Domain.Repositories;
 using FatturaFacile.Infrastructure.AdventureParks;
 using FatturaFacile.Infrastructure.AgentCommissions;
@@ -208,6 +209,7 @@ public static class InfrastructureLayerRegistration
         _ = services.AddSsoInfrastructure(configuration);
         _ = services.AddEcommerceInfrastructure(configuration);
         services.TryAddScoped<ICarrierGateway, DeferredCarrierGateway>();
+        services.TryAddScoped<IVlmGateway, LoggingVlmGateway>();
         _ = services.AddOptions<SafetySheetStorageOptions>().Bind(configuration.GetSection(SafetySheetStorageOptions.SectionName));
         services.TryAddScoped<ISafetySheetFileStore, FileSystemSafetySheetFileStore>();
         _ = services.AddOptions<TreasuryStorageOptions>().Bind(configuration.GetSection(TreasuryStorageOptions.SectionName));
