@@ -29,6 +29,8 @@ CQRS handlers, access rules and EF Core persistence.
 | `tests/FatturaFacile.UnitTests` | no | Domain and Application unit tests (xUnit, Moq). |
 | `tests/FatturaFacile.IntegrationTests` | no | Infrastructure tests on in-memory SQLite and end-to-end HTTP tests through `WebApplicationFactory`. |
 
+The multi-tenancy, key, naming and deletion rules of the schema are in [docs/data-model.md](docs/data-model.md).
+
 ## HTTP contract
 
 All business routes are versioned: `/api/v1/...` (URL segment versioning, `api-supported-versions` response header).
