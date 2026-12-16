@@ -19,6 +19,7 @@ using FatturaFacile.Application.Reports.Tracking;
 using FatturaFacile.Application.Sales.Cpq;
 using FatturaFacile.Application.SubscriptionBilling.Common;
 using FatturaFacile.Application.SwissEbill.Webhooks;
+using FatturaFacile.Application.Wms.VlmRequests;
 using FatturaFacile.Domain.Repositories;
 
 namespace FatturaFacile.UnitTests.Architecture;
@@ -33,6 +34,8 @@ public sealed class CrossTenantReaderUsageTests
         // QuoteSignatureLinks finds a request by the hash of its secret token; ReportTrackingScope opens a delivery or a preference by the
         // unguessable identifier of its public tracking link and then pins the request to the tenant that owns it.
         // VerifyAcademyCertificateQueryHandler reads a certificate by its public verification code; WaiverAccess opens a ticket by its secret public token.
+        // ReceiveVlmCallbackCommandHandler opens the lift named by the callback URL and only goes on when the HMAC signature of the body, made with
+        // the secret of that lift, is valid; it then pins the request to the tenant that owns the lift.
         string[] reviewed =
         [
             nameof(AuthenticateScimTokenCommandHandler),
@@ -44,6 +47,7 @@ public sealed class CrossTenantReaderUsageTests
             nameof(ProcessEbillWebhookCommandHandler),
             nameof(PublicQuoteGate),
             nameof(QuoteSignatureLinks),
+            nameof(ReceiveVlmCallbackCommandHandler),
             nameof(ReceiveQuoteSignatureWebhookCommandHandler),
             nameof(ReportTrackingScope),
             nameof(RfqPortalAccess),

@@ -40,6 +40,11 @@ public sealed class RateLimitingSettings
     public const string EcommerceWebhookPolicy = "ecommerce-webhook";
 
     /// <summary>
+    /// The policy of the anonymous vertical lift gateway callback.
+    /// </summary>
+    public const string WmsVlmCallbackPolicy = "wms-vlm-callback";
+
+    /// <summary>
     /// The policy of the anonymous Academy certificate verification.
     /// </summary>
     public const string AcademyVerificationPolicy = "academy-verify";
@@ -98,6 +103,11 @@ public sealed class RateLimitingSettings
     /// Gets or sets the e-commerce shop webhook calls per minute and client address (Laravel "throttle:300,1").
     /// </summary>
     public int EcommerceWebhookPermitsPerMinute { get; set; } = 300;
+
+    /// <summary>
+    /// Gets or sets the vertical lift gateway callbacks per minute and client address (Laravel "throttle:600,1").
+    /// </summary>
+    public int WmsVlmCallbackPermitsPerMinute { get; set; } = 600;
 
     /// <summary>
     /// Gets or sets the certificate verifications per minute and client address (Laravel "throttle:30,1").
